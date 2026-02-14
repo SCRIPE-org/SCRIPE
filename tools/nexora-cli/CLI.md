@@ -1,141 +1,317 @@
-# NEXORA CLI — Usage Guide
+# 🚀 NEXORA CLI
 
 > Production-quality code generation for the NEXORA monorepo.
 
-## Quick Start
+---
+
+## Installation (Global)
 
 ```bash
-# From the NEXORA root directory:
-npx tsx tools/nexora-cli/bin/nexora.ts <command> [options]
+cd tools/nexora-cli
+npm install
+npm run build
+npm link
+```
+
+After this, `nexora` is available **globally** — run it from anywhere.
+
+> **Important:** Always run `nexora` commands from the **NEXORA root directory** (`e:\Templates\NEXORA`), so the CLI can find `nexora.config.json` and the project structure.
+
+```bash
+cd e:\Templates\NEXORA
+nexora --help
+```
+
+### Rebuilding after changes
+
+If you modify any CLI source files, rebuild before using:
+
+```bash
+cd tools/nexora-cli
+npm run build
 ```
 
 ---
 
-## Commands
+## Commands Overview
 
-### 1. `new-module` — Create a new module
+| Command | Purpose | Output |
+|---|---|---|
+| `nexora new-module <name>` | Scaffold a complete module | 25 backend + 12 frontend files |
+| `nexora new-feature <module> <entity> -p "<props>"` | Add a CRUD entity to existing module | 17 backend + 8 frontend files |
+| `nexora sync-api <url> -m <module>` | Generate TS types from Swagger | Types + Zod + API clients |
 
-Scaffolds a complete backend module (Domain/Application/Infrastructure) and/or a frontend module with 25+ backend files and 12+ frontend files.
+---
 
-```bash
-nexora new-module <moduleName> [options]
+## 1. `nexora new-module`
+
+Creates a brand-new module with the full project structure (backend + frontend).
+
+```
+nexora new-module <name> [options]
 ```
 
-| Option | Description |
-|---|---|
-| `--backend-only` | Skip frontend generation |
-| `--frontend-only` | Skip backend generation |
-| `--dry-run` | Preview files without creating them |
+### Options
 
-**Example:**
+| Flag | Description |
+|---|---|
+| `--backend-only` | Only generate backend (Domain + Application + Infrastructure) |
+| `--frontend-only` | Only generate frontend module |
+| `--dry-run` | Preview all files without writing anything |
+
+### Examples
+
 ```bash
+# Full module (backend + frontend)
 nexora new-module Inventory
-nexora new-module Inventory --backend-only --dry-run
+
+# Backend only
+nexora new-module Inventory --backend-only
+
+# Preview what would be created
+nexora new-module Inventory --dry-run
 ```
 
-**What it generates:**
+### What gets created
 
-| Layer | Files |
-|---|---|
-| `{Module}.Domain` | Entity, IRepository, `.csproj` |
-| `{Module}.Application` | Commands, Queries, DTOs, Mapping, DI, `.csproj` |
-| `{Module}.Infrastructure` | DbContext, Repository, Config, DI, `.csproj` |
-| API Host | Controller |
-| Frontend | Entity, Repository, Service, ViewModel, View, DI, Page |
+**Backend (25 files):**
+```
+NEXORA-Backend/src/Modules/Inventory/
+├── Inventory.Domain/
+│   ├── Entities/Inventory.cs
+│   ├── Interfaces/IInventoryRepository.cs
+│   └── Inventory.Domain.csproj
+├── Inventory.Application/
+│   ├── Commands/
+│   │   ├── InventoryCommands.cs
+│   │   ├── CreateInventoryCommandHandler.cs
+│   │   ├── UpdateInventoryCommandHandler.cs
+│   │   └── DeleteInventoryCommandHandler.cs
+│   ├── Queries/
+│   │   ├── InventoryQueries.cs
+│   │   ├── GetInventoriesQueryHandler.cs
+│   │   └── GetInventoryByIdQueryHandler.cs
+│   ├── DTOs/
+│   │   ├── InventoryListResponse.cs
+│   │   ├── InventoryResponse.cs
+│   │   ├── CreateInventoryRequest.cs
+│   │   └── UpdateInventoryRequest.cs
+│   ├── Mapping/InventoryMappingProfile.cs
+│   ├── DependencyInjection.cs
+│   └── Inventory.Application.csproj
+└── Inventory.Infrastructure/
+    ├── Persistence/
+    │   ├── InventoryDbContext.cs
+    │   ├── Configurations/InventoryConfiguration.cs
+    │   └── Repositories/InventoryRepository.cs
+    ├── DependencyInjection.cs
+    └── Inventory.Infrastructure.csproj
+```
 
-**Auto-wiring:** `.sln`, `API.csproj`, `Program.cs`
+**Auto-wired into:**
+- `NEXORA-Backend.sln` — project references added
+- `API.csproj` — project references added  
+- `Program.cs` — module registration added
+
+**Frontend (12 files):**
+```
+NEXORA-Frontend/src/modules/inventory/
+├── di.ts
+├── index.ts
+└── src/
+    ├── domain/
+    │   ├── entities/Inventory.ts
+    │   └── interfaces/IInventoryRepository.ts
+    ├── data/
+    │   ├── models/InventoryModel.ts
+    │   ├── mappers/InventoryMapper.ts
+    │   ├── repositories/InventoryRepository.ts
+    │   └── services/InventoryService.ts
+    └── presentation/
+        ├── viewmodels/useInventoryViewModel.ts
+        └── views/InventoryListView.tsx
+
+NEXORA-Frontend/src/app/(modules)/inventory/
+└── page.tsx
+```
 
 ---
 
-### 2. `new-feature` — Add an entity to an existing module
+## 2. `nexora new-feature`
 
-Generates a complete property-driven CRUD entity (17 backend + 8 frontend files) within an existing module.
+Adds a **property-driven CRUD entity** to an **existing** module. Every generated file uses your property definitions for typed fields, form inputs, table columns, and validation.
 
-```bash
-nexora new-feature <moduleName> <entityName> --properties "<propDSL>" [options]
+```
+nexora new-feature <module> <entity> -p "<properties>" [options]
 ```
 
-| Option | Description |
+### Options
+
+| Flag | Description |
 |---|---|
-| `--properties, -p` | **Required.** Comma-separated property definitions |
-| `--backend-only` | Skip frontend generation |
-| `--frontend-only` | Skip backend generation |
-| `--dry-run` | Preview files without creating them |
+| `-p, --properties` | **Required.** Comma-separated property definitions |
+| `--backend-only` | Only generate backend files |
+| `--frontend-only` | Only generate frontend files |
+| `--dry-run` | Preview all files without writing anything |
 
-**Example:**
+### Examples
+
 ```bash
-nexora new-feature Products Invoice \
-  --properties "Title:string:required:max(200),Amount:decimal:required:min(0),DueDate:date:required,Status:enum(Draft|Sent|Paid):required:default(Draft),CustomerId:fk(Customer):required"
+# Full CRUD entity with properties
+nexora new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),DueDate:date:required,Status:enum(Draft|Sent|Paid):required:default(Draft)"
+
+# Backend only
+nexora new-feature Products Invoice -p "Title:string:required:max(200),Price:decimal" --backend-only
+
+# Preview
+nexora new-feature Products Invoice -p "Title:string:required" --dry-run
 ```
 
-**Property DSL syntax:** `Name:type[:constraint1][:constraint2]...`
+### Property DSL Reference
 
-| Type | C# Type | TS Type | Zod Type |
-|---|---|---|---|
-| `string` | `string` | `string` | `z.string()` |
-| `int` | `int` | `number` | `z.number().int()` |
-| `decimal` | `decimal` | `number` | `z.number()` |
-| `bool` | `bool` | `boolean` | `z.boolean()` |
-| `date` | `DateTime` | `string` | `z.coerce.date()` |
-| `guid` | `Guid` | `string` | `z.string().uuid()` |
-| `fk(Entity)` | `Guid` | `string` | `z.string().uuid()` |
-| `enum(A\|B\|C)` | `EntityNamePropName` enum | union type | `z.enum([...])` |
+Format: `PropertyName:type[:constraint1][:constraint2]...`
+
+#### Types
+
+| Type | C# | TypeScript | Zod | Form Input |
+|---|---|---|---|---|
+| `string` | `string` | `string` | `z.string()` | `text` |
+| `int` | `int` | `number` | `z.number().int()` | `number` |
+| `long` | `long` | `number` | `z.number()` | `number` |
+| `decimal` | `decimal` | `number` | `z.number()` | `number` |
+| `double` | `double` | `number` | `z.number()` | `number` |
+| `bool` | `bool` | `boolean` | `z.boolean()` | `switch` |
+| `date` | `DateTime` | `string` | `z.coerce.date()` | `date` |
+| `guid` | `Guid` | `string` | `z.string().uuid()` | `text` |
+| `fk(Entity)` | `Guid` | `string` | `z.string().uuid()` | `select` |
+| `enum(A\|B\|C)` | generated enum | `"A" \| "B" \| "C"` | `z.enum([...])` | `select` |
+
+#### Constraints
 
 | Constraint | Effect |
 |---|---|
-| `required` | `[Required]` + non-nullable |
+| `required` | `[Required]` attribute, non-nullable |
 | `max(N)` | `[MaxLength(N)]` |
-| `min(N)` | `[Range(N, ...)]` |
-| `default(V)` | Sets default value |
+| `min(N)` | minimum value validation |
+| `default(V)` | sets default value |
+| `?` suffix on type | nullable (e.g., `string?`) |
 
-**Auto-wiring:** DbContext (adds `DbSet<Entity>`), DI (adds repository registration), Frontend DI (adds repository)
+#### Examples
+
+```bash
+# Basic string with constraints
+"Name:string:required:max(100)"
+
+# Decimal with range
+"Price:decimal:required:min(0):max(999999)"
+
+# Boolean with default
+"IsActive:bool:default(true)"
+
+# Enum with options
+"Priority:enum(Low|Medium|High|Critical):required:default(Medium)"
+
+# Foreign key reference
+"CustomerId:fk(Customer):required"
+
+# Nullable date
+"CompletedAt:date?"
+
+# Full complex example
+"Title:string:required:max(200),Description:string?:max(2000),Price:decimal:required:min(0),Quantity:int:required:min(1),Category:enum(Electronics|Clothing|Food):required,SupplierId:fk(Supplier):required,IsAvailable:bool:default(true),ExpiryDate:date?"
+```
+
+### Auto-Wiring
+
+The `new-feature` command automatically modifies existing module files:
+
+| File | What's added |
+|---|---|
+| `DbContext.cs` | `public DbSet<Entity> Entities => Set<Entity>();` |
+| `DependencyInjection.cs` | `services.AddScoped<IEntityRepository, EntityRepository>();` |
+| Frontend `di.ts` | Repository import + container entry |
 
 ---
 
-### 3. `sync-api` — Generate frontend code from Swagger
+## 3. `nexora sync-api`
 
-Parses a Swagger/OpenAPI JSON document and generates TypeScript interfaces, Zod schemas, and typed API clients.
+Parses a Swagger/OpenAPI JSON document and generates typed frontend code.
 
-```bash
-nexora sync-api <url-or-file> -m <moduleName> [options]
+```
+nexora sync-api <url-or-file> -m <module> [options]
 ```
 
-| Option | Description |
+### Options
+
+| Flag | Description |
 |---|---|
-| `-m, --module` | **Required.** Target frontend module |
+| `-m, --module` | **Required.** Target frontend module name |
 | `--dry-run` | Preview files without creating them |
 
-**Example:**
+### Examples
+
 ```bash
-# From URL
+# From running backend
 nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m Products
 
 # From file
+nexora sync-api ./swagger.json -m Inventory
+
+# Preview
 nexora sync-api ./swagger.json -m Products --dry-run
 ```
 
-**What it generates:**
+### What gets generated
+
 ```
 src/modules/{module}/src/data/generated/
 ├── api-types.ts      # TypeScript interfaces for all schemas
 ├── api-schemas.ts    # Zod validation schemas
-└── {tag}-api.ts      # Typed API client per controller tag
+├── products-api.ts   # Typed API client (one per controller tag)
+└── orders-api.ts
 ```
 
-**Usage in code:**
+### Usage
+
 ```typescript
+// Import generated types
 import type { InvoiceResponse } from "./generated/api-types";
+
+// Import Zod schemas for validation
 import { InvoiceResponseSchema } from "./generated/api-schemas";
+
+// Use typed API client
 import { InvoicesApi } from "./generated/invoices-api";
+
+const api = new InvoicesApi(apiService);
+const invoices = await api.getInvoices({ page: 1, pageSize: 20 });
 ```
 
 ---
 
-## Configuration
+## Global Options
 
-The CLI reads `nexora.config.json` from the project root:
+These work with any command:
 
-```jsonc
+| Flag | Description |
+|---|---|
+| `--help, -h` | Show help for any command |
+| `--version, -V` | Show CLI version |
+
+```bash
+nexora --help
+nexora new-module --help
+nexora new-feature --help
+nexora sync-api --help
+```
+
+---
+
+## Configuration (`nexora.config.json`)
+
+The CLI reads this from the project root:
+
+```json
 {
   "projectName": "NEXORA",
   "backend": {
@@ -155,16 +331,46 @@ The CLI reads `nexora.config.json` from the project root:
 
 ---
 
+## Typical Workflow
+
+```bash
+# 1. Create a new module
+nexora new-module Products
+
+# 2. Build backend to verify
+cd NEXORA-Backend && dotnet build
+
+# 3. Add entities with properties
+nexora new-feature Products Invoice -p "Number:string:required:max(50),Amount:decimal:required,DueDate:date:required,Status:enum(Draft|Sent|Paid|Overdue):required:default(Draft),CustomerId:fk(Customer):required"
+
+nexora new-feature Products LineItem -p "Description:string:required:max(500),Quantity:int:required:min(1),UnitPrice:decimal:required:min(0),InvoiceId:fk(Invoice):required"
+
+# 4. Build to verify everything compiles
+cd NEXORA-Backend && dotnet build
+
+# 5. Sync API types to frontend
+nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m Products
+
+# 6. Build frontend
+cd NEXORA-Frontend && pnpm build
+```
+
+---
+
 ## Project Structure
 
 ```
 tools/nexora-cli/
-├── bin/nexora.ts              # CLI entry point
+├── bin/nexora.ts                 # CLI entry point
+├── dist/                         # Compiled JS (after npm run build)
+├── package.json                  # npm link target
+├── tsconfig.json                 # NodeNext module resolution
+├── nexora.config.json            # Project paths config
 ├── src/
-│   ├── commands/              # Command implementations
-│   │   ├── new-module.ts
-│   │   ├── new-feature.ts
-│   │   └── sync-api.ts
+│   ├── commands/
+│   │   ├── new-module.ts         # Module scaffolding
+│   │   ├── new-feature.ts        # Feature generation
+│   │   └── sync-api.ts           # Swagger sync
 │   ├── generators/
 │   │   ├── backend/
 │   │   │   ├── module-generator.ts
@@ -173,19 +379,19 @@ tools/nexora-cli/
 │   │       ├── module-generator.ts
 │   │       └── feature-generator.ts
 │   ├── parsers/
-│   │   ├── property-parser.ts
-│   │   └── swagger-parser.ts
+│   │   ├── property-parser.ts    # Name:type:constraint DSL
+│   │   └── swagger-parser.ts     # OpenAPI 3.0 parser
 │   ├── config/nexora-config.ts
 │   └── utils/
-│       ├── naming.ts
-│       ├── template-engine.ts
-│       ├── file-ops.ts
-│       └── logger.ts
+│       ├── naming.ts             # PascalCase/camelCase/kebab
+│       ├── template-engine.ts    # Handlebars + helpers
+│       ├── file-ops.ts           # File I/O + line endings
+│       └── logger.ts             # Chalk + Ora output
 └── templates/
     ├── backend/
-    │   ├── module/   (25 files)
-    │   └── feature/  (17 files)
+    │   ├── module/  (25 templates)
+    │   └── feature/ (17 templates)
     └── frontend/
-        ├── module/   (12 files)
-        └── feature/  (9 files)
+        ├── module/  (12 templates)
+        └── feature/ (9 templates)
 ```
