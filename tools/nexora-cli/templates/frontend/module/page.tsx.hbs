@@ -2,14 +2,14 @@ import { Metadata } from 'next';
 import { {{entity.name}}ListView } from '@modules/{{module.kebabName}}/src/presentation/views/{{entity.name}}ListView';
 
 export const metadata: Metadata = {
-title: '{{entity.namePlural}} | Verified',
-description: 'Manage {{entity.camelNamePlural}}',
+  title: '{{entity.namePlural}} | Verified',
+  description: 'Manage {{entity.camelNamePlural}}',
 };
 
 export default function {{entity.name}}Page() {
-return (
-<main>
+  return (
+    <main>
       <{{entity.name}}ListView />
-</main>
-);
+    </main>
+  );
 }

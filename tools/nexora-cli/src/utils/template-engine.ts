@@ -51,8 +51,9 @@ Handlebars.registerHelper("upperFirst", (str: string) => {
 /** For loop (1..n) */
 Handlebars.registerHelper("times", function (this: unknown, n: number, options: Handlebars.HelperOptions) {
       let result = "";
+      const ctx = (typeof this === "object" && this !== null ? this : {}) as Record<string, unknown>;
       for (let i = 0; i < n; i++) {
-            result += options.fn({ ...this, index: i, first: i === 0, last: i === n - 1 });
+            result += options.fn({ ...ctx, index: i, first: i === 0, last: i === n - 1 });
       }
       return result;
 });

@@ -1,28 +1,28 @@
 'use client';
 
 /**
-* use{{entity.name}}ViewModel
-*
-* Orchestrator ViewModel for the {{entity.name}} list view.
-* Composes CRUD operations using useCrudViewModel.
-*/
+ * use{{entity.name}}ViewModel
+ *
+ * Orchestrator ViewModel for the {{entity.name}} list view.
+ * Composes CRUD operations using useCrudViewModel.
+ */
 
 import { useCrudViewModel } from '@core/crud';
 import { container } from '../../../di';
 
 export function use{{entity.name}}ViewModel() {
-const repo = container.{{entity.camelName}}Repository;
+  const repo = container.{{entity.camelName}}Repository;
 
-const crud = useCrudViewModel({
-queryKey: ['{{entity.kebabNamePlural}}'],
-fetchAll: (params) => repo.getAll(params),
-fetchById: (id) => repo.getById(id),
-create: (data) => repo.create(data),
-update: (id, data) => repo.update(id, data),
-remove: (id) => repo.delete(id),
-});
+  const crud = useCrudViewModel({
+    queryKey: ['{{entity.kebabNamePlural}}'],
+    fetchAll: (params) => repo.getAll(params),
+    fetchById: (id) => repo.getById(id),
+    create: (data) => repo.create(data),
+    update: (id, data) => repo.update(id, data),
+    remove: (id) => repo.delete(id),
+  });
 
-return {
-...crud,
-};
+  return {
+    ...crud,
+  };
 }

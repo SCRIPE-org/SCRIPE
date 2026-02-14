@@ -1,35 +1,35 @@
 /**
-* {{entity.name}} Mapper
-*
-* Maps between API DTOs and domain entities.
-*/
+ * {{entity.name}} Mapper
+ *
+ * Maps between API DTOs and domain entities.
+ */
 
 import type { {{entity.name}} } from '../../domain/entities/{{entity.name}}';
 import type { {{entity.name}}Dto, Create{{entity.name}}Request } from '../models/{{entity.name}}Dto';
 
 export class {{entity.name}}Mapper {
-/**
-* Map API DTO → Domain Entity
-*/
-static toDomain(dto: {{entity.name}}Dto): {{entity.name}} {
-return {
-id: dto.id,
-{{#each properties}}
-{{camelName}}: dto.{{camelName}},
-{{/each}}
-createdAt: new Date(dto.createdAt),
-updatedAt: new Date(dto.updatedAt),
-};
-}
+  /**
+   * Map API DTO → Domain Entity
+   */
+  static toDomain(dto: {{entity.name}}Dto): {{entity.name}} {
+    return {
+      id: dto.id,
+      {{#each properties}}
+      {{camelName}}: dto.{{camelName}},
+      {{/each}}
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
+    };
+  }
 
-/**
-* Map Domain Entity → Create Request DTO
-*/
-static toCreateDto(entity: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Create{{entity.name}}Request {
-      return {
+  /**
+   * Map Domain Entity → Create Request DTO
+   */
+  static toCreateDto(entity: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Create{{entity.name}}Request {
+    return {
       {{#each properties}}
       {{camelName}}: entity.{{camelName}},
       {{/each}}
-      };
-      }
-      }
+    };
+  }
+}

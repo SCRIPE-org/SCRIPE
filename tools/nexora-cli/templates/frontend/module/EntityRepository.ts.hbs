@@ -1,54 +1,53 @@
 /**
-* {{entity.name}} Repository Implementation
-*
-* Implements I{{entity.name}}Repository using the core API service.
-*/
+ * {{entity.name}} Repository Implementation
+ *
+ * Implements I{{entity.name}}Repository using the core API service.
+ */
 
 import { apiService } from '@core/network/api-service';
 import type { I{{entity.name}}Repository } from '../../domain/interfaces/I{{entity.name}}Repository';
 import type { {{entity.name}} } from '../../domain/entities/{{entity.name}}';
-import type { {{entity.name}}Dto, Create{{entity.name}}Request, Update{{entity.name}}Request } from
-'../models/{{entity.name}}Dto';
+import type { {{entity.name}}Dto, Create{{entity.name}}Request, Update{{entity.name}}Request } from '../models/{{entity.name}}Dto';
 import { {{entity.name}}Mapper } from '../mappers/{{entity.name}}Mapper';
 
 const BASE_URL = '/api/v1/{{entity.kebabNamePlural}}';
 
 export class {{entity.name}}Repository implements I{{entity.name}}Repository {
-async getAll(params: {
-page: number;
-pageSize: number;
-search?: string;
-}): Promise<{ items: {{entity.name}}[]; totalCount: number; totalPages: number }> {
-      const response = await apiService.get<{ data: {{entity.name}}Dto[]; totalCount: number; totalPages: number; }>
-            (BASE_URL, { params });
+  async getAll(params: {
+    page: number;
+    pageSize: number;
+    search?: string;
+  }): Promise<{ items: {{entity.name}}[]; totalCount: number; totalPages: number }> {
+    const response = await apiService.get<{
+      data: {{entity.name}}Dto[];
+      totalCount: number;
+      totalPages: number;
+    }>(BASE_URL, { params });
 
-            return {
-            items: response.data.map({{entity.name}}Mapper.toDomain),
-            totalCount: response.totalCount,
-            totalPages: response.totalPages,
-            };
-            }
+    return {
+      items: response.data.map({{entity.name}}Mapper.toDomain),
+      totalCount: response.totalCount,
+      totalPages: response.totalPages,
+    };
+  }
 
-            async getById(id: string): Promise<{{entity.name}}> {
-                  const response = await apiService.get<{{entity.name}}Dto>(`${BASE_URL}/${id}`);
-                        return {{entity.name}}Mapper.toDomain(response);
-                        }
+  async getById(id: string): Promise<{{entity.name}}> {
+    const response = await apiService.get<{{entity.name}}Dto>(`${BASE_URL}/${id}`);
+    return {{entity.name}}Mapper.toDomain(response);
+  }
 
-                        async create(data: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Promise
-                              <{{entity.name}}> {
-                                    const dto = {{entity.name}}Mapper.toCreateDto(data);
-                                    const response = await apiService.post<{{entity.name}}Dto>(BASE_URL, dto);
-                                          return {{entity.name}}Mapper.toDomain(response);
-                                          }
+  async create(data: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Promise<{{entity.name}}> {
+    const dto = {{entity.name}}Mapper.toCreateDto(data);
+    const response = await apiService.post<{{entity.name}}Dto>(BASE_URL, dto);
+    return {{entity.name}}Mapper.toDomain(response);
+  }
 
-                                          async update(id: string, data: Partial<{{entity.name}}>): Promise
-                                                <{{entity.name}}> {
-                                                      const response = await apiService.put<{{entity.name}}Dto>
-                                                            (`${BASE_URL}/${id}`, data);
-                                                            return {{entity.name}}Mapper.toDomain(response);
-                                                            }
+  async update(id: string, data: Partial<{{entity.name}}>): Promise<{{entity.name}}> {
+    const response = await apiService.put<{{entity.name}}Dto>(`${BASE_URL}/${id}`, data);
+    return {{entity.name}}Mapper.toDomain(response);
+  }
 
-                                                            async delete(id: string): Promise<void> {
-                                                                  await apiService.delete(`${BASE_URL}/${id}`);
-                                                                  }
-                                                                  }
+  async delete(id: string): Promise<void> {
+    await apiService.delete(`${BASE_URL}/${id}`);
+  }
+}

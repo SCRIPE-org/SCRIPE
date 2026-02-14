@@ -88,7 +88,7 @@ export async function generateBackendModule(
             // 4a. Add to .sln
             try {
                   addModuleToSln(config.paths.backend.solutionFile, naming.name);
-                  log.modified(`Template.CQRS.sln (added ${naming.name} projects)`);
+                  log.modified(`${config.paths.backend.solutionFile.split(/[/\\]/).pop()} (added ${naming.name} projects)`);
                   result.filesModified.push(config.paths.backend.solutionFile);
             } catch (e) {
                   log.warn(`Could not modify .sln: ${(e as Error).message}`);

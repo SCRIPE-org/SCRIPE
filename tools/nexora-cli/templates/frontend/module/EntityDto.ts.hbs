@@ -1,34 +1,34 @@
 /**
-* {{entity.name}} DTO
-*
-* Data Transfer Object matching the API response shape.
-* This is what comes from the backend — before mapping to domain entity.
-*/
+ * {{entity.name}} DTO
+ *
+ * Data Transfer Object matching the API response shape.
+ * This is what comes from the backend — before mapping to domain entity.
+ */
 
 export interface {{entity.name}}Dto {
-id: string;
-{{#each properties}}
-{{camelName}}: {{tsType}};
-{{/each}}
-createdAt: string;
-updatedAt: string;
+  id: string;
+  {{#each properties}}
+  {{camelName}}: {{tsType}};
+  {{/each}}
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Create{{entity.name}}Request {
-{{#each properties}}
-{{#if isRequired}}
-{{camelName}}: {{tsType}};
-{{/if}}
-{{/each}}
-{{#each properties}}
-{{#unless isRequired}}
-{{camelName}}?: {{tsType}};
-{{/unless}}
-{{/each}}
+  {{#each properties}}
+  {{#if isRequired}}
+  {{camelName}}: {{tsType}};
+  {{/if}}
+  {{/each}}
+  {{#each properties}}
+  {{#unless isRequired}}
+  {{camelName}}?: {{tsType}};
+  {{/unless}}
+  {{/each}}
 }
 
 export interface Update{{entity.name}}Request {
-{{#each properties}}
-{{camelName}}?: {{tsType}};
-{{/each}}
+  {{#each properties}}
+  {{camelName}}?: {{tsType}};
+  {{/each}}
 }

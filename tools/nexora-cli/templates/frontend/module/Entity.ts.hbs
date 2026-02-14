@@ -1,18 +1,18 @@
 /**
-* {{entity.name}} Entity
-*
-* Domain entity defined with Zod schema for runtime validation.
-*/
+ * {{entity.name}} Entity
+ *
+ * Domain entity defined with Zod schema for runtime validation.
+ */
 
 import { z } from 'zod';
 
 export const {{entity.name}}Schema = z.object({
-id: z.string(),
-{{#each properties}}
-{{camelName}}: {{{zodType}}},
-{{/each}}
-createdAt: z.coerce.date().optional(),
-updatedAt: z.coerce.date().optional(),
+  id: z.string(),
+  {{#each properties}}
+  {{camelName}}: {{{zodType}}},
+  {{/each}}
+  createdAt: z.coerce.date().optional(),
+  updatedAt: z.coerce.date().optional(),
 });
 
 export type {{entity.name}} = z.infer<typeof {{entity.name}}Schema>;
