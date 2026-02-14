@@ -19,6 +19,7 @@ import { toPascalCase } from "../utils/naming.js";
 interface NewModuleOptions {
       backendOnly?: boolean;
       frontendOnly?: boolean;
+      noAudit?: boolean;
       dryRun?: boolean;
 }
 
@@ -43,7 +44,8 @@ export async function newModuleCommand(
       // ─── Backend ───────────────────────────────────────────────
       if (!options.frontendOnly) {
             try {
-                  const result = await generateBackendModule(moduleName, config, options.dryRun);
+                  const auditable = !options.noAudit;
+                  const result = await generateBackendModule(moduleName, config, options.dryRun, { auditable });
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
             } catch (error) {

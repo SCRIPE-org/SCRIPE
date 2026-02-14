@@ -9,8 +9,12 @@ export interface BackendModuleResult {
     filesCreated: string[];
     filesModified: string[];
 }
+export interface BackendModuleOptions {
+    /** Whether the module should include audit logging support (default: true) */
+    auditable?: boolean;
+}
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
  */
-export declare function generateBackendModule(moduleName: string, config: ResolvedConfig, dryRun?: boolean): Promise<BackendModuleResult>;
+export declare function generateBackendModule(moduleName: string, config: ResolvedConfig, dryRun?: boolean, moduleOptions?: BackendModuleOptions): Promise<BackendModuleResult>;
 //# sourceMappingURL=module-generator.d.ts.map

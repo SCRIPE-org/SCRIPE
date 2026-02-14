@@ -27,11 +27,13 @@ program
     .argument("<name>", "Module name in PascalCase (e.g., Products, Inventory)")
     .option("--backend-only", "Generate only backend module")
     .option("--frontend-only", "Generate only frontend module")
+    .option("--no-audit", "Skip audit logging integration (default: auditable)")
     .option("--dry-run", "Preview files without creating them")
     .action(async (name, opts) => {
     await newModuleCommand(name, {
         backendOnly: opts.backendOnly,
         frontendOnly: opts.frontendOnly,
+        noAudit: opts.audit === false,
         dryRun: opts.dryRun,
     });
 });

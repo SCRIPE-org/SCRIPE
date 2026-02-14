@@ -1,3 +1,7 @@
+{{#if auditable}}
+using Core.Application.Abstractions;
+using Core.Infrastructure.Services;
+{{/if}}
 using Core.Domain.Abstractions;
 using Core.Infrastructure;
 using Core.Infrastructure.Architecture;
@@ -35,23 +39,32 @@ services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.na
     services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
         sp.GetRequiredService<{{module.name}}DbContext>()));
 
-            // Register repositories
-            services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
+            {{#if auditable}}
+            // Register audit support — audit logs stored in this module's database
+            services.AddScoped<IAuditDbContext>(sp =>
+                sp.GetRequiredService<{{module.name}}DbContext>());
+                    services.AddScoped<IAuditLogRepository,
+                        Core.Infrastructure.Persistence.Repositories.AuditLogRepository>();
 
-                // Register module in the Module Registry
-                services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+                        {{/if}}
+                        // Register repositories
+                        services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
 
-                    return services;
-                    }
-                    }
+                            // Register module in the Module Registry
+                            services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
 
-                    /// <summary>
-                        /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
-                        /// </summary>
-                    internal class {{module.name}}ModuleRegistration : IModuleRegistration
-                    {
-                    public void Register(ModuleRegistry registry)
-                    {
-                    registry.Register("{{module.name}}", "/api/v1/{{module.camelNamePlural}}", "1.0");
-                    }
-                    }
+                                return services;
+                                }
+                                }
+
+                                /// <summary>
+                                    /// {{module.name}} module registration (auto-registers in ModuleRegistry at
+                                    startup)
+                                    /// </summary>
+                                internal class {{module.name}}ModuleRegistration : IModuleRegistration
+                                {
+                                public void Register(ModuleRegistry registry)
+                                {
+                                registry.Register("{{module.name}}", "/api/v1/{{module.camelNamePlural}}", "1.0");
+                                }
+                                }

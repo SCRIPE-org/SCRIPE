@@ -19,17 +19,24 @@ export interface BackendModuleResult {
       filesModified: string[];
 }
 
+export interface BackendModuleOptions {
+      /** Whether the module should include audit logging support (default: true) */
+      auditable?: boolean;
+}
+
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
  */
 export async function generateBackendModule(
       moduleName: string,
       config: ResolvedConfig,
-      dryRun = false
+      dryRun = false,
+      moduleOptions: BackendModuleOptions = {}
 ): Promise<BackendModuleResult> {
       const naming = createNamingContext(moduleName);
       const moduleDir = join(config.paths.backend.modulesDir, naming.name);
       const templatesDir = config.paths.cli.templatesDir;
+      const auditable = moduleOptions.auditable !== false; // default true
 
       const result: BackendModuleResult = {
             filesCreated: [],
@@ -39,6 +46,7 @@ export async function generateBackendModule(
       const templateContext = {
             module: naming,
             targetFramework: config.defaults.targetFramework,
+            auditable,
       };
 
       log.header(`Backend Module: ${naming.name}`);

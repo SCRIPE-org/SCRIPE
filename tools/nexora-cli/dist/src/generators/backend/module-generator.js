@@ -14,10 +14,11 @@ import { log } from "../../utils/logger.js";
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
  */
-export async function generateBackendModule(moduleName, config, dryRun = false) {
+export async function generateBackendModule(moduleName, config, dryRun = false, moduleOptions = {}) {
     const naming = createNamingContext(moduleName);
     const moduleDir = join(config.paths.backend.modulesDir, naming.name);
     const templatesDir = config.paths.cli.templatesDir;
+    const auditable = moduleOptions.auditable !== false; // default true
     const result = {
         filesCreated: [],
         filesModified: [],
@@ -25,6 +26,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false) 
     const templateContext = {
         module: naming,
         targetFramework: config.defaults.targetFramework,
+        auditable,
     };
     log.header(`Backend Module: ${naming.name}`);
     // ─── 1. Create Domain Project ───────────────────────────────

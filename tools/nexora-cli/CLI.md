@@ -57,20 +57,37 @@ nexora new-module <name> [options]
 |---|---|
 | `--backend-only` | Only generate backend (Domain + Application + Infrastructure) |
 | `--frontend-only` | Only generate frontend module |
+| `--no-audit` | Skip audit logging integration (default: auditable) |
 | `--dry-run` | Preview all files without writing anything |
 
 ### Examples
 
 ```bash
-# Full module (backend + frontend)
+# Full module (backend + frontend) — auditable by default
 nexora new-module Inventory
 
 # Backend only
 nexora new-module Inventory --backend-only
 
+# Non-auditable module (no AuditLogs table)
+nexora new-module Inventory --no-audit
+
 # Preview what would be created
 nexora new-module Inventory --dry-run
 ```
+
+### Audit Integration (Default)
+
+By default, generated modules include **full audit logging support**:
+
+- **DbContext** implements `IAuditDbContext` with `DbSet<AuditLog>`
+- **DI** registers `IAuditDbContext` → module's DbContext
+- **DI** registers `IAuditLogRepository` for querying audit logs
+- **Migrations** will auto-create an `AuditLogs` table in the module's database
+
+This means every entity change (Create/Update/Delete) is automatically logged via the `AuditableEntityInterceptor`.
+
+Use `--no-audit` to skip this integration for lightweight modules that don't need audit trails.
 
 ### What gets created
 
