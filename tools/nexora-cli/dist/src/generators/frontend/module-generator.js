@@ -4,6 +4,7 @@
  * Creates the frontend module structure with domain, data, and presentation layers.
  */
 import { join } from "path";
+import { existsSync, writeFileSync, readFileSync } from "fs";
 import { createFile, ensureDir, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext } from "../../utils/naming.js";
@@ -48,6 +49,23 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
     // ─── Route Connector ────────────────────────────────────────
     const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);
     createFrontendFile(routeDir, "page.tsx", "frontend/module/page.tsx.hbs", context, templatesDir, result, dryRun);
+    // ─── Auto-wire Permissions ───────────────────────────────────
+    if (!dryRun) {
+        try {
+            const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");
+            if (existsSync(permissionsPath)) {
+                wirePermissionsTs(permissionsPath, entityNaming);
+                log.modified("permissions.ts (added module permissions)");
+                result.filesModified.push(permissionsPath);
+            }
+            else {
+                log.warn("permissions.ts not found — skipping permission wiring");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify permissions.ts: ${e.message}`);
+        }
+    }
     return result;
 }
 function createFrontendFile(dir, fileName, templatePath, context, templatesDir, result, dryRun) {
@@ -76,5 +94,48 @@ function ensureDirLogged(dir, dryRun) {
     else {
         ensureDir(dir);
     }
+}
+/**
+ * Append module permission constants and route mapping to permissions.ts.
+ * Adds entries to SYSTEM_PERMISSIONS and PAGE_PERMISSIONS.
+ */
+function wirePermissionsTs(permissionsPath, naming) {
+    let content = readFileSync(permissionsPath, "utf-8");
+    const resource = naming.kebabNamePlural; // e.g. "inventories"
+    const upper = naming.upperSnakeName; // e.g. "INVENTORY"
+    const upperPlural = naming.snakeNamePlural.toUpperCase(); // e.g. "INVENTORIES"
+    // Check if already wired
+    if (content.includes(`${upperPlural}_VIEW`)) {
+        return; // Already exists
+    }
+    // 1. Add permission constants to SYSTEM_PERMISSIONS
+    const permBlock = [
+        ``,
+        `  // ${naming.name} Management`,
+        `  ${upperPlural}_VIEW: "${resource}.view",`,
+        `  ${upperPlural}_CREATE: "${resource}.create",`,
+        `  ${upperPlural}_UPDATE: "${resource}.update",`,
+        `  ${upperPlural}_DELETE: "${resource}.delete",`,
+    ].join("\n");
+    // Insert before the closing "} as const;" of SYSTEM_PERMISSIONS
+    const closingPattern = "} as const;";
+    const closingIdx = content.indexOf(closingPattern);
+    if (closingIdx === -1)
+        return;
+    content = content.slice(0, closingIdx) + permBlock + "\n" + content.slice(closingIdx);
+    // 2. Add route to PAGE_PERMISSIONS
+    const routeLine = `  "/${naming.kebabName}": [SYSTEM_PERMISSIONS.${upperPlural}_VIEW],`;
+    const pagePermEnd = content.lastIndexOf("};");
+    if (pagePermEnd === -1)
+        return;
+    // Find the last newline before the closing "};" of PAGE_PERMISSIONS
+    const lastNewline = content.lastIndexOf("\n", pagePermEnd);
+    if (lastNewline === -1)
+        return;
+    content =
+        content.slice(0, lastNewline) +
+            `\n\n  // ${naming.name} Module\n${routeLine}` +
+            content.slice(lastNewline);
+    writeFileSync(permissionsPath, content, "utf-8");
 }
 //# sourceMappingURL=module-generator.js.map
