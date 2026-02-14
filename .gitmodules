@@ -1,0 +1,8 @@
+[submodule "NEXORA-Backend"]
+	path = NEXORA-Backend
+	url = https://github.com/seifmoustafa/NEXORA-Backend.git
+	branch = development
+[submodule "NEXORA-Frontend"]
+	path = NEXORA-Frontend
+	url = https://github.com/seifmoustafa/NEXORA-Frontend.git
+	branch = development

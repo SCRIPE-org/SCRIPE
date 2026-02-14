@@ -1,0 +1,20 @@
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Temp/artifacts
+*.resolved
+_nexora_tools_temp/
+
+# Environment files  
+.env
+.env.local
+.env.*.local
