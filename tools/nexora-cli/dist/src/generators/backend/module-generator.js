@@ -169,8 +169,7 @@ function wireApiCsproj(apiCsprojPath, moduleName) {
 /**
  * Add module registration to Program.cs:
  * 1. Add "using {Module}.Infrastructure;" import
- * 2. Add "builder.Services.Add{Module}Module(builder.Configuration);" registration
- * 3. Add "typeof({Module}.Application.DependencyInjection)" to AddCoreApplication call
+ * 2. Add a conditional block with mediatR assembly + module services registration
  */
 function wireProgramCs(programCsPath, moduleName) {
     let content = readFile(programCsPath);
@@ -187,34 +186,29 @@ function wireProgramCs(programCsPath, moduleName) {
                     content.slice(endOfLine + 2);
         }
     }
-    // 2. Add module registration after existing module registrations
+    // 2. Add module registration as its own conditional block
     const moduleReg = `builder.Services.Add${moduleName}Module(builder.Configuration);`;
     if (!content.includes(moduleReg)) {
-        // Find the Identity module registration to insert after it
-        const identityReg = "builder.Services.AddIdentityModule(builder.Configuration);";
-        const identityIdx = content.indexOf(identityReg);
-        if (identityIdx !== -1) {
-            const insertAt = identityIdx + identityReg.length;
-            content =
-                content.slice(0, insertAt) +
-                    `\r\n\r\n// Register ${moduleName} Module\r\n${moduleReg}` +
-                    content.slice(insertAt);
-        }
-    }
-    // 3. Add assembly to AddCoreApplication call
-    const coreAppCall = "builder.Services.AddCoreApplication(";
-    const assemblyRef = `typeof(${moduleName}.Application.DependencyInjection)`;
-    if (!content.includes(assemblyRef)) {
-        const coreAppIdx = content.indexOf(coreAppCall);
+        // Find the closing "}" of the last module registration block before AddCoreApplication
+        const coreAppLine = "builder.Services.AddCoreApplication(";
+        const coreAppIdx = content.indexOf(coreAppLine);
         if (coreAppIdx !== -1) {
-            // Find the closing ");
-            const closingParen = content.indexOf(");", coreAppIdx);
-            if (closingParen !== -1) {
-                // Insert before the closing paren
+            // Find the line with "// Register Core Application" comment above it
+            const commentLine = "// Register Core Application";
+            const commentIdx = content.lastIndexOf(commentLine, coreAppIdx);
+            if (commentIdx !== -1) {
+                // Find the start of this comment line (go back to newline)
+                const lineStart = content.lastIndexOf("\r\n", commentIdx);
+                const insertPoint = lineStart !== -1 ? lineStart : commentIdx;
+                const newBlock = `\r\nif (isMonolith || moduleName.Equals("${moduleName}", StringComparison.OrdinalIgnoreCase))\r\n` +
+                    `{\r\n` +
+                    `    mediatRAssemblies.Add(typeof(${moduleName}.Application.DependencyInjection));\r\n` +
+                    `    ${moduleReg}\r\n` +
+                    `}\r\n`;
                 content =
-                    content.slice(0, closingParen) +
-                        `, ${assemblyRef}` +
-                        content.slice(closingParen);
+                    content.slice(0, insertPoint) +
+                        newBlock +
+                        content.slice(insertPoint);
             }
         }
     }
