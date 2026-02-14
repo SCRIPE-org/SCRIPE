@@ -1,6 +1,7 @@
-using Asp.Versioning;
+﻿using Asp.Versioning;
 using Core.Application.Common;
 using Core.Application.Authorization;
+using Core.Infrastructure.Architecture;
 using {{module.name}}.Application.Commands;
 using {{module.name}}.Application.DTOs;
 using {{module.name}}.Application.Queries;
@@ -15,6 +16,7 @@ namespace API.Controllers;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
+[BelongsToModule("{{module.name}}")]
 [AdminOnly]
 public class {{module.namePlural}}Controller : ControllerBase
 {
@@ -34,8 +36,7 @@ _mediator = mediator;
       public async Task<IActionResult> Get{{module.namePlural}}(
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
-            [FromQuery] string? search = null
-            )
+            [FromQuery] string? search = null)
             {
             var query = new Get{{module.namePlural}}Query(page, pageSize, search);
             var result = await _mediator.Send(query);
@@ -57,7 +58,9 @@ _mediator = mediator;
                   var query = new Get{{module.name}}ByIdQuery(id);
                   var result = await _mediator.Send(query);
 
-                  return result.IsSuccess ? Ok(result.Value) : NotFound(new { error = result.Error.Message });
+                  return result.IsSuccess
+                  ? Ok(result.Value)
+                  : NotFound(new { error = result.Error.Message });
                   }
 
                   /// <summary>
@@ -97,8 +100,9 @@ _mediator = mediator;
                         [PermissionRequired("{{module.kebabNamePlural}}.update")]
                         [ProducesResponseType(StatusCodes.Status204NoContent)]
                         [ProducesResponseType(StatusCodes.Status404NotFound)]
-                        public async Task<IActionResult> Update{{module.name}}(string id, [FromBody]
-                              Update{{module.name}}Request request)
+                        public async Task<IActionResult> Update{{module.name}}(
+                              string id,
+                              [FromBody] Update{{module.name}}Request request)
                               {
                               var command = new Update{{module.name}}Command(
                               id,
@@ -134,7 +138,8 @@ _mediator = mediator;
                                     var command = new Delete{{module.name}}Command(id);
                                     var result = await _mediator.Send(command);
 
-                                    return result.IsSuccess ? NoContent() : NotFound(new { error = result.Error.Message
-                                    });
+                                    return result.IsSuccess
+                                    ? NoContent()
+                                    : NotFound(new { error = result.Error.Message });
                                     }
                                     }
