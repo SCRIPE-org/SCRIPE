@@ -603,7 +603,7 @@ Resilience/
 
 ---
 
-## Phase 4: Mono ↔ Micro Toggle
+## Phase 4: Mono ↔ Micro Toggle ✅ DONE
 
 > **Effort**: ~5 days | **Priority**: 🔴 Critical
 
@@ -625,14 +625,23 @@ Resilience/
 | Deployment | Single Docker container | Docker Compose / Kubernetes manifests per module |
 | Migrations | Single migration project | Per-module migration with schema ownership |
 
-**What gets built:**
-- Module host project scaffolding (each module can run independently)
-- YARP gateway configuration (routing, load balancing, rate limiting, auth passthrough)
-- Service discovery (Config-based initially, Consul/Kubernetes-native later)
-- Shared JWT validation across independent services
-- Per-module connection string support in `BaseDbContext`
-- Docker Compose template for multi-service deployment
-- Health check aggregation across services
+**What was built:**
+
+| Component | File(s) | Status |
+|-----------|---------|--------|
+| Config toggle | `appsettings.json` → `"Architecture": { "Mode": "Monolith" }` | ✅ |
+| Architecture options | `Core.Infrastructure/Architecture/ArchitectureOptions.cs` (enum + config) | ✅ |
+| YARP Gateway | `Host/API/Extensions/GatewayConfiguration.cs` (reverse proxy, no-op in monolith) | ✅ |
+| Service Discovery | `Architecture/ConfigServiceDiscovery.cs` + `ServiceDiscoveryOptions.cs` | ✅ |
+| Module Controller Filter | `ModuleControllerFeatureProvider.cs` (MODULE_NAME env var filtering) | ✅ |
+| Module Registration | `Architecture/IModuleRegistration.cs` + `ModuleRegistry.cs` | ✅ |
+| Module Attribute | `Architecture/BelongsToModuleAttribute.cs` (tags controllers to modules) | ✅ |
+| Health Checks | `Architecture/ModuleHealthCheck.cs` (DbContext in mono, HTTP in micro) | ✅ |
+| Shared JWT | Same signing key across services via shared `JwtSettings` config | ✅ |
+| Docker (monolith) | `docker-compose.monolith.yml` — single container | ✅ |
+| Docker (microservice) | `docker-compose.yml` — Gateway + Identity + per-module containers with `MODULE_NAME` | ✅ |
+| Dockerfile | Multi-stage `Dockerfile` | ✅ |
+| Program.cs | Conditional module loading via `MODULE_NAME` env var | ✅ |
 
 ---
 
@@ -1109,7 +1118,7 @@ graph TD
 | 1. CLI | 5 | ✅ Done | — |
 | 2. Localization Engine | 5 | ✅ Done | Phase 1 |
 | 3. Distributed Systems | 8 | ✅ Done | Phase 2 |
-| 4. Mono↔Micro Toggle | 5 | ⏳ Next | Phase 3 |
+| 4. Mono↔Micro Toggle | 5 | ✅ Done | Phase 3 |
 | 5. Notification Center | 7 | ⏳ | Phases 2, 3 |
 | 6. Docs Overhaul | 8 | ⏳ | Phases 1-5, 8-10 |
 | 7. Testing | 4 | ⏳ | Phases 1, 2 |
@@ -1117,7 +1126,7 @@ graph TD
 | 9. Observability | 2 | ⏳ | Independent |
 | 10. Advanced Infra | 5 | ⏳ | Independent |
 | 11. Performance | 3 | ⏳ | Independent |
-| **TOTAL** | **~53 days** | **19 done / 34 remaining** | |
+| **TOTAL** | **~53 days** | **24 done / 29 remaining** | |
 
 ---
 
