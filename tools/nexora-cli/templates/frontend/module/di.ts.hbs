@@ -1,0 +1,19 @@
+/**
+* Module Dependency Injection Container
+*
+* This file is the factory for all module dependencies.
+* Repositories are registered here and consumed by ViewModels.
+*/
+
+import type { I{{entity.name}}Repository } from './src/domain/interfaces/I{{entity.name}}Repository';
+import { {{entity.name}}Repository } from './src/data/repositories/{{entity.name}}Repository';
+
+export interface {{module.name}}Container {
+{{entity.camelName}}Repository: I{{entity.name}}Repository;
+}
+
+export const create{{module.name}}Container = (): {{module.name}}Container => ({
+{{entity.camelName}}Repository: new {{entity.name}}Repository(),
+});
+
+export const container = create{{module.name}}Container();

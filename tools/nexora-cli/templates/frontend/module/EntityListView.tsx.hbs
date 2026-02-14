@@ -1,0 +1,21 @@
+'use client';
+
+/**
+* {{entity.name}} List View
+*
+* Pure UI component — all logic lives in the ViewModel.
+*/
+
+import { GenericCrudView } from '@core/crud';
+import { use{{entity.name}}ViewModel } from '../viewmodels/use{{entity.name}}ViewModel';
+
+export function {{entity.name}}ListView() {
+const vm = use{{entity.name}}ViewModel();
+
+return (
+<div className="space-y-6">
+      <GenericCrudView {...vm} title="{{entity.namePlural}}" columns={[ // TODO: Define columns using column helpers //
+            column.index('No'), // column.text('name', 'Name' ), // column.date('createdAt', 'Created' ), ]} />
+</div>
+);
+}

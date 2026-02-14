@@ -1,0 +1,15 @@
+/**
+* {{module.name}} Module — Public API
+*
+* Export all public interfaces, entities, and views from this module.
+*/
+
+// Domain
+export type { {{entity.name}} } from './src/domain/entities/{{entity.name}}';
+export type { I{{entity.name}}Repository } from './src/domain/interfaces/I{{entity.name}}Repository';
+
+// Presentation
+export { {{entity.name}}ListView } from './src/presentation/views/{{entity.name}}ListView';
+
+// DI
+export { container } from './di';

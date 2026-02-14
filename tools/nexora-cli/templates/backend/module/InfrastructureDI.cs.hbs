@@ -1,0 +1,42 @@
+using Core.Domain.Abstractions;
+using Core.Infrastructure;
+using Core.Infrastructure.Database;
+using Core.Infrastructure.Persistence;
+using {{module.name}}.Application;
+using {{module.name}}.Infrastructure.Persistence;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace {{module.name}}.Infrastructure;
+
+/// <summary>
+      /// {{module.name}} module dependency injection registration
+      /// </summary>
+public static class DependencyInjection
+{
+/// <summary>
+      /// Add {{module.name}} module services
+      /// </summary>
+public static IServiceCollection Add{{module.name}}Module(
+this IServiceCollection services,
+IConfiguration configuration
+)
+{
+// Register Application services (resolvers, AutoMapper profiles)
+services.Add{{module.name}}Application();
+
+// Register DbContext using flexible database configuration
+services.AddDatabase<{{module.name}}DbContext>(configuration);
+
+      // Register UnitOfWork for {{module.name}} context
+      services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
+            sp.GetRequiredService<{{module.name}}DbContext>()
+                  ));
+
+                  // Register repositories
+                  // TODO: Add repository registrations as entities are created
+                  // services.AddScoped<I{Entity}Repository, {Entity}Repository>();
+
+                        return services;
+                        }
+                        }

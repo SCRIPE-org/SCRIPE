@@ -18,3 +18,4 @@ _nexora_tools_temp/
 .env
 .env.local
 .env.*.local
+node_modules/

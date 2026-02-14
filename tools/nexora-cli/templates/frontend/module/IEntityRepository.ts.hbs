@@ -1,0 +1,23 @@
+/**
+* {{entity.name}} Repository Interface
+*
+* Defines the contract for {{entity.name}} data access.
+*/
+
+import type { {{entity.name}} } from '../entities/{{entity.name}}';
+
+export interface I{{entity.name}}Repository {
+getAll(params: {
+page: number;
+pageSize: number;
+search?: string;
+}): Promise<{ items: {{entity.name}}[]; totalCount: number; totalPages: number; }>;
+
+      getById(id: string): Promise<{{entity.name}}>;
+
+            create(data: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Promise<{{entity.name}}>;
+
+                        update(id: string, data: Partial<{{entity.name}}>): Promise<{{entity.name}}>;
+
+                                    delete(id: string): Promise<void>;
+                                          }
