@@ -60,6 +60,6 @@ const config: CrudConfig<{{entity.name}}> = {
   getItemDisplayName: (item: {{entity.name}}) => item.name,
   };
 
-  return
-  <GenericCrudView viewModel={vm} config={config} />;
+  return (
+  <GenericCrudView viewModel={vm} config={config} />);
   }
