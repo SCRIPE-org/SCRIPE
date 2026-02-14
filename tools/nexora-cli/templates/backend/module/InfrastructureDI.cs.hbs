@@ -1,4 +1,4 @@
-{{#if auditable}}
+﻿{{#if auditable}}
 using Core.Application.Abstractions;
 using Core.Infrastructure.Services;
 {{/if}}
@@ -17,54 +17,53 @@ using Microsoft.Extensions.DependencyInjection;
 namespace {{module.name}}.Infrastructure;
 
 /// <summary>
-    /// {{module.name}} module dependency injection registration
-    /// </summary>
+/// {{module.name}} module dependency injection registration
+/// </summary>
 public static class DependencyInjection
 {
-/// <summary>
+    /// <summary>
     /// Add {{module.name}} module services
     /// </summary>
-public static IServiceCollection Add{{module.name}}Module(
-this IServiceCollection services,
-IConfiguration configuration)
+    public static IServiceCollection Add{{module.name}}Module(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Register Application services (resolvers, AutoMapper profiles)
+        services.Add{{module.name}}Application();
+
+        // Register DbContext with module-aware database configuration
+        // Reads from Database:Modules:{{module.name}} if configured, else falls back to shared
+        services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.name}}");
+
+        // Register UnitOfWork for {{module.name}} context
+        services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
+            sp.GetRequiredService<{{module.name}}DbContext>()));
+
+{{#if auditable}}
+        // Register audit support - audit logs stored in this module's database
+        services.AddScoped<IAuditDbContext>(sp =>
+            sp.GetRequiredService<{{module.name}}DbContext>());
+        services.AddScoped<IAuditLogRepository,
+            Core.Infrastructure.Persistence.Repositories.AuditLogRepository>();
+
+{{/if}}
+        // Register repositories
+        services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
+
+        // Register module in the Module Registry
+        services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+
+        return services;
+    }
+}
+
+/// <summary>
+/// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
+/// </summary>
+internal class {{module.name}}ModuleRegistration : IModuleRegistration
 {
-// Register Application services (resolvers, AutoMapper profiles)
-services.Add{{module.name}}Application();
-
-// Register DbContext with module-aware database configuration
-// Reads from Database:Modules:{{module.name}} if configured, else falls back to shared
-services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.name}}");
-
-    // Register UnitOfWork for {{module.name}} context
-    services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
-        sp.GetRequiredService<{{module.name}}DbContext>()));
-
-            {{#if auditable}}
-            // Register audit support — audit logs stored in this module's database
-            services.AddScoped<IAuditDbContext>(sp =>
-                sp.GetRequiredService<{{module.name}}DbContext>());
-                    services.AddScoped<IAuditLogRepository,
-                        Core.Infrastructure.Persistence.Repositories.AuditLogRepository>();
-
-                        {{/if}}
-                        // Register repositories
-                        services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
-
-                            // Register module in the Module Registry
-                            services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
-
-                                return services;
-                                }
-                                }
-
-                                /// <summary>
-                                    /// {{module.name}} module registration (auto-registers in ModuleRegistry at
-                                    startup)
-                                    /// </summary>
-                                internal class {{module.name}}ModuleRegistration : IModuleRegistration
-                                {
-                                public void Register(ModuleRegistry registry)
-                                {
-                                registry.Register("{{module.name}}", "/api/v1/{{module.camelNamePlural}}", "1.0");
-                                }
-                                }
+    public void Register(ModuleRegistry registry)
+    {
+        registry.Register("{{module.name}}", "/api/v1/{{module.camelNamePlural}}", "1.0");
+    }
+}
