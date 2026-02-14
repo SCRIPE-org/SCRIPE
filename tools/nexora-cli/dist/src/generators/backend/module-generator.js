@@ -5,7 +5,7 @@
  * into the solution file, Program.cs, and API.csproj.
  */
 import { join } from "path";
-import { writeFileSync } from "fs";
+import { existsSync, writeFileSync } from "fs";
 import { createFile, ensureDir, readFile, insertBefore, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext } from "../../utils/naming.js";
@@ -104,6 +104,21 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         }
         catch (e) {
             log.warn(`Could not modify Program.cs: ${e.message}`);
+        }
+        // 4d. Seed permissions in Identity's DatabaseSeeder.cs
+        try {
+            const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+            if (existsSync(seederPath)) {
+                wirePermissionSeeder(seederPath, naming);
+                log.modified("DatabaseSeeder.cs (added module permissions)");
+                result.filesModified.push(seederPath);
+            }
+            else {
+                log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
         }
     }
     return result;
@@ -213,5 +228,97 @@ function wireProgramCs(programCsPath, moduleName) {
         }
     }
     writeFileSync(programCsPath, content, "utf-8");
+}
+/**
+ * Append CRUD permissions for the new module to Identity's DatabaseSeeder.cs.
+ * Inserts CreatePermission() calls before the closing "};"
+ * of the permissions list, matching the existing seeder pattern.
+ */
+function wirePermissionSeeder(seederPath, naming) {
+    let content = readFile(seederPath);
+    // Check if permissions for this module already exist
+    const resourceKey = naming.kebabNamePlural;
+    if (content.includes(`"${resourceKey}"`)) {
+        return; // Already seeded
+    }
+    // Build the 4 CRUD permission entries
+    const category = `${naming.name} Management`;
+    const permissions = [
+        {
+            action: "view",
+            descEn: `View the list of ${naming.camelNamePlural} and their basic information.`,
+            descAr: `عرض قائمة ${naming.namePlural} ومعلوماتهم الأساسية.`,
+            nameEn: `View ${naming.namePlural}`,
+            nameAr: `عرض ${naming.namePlural}`,
+        },
+        {
+            action: "create",
+            descEn: `Create new ${naming.camelName} records.`,
+            descAr: `إنشاء سجلات ${naming.name} جديدة.`,
+            nameEn: `Create ${naming.name}`,
+            nameAr: `إنشاء ${naming.name}`,
+        },
+        {
+            action: "update",
+            descEn: `Modify existing ${naming.camelName} details.`,
+            descAr: `تعديل تفاصيل ${naming.name} الحالي.`,
+            nameEn: `Update ${naming.name}`,
+            nameAr: `تعديل ${naming.name}`,
+        },
+        {
+            action: "delete",
+            descEn: `Delete a ${naming.camelName} record (soft delete).`,
+            descAr: `حذف سجل ${naming.name} (حذف مؤقت).`,
+            nameEn: `Delete ${naming.name}`,
+            nameAr: `حذف ${naming.name}`,
+        },
+    ];
+    // Build the C# code block
+    const lines = permissions.map(p => `                CreatePermission(\r\n` +
+        `                    "${resourceKey}",\r\n` +
+        `                    "${p.action}",\r\n` +
+        `                    "${p.descEn}",\r\n` +
+        `                    "${p.descAr}",\r\n` +
+        `                    "${category}",\r\n` +
+        `                    "${p.nameEn}",\r\n` +
+        `                    "${p.nameAr}"\r\n` +
+        `                )`).join(",\r\n");
+    const block = `\r\n                // === ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ===\r\n${lines},`;
+    // Find the closing "};" of the permissions list
+    // Look for the pattern: "            };" that ends the "var permissions = new List<Permission>" block
+    const permListEnd = content.indexOf("var permissions = new List<Permission>");
+    if (permListEnd === -1)
+        return;
+    // Find the "};" that closes this list (search forward from the list start)
+    let braceDepth = 0;
+    let listClosingIdx = -1;
+    let foundStart = false;
+    for (let i = permListEnd; i < content.length; i++) {
+        if (content[i] === "{" && !foundStart) {
+            foundStart = true;
+            braceDepth = 1;
+            continue;
+        }
+        if (foundStart) {
+            if (content[i] === "{")
+                braceDepth++;
+            if (content[i] === "}") {
+                braceDepth--;
+                if (braceDepth === 0) {
+                    // This is the closing "}" — but we need to find the ";" after it
+                    listClosingIdx = i;
+                    break;
+                }
+            }
+        }
+    }
+    if (listClosingIdx === -1)
+        return;
+    // Find the last newline before the closing "};" to insert before it
+    const lastNewline = content.lastIndexOf("\r\n", listClosingIdx);
+    if (lastNewline === -1)
+        return;
+    content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
+    writeFileSync(seederPath, content, "utf-8");
 }
 //# sourceMappingURL=module-generator.js.map
