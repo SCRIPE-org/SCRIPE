@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend Feature Generator
  *
  * Generates a complete CRUD entity within an EXISTING backend module.
@@ -9,12 +9,12 @@
 
 import { join } from "path";
 import { existsSync, writeFileSync } from "fs";
-import { createFile, readFile, normalizeEndings } from "../../utils/file-ops";
-import { renderTemplate } from "../../utils/template-engine";
-import { createNamingContext, type NamingContext } from "../../utils/naming";
-import { log } from "../../utils/logger";
-import type { ResolvedConfig } from "../../config/nexora-config";
-import type { ParsedProperty } from "../../parsers/property-parser";
+import { createFile, readFile, normalizeEndings } from "../../utils/file-ops.js";
+import { renderTemplate } from "../../utils/template-engine.js";
+import { createNamingContext, type NamingContext } from "../../utils/naming.js";
+import { log } from "../../utils/logger.js";
+import type { ResolvedConfig } from "../../config/nexora-config.js";
+import type { ParsedProperty } from "../../parsers/property-parser.js";
 
 export interface BackendFeatureResult {
       filesCreated: string[];

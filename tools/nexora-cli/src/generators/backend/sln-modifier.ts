@@ -1,11 +1,11 @@
-/**
+﻿/**
  * SLN File Modifier
  *
  * Programmatically adds new projects and solution folders to the
  * Visual Studio .sln file, matching the existing GUID and nesting patterns.
  */
 
-import { readFile } from "../../utils/file-ops";
+import { readFile } from "../../utils/file-ops.js";
 import { writeFileSync } from "fs";
 import {
       solutionFolderGuid,
@@ -13,7 +13,7 @@ import {
       applicationProjectGuid,
       infrastructureProjectGuid,
       SLN_GUIDS,
-} from "../../utils/guid";
+} from "../../utils/guid.js";
 
 export interface SlnProject {
       name: string;

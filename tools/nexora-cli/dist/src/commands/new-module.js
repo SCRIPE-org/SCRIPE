@@ -9,11 +9,11 @@
  *   nexora new-module Products --frontend-only
  *   nexora new-module Products --dry-run
  */
-import { loadConfig } from "../config/nexora-config";
-import { generateBackendModule } from "../generators/backend/module-generator";
-import { generateFrontendModule } from "../generators/frontend/module-generator";
-import { log } from "../utils/logger";
-import { toPascalCase } from "../utils/naming";
+import { loadConfig } from "../config/nexora-config.js";
+import { generateBackendModule } from "../generators/backend/module-generator.js";
+import { generateFrontendModule } from "../generators/frontend/module-generator.js";
+import { log } from "../utils/logger.js";
+import { toPascalCase } from "../utils/naming.js";
 export async function newModuleCommand(name, options) {
     const moduleName = toPascalCase(name);
     const config = loadConfig();

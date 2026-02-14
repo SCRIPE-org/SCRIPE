@@ -4,10 +4,10 @@
  * Creates the frontend module structure with domain, data, and presentation layers.
  */
 import { join } from "path";
-import { createFile, ensureDir, normalizeEndings } from "../../utils/file-ops";
-import { renderTemplate } from "../../utils/template-engine";
-import { createNamingContext } from "../../utils/naming";
-import { log } from "../../utils/logger";
+import { createFile, ensureDir, normalizeEndings } from "../../utils/file-ops.js";
+import { renderTemplate } from "../../utils/template-engine.js";
+import { createNamingContext } from "../../utils/naming.js";
+import { log } from "../../utils/logger.js";
 /**
  * Generate the complete frontend module structure.
  */

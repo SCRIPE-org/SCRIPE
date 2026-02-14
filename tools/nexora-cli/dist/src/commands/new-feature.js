@@ -8,12 +8,12 @@
  *   nexora new-feature Products Invoice --properties "Title:string:required" --backend-only
  *   nexora new-feature Products Invoice --properties "Title:string:required" --dry-run
  */
-import { loadConfig } from "../config/nexora-config";
-import { generateBackendFeature } from "../generators/backend/feature-generator";
-import { generateFrontendFeature } from "../generators/frontend/feature-generator";
-import { parseProperties } from "../parsers/property-parser";
-import { log } from "../utils/logger";
-import { toPascalCase } from "../utils/naming";
+import { loadConfig } from "../config/nexora-config.js";
+import { generateBackendFeature } from "../generators/backend/feature-generator.js";
+import { generateFrontendFeature } from "../generators/frontend/feature-generator.js";
+import { parseProperties } from "../parsers/property-parser.js";
+import { log } from "../utils/logger.js";
+import { toPascalCase } from "../utils/naming.js";
 export async function newFeatureCommand(module, entity, options) {
     const moduleName = toPascalCase(module);
     const entityName = toPascalCase(entity);

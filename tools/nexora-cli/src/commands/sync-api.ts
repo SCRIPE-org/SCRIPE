@@ -1,4 +1,4 @@
-/**
+﻿/**
  * sync-api Command
  *
  * Fetches a Swagger/OpenAPI JSON document and generates frontend code:
@@ -13,11 +13,11 @@
 
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from "fs";
 import { join, dirname } from "path";
-import { loadConfig } from "../config/nexora-config";
-import { parseSwaggerJson, type ParsedSchema, type ParsedEndpoint } from "../parsers/swagger-parser";
-import { log } from "../utils/logger";
-import { toPascalCase, toKebabCase } from "../utils/naming";
-import { normalizeEndings } from "../utils/file-ops";
+import { loadConfig } from "../config/nexora-config.js";
+import { parseSwaggerJson, type ParsedSchema, type ParsedEndpoint } from "../parsers/swagger-parser.js";
+import { log } from "../utils/logger.js";
+import { toPascalCase, toKebabCase } from "../utils/naming.js";
+import { normalizeEndings } from "../utils/file-ops.js";
 
 interface SyncApiOptions {
       module: string;
@@ -130,8 +130,8 @@ export async function syncApiCommand(
             console.log(`  ${generatedDir}`);
             log.blank();
             log.info("Import in your code:");
-            console.log(`  import type { MyType } from "./generated/api-types";`);
-            console.log(`  import { MyTypeSchema } from "./generated/api-schemas";`);
+            console.log(`  import type { MyType } from "./generated/api-types.js";`);
+            console.log(`  import { MyTypeSchema } from "./generated/api-schemas.js";`);
       }
 }
 

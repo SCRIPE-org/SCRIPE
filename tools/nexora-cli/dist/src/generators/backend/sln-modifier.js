@@ -4,9 +4,9 @@
  * Programmatically adds new projects and solution folders to the
  * Visual Studio .sln file, matching the existing GUID and nesting patterns.
  */
-import { readFile } from "../../utils/file-ops";
+import { readFile } from "../../utils/file-ops.js";
 import { writeFileSync } from "fs";
-import { solutionFolderGuid, domainProjectGuid, applicationProjectGuid, infrastructureProjectGuid, SLN_GUIDS, } from "../../utils/guid";
+import { solutionFolderGuid, domainProjectGuid, applicationProjectGuid, infrastructureProjectGuid, SLN_GUIDS, } from "../../utils/guid.js";
 /**
  * Add a new module (3 projects + solution folder) to the .sln file.
  */

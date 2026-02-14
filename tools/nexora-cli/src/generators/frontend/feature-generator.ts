@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Frontend Feature Generator
  *
  * Generates frontend CRUD files for a feature entity within an EXISTING module.
@@ -7,12 +7,12 @@
 
 import { join } from "path";
 import { existsSync, writeFileSync } from "fs";
-import { createFile, readFile, normalizeEndings } from "../../utils/file-ops";
-import { renderTemplate } from "../../utils/template-engine";
-import { createNamingContext, toCamelCase, type NamingContext } from "../../utils/naming";
-import { log } from "../../utils/logger";
-import type { ResolvedConfig } from "../../config/nexora-config";
-import type { ParsedProperty } from "../../parsers/property-parser";
+import { createFile, readFile, normalizeEndings } from "../../utils/file-ops.js";
+import { renderTemplate } from "../../utils/template-engine.js";
+import { createNamingContext, toCamelCase, type NamingContext } from "../../utils/naming.js";
+import { log } from "../../utils/logger.js";
+import type { ResolvedConfig } from "../../config/nexora-config.js";
+import type { ParsedProperty } from "../../parsers/property-parser.js";
 
 export interface FrontendFeatureResult {
       filesCreated: string[];
@@ -196,8 +196,8 @@ function wireDIContainer(
       if (content.includes(repoName)) return;
 
       // Add import for the repository
-      const importLine = `import { ${entity.name}Repository } from "./src/data/repositories/${entity.name}Repository";`;
-      const interfaceImport = `import type { I${entity.name}Repository } from "./src/domain/interfaces/I${entity.name}Repository";`;
+      const importLine = `import { ${entity.name}Repository } from "./src/data/repositories/${entity.name}Repository.js";`;
+      const interfaceImport = `import type { I${entity.name}Repository } from "./src/domain/interfaces/I${entity.name}Repository.js";`;
 
       // Add imports at the top, after existing imports
       const lastImport = content.lastIndexOf("import ");

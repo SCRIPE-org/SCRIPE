@@ -6,11 +6,11 @@
  */
 import { join } from "path";
 import { writeFileSync } from "fs";
-import { createFile, ensureDir, readFile, insertBefore, normalizeEndings } from "../../utils/file-ops";
-import { renderTemplate } from "../../utils/template-engine";
-import { createNamingContext } from "../../utils/naming";
-import { addModuleToSln } from "./sln-modifier";
-import { log } from "../../utils/logger";
+import { createFile, ensureDir, readFile, insertBefore, normalizeEndings } from "../../utils/file-ops.js";
+import { renderTemplate } from "../../utils/template-engine.js";
+import { createNamingContext } from "../../utils/naming.js";
+import { addModuleToSln } from "./sln-modifier.js";
+import { log } from "../../utils/logger.js";
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
  */

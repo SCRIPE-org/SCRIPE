@@ -9,9 +9,9 @@
  */
 import { Command } from "commander";
 import chalk from "chalk";
-import { newModuleCommand } from "../src/commands/new-module";
-import { newFeatureCommand } from "../src/commands/new-feature";
-import { syncApiCommand } from "../src/commands/sync-api";
+import { newModuleCommand } from "../src/commands/new-module.js";
+import { newFeatureCommand } from "../src/commands/new-feature.js";
+import { syncApiCommand } from "../src/commands/sync-api.js";
 const program = new Command();
 program
     .name("nexora")

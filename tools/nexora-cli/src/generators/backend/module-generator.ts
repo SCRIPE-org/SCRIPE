@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend Module Generator
  *
  * Creates the 3-project backend module structure and performs auto-wiring
@@ -7,12 +7,12 @@
 
 import { join } from "path";
 import { writeFileSync } from "fs";
-import { createFile, ensureDir, readFile, insertBefore, insertAfter, normalizeEndings } from "../../utils/file-ops";
-import { renderTemplate } from "../../utils/template-engine";
-import { createNamingContext, type NamingContext } from "../../utils/naming";
-import { addModuleToSln } from "./sln-modifier";
-import { log } from "../../utils/logger";
-import type { ResolvedConfig } from "../../config/nexora-config";
+import { createFile, ensureDir, readFile, insertBefore, insertAfter, normalizeEndings } from "../../utils/file-ops.js";
+import { renderTemplate } from "../../utils/template-engine.js";
+import { createNamingContext, type NamingContext } from "../../utils/naming.js";
+import { addModuleToSln } from "./sln-modifier.js";
+import { log } from "../../utils/logger.js";
+import type { ResolvedConfig } from "../../config/nexora-config.js";
 
 export interface BackendModuleResult {
       filesCreated: string[];

@@ -3,7 +3,7 @@
  *
  * Creates the frontend module structure with domain, data, and presentation layers.
  */
-import type { ResolvedConfig } from "../../config/nexora-config";
+import type { ResolvedConfig } from "../../config/nexora-config.js";
 export interface FrontendModuleResult {
     filesCreated: string[];
     filesModified: string[];
