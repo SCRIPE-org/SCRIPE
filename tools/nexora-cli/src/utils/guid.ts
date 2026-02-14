@@ -58,7 +58,7 @@ export const SLN_GUIDS = {
       csharpProject: "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC",
       /** Solution folder type GUID */
       solutionFolder: "2150E333-8FDC-42A3-9474-1A3956D46DE8",
-      /** Existing "Modules" solution folder GUID from Template.CQRS.sln */
+      /** Existing "Modules" solution folder GUID from NEXORA-Backend.sln */
       modulesSolutionFolder: "A1B2C3D4-0003-0000-0000-000000000003",
       /** Existing "src" solution folder */
       srcSolutionFolder: "A1B2C3D4-0001-0000-0000-000000000001",

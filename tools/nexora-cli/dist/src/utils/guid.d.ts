@@ -28,7 +28,7 @@ export declare const SLN_GUIDS: {
     csharpProject: string;
     /** Solution folder type GUID */
     solutionFolder: string;
-    /** Existing "Modules" solution folder GUID from Template.CQRS.sln */
+    /** Existing "Modules" solution folder GUID from NEXORA-Backend.sln */
     modulesSolutionFolder: string;
     /** Existing "src" solution folder */
     srcSolutionFolder: string;

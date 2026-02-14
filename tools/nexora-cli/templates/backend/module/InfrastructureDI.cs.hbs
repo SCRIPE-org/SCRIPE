@@ -1,5 +1,6 @@
 using Core.Domain.Abstractions;
 using Core.Infrastructure;
+using Core.Infrastructure.Architecture;
 using Core.Infrastructure.Database;
 using Core.Infrastructure.Persistence;
 using {{module.name}}.Application;
@@ -26,8 +27,9 @@ IConfiguration configuration)
 // Register Application services (resolvers, AutoMapper profiles)
 services.Add{{module.name}}Application();
 
-// Register DbContext using flexible database configuration
-services.AddDatabase<{{module.name}}DbContext>(configuration);
+// Register DbContext with module-aware database configuration
+// Reads from Database:Modules:{{module.name}} if configured, else falls back to shared
+services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.name}}");
 
     // Register UnitOfWork for {{module.name}} context
     services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
@@ -36,6 +38,20 @@ services.AddDatabase<{{module.name}}DbContext>(configuration);
             // Register repositories
             services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
 
-                return services;
-                }
-                }
+                // Register module in the Module Registry
+                services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+
+                    return services;
+                    }
+                    }
+
+                    /// <summary>
+                        /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
+                        /// </summary>
+                    internal class {{module.name}}ModuleRegistration : IModuleRegistration
+                    {
+                    public void Register(ModuleRegistry registry)
+                    {
+                    registry.Register("{{module.name}}", "/api/v1/{{module.camelNamePlural}}", "1.0");
+                    }
+                    }

@@ -18,14 +18,18 @@ DbContextOptions<{{module.name}}DbContext> options,
     {
     }
 
+    /// <summary>
+        /// Override schema — null means use provider default (dbo for SQL Server).
+        /// Set to a specific value if this module uses a custom schema.
+        /// </summary>
+    protected override string? Schema => null;
+
     // DbSets will be added here as entities are created
     // public DbSet<{Entity}> {Entities} => Set<{Entity}>();
 
             protected override void OnModelCreating(ModelBuilder modelBuilder)
             {
             base.OnModelCreating(modelBuilder);
-
-            // Apply all entity type configurations from this assembly
             modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
             }
             }
