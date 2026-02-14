@@ -129,6 +129,7 @@ NEXORA-Backend/src/Modules/Inventory/
 - `NEXORA-Backend.sln` — project references added
 - `API.csproj` — project references added  
 - `Program.cs` — module registration added
+- `DatabaseSeeder.cs` — CRUD permissions seeded (`{kebab-plural}.view/create/update/delete`, bilingual EN/AR)
 
 **Frontend (12 files):**
 ```
@@ -146,11 +147,15 @@ NEXORA-Frontend/src/modules/inventory/
     │   └── services/InventoryService.ts
     └── presentation/
         ├── viewmodels/useInventoryViewModel.ts
-        └── views/InventoryListView.tsx
+        └── views/InventoryListView.tsx   ← resource: "inventories" (auto permission checks)
 
 NEXORA-Frontend/src/app/(modules)/inventory/
 └── page.tsx
 ```
+
+**Auto-wired into:**
+- `permissions.ts` — adds `SYSTEM_PERMISSIONS` constants (`INVENTORIES_VIEW/CREATE/UPDATE/DELETE`)
+- `permissions.ts` — adds `PAGE_PERMISSIONS` route guard (`"/inventory": [SYSTEM_PERMISSIONS.INVENTORIES_VIEW]`)
 
 ---
 
