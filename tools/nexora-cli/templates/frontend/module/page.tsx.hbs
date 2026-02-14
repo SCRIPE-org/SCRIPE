@@ -1,15 +1,18 @@
-import { Metadata } from 'next';
-import { {{entity.name}}ListView } from '@modules/{{module.kebabName}}/src/presentation/views/{{entity.name}}ListView';
+import { Metadata } from "next";
+import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
+import { {{entity.name}}ListView } from "@modules/{{module.kebabName}}/src/presentation/views/{{entity.name}}ListView";
 
 export const metadata: Metadata = {
-  title: '{{entity.namePlural}} | Verified',
-  description: 'Manage {{entity.camelNamePlural}}',
+  title: "{{module.name}} | Verified",
+  description: "Manage {{module.name}}",
 };
 
-export default function {{entity.name}}Page() {
+export default function {{module.name}}Page() {
   return (
     <main>
-      <{{entity.name}}ListView />
+      <ModuleErrorBoundary moduleName="{{module.name}}">
+        <{{entity.name}}ListView />
+      </ModuleErrorBoundary>
     </main>
   );
 }

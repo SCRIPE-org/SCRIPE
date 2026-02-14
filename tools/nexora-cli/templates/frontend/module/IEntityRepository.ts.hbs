@@ -1,27 +1,21 @@
 /**
- * {{entity.name}} Repository Interface
+ * I{{entity.name}}Repository Interface
  *
  * Defines the contract for {{entity.name}} data access.
+ * Works with domain entities, not DTOs.
  */
+import type { {{entity.name}} } from "../entities/{{entity.name}}";
 
-import type { {{entity.name}} } from '../entities/{{entity.name}}';
+export interface {{entity.name}}ListParams {
+  page: number;
+  pageSize: number;
+  search?: string;
+}
 
 export interface I{{entity.name}}Repository {
-  getAll(params: {
-    page: number;
-    pageSize: number;
-    search?: string;
-  }): Promise<{
-    items: {{entity.name}}[];
-    totalCount: number;
-    totalPages: number;
-  }>;
-
+  getAll(params: {{entity.name}}ListParams): Promise<{ items: {{entity.name}}[]; totalCount: number; page: number; pageSize: number; totalPages: number; hasNextPage: boolean; hasPreviousPage: boolean }>;
   getById(id: string): Promise<{{entity.name}}>;
-
-  create(data: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Promise<{{entity.name}}>;
-
-  update(id: string, data: Partial<{{entity.name}}>): Promise<{{entity.name}}>;
-
+  create(data: Record<string, unknown>): Promise<string>;
+  update(id: string, data: Record<string, unknown>): Promise<void>;
   delete(id: string): Promise<void>;
 }

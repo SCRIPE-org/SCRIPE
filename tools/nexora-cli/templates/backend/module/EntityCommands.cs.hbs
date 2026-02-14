@@ -1,0 +1,26 @@
+using Core.Application.Messaging;
+
+namespace {{module.name}}.Application.Commands;
+
+/// <summary>
+      /// Create a new {{module.camelName}}
+      /// </summary>
+public sealed record Create{{module.name}}Command(
+string Name,
+string? Description
+) : ICommand<string>;
+
+      /// <summary>
+            /// Update an existing {{module.camelName}}
+            /// </summary>
+      public sealed record Update{{module.name}}Command(
+      string Id,
+      string Name,
+      string? Description,
+      bool IsActive
+      ) : ICommand;
+
+      /// <summary>
+            /// Delete a {{module.camelName}} (soft delete)
+            /// </summary>
+      public sealed record Delete{{module.name}}Command(string Id) : ICommand;

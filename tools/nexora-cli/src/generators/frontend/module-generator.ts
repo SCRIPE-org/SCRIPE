@@ -67,13 +67,22 @@ export async function generateFrontendModule(
             result,
             dryRun
       );
+      createFrontendFile(
+            join(domainDir, "interfaces"),
+            `I${entityNaming.name}Service.ts`,
+            "frontend/module/IEntityService.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
 
       // ─── Data Layer ─────────────────────────────────────────────
       const dataDir = join(moduleDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
-            `${entityNaming.name}Dto.ts`,
-            "frontend/module/EntityDto.ts.hbs",
+            `${entityNaming.name}Model.ts`,
+            "frontend/module/EntityModel.ts.hbs",
             context,
             templatesDir,
             result,
@@ -92,6 +101,15 @@ export async function generateFrontendModule(
             join(dataDir, "repositories"),
             `${entityNaming.name}Repository.ts`,
             "frontend/module/EntityRepository.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
+      createFrontendFile(
+            join(dataDir, "services"),
+            `${entityNaming.name}Service.ts`,
+            "frontend/module/EntityService.ts.hbs",
             context,
             templatesDir,
             result,

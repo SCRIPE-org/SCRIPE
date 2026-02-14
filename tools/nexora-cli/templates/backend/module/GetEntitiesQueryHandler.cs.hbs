@@ -1,0 +1,47 @@
+using AutoMapper;
+using Core.Application.Common;
+using Core.Application.Messaging;
+using {{module.name}}.Application.DTOs;
+using {{module.name}}.Domain.Interfaces;
+
+namespace {{module.name}}.Application.Queries;
+
+/// <summary>
+      /// Handler for Get{{module.namePlural}}Query
+      /// </summary>
+public sealed class Get{{module.namePlural}}QueryHandler
+: IQueryHandler<Get{{module.namePlural}}Query, PagedResult<{{module.name}}ListResponse>>
+      {
+      private readonly I{{module.name}}Repository _repository;
+      private readonly IMapper _mapper;
+
+      public Get{{module.namePlural}}QueryHandler(
+      I{{module.name}}Repository repository,
+      IMapper mapper
+      )
+      {
+      _repository = repository;
+      _mapper = mapper;
+      }
+
+      public async Task<Result<PagedResult<{{module.name}}ListResponse>>> Handle(
+            Get{{module.namePlural}}Query request,
+            CancellationToken ct
+            )
+            {
+            var (items, totalCount) = await _repository.GetPagedAsync(
+            request.Page,
+            request.PageSize,
+            request.Search,
+            ct
+            );
+
+            var dtos = _mapper.Map<List<{{module.name}}ListResponse>>(items);
+                  return new PagedResult<{{module.name}}ListResponse>(
+                        dtos,
+                        totalCount,
+                        request.Page,
+                        request.PageSize
+                        );
+                        }
+                        }

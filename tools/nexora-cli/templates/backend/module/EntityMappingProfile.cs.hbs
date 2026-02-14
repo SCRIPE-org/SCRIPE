@@ -1,0 +1,50 @@
+using AutoMapper;
+using {{module.name}}.Application.DTOs;
+
+namespace {{module.name}}.Application.Mapping;
+
+using Entity = {{module.name}}.Domain.Entities.{{module.name}};
+
+/// <summary>
+      /// AutoMapper profile for {{module.name}} entity mappings.
+      ///
+      /// MAPPING STRATEGY:
+      /// - Entity → Response DTO: Used by Query Handlers (AutoMapper)
+      /// - Request DTO → Entity: NOT used (Command Handlers use manual mapping for business logic)
+      ///
+      /// Uses ConstructUsing for record types (required by AutoMapper v16+).
+      /// </summary>
+public class {{module.name}}MappingProfile : Profile
+{
+public {{module.name}}MappingProfile()
+{
+// Entity -> {{module.name}}Response
+CreateMap<Entity, {{module.name}}Response>()
+      .ConstructUsing(
+      (src, ctx) =>
+      new {{module.name}}Response(
+      ctx.Mapper.Map<string>(src.Id),
+            src.Name,
+            src.Description,
+            src.IsActive,
+            src.CreatedAt,
+            src.ModifiedAt
+            )
+            )
+            .ForAllMembers(opt => opt.Ignore());
+
+            // Entity -> {{module.name}}ListResponse
+            CreateMap<Entity, {{module.name}}ListResponse>()
+                  .ConstructUsing(
+                  (src, ctx) =>
+                  new {{module.name}}ListResponse(
+                  ctx.Mapper.Map<string>(src.Id),
+                        src.Name,
+                        src.Description,
+                        src.IsActive,
+                        src.CreatedAt
+                        )
+                        )
+                        .ForAllMembers(opt => opt.Ignore());
+                        }
+                        }

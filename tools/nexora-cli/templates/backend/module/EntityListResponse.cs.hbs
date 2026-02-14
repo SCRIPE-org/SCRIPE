@@ -1,0 +1,12 @@
+namespace {{module.name}}.Application.DTOs;
+
+/// <summary>
+      /// Response DTO for {{module.camelName}} list (GET list)
+      /// </summary>
+public sealed record {{module.name}}ListResponse(
+string Id,
+string Name,
+string? Description,
+bool IsActive,
+DateTime CreatedAt
+);

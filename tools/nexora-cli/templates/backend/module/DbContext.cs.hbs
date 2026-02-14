@@ -1,26 +1,31 @@
-using Core.Infrastructure.Persistence;
+using Core.Application.Abstractions;
+using Core.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace {{module.name}}.Infrastructure.Persistence;
 
 /// <summary>
-/// {{module.name}} module database context
-/// </summary>
+    /// {{module.name}} module database context
+    /// </summary>
 public class {{module.name}}DbContext : BaseDbContext
 {
-    public {{module.name}}DbContext(DbContextOptions<{{module.name}}DbContext> options)
-        : base(options)
+public {{module.name}}DbContext(
+DbContextOptions<{{module.name}}DbContext> options,
+    DatabaseOptions databaseOptions,
+    ICurrentUser? currentUser = null
+    )
+    : base(options, databaseOptions, currentUser)
     {
     }
 
     // DbSets will be added here as entities are created
     // public DbSet<{Entity}> {Entities} => Set<{Entity}>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
+            protected override void OnModelCreating(ModelBuilder modelBuilder)
+            {
+            base.OnModelCreating(modelBuilder);
 
-        // Apply all entity type configurations from this assembly
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
-    }
-}
+            // Apply all entity type configurations from this assembly
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
+            }
+            }

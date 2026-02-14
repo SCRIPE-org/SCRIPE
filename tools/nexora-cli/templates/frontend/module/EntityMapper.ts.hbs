@@ -1,35 +1,43 @@
 /**
  * {{entity.name}} Mapper
  *
- * Maps between API DTOs and domain entities.
+ * Converts between {{entity.name}}Model (DTO) and {{entity.name}} (Entity).
+ * Repository uses this to transform service responses.
  */
-
-import type { {{entity.name}} } from '../../domain/entities/{{entity.name}}';
-import type { {{entity.name}}Dto, Create{{entity.name}}Request } from '../models/{{entity.name}}Dto';
+import { {{entity.name}}, type {{entity.name}}Data } from "../../domain/entities/{{entity.name}}";
+import { {{entity.name}}Model, type {{entity.name}}Json } from "../models/{{entity.name}}Model";
 
 export class {{entity.name}}Mapper {
   /**
-   * Map API DTO → Domain Entity
+   * Convert {{entity.name}}Model to {{entity.name}} Entity
    */
-  static toDomain(dto: {{entity.name}}Dto): {{entity.name}} {
-    return {
-      id: dto.id,
-      {{#each properties}}
-      {{camelName}}: dto.{{camelName}},
-      {{/each}}
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+  static toEntity(model: {{entity.name}}Model): {{entity.name}} {
+    const data: {{entity.name}}Data = {
+      id: model.id,
+      name: model.name,
+      createdAt: model.createdAt,
+      modifiedAt: model.modifiedAt,
     };
+    return new {{entity.name}}(data);
   }
 
   /**
-   * Map Domain Entity → Create Request DTO
+   * Convert {{entity.name}} Entity to {{entity.name}}Model
    */
-  static toCreateDto(entity: Omit<{{entity.name}}, 'id' | 'createdAt' | 'updatedAt'>): Create{{entity.name}}Request {
-    return {
-      {{#each properties}}
-      {{camelName}}: entity.{{camelName}},
-      {{/each}}
-    };
+  static toModel(entity: {{entity.name}}): {{entity.name}}Model {
+    return new {{entity.name}}Model(
+      entity.id,
+      entity.name,
+      entity.createdAt,
+      entity.modifiedAt,
+    );
+  }
+
+  /**
+   * Convert {{entity.name}}Json (raw API) to {{entity.name}} Entity
+   */
+  static fromJsonToEntity(json: {{entity.name}}Json): {{entity.name}} {
+    const model = {{entity.name}}Model.fromJson(json);
+    return {{entity.name}}Mapper.toEntity(model);
   }
 }

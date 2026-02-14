@@ -1,0 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace {{module.name}}.Application.DTOs;
+
+/// <summary>
+      /// Request DTO for updating a {{module.camelName}}
+      /// </summary>
+public sealed record Update{{module.name}}Request(
+[Required] [MaxLength(200)] string Name,
+[MaxLength(500)] string? Description,
+bool? IsActive
+);

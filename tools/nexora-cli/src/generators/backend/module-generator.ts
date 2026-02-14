@@ -47,17 +47,55 @@ export async function generateBackendModule(
       const domainDir = join(moduleDir, `${naming.name}.Domain`);
       await createProjectFile(domainDir, `${naming.name}.Domain.csproj`, "backend/module/Domain.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(domainDir, "GlobalUsings.cs", "backend/module/GlobalUsings.cs.hbs", templateContext, templatesDir, result, dryRun);
-      ensureDirLogged(join(domainDir, "Entities"), result, dryRun);
-      ensureDirLogged(join(domainDir, "Interfaces"), result, dryRun);
+
+      // Domain Entity
+      await createProjectFile(
+            join(domainDir, "Entities"),
+            `${naming.name}.cs`,
+            "backend/module/Entity.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
+
+      // Domain Repository Interface
+      await createProjectFile(
+            join(domainDir, "Interfaces"),
+            `I${naming.name}Repository.cs`,
+            "backend/module/IEntityRepository.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
 
       // ─── 2. Create Application Project ──────────────────────────
       const appDir = join(moduleDir, `${naming.name}.Application`);
       await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
-      ensureDirLogged(join(appDir, "Commands"), result, dryRun);
-      ensureDirLogged(join(appDir, "Queries"), result, dryRun);
-      ensureDirLogged(join(appDir, "DTOs"), result, dryRun);
-      ensureDirLogged(join(appDir, "Mapping"), result, dryRun);
+
+      // Commands (CQRS)
+      const commandsDir = join(appDir, "Commands");
+      await createProjectFile(commandsDir, `${naming.name}Commands.cs`, "backend/module/EntityCommands.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(commandsDir, `Create${naming.name}CommandHandler.cs`, "backend/module/CreateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(commandsDir, `Update${naming.name}CommandHandler.cs`, "backend/module/UpdateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(commandsDir, `Delete${naming.name}CommandHandler.cs`, "backend/module/DeleteEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+
+      // Queries (CQRS)
+      const queriesDir = join(appDir, "Queries");
+      await createProjectFile(queriesDir, `${naming.name}Queries.cs`, "backend/module/EntityQueries.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(queriesDir, `Get${naming.namePlural}QueryHandler.cs`, "backend/module/GetEntitiesQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(queriesDir, `Get${naming.name}ByIdQueryHandler.cs`, "backend/module/GetEntityByIdQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+
+      // DTOs
+      const dtosDir = join(appDir, "DTOs");
+      await createProjectFile(dtosDir, `${naming.name}ListResponse.cs`, "backend/module/EntityListResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(dtosDir, `${naming.name}Response.cs`, "backend/module/EntityResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(dtosDir, `Create${naming.name}Request.cs`, "backend/module/CreateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
+      await createProjectFile(dtosDir, `Update${naming.name}Request.cs`, "backend/module/UpdateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
+
+      // AutoMapper Profile
+      await createProjectFile(
+            join(appDir, "Mapping"),
+            `${naming.name}MappingProfile.cs`,
+            "backend/module/EntityMappingProfile.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
 
       // Resources (locale files)
       const resourcesDir = join(appDir, "Resources");
@@ -77,9 +115,25 @@ export async function generateBackendModule(
             result,
             dryRun
       );
-      ensureDirLogged(join(infraDir, "Persistence", "Repositories"), result, dryRun);
 
-      // ─── 4. Auto-wiring ─────────────────────────────────────────
+      // Repository Implementation
+      await createProjectFile(
+            join(infraDir, "Persistence", "Repositories"),
+            `${naming.name}Repository.cs`,
+            "backend/module/EntityRepository.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
+
+      // ─── 4. Create Controller in Host ───────────────────────────
+      const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+      await createProjectFile(
+            controllersDir,
+            `${naming.namePlural}Controller.cs`,
+            "backend/module/EntityController.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
+
+      // ─── 5. Auto-wiring ─────────────────────────────────────────
 
       if (!dryRun) {
             log.blank();
@@ -158,32 +212,35 @@ function ensureDirLogged(
 }
 
 /**
- * Add ProjectReference from API.csproj → Infrastructure.csproj
+ * Add ProjectReferences from API.csproj → Infrastructure.csproj & Application.csproj
  */
 function wireApiCsproj(apiCsprojPath: string, moduleName: string): void {
-      const content = readFile(apiCsprojPath);
-      const refLine = `    <ProjectReference Include="..\\..\\Modules\\${moduleName}\\${moduleName}.Infrastructure\\${moduleName}.Infrastructure.csproj" />`;
+      let content = readFile(apiCsprojPath);
+      const infraRef = `    <ProjectReference Include="..\\..\\Modules\\${moduleName}\\${moduleName}.Infrastructure\\${moduleName}.Infrastructure.csproj" />`;
+      const appRef = `    <ProjectReference Include="..\\..\\Modules\\${moduleName}\\${moduleName}.Application\\${moduleName}.Application.csproj" />`;
 
-      if (content.includes(refLine)) return;
+      const refsToAdd: string[] = [];
+      if (!content.includes(`${moduleName}.Infrastructure.csproj`)) refsToAdd.push(infraRef);
+      if (!content.includes(`${moduleName}.Application.csproj`)) refsToAdd.push(appRef);
 
-      // Find the first </ItemGroup> and insert before it
-      // We want to insert in the ProjectReference ItemGroup
+      if (refsToAdd.length === 0) return;
+
+      // Find the ProjectReference ItemGroup and insert before its closing tag
       const projectRefMarker = '<ProjectReference Include=';
       if (content.includes(projectRefMarker)) {
-            // Find the closing </ItemGroup> after the last ProjectReference
             const lastRef = content.lastIndexOf(projectRefMarker);
             const closingTag = content.indexOf("</ItemGroup>", lastRef);
             if (closingTag !== -1) {
                   const before = content.slice(0, closingTag);
                   const after = content.slice(closingTag);
-                  const newContent = before + refLine + "\r\n  " + after;
+                  const newContent = before + refsToAdd.join("\r\n") + "\r\n  " + after;
                   writeFileSync(apiCsprojPath, newContent, "utf-8");
                   return;
             }
       }
 
       // Fallback: insert before </Project>
-      insertBefore(apiCsprojPath, "</Project>", `  <ItemGroup>\r\n  ${refLine}\r\n  </ItemGroup>\r\n\r\n`);
+      insertBefore(apiCsprojPath, "</Project>", `  <ItemGroup>\r\n  ${refsToAdd.join("\r\n  ")}\r\n  </ItemGroup>\r\n\r\n`);
 }
 
 /**

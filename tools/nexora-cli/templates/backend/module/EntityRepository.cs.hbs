@@ -1,0 +1,59 @@
+using Core.Infrastructure.Persistence;
+using {{module.name}}.Domain.Interfaces;
+using {{module.name}}.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace {{module.name}}.Infrastructure.Persistence.Repositories;
+
+using Entity = {{module.name}}.Domain.Entities.{{module.name}};
+
+/// <summary>
+      /// {{module.name}} repository implementation
+      /// </summary>
+public class {{module.name}}Repository : Repository<Entity, Guid>, I{{module.name}}Repository
+      {
+      public {{module.name}}Repository({{module.name}}DbContext context)
+      : base(context) { }
+
+      public async Task<(IReadOnlyList<Entity> Items, int TotalCount)> GetPagedAsync(
+            int page,
+            int pageSize,
+            string? search = null,
+            CancellationToken ct = default
+            )
+            {
+            var query = AsNoTracking().Where(e => !e.IsDeleted);
+
+            if (!string.IsNullOrEmpty(search))
+            {
+            var searchLower = search.ToLowerInvariant();
+            query = query.Where(e =>
+            e.Name.ToLower().Contains(searchLower)
+            || (e.Description != null && e.Description.ToLower().Contains(searchLower))
+            );
+            }
+
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+            .OrderByDescending(e => e.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+            return (items, totalCount);
+            }
+
+            public async Task<bool> NameExistsAsync(
+                  string name,
+                  Guid? excludeId = null,
+                  CancellationToken ct = default
+                  )
+                  {
+                  return await AsNoTracking()
+                  .AnyAsync(
+                  e => e.Name == name && (!excludeId.HasValue || e.Id != excludeId.Value),
+                  ct
+                  );
+                  }
+                  }
