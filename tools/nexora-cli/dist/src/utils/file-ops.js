@@ -1,0 +1,94 @@
+/**
+ * File Operations
+ *
+ * Utilities for creating files, directories, and inserting content
+ * into existing files at specific markers.
+ */
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from "fs";
+import { dirname, relative } from "path";
+/**
+ * Create a file and all parent directories.
+ * Returns true if created, false if already existed (and overwrite=false).
+ */
+export function createFile(filePath, content, overwrite = false) {
+    if (existsSync(filePath) && !overwrite) {
+        return false;
+    }
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, content, "utf-8");
+    return true;
+}
+/**
+ * Ensure a directory exists (creates recursively).
+ */
+export function ensureDir(dirPath) {
+    mkdirSync(dirPath, { recursive: true });
+}
+/**
+ * Read a file's content. Throws if not found.
+ */
+export function readFile(filePath) {
+    if (!existsSync(filePath)) {
+        throw new Error(`File not found: ${filePath}`);
+    }
+    return readFileSync(filePath, "utf-8");
+}
+/**
+ * Insert text BEFORE a specific line (matched by content).
+ * Useful for adding to Program.cs, DependencyInjection.cs, etc.
+ */
+export function insertBefore(filePath, marker, textToInsert) {
+    const content = readFile(filePath);
+    if (content.includes(textToInsert.trim())) {
+        return false; // Already inserted
+    }
+    const idx = content.indexOf(marker);
+    if (idx === -1) {
+        throw new Error(`Marker "${marker}" not found in ${filePath}`);
+    }
+    const newContent = content.slice(0, idx) + textToInsert + content.slice(idx);
+    writeFileSync(filePath, newContent, "utf-8");
+    return true;
+}
+/**
+ * Insert text AFTER a specific line (matched by content).
+ */
+export function insertAfter(filePath, marker, textToInsert) {
+    const content = readFile(filePath);
+    if (content.includes(textToInsert.trim())) {
+        return false; // Already inserted
+    }
+    const idx = content.indexOf(marker);
+    if (idx === -1) {
+        throw new Error(`Marker "${marker}" not found in ${filePath}`);
+    }
+    const insertAt = idx + marker.length;
+    const newContent = content.slice(0, insertAt) + textToInsert + content.slice(insertAt);
+    writeFileSync(filePath, newContent, "utf-8");
+    return true;
+}
+/**
+ * Append text to the end of a file (before final newline).
+ */
+export function appendToFile(filePath, textToAppend) {
+    const content = readFile(filePath);
+    if (content.includes(textToAppend.trim())) {
+        return; // Already present
+    }
+    writeFileSync(filePath, content.trimEnd() + "\n" + textToAppend + "\n", "utf-8");
+}
+/**
+ * Get relative path between two absolute paths (for display).
+ */
+export function relPath(from, to) {
+    return relative(from, to).replace(/\\/g, "/");
+}
+/**
+ * Normalize line endings to \r\n (Windows) for C# files or \n for TS files
+ */
+export function normalizeEndings(content, useCRLF) {
+    // First normalize to \n
+    const normalized = content.replace(/\r\n/g, "\n");
+    return useCRLF ? normalized.replace(/\n/g, "\r\n") : normalized;
+}
+//# sourceMappingURL=file-ops.js.map

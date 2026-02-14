@@ -1,0 +1,23 @@
+using AutoMapper;
+using Core.Application.Abstractions;
+using {{module.name}}.Application.DTOs;
+using {{module.name}}.Domain.Entities;
+
+namespace {{module.name}}.Application.Mapping;
+
+/// <summary>
+      /// AutoMapper profile for {{entity.name}} entity ↔ DTOs
+      /// </summary>
+public class {{entity.name}}MappingProfile : Profile
+{
+public {{entity.name}}MappingProfile()
+{
+var idEncryption = ServiceLocator.GetService<IIdEncryptionService>();
+
+      CreateMap<{{entity.name}}, {{entity.name}}ListResponse>()
+            .ForMember(d => d.Id, opt => opt.MapFrom(s => idEncryption.Encrypt(s.Id)));
+
+            CreateMap<{{entity.name}}, {{entity.name}}Response>()
+                  .ForMember(d => d.Id, opt => opt.MapFrom(s => idEncryption.Encrypt(s.Id)));
+                  }
+                  }

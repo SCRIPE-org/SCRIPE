@@ -1,0 +1,20 @@
+/**
+* {{entity.name}} Mapper
+*
+* Converts between {{entity.name}}Model (DTO) and {{entity.name}} (Entity).
+*/
+import type { {{entity.name}}Model } from "../models/{{entity.name}}Model";
+import { {{entity.name}} } from "../../domain/entities/{{entity.name}}";
+
+export class {{entity.name}}Mapper {
+static toEntity(model: {{entity.name}}Model): {{entity.name}} {
+return new {{entity.name}}({
+id: model.id,
+{{#each properties}}
+{{camelName}}: model.{{camelName}},
+{{/each}}
+createdAt: model.createdAt,
+modifiedAt: model.modifiedAt,
+});
+}
+}

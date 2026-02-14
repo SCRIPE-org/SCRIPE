@@ -1,0 +1,21 @@
+/**
+* {{entity.name}} Model
+*
+* DTO model matching the backend API response shape.
+*/
+
+export interface {{entity.name}}Model {
+id: string;
+{{#each properties}}
+{{camelName}}: {{tsType}};
+{{/each}}
+createdAt: string;
+modifiedAt?: string;
+}
+
+export interface {{entity.name}}ListModel {
+id: string;
+{{#each listProperties}}
+{{camelName}}: {{tsType}};
+{{/each}}
+}

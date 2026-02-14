@@ -1,0 +1,19 @@
+/**
+* {{entity.name}} Page
+*
+* Server component that imports and renders the {{entity.name}} list view.
+*/
+import { {{entity.name}}ListView } from "@modules/{{module.kebabName}}/src/presentation/views/{{entity.name}}ListView";
+
+export const metadata = {
+title: "{{entity.namePlural}} | NEXORA",
+description: "Manage {{entity.camelNamePlural}}",
+};
+
+export default function {{entity.namePlural}}Page() {
+return (
+<main>
+      <{{entity.name}}ListView />
+</main>
+);
+}

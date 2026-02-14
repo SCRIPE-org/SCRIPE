@@ -1,0 +1,19 @@
+using Core.Application.Common;
+using Core.Application.Messaging;
+using {{module.name}}.Application.DTOs;
+
+namespace {{module.name}}.Application.Queries;
+
+/// <summary>
+      /// Get {{entity.camelNamePlural}} with pagination
+      /// </summary>
+public sealed record Get{{entity.namePlural}}Query(
+int Page = 1,
+int PageSize = 20,
+string? Search = null
+) : IQuery<PagedResult<{{entity.name}}ListResponse>>;
+
+      /// <summary>
+            /// Get {{entity.camelName}} by ID
+            /// </summary>
+      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>;

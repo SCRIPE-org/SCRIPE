@@ -1,19 +1,124 @@
 /**
- * new-feature Command (Stub)
+ * new-feature Command
  *
- * Will generate 18 backend + 10 frontend files per entity.
- * TODO: Implement in Step 5/6.
+ * Generates complete CRUD files for a new entity within an existing module.
+ *
+ * Usage:
+ *   nexora new-feature Products Invoice --properties "Title:string:required:max(200),Amount:decimal:required:min(0)"
+ *   nexora new-feature Products Invoice --properties "Title:string:required" --backend-only
+ *   nexora new-feature Products Invoice --properties "Title:string:required" --dry-run
  */
 
+import { loadConfig } from "../config/nexora-config";
+import { generateBackendFeature } from "../generators/backend/feature-generator";
+import { generateFrontendFeature } from "../generators/frontend/feature-generator";
+import { parseProperties } from "../parsers/property-parser";
 import { log } from "../utils/logger";
+import { toPascalCase } from "../utils/naming";
+
+interface NewFeatureOptions {
+      properties: string;
+      backendOnly?: boolean;
+      frontendOnly?: boolean;
+      noController?: boolean;
+      dryRun?: boolean;
+}
 
 export async function newFeatureCommand(
       module: string,
       entity: string,
       options: Record<string, unknown>
 ): Promise<void> {
-      log.header("NEXORA CLI — New Feature");
-      log.warn("new-feature command is not yet implemented.");
-      log.info(`Module: ${module}, Entity: ${entity}`);
-      log.info("This command will be available in the next release.");
+      const moduleName = toPascalCase(module);
+      const entityName = toPascalCase(entity);
+      const opts = options as unknown as NewFeatureOptions;
+      const config = loadConfig();
+
+      log.header(`NEXORA CLI — New Feature: ${entityName} in ${moduleName}`);
+
+      // Parse properties
+      let properties;
+      try {
+            properties = parseProperties(opts.properties);
+            log.success(`Parsed ${properties.length} properties`);
+            for (const p of properties) {
+                  const flags = [
+                        p.isRequired ? "required" : "optional",
+                        p.isForeignKey ? `FK→${p.fkEntity}` : null,
+                        p.isEnum ? `enum(${p.enumValues?.join("|")})` : null,
+                        ...p.constraints.map((c) => `${c.type}(${c.value ?? ""})`),
+                  ].filter(Boolean);
+                  log.info(`  ${p.name}: ${p.csharpType} [${flags.join(", ")}]`);
+            }
+      } catch (error) {
+            log.error(`Property parsing failed: ${(error as Error).message}`);
+            process.exit(1);
+      }
+
+      if (opts.dryRun) {
+            log.blank();
+            log.info("DRY RUN — no files will be created or modified");
+            log.blank();
+      }
+
+      let backendCount = 0;
+      let frontendCount = 0;
+      let modifiedCount = 0;
+
+      // ─── Backend ───────────────────────────────────────────────
+      if (!opts.frontendOnly) {
+            try {
+                  const result = await generateBackendFeature(
+                        moduleName,
+                        entityName,
+                        properties,
+                        config,
+                        opts.dryRun
+                  );
+                  backendCount = result.filesCreated.length;
+                  modifiedCount += result.filesModified.length;
+            } catch (error) {
+                  log.error(`Backend generation failed: ${(error as Error).message}`);
+                  process.exit(1);
+            }
+      }
+
+      // ─── Frontend ──────────────────────────────────────────────
+      if (!opts.backendOnly) {
+            try {
+                  const result = await generateFrontendFeature(
+                        moduleName,
+                        entityName,
+                        properties,
+                        config,
+                        opts.dryRun
+                  );
+                  frontendCount = result.filesCreated.length;
+                  modifiedCount += result.filesModified.length;
+            } catch (error) {
+                  log.error(`Frontend generation failed: ${(error as Error).message}`);
+                  process.exit(1);
+            }
+      }
+
+      // ─── Summary ───────────────────────────────────────────────
+      const summaryItems = [];
+
+      if (!opts.frontendOnly) {
+            summaryItems.push({ label: "Backend files created", value: backendCount });
+      }
+      if (!opts.backendOnly) {
+            summaryItems.push({ label: "Frontend files created", value: frontendCount });
+      }
+      summaryItems.push({ label: "Existing files modified", value: modifiedCount });
+      summaryItems.push({ label: "Properties parsed", value: properties.length });
+
+      log.summary(`Feature "${entityName}" generated in "${moduleName}"!`, summaryItems);
+
+      if (!opts.dryRun) {
+            log.info("Next steps:");
+            console.log("  1. Review generated files for any customizations");
+            console.log("  2. Run: dotnet build (backend)");
+            console.log("  3. Run: pnpm build (frontend)");
+      }
 }
