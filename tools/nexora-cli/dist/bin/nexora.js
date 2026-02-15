@@ -11,6 +11,7 @@
  *   add-bg-service <module>      Add soft-delete cleanup background service
  *   remove-bg-service <module>   Remove background service from a module
  */
+import { join } from "path";
 import { Command } from "commander";
 import chalk from "chalk";
 import { newModuleCommand } from "../src/commands/new-module.js";
@@ -147,6 +148,106 @@ program
         dryRun: opts.dryRun,
         confirm: opts.confirm,
     });
+});
+// ──────────────────────────────────────────────
+// nexora build [target]
+// ──────────────────────────────────────────────
+program
+    .command("build")
+    .description("Build projects (cli, backend, frontend, or all)")
+    .argument("[target]", "What to build: cli | backend | frontend | all (default: cli)", "cli")
+    .action(async (target) => {
+    const { execSync } = await import("child_process");
+    const { loadConfig } = await import("../src/config/nexora-config.js");
+    const config = loadConfig();
+    const run = (cmd, cwd, label) => {
+        console.log(`\n🔨 Building ${label}...\n`);
+        execSync(cmd, { cwd, stdio: "inherit" });
+        console.log(`✅ ${label} build complete`);
+    };
+    try {
+        if (target === "cli" || target === "all") {
+            const cliDir = join(config.rootDir, "tools", "nexora-cli");
+            run("npx tsc", cliDir, "CLI");
+        }
+        if (target === "backend" || target === "all") {
+            run("dotnet build", config.paths.backend.root, "Backend");
+        }
+        if (target === "frontend" || target === "all") {
+            run("pnpm run build", config.paths.frontend.root, "Frontend");
+        }
+        if (!["cli", "backend", "frontend", "all"].includes(target)) {
+            console.error(`❌ Unknown target "${target}". Use: cli | backend | frontend | all`);
+            process.exit(1);
+        }
+    }
+    catch {
+        console.error(`\n❌ Build failed`);
+        process.exit(1);
+    }
+});
+// ──────────────────────────────────────────────
+// nexora install [target]
+// ──────────────────────────────────────────────
+program
+    .command("install")
+    .description("Install dependencies (cli, frontend, or all)")
+    .argument("[target]", "What to install: cli | frontend | all (default: all)", "all")
+    .action(async (target) => {
+    const { execSync } = await import("child_process");
+    const { loadConfig } = await import("../src/config/nexora-config.js");
+    const config = loadConfig();
+    const run = (cmd, cwd, label) => {
+        console.log(`\n📦 Installing ${label} dependencies...\n`);
+        execSync(cmd, { cwd, stdio: "inherit" });
+        console.log(`✅ ${label} dependencies installed`);
+    };
+    try {
+        if (target === "cli" || target === "all") {
+            const cliDir = join(config.rootDir, "tools", "nexora-cli");
+            run("npm install", cliDir, "CLI");
+        }
+        if (target === "frontend" || target === "all") {
+            run("pnpm install", config.paths.frontend.root, "Frontend");
+        }
+        if (!["cli", "frontend", "all"].includes(target)) {
+            console.error(`❌ Unknown target "${target}". Use: cli | frontend | all`);
+            process.exit(1);
+        }
+    }
+    catch {
+        console.error(`\n❌ Install failed`);
+        process.exit(1);
+    }
+});
+// ──────────────────────────────────────────────
+// nexora dev [target]
+// ──────────────────────────────────────────────
+program
+    .command("dev")
+    .description("Start development server (frontend or backend)")
+    .argument("[target]", "What to start: frontend | backend (default: frontend)", "frontend")
+    .action(async (target) => {
+    const { execSync } = await import("child_process");
+    const { loadConfig } = await import("../src/config/nexora-config.js");
+    const config = loadConfig();
+    try {
+        if (target === "frontend") {
+            console.log(`\n🚀 Starting frontend dev server...\n`);
+            execSync("pnpm dev", { cwd: config.paths.frontend.root, stdio: "inherit" });
+        }
+        else if (target === "backend") {
+            console.log(`\n🚀 Starting backend...\n`);
+            execSync("dotnet run", { cwd: config.paths.backend.root, stdio: "inherit" });
+        }
+        else {
+            console.error(`❌ Unknown target "${target}". Use: frontend | backend`);
+            process.exit(1);
+        }
+    }
+    catch {
+        // Dev servers exit with non-zero on Ctrl+C, that's fine
+    }
 });
 program.parse();
 //# sourceMappingURL=nexora.js.map
