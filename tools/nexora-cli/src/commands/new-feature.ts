@@ -21,6 +21,8 @@ interface NewFeatureOptions {
       backendOnly?: boolean;
       frontendOnly?: boolean;
       noController?: boolean;
+      noAudit?: boolean;
+      noNotification?: boolean;
       dryRun?: boolean;
 }
 
@@ -61,6 +63,9 @@ export async function newFeatureCommand(
             log.blank();
       }
 
+      const auditable = !opts.noAudit;
+      const notifiable = !opts.noNotification;
+
       let backendCount = 0;
       let frontendCount = 0;
       let modifiedCount = 0;
@@ -73,7 +78,8 @@ export async function newFeatureCommand(
                         entityName,
                         properties,
                         config,
-                        opts.dryRun
+                        opts.dryRun,
+                        { auditable, notifiable }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

@@ -13,6 +13,7 @@ interface NewModuleOptions {
     backendOnly?: boolean;
     frontendOnly?: boolean;
     noAudit?: boolean;
+    noNotification?: boolean;
     dryRun?: boolean;
 }
 export declare function newModuleCommand(name: string, options: NewModuleOptions): Promise<void>;

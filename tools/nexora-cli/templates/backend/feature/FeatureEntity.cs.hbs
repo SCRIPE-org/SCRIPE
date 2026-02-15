@@ -1,44 +1,21 @@
-using System.ComponentModel.DataAnnotations;
+{{#if auditable}}
+using Core.Domain.Entities;
+{{else}}
+using Core.Domain.Abstractions;
+{{/if}}
 
 namespace {{module.name}}.Domain.Entities;
 
 /// <summary>
       /// {{entity.name}} entity
       /// </summary>
-public class {{entity.name}} : AuditableEntity<Guid>
-      {
-      {{#each properties}}
-      {{#if isEnum}}
-      public {{csharpType}} {{name}} { get; set; }{{#if defaultValue}} =
-      {{csharpType}}.{{defaultValue}};{{else}};{{/if}}
-      {{else if isForeignKey}}
-      public {{csharpType}} {{name}} { get; set; }
-      {{else if isRequired}}
-      [Required]
-      {{#each constraints}}{{#if (eq type "max")}} [MaxLength({{value}})]
-      {{/if}}{{/each}} public {{csharpType}} {{name}} { get; set; }{{#if (eq csharpType "string")}} =
-      null!;{{else}};{{/if}}
-      {{else}}
-      {{#each constraints}}{{#if (eq type "max")}} [MaxLength({{value}})]
-      {{/if}}{{/each}} public {{csharpType}} {{name}} { get; set; }
-      {{/if}}
-
-      {{/each}}
-      {{#each properties}}
-      {{#if isForeignKey}}
-      // Navigation: {{fkEntity}}
-      public virtual {{fkEntity}}? {{fkEntity}}Navigation { get; set; }
-      {{/if}}
-      {{/each}}
-      }
-      {{#each properties}}
-      {{#if isEnum}}
-
-      public enum {{csharpType}}
-      {
-      {{#each enumValues}}
-      {{this}}{{#unless @last}},{{/unless}}
-      {{/each}}
-      }
-      {{/if}}
-      {{/each}}
+public class {{entity.name}} : {{#if auditable}}AuditableEntity<Guid>{{else}}BaseEntity<Guid>{{/if}}
+            {
+            {{#each properties}}
+            public {{csharpType}} {{name}} { get; set; }{{#if (and isRequired (eq csharpType "string"))}} =
+            null!;{{/if}}
+            {{#if isForeignKey}}
+            public virtual {{fkEntity}} {{fkEntity}}Navigation { get; set; } = null!;
+            {{/if}}
+            {{/each}}
+            }

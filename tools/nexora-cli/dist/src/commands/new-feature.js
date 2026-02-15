@@ -44,13 +44,15 @@ export async function newFeatureCommand(module, entity, options) {
         log.info("DRY RUN — no files will be created or modified");
         log.blank();
     }
+    const auditable = !opts.noAudit;
+    const notifiable = !opts.noNotification;
     let backendCount = 0;
     let frontendCount = 0;
     let modifiedCount = 0;
     // ─── Backend ───────────────────────────────────────────────
     if (!opts.frontendOnly) {
         try {
-            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun);
+            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { auditable, notifiable });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

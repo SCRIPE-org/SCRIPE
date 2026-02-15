@@ -12,6 +12,8 @@ export interface BackendModuleResult {
 export interface BackendModuleOptions {
     /** Whether the module should include audit logging support (default: true) */
     auditable?: boolean;
+    /** Whether the module should include notification support (default: true) */
+    notifiable?: boolean;
 }
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).

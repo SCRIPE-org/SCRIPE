@@ -18,8 +18,7 @@ public class {{entity.name}}Repository : Repository<{{entity.name}}, Guid>, I{{e
             int page,
             int pageSize,
             string? search = null,
-            CancellationToken ct = default
-            )
+            CancellationToken ct = default)
             {
             var query = AsNoTracking().Where(e => !e.IsDeleted);
 
@@ -27,8 +26,7 @@ public class {{entity.name}}Repository : Repository<{{entity.name}}, Guid>, I{{e
             {
             var s = search.ToLowerInvariant();
             query = query.Where(e =>
-            EF.Functions.Like(e.{{firstSearchableProperty}}.ToLower(), $"%{s}%")
-            );
+            EF.Functions.Like(e.{{firstSearchableProperty}}.ToLower(), $"%{s}%"));
             }
 
             var totalCount = await query.CountAsync(ct);

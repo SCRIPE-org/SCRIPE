@@ -19,6 +19,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const moduleDir = join(config.paths.backend.modulesDir, naming.name);
     const templatesDir = config.paths.cli.templatesDir;
     const auditable = moduleOptions.auditable !== false; // default true
+    const notifiable = moduleOptions.notifiable !== false; // default true
     const result = {
         filesCreated: [],
         filesModified: [],
@@ -27,6 +28,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         module: naming,
         targetFramework: config.defaults.targetFramework,
         auditable,
+        notifiable,
     };
     log.header(`Backend Module: ${naming.name}`);
     // ─── 1. Create Domain Project ───────────────────────────────

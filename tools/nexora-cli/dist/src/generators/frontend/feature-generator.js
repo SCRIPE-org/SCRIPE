@@ -5,7 +5,7 @@
  * Wires into the module's DI container and creates a route page.
  */
 import { join } from "path";
-import { existsSync, writeFileSync } from "fs";
+import { existsSync, writeFileSync, readFileSync } from "fs";
 import { createFile, readFile, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, toCamelCase } from "../../utils/naming.js";
@@ -73,6 +73,21 @@ export async function generateFrontendFeature(moduleName, entityName, properties
         }
         catch (e) {
             log.warn(`Could not modify di.ts: ${e.message}`);
+        }
+        // Wire permissions.ts
+        try {
+            const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");
+            if (existsSync(permissionsPath)) {
+                wirePermissionsTs(permissionsPath, moduleNaming, entityNaming);
+                log.modified("permissions.ts (added entity permissions)");
+                result.filesModified.push(permissionsPath);
+            }
+            else {
+                log.warn("permissions.ts not found — skipping permission wiring");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify permissions.ts: ${e.message}`);
         }
     }
     return result;
@@ -142,5 +157,45 @@ function wireDIContainer(moduleDir, module, entity) {
         }
     }
     writeFileSync(diPath, content, "utf-8");
+}
+/**
+ * Append entity permission constants and route mapping to permissions.ts.
+ */
+function wirePermissionsTs(permissionsPath, module, entity) {
+    let content = readFileSync(permissionsPath, "utf-8");
+    const resource = entity.kebabNamePlural;
+    const upperPlural = entity.snakeNamePlural.toUpperCase();
+    // Check if already wired
+    if (content.includes(`${upperPlural}_VIEW`)) {
+        return;
+    }
+    // 1. Add permission constants to SYSTEM_PERMISSIONS
+    const permBlock = [
+        ``,
+        `  // ${entity.name} Management`,
+        `  ${upperPlural}_VIEW: "${resource}.view",`,
+        `  ${upperPlural}_CREATE: "${resource}.create",`,
+        `  ${upperPlural}_UPDATE: "${resource}.update",`,
+        `  ${upperPlural}_DELETE: "${resource}.delete",`,
+    ].join("\n");
+    // Insert before the closing "} as const;" of SYSTEM_PERMISSIONS
+    const closingPattern = "} as const;";
+    const closingIdx = content.indexOf(closingPattern);
+    if (closingIdx === -1)
+        return;
+    content = content.slice(0, closingIdx) + permBlock + "\n" + content.slice(closingIdx);
+    // 2. Add route to PAGE_PERMISSIONS
+    const routeLine = `  "/${module.kebabName}/${entity.kebabNamePlural}": [SYSTEM_PERMISSIONS.${upperPlural}_VIEW],`;
+    const pagePermEnd = content.lastIndexOf("};");
+    if (pagePermEnd === -1)
+        return;
+    const lastNewline = content.lastIndexOf("\n", pagePermEnd);
+    if (lastNewline === -1)
+        return;
+    content =
+        content.slice(0, lastNewline) +
+            `\n\n  // ${entity.name} Feature\n${routeLine}` +
+            content.slice(lastNewline);
+    writeFileSync(permissionsPath, content, "utf-8");
 }
 //# sourceMappingURL=feature-generator.js.map

@@ -1,11 +1,3 @@
-/**
- * Backend Feature Generator
- *
- * Generates a complete CRUD entity within an EXISTING backend module.
- * Unlike the module-generator (which creates a new module), this adds
- * an entity to a module that already exists — wiring into its DbContext,
- * DI container, and locale files.
- */
 import { join } from "path";
 import { existsSync, writeFileSync } from "fs";
 import { createFile, readFile, normalizeEndings } from "../../utils/file-ops.js";
@@ -15,11 +7,13 @@ import { log } from "../../utils/logger.js";
 /**
  * Generate a complete CRUD feature (entity) within an existing backend module.
  */
-export async function generateBackendFeature(moduleName, entityName, properties, config, dryRun = false) {
+export async function generateBackendFeature(moduleName, entityName, properties, config, dryRun = false, featureOptions = {}) {
     const moduleNaming = createNamingContext(moduleName);
     const entityNaming = createNamingContext(entityName);
     const moduleDir = join(config.paths.backend.modulesDir, moduleNaming.name);
     const templatesDir = config.paths.cli.templatesDir;
+    const auditable = featureOptions.auditable !== false; // default true
+    const notifiable = featureOptions.notifiable !== false; // default true
     // Validate module exists
     if (!existsSync(moduleDir) && !dryRun) {
         throw new Error(`Module "${moduleNaming.name}" does not exist at ${moduleDir}. ` +
@@ -51,6 +45,8 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         properties: enrichedProperties,
         listProperties,
         firstSearchableProperty,
+        auditable,
+        notifiable,
     };
     log.header(`Feature: ${entityNaming.name} → ${moduleNaming.name}`);
     // ─── Domain Layer ───────────────────────────────────────────
@@ -108,6 +104,21 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         }
         catch (e) {
             log.warn(`Could not modify DI: ${e.message}`);
+        }
+        // 3. Seed permissions in Identity's DatabaseSeeder.cs
+        try {
+            const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+            if (existsSync(seederPath)) {
+                wirePermissionSeeder(seederPath, entityNaming);
+                log.modified("DatabaseSeeder.cs (added entity permissions)");
+                result.filesModified.push(seederPath);
+            }
+            else {
+                log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
         }
     }
     return result;
@@ -215,5 +226,92 @@ function wireDI(infraDir, module, entity) {
         content = repoUsing + "\r\n" + content;
     }
     writeFileSync(diPath, content, "utf-8");
+}
+/**
+ * Append CRUD permissions for the new entity to Identity's DatabaseSeeder.cs.
+ */
+function wirePermissionSeeder(seederPath, naming) {
+    let content = readFile(seederPath);
+    // Check if permissions for this entity already exist
+    const resourceKey = naming.kebabNamePlural;
+    if (content.includes(`"${resourceKey}"`)) {
+        return; // Already seeded
+    }
+    // Build the 4 CRUD permission entries
+    const category = `${naming.name} Management`;
+    const permissions = [
+        {
+            action: "view",
+            descEn: `View the list of ${naming.camelNamePlural} and their basic information.`,
+            descAr: `عرض قائمة ${naming.namePlural} ومعلوماتهم الأساسية.`,
+            nameEn: `View ${naming.namePlural}`,
+            nameAr: `عرض ${naming.namePlural}`,
+        },
+        {
+            action: "create",
+            descEn: `Create new ${naming.camelName} records.`,
+            descAr: `إنشاء سجلات ${naming.name} جديدة.`,
+            nameEn: `Create ${naming.name}`,
+            nameAr: `إنشاء ${naming.name}`,
+        },
+        {
+            action: "update",
+            descEn: `Modify existing ${naming.camelName} details.`,
+            descAr: `تعديل تفاصيل ${naming.name} الحالي.`,
+            nameEn: `Update ${naming.name}`,
+            nameAr: `تعديل ${naming.name}`,
+        },
+        {
+            action: "delete",
+            descEn: `Delete a ${naming.camelName} record (soft delete).`,
+            descAr: `حذف سجل ${naming.name} (حذف مؤقت).`,
+            nameEn: `Delete ${naming.name}`,
+            nameAr: `حذف ${naming.name}`,
+        },
+    ];
+    // Build the C# code block
+    const lines = permissions.map(p => `                CreatePermission(\r\n` +
+        `                    "${resourceKey}",\r\n` +
+        `                    "${p.action}",\r\n` +
+        `                    "${p.descEn}",\r\n` +
+        `                    "${p.descAr}",\r\n` +
+        `                    "${category}",\r\n` +
+        `                    "${p.nameEn}",\r\n` +
+        `                    "${p.nameAr}"\r\n` +
+        `                )`).join(",\r\n");
+    const block = `\r\n                // === ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ===\r\n${lines},`;
+    // Find the closing "};" of the permissions list
+    const permListEnd = content.indexOf("var permissions = new List<Permission>");
+    if (permListEnd === -1)
+        return;
+    // Find the "};" that closes this list
+    let braceDepth = 0;
+    let listClosingIdx = -1;
+    let foundStart = false;
+    for (let i = permListEnd; i < content.length; i++) {
+        if (content[i] === "{" && !foundStart) {
+            foundStart = true;
+            braceDepth = 1;
+            continue;
+        }
+        if (foundStart) {
+            if (content[i] === "{")
+                braceDepth++;
+            if (content[i] === "}") {
+                braceDepth--;
+                if (braceDepth === 0) {
+                    listClosingIdx = i;
+                    break;
+                }
+            }
+        }
+    }
+    if (listClosingIdx === -1)
+        return;
+    const lastNewline = content.lastIndexOf("\r\n", listClosingIdx);
+    if (lastNewline === -1)
+        return;
+    content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
+    writeFileSync(seederPath, content, "utf-8");
 }
 //# sourceMappingURL=feature-generator.js.map

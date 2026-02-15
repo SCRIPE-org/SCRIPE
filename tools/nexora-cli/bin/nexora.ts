@@ -66,6 +66,8 @@ program
       .option("--backend-only", "Generate only backend files")
       .option("--frontend-only", "Generate only frontend files")
       .option("--no-controller", "Skip controller generation")
+      .option("--no-audit", "Skip audit logging integration (default: auditable)")
+      .option("--no-notification", "Skip notification integration (default: notifiable)")
       .option("--dry-run", "Preview files without creating them")
       .action(
             async (
@@ -73,7 +75,11 @@ program
                   entity: string,
                   opts: Record<string, unknown>
             ) => {
-                  await newFeatureCommand(module, entity, opts);
+                  await newFeatureCommand(module, entity, {
+                        ...opts,
+                        noAudit: opts.audit === false,
+                        noNotification: opts.notification === false,
+                  });
             }
       );
 

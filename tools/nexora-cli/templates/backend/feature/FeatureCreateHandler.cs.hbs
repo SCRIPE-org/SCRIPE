@@ -22,8 +22,7 @@ public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create
       I{{entity.name}}Repository repository,
       IIdEncryptionService idEncryption,
       IUnitOfWork unitOfWork,
-      ILocalizer localizer
-      )
+      ILocalizer localizer)
       {
       _repository = repository;
       _idEncryption = idEncryption;
@@ -36,13 +35,12 @@ public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create
             {
             var entity = new {{entity.name}}
             {
-            Id = Guid.NewGuid(),
             {{#each properties}}
             {{name}} = request.{{name}},
             {{/each}}
             };
 
-            await _repository.AddAsync(entity, cancellationToken);
+            _repository.Add(entity);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return _idEncryption.Encrypt(entity.Id);

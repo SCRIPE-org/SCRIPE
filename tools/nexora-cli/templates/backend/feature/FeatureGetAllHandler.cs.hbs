@@ -17,8 +17,7 @@ public sealed class Get{{entity.namePlural}}QueryHandler
 
       public Get{{entity.namePlural}}QueryHandler(
       I{{entity.name}}Repository repository,
-      IMapper mapper
-      )
+      IMapper mapper)
       {
       _repository = repository;
       _mapper = mapper;
@@ -26,22 +25,19 @@ public sealed class Get{{entity.namePlural}}QueryHandler
 
       public async Task<Result<PagedResult<{{entity.name}}ListResponse>>> Handle(
             Get{{entity.namePlural}}Query request,
-            CancellationToken cancellationToken
-            )
+            CancellationToken cancellationToken)
             {
             var (items, totalCount) = await _repository.GetPagedAsync(
             request.Page,
             request.PageSize,
             request.Search,
-            cancellationToken
-            );
+            cancellationToken);
 
             var dtos = _mapper.Map<List<{{entity.name}}ListResponse>>(items);
                   return new PagedResult<{{entity.name}}ListResponse>(
                         dtos,
                         totalCount,
                         request.Page,
-                        request.PageSize
-                        );
+                        request.PageSize);
                         }
                         }

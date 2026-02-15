@@ -23,8 +23,7 @@ public sealed class Get{{entity.name}}ByIdQueryHandler
       I{{entity.name}}Repository repository,
       IIdEncryptionService idEncryption,
       IMapper mapper,
-      ILocalizer localizer
-      )
+      ILocalizer localizer)
       {
       _repository = repository;
       _idEncryption = idEncryption;
@@ -34,16 +33,14 @@ public sealed class Get{{entity.name}}ByIdQueryHandler
 
       public async Task<Result<{{entity.name}}Response>> Handle(
             Get{{entity.name}}ByIdQuery request,
-            CancellationToken cancellationToken
-            )
+            CancellationToken cancellationToken)
             {
             var id = _idEncryption.Decrypt(request.Id);
             if (id == Guid.Empty)
             {
             return Error.NotFound(
             ErrorCodes.InvalidId,
-            _l["entity.invalidId", new { entity = _l.Entity("{{entity.camelName}}") }]
-            );
+            _l["entity.invalidId", new { entity = _l.Entity("{{entity.camelName}}") }]);
             }
 
             var entity = await _repository.GetByIdAsync(id, cancellationToken);

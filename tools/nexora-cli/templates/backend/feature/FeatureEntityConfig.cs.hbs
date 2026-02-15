@@ -28,7 +28,8 @@ public class {{entity.name}}Configuration : IEntityTypeConfiguration<{{entity.na
             .OnDelete(DeleteBehavior.Restrict);
 
             {{else}}
-            {{#each constraints}}{{#if (eq type "max")}} builder.Property(e => e.{{../name}})
+            {{#each constraints}}{{#if (eq type "max")}}
+            builder.Property(e => e.{{../name}})
             .HasMaxLength({{value}});
 
             {{/if}}{{/each}}
