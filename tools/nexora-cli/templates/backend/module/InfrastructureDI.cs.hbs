@@ -5,10 +5,14 @@ using Core.Infrastructure.BackgroundJobs;
 using Core.Infrastructure.Database;
 using Core.Infrastructure.Persistence;
 using {{module.name}}.Application;
+{{#unless withNoEntity}}
 using {{module.name}}.Domain.Interfaces;
+{{/unless}}
 using {{module.name}}.Infrastructure.BackgroundJobs;
 using {{module.name}}.Infrastructure.Persistence;
+{{#unless withNoEntity}}
 using {{module.name}}.Infrastructure.Persistence.Repositories;
+{{/unless}}
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,8 +43,10 @@ services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.na
     services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
         sp.GetRequiredService<{{module.name}}DbContext>()));
 
+            {{#unless withNoEntity}}
             // Register repositories
-            services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
+            services.AddScoped<I{{entity.name}}Repository, {{entity.name}}Repository>();
+                {{/unless}}
 
                 // Register soft-delete cleanup background job
                 services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
@@ -59,7 +65,12 @@ services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.na
                         {
                         public void Register(ModuleRegistry registry)
                         {
+                        {{#unless withNoEntity}}
                         registry.Register("{{module.name}}",
-                        "/api/v1/{{module.camelNamePlural}}", "1.0");
+                        "/api/v1/{{entity.kebabNamePlural}}", "1.0");
+                        {{else}}
+                        registry.Register("{{module.name}}",
+                        "/api/v1/{{module.kebabName}}", "1.0");
+                        {{/unless}}
                         }
                         }

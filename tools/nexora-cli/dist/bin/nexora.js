@@ -11,13 +11,15 @@ import { Command } from "commander";
 import chalk from "chalk";
 import { newModuleCommand } from "../src/commands/new-module.js";
 import { newFeatureCommand } from "../src/commands/new-feature.js";
+import { removeModuleCommand } from "../src/commands/remove-module.js";
+import { removeFeatureCommand } from "../src/commands/remove-feature.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 const program = new Command();
 program
     .name("nexora")
     .description(chalk.bold("🚀 NEXORA CLI") +
     " — Production-quality code generation for the NEXORA platform")
-    .version("1.1.0");
+    .version("1.2.0");
 // ──────────────────────────────────────────────
 // nexora new-module <Name>
 // ──────────────────────────────────────────────
@@ -27,6 +29,8 @@ program
     .argument("<name>", "Module name in PascalCase (e.g., Products, Inventory)")
     .option("--backend-only", "Generate only backend module")
     .option("--frontend-only", "Generate only frontend module")
+    .option("--entity <name>", "Name of the first entity (default: singularized module name)")
+    .option("--with-no-entity", "Create module without initial entity (bare skeleton)")
     .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job generation")
     .option("--dry-run", "Preview files without creating them")
@@ -36,6 +40,8 @@ program
         frontendOnly: opts.frontendOnly,
         noCache: opts.cache === false,
         noCleanerBgService: opts.cleanerBgService === false,
+        entity: opts.entity,
+        withNoEntity: opts.withNoEntity,
         dryRun: opts.dryRun,
     });
 });
@@ -72,6 +78,41 @@ program
     .option("--dry-run", "Preview files without creating them")
     .action(async (url, opts) => {
     await syncApiCommand(url, opts);
+});
+// ──────────────────────────────────────────────
+// nexora remove-module <Name>
+// ──────────────────────────────────────────────
+program
+    .command("remove-module")
+    .description("Remove a module and undo all auto-wiring (destructive)")
+    .argument("[name]", "Module name to remove (e.g., Products)")
+    .option("--last", "Auto-detect and remove the last created module")
+    .option("--dry-run", "Preview what will be removed without making changes")
+    .option("--confirm", "Skip confirmation prompt")
+    .action(async (name, opts) => {
+    await removeModuleCommand(name, {
+        dryRun: opts.dryRun,
+        confirm: opts.confirm,
+        last: opts.last,
+    });
+});
+// ──────────────────────────────────────────────
+// nexora remove-feature <module> <entity>
+// ──────────────────────────────────────────────
+program
+    .command("remove-feature")
+    .description("Remove a CRUD entity from an existing module (destructive)")
+    .argument("<module>", "Module name (e.g., Products)")
+    .argument("[entity]", "Entity name to remove (e.g., Invoice)")
+    .option("--last", "Auto-detect and remove the last created entity")
+    .option("--dry-run", "Preview what will be removed without making changes")
+    .option("--confirm", "Skip confirmation prompt")
+    .action(async (module, entity, opts) => {
+    await removeFeatureCommand(module, entity, {
+        dryRun: opts.dryRun,
+        confirm: opts.confirm,
+        last: opts.last,
+    });
 });
 program.parse();
 //# sourceMappingURL=nexora.js.map

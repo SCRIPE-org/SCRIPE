@@ -11,34 +11,34 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 /// <summary>
-      /// {{module.name}} management endpoints
+      /// {{entity.name}} management endpoints
       /// </summary>
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [BelongsToModule("{{module.name}}")]
 [AdminOnly]
-public class {{module.namePlural}}Controller : ControllerBase
+public class {{entity.namePlural}}Controller : ControllerBase
 {
 private readonly IMediator _mediator;
 
-public {{module.namePlural}}Controller(IMediator mediator)
+public {{entity.namePlural}}Controller(IMediator mediator)
 {
 _mediator = mediator;
 }
 
 /// <summary>
-      /// Get paginated list of {{module.camelNamePlural}}
+      /// Get paginated list of {{entity.camelNamePlural}}
       /// </summary>
 [HttpGet]
-[PermissionRequired("{{module.kebabNamePlural}}.view")]
-[ProducesResponseType(typeof(PagedResult<{{module.name}}ListResponse>), StatusCodes.Status200OK)]
-      public async Task<IActionResult> Get{{module.namePlural}}(
+[PermissionRequired("{{entity.kebabNamePlural}}.view")]
+[ProducesResponseType(typeof(PagedResult<{{entity.name}}ListResponse>), StatusCodes.Status200OK)]
+      public async Task<IActionResult> Get{{entity.namePlural}}(
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             [FromQuery] string? search = null)
             {
-            var query = new Get{{module.namePlural}}Query(page, pageSize, search);
+            var query = new Get{{entity.namePlural}}Query(page, pageSize, search);
             var result = await _mediator.Send(query);
 
             return result.IsSuccess
@@ -47,15 +47,15 @@ _mediator = mediator;
             }
 
             /// <summary>
-                  /// Get {{module.camelName}} by ID
+                  /// Get {{entity.camelName}} by ID
                   /// </summary>
             [HttpGet("{id}")]
-            [PermissionRequired("{{module.kebabNamePlural}}.view")]
-            [ProducesResponseType(typeof({{module.name}}Response), StatusCodes.Status200OK)]
+            [PermissionRequired("{{entity.kebabNamePlural}}.view")]
+            [ProducesResponseType(typeof({{entity.name}}Response), StatusCodes.Status200OK)]
             [ProducesResponseType(StatusCodes.Status404NotFound)]
-            public async Task<IActionResult> Get{{module.name}}(string id)
+            public async Task<IActionResult> Get{{entity.name}}(string id)
                   {
-                  var query = new Get{{module.name}}ByIdQuery(id);
+                  var query = new Get{{entity.name}}ByIdQuery(id);
                   var result = await _mediator.Send(query);
 
                   return result.IsSuccess
@@ -64,17 +64,17 @@ _mediator = mediator;
                   }
 
                   /// <summary>
-                        /// Create a new {{module.camelName}}
+                        /// Create a new {{entity.camelName}}
                         /// </summary>
                   [HttpPost]
-                  [PermissionRequired("{{module.kebabNamePlural}}.create")]
+                  [PermissionRequired("{{entity.kebabNamePlural}}.create")]
                   [ProducesResponseType(typeof(object), StatusCodes.Status201Created)]
                   [ProducesResponseType(StatusCodes.Status400BadRequest)]
                   [ProducesResponseType(StatusCodes.Status409Conflict)]
-                  public async Task<IActionResult> Create{{module.name}}([FromBody] Create{{module.name}}Request
+                  public async Task<IActionResult> Create{{entity.name}}([FromBody] Create{{entity.name}}Request
                         request)
                         {
-                        var command = new Create{{module.name}}Command(
+                        var command = new Create{{entity.name}}Command(
                         request.Name,
                         request.Description
                         );
@@ -90,21 +90,21 @@ _mediator = mediator;
                         };
                         }
 
-                        return Created($"/api/v1/{{module.namePlural}}/{result.Value}", new { id = result.Value });
+                        return Created($"/api/v1/{{entity.kebabNamePlural}}/{result.Value}", new { id = result.Value });
                         }
 
                         /// <summary>
-                              /// Update a {{module.camelName}}
+                              /// Update a {{entity.camelName}}
                               /// </summary>
                         [HttpPut("{id}")]
-                        [PermissionRequired("{{module.kebabNamePlural}}.update")]
+                        [PermissionRequired("{{entity.kebabNamePlural}}.update")]
                         [ProducesResponseType(StatusCodes.Status204NoContent)]
                         [ProducesResponseType(StatusCodes.Status404NotFound)]
-                        public async Task<IActionResult> Update{{module.name}}(
+                        public async Task<IActionResult> Update{{entity.name}}(
                               string id,
-                              [FromBody] Update{{module.name}}Request request)
+                              [FromBody] Update{{entity.name}}Request request)
                               {
-                              var command = new Update{{module.name}}Command(
+                              var command = new Update{{entity.name}}Command(
                               id,
                               request.Name,
                               request.Description,
@@ -127,15 +127,15 @@ _mediator = mediator;
                               }
 
                               /// <summary>
-                                    /// Delete a {{module.camelName}} (soft delete)
+                                    /// Delete a {{entity.camelName}} (soft delete)
                                     /// </summary>
                               [HttpDelete("{id}")]
-                              [PermissionRequired("{{module.kebabNamePlural}}.delete")]
+                              [PermissionRequired("{{entity.kebabNamePlural}}.delete")]
                               [ProducesResponseType(StatusCodes.Status204NoContent)]
                               [ProducesResponseType(StatusCodes.Status404NotFound)]
-                              public async Task<IActionResult> Delete{{module.name}}(string id)
+                              public async Task<IActionResult> Delete{{entity.name}}(string id)
                                     {
-                                    var command = new Delete{{module.name}}Command(id);
+                                    var command = new Delete{{entity.name}}Command(id);
                                     var result = await _mediator.Send(command);
 
                                     return result.IsSuccess

@@ -6,24 +6,24 @@ using Core.Application.Caching;
 namespace {{module.name}}.Application.Commands;
 
 /// <summary>
-      /// Create a new {{module.camelName}}
+      /// Create a new {{entity.camelName}}
       /// </summary>
-public sealed record Create{{module.name}}Command(
+public sealed record Create{{entity.name}}Command(
 string Name,
 string? Description
 {{#if cacheable}}
 ) : ICommand<string>, IInvalidatesCache
       {
-      public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+      public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
       }
       {{else}}
       ) : ICommand<string>;
             {{/if}}
 
             /// <summary>
-                  /// Update an existing {{module.camelName}}
+                  /// Update an existing {{entity.camelName}}
                   /// </summary>
-            public sealed record Update{{module.name}}Command(
+            public sealed record Update{{entity.name}}Command(
             string Id,
             string Name,
             string? Description,
@@ -31,20 +31,20 @@ string? Description
             {{#if cacheable}}
             ) : ICommand, IInvalidatesCache
             {
-            public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+            public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
             }
             {{else}}
             ) : ICommand;
             {{/if}}
 
             /// <summary>
-                  /// Delete a {{module.camelName}} (soft delete)
+                  /// Delete a {{entity.camelName}} (soft delete)
                   /// </summary>
             {{#if cacheable}}
-            public sealed record Delete{{module.name}}Command(string Id) : ICommand, IInvalidatesCache
+            public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvalidatesCache
             {
-            public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+            public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
             }
             {{else}}
-            public sealed record Delete{{module.name}}Command(string Id) : ICommand;
+            public sealed record Delete{{entity.name}}Command(string Id) : ICommand;
             {{/if}}

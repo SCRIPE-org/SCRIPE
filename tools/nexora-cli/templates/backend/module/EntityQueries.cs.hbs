@@ -8,23 +8,23 @@ using {{module.name}}.Application.DTOs;
 namespace {{module.name}}.Application.Queries;
 
 /// <summary>
-      /// Get {{module.camelNamePlural}} with pagination
+      /// Get {{entity.camelNamePlural}} with pagination
       /// </summary>
-public sealed record Get{{module.namePlural}}Query(
+public sealed record Get{{entity.namePlural}}Query(
 int Page = 1,
 int PageSize = 20,
 string? Search = null
-) : IQuery<PagedResult<{{module.name}}ListResponse>>;
+) : IQuery<PagedResult<{{entity.name}}ListResponse>>;
 
       /// <summary>
-            /// Get {{module.camelName}} by ID{{#if cacheable}} — cached for 10 minutes{{/if}}
+            /// Get {{entity.camelName}} by ID{{#if cacheable}} — cached for 10 minutes{{/if}}
             /// </summary>
       {{#if cacheable}}
-      public sealed record Get{{module.name}}ByIdQuery(string Id) : IQuery<{{module.name}}Response>, ICacheable
+      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>, ICacheable
             {
-            public string CacheKey => $"{{module.namePlural}}:{Id}";
+            public string CacheKey => $"{{entity.namePlural}}:{Id}";
             public TimeSpan? Expiration => TimeSpan.FromMinutes(10);
             }
             {{else}}
-            public sealed record Get{{module.name}}ByIdQuery(string Id) : IQuery<{{module.name}}Response>;
+            public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>;
                   {{/if}}

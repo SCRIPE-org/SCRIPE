@@ -7,16 +7,16 @@ using {{module.name}}.Domain.Interfaces;
 namespace {{module.name}}.Application.Queries;
 
 /// <summary>
-      /// Handler for Get{{module.namePlural}}Query
+      /// Handler for Get{{entity.namePlural}}Query
       /// </summary>
-public sealed class Get{{module.namePlural}}QueryHandler
-: IQueryHandler<Get{{module.namePlural}}Query, PagedResult<{{module.name}}ListResponse>>
+public sealed class Get{{entity.namePlural}}QueryHandler
+: IQueryHandler<Get{{entity.namePlural}}Query, PagedResult<{{entity.name}}ListResponse>>
       {
-      private readonly I{{module.name}}Repository _repository;
+      private readonly I{{entity.name}}Repository _repository;
       private readonly IMapper _mapper;
 
-      public Get{{module.namePlural}}QueryHandler(
-      I{{module.name}}Repository repository,
+      public Get{{entity.namePlural}}QueryHandler(
+      I{{entity.name}}Repository repository,
       IMapper mapper
       )
       {
@@ -24,8 +24,8 @@ public sealed class Get{{module.namePlural}}QueryHandler
       _mapper = mapper;
       }
 
-      public async Task<Result<PagedResult<{{module.name}}ListResponse>>> Handle(
-            Get{{module.namePlural}}Query request,
+      public async Task<Result<PagedResult<{{entity.name}}ListResponse>>> Handle(
+            Get{{entity.namePlural}}Query request,
             CancellationToken ct
             )
             {
@@ -36,8 +36,8 @@ public sealed class Get{{module.namePlural}}QueryHandler
             ct
             );
 
-            var dtos = _mapper.Map<List<{{module.name}}ListResponse>>(items);
-                  return new PagedResult<{{module.name}}ListResponse>(
+            var dtos = _mapper.Map<List<{{entity.name}}ListResponse>>(items);
+                  return new PagedResult<{{entity.name}}ListResponse>(
                         dtos,
                         totalCount,
                         request.Page,

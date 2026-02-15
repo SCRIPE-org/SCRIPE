@@ -3,15 +3,15 @@ using {{module.name}}.Domain.Entities;
 
 namespace {{module.name}}.Domain.Interfaces;
 
-using Entity = Entities.{{module.name}};
+using Entity = Entities.{{entity.name}};
 
 /// <summary>
-      /// {{module.name}} repository interface
+      /// {{entity.name}} repository interface
       /// </summary>
-public interface I{{module.name}}Repository : IRepository<Entity, Guid>
+public interface I{{entity.name}}Repository : IRepository<Entity, Guid>
       {
       /// <summary>
-            /// Get paginated list of {{module.camelNamePlural}} with optional search
+            /// Get paginated list of {{entity.camelNamePlural}} with optional search
             /// </summary>
       Task<(IReadOnlyList<Entity> Items, int TotalCount)> GetPagedAsync(
             int page,
@@ -21,7 +21,7 @@ public interface I{{module.name}}Repository : IRepository<Entity, Guid>
             );
 
             /// <summary>
-                  /// Check if a {{module.camelName}} with the given name already exists
+                  /// Check if a {{entity.camelName}} with the given name already exists
                   /// </summary>
             Task<bool> NameExistsAsync(string name, Guid? excludeId = null, CancellationToken ct = default);
                   }

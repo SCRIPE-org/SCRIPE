@@ -30,7 +30,12 @@ export async function newModuleCommand(name, options) {
         try {
             const cacheable = !options.noCache;
             const cleanerBgService = !options.noCleanerBgService;
-            const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable, cleanerBgService });
+            const result = await generateBackendModule(moduleName, config, options.dryRun, {
+                cacheable,
+                cleanerBgService,
+                entityName: options.entity,
+                withNoEntity: options.withNoEntity,
+            });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

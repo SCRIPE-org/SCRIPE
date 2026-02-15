@@ -1,0 +1,337 @@
+/**
+ * remove-module Command
+ *
+ * Removes a backend module and undoes all auto-wiring.
+ *
+ * Usage:
+ *   nexora remove-module Products
+ *   nexora remove-module Products --dry-run
+ *   nexora remove-module Products --confirm   # Skip confirmation prompt
+ *   nexora remove-module --last               # Removes last created module
+ */
+import { join } from "path";
+import { existsSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from "fs";
+import { loadConfig } from "../config/nexora-config.js";
+import { createNamingContext, toPascalCase } from "../utils/naming.js";
+import { readFile } from "../utils/file-ops.js";
+import { log } from "../utils/logger.js";
+import * as readline from "readline";
+/** Core modules that --last should never auto-select */
+const PROTECTED_MODULES = ["Identity"];
+export async function removeModuleCommand(name, options) {
+    const config = loadConfig();
+    // Resolve module name from --last if not provided
+    let resolvedName = name;
+    if (!resolvedName && options.last) {
+        resolvedName = findLastModule(config.paths.backend.modulesDir);
+        if (!resolvedName) {
+            log.error("No removable modules found (Identity is protected).");
+            return;
+        }
+        log.info(`Auto-detected last module: ${resolvedName}`);
+    }
+    if (!resolvedName) {
+        log.error("Module name is required. Use --last to auto-detect.");
+        return;
+    }
+    const moduleName = toPascalCase(resolvedName);
+    const naming = createNamingContext(moduleName);
+    log.header(`NEXORA CLI — Remove Module: ${naming.name}`);
+    if (options.dryRun) {
+        log.info("DRY RUN — no files will be deleted or modified");
+        log.blank();
+    }
+    // Gather what will be removed
+    const removals = [];
+    const modifications = [];
+    // 1. Module directory
+    const moduleDir = join(config.paths.backend.modulesDir, naming.name);
+    if (existsSync(moduleDir))
+        removals.push(moduleDir);
+    // 2. Controller files (check for any entity-named controllers in Host)
+    const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+    if (existsSync(controllersDir)) {
+        const controllers = readdirSync(controllersDir);
+        for (const file of controllers) {
+            // Match controllers belonging to this module by reading file content
+            const filePath = join(controllersDir, file);
+            if (file.endsWith("Controller.cs")) {
+                try {
+                    const content = readFileSync(filePath, "utf-8");
+                    if (content.includes(`[BelongsToModule("${naming.name}")]`)) {
+                        removals.push(filePath);
+                    }
+                }
+                catch { /* ignore read errors */ }
+            }
+        }
+    }
+    // Print what will happen
+    log.blank();
+    log.header("Files to DELETE:");
+    for (const r of removals) {
+        log.info(`  🗑️  ${r}`);
+    }
+    // Check modifications
+    const filesToModify = [
+        { label: ".sln", path: config.paths.backend.solutionFile },
+        { label: "API.csproj", path: config.paths.backend.apiCsproj },
+        { label: "Program.cs", path: config.paths.backend.programCs },
+        { label: "appsettings.json", path: join(config.paths.backend.hostDir, "appsettings.json") },
+        { label: "docker-compose.yml", path: join(config.paths.backend.root, "docker-compose.yml") },
+        { label: "BackgroundJobsConfiguration.cs", path: join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs") },
+        { label: "DatabaseSeeder.cs", path: join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs") },
+    ];
+    log.blank();
+    log.header("Files to MODIFY:");
+    for (const f of filesToModify) {
+        if (existsSync(f.path)) {
+            modifications.push(f.path);
+            log.info(`  ✏️  ${f.label}`);
+        }
+    }
+    if (removals.length === 0 && modifications.length === 0) {
+        log.warn(`Module "${naming.name}" not found — nothing to remove.`);
+        return;
+    }
+    if (options.dryRun) {
+        log.blank();
+        log.info("DRY RUN complete — no changes made.");
+        return;
+    }
+    // Confirmation
+    if (!options.confirm) {
+        const confirmed = await askConfirmation(`⚠️  This will permanently delete the ${naming.name} module. Continue? (y/N) `);
+        if (!confirmed) {
+            log.info("Aborted.");
+            return;
+        }
+    }
+    let deletedCount = 0;
+    let modifiedCount = 0;
+    // 1. Delete module directory
+    if (existsSync(moduleDir)) {
+        rmSync(moduleDir, { recursive: true, force: true });
+        log.info(`Deleted: ${moduleDir}`);
+        deletedCount++;
+    }
+    // 2. Delete controllers
+    for (const r of removals) {
+        if (r !== moduleDir && existsSync(r)) {
+            rmSync(r, { force: true });
+            log.info(`Deleted: ${r}`);
+            deletedCount++;
+        }
+    }
+    // 3. Remove from .sln
+    try {
+        unwireSlnFile(config.paths.backend.solutionFile, naming.name);
+        log.modified(".sln (removed project references)");
+        modifiedCount++;
+    }
+    catch (e) {
+        log.warn(`Could not modify .sln: ${e.message}`);
+    }
+    // 4. Remove from API.csproj
+    try {
+        unwireApiCsproj(config.paths.backend.apiCsproj, naming.name);
+        log.modified("API.csproj (removed ProjectReferences)");
+        modifiedCount++;
+    }
+    catch (e) {
+        log.warn(`Could not modify API.csproj: ${e.message}`);
+    }
+    // 5. Remove from Program.cs
+    try {
+        unwireProgramCs(config.paths.backend.programCs, naming.name);
+        log.modified("Program.cs (removed module registration)");
+        modifiedCount++;
+    }
+    catch (e) {
+        log.warn(`Could not modify Program.cs: ${e.message}`);
+    }
+    // 6. Remove from appsettings.json (Database + ServiceDiscovery)
+    try {
+        const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
+        if (existsSync(appsettingsPath)) {
+            unwireAppsettings(appsettingsPath, naming.name);
+            log.modified("appsettings.json (removed module config)");
+            modifiedCount++;
+        }
+    }
+    catch (e) {
+        log.warn(`Could not modify appsettings.json: ${e.message}`);
+    }
+    // 7. Remove from docker-compose.yml
+    try {
+        const dockerPath = join(config.paths.backend.root, "docker-compose.yml");
+        if (existsSync(dockerPath)) {
+            unwireDockerCompose(dockerPath, naming);
+            log.modified("docker-compose.yml (removed module service + gateway env)");
+            modifiedCount++;
+        }
+    }
+    catch (e) {
+        log.warn(`Could not modify docker-compose.yml: ${e.message}`);
+    }
+    // 8. Remove from BackgroundJobsConfiguration.cs
+    try {
+        const bgConfigPath = join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs");
+        if (existsSync(bgConfigPath)) {
+            unwireBackgroundJobs(bgConfigPath, naming);
+            log.modified("BackgroundJobsConfiguration.cs (removed cleanup job)");
+            modifiedCount++;
+        }
+    }
+    catch (e) {
+        log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${e.message}`);
+    }
+    // 9. Remove from DatabaseSeeder.cs
+    try {
+        const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+        if (existsSync(seederPath)) {
+            unwirePermissionSeeder(seederPath, naming);
+            log.modified("DatabaseSeeder.cs (removed module permissions)");
+            modifiedCount++;
+        }
+    }
+    catch (e) {
+        log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
+    }
+    // Summary
+    log.summary(`Module "${naming.name}" removed!`, [
+        { label: "Directories/Files deleted", value: deletedCount },
+        { label: "Files modified", value: modifiedCount },
+    ]);
+}
+// ─── Helpers ──────────────────────────────────────────────────
+/**
+ * Find the most recently created module directory (by birthtime).
+ * Excludes protected modules like Identity.
+ */
+function findLastModule(modulesDir) {
+    if (!existsSync(modulesDir))
+        return undefined;
+    const entries = readdirSync(modulesDir)
+        .filter((name) => {
+        const fullPath = join(modulesDir, name);
+        return (statSync(fullPath).isDirectory() &&
+            !PROTECTED_MODULES.includes(name));
+    })
+        .map((name) => ({
+        name,
+        birthtime: statSync(join(modulesDir, name)).birthtimeMs,
+    }))
+        .sort((a, b) => b.birthtime - a.birthtime);
+    return entries[0]?.name;
+}
+async function askConfirmation(prompt) {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    return new Promise((resolve) => {
+        rl.question(prompt, (answer) => {
+            rl.close();
+            resolve(answer.toLowerCase() === "y" || answer.toLowerCase() === "yes");
+        });
+    });
+}
+function unwireSlnFile(slnPath, moduleName) {
+    if (!existsSync(slnPath))
+        return;
+    let content = readFile(slnPath);
+    // Remove project entries for this module (Domain, Application, Infrastructure)
+    const projectPattern = new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}\\.[^"]*"[^\\n]*\\nEndProject\\r?\\n?`, "g");
+    content = content.replace(projectPattern, "");
+    // Remove from GlobalSection build configs
+    const guidPattern = new RegExp(`\\{[^}]*\\}[^\\n]*${moduleName}[^\\n]*\\r?\\n`, "g");
+    content = content.replace(guidPattern, (match) => {
+        // Only remove if it's clearly a module-specific line
+        if (match.includes(moduleName + "."))
+            return "";
+        return match;
+    });
+    writeFileSync(slnPath, content, "utf-8");
+}
+function unwireApiCsproj(csprojPath, moduleName) {
+    if (!existsSync(csprojPath))
+        return;
+    let content = readFile(csprojPath);
+    // Remove ProjectReference lines for this module
+    const pattern = new RegExp(`\\s*<ProjectReference Include="[^"]*${moduleName}[^"]*\\.csproj"\\s*/>`, "g");
+    content = content.replace(pattern, "");
+    writeFileSync(csprojPath, content, "utf-8");
+}
+function unwireProgramCs(programCsPath, moduleName) {
+    if (!existsSync(programCsPath))
+        return;
+    let content = readFile(programCsPath);
+    // Remove using statement
+    const usingPattern = new RegExp(`using ${moduleName}\\.Infrastructure;\\r?\\n`, "g");
+    content = content.replace(usingPattern, "");
+    // Remove the conditional block
+    // Pattern: if (isMonolith || moduleName.Equals("ModuleName", ...)) { ... }
+    const blockPattern = new RegExp(`\\r?\\nif \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\{[^}]*\\}\\r?\\n`, "g");
+    content = content.replace(blockPattern, "");
+    writeFileSync(programCsPath, content, "utf-8");
+}
+function unwireAppsettings(appsettingsPath, moduleName) {
+    const raw = readFile(appsettingsPath);
+    const json = JSON.parse(raw);
+    // Remove Database.Modules.{ModuleName}
+    if (json.Database?.Modules?.[moduleName]) {
+        delete json.Database.Modules[moduleName];
+    }
+    // Remove ServiceDiscovery.Services.{ModuleName}
+    if (json.ServiceDiscovery?.Services?.[moduleName]) {
+        delete json.ServiceDiscovery.Services[moduleName];
+    }
+    writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
+}
+function unwireDockerCompose(dockerPath, naming) {
+    if (!existsSync(dockerPath))
+        return;
+    let content = readFile(dockerPath);
+    const kebab = naming.kebabName.toLowerCase();
+    // Remove the module's service block
+    // Pattern: from "  # ── {Name} Module —" to the end of the block (before next "  # ──" or "  redis:" etc.)
+    const servicePattern = new RegExp(`\\n  # ── ${naming.name} Module[^\\n]*\\n` +
+        `  ${kebab}:\\n` +
+        `[\\s\\S]*?(?=\\n  # ──|\\nvolumes:|\\n\\n  redis:)`, "");
+    content = content.replace(servicePattern, "");
+    // Remove gateway env vars for this module
+    const sdEnvPattern = new RegExp(`\\n      - ServiceDiscovery__Services__${naming.name}=[^\\n]*`, "g");
+    content = content.replace(sdEnvPattern, "");
+    const dbEnvPattern = new RegExp(`\\n      - Database__Modules__${naming.name}__ConnectionString=[^\\n]*`, "g");
+    content = content.replace(dbEnvPattern, "");
+    // Clean up multiple blank lines
+    content = content.replace(/\n{3,}/g, "\n\n");
+    writeFileSync(dockerPath, content, "utf-8");
+}
+function unwireBackgroundJobs(bgConfigPath, naming) {
+    if (!existsSync(bgConfigPath))
+        return;
+    let content = readFile(bgConfigPath);
+    // Remove using statement
+    const usingPattern = new RegExp(`using ${naming.name}\\.Infrastructure\\.BackgroundJobs;\\r?\\n`, "g");
+    content = content.replace(usingPattern, "");
+    // Remove DI registration block
+    const diPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job when module is loaded\\r?\\n` +
+        `\\s*\\{[\\s\\S]*?${naming.name}SoftDeleteCleanupJob[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "g");
+    content = content.replace(diPattern, "");
+    // Remove recurring job block
+    const recurringPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job\\r?\\n` +
+        `\\s*\\{[\\s\\S]*?${naming.kebabName}-soft-delete-cleanup[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "g");
+    content = content.replace(recurringPattern, "");
+    writeFileSync(bgConfigPath, content, "utf-8");
+}
+function unwirePermissionSeeder(seederPath, naming) {
+    if (!existsSync(seederPath))
+        return;
+    let content = readFile(seederPath);
+    // Remove the entire permission block for this module
+    // Pattern: "// === {NAME} MANAGEMENT (4 permissions) ===" followed by CreatePermission calls
+    const blockPattern = new RegExp(`\\r?\\n\\s*// === ${naming.name.toUpperCase()} MANAGEMENT[^=]*===\\r?\\n` +
+        `[\\s\\S]*?(?=\\r?\\n\\s*// ===|\\r?\\n\\s*\\};)`, "");
+    content = content.replace(blockPattern, "");
+    writeFileSync(seederPath, content, "utf-8");
+}
+//# sourceMappingURL=remove-module.js.map

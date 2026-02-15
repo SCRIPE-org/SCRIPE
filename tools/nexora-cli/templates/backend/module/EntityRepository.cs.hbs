@@ -5,14 +5,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace {{module.name}}.Infrastructure.Persistence.Repositories;
 
-using Entity = {{module.name}}.Domain.Entities.{{module.name}};
+using Entity = {{module.name}}.Domain.Entities.{{entity.name}};
 
 /// <summary>
-      /// {{module.name}} repository implementation
+      /// {{entity.name}} repository implementation
       /// </summary>
-public class {{module.name}}Repository : Repository<Entity, Guid>, I{{module.name}}Repository
+public class {{entity.name}}Repository : Repository<Entity, Guid>, I{{entity.name}}Repository
       {
-      public {{module.name}}Repository({{module.name}}DbContext context)
+      public {{entity.name}}Repository({{module.name}}DbContext context)
       : base(context) { }
 
       public async Task<(IReadOnlyList<Entity> Items, int TotalCount)> GetPagedAsync(

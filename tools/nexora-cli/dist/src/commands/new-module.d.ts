@@ -14,6 +14,8 @@ interface NewModuleOptions {
     frontendOnly?: boolean;
     noCache?: boolean;
     noCleanerBgService?: boolean;
+    entity?: string;
+    withNoEntity?: boolean;
     dryRun?: boolean;
 }
 export declare function newModuleCommand(name: string, options: NewModuleOptions): Promise<void>;

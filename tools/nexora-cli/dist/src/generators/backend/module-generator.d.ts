@@ -14,6 +14,10 @@ export interface BackendModuleOptions {
     cacheable?: boolean;
     /** Whether to generate a soft-delete cleanup background job (default: true) */
     cleanerBgService?: boolean;
+    /** Explicit first entity name (overrides auto-singularization) */
+    entityName?: string;
+    /** Skip first entity creation entirely — bare module skeleton */
+    withNoEntity?: boolean;
 }
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).

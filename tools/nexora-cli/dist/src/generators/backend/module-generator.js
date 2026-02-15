@@ -8,7 +8,7 @@ import { join } from "path";
 import { existsSync, writeFileSync } from "fs";
 import { createFile, ensureDir, readFile, insertBefore, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
-import { createNamingContext } from "../../utils/naming.js";
+import { createNamingContext, toSingular, toPascalCase } from "../../utils/naming.js";
 import { addModuleToSln } from "./sln-modifier.js";
 import { log } from "../../utils/logger.js";
 /**
@@ -20,6 +20,21 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const templatesDir = config.paths.cli.templatesDir;
     const cacheable = moduleOptions.cacheable !== false; // default true
     const cleanerBgService = moduleOptions.cleanerBgService !== false; // default true
+    const withNoEntity = moduleOptions.withNoEntity === true;
+    // Resolve entity naming:
+    // 1. Explicit --entity flag wins
+    // 2. Otherwise auto-singularize the module name
+    let entityNaming;
+    if (!withNoEntity) {
+        const resolvedEntityName = moduleOptions.entityName
+            ? toPascalCase(moduleOptions.entityName)
+            : toSingular(naming.name);
+        entityNaming = createNamingContext(resolvedEntityName);
+        log.info(`Entity: ${entityNaming.name} (${entityNaming.namePlural})`);
+    }
+    else {
+        log.info("No initial entity (--with-no-entity)");
+    }
     const result = {
         filesCreated: [],
         filesModified: [],
@@ -28,39 +43,45 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         module: naming,
         targetFramework: config.defaults.targetFramework,
         cacheable,
+        withNoEntity,
+        ...(entityNaming ? { entity: entityNaming } : {}),
     };
     log.header(`Backend Module: ${naming.name}`);
     // ─── 1. Create Domain Project ───────────────────────────────
     const domainDir = join(moduleDir, `${naming.name}.Domain`);
     await createProjectFile(domainDir, `${naming.name}.Domain.csproj`, "backend/module/Domain.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(domainDir, "GlobalUsings.cs", "backend/module/GlobalUsings.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Domain Entity
-    await createProjectFile(join(domainDir, "Entities"), `${naming.name}.cs`, "backend/module/Entity.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Domain Repository Interface
-    await createProjectFile(join(domainDir, "Interfaces"), `I${naming.name}Repository.cs`, "backend/module/IEntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // Domain Entity + Repository Interface (skipped if --with-no-entity)
+    if (!withNoEntity && entityNaming) {
+        await createProjectFile(join(domainDir, "Entities"), `${entityNaming.name}.cs`, "backend/module/Entity.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(join(domainDir, "Interfaces"), `I${entityNaming.name}Repository.cs`, "backend/module/IEntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+    }
     // ─── 2. Create Application Project ──────────────────────────
     const appDir = join(moduleDir, `${naming.name}.Application`);
     await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Commands (CQRS)
-    const commandsDir = join(appDir, "Commands");
-    await createProjectFile(commandsDir, `${naming.name}Commands.cs`, "backend/module/EntityCommands.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(commandsDir, `Create${naming.name}CommandHandler.cs`, "backend/module/CreateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(commandsDir, `Update${naming.name}CommandHandler.cs`, "backend/module/UpdateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(commandsDir, `Delete${naming.name}CommandHandler.cs`, "backend/module/DeleteEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Queries (CQRS)
-    const queriesDir = join(appDir, "Queries");
-    await createProjectFile(queriesDir, `${naming.name}Queries.cs`, "backend/module/EntityQueries.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(queriesDir, `Get${naming.namePlural}QueryHandler.cs`, "backend/module/GetEntitiesQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(queriesDir, `Get${naming.name}ByIdQueryHandler.cs`, "backend/module/GetEntityByIdQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // DTOs
-    const dtosDir = join(appDir, "DTOs");
-    await createProjectFile(dtosDir, `${naming.name}ListResponse.cs`, "backend/module/EntityListResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(dtosDir, `${naming.name}Response.cs`, "backend/module/EntityResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(dtosDir, `Create${naming.name}Request.cs`, "backend/module/CreateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
-    await createProjectFile(dtosDir, `Update${naming.name}Request.cs`, "backend/module/UpdateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // AutoMapper Profile
-    await createProjectFile(join(appDir, "Mapping"), `${naming.name}MappingProfile.cs`, "backend/module/EntityMappingProfile.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // Commands, Queries, DTOs, MappingProfile (skipped if --with-no-entity)
+    if (!withNoEntity && entityNaming) {
+        // Commands (CQRS)
+        const commandsDir = join(appDir, "Commands");
+        await createProjectFile(commandsDir, `${entityNaming.name}Commands.cs`, "backend/module/EntityCommands.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(commandsDir, `Create${entityNaming.name}CommandHandler.cs`, "backend/module/CreateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(commandsDir, `Update${entityNaming.name}CommandHandler.cs`, "backend/module/UpdateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(commandsDir, `Delete${entityNaming.name}CommandHandler.cs`, "backend/module/DeleteEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+        // Queries (CQRS)
+        const queriesDir = join(appDir, "Queries");
+        await createProjectFile(queriesDir, `${entityNaming.name}Queries.cs`, "backend/module/EntityQueries.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(queriesDir, `Get${entityNaming.namePlural}QueryHandler.cs`, "backend/module/GetEntitiesQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(queriesDir, `Get${entityNaming.name}ByIdQueryHandler.cs`, "backend/module/GetEntityByIdQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
+        // DTOs
+        const dtosDir = join(appDir, "DTOs");
+        await createProjectFile(dtosDir, `${entityNaming.name}ListResponse.cs`, "backend/module/EntityListResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(dtosDir, `${entityNaming.name}Response.cs`, "backend/module/EntityResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(dtosDir, `Create${entityNaming.name}Request.cs`, "backend/module/CreateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/module/UpdateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
+        // AutoMapper Profile
+        await createProjectFile(join(appDir, "Mapping"), `${entityNaming.name}MappingProfile.cs`, "backend/module/EntityMappingProfile.cs.hbs", templateContext, templatesDir, result, dryRun);
+    }
     // Resources (locale files)
     const resourcesDir = join(appDir, "Resources");
     await createProjectFile(resourcesDir, "en.json", "backend/module/en.json.hbs", templateContext, templatesDir, result, dryRun);
@@ -70,15 +91,19 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     await createProjectFile(infraDir, `${naming.name}.Infrastructure.csproj`, "backend/module/Infrastructure.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(infraDir, "DependencyInjection.cs", "backend/module/InfrastructureDI.cs.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(join(infraDir, "Persistence"), `${naming.name}DbContext.cs`, "backend/module/DbContext.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Repository Implementation
-    await createProjectFile(join(infraDir, "Persistence", "Repositories"), `${naming.name}Repository.cs`, "backend/module/EntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // Repository Implementation (skipped if --with-no-entity)
+    if (!withNoEntity && entityNaming) {
+        await createProjectFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/module/EntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+    }
     // ─── 3b. Background Jobs (Soft-Delete Cleanup) ─────────────
     if (cleanerBgService) {
         await createProjectFile(join(infraDir, "BackgroundJobs"), `${naming.name}SoftDeleteCleanupJob.cs`, "backend/module/SoftDeleteCleanupJob.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
-    // ─── 4. Create Controller in Host ───────────────────────────
-    const controllersDir = join(config.paths.backend.hostDir, "Controllers");
-    await createProjectFile(controllersDir, `${naming.namePlural}Controller.cs`, "backend/module/EntityController.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
+    if (!withNoEntity && entityNaming) {
+        const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+        await createProjectFile(controllersDir, `${entityNaming.namePlural}Controller.cs`, "backend/module/EntityController.cs.hbs", templateContext, templatesDir, result, dryRun);
+    }
     // ─── 5. Auto-wiring ─────────────────────────────────────────
     if (!dryRun) {
         log.blank();
@@ -110,20 +135,22 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         catch (e) {
             log.warn(`Could not modify Program.cs: ${e.message}`);
         }
-        // 4d. Seed permissions in Identity's DatabaseSeeder.cs
-        try {
-            const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
-            if (existsSync(seederPath)) {
-                wirePermissionSeeder(seederPath, naming);
-                log.modified("DatabaseSeeder.cs (added module permissions)");
-                result.filesModified.push(seederPath);
+        // 4d. Seed permissions in Identity's DatabaseSeeder.cs (only if entity exists)
+        if (!withNoEntity && entityNaming) {
+            try {
+                const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+                if (existsSync(seederPath)) {
+                    wirePermissionSeeder(seederPath, entityNaming);
+                    log.modified("DatabaseSeeder.cs (added module permissions)");
+                    result.filesModified.push(seederPath);
+                }
+                else {
+                    log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+                }
             }
-            else {
-                log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+            catch (e) {
+                log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
             }
-        }
-        catch (e) {
-            log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
         }
         // 4e. Wire cleanup job into BackgroundJobsConfiguration.cs
         if (cleanerBgService) {
@@ -141,6 +168,56 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
             catch (e) {
                 log.warn(`Could not wire cleanup job: ${e.message}`);
             }
+        }
+        // 4f. Wire database config in appsettings.json
+        try {
+            const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
+            if (existsSync(appsettingsPath)) {
+                wireAppsettingsDatabase(appsettingsPath, naming.name);
+                log.modified("appsettings.json (added module database config)");
+                result.filesModified.push(appsettingsPath);
+            }
+            else {
+                log.warn("appsettings.json not found — skipping database config");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify appsettings.json: ${e.message}`);
+        }
+        // 4g. Wire docker-compose.yml service block (microservice mode)
+        try {
+            const dockerPath = join(config.paths.backend.root, "docker-compose.yml");
+            if (existsSync(dockerPath)) {
+                wireDockerCompose(dockerPath, naming);
+                log.modified("docker-compose.yml (added module service)");
+                result.filesModified.push(dockerPath);
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify docker-compose.yml: ${e.message}`);
+        }
+        // 4h. Wire ServiceDiscovery in appsettings.json
+        try {
+            const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
+            if (existsSync(appsettingsPath)) {
+                const port = wireServiceDiscovery(appsettingsPath, naming.name);
+                if (port) {
+                    log.modified(`appsettings.json (added ServiceDiscovery for ${naming.name})`);
+                }
+            }
+        }
+        catch (e) {
+            log.warn(`Could not wire ServiceDiscovery: ${e.message}`);
+        }
+        // 4i. Wire gateway docker-compose env var
+        try {
+            const dockerPath = join(config.paths.backend.root, "docker-compose.yml");
+            if (existsSync(dockerPath)) {
+                wireGatewayDockerEnv(dockerPath, naming);
+            }
+        }
+        catch (e) {
+            log.warn(`Could not wire gateway env: ${e.message}`);
         }
     }
     return result;
@@ -420,5 +497,156 @@ function wireCleanupJobRegistration(bgConfigPath, naming) {
         }
     }
     writeFileSync(bgConfigPath, content, "utf-8");
+}
+/**
+ * Wire the module's database configuration into appsettings.json.
+ * Adds an entry under Database.Modules.{ModuleName} with default SqlServer config.
+ */
+function wireAppsettingsDatabase(appsettingsPath, moduleName) {
+    const raw = readFile(appsettingsPath);
+    const json = JSON.parse(raw);
+    // Ensure Database.Modules exists
+    if (!json.Database)
+        json.Database = {};
+    if (!json.Database.Modules)
+        json.Database.Modules = {};
+    // Skip if already configured
+    if (json.Database.Modules[moduleName])
+        return;
+    json.Database.Modules[moduleName] = {
+        Provider: "SqlServer",
+        ConnectionString: `Server=.\\Seif;Database=${moduleName};Trusted_Connection=True;TrustServerCertificate=True;`,
+        Schema: null,
+    };
+    writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
+}
+/**
+ * Wire a new service block into docker-compose.yml for microservice mode.
+ * Auto-calculates the next port by scanning existing "500X:8080" patterns.
+ */
+function wireDockerCompose(dockerPath, naming) {
+    let content = readFile(dockerPath);
+    const kebab = naming.kebabName.toLowerCase();
+    // Skip if already wired
+    if (content.includes(`MODULE_NAME=${naming.name}`))
+        return;
+    // Find next available port by scanning for "500X:8080" patterns
+    const portPattern = /"(50\d+):8080"/g;
+    let maxPort = 5000;
+    let m;
+    while ((m = portPattern.exec(content)) !== null) {
+        const port = parseInt(m[1], 10);
+        if (port > maxPort)
+            maxPort = port;
+    }
+    const nextPort = maxPort + 1;
+    const serviceBlock = `\n  # ── ${naming.name} Module — Port ${nextPort} (uses SQL Server) ──\n` +
+        `  ${kebab}:\n` +
+        `    build:\n` +
+        `      context: .\n` +
+        `      dockerfile: Dockerfile\n` +
+        `    ports:\n` +
+        `      - "${nextPort}:8080"\n` +
+        `    environment:\n` +
+        `      - ASPNETCORE_ENVIRONMENT=Development\n` +
+        `      - MODULE_NAME=${naming.name}\n` +
+        `      - Cache__RedisConnectionString=redis:6379\n` +
+        `      - EventBus__RabbitMqHost=rabbitmq\n` +
+        `      # SQL Server: .\\Seif → host.docker.internal\\SEIF with SQL Auth\n` +
+        `      - Database__Modules__${naming.name}__ConnectionString=Server=host.docker.internal\\SEIF;Database=${naming.name};User Id=sa;Password=15987412;TrustServerCertificate=True;\n` +
+        `    depends_on:\n` +
+        `      redis:\n` +
+        `        condition: service_started\n` +
+        `      rabbitmq:\n` +
+        `        condition: service_healthy\n` +
+        `    networks:\n` +
+        `      - nexora-network\n`;
+    // Insert before the Redis service block
+    const redisMarker = "  # ── Redis";
+    const redisIdx = content.indexOf(redisMarker);
+    if (redisIdx !== -1) {
+        content = content.slice(0, redisIdx) + serviceBlock + "\n" + content.slice(redisIdx);
+    }
+    else {
+        // Fallback: insert before "volumes:" section
+        const volumesIdx = content.indexOf("volumes:");
+        if (volumesIdx !== -1) {
+            content = content.slice(0, volumesIdx) + serviceBlock + "\n" + content.slice(volumesIdx);
+        }
+    }
+    writeFileSync(dockerPath, content, "utf-8");
+}
+/**
+ * Wire ServiceDiscovery entry in appsettings.json for the API gateway.
+ * Returns the port number assigned, or 0 if skipped.
+ */
+function wireServiceDiscovery(appsettingsPath, moduleName) {
+    const raw = readFile(appsettingsPath);
+    const json = JSON.parse(raw);
+    if (!json.ServiceDiscovery)
+        json.ServiceDiscovery = {};
+    if (!json.ServiceDiscovery.Services)
+        json.ServiceDiscovery.Services = {};
+    // Skip if already configured
+    if (json.ServiceDiscovery.Services[moduleName])
+        return 0;
+    // Determine port: scan existing services for max port
+    let maxPort = 5000;
+    for (const url of Object.values(json.ServiceDiscovery.Services)) {
+        const m = url.match(/:([\d]+)$/);
+        if (m) {
+            const port = parseInt(m[1], 10);
+            if (port > maxPort)
+                maxPort = port;
+        }
+    }
+    // Also scan Database.Modules to find the count
+    const moduleCount = json.Database?.Modules ? Object.keys(json.Database.Modules).length : 0;
+    const nextPort = Math.max(maxPort + 1, 5000 + moduleCount + 1);
+    json.ServiceDiscovery.Services[moduleName] = `http://localhost:${nextPort}`;
+    writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
+    return nextPort;
+}
+/**
+ * Wire the gateway service section in docker-compose.yml with ServiceDiscovery
+ * env var for the new module.
+ */
+function wireGatewayDockerEnv(dockerPath, naming) {
+    let content = readFile(dockerPath);
+    const kebab = naming.kebabName.toLowerCase();
+    const envVar = `ServiceDiscovery__Services__${naming.name}=http://${kebab}:8080`;
+    // Skip if already wired
+    if (content.includes(envVar))
+        return;
+    // Also add Database__Modules__{Name}__ConnectionString for the gateway
+    const dbEnvVar = `Database__Modules__${naming.name}__ConnectionString=Server=host.docker.internal\\SEIF;Database=${naming.name};User Id=sa;Password=15987412;TrustServerCertificate=True;`;
+    // Find the gateway service's environment section
+    // Look for the last ServiceDiscovery__Services__ line in the gateway block
+    const gatewayMarker = "MODULE_NAME=Gateway";
+    const gatewayIdx = content.indexOf(gatewayMarker);
+    if (gatewayIdx === -1)
+        return;
+    // Find last ServiceDiscovery env var
+    const gatewayEnd = content.indexOf("depends_on:", gatewayIdx);
+    if (gatewayEnd === -1)
+        return;
+    const gatewayEnvSection = content.slice(gatewayIdx, gatewayEnd);
+    // Find last line starting with "      - ServiceDiscovery__" or "      - Database__Modules__"
+    const lines = gatewayEnvSection.split("\n");
+    let lastRelevantLineOffset = -1;
+    let cumOffset = gatewayIdx;
+    for (const line of lines) {
+        if (line.includes("ServiceDiscovery__Services__") || line.includes("Database__Modules__")) {
+            lastRelevantLineOffset = cumOffset + line.length;
+        }
+        cumOffset += line.length + 1; // +1 for newline
+    }
+    if (lastRelevantLineOffset === -1)
+        return;
+    // Insert the new env vars after the last relevant line
+    const insertions = `\n      - ${envVar}` +
+        (content.includes(dbEnvVar) ? "" : `\n      - ${dbEnvVar}`);
+    content = content.slice(0, lastRelevantLineOffset) + insertions + content.slice(lastRelevantLineOffset);
+    writeFileSync(dockerPath, content, "utf-8");
 }
 //# sourceMappingURL=module-generator.js.map
