@@ -44,8 +44,6 @@ export async function newFeatureCommand(module, entity, options) {
         log.info("DRY RUN — no files will be created or modified");
         log.blank();
     }
-    const auditable = !opts.noAudit;
-    const notifiable = !opts.noNotification;
     const cacheable = !opts.noCache;
     let backendCount = 0;
     let frontendCount = 0;
@@ -53,7 +51,7 @@ export async function newFeatureCommand(module, entity, options) {
     // ─── Backend ───────────────────────────────────────────────
     if (!opts.frontendOnly) {
         try {
-            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { auditable, notifiable, cacheable });
+            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

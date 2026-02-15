@@ -12,8 +12,6 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     const entityNaming = createNamingContext(entityName);
     const moduleDir = join(config.paths.backend.modulesDir, moduleNaming.name);
     const templatesDir = config.paths.cli.templatesDir;
-    const auditable = featureOptions.auditable !== false; // default true
-    const notifiable = featureOptions.notifiable !== false; // default true
     const cacheable = featureOptions.cacheable !== false; // default true
     // Validate module exists
     if (!existsSync(moduleDir) && !dryRun) {
@@ -46,8 +44,6 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         properties: enrichedProperties,
         listProperties,
         firstSearchableProperty,
-        auditable,
-        notifiable,
         cacheable,
     };
     log.header(`Feature: ${entityNaming.name} → ${moduleNaming.name}`);

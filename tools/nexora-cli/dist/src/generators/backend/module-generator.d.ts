@@ -10,10 +10,6 @@ export interface BackendModuleResult {
     filesModified: string[];
 }
 export interface BackendModuleOptions {
-    /** Whether the module should include audit logging support (default: true) */
-    auditable?: boolean;
-    /** Whether the module should include notification support (default: true) */
-    notifiable?: boolean;
     /** Whether queries/commands should include cache interfaces (default: true) */
     cacheable?: boolean;
 }

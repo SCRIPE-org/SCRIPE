@@ -12,8 +12,6 @@
 interface NewModuleOptions {
     backendOnly?: boolean;
     frontendOnly?: boolean;
-    noAudit?: boolean;
-    noNotification?: boolean;
     noCache?: boolean;
     dryRun?: boolean;
 }

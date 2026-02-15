@@ -64,8 +64,6 @@ export async function newFeatureCommand(
             log.blank();
       }
 
-      const auditable = !opts.noAudit;
-      const notifiable = !opts.noNotification;
       const cacheable = !opts.noCache;
 
       let backendCount = 0;
@@ -81,7 +79,7 @@ export async function newFeatureCommand(
                         properties,
                         config,
                         opts.dryRun,
-                        { auditable, notifiable, cacheable }
+                        { cacheable }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

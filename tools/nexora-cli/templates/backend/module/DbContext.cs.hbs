@@ -1,57 +1,36 @@
-﻿{{#if auditable}}
-using Core.Domain.Entities;
-using Core.Infrastructure.Services;
-{{else if notifiable}}
-using Core.Domain.Entities;
-using Core.Infrastructure.Services;
-{{/if}}
-using Core.Application.Abstractions;
+﻿using Core.Application.Abstractions;
 using Core.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace {{module.name}}.Infrastructure.Persistence;
 
 /// <summary>
-    /// {{module.name}} module database context
+    /// {{module.name}} module database context.
+    /// NOTE: Audit logs and notifications are centralized in the Identity module.
+    /// This DbContext does NOT implement IAuditDbContext or INotificationDbContext.
     /// </summary>
-public class {{module.name}}DbContext : BaseDbContext{{#if auditable}}, IAuditDbContext{{/if}}{{#if notifiable}},
-INotificationDbContext{{/if}}
+public class {{module.name}}DbContext : BaseDbContext
 {
-{{#if auditable}}
-/// <summary>
-    /// Audit logs stored in this module's database
-    /// </summary>
-public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+public {{module.name}}DbContext(
+DbContextOptions<{{module.name}}DbContext> options,
+    DatabaseOptions databaseOptions,
+    ICurrentUser? currentUser = null)
+    : base(options, databaseOptions, currentUser)
+    {
+    }
 
-        {{/if}}
-        {{#if notifiable}}
-        /// <summary>
-            /// User notifications stored in this module's database
-            /// </summary>
-        public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
-                public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    /// <summary>
+        /// Override schema - null means use provider default (dbo for SQL Server).
+        /// Set to a specific value if this module uses a custom schema.
+        /// </summary>
+    protected override string? Schema => null;
 
-                        {{/if}}
-                        public {{module.name}}DbContext(
-                        DbContextOptions<{{module.name}}DbContext> options,
-                            DatabaseOptions databaseOptions,
-                            ICurrentUser? currentUser = null)
-                            : base(options, databaseOptions, currentUser)
-                            {
-                            }
+    // DbSets will be added here as entities are created
+    // public DbSet<{Entity}> {Entities} => Set<{Entity}>();
 
-                            /// <summary>
-                                /// Override schema - null means use provider default (dbo for SQL Server).
-                                /// Set to a specific value if this module uses a custom schema.
-                                /// </summary>
-                            protected override string? Schema => null;
-
-                            // DbSets will be added here as entities are created
-                            // public DbSet<{Entity}> {Entities} => Set<{Entity}>();
-
-                                    protected override void OnModelCreating(ModelBuilder modelBuilder)
-                                    {
-                                    base.OnModelCreating(modelBuilder);
-                                    modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
-                                    }
-                                    }
+            protected override void OnModelCreating(ModelBuilder modelBuilder)
+            {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
+            }
+            }

@@ -13,10 +13,6 @@ export interface BackendFeatureResult {
 }
 
 export interface BackendFeatureOptions {
-      /** Whether the entity should use AuditableEntity (default: true) */
-      auditable?: boolean;
-      /** Whether the module should include notification support (default: true) */
-      notifiable?: boolean;
       /** Whether queries/commands should include cache interfaces (default: true) */
       cacheable?: boolean;
 }
@@ -36,8 +32,6 @@ export async function generateBackendFeature(
       const entityNaming = createNamingContext(entityName);
       const moduleDir = join(config.paths.backend.modulesDir, moduleNaming.name);
       const templatesDir = config.paths.cli.templatesDir;
-      const auditable = featureOptions.auditable !== false; // default true
-      const notifiable = featureOptions.notifiable !== false; // default true
       const cacheable = featureOptions.cacheable !== false; // default true
 
       // Validate module exists
@@ -80,8 +74,6 @@ export async function generateBackendFeature(
             properties: enrichedProperties,
             listProperties,
             firstSearchableProperty,
-            auditable,
-            notifiable,
             cacheable,
       };
 

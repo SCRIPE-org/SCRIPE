@@ -5,10 +5,6 @@ export interface BackendFeatureResult {
     filesModified: string[];
 }
 export interface BackendFeatureOptions {
-    /** Whether the entity should use AuditableEntity (default: true) */
-    auditable?: boolean;
-    /** Whether the module should include notification support (default: true) */
-    notifiable?: boolean;
     /** Whether queries/commands should include cache interfaces (default: true) */
     cacheable?: boolean;
 }

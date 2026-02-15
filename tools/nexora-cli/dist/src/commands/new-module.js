@@ -28,10 +28,8 @@ export async function newModuleCommand(name, options) {
     // ─── Backend ───────────────────────────────────────────────
     if (!options.frontendOnly) {
         try {
-            const auditable = !options.noAudit;
-            const notifiable = !options.noNotification;
             const cacheable = !options.noCache;
-            const result = await generateBackendModule(moduleName, config, options.dryRun, { auditable, notifiable, cacheable });
+            const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

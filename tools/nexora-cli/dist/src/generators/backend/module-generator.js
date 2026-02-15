@@ -18,8 +18,6 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const naming = createNamingContext(moduleName);
     const moduleDir = join(config.paths.backend.modulesDir, naming.name);
     const templatesDir = config.paths.cli.templatesDir;
-    const auditable = moduleOptions.auditable !== false; // default true
-    const notifiable = moduleOptions.notifiable !== false; // default true
     const cacheable = moduleOptions.cacheable !== false; // default true
     const result = {
         filesCreated: [],
@@ -28,8 +26,6 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const templateContext = {
         module: naming,
         targetFramework: config.defaults.targetFramework,
-        auditable,
-        notifiable,
         cacheable,
     };
     log.header(`Backend Module: ${naming.name}`);

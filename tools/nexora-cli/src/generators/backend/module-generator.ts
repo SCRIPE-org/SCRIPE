@@ -20,10 +20,6 @@ export interface BackendModuleResult {
 }
 
 export interface BackendModuleOptions {
-      /** Whether the module should include audit logging support (default: true) */
-      auditable?: boolean;
-      /** Whether the module should include notification support (default: true) */
-      notifiable?: boolean;
       /** Whether queries/commands should include cache interfaces (default: true) */
       cacheable?: boolean;
 }
@@ -40,8 +36,6 @@ export async function generateBackendModule(
       const naming = createNamingContext(moduleName);
       const moduleDir = join(config.paths.backend.modulesDir, naming.name);
       const templatesDir = config.paths.cli.templatesDir;
-      const auditable = moduleOptions.auditable !== false; // default true
-      const notifiable = moduleOptions.notifiable !== false; // default true
       const cacheable = moduleOptions.cacheable !== false; // default true
 
       const result: BackendModuleResult = {
@@ -52,8 +46,6 @@ export async function generateBackendModule(
       const templateContext = {
             module: naming,
             targetFramework: config.defaults.targetFramework,
-            auditable,
-            notifiable,
             cacheable,
       };
 
