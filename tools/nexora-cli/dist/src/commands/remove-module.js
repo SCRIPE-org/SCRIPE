@@ -198,6 +198,15 @@ export async function removeModuleCommand(name, options) {
     catch (e) {
         log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
     }
+    // 10. Remove from frontend .env
+    try {
+        unwireFrontendEnv(config.paths.frontend.root, naming);
+        log.modified(".env (removed module API URL)");
+        modifiedCount++;
+    }
+    catch (e) {
+        log.warn(`Could not modify frontend .env: ${e.message}`);
+    }
     // Summary
     log.summary(`Module "${naming.name}" removed!`, [
         { label: "Directories/Files deleted", value: deletedCount },
@@ -333,5 +342,48 @@ function unwirePermissionSeeder(seederPath, naming) {
         `[\\s\\S]*?(?=\\r?\\n\\s*// ===|\\r?\\n\\s*\\};)`, "");
     content = content.replace(blockPattern, "");
     writeFileSync(seederPath, content, "utf-8");
+}
+/**
+ * Remove module env var from frontend .env and .env.example
+ */
+function unwireFrontendEnv(frontendRoot, naming) {
+    const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
+    const commentLine = `# ${naming.name} Module`;
+    for (const fileName of [".env", ".env.example"]) {
+        const filePath = join(frontendRoot, fileName);
+        if (!existsSync(filePath))
+            continue;
+        let content = readFileSync(filePath, "utf-8");
+        if (!content.includes(envVarName))
+            continue;
+        // Remove the comment line and the env var line
+        const lines = content.split("\n");
+        const filtered = lines.filter(line => {
+            const trimmed = line.trim();
+            // Remove the env var line
+            if (trimmed.startsWith(envVarName))
+                return false;
+            // Remove the comment line for this module
+            if (trimmed.startsWith(commentLine))
+                return false;
+            return true;
+        });
+        // Clean up double blank lines left behind
+        let result = filtered.join("\n");
+        result = result.replace(/\n{3,}/g, "\n\n");
+        writeFileSync(filePath, result, "utf-8");
+    }
+    // Unwire ENV_MAP in api-factory.ts
+    const apiFactoryPath = join(frontendRoot, "src", "core", "services", "api-factory.ts");
+    if (existsSync(apiFactoryPath)) {
+        let content = readFileSync(apiFactoryPath, "utf-8");
+        const mapEntry = `${naming.name.toUpperCase()}: process.env.${envVarName}`;
+        if (content.includes(mapEntry)) {
+            // Remove the line containing the map entry (with trailing comma and newline)
+            const pattern = new RegExp(`\\n\\s*${naming.name.toUpperCase()}:\\s*process\\.env\\.${envVarName},?\\s*`, "");
+            content = content.replace(pattern, "\n");
+            writeFileSync(apiFactoryPath, content, "utf-8");
+        }
+    }
 }
 //# sourceMappingURL=remove-module.js.map

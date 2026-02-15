@@ -6,7 +6,7 @@
  */
 
 import { join } from "path";
-import { existsSync, writeFileSync } from "fs";
+import { existsSync, writeFileSync, readFileSync } from "fs";
 import { createFile, ensureDir, readFile, insertBefore, insertAfter, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, toSingular, toPascalCase, type NamingContext } from "../../utils/naming.js";
@@ -300,6 +300,14 @@ export async function generateBackendModule(
                   }
             } catch (e) {
                   log.warn(`Could not wire gateway env: ${(e as Error).message}`);
+            }
+
+            // 4j. Wire frontend .env with module API URL
+            try {
+                  wireFrontendEnv(config.paths.frontend.root, naming);
+                  log.modified(".env (added module API URL)");
+            } catch (e) {
+                  log.warn(`Could not wire frontend .env: ${(e as Error).message}`);
             }
       }
 
@@ -786,4 +794,76 @@ function wireGatewayDockerEnv(dockerPath: string, naming: NamingContext): void {
       content = content.slice(0, lastRelevantLineOffset) + insertions + content.slice(lastRelevantLineOffset);
 
       writeFileSync(dockerPath, content, "utf-8");
+}
+
+/**
+ * Wire frontend .env and .env.example with module-specific API URL.
+ *
+ * Creates .env if missing (with base NEXT_PUBLIC_API_URL).
+ * Appends NEXT_PUBLIC_{MODULE}_API_URL= for microservice readiness.
+ * Values are left empty so monolith mode uses the fallback automatically.
+ */
+function wireFrontendEnv(frontendRoot: string, naming: NamingContext): void {
+      const envPath = join(frontendRoot, ".env");
+      const envExamplePath = join(frontendRoot, ".env.example");
+
+      const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
+      const envLine = `${envVarName}=`;
+      const commentLine = `# ${naming.name} Module (leave empty to use NEXT_PUBLIC_API_URL as fallback)`;
+
+      // Base .env content if file doesn't exist yet
+      const baseEnvContent = [
+            "# ============================================",
+            "# NEXORA Frontend Environment Variables",
+            "# ============================================",
+            "",
+            "# Base API URL (monolith mode - all modules use this)",
+            "NEXT_PUBLIC_API_URL=https://localhost:5001/api",
+            "",
+            "# ── Module-Specific API URLs (microservice mode) ──",
+            "# Leave empty to use NEXT_PUBLIC_API_URL as fallback",
+            "",
+      ].join("\n");
+
+      // Wire .env
+      if (!existsSync(envPath)) {
+            writeFileSync(envPath, baseEnvContent + `${commentLine}\n${envLine}\n`, "utf-8");
+      } else {
+            let content = readFileSync(envPath, "utf-8");
+            if (!content.includes(envVarName)) {
+                  // Ensure trailing newline before appending
+                  if (!content.endsWith("\n")) content += "\n";
+                  content += `\n${commentLine}\n${envLine}\n`;
+                  writeFileSync(envPath, content, "utf-8");
+            }
+      }
+
+      // Wire .env.example (same logic)
+      if (!existsSync(envExamplePath)) {
+            writeFileSync(envExamplePath, baseEnvContent + `${commentLine}\n${envLine}\n`, "utf-8");
+      } else {
+            let content = readFileSync(envExamplePath, "utf-8");
+            if (!content.includes(envVarName)) {
+                  if (!content.endsWith("\n")) content += "\n";
+                  content += `\n${commentLine}\n${envLine}\n`;
+                  writeFileSync(envExamplePath, content, "utf-8");
+            }
+      }
+
+      // Wire ENV_MAP in api-factory.ts (Next.js requires static string literals)
+      const apiFactoryPath = join(frontendRoot, "src", "core", "services", "api-factory.ts");
+      if (existsSync(apiFactoryPath)) {
+            let content = readFileSync(apiFactoryPath, "utf-8");
+            const mapEntry = `${naming.name.toUpperCase()}: process.env.${envVarName}`;
+            if (!content.includes(mapEntry)) {
+                  const marker = "// ── Add new modules below this line ──";
+                  const markerIdx = content.indexOf(marker);
+                  if (markerIdx !== -1) {
+                        const insertPoint = markerIdx + marker.length;
+                        const newEntry = `\n      ${mapEntry},`;
+                        content = content.slice(0, insertPoint) + newEntry + content.slice(insertPoint);
+                        writeFileSync(apiFactoryPath, content, "utf-8");
+                  }
+            }
+      }
 }

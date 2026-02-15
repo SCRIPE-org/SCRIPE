@@ -122,6 +122,28 @@ export async function newFeatureCommand(
       log.summary(`Feature "${entityName}" generated in "${moduleName}"!`, summaryItems);
 
       if (!opts.dryRun) {
+            // Warn if module has no background service
+            try {
+                  const { join } = await import("path");
+                  const { existsSync } = await import("fs");
+                  const bgJobsDir = join(
+                        config.paths.backend.modulesDir,
+                        moduleName,
+                        `${moduleName}.Infrastructure`,
+                        "BackgroundJobs"
+                  );
+                  if (!existsSync(bgJobsDir)) {
+                        log.blank();
+                        log.warn(
+                              `Module "${moduleName}" has no background service.\n` +
+                              `  Soft-deleted ${entityName} records won't be auto-cleaned.\n` +
+                              `  Run: nexora add-bg-service ${moduleName}`
+                        );
+                  }
+            } catch {
+                  // Non-critical — skip the warning
+            }
+
             log.info("Next steps:");
             console.log("  1. Review generated files for any customizations");
             console.log("  2. Run: dotnet build (backend)");

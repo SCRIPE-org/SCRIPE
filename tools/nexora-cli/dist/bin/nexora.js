@@ -6,6 +6,10 @@
  *   new-module <name>            Full-stack module scaffolding (backend + frontend)
  *   new-feature <module> <entity>  Generate CRUD entity with all files
  *   sync-api <url>               Generate frontend proxies from Swagger
+ *   remove-module [name]         Remove a module and undo all auto-wiring
+ *   remove-feature <module> [entity] Remove a CRUD entity from a module
+ *   add-bg-service <module>      Add soft-delete cleanup background service
+ *   remove-bg-service <module>   Remove background service from a module
  */
 import { Command } from "commander";
 import chalk from "chalk";
@@ -13,13 +17,15 @@ import { newModuleCommand } from "../src/commands/new-module.js";
 import { newFeatureCommand } from "../src/commands/new-feature.js";
 import { removeModuleCommand } from "../src/commands/remove-module.js";
 import { removeFeatureCommand } from "../src/commands/remove-feature.js";
+import { addBgServiceCommand } from "../src/commands/add-bg-service.js";
+import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 const program = new Command();
 program
     .name("nexora")
     .description(chalk.bold("🚀 NEXORA CLI") +
     " — Production-quality code generation for the NEXORA platform")
-    .version("1.2.0");
+    .version("1.3.0");
 // ──────────────────────────────────────────────
 // nexora new-module <Name>
 // ──────────────────────────────────────────────
@@ -112,6 +118,34 @@ program
         dryRun: opts.dryRun,
         confirm: opts.confirm,
         last: opts.last,
+    });
+});
+// ──────────────────────────────────────────────
+// nexora add-bg-service <module>
+// ──────────────────────────────────────────────
+program
+    .command("add-bg-service")
+    .description("Add soft-delete cleanup background service to an existing module")
+    .argument("<module>", "Module name (e.g., Products)")
+    .option("--dry-run", "Preview files without creating them")
+    .action(async (module, opts) => {
+    await addBgServiceCommand(module, {
+        dryRun: opts.dryRun,
+    });
+});
+// ──────────────────────────────────────────────
+// nexora remove-bg-service <module>
+// ──────────────────────────────────────────────
+program
+    .command("remove-bg-service")
+    .description("Remove soft-delete cleanup background service from a module (destructive)")
+    .argument("<module>", "Module name (e.g., Products)")
+    .option("--dry-run", "Preview what will be removed without making changes")
+    .option("--confirm", "Skip confirmation prompt")
+    .action(async (module, opts) => {
+    await removeBgServiceCommand(module, {
+        dryRun: opts.dryRun,
+        confirm: opts.confirm,
     });
 });
 program.parse();

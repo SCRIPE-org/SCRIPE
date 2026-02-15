@@ -1,0 +1,1 @@
+{"version":3,"file":"remove-bg-service.d.ts","sourceRoot":"","sources":["../../../src/commands/remove-bg-service.ts"],"names":[],"mappings":"AAAA;;;;;;;;;GASG;AAUH,MAAM,WAAW,sBAAsB;IACjC,MAAM,CAAC,EAAE,OAAO,CAAC;IACjB,OAAO,CAAC,EAAE,OAAO,CAAC;CACvB;AAED,wBAAsB,sBAAsB,CACtC,UAAU,EAAE,MAAM,EAClB,OAAO,EAAE,sBAAsB,GAClC,OAAO,CAAC,IAAI,CAAC,CAuGf"}
