@@ -45,13 +45,14 @@ export async function newFeatureCommand(module, entity, options) {
         log.blank();
     }
     const cacheable = !opts.noCache;
+    const cleanerBgService = !opts.noCleanerBgService;
     let backendCount = 0;
     let frontendCount = 0;
     let modifiedCount = 0;
     // ─── Backend ───────────────────────────────────────────────
     if (!opts.frontendOnly) {
         try {
-            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable });
+            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable, cleanerBgService });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

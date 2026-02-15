@@ -12,6 +12,8 @@ export interface BackendModuleResult {
 export interface BackendModuleOptions {
     /** Whether queries/commands should include cache interfaces (default: true) */
     cacheable?: boolean;
+    /** Whether to generate a soft-delete cleanup background job (default: true) */
+    cleanerBgService?: boolean;
 }
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).

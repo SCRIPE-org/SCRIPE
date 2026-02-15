@@ -7,6 +7,8 @@ export interface BackendFeatureResult {
 export interface BackendFeatureOptions {
     /** Whether queries/commands should include cache interfaces (default: true) */
     cacheable?: boolean;
+    /** Whether to check for / append to soft-delete cleanup job (default: true) */
+    cleanerBgService?: boolean;
 }
 /**
  * Generate a complete CRUD feature (entity) within an existing backend module.

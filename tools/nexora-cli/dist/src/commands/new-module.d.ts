@@ -13,6 +13,7 @@ interface NewModuleOptions {
     backendOnly?: boolean;
     frontendOnly?: boolean;
     noCache?: boolean;
+    noCleanerBgService?: boolean;
     dryRun?: boolean;
 }
 export declare function newModuleCommand(name: string, options: NewModuleOptions): Promise<void>;

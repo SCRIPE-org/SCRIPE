@@ -29,7 +29,8 @@ export async function newModuleCommand(name, options) {
     if (!options.frontendOnly) {
         try {
             const cacheable = !options.noCache;
-            const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable });
+            const cleanerBgService = !options.noCleanerBgService;
+            const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable, cleanerBgService });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }
