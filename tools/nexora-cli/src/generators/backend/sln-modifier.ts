@@ -94,14 +94,19 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
             `\t\t{${appGuid}} = {${folderGuid}}\r\n` +
             `\t\t{${infraGuid}} = {${folderGuid}}`;
 
-      // Insert before the last EndGlobalSection
-      const lastEndGlobal = content.lastIndexOf("\tEndGlobalSection\r\nEndGlobal");
-      if (lastEndGlobal !== -1) {
-            content =
-                  content.slice(0, lastEndGlobal) +
-                  nestingEntries +
-                  "\r\n" +
-                  content.slice(lastEndGlobal);
+      // Insert into NestedProjects section (NOT ExtensibilityGlobals)
+      const nestedProjectsMarker = "GlobalSection(NestedProjects) = preSolution";
+      const nestedIdx = content.indexOf(nestedProjectsMarker);
+      if (nestedIdx !== -1) {
+            // Find the EndGlobalSection that closes NestedProjects
+            const nestedEndIdx = content.indexOf("\tEndGlobalSection", nestedIdx);
+            if (nestedEndIdx !== -1) {
+                  content =
+                        content.slice(0, nestedEndIdx) +
+                        nestingEntries +
+                        "\r\n" +
+                        content.slice(nestedEndIdx);
+            }
       }
 
       writeFileSync(slnPath, content, "utf-8");

@@ -971,7 +971,7 @@ public class AdminsController : ControllerBase { }
 
 ---
 
-## Phase 9: Observability (OpenTelemetry)
+## Phase 9: Observability (OpenTelemetry) ✅ DONE
 
 > **Effort**: ~2 days | **Priority**: 🟢 Medium
 
@@ -1154,7 +1154,7 @@ graph TD
 | 6. Docs Overhaul | 8 | ⏳ | Phases 1-5, 8-10 |
 | 7. Testing | 4 | ⏳ | Phases 1, 2 |
 | 8. API Versioning | 1 | ✅ Done | Independent |
-| 9. Observability | 2 | ⏳ | Independent |
+| 9. Observability | 2 | ✅ Done | Independent |
 | 10. Advanced Infra | 5 | ⏳ | Independent |
 | 11. Performance | 3 | ⏳ | Independent |
 | **TOTAL** | **~53 days** | **24 done / 29 remaining** | |

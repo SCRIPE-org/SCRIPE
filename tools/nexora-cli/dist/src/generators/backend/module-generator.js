@@ -26,9 +26,23 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     // 2. Otherwise auto-singularize the module name
     let entityNaming;
     if (!withNoEntity) {
-        const resolvedEntityName = moduleOptions.entityName
+        let resolvedEntityName = moduleOptions.entityName
             ? toPascalCase(moduleOptions.entityName)
             : toSingular(naming.name);
+        // SAFETY: Entity name MUST differ from module name to avoid C# namespace collision.
+        // If singularization didn't change the name, flip it:
+        //   Module "Order" → Entity "Orders" (pluralize)
+        //   Module "Orders" → Entity "Order" (already singular, but if same, force trim)
+        if (resolvedEntityName === naming.name) {
+            // Try the opposite: if module looks plural, force-trim trailing 's'
+            // If module looks singular, force-add 's'
+            if (naming.name.endsWith("s") || naming.name.endsWith("S")) {
+                resolvedEntityName = naming.name.slice(0, -1);
+            }
+            else {
+                resolvedEntityName = naming.name + "s";
+            }
+        }
         entityNaming = createNamingContext(resolvedEntityName);
         log.info(`Entity: ${entityNaming.name} (${entityNaming.namePlural})`);
     }
