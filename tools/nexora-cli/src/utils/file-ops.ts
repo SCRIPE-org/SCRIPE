@@ -113,3 +113,49 @@ export function normalizeEndings(content: string, useCRLF: boolean): string {
       const normalized = content.replace(/\r\n/g, "\n");
       return useCRLF ? normalized.replace(/\n/g, "\r\n") : normalized;
 }
+
+/**
+ * Strip single-line comments (`// ...`) from JSON content (JSONC support).
+ * Handles comments inside strings correctly (doesn't strip those).
+ * Used for .NET appsettings.json which supports JSONC.
+ */
+export function stripJsonComments(jsonc: string): string {
+      let result = "";
+      let inString = false;
+      let escape = false;
+
+      for (let i = 0; i < jsonc.length; i++) {
+            const ch = jsonc[i];
+            const next = jsonc[i + 1];
+
+            if (escape) {
+                  result += ch;
+                  escape = false;
+                  continue;
+            }
+
+            if (ch === "\\" && inString) {
+                  result += ch;
+                  escape = true;
+                  continue;
+            }
+
+            if (ch === '"') {
+                  inString = !inString;
+                  result += ch;
+                  continue;
+            }
+
+            if (!inString && ch === "/" && next === "/") {
+                  // Skip to end of line
+                  while (i < jsonc.length && jsonc[i] !== "\n") i++;
+                  // Keep the newline
+                  if (i < jsonc.length) result += "\n";
+                  continue;
+            }
+
+            result += ch;
+      }
+
+      return result;
+}

@@ -122,6 +122,8 @@ program
       )
       .argument("[name]", "Module name to remove (e.g., Products)")
       .option("--last", "Auto-detect and remove the last created module")
+      .option("--backend-only", "Only remove backend module")
+      .option("--frontend-only", "Only remove frontend module")
       .option("--dry-run", "Preview what will be removed without making changes")
       .option("--confirm", "Skip confirmation prompt")
       .action(async (name: string | undefined, opts: Record<string, unknown>) => {
@@ -129,6 +131,8 @@ program
                   dryRun: opts.dryRun as boolean | undefined,
                   confirm: opts.confirm as boolean | undefined,
                   last: opts.last as boolean | undefined,
+                  backendOnly: opts.backendOnly as boolean | undefined,
+                  frontendOnly: opts.frontendOnly as boolean | undefined,
             });
       });
 
@@ -143,6 +147,8 @@ program
       .argument("<module>", "Module name (e.g., Products)")
       .argument("[entity]", "Entity name to remove (e.g., Invoice)")
       .option("--last", "Auto-detect and remove the last created entity")
+      .option("--backend-only", "Only remove backend entity files")
+      .option("--frontend-only", "Only remove frontend entity files")
       .option("--dry-run", "Preview what will be removed without making changes")
       .option("--confirm", "Skip confirmation prompt")
       .action(
@@ -155,6 +161,8 @@ program
                         dryRun: opts.dryRun as boolean | undefined,
                         confirm: opts.confirm as boolean | undefined,
                         last: opts.last as boolean | undefined,
+                        backendOnly: opts.backendOnly as boolean | undefined,
+                        frontendOnly: opts.frontendOnly as boolean | undefined,
                   });
             }
       );

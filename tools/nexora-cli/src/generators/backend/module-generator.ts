@@ -7,7 +7,7 @@
 
 import { join } from "path";
 import { existsSync, writeFileSync, readFileSync } from "fs";
-import { createFile, ensureDir, readFile, insertBefore, insertAfter, normalizeEndings } from "../../utils/file-ops.js";
+import { createFile, ensureDir, readFile, insertBefore, insertAfter, normalizeEndings, stripJsonComments } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, toSingular, toPascalCase, type NamingContext } from "../../utils/naming.js";
 import { addModuleToSln } from "./sln-modifier.js";
@@ -280,12 +280,13 @@ export async function generateBackendModule(
             }
 
             // 4h. Wire ServiceDiscovery in appsettings.json
+            let allocatedPort = 0;
             try {
                   const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
                   if (existsSync(appsettingsPath)) {
-                        const port = wireServiceDiscovery(appsettingsPath, naming.name);
-                        if (port) {
-                              log.modified(`appsettings.json (added ServiceDiscovery for ${naming.name})`);
+                        allocatedPort = wireServiceDiscovery(appsettingsPath, naming.name);
+                        if (allocatedPort) {
+                              log.modified(`appsettings.json (added ServiceDiscovery for ${naming.name} on port ${allocatedPort})`);
                         }
                   }
             } catch (e) {
@@ -302,9 +303,9 @@ export async function generateBackendModule(
                   log.warn(`Could not wire gateway env: ${(e as Error).message}`);
             }
 
-            // 4j. Wire frontend .env with module API URL
+            // 4j. Wire frontend .env with module API URL (includes allocated port)
             try {
-                  wireFrontendEnv(config.paths.frontend.root, naming);
+                  wireFrontendEnv(config.paths.frontend.root, naming, allocatedPort);
                   log.modified(".env (added module API URL)");
             } catch (e) {
                   log.warn(`Could not wire frontend .env: ${(e as Error).message}`);
@@ -634,7 +635,7 @@ function wireCleanupJobRegistration(bgConfigPath: string, naming: NamingContext)
  */
 function wireAppsettingsDatabase(appsettingsPath: string, moduleName: string): void {
       const raw = readFile(appsettingsPath);
-      const json = JSON.parse(raw);
+      const json = JSON.parse(stripJsonComments(raw));
 
       // Ensure Database.Modules exists
       if (!json.Database) json.Database = {};
@@ -718,7 +719,7 @@ function wireDockerCompose(dockerPath: string, naming: NamingContext): void {
  */
 function wireServiceDiscovery(appsettingsPath: string, moduleName: string): number {
       const raw = readFile(appsettingsPath);
-      const json = JSON.parse(raw);
+      const json = JSON.parse(stripJsonComments(raw));
 
       if (!json.ServiceDiscovery) json.ServiceDiscovery = {};
       if (!json.ServiceDiscovery.Services) json.ServiceDiscovery.Services = {};
@@ -803,12 +804,13 @@ function wireGatewayDockerEnv(dockerPath: string, naming: NamingContext): void {
  * Appends NEXT_PUBLIC_{MODULE}_API_URL= for microservice readiness.
  * Values are left empty so monolith mode uses the fallback automatically.
  */
-function wireFrontendEnv(frontendRoot: string, naming: NamingContext): void {
+function wireFrontendEnv(frontendRoot: string, naming: NamingContext, port?: number): void {
       const envPath = join(frontendRoot, ".env");
       const envExamplePath = join(frontendRoot, ".env.example");
 
       const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
-      const envLine = `${envVarName}=`;
+      const envValue = port ? `http://localhost:${port}/api` : "";
+      const envLine = `${envVarName}=${envValue}`;
       const commentLine = `# ${naming.name} Module (leave empty to use NEXT_PUBLIC_API_URL as fallback)`;
 
       // Base .env content if file doesn't exist yet

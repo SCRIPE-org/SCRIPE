@@ -1,20 +1,22 @@
 /**
  * remove-module Command
  *
- * Removes a backend module and undoes all auto-wiring.
+ * Removes a module and undoes all auto-wiring (backend + frontend).
  *
  * Usage:
  *   nexora remove-module Products
  *   nexora remove-module Products --dry-run
- *   nexora remove-module Products --confirm   # Skip confirmation prompt
- *   nexora remove-module --last               # Removes last created module
+ *   nexora remove-module Products --confirm           # Skip confirmation prompt
+ *   nexora remove-module Products --backend-only      # Only remove backend
+ *   nexora remove-module Products --frontend-only     # Only remove frontend
+ *   nexora remove-module --last                       # Remove last created module (both)
  */
 
 import { join } from "path";
 import { existsSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { createNamingContext, toPascalCase, type NamingContext } from "../utils/naming.js";
-import { readFile } from "../utils/file-ops.js";
+import { readFile, stripJsonComments } from "../utils/file-ops.js";
 import { log } from "../utils/logger.js";
 import * as readline from "readline";
 
@@ -22,10 +24,14 @@ interface RemoveModuleOptions {
       dryRun?: boolean;
       confirm?: boolean;
       last?: boolean;
+      backendOnly?: boolean;
+      frontendOnly?: boolean;
 }
 
 /** Core modules that --last should never auto-select */
 const PROTECTED_MODULES = ["Identity"];
+/** Pre-existing frontend modules that --last should never auto-select */
+const PROTECTED_FRONTEND_MODULES = ["_template", "auth", "docs", "home", "profile", "system"];
 
 export async function removeModuleCommand(
       name: string | undefined,
@@ -33,10 +39,19 @@ export async function removeModuleCommand(
 ): Promise<void> {
       const config = loadConfig();
 
+      const doBackend = !options.frontendOnly;
+      const doFrontend = !options.backendOnly;
+
       // Resolve module name from --last if not provided
       let resolvedName = name;
       if (!resolvedName && options.last) {
-            resolvedName = findLastModule(config.paths.backend.modulesDir);
+            // Use backend dir first, then frontend dir for --last auto-detect
+            if (doBackend) {
+                  resolvedName = findLastModule(config.paths.backend.modulesDir);
+            }
+            if (!resolvedName && doFrontend) {
+                  resolvedName = findLastFrontendModule(config.paths.frontend.modulesDir);
+            }
             if (!resolvedName) {
                   log.error("No removable modules found (Identity is protected).");
                   return;
@@ -62,26 +77,39 @@ export async function removeModuleCommand(
       const removals: string[] = [];
       const modifications: string[] = [];
 
-      // 1. Module directory
-      const moduleDir = join(config.paths.backend.modulesDir, naming.name);
-      if (existsSync(moduleDir)) removals.push(moduleDir);
+      // ─── Backend removals ────────────────────────────────────────
+      if (doBackend) {
+            // 1. Module directory
+            const moduleDir = join(config.paths.backend.modulesDir, naming.name);
+            if (existsSync(moduleDir)) removals.push(moduleDir);
 
-      // 2. Controller files (check for any entity-named controllers in Host)
-      const controllersDir = join(config.paths.backend.hostDir, "Controllers");
-      if (existsSync(controllersDir)) {
-            const controllers = readdirSync(controllersDir);
-            for (const file of controllers) {
-                  // Match controllers belonging to this module by reading file content
-                  const filePath = join(controllersDir, file);
-                  if (file.endsWith("Controller.cs")) {
-                        try {
-                              const content = readFileSync(filePath, "utf-8");
-                              if (content.includes(`[BelongsToModule("${naming.name}")]`)) {
-                                    removals.push(filePath);
-                              }
-                        } catch { /* ignore read errors */ }
+            // 2. Controller files (check for any entity-named controllers in Host)
+            const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+            if (existsSync(controllersDir)) {
+                  const controllers = readdirSync(controllersDir);
+                  for (const file of controllers) {
+                        const filePath = join(controllersDir, file);
+                        if (file.endsWith("Controller.cs")) {
+                              try {
+                                    const content = readFileSync(filePath, "utf-8");
+                                    if (content.includes(`[BelongsToModule("${naming.name}")]`)) {
+                                          removals.push(filePath);
+                                    }
+                              } catch { /* ignore read errors */ }
+                        }
                   }
             }
+      }
+
+      // ─── Frontend removals ───────────────────────────────────────
+      if (doFrontend) {
+            // Frontend module directory
+            const frontendModuleDir = join(config.paths.frontend.modulesDir, naming.kebabName);
+            if (existsSync(frontendModuleDir)) removals.push(frontendModuleDir);
+
+            // Frontend route directory
+            const frontendRouteDir = join(config.paths.frontend.appDir, "(modules)", naming.kebabName);
+            if (existsSync(frontendRouteDir)) removals.push(frontendRouteDir);
       }
 
       // Print what will happen
@@ -91,24 +119,39 @@ export async function removeModuleCommand(
             log.info(`  🗑️  ${r}`);
       }
 
-      // Check modifications
-      const filesToModify = [
-            { label: ".sln", path: config.paths.backend.solutionFile },
-            { label: "API.csproj", path: config.paths.backend.apiCsproj },
-            { label: "Program.cs", path: config.paths.backend.programCs },
-            { label: "appsettings.json", path: join(config.paths.backend.hostDir, "appsettings.json") },
-            { label: "docker-compose.yml", path: join(config.paths.backend.root, "docker-compose.yml") },
-            { label: "BackgroundJobsConfiguration.cs", path: join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs") },
-            { label: "DatabaseSeeder.cs", path: join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs") },
-      ];
+      // ─── Backend modifications ─────────────────────────────────
+      if (doBackend) {
+            const backendFiles = [
+                  { label: ".sln", path: config.paths.backend.solutionFile },
+                  { label: "API.csproj", path: config.paths.backend.apiCsproj },
+                  { label: "Program.cs", path: config.paths.backend.programCs },
+                  { label: "appsettings.json", path: join(config.paths.backend.hostDir, "appsettings.json") },
+                  { label: "docker-compose.yml", path: join(config.paths.backend.root, "docker-compose.yml") },
+                  { label: "BackgroundJobsConfiguration.cs", path: join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs") },
+                  { label: "DatabaseSeeder.cs", path: join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs") },
+            ];
+            for (const f of backendFiles) {
+                  if (existsSync(f.path)) modifications.push(f.path);
+            }
+      }
+
+      // ─── Frontend modifications ────────────────────────────────
+      if (doFrontend) {
+            const frontendFiles = [
+                  { label: ".env", path: join(config.paths.frontend.root, ".env") },
+                  { label: "api-factory.ts", path: join(config.paths.frontend.root, "src", "core", "services", "api-factory.ts") },
+                  { label: "permissions.ts", path: join(config.paths.frontend.coreDir, "common", "types", "permissions.ts") },
+            ];
+            for (const f of frontendFiles) {
+                  if (existsSync(f.path)) modifications.push(f.path);
+            }
+      }
 
       log.blank();
       log.header("Files to MODIFY:");
-      for (const f of filesToModify) {
-            if (existsSync(f.path)) {
-                  modifications.push(f.path);
-                  log.info(`  ✏️  ${f.label}`);
-            }
+      for (const m of modifications) {
+            const label = m.split(/[/\\]/).pop() ?? m;
+            log.info(`  ✏️  ${label}`);
       }
 
       if (removals.length === 0 && modifications.length === 0) {
@@ -136,107 +179,121 @@ export async function removeModuleCommand(
       let deletedCount = 0;
       let modifiedCount = 0;
 
-      // 1. Delete module directory
-      if (existsSync(moduleDir)) {
-            rmSync(moduleDir, { recursive: true, force: true });
-            log.info(`Deleted: ${moduleDir}`);
-            deletedCount++;
-      }
-
-      // 2. Delete controllers
+      // ─── DELETE FILES ─────────────────────────────────────────
       for (const r of removals) {
-            if (r !== moduleDir && existsSync(r)) {
-                  rmSync(r, { force: true });
+            if (existsSync(r)) {
+                  const isDir = statSync(r).isDirectory();
+                  rmSync(r, { recursive: isDir, force: true });
                   log.info(`Deleted: ${r}`);
                   deletedCount++;
             }
       }
 
-      // 3. Remove from .sln
-      try {
-            unwireSlnFile(config.paths.backend.solutionFile, naming.name);
-            log.modified(".sln (removed project references)");
-            modifiedCount++;
-      } catch (e) {
-            log.warn(`Could not modify .sln: ${(e as Error).message}`);
-      }
-
-      // 4. Remove from API.csproj
-      try {
-            unwireApiCsproj(config.paths.backend.apiCsproj, naming.name);
-            log.modified("API.csproj (removed ProjectReferences)");
-            modifiedCount++;
-      } catch (e) {
-            log.warn(`Could not modify API.csproj: ${(e as Error).message}`);
-      }
-
-      // 5. Remove from Program.cs
-      try {
-            unwireProgramCs(config.paths.backend.programCs, naming.name);
-            log.modified("Program.cs (removed module registration)");
-            modifiedCount++;
-      } catch (e) {
-            log.warn(`Could not modify Program.cs: ${(e as Error).message}`);
-      }
-
-      // 6. Remove from appsettings.json (Database + ServiceDiscovery)
-      try {
-            const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
-            if (existsSync(appsettingsPath)) {
-                  unwireAppsettings(appsettingsPath, naming.name);
-                  log.modified("appsettings.json (removed module config)");
+      // ─── BACKEND UNWIRING ─────────────────────────────────────
+      if (doBackend) {
+            // Remove from .sln
+            try {
+                  unwireSlnFile(config.paths.backend.solutionFile, naming.name);
+                  log.modified(".sln (removed project references)");
                   modifiedCount++;
+            } catch (e) {
+                  log.warn(`Could not modify .sln: ${(e as Error).message}`);
             }
-      } catch (e) {
-            log.warn(`Could not modify appsettings.json: ${(e as Error).message}`);
-      }
 
-      // 7. Remove from docker-compose.yml
-      try {
-            const dockerPath = join(config.paths.backend.root, "docker-compose.yml");
-            if (existsSync(dockerPath)) {
-                  unwireDockerCompose(dockerPath, naming);
-                  log.modified("docker-compose.yml (removed module service + gateway env)");
+            // Remove from API.csproj
+            try {
+                  unwireApiCsproj(config.paths.backend.apiCsproj, naming.name);
+                  log.modified("API.csproj (removed ProjectReferences)");
                   modifiedCount++;
+            } catch (e) {
+                  log.warn(`Could not modify API.csproj: ${(e as Error).message}`);
             }
-      } catch (e) {
-            log.warn(`Could not modify docker-compose.yml: ${(e as Error).message}`);
-      }
 
-      // 8. Remove from BackgroundJobsConfiguration.cs
-      try {
-            const bgConfigPath = join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs");
-            if (existsSync(bgConfigPath)) {
-                  unwireBackgroundJobs(bgConfigPath, naming);
-                  log.modified("BackgroundJobsConfiguration.cs (removed cleanup job)");
+            // Remove from Program.cs
+            try {
+                  unwireProgramCs(config.paths.backend.programCs, naming.name);
+                  log.modified("Program.cs (removed module registration)");
                   modifiedCount++;
+            } catch (e) {
+                  log.warn(`Could not modify Program.cs: ${(e as Error).message}`);
             }
-      } catch (e) {
-            log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${(e as Error).message}`);
+
+            // Remove from appsettings.json (Database + ServiceDiscovery)
+            try {
+                  const appsettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
+                  if (existsSync(appsettingsPath)) {
+                        unwireAppsettings(appsettingsPath, naming.name);
+                        log.modified("appsettings.json (removed module config)");
+                        modifiedCount++;
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify appsettings.json: ${(e as Error).message}`);
+            }
+
+            // Remove from docker-compose.yml
+            try {
+                  const dockerPath = join(config.paths.backend.root, "docker-compose.yml");
+                  if (existsSync(dockerPath)) {
+                        unwireDockerCompose(dockerPath, naming);
+                        log.modified("docker-compose.yml (removed module service + gateway env)");
+                        modifiedCount++;
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify docker-compose.yml: ${(e as Error).message}`);
+            }
+
+            // Remove from BackgroundJobsConfiguration.cs
+            try {
+                  const bgConfigPath = join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs");
+                  if (existsSync(bgConfigPath)) {
+                        unwireBackgroundJobs(bgConfigPath, naming);
+                        log.modified("BackgroundJobsConfiguration.cs (removed cleanup job)");
+                        modifiedCount++;
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${(e as Error).message}`);
+            }
+
+            // Remove from DatabaseSeeder.cs
+            try {
+                  const seederPath = join(
+                        config.paths.backend.modulesDir,
+                        "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
+                  );
+                  if (existsSync(seederPath)) {
+                        unwirePermissionSeeder(seederPath, naming);
+                        log.modified("DatabaseSeeder.cs (removed module permissions)");
+                        modifiedCount++;
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
+            }
       }
 
-      // 9. Remove from DatabaseSeeder.cs
-      try {
-            const seederPath = join(
-                  config.paths.backend.modulesDir,
-                  "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
-            );
-            if (existsSync(seederPath)) {
-                  unwirePermissionSeeder(seederPath, naming);
-                  log.modified("DatabaseSeeder.cs (removed module permissions)");
+      // ─── FRONTEND UNWIRING ────────────────────────────────────
+      if (doFrontend) {
+            // Remove from .env and .env.example + api-factory.ts
+            try {
+                  unwireFrontendEnv(config.paths.frontend.root, naming);
+                  log.modified(".env (removed module API URL)");
                   modifiedCount++;
+            } catch (e) {
+                  log.warn(`Could not modify frontend .env: ${(e as Error).message}`);
             }
-      } catch (e) {
-            log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
-      }
 
-      // 10. Remove from frontend .env
-      try {
-            unwireFrontendEnv(config.paths.frontend.root, naming);
-            log.modified(".env (removed module API URL)");
-            modifiedCount++;
-      } catch (e) {
-            log.warn(`Could not modify frontend .env: ${(e as Error).message}`);
+            // Remove from permissions.ts
+            try {
+                  const permissionsPath = join(
+                        config.paths.frontend.coreDir, "common", "types", "permissions.ts"
+                  );
+                  if (existsSync(permissionsPath)) {
+                        unwireFrontendPermissions(permissionsPath, naming);
+                        log.modified("permissions.ts (removed module permissions)");
+                        modifiedCount++;
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify permissions.ts: ${(e as Error).message}`);
+            }
       }
 
       // Summary
@@ -265,6 +322,29 @@ function findLastModule(modulesDir: string): string | undefined {
             })
             .map((name) => ({
                   name,
+                  birthtime: statSync(join(modulesDir, name)).birthtimeMs,
+            }))
+            .sort((a, b) => b.birthtime - a.birthtime);
+
+      return entries[0]?.name;
+}
+
+/**
+ * Find the most recently created frontend module directory (by birthtime).
+ */
+function findLastFrontendModule(modulesDir: string): string | undefined {
+      if (!existsSync(modulesDir)) return undefined;
+
+      const entries = readdirSync(modulesDir)
+            .filter((name) => {
+                  const fullPath = join(modulesDir, name);
+                  return (
+                        statSync(fullPath).isDirectory() &&
+                        !PROTECTED_FRONTEND_MODULES.includes(name)
+                  );
+            })
+            .map((name) => ({
+                  name: toPascalCase(name),
                   birthtime: statSync(join(modulesDir, name)).birthtimeMs,
             }))
             .sort((a, b) => b.birthtime - a.birthtime);
@@ -339,7 +419,7 @@ function unwireProgramCs(programCsPath: string, moduleName: string): void {
 
 function unwireAppsettings(appsettingsPath: string, moduleName: string): void {
       const raw = readFile(appsettingsPath);
-      const json = JSON.parse(raw);
+      const json = JSON.parse(stripJsonComments(raw));
 
       // Remove Database.Modules.{ModuleName}
       if (json.Database?.Modules?.[moduleName]) {
@@ -435,7 +515,7 @@ function unwirePermissionSeeder(seederPath: string, naming: NamingContext): void
 }
 
 /**
- * Remove module env var from frontend .env and .env.example
+ * Remove module env var from frontend .env and .env.example + api-factory.ts
  */
 function unwireFrontendEnv(frontendRoot: string, naming: NamingContext): void {
       const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
@@ -478,4 +558,41 @@ function unwireFrontendEnv(frontendRoot: string, naming: NamingContext): void {
                   writeFileSync(apiFactoryPath, content, "utf-8");
             }
       }
+}
+
+/**
+ * Remove module permissions from frontend permissions.ts.
+ * Removes SYSTEM_PERMISSIONS entries and PAGE_PERMISSIONS route mapping.
+ */
+function unwireFrontendPermissions(permissionsPath: string, naming: NamingContext): void {
+      if (!existsSync(permissionsPath)) return;
+      let content = readFileSync(permissionsPath, "utf-8");
+
+      const upperPlural = naming.snakeNamePlural.toUpperCase(); // e.g. "SOFAS"
+
+      // Check if this module's permissions exist
+      if (!content.includes(`${upperPlural}_VIEW`)) return;
+
+      // Remove SYSTEM_PERMISSIONS block for this module
+      // Pattern: blank line + "  // {Name} Management" + permission lines
+      const permPattern = new RegExp(
+            `\\n\\n\\s*// ${naming.name} Management\\n` +
+            `\\s*${upperPlural}_VIEW:[^\\n]*\\n` +
+            `\\s*${upperPlural}_CREATE:[^\\n]*\\n` +
+            `\\s*${upperPlural}_UPDATE:[^\\n]*\\n` +
+            `\\s*${upperPlural}_DELETE:[^\\n]*`,
+            ""
+      );
+      content = content.replace(permPattern, "");
+
+      // Remove PAGE_PERMISSIONS route mapping
+      // Pattern: blank line(s) + "  // {Name} Module" + route line
+      const routePattern = new RegExp(
+            `\\n\\n\\s*// ${naming.name} Module\\n` +
+            `\\s*"/${naming.kebabName}":[^\\n]*`,
+            ""
+      );
+      content = content.replace(routePattern, "");
+
+      writeFileSync(permissionsPath, content, "utf-8");
 }

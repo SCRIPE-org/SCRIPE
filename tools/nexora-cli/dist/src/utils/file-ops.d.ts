@@ -38,4 +38,10 @@ export declare function relPath(from: string, to: string): string;
  * Normalize line endings to \r\n (Windows) for C# files or \n for TS files
  */
 export declare function normalizeEndings(content: string, useCRLF: boolean): string;
+/**
+ * Strip single-line comments (`// ...`) from JSON content (JSONC support).
+ * Handles comments inside strings correctly (doesn't strip those).
+ * Used for .NET appsettings.json which supports JSONC.
+ */
+export declare function stripJsonComments(jsonc: string): string;
 //# sourceMappingURL=file-ops.d.ts.map
