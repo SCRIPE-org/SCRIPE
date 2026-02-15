@@ -23,7 +23,7 @@ program
             chalk.bold("🚀 NEXORA CLI") +
             " — Production-quality code generation for the NEXORA platform"
       )
-      .version("1.0.0");
+      .version("1.1.0");
 
 // ──────────────────────────────────────────────
 // nexora new-module <Name>
