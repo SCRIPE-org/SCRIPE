@@ -1,4 +1,7 @@
 using Core.Application.Messaging;
+{{#if cacheable}}
+using Core.Application.Caching;
+{{/if}}
 
 namespace {{module.name}}.Application.Commands;
 
@@ -8,19 +11,40 @@ namespace {{module.name}}.Application.Commands;
 public sealed record Create{{module.name}}Command(
 string Name,
 string? Description
-) : ICommand<string>;
+{{#if cacheable}}
+) : ICommand<string>, IInvalidatesCache
+      {
+      public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+      }
+      {{else}}
+      ) : ICommand<string>;
+            {{/if}}
 
-      /// <summary>
-            /// Update an existing {{module.camelName}}
-            /// </summary>
-      public sealed record Update{{module.name}}Command(
-      string Id,
-      string Name,
-      string? Description,
-      bool IsActive
-      ) : ICommand;
+            /// <summary>
+                  /// Update an existing {{module.camelName}}
+                  /// </summary>
+            public sealed record Update{{module.name}}Command(
+            string Id,
+            string Name,
+            string? Description,
+            bool IsActive
+            {{#if cacheable}}
+            ) : ICommand, IInvalidatesCache
+            {
+            public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+            }
+            {{else}}
+            ) : ICommand;
+            {{/if}}
 
-      /// <summary>
-            /// Delete a {{module.camelName}} (soft delete)
-            /// </summary>
-      public sealed record Delete{{module.name}}Command(string Id) : ICommand;
+            /// <summary>
+                  /// Delete a {{module.camelName}} (soft delete)
+                  /// </summary>
+            {{#if cacheable}}
+            public sealed record Delete{{module.name}}Command(string Id) : ICommand, IInvalidatesCache
+            {
+            public string[] CachePrefixesToInvalidate => ["{{module.namePlural}}:"];
+            }
+            {{else}}
+            public sealed record Delete{{module.name}}Command(string Id) : ICommand;
+            {{/if}}

@@ -29,6 +29,7 @@ program
     .option("--frontend-only", "Generate only frontend module")
     .option("--no-audit", "Skip audit logging integration (default: auditable)")
     .option("--no-notification", "Skip notification integration (default: notifiable)")
+    .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--dry-run", "Preview files without creating them")
     .action(async (name, opts) => {
     await newModuleCommand(name, {
@@ -36,6 +37,7 @@ program
         frontendOnly: opts.frontendOnly,
         noAudit: opts.audit === false,
         noNotification: opts.notification === false,
+        noCache: opts.cache === false,
         dryRun: opts.dryRun,
     });
 });
@@ -53,12 +55,14 @@ program
     .option("--no-controller", "Skip controller generation")
     .option("--no-audit", "Skip audit logging integration (default: auditable)")
     .option("--no-notification", "Skip notification integration (default: notifiable)")
+    .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--dry-run", "Preview files without creating them")
     .action(async (module, entity, opts) => {
     await newFeatureCommand(module, entity, {
         ...opts,
         noAudit: opts.audit === false,
         noNotification: opts.notification === false,
+        noCache: opts.cache === false,
     });
 });
 // ──────────────────────────────────────────────

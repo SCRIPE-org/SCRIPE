@@ -1,4 +1,7 @@
 using Core.Application.Common;
+{{#if cacheable}}
+using Core.Application.Caching;
+{{/if}}
 using Core.Application.Messaging;
 using {{module.name}}.Application.DTOs;
 
@@ -14,6 +17,14 @@ string? Search = null
 ) : IQuery<PagedResult<{{entity.name}}ListResponse>>;
 
       /// <summary>
-            /// Get {{entity.camelName}} by ID
+            /// Get {{entity.camelName}} by ID{{#if cacheable}} — cached for 10 minutes{{/if}}
             /// </summary>
-      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>;
+      {{#if cacheable}}
+      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>, ICacheable
+            {
+            public string CacheKey => $"{{entity.namePlural}}:{Id}";
+            public TimeSpan? Expiration => TimeSpan.FromMinutes(10);
+            }
+            {{else}}
+            public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>;
+                  {{/if}}

@@ -645,65 +645,96 @@ Resilience/
 
 ---
 
-## Phase 5: Notification Center
+## Phase 5: Notification Center ✅ DONE
 
 > **Effort**: ~7 days | **Priority**: 🟡 High
 
-### What Gets Built
+> [!IMPORTANT]
+> **Architecture Decision**: Notifications are implemented in **Core** (not a separate module) because they are cross-cutting infrastructure that any module can use — mirroring the AuditLog pattern. Data is stored in the Identity database since notifications are user-scoped.
 
-| Feature | Details |
-|---------|---------|
-| Channels | In-app + Email + SMS + Push (pluggable channel interface) |
-| Delivery | Guaranteed via outbox pattern (never loses a notification) |
-| Templates | DB-stored with `{{placeholders}}` per language (e.g. `{{userName}} commented on {{entityName}}`) |
-| Preferences | Per-user: which channels enabled, which notification types, quiet hours |
-| Targeting | Single user, Role-based, Tenant-wide, Broadcast |
-| Scheduling | Scheduled send (notify at 9am user's local time) |
-| Real-time | SignalR with auto-reconnect |
-| Batch | Batch mark-as-read, batch delete |
-| Admin | Notification analytics in admin dashboard |
-| Localization | All notification messages use `ILocalizer` from day one |
+### What Was Built
 
-### Backend Structure
+| Feature | Status | Details |
+|---------|--------|---------|
+| In-App Channel | ✅ | `NotificationService` persists to DB + pushes via SignalR |
+| Real-time Push | ✅ | `NotificationHub` (SignalR, JWT auth, auto-join user groups, unread count on connect) |
+| Preferences | ✅ | Per-user, per-channel, per-category with quiet hours |
+| Targeting | ✅ | User target implemented. Role/Tenant/Broadcast enum defined (TODO in future) |
+| Bell Badge | ✅ | `GetUnreadCountQuery` + `UnreadCountUpdated` SignalR event |
+| Batch | ✅ | `MarkAllAsReadCommand`, single delete |
+| REST API | ✅ | 7 endpoints with `[PermissionRequired]`, `[ApiVersion]`, `[BelongsToModule("Identity")]` |
+| Email/SMS/Push | 🔮 | Enums defined (`NotificationChannel`), pluggable when needed |
+| Templates | 🔮 | Future: DB-stored templates with `{{placeholders}}` |
+| Scheduling | 🔮 | Future: `ScheduledNotificationWorker` background service |
+
+### Backend Structure (Actual — Core-Based)
 
 ```
-Modules/Notification/
-├── Notification.Domain/
-│   ├── Entities/
-│   │   ├── Notification.cs                  # Id, UserId, Title, Body, Type, IsRead, CreatedAt
-│   │   ├── NotificationTemplate.cs          # Key, Subject, Body ({{placeholders}}), Language
-│   │   └── NotificationPreference.cs        # UserId, Channel, Type, Enabled, QuietHoursStart/End
-│   └── Interfaces/
-│       ├── INotificationRepository.cs
-│       └── INotificationTemplateRepository.cs
-├── Notification.Application/
-│   ├── Resources/ (en.json + ar.json)       # Localized notification messages
-│   ├── Services/
-│   │   └── INotificationService.cs          # SendAsync(userId, notification)
-│   ├── Commands/
-│   │   ├── SendNotificationCommand.cs       # Send to user/role/tenant
-│   │   ├── MarkAsReadCommand.cs
-│   │   ├── MarkAllAsReadCommand.cs          # Batch
-│   │   ├── DeleteNotificationCommand.cs
-│   │   └── UpdatePreferencesCommand.cs
-│   └── Queries/
-│       ├── GetAllNotificationsQuery.cs      # Paginated, filtered
-│       ├── GetUnreadCountQuery.cs           # For bell badge
-│       └── GetPreferencesQuery.cs
-├── Notification.Infrastructure/
-│   ├── Channels/
-│   │   ├── INotificationChannel.cs          # Interface
-│   │   ├── InAppChannel.cs
-│   │   ├── EmailChannel.cs
-│   │   └── SmsChannel.cs
-│   ├── NotificationHub.cs                   # SignalR real-time push
-│   ├── ScheduledNotificationWorker.cs       # Background: processes scheduled notifications
-│   └── Persistence/
-│       ├── NotificationDbContext.cs
-│       └── Repositories/
+Core.Domain/
+├── Entities/
+│   ├── UserNotification.cs              # Id, UserId, TenantId, Title, Body, Type, Category,
+│   │                                    # IsRead, ReadAt, ActionUrl, MetadataJson, CreatedAt
+│   └── NotificationPreference.cs        # UserId, Channel, Category, Enabled, QuietHours
+└── Enums/
+    └── NotificationEnums.cs             # NotificationType, NotificationCategory,
+                                         # NotificationChannel, NotificationTarget
+
+Core.Application/
+├── Abstractions/
+│   ├── INotificationService.cs          # SendAsync() + GetUnreadCountAsync()
+│   ├── INotificationRepository.cs       # Full CRUD + paginated + filtered
+│   ├── INotificationPreferenceRepository.cs  # Per-user prefs CRUD
+│   └── INotificationHubClient.cs        # SignalR typed client (ReceiveNotification, UnreadCountUpdated)
+├── DTOs/
+│   └── NotificationDTOs.cs              # 7 DTOs (Push, Response, List, UnreadCount, Preference, Send/Update requests)
+└── Features/Notification/
+    ├── Commands/
+    │   ├── NotificationCommands.cs      # Send, MarkAsRead, MarkAllAsRead, Delete, UpdatePreferences
+    │   └── NotificationCommandHandlers.cs  # 5 handlers
+    └── Queries/
+        ├── NotificationQueries.cs       # GetNotifications, GetUnreadCount, GetPreferences
+        └── NotificationQueryHandlers.cs # 3 handlers
+
+Core.Infrastructure/
+├── Hubs/
+│   └── NotificationHub.cs              # SignalR hub (JWT auth, auto-group, unread count on connect)
+└── Services/
+    ├── INotificationDbContext.cs        # DbSet<UserNotification> + DbSet<NotificationPreference>
+    └── NotificationService.cs          # Persist + SignalR push (scoped DbContext via IServiceScopeFactory)
+
+Host/API/Controllers/
+└── NotificationsController.cs          # 7 endpoints: GET list, GET unread-count, GET preferences,
+                                        # POST send, PATCH read, PATCH read-all, DELETE, PUT preferences
+
+Identity.Infrastructure/Persistence/
+├── IdentityDbContext.cs                # Implements INotificationDbContext
+└── Repositories/
+    └── NotificationRepository.cs       # INotificationRepository + INotificationPreferenceRepository
 ```
 
-### Frontend Structure
+### DI Wiring
+
+| Registration | Location |
+|-------------|----------|
+| `INotificationService → NotificationService` | `Core.Infrastructure/DependencyInjection.cs` |
+| `INotificationRepository → NotificationRepository` | `Identity.Infrastructure/DependencyInjection.cs` |
+| `INotificationDbContext → IdentityDbContext` | `Identity.Infrastructure/DependencyInjection.cs` |
+| `NotificationHub → /hubs/notifications` | `Host/API/Extensions/SignalRConfiguration.cs` |
+
+### API Endpoints
+
+| Method | Route | Permission | Description |
+|--------|-------|-----------|-------------|
+| `GET` | `/api/v1/notifications` | `notifications.view` | Paginated list (filter: isRead, category) |
+| `GET` | `/api/v1/notifications/unread-count` | `notifications.view` | Bell badge count |
+| `GET` | `/api/v1/notifications/preferences` | `notifications.view` | User preferences |
+| `POST` | `/api/v1/notifications/send` | `notifications.create` | Send to user/role/tenant |
+| `PATCH` | `/api/v1/notifications/{id}/read` | `notifications.update` | Mark single as read |
+| `PATCH` | `/api/v1/notifications/read-all` | `notifications.update` | Batch mark-as-read |
+| `DELETE` | `/api/v1/notifications/{id}` | `notifications.delete` | Delete notification |
+| `PUT` | `/api/v1/notifications/preferences` | `notifications.update` | Update preferences |
+
+### Frontend Structure (Planned)
 
 ```
 modules/system/notifications/

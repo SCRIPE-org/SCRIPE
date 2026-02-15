@@ -14,6 +14,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     const templatesDir = config.paths.cli.templatesDir;
     const auditable = featureOptions.auditable !== false; // default true
     const notifiable = featureOptions.notifiable !== false; // default true
+    const cacheable = featureOptions.cacheable !== false; // default true
     // Validate module exists
     if (!existsSync(moduleDir) && !dryRun) {
         throw new Error(`Module "${moduleNaming.name}" does not exist at ${moduleDir}. ` +
@@ -47,6 +48,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         firstSearchableProperty,
         auditable,
         notifiable,
+        cacheable,
     };
     log.header(`Feature: ${entityNaming.name} → ${moduleNaming.name}`);
     // ─── Domain Layer ───────────────────────────────────────────

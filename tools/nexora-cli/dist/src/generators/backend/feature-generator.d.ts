@@ -9,6 +9,8 @@ export interface BackendFeatureOptions {
     auditable?: boolean;
     /** Whether the module should include notification support (default: true) */
     notifiable?: boolean;
+    /** Whether queries/commands should include cache interfaces (default: true) */
+    cacheable?: boolean;
 }
 /**
  * Generate a complete CRUD feature (entity) within an existing backend module.

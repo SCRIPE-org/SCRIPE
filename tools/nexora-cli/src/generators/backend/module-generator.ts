@@ -24,6 +24,8 @@ export interface BackendModuleOptions {
       auditable?: boolean;
       /** Whether the module should include notification support (default: true) */
       notifiable?: boolean;
+      /** Whether queries/commands should include cache interfaces (default: true) */
+      cacheable?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export async function generateBackendModule(
       const templatesDir = config.paths.cli.templatesDir;
       const auditable = moduleOptions.auditable !== false; // default true
       const notifiable = moduleOptions.notifiable !== false; // default true
+      const cacheable = moduleOptions.cacheable !== false; // default true
 
       const result: BackendModuleResult = {
             filesCreated: [],
@@ -51,6 +54,7 @@ export async function generateBackendModule(
             targetFramework: config.defaults.targetFramework,
             auditable,
             notifiable,
+            cacheable,
       };
 
       log.header(`Backend Module: ${naming.name}`);

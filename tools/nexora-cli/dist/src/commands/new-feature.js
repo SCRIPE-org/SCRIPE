@@ -46,13 +46,14 @@ export async function newFeatureCommand(module, entity, options) {
     }
     const auditable = !opts.noAudit;
     const notifiable = !opts.noNotification;
+    const cacheable = !opts.noCache;
     let backendCount = 0;
     let frontendCount = 0;
     let modifiedCount = 0;
     // ─── Backend ───────────────────────────────────────────────
     if (!opts.frontendOnly) {
         try {
-            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { auditable, notifiable });
+            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { auditable, notifiable, cacheable });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

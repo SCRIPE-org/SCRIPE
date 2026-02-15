@@ -17,6 +17,8 @@ export interface BackendFeatureOptions {
       auditable?: boolean;
       /** Whether the module should include notification support (default: true) */
       notifiable?: boolean;
+      /** Whether queries/commands should include cache interfaces (default: true) */
+      cacheable?: boolean;
 }
 
 /**
@@ -36,6 +38,7 @@ export async function generateBackendFeature(
       const templatesDir = config.paths.cli.templatesDir;
       const auditable = featureOptions.auditable !== false; // default true
       const notifiable = featureOptions.notifiable !== false; // default true
+      const cacheable = featureOptions.cacheable !== false; // default true
 
       // Validate module exists
       if (!existsSync(moduleDir) && !dryRun) {
@@ -79,6 +82,7 @@ export async function generateBackendFeature(
             firstSearchableProperty,
             auditable,
             notifiable,
+            cacheable,
       };
 
       log.header(`Feature: ${entityNaming.name} → ${moduleNaming.name}`);

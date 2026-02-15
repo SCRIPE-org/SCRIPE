@@ -23,6 +23,7 @@ interface NewFeatureOptions {
       noController?: boolean;
       noAudit?: boolean;
       noNotification?: boolean;
+      noCache?: boolean;
       dryRun?: boolean;
 }
 
@@ -65,6 +66,7 @@ export async function newFeatureCommand(
 
       const auditable = !opts.noAudit;
       const notifiable = !opts.noNotification;
+      const cacheable = !opts.noCache;
 
       let backendCount = 0;
       let frontendCount = 0;
@@ -79,7 +81,7 @@ export async function newFeatureCommand(
                         properties,
                         config,
                         opts.dryRun,
-                        { auditable, notifiable }
+                        { auditable, notifiable, cacheable }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

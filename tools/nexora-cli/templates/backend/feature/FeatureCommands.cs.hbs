@@ -1,4 +1,7 @@
 using Core.Application.Messaging;
+{{#if cacheable}}
+using Core.Application.Caching;
+{{/if}}
 
 namespace {{module.name}}.Application.Commands;
 
@@ -9,19 +12,40 @@ public sealed record Create{{entity.name}}Command(
 {{#each properties}}
 {{csharpType}} {{name}}{{#unless @last}},{{/unless}}
 {{/each}}
-) : ICommand<string>;
+{{#if cacheable}}
+) : ICommand<string>, IInvalidatesCache
+      {
+      public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+      }
+      {{else}}
+      ) : ICommand<string>;
+            {{/if}}
 
-      /// <summary>
-            /// Update an existing {{entity.camelName}}
-            /// </summary>
-      public sealed record Update{{entity.name}}Command(
-      string Id,
-      {{#each properties}}
-      {{csharpType}} {{name}}{{#unless @last}},{{/unless}}
-      {{/each}}
-      ) : ICommand;
+            /// <summary>
+                  /// Update an existing {{entity.camelName}}
+                  /// </summary>
+            public sealed record Update{{entity.name}}Command(
+            string Id,
+            {{#each properties}}
+            {{csharpType}} {{name}}{{#unless @last}},{{/unless}}
+            {{/each}}
+            {{#if cacheable}}
+            ) : ICommand, IInvalidatesCache
+            {
+            public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+            }
+            {{else}}
+            ) : ICommand;
+            {{/if}}
 
-      /// <summary>
-            /// Delete a {{entity.camelName}} (soft delete)
-            /// </summary>
-      public sealed record Delete{{entity.name}}Command(string Id) : ICommand;
+            /// <summary>
+                  /// Delete a {{entity.camelName}} (soft delete)
+                  /// </summary>
+            {{#if cacheable}}
+            public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvalidatesCache
+            {
+            public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+            }
+            {{else}}
+            public sealed record Delete{{entity.name}}Command(string Id) : ICommand;
+            {{/if}}

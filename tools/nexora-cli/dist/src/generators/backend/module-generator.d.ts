@@ -14,6 +14,8 @@ export interface BackendModuleOptions {
     auditable?: boolean;
     /** Whether the module should include notification support (default: true) */
     notifiable?: boolean;
+    /** Whether queries/commands should include cache interfaces (default: true) */
+    cacheable?: boolean;
 }
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
