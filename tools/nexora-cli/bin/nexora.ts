@@ -37,12 +37,14 @@ program
       .option("--backend-only", "Generate only backend module")
       .option("--frontend-only", "Generate only frontend module")
       .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
+      .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job generation")
       .option("--dry-run", "Preview files without creating them")
       .action(async (name: string, opts: Record<string, unknown>) => {
             await newModuleCommand(name, {
                   backendOnly: opts.backendOnly as boolean | undefined,
                   frontendOnly: opts.frontendOnly as boolean | undefined,
                   noCache: opts.cache === false,
+                  noCleanerBgService: opts.cleanerBgService === false,
                   dryRun: opts.dryRun as boolean | undefined,
             });
       });
@@ -65,6 +67,7 @@ program
       .option("--frontend-only", "Generate only frontend files")
       .option("--no-controller", "Skip controller generation")
       .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
+      .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job check/append")
       .option("--dry-run", "Preview files without creating them")
       .action(
             async (
@@ -75,6 +78,7 @@ program
                   await newFeatureCommand(module, entity, {
                         ...opts,
                         noCache: opts.cache === false,
+                        noCleanerBgService: opts.cleanerBgService === false,
                   });
             }
       );

@@ -21,9 +21,8 @@ interface NewFeatureOptions {
       backendOnly?: boolean;
       frontendOnly?: boolean;
       noController?: boolean;
-      noAudit?: boolean;
-      noNotification?: boolean;
       noCache?: boolean;
+      noCleanerBgService?: boolean;
       dryRun?: boolean;
 }
 
@@ -65,6 +64,7 @@ export async function newFeatureCommand(
       }
 
       const cacheable = !opts.noCache;
+      const cleanerBgService = !opts.noCleanerBgService;
 
       let backendCount = 0;
       let frontendCount = 0;
@@ -79,7 +79,7 @@ export async function newFeatureCommand(
                         properties,
                         config,
                         opts.dryRun,
-                        { cacheable }
+                        { cacheable, cleanerBgService }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

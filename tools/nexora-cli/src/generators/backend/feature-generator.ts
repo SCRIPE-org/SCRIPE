@@ -15,6 +15,8 @@ export interface BackendFeatureResult {
 export interface BackendFeatureOptions {
       /** Whether queries/commands should include cache interfaces (default: true) */
       cacheable?: boolean;
+      /** Whether to check for / append to soft-delete cleanup job (default: true) */
+      cleanerBgService?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export async function generateBackendFeature(
       const moduleDir = join(config.paths.backend.modulesDir, moduleNaming.name);
       const templatesDir = config.paths.cli.templatesDir;
       const cacheable = featureOptions.cacheable !== false; // default true
+      const cleanerBgService = featureOptions.cleanerBgService !== false; // default true
 
       // Validate module exists
       if (!existsSync(moduleDir) && !dryRun) {
@@ -193,6 +196,25 @@ export async function generateBackendFeature(
                   }
             } catch (e) {
                   log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
+            }
+
+            // 4. Check for existing cleanup job and inform about the new entity
+            if (cleanerBgService) {
+                  const cleanupJobPath = join(
+                        infraDir, "BackgroundJobs",
+                        `${moduleNaming.name}SoftDeleteCleanupJob.cs`
+                  );
+                  if (existsSync(cleanupJobPath)) {
+                        log.success(
+                              `${moduleNaming.name}SoftDeleteCleanupJob auto-discovers ${entityNaming.name} — no changes needed`
+                        );
+                  } else {
+                        log.warn(
+                              `No SoftDeleteCleanupJob found for ${moduleNaming.name}. ` +
+                              `Soft-deleted ${entityNaming.namePlural} will NOT be permanently cleaned up. ` +
+                              `Re-create the module with cleanup, or add a job manually.`
+                        );
+                  }
             }
       }
 

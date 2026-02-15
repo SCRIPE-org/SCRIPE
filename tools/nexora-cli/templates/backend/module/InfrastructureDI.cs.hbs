@@ -1,10 +1,12 @@
 ﻿using Core.Domain.Abstractions;
 using Core.Infrastructure;
 using Core.Infrastructure.Architecture;
+using Core.Infrastructure.BackgroundJobs;
 using Core.Infrastructure.Database;
 using Core.Infrastructure.Persistence;
 using {{module.name}}.Application;
 using {{module.name}}.Domain.Interfaces;
+using {{module.name}}.Infrastructure.BackgroundJobs;
 using {{module.name}}.Infrastructure.Persistence;
 using {{module.name}}.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Configuration;
@@ -40,21 +42,24 @@ services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.na
             // Register repositories
             services.AddScoped<I{{module.name}}Repository, {{module.name}}Repository>();
 
-                // Register module in the Module Registry
-                services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+                // Register soft-delete cleanup background job
+                services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
 
-                    return services;
-                    }
-                    }
+                    // Register module in the Module Registry
+                    services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
 
-                    /// <summary>
-                        /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
-                        /// </summary>
-                    internal class {{module.name}}ModuleRegistration : IModuleRegistration
-                    {
-                    public void Register(ModuleRegistry registry)
-                    {
-                    registry.Register("{{module.name}}",
-                    "/api/v1/{{module.camelNamePlural}}", "1.0");
-                    }
-                    }
+                        return services;
+                        }
+                        }
+
+                        /// <summary>
+                            /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
+                            /// </summary>
+                        internal class {{module.name}}ModuleRegistration : IModuleRegistration
+                        {
+                        public void Register(ModuleRegistry registry)
+                        {
+                        registry.Register("{{module.name}}",
+                        "/api/v1/{{module.camelNamePlural}}", "1.0");
+                        }
+                        }

@@ -20,6 +20,7 @@ interface NewModuleOptions {
       backendOnly?: boolean;
       frontendOnly?: boolean;
       noCache?: boolean;
+      noCleanerBgService?: boolean;
       dryRun?: boolean;
 }
 
@@ -45,7 +46,8 @@ export async function newModuleCommand(
       if (!options.frontendOnly) {
             try {
                   const cacheable = !options.noCache;
-                  const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable });
+                  const cleanerBgService = !options.noCleanerBgService;
+                  const result = await generateBackendModule(moduleName, config, options.dryRun, { cacheable, cleanerBgService });
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
             } catch (error) {
