@@ -37,12 +37,14 @@ program
       .option("--backend-only", "Generate only backend module")
       .option("--frontend-only", "Generate only frontend module")
       .option("--no-audit", "Skip audit logging integration (default: auditable)")
+      .option("--no-notification", "Skip notification integration (default: notifiable)")
       .option("--dry-run", "Preview files without creating them")
       .action(async (name: string, opts: Record<string, unknown>) => {
             await newModuleCommand(name, {
                   backendOnly: opts.backendOnly as boolean | undefined,
                   frontendOnly: opts.frontendOnly as boolean | undefined,
                   noAudit: opts.audit === false,
+                  noNotification: opts.notification === false,
                   dryRun: opts.dryRun as boolean | undefined,
             });
       });

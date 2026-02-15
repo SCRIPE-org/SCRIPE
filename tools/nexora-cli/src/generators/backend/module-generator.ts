@@ -22,6 +22,8 @@ export interface BackendModuleResult {
 export interface BackendModuleOptions {
       /** Whether the module should include audit logging support (default: true) */
       auditable?: boolean;
+      /** Whether the module should include notification support (default: true) */
+      notifiable?: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export async function generateBackendModule(
       const moduleDir = join(config.paths.backend.modulesDir, naming.name);
       const templatesDir = config.paths.cli.templatesDir;
       const auditable = moduleOptions.auditable !== false; // default true
+      const notifiable = moduleOptions.notifiable !== false; // default true
 
       const result: BackendModuleResult = {
             filesCreated: [],
@@ -47,6 +50,7 @@ export async function generateBackendModule(
             module: naming,
             targetFramework: config.defaults.targetFramework,
             auditable,
+            notifiable,
       };
 
       log.header(`Backend Module: ${naming.name}`);

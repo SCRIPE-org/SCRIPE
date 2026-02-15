@@ -20,6 +20,7 @@ interface NewModuleOptions {
       backendOnly?: boolean;
       frontendOnly?: boolean;
       noAudit?: boolean;
+      noNotification?: boolean;
       dryRun?: boolean;
 }
 
@@ -45,7 +46,8 @@ export async function newModuleCommand(
       if (!options.frontendOnly) {
             try {
                   const auditable = !options.noAudit;
-                  const result = await generateBackendModule(moduleName, config, options.dryRun, { auditable });
+                  const notifiable = !options.noNotification;
+                  const result = await generateBackendModule(moduleName, config, options.dryRun, { auditable, notifiable });
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
             } catch (error) {
