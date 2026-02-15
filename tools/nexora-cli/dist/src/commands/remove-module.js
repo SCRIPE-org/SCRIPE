@@ -17,6 +17,7 @@ import { loadConfig } from "../config/nexora-config.js";
 import { createNamingContext, toPascalCase } from "../utils/naming.js";
 import { readFile, stripJsonComments } from "../utils/file-ops.js";
 import { log } from "../utils/logger.js";
+import { solutionFolderGuid, domainProjectGuid, applicationProjectGuid, infrastructureProjectGuid, } from "../utils/guid.js";
 import * as readline from "readline";
 /** Core modules that --last should never auto-select */
 const PROTECTED_MODULES = ["Identity"];
@@ -151,12 +152,46 @@ export async function removeModuleCommand(name, options) {
     let deletedCount = 0;
     let modifiedCount = 0;
     // ─── DELETE FILES ─────────────────────────────────────────
+    // On Windows, files may be locked by VS Code, .NET build, or watchers.
+    // We wrap each deletion in try/catch with a retry so the CLI never crashes
+    // and always proceeds to unwiring even if deletion partially fails.
+    const failedDeletions = [];
     for (const r of removals) {
         if (existsSync(r)) {
             const isDir = statSync(r).isDirectory();
-            rmSync(r, { recursive: isDir, force: true });
-            log.info(`Deleted: ${r}`);
-            deletedCount++;
+            try {
+                rmSync(r, { recursive: isDir, force: true });
+                log.info(`Deleted: ${r}`);
+                deletedCount++;
+            }
+            catch {
+                // Retry once after a short delay (Windows file lock release)
+                try {
+                    await new Promise((resolve) => setTimeout(resolve, 500));
+                    rmSync(r, { recursive: isDir, force: true });
+                    log.info(`Deleted (retry): ${r}`);
+                    deletedCount++;
+                }
+                catch {
+                    failedDeletions.push(r);
+                    log.warn(`Could not delete: ${r} (files may be locked)`);
+                }
+            }
+        }
+    }
+    // Post-delete: ensure parent module directory is fully cleaned
+    if (doBackend) {
+        const moduleDir = join(config.paths.backend.modulesDir, naming.name);
+        if (existsSync(moduleDir)) {
+            try {
+                await new Promise((resolve) => setTimeout(resolve, 300));
+                rmSync(moduleDir, { recursive: true, force: true });
+                log.info(`Cleaned up remaining files: ${moduleDir}`);
+            }
+            catch {
+                failedDeletions.push(moduleDir);
+                log.warn(`Could not fully clean ${moduleDir} — delete manually.`);
+            }
         }
     }
     // ─── BACKEND UNWIRING ─────────────────────────────────────
@@ -262,10 +297,17 @@ export async function removeModuleCommand(name, options) {
         }
     }
     // Summary
-    log.summary(`Module "${naming.name}" removed!`, [
+    const summaryItems = [
         { label: "Directories/Files deleted", value: deletedCount },
         { label: "Files modified", value: modifiedCount },
-    ]);
+    ];
+    log.summary(`Module "${naming.name}" removed!`, summaryItems);
+    if (failedDeletions.length > 0) {
+        log.warn(`${failedDeletions.length} path(s) could not be deleted (locked files). Delete manually:`);
+        for (const f of failedDeletions) {
+            log.info(`  → ${f}`);
+        }
+    }
 }
 // ─── Helpers ──────────────────────────────────────────────────
 /**
@@ -320,17 +362,33 @@ function unwireSlnFile(slnPath, moduleName) {
     if (!existsSync(slnPath))
         return;
     let content = readFile(slnPath);
-    // Remove project entries for this module (Domain, Application, Infrastructure)
-    const projectPattern = new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}\\.[^"]*"[^\\n]*\\nEndProject\\r?\\n?`, "g");
-    content = content.replace(projectPattern, "");
-    // Remove from GlobalSection build configs
-    const guidPattern = new RegExp(`\\{[^}]*\\}[^\\n]*${moduleName}[^\\n]*\\r?\\n`, "g");
-    content = content.replace(guidPattern, (match) => {
-        // Only remove if it's clearly a module-specific line
-        if (match.includes(moduleName + "."))
-            return "";
-        return match;
-    });
+    const folderGuid = solutionFolderGuid(moduleName);
+    const domainGuid = domainProjectGuid(moduleName);
+    const appGuid = applicationProjectGuid(moduleName);
+    const infraGuid = infrastructureProjectGuid(moduleName);
+    const allGuids = [folderGuid, domainGuid, appGuid, infraGuid];
+    // 1. Remove all Project entries (solution folder + 3 projects)
+    for (const pattern of [
+        // Solution folder entry
+        new RegExp(`\\r?\\n?# ${moduleName} Module\\r?\\n`, "g"),
+        new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}"[^\\n]*\\nEndProject\\r?\\n?`, "g"),
+        // Domain, Application, Infrastructure project entries
+        new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}\\.[^"]*"[^\\n]*\\nEndProject\\r?\\n?`, "g"),
+    ]) {
+        content = content.replace(pattern, "");
+    }
+    // 2. Remove build configurations for all GUIDs
+    for (const guid of allGuids) {
+        const configPattern = new RegExp(`\\t\\t\\{${guid}\\}[^\\n]*\\r?\\n`, "gi");
+        content = content.replace(configPattern, "");
+    }
+    // 3. Remove NestedProjects entries for all GUIDs
+    for (const guid of allGuids) {
+        const nestPattern = new RegExp(`\\t\\t\\{${guid}\\}\\s*=\\s*\\{[^}]+\\}\\r?\\n`, "gi");
+        content = content.replace(nestPattern, "");
+    }
+    // Clean up empty lines left behind
+    content = content.replace(/\r?\n{3,}/g, "\r\n\r\n");
     writeFileSync(slnPath, content, "utf-8");
 }
 function unwireApiCsproj(csprojPath, moduleName) {
