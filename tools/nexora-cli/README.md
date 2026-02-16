@@ -132,7 +132,7 @@ nexora new-module Products --dry-run          # Preview without creating files
 
 | Project | Contents |
 |---|---|
-| `{Module}.Domain` | Entity, Repository interface, `.csproj` |
+| `{Module}.Domain` | Entity, Repository interface, Specification, `.csproj` |
 | `{Module}.Application` | Commands, Queries, DTOs, Mapping profile, DI, `.csproj` |
 | `{Module}.Infrastructure` | Repository impl, DbContext, EF Configuration, DI, Background job, `.csproj` |
 
@@ -223,7 +223,7 @@ nexora new-feature Products Invoice -p "Title:string:required" --dry-run
 
 | Stack | Files | Count |
 |---|---|---|
-| **Backend** | Entity, IRepository, Commands (3), Queries (2), DTOs (4), Mapping, Repository, EF Config, Controller | **17** |
+| **Backend** | Entity, IRepository, SearchSpec, Commands (3), Queries (2), DTOs (4), Mapping, Repository, EF Config, Controller | **18** |
 | **Frontend** | Entity, IRepository, Model, Mapper, Repository, ViewModel, ListView, Route page | **8** |
 
 ---
@@ -527,17 +527,18 @@ Format: `Name:enum(Value1|Value2|...)[:modifiers]` → Generates C# enum, Zod `z
 
 ## Templates
 
-The CLI uses **63 Handlebars templates** to generate code:
+The CLI uses **65 Handlebars templates** to generate code:
 
-### Backend Templates (43 files)
+### Backend Templates (45 files)
 
 <details>
-<summary>Module templates (22 files)</summary>
+<summary>Module templates (23 files)</summary>
 
 | Template | Generates |
 |---|---|
 | `Entity.cs.hbs` | Domain entity class |
 | `IEntityRepository.cs.hbs` | Repository interface |
+| `EntitySearchSpec.cs.hbs` | Search specification (Name + Description) |
 | `EntityCommands.cs.hbs` | MediatR command records |
 | `CreateEntityCommandHandler.cs.hbs` | Create handler |
 | `UpdateEntityCommandHandler.cs.hbs` | Update handler |
@@ -564,12 +565,13 @@ The CLI uses **63 Handlebars templates** to generate code:
 </details>
 
 <details>
-<summary>Feature templates (17 files)</summary>
+<summary>Feature templates (18 files)</summary>
 
 | Template | Generates |
 |---|---|
 | `FeatureEntity.cs.hbs` | Entity class |
 | `FeatureIRepository.cs.hbs` | Repository interface |
+| `FeatureSearchSpec.cs.hbs` | Search specification (first searchable property) |
 | `FeatureCommands.cs.hbs` | Command records |
 | `FeatureCreateHandler.cs.hbs` | Create handler |
 | `FeatureUpdateHandler.cs.hbs` | Update handler |
@@ -664,7 +666,7 @@ tools/nexora-cli/
 │       ├── naming.ts              # 9 naming convention converters
 │       └── template-engine.ts     # Handlebars template renderer
 ├── templates/
-│   ├── backend/                   # 43 Handlebars templates
+│   ├── backend/                   # 45 Handlebars templates
 │   └── frontend/                  # 20 Handlebars templates
 ├── package.json
 ├── tsconfig.json
