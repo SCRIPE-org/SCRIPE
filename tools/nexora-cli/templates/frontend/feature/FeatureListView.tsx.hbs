@@ -17,7 +17,7 @@ const { vm } = use{{entity.name}}ViewModel();
 const config: CrudConfig<{{entity.name}}> = {
       titleKey: "{{entity.camelName}}.title",
       subtitleKey: "{{entity.camelName}}.description",
-      resource: "{{entity.camelName}}",
+      resource: "{{entity.kebabNamePlural}}",
       columns: [
       {{#each listProperties}}
       {
@@ -93,6 +93,7 @@ const config: CrudConfig<{{entity.name}}> = {
       getItemDisplayName: (item: {{entity.name}}) => item.{{firstDisplayProperty}},
       };
 
-      return
-      <GenericCrudView viewModel={vm} config={config} />;
+      return (
+      <GenericCrudView viewModel={vm} config={config} />
+      );
       }

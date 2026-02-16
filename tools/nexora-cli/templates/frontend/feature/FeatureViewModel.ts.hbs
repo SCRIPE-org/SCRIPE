@@ -7,7 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
-import { get{{module.name}}Container } from "../../../di";
+import { get{{module.name}}Container } from "../../../../di";
 
 export function use{{entity.name}}ViewModel() {
 const { {{entity.camelName}}Repository } = get{{module.name}}Container();

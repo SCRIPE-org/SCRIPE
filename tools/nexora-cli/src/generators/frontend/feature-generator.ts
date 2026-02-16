@@ -2,7 +2,8 @@
  * Frontend Feature Generator
  *
  * Generates frontend CRUD files for a feature entity within an EXISTING module.
- * Wires into the module's DI container and creates a route page.
+ * Creates a nested sub-module structure: module/feature-name/src/...
+ * Wires Service + Repository into the module's DI container.
  */
 
 import { join } from "path";
@@ -21,6 +22,20 @@ export interface FrontendFeatureResult {
 
 /**
  * Generate frontend CRUD files for a feature entity within an existing module.
+ *
+ * Creates a nested sub-module structure:
+ *   module/
+ *   ├── di.ts                           ← parent DI (modified)
+ *   └── feature-name/
+ *       └── src/
+ *           ├── domain/entities/
+ *           ├── domain/interfaces/
+ *           ├── data/models/
+ *           ├── data/mappers/
+ *           ├── data/services/
+ *           ├── data/repositories/
+ *           └── presentation/viewmodels/
+ *               presentation/views/
  */
 export async function generateFrontendFeature(
       moduleName: string,
@@ -68,10 +83,14 @@ export async function generateFrontendFeature(
             firstDisplayProperty,
       };
 
-      log.header(`Frontend Feature: ${entityNaming.name} → ${moduleNaming.kebabName}`);
+      log.header(`Frontend Feature: ${entityNaming.name} → ${moduleNaming.kebabName}/${entityNaming.kebabName}`);
 
-      // ─── Domain Layer ───────────────────────────────────────────
-      const domainDir = join(moduleDir, "src", "domain");
+      // ─── Sub-module root ─────────────────────────────────────────
+      // Feature lives as a nested sub-module: module/feature-name/src/
+      const featureDir = join(moduleDir, entityNaming.kebabName);
+
+      // ─── Domain Layer ────────────────────────────────────────────
+      const domainDir = join(featureDir, "src", "domain");
       createFrontendFile(
             join(domainDir, "entities"),
             `${entityNaming.name}.ts`,
@@ -84,9 +103,15 @@ export async function generateFrontendFeature(
             "frontend/feature/FeatureIRepository.ts.hbs",
             context, templatesDir, result, dryRun
       );
+      createFrontendFile(
+            join(domainDir, "interfaces"),
+            `I${entityNaming.name}Service.ts`,
+            "frontend/feature/FeatureIService.ts.hbs",
+            context, templatesDir, result, dryRun
+      );
 
-      // ─── Data Layer ─────────────────────────────────────────────
-      const dataDir = join(moduleDir, "src", "data");
+      // ─── Data Layer ──────────────────────────────────────────────
+      const dataDir = join(featureDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
             `${entityNaming.name}Model.ts`,
@@ -100,14 +125,20 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
       createFrontendFile(
+            join(dataDir, "services"),
+            `${entityNaming.name}Service.ts`,
+            "frontend/feature/FeatureService.ts.hbs",
+            context, templatesDir, result, dryRun
+      );
+      createFrontendFile(
             join(dataDir, "repositories"),
             `${entityNaming.name}Repository.ts`,
             "frontend/feature/FeatureRepository.ts.hbs",
             context, templatesDir, result, dryRun
       );
 
-      // ─── Presentation Layer ─────────────────────────────────────
-      const presentationDir = join(moduleDir, "src", "presentation");
+      // ─── Presentation Layer ──────────────────────────────────────
+      const presentationDir = join(featureDir, "src", "presentation");
       createFrontendFile(
             join(presentationDir, "viewmodels"),
             `use${entityNaming.name}ViewModel.ts`,
@@ -121,7 +152,7 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // ─── Route Page ─────────────────────────────────────────────
+      // ─── Route Page ──────────────────────────────────────────────
       const routeDir = join(
             config.paths.frontend.appDir,
             "(modules)",
@@ -135,15 +166,15 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // ─── Auto-Wiring ────────────────────────────────────────────
+      // ─── Auto-Wiring ─────────────────────────────────────────────
       if (!dryRun) {
             log.blank();
             log.header("Auto-Wiring into existing module");
 
-            // Wire DI container
+            // Wire DI container (Service + Repository)
             try {
                   wireDIContainer(moduleDir, moduleNaming, entityNaming);
-                  log.modified(`di.ts (added ${entityNaming.name}Repository)`);
+                  log.modified(`di.ts (added ${entityNaming.name}Service + ${entityNaming.name}Repository)`);
                   result.filesModified.push(join(moduleDir, "di.ts"));
             } catch (e) {
                   log.warn(`Could not modify di.ts: ${(e as Error).message}`);
@@ -199,7 +230,12 @@ function createFrontendFile(
 }
 
 /**
- * Wire the new entity repository into the module's DI container (di.ts).
+ * Wire the new entity Service + Repository into the module's DI container (di.ts).
+ *
+ * Adds:
+ * - Import statements for Service, Repository, IService, IRepository
+ * - Container interface entries for both Service and Repository
+ * - Instantiation with Service → Repository dependency chain
  */
 function wireDIContainer(
       moduleDir: string,
@@ -210,45 +246,87 @@ function wireDIContainer(
       let content = readFile(diPath);
 
       const repoName = `${entity.camelName}Repository`;
+      const serviceName = `${entity.camelName}Service`;
       if (content.includes(repoName)) return;
 
-      // Add import for the repository
-      const importLine = `import { ${entity.name}Repository } from "./src/data/repositories/${entity.name}Repository.js";`;
-      const interfaceImport = `import type { I${entity.name}Repository } from "./src/domain/interfaces/I${entity.name}Repository.js";`;
+      // ── 1. Add imports ───────────────────────────────────────────
+      const serviceImport = `import { ${entity.name}Service } from "./${entity.kebabName}/src/data/services/${entity.name}Service";`;
+      const repoImport = `import { ${entity.name}Repository } from "./${entity.kebabName}/src/data/repositories/${entity.name}Repository";`;
+      const iServiceImport = `import type { I${entity.name}Service } from "./${entity.kebabName}/src/domain/interfaces/I${entity.name}Service";`;
+      const iRepoImport = `import type { I${entity.name}Repository } from "./${entity.kebabName}/src/domain/interfaces/I${entity.name}Repository";`;
 
-      // Add imports at the top, after existing imports
+      // Insert all imports after the last existing import
       const lastImport = content.lastIndexOf("import ");
       const endOfImportLine = content.indexOf("\n", lastImport);
       if (endOfImportLine !== -1) {
             content =
                   content.slice(0, endOfImportLine + 1) +
-                  importLine + "\n" +
-                  interfaceImport + "\n" +
+                  "\n// " + entity.name + "\n" +
+                  serviceImport + "\n" +
+                  repoImport + "\n" +
+                  iServiceImport + "\n" +
+                  iRepoImport + "\n" +
                   content.slice(endOfImportLine + 1);
       }
 
-      // Add to Container interface
+      // ── 2. Add to Container interface ────────────────────────────
       const containerInterface = content.indexOf("Container {");
       if (containerInterface !== -1) {
             const closingBrace = content.indexOf("}", containerInterface);
             if (closingBrace !== -1) {
                   content =
                         content.slice(0, closingBrace) +
-                        `  ${entity.camelName}Repository: I${entity.name}Repository;\n` +
+                        `  // ${entity.name}\n` +
+                        `  ${serviceName}: I${entity.name}Service;\n` +
+                        `  ${repoName}: I${entity.name}Repository;\n` +
                         content.slice(closingBrace);
             }
       }
 
-      // Add repository creation in get...Container()
+      // ── 3. Add Service + Repository creation in get...Container() ─
       const containerCreation = content.indexOf("_container = {");
       if (containerCreation !== -1) {
-            const closingObj = content.indexOf("};", containerCreation);
-            if (closingObj !== -1) {
-                  // Find the last entry before closing
+            // Find the position just before _container = { to add the service variable
+            const containerLine = content.lastIndexOf("\n", containerCreation);
+
+            // Insert service creation before _container = {
+            const serviceCreation = `      const ${serviceName} = new ${entity.name}Service(apiService);\n`;
+            content =
+                  content.slice(0, containerLine + 1) +
+                  serviceCreation +
+                  content.slice(containerLine + 1);
+
+            // Now add repository to _container object
+            const updatedContainerCreation = content.indexOf("_container = {");
+            if (updatedContainerCreation !== -1) {
+                  const closingObj = content.indexOf("};", updatedContainerCreation);
+                  if (closingObj !== -1) {
+                        content =
+                              content.slice(0, closingObj) +
+                              `      // ${entity.name}\n` +
+                              `      ${repoName}: new ${entity.name}Repository(${serviceName}),\n    ` +
+                              content.slice(closingObj);
+                  }
+            }
+      }
+
+      // ── 4. Add getter to container accessor ──────────────────────
+      const lastGetter = content.lastIndexOf("get ");
+      if (lastGetter !== -1) {
+            const endOfGetter = content.indexOf("},", lastGetter);
+            if (endOfGetter !== -1) {
+                  const accessorBlock = [
+                        ``,
+                        `  // ${entity.name}`,
+                        `  get ${repoName}() {`,
+                        `    return get${module.name}Container().${repoName};`,
+                        `  },`,
+                  ].join("\n");
+
                   content =
-                        content.slice(0, closingObj) +
-                        `      ${entity.camelName}Repository: new ${entity.name}Repository(apiService),\n    ` +
-                        content.slice(closingObj);
+                        content.slice(0, endOfGetter + 2) +
+                        accessorBlock +
+                        content.slice(endOfGetter + 2);
             }
       }
 

@@ -1,23 +1,49 @@
 using AutoMapper;
-using Core.Application.Abstractions;
 using {{module.name}}.Application.DTOs;
-using {{module.name}}.Domain.Entities;
 
 namespace {{module.name}}.Application.Mapping;
 
+using Entity = {{module.name}}.Domain.Entities.{{entity.name}};
+
 /// <summary>
       /// AutoMapper profile for {{entity.name}} entity ↔ DTOs
+      ///
+      /// MAPPING STRATEGY:
+      /// - Entity → Response DTO: Used by Query Handlers (AutoMapper)
+      /// - Request DTO → Entity: NOT used (Command Handlers use manual mapping for business logic)
+      ///
+      /// Uses ConstructUsing for record types (required by AutoMapper v16+).
       /// </summary>
 public class {{entity.name}}MappingProfile : Profile
 {
 public {{entity.name}}MappingProfile()
 {
-var idEncryption = ServiceLocator.GetService<IIdEncryptionService>();
+// Entity -> {{entity.name}}ListResponse
+CreateMap<Entity, {{entity.name}}ListResponse>()
+      .ConstructUsing(
+      (src, ctx) =>
+      new {{entity.name}}ListResponse(
+      ctx.Mapper.Map<string>(src.Id),
+            {{#each listProperties}}
+            src.{{name}}{{#unless @last}},{{/unless}}
+            {{/each}}
+            )
+            )
+            .ForAllMembers(opt => opt.Ignore());
 
-      CreateMap<{{entity.name}}, {{entity.name}}ListResponse>()
-            .ForMember(d => d.Id, opt => opt.MapFrom(s => idEncryption.Encrypt(s.Id)));
-
-            CreateMap<{{entity.name}}, {{entity.name}}Response>()
-                  .ForMember(d => d.Id, opt => opt.MapFrom(s => idEncryption.Encrypt(s.Id)));
-                  }
-                  }
+            // Entity -> {{entity.name}}Response
+            CreateMap<Entity, {{entity.name}}Response>()
+                  .ConstructUsing(
+                  (src, ctx) =>
+                  new {{entity.name}}Response(
+                  ctx.Mapper.Map<string>(src.Id),
+                        {{#each properties}}
+                        src.{{name}},
+                        {{/each}}
+                        src.CreatedAt,
+                        src.ModifiedAt
+                        )
+                        )
+                        .ForAllMembers(opt => opt.Ignore());
+                        }
+                        }
