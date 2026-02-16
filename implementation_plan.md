@@ -984,11 +984,11 @@ public class AdminsController : ControllerBase { }
 
 ---
 
-## Phase 10: Advanced Infrastructure
+## Phase 10: Advanced Infrastructure (Partial ✅)
 
 > **Effort**: ~5 days | **Priority**: 🟢 Medium
 
-### 10.1 Cloud Storage Abstraction (~1 day)
+### 10.1 Cloud Storage Abstraction ✅ (~1 day)
 
 ```csharp
 public interface IBlobStorage
@@ -1004,7 +1004,7 @@ Providers: Local filesystem, Azure Blob, AWS S3, MinIO
 
 Config: `{ "BlobStorage": { "Provider": "Local" } }`
 
-### 10.2 DB Email/SMS Templates (~1.5 days)
+### 10.2 DB Email/SMS Templates ✅ (~1.5 days)
 
 ```csharp
 // Entity
@@ -1026,7 +1026,18 @@ public interface ITemplateRenderer
 
 Admin panel UI for managing templates (CRUD + live preview with sample data)
 
-### 10.3 Specification Pattern (~0.5 day)
+### 10.3 Database Seeder Architecture ✅ (~0.5 day)
+
+Refactored monolithic DatabaseSeeder (1182 lines) into modular architecture:
+
+- **Smart Sync Permissions** — insert new, update changed, re-create deleted
+- **Self-Healing Roles + Admin** — re-create system roles and super admin if deleted
+- **Seed-Once Menus + Templates** — respects admin CRUD operations
+- **Idempotent Guardian Triggers** — Oracle CREATE OR REPLACE
+
+> See [docs/database-seeder-architecture.md](file:///E:/Templates/NEXORA/NEXORA-Backend/docs/database-seeder-architecture.md) for full documentation.
+
+### 10.4 Specification Pattern (~0.5 day)
 
 ```csharp
 public interface ISpecification<T>
@@ -1045,7 +1056,7 @@ var spec = new ActiveInvoicesSpec()
 var results = await repo.FindAsync(spec, page, pageSize);
 ```
 
-### 10.4 Webhook System (~2 days)
+### 10.5 Webhook System (~2 days)
 
 ```csharp
 // Entity
@@ -1150,12 +1161,12 @@ graph TD
 | 2. Localization Engine | 5 | ✅ Done | Phase 1 |
 | 3. Distributed Systems | 8 | ✅ Done | Phase 2 |
 | 4. Mono↔Micro Toggle | 5 | ✅ Done | Phase 3 |
-| 5. Notification Center | 7 | ⏳ | Phases 2, 3 |
+| 5. Notification Center | 7 | ✅ Done | Phases 2, 3 |
 | 6. Docs Overhaul | 8 | ⏳ | Phases 1-5, 8-10 |
 | 7. Testing | 4 | ⏳ | Phases 1, 2 |
 | 8. API Versioning | 1 | ✅ Done | Independent |
 | 9. Observability | 2 | ✅ Done | Independent |
-| 10. Advanced Infra | 5 | ⏳ | Independent |
+| 10. Advanced Infra | 5 | 🔶 10.1-10.3 Done | Independent |
 | 11. Performance | 3 | ⏳ | Independent |
 | **TOTAL** | **~53 days** | **24 done / 29 remaining** | |
 
