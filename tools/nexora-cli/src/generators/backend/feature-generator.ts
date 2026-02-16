@@ -181,21 +181,21 @@ export async function generateBackendFeature(
                   log.warn(`Could not modify DI: ${(e as Error).message}`);
             }
 
-            // 3. Seed permissions in Identity's DatabaseSeeder.cs
+            // 3. Seed permissions in Identity's PermissionSeeder.cs
             try {
                   const seederPath = join(
                         config.paths.backend.modulesDir,
-                        "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
+                        "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
                   );
                   if (existsSync(seederPath)) {
                         wirePermissionSeeder(seederPath, entityNaming);
-                        log.modified("DatabaseSeeder.cs (added entity permissions)");
+                        log.modified("PermissionSeeder.cs (added entity permissions)");
                         result.filesModified.push(seederPath);
                   } else {
-                        log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+                        log.warn("PermissionSeeder.cs not found — skipping permission seeding");
                   }
             } catch (e) {
-                  log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
+                  log.warn(`Could not modify PermissionSeeder.cs: ${(e as Error).message}`);
             }
 
             // 4. Check for existing cleanup job and inform about the new entity
@@ -352,7 +352,8 @@ function wireDI(
 }
 
 /**
- * Append CRUD permissions for the new entity to Identity's DatabaseSeeder.cs.
+ * Append CRUD permissions for the new entity to Identity's PermissionSeeder.cs.
+ * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
 function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
       let content = readFile(seederPath);
@@ -363,7 +364,7 @@ function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
             return; // Already seeded
       }
 
-      // Build the 4 CRUD permission entries
+      // Build the 4 CRUD permission entries using P() helper
       const category = `${naming.name} Management`;
       const permissions = [
             {
@@ -396,50 +397,40 @@ function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
             },
       ];
 
-      // Build the C# code block
-      const lines = permissions.map(p =>
-            `                CreatePermission(\r\n` +
-            `                    "${resourceKey}",\r\n` +
-            `                    "${p.action}",\r\n` +
-            `                    "${p.descEn}",\r\n` +
-            `                    "${p.descAr}",\r\n` +
-            `                    "${category}",\r\n` +
-            `                    "${p.nameEn}",\r\n` +
-            `                    "${p.nameAr}"\r\n` +
-            `                )`
-      ).join(",\r\n");
+      // Build P() calls
+      const pCalls = permissions
+            .map(
+                  (p) =>
+                        `            P(\r\n` +
+                        `                "${resourceKey}",\r\n` +
+                        `                "${p.action}",\r\n` +
+                        `                "${p.descEn}",\r\n` +
+                        `                "${p.descAr}",\r\n` +
+                        `                "${category}",\r\n` +
+                        `                "${p.nameEn}",\r\n` +
+                        `                "${p.nameAr}"\r\n` +
+                        `            )`
+            )
+            .join(",\r\n");
 
-      const block = `\r\n                // === ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ===\r\n${lines},`;
+      const block =
+            `\r\n            // ═══ ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ═══\r\n` +
+            pCalls +
+            ",";
 
-      // Find the closing "};" of the permissions list
-      const permListEnd = content.indexOf("var permissions = new List<Permission>");
-      if (permListEnd === -1) return;
+      // Find the closing "};" of the GetDefinitions() list
+      const getDefsIdx = content.indexOf("GetDefinitions()");
+      if (getDefsIdx === -1) return;
 
-      // Find the "};" that closes this list
-      let braceDepth = 0;
-      let listClosingIdx = -1;
-      let foundStart = false;
-      for (let i = permListEnd; i < content.length; i++) {
-            if (content[i] === "{" && !foundStart) {
-                  foundStart = true;
-                  braceDepth = 1;
-                  continue;
-            }
-            if (foundStart) {
-                  if (content[i] === "{") braceDepth++;
-                  if (content[i] === "}") {
-                        braceDepth--;
-                        if (braceDepth === 0) {
-                              listClosingIdx = i;
-                              break;
-                        }
-                  }
-            }
-      }
+      // Find the last "};" (closing of the list initializer) after GetDefinitions()
+      const afterGetDefs = content.substring(getDefsIdx);
+      const closingMatch = afterGetDefs.lastIndexOf("};");
+      if (closingMatch === -1) return;
 
-      if (listClosingIdx === -1) return;
+      const absoluteClosingIdx = getDefsIdx + closingMatch;
 
-      const lastNewline = content.lastIndexOf("\r\n", listClosingIdx);
+      // Find the last newline before the closing "};" to insert before it
+      const lastNewline = content.lastIndexOf("\r\n", absoluteClosingIdx);
       if (lastNewline === -1) return;
 
       content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
