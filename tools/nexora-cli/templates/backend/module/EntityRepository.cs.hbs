@@ -1,5 +1,7 @@
+using Core.Domain.Specifications;
 using Core.Infrastructure.Persistence;
 using {{module.name}}.Domain.Interfaces;
+using {{module.name}}.Domain.Specifications;
 using {{module.name}}.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,41 +21,35 @@ public class {{entity.name}}Repository : Repository<Entity, Guid>, I{{entity.nam
             int page,
             int pageSize,
             string? search = null,
-            CancellationToken ct = default
-            )
+            CancellationToken ct = default)
             {
-            var query = AsNoTracking().Where(e => !e.IsDeleted);
+            var query = AsNoTracking().Where(new NotDeletedSpec<Entity>());
 
-            if (!string.IsNullOrEmpty(search))
-            {
-            var searchLower = search.ToLowerInvariant();
-            query = query.Where(e =>
-            e.Name.ToLower().Contains(searchLower)
-            || (e.Description != null && e.Description.ToLower().Contains(searchLower))
-            );
-            }
-
-            var totalCount = await query.CountAsync(ct);
-
-            var items = await query
-            .OrderByDescending(e => e.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(ct);
-
-            return (items, totalCount);
-            }
-
-            public async Task<bool> NameExistsAsync(
-                  string name,
-                  Guid? excludeId = null,
-                  CancellationToken ct = default
-                  )
+                  if (!string.IsNullOrEmpty(search))
                   {
-                  return await AsNoTracking()
-                  .AnyAsync(
-                  e => e.Name == name && (!excludeId.HasValue || e.Id != excludeId.Value),
-                  ct
-                  );
+                  query = query.Where(new {{entity.name}}SearchSpec(search));
                   }
+
+                  var totalCount = await query.CountAsync(ct);
+
+                  var items = await query
+                  .OrderByDescending(e => e.CreatedAt)
+                  .Skip((page - 1) * pageSize)
+                  .Take(pageSize)
+                  .ToListAsync(ct);
+
+                  return (items, totalCount);
                   }
+
+                  public async Task<bool> NameExistsAsync(
+                        string name,
+                        Guid? excludeId = null,
+                        CancellationToken ct = default)
+                        {
+                        return await AsNoTracking()
+                        .AnyAsync(
+                        e => e.Name == name && (!excludeId.HasValue || e.Id != excludeId.Value),
+                        ct
+                        );
+                        }
+                        }

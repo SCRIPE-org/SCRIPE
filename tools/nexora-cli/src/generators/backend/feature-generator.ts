@@ -99,6 +99,13 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
+      await createFeatureFile(
+            join(domainDir, "Specifications"),
+            `${entityNaming.name}SearchSpec.cs`,
+            "backend/feature/FeatureSearchSpec.cs.hbs",
+            context, templatesDir, result, dryRun
+      );
+
       // ─── Application Layer ──────────────────────────────────────
       const appDir = join(moduleDir, `${moduleNaming.name}.Application`);
 

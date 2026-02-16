@@ -110,6 +110,13 @@ export async function generateBackendModule(
                   "backend/module/IEntityRepository.cs.hbs",
                   templateContext, templatesDir, result, dryRun
             );
+
+            await createProjectFile(
+                  join(domainDir, "Specifications"),
+                  `${entityNaming.name}SearchSpec.cs`,
+                  "backend/module/EntitySearchSpec.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
       }
 
       // ─── 2. Create Application Project ──────────────────────────
