@@ -17,7 +17,7 @@
 | **P3** | 8 | ✅ COMPLETE | 🔵 Lower Priority | 9 |
 | **P4** | 7 | ✅ COMPLETE | 🪄 Polish | 10 |
 | **P5** | 6 | ✅ COMPLETE | 🏗️ Architecture | 11–12 |
-| **P6** | 3 | ⬜ TODO | 🛡️ Defense-in-Depth | 13 |
+| **P6** | 3 | 🔄 IN PROGRESS | 🛡️ Defense-in-Depth | 13 |
 | **Σ** | **80** | | | |
 
 ---
