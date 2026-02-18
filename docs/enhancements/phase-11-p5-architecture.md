@@ -1,18 +1,18 @@
 # Phase 11 — P5: Architecture
 
-> **Status**: ✅ Complete (6/6 assessed — 3 implemented, 3 deferred)  
+> **Status**: ✅ Complete (6/6 implemented)  
 > **Date**: 2026-02-18  
-> **Build**: Backend ✅ 0 errors  
+> **Build**: Backend ✅ 0 errors · Frontend ✅ 0 lint errors  
 
 ## Summary Table
 
 | Item | Status | Layer | Description |
 |------|--------|-------|-------------|
 | P5.1 | ✅ Implemented | Frontend | PWA: Service Worker + offline page |
-| P5.2 | ⏭️ Deferred | Full-stack | httpOnly cookies — major auth refactor |
+| P5.2 | ✅ Implemented | Full-stack | httpOnly cookies for refresh tokens |
 | P5.3 | ✅ Implemented | CLI | Backend templates overhauled |
 | P5.4 | ✅ Implemented | CLI | Frontend templates overhauled |
-| P5.5 | ⏭️ Deferred | Frontend | Next.js middleware — defer with P5.2 |
+| P5.5 | ✅ Implemented | Frontend | Next.js middleware.ts server-side route guard |
 | P5.6 | ✅ Already done | Backend | Middleware order verified in P2.10 |
 
 ---
@@ -50,6 +50,97 @@ Added inline `<script>` in `layout.tsx` that registers `sw.js` only over HTTPS t
 
 ---
 
+## P5.2 — httpOnly Cookies for Refresh Tokens
+
+### Architecture
+
+```mermaid
+graph LR
+    subgraph "Before P5.2"
+        A1[Login] -->|refreshToken in body| A2[Frontend JS]
+        A2 -->|localStorage.setItem| A3[localStorage]
+        A3 -->|localStorage.getItem| A4[Refresh/Logout calls]
+    end
+
+    subgraph "After P5.2"
+        B1[Login] -->|Set-Cookie httpOnly| B2[Browser Cookie Store]
+        B2 -->|Auto-sent via withCredentials| B3[Refresh/Logout calls]
+        B4[Frontend JS] -.->|❌ No access| B2
+    end
+```
+
+### Backend: CookieAuthMiddleware
+
+**File**: `NEXORA-Backend/src/Host/API/Middleware/CookieAuthMiddleware.cs`
+
+Transparent middleware that wraps existing auth endpoints **without modifying their internal logic**:
+
+| Phase | Behavior |
+|-------|----------|
+| **Login/Refresh Response** | Extracts `refreshToken` from JSON body → sets as httpOnly cookie → strips from response |
+| **Refresh/Logout Request** | Reads `refreshToken` from cookie → injects into request body |
+| **Logout Response** | Clears the httpOnly cookie |
+
+#### Cookie Configuration
+
+| Environment | HttpOnly | Secure | SameSite | Path | MaxAge |
+|-------------|----------|--------|----------|------|--------|
+| Development | ✅ | ❌ | Lax | `/api/v1/auth` | 7 days |
+| Production  | ✅ | ✅ | Strict | `/api/v1/auth` | 7 days |
+
+#### Intercepted Endpoints
+
+**Response interception** (set cookie, strip refreshToken from body):
+- `POST /api/v1/auth/admin/login`
+- `POST /api/v1/auth/admin/refresh`
+- `POST /api/v1/auth/admin/2fa/verify`
+- `POST /api/v1/auth/user/login`
+- `POST /api/v1/auth/user/external-login`
+- `POST /api/v1/auth/user/refresh`
+- `POST /api/v1/auth/user/2fa/verify`
+
+**Request interception** (read cookie, inject into body):
+- `POST /api/v1/auth/admin/refresh`
+- `POST /api/v1/auth/admin/logout`
+- `POST /api/v1/auth/admin/sessions/revoke-all`
+- `POST /api/v1/auth/user/refresh`
+- `POST /api/v1/auth/user/logout`
+
+**Registered** in `Program.cs` before `UseAuthentication()`:
+```csharp
+app.UseCookieAuth();           // P5.2
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+### Frontend: Complete Removal of Old Flow
+
+All localStorage-based refresh token storage has been **completely removed**:
+
+| File | Changes |
+|------|---------|
+| `secure-token-service.ts` | `setRefreshToken()` → no-op; `getRefreshToken()` → returns null; `setTokens()` skips refreshToken; `clearTokens()` only cleans up legacy key |
+| `AuthRepository.ts` | `login()`/`verify2FA()` no longer store refreshToken; `logout()` sends empty body; `refreshToken()` takes no parameter; `getRefreshToken()` returns null |
+| `AuthService.ts` | `logout()` no longer takes refreshToken param; `refreshToken()` sends empty body `{}` |
+| `IAuthRepository.ts` | `refreshToken()` takes no parameter; `getRefreshToken()` marked deprecated |
+| `di.ts` | Refresh handler simplified — no longer reads from localStorage |
+| `AuthModel.ts` | `LoginResponseJson.refreshToken` optional; `LoginResponseModel.isSuccessful` only checks accessToken |
+| `Auth.ts` | `LoginResponseData.refreshToken` optional; `LoginResponse.isSuccessful` only checks accessToken |
+| `storage-keys.ts` | `REFRESH_TOKEN` key marked deprecated |
+| `api.service.ts` | `withCredentials: true` already configured (sends cookies automatically) |
+
+### Security Benefits
+
+| Aspect | Before | After |
+|--------|--------|-------|
+| Refresh token storage | localStorage (XSS vulnerable) | httpOnly cookie (JS inaccessible) |
+| Token theft via XSS | ✅ Possible | ❌ Impossible |
+| Cookie path | N/A | `/api/v1/auth` only (minimal exposure) |
+| SameSite protection | None | Strict (prod) / Lax (dev) |
+| Secure flag | N/A | Enabled in production |
+
+---
+
 ## P5.3 — CLI Backend Template Overhaul
 
 ### Templates Fixed (4)
@@ -60,23 +151,6 @@ Added inline `<script>` in `layout.tsx` that registers `sw.js` only over HTTPS t
 | `FeatureController.cs.hbs` | Same fixes as EntityController |
 | `InfrastructureDI.cs.hbs` | Escalating indentation → 4-space; Added P5.3 comment |
 | `EntityQueries.cs.hbs` | Escalating indentation → 4-space |
-
-### Key Changes
-
-```diff
- // Before: Missing [Authorize] and CancellationToken
--public class {{entity.namePlural}}Controller : ControllerBase
-+[Authorize]
-+public class {{entity.namePlural}}Controller : ControllerBase
-
- // Before: No pageSize cap
--public async Task<IActionResult> GetAll([FromQuery] int pageSize = 20)
-+public async Task<IActionResult> GetAll(
-+    [FromQuery] int pageSize = 20,
-+    CancellationToken ct = default)
-+{
-+    pageSize = Math.Min(pageSize, 100);
-```
 
 ---
 
@@ -93,12 +167,39 @@ Added inline `<script>` in `layout.tsx` that registers `sw.js` only over HTTPS t
 
 ---
 
-## Deferred
+## P5.5 — Next.js Server-Side Route Guard
 
-| Item | Reason |
-|------|--------|
-| P5.2 httpOnly cookies | Major auth architecture change: new backend endpoints, frontend token handling refactor, cookie-based auth flow. Should be a dedicated phase. |
-| P5.5 Next.js middleware.ts | Server-side route protection depends on P5.2 cookie auth. Both should be implemented together. |
+**File**: `NEXORA-Frontend/src/middleware.ts`
+
+Runs on Edge Runtime **before** any page renders, preventing unauthenticated access at the server level:
+
+| Path Type | Behavior |
+|-----------|----------|
+| Public (`/login`, `/register`, etc.) | Always allowed |
+| Protected (`/admin/*`, `/profile`, `/settings`, `/`) | Requires `nexora_refresh_token` cookie |
+| Static assets (`_next`, `favicon.ico`, etc.) | Skipped via matcher |
+| No cookie found | Redirect to `/login?redirect=/original-path` |
+
+### Route Protection Flow
+
+```mermaid
+flowchart TD
+    R[Request] --> M{Matcher}
+    M -->|Static asset| PASS[Skip]
+    M -->|Matched| PUB{Public path?}
+    PUB -->|Yes| PASS
+    PUB -->|No| PROT{Protected path?}
+    PROT -->|No| PASS
+    PROT -->|Yes| COOKIE{Has cookie?}
+    COOKIE -->|Yes| PASS
+    COOKIE -->|No| REDIR[Redirect to /login]
+```
+
+---
+
+## P5.6 — Middleware Pipeline Order
+
+Already correct — verified during P2.10. No changes needed.
 
 ---
 
@@ -117,3 +218,14 @@ Added inline `<script>` in `layout.tsx` that registers `sw.js` only over HTTPS t
 | 9 | `useEntityViewModel.ts.hbs` | P5.4: staleTime, no `as any` |
 | 10 | `EntityListView.tsx.hbs` | P5.4: React.memo, indent fix |
 | 11 | `FeatureListView.tsx.hbs` | P5.4: React.memo, indent fix |
+| 12 | [NEW] `CookieAuthMiddleware.cs` | P5.2: httpOnly cookie middleware |
+| 13 | `Program.cs` | P5.2: Register CookieAuth middleware |
+| 14 | `secure-token-service.ts` | P5.2: Remove localStorage refresh token |
+| 15 | `AuthRepository.ts` | P5.2: Remove old refresh token flow |
+| 16 | `AuthService.ts` | P5.2: Remove refresh token params |
+| 17 | `IAuthRepository.ts` | P5.2: Update interface |
+| 18 | `di.ts` | P5.2: Simplify refresh handler |
+| 19 | `AuthModel.ts` | P5.2: Make refreshToken optional |
+| 20 | `Auth.ts` | P5.2: Update domain entities |
+| 21 | `storage-keys.ts` | P5.2: Deprecate REFRESH_TOKEN key |
+| 22 | [NEW] `middleware.ts` | P5.5: Server-side route guard |
