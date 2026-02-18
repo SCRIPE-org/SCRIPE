@@ -1,7 +1,9 @@
 using Asp.Versioning;
 using Core.Application.Common;
+using Core.Application.Authorization;
 using Core.Infrastructure.Architecture;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using {{module.name}}.Application.Commands;
 using {{module.name}}.Application.DTOs;
@@ -16,6 +18,7 @@ namespace API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [BelongsToModule("{{module.name}}")]
+[Authorize]
 public class {{entity.namePlural}}Controller : ControllerBase
 {
 private readonly IMediator _mediator;
@@ -33,10 +36,14 @@ _mediator = mediator;
 public async Task<IActionResult> GetAll(
       [FromQuery] int page = 1,
       [FromQuery] int pageSize = 20,
-      [FromQuery] string? search = null)
+      [FromQuery] string? search = null,
+      CancellationToken ct = default)
       {
+      // P5.3: Cap pageSize to prevent abuse
+      pageSize = Math.Min(pageSize, 100);
+
       var query = new Get{{entity.namePlural}}Query(page, pageSize, search);
-      var result = await _mediator.Send(query);
+      var result = await _mediator.Send(query, ct);
 
       return result.IsSuccess
       ? Ok(result.Value)
@@ -48,10 +55,10 @@ public async Task<IActionResult> GetAll(
             /// </summary>
       [HttpGet("{id}")]
       [PermissionRequired("{{entity.kebabNamePlural}}.view")]
-      public async Task<IActionResult> GetById(string id)
+      public async Task<IActionResult> GetById(string id, CancellationToken ct = default)
             {
             var query = new Get{{entity.name}}ByIdQuery(id);
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, ct);
 
             return result.IsSuccess
             ? Ok(result.Value)
@@ -63,14 +70,16 @@ public async Task<IActionResult> GetAll(
                   /// </summary>
             [HttpPost]
             [PermissionRequired("{{entity.kebabNamePlural}}.create")]
-            public async Task<IActionResult> Create([FromBody] Create{{entity.name}}Request request)
+            public async Task<IActionResult> Create(
+                  [FromBody] Create{{entity.name}}Request request,
+                  CancellationToken ct = default)
                   {
                   var command = new Create{{entity.name}}Command(
                   {{#each properties}}
                   request.{{name}}{{#unless @last}},{{/unless}}
                   {{/each}}
                   );
-                  var result = await _mediator.Send(command);
+                  var result = await _mediator.Send(command, ct);
 
                   return result.IsSuccess
                   ? CreatedAtAction(nameof(GetById), new { id = result.Value }, result.Value)
@@ -82,7 +91,10 @@ public async Task<IActionResult> GetAll(
                         /// </summary>
                   [HttpPut("{id}")]
                   [PermissionRequired("{{entity.kebabNamePlural}}.update")]
-                  public async Task<IActionResult> Update(string id, [FromBody] Update{{entity.name}}Request request)
+                  public async Task<IActionResult> Update(
+                        string id,
+                        [FromBody] Update{{entity.name}}Request request,
+                        CancellationToken ct = default)
                         {
                         var command = new Update{{entity.name}}Command(
                         id,
@@ -90,7 +102,7 @@ public async Task<IActionResult> GetAll(
                         request.{{name}}{{#unless @last}},{{/unless}}
                         {{/each}}
                         );
-                        var result = await _mediator.Send(command);
+                        var result = await _mediator.Send(command, ct);
 
                         return result.IsSuccess
                         ? NoContent()
@@ -102,10 +114,10 @@ public async Task<IActionResult> GetAll(
                               /// </summary>
                         [HttpDelete("{id}")]
                         [PermissionRequired("{{entity.kebabNamePlural}}.delete")]
-                        public async Task<IActionResult> Delete(string id)
+                        public async Task<IActionResult> Delete(string id, CancellationToken ct = default)
                               {
                               var command = new Delete{{entity.name}}Command(id);
-                              var result = await _mediator.Send(command);
+                              var result = await _mediator.Send(command, ct);
 
                               return result.IsSuccess
                               ? NoContent()
