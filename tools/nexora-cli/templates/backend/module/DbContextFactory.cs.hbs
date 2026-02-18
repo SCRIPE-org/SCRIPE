@@ -1,0 +1,128 @@
+using Core.Infrastructure.Database;
+using {{module.name}}.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
+
+namespace {{module.name}}.Infrastructure;
+
+/// <summary>
+      /// Design-time factory for {{module.name}}DbContext.
+      /// Used exclusively by EF Core tools (add-migration, update-database, etc.)
+      /// to create a DbContext without the full DI container, avoiding the
+      /// "Cannot resolve scoped service from root provider" error.
+      ///
+      /// This is Microsoft's officially recommended pattern:
+      /// https://learn.microsoft.com/en-us/ef/core/cli/dbcontext-creation#from-a-design-time-factory
+      /// </summary>
+public class {{module.name}}DbContextFactory : IDesignTimeDbContextFactory<{{module.name}}DbContext>
+      {
+      public {{module.name}}DbContext CreateDbContext(string[] args)
+      {
+      // Build configuration from appsettings.json (same as runtime)
+      var configuration = new ConfigurationBuilder()
+      .SetBasePath(FindHostDirectory())
+      .AddJsonFile("appsettings.json", optional: false)
+      .AddJsonFile("appsettings.Development.json", optional: true)
+      .Build();
+
+      // Read database options from config
+      var databaseOptions = new DatabaseOptions();
+      configuration.GetSection(DatabaseOptions.SectionName).Bind(databaseOptions);
+
+      if (string.IsNullOrEmpty(databaseOptions.ConnectionString))
+      {
+      databaseOptions.ConnectionString =
+      configuration.GetConnectionString("DefaultConnection") ?? "";
+      }
+
+      // Resolve module-specific connection string if available
+      var connectionString = databaseOptions.GetConnectionString("{{module.name}}");
+      var provider = databaseOptions.GetProvider();
+
+      // Check for module-specific provider override
+      if (databaseOptions.Modules.TryGetValue("{{module.name}}", out var moduleOpts)
+      && !string.IsNullOrEmpty(moduleOpts.Provider)
+      && Enum.TryParse<DatabaseProvider>(moduleOpts.Provider, true, out var moduleProvider))
+            {
+            provider = moduleProvider;
+            }
+
+            var resolvedOptions = new DatabaseOptions
+            {
+            Provider = provider.ToString(),
+            ConnectionString = connectionString,
+            Schema = databaseOptions.GetSchema("{{module.name}}"),
+            EnableRetryOnFailure = databaseOptions.EnableRetryOnFailure,
+            MaxRetryCount = databaseOptions.MaxRetryCount,
+            CommandTimeout = databaseOptions.CommandTimeout,
+            };
+
+            // Build DbContextOptions with the correct provider
+            var optionsBuilder = new DbContextOptionsBuilder<{{module.name}}DbContext>();
+
+                  switch (provider)
+                  {
+                  case DatabaseProvider.Oracle:
+                  optionsBuilder.UseOracle(
+                  connectionString,
+                  o =>
+                  {
+                  o.MigrationsAssembly(typeof({{module.name}}DbContext).Assembly.GetName().Name);
+                  o.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion19);
+                  }
+                  );
+                  break;
+
+                  case DatabaseProvider.SqlServer:
+                  optionsBuilder.UseSqlServer(
+                  connectionString,
+                  o => o.MigrationsAssembly(typeof({{module.name}}DbContext).Assembly.GetName().Name)
+                  );
+                  break;
+
+                  case DatabaseProvider.PostgreSql:
+                  optionsBuilder.UseNpgsql(
+                  connectionString,
+                  o => o.MigrationsAssembly(typeof({{module.name}}DbContext).Assembly.GetName().Name)
+                  );
+                  break;
+
+                  default:
+                  throw new NotSupportedException($"Provider '{provider}' is not supported");
+                  }
+
+                  // Create DbContext WITHOUT scoped services (ICurrentUser = null, no interceptors)
+                  // This is fine because migrations don't need auditing or user tracking
+                  return new {{module.name}}DbContext(optionsBuilder.Options, resolvedOptions);
+                  }
+
+                  /// <summary>
+                        /// Walk up from the current directory to find the API host directory
+                        /// containing appsettings.json.
+                        /// </summary>
+                  private static string FindHostDirectory()
+                  {
+                  var current = Directory.GetCurrentDirectory();
+
+                  if (File.Exists(Path.Combine(current, "appsettings.json")))
+                  return current;
+
+                  var candidates = new[]
+                  {
+                  Path.Combine(current, "src", "Host", "API"),
+                  Path.Combine(current, "..", "Host", "API"),
+                  Path.Combine(current, "..", "..", "Host", "API"),
+                  Path.Combine(current, "..", "..", "..", "Host", "API"),
+                  };
+
+                  foreach (var candidate in candidates)
+                  {
+                  var fullPath = Path.GetFullPath(candidate);
+                  if (File.Exists(Path.Combine(fullPath, "appsettings.json")))
+                  return fullPath;
+                  }
+
+                  return current;
+                  }
+                  }

@@ -174,6 +174,18 @@ export async function generateBackendModule(
             dryRun
       );
 
+      // Design-time factory for EF Core migration tools (add-migration, update-database)
+      // Without this, migrations fail with "Cannot resolve scoped service from root provider"
+      await createProjectFile(
+            infraDir,
+            `${naming.name}DbContextFactory.cs`,
+            "backend/module/DbContextFactory.cs.hbs",
+            templateContext,
+            templatesDir,
+            result,
+            dryRun
+      );
+
       // Repository Implementation (skipped if --with-no-entity)
       if (!withNoEntity && entityNaming) {
             await createProjectFile(

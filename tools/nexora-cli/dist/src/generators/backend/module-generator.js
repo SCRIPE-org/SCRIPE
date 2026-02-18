@@ -69,6 +69,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     if (!withNoEntity && entityNaming) {
         await createProjectFile(join(domainDir, "Entities"), `${entityNaming.name}.cs`, "backend/module/Entity.cs.hbs", templateContext, templatesDir, result, dryRun);
         await createProjectFile(join(domainDir, "Interfaces"), `I${entityNaming.name}Repository.cs`, "backend/module/IEntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(join(domainDir, "Specifications"), `${entityNaming.name}SearchSpec.cs`, "backend/module/EntitySearchSpec.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
     // ─── 2. Create Application Project ──────────────────────────
     const appDir = join(moduleDir, `${naming.name}.Application`);
@@ -105,6 +106,9 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     await createProjectFile(infraDir, `${naming.name}.Infrastructure.csproj`, "backend/module/Infrastructure.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(infraDir, "DependencyInjection.cs", "backend/module/InfrastructureDI.cs.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(join(infraDir, "Persistence"), `${naming.name}DbContext.cs`, "backend/module/DbContext.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // Design-time factory for EF Core migration tools (add-migration, update-database)
+    // Without this, migrations fail with "Cannot resolve scoped service from root provider"
+    await createProjectFile(infraDir, `${naming.name}DbContextFactory.cs`, "backend/module/DbContextFactory.cs.hbs", templateContext, templatesDir, result, dryRun);
     // Repository Implementation (skipped if --with-no-entity)
     if (!withNoEntity && entityNaming) {
         await createProjectFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/module/EntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -149,21 +153,21 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         catch (e) {
             log.warn(`Could not modify Program.cs: ${e.message}`);
         }
-        // 4d. Seed permissions in Identity's DatabaseSeeder.cs (only if entity exists)
+        // 4d. Seed permissions in Identity's PermissionSeeder.cs (only if entity exists)
         if (!withNoEntity && entityNaming) {
             try {
-                const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+                const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
                 if (existsSync(seederPath)) {
                     wirePermissionSeeder(seederPath, entityNaming);
-                    log.modified("DatabaseSeeder.cs (added module permissions)");
+                    log.modified("PermissionSeeder.cs (added module permissions)");
                     result.filesModified.push(seederPath);
                 }
                 else {
-                    log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+                    log.warn("PermissionSeeder.cs not found — skipping permission seeding");
                 }
             }
             catch (e) {
-                log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
+                log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
             }
         }
         // 4e. Wire cleanup job into BackgroundJobsConfiguration.cs
@@ -352,9 +356,8 @@ function wireProgramCs(programCsPath, moduleName) {
     writeFileSync(programCsPath, content, "utf-8");
 }
 /**
- * Append CRUD permissions for the new module to Identity's DatabaseSeeder.cs.
- * Inserts CreatePermission() calls before the closing "};"
- * of the permissions list, matching the existing seeder pattern.
+ * Append CRUD permissions for the new module to Identity's PermissionSeeder.cs.
+ * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
 function wirePermissionSeeder(seederPath, naming) {
     let content = readFile(seederPath);
@@ -363,7 +366,7 @@ function wirePermissionSeeder(seederPath, naming) {
     if (content.includes(`"${resourceKey}"`)) {
         return; // Already seeded
     }
-    // Build the 4 CRUD permission entries
+    // Build the 4 CRUD permission entries using P() helper
     const category = `${naming.name} Management`;
     const permissions = [
         {
@@ -395,49 +398,33 @@ function wirePermissionSeeder(seederPath, naming) {
             nameAr: `حذف ${naming.name}`,
         },
     ];
-    // Build the C# code block
-    const lines = permissions.map(p => `                CreatePermission(\r\n` +
-        `                    "${resourceKey}",\r\n` +
-        `                    "${p.action}",\r\n` +
-        `                    "${p.descEn}",\r\n` +
-        `                    "${p.descAr}",\r\n` +
-        `                    "${category}",\r\n` +
-        `                    "${p.nameEn}",\r\n` +
-        `                    "${p.nameAr}"\r\n` +
-        `                )`).join(",\r\n");
-    const block = `\r\n                // === ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ===\r\n${lines},`;
-    // Find the closing "};" of the permissions list
-    // Look for the pattern: "            };" that ends the "var permissions = new List<Permission>" block
-    const permListEnd = content.indexOf("var permissions = new List<Permission>");
-    if (permListEnd === -1)
+    // Build P() calls
+    const pCalls = permissions
+        .map((p) => `            P(\r\n` +
+        `                "${resourceKey}",\r\n` +
+        `                "${p.action}",\r\n` +
+        `                "${p.descEn}",\r\n` +
+        `                "${p.descAr}",\r\n` +
+        `                "${category}",\r\n` +
+        `                "${p.nameEn}",\r\n` +
+        `                "${p.nameAr}"\r\n` +
+        `            )`)
+        .join(",\r\n");
+    const block = `\r\n            // ═══ ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ═══\r\n` +
+        pCalls +
+        ",";
+    // Find the closing "};" of the GetDefinitions() list
+    const getDefsIdx = content.indexOf("GetDefinitions()");
+    if (getDefsIdx === -1)
         return;
-    // Find the "};" that closes this list (search forward from the list start)
-    let braceDepth = 0;
-    let listClosingIdx = -1;
-    let foundStart = false;
-    for (let i = permListEnd; i < content.length; i++) {
-        if (content[i] === "{" && !foundStart) {
-            foundStart = true;
-            braceDepth = 1;
-            continue;
-        }
-        if (foundStart) {
-            if (content[i] === "{")
-                braceDepth++;
-            if (content[i] === "}") {
-                braceDepth--;
-                if (braceDepth === 0) {
-                    // This is the closing "}" — but we need to find the ";" after it
-                    listClosingIdx = i;
-                    break;
-                }
-            }
-        }
-    }
-    if (listClosingIdx === -1)
+    // Find the last "};" (closing of the list initializer) after GetDefinitions()
+    const afterGetDefs = content.substring(getDefsIdx);
+    const closingMatch = afterGetDefs.lastIndexOf("};");
+    if (closingMatch === -1)
         return;
+    const absoluteClosingIdx = getDefsIdx + closingMatch;
     // Find the last newline before the closing "};" to insert before it
-    const lastNewline = content.lastIndexOf("\r\n", listClosingIdx);
+    const lastNewline = content.lastIndexOf("\r\n", absoluteClosingIdx);
     if (lastNewline === -1)
         return;
     content = content.slice(0, lastNewline) + block + content.slice(lastNewline);

@@ -528,12 +528,12 @@ Format: `Name:enum(Value1|Value2|...)[:modifiers]` → Generates C# enum, Zod `z
 
 ## Templates
 
-The CLI uses **65 Handlebars templates** to generate code:
+The CLI uses **66 Handlebars templates** to generate code:
 
-### Backend Templates (45 files)
+### Backend Templates (46 files)
 
 <details>
-<summary>Module templates (23 files)</summary>
+<summary>Module templates (24 files)</summary>
 
 | Template | Generates |
 |---|---|
@@ -555,6 +555,7 @@ The CLI uses **65 Handlebars templates** to generate code:
 | `EntityRepository.cs.hbs` | Repository implementation |
 | `EntityController.cs.hbs` | REST API controller (with `[EnableRateLimiting("per-user")]`) |
 | `DbContext.cs.hbs` | Module DbContext |
+| `DbContextFactory.cs.hbs` | Design-time factory for EF Core migrations |
 | `Domain.csproj.hbs` | Domain project file |
 | `Application.csproj.hbs` | Application project file |
 | `Infrastructure.csproj.hbs` | Infrastructure project file |

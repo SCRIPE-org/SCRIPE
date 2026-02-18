@@ -52,6 +52,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     const domainDir = join(moduleDir, `${moduleNaming.name}.Domain`);
     await createFeatureFile(join(domainDir, "Entities"), `${entityNaming.name}.cs`, "backend/feature/FeatureEntity.cs.hbs", context, templatesDir, result, dryRun);
     await createFeatureFile(join(domainDir, "Interfaces"), `I${entityNaming.name}Repository.cs`, "backend/feature/FeatureIRepository.cs.hbs", context, templatesDir, result, dryRun);
+    await createFeatureFile(join(domainDir, "Specifications"), `${entityNaming.name}SearchSpec.cs`, "backend/feature/FeatureSearchSpec.cs.hbs", context, templatesDir, result, dryRun);
     // ─── Application Layer ──────────────────────────────────────
     const appDir = join(moduleDir, `${moduleNaming.name}.Application`);
     // Commands
@@ -104,20 +105,20 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         catch (e) {
             log.warn(`Could not modify DI: ${e.message}`);
         }
-        // 3. Seed permissions in Identity's DatabaseSeeder.cs
+        // 3. Seed permissions in Identity's PermissionSeeder.cs
         try {
-            const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+            const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
             if (existsSync(seederPath)) {
                 wirePermissionSeeder(seederPath, entityNaming);
-                log.modified("DatabaseSeeder.cs (added entity permissions)");
+                log.modified("PermissionSeeder.cs (added entity permissions)");
                 result.filesModified.push(seederPath);
             }
             else {
-                log.warn("DatabaseSeeder.cs not found — skipping permission seeding");
+                log.warn("PermissionSeeder.cs not found — skipping permission seeding");
             }
         }
         catch (e) {
-            log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
+            log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
         }
         // 4. Check for existing cleanup job and inform about the new entity
         if (cleanerBgService) {
@@ -239,7 +240,8 @@ function wireDI(infraDir, module, entity) {
     writeFileSync(diPath, content, "utf-8");
 }
 /**
- * Append CRUD permissions for the new entity to Identity's DatabaseSeeder.cs.
+ * Append CRUD permissions for the new entity to Identity's PermissionSeeder.cs.
+ * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
 function wirePermissionSeeder(seederPath, naming) {
     let content = readFile(seederPath);
@@ -248,7 +250,7 @@ function wirePermissionSeeder(seederPath, naming) {
     if (content.includes(`"${resourceKey}"`)) {
         return; // Already seeded
     }
-    // Build the 4 CRUD permission entries
+    // Build the 4 CRUD permission entries using P() helper
     const category = `${naming.name} Management`;
     const permissions = [
         {
@@ -280,46 +282,33 @@ function wirePermissionSeeder(seederPath, naming) {
             nameAr: `حذف ${naming.name}`,
         },
     ];
-    // Build the C# code block
-    const lines = permissions.map(p => `                CreatePermission(\r\n` +
-        `                    "${resourceKey}",\r\n` +
-        `                    "${p.action}",\r\n` +
-        `                    "${p.descEn}",\r\n` +
-        `                    "${p.descAr}",\r\n` +
-        `                    "${category}",\r\n` +
-        `                    "${p.nameEn}",\r\n` +
-        `                    "${p.nameAr}"\r\n` +
-        `                )`).join(",\r\n");
-    const block = `\r\n                // === ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ===\r\n${lines},`;
-    // Find the closing "};" of the permissions list
-    const permListEnd = content.indexOf("var permissions = new List<Permission>");
-    if (permListEnd === -1)
+    // Build P() calls
+    const pCalls = permissions
+        .map((p) => `            P(\r\n` +
+        `                "${resourceKey}",\r\n` +
+        `                "${p.action}",\r\n` +
+        `                "${p.descEn}",\r\n` +
+        `                "${p.descAr}",\r\n` +
+        `                "${category}",\r\n` +
+        `                "${p.nameEn}",\r\n` +
+        `                "${p.nameAr}"\r\n` +
+        `            )`)
+        .join(",\r\n");
+    const block = `\r\n            // ═══ ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ═══\r\n` +
+        pCalls +
+        ",";
+    // Find the closing "};" of the GetDefinitions() list
+    const getDefsIdx = content.indexOf("GetDefinitions()");
+    if (getDefsIdx === -1)
         return;
-    // Find the "};" that closes this list
-    let braceDepth = 0;
-    let listClosingIdx = -1;
-    let foundStart = false;
-    for (let i = permListEnd; i < content.length; i++) {
-        if (content[i] === "{" && !foundStart) {
-            foundStart = true;
-            braceDepth = 1;
-            continue;
-        }
-        if (foundStart) {
-            if (content[i] === "{")
-                braceDepth++;
-            if (content[i] === "}") {
-                braceDepth--;
-                if (braceDepth === 0) {
-                    listClosingIdx = i;
-                    break;
-                }
-            }
-        }
-    }
-    if (listClosingIdx === -1)
+    // Find the last "};" (closing of the list initializer) after GetDefinitions()
+    const afterGetDefs = content.substring(getDefsIdx);
+    const closingMatch = afterGetDefs.lastIndexOf("};");
+    if (closingMatch === -1)
         return;
-    const lastNewline = content.lastIndexOf("\r\n", listClosingIdx);
+    const absoluteClosingIdx = getDefsIdx + closingMatch;
+    // Find the last newline before the closing "};" to insert before it
+    const lastNewline = content.lastIndexOf("\r\n", absoluteClosingIdx);
     if (lastNewline === -1)
         return;
     content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
