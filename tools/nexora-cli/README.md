@@ -23,6 +23,7 @@ Scaffolds full-stack modules and CRUD features across a **.NET backend** and **N
   - [dev](#dev)
 - [Property Syntax](#property-syntax)
 - [Templates](#templates)
+- [Security Defaults](#security-defaults)
 - [Architecture](#architecture)
 
 ---
@@ -552,7 +553,7 @@ The CLI uses **65 Handlebars templates** to generate code:
 | `UpdateEntityRequest.cs.hbs` | Update request DTO |
 | `EntityMappingProfile.cs.hbs` | AutoMapper profile |
 | `EntityRepository.cs.hbs` | Repository implementation |
-| `EntityController.cs.hbs` | REST API controller |
+| `EntityController.cs.hbs` | REST API controller (with `[EnableRateLimiting("per-user")]`) |
 | `DbContext.cs.hbs` | Module DbContext |
 | `Domain.csproj.hbs` | Domain project file |
 | `Application.csproj.hbs` | Application project file |
@@ -586,7 +587,7 @@ The CLI uses **65 Handlebars templates** to generate code:
 | `FeatureMappingProfile.cs.hbs` | AutoMapper profile |
 | `FeatureRepository.cs.hbs` | Repository implementation |
 | `FeatureEntityConfig.cs.hbs` | EF entity configuration |
-| `FeatureController.cs.hbs` | REST controller |
+| `FeatureController.cs.hbs` | REST controller (with `[EnableRateLimiting("per-user")]`) |
 
 </details>
 
@@ -627,6 +628,30 @@ The CLI uses **65 Handlebars templates** to generate code:
 | `FeaturePage.tsx.hbs` | Route page |
 
 </details>
+
+---
+
+## Security Defaults
+
+Generated controllers include these security features out of the box:
+
+| Feature | Attribute | Description |
+|---------|-----------|-------------|
+| Authorization | `[Authorize]` | JWT required for all endpoints |
+| Rate Limiting | `[EnableRateLimiting("per-user")]` | 100 req/min per user (sliding window) |
+| Admin Guard | `[AdminOnly]` | Module controllers (feature controllers omit this) |
+| Permissions | `[PermissionRequired("...")]` | Per-endpoint permission checks |
+| Max Page Size | `pageSize = Math.Min(pageSize, 100)` | Prevents over-fetching |
+
+Additional security middleware applied globally in `Program.cs`:
+
+| Middleware | Purpose |
+|-----------|--------|
+| CSRF (Double-Submit Cookie) | Validates `X-CSRF-Token` header matches `csrf_token` cookie |
+| Replay Protection | Validates `X-Request-Timestamp` + `X-Request-Nonce` uniqueness |
+| Auth Rate Limiting | `Login` policy (10 req/5 min) on auth controllers |
+
+See [Defense-in-Depth docs](../NEXORA-Backend/docs/features/defense-in-depth.md) for full details.
 
 ---
 

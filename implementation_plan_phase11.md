@@ -17,7 +17,7 @@
 | **P3** | 8 | ✅ COMPLETE | 🔵 Lower Priority | 9 |
 | **P4** | 7 | ✅ COMPLETE | 🪄 Polish | 10 |
 | **P5** | 6 | ✅ COMPLETE | 🏗️ Architecture | 11–12 |
-| **P6** | 3 | 🔄 IN PROGRESS | 🛡️ Defense-in-Depth | 13 |
+| **P6** | 3 | ✅ COMPLETE | 🛡️ Defense-in-Depth | 13 |
 | **Σ** | **80** | | | |
 
 ---
@@ -129,13 +129,13 @@
 | P5.5 | Next.js middleware.ts | ✅ | Server-side route guard, checks refresh token cookie |
 | P5.6 | Middleware Pipeline | ✅ | Already correct (verified P2.10) |
 
-### P6 — Defense-in-Depth ⬜ (0/3)
+### P6 — Defense-in-Depth ✅ (3/3)
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| P6.1 | CSRF Double-Submit | ⬜ | TODO after P5 |
-| P6.2 | Per-User Rate Limiting | ⬜ | TODO after P5 |
-| P6.3 | Request Replay Protection | ⬜ | TODO after P5 |
+| P6.1 | CSRF Double-Submit | ✅ | CsrfMiddleware + CookieAuth csrf cookie |
+| P6.2 | Per-User Rate Limiting | ✅ | per-user + export-heavy policies |
+| P6.3 | Request Replay Protection | ✅ | ReplayProtectionMiddleware + nonce cache |
 
 ```mermaid
 pie title Issues by Domain
