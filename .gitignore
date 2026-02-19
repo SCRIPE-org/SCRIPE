@@ -19,3 +19,4 @@ _nexora_tools_temp/
 .env.local
 .env.*.local
 node_modules/
+*/playwright-report/
