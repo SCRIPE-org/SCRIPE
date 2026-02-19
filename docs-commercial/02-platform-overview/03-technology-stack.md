@@ -1,49 +1,87 @@
 # Technology Stack
 
-## Backend
+> Production-grade technologies chosen for reliability, performance, and ecosystem maturity.
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Runtime | .NET 8.0 LTS | Long-term support until 2026 |
-| Web Framework | ASP.NET Core 8.0 | High-performance web API |
-| ORM | Entity Framework Core 8.0 | Database abstraction |
-| CQRS | MediatR 12 | Command/Query separation |
-| Real-time | SignalR | WebSocket push notifications |
-| Background Jobs | Hangfire | Scheduled tasks, email queue |
-| Validation | FluentValidation | Request validation pipeline |
-| Resilience | Polly | Retry, circuit breaker |
-| Observability | OpenTelemetry | Distributed tracing |
-| Template Engine | Scriban | Email/message templates |
+---
 
-## Frontend
+## Backend Stack
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Framework | Next.js 14 | Server-side rendering, routing |
-| UI Library | React 18 | Component framework |
-| UI Components | Shadcn/ui + Radix | Accessible, customizable components |
-| Data Fetching | TanStack Query v5 | Server state management |
-| Client State | Zustand v4 | Lightweight global state |
-| Forms | React Hook Form + Zod | Form management + schema validation |
-| Charts | Recharts | Dashboard visualizations |
-| Styling | CSS Variables + cn() | Theming and dark mode |
+| Layer | Technology | Version | Purpose |
+|-------|-----------|---------|---------|
+| **Runtime** | .NET | 8.0 LTS | Long-term support until Nov 2026 |
+| **Language** | C# | 12 | Primary types, raw string literals, pattern matching |
+| **Framework** | ASP.NET Core | 8.0 | HTTP pipeline, middleware, DI container |
+| **ORM** | Entity Framework Core | 8.0 | Database abstraction, migrations, query filters |
+| **CQRS** | MediatR | 12.x | Command/Query separation, pipeline behaviors |
+| **Validation** | FluentValidation | 11.x | Strongly-typed validation rules |
+| **Real-Time** | SignalR | 8.0 | WebSocket hubs for notifications, audit streaming |
+| **Auth** | JWT Bearer + OTP | Custom | Token-based auth with refresh rotation |
+| **Caching** | IDistributedCache | Redis / In-Memory | Query caching, nonce storage, session management |
+| **Resilience** | Polly | 8.x | Retry, circuit breaker, timeout policies |
+| **Scheduling** | Hangfire | 1.8.x | Persistent background job processing |
+| **Templates** | Scriban | 5.x | Liquid-like email/message template rendering |
+| **API Versioning** | Asp.Versioning | 8.x | URL-segment versioning (`/api/v1/`) |
+| **Health Checks** | AspNetCore.Diagnostics | 8.0 | Liveness and readiness probes |
+| **Observability** | OpenTelemetry | 1.x | Distributed tracing (Jaeger, Zipkin compatible) |
+| **Logging** | Serilog | 3.x | Structured JSON logging with enrichers |
+
+---
+
+## Frontend Stack
+
+| Layer | Technology | Version | Purpose |
+|-------|-----------|---------|---------|
+| **Framework** | Next.js | 15 | App Router, SSR, static generation |
+| **UI Library** | React | 19 | Component-based UI |
+| **Language** | TypeScript | 5.x | Type safety across entire frontend |
+| **State (Server)** | TanStack Query | 5.x | API data caching, mutations, invalidation |
+| **State (Global)** | Zustand | 4.x | Auth store, UI store with persistence |
+| **Forms** | React Hook Form | 7.x | Performant form handling |
+| **Validation** | Zod | 3.x | Schema-first validation (shared with entities) |
+| **Components** | Shadcn/ui | Latest | Radix UI primitives with Tailwind styling |
+| **Styling** | Tailwind CSS | 3.x | Utility-first CSS with JIT compilation |
+| **Charts** | Recharts | 2.x | Dashboard charts and analytics |
+| **Tables** | TanStack Table | 8.x | Headless table with sorting, filtering, pagination |
+| **Icons** | Lucide React | Latest | Consistent icon set |
+| **Notifications** | Sonner | 1.x | Toast notifications |
+
+---
 
 ## Database Support
 
-| Database | Minimum Version | Status |
-|----------|----------------|--------|
-| Microsoft SQL Server | 2019 | ✅ Production Ready |
-| Oracle Database | 19c | ✅ Production Ready |
-| PostgreSQL | 14 | ✅ Production Ready |
+| Database | Version | Use Case | License |
+|----------|---------|----------|---------|
+| **SQL Server** | 2019+ | Enterprise Windows environments | Commercial |
+| **Oracle** | 19c+ | Government, banking, legacy environments | Commercial |
+| **PostgreSQL** | 14+ | Cloud-native, cost-sensitive, open-source preference | Free (MIT) |
 
-## Infrastructure
+All three have **complete feature parity** — no feature is database-specific.
 
-| Component | Options |
-|-----------|---------|
-| Caching | In-Memory (development) / Redis (production) |
-| File Storage | Local / Azure Blob / AWS S3 / MinIO |
-| Distributed Locking | In-Memory / Redis |
-| Email | SMTP / Hangfire Queue |
-| Containerization | Docker + Docker Compose |
-| Orchestration | Kubernetes (optional) |
-| CI/CD | GitHub Actions (or any CI system) |
+---
+
+## Infrastructure & DevOps
+
+| Tool | Purpose |
+|------|---------|
+| **Docker** | Containerized deployment |
+| **Docker Compose** | Multi-container orchestration |
+| **Kubernetes** | Production orchestration (microservice mode) |
+| **Ocelot** | API gateway (gateway mode) |
+| **Redis** | Distributed caching, distributed locking, replay nonces |
+| **RabbitMQ** | Event bus (microservice mode) |
+| **Nginx / IIS** | Reverse proxy / Windows hosting |
+| **GitHub Actions** | CI/CD pipeline |
+
+---
+
+## Why These Choices?
+
+| Decision | Rationale |
+|----------|-----------|
+| .NET 8.0 (not Node.js) | Superior performance, strong typing, mature enterprise ecosystem |
+| EF Core (not Dapper) | Migrations, global query filters, multi-provider support |
+| MediatR (not direct repo calls) | Pipeline behaviors for validation, caching, logging without code duplication |
+| Next.js (not plain React) | SSR for SEO, App Router for file-based layouts, built-in optimization |
+| Zustand (not Redux) | Minimal boilerplate, TypeScript-first, persist middleware |
+| TanStack Query (not useEffect) | Automatic caching, background refetch, mutation invalidation |
+| Shadcn/ui (not Material UI) | Copy-paste components, full customization, no black-box dependency |

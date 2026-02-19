@@ -1,38 +1,111 @@
 # Email Templates
 
-## Customizable Email Templates
+> Scriban-powered message templating system with live preview, tenant branding, and bilingual support.
 
-NEXORA includes a built-in template engine for sending customized emails. All templates are editable through the admin panel.
+---
 
-## Template Engine
+## Template Architecture
 
-Templates use the **Scriban** template syntax:
-- Variable substitution: `{{ user.name }}`
-- Conditional content: `{{ if condition }}...{{ end }}`
-- Loops: `{{ for item in items }}...{{ end }}`
-- Formatting: `{{ date | date.to_string "%B %d, %Y" }}`
+```mermaid
+graph TB
+    TEMPLATE[Template<br/>Scriban syntax] --> RENDERER[TemplateRenderer<br/>Scriban engine]
+    DATA[Template Data<br/>Admin, Tenant, URLs] --> RENDERER
+    RENDERER --> HTML[Rendered HTML email]
+    HTML --> QUEUE[Email Queue<br/>Channel / Hangfire]
+    QUEUE --> SENDER[Email Sender<br/>SMTP]
+```
 
-## Built-in Templates
+## Scriban Template Syntax
 
-| Template | Purpose | Variables |
-|----------|---------|-----------|
-| Welcome Email | New admin registration | admin name, email, tenant name |
-| Password Reset | Password reset link | admin name, reset URL, expiry time |
-| OTP Code | Two-factor authentication | admin name, OTP code, expiry time |
-| Admin Blocked | Notification of account block | admin name, reason |
+Scriban uses a Liquid-like syntax for variable interpolation, loops, and conditionals:
 
-## Custom Templates
+```html
+<div style="font-family: Arial, sans-serif;">
+  <img src="{{ tenant.logo_url }}" alt="{{ tenant.name }}" />
+  <h1>Welcome to {{ tenant.name }}, {{ admin.name }}!</h1>
+  
+  <p>Your account has been created. Here are your details:</p>
+  
+  <table>
+    <tr><td>Email:</td><td>{{ admin.email }}</td></tr>
+    <tr><td>Role:</td><td>{{ admin.role_name }}</td></tr>
+    {{ if admin.is_protected }}
+    <tr><td>Status:</td><td><strong>Super Admin</strong></td></tr>
+    {{ end }}
+  </table>
+  
+  {{ if password_reset_url }}
+  <a href="{{ password_reset_url }}">Set Your Password</a>
+  {{ end }}
+</div>
+```
 
-Create custom templates via the API or admin panel:
-- **Preview** — Test template rendering before sending
-- **Variables** — Full access to entity data as template variables
-- **Multilingual** — Separate templates per language
+## Built-In Templates
 
-## Email Delivery
+| Template | Trigger | Variables |
+|----------|---------|----------|
+| **Welcome Email** | Admin created | `admin.name`, `admin.email`, `tenant.name`, `password_reset_url` |
+| **Password Reset** | Reset requested | `admin.name`, `reset_url`, `expiration_hours` |
+| **OTP Verification** | OTP requested | `admin.name`, `otp_code`, `expiration_minutes` |
+| **Account Blocked** | Admin deactivated | `admin.name`, `tenant.name`, `blocked_by`, `reason` |
+| **Account Unblocked** | Admin reactivated | `admin.name`, `tenant.name` |
+| **Tenant Welcome** | Tenant created | `tenant.name`, `super_admin.name`, `login_url` |
 
-| Feature | Detail |
-|---------|--------|
-| Queue | Background processing (no request blocking) |
-| Retry | Automatic retry on SMTP failure |
-| Logging | All sent/failed emails logged |
-| Fallback | Development mode logs instead of sending |
+## Template Management
+
+| Method | Endpoint | Permission | Purpose |
+|--------|----------|-----------|---------|
+| GET | `/message-templates` | `templates.view` | List all templates |
+| GET | `/message-templates/{id}` | `templates.view` | Template detail with body |
+| POST | `/message-templates` | `templates.create` | Create custom template |
+| PUT | `/message-templates/{id}` | `templates.edit` | Update template body |
+| DELETE | `/message-templates/{id}` | `templates.delete` | Delete custom template |
+| POST | `/message-templates/{id}/preview` | `templates.view` | Preview with sample data |
+
+## Template Entity
+
+```csharp
+public class MessageTemplate
+{
+    public Guid Id { get; set; }
+    public string NameEn { get; set; }          // English name
+    public string NameAr { get; set; }          // Arabic name
+    public string SubjectEn { get; set; }       // English subject line
+    public string SubjectAr { get; set; }       // Arabic subject line
+    public string BodyEn { get; set; }          // Scriban template (English)
+    public string BodyAr { get; set; }          // Scriban template (Arabic)
+    public string? PlaceholderSchema { get; set; } // JSON schema of available variables
+    public bool IsSystem { get; set; }          // Cannot delete system templates
+}
+```
+
+## Preview Rendering
+
+Templates can be previewed with sample data before sending:
+
+```json
+POST /api/v1/message-templates/{id}/preview
+{
+  "sampleData": {
+    "admin": { "name": "John Doe", "email": "john@acme.com" },
+    "tenant": { "name": "ACME Corp", "logo_url": "/logos/acme.png" },
+    "password_reset_url": "https://nexora.com/reset/abc123"
+  }
+}
+```
+
+Returns:
+```json
+{
+  "subjectHtml": "Welcome to ACME Corp, John Doe!",
+  "bodyHtml": "<div>...(fully rendered HTML)...</div>"
+}
+```
+
+## Tenant Branding
+
+Every email automatically includes:
+- **Tenant logo** — from tenant settings
+- **Tenant name** — in header and footer
+- **Tenant colors** — primary color applied to buttons and links
+- **Language** — template rendered in admin's preferred language

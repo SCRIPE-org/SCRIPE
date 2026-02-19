@@ -1,58 +1,130 @@
 # Authentication & Authorization
 
+> JWT-based authentication with OTP support and hierarchical Role-Based Access Control.
+
+---
+
 ## Authentication Methods
 
-| Method | Type | Use Case |
-|--------|------|----------|
-| JWT + httpOnly Cookie | Primary | All API access |
-| OTP (Email) | Two-Factor | High-security operations |
-| API Key | Planned | Third-party integrations |
+### JWT Bearer Authentication
 
-## JWT Token Security
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+    
+    Client->>API: POST /auth/login<br/>{email, password}
+    API->>DB: Validate credentials
+    DB-->>API: Admin entity
+    API->>API: Generate JWT (access_token)<br/>Generate Refresh Token
+    API-->>Client: Set-Cookie: access_token (httpOnly)<br/>Set-Cookie: refresh_token (httpOnly)<br/>Set-Cookie: csrf_token (JS-readable)
+    
+    Note over Client,API: Subsequent requests
+    Client->>API: GET /api/admins<br/>Cookie: access_token<br/>X-CSRF-Token: csrf_token
+    API->>API: Validate JWT + CSRF
+    API-->>Client: 200 OK
+```
 
-| Property | Value | Security Benefit |
-|----------|-------|-----------------|
-| Access token expiry | 15 minutes | Limits window of stolen token abuse |
-| Refresh token expiry | 7 days | Balance between security and UX |
-| Token storage | httpOnly cookie | JavaScript cannot access (XSS proof) |
-| SameSite | Strict | Prevents cross-site request attacks |
-| Secure flag | True | HTTPS transmission only |
-| Token rotation | On every refresh | Stolen tokens become single-use |
+### JWT Token Claims
 
-## Role-Based Access Control
+| Claim | Example | Purpose |
+|-------|---------|---------|
+| `sub` | `550e8400-...` | Admin ID |
+| `email` | `admin@acme.com` | Email address |
+| `tenant_id` | `660e8400-...` | Tenant association |
+| `admin` | `true` | Admin flag |
+| `is_protected` | `true` | Super admin flag |
+| `exp` | `1707849600` | Expiration timestamp |
+| `jti` | `uuid-v4` | Unique token ID |
 
-NEXORA provides a hierarchical RBAC system:
+### Refresh Token Rotation
 
-1. **System Permissions** — 50+ granular permissions defined globally
-2. **Tenant Permissions** — Subset of system permissions available per tenant
-3. **Roles** — Groups of permissions assigned to admins
-4. **Admin-Role Assignment** — Admins inherit permissions from their roles
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    
+    Client->>API: POST /auth/refresh<br/>Cookie: refresh_token_v1
+    API->>API: Validate refresh_token_v1
+    API->>API: Invalidate refresh_token_v1 ❌
+    API->>API: Generate refresh_token_v2 ✅
+    API-->>Client: New access_token<br/>New refresh_token_v2
+    
+    Note over Client,API: Old token reuse attempt
+    Client->>API: POST /auth/refresh<br/>Cookie: refresh_token_v1 (stolen)
+    API->>API: Token already invalidated!
+    API-->>Client: 401 Unauthorized
+    API->>API: Revoke ALL tokens for this admin<br/>(token family theft detected)
+```
 
-### Permission Categories
+### OTP (One-Time Password)
 
-| Category | Permissions | Example |
-|----------|------------|---------|
-| Admin Management | 5 | View, Create, Edit, Delete, Block |
-| User Management | 5 | View, Create, Edit, Delete, Block |
-| Role Management | 5 | View, Create, Edit, Delete, Assign |
-| Tenant Management | 4 | View, Create, Edit, Delete |
-| Audit | 2 | View, Export |
-| Settings | 2 | View, Edit |
-| Dashboard | 1 | View |
-| Webhooks | 4 | View, Create, Edit, Delete |
-| Downloads | 1 | Export |
-| Recycle Bin | 3 | View, Restore, Purge |
-| Menu Management | 3 | View, Edit, Assign |
-| Notifications | 2 | View, Manage |
+| Method | Flow | Expiration |
+|--------|------|-----------|
+| **TOTP** | Admin scans QR code → generates 6-digit code from authenticator app | 30 seconds |
+| **Email OTP** | System sends 6-digit code to registered email | 10 minutes |
 
-## Field-Level Access Control
+---
 
-Beyond page-level permissions, NEXORA supports **field-level access control**:
+## Authorization: RBAC Hierarchy
 
-| Role | Visible Fields | Hidden Fields |
-|------|---------------|---------------|
-| HR Manager | All employee data | None |
-| HR Associate | Name, email, department | Salary, SSN, bank details |
-| Viewer | Name, department | Most personal data |
+```mermaid
+graph TB
+    ADMIN[Admin] -->|assigned to| ROLE[Role<br/>tenant-scoped]
+    ROLE -->|has many| RP[RolePermission]
+    RP -->|references| PERM[Permission<br/>system-wide]
+    RP -->|optional| RF[RestrictedFields<br/>field-level control]
+    
+    TENANT[Tenant] -->|controls| TP[TenantPermission<br/>permission availability]
+    TP -->|filters| PERM
+```
 
-This is configured per-role and enforced automatically on every API response.
+### Permission Categories (~40 Permissions)
+
+```
+admins.*          roles.*          tenants.*        menus.*
+├── view          ├── view         ├── view         ├── view
+├── create        ├── create       ├── create       ├── create
+├── edit          ├── edit         ├── edit         ├── edit
+├── delete        ├── delete       ├── delete       └── delete
+└── block         └── assign       └── settings
+
+audit.*           webhooks.*       emails.*         templates.*
+├── view          ├── view         ├── view         ├── view
+└── export        ├── create       ├── create       ├── create
+                  └── delete       └── send         ├── edit
+                                                    └── delete
+
+dashboard.*       recycle-bin.*    downloads.*      settings.*
+├── view          ├── view         └── export       ├── view
+└── export        ├── restore                       └── edit
+                  └── purge
+```
+
+### Tenant Permission Scoping
+
+Parent tenants control which permissions their children can use:
+
+```
+System Permissions:     40 total
+Enterprise Tenant:      40 granted (all)
+Starter Tenant:         20 granted (subset)
+│
+├── Role "Manager":     15 permissions (from tenant's 20)
+└── Role "Viewer":       5 permissions (from tenant's 20)
+```
+
+### Field-Level Access Control
+
+Roles can restrict which response fields are visible:
+
+```json
+// Role "HR Manager" — can see everything
+{ "restrictedFields": [] }
+
+// Role "Department Head" — salary hidden
+{ "restrictedFields": ["salary", "ssn", "bankAccount"] }
+```
+
+API responses automatically filter restricted fields to `null`.
