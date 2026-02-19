@@ -21,12 +21,13 @@ import { removeFeatureCommand } from "../src/commands/remove-feature.js";
 import { addBgServiceCommand } from "../src/commands/add-bg-service.js";
 import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
+import { runTestsCommand } from "../src/commands/run-tests.js";
 const program = new Command();
 program
     .name("nexora")
     .description(chalk.bold("🚀 NEXORA CLI") +
     " — Production-quality code generation for the NEXORA platform")
-    .version("1.3.0");
+    .version("1.4.0");
 // ──────────────────────────────────────────────
 // nexora new-module <Name>
 // ──────────────────────────────────────────────
@@ -256,6 +257,21 @@ program
     catch {
         // Dev servers exit with non-zero on Ctrl+C, that's fine
     }
+});
+// ──────────────────────────────────────────────
+// nexora test [target]
+// ──────────────────────────────────────────────
+program
+    .command("test")
+    .description("Run automated tests (backend, frontend, e2e, or all)")
+    .argument("[target]", "What to test: backend | frontend | e2e | all (default: all)", "all")
+    .option("-w, --watch", "Run in watch mode (where supported)")
+    .option("-c, --coverage", "Collect code coverage (frontend only)")
+    .action(async (target, opts) => {
+    await runTestsCommand(target, {
+        watch: opts.watch,
+        coverage: opts.coverage,
+    });
 });
 program.parse();
 //# sourceMappingURL=nexora.js.map
