@@ -134,7 +134,7 @@ export async function removeModuleCommand(
                   { label: "appsettings.json", path: join(config.paths.backend.hostDir, "appsettings.json") },
                   { label: "docker-compose.yml", path: join(config.paths.backend.root, "docker-compose.yml") },
                   { label: "BackgroundJobsConfiguration.cs", path: join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs") },
-                  { label: "DatabaseSeeder.cs", path: join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs") },
+                  { label: "PermissionSeeder.cs", path: join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs") },
             ];
             for (const f of backendFiles) {
                   if (existsSync(f.path)) modifications.push(f.path);
@@ -293,19 +293,19 @@ export async function removeModuleCommand(
                   log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${(e as Error).message}`);
             }
 
-            // Remove from DatabaseSeeder.cs
+            // Remove from PermissionSeeder.cs
             try {
                   const seederPath = join(
                         config.paths.backend.modulesDir,
-                        "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
+                        "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
                   );
                   if (existsSync(seederPath)) {
                         unwirePermissionSeeder(seederPath, naming);
-                        log.modified("DatabaseSeeder.cs (removed module permissions)");
+                        log.modified("PermissionSeeder.cs (removed module permissions)");
                         modifiedCount++;
                   }
             } catch (e) {
-                  log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
+                  log.warn(`Could not modify PermissionSeeder.cs: ${(e as Error).message}`);
             }
       }
 
@@ -573,10 +573,12 @@ function unwirePermissionSeeder(seederPath: string, naming: NamingContext): void
       let content = readFile(seederPath);
 
       // Remove the entire permission block for this module
-      // Pattern: "// === {NAME} MANAGEMENT (4 permissions) ===" followed by CreatePermission calls
+      // Match both "═══" (Unicode box-drawing) and "===" comment headers
+      // The module name might appear as singular or plural (e.g. TESTBUG or TESTBUGS)
+      const escapedName = naming.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const blockPattern = new RegExp(
-            `\\r?\\n\\s*// === ${naming.name.toUpperCase()} MANAGEMENT[^=]*===\\r?\\n` +
-            `[\\s\\S]*?(?=\\r?\\n\\s*// ===|\\r?\\n\\s*\\};)`,
+            `\\r?\\n\\s*// [═=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
+            `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`,
             ""
       );
       content = content.replace(blockPattern, "");

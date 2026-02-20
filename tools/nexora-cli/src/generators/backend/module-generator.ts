@@ -593,39 +593,49 @@ function wireCleanupJobRegistration(bgConfigPath: string, naming: NamingContext)
       }
 
       // 2. Add recurring job scheduling in RegisterRecurringJobs
-      //    Insert before the closing "}" of RegisterRecurringJobs method
+      //    Insert INSIDE the "if (cleanupOptions.Enabled)" block where moduleName is declared
       const registerMethodMarker = "public static void RegisterRecurringJobs(";
       const registerIdx = content.indexOf(registerMethodMarker);
       if (registerIdx !== -1) {
             const scheduleBlock =
-                  `\r\n        // Register ${naming.name} cleanup job\r\n` +
-                  `        {\r\n` +
-                  `            var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
-                  `                || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
-                  `            if (${naming.camelName}Loaded)\r\n` +
+                  `\r\n            // Register ${naming.name} cleanup job\r\n` +
                   `            {\r\n` +
-                  `                RecurringJob.AddOrUpdate<${jobType}>(\r\n` +
-                  `                    "${naming.kebabName}-soft-delete-cleanup",\r\n` +
-                  `                    job => job.ExecuteAsync(CancellationToken.None),\r\n` +
-                  `                    cleanupOptions.CronExpression,\r\n` +
-                  `                    new RecurringJobOptions\r\n` +
-                  `                    {\r\n` +
-                  `                        TimeZone = TimeZoneInfo.Local,\r\n` +
-                  `                        MisfireHandling = MisfireHandlingMode.Relaxed,\r\n` +
-                  `                    }\r\n` +
-                  `                );\r\n` +
-                  `            }\r\n` +
-                  `        }\r\n`;
+                  `                var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
+                  `                    || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
+                  `                if (${naming.camelName}Loaded)\r\n` +
+                  `                {\r\n` +
+                  `                    RecurringJob.AddOrUpdate<${jobType}>(\r\n` +
+                  `                        "${naming.kebabName}-soft-delete-cleanup",\r\n` +
+                  `                        job => job.ExecuteAsync(CancellationToken.None),\r\n` +
+                  `                        cleanupOptions.CronExpression,\r\n` +
+                  `                        new RecurringJobOptions\r\n` +
+                  `                        {\r\n` +
+                  `                            TimeZone = TimeZoneInfo.Local,\r\n` +
+                  `                            MisfireHandling = MisfireHandlingMode.Relaxed,\r\n` +
+                  `                        }\r\n` +
+                  `                    );\r\n` +
+                  `                }\r\n` +
+                  `            }\r\n`;
 
-            // Find the closing brace of RegisterRecurringJobs method
-            // Search for the UseBackgroundJobsConfiguration method as a boundary
-            const nextMethodMarker = "public static IApplicationBuilder UseBackgroundJobsConfiguration(";
-            const nextMethodIdx = content.indexOf(nextMethodMarker, registerIdx);
-            if (nextMethodIdx !== -1) {
-                  // The method closing "    }" should be just before the next method
-                  const methodCloseIdx = content.lastIndexOf("    }", nextMethodIdx);
-                  if (methodCloseIdx !== -1 && methodCloseIdx > registerIdx) {
-                        content = content.slice(0, methodCloseIdx) + scheduleBlock + content.slice(methodCloseIdx);
+            // Find the "Deferred Email Processing" comment as boundary —
+            // everything before it is inside the "if (cleanupOptions.Enabled)" block
+            const emailMarker = "Deferred Email Processing";
+            const emailIdx = content.indexOf(emailMarker, registerIdx);
+            if (emailIdx !== -1) {
+                  // Find the closing "}" of the cleanupOptions.Enabled block, just before the email section
+                  const cleanupCloseIdx = content.lastIndexOf("}", emailIdx);
+                  if (cleanupCloseIdx !== -1 && cleanupCloseIdx > registerIdx) {
+                        content = content.slice(0, cleanupCloseIdx) + scheduleBlock + "        " + content.slice(cleanupCloseIdx);
+                  }
+            } else {
+                  // Fallback: find the method closing brace (before UseBackgroundJobsConfiguration)
+                  const nextMethodMarker = "public static IApplicationBuilder UseBackgroundJobsConfiguration(";
+                  const nextMethodIdx = content.indexOf(nextMethodMarker, registerIdx);
+                  if (nextMethodIdx !== -1) {
+                        const methodCloseIdx = content.lastIndexOf("    }", nextMethodIdx);
+                        if (methodCloseIdx !== -1 && methodCloseIdx > registerIdx) {
+                              content = content.slice(0, methodCloseIdx) + scheduleBlock + content.slice(methodCloseIdx);
+                        }
                   }
             }
       }
