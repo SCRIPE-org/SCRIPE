@@ -17,6 +17,7 @@ Scaffolds full-stack modules and CRUD features across a **.NET backend** and **N
   - [remove-feature](#remove-feature)
   - [add-bg-service](#add-bg-service)
   - [remove-bg-service](#remove-bg-service)
+  - [db](#db)
   - [sync-api](#sync-api)
   - [build](#build)
   - [install](#install)
@@ -346,6 +347,59 @@ nexora remove-bg-service <module> [options]
 
 ```bash
 nexora remove-bg-service Products --confirm
+```
+
+---
+
+### `db`
+
+Manage multi-database EF Core migrations across SQL Server, Oracle, and PostgreSQL simultaneously.
+
+```bash
+nexora db <command> [options]
+```
+
+**Commands:**
+
+#### `add-migration`
+Generate a new EF Core migration for all three supported database providers.
+
+```bash
+nexora db add-migration <name> -m <module> [options]
+```
+
+| Argument | Description |
+|---|---|
+| `<name>` | Name of the migration (e.g., `Initial`, `AddTags`) |
+
+| Option | Description |
+|---|---|
+| `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`, `Identity`) |
+| `--dry-run` | Preview commands without executing them |
+
+**Example:**
+```bash
+nexora db add-migration Initial -m Identity
+```
+*Behind the scenes, this executes `dotnet ef migrations add` three times, outputting to `Migrations/SqlServer`, `Migrations/Oracle`, and `Migrations/PostgreSql`.*
+
+#### `update`
+Update the database schema to the latest migration or a specific target migration.
+
+```bash
+nexora db update -m <module> -p <provider> [options]
+```
+
+| Option | Description |
+|---|---|
+| `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`) |
+| `-p, --provider <name>` | **(Required)** Database provider (`sqlserver`, `oracle`, `postgresql`) |
+| `--migration <name>` | Specific migration to apply (leave empty for latest) |
+| `--dry-run` | Preview command without executing |
+
+**Example:**
+```bash
+nexora db update -m Identity -p sqlserver
 ```
 
 ---
@@ -782,6 +836,10 @@ nexora remove-feature Products Invoice --confirm  # Destroy
 # Background jobs
 nexora add-bg-service Products                # Add cleanup job
 nexora remove-bg-service Products --confirm   # Remove cleanup job
+
+# Database Migrations
+nexora db add-migration Initial -m Products   # Generate migrations for all 3 DBs
+nexora db update -m Products -p sqlserver     # Apply migrations for specific DB
 
 # API sync
 nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m products

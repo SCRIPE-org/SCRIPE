@@ -24,6 +24,7 @@ import { addBgServiceCommand } from "../src/commands/add-bg-service.js";
 import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 import { runTestsCommand } from "../src/commands/run-tests.js";
+import { dbAddMigrationCommand, dbUpdateCommand } from "../src/commands/db.js";
 
 const program = new Command();
 
@@ -34,6 +35,28 @@ program
             " — Production-quality code generation for the NEXORA platform"
       )
       .version("1.4.0");
+
+// ──────────────────────────────────────────────
+// nexora db ...
+// ──────────────────────────────────────────────
+const db = program.command("db").description("Manage multi-database EF Core migrations");
+
+db.command("add-migration")
+      .description("Add a new migration for all 3 supported database providers")
+      .argument("<name>", "Migration name")
+      .requiredOption("-m, --module <module>", "Target backend module name")
+      .action(async (name: string, opts: Record<string, unknown>) => {
+            await dbAddMigrationCommand(name, opts.module as string);
+      });
+
+db.command("update")
+      .description("Update the database to the latest migration or a specific one")
+      .requiredOption("-m, --module <module>", "Target backend module name")
+      .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)", "SqlServer")
+      .argument("[migration]", "Target migration name (optional)")
+      .action(async (migration: string | undefined, opts: Record<string, unknown>) => {
+            await dbUpdateCommand(opts.module as string, opts.provider as string, migration);
+      });
 
 // ──────────────────────────────────────────────
 // nexora new-module <Name>

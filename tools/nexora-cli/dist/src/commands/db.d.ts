@@ -1,0 +1,3 @@
+export declare function dbAddMigrationCommand(name: string, moduleNameRaw: string): Promise<void>;
+export declare function dbUpdateCommand(moduleNameRaw: string, provider: string, migration?: string): Promise<void>;
+//# sourceMappingURL=db.d.ts.map

@@ -174,6 +174,17 @@ export async function generateBackendModule(
             dryRun
       );
 
+      // Enterprise Multi-Database derived contexts
+      await createProjectFile(
+            join(infraDir, "Persistence"),
+            `ProviderDbContexts.cs`,
+            "backend/module/ProviderDbContexts.cs.hbs",
+            templateContext,
+            templatesDir,
+            result,
+            dryRun
+      );
+
       // Design-time factory for EF Core migration tools (add-migration, update-database)
       // Without this, migrations fail with "Cannot resolve scoped service from root provider"
       await createProjectFile(

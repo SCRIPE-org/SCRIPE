@@ -35,10 +35,10 @@ IConfiguration configuration)
 // Register Application services (resolvers, AutoMapper profiles)
 services.Add{{module.name}}Application();
 
-// P5.3: Register DbContext with module-aware database configuration
-// Uses AddDbContextPool for connection pooling (P1.7)
-// Reads from Database:Modules:{{module.name}} if configured, else falls back to shared
-services.AddModuleDatabase<{{module.name}}DbContext>(configuration, "{{module.name}}");
+// P5.3: Register Derived DbContexts automatically handling Multi-Database Architecture
+// Uses the dynamically resolved specific DbContext based on configuration provider
+services.AddModuleMultiProviderDatabase< {{module.name}}DbContext, SqlServer{{module.name}}DbContext,
+    Oracle{{module.name}}DbContext, PostgreSql{{module.name}}DbContext>(configuration, "{{module.name}}");
 
     // Register UnitOfWork for {{module.name}} context
     services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
