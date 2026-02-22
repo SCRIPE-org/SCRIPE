@@ -84,3 +84,59 @@ The implementation is housed in the `UserGroupsController` with comprehensive va
 | POST | `/api/v1/UserGroups/bulk/activate` | `user_groups.update` | Bulk activate multiple groups with cascading |
 | POST | `/api/v1/UserGroups/bulk/deactivate` | `user_groups.update` | Bulk deactivate multiple groups with cascading |
 | POST | `/api/v1/UserGroups/bulk/delete` | `user_groups.delete` | Bulk soft-delete groups with cascading |
+
+## ⚡ Performance & Caching Strategy
+
+The system is optimized for zero-latency authorization resolution at runtime. 
+Instead of querying the database on every authenticated request to resolve a user's group memberships and restrictions, NEXORA uses an upfront **JWT Compilation Strategy**.
+
+1. **Login Phase**: During login or token refresh, the `AdminSecurityService` performs a single, highly optimized SQL query (utilizing eager loading) to fetch all direct roles, group roles, and restrictions.
+2. **Merge & Flatten**: The system flattens the graph. It performs the intersection of restrictions and the union of roles in memory.
+3. **Payload Construction**: The final effective permission set and serialized JSON restrictions are minted directly into the JWT claims payload.
+4. **Runtime Resolution**: When a user accesses an endpoint, the `RequirePermission` attribute and `FieldProjectionMiddleware` parse the JWT claims entirely in memory. **Zero database hits are made for authorization.**
+
+## 🛡️ Security & Edge Cases
+
+The User Groups feature is fortified with multiple layers of logical protection:
+
+| Security Vector | Mitigation Strategy | Resulting Protection |
+|-----------------|---------------------|----------------------|
+| **Tenant Boundary Leak** | Root Entity inherits `ITenantAwareEntity`. Global EF Query Filters applied. | A tenant admin cannot assign roles from another tenant or group admins from another tenant. Cross-tenant leakage is cryptographically impossible. |
+| **Cascade Deletion of Root** | System checks `IsProtected` flag during bulk cascade operations. | The Tenant Owner (Root) admin is immune to bulk cascading deletes from malicious or accidental User Group purges. |
+| **Cyclic/Stale JWTs** | Removing a user from a group revokes the Refresh Token session family. | If an admin is removed from the "Finance" group, their current access token expires in max 15 minutes, and their refresh token is instantly invalidated natively. |
+| **Permission Escalation** | `user_groups.update` requires exact permission presence. | An admin cannot create a group and assign a Role to it that they themselves do not possess, preventing lateral privilege escalation. |
+
+## 📦 API Payload Anatomy
+
+Understanding the exact data structure exchanged during Group creation illustrates the power of the feature.
+
+### Creation Payload (Nuke-and-Pave Pattern)
+When creating or updating a group, the frontend sends the *entire* desired state. The backend uses a specialized Entity Framework synchronization algorithm to add/remove differences, ensuring exact state matching.
+
+```json
+{
+  "nameEn": "Global Supervisors",
+  "nameAr": "المشرفين العامين",
+  "code": "GLB_SUP",
+  "description": "Supervisors with global view access, but restricted from financial data.",
+  "isActive": true,
+  "roleIds": [
+    "3fa85f64-5717-4562-b3fc-2c963f66afa6", 
+    "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+  ],
+  "restrictions": [
+    {
+      "permissionCode": "financial.view",
+      "restrictedFields": ["salary", "bankDetails", "taxId"]
+    }
+  ]
+}
+```
+
+## 🏆 Administration Best Practices
+
+To get the most out of NEXORA's User Group architecture, adhere to the following principles:
+
+1. **Favor Small, Purpose-Built Groups**: Avoid monolithic groups like "All Staff". Instead, use atomic groups like "Blog Writers", "Order Viewers", and "Support Agents". Because an admin can belong to infinite groups, composability is better than monoliths.
+2. **Use Additive Restrictions Tactically**: Apply restrictions only where necessary. If 90% of the company shouldn't see Salaries, create a "General Staff" group with `["salary"]` restricted, rather than manually restricting it on 50 different individual roles.
+3. **Audit Group Changes**: Every change to a User Group generates a granular Audit Trail. Monitor changes to Group `RoleIds` via the real-time SignalR `/hangfire` or Audit dashboard to detect anomalous permission assignments.
