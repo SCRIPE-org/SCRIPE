@@ -1,5 +1,6 @@
 import { join } from "path";
 import { execSync } from "child_process";
+import { readFileSync, existsSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { log } from "../utils/logger.js";
 import { toPascalCase } from "../utils/naming.js";
@@ -30,12 +31,32 @@ export async function dbAddMigrationCommand(name, moduleNameRaw) {
         { label: "Migration Name", value: name }
     ]);
 }
-export async function dbUpdateCommand(moduleNameRaw, provider, migration) {
+function detectDatabaseProvider(hostDir) {
+    const settingsPath = join(hostDir, "appsettings.json");
+    if (existsSync(settingsPath)) {
+        try {
+            const content = readFileSync(settingsPath, "utf8");
+            const match = content.match(/"Database"[\s\S]*?"Provider"\s*:\s*"([^"]+)"/);
+            if (match && match[1]) {
+                return match[1];
+            }
+        }
+        catch {
+            // Ignore and fallback
+        }
+    }
+    return "SqlServer";
+}
+export async function dbUpdateCommand(moduleNameRaw, providerOpt, migration) {
     const moduleName = toPascalCase(moduleNameRaw);
     const config = loadConfig();
-    log.header(`NEXORA CLI — DB Update: ${moduleName} (${provider})`);
-    const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
     const apiProjectDir = config.paths.backend.hostDir;
+    const provider = providerOpt || detectDatabaseProvider(apiProjectDir);
+    log.header(`NEXORA CLI — DB Update: ${moduleName} (${provider})`);
+    if (!providerOpt) {
+        log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
+    }
+    const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
     const contextName = `${provider}${moduleName}DbContext`;
     let cmd = `dotnet ef database update`;
     if (migration) {

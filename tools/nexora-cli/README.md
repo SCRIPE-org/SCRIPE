@@ -384,22 +384,23 @@ nexora db add-migration Initial -m Identity
 *Behind the scenes, this executes `dotnet ef migrations add` three times, outputting to `Migrations/SqlServer`, `Migrations/Oracle`, and `Migrations/PostgreSql`.*
 
 #### `update`
-Update the database schema to the latest migration or a specific target migration.
+Update the database schema to the latest migration or a specific target migration. The command **automatically detects** your current `DatabaseProvider` from the backend `appsettings.json`, so you don't need to specify it manually!
 
 ```bash
-nexora db update -m <module> -p <provider> [options]
+nexora db update -m <module> [options]
 ```
 
 | Option | Description |
 |---|---|
 | `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`) |
-| `-p, --provider <name>` | **(Required)** Database provider (`sqlserver`, `oracle`, `postgresql`) |
+| `-p, --provider <name>` | **(Optional)** Override auto-detected provider (`sqlserver`, `oracle`, `postgresql`) |
 | `--migration <name>` | Specific migration to apply (leave empty for latest) |
 | `--dry-run` | Preview command without executing |
 
 **Example:**
 ```bash
-nexora db update -m Identity -p sqlserver
+nexora db update -m Identity   # Auto-detects provider and updates!
+nexora db update -m Identity -p oracle  # Forces oracle update
 ```
 
 ---

@@ -52,10 +52,10 @@ db.command("add-migration")
 db.command("update")
       .description("Update the database to the latest migration or a specific one")
       .requiredOption("-m, --module <module>", "Target backend module name")
-      .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)", "SqlServer")
+      .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)")
       .argument("[migration]", "Target migration name (optional)")
       .action(async (migration: string | undefined, opts: Record<string, unknown>) => {
-            await dbUpdateCommand(opts.module as string, opts.provider as string, migration);
+            await dbUpdateCommand(opts.module as string, opts.provider as string | undefined, migration);
       });
 
 // ──────────────────────────────────────────────
