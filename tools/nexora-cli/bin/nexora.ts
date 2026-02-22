@@ -24,7 +24,7 @@ import { addBgServiceCommand } from "../src/commands/add-bg-service.js";
 import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 import { runTestsCommand } from "../src/commands/run-tests.js";
-import { dbAddMigrationCommand, dbUpdateCommand } from "../src/commands/db.js";
+import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand } from "../src/commands/db.js";
 
 const program = new Command();
 
@@ -34,7 +34,7 @@ program
             chalk.bold("🚀 NEXORA CLI") +
             " — Production-quality code generation for the NEXORA platform"
       )
-      .version("1.4.0");
+      .version("1.5.0");
 
 // ──────────────────────────────────────────────
 // nexora db ...
@@ -47,6 +47,13 @@ db.command("add-migration")
       .requiredOption("-m, --module <module>", "Target backend module name")
       .action(async (name: string, opts: Record<string, unknown>) => {
             await dbAddMigrationCommand(name, opts.module as string);
+      });
+
+db.command("remove-migration")
+      .description("Remove the last migration for all 3 supported database providers")
+      .requiredOption("-m, --module <module>", "Target backend module name")
+      .action(async (opts: Record<string, unknown>) => {
+            await dbRemoveMigrationCommand(opts.module as string);
       });
 
 db.command("update")

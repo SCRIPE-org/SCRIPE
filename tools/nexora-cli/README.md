@@ -403,6 +403,23 @@ nexora db update -m Identity   # Auto-detects provider and updates!
 nexora db update -m Identity -p oracle  # Forces oracle update
 ```
 
+#### `remove-migration`
+Remove the latest migration for all three supported database providers. The command intelligently removes the migration from your active provider first to ensure safety, then force-removes it from the others.
+
+```bash
+nexora db remove-migration -m <module> [options]
+```
+
+| Option | Description |
+|---|---|
+| `-m, --module <name>` | **(Required)** Target module name (e.g., `Identity`) |
+| `-h, --help` | Display help for the command |
+
+**Example:**
+```bash
+nexora db remove-migration -m Identity
+```
+
 ---
 
 ### `sync-api`

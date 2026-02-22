@@ -40,6 +40,54 @@ export async function dbAddMigrationCommand(name: string, moduleNameRaw: string)
       ]);
 }
 
+export async function dbRemoveMigrationCommand(moduleNameRaw: string) {
+      const moduleName = toPascalCase(moduleNameRaw);
+      const config = loadConfig();
+
+      const apiProjectDir = config.paths.backend.hostDir;
+      const activeProvider = detectDatabaseProvider(apiProjectDir);
+
+      log.header(`NEXORA CLI — DB Remove-Migration for ${moduleName}`);
+      log.info(`Auto-detected active provider: ${activeProvider}`);
+
+      const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
+
+      // 1. Remove from active provider first to ensure DB checks pass
+      log.info(`Removing latest migration for active provider (${activeProvider})...`);
+      const activeContextName = `${activeProvider}${moduleName}DbContext`;
+      const activeCmd = `dotnet ef migrations remove --project "${moduleDir}" --startup-project "${apiProjectDir}" --context ${activeContextName}`;
+
+      try {
+            log.info(`> ${activeCmd}`);
+            execSync(activeCmd, { stdio: "inherit" });
+            log.success(`Successfully removed active ${activeProvider} migration.`);
+      } catch (error) {
+            log.error(`Failed to remove active provider migration. Please ensure it is reverted from the database first.`);
+            process.exit(1);
+      }
+
+      // 2. Remove from other providers using --force (skips DB check)
+      for (const provider of PROVIDERS.filter(p => p !== activeProvider)) {
+            log.info(`Force removing latest migration for ${provider}...`);
+
+            const contextName = `${provider}${moduleName}DbContext`;
+            const cmd = `dotnet ef migrations remove --project "${moduleDir}" --startup-project "${apiProjectDir}" --context ${contextName} --force`;
+
+            try {
+                  log.info(`> ${cmd}`);
+                  execSync(cmd, { stdio: "inherit" });
+                  log.success(`Successfully force-removed ${provider} migration.`);
+            } catch (error) {
+                  log.error(`Failed to force-remove ${provider} migration: ${(error as Error).message}`);
+                  // Note: We don't exit here to ensure we try all providers
+            }
+      }
+
+      log.summary("Multi-Database Migrations removed successfully!", [
+            { label: "Active Provider Checked", value: activeProvider },
+            { label: "Other Providers Forced", value: PROVIDERS.filter(p => p !== activeProvider).join(", ") }
+      ]);
+}
 
 
 function detectDatabaseProvider(hostDir: string): string {
