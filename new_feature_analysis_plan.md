@@ -972,3 +972,657 @@ API.RateLimitPerMinute: -1
 8. **Cascade Safety**: Downgrade an Edition → BFS cascade automatically cleans up permissions (using your existing handler pattern!)
 9. **Unlimited Depth Retail**: Resellers of resellers of resellers — each level constrained by its parent
 10. **Better Than The Best**: Features none of Salesforce, ABP, or Azure offer natively (AdminPoolMode, recursive retail, auto-permission-tagging)
+
+---
+
+# 🔄 PART II: Trial & Subscription Lifecycle
+
+---
+
+## Chapter 16: The Subscription & Trial Data Model
+
+Before explaining trials, we need to understand what data structures support them.
+
+### The `TenantSubscription` Entity (NEW)
+
+Every tenant can have **multiple subscriptions** — one active base subscription, plus zero or more trial/add-on subscriptions running concurrently.
+
+```
+TenantSubscription
+├── Id (Guid)
+├── TenantId (Guid)
+├── EditionId (Guid) — the plan this subscription is for
+├── Type (enum):
+│   ├── "Base"        — the tenant's primary subscription
+│   ├── "Trial"       — a temporary trial (full plan or module add-on)
+│   └── "AddOn"       — a purchased add-on module
+├── Status (enum):
+│   ├── "Active"      — currently in effect
+│   ├── "Trialing"    — in trial period
+│   ├── "PastDue"     — payment failed, in grace period
+│   ├── "Suspended"   — suspended (grace expired or admin action)
+│   ├── "Canceled"    — canceled by user
+│   └── "Expired"     — trial ended without conversion
+├── StartDate (DateTime)
+├── EndDate (DateTime, nullable) — null = indefinite subscription
+├── TrialEndsAt (DateTime, nullable) — when the trial period expires
+├── GracePeriodEndsAt (DateTime, nullable) — after trial/payment failure
+├── AutoRenew (bool) — auto-charge at period end?
+├── FallbackEditionId (Guid, nullable) — what to fall back to on expiry
+├── FallbackBehavior (enum):
+│   ├── "Downgrade"   — switch to FallbackEditionId
+│   ├── "Suspend"     — suspend the tenant (login only, no features)
+│   ├── "Block"       — block all access entirely
+│   └── "FreeEssentials" — fall to a system-wide free plan
+├── StripeSubscriptionId (string, nullable) — for payment integration
+├── CreatedByTenantId (Guid, nullable) — if a retailer gave this trial
+└── Navigation: Tenant, Edition, FallbackEdition
+```
+
+### How Multiple Subscriptions Merge (The "Effective Features" Calculation)
+
+A tenant can have multiple active subscriptions at the same time. The system merges them:
+
+```
+Tenant "AcmeCorp" has:
+1. Base Subscription → "ERP Pro" (ERP.Enabled=true, Chat.Enabled=false, MaxAdmins=25)
+2. Trial Subscription → "Premium System" (ERP.Enabled=true, Chat.Enabled=true, MaxAdmins=200)
+   TrialEndsAt: 2024-03-15
+
+EFFECTIVE FEATURES (merge rule: TAKE THE BEST):
+├── ERP.Enabled = true    (both have it)
+├── Chat.Enabled = true   (trial has it, base doesn't → grant during trial)
+├── MaxAdmins = 200       (trial has higher → use higher during trial)
+└── ... all other features from highest subscription
+```
+
+### Merge Rules
+
+| Feature Type | Merge Strategy |
+|-------------|----------------|
+| Boolean | `OR` — if ANY active subscription has `true`, the feature is true |
+| Numeric | `MAX` — take the highest value from all active subscriptions |
+| String | Priority: Trial > AddOn > Base (trial wins if exists) |
+| `-1` (unlimited) | `-1` always wins (unlimited beats any number) |
+
+---
+
+## Chapter 17: Free Trial Scenarios — Every Possible Case
+
+### Scenario A: New Customer Signs Up for a Free Trial of "Pro"
+
+```mermaid
+stateDiagram-v2
+    [*] --> Trialing: Signs up for Pro trial
+    Trialing --> Active: Subscribes before trial ends
+    Trialing --> GracePeriod: Trial ends, didn't subscribe
+    GracePeriod --> Active: Subscribes during grace
+    GracePeriod --> Fallback: Grace expires
+    Fallback --> Downgraded: FallbackEditionId exists
+    Fallback --> Suspended: No fallback, FallbackBehavior=Suspend
+    Fallback --> Blocked: No fallback, FallbackBehavior=Block
+    Downgraded --> Active: Later subscribes to Pro
+    Suspended --> Active: Later subscribes
+```
+
+```
+Step 1: Customer signs up
+  → TenantSubscription {
+      Type: "Trial",
+      Status: "Trialing",
+      EditionId: "Pro",
+      TrialEndsAt: now + 14 days,
+      GracePeriodEndsAt: null (set when trial ends),
+      FallbackEditionId: "Free-Essentials",
+      FallbackBehavior: "Downgrade"
+    }
+
+Step 2: During trial
+  → Customer gets ALL Pro features (Chat, ERP, 25 admins, etc.)
+  → Frontend shows: "Trial: 7 days remaining" banner
+  → System sends: email at 3 days before expiry
+
+Step 3a: Customer subscribes before trial ends
+  → TenantSubscription.Status = "Active"
+  → TenantSubscription.TrialEndsAt = null (no longer relevant)
+  → TenantSubscription.StripeSubscriptionId = "sub_xxx"
+  → Nothing else changes. Seamless transition.
+
+Step 3b: Trial ends, customer didn't subscribe
+  → Background job detects TrialEndsAt < now
+  → Sets GracePeriodEndsAt = now + 3 days (configurable)
+  → Status = "PastDue"
+  → Frontend shows: "Your trial has expired. Subscribe within 3 days
+     to keep your data, or you'll be moved to the Free plan."
+  → Email notification sent
+
+Step 4: Grace period expires
+  → Background job runs TrialReconciliation
+  → Reads FallbackBehavior = "Downgrade"
+  → Reads FallbackEditionId = "Free-Essentials"
+  → EXECUTES THE DOWNGRADE (see Chapter 19 for exactly what happens)
+```
+
+### Scenario B: Existing Pro Customer Trials "Premium" (Upgrade Trial)
+
+This is the complex one you described — you're already a paying Pro customer, and you want to "test drive" Premium for 2 weeks.
+
+```
+Current state:
+  Base Subscription: "ERP Pro" (Active, Chat=false, MaxAdmins=25)
+
+Customer clicks "Try Premium for 14 days":
+  → NEW TenantSubscription {
+      Type: "Trial",
+      Status: "Trialing",
+      EditionId: "Premium System",  ← the upgraded plan
+      TrialEndsAt: now + 14 days,
+      FallbackEditionId: null,  ← null means "revert to base only"
+      FallbackBehavior: "Downgrade"
+    }
+
+During the 14-day trial:
+  Effective features = MERGE(Pro, Premium) = Premium wins on everything
+  Customer sees: Chat module (Premium has it), 200 admin limit, etc.
+  Frontend banner: "Premium Trial: 10 days remaining"
+
+After trial ends (didn't subscribe):
+  → Trial subscription status → "Expired"
+  → Trial subscription is DEACTIVATED (not deleted — kept for history)
+  → FallbackEditionId is null → system reverts to base subscription only
+  → Effective features = Pro ONLY
+  → RESOURCE CONFLICT RESOLUTION RUNS (see Chapter 19)
+```
+
+### Scenario C: Pro ERP Customer Trials "CRM Pro" Module (Cross-Module Trial)
+
+```
+Current:
+  Base: "ERP Pro" (ERP.Enabled=true, CRM.Enabled=false)
+
+Customer clicks "Try CRM Pro for 14 days":
+  → NEW TenantSubscription {
+      Type: "Trial",
+      EditionId: "CRM Pro Add-On",  ← a module-level edition
+      TrialEndsAt: now + 14 days,
+      FallbackBehavior: "Downgrade"
+    }
+
+During trial:
+  Effective = MERGE(ERP Pro, CRM Pro Add-On)
+  → ERP.Enabled = true (from base)
+  → CRM.Enabled = true (from trial)
+  → Customer uses both ERP and CRM
+
+After trial, didn't subscribe:
+  → Trial expires
+  → CRM.Enabled = false (only base remains)
+  → ALL CRM data created during trial → handled by reconciliation
+```
+
+### Scenario D: Pro ERP + CRM Trial + ALSO Trials "Premium System"
+
+```
+Subscriptions stack:
+1. Base: "ERP Pro" (Active)
+2. Trial: "CRM Pro Add-On" (Trialing, 5 days left)
+3. Trial: "Premium System" (Trialing, 12 days left)
+
+Effective features = MERGE(ERP Pro, CRM Pro Add-On, Premium System)
+  → Everything Premium has + CRM from the add-on trial
+
+Day 5: CRM trial expires first
+  → CRM add-on deactivated
+  → But Premium System ALSO has CRM.Enabled = true!
+  → Effective: still has CRM (from Premium trial)
+
+Day 12: Premium trial expires
+  → Premium trial deactivated
+  → Effective: only "ERP Pro" base remains
+  → NOW CRM.Enabled = false (neither base nor any trial has it)
+  → Full reconciliation runs for CRM resources
+```
+
+---
+
+## Chapter 18: The Trial Configuration Model
+
+### Edition-Level Trial Settings
+
+Each Edition can have trial configuration:
+
+```
+Edition
+├── ... existing fields ...
+├── TrialDays (int, nullable) — null = no trial available
+├── TrialGraceDays (int) — default 3
+├── TrialAutoSubscribe (bool) — if true + payment method on file → auto-charge
+├── TrialFallbackEditionId (Guid, nullable) — default fallback plan
+├── TrialFallbackBehavior (enum) — default behavior on trial end
+├── TrialMaxPerTenant (int) — how many times can a tenant trial this? (default: 1)
+├── TrialRequiresPaymentMethod (bool) — require CC before starting trial?
+└── TrialCooldownDays (int) — days before same tenant can trial again
+```
+
+### Example Configurations
+
+```yaml
+# Pro Plan — generous trial
+Pro:
+  TrialDays: 14
+  TrialGraceDays: 3
+  TrialAutoSubscribe: false
+  TrialFallbackEditionId: "free-essentials-id"
+  TrialFallbackBehavior: Downgrade
+  TrialMaxPerTenant: 1
+  TrialRequiresPaymentMethod: false
+  TrialCooldownDays: 90
+
+# Premium Plan — requires commitment
+Premium:
+  TrialDays: 7
+  TrialGraceDays: 0  ← NO grace, immediate fallback
+  TrialAutoSubscribe: true  ← auto-charges if CC on file
+  TrialFallbackEditionId: null  ← reverts to whatever base they have
+  TrialFallbackBehavior: Downgrade
+  TrialMaxPerTenant: 2  ← can trial twice (maybe they weren't ready first time)
+  TrialRequiresPaymentMethod: true  ← must add CC before trial starts
+  TrialCooldownDays: 180  ← 6 months before re-trial
+
+# CRM Add-On — module-level trial
+CRM Pro Add-On:
+  TrialDays: 21  ← longer for complex module
+  TrialGraceDays: 7
+  TrialAutoSubscribe: false
+  TrialFallbackBehavior: Downgrade  ← just removes the module
+  TrialMaxPerTenant: 1
+  TrialRequiresPaymentMethod: false
+```
+
+---
+
+## Chapter 19: Resource Conflict Resolution on Trial End (The Nuclear Chapter)
+
+This is the hardest problem. When a trial ends and the tenant falls back to a lower plan, what happens to all the resources they created using the trial's higher features and quotas?
+
+### Problem Category 1: Quota Overflow
+
+```
+During Premium trial (MaxAdmins = 200):
+  Tenant created 150 admins
+
+After fallback to Pro (MaxAdmins = 25):
+  150 admins exist, but limit is now 25
+  WHAT DO WE DO WITH 125 EXCESS ADMINS?
+```
+
+### Resolution Strategy: Configurable "OverflowPolicy"
+
+```
+OverflowPolicy (per-feature, configurable on Edition):
+├── "GracefulFreeze"  — excess resources become READ-ONLY
+├── "SoftDeactivate"  — excess resources are soft-deactivated (newest first)
+├── "SoftDelete"      — excess resources are soft-deleted (recoverable)
+├── "HardBlock"       — block ALL actions until tenant reduces manually
+└── "Ignore"          — allow the excess to exist, just prevent NEW creates
+```
+
+#### GracefulFreeze (Recommended Default)
+
+```
+150 admins exist, limit is 25.
+System sorts admins by CreatedAt (newest first).
+The 125 newest admins are marked "Frozen":
+  → They can still LOG IN (read-only access)
+  → They CANNOT create, update, or delete anything
+  → Frontend shows them a banner: "Your account is frozen. 
+    Contact your admin to upgrade or remove excess users."
+  
+The tenant admin sees: "125 admin accounts are frozen.
+  Upgrade to Pro+ or delete excess admins to restore full access."
+
+NO DATA IS LOST. Everything is recoverable.
+```
+
+#### SoftDeactivate
+
+```
+150 admins exist, limit is 25.
+System marks 125 newest admins as IsActive = false.
+  → They CANNOT log in at all
+  → Their data remains intact
+  → Tenant admin can manually choose which 25 to keep active
+  → Or upgrade to restore all
+```
+
+#### SoftDelete (With Auto-Restore)
+
+```
+150 admins exist, limit is 25.
+System soft-deletes 125 newest admins.
+  → They go to RecycleBin (your existing soft-delete system!)
+  → Standard retention applies (e.g., 90 days before hard delete)
+  → If tenant subscribes within retention window → AUTO-RESTORE
+
+The auto-restore trigger:
+  When subscription changes from Expired → Active:
+    1. Check RecycleBin for items with Tag = "TrialExpiry:{subscriptionId}"
+    2. Auto-restore all of them
+    3. Notify tenant: "Your {count} items have been restored!"
+```
+
+### Problem Category 2: Feature Rollback (Module Access Removed)
+
+```
+During Premium trial:
+  Tenant had Chat.Enabled = true
+  Created 50 chat channels, 5000 messages
+
+After fallback to Pro (Chat.Enabled = false):
+  WHAT HAPPENS TO THE CHAT DATA?
+```
+
+#### Resolution: Feature-Level Rollback Policy
+
+```
+Feature-Level Rollback Policies:
+
+Chat.Enabled:
+  OnDisable: "Preserve"
+  → All chat data stays in DB (channels, messages)
+  → Chat API returns 403 "Feature not available"
+  → Frontend hides Chat menu
+  → If they subscribe later, ALL data reappears instantly
+  → No deletion, no restoration needed
+
+Identity.CanRetail (Tenant making sub-tenants):
+  OnDisable: "CascadeSoftDelete"
+  → All child tenants created during the trial are soft-deleted
+  → Their admins, roles, permissions → soft-deleted (cascade)
+  → RecycleBin tag: "TrialExpiry:{subscriptionId}"
+  → If subscribes → AUTO-RESTORE entire tenant tree
+
+ERP.AdvancedReporting:
+  OnDisable: "Preserve"
+  → Saved report configs stay in DB
+  → Report endpoints return 403
+  → Subscribe again → reports available instantly
+```
+
+### Problem Category 3: The Tenant Sub-Tree Problem (Your Exact Scenario)
+
+```
+Pro ERP plan has: Identity.CanRetail = false, MaxDirectChildTenants = 0
+Premium plan has: Identity.CanRetail = true, MaxDirectChildTenants = 100
+
+During Premium trial:
+  Tenant creates 15 child tenants, each with admins, roles, data
+
+After fallback to Pro:
+  Identity.CanRetail = false
+  MaxDirectChildTenants = 0
+  But 15 child tenants EXIST!
+```
+
+#### Resolution: The Trial Snapshot + Reconciliation System
+
+```
+When a trial starts, the system takes a "Pre-Trial Snapshot":
+{
+  subscriptionId: "trial-xyz",
+  tenantId: "acme-corp",
+  snapshotAt: "2024-03-01",
+  resourceCounts: {
+    admins: 20,
+    roles: 5,
+    childTenants: 0,
+    chatChannels: 0,
+    invoices: 340
+  }
+}
+
+When the trial ends, the Reconciliation Job compares:
+  Current state:  { admins: 85, childTenants: 15, chatChannels: 50 }
+  Pre-trial snap: { admins: 20, childTenants: 0,  chatChannels: 0  }
+  Base plan max:  { admins: 25, childTenants: 0,  chatChannels: 0  }
+
+  Admins:
+    Pre-trial: 20, current: 85, base limit: 25
+    20 ≤ 25 → original admins are safe
+    85 - 20 = 65 trial-created admins → apply OverflowPolicy
+    Result: 5 original + 20 base-allowed = 25 kept active
+            60 excess → SoftDeactivated (tagged for auto-restore)
+
+  Child Tenants:
+    Pre-trial: 0, current: 15, base allows: 0
+    ALL 15 were created during trial
+    result: ALL 15 → CascadeSoftDelete (with tag for auto-restore)
+
+  Chat Channels:
+    Pre-trial: 0, current: 50, base allows: 0
+    Chat.Enabled = false on base → "Preserve" policy
+    Data stays, API blocked, no deletion
+```
+
+---
+
+## Chapter 20: The TrialReconciliation Background Job
+
+### What It Does
+
+Runs every minute (or configurable interval). Checks for subscriptions where:
+- `Status = "Trialing"` AND `TrialEndsAt < now`
+- `Status = "PastDue"` AND `GracePeriodEndsAt < now`
+
+### The Reconciliation Flow
+
+```
+For each expired subscription:
+
+1. CHECK AUTO-SUBSCRIBE
+   If TrialAutoSubscribe = true AND tenant has payment method:
+     → Charge the payment method (via Stripe)
+     → If charge succeeds: Status = "Active" → DONE, no reconciliation
+     → If charge fails: continue to fallback
+
+2. SET GRACE PERIOD (if not already set)
+   If GracePeriodEndsAt is null:
+     → GracePeriodEndsAt = now + TrialGraceDays
+     → Status = "PastDue"
+     → Send notification to tenant admin
+     → WAIT (don't reconcile yet)
+
+3. GRACE EXPIRED → EXECUTE FALLBACK
+   
+   3a. Determine target state:
+       If FallbackEditionId exists → target = FallbackEdition features
+       Else if other active subscriptions exist → target = MERGE(remaining)
+       Else if FallbackBehavior = "FreeEssentials" → target = Free plan
+       Else if FallbackBehavior = "Suspend" → target = minimal (login only)
+       Else if FallbackBehavior = "Block" → target = nothing
+
+   3b. Take pre-trial snapshot difference
+   
+   3c. For each feature where current > target:
+       → Apply the feature's OverflowPolicy / RollbackPolicy
+       
+   3d. Update TenantPermissions (remove permissions for disabled features)
+       → Use EXISTING UpdateTenantPermissionsCommandHandler BFS cascade!
+       
+   3e. Update subscription status:
+       → Trial subscription: Status = "Expired"
+       → If Suspend: Tenant.IsSuspended = true
+       → If Block: Tenant.IsActive = false
+
+4. SEND NOTIFICATIONS
+   → Email to tenant admin with summary of changes
+   → In-app notification with "Subscribe to restore" CTA
+   → Audit log entry with full reconciliation details
+
+5. TAG AFFECTED RESOURCES
+   → All soft-deleted/deactivated resources tagged with:
+     TrialExpiryTag = "trial:{subscriptionId}"
+   → Used for auto-restore if they subscribe later
+```
+
+### Auto-Restore When They Subscribe
+
+```
+Tenant subscribes to Premium after trial expired:
+
+1. New subscription created: Status = "Active"
+2. System checks for TrialExpiryTags:
+   SELECT * FROM RecycleBin 
+   WHERE Tag LIKE 'trial:%' AND TenantId = @tenantId
+
+3. For each tagged resource:
+   → Restore from RecycleBin
+   → Reactivate if SoftDeactivated
+   → Unfreeze if GracefulFrozen
+
+4. Recalculate TenantPermissions based on new effective features
+5. Invalidate feature cache
+6. Notify tenant: "Welcome back! {X} resources have been restored."
+```
+
+---
+
+## Chapter 21: Trial Edge Cases (The Final Frontier)
+
+### Edge Case T1: Tenant on Trial Creates Sub-Tenants Who Also Start Trials
+
+```
+AcmeCorp trials Premium (CanRetail = true)
+  → Creates "SmallBiz" child tenant on a retail plan
+    → SmallBiz itself trials "AdvancedReporting Add-On"
+
+AcmeCorp's trial expires:
+  → CanRetail reverts to false
+  → SmallBiz must be soft-deleted (created during trial)
+  → SmallBiz's OWN trial is force-expired first
+  → Then SmallBiz is soft-deleted with its trial state saved
+  → If AcmeCorp subscribes → SmallBiz restored WITH its trial state
+```
+
+### Edge Case T2: Two Overlapping Trials With Conflicting Quotas
+
+```
+Tenant has:
+  Base: Pro (MaxAdmins = 25)
+  Trial A: Premium (MaxAdmins = 200), expires Day 10
+  Trial B: Enterprise (MaxAdmins = 500), expires Day 20
+
+Day 1-10: MaxAdmins = MAX(25, 200, 500) = 500
+Tenant creates 300 admins
+
+Day 10: Trial A expires
+  → Effective: MAX(25, 500) = 500 → still 500 (Enterprise trial still active)
+  → NO reconciliation needed (no overflow)
+
+Day 20: Trial B expires
+  → Effective: 25 (Pro base only)
+  → 300 admins vs limit of 25 → RECONCILIATION RUNS
+  → 275 excess admins handled per OverflowPolicy
+```
+
+### Edge Case T3: Trial of Module That Has Pooled Quotas
+
+```
+Retailer on Enterprise (TotalAdminPool = 20,000)
+Trials "Mega Enterprise" (TotalAdminPool = 50,000)
+
+During trial:
+  Creates 30,000 admins across children (within 50,000 pool)
+
+Trial ends, back to 20,000 pool:
+  30,000 admins vs 20,000 pool → 10,000 excess
+
+Resolution:
+  Sort all children by newest-first
+  Start deactivating newest admins from newest children
+  Until total pool usage ≤ 20,000
+  Tag all deactivated: "trial:{subscriptionId}"
+```
+
+### Edge Case T4: Retailer Gives Trial of Their Custom Plan
+
+```
+TechDistributor (Enterprise Reseller) creates a retail plan "TD-Trial":
+  TrialDays: 14
+  Features: ERP + Chat
+
+TechDistributor creates child tenant "NewClient" on TD-Trial as trial:
+  → TenantSubscription {
+      Type: "Trial",
+      CreatedByTenantId: TechDistributor.Id,  ← retailer-initiated trial
+      EditionId: "TD-Trial",
+      TrialEndsAt: now + 14 days,
+      FallbackBehavior: "Suspend"  ← TD chose to suspend, not delete
+    }
+
+After 14 days:
+  NewClient is suspended (can only log in)
+  TechDistributor sees: "NewClient trial expired. Convert or remove?"
+  TechDistributor can: assign permanent plan, extend trial, or delete tenant
+```
+
+### Edge Case T5: Prevent Trial Abuse
+
+```
+Tenant "Freeloader" trials Pro, creates 1000 invoices.
+Trial expires, falls to Free (0 invoice access).
+Waits 90 days (cooldown).
+Trials Pro AGAIN, creates 1000 more invoices.
+Repeat forever.
+
+Prevention mechanisms:
+1. TrialMaxPerTenant = 1 → can only trial ONCE (ever)
+2. TrialCooldownDays = 365 → 1 year between trials
+3. TrialRequiresPaymentMethod = true → serious users only
+4. TrialDataCarry = false (configurable per edition):
+   If false, trial-created data is PURGED (not just soft-deleted) 
+   after retention period, even if they trial again later.
+   New trial = clean slate.
+5. Backend flag: Tenant.HasTrialedEditions = ["Pro", "Premium"]
+   → If "Pro" is in the list AND TrialMaxPerTenant reached → BLOCKED
+```
+
+### Edge Case T6: Notification Timeline
+
+```
+Day 0:  Trial starts
+Day 1:  Welcome email with "Getting Started" guide
+Day 7:  (midpoint) "How's your trial going?" email with feature highlights
+Day 11: "3 days remaining" banner + email (matches Stripe's trial_will_end webhook)
+Day 13: "Last day!" urgent notification
+Day 14: Trial expires
+        "Your trial has expired. Subscribe to keep using {features}" 
+Day 14-17: Grace period (3 days)
+        "Grace period: {X} days remaining to subscribe"
+Day 17: Grace expires → fallback executed
+        "Your account has been downgraded to {FallbackPlan}"
+Day 47: (30 days post-expiry)
+        "We miss you! Here's a 20% discount on {TrialedPlan}" (optional re-engagement)
+```
+
+---
+
+## Updated Chapter 15: Summary — What This System Gives NEXORA
+
+1. **One Click Onboarding**: Select an Edition → tenant is fully configured
+2. **Instant Mass Updates**: Change an Edition → all tenants updated instantly
+3. **Revenue Tiers**: Different prices with feature gates built into APIs
+4. **White-Label Reseller Platform**: Tenants create branded plans for customers
+5. **Zero-Code Module Gating**: CLI auto-tags features → instant Edition control
+6. **Pooled Resource Management**: Total pools across entire tenant trees
+7. **Flexible Override System**: Per-tenant custom deals
+8. **Cascade Safety**: Downgrade → BFS cascade cleans up using existing handlers
+9. **Unlimited Depth Retail**: Resellers of resellers, each constrained by parent
+10. **Free Trials for Any Plan**: Configurable trial periods with auto-fallback
+11. **Upgrade Trials**: "Try Premium" while keeping Pro base, with seamless revert
+12. **Module-Level Trials**: Trial individual modules without full plan upgrade
+13. **Concurrent Trial Stacking**: Multiple trials merge with "take the best" logic
+14. **Smart Resource Reconciliation**: GracefulFreeze/SoftDeactivate/SoftDelete on trial end
+15. **Auto-Restore on Subscribe**: Resources tagged during reconciliation are auto-restored
+16. **Trial Abuse Prevention**: Cooldowns, max attempts, payment method requirements
+17. **Better Than Everyone**: No other platform (Salesforce, ABP, Azure) offers stacked trials with automatic resource reconciliation and auto-restore
