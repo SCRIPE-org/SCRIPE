@@ -121,7 +121,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     }
     // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
     if (!withNoEntity && entityNaming) {
-        const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+        const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
         await createProjectFile(controllersDir, `${entityNaming.namePlural}Controller.cs`, "backend/module/EntityController.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
     // ─── 5. Auto-wiring ─────────────────────────────────────────

@@ -625,7 +625,7 @@ The CLI uses **66 Handlebars templates** to generate code:
 | `UpdateEntityRequest.cs.hbs` | Update request DTO |
 | `EntityMappingProfile.cs.hbs` | AutoMapper profile |
 | `EntityRepository.cs.hbs` | Repository implementation |
-| `EntityController.cs.hbs` | REST API controller (with `[EnableRateLimiting("per-user")]`) |
+| `EntityController.cs.hbs` | REST API controller in `Controllers/{Module}/` (with `[EnableRateLimiting("per-user")]`) |
 | `DbContext.cs.hbs` | Module DbContext |
 | `DbContextFactory.cs.hbs` | Design-time factory for EF Core migrations |
 | `Domain.csproj.hbs` | Domain project file |
@@ -660,7 +660,7 @@ The CLI uses **66 Handlebars templates** to generate code:
 | `FeatureMappingProfile.cs.hbs` | AutoMapper profile |
 | `FeatureRepository.cs.hbs` | Repository implementation |
 | `FeatureEntityConfig.cs.hbs` | EF entity configuration |
-| `FeatureController.cs.hbs` | REST controller (with `[EnableRateLimiting("per-user")]`) |
+| `FeatureController.cs.hbs` | REST controller in `Controllers/{Module}/` (with `[EnableRateLimiting("per-user")]`) |
 
 </details>
 

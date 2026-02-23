@@ -81,7 +81,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     // Repository Implementation
     await createFeatureFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/feature/FeatureRepository.cs.hbs", context, templatesDir, result, dryRun);
     // ─── Controller ─────────────────────────────────────────────
-    const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+    const controllersDir = join(config.paths.backend.hostDir, "Controllers", moduleNaming.name);
     await createFeatureFile(controllersDir, `${entityNaming.namePlural}Controller.cs`, "backend/feature/FeatureController.cs.hbs", context, templatesDir, result, dryRun);
     // ─── Auto-Wiring ────────────────────────────────────────────
     if (!dryRun) {

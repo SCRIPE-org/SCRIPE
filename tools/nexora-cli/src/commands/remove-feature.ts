@@ -88,7 +88,7 @@ export async function removeFeatureCommand(
       const domainDir = join(backendModuleDir, `${module.name}.Domain`);
       const appDir = join(backendModuleDir, `${module.name}.Application`);
       const infraDir = join(backendModuleDir, `${module.name}.Infrastructure`);
-      const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+      const controllersDir = join(config.paths.backend.hostDir, "Controllers", module.name);
 
       // ─── Gather files to delete ──────────────────────────────
       const filesToDelete: string[] = [];

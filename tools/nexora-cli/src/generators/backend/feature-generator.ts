@@ -157,7 +157,7 @@ export async function generateBackendFeature(
       );
 
       // ─── Controller ─────────────────────────────────────────────
-      const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+      const controllersDir = join(config.paths.backend.hostDir, "Controllers", moduleNaming.name);
       await createFeatureFile(
             controllersDir,
             `${entityNaming.namePlural}Controller.cs`,

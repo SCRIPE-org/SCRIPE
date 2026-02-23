@@ -219,7 +219,7 @@ export async function generateBackendModule(
 
       // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
       if (!withNoEntity && entityNaming) {
-            const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+            const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
             await createProjectFile(
                   controllersDir,
                   `${entityNaming.namePlural}Controller.cs`,

@@ -90,7 +90,7 @@ export async function removeModuleCommand(
             if (existsSync(moduleDir)) removals.push(moduleDir);
 
             // 2. Controller files (check for any entity-named controllers in Host)
-            const controllersDir = join(config.paths.backend.hostDir, "Controllers");
+            const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
             if (existsSync(controllersDir)) {
                   const controllers = readdirSync(controllersDir);
                   for (const file of controllers) {
