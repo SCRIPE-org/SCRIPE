@@ -269,7 +269,7 @@ TechDistributor (Level 0 — the root of this Edition)
 └── Customer C (Level 1) ✅
 ```
 
-**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#21-297) runs, it calculates:
+**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#35-61) runs, it calculates:
 ```
 newTenantLevel = parent.HierarchyLevel + 1
 editionOwnerLevel = getEditionOwnerLevel(parent)
@@ -625,38 +625,262 @@ MaxDirectChildTenants: 0 → ❌ BLOCKED!
 
 ## Chapter 9: Edge Cases and Security Scenarios
 
-### Edge Case 1: Downgrade an Edition
+### Edge Case 1: Downgrade an Edition (With Quota Overflow)
 
 TechDistributor is on "Enterprise Reseller". NEXORA admin changes them to "Basic".
 
 ```
-Basic has: Chat.Enabled = false, MaxAdminsPerTenant = 50
+BEFORE (Enterprise Reseller):
+  MaxAdminsPerTenant = 200, TotalAdminPool = 20000
+  MaxDirectChildTenants = -1 (unlimited)
+  TotalTenantPool = 1000
+  Chat.Enabled = true, HR.Enabled = true
+  CanRetail = true
 
-Problem: TechDistributor currently has 150 admins and uses Chat.
+AFTER (Basic):
+  MaxAdminsPerTenant = 50, TotalAdminPool = NONE (no pooling on Basic)
+  MaxDirectChildTenants = 5
+  TotalTenantPool = 10
+  Chat.Enabled = false, HR.Enabled = false
+  CanRetail = false
 
-Resolution Options (configurable policy):
-A) SOFT BLOCK: Mark downgrade as "pending". Don't apply until 
-   tenant reduces admins to ≤ 50 and stops using Chat.
-B) HARD BLOCK: Reject the downgrade entirely until tenant complies.
-C) GRACE PERIOD: Apply downgrade. Set a 30-day grace window.
-   After 30 days, auto-deactivate excess admins and disable Chat API.
-D) IMMEDIATE: Apply immediately. Excess admins become "inactive". 
-   Chat endpoints return 403 instantly.
+CURRENT REALITY:
+  TechDistributor has: 150 admins, 200 child tenants, uses Chat + HR
+  Children have: 8,000 admins total across all children
 ```
 
-### Edge Case 2: Parent Downgrades While Children Have Higher Features
+#### Step-by-Step: What Happens on Downgrade
 
 ```
-TechDistributor (Enterprise) → downgraded to Basic (Chat = false)
-But Customer A (TD-Premium) has Chat = true
+PHASE 1: PRE-DOWNGRADE VALIDATION
+  System calculates the full impact BEFORE applying anything:
+  
+  ✗ MaxAdminsPerTenant: 150 > 50   → 100 excess admins on THIS tenant
+  ✗ MaxDirectChildTenants: 200 > 5 → 195 excess child tenants
+  ✗ TotalTenantPool: 200 > 10      → 190 excess total tenants
+  ✗ Chat.Enabled: true→false       → Chat data exists
+  ✗ HR.Enabled: true→false         → HR data exists
+  ✗ CanRetail: true→false          → Has retail editions + retail tenants
+  
+  System generates a "Downgrade Impact Report" shown to the admin:
+  ┌─────────────────────────────────────────────────────────┐
+  │  ⚠️ DOWNGRADE IMPACT REPORT                            │
+  │                                                          │
+  │  This downgrade will affect:                             │
+  │  • 100 admin accounts will be deactivated (excess)      │
+  │  • 195 child tenants will be suspended/soft-deleted      │
+  │  • Chat module access will be removed                    │
+  │  • HR module access will be removed                      │
+  │  • 3 retail editions will be retired                     │
+  │  • 8,000+ admin accounts across children affected        │
+  │                                                          │
+  │  Policy: [GRACE_PERIOD: 30 days] / [IMMEDIATE] / [BLOCK]│
+  │                                                          │
+  │  [Cancel]  [Apply with 30-day Grace]  [Apply Immediately]│
+  └─────────────────────────────────────────────────────────┘
+```
 
-This triggers a CASCADE DOWNGRADE:
-1. TechDistributor's features are updated
-2. All retail editions (TD-Starter, TD-Business, TD-Premium) are re-validated
-3. Any feature that exceeds the new parent limit is capped
-4. All child tenants on affected editions are notified
-5. BFS cascade: permissions removed from affected tenants and their roles
-   (same pattern as UpdateTenantPermissionsCommandHandler already does!)
+```
+PHASE 2: APPLY THE DOWNGRADE (using chosen policy)
+
+(2a) If GRACE PERIOD (30 days):
+  → Edition changes immediately in DB
+  → TenantSubscription gets: GracePeriodEndsAt = now + 30 days
+  → During grace: all features STILL WORK (old limits honored)
+  → Frontend shows banner: "Your plan was downgraded. You have 30 days
+    to reduce usage or upgrade. After that, excess resources will be
+    automatically deactivated."
+  → Daily email countdown: "25 days remaining..."
+  → After 30 days: execution runs (same as IMMEDIATE below)
+
+(2b) If IMMEDIATE:
+  → Proceed to Phase 3
+  
+(2c) If BLOCK:
+  → Reject the downgrade entirely
+  → Admin must manually reduce resources first, then retry
+```
+
+```
+PHASE 3: EXECUTE DOWNGRADE RECONCILIATION
+  (Runs immediately or after grace period)
+
+STEP 3.1: Handle THIS Tenant's Quota Overflow
+  
+  Admins: 150 existing, limit now 50
+    → Sort by CreatedAt DESC (newest first)
+    → Apply OverflowPolicy (configured on the target Edition):
+      • GracefulFreeze → 100 newest admins become read-only
+      • SoftDeactivate → 100 newest admins IsActive = false
+      • Ignore → allow 150 to stay, but block new creates
+    → EXCEPTION: Protected admins (IsProtected = true) are NEVER deactivated
+    → EXCEPTION: The last SuperAdmin can NEVER be deactivated
+
+STEP 3.2: Handle Excess Child Tenants (THE BIG ONE)
+
+  200 children exist, MaxDirectChildTenants = 5
+  TotalTenantPool = 10
+
+  Which 195 tenants get affected?
+  
+  SELECTION ORDER (configurable):
+  A) "Newest First" (default) — sort by Tenant.CreatedAt DESC
+  B) "Smallest First" — sort by child count ASC, then admin count ASC
+  C) "Inactive First" — sort by last activity date ASC
+  D) "Manual" — mark downgrade as pending, admin picks which to keep
+
+  For the 195 excess tenants:
+    → Apply TenantOverflowPolicy:
+      • "Suspend" (recommended) → Tenant.IsSuspended = true
+        - Admins can still LOG IN but see "Your tenant is suspended" 
+        - All API calls return 403 except /me and /logout
+        - Data is preserved, nothing deleted
+        - Parent admin can choose to reactivate (if within limits)
+          or delete
+      
+      • "SoftDelete" → Tenant is soft-deleted (cascade)
+        - All admins, roles, permissions → soft-deleted
+        - Tagged: "DowngradeOverflow:{editionChangeId}"
+        - Recoverable within retention window
+        - Auto-restored if parent upgrades back
+      
+      • "Block" → Tenant.IsActive = false
+        - Complete lockout, no login possible
+        - Data preserved
+
+STEP 3.3: Handle Excess Tenants' OWN Resources BEFORE Suspending Them
+
+  CRITICAL: Before suspending/deleting the 195 excess child tenants,
+  we must also reconcile THEIR children (if they have any).
+  
+  This is a BFS (breadth-first) operation:
+  
+  Level 0: TechDistributor (downgraded)
+    → 200 children, keep 5, excess 195
+    
+  For the 5 KEPT tenants:
+    → Re-validate their editions against new parent limits
+    → If their retail edition has features > parent's new plan → CAP them
+    → Their OWN admins checked against new MaxAdminsPerTenant
+    → If any of THEIR children now violate limits → continue BFS cascade
+    
+  For the 195 EXCESS tenants:
+    → Suspend/SoftDelete (per policy)
+    → Their children are automatically included in the action
+    → A suspended parent = all children are implicitly suspended
+    → No need to individually process suspended tenant's children
+
+STEP 3.4: Handle Feature Rollback (Chat, HR disabled)
+
+  Chat.Enabled: true → false
+    → Apply Chat rollback policy: "Preserve"
+    → Chat data stays in DB for all tenants in tree
+    → Chat API returns 403
+    → Frontend hides Chat menu
+    → No deletion needed
+    
+  HR.Enabled: true → false
+    → Same as Chat: "Preserve" policy
+    
+  Permissions cascade:
+    → Remove all chat.* and hr.* permissions from TenantPermissions
+    → BFS cascade: remove from ALL child tenants' TenantPermissions
+    → BFS cascade: remove from ALL roles in ALL affected tenants
+    → (This uses the EXISTING UpdateTenantPermissionsCommandHandler!)
+
+STEP 3.5: Handle Retail Edition Retirement
+
+  CanRetail: true → false
+    → TechDistributor's retail editions (TD-Starter, TD-Business, TD-Premium):
+      - Mark all as "Retired" (IsRetired = true, RetiredAt = now)
+      - No new tenants can be assigned to them
+      - EXISTING tenants on these plans are NOT immediately affected
+        (they keep their current features until manually migrated)
+      - But since the parent itself is downgraded, the Iron Law
+        Child ≤ Parent forces re-validation of all retail edition 
+        features anyway (Step 3.3)
+```
+
+### Edge Case 2: Parent Downgrades While Children Have Higher Features (Full Flow)
+
+```
+SCENARIO: TechDistributor (Enterprise) → downgraded to Pro
+  Pro has: MaxAdminsPerTenant=25, Chat=true, HR=false, MaxDirectChildTenants=10
+
+TechDistributor's current state:
+  Own admins: 80
+  Child tenants: 50
+  Retail editions: TD-Starter, TD-Business, TD-Premium
+  
+  TD-Premium has: MaxAdmins=200, HR=true, Chat=true
+  Customer A is on TD-Premium with 180 admins and uses HR
+
+FULL CASCADE FLOW:
+
+STEP 1: TechDistributor itself
+  Admins: 80 > 25 → 55 excess → OverflowPolicy applied
+  Children: 50 > 10 → 40 excess → TenantOverflowPolicy applied (suspend 40)
+
+STEP 2: Re-validate retail editions against new parent limits
+  TD-Premium:
+    MaxAdmins=200 vs parent's new 25 → CAPPED to 25
+    HR=true vs parent's false → CAPPED to false
+    Chat=true vs parent's true → OK
+  
+  TD-Business:
+    MaxAdmins=50 vs parent's 25 → CAPPED to 25
+    → Everything else OK
+    
+  TD-Starter:
+    MaxAdmins=10 vs parent's 25 → OK (already lower)
+    → No changes needed
+
+STEP 3: For the 10 KEPT child tenants, apply the capped retail editions
+  
+  Customer A (was on TD-Premium, now TD-Premium is capped):
+    Old effective: MaxAdmins=200, HR=true
+    New effective: MaxAdmins=25, HR=false
+    
+    Customer A has 180 admins:
+      → 180 > 25 → 155 excess → OverflowPolicy applied to Customer A
+    
+    Customer A used HR:
+      → HR rollback policy: "Preserve" (data stays, API blocked)
+    
+    Customer A's permissions:
+      → Remove all hr.* permissions from Customer A's TenantPermissions
+      → Remove from ALL roles in Customer A's tenant
+      → If Customer A has child tenants → BFS continues to them too
+
+STEP 4: For the 40 SUSPENDED child tenants
+  → Entire tenant tree suspended implicitly
+  → No individual resource reconciliation needed (they're suspended)
+  → If parent upgrades back → tenants un-suspended automatically
+  → THEIR resources are preserved as-is (frozen in time)
+
+STEP 5: Audit & Notifications
+  → Audit log: full downgrade report with every change
+  → Email to TechDistributor admin: impact summary
+  → Email to each affected child tenant admin: "Your provider has
+    changed plans. Your limits have been updated. Contact your 
+    provider for more information."
+  → In-app notification for all affected admin accounts
+```
+
+```
+THE TIMING QUESTION: What order do we process?
+
+1. FIRST: Apply new Edition to the parent tenant
+2. SECOND: Reconcile parent's OWN quota overflows (admins, etc.)
+3. THIRD: Select which child tenants to keep vs suspend
+4. FOURTH: For KEPT children, re-validate their retail editions
+5. FIFTH: For KEPT children, reconcile THEIR quota overflows
+6. SIXTH: BFS continue to grandchildren, great-grandchildren...
+7. LAST: Retire retail editions, cascade permissions, send notifications
+
+This is always TOP-DOWN, never bottom-up.
+Parent is resolved first, then children, then grandchildren.
+Each level only processes AFTER its parent level is stable.
 ```
 
 ### Edge Case 3: Pool Exhaustion Mid-Operation
