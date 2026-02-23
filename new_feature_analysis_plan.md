@@ -1021,6 +1021,27 @@ And optionally generate a quota feature:
 Feature("ERP.MaxInvoicesPerMonth", numeric, default: -1)
 ```
 
+### Note on "Systems" vs "Modules" (Why `new-system` is not needed)
+
+You might wonder: *Should the CLI have a `nexora new-system` command to create things like an "ERP" which contains multiple modules (HR, Accounting, Inventory)?*
+
+**No. The code should remain flat.**
+
+In Clean Architecture and Domain-Driven Design, "HR" and "Inventory" are independent bounded contexts (Modules). "ERP" is just a **Marketing / Logical Grouping**. 
+
+If you tightly couple HR and Inventory into a physical `src/Systems/ERP/` folder, you ruin your ability to sell HR as a standalone product later.
+
+**The Solution:**
+1. **Physical Architecture (The Code):** Keep it flat. Generate `HR`, `Inventory`, and `Accounting` as completely independent modules using `nexora new-module`.
+2. **Logical Architecture (The Business):** Use the **Edition System** to group them.
+   - Want to sell standalone HR? Create Edition "HR Pro" (`HR.Enabled=true`, `Inventory.Enabled=false`).
+   - Want to sell full ERP? Create Edition "ERP Enterprise" (`HR.Enabled=true`, `Inventory.Enabled=true`, `Accounting.Enabled=true`).
+3. **Frontend Routing:** Give the illusion of a unified system in Next.js by using folders: `app/(modules)/erp/hr/page.tsx` and `app/(modules)/erp/inventory/page.tsx`.
+
+The Edition System is your dynamic "System Builder". The CLI only needs to build independent Modules.
+Feature("ERP.MaxInvoicesPerMonth", numeric, default: -1)
+```
+
 ---
 
 ## Chapter 11: What Makes This Better Than Salesforce, ABP, and Azure
