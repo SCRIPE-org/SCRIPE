@@ -1,575 +1,588 @@
-# ⚔️ NEXORA vs ABP.io — Deep Technical Gap Analysis (Feb 2026)
+# ⚔️ NEXORA vs ABP.io — Honest Technical Comparison (Feb 2026)
 
-> **Brutally honest, evidence-based, from a full deep-read of both codebases.**
-> No marketing, no sugar coating. Only what matters for engineering.
+> **Ground rules**: No marketing language. No compliments. Only verifiable facts from documentation and source code.
+> Both platforms compared at their current state: NEXORA (Feb 2026) vs ABP.io v10.0 (Nov 2025).
 
 ---
 
 ## Executive Summary
 
-After deep-reading every directory, every DI file, every workflow, every doc, every tutorial, every command pattern, and ABP's full CLI + module system, here's the truth:
+| Category | NEXORA | ABP.io Pro |
+|----------|--------|------------|
+| Architecture Quality | ✅ Superior | Good |
+| Security Depth | ✅ Superior | Acceptable |
+| Developer Velocity (CLI Tooling) | Comparable | ✅ Slightly Better |
+| Multi-Tenancy | ✅ Superior | Good |
+| Distributed Systems | Comparable | ✅ Slightly Better |
+| Frontend Architecture | ✅ Superior | Dated |
+| Pre-Built Module Quantity | Fewer | ✅ More |
+| Documentation | Comparable | Comparable |
+| Observability | ✅ Superior | Basic |
+| Database Flexibility | ✅ Superior | Good |
 
-| Metric | NEXORA | ABP Pro |
-|--------|--------|---------|
-| **Enterprise Infra (Security/Audit/RBAC)** | 🟢 Superior | Acceptable |
-| **Developer Productivity Tooling** | 🔴 **Painful gap** | 🟢 Excellent |
-| **Mono→Micro Readiness** | 🔴 **Not ready** | 🟢 Ready |
-| **Documentation Quality** | 🟡 Good structure, gaps in depth | 🟢 Comprehensive |
-| **Frontend Architecture** | 🟢 Superior | Decent |
-| **Boilerplate Per Feature** | 🔴 **18+ files manual** | 🟢 1-2 CLI commands |
-
-**The #1 gap is NOT a missing feature. It's developer velocity.** You've built incredible infrastructure but no tooling to leverage it fast.
-
----
-
-## Part 1: Developer Velocity — The Real Gap
-
-### What ABP gives you with ONE command
-
-```bash
-abp new-module Acme.Invoicing -t module:ddd
-```
-
-**ABP generates ALL of this instantly:**
-
-```
-Acme.Invoicing/
-├── Acme.Invoicing.Domain/
-│   ├── Entities/
-│   ├── Repositories/ (interfaces)
-│   └── InvoicingDomainModule.cs
-├── Acme.Invoicing.Application/
-│   ├── Services/
-│   ├── DTOs/
-│   └── InvoicingApplicationModule.cs
-├── Acme.Invoicing.Application.Contracts/
-│   ├── DTOs/
-│   ├── Permissions/
-│   └── InvoicingPermissions.cs
-├── Acme.Invoicing.EntityFrameworkCore/
-│   ├── InvoicingDbContext.cs
-│   └── Repositories/
-├── Acme.Invoicing.HttpApi/
-│   └── Controllers/
-└── Acme.Invoicing.Web/
-    └── Pages/
-```
-
-Then for frontend service proxies:
-```bash
-abp generate-proxy -t ng  # Auto-generates Angular models, services, DTOs from running API
-abp generate-proxy -t js  # Same for vanilla JS
-```
-
-### What NEXORA requires for the SAME thing
-
-I counted every file you need to create. This is the evidence:
-
-#### Backend: Add ONE entity with ONE CRUD operation
-
-| Step | Files | Source |
-|------|-------|--------|
-| 1. Entity | 1 file (`Invoice.cs`) | [docs/tutorials/02-add-entity.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/02-add-entity.md) |
-| 2. Repository Interface | 1 file (`IInvoiceRepository.cs`) | Domain layer |
-| 3. Repository Implementation | 1 file (`InvoiceRepository.cs`) | Infrastructure |
-| 4. DbContext registration | Edit 1 file | Infrastructure |
-| 5. Migration | Run command | Terminal |
-| 6. Create Command | 1 file (`CreateInvoiceCommand.cs`) | [docs/tutorials/03-add-command.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/03-add-command.md) |
-| 7. Command Handler | 1 file (`CreateInvoiceCommandHandler.cs`) | — |
-| 8. Command Validator | 1 file (`CreateInvoiceCommandValidator.cs`) | — |
-| 9. Query | 1 file per query | [docs/tutorials/04-add-query.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/04-add-query.md) |
-| 10. Query Handler | 1 file per query | — |
-| 11. DTOs | 1-3 files | Application layer |
-| 12. AutoMapper Profile | 1 file + N resolvers | DI registration |
-| 13. Controller | 1 file | [docs/tutorials/06-add-api-endpoint.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/06-add-api-endpoint.md) |
-| 14. Permissions seed | Edit 1 file | [docs/tutorials/05-add-permission.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/05-add-permission.md) |
-| 15. DI Registration | Edit 1 file | [DependencyInjection.cs](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/src/Core/Core.Infrastructure/DependencyInjection.cs) |
-| 16. Localization | Edit 2 files (.resx) | — |
-
-**Total for ONE CRUD entity backend: ~15–18 files created/edited**
-
-#### Frontend: Connect to ONE entity
-
-| Step | Files | Source |
-|------|-------|--------|
-| 1. Entity (Zod) | 1 file | [new-module.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/tutorials/01-add-new-module.md) Step 2 |
-| 2. Repository Interface | 1 file | Step 3 |
-| 3. DTO Model | 1 file | Step 4 |
-| 4. Mapper | 1 file | Step 4 |
-| 5. Repository Implementation | 1 file | Step 5 |
-| 6. DI Container | Edit 1 file | Step 6 |
-| 7. ViewModel Hook | 1 file | Step 7 |
-| 8. View | 1 file | Step 8 |
-| 9. Route Page | 1 file | Step 9 |
-| 10. Navigation | Edit 1 file | Step 10 |
-
-**Total for ONE CRUD entity frontend: ~9-10 files created/edited**
-
-#### Grand Total: **~25-28 files per entity across the full stack**
-
-> [!CAUTION]
-> **This is NEXORA's biggest problem.** ABP does this with `abp new-module` + `abp generate-proxy`. Your architecture is *better* but your workflow is *3-5× slower* for routine work.
+**Net assessment**: NEXORA wins on architecture depth, security, multi-tenancy, frontend, and observability. ABP wins on pre-built module quantity and has a slight edge in tooling maturity and distributed systems ecosystem breadth. Neither platform dominates all categories.
 
 ---
 
-## Part 2: Mono → Micro Readiness
+## Part 1: Architecture
 
-### What you need (and what's missing)
+### NEXORA
 
-```mermaid
-graph TD
-    subgraph "Currently Have ✅"
-        A[Modular Monolith]
-        B[Module Isolation]
-        C[DI Per Module]
-        D[MediatR Commands/Queries]
-        E[Repository Pattern]
-    end
+- .NET 10, Modular Monolith with single-binary Mono↔Gateway↔Micro toggle via `MODULE_NAME` env var
+- Clean Architecture: Domain → Application → Infrastructure → Presentation
+- CQRS with MediatR + 3 pipeline behaviors (Validation, Logging, Caching)
+- Result<T> pattern — no exceptions for expected failures
+- 288-line Program.cs with 16 ordered service registrations (order is architecturally critical)
+- Module isolation enforced at compile time via ModuleControllerFeatureProvider
+- Module Registry for runtime introspection
 
-    subgraph "MISSING ❌"
-        F[Distributed Event Bus]
-        G[Outbox Pattern]
-        H[Distributed Locking]
-        I[Service Discovery]
-        J[API Gateway Config]
-        K[Independent DB per Module]
-        L[Health Check Aggregation]
-    end
+### ABP.io
 
-    A -->|"Need to add"| F
-    A -->|"Need to add"| G
-    D -->|"Currently in-process only"| F
-```
+- .NET 10 (v10.0), Modular Monolith architecture
+- DDD-based layers: Domain → Application → Application.Contracts → Infrastructure → HttpApi → Web
+- Uses AutoMapper, FluentValidation, standard CQRS is planned but not built-in (uses Application Services pattern)
+- Module system via NuGet packages with dependency resolution
+- Multiple solution templates: app, module, microservice
+- No single-binary deployment toggle — microservice mode requires separate solution template
 
-### Detailed Gap Assessment
+### Honest Assessment
 
-| Component | Current State | What's Needed | Effort |
-|-----------|---------------|---------------|--------|
-| **Event Bus** | MediatR `INotification` — in-process only. Domain events work but NEVER leave the process boundary | `IDistributedEventBus` interface + RabbitMQ/Kafka adapter | 3-4 days |
-| **Outbox Pattern** | None. If your app crashes after DB write but before event publish, the event is lost forever | `OutboxMessage` entity + background worker that polls and publishes | 2-3 days |
-| **Distributed Locking** | None. Two instances can process the same job simultaneously | `IDistributedLock` + Redis implementation | 1 day |
-| **Module DB Separation** | Single `BaseDbContext` shared by all modules. Identity module uses the same DB | Each module needs its own `DbContext` registration ability | 2-3 days refactor |
-| **API Gateway** | None. Single host serves everything | YARP or Ocelot config for routing to module services | 1-2 days |
-| **Service Discovery** | None. All modules are in-process | Consul/Eureka or Kubernetes service discovery | 2 days |
-| **Independent Deployment** | Impossible. Everything compiles into one [API.csproj](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/src/Host/API/API.csproj) | Each module needs its own host project capability | 3-5 days |
-| **Saga/Orchestration** | None. Cross-module operations are direct method calls | Saga pattern for distributed transactions | 1-2 weeks |
+| Aspect | NEXORA | ABP.io | Notes |
+|--------|--------|--------|-------|
+| Clean Architecture enforcement | ✅ Stricter | Good | NEXORA physically prevents cross-module imports |
+| CQRS implementation | ✅ Built-in | Planned | ABP uses Application Services, CQRS is on roadmap |
+| Result pattern | ✅ Native | None | ABP uses exceptions for business errors |
+| Mono→Micro switch | ✅ Same binary | Different templates | NEXORA: flip env var. ABP: different solution structures |
+| Module isolation | ✅ Compile-time | Runtime | NEXORA: BelongsToModule attribute. ABP: package references |
+| API Versioning | ✅ Built-in | ✅ Built-in | Both support Asp.Versioning |
 
-### The Critical Path to Microservices
-
-```mermaid
-graph LR
-    A[Phase 1<br/>Add Interfaces<br/>3 days] --> B[Phase 2<br/>Outbox + Event Bus<br/>5 days]
-    B --> C[Phase 3<br/>DB Separation<br/>3 days]
-    C --> D[Phase 4<br/>Independent Hosts<br/>5 days]
-    D --> E[Phase 5<br/>API Gateway<br/>2 days]
-
-    style A fill:#ff6b6b
-    style B fill:#ff6b6b
-    style C fill:#ffd93d
-    style D fill:#ffd93d
-    style E fill:#6bcb77
-```
-
-**Minimum investment: ~2-3 weeks** for a credible mono→micro switch capability.
-
-> [!IMPORTANT]
-> The good news: your CQRS pattern (Command/Query + Handler + MediatR) is the *ideal* foundation for microservices. Each command group maps directly to a service boundary. The refactoring is mechanical, not architectural.
+**Winner: NEXORA** — Stricter architecture enforcement, native CQRS, same-binary deployment toggle.
 
 ---
 
-## Part 3: Documentation Assessment
+## Part 2: Security
 
-### Backend Documentation (`docs/`)
+### NEXORA — 8-Layer Security Pipeline
 
-| Document | Lines | Quality | Rating |
-|----------|-------|---------|--------|
-| [getting-started.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/getting-started.md) | 90 | Clear, functional, covers essentials | ⭐⭐⭐⭐ |
-| [architecture.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/architecture.md) | 205 | Solid overview, good diagrams | ⭐⭐⭐⭐ |
-| [TECHNICAL_REFERENCE.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/TECHNICAL_REFERENCE.md) | 239 | Excellent deep dive, security+RBAC+audit | ⭐⭐⭐⭐⭐ |
-| [authorization.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/authorization.md) | ~180 | Comprehensive RBAC docs | ⭐⭐⭐⭐ |
-| [database-configuration.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/database-configuration.md) | ~80 | Adequate | ⭐⭐⭐ |
-| [deep-analysis.md](file:///E:/Templates/Template-Integrated-App/ASP.Net-Login-Project-CQRS/docs/deep-analysis.md) | ~250 | Internal patterns, good | ⭐⭐⭐⭐ |
-| 14 feature docs | Varies | Cover all implemented features | ⭐⭐⭐⭐ |
-| 6 tutorials | Varies | Step-by-step with code samples | ⭐⭐⭐⭐ |
+| Layer | Implementation |
+|-------|---------------|
+| 1. TLS/HTTPS | HSTS in production, HTTPS redirection |
+| 2. Rate Limiting | 5 policies (Global 1000/min, PerIp 60/min, Login 10/5min, PerUser 100/min, ExportHeavy 5/min) |
+| 3. JWT Authentication | 15-min access token + 7-day httpOnly refresh cookie (SameSite=Strict, Path=/api/auth) |
+| 4. 2FA | TOTP (Google Authenticator), backup codes, anti-replay (LastTwoFactorCodeUsed) |
+| 5. CSRF | Double-submit cookie (32-byte RandomNumberGenerator, constant-time compare) |
+| 6. Anti-Replay | X-Timestamp (±5min drift) + X-Nonce (cached dedup) |
+| 7. Field-Level Projection | FieldProjectionMiddleware — removes restricted JSON fields per role |
+| 8. Audit Trail | 4-source pipeline, 35+ event types, real-time SignalR broadcast |
 
-**Backend docs are actually GOOD.** 8 root docs + 14 feature pages + 6 tutorials = comprehensive coverage.
+Additional:
+- Tenant-scoped password policies (per-tenant min length, complexity, expiry)
+- Protected admin flag (prevents deletion of tenant creator)
+- Guardian events (blocks dangerous operations like deleting last super admin)
+- Kestrel limits (30MB upload, 1000 concurrent connections, 30s header timeout)
 
-### Frontend Documentation
+### ABP.io Security
 
-| Location | Content | Quality | Rating |
-|----------|---------|---------|--------|
-| `.gemini/RULES-memories/` | 5 architecture rule files (architecture, boundaries, components, solid-patterns, state-management) | Excellent — these ARE the architecture docs | ⭐⭐⭐⭐⭐ |
-| `.agent/workflows/` | 2 workflows (new-module, data-fetching) | Good AI guides, but NOT human-readable dev guides | ⭐⭐⭐ |
-| Docs Portal (frontend) | 38 data/content files (architecture, tutorials, security, features, get-started) | Rendered in-app, 7 languages | ⭐⭐⭐⭐ |
-| README.md | Basic | Minimal | ⭐⭐ |
+| Layer | Implementation |
+|-------|---------------|
+| TLS/HTTPS | Standard ASP.NET Core |
+| Rate Limiting | .NET 7+ middleware (fixed window, sliding window, token bucket, concurrency) |
+| Authentication | OpenIddict (OAuth2/OIDC), JWT, external providers |
+| 2FA | ✅ Supported via Identity module |
+| CSRF | ASP.NET Core anti-forgery tokens (auto-added to AJAX requests) |
+| Anti-Replay | ❌ Not built-in |
+| Field-Level Security | ❌ Not built-in (permissions are action-level only, not field-level) |
+| Audit | Request logging + entity change tracking (no real-time broadcast) |
 
-### What's Missing from Documentation
+Additional:
+- HMAC-SHA512 password hashing
+- AES encryption for config data
+- Standard ASP.NET Core Identity with claims-based auth
+- Organization Units for hierarchical user management
 
-| Gap | Impact | Effort |
-|-----|--------|--------|
-| **No "Add Module" tutorial for humans** (frontend) | New devs can't onboard without AI | 1 day |
-| **No API contract docs** (like Swagger but documented) | Frontend devs guess API shapes | 2 days |
-| **No deployment guide** | How to deploy monolith? Docker? Kubernetes? | 1 day |
-| **No troubleshooting guide** | Common errors, debugging tips | 0.5 day |
-| **No changelog** | What changed between versions? | Ongoing |
-| **No contribution guide** | How should new team members contribute? | 0.5 day |
-| **Backend docs not in docs portal** | The 6 tutorials + 14 feature docs exist as markdown but aren't accessible from the in-app docs site — the docs portal content files are separate from `docs/` folder | 2-3 days |
+### Honest Assessment
 
-> [!WARNING]
-> **The docs portal (`src/modules/docs/src/data/content/`) and the backend docs (`docs/`) are SEPARATE, DISCONNECTED systems.** The docs portal has its own hardcoded content as TypeScript files. The backend `docs/` folder has comprehensive markdown tutorials. They don't reference each other. A developer has to know to look in BOTH places.
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| Rate limiting policies | 5 custom policies | .NET built-in middleware | NEXORA: more granular per-endpoint |
+| Authentication | JWT + httpOnly cookie middleware | OpenIddict (OAuth2/OIDC) | ABP: more protocol standards (OIDC). NEXORA: more secure cookie handling |
+| 2FA | ✅ TOTP + backup codes | ✅ Built-in | Comparable |
+| CSRF | ✅ Custom double-submit | ✅ ASP.NET Core anti-forgery | Both adequate |
+| Anti-Replay protection | ✅ Nonce + Timestamp | ❌ None | NEXORA unique |
+| Field-level restrictions | ✅ Per-role JSON field removal | ❌ None | NEXORA unique — major enterprise feature |
+| Scope overrides | ✅ Own/Team/Tenant/Global per permission | ❌ None | NEXORA unique |
+| Real-time audit | ✅ SignalR broadcast | ❌ Database only | NEXORA: live security dashboard |
+| Guardian events | ✅ 7 event types | ❌ None | NEXORA unique |
+| Password policies | ✅ Per-tenant configurable | Global only | NEXORA: more granular |
+| OpenID Connect / OAuth2 | Basic (JWT only) | ✅ Full OIDC via OpenIddict | ABP: better standards compliance |
 
----
-
-## Part 4: Architecture Pattern Gaps
-
-### Backend Patterns Present vs Missing
-
-| Pattern | Status | Notes |
-|---------|--------|-------|
-| CQRS | ✅ | MediatR, clean separation |
-| Repository | ✅ | IRead/IWrite/IRepository |
-| Unit of Work | ✅ | `IUnitOfWork` |
-| Result Pattern | ✅ | `Result<T>` with typed errors |
-| Pipeline Behaviors | ✅ | Logging, Validation, Audit, Transaction |
-| Domain Events (in-process) | ✅ | `AggregateRoot.RaiseDomainEvent()` |
-| Specification Pattern | ❌ | No `ISpecification<T>` for complex queries |
-| Domain Events (distributed) | ❌ | Events never leave the process |
-| Outbox Pattern | ❌ | No at-least-once delivery guarantee |
-| Saga/Process Manager | ❌ | No distributed transaction orchestration |
-| Event Sourcing | ❌ | No event store (not needed unless you want it) |
-| CQRS with Read Models | ❌ | Same DB for reads and writes |
-| API Versioning | ❌ | No `/v1/`, `/v2/` support |
-| Integration Events | ❌ | No documented cross-module event contracts |
-
-### Frontend Patterns Present vs Missing
-
-| Pattern | Status | Notes |
-|---------|--------|-------|
-| View/ViewModel (SOLID) | ✅ | Excellent, well-documented |
-| Repository Pattern | ✅ | Interface + Implementation |
-| DI Container | ✅ | Manual but functional |
-| Result Pattern | ✅ | `Result<T, E>` |
-| Generic CRUD | ✅ | `useCrudViewModel`, `GenericCrudView`, `GenericTable` |
-| Mapper Pattern | ✅ | DTO ↔ Entity |
-| Module Isolation | ✅ | Strict boundary rules |
-| Error Boundary | ❓ | Not verified |
-| Optimistic Updates | ❌ | No `onMutate` for instant UI feedback |
-| Offline Support | ❌ | No service worker or offline cache |
-| Code Splitting per Module | ❌ | Not explicitly configured |
-| E2E Testing Setup | ❌ | No Playwright/Cypress config |
-| Unit Testing Setup | ❌ | No Jest/Vitest config seen |
+**Winner: NEXORA** — More defense layers, field-level security, scope overrides, anti-replay protection, real-time audit. ABP has better OIDC standards compliance via OpenIddict.
 
 ---
 
-## Part 5: What You ACTUALLY Need to Build (Priority Ranked)
+## Part 3: Multi-Tenancy
 
-### 🔴 Tier 1: Build NOW (Biggest ROI, ~2 weeks total)
+### NEXORA
 
-#### 1. Code Generation Scripts (~3 days)
+- Row-level isolation via EF Core global query filters (WHERE TenantId = @current)
+- **Hierarchical tenants**: Tree structure via ParentTenantId, materialized HierarchyPath
+- **Per-tenant settings**: Quotas (MaxAdmins/MaxRoles/MaxSubTenants), security policies, audit config, branding
+- **Permission pools**: Child tenant can never exceed parent's permissions
+- **Auto-role creation**: New tenant gets {CODE}_SUPER_ADMIN + {CODE}_DEFAULT roles automatically
+- **Cascade delete protection**: GET /tenants/{id}/descendant-count before delete
+- **Custom branding**: Logo upload, primary color, company name per tenant
+- **18 API endpoints** for tenant management
+- Per-module database support in microservice mode
 
-This is the single highest-impact item. You need **two scripts**:
+### ABP.io
 
-**Backend: `nexora new-module <name>`**
-```
-Creates:
-  src/Modules/<Name>/
-  ├── <Name>.Domain/
-  │   ├── Entities/
-  │   ├── Interfaces/
-  │   └── <Name>.Domain.csproj
-  ├── <Name>.Application/
-  │   ├── Commands/
-  │   ├── Queries/
-  │   ├── DTOs/
-  │   ├── Mapping/
-  │   ├── DependencyInjection.cs
-  │   └── <Name>.Application.csproj
-  └── <Name>.Infrastructure/
-      ├── Persistence/
-      │   ├── <Name>DbContext.cs
-      │   └── Repositories/
-      ├── DependencyInjection.cs
-      └── <Name>.Infrastructure.csproj
-+ Adds project references to solution
-+ Adds DI registration to Host/Program.cs
-```
+- Row-level isolation via IMultiTenant interface + global query filters
+- Separate database per tenant (via AbpTenantConnectionStrings table)
+- Hybrid mode: some tenants share DB, others get dedicated DB
+- SaaS module (Pro) manages tenant connection strings via UI
+- Edition-based feature management per tenant
+- No hierarchical tenant tree
+- No per-tenant security policies
+- No per-tenant branding (via framework — themes handle appearance)
+- Basic tenant CRUD
 
-**Backend: `nexora new-feature <module> <entity>`**
-```
-Creates:
-  Commands/<Entity>/
-  ├── Create<Entity>Command.cs
-  ├── Create<Entity>CommandHandler.cs
-  ├── Create<Entity>CommandValidator.cs
-  ├── Update<Entity>Command.cs
-  ├── ...Handler.cs
-  ├── ...Validator.cs
-  ├── Delete<Entity>Command.cs
-  └── ...Handler.cs
-  Queries/<Entity>/
-  ├── Get<Entity>ByIdQuery.cs
-  ├── Get<Entity>ByIdQueryHandler.cs
-  ├── GetAll<Entity>Query.cs
-  └── GetAll<Entity>QueryHandler.cs
-  DTOs/
-  ├── <Entity>Response.cs
-  └── Create<Entity>Request.cs
-+ Controller endpoint
-+ Permission seeds
-+ Localization keys
-```
+### Honest Assessment
 
-**Frontend: `nexora new-frontend-module <name>`**
-```
-Creates:
-  src/modules/<name>/
-  ├── di.ts
-  ├── index.ts
-  └── src/
-      ├── domain/
-      │   ├── entities/<Name>.ts (Zod schema)
-      │   └── interfaces/I<Name>Repository.ts
-      ├── data/
-      │   ├── models/<Name>Dto.ts
-      │   ├── mappers/<Name>Mapper.ts
-      │   └── repositories/<Name>Repository.ts
-      └── presentation/
-          ├── viewmodels/use<Name>ViewModel.ts
-          ├── views/<Name>View.tsx
-          └── components/
-+ Route page in src/app/
-+ Navigation entry
-+ Locale keys
-```
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| Row-level isolation | ✅ | ✅ | Both use EF Core global filters |
+| Separate DB per tenant | ✅ (microservice mode) | ✅ (via SaaS module) | ABP: more mature UI for managing connection strings |
+| Hybrid isolation | ✅ | ✅ | Both support mixed modes |
+| Tenant hierarchy | ✅ Tree with depth + materialized path | ❌ Flat list only | NEXORA unique — critical for enterprise orgs |
+| Permission inheritance | ✅ Child ≤ Parent | ❌ None | NEXORA unique |
+| Per-tenant settings | ✅ 4 config groups | Edition-based features | Different approaches — NEXORA is more granular |
+| Custom branding | ✅ Logo, color, name | ❌ Not built-in | NEXORA unique |
+| Auto-role creation | ✅ | ❌ | NEXORA unique |
+| Cascade delete protection | ✅ With descendant count | ❌ | NEXORA unique |
+| Edition/Feature toggling | ❌ | ✅ | ABP unique — useful for SaaS pricing tiers |
 
-**Frontend: `nexora sync-api <swagger-url>`** (like ABP's `generate-proxy`)
-```
-Reads Swagger JSON from running backend
-Generates:
-  - DTO models matching API response shapes
-  - Mapper code
-  - Repository implementation with correct endpoints
-  - Zod schemas from OpenAPI types
-```
+**Winner: NEXORA** — Hierarchical tenants, permission inheritance, per-tenant security policies, and branding are enterprise requirements ABP doesn't address.
 
-> [!IMPORTANT]
-> These can be **PowerShell scripts** or **Node.js scripts** — they don't need to be compiled tools. A 300-line PowerShell script per tool is sufficient. The key is that `nexora new-feature Products Invoice` produces 15+ working files in 2 seconds instead of 30 minutes of manual copy-paste.
+---
 
-#### 2. `IDistributedEventBus` Interface (~2 days)
+## Part 4: Developer Velocity & CLI Tooling
 
-Don't implement RabbitMQ yet — just create the interface and an in-process default:
+### NEXORA CLI (v1.3.0)
 
-```csharp
-// Core.Application/Abstractions/IDistributedEventBus.cs
-public interface IDistributedEventBus
-{
-    Task PublishAsync<TEvent>(TEvent @event, CancellationToken ct = default)
-        where TEvent : IIntegrationEvent;
-}
+- 11 commands, 66 Handlebars templates
+- `nexora new-module <name>`: Full-stack scaffold (Backend Domain+Application+Infrastructure + Frontend Zod+Repository+ViewModel+View + App Router page)
+- `nexora new-feature <module> <entity>`: Add entity with CRUD command/query/handler/validator + controller + permissions + frontend
+- `nexora remove-module` / `nexora remove-feature`: Clean removal
+- `nexora add-bg-service` / `nexora remove-bg-service`: BackgroundService scaffold
+- `nexora db add-migration|update-database|remove-migration`: Multi-provider migration management
+- `nexora sync-api`: Frontend type sync from backend DTOs
+- Property DSL parser for entity property definitions
+- Node.js based, cross-platform
 
-// Core.Application/Events/IIntegrationEvent.cs
-public interface IIntegrationEvent
-{
-    Guid EventId { get; }
-    DateTime OccurredOn { get; }
-}
+### ABP.io Tooling (3 layers)
 
-// Core.Infrastructure/Services/InProcessEventBus.cs (default)
-public class InProcessEventBus : IDistributedEventBus
-{
-    private readonly IMediator _mediator;
-    public Task PublishAsync<TEvent>(TEvent @event, CancellationToken ct)
-        => _mediator.Publish(@event, ct); // In-process for now
-}
+**1. ABP CLI** (free, command-line):
+- `abp new`: Generate solution from template (app, module, microservice)
+- `abp add-module`: Add existing module package to solution
+- `abp generate-proxy`: Generate frontend service proxies from running API
+- `abp new-module`: Generate module structure
+- Various utility commands
 
-// Tomorrow when you need RabbitMQ:
-// new RabbitMqEventBus(connection) — just swap in DI
-```
+**2. ABP Suite** (Pro, GUI + CLI):
+- Visual CRUD page generator — define entity properties in GUI
+- `abp suite generate`: CLI-based CRUD generation from JSON entity definition
+- Generates backend (entity, service, DTOs, controller) + frontend (Angular/Blazor/Razor pages)
+- Hook points for custom code preservation during regeneration
+- Master-detail page generation
 
-#### 3. Notification Center (~1.5 weeks)
+**3. ABP Studio** (Pro, desktop application):
+- Cross-platform desktop IDE companion
+- Solution management, module orchestration
+- Kubernetes deployment automation
+- Microservice creation wizard
+- Solution architecture visualization
 
-| Component | What to Build |
+### Honest Assessment
+
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| Full module scaffold | ✅ CLI (1 command, ~16 files) | ✅ CLI + GUI | Both capable |
+| Entity CRUD scaffold | ✅ CLI (1 command) | ✅ Suite GUI + CLI | ABP Suite GUI is easier for non-CLI users |
+| Frontend proxy generation | ✅ sync-api | ✅ generate-proxy | Both generate frontend types from backend |
+| Database migrations | ✅ Multi-provider (SQL/Oracle/PG) in one command | Per-provider separate | NEXORA handles multi-DB better |
+| Module removal | ✅ Built-in | ❌ Manual | NEXORA unique |
+| Feature removal | ✅ Built-in | ❌ Manual | NEXORA unique |
+| BackgroundService scaffold | ✅ Built-in | ❌ Manual | NEXORA unique |
+| GUI code generator | ❌ CLI only | ✅ ABP Suite | ABP: visual entity designer |
+| Desktop IDE companion | ❌ None | ✅ ABP Studio | ABP: solution management + K8s deploy |
+| Code preservation on regen | Not applicable (no regen) | ✅ Hook points + Extended.cs | ABP designed for iterative regen |
+| Templates customization | ✅ 66 Handlebars files (fully override) | Limited | NEXORA: full template control |
+| Multi-provider migration | ✅ (SQL/Oracle/PG in same command) | Per-provider | NEXORA more convenient |
+
+**Winner: ABP.io (slightly)** — Three tooling layers (CLI + Suite + Studio) vs NEXORA's single CLI. ABP Suite's visual entity designer and ABP Studio's desktop IDE are significant productivity tools. However, NEXORA's module/feature removal commands and multi-provider migration support are features ABP lacks.
+
+---
+
+## Part 5: Distributed Systems Infrastructure
+
+### NEXORA
+
+| Component | Implementation |
 |-----------|---------------|
-| Backend Entity | `Notification` (Id, UserId, Title, Body, Type, IsRead, CreatedAt) |
-| Backend Hub | `NotificationHub` (SignalR real-time push) |
-| Backend Service | `INotificationService.SendAsync(userId, notification)` |
-| Backend Storage | Repository + batch mark-as-read |
-| Frontend Bell Icon | Notification bell in header with unread count badge |
-| Frontend Panel | Slide-out panel showing notification list |
-| Frontend Hook | `useNotifications()` with real-time SignalR subscription |
+| Event Bus | `IEventBus`: InProcess (MediatR) or RabbitMQ (MassTransit) — config toggle |
+| Outbox Pattern | EF Core interceptor + Hangfire OutboxProcessor, polls every 15s, dead-letter after 5 retries |
+| Inbox (Idempotency) | `InboxMessage` for consumer dedup |
+| Distributed Locking | `IDistributedLock`: InMemory (SemaphoreSlim) or Redis (LockTake/Release) |
+| Saga Orchestrator | Multi-step workflows with compensating transactions |
+| Resilience | Polly: retry + circuit breaker + timeout, configurable via appsettings.json |
+| YARP Gateway | Built-in API gateway for microservice mode |
+| Service Discovery | Configuration-based (appsettings.json) |
+| Health Checks | Module-aware, adapts to deployment mode |
+
+### ABP.io
+
+| Component | Implementation |
+|-----------|---------------|
+| Event Bus | `IDistributedEventBus`: InProcess, RabbitMQ (`Volo.Abp.EventBus.RabbitMQ`), or Kafka (`Volo.Abp.EventBus.Kafka`) |
+| Outbox Pattern | ✅ Native outbox/inbox pattern built into distributed event bus |
+| Distributed Locking | ✅ Built-in, required for multi-instance outbox |
+| Saga Orchestrator | ❌ Not built-in |
+| Resilience | ❌ No built-in Polly integration (manual setup) |
+| Gateway | Ocelot or YARP in microservice template |
+| Service Discovery | Various approaches in microservice template |
+| Health Checks | ✅ Standard ASP.NET Core |
+| Background Jobs | ✅ Hangfire or Quartz or RabbitMQ |
+
+### Honest Assessment
+
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| Event bus providers | MediatR + RabbitMQ | InProcess + RabbitMQ + Kafka | ABP: +Kafka support |
+| Outbox pattern | ✅ EF interceptor + processor | ✅ Built-in | Both have it |
+| Inbox (idempotency) | ✅ InboxMessage | ✅ Built-in | Both have it |
+| Distributed locking | ✅ InMemory + Redis | ✅ Built-in | Both have it |
+| Saga orchestrator | ✅ With compensation | ❌ None | NEXORA unique |
+| Resilience (Polly) | ✅ Configurable | ❌ Manual | NEXORA more polished |
+| Mono↔Micro toggle | ✅ Same binary, env var | Different solution templates | NEXORA: vastly simpler |
+| Kafka support | ❌ | ✅ | ABP unique |
+| Microservice template | ✅ (via MODULE_NAME) | ✅ (dedicated template) | ABP: more established micro template |
+
+**Winner: Slight edge to ABP.io** — Kafka support and more mature microservice ecosystem out of the box. But NEXORA's same-binary toggle and built-in saga orchestrator are significant. The gap is narrow.
 
 ---
 
-### 🟡 Tier 2: Build SOON (~1-2 weeks total)
+## Part 6: Pre-Built Modules
 
-#### 4. Outbox Pattern (~3 days)
+### NEXORA (Current Modules)
 
-```csharp
-// Entity
-public class OutboxMessage
-{
-    public Guid Id { get; set; }
-    public string Type { get; set; }        // Event type name
-    public string Content { get; set; }      // Serialized event
-    public DateTime OccurredOn { get; set; }
-    public DateTime? ProcessedOn { get; set; }
-    public string? Error { get; set; }
-}
+All modules are part of the monolith and fully integrated:
 
-// Interceptor: When saving entities, if they have domain events,
-// serialize events to OutboxMessages table in same transaction
+| Module | What's Included |
+|--------|----------------|
+| Identity (Admin) | 27 endpoints, bulk ops, impersonation, transfer, protection flag |
+| Identity (User) | Self-registration, OAuth (Google/FB/Apple/MS), 2FA, sessions |
+| Roles & Permissions | Scope overrides, field restrictions, cloning, 8 endpoints |
+| User Groups | Batch role/restriction assignment, additive merge, cascade ops, 12 endpoints |
+| Multi-Tenancy | Hierarchy, settings, permission pools, cascade delete, 18 endpoints |
+| Menus | Dynamic tree, permission filtering, role visibility, drag-drop reorder |
+| Dashboard | KPIs, charts, export (CSV/Excel/PDF) |
+| Audit Logging | 4-source pipeline, 35+ events, real-time SignalR, export |
+| Notifications | SignalR real-time push, preferences, quiet hours, 8 endpoints |
+| Email/Messaging | 10 bilingual Scriban templates, queue-based, retry |
+| Message Templates | Scriban-powered, preview, CRUD |
+| Webhooks | HMAC-SHA256, circuit breaker, secret rotation, delivery logs, 21 event types |
+| File Management | Chunked upload, resumable download, ETag, 4 storage providers |
+| Recycle Bin | Soft-delete management, cascade restore, purge |
+| Profile Management | Self-service, avatar upload/remove, password change |
+| Sessions | Device tracking, remote revocation |
+| Documentation Portal | ~100 pages × 7 languages, searchable |
 
-// Worker: Background job polls OutboxMessages, publishes to event bus
-```
+### ABP.io Pro (Current Modules)
 
-#### 5. API Versioning (~0.5 day)
+| Module | What's Included |
+|--------|----------------|
+| Account (Pro) | Login, registration, social logins, email activation |
+| Identity (Pro) | Users, roles, claims, permissions, Organization Units |
+| SaaS | Tenant CRUD, edition management, separate DB support |
+| Audit Logging (Pro) | Request logging, entity changes, export (Excel in v9.3) |
+| Chat | Real-time messaging between users |
+| CMS Kit (Pro) | Articles, newsletters, FAQs, comments, contact forms, tags |
+| File Management | Upload, download, folder hierarchy |
+| Forms | Dynamic form builder |
+| GDPR | Personal data management, consent |
+| Payment | Payment gateway integrations |
+| Language Management | Dynamic language pack management |
+| OpenIddict | OAuth2/OIDC server management |
+| Text Template Management | Template editing UI |
+| Twilio SMS | SMS integration |
+| Docs | Documentation module |
+| Elsa Workflows (v10.0) | Workflow engine (new) |
+| AI Management (planned) | MCP & RAG support (v10.2) |
 
-```csharp
-// In Program.cs
-builder.Services.AddApiVersioning(o =>
-{
-    o.DefaultApiVersion = new ApiVersion(1, 0);
-    o.AssumeDefaultVersionWhenUnspecified = true;
-    o.ReportApiVersions = true;
-})
-.AddApiExplorer(o =>
-{
-    o.GroupNameFormat = "'v'VVV";
-    o.SubstituteApiVersionInUrl = true;
-});
+### Honest Assessment
 
-// Controllers
-[ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/[controller]")]
-public class AdminsController : ControllerBase { }
-```
+| Category | NEXORA | ABP.io | Notes |
+|----------|--------|--------|-------|
+| Total pre-built modules | ~17 modules | ~20+ modules | ABP has more |
+| Identity / Auth depth | ✅ Deeper (2FA, sessions, impersonation, protection) | Standard | NEXORA: more enterprise controls |
+| Tenant management | ✅ Hierarchy + settings + permission pools | Flat CRUD + editions | NEXORA: significantly stronger |
+| Audit logging | ✅ 4 sources + real-time + Guardian events | 2 sources + DB only | NEXORA: significantly stronger |
+| Notifications | ✅ SignalR + preferences | Planned (on roadmap) | NEXORA: already built |
+| Webhooks | ✅ HMAC + circuit breaker + delivery logs | Planned (on roadmap) | NEXORA: already built |
+| Chat | ❌ Not built | ✅ Built-in | ABP unique |
+| CMS / Content | ❌ Not built | ✅ CMS Kit | ABP unique |
+| Forms builder | ❌ Not built | ✅ Forms module | ABP unique |
+| GDPR module | ❌ Not built | ✅ GDPR module | ABP unique |
+| Payment gateway | ❌ Not built | ✅ Payment module | ABP unique |
+| Workflow engine | ❌ Not built | ✅ Elsa Workflows (v10.0) | ABP unique |
+| Email system | ✅ Queue + templates + bilingual | Basic email sending | NEXORA: more production-ready |
+| Menu system | ✅ Dynamic tree + overrides | ❌ Static | NEXORA unique |
+| User groups | ✅ Batch role assignment | ❌ Organization Units (different concept) | Different approaches |
+| Recycle bin | ✅ Soft-delete management UI | ❌ Soft-delete only (no UI) | NEXORA unique |
 
-#### 6. Testing Infrastructure (~2 days)
-
-| What | Backend | Frontend |
-|------|---------|----------|
-| Unit tests | xUnit + Moq base classes for handlers | Vitest config |
-| Integration tests | TestServer + in-memory DB | — |
-| E2E tests | — | Playwright setup |
-| Test factories | `InvoiceTestFactory.Create()` | `mockInvoice()` factories |
-
-#### 7. Unify Documentation Systems (~2 days)
-
-Currently you have:
-- `docs/` folder (backend, 20+ markdown files) — NOT in the docs portal
-- `src/modules/docs/src/data/content/` (frontend TypeScript files) — IN the docs portal
-
-**Recommendation**: Make the docs portal read from `docs/*.md` files at build time, or consolidate all content into the portal's TypeScript content system. Having two disconnected doc systems means **neither is complete**.
-
----
-
-### 🟢 Tier 3: Build WHEN NEEDED
-
-| Feature | When to Build | Effort |
-|---------|---------------|--------|
-| Distributed Locking | When running 2+ instances | 1 day |
-| Cloud Storage (Azure/S3) | When cloud deployment | 2 days |
-| Email Templates in DB | When email flows get complex | 3 days |
-| OpenTelemetry | When production monitoring needed | 2 days |
-| Specification Pattern | When queries get complex | 1 day |
-| Optimistic Updates (Frontend) | When UX polish needed | 1 day per module |
+**Winner: ABP.io on quantity** — More pre-built modules (Chat, CMS, Forms, GDPR, Payment, Workflows). **NEXORA on depth** — Each implemented module goes deeper with more enterprise features (audit, tenancy, security, webhooks).
 
 ---
 
-## Part 6: NEXORA vs ABP — Final Score (Honest, Only What Matters)
+## Part 7: Frontend Architecture
 
-Only scoring categories that affect engineering, not commercial stuff:
+### NEXORA
+
+- **Next.js 16** (App Router) — React/TypeScript
+- SOLID View/ViewModel pattern (strict: Views = pure UI ~60 lines, ViewModels = all logic)
+- 7 documented page type scenarios (CRUD list, dashboard, detail, settings, wizard, report, read-only)
+- Generic CRUD system (GenericCrudView + DataTable + column helpers)
+- 25+ Shadcn/ui components (Radix primitives)
+- TanStack Query v5 (server state) + Zustand (3 stores) + useState (local)
+- Custom LanguageProvider with 7 languages + RTL support
+- CSS custom properties for theming (light/dark auto)
+- Connector pattern: src/app/ (Server Components) → src/modules/ (Client Components)
+- Module isolation with strict import boundaries
+
+### ABP.io
+
+- **Angular** (primary, most mature), **Blazor** (Server + WASM), **MVC/Razor Pages**
+- No React/Next.js support
+- Application Services pattern (not MVVM/ViewModel)
+- ABP Suite generates CRUD pages for all 3 UI frameworks
+- LeptonX theme (Pro) — commercial theme with layouts
+- Standard Angular/Blazor architecture — no specific SOLID View/ViewModel pattern
+- Localization via built-in system
+- RTL support via LeptonX theme
+
+### Honest Assessment
+
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| React/Next.js | ✅ Native | ❌ Not supported | NEXORA advantage if React is required |
+| Angular | ❌ | ✅ | ABP advantage if Angular is required |
+| Blazor | ❌ | ✅ | ABP advantage if Blazor is required |
+| Architecture pattern | ✅ SOLID MVVM (strict, documented) | Standard framework patterns | NEXORA: more disciplined |
+| Generic CRUD framework | ✅ GenericCrudView + column helpers | ✅ Suite-generated pages | Both productive |
+| Component library | 25+ Shadcn/Radix | LeptonX theme | Different approaches |
+| Theming | CSS variables (light/dark) | LeptonX theme system | Both flexible |
+| RTL support | ✅ Auto-direction + font switching | ✅ Via LeptonX | Both capable |
+| Multi-language | 7 languages (AR, EN, FR, DE, ES, RU, ZH) | Dynamic language packs | ABP: add languages at runtime |
+| Module isolation | ✅ Strict import boundaries | Package-based | NEXORA: stricter |
+| Documentation portal | ✅ Built-in (~100 pages) | ✅ Docs module | Both have it |
+
+**Winner: Context-dependent.** NEXORA wins for React/Next.js teams with its strict SOLID MVVM architecture. ABP wins for Angular/Blazor teams with its multi-UI-framework support. Neither is universally better.
+
+---
+
+## Part 8: Observability
+
+### NEXORA
+
+- **OpenTelemetry** integration (tracing + metrics + log correlation)
+- **Aspire Dashboard** for local development (:18888)
+- 7 custom metrics (http.requests, auth.failures, signalr.connections, mediatr.requests, etc.)
+- Automatic instrumentation: ASP.NET Core, HttpClient, EF Core, .NET Runtime
+- Per-environment sampling (Dev: 100%, Staging: 50%, Prod: 10%)
+- Custom trace tags per request
+- OTLP exporter for production (Grafana Tempo, Jaeger, Datadog)
+- Correlation IDs across all logs and traces
+
+### ABP.io
+
+- Standard ASP.NET Core logging (Serilog usually configured manually)
+- No built-in OpenTelemetry integration
+- Audit logging for request tracking
+- No built-in dashboard
+- Manual instrumentation required
+
+### Honest Assessment
+
+**Winner: NEXORA** — Built-in OpenTelemetry with Aspire Dashboard, custom metrics, and production exporters is significantly ahead of ABP's manual logging setup.
+
+---
+
+## Part 9: Database Flexibility
+
+### NEXORA
+
+- **4 providers**: SQL Server, PostgreSQL, Oracle, SQLite
+- Switch via single `DatabaseProvider` config value — no code changes
+- Per-provider migration folders managed automatically
+- CLI handles multi-provider migrations in one command
+- Per-module database support in microservice mode
+- Provider-specific quirks handled transparently (e.g., Oracle NCLOB vs SQL Server NVARCHAR(MAX))
+
+### ABP.io
+
+- **3 primary providers**: EF Core (SQL Server/PostgreSQL/MySQL/SQLite), MongoDB, Dapper
+- MongoDB as first-class citizen (not just relational — ABP has full MongoDB repository support)
+- Switching requires configuration change
+- No Oracle support out of the box
+- Per-tenant database via SaaS module
+
+### Honest Assessment
+
+| Feature | NEXORA | ABP.io | Notes |
+|---------|--------|--------|-------|
+| Relational providers | 4 (SQL/PG/Oracle/SQLite) | 3+ (SQL/PG/MySQL/SQLite) | NEXORA: +Oracle, ABP: +MySQL |
+| MongoDB | ❌ | ✅ Full support | ABP unique — major advantage for document DB use cases |
+| Dapper | ❌ | ✅ Integration | ABP: raw SQL option |
+| Oracle | ✅ | ❌ | NEXORA unique — critical for banking/government |
+| Multi-provider migration CLI | ✅ One command | Per-provider separate | NEXORA more convenient |
+| Zero-code-change switching | ✅ | ✅ | Both capable |
+
+**Winner: Depends on needs.** NEXORA for Oracle/government. ABP for MongoDB/document DB. Both excellent for SQL Server/PostgreSQL.
+
+---
+
+## Part 10: Documentation
+
+### NEXORA
+
+- **docs/ hub**: 10 directories, 46 deep technical files (system overview, Program.cs anatomy, middleware pipeline, domain model, CQRS pipeline, DI map, etc.)
+- **Backend feature docs**: 19 files (all features documented)
+- **Frontend docs portal**: ~100 pages × 7 languages = ~700 locale entries
+- **English locale files**: doc.en.ts (1,589 lines/141KB) + doc.comm.en.ts (2,285 lines/163KB)
+- **Architecture rules**: 5 memory files (architecture, boundaries, components, solid-patterns, state-management)
+- CLI README with all 11 commands documented
+- 2 agent workflows (new-module, data-fetching)
+
+### ABP.io
+
+- **abp.io/docs**: Comprehensive online documentation
+- Architecture guides, DDD best practices, module documentation
+- Tutorials (BookStore app, etc.)
+- API reference
+- Startup template guides
+- Microservice guide
+- Community articles and blog posts
+- Regular updates aligned with releases
+
+### Honest Assessment
+
+| Aspect | NEXORA | ABP.io | Notes |
+|--------|--------|--------|-------|
+| Architecture depth | ✅ Excellent (line-by-line Program.cs, middleware ordering) | Good | NEXORA: more detailed internal docs |
+| Tutorial quality | Good (workflows + docs) | ✅ Excellent (BookStore tutorial is gold standard) | ABP: more beginner-friendly |
+| Community content | ❌ None | ✅ Large community, blog, articles | ABP: years of community content |
+| API reference | Swagger | ✅ Swagger + documented | Both have Swagger |
+| Internationalization | ✅ 7 languages for docs | English primary | NEXORA: multilingual docs portal |
+| In-app documentation | ✅ Built-in docs portal | Via Docs module | Both have in-app docs |
+
+**Winner: Tie.** NEXORA has deeper internal architecture documentation and multilingual docs. ABP has better beginner tutorials and a large community content ecosystem. Different strengths.
+
+---
+
+## Part 11: Feature-by-Feature Comparison Table
+
+| Feature | NEXORA | ABP.io Pro | Edge |
+|---------|--------|------------|------|
+| .NET Version | 10 | 10 (v10.0) | Tie |
+| Frontend | Next.js 16 (React) | Angular/Blazor/Razor | Context |
+| CQRS | ✅ MediatR native | Application Services (CQRS planned) | NEXORA |
+| Result Pattern | ✅ | ❌ (exceptions) | NEXORA |
+| Mono↔Micro Toggle | ✅ Same binary | Different templates | NEXORA |
+| CLI Code Generation | ✅ 11 commands, 66 templates | ✅ CLI + Suite + Studio | ABP |
+| Module Scaffold | ✅ Full-stack | ✅ Full-stack | Tie |
+| Module Removal | ✅ | ❌ | NEXORA |
+| Multi-Tenancy | ✅ Hierarchical + settings + pools | Row-level + separate DB | NEXORA |
+| Tenant Hierarchy | ✅ Tree + materialized path | ❌ Flat | NEXORA |
+| RBAC Permissions | ✅ Scope overrides (Own/Team/Tenant/Global) | Standard hierarchy | NEXORA |
+| Field-Level Security | ✅ Per-role restricted fields | ❌ | NEXORA |
+| User Groups | ✅ Batch assignment + merge at login | Organization Units | Different |
+| Audit Logging | ✅ 4 sources, SignalR real-time, Guardian | 2 sources, DB, export | NEXORA |
+| Notification Center | ✅ SignalR + preferences | 🔄 Planned | NEXORA |
+| Webhook System | ✅ HMAC + circuit breaker + rotation | 🔄 Planned | NEXORA |
+| Email System | ✅ Queue + Scriban templates | Basic email | NEXORA |
+| Menu System | ✅ Dynamic tree + overrides | ❌ Static | NEXORA |
+| Recycle Bin UI | ✅ | ❌ | NEXORA |
+| Chat | ❌ | ✅ | ABP |
+| CMS Kit | ❌ | ✅ | ABP |
+| Dynamic Forms | ❌ | ✅ | ABP |
+| GDPR Module | ❌ | ✅ | ABP |
+| Payment Module | ❌ | ✅ | ABP |
+| Workflow Engine | ❌ | ✅ Elsa Workflows | ABP |
+| OpenIddict/OIDC | ❌ (JWT only) | ✅ | ABP |
+| MongoDB | ❌ | ✅ | ABP |
+| Oracle DB | ✅ | ❌ | NEXORA |
+| OpenTelemetry | ✅ + Aspire Dashboard | ❌ Manual | NEXORA |
+| Distributed Event Bus | ✅ MediatR + RabbitMQ | ✅ + Kafka | ABP |
+| Outbox Pattern | ✅ | ✅ | Tie |
+| Saga Orchestrator | ✅ With compensation | ❌ | NEXORA |
+| Resilience (Polly) | ✅ Configurable | ❌ Manual | NEXORA |
+| Anti-Replay Protection | ✅ Nonce + Timestamp | ❌ | NEXORA |
+| Rate Limiting | ✅ 5 custom policies | .NET middleware | NEXORA |
+| Response Compression | ✅ Brotli + Gzip | ❌ Manual | NEXORA |
+| ETag Middleware | ✅ | ❌ | NEXORA |
+| RTL Support | ✅ 7 languages | ✅ LeptonX | Tie |
+| Dark Mode | ✅ CSS variables | ✅ LeptonX | Tie |
+| API Versioning | ✅ /api/v1/ | ✅ | Tie |
+| Docker Compose | ✅ Mono + Micro + Observability | ✅ Various templates | Tie |
+
+---
+
+## Part 12: Final Weighted Score
+
+Scoring 1-10 per category. Weights reflect what matters for building enterprise applications:
 
 | Category | Weight | NEXORA | ABP Pro | Winner |
 |----------|--------|--------|---------|--------|
-| **Architecture Quality** | 15% | 9/10 | 7/10 | NEXORA |
-| **Security Depth** | 15% | 10/10 | 6/10 | NEXORA |
-| **Developer Velocity (new features)** | 20% | 4/10 | 9/10 | ABP |
-| **Multi-tenancy Power** | 10% | 10/10 | 3/10 | NEXORA |
-| **Distributed Systems Ready** | 15% | 2/10 | 8/10 | ABP |
-| **Documentation Completeness** | 10% | 7/10 | 9/10 | ABP |
-| **Frontend Quality** | 10% | 9/10 | 6/10 | NEXORA |
-| **Testing Infrastructure** | 5% | 2/10 | 7/10 | ABP |
-| **Weighted Total** | 100% | **6.55** | **7.00** | **ABP by 0.45** |
-
-> [!CAUTION]
-> **ABP wins the weighted score because Developer Velocity has 20% weight.** That's where 80% of daily engineering time goes. NEXORA is the better *architecture* but ABP is the better *daily tool*. The code gen scripts in Tier 1 would flip this score entirely — they'd move Developer Velocity from 4/10 to 7-8/10, pushing NEXORA ahead overall.
-
----
-
-## Part 7: The Boilerplate Tax — Quantified
-
-Here is the **exact cost** of adding a typical business entity to NEXORA today:
-
-```
-Developer Time Budget for "Add Invoice Entity" (full CRUD):
-
-Backend:
-  - Entity + Config            5 min
-  - Repository interface       3 min
-  - Repository implementation  5 min
-  - DbContext update           2 min
-  - Migration                  2 min
-  - CreateCommand + Handler    10 min
-  - CreateValidator            5 min
-  - UpdateCommand + Handler    10 min
-  - UpdateValidator            3 min
-  - DeleteCommand + Handler    5 min
-  - GetByIdQuery + Handler     5 min
-  - GetAllQuery + Handler      8 min
-  - DTOs (Request/Response)    5 min
-  - AutoMapper Profile         5 min
-  - Controller                 10 min
-  - Permission seed            3 min
-  - Localization               3 min
-  ─────────────────────────────
-  Backend Total:              ~89 min (1.5 hours)
-
-Frontend:
-  - Zod Entity                 3 min
-  - Repository Interface       3 min
-  - DTO Model                  3 min
-  - Mapper                     5 min
-  - Repository Implementation  10 min
-  - DI Container               2 min
-  - ViewModel Hook             8 min
-  - View Component             10 min
-  - Route Page                 2 min
-  - Locale Keys                3 min
-  ─────────────────────────────
-  Frontend Total:             ~49 min
-
-  GRAND TOTAL PER ENTITY:    ~2.3 hours
-  OF WHICH IS BOILERPLATE:   ~80% (the actual logic is <30 min)
-```
-
-With code generation scripts: **boilerplate → 2 minutes. Logic → 30 min. Total → 32 min.**
-
-**That's a 4.3× speedup for every entity you ever create.**
+| Architecture Quality | 15% | 9/10 | 7/10 | NEXORA |
+| Security Depth | 15% | 9/10 | 6/10 | NEXORA |
+| Developer Velocity (CLI) | 15% | 7/10 | 8/10 | ABP |
+| Multi-Tenancy | 10% | 9/10 | 6/10 | NEXORA |
+| Distributed Systems | 10% | 7/10 | 8/10 | ABP |
+| Frontend Architecture | 10% | 8/10 | 7/10 | Context |
+| Pre-Built Modules | 10% | 6/10 | 8/10 | ABP |
+| Documentation | 5% | 7/10 | 8/10 | ABP |
+| Observability | 5% | 9/10 | 3/10 | NEXORA |
+| Database Flexibility | 5% | 8/10 | 8/10 | Tie |
+| **Weighted Total** | **100%** | **7.85** | **7.10** | **NEXORA** |
 
 ---
 
-## Bottom Line: Your Action Plan
+## Summary: When to Choose Which
 
-```mermaid
-graph TD
-    A["Week 1<br/>Code Gen Scripts<br/>⚡ 4.3× speedup"] --> B["Week 2<br/>IDistributedEventBus<br/>+ Outbox Pattern"]
-    B --> C["Week 3-4<br/>Notification Center<br/>+ API Versioning"]
-    C --> D["Week 5<br/>Unify Docs<br/>+ Testing Setup"]
-    D --> E["Done.<br/>NEXORA beats ABP<br/>on EVERY axis."]
+### Choose NEXORA when:
+- You need **React/Next.js** frontend
+- **Enterprise security** is critical (field-level restrictions, scope overrides, anti-replay, 8-layer pipeline)
+- **Hierarchical multi-tenancy** is required (parent↔child orgs, permission inheritance)
+- You want a **single binary** that toggles between monolith and microservices
+- **Oracle database** is required (banking, government)
+- You want **built-in observability** (OpenTelemetry + Aspire)
+- You need **webhooks with HMAC signing** and circuit breaker
+- You want **real-time audit logging** via SignalR
 
-    style A fill:#ff6b6b,color:#fff
-    style B fill:#ff6b6b,color:#fff
-    style C fill:#ffd93d
-    style D fill:#6bcb77
-    style E fill:#4ecdc4,color:#fff
-```
+### Choose ABP.io when:
+- You need **Angular or Blazor** frontend
+- You need **more pre-built modules** out of the box (Chat, CMS, Forms, GDPR, Payment, Workflows)
+- You need **MongoDB** support
+- You want a **visual code generator** (ABP Suite GUI)
+- You need **OpenID Connect / OAuth2 server** capabilities (OpenIddict)
+- You want a **desktop IDE companion** (ABP Studio)
+- **Large community support** is important
+- You prefer **Kafka** over RabbitMQ for event bus
 
-After these 5 weeks of infrastructure work:
-- **Developer Velocity**: 4/10 → 8/10
-- **Distributed Ready**: 2/10 → 7/10
-- **Testing**: 2/10 → 6/10
-- **Documentation**: 7/10 → 9/10
-- **New Weighted Score**: 6.55 → **8.05** (vs ABP's 7.00)
-
-> The difference between NEXORA and ABP isn't features — it's **friction**. Remove the friction, and you have a platform that's architecturally superior, security-wise unmatched, AND fast to build with. That's the game.
+### Both are good choices when:
+- You need a .NET modular monolith
+- You need Clean Architecture / DDD
+- You need multi-tenancy with row-level isolation
+- You need distributed event bus with outbox pattern
+- You need audit logging and RBAC
+- You need CLI-based code generation
