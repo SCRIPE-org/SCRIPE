@@ -124,6 +124,14 @@ export async function generateBackendModule(
       await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
 
+      // Module-Specific Unit of Work Interface (Abstractions)
+      await createProjectFile(
+            join(appDir, "Abstractions"),
+            `I${naming.name}UnitOfWork.cs`,
+            "backend/module/IModuleUnitOfWork.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
+
       // Commands, Queries, DTOs, MappingProfile (skipped if --with-no-entity)
       if (!withNoEntity && entityNaming) {
             // Commands (CQRS)
@@ -179,6 +187,17 @@ export async function generateBackendModule(
             join(infraDir, "Persistence"),
             `ProviderDbContexts.cs`,
             "backend/module/ProviderDbContexts.cs.hbs",
+            templateContext,
+            templatesDir,
+            result,
+            dryRun
+      );
+
+      // Module-Specific Unit of Work Implementation (Persistence)
+      await createProjectFile(
+            join(infraDir, "Persistence"),
+            `${naming.name}UnitOfWork.cs`,
+            "backend/module/ModuleUnitOfWork.cs.hbs",
             templateContext,
             templatesDir,
             result,

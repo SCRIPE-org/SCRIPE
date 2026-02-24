@@ -16,13 +16,13 @@ public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;
-      private readonly IUnitOfWork _unitOfWork;
+      private readonly I{{module.name}}UnitOfWork _unitOfWork;
       private readonly ILocalizer _l;
 
       public Create{{entity.name}}CommandHandler(
       I{{entity.name}}Repository repository,
       IIdEncryptionService idEncryption,
-      IUnitOfWork unitOfWork,
+      I{{module.name}}UnitOfWork unitOfWork,
       ILocalizer localizer
       )
       {

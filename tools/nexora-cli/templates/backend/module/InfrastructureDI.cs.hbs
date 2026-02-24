@@ -41,37 +41,36 @@ services.AddModuleMultiProviderDatabase< {{module.name}}DbContext, SqlServer{{mo
     Oracle{{module.name}}DbContext, PostgreSql{{module.name}}DbContext>(configuration, "{{module.name}}");
 
     // Register UnitOfWork for {{module.name}} context
-    services.AddScoped<IUnitOfWork>(sp => new UnitOfWork(
-        sp.GetRequiredService<{{module.name}}DbContext>()));
+    services.AddScoped<I{{module.name}}UnitOfWork, {{module.name}}UnitOfWork>();
 
-            {{#unless withNoEntity}}
-            // Register repositories
-            services.AddScoped<I{{entity.name}}Repository, {{entity.name}}Repository>();
-                {{/unless}}
+        {{#unless withNoEntity}}
+        // Register repositories
+        services.AddScoped<I{{entity.name}}Repository, {{entity.name}}Repository>();
+            {{/unless}}
 
-                // Register soft-delete cleanup background job
-                services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
+            // Register soft-delete cleanup background job
+            services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
 
-                    // Register module in the Module Registry
-                    services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+                // Register module in the Module Registry
+                services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
 
-                        return services;
-                        }
-                        }
+                    return services;
+                    }
+                    }
 
-                        /// <summary>
-                            /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
-                            /// </summary>
-                        internal class {{module.name}}ModuleRegistration : IModuleRegistration
-                        {
-                        public void Register(ModuleRegistry registry)
-                        {
-                        {{#unless withNoEntity}}
-                        registry.Register("{{module.name}}",
-                        "/api/v1/{{entity.kebabNamePlural}}", "1.0");
-                        {{else}}
-                        registry.Register("{{module.name}}",
-                        "/api/v1/{{module.kebabName}}", "1.0");
-                        {{/unless}}
-                        }
-                        }
+                    /// <summary>
+                        /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
+                        /// </summary>
+                    internal class {{module.name}}ModuleRegistration : IModuleRegistration
+                    {
+                    public void Register(ModuleRegistry registry)
+                    {
+                    {{#unless withNoEntity}}
+                    registry.Register("{{module.name}}",
+                    "/api/v1/{{entity.kebabNamePlural}}", "1.0");
+                    {{else}}
+                    registry.Register("{{module.name}}",
+                    "/api/v1/{{module.kebabName}}", "1.0");
+                    {{/unless}}
+                    }
+                    }
