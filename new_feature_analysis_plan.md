@@ -1,6 +1,6 @@
 # 🔬 NEXORA Edition & Feature Toggle System — Complete Analysis
 
-> This is a **pure analysis** — not a plan. It examines every scenario, every edge case, every quota type, and applies the concept concretely to the existing Identity module so you can see exactly what this system IS, what it controls, and how every piece fits together.
+> This is a **pure analysis** — not a plan. It examines every scenario, every edge case, every quota type, and applies the concept concretely to the existing Identity module so you can see exactly what this system IS, what it controls, and how every piece fits together. Roadmap effort estimates (e.g. "1 day", "2 days") are rough sizing only — not a committed implementation schedule.
 
 ---
 
@@ -269,7 +269,7 @@ TechDistributor (Level 0 — the root of this Edition)
 └── Customer C (Level 1) ✅
 ```
 
-**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#35-61) runs, it calculates:
+**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#21-297) runs, it calculates:
 ```
 newTenantLevel = parent.HierarchyLevel + 1
 editionOwnerLevel = getEditionOwnerLevel(parent)
@@ -1064,13 +1064,15 @@ The Edition System is your dynamic "System Builder". The CLI only needs to build
 
 ## Chapter 12: The Feature Value Types — Complete Catalog
 
-| ValueType | Storage | Example | Accessor Method | Comparison for Retail Validation |
+| ValueType | Storage | Example | Resolver Method | Comparison for Retail Validation |
 |-----------|---------|---------|-----------------|--------------------------------|
-| `Boolean` | `"true"` / `"false"` | `Chat.Enabled` | `IsEnabledAsync(tenantId, name)` | Child false ≤ Parent true ✅, Child true > Parent false ❌ |
-| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetLimitAsync(tenantId, name)` | -1 means unlimited. Unlimited > any number. |
+| `Boolean` | `"true"` / `"false"` | `Chat.Enabled` | `IsEnabledAsync(tenantId, name)` † | Child false ≤ Parent true ✅, Child true > Parent false ❌ |
+| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetLimitAsync(tenantId, name)` † | -1 means unlimited. Unlimited > any number. |
 | `String` | `"csv"`, `"all"` | `ExportFormats` | `GetValueAsync(tenantId, name)` | String comparison depends on business rules |
 | `StringList` | `"csv,pdf"` | `AllowedFormats` | `GetListValueAsync(tenantId, name)` | Child list must be subset of parent list |
 | `Json` | `'{"max":50}'` | Complex config | `GetJsonValueAsync<T>(tenantId, name)` | Deep comparison per schema |
+
+> † `IsEnabledAsync` and `GetLimitAsync` are the two methods guaranteed by the Core `IFeatureChecker` contract. `GetValueAsync`, `GetListValueAsync`, and `GetJsonValueAsync` are convenience helpers on `FeatureResolver` (Entitlements module) and are not part of the Core interface.
 
 ### The `-1` Convention (Unlimited)
 
