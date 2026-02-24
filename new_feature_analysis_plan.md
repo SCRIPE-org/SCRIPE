@@ -54,7 +54,7 @@ Edition: "Basic"
 
 Now when you create 500 tenants on "Basic", you just select the Edition. All settings are inherited.  
 **When you want to change `MaxAdminsPerTenant` from 50 to 100 for all Basic tenants?**  
-One update to the Edition. Done. All 500 tenants are instantly affected.
+One update to the Edition definition. Rollout is controlled via **Edition Versioning + Rollout Policy** (see Chapter 29B): Immediate (emergency only), AtRenewal (safe default), Staged (canary %), or Scheduled (future date). An **Impact Report** is generated before publish showing affected tenants and any reconciliation needed.
 
 ---
 
@@ -938,16 +938,19 @@ Admin must explicitly add Inventory.Enabled = "true" to editions
 that should include it.
 ```
 
-### Edge Case 7: Permission Created Without RequiredFeature Tag
+### Edge Case 7: Permission Created Without RequiredModule Tag
 
 ```
 A developer adds a new permission "inventory.view" but forgets to 
-tag it with RequiredFeature = "Inventory".
+tag it with RequiredModule = "Inventory".
 
 Result: ALL tenants can see this permission, regardless of their Edition.
 
 Mitigation: The CLI tool should ENFORCE that every new permission
-generated for a module MUST have RequiredFeature set to the module name.
+generated for a module MUST have RequiredModule set to the module name.
+Additionally, a startup health check (FeatureIntegrityChecker in 
+Entitlements) queries all Permissions where RequiredModule IS NULL
+and throws in production. See Chapter 29A CI Enforcement.
 ```
 
 ---
@@ -984,15 +987,15 @@ src/Modules/{ModuleName}/
      └── Persistence/
 
 +ALSO TOUCHES:
-+├── Identity.Infrastructure/Persistence/Seeding/FeatureSeeder.cs
-+│   └── Adds: Feature("{ModuleName}.Enabled", boolean, default: false)
++├── {Module}.Infrastructure/Persistence/Seeding/PermissionSeeder.cs
++│   └── All new permissions get: RequiredModule = "{ModuleName}"
 +│
-+├── Identity.Infrastructure/Persistence/Seeding/PermissionSeeder.cs
-+│   └── All new permissions get: RequiredFeature = "{ModuleName}"
++├── {Module}.Infrastructure/features.json
++│   └── Feature("{ModuleName}.Enabled", boolean, default: false)
++│   └── Entitlements.FeatureSeeder auto-discovers on startup
 +│
 +└── Frontend:
 +    └── Module view wrapped in <FeatureGuard feature="{ModuleName}">
-```
 
 ### The `nexora new-feature` Command Update
 
@@ -1013,7 +1016,7 @@ P("erp_invoice", "delete", ...)
 After the Edition system, it should also generate:
 ```diff
 -P("erp_invoice", "view", ...)
-+P("erp_invoice", "view", ..., RequiredFeature: "ERP")
++P("erp_invoice", "view", ..., requiredModule: "ERP")
 ```
 
 And optionally generate a quota feature:
@@ -1053,7 +1056,7 @@ The Edition System is your dynamic "System Builder". The CLI only needs to build
 | Recursive retail (resellers of resellers) | ❌ | ❌ | 🟡 (2-tier CSP only) | ✅ **Unlimited depth** |
 | Automatic permission pool from Edition | ❌ | ❌ (manual) | ❌ | ✅ **Auto-populates TenantPermissions** |
 | Cascade downgrade enforcement | ❌ | ❌ | ❌ | ✅ **BFS cascade already exists** |
-| Feature + Permission synergy | ❌ (separate systems) | 🟡 (partially linked) | ❌ | ✅ **RequiredFeature on Permission** |
+| Feature + Permission synergy | ❌ (separate systems) | 🟡 (partially linked) | ❌ | ✅ **RequiredModule on Permission (Core metadata)** |
 | CLI auto-tagging new modules | ❌ | ❌ | ❌ | ✅ **nexora new-module generates feature defs** |
 | AdminPoolMode (shared/separate/per_child) | ❌ | ❌ | ❌ | ✅ **Unique configuration flexibility** |
 
@@ -1081,7 +1084,7 @@ When the handler checks:
 int maxAdmins = await _featureChecker.GetIntValueAsync("Identity.MaxAdminsPerTenant");
 if (maxAdmins != -1 && currentCount >= maxAdmins) → BLOCKED
 
-When -1: the `if` is skipped entirely. No limit.
+When -1: the [if](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Events/RoleEvents.cs#46-57) is skipped entirely. No limit.
 ```
 
 ---
@@ -1853,10 +1856,10 @@ Day 47: (30 days post-expiry)
 ## Updated Chapter 15: Summary — What This System Gives NEXORA
 
 1. **One Click Onboarding**: Select an Edition → tenant is fully configured
-2. **Instant Mass Updates**: Change an Edition → all tenants updated instantly
+2. **Safe Mass Updates**: Change an Edition → rollout via versioning + policy (Immediate/AtRenewal/Staged/Scheduled) with impact report before publish (see Ch 29B)
 3. **Revenue Tiers**: Different prices with feature gates built into APIs
 4. **White-Label Reseller Platform**: Tenants create branded plans for customers
-5. **Zero-Code Module Gating**: CLI auto-tags features → instant Edition control
+5. **Zero-Code Module Gating**: CLI auto-tags features → Edition-controlled module access
 6. **Pooled Resource Management**: Total pools across entire tenant trees
 7. **Flexible Override System**: Per-tenant custom deals
 8. **Cascade Safety**: Downgrade → BFS cascade cleans up using existing handlers
@@ -1884,13 +1887,13 @@ Day 47: (30 days post-expiry)
 
 | Component | Analysis Claim | Status | Where in Code |
 |-----------|---------------|--------|---------------|
-| [Tenant](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs#9-41) entity | Hierarchical org with `ParentTenantId`, `HierarchyLevel`, [HierarchyPath](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantHierarchyService.cs#43-57) | ✅ Implemented | [Tenant.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs) |
-| [TenantSettings](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs#9-110) | Quotas + security + branding | ✅ Implemented | [TenantSettings.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs) |
-| [Permission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs#8-53) entity | Resource/Action/Category/IsSystem/DefaultScope | ✅ Implemented | [Permission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs) |
+| `Tenant` entity | Hierarchical org with `ParentTenantId`, `HierarchyLevel`, `HierarchyPath` | ✅ Implemented | [Tenant.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs) |
+| `TenantSettings` | Quotas + security + branding | ✅ Implemented | [TenantSettings.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs) |
+| `Permission` entity | Resource/Action/Category/IsSystem/DefaultScope | ✅ Implemented | [Permission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs) |
 | `Permission.RequiredFeature` | Tag linking permission to a module | ❌ Missing | — |
-| [TenantPermission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantPermission.cs#12-33) | Junction with audit trail (AssignedBy/At) | ✅ Implemented | [TenantPermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantPermission.cs) |
-| [Role](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Role.cs#8-67) | Scoped with `IsTenantSuperAdmin`, `IsDefaultRole`, `IsPermissionLocked`, `Priority` | ✅ Implemented | [Role.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Role.cs) |
-| [RolePermission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/RolePermission.cs#11-26) | ABAC-ready with `ScopeOverride`, `RestrictedFieldsJson` | ✅ Implemented | [RolePermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/RolePermission.cs) |
+| `TenantPermission` | Junction with audit trail (AssignedBy/At) | ✅ Implemented | [TenantPermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantPermission.cs) |
+| `Role` | Scoped with `IsTenantSuperAdmin`, `IsDefaultRole`, `IsPermissionLocked`, `Priority` | ✅ Implemented | [Role.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Role.cs) |
+| `RolePermission` | ABAC-ready with `ScopeOverride`, `RestrictedFieldsJson` | ✅ Implemented | [RolePermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/RolePermission.cs) |
 | `Tenant.EditionId` | Links tenant to a plan | ❌ Missing | — (**CORRECT**: it belongs in Entitlements, not Identity) |
 
 ### Services & Infrastructure
@@ -1922,7 +1925,7 @@ Day 47: (30 days post-expiry)
 | `TenantSubscription` entity | ❌ Missing | No trial/subscription lifecycle. | Add to Entitlements module |
 | `TenantFeatureOverride` | ❌ Missing | No per-tenant custom deals. | Add to Entitlements module |
 | `IFeatureChecker` service | ❌ Missing | No runtime feature evaluation. | Define in Core, implement in Entitlements |
-| Feature cache | ❌ Missing | N+1 DB queries on feature checks. | Same pattern as [AdminPermissionCache](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/AdminPermissionCache.cs#57-67) |
+| Feature cache | ❌ Missing | N+1 DB queries on feature checks. | Same pattern as `AdminPermissionCache` |
 | Trial reconciliation job | ❌ Missing | No automated trial expiry handling. | Background job in Entitlements |
 | Downgrade reconciliation | ❌ Missing | No automated resource cleanup on plan change. | Calls Identity's existing public commands |
 
@@ -1974,9 +1977,9 @@ Day 47: (30 days post-expiry)
 |---|------|-------------------------------|
 | 1 | **Identity MUST NEVER reference Entitlements** | Creates circular dependency. Identity must operate standalone. |
 | 2 | **Entitlements MUST NEVER write to Identity tables directly** | Bypasses domain invariants (Guardian rules, audit logging). |
-| 3 | **[Tenant](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs#9-41) MUST NEVER have an `EditionId` field** | Editions are mutable commercial concerns. `TenantSubscription` in Entitlements owns this mapping. |
-| 4 | **[Permission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs#8-53) MAY have `RequiredModule` as shared Core metadata** | A nullable string set by each module's seeder, read by Entitlements, ignored by Identity's business logic. See Chapter 29A for full justification. |
-| 5 | **[TenantSettings](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs#9-110) quotas remain as override layer** | Entitlements reads them but never modifies them. Edition features provide primary source; TenantSettings provides the override. |
+| 3 | **`Tenant` MUST NEVER have an `EditionId` field** | Editions are mutable commercial concerns. `TenantSubscription` in Entitlements owns this mapping. |
+| 4 | **`Permission` MAY have `RequiredModule` as shared Core metadata** | A nullable string set by each module's seeder, read by Entitlements, ignored by Identity's business logic. See Chapter 29A for full justification. |
+| 5 | **`TenantSettings` quotas remain as override layer** | Entitlements reads them but never modifies them. Edition features provide primary source; TenantSettings provides the override. |
 | 6 | **Feature checks MUST NOT be embedded in Identity handlers** | Identity only checks permissions and quotas. Feature checks run as MediatR pipeline behavior via `IFeatureChecker`. |
 
 ### How Entitlements Connects Without Coupling
@@ -2338,7 +2341,7 @@ HOW IT WORKS:
 | 2 | **Monolithic policy check** (Salesforce evaluates everything in one pass, slow) | Layered evaluation: Auth → Permission → Feature → Quota. Each layer has independent cache. | MediatR pipeline behaviors |
 | 3 | **Permission drift** (permissions added without feature tags, creating uncontrolled access) | CLI enforces tagging. Runtime validates at startup. | `nexora new-module` + FeatureSeeder startup check |
 | 4 | **Brittle migrations** (ABP.io requires app restart to change editions) | Editions are data, not schema. Feature changes = DB row updates, not migrations. | Data-driven design |
-| 5 | **Slow hierarchy checks** (Azure RBAC recursive CTEs for complex hierarchies) | Materialized [HierarchyPath](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantHierarchyService.cs#43-57) for O(1) ancestor checks. Pre-computed cache. | String `Contains()` on materialized path |
+| 5 | **Slow hierarchy checks** (Azure RBAC recursive CTEs for complex hierarchies) | Materialized `HierarchyPath` for O(1) ancestor checks. Pre-computed cache. | String `Contains()` on materialized path |
 | 6 | **No trial stacking** (no platform supports concurrent trial subscriptions with merge) | Boolean=OR, Numeric=MAX merge rules across multiple active subscriptions | Multi-row `TenantSubscription` design |
 | 7 | **No trial resource recovery** (most platforms lose data on trial expiry) | Pre-trial snapshot + tagged soft-delete + auto-restore on subscribe | `TrialSnapshot` + `ISoftDeletable` + RecycleBin tagging |
 | 8 | **No recursive retail** (Azure CSP is 2-level only: Microsoft → Partner → Customer) | Unlimited depth with Iron Law constraint at every level | Recursive validation + BFS cascade on downgrade |
@@ -2351,10 +2354,10 @@ HOW IT WORKS:
 
 | Priority | Task | Effort | Why |
 |----------|------|--------|-----|
-| P0 | Add `RequiredModule` nullable string to [Permission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs#8-53) via `Core.Domain` shared property | 1 day | Foundation for feature gating. Each module's seeder tags its permissions. Identity ignores this field. See Chapter 29A. |
-| P0 | Update [PermissionSeeder](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Persistence/Seeding/PermissionSeeder.cs#14-819) to tag all existing permissions by module | 1 day | Required data for any feature checking. |
+| P0 | Add `RequiredModule` nullable string to `Permission` via `Core.Domain` shared property | 1 day | Foundation for feature gating. Each module's seeder tags its permissions. Identity ignores this field. See Chapter 29A. |
+| P0 | Update `PermissionSeeder` to tag all existing permissions by module | 1 day | Required data for any feature checking. |
 | P1 | Add EF Core global query filter for `TenantId` | 2 days | Eliminate cross-tenant data leak risk class forever. |
-| P1 | Add optimistic concurrency to quota checks | 1 day | Fix race condition in [TenantQuotaService](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantQuotaService.cs#19-31). |
+| P1 | Add optimistic concurrency to quota checks | 1 day | Fix race condition in `TenantQuotaService`. |
 | P2 | Add `IFeatureChecker` interface to `Core.Application` | 0.5 day | Creates the seam. Default impl returns `true` (feature flags disabled). |
 | P2 | Add `FeatureCheckBehavior` to MediatR pipeline | 1 day | No-op when Entitlements isn't deployed. |
 | P2 | Add missing domain events (`TenantPermissionsChanged`, `TenantSettingsChanged`) | 0.5 day | Extension points for Entitlements to subscribe to. |
@@ -2367,7 +2370,7 @@ HOW IT WORKS:
 | P0 | Implement `Feature`, `Edition`, `EditionFeature` entities + CRUD | 3 days |
 | P0 | Implement `FeatureChecker` service with `FeatureCache` | 2 days |
 | P0 | Implement Edition assignment via `TenantSubscription` (Base type only) | 2 days |
-| P1 | Auto-populate [TenantPermissions](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/TenantCommands.cs#41-43) on edition assignment (event-driven) | 2 days |
+| P1 | Auto-populate `TenantPermissions` on edition assignment (event-driven) | 2 days |
 | P1 | Edition constraint validation (Child ≤ Parent Iron Law) | 2 days |
 | P1 | `FeatureSeeder` to register features on startup | 0.5 day |
 
@@ -2418,15 +2421,15 @@ Total:   ~51 days  (10-11 weeks for the complete system)
 | Identity and Entitlements are separate bounded contexts | ✅ Confirmed by code audit | **YES** — if the 6 Inviolable Rules are enforced |
 | Entities are pure data classes (anemic model) | ✅ All 19 entities are pure data | **YES** — logic lives in services, schema evolves safely |
 | Permission evaluation is cached and O(1) | ✅ `HashSet<string>.Contains()` | **YES** — cache layer can swap (memory → Redis → tiered) |
-| Hierarchy is materialized path, not recursive CTE | ✅ [HierarchyPath](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantHierarchyService.cs#43-57) string | **YES** — O(1) reads, O(n) writes. Correct for read-heavy |
-| Cascade operations use BFS, not recursion | ✅ BFS in [UpdateTenantPermissionsCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/UpdateTenantPermissionsCommandHandler.cs#30-56) | **YES** — no stack overflow on deep hierarchies |
+| Hierarchy is materialized path, not recursive CTE | ✅ `HierarchyPath` string | **YES** — O(1) reads, O(n) writes. Correct for read-heavy |
+| Cascade operations use BFS, not recursion | ✅ BFS in `UpdateTenantPermissionsCommandHandler` | **YES** — no stack overflow on deep hierarchies |
 | Audit trail is append-only and interceptor-based | ✅ `AuditableEntityInterceptor` | **YES** — new entities automatically audited |
 | Feature checks are a pipeline behavior | ❌ Not yet built | **WILL HOLD** — if implemented as MediatR behavior |
 | Module boundaries enforced via interfaces | ✅ Architecture supports it | **WILL HOLD** — if Boundary Contract respected |
 
 ### One Long-Term Concern
 
-[TenantSettings](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs#9-110) currently mixes security (password policies) with commercial (MaxAdmins) with branding (LogoUrl). Over 20 years, this creates ownership confusion.
+`TenantSettings` currently mixes security (password policies) with commercial (MaxAdmins) with branding (LogoUrl). Over 20 years, this creates ownership confusion.
 
 **Long-term split (non-urgent, can be done gradually):**
 ```
@@ -2464,11 +2467,11 @@ The architecture **holds**. The foundations (materialized hierarchy, BFS cascade
 
 ## Chapter 29: Verification Answers (A–G)
 
-### A) RequiredFeature Contradiction — RESOLVED
+### A) RequiredFeature → RequiredModule Contradiction — RESOLVED
 
-**The Contradiction**:
-- Rule 4 in Chapter 23: "Permission MUST NEVER have RequiredFeature in Identity domain"
-- Roadmap Phase 0 in Chapter 27: "Add RequiredFeature column to Permission"
+**The Contradiction (now fixed everywhere)**:
+- Rule 4 in Chapter 23 (old): "Permission MUST NEVER have RequiredFeature in Identity domain"
+- Roadmap Phase 0 in Chapter 27 (old): "Add RequiredFeature column to Permission"
 
 **Analysis of All Three Options**:
 
@@ -2476,18 +2479,18 @@ The architecture **holds**. The foundations (materialized hierarchy, BFS cascade
 |--------|-----------------------------------|----------------------------------|------------------------------|
 | Boundary purity | ✅ Perfect — Identity untouched | ⚠️ Core gains a field Identity reads | ❌ Identity leaks commercial concepts |
 | Seeder complexity | ❌ Two seeders must stay in sync | ⚠️ One seeder, but needs Core awareness | ✅ Single seeder, simple |
-| JOIN cost at scale | ❌ Every permission check needs a JOIN to FeaturePermissionMapping | ✅ No JOIN — data is on the row | ✅ No JOIN |
+| JOIN cost at scale | ⚠️ Requires JOIN or pre-cached mapping lookup (mitigable by loading mapping into memory at startup, but adds operational complexity) | ✅ No JOIN — data is on the row | ✅ No JOIN |
 | Migration risk | ✅ Additive table in Entitlements | ⚠️ Additive column in Core entity | ⚠️ Column in Identity entity |
 | CI enforcement gap | ⚠️ Mapping could drift from permissions | ⚠️ Same risk | ⚠️ Same risk |
-| Operational simplicity | ❌ Most complex | ✅ Balanced | ✅ Simplest |
+| Operational simplicity | ❌ Most complex (two-table sync, mapping cache invalidation) | ✅ Balanced | ✅ Simplest |
 | Coupling direction | ✅ Zero coupling | ⚠️ Thin Core→Identity coupling | ❌ Identity→Entitlements coupling |
 
 **FINAL DECISION: Option B — Shared Metadata in Core**
 
 Justification:
-1. [Permission](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs#8-53) entity already inherits from `Core.Domain.Primitives.Entity<T>`. Adding a nullable `RequiredModule` string column to the base `Entity<T>` or to a `Core.Domain.Abstractions.IModuleTaggable` interface keeps Identity unaware of "features" — it just stores a tag it doesn't interpret.
+1. `Permission` entity already inherits from `Core.Domain.Primitives.Entity<T>`. Adding a nullable `RequiredModule` string column to the base `Entity<T>` or to a `Core.Domain.Abstractions.IModuleTaggable` interface keeps Identity unaware of "features" — it just stores a tag it doesn't interpret.
 2. The Entitlements module reads this tag. Identity never reads it, never queries by it, never uses it in any business logic.
-3. This avoids the JOIN penalty of Option A which would be catastrophic at hyper-scale (every permission check needs the mapping table).
+3. Option A's JOIN can be mitigated by loading the mapping into memory at startup (same as permission cache pattern). However, this introduces operational complexity: two tables to keep in sync, a separate cache to invalidate, and a startup dependency on Entitlements' table being present. Option B eliminates all of this by co-locating the tag on the row.
 4. This is how Microsoft's own `Claim` type works — the claim has a `Type` string that the issuer sets, but the identity system doesn't interpret it.
 
 **Updated Rule 4 (replaces old Rule 4 in Chapter 23)**:
@@ -2565,18 +2568,47 @@ ROLLOUT POLICIES (enum on Edition or per-change):
       AND RolloutPolicy = 'staged'
       ORDER BY RANDOM() LIMIT {batchSize}
 
-IMPACT REPORT (before any edition change is published):
-  Before publishing Edition v2, admin sees:
-    "This change affects 342 tenants:"
-    "  - 340 will gain Chat.Enabled = true (upgrade, safe)"
-    "  - 2 will lose Identity.MaxAdmins reduced from 200 to 100"
-    "    WARNING: 1 of these tenants has 150 admins (over new limit)"
-    "    → Reconciliation required. OverflowPolicy: GracefulFreeze"
+IMPACT REPORT — MANDATORY PUBLISH GATE:
+  Any edition change that reduces a Hard Quota or disables a Structural
+  feature CANNOT be published without ALL of the following:
+  
+  1. Impact Report generated (read-only query):
+     Before publishing Edition v2, admin sees:
+       "This change affects 342 tenants:"
+       "  - 340 will gain Chat.Enabled = true (upgrade, safe)"
+       "  - 2 will lose Identity.MaxAdmins reduced from 200 to 100"
+       "    WARNING: 1 of these tenants has 150 admins (over new limit)"
+       "    → Reconciliation required."
+  
+  2. Explicit admin confirmation (UI checkbox + reason text):
+     Admin must acknowledge each conflict and provide reason.
+     EditionChangeLog records: ConfirmedBy, ConfirmedAt, Reason.
+  
+  3. Reconciliation policy selection per conflict:
+     Admin selects for each over-limit tenant:
+       GracefulFreeze: Block new creates, allow existing to function
+       SoftDeactivate: Disable excess resources (reversible)
+       SoftDelete: Soft-delete excess (recoverable for 30 days)
+       Suspend: Suspend tenant until manual cleanup
+       Exempt: Grant tenant a TenantFeatureOverride (custom deal)
+  
+  4. Only THEN can PublishEditionVersion be called:
+     PublishEditionVersionCommand requires:
+       EditionId, Version, ConfirmationToken (from step 2),
+       ReconciliationPolicies (from step 3), RolloutPolicy
+     
+     If any required field is missing → command rejected.
+  
+  For SAFE changes (additions, limit increases):
+     Impact report is generated but confirmation is auto-approved.
+     No reconciliation needed. RolloutPolicy still required.
   
   Implementation:
     ImpactReportQuery reads all affected TenantSubscriptions,
-    cross-references current usage counts, and flags conflicts.
-    This is a read-only query — no mutations until admin confirms.
+    cross-references current usage counts, and classifies each
+    tenant as: Safe (upgrade), AtRisk (downgrade within limits),
+    or Conflict (resources exceed new limits).
+    Conflict tenants MUST have a reconciliation policy assigned.
 ```
 
 ---
@@ -2649,78 +2681,114 @@ CURRENT REALITY:
   Race condition confirmed: two concurrent creates can both pass the check.
 ```
 
+**🚨 KEY INVARIANT: No Irreversible Side-Effects Before Quota Commit**
+
+```
+The "post-create recount + delete" pattern is UNSAFE because:
+  • AuditableEntityInterceptor fires on SaveChanges → audit log written
+  • AdminCreatedEvent publishes → downstream handlers run (emails, webhooks)
+  • Notifications may be sent → cannot un-send
+  
+If the entity is then deleted for quota violation, those side-effects
+have already escaped. This violates the invariant:
+
+  "No irreversible side-effects SHALL be emitted until quota is committed."
+```
+
+**Quota Classification: Hard vs Soft**
+
+```
+HARD QUOTAS (strong consistency, must never be exceeded):
+  • MaxAdmins per tenant
+  • MaxRoles per tenant
+  • MaxSubTenants per tenant
+  • TotalAdminPool (shared across tree)
+  • TotalTenantPool (shared across tree)
+  → Violation = blocked. No grace. No eventual correction.
+
+SOFT QUOTAS (eventual consistency acceptable):
+  • Storage limits (may briefly exceed during upload)
+  • API rate limits (enforced via sliding window)
+  • AuditRetentionDays (background job cleans up)
+  → Brief overshoot is operationally harmless.
+```
+
 **Quota Accounting Strategy for Hyper-Scale (NEW)**:
 
 ```
-TIER 1: PER-TENANT QUOTAS (current + fix)
+TIER 1: PER-TENANT HARD QUOTAS (current + fix)
   
-  Strategy: Optimistic Concurrency with Post-Create Validation
+  Strategy: Reservation Tokens + Counter Rows + Outbox (DEFAULT PATH)
   
-  1. Handler calls CanCreateAdminAsync() → count < max → proceeds
-  2. Handler creates admin and calls SaveChangesAsync()
-  3. AFTER SaveChanges, handler calls ValidateQuotaPostCreate():
-     → Re-counts admins for tenant
-     → If count > max: rollback (delete the just-created admin)
-     → Return error to client
+  DEFAULT for all Hard Quotas:
+    1. QuotaReservation.ReserveSlot(tenantId, "admin") → reserves 1 slot
+       → Atomic: UPDATE QuotaCounter SET reserved = reserved + 1
+                 WHERE tenantId = @id AND (used + reserved) < max
+       → If no rows affected → quota full → reject IMMEDIATELY
+       → Zero race conditions. O(1) check. No recount.
+    2. BEGIN TRANSACTION
+    3. INSERT new admin (entity staged in DbContext)
+    4. Write domain events to OutboxMessages table (same tx)
+    5. COMMIT → entity + outbox messages persisted atomically
+    6. QuotaReservation.Confirm(token) → reserved--, used++
+    7. Background OutboxDispatcher publishes events AFTER commit
+       → AuditLog, AdminCreatedEvent, Notifications
+    8. If handler fails before commit → QuotaReservation.Release(token)
+       → reserved-- (30 sec TTL auto-release as safety net)
   
-  Why optimistic: pessimistic locks (SELECT FOR UPDATE) create 
-  contention hotspots. Optimistic fails rarely (two concurrent 
-  creates for the same tenant) and retries are cheap.
+  Requires QuotaCounter table: (TenantId, ResourceType, Used, Reserved, Max)
   
-  Implementation:
-    public async Task<Result> ValidateAndRollbackIfExceeded(...)
-    {
-      var currentCount = await _adminRepo.CountByTenantIdAsync(tenantId);
-      var maxAllowed = await GetEffectiveLimit(tenantId, "MaxAdmins");
-      if (currentCount > maxAllowed)
-      {
-        await _adminRepo.DeleteAsync(newAdminId); // rollback
-        return Error.QuotaExceeded(...);
-      }
-      return Result.Success();
-    }
+  FALLBACK for low-throughput cases (< 10 creates/sec per tenant):
+    Serializable isolation COUNT-based check within transaction:
+    1. BEGIN TRANSACTION (Serializable on Admins WHERE TenantId = @id)
+    2. SELECT COUNT(*) → if >= max → ROLLBACK
+    3. INSERT new admin + outbox messages
+    4. COMMIT → outbox dispatches events
+    Simpler to implement but creates row-level contention under load.
+    Use ONLY when QuotaCounter infrastructure is not yet deployed.
 
-TIER 2: POOLED QUOTAS (future, for hyper-scale)
+TIER 2: POOLED HARD QUOTAS (future, for hyper-scale)
   
   Problem: TotalAdminPool=20,000 across a tree of 500 tenants.
   Naive approach: SUM(COUNT(*)) across 500 tenants → 500 DB queries.
   
-  Strategy: Usage Ledger with Eventual Consistency
+  Strategy: Pre-computed Usage Counters (STRONG consistency)
   
-  QuotaUsageLedger table (in Entitlements):
-    TenantId, ResourceType ("admin"), UsageCount, LastUpdatedAt
+  QuotaCounter table (in Entitlements):
+    TenantId, ResourceType ("admin"), Used (int), Reserved (int), Max (int)
+    PoolRootTenantId (nullable → links to tree root for pool aggregation)
   
-  On admin create/delete:
-    → Domain event (AdminCreatedEvent/AdminDeletedEvent) is published
-    → Event handler increments/decrements QuotaUsageLedger
-    → Quota check reads from ledger (O(1)) not from live count
+  On admin create:
+    → Same reservation token pattern, but checks TWO counters:
+      a. Per-tenant counter: (used + reserved) < perTenantMax
+      b. Pool counter: SUM(used + reserved) WHERE PoolRootTenantId = @root < poolMax
+    → Both checks in a single transaction (serializable on counter rows)
+    → If either fails → reject immediately
   
-  For pooled quotas:
-    → SUM(UsageCount) WHERE TenantId IN (tree) → single aggregation query
-    → OR: maintain a pre-computed TreeUsageCount on the root tenant's ledger row
-    → Event handler for any descendant's change propagates up to root
+  Counter maintenance:
+    → On admin create/delete: atomic UPDATE to counter row
+    → Background reconciliation job (every 5 min): recount from source tables
+      and correct any drift (self-healing)
   
   Consistency model:
-    → STRONG for per-tenant quotas (post-create validation)
-    → EVENTUAL for pooled quotas (1-2 second propagation delay)
-    → Acceptable: pooled quotas are "soft limits" — a 1-second window 
-      where the pool is 20,001/20,000 is operationally harmless
-  
-  Atomic bulk operations:
-    → Bulk admin creation commands process sequentially within 
-      a single transaction, checking pool after each insert.
-    → Bulk operations use the same post-create validation pattern.
+    → STRONG for both per-tenant and pooled quotas
+    → Counter rows are lightweight (one row per tenant per resource type)
+    → Contention is per-tenant, not global (acceptable)
 
-TIER 3: CACHED COUNTERS (for read-heavy dashboards)
+TIER 3: SOFT QUOTAS + CACHED COUNTERS (for dashboards)
   
   Problem: Dashboard shows "150/200 admins used" on every page load.
   Hitting the DB on every dashboard render is wasteful.
   
   Strategy: Cache quota status for 30 seconds
-    → TenantQuotaService.GetQuotaStatusAsync() caches result
-    → Cache key: $"quota_status_{tenantId}"
+    → Read from QuotaCounter table (not live COUNT)
+    → Cache in memory: $"quota_status_{tenantId}"
     → Invalidated on admin/role/tenant create/delete events
-    → Dashboard reads are instant; mutations still go to DB
+    → Dashboard reads are O(1); mutations go through reservation flow
+  
+  Soft quotas (storage, API rate) use eventual consistency:
+    → Rate limiter middleware (sliding window, no DB)
+    → Storage: background job checks and warns/blocks on overshoot
 ```
 
 ---
@@ -2776,7 +2844,8 @@ STRUCTURAL FEATURE SAFEGUARDS:
   
   Edition.TrialRestrictedFeatures: string[] (NEW field)
     Features that can NEVER be granted via trial subscriptions.
-    Default: ["*.CanRetail", "*.AdminPoolMode", "*.TotalAdminPool"]
+    Default: ["*.CanRetail", "*.AdminPoolMode", "*.TotalAdminPool",
+             "*.TotalTenantPool", "*.MaxHierarchyDepth"]
   
   On trial start:
     → Filter out restricted features before applying trial
@@ -2801,7 +2870,7 @@ STRUCTURAL FEATURE SAFEGUARDS:
 | Tenant entity is hierarchical | ✅ Confirmed by code | [Tenant.cs:19-24](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs#19-24) |
 | TenantSettings has quotas + security + branding | ✅ Confirmed by code | [TenantSettings.cs:9-109](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs#9-109) |
 | Permission has no RequiredFeature | ✅ Confirmed by code | [Permission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs) — no such field |
-| BFS cascade exists | ✅ Confirmed by code | [UpdateTenantPermissionsCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/UpdateTenantPermissionsCommandHandler.cs#30-56) |
+| BFS cascade exists | ✅ Confirmed by code | `UpdateTenantPermissionsCommandHandler` |
 | Guardian has 9 rules | ✅ Confirmed by code | [TenantGuardianService.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantGuardianService.cs) — A-001 to A-005, R-001 to R-005 |
 | Permission cache is O(1) | ✅ Confirmed by code | [AdminPermissionCache.cs:73-87](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/AdminPermissionCache.cs#73-87) — HashSet.Contains |
 | HierarchyPath is safe from false positives | ✅ Confirmed by code | GUID + slash delimiters make substring collisions impossible |
