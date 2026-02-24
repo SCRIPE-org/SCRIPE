@@ -269,7 +269,7 @@ TechDistributor (Level 0 — the root of this Edition)
 └── Customer C (Level 1) ✅
 ```
 
-**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#35-61) runs, it calculates:
+**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#21-297) runs, it calculates:
 ```
 newTenantLevel = parent.HierarchyLevel + 1
 editionOwnerLevel = getEditionOwnerLevel(parent)
@@ -1067,7 +1067,7 @@ The Edition System is your dynamic "System Builder". The CLI only needs to build
 | ValueType | Storage | Example | Accessor Method | Comparison for Retail Validation |
 |-----------|---------|---------|-----------------|--------------------------------|
 | `Boolean` | `"true"` / `"false"` | `Chat.Enabled` | `IsEnabledAsync(name)` | Child false ≤ Parent true ✅, Child true > Parent false ❌ |
-| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetIntValueAsync(name)` | -1 means unlimited. Unlimited > any number. |
+| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetLimitAsync(name)` | -1 means unlimited. Unlimited > any number. |
 | `String` | `"csv"`, `"all"` | `ExportFormats` | `GetValueAsync(name)` | String comparison depends on business rules |
 | `StringList` | `"csv,pdf"` | `AllowedFormats` | `GetListValueAsync(name)` | Child list must be subset of parent list |
 | `Json` | `'{"max":50}'` | Complex config | `GetJsonValueAsync<T>(name)` | Deep comparison per schema |
@@ -1081,7 +1081,7 @@ Value: "-1"
 This means: NO LIMIT ENFORCED.
 
 When the handler checks:
-int maxAdmins = await _featureChecker.GetIntValueAsync("Identity.MaxAdminsPerTenant");
+int maxAdmins = await _featureChecker.GetLimitAsync("Identity.MaxAdminsPerTenant");
 if (maxAdmins != -1 && currentCount >= maxAdmins) → BLOCKED
 
 When -1: the [if](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Events/RoleEvents.cs#46-57) is skipped entirely. No limit.
@@ -1890,7 +1890,7 @@ Day 47: (30 days post-expiry)
 | `Tenant` entity | Hierarchical org with `ParentTenantId`, `HierarchyLevel`, `HierarchyPath` | ✅ Implemented | [Tenant.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Tenant.cs) |
 | `TenantSettings` | Quotas + security + branding | ✅ Implemented | [TenantSettings.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantSettings.cs) |
 | `Permission` entity | Resource/Action/Category/IsSystem/DefaultScope | ✅ Implemented | [Permission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Permission.cs) |
-| `Permission.RequiredFeature` | Tag linking permission to a module | ❌ Missing | — |
+| `Permission.RequiredModule` | Core metadata tag linking permission to a module | ❌ Not yet implemented | — (Planned in Phase 0, see Ch 29A) |
 | `TenantPermission` | Junction with audit trail (AssignedBy/At) | ✅ Implemented | [TenantPermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/TenantPermission.cs) |
 | `Role` | Scoped with `IsTenantSuperAdmin`, `IsDefaultRole`, `IsPermissionLocked`, `Priority` | ✅ Implemented | [Role.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Role.cs) |
 | `RolePermission` | ABAC-ready with `ScopeOverride`, `RestrictedFieldsJson` | ✅ Implemented | [RolePermission.cs](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/RolePermission.cs) |
@@ -2070,11 +2070,13 @@ THE RACE:
   Both create → count=51, max=50 → QUOTA VIOLATED!
 
 FIX (Phase 0):
-  Option A: Serializable transaction scope around quota check + create
-  Option B: SELECT COUNT(*) ... FOR UPDATE (pessimistic lock)
-  Option C: Post-create recount + rollback (optimistic, as in Edge Case 4)
+  DEFAULT: Reservation Tokens + Counter Rows + Outbox
+    See Chapter 29D for full 8-step flow.
+    Zero race conditions. Zero leaked side-effects.
   
-  Recommendation: Option C (optimistic) for best concurrency throughput.
+  FALLBACK: Serializable COUNT-based check within transaction
+    Use ONLY when QuotaCounter infrastructure is not yet deployed.
+    Creates row-level contention under load.
 ```
 
 ### Audit Dimension 4: Idempotency
