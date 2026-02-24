@@ -2339,7 +2339,7 @@ HOW IT WORKS:
 
 ## Chapter 27: Technical Hardening Roadmap
 
-### Phase 0: Pre-Entitlements Hardening (DO BEFORE Building Entitlements)
+### Phase 0: Pre-Entitlements Hardening (DONE!)
 
 | Priority | Task | Effort | Why |
 |----------|------|--------|-----|
@@ -2351,7 +2351,7 @@ HOW IT WORKS:
 | P2 | Add `FeatureCheckBehavior` to MediatR pipeline | 1 day | No-op when Entitlements isn't deployed. |
 | P2 | Add missing domain events (`TenantPermissionsChanged`, `TenantSettingsChanged`) | 0.5 day | Extension points for Entitlements to subscribe to. |
 
-### Phase 1: Entitlements Module — Core Entities (~12 days)
+### Phase 1: Entitlements Module — Core Entities (DONE!)
 
 | Priority | Task | Effort |
 |----------|------|--------|
