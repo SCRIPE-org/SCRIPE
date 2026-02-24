@@ -269,7 +269,7 @@ TechDistributor (Level 0 — the root of this Edition)
 └── Customer C (Level 1) ✅
 ```
 
-**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#21-297) runs, it calculates:
+**How it's enforced**: When [CreateTenantCommandHandler](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Application/Commands/Tenant/CreateTenantCommandHandler.cs#35-61) runs, it calculates:
 ```
 newTenantLevel = parent.HierarchyLevel + 1
 editionOwnerLevel = getEditionOwnerLevel(parent)
@@ -1066,11 +1066,11 @@ The Edition System is your dynamic "System Builder". The CLI only needs to build
 
 | ValueType | Storage | Example | Accessor Method | Comparison for Retail Validation |
 |-----------|---------|---------|-----------------|--------------------------------|
-| `Boolean` | `"true"` / `"false"` | `Chat.Enabled` | `IsEnabledAsync(name)` | Child false ≤ Parent true ✅, Child true > Parent false ❌ |
-| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetLimitAsync(name)` | -1 means unlimited. Unlimited > any number. |
-| `String` | `"csv"`, `"all"` | `ExportFormats` | `GetValueAsync(name)` | String comparison depends on business rules |
-| `StringList` | `"csv,pdf"` | `AllowedFormats` | `GetListValueAsync(name)` | Child list must be subset of parent list |
-| `Json` | `'{"max":50}'` | Complex config | `GetJsonValueAsync<T>(name)` | Deep comparison per schema |
+| `Boolean` | `"true"` / `"false"` | `Chat.Enabled` | `IsEnabledAsync(tenantId, name)` | Child false ≤ Parent true ✅, Child true > Parent false ❌ |
+| `Numeric` | `"50"`, `"-1"` | `MaxAdmins` | `GetLimitAsync(tenantId, name)` | -1 means unlimited. Unlimited > any number. |
+| `String` | `"csv"`, `"all"` | `ExportFormats` | `GetValueAsync(tenantId, name)` | String comparison depends on business rules |
+| `StringList` | `"csv,pdf"` | `AllowedFormats` | `GetListValueAsync(tenantId, name)` | Child list must be subset of parent list |
+| `Json` | `'{"max":50}'` | Complex config | `GetJsonValueAsync<T>(tenantId, name)` | Deep comparison per schema |
 
 ### The `-1` Convention (Unlimited)
 
@@ -1081,10 +1081,10 @@ Value: "-1"
 This means: NO LIMIT ENFORCED.
 
 When the handler checks:
-int maxAdmins = await _featureChecker.GetLimitAsync("Identity.MaxAdminsPerTenant");
+int maxAdmins = await _featureChecker.GetLimitAsync(tenantId, "Identity.MaxAdminsPerTenant");
 if (maxAdmins != -1 && currentCount >= maxAdmins) → BLOCKED
 
-When -1: the [if](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Events/RoleEvents.cs#46-57) is skipped entirely. No limit.
+When max == -1, the quota comparison check is skipped and no limit is enforced.
 ```
 
 ---
@@ -1208,16 +1208,23 @@ API.RateLimitPerMinute: -1
 
 ## Chapter 15: Summary — What This System Gives NEXORA
 
-1. **One Click Onboarding**: Select an Edition → tenant is fully configured with correct permissions, quotas, and security policies
-2. **Instant Mass Updates**: Change an Edition → all tenants on it are instantly updated
-3. **Revenue Tiers**: Different Editions at different prices, with feature gates built into the APIs
-4. **White-Label Reseller Platform**: Tenants can create branded plans and sell to their own customers
-5. **Zero-Code Module Gating**: New module → CLI auto-tags features and permissions → instant Edition control
-6. **Pooled Resource Management**: Total admin/tenant/storage pools across entire tenant trees
-7. **Flexible Override System**: Per-tenant custom deals without changing their Edition
-8. **Cascade Safety**: Downgrade an Edition → BFS cascade automatically cleans up permissions (using your existing handler pattern!)
-9. **Unlimited Depth Retail**: Resellers of resellers of resellers — each level constrained by its parent
-10. **Better Than The Best**: Features none of Salesforce, ABP, or Azure offer natively (AdminPoolMode, recursive retail, auto-permission-tagging)
+1. **One Click Onboarding**: Select an Edition → tenant is fully configured
+2. **Safe Mass Updates**: Change an Edition → rollout via versioning + policy (Immediate/AtRenewal/Staged/Scheduled) with mandatory impact report gate before publish (Ch 29B)
+3. **Revenue Tiers**: Different prices with feature gates built into APIs
+4. **White-Label Reseller Platform**: Tenants create branded plans for customers
+5. **Zero-Code Module Gating**: CLI auto-tags features → Edition-controlled module access
+6. **Pooled Resource Management**: Total pools across entire tenant trees
+7. **Flexible Override System**: Per-tenant custom deals
+8. **Cascade Safety**: Downgrade → BFS cascade cleans up using existing handlers
+9. **Unlimited Depth Retail**: Resellers of resellers, each constrained by parent
+10. **Free Trials for Any Plan**: Configurable trial periods with auto-fallback
+11. **Upgrade Trials**: "Try Premium" while keeping Pro base, with seamless revert
+12. **Module-Level Trials**: Trial individual modules without full plan upgrade
+13. **Concurrent Trial Stacking**: Multiple trials merge with "take the best" logic
+14. **Smart Resource Reconciliation**: GracefulFreeze/SoftDeactivate/SoftDelete on trial end
+15. **Auto-Restore on Subscribe**: Resources tagged during reconciliation are auto-restored
+16. **Trial Abuse Prevention**: Cooldowns, max attempts, payment method requirements
+17. **Better Than Everyone**: No other platform (Salesforce, ABP, Azure) offers stacked trials with automatic resource reconciliation and auto-restore
 
 ---
 
@@ -1853,31 +1860,9 @@ Day 47: (30 days post-expiry)
 
 ---
 
-## Updated Chapter 15: Summary — What This System Gives NEXORA
-
-1. **One Click Onboarding**: Select an Edition → tenant is fully configured
-2. **Safe Mass Updates**: Change an Edition → rollout via versioning + policy (Immediate/AtRenewal/Staged/Scheduled) with impact report before publish (see Ch 29B)
-3. **Revenue Tiers**: Different prices with feature gates built into APIs
-4. **White-Label Reseller Platform**: Tenants create branded plans for customers
-5. **Zero-Code Module Gating**: CLI auto-tags features → Edition-controlled module access
-6. **Pooled Resource Management**: Total pools across entire tenant trees
-7. **Flexible Override System**: Per-tenant custom deals
-8. **Cascade Safety**: Downgrade → BFS cascade cleans up using existing handlers
-9. **Unlimited Depth Retail**: Resellers of resellers, each constrained by parent
-10. **Free Trials for Any Plan**: Configurable trial periods with auto-fallback
-11. **Upgrade Trials**: "Try Premium" while keeping Pro base, with seamless revert
-12. **Module-Level Trials**: Trial individual modules without full plan upgrade
-13. **Concurrent Trial Stacking**: Multiple trials merge with "take the best" logic
-14. **Smart Resource Reconciliation**: GracefulFreeze/SoftDeactivate/SoftDelete on trial end
-15. **Auto-Restore on Subscribe**: Resources tagged during reconciliation are auto-restored
-16. **Trial Abuse Prevention**: Cooldowns, max attempts, payment method requirements
-17. **Better Than Everyone**: No other platform (Salesforce, ABP, Azure) offers stacked trials with automatic resource reconciliation and auto-restore
-
----
-
 # 🏗️ PART III: Architectural Validation & Hardening
 
-> Every claim in Parts I and II has been validated against the actual NEXORA codebase. This section documents what exists, what's missing, the strict boundary contract between Identity and a future Entitlements module, and the roadmap to get there.
+> All claims about the existing Identity module and its current services (hierarchy, BFS cascade, guardian rules, permission cache, quota service) are validated against the codebase. Entitlements, editions, subscriptions, trials, and rollout policies are proposed designs and not yet implemented. Each claim is labeled ✅ (confirmed by code), ⚠️ (recommended), or ❌ (missing) in the matrices below.
 
 ---
 
