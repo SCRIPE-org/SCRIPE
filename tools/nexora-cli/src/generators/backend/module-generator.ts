@@ -269,7 +269,7 @@ export async function generateBackendModule(
                               "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
                         );
                         if (existsSync(seederPath)) {
-                              wirePermissionSeeder(seederPath, entityNaming);
+                              wirePermissionSeeder(seederPath, entityNaming, naming.name);
                               log.modified("PermissionSeeder.cs (added module permissions)");
                               result.filesModified.push(seederPath);
                         } else {
@@ -490,7 +490,7 @@ function wireProgramCs(programCsPath: string, moduleName: string): void {
  * Append CRUD permissions for the new module to Identity's PermissionSeeder.cs.
  * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
-function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
+function wirePermissionSeeder(seederPath: string, naming: NamingContext, moduleName: string): void {
       let content = readFile(seederPath);
 
       // Check if permissions for this module already exist
@@ -543,7 +543,8 @@ function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
                         `                "${p.descAr}",\r\n` +
                         `                "${category}",\r\n` +
                         `                "${p.nameEn}",\r\n` +
-                        `                "${p.nameAr}"\r\n` +
+                        `                "${p.nameAr}",\r\n` +
+                        `                "${moduleName}"\r\n` +
                         `            )`
             )
             .join(",\r\n");

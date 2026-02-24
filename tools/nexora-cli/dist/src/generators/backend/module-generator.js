@@ -160,7 +160,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
             try {
                 const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
                 if (existsSync(seederPath)) {
-                    wirePermissionSeeder(seederPath, entityNaming);
+                    wirePermissionSeeder(seederPath, entityNaming, naming.name);
                     log.modified("PermissionSeeder.cs (added module permissions)");
                     result.filesModified.push(seederPath);
                 }
@@ -361,7 +361,7 @@ function wireProgramCs(programCsPath, moduleName) {
  * Append CRUD permissions for the new module to Identity's PermissionSeeder.cs.
  * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
-function wirePermissionSeeder(seederPath, naming) {
+function wirePermissionSeeder(seederPath, naming, moduleName) {
     let content = readFile(seederPath);
     // Check if permissions for this module already exist
     const resourceKey = naming.kebabNamePlural;
@@ -409,7 +409,8 @@ function wirePermissionSeeder(seederPath, naming) {
         `                "${p.descAr}",\r\n` +
         `                "${category}",\r\n` +
         `                "${p.nameEn}",\r\n` +
-        `                "${p.nameAr}"\r\n` +
+        `                "${p.nameAr}",\r\n` +
+        `                "${moduleName}"\r\n` +
         `            )`)
         .join(",\r\n");
     const block = `\r\n            // ═══ ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ═══\r\n` +

@@ -148,7 +148,7 @@ nexora new-module Products --dry-run          # Preview without creating files
 | `appsettings.json` | `Database.Modules.{Module}` connection string + `ServiceDiscovery.Services.{Module}` entry |
 | `docker-compose.yml` | Module service block + gateway `ServiceDiscovery__Services__` env var |
 | `BackgroundJobsConfiguration.cs` | DI registration + recurring job schedule |
-| `DatabaseSeeder.cs` | 4 CRUD permission entries (`View`, `Create`, `Update`, `Delete`) |
+| `PermissionSeeder.cs` | 4 CRUD permission entries (`View`, `Create`, `Update`, `Delete`) — tagged with `RequiredModule = "{Module}"` |
 
 **Frontend module structure:**
 

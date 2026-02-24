@@ -195,7 +195,7 @@ export async function generateBackendFeature(
                         "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
                   );
                   if (existsSync(seederPath)) {
-                        wirePermissionSeeder(seederPath, entityNaming);
+                        wirePermissionSeeder(seederPath, entityNaming, moduleNaming.name);
                         log.modified("PermissionSeeder.cs (added entity permissions)");
                         result.filesModified.push(seederPath);
                   } else {
@@ -362,7 +362,7 @@ function wireDI(
  * Append CRUD permissions for the new entity to Identity's PermissionSeeder.cs.
  * Inserts P() calls before the closing "};" of the GetDefinitions() list.
  */
-function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
+function wirePermissionSeeder(seederPath: string, naming: NamingContext, moduleName: string): void {
       let content = readFile(seederPath);
 
       // Check if permissions for this entity already exist
@@ -415,7 +415,8 @@ function wirePermissionSeeder(seederPath: string, naming: NamingContext): void {
                         `                "${p.descAr}",\r\n` +
                         `                "${category}",\r\n` +
                         `                "${p.nameEn}",\r\n` +
-                        `                "${p.nameAr}"\r\n` +
+                        `                "${p.nameAr}",\r\n` +
+                        `                "${moduleName}"\r\n` +
                         `            )`
             )
             .join(",\r\n");

@@ -54,6 +54,7 @@
 - [File Upload System](05-features/10-file-upload-system.md)
 - [Download & Export](05-features/11-download-export.md)
 - [Message Templates](05-features/12-message-templates.md)
+- [Feature Gating](05-features/13-feature-gating.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)
