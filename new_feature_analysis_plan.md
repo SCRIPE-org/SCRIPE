@@ -58,9 +58,9 @@ One update to the Edition definition. Rollout is controlled via **Edition Versio
 
 ---
 
-## Chapter 2: The Three Layers of Control
+## Chapter 2: The Four Layers of Control
 
-The Edition system introduces **three distinct layers** of what can be controlled. Understanding these layers is the key to understanding the whole system.
+The Edition system introduces **four distinct layers** of what can be controlled. Understanding these layers is the key to understanding the whole system.
 
 ### Layer 1: Module Access (Boolean Features)
 
@@ -128,7 +128,34 @@ These are numeric values that enforce usage limits.
 │  │ ERP.TotalOrdersPool                = 1000000             │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                  │
-│  ┌─── HIERARCHY CONTROLS ──────────────────────────────────┐    │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### Layer 4: Bundle / Package Controls (Permission Sets + Feature Toggles)
+
+This acts as a powerful composite layer built on top of the first three. Bundles let you group **granular permissions** AND **feature toggles** into named packages.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  BUNDLE EXAMPLES (mapped to Editions during provisioning)        │
+│                                                                  │
+│  Bundle: "Packages.AdminBasic"                                   │
+│  ├── Grants: [admins.view, admins.create, admins.update]         │
+│  ├── Denies: [admins.impersonate, admins.bulk_delete]            │
+│  └── Features: { "Identity.Impersonation.Enabled": "false" }     │
+│                                                                  │
+│  Bundle: "Packages.AdminFull"                                    │
+│  ├── Grants: [admins.*]                                          │
+│  ├── Denies: []                                                  │
+│  └── Features: { "Identity.Impersonation.Enabled": "true" }      │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**What happens when an Edition includes `Packages.AdminFull`?**
+During tenant provisioning, the system *expands* the bundle, writes the granted permissions into `TenantPermission`, and applies the feature toggles to the tenant's Edition configuration. This provides a **dual-gate security model**: an action requires both the permission (`admins.impersonate`) AND the feature toggle (`Identity.Impersonation.Enabled = true`). See the dedicated **"Permission Bundles (Combo Features)"** chapter below for the full specification.
+
+```
+┌─── HIERARCHY CONTROLS ──────────────────────────────────┐
 │  │ Identity.MaxHierarchyDepth         = 3                   │    │
 │  │ Identity.CanRetail                 = true                │    │
 │  │ Identity.CanCreateCustomPlans      = true                │    │
@@ -440,10 +467,10 @@ This is recursive, unlimited depth, always shrinking.
 | `Identity.CanRetail` | Boolean | Can create custom plans for children | ❌ | **NEW** |
 | `Identity.CanCreateCustomPlans` | Boolean | Can create branded Editions | ❌ | **NEW** |
 | `Identity.MaxRetailEditions` | Numeric | Max number of custom plans | ❌ | **NEW** |
-| `Identity.CanImpersonate` | Boolean | Can impersonate child tenant admins | ❌ | **NEW** |
-| `Identity.CanManageMenus` | Boolean | Can customize navigation menus | ❌ | **NEW** |
-| `Identity.CanExportAudit` | Boolean | Can export audit logs | ❌ | **NEW** |
-| `Identity.CanViewAnalytics` | Boolean | Can access analytics dashboard | ❌ | **NEW** |
+| `Identity.CanImpersonate` | Boolean | Can impersonate child tenant admins | ❌ | **NEW** (Dual-gate: typically set via Bundle) |
+| `Identity.CanManageMenus` | Boolean | Can customize navigation menus | ❌ | **NEW** (Dual-gate: typically set via Bundle) |
+| `Identity.CanExportAudit` | Boolean | Can export audit logs | ❌ | **NEW** (Dual-gate: typically set via Bundle) |
+| `Identity.CanViewAnalytics` | Boolean | Can access analytics dashboard | ❌ | **NEW** (Dual-gate: typically set via Bundle) |
 
 ### Future Module Quotas (When You Build New Modules)
 
@@ -556,6 +583,8 @@ System does:
 1. Creates tenant
 2. Reads Edition → auto-populates TenantPermissions 
    (all permissions for ERP, Chat, HR, Identity)
+2b. Reads Edition Bundles → expands permission rules
+   (grants specific granular permissions, sets granular features)
 3. Creates TECHDIST_SUPER_ADMIN role with all those permissions
 4. Creates admin user: techdist_admin / P@ssw0rd
 ```
@@ -955,6 +984,230 @@ and throws in production. See Chapter 29A CI Enforcement.
 
 ---
 
+## Chapter 9B: Permission Bundles (Combo Features)
+
+> **Additive concept.** Bundles do NOT replace modules, features, or permissions. They are a convenience packaging layer that groups permissions + optional feature overrides into named sets. The core architecture (Identity owns permissions, Entitlements owns features) is unchanged.
+
+### What Is a Bundle?
+
+A Bundle (also called "Combo Feature" or "Permission Package") is a **named collection of permissions** with optional associated **feature toggle overrides**. It is NOT a module, NOT a feature, and NOT in the permission table itself.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Bundle ≠ Module. Bundle ≠ Feature. Bundle ≠ Permission.        │
+│                                                                  │
+│  A bundle is a SHORTCUT:                                         │
+│  "When you assign this Edition to a tenant, also grant/deny      │
+│   these specific permissions and set these feature toggles."     │
+│                                                                  │
+│  Example: Packages.SeifPack                                      │
+│  ├── Grants: [admins.*, tenants.view, tenants.drill_down]        │
+│  ├── Denies: [admins.cascade_delete]                             │
+│  └── Features: { "Identity.Impersonation.Enabled": "true",       │
+│                   "Identity.CascadeDelete.Enabled": "false" }    │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Ownership Boundary
+
+| Aspect | Owner | Reason |
+|--------|-------|--------|
+| Bundle entity itself | **Entitlements** | It's a commercial/packaging concept |
+| BundlePermissionRule (grant/deny codes) | **Entitlements** | Uses string codes, NOT FK to Permission |
+| BundleFeatureRule (feature name + value) | **Entitlements** | References features by name |
+| EditionBundle junction | **Entitlements** | Links editions to bundles |
+| Permission resolution (code → ID) | **Identity** | Identity owns the Permission table |
+| TenantPermission materialization | **Identity** | Identity owns TenantPermission rows |
+
+Bundles reference permissions by **string code** (`"admins.view"`, `"admins.*"`) — never by foreign key. This preserves the module boundary: Entitlements never holds a FK to Identity's Permission table.
+
+### Data Model
+
+```
+Bundle (Entitlements.Domain.Entities)
+├── Id (Guid)
+├── Name (string, unique): "Packages.SeifPack"
+├── Description (string?)
+├── Scope (string): "system" | "reseller"
+├── CreatedByTenantId (Guid?): null = system, non-null = retailer-scoped
+├── IsSystem (bool): managed by BundleSeeder, not editable via API
+├── IsRetired (bool): if true, no new editions can reference it
+│
+├── PermissionRules → BundlePermissionRule[]
+│   ├── PermissionCode (string): "admins.view", "admins.*" (wildcard)
+│   └── Mode (string): "grant" | "deny"
+│
+├── FeatureRules → BundleFeatureRule[]
+│   ├── FeatureName (string): "Identity.Impersonation.Enabled"
+│   └── Value (string): "true" / "false"
+│
+└── EditionBundles → EditionBundle[]
+    ├── EditionId (Guid)
+    └── BundleId (Guid)
+```
+
+**Key points:**
+- `CreatedByTenantId` allows **retailer-scoped bundles**: a reseller can create their own package visible only to themselves and their children.
+- `PermissionCode` uses the `resource.action` format. Wildcard `"admins.*"` matches all permissions where `Resource == "admins"`.
+- `Mode = "deny"` **always trumps** `Mode = "grant"` when two bundles in the same Edition conflict.
+
+### Apply / Sync Rules
+
+Bundle expansion happens at **provisioning time** — never at runtime. The flow:
+
+```
+1. Tenant subscribes to Edition (or Edition changes)
+
+2. Entitlements computes EffectiveFeatures (from EditionFeatures, merged across subscriptions)
+
+3. Entitlements reads EditionBundles for the Edition
+   → For each Bundle, collects:
+     - All grant permission codes
+     - All deny permission codes
+     - All feature overrides
+   → Aggregates across all bundles (deny trumps grant across bundles)
+
+4. Entitlements emits SubscriptionChangedEvent with:
+   - EffectiveFeatures (existing)
+   - BundleExpansions (NEW: list of pre-expanded grant/deny codes + feature overrides)
+
+5. Identity's SubscriptionChangedEventHandler receives the event:
+   a) Module permission sync (existing): SyncPermissionsForModulesAsync
+   b) Bundle permission sync (NEW):     SyncBundlePermissionsAsync
+      → Resolves string codes to Permission IDs
+      → Grants: add to TenantPermissions (idempotent, resurrects soft-deleted)
+      → Denies: remove from TenantPermissions
+
+6. EffectivePermissions for the tenant = 
+     (Base permissions from RequiredModule gating)
+   ∪ (Permissions from enabled bundles)
+   − (Permissions denied by bundles)
+
+7. BFS cascade to roles if needed (via existing UpdateTenantPermissionsCommandHandler)
+```
+
+### Runtime Enforcement (Defense in Depth)
+
+Bundles do NOT appear in the runtime check stack. By provisioning time, everything is materialized:
+
+```
+Request: POST /api/admins/{id}/impersonate
+
+LAYER 1: JWT Authentication → adminId, tenantId
+LAYER 2: Permission Check (Identity)
+  → Does admin have "admins.impersonate" in RolePermissions?
+  → If no → 403 "You don't have permission"
+LAYER 3: Feature Check (Entitlements)
+  → Is "Identity.Impersonation.Enabled" = true for this tenant?
+  → If no → 403 "Impersonation is not available on your plan"
+LAYER 4: Quota Check (if applicable)
+LAYER 5: Business logic executes
+
+BOTH Layer 2 AND Layer 3 must pass. If a bundle grants
+"admins.impersonate" but the Edition has
+"Identity.Impersonation.Enabled = false", the request is
+still BLOCKED at Layer 3. This is the safety net.
+```
+
+### How Bundles Relate to RequiredModule
+
+`RequiredModule` and Bundles are **orthogonal, not competing**:
+
+| Mechanism | Purpose | When Applied |
+|-----------|---------|-------------|
+| `RequiredModule` on Permission | Controls which permissions are **visible** based on module access | Module permission sync (Layer 1 of provisioning) |
+| Bundle PermissionRules | Controls which permissions are **granted/denied** as a package | Bundle permission sync (Layer 2 of provisioning) |
+
+**Health check rule:** A bundle MUST NOT include permissions whose `RequiredModule` is disabled in the tenant's effective features. If `Chat.Enabled = false` for the tenant, any `chat.*` permission codes in the bundle are **auto-stripped** during resolution. The resolver logs a warning but does not fail.
+
+```
+// During SyncBundlePermissionsAsync:
+foreach grantCode in bundle.GrantCodes:
+  resolvedPermission = FindByCode(grantCode)
+  if resolvedPermission.RequiredModule != null:
+    if !EffectiveFeatures[resolvedPermission.RequiredModule + ".Enabled"]:
+      SKIP this permission (log warning)
+      continue
+  // else: grant it
+```
+
+### Conflict and Safety Handling
+
+**1. Deny trumps grant (across bundles):**
+If Edition has Bundle A (grants `admins.impersonate`) and Bundle B (denies `admins.impersonate`), the permission is **denied**. This is deterministic and order-independent.
+
+**2. Module gating supersedes bundles:**
+If `Chat.Enabled = false`, no bundle can grant `chat.*` permissions. The resolver auto-strips them.
+
+**3. Manual TenantPermission overrides:**
+If a system admin manually assigns a permission via `PUT /api/tenants/{id}/permissions`, that permission is NOT touched by bundle sync. **Manually assigned permissions are preserved.** The bundle sync only adds/removes permissions that were bundle-assigned.
+
+**Precedence order (highest wins):**
+```
+1. Manual TenantPermission (admin explicitly assigned) → PRESERVED
+2. Bundle grant/deny → APPLIED
+3. RequiredModule gating → BASELINE
+```
+
+**4. Audit trail:**
+Every bundle assignment change is logged with:
+- Who assigned/removed the bundle
+- Which permissions were added/removed as a result
+- Which feature overrides were applied
+
+**5. Iron Law for retailer bundles:**
+A retailer's custom bundle cannot grant permissions that the retailer's own tenant doesn't have. This follows the same `Child ≤ Parent` constraint as retail editions.
+
+```
+Retailer TechDistributor has: admins.view, admins.create, admins.update
+  → TechDistributor creates "TD-BasicPack" bundle
+  → TD-BasicPack tries to grant: admins.impersonate
+  → ❌ REJECTED: TechDistributor doesn't have admins.impersonate
+```
+
+### Example: Full Bundle Lifecycle
+
+```
+1. NEXORA admin defines Edition "Enterprise Reseller":
+   Features: [Identity.Enabled=true, Chat.Enabled=true, ...]
+   Bundles:  [Packages.AdminFull]
+
+2. Tenant "TechCo" subscribes to "Enterprise Reseller"
+
+3. Entitlements computes:
+   EffectiveFeatures = { Identity.Enabled: true, Chat.Enabled: true, ... }
+   BundleExpansions = [{
+     BundleName: "Packages.AdminFull",
+     GrantPermissionCodes: ["admins.*"],
+     DenyPermissionCodes: [],
+     FeatureOverrides: {
+       "Identity.Impersonation.Enabled": "true",
+       "Identity.BulkOperations.Enabled": "true",
+       "Identity.DrillDown.Enabled": "true"
+     }
+   }]
+
+4. SubscriptionChangedEvent fired
+
+5. Identity handles:
+   a) Module sync: adds all Identity.*, Chat.* permissions
+   b) Bundle sync: adds all admins.* permissions
+      (already covered by module sync, so idempotent)
+      Special value: impersonation, bulk ops, drill-down
+      → These specific permissions are now in TenantPermissions
+
+6. TechCo admin creates a role "Power Admin" and assigns:
+   admins.view, admins.create, admins.impersonate
+   → Works because admins.impersonate is in TenantPermissions
+
+7. Power Admin tries to impersonate:
+   → Permission check: ✅ (has admins.impersonate in role)
+   → Feature check: ✅ (Identity.Impersonation.Enabled = true)
+   → Impersonation proceeds
+```
+
+---
+
 ## Chapter 10: The CLI Tool Integration
 
 ### Current `nexora new-module` Generates
@@ -1023,6 +1276,16 @@ And optionally generate a quota feature:
 ```
 Feature("ERP.MaxInvoicesPerMonth", numeric, default: -1)
 ```
+
+### The `nexora new-bundle` Command (Optional)
+
+Bundles can be created via the admin UI/API without CLI support. However, the CLI can scaffold a bundle definition:
+
+```bash
+nexora new-bundle "SeifPack"
+```
+
+This generates a bundle definition file listing permissions, which the `BundleSeeder` auto-discovers on startup. **CLI is NOT required for correctness** — bundles work entirely through the admin UI and API. The CLI is a developer convenience for creating system bundles during development.
 
 ### Note on "Systems" vs "Modules" (Why `new-system` is not needed)
 
@@ -1186,7 +1449,7 @@ Identity.MaxRetailEditions: 10
 Identity.Require2FA: true
 Identity.CanExportAudit: true
 Identity.CanViewAnalytics: true
-Identity.CanImpersonate: true
+Identity.CanImpersonate: true # Typically enabled via a Package bundle like Packages.AdminFull
 Audit.TotalExportQuota: 200000
 ERP.Enabled: true
 ERP.MaxInvoicesPerMonth: -1
@@ -2181,6 +2444,11 @@ src/Modules/Entitlements/
 │   │   │
 │   │   ├── EditionFeature.cs (EditionId + FeatureId + Value)
 │   │   │
+│   │   ├── Bundle.cs (name, scope)
+│   │   ├── BundlePermissionRule.cs (code, grant/deny mode)
+│   │   ├── BundleFeatureRule.cs (feature name, value)
+│   │   ├── EditionBundle.cs (EditionId + BundleId)
+│   │   │
 │   │   ├── TenantSubscription.cs (tenantId, editionId, type, status, 
 │   │   │   trial dates, grace period, fallback config, stripe IDs)
 │   │   │
@@ -2233,6 +2501,10 @@ Request: POST /api/chat/channels (create a chat channel)
 LAYER 1: JWT Authentication
   → Extracts AdminId, TenantId from token
   → If no valid token → 401 Unauthorized
+
+※ NOTE: Bundles do not appear in this runtime stack. Bundle expansion happens at
+  provisioning time. By the time a request hits Layer 2, Bundle grants/denies are
+  already materialized as TenantPermission rows and Feature toggles.
 
 LAYER 2: Permission Check (Identity)
   → AdminPermissionCache.GetPermissionsAsync(adminId)
