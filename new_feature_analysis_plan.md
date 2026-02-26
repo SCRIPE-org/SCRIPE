@@ -2,6 +2,22 @@
 
 > This is a **pure analysis** — not a plan. It examines every scenario, every edge case, every quota type, and applies the concept concretely to the existing Identity module so you can see exactly what this system IS, what it controls, and how every piece fits together. Roadmap effort estimates (e.g. "1 day", "2 days") are rough sizing only — not a committed implementation schedule.
 
+## 🟢 Implementation Status (as of Feb 2026)
+
+| Layer | Status | Details |
+|-------|--------|---------|
+| **Layer 1: Module Access** | ✅ Implemented | 61 features seeded, `IRequireFeature` pipeline enforces module-level toggles |
+| **Layer 2: Feature Toggle Controls** | ✅ Implemented | 34 commands/queries + 8 handler-level checks = 42 enforcement points |
+| **Layer 3: Quota/Limit Controls** | ✅ Implemented | `TenantQuotaService` enforces 5 quota types, all feature names corrected |
+| **Layer 4: Bundles** | ❌ Removed | Analyzed but NOT implemented — 3-layer model covers all requirements |
+| **Editions CRUD** | ✅ Implemented | Full CRUD for Editions, Features, EditionFeatureValues |
+| **Feature Overrides** | ✅ Implemented | Per-tenant feature value overrides with host panel UI |
+| **Feature Seeder** | ✅ Implemented | 61 features auto-seeded across Identity, Communication, Entitlements modules |
+| **FeatureCheckBehavior** | ✅ Implemented | MediatR pipeline, localized error messages (en/ar) |
+| **Hierarchy Controls** | 📋 Roadmap | MaxHierarchyDepth, CanRetail, pooled limits — designed, not yet enforced |
+| **Downgrade Flow** | 📋 Roadmap | Pre-validation, grace periods, reconciliation — designed, not yet implemented |
+| **Retail Model** | 📋 Roadmap | Child edition constraints, retail provisioning — designed, not yet implemented |
+
 ---
 
 ## Chapter 1: The Concept — Applied to Your Existing Identity Module
@@ -131,28 +147,9 @@ These are numeric values that enforce usage limits.
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-### Layer 4: Bundle / Package Controls (Permission Sets + Feature Toggles)
+### Layer 4: ~~Bundle / Package Controls~~ (REMOVED — Not Implemented)
 
-This acts as a powerful composite layer built on top of the first three. Bundles let you group **granular permissions** AND **feature toggles** into named packages.
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  BUNDLE EXAMPLES (mapped to Editions during provisioning)        │
-│                                                                  │
-│  Bundle: "Packages.AdminBasic"                                   │
-│  ├── Grants: [admins.view, admins.create, admins.update]         │
-│  ├── Denies: [admins.impersonate, admins.bulk_delete]            │
-│  └── Features: { "Identity.Impersonation.Enabled": "false" }     │
-│                                                                  │
-│  Bundle: "Packages.AdminFull"                                    │
-│  ├── Grants: [admins.*]                                          │
-│  ├── Denies: []                                                  │
-│  └── Features: { "Identity.Impersonation.Enabled": "true" }      │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-**What happens when an Edition includes `Packages.AdminFull`?**
-During tenant provisioning, the system *expands* the bundle, writes the granted permissions into `TenantPermission`, and applies the feature toggles to the tenant's Edition configuration. This provides a **dual-gate security model**: an action requires both the permission (`admins.impersonate`) AND the feature toggle (`Identity.Impersonation.Enabled = true`). See the dedicated **"Permission Bundles (Combo Features)"** chapter below for the full specification.
+> **⚠️ DESIGN DECISION**: After analysis, Permission Bundles were **not implemented**. The 3-layer model above (Module Access + Feature Controls + Quota Controls) fully covers all requirements without the additional complexity of bundles. Permissions are managed independently via TenantPermission and the role system. Features and quotas are managed via Editions. This dual-gate approach (Permission + Feature) is already enforced at the command/query level.
 
 ```
 ┌─── HIERARCHY CONTROLS ──────────────────────────────────┐
@@ -160,18 +157,18 @@ During tenant provisioning, the system *expands* the bundle, writes the granted 
 │  │ Identity.CanRetail                 = true                │    │
 │  │ Identity.CanCreateCustomPlans      = true                │    │
 │  │ Identity.MaxRetailEditions         = 5                   │    │
-│  └──────────────────────────────────────────────────────────┘    │
-│                                                                  │
-│  ┌─── CONFIGURATION LIMITS ────────────────────────────────┐    │
+└──────────────────────────────────────────────────────────┘    │
+                                                                │
+┌─── CONFIGURATION LIMITS ────────────────────────────────┐    │
 │  │ Identity.AuditRetentionDays        = 90                  │    │
 │  │ Identity.PasswordMinLength         = 8                   │    │
 │  │ Identity.SessionTimeoutMinutes     = 30                  │    │
 │  │ Storage.MaxFileUploadMB            = 25                  │    │
 │  │ API.RateLimitPerMinute             = 100                 │    │
-│  └──────────────────────────────────────────────────────────┘    │
-│                                                                  │
-│  SPECIAL VALUE: -1 = UNLIMITED (no limit enforced)               │
-└─────────────────────────────────────────────────────────────────┘
+└──────────────────────────────────────────────────────────┘    │
+                                                                │
+SPECIAL VALUE: -1 = UNLIMITED (no limit enforced)               │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
