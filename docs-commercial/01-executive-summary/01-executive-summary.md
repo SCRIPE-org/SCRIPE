@@ -64,7 +64,7 @@ NEXORA eliminates these trade-offs by building enterprise capabilities into the 
 | Deployment Modes | 3 (Monolith, Gateway, Microservice) |
 | Languages | 2 (English, Arabic + RTL) |
 | Template Engine | Scriban (Liquid-like syntax) |
-| Background Processing | Channel-based + Hangfire queues |
+| Background Processing | Multi-provider (Native, Hangfire, Quartz.NET) |
 
 ## Ideal For
 

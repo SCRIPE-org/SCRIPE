@@ -18,7 +18,7 @@
 | **Auth** | JWT Bearer + OTP | Custom | Token-based auth with refresh rotation |
 | **Caching** | IDistributedCache | Redis / In-Memory | Query caching, nonce storage, session management |
 | **Resilience** | Polly | 8.x | Retry, circuit breaker, timeout policies |
-| **Scheduling** | Hangfire | 1.8.x | Persistent background job processing |
+| **Scheduling** | Native / Hangfire / Quartz | Multi | Switchable providers for background job processing |
 | **Templates** | Scriban | 5.x | Liquid-like email/message template rendering |
 | **API Versioning** | Asp.Versioning | 8.x | URL-segment versioning (`/api/v1/`) |
 | **Health Checks** | AspNetCore.Diagnostics | 8.0 | Liveness and readiness probes |

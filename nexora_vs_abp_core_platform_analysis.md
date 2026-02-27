@@ -686,9 +686,9 @@ NEXORA ships with pre-wired SignalR hubs for notifications and audit events. ABP
 
 | Feature | NEXORA | ABP.io |
 |---------|--------|--------|
-| Framework | Hangfire | Hangfire, Quartz, RabbitMQ |
+| Framework | Multi-Provider (Native, Hangfire, Quartz.NET) | Hangfire, Quartz, RabbitMQ |
 | Recurring jobs | ✅ (OutboxProcessor, audit cleanup, soft-delete cleanup) | ✅ Standard ABP background workers |
-| Dashboard | Hangfire dashboard at `/hangfire` | Hangfire dashboard |
+| Dashboard | Integrated dashboard (if Hangfire active) | Hangfire dashboard |
 | Scaffold | ✅ `nexora add-bg-service` CLI | ❌ Manual |
 
 ### File Storage

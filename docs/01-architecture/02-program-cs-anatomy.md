@@ -172,7 +172,7 @@ REQUEST →  GlobalException → Security → CorrelationId → Observability �
 | 198 | Static Files (Tenant Logos) | Serves `/tenant-logos/*` |
 | 223 | Static Files (Admin Images) | Serves `/admin-images/*` |
 | 236 | CORS | After static files (they don't need CORS) |
-| 239 | Background Jobs Dashboard | `/hangfire` endpoint |
+| 239 | Background Jobs Dashboard | `/hangfire` endpoint (when Hangfire provider enabled) |
 | 245 | Rate Limiting | Before auth — protects login endpoints |
 | 248 | Response Caching | Standard |
 | 251 | `CacheHeadersMiddleware` | Sets cache control headers |

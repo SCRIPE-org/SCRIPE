@@ -133,7 +133,7 @@ The order of service registration in `Program.cs` is **architecturally significa
 | 8 | `AddIdentityModule` | Module | Identity-specific services |
 | 9 | `AddCoreApplication` | 2KB | MediatR + Behaviors + Domain Events |
 | 10 | `AddHealthCheckConfiguration` | 2KB | Health endpoints |
-| 11 | `AddBackgroundJobsConfiguration` | 9KB | Hangfire + recurring jobs |
+| 11 | `AddBackgroundJobsConfiguration` | 13KB | Multi-provider background jobs (Native, Hangfire, Quartz) |
 | 12 | `AddSignalRConfiguration` | 2KB | Real-time hubs |
 | 13 | `AddGatewayConfiguration` | 4KB | YARP reverse proxy |
 | 14 | `AddResponseCaching` | Built-in | Cache headers support |
