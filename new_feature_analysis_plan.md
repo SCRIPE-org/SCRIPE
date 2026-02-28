@@ -8,14 +8,23 @@
 |-------|--------|---------|
 | **Layer 1: Module Access** | ✅ Implemented | 61 features seeded, `IRequireFeature` pipeline enforces module-level toggles |
 | **Layer 2: Feature Toggle Controls** | ✅ Implemented | 34 commands/queries + 8 handler-level checks = 42 enforcement points |
-| **Layer 3: Quota/Limit Controls** | ✅ Implemented | `TenantQuotaService` enforces 5 quota types, all feature names corrected |
+| **Layer 3: Quota/Limit Controls** | ✅ Implemented | `TenantQuotaService` enforces 5 quota types, all feature names corrected, serializable transactions for race conditions |
 | **Layer 4: Bundles** | ❌ Removed | Analyzed but NOT implemented — 3-layer model covers all requirements |
-| **Editions CRUD** | ✅ Implemented | Full CRUD for Editions, Features, EditionFeatureValues |
-| **Feature Overrides** | ✅ Implemented | Per-tenant feature value overrides with host panel UI |
+| **Editions CRUD** | ✅ Implemented | Full CRUD for Editions, Features, EditionFeatureValues + frontend UI |
+| **Feature Overrides** | ✅ Implemented | Per-tenant feature value overrides with host panel UI + frontend |
 | **Feature Seeder** | ✅ Implemented | 61 features auto-seeded across Identity, Communication, Entitlements modules |
 | **FeatureCheckBehavior** | ✅ Implemented | MediatR pipeline, localized error messages (en/ar) |
+| **Subscription Lifecycle** | ✅ Implemented | 8 handlers (Assign, Change, Renew, Convert, Suspend, Resume, Cancel, Revoke) + ReconciliationJob |
+| **Trial Snapshots** | ✅ Implemented | `TrialSnapshot` entity captures resource counts at trial start via `ITenantResourceCountProvider` |
+| **Trial Abuse Prevention** | ✅ Implemented | Trial-once-per-edition validation in both Assign and Change handlers |
+| **Downgrade/Overflow Detection** | ✅ Implemented | `OverflowDetectedEvent` published on trial expiry fallback, resources grandfathered |
+| **Auto-Restore on Subscribe** | ✅ Implemented | `RestoreFromDowngradeAsync` in ResumeSubscription handler |
+| **Subscription Merge Logic** | ✅ Implemented | `FeatureChecker.MergeSubscriptionFeatures` — Boolean=OR, Numeric=MAX |
+| **Domain Events** | ✅ Implemented | `SubscriptionChangedEvent`, `SubscriptionExpiredEvent`, `OverflowDetectedEvent`, `TenantPermissionsChangedEvent` |
+| **EditionConstraintValidator** | ✅ Implemented | Iron Law: child ≤ parent for all feature types |
+| **Frontend Integration** | 🔧 Partial | Editions/Features/Overrides fully integrated. Subscriptions partially integrated (see below) |
 | **Hierarchy Controls** | 📋 Roadmap | MaxHierarchyDepth, CanRetail, pooled limits — designed, not yet enforced |
-| **Downgrade Flow** | 📋 Roadmap | Pre-validation, grace periods, reconciliation — designed, not yet implemented |
+| **Downgrade Pre-Validation** | 📋 Roadmap | Impact reports before downgrade — designed, not yet implemented |
 | **Retail Model** | 📋 Roadmap | Child edition constraints, retail provisioning — designed, not yet implemented |
 
 ---
