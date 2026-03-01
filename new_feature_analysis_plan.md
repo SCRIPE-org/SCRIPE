@@ -30,6 +30,10 @@
 | **Downgrade Pre-Validation** | ✅ Implemented | `DowngradeImpactValidator` compares tenant resource counts vs target edition limits; enforced in `ChangeEditionCommandHandler`; `GET /subscription/downgrade-impact` API endpoint |
 | **Retail Model** | ✅ Implemented | Iron Law enforced at edition creation (child ≤ parent), `Tenancy.MaxRetailEditions` quota enforced, feature seeded across all tiers |
 | **Cascading Child Suspension** | ✅ Implemented | Parent suspend/cancel cascades to ALL descendant tenants. Resume only reactivates children with `ParentSuspended` or `ParentCanceled` type (safety guard for independently suspended children) |
+| **Redis Distributed Cache** | ✅ Implemented | Hybrid L1/L2 caching: `ICacheService` with `MemoryCacheService` (L1) + `RedisCacheService` (L2), toggled via `Cache:Mode` in appsettings.json. `FeatureCache`/`AdminPermissionCache` use `IMemoryCache` as L1 — seamless with Redis L2. |
+| **AdminPoolMode** | ✅ Implemented | 3 features seeded: `Identity.AdminPoolMode` (String: shared/separate/per_child), `Identity.TotalAdminPool` (Numeric), `Identity.TotalTenantPool` (Numeric). Configured per-tier: Free/Standard=per_child/0/0, Enterprise=shared/20000/1000. |
+| **Pooled Quotas Provisioner** | ✅ Implemented | `IQuotaCounterProvisioner` + `QuotaCounterProvisioner` (179 lines) with AdminPoolMode logic. Wired into `AssignEditionCommandHandler`, `ChangeEditionCommandHandler`, and `SubscriptionReconciliationJob` (fallback path). Feature names matched exactly to `FeatureSeeder.cs`. |
+| **Trial Notification Timeline** | ✅ Implemented | `TrialNotification` entity + `ITrialNotificationRepository` + `TrialNotificationJob` (BackgroundService, daily 3AM UTC). 6-stage pipeline: Welcome(Day 0), Midpoint(Day 7), 3DaysLeft(Day 11), LastDay(Day 13), Expired(Day 14), ReEngagement(Day 47). De-duplication via unique `(SubscriptionId, Stage)` index. Uses `IEmailSender.SendTemplatedEmailAsync`. Localized EN+AR (33 keys). |
 
 ---
 
