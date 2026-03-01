@@ -27,7 +27,7 @@
 | **Pooled Quotas & Counter Infrastructure** | ✅ Implemented | `QuotaCounter` entity + `IQuotaCounterRepository` (atomic reservation) + `IQuotaCounterService` (Core abstraction) + `QuotaCounterService` (Entitlements real impl) + `NoOpQuotaCounterService` (Core default). Dual per-tenant + pooled checks. All 5 create handlers and 4 delete handlers fire `OnResourceCreated/DeletedAsync` callbacks. |
 | **Cached Quota Dashboard** | ✅ Implemented | `TenantQuotaService.GetQuotaStatusAsync` returns pooled fields (`PooledAdminsUsed/Max`, `PooledRolesUsed/Max`, etc.) with 30-second `IMemoryCache` TTL. Cache invalidated on create/delete. |
 | **Hierarchy Controls** | ✅ Implemented | `Tenancy.MaxDepth` enforced in `CreateTenantCommandHandler`, `Tenancy.RetailerEditions` gate in `CreateEditionCommandHandler` with auto-`CreatedByTenantId` scoping |
-| **Downgrade Pre-Validation** | 📋 Roadmap | Impact reports before downgrade — designed, not yet implemented |
+| **Downgrade Pre-Validation** | ✅ Implemented | `DowngradeImpactValidator` compares tenant resource counts vs target edition limits; enforced in `ChangeEditionCommandHandler`; `GET /subscription/downgrade-impact` API endpoint |
 | **Retail Model** | 📋 Roadmap | Child edition constraints, retail provisioning — designed, not yet implemented |
 
 ---
