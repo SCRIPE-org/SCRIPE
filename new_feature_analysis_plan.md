@@ -2,7 +2,7 @@
 
 > This is a **pure analysis** — not a plan. It examines every scenario, every edge case, every quota type, and applies the concept concretely to the existing Identity module so you can see exactly what this system IS, what it controls, and how every piece fits together. Roadmap effort estimates (e.g. "1 day", "2 days") are rough sizing only — not a committed implementation schedule.
 
-## 🟢 Implementation Status (as of Feb 2026)
+## 🟢 Implementation Status (as of March 2026)
 
 | Layer | Status | Details |
 |-------|--------|---------|
@@ -11,6 +11,7 @@
 | **Layer 3: Quota/Limit Controls** | ✅ Implemented | `TenantQuotaService` enforces 5 quota types, all feature names corrected, serializable transactions for race conditions |
 | **Layer 4: Bundles** | ❌ Removed | Analyzed but NOT implemented — 3-layer model covers all requirements |
 | **Editions CRUD** | ✅ Implemented | Full CRUD for Editions, Features, EditionFeatureValues + frontend UI |
+| **Edition Scoping** | ✅ Implemented | Tenant-aware edition listing: tenant admins see system + own retail editions via `ICurrentUser` scoping in `GetEditionsQueryHandler` |
 | **Feature Overrides** | ✅ Implemented | Per-tenant feature value overrides with host panel UI + frontend |
 | **Feature Seeder** | ✅ Implemented | 61 features auto-seeded across Identity, Communication, Entitlements modules |
 | **FeatureCheckBehavior** | ✅ Implemented | MediatR pipeline, localized error messages (en/ar) |
@@ -2641,7 +2642,7 @@ HOW IT WORKS:
 | P1 | Edition constraint validation (Child ≤ Parent Iron Law) | 2 days |
 | P1 | `FeatureSeeder` to register features on startup | 0.5 day |
 
-### Phase 2: Subscription Lifecycle (~14 days)
+### Phase 2: Subscription Lifecycle (DONE!)
 
 | Priority | Task | Effort |
 |----------|------|--------|
@@ -2880,7 +2881,9 @@ IMPACT REPORT — MANDATORY PUBLISH GATE:
 
 ---
 
-### C) HierarchyPath Correctness — ✅ VERIFIED SAFE
+### C) HierarchyPath Correctness — ✅ VERIFIED SAFE + FIXED
+
+> **March 2026 Update**: The `GetSubtreeAsync` concern noted below has been **FIXED**. Updated to use `$"/{rootTenantId}/"` with slash delimiters for consistency with `IsDescendantOrSameAsync`.
 
 **Confirmed by code** ([TenantHierarchyService.cs:40](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantHierarchyService.cs#40), [TenantRepository.cs:125-138](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Persistence/Repositories/TenantRepository.cs#125-138)):
 
@@ -2933,7 +2936,9 @@ ONE CONCERN (GetSubtreeAsync at line 77):
 
 ---
 
-### D) Quota Counting & Pooled Quotas — ⚠️ CONFIRMED: DB COUNTS, NO PROTECTION
+### D) Quota Counting & Pooled Quotas — ⚠️ TIER 1 DONE, TIERS 2-3 ROADMAP
+
+> **March 2026 Update**: Tier 1 (per-tenant hard quotas) is now implemented via serializable transactions in `TenantQuotaService`. Tier 2 (pooled quotas with `QuotaCounter` table) and Tier 3 (cached counters for dashboards) remain roadmap items blocked on the Retail Model (Phase 3).
 
 **Confirmed by code** ([TenantQuotaService.cs:32-60](file:///E:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Infrastructure/Services/TenantQuotaService.cs#32-60)):
 
