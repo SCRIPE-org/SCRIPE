@@ -28,7 +28,7 @@
 | **Cached Quota Dashboard** | ✅ Implemented | `TenantQuotaService.GetQuotaStatusAsync` returns pooled fields (`PooledAdminsUsed/Max`, `PooledRolesUsed/Max`, etc.) with 30-second `IMemoryCache` TTL. Cache invalidated on create/delete. |
 | **Hierarchy Controls** | ✅ Implemented | `Tenancy.MaxDepth` enforced in `CreateTenantCommandHandler`, `Tenancy.RetailerEditions` gate in `CreateEditionCommandHandler` with auto-`CreatedByTenantId` scoping |
 | **Downgrade Pre-Validation** | ✅ Implemented | `DowngradeImpactValidator` compares tenant resource counts vs target edition limits; enforced in `ChangeEditionCommandHandler`; `GET /subscription/downgrade-impact` API endpoint |
-| **Retail Model** | 📋 Roadmap | Child edition constraints, retail provisioning — designed, not yet implemented |
+| **Retail Model** | ✅ Implemented | Iron Law enforced at edition creation (child ≤ parent), `Tenancy.MaxRetailEditions` quota enforced, feature seeded across all tiers |
 
 ---
 
