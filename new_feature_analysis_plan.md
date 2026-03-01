@@ -23,12 +23,13 @@
 | **Subscription Merge Logic** | ✅ Implemented | `FeatureChecker.MergeSubscriptionFeatures` — Boolean=OR, Numeric=MAX |
 | **Domain Events** | ✅ Implemented | `SubscriptionChangedEvent`, `SubscriptionExpiredEvent`, `OverflowDetectedEvent`, `TenantPermissionsChangedEvent` |
 | **EditionConstraintValidator** | ✅ Implemented | Iron Law: child ≤ parent for all feature types |
-| **Frontend Integration** | 🔧 Partial | Editions/Features/Overrides fully integrated. Subscriptions partially integrated (see below) |
+| **Frontend Integration** | ✅ Implemented | Editions, Features, Overrides fully integrated. Subscriptions fully integrated with all 8 lifecycle actions (Assign, Change, Suspend, Resume, Cancel, Convert, Revoke, Resync) |
 | **Pooled Quotas & Counter Infrastructure** | ✅ Implemented | `QuotaCounter` entity + `IQuotaCounterRepository` (atomic reservation) + `IQuotaCounterService` (Core abstraction) + `QuotaCounterService` (Entitlements real impl) + `NoOpQuotaCounterService` (Core default). Dual per-tenant + pooled checks. All 5 create handlers and 4 delete handlers fire `OnResourceCreated/DeletedAsync` callbacks. |
 | **Cached Quota Dashboard** | ✅ Implemented | `TenantQuotaService.GetQuotaStatusAsync` returns pooled fields (`PooledAdminsUsed/Max`, `PooledRolesUsed/Max`, etc.) with 30-second `IMemoryCache` TTL. Cache invalidated on create/delete. |
 | **Hierarchy Controls** | ✅ Implemented | `Tenancy.MaxDepth` enforced in `CreateTenantCommandHandler`, `Tenancy.RetailerEditions` gate in `CreateEditionCommandHandler` with auto-`CreatedByTenantId` scoping |
 | **Downgrade Pre-Validation** | ✅ Implemented | `DowngradeImpactValidator` compares tenant resource counts vs target edition limits; enforced in `ChangeEditionCommandHandler`; `GET /subscription/downgrade-impact` API endpoint |
 | **Retail Model** | ✅ Implemented | Iron Law enforced at edition creation (child ≤ parent), `Tenancy.MaxRetailEditions` quota enforced, feature seeded across all tiers |
+| **Cascading Child Suspension** | ✅ Implemented | Parent suspend/cancel cascades to ALL descendant tenants. Resume only reactivates children with `ParentSuspended` or `ParentCanceled` type (safety guard for independently suspended children) |
 
 ---
 
