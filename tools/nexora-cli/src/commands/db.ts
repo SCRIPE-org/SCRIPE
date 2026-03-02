@@ -7,16 +7,32 @@ import { toPascalCase } from "../utils/naming.js";
 
 const PROVIDERS = ["SqlServer", "Oracle", "PostgreSql"];
 
-export async function dbAddMigrationCommand(name: string, moduleNameRaw: string) {
+/**
+ * If a specific provider is given, validate it and return as single-item array.
+ * Otherwise return all providers.
+ */
+function resolveProviders(providerOpt?: string): string[] {
+      if (!providerOpt) return PROVIDERS;
+      const match = PROVIDERS.find(p => p.toLowerCase() === providerOpt.toLowerCase());
+      if (!match) {
+            log.error(`Unknown provider "${providerOpt}". Must be one of: ${PROVIDERS.join(", ")}`);
+            process.exit(1);
+      }
+      return [match];
+}
+
+export async function dbAddMigrationCommand(name: string, moduleNameRaw: string, providerOpt?: string) {
       const moduleName = toPascalCase(moduleNameRaw);
       const config = loadConfig();
+
+      const providers = resolveProviders(providerOpt);
 
       log.header(`NEXORA CLI — DB Add-Migration: ${name} for ${moduleName}`);
 
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
       const apiProjectDir = config.paths.backend.hostDir;
 
-      for (const provider of PROVIDERS) {
+      for (const provider of providers) {
             log.info(`Generating migration for ${provider}...`);
 
             const contextName = `${provider}${moduleName}DbContext`;
@@ -35,22 +51,51 @@ export async function dbAddMigrationCommand(name: string, moduleNameRaw: string)
       }
 
       log.summary("Multi-Database Migrations added successfully!", [
-            { label: "Providers", value: PROVIDERS.join(", ") },
+            { label: "Providers", value: providers.join(", ") },
             { label: "Migration Name", value: name }
       ]);
 }
 
-export async function dbRemoveMigrationCommand(moduleNameRaw: string) {
+export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOpt?: string) {
       const moduleName = toPascalCase(moduleNameRaw);
       const config = loadConfig();
 
       const apiProjectDir = config.paths.backend.hostDir;
-      const activeProvider = detectDatabaseProvider(apiProjectDir);
+      const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
 
       log.header(`NEXORA CLI — DB Remove-Migration for ${moduleName}`);
-      log.info(`Auto-detected active provider: ${activeProvider}`);
 
-      const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
+      // ── Single provider mode ──
+      if (providerOpt) {
+            const providers = resolveProviders(providerOpt);
+            const provider = providers[0];
+            const activeProvider = detectDatabaseProvider(apiProjectDir);
+            const useForce = provider !== activeProvider;
+
+            log.info(`Removing latest migration for ${provider}...${useForce ? " (force — not active provider)" : ""}`);
+
+            const contextName = `${provider}${moduleName}DbContext`;
+            const cmd = `dotnet ef migrations remove --project "${moduleDir}" --startup-project "${apiProjectDir}" --context ${contextName}${useForce ? " --force" : ""}`;
+
+            try {
+                  log.info(`> ${cmd}`);
+                  execSync(cmd, { stdio: "inherit" });
+                  log.success(`Successfully removed ${provider} migration.`);
+            } catch (error) {
+                  log.error(`Failed to remove ${provider} migration: ${(error as Error).message}`);
+                  process.exit(1);
+            }
+
+            log.summary("Migration removed successfully!", [
+                  { label: "Provider", value: provider },
+                  { label: "Force", value: useForce ? "Yes" : "No" }
+            ]);
+            return;
+      }
+
+      // ── All providers mode (existing behavior) ──
+      const activeProvider = detectDatabaseProvider(apiProjectDir);
+      log.info(`Auto-detected active provider: ${activeProvider}`);
 
       // 1. Remove from active provider first to ensure DB checks pass
       log.info(`Removing latest migration for active provider (${activeProvider})...`);

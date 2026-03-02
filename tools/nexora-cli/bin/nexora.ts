@@ -42,18 +42,20 @@ program
 const db = program.command("db").description("Manage multi-database EF Core migrations");
 
 db.command("add-migration")
-      .description("Add a new migration for all 3 supported database providers")
+      .description("Add a new migration (all providers by default, or a specific one with -p)")
       .argument("<name>", "Migration name")
       .requiredOption("-m, --module <module>", "Target backend module name")
+      .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)")
       .action(async (name: string, opts: Record<string, unknown>) => {
-            await dbAddMigrationCommand(name, opts.module as string);
+            await dbAddMigrationCommand(name, opts.module as string, opts.provider as string | undefined);
       });
 
 db.command("remove-migration")
-      .description("Remove the last migration for all 3 supported database providers")
+      .description("Remove the last migration (all providers by default, or a specific one with -p)")
       .requiredOption("-m, --module <module>", "Target backend module name")
+      .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)")
       .action(async (opts: Record<string, unknown>) => {
-            await dbRemoveMigrationCommand(opts.module as string);
+            await dbRemoveMigrationCommand(opts.module as string, opts.provider as string | undefined);
       });
 
 db.command("update")
