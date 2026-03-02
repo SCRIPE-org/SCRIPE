@@ -3,6 +3,31 @@
 ## Getting Started
 - [Documentation Index](README.md)
 
+## Overview
+- [What is NEXORA?](00-overview/what-is-nexora.md)
+- [Module Index](00-overview/module-index.md)
+
+## Modules
+
+### Identity Module
+- [Identity Overview](modules/identity/README.md)
+
+### Entitlements Module
+- [Entitlements Overview](modules/entitlements/README.md)
+- [Editions](modules/entitlements/editions.md)
+- [Feature System](modules/entitlements/features.md)
+- [Subscriptions](modules/entitlements/subscriptions.md)
+- [Versioning & Rollout](modules/entitlements/versioning.md)
+- [Trials](modules/entitlements/trials.md)
+- [Quotas & Pooled Resources](modules/entitlements/quotas.md)
+- [Overflow & Downgrade](modules/entitlements/overflow.md)
+
+### Communication Module
+- [Communication Overview](modules/communication/README.md)
+
+### Media Module
+- [Media Overview](modules/media/README.md)
+
 ## Architecture
 - [System Overview](01-architecture/01-system-overview.md)
 - [Program.cs Anatomy](01-architecture/02-program-cs-anatomy.md)
