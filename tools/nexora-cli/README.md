@@ -362,7 +362,7 @@ nexora db <command> [options]
 **Commands:**
 
 #### `add-migration`
-Generate a new EF Core migration for all three supported database providers.
+Generate a new EF Core migration. By default generates for all three providers; use `-p` to target a specific one.
 
 ```bash
 nexora db add-migration <name> -m <module> [options]
@@ -375,13 +375,15 @@ nexora db add-migration <name> -m <module> [options]
 | Option | Description |
 |---|---|
 | `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`, `Identity`) |
-| `--dry-run` | Preview commands without executing them |
+| `-p, --provider <name>` | **(Optional)** Specific provider: `SqlServer`, `Oracle`, or `PostgreSql` |
 
-**Example:**
+**Examples:**
 ```bash
-nexora db add-migration Initial -m Identity
+nexora db add-migration Initial -m Identity                 # All 3 providers
+nexora db add-migration AddTags -m Products -p SqlServer    # SqlServer only
+nexora db add-migration AddTags -m Products -p Oracle       # Oracle only
 ```
-*Behind the scenes, this executes `dotnet ef migrations add` three times, outputting to `Migrations/SqlServer`, `Migrations/Oracle`, and `Migrations/PostgreSql`.*
+*Without `-p`, this executes `dotnet ef migrations add` three times, outputting to `Migrations/SqlServer`, `Migrations/Oracle`, and `Migrations/PostgreSql`.*
 
 #### `update`
 Update the database schema to the latest migration or a specific target migration. The command **automatically detects** your current `DatabaseProvider` from the backend `appsettings.json`, so you don't need to specify it manually!
@@ -393,18 +395,18 @@ nexora db update -m <module> [options]
 | Option | Description |
 |---|---|
 | `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`) |
-| `-p, --provider <name>` | **(Optional)** Override auto-detected provider (`sqlserver`, `oracle`, `postgresql`) |
-| `--migration <name>` | Specific migration to apply (leave empty for latest) |
-| `--dry-run` | Preview command without executing |
+| `-p, --provider <name>` | **(Optional)** Override auto-detected provider (`SqlServer`, `Oracle`, `PostgreSql`) |
+| `[migration]` | **(Optional)** Specific migration to apply (leave empty for latest) |
 
-**Example:**
+**Examples:**
 ```bash
-nexora db update -m Identity   # Auto-detects provider and updates!
-nexora db update -m Identity -p oracle  # Forces oracle update
+nexora db update -m Identity                   # Auto-detects provider
+nexora db update -m Identity -p Oracle         # Force Oracle update
+nexora db update -m Products 20240101_Init     # Specific migration target
 ```
 
 #### `remove-migration`
-Remove the latest migration for all three supported database providers. The command intelligently removes the migration from your active provider first to ensure safety, then force-removes it from the others.
+Remove the latest migration. By default removes from all three providers (active provider first for safety, then force-removes others). Use `-p` to target a specific provider.
 
 ```bash
 nexora db remove-migration -m <module> [options]
@@ -413,12 +415,15 @@ nexora db remove-migration -m <module> [options]
 | Option | Description |
 |---|---|
 | `-m, --module <name>` | **(Required)** Target module name (e.g., `Identity`) |
-| `-h, --help` | Display help for the command |
+| `-p, --provider <name>` | **(Optional)** Specific provider: `SqlServer`, `Oracle`, or `PostgreSql` |
 
-**Example:**
+**Examples:**
 ```bash
-nexora db remove-migration -m Identity
+nexora db remove-migration -m Identity                    # All 3 providers
+nexora db remove-migration -m Identity -p SqlServer       # SqlServer only
+nexora db remove-migration -m Products -p PostgreSql      # PostgreSql only
 ```
+*When targeting a non-active provider, `--force` is applied automatically to skip database checks.*
 
 ---
 
@@ -737,14 +742,16 @@ tools/nexora-cli/
 ├── bin/
 │   └── nexora.ts                  # CLI entry point (Commander.js)
 ├── src/
-│   ├── commands/                  # 7 command handlers
+│   ├── commands/                  # 9 command handlers
 │   │   ├── new-module.ts          # Orchestrates backend + frontend generation
 │   │   ├── new-feature.ts         # CRUD entity generation
 │   │   ├── remove-module.ts       # Full module removal + unwiring
 │   │   ├── remove-feature.ts      # Entity removal + unwiring
 │   │   ├── add-bg-service.ts      # Add background cleanup job
 │   │   ├── remove-bg-service.ts   # Remove background cleanup job
-│   │   └── sync-api.ts            # Swagger → TypeScript proxy generation
+│   │   ├── db.ts                  # Multi-database EF Core migration management
+│   │   ├── sync-api.ts            # Swagger → TypeScript proxy generation
+│   │   └── run-tests.ts           # Test runner
 │   ├── config/
 │   │   └── nexora-config.ts       # Config loader (finds nexora.config.json)
 │   ├── generators/
@@ -856,8 +863,12 @@ nexora add-bg-service Products                # Add cleanup job
 nexora remove-bg-service Products --confirm   # Remove cleanup job
 
 # Database Migrations
-nexora db add-migration Initial -m Products   # Generate migrations for all 3 DBs
-nexora db update -m Products -p sqlserver     # Apply migrations for specific DB
+nexora db add-migration Initial -m Products   # All 3 DBs
+nexora db add-migration Init -m Products -p SqlServer  # SqlServer only
+nexora db update -m Products                  # Auto-detect provider & update
+nexora db update -m Products -p Oracle        # Force Oracle update
+nexora db remove-migration -m Products        # Remove from all 3 DBs
+nexora db remove-migration -m Products -p SqlServer  # SqlServer only
 
 # API sync
 nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m products
