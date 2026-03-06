@@ -134,14 +134,14 @@ export async function generateBackendModule(
 
       // Commands, Queries, DTOs, MappingProfile (skipped if --with-no-entity)
       if (!withNoEntity && entityNaming) {
-            // Commands (CQRS)
+            // Commands (NEXORA)
             const commandsDir = join(appDir, "Commands");
             await createProjectFile(commandsDir, `${entityNaming.name}Commands.cs`, "backend/module/EntityCommands.cs.hbs", templateContext, templatesDir, result, dryRun);
             await createProjectFile(commandsDir, `Create${entityNaming.name}CommandHandler.cs`, "backend/module/CreateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
             await createProjectFile(commandsDir, `Update${entityNaming.name}CommandHandler.cs`, "backend/module/UpdateEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
             await createProjectFile(commandsDir, `Delete${entityNaming.name}CommandHandler.cs`, "backend/module/DeleteEntityCommandHandler.cs.hbs", templateContext, templatesDir, result, dryRun);
 
-            // Queries (CQRS)
+            // Queries (NEXORA)
             const queriesDir = join(appDir, "Queries");
             await createProjectFile(queriesDir, `${entityNaming.name}Queries.cs`, "backend/module/EntityQueries.cs.hbs", templateContext, templatesDir, result, dryRun);
             await createProjectFile(queriesDir, `Get${entityNaming.namePlural}QueryHandler.cs`, "backend/module/GetEntitiesQueryHandler.cs.hbs", templateContext, templatesDir, result, dryRun);

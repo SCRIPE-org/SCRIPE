@@ -18,7 +18,7 @@ This document compares the **foundation layer** — the technical machinery that
 │  ✅ Request Pipeline & Middleware                         │
 │  ✅ Security Infrastructure                               │
 │  ✅ Multi-Tenancy Engine                                  │
-│  ✅ CQRS & Command Pipeline                               │
+│  ✅ NEXORA & Command Pipeline                               │
 │  ✅ Distributed Systems Infrastructure                    │
 │  ✅ Database Abstraction                                  │
 │  ✅ CLI & Code Generation Engine                          │
@@ -57,10 +57,10 @@ Entry Point: Program.cs (288 lines, 10KB)
 └── Module isolation enforced at COMPILE TIME via [BelongsToModule]
 ```
 
-**Layers**: Domain (pure C#, zero deps) → Application (MediatR CQRS) → Infrastructure (EF Core, services) → Presentation (Controllers)
+**Layers**: Domain (pure C#, zero deps) → Application (MediatR NEXORA) → Infrastructure (EF Core, services) → Presentation (Controllers)
 
 **Key patterns implemented**:
-- ✅ CQRS (native, MediatR)
+- ✅ NEXORA (native, MediatR)
 - ✅ Result<T> pattern (no exceptions for business errors)
 - ✅ Repository pattern (IReadRepository / IWriteRepository / IRepository)
 - ✅ Unit of Work (implicit via EF Core SaveChanges)
@@ -85,8 +85,8 @@ Entry Point: Standard ASP.NET Core Program.cs
 **Layers**: Domain → Domain.Shared → Application → Application.Contracts → Infrastructure → HttpApi → HttpApi.Client → Web
 
 **Key patterns implemented**:
-- ✅ Application Services (traditional, not CQRS)
-- ❌ CQRS (on roadmap, not shipped)
+- ✅ Application Services (traditional, not NEXORA)
+- ❌ NEXORA (on roadmap, not shipped)
 - ❌ Result<T> (uses exceptions for business errors)
 - ✅ Repository pattern (IRepository<T> with full LINQ)
 - ✅ Unit of Work (explicit UoW manager)
@@ -100,7 +100,7 @@ Entry Point: Standard ASP.NET Core Program.cs
 | Aspect | NEXORA | ABP.io | Analysis |
 |--------|--------|--------|----------|
 | Deployment flexibility | ✅ Same binary, 3 modes | 2 separate templates | NEXORA's env-var toggle is unique. Zero-rebuild mode switching is a genuine engineering advantage. ABP requires choosing topology at project creation. |
-| CQRS | ✅ Native | ❌ Planned | ABP acknowledged they need it (on roadmap). NEXORA has it shipping with pipeline behaviors. Real difference in code structure. |
+| NEXORA | ✅ Native | ❌ Planned | ABP acknowledged they need it (on roadmap). NEXORA has it shipping with pipeline behaviors. Real difference in code structure. |
 | Error handling | ✅ Result<T> | Exceptions | Result<T> eliminates try-catch in controllers, makes error paths explicit. ABP's exception approach is more traditional but less type-safe. |
 | Module isolation | Compile-time | Package-time | NEXORA prevents loading wrong controllers. ABP prevents wrong imports via NuGet. Both work; different enforcement points. |
 | Layer count | 4 projects per module | 7+ projects per module | ABP has more granular separation (Application.Contracts, HttpApi.Client). More files but cleaner API contract sharing across services. |
@@ -295,7 +295,7 @@ graph TB
 
 ---
 
-## 5. CQRS & Command Pipeline
+## 5. NEXORA & Command Pipeline
 
 ### NEXORA
 
@@ -356,13 +356,13 @@ public class BookAppService : ApplicationService, IBookAppService
 
 | Aspect | NEXORA | ABP.io | Analysis |
 |--------|--------|--------|----------|
-| Pattern | CQRS (Command/Query separation) | Application Services (unified) | CQRS physically separates reads and writes. Each can be independently optimized, cached, or scaled. ABP's pattern is simpler but all operations flow through the same path. |
+| Pattern | NEXORA (Command/Query separation) | Application Services (unified) | NEXORA physically separates reads and writes. Each can be independently optimized, cached, or scaled. ABP's pattern is simpler but all operations flow through the same path. |
 | Error handling | Result<T> (typed, compilable) | Exceptions (runtime) | NEXORA: compiler forces you to handle both success and failure paths. ABP: you might forget a try-catch. Different philosophies — NEXORA is more functional/explicit. |
 | Validation | Pipeline behavior (auto-runs before handler) | DataAnnotations + FluentValidation | Both support FluentValidation. NEXORA's pipeline behavior means validation is automatic for every command — you can't skip it. |
 | Caching | Pipeline behavior (ICacheable marker interface) | Manual or AbpCache | NEXORA: mark a query as ICacheable and it's cached automatically. ABP: manually implement caching per method. |
 | Performance logging | Auto (warns >500ms) | Manual Serilog | NEXORA: every slow request is automatically flagged. ABP: you set up logging yourself. |
 | Unit of Work | Implicit (SaveChanges) | Explicit (auto-transactional per request) | ABP's UoW middleware is automatic — every request is a transaction. NEXORA: you call SaveChanges explicitly. ABP's approach is more foolproof. |
-| Handler testability | Excellent (each handler is isolated) | Good (service methods) | CQRS handlers are naturally isolated units. Application service methods share state which can complicate testing. |
+| Handler testability | Excellent (each handler is isolated) | Good (service methods) | NEXORA handlers are naturally isolated units. Application service methods share state which can complicate testing. |
 
 ---
 
@@ -603,7 +603,7 @@ public class BookAppService : ApplicationService, IBookAppService
 
 | Source | What It Captures |
 |--------|-----------------|
-| **MediatR Behavior** | Every CQRS command/query: user, tenant, request type, duration, parameters |
+| **MediatR Behavior** | Every NEXORA command/query: user, tenant, request type, duration, parameters |
 | **EF Core Interceptor** | Entity change diffs (old values → new values), entity type, change type (Create/Update/Delete) |
 | **HTTP Middleware** | Full request/response: method, path, query, body, status code, IP, user agent, duration |
 | **Manual Service** | `IAuditService` with 5 methods for explicit audit entries (security events, Guardian events) |
@@ -636,7 +636,7 @@ public class BookAppService : ApplicationService, IBookAppService
 
 | Feature | NEXORA | ABP.io | Analysis |
 |---------|--------|--------|----------|
-| Capture sources | 4 (MediatR + EF + HTTP + Manual) | 2 (HTTP + EF) | NEXORA captures more comprehensively. Every CQRS command is individually audited. |
+| Capture sources | 4 (MediatR + EF + HTTP + Manual) | 2 (HTTP + EF) | NEXORA captures more comprehensively. Every NEXORA command is individually audited. |
 | Real-time events | ✅ SignalR broadcast | ❌ Database only | NEXORA enables live security dashboards. ABP: poll the database. |
 | Guardian protection | ✅ System blocks + logs dangerous actions | ❌ | NEXORA unique safety net. |
 | Per-tenant retention | ✅ Configurable days | Global | NEXORA: tenant A keeps logs 90 days, tenant B keeps 365. |
@@ -679,7 +679,7 @@ NEXORA ships with pre-wired SignalR hubs for notifications and audit events. ABP
 | L1 Cache | IMemoryCache (in-process) | IMemoryCache |
 | L2 Cache | Redis (IDistributedCache) | Redis (IDistributedCache) |
 | Cache invalidation | Manual (invalidate on mutation) | Manual |
-| CQRS caching | ✅ ICacheable pipeline behavior (auto) | ❌ Manual per method |
+| NEXORA caching | ✅ ICacheable pipeline behavior (auto) | ❌ Manual per method |
 | ETag responses | ✅ ETagMiddleware (auto hash-based 304) | ❌ Manual |
 
 ### Background Jobs
@@ -765,7 +765,7 @@ Scoring the BASE PLATFORM capabilities (1-10), ignoring pre-built business modul
 | Request Pipeline | 10% | 9 | 6 | NEXORA | 10 custom middleware vs standard pipeline — more control, more defense |
 | Security Infrastructure | 15% | 9 | 6 | NEXORA | 8 layers vs ~4. Field-level, scope overrides, anti-replay, Guardian events |
 | Multi-Tenancy Engine | 15% | 9 | 6 | NEXORA | Hierarchy, permission pools, per-tenant policies, branding vs flat list |
-| CQRS & Pipeline | 10% | 9 | 7 | NEXORA | Native CQRS + Result<T> + auto pipeline behaviors vs Application Services |
+| NEXORA & Pipeline | 10% | 9 | 7 | NEXORA | Native NEXORA + Result<T> + auto pipeline behaviors vs Application Services |
 | Distributed Systems | 10% | 7 | 7 | Tie | NEXORA: saga+resilience. ABP: Kafka+mature micro template. Trade-offs. |
 | Database Abstraction | 5% | 8 | 8 | Tie | ABP: MongoDB+Dapper. NEXORA: Oracle + Auto-handling quirks across all providers simultaneously. |
 | CLI & Code Gen | 8% | 8 | 8 | Tie | NEXORA: removal+multi-DB+free. ABP: Suite GUI+Studio+regen hooks. |
@@ -807,7 +807,7 @@ These are genuine advantages ABP has that NEXORA should acknowledge:
 | **Saga orchestrator** | High | Multi-step distributed workflows with compensation. ABP: manual. |
 | **OpenTelemetry + Aspire** | High | Production observability out of the box. ABP: set up yourself. |
 | **Polly resilience** | Medium | Retry + circuit breaker + timeout configured in JSON. ABP: manual. |
-| **CQRS + Result<T>** | Medium | Type-safe error handling, auto-validated pipeline. ABP: exceptions. |
+| **NEXORA + Result<T>** | Medium | Type-safe error handling, auto-validated pipeline. ABP: exceptions. |
 | **Module removal CLI** | Medium | Clean teardown. ABP: manual cleanup. |
 | **Chunked upload + resumable download** | Medium | Production file handling. ABP: standard upload/download. |
 | **Real-time audit broadcast** | Medium | Live security dashboard via SignalR. ABP: database polling. |

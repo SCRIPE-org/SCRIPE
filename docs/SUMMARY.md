@@ -68,7 +68,7 @@
 - [Observability](06-infrastructure/09-observability.md)
 - [Localization](06-infrastructure/10-localization.md)
 
-## Mediator (CQRS)
+## Mediator (NEXORA)
 - [Pipeline Behaviors](07-mediator/01-pipeline-behaviors.md)
 - [Command & Query Patterns](07-mediator/02-command-query-patterns.md)
 - [Domain Event Dispatch](07-mediator/03-domain-event-dispatch.md)

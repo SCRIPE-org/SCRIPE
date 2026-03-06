@@ -44,7 +44,7 @@ graph TB
     end
 
     subgraph "Application Layer"
-        CQRS["MediatR CQRS"]
+        NEXORA["MediatR NEXORA"]
         BH["3 Pipeline Behaviors"]
         VAL["FluentValidation"]
     end
@@ -65,12 +65,12 @@ graph TB
     end
 
     API --> MW --> CTRL
-    CTRL --> CQRS --> BH --> VAL
-    CQRS --> ENT
+    CTRL --> NEXORA --> BH --> VAL
+    NEXORA --> ENT
     ENT --> SPEC
     ENT --> EVT
-    CQRS --> DB
-    CQRS --> CACHE
+    NEXORA --> DB
+    NEXORA --> CACHE
     EVT --> OUTBOX --> EBUS
     DB --> LOCK
 ```

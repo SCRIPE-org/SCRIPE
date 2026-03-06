@@ -6,7 +6,7 @@
 
 ```
 NEXORA/
-├── NEXORA-Backend/     ← ASP.NET Core 10 · CQRS · DDD · MediatR
+├── NEXORA-Backend/     ← ASP.NET Core 10 · NEXORA · DDD · MediatR
 ├── NEXORA-Frontend/    ← Next.js 15 · TypeScript · Modular Clean Architecture
 └── README.md
 ```
@@ -45,7 +45,7 @@ pnpm dev
 
 | Layer | Technology | Description |
 |---|---|---|
-| **Backend** | ASP.NET Core 10, EF Core, MediatR | CQRS + DDD, Dynamic RBAC, Versioned API (v1) |
+| **Backend** | ASP.NET Core 10, EF Core, MediatR | NEXORA + DDD, Dynamic RBAC, Versioned API (v1) |
 | **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
 | **Database** | SQL Server | Multi-tenant with data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |

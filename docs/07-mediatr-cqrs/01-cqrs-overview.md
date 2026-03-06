@@ -1,11 +1,11 @@
-# CQRS Overview
+# NEXORA Overview
 
 > **Source**: `Core.Application/Features/` | MediatR handlers
 > **Depth**: Command vs Query separation, handler structure, naming conventions.
 
 ---
 
-## CQRS Architecture
+## NEXORA Architecture
 
 ```mermaid
 graph TB

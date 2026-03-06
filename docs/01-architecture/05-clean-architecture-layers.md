@@ -58,7 +58,7 @@ Domain knows NOTHING about databases, HTTP, or caching.
 | `Behaviors/` | MediatR Pipeline | `ValidationBehavior`, `LoggingBehavior`, `CachingBehavior` |
 | `Authorization/` | Permission System | `DynamicPermissionPolicyProvider`, `PermissionRequiredAttribute` |
 | `DTOs/` | Data Transfer | Request/Response objects |
-| `Features/` | CQRS Handlers | Commands and Queries |
+| `Features/` | NEXORA Handlers | Commands and Queries |
 | `Events/` | Domain Event Handlers | React to domain events |
 | `Caching/` | Cache Abstractions | `ICacheService`, cache key strategies |
 | `Common/` | Shared | `Result<T>`, `AppError`, `PagedResult<T>` |

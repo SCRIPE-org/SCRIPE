@@ -30,7 +30,7 @@
 
 - .NET 10, Modular Monolith with single-binary Mono↔Gateway↔Micro toggle via `MODULE_NAME` env var
 - Clean Architecture: Domain → Application → Infrastructure → Presentation
-- CQRS with MediatR + 3 pipeline behaviors (Validation, Logging, Caching)
+- NEXORA with MediatR + 3 pipeline behaviors (Validation, Logging, Caching)
 - Result<T> pattern — no exceptions for expected failures
 - 288-line Program.cs with 16 ordered service registrations (order is architecturally critical)
 - Module isolation enforced at compile time via ModuleControllerFeatureProvider
@@ -40,7 +40,7 @@
 
 - .NET 10 (v10.0), Modular Monolith architecture
 - DDD-based layers: Domain → Application → Application.Contracts → Infrastructure → HttpApi → Web
-- Uses AutoMapper, FluentValidation, standard CQRS is planned but not built-in (uses Application Services pattern)
+- Uses AutoMapper, FluentValidation, standard NEXORA is planned but not built-in (uses Application Services pattern)
 - Module system via NuGet packages with dependency resolution
 - Multiple solution templates: app, module, microservice
 - No single-binary deployment toggle — microservice mode requires separate solution template
@@ -50,13 +50,13 @@
 | Aspect | NEXORA | ABP.io | Notes |
 |--------|--------|--------|-------|
 | Clean Architecture enforcement | ✅ Stricter | Good | NEXORA physically prevents cross-module imports |
-| CQRS implementation | ✅ Built-in | Planned | ABP uses Application Services, CQRS is on roadmap |
+| NEXORA implementation | ✅ Built-in | Planned | ABP uses Application Services, NEXORA is on roadmap |
 | Result pattern | ✅ Native | None | ABP uses exceptions for business errors |
 | Mono→Micro switch | ✅ Same binary | Different templates | NEXORA: flip env var. ABP: different solution structures |
 | Module isolation | ✅ Compile-time | Runtime | NEXORA: BelongsToModule attribute. ABP: package references |
 | API Versioning | ✅ Built-in | ✅ Built-in | Both support Asp.Versioning |
 
-**Winner: NEXORA** — Stricter architecture enforcement, native CQRS, same-binary deployment toggle.
+**Winner: NEXORA** — Stricter architecture enforcement, native NEXORA, same-binary deployment toggle.
 
 ---
 
@@ -455,7 +455,7 @@ All modules are part of the monolith and fully integrated:
 
 ### NEXORA
 
-- **docs/ hub**: 10 directories, 46 deep technical files (system overview, Program.cs anatomy, middleware pipeline, domain model, CQRS pipeline, DI map, etc.)
+- **docs/ hub**: 10 directories, 46 deep technical files (system overview, Program.cs anatomy, middleware pipeline, domain model, NEXORA pipeline, DI map, etc.)
 - **Backend feature docs**: 19 files (all features documented)
 - **Frontend docs portal**: ~100 pages × 7 languages = ~700 locale entries
 - **English locale files**: doc.en.ts (1,589 lines/141KB) + doc.comm.en.ts (2,285 lines/163KB)
@@ -495,7 +495,7 @@ All modules are part of the monolith and fully integrated:
 |---------|--------|------------|------|
 | .NET Version | 10 | 10 (v10.0) | Tie |
 | Frontend | Next.js 16 (React) | Angular/Blazor/Razor | Context |
-| CQRS | ✅ MediatR native | Application Services (CQRS planned) | NEXORA |
+| NEXORA | ✅ MediatR native | Application Services (NEXORA planned) | NEXORA |
 | Result Pattern | ✅ | ❌ (exceptions) | NEXORA |
 | Mono↔Micro Toggle | ✅ Same binary | Different templates | NEXORA |
 | CLI Code Generation | ✅ 11 commands, 66 templates | ✅ CLI + Suite + Studio | ABP |

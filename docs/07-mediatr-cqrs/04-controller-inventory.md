@@ -85,7 +85,7 @@ public async Task<IActionResult> GetAdmins([FromQuery] GetAdminsQuery query, Can
 }
 ```
 
-- All use **MediatR** for CQRS dispatch
+- All use **MediatR** for NEXORA dispatch
 - All return **Result\<T\>** (success or error)
 - All use **CancellationToken** for request cancellation
 - All use **API versioning** (`/api/v1/`) via `Asp.Versioning`

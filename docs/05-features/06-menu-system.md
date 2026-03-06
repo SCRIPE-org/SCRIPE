@@ -1,6 +1,6 @@
 # Menu System
 
-> **Source**: `MenusController.cs` (394 lines, 12.7KB), `MenuItem` entity (66 lines), `RoleMenuItem`, `TenantMenuOverride`, `MenuOverrideScope`, 8 CQRS command/query handlers, 3 repositories, `MenuItemSeeder`
+> **Source**: `MenusController.cs` (394 lines, 12.7KB), `MenuItem` entity (66 lines), `RoleMenuItem`, `TenantMenuOverride`, `MenuOverrideScope`, 8 NEXORA command/query handlers, 3 repositories, `MenuItemSeeder`
 > **Depth**: Tree structure, permission-based filtering, tenant overrides, role visibility, drag-drop reorder.
 
 ---

@@ -1,6 +1,6 @@
 # Email System
 
-> **Source**: `EmailsController.cs` (175 lines), `EmailQueueWorker.cs` (90 lines), `EmailSendingWorker.cs`, `EmailQueue.cs`, `HangfireEmailQueue.cs`, `NullEmailSender.cs`, `SmtpEmailSender.cs`, `DevEmailSender.cs`, `SentEmailLog` entity, `EmailSettings`, 5 CQRS commands, 3 CQRS queries
+> **Source**: `EmailsController.cs` (175 lines), `EmailQueueWorker.cs` (90 lines), `EmailSendingWorker.cs`, `EmailQueue.cs`, `HangfireEmailQueue.cs`, `NullEmailSender.cs`, `SmtpEmailSender.cs`, `DevEmailSender.cs`, `SentEmailLog` entity, `EmailSettings`, 5 NEXORA commands, 3 NEXORA queries
 > **Depth**: Dual queue implementations, email composer endpoint catalog, HTML sanitizer, statistics API, environment-based sender switching.
 
 ---

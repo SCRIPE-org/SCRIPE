@@ -48,7 +48,7 @@ graph TB
 │  MVVM pattern: Views → ViewModels → Repositories     │
 ├─────────────────────────────────────────────────────┤
 │  API Layer (ASP.NET Core 8)                          │
-│  18 Controllers → MediatR → CQRS Handlers            │
+│  18 Controllers → MediatR → NEXORA Handlers            │
 ├─────────────────────────────────────────────────────┤
 │  Application Layer                                    │
 │  Commands, Queries, Validators, Pipeline Behaviors    │

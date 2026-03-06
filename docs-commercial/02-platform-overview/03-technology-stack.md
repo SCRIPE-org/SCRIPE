@@ -12,7 +12,7 @@
 | **Language** | C# | 12 | Primary types, raw string literals, pattern matching |
 | **Framework** | ASP.NET Core | 8.0 | HTTP pipeline, middleware, DI container |
 | **ORM** | Entity Framework Core | 8.0 | Database abstraction, migrations, query filters |
-| **CQRS** | MediatR | 12.x | Command/Query separation, pipeline behaviors |
+| **NEXORA** | MediatR | 12.x | Command/Query separation, pipeline behaviors |
 | **Validation** | FluentValidation | 11.x | Strongly-typed validation rules |
 | **Real-Time** | SignalR | 8.0 | WebSocket hubs for notifications, audit streaming |
 | **Auth** | JWT Bearer + OTP | Custom | Token-based auth with refresh rotation |

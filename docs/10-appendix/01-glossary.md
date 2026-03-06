@@ -27,7 +27,7 @@
 
 | Abbreviation | Full Term |
 |-------------|-----------|
-| **CQRS** | Command Query Responsibility Segregation |
+| **NEXORA** | Command Query Responsibility Segregation |
 | **DI** | Dependency Injection |
 | **DTO** | Data Transfer Object |
 | **EF Core** | Entity Framework Core |
@@ -45,7 +45,7 @@
 
 | Pattern | Where Used | What It Does |
 |---------|-----------|-------------|
-| **Result\<T\>** | All CQRS handlers | Discriminated union replacing exceptions for control flow |
+| **Result\<T\>** | All NEXORA handlers | Discriminated union replacing exceptions for control flow |
 | **Outbox Pattern** | Event Bus | Stores events in DB, delivered by background processor |
 | **Inbox Pattern** | Event Bus | Idempotent event processing (dedup by message ID) |
 | **Materialized Path** | Tenant hierarchy | Stores `/root-id/child-id/` for efficient tree queries |

@@ -120,7 +120,7 @@ Each tenant has configurable settings:
 | `PrimaryColor` | string | Theme color |
 | `Subdomain` | string | White-label subdomain |
 
-## CQRS Commands & Queries
+## NEXORA Commands & Queries
 
 | Handler | Type | Description |
 |---------|------|-------------|

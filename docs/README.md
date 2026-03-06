@@ -17,7 +17,7 @@ This documentation set is the **Internal Engineering Bible** for NEXORA. It cove
 | [04 - Security](./04-security/) | Authentication, authorization, CSRF, replay protection, rate limiting | 8 |
 | [05 - Features](./05-features/) | Every backend feature: tenancy, audit, notifications, email, webhooks | 12 |
 | [06 - Infrastructure](./06-infrastructure/) | Outbox, distributed locking, event bus, caching, blob storage, sagas | 10 |
-| [07 - Mediator](./07-mediator/) | CQRS pipeline, behaviors, domain event dispatch | 3 |
+| [07 - Mediator](./07-mediator/) | NEXORA pipeline, behaviors, domain event dispatch | 3 |
 | [08 - API](./08-api/) | All 18 controllers, versioning, health checks, serialization | 6 |
 | [09 - Frontend](./09-frontend/) | Next.js architecture, CRUD system, providers, state management | 10 |
 | [10 - CLI](./10-cli/) | Code generator internals, all 8 commands, AST parsers | 4 |
@@ -49,7 +49,7 @@ Every file in this directory MUST adhere to these principles:
 
 ```
 NEXORA/
-├── NEXORA-Backend/           # .NET 9 — Clean Architecture + CQRS
+├── NEXORA-Backend/           # .NET 9 — Clean Architecture + NEXORA
 │   └── src/
 │       ├── Core/             # Domain + Application + Infrastructure
 │       ├── Modules/          # Identity (+ future modules)
