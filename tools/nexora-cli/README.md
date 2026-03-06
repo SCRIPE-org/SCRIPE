@@ -355,6 +355,8 @@ nexora remove-bg-service Products --confirm
 
 Manage multi-database EF Core migrations across SQL Server, Oracle, and PostgreSQL simultaneously.
 
+> **Note:** These commands work identically whether `Database.Mode` is set to `"Single"` or `"Multi"` in `appsettings.json`. Each module always maintains its own `DbContext` and migration history — in Single mode, all modules simply point to the same physical database and shared connection string.
+
 ```bash
 nexora db <command> [options]
 ```
@@ -388,20 +390,28 @@ nexora db add-migration AddTags -m Products -p Oracle       # Oracle only
 #### `update`
 Update the database schema to the latest migration or a specific target migration. The command **automatically detects** your current `DatabaseProvider` from the backend `appsettings.json`, so you don't need to specify it manually!
 
+Use `--all` to update **every module** at once, or `-m` to target a specific module.
+
 ```bash
+nexora db update --all [options]
 nexora db update -m <module> [options]
 ```
 
 | Option | Description |
 |---|---|
-| `-m, --module <name>` | **(Required)** Target module name (e.g., `Products`) |
+| `-m, --module <name>` | Target a specific module (e.g., `Products`) |
+| `--all` | Discover and update **all** modules at once |
 | `-p, --provider <name>` | **(Optional)** Override auto-detected provider (`SqlServer`, `Oracle`, `PostgreSql`) |
 | `[migration]` | **(Optional)** Specific migration to apply (leave empty for latest) |
 
+> **Note:** Either `-m` or `--all` must be specified (not both).
+
 **Examples:**
 ```bash
-nexora db update -m Identity                   # Auto-detects provider
-nexora db update -m Identity -p Oracle         # Force Oracle update
+nexora db update --all                         # All modules, auto-detect provider
+nexora db update --all -p SqlServer            # All modules, force SqlServer
+nexora db update -m Identity                   # Single module, auto-detects provider
+nexora db update -m Identity -p Oracle         # Single module, force Oracle
 nexora db update -m Products 20240101_Init     # Specific migration target
 ```
 

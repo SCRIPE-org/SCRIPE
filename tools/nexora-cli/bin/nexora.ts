@@ -24,7 +24,7 @@ import { addBgServiceCommand } from "../src/commands/add-bg-service.js";
 import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 import { runTestsCommand } from "../src/commands/run-tests.js";
-import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand } from "../src/commands/db.js";
+import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand, dbUpdateAllCommand } from "../src/commands/db.js";
 
 const program = new Command();
 
@@ -34,7 +34,7 @@ program
             chalk.bold("🚀 NEXORA CLI") +
             " — Production-quality code generation for the NEXORA platform"
       )
-      .version("1.5.0");
+      .version("1.6.0");
 
 // ──────────────────────────────────────────────
 // nexora db ...
@@ -60,11 +60,28 @@ db.command("remove-migration")
 
 db.command("update")
       .description("Update the database to the latest migration or a specific one")
-      .requiredOption("-m, --module <module>", "Target backend module name")
+      .option("-m, --module <module>", "Target backend module name")
+      .option("--all", "Update all modules at once")
       .option("-p, --provider <provider>", "Specific provider (SqlServer, Oracle, PostgreSql)")
       .argument("[migration]", "Target migration name (optional)")
       .action(async (migration: string | undefined, opts: Record<string, unknown>) => {
-            await dbUpdateCommand(opts.module as string, opts.provider as string | undefined, migration);
+            const hasModule = Boolean(opts.module);
+            const hasAll = Boolean(opts.all);
+
+            if (!hasModule && !hasAll) {
+                  console.error("Error: Either -m/--module or --all must be specified.");
+                  process.exit(1);
+            }
+            if (hasModule && hasAll) {
+                  console.error("Error: Cannot use both -m/--module and --all.");
+                  process.exit(1);
+            }
+
+            if (hasAll) {
+                  await dbUpdateAllCommand(opts.provider as string | undefined);
+            } else {
+                  await dbUpdateCommand(opts.module as string, opts.provider as string | undefined, migration);
+            }
       });
 
 // ──────────────────────────────────────────────

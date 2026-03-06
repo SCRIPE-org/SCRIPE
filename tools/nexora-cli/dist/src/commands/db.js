@@ -1,6 +1,6 @@
 import { join } from "path";
 import { execSync } from "child_process";
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, readdirSync, statSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { log } from "../utils/logger.js";
 import { toPascalCase } from "../utils/naming.js";
@@ -151,6 +151,69 @@ export async function dbUpdateCommand(moduleNameRaw, providerOpt, migration) {
     }
     catch (error) {
         log.error(`Failed to update ${provider} database: ${error.message}`);
+        process.exit(1);
+    }
+}
+/**
+ * Discover all backend modules by scanning the Modules directory.
+ * A valid module has a {Name}.Infrastructure subdirectory.
+ */
+function discoverModules(modulesDir) {
+    if (!existsSync(modulesDir))
+        return [];
+    return readdirSync(modulesDir)
+        .filter((name) => {
+        const fullPath = join(modulesDir, name);
+        if (!statSync(fullPath).isDirectory())
+            return false;
+        const infraDir = join(fullPath, `${name}.Infrastructure`);
+        return existsSync(infraDir) && statSync(infraDir).isDirectory();
+    })
+        .sort();
+}
+export async function dbUpdateAllCommand(providerOpt) {
+    const config = loadConfig();
+    const apiProjectDir = config.paths.backend.hostDir;
+    const provider = providerOpt || detectDatabaseProvider(apiProjectDir);
+    const modules = discoverModules(config.paths.backend.modulesDir);
+    if (modules.length === 0) {
+        log.error("No modules found in the backend Modules directory.");
+        process.exit(1);
+    }
+    log.header(`NEXORA CLI — DB Update All Modules (${provider})`);
+    if (!providerOpt) {
+        log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
+    }
+    log.info(`Discovered ${modules.length} module(s): ${modules.join(", ")}`);
+    log.info("");
+    const results = [];
+    for (const moduleName of modules) {
+        const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
+        const contextName = `${provider}${moduleName}DbContext`;
+        const cmd = `dotnet ef database update --project "${moduleDir}" --startup-project "${apiProjectDir}" --context ${contextName}`;
+        try {
+            log.info(`[${moduleName}] Updating database...`);
+            log.info(`> ${cmd}`);
+            execSync(cmd, { stdio: "inherit" });
+            log.success(`[${moduleName}] Database updated successfully.`);
+            results.push({ module: moduleName, success: true });
+        }
+        catch (error) {
+            log.error(`[${moduleName}] Failed: ${error.message}`);
+            results.push({ module: moduleName, success: false, error: error.message });
+        }
+        log.info("");
+    }
+    const succeeded = results.filter((r) => r.success);
+    const failed = results.filter((r) => !r.success);
+    log.summary(`Database Update Complete — ${succeeded.length}/${results.length} modules updated`, [
+        { label: "Provider", value: provider },
+        { label: "Succeeded", value: succeeded.map((r) => r.module).join(", ") || "None" },
+        ...(failed.length > 0
+            ? [{ label: "Failed", value: failed.map((r) => r.module).join(", ") }]
+            : []),
+    ]);
+    if (failed.length > 0) {
         process.exit(1);
     }
 }
