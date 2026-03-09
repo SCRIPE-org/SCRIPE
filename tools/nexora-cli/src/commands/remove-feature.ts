@@ -167,7 +167,7 @@ export async function removeFeatureCommand(
 
             const seederPath = join(
                   config.paths.backend.modulesDir,
-                  "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
+                  "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
             );
             if (existsSync(seederPath)) modsToMake.push(seederPath);
       }
@@ -246,15 +246,15 @@ export async function removeFeatureCommand(
             // Remove permissions from seeder
             const seederPath = join(
                   config.paths.backend.modulesDir,
-                  "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs"
+                  "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs"
             );
             if (existsSync(seederPath)) {
                   try {
                         unwirePermissions(seederPath, entity);
-                        log.modified("DatabaseSeeder.cs (removed entity permissions)");
+                        log.modified("PermissionSeeder.cs (removed entity permissions)");
                         modifiedCount++;
                   } catch (e) {
-                        log.warn(`Could not modify DatabaseSeeder.cs: ${(e as Error).message}`);
+                        log.warn(`Could not modify PermissionSeeder.cs: ${(e as Error).message}`);
                   }
             }
       }
@@ -364,9 +364,10 @@ function unwirePermissions(seederPath: string, entity: NamingContext): void {
       let content = readFile(seederPath);
 
       // Remove the entire permission block for this entity
+      const escapedName = entity.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const blockPattern = new RegExp(
-            `\\r?\\n\\s*// === ${entity.name.toUpperCase()} MANAGEMENT[^=]*===\\r?\\n` +
-            `[\\s\\S]*?(?=\\r?\\n\\s*// ===|\\r?\\n\\s*\\};)`,
+            `\\r?\\n\\s*// [═=]{3,} ${escapedName} MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
+            `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`,
             ""
       );
       content = content.replace(blockPattern, "");
@@ -399,8 +400,8 @@ function unwireFrontendPermissions(permissionsPath: string, entity: NamingContex
 
       // Remove PAGE_PERMISSIONS route mapping
       const routePattern = new RegExp(
-            `\\n\\n\\s*// ${entity.name} Module\\n` +
-            `\\s*"/${entity.kebabName}":[^\\n]*`,
+            `\\n\\n\\s*// ${entity.name} Feature\\n` +
+            `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`,
             ""
       );
       content = content.replace(routePattern, "");

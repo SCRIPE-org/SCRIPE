@@ -151,6 +151,36 @@ export async function removeModuleCommand(name, options) {
     }
     let deletedCount = 0;
     let modifiedCount = 0;
+    // ─── CAPTURE FEATURES ─────────────────────────────────────
+    const features = [];
+    if (doBackend) {
+        const entitiesDir = join(config.paths.backend.modulesDir, naming.name, `${naming.name}.Domain`, "Entities");
+        if (existsSync(entitiesDir)) {
+            try {
+                const files = readdirSync(entitiesDir);
+                for (const f of files) {
+                    if (f.endsWith(".cs") && !f.startsWith("_")) {
+                        features.push(createNamingContext(f.replace(".cs", "")));
+                    }
+                }
+            }
+            catch { /* ignore read errors */ }
+        }
+    }
+    else if (doFrontend) {
+        const entitiesDir = join(config.paths.frontend.modulesDir, naming.kebabName, "src", "domain", "entities");
+        if (existsSync(entitiesDir)) {
+            try {
+                const files = readdirSync(entitiesDir);
+                for (const f of files) {
+                    if (f.endsWith(".ts") && !f.startsWith("_") && !f.startsWith("index")) {
+                        features.push(createNamingContext(f.replace(".ts", "")));
+                    }
+                }
+            }
+            catch { /* ignore read errors */ }
+        }
+    }
     // ─── DELETE FILES ─────────────────────────────────────────
     // On Windows, files may be locked by VS Code, .NET build, or watchers.
     // We wrap each deletion in try/catch with a retry so the CLI never crashes
@@ -264,6 +294,9 @@ export async function removeModuleCommand(name, options) {
             const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
             if (existsSync(seederPath)) {
                 unwirePermissionSeeder(seederPath, naming);
+                for (const feature of features) {
+                    unwirePermissionSeeder(seederPath, feature);
+                }
                 log.modified("PermissionSeeder.cs (removed module permissions)");
                 modifiedCount++;
             }
@@ -288,6 +321,9 @@ export async function removeModuleCommand(name, options) {
             const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");
             if (existsSync(permissionsPath)) {
                 unwireFrontendPermissions(permissionsPath, naming);
+                for (const feature of features) {
+                    unwireFrontendFeaturePermissions(permissionsPath, feature);
+                }
                 log.modified("permissions.ts (removed module permissions)");
                 modifiedCount++;
             }
@@ -543,6 +579,27 @@ function unwireFrontendPermissions(permissionsPath, naming) {
     // Pattern: blank line(s) + "  // {Name} Module" + route line
     const routePattern = new RegExp(`\\n\\n\\s*// ${naming.name} Module\\n` +
         `\\s*"/${naming.kebabName}":[^\\n]*`, "");
+    content = content.replace(routePattern, "");
+    writeFileSync(permissionsPath, content, "utf-8");
+}
+/**
+ * Remove entity permissions from frontend permissions.ts.
+ */
+function unwireFrontendFeaturePermissions(permissionsPath, entity) {
+    if (!existsSync(permissionsPath))
+        return;
+    let content = readFileSync(permissionsPath, "utf-8");
+    const upperPlural = entity.snakeNamePlural.toUpperCase();
+    if (!content.includes(`${upperPlural}_VIEW`))
+        return;
+    const permPattern = new RegExp(`\\n\\n\\s*// ${entity.name} Management\\n` +
+        `\\s*${upperPlural}_VIEW:[^\\n]*\\n` +
+        `\\s*${upperPlural}_CREATE:[^\\n]*\\n` +
+        `\\s*${upperPlural}_UPDATE:[^\\n]*\\n` +
+        `\\s*${upperPlural}_DELETE:[^\\n]*`, "");
+    content = content.replace(permPattern, "");
+    const routePattern = new RegExp(`\\n\\n\\s*// ${entity.name} Feature\\n` +
+        `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`, "");
     content = content.replace(routePattern, "");
     writeFileSync(permissionsPath, content, "utf-8");
 }

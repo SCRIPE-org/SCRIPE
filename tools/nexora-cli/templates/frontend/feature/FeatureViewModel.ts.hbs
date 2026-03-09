@@ -8,6 +8,7 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { get{{module.name}}Container } from "../../../../di";
+import type { {{entity.name}} } from "../../domain/entities/{{entity.name}}";
 
 export function use{{entity.name}}ViewModel() {
 const { {{entity.camelName}}Repository } = get{{module.name}}Container();
@@ -30,12 +31,12 @@ pagesCount: res.totalPages,
 };
 },
 create: async (data) => {
-await {{entity.camelName}}Repository.create(data as Record<string, unknown>);
-      return {} as any;
+const id = await {{entity.camelName}}Repository.create(data as Record<string, unknown>);
+      return { id } as unknown as {{entity.name}};
       },
       update: async (id, data) => {
       await {{entity.camelName}}Repository.update(id, data as Record<string, unknown>);
-            return {} as any;
+            return { id } as unknown as {{entity.name}};
             },
             delete: async (id) => {
             await {{entity.camelName}}Repository.delete(id);

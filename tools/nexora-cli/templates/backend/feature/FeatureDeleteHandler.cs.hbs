@@ -3,6 +3,7 @@ using Core.Application.Common;
 using Core.Application.Localization;
 using Core.Application.Messaging;
 using Core.Domain.Abstractions;
+using {{module.name}}.Application.Abstractions;
 using {{module.name}}.Domain.Interfaces;
 
 namespace {{module.name}}.Application.Commands;
@@ -14,13 +15,13 @@ public sealed class Delete{{entity.name}}CommandHandler : ICommandHandler<Delete
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;
-      private readonly IUnitOfWork _unitOfWork;
+      private readonly I{{module.name}}UnitOfWork _unitOfWork;
       private readonly ILocalizer _l;
 
       public Delete{{entity.name}}CommandHandler(
       I{{entity.name}}Repository repository,
       IIdEncryptionService idEncryption,
-      IUnitOfWork unitOfWork,
+      I{{module.name}}UnitOfWork unitOfWork,
       ILocalizer localizer)
       {
       _repository = repository;

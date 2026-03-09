@@ -136,7 +136,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         const diPath = join(infraDir, "DependencyInjection.cs");
         if (existsSync(diPath))
             modsToMake.push(diPath);
-        const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+        const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
         if (existsSync(seederPath))
             modsToMake.push(seederPath);
     }
@@ -202,15 +202,15 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
             }
         }
         // Remove permissions from seeder
-        const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "DatabaseSeeder.cs");
+        const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
         if (existsSync(seederPath)) {
             try {
                 unwirePermissions(seederPath, entity);
-                log.modified("DatabaseSeeder.cs (removed entity permissions)");
+                log.modified("PermissionSeeder.cs (removed entity permissions)");
                 modifiedCount++;
             }
             catch (e) {
-                log.warn(`Could not modify DatabaseSeeder.cs: ${e.message}`);
+                log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
             }
         }
     }
@@ -300,8 +300,9 @@ function unwirePermissions(seederPath, entity) {
         return;
     let content = readFile(seederPath);
     // Remove the entire permission block for this entity
-    const blockPattern = new RegExp(`\\r?\\n\\s*// === ${entity.name.toUpperCase()} MANAGEMENT[^=]*===\\r?\\n` +
-        `[\\s\\S]*?(?=\\r?\\n\\s*// ===|\\r?\\n\\s*\\};)`, "");
+    const escapedName = entity.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const blockPattern = new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escapedName} MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
+        `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, "");
     content = content.replace(blockPattern, "");
     writeFileSync(seederPath, content, "utf-8");
 }
@@ -324,8 +325,8 @@ function unwireFrontendPermissions(permissionsPath, entity) {
         `\\s*${upperPlural}_DELETE:[^\\n]*`, "");
     content = content.replace(permPattern, "");
     // Remove PAGE_PERMISSIONS route mapping
-    const routePattern = new RegExp(`\\n\\n\\s*// ${entity.name} Module\\n` +
-        `\\s*"/${entity.kebabName}":[^\\n]*`, "");
+    const routePattern = new RegExp(`\\n\\n\\s*// ${entity.name} Feature\\n` +
+        `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`, "");
     content = content.replace(routePattern, "");
     writeFileSync(permissionsPath, content, "utf-8");
 }

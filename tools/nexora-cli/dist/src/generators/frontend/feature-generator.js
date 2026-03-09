@@ -196,6 +196,7 @@ function wireDIContainer(moduleDir, module, entity) {
                 content =
                     content.slice(0, closingObj) +
                         `      // ${entity.name}\n` +
+                        `      ${serviceName},\n` +
                         `      ${repoName}: new ${entity.name}Repository(${serviceName}),\n    ` +
                         content.slice(closingObj);
             }

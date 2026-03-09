@@ -3,6 +3,7 @@ using Core.Application.Common;
 using Core.Application.Localization;
 using Core.Application.Messaging;
 using Core.Domain.Abstractions;
+using {{module.name}}.Application.Abstractions;
 using {{module.name}}.Domain.Entities;
 using {{module.name}}.Domain.Interfaces;
 
@@ -15,13 +16,13 @@ public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;
-      private readonly IUnitOfWork _unitOfWork;
+      private readonly I{{module.name}}UnitOfWork _unitOfWork;
       private readonly ILocalizer _l;
 
       public Create{{entity.name}}CommandHandler(
       I{{entity.name}}Repository repository,
       IIdEncryptionService idEncryption,
-      IUnitOfWork unitOfWork,
+      I{{module.name}}UnitOfWork unitOfWork,
       ILocalizer localizer)
       {
       _repository = repository;
@@ -40,7 +41,7 @@ public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create
             {{/each}}
             };
 
-            _repository.Add(entity);
+            await _repository.AddAsync(entity, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return _idEncryption.Encrypt(entity.Id);

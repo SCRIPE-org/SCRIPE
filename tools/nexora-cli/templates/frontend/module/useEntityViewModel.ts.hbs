@@ -8,13 +8,12 @@
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { get{{module.name}}Container } from "../../../di";
+import type { {{entity.name}} } from "../../domain/entities/{{entity.name}}";
 
 export function use{{entity.name}}ViewModel() {
 const { {{entity.camelName}}Repository } = get{{module.name}}Container();
 
 const vm = useCrudViewModel(["{{entity.camelName}}"], {
-// P5.4: staleTime prevents refetch storms on tab focus / remount
-staleTime: 120_000,
 getAll: async (params) => {
 const res = await {{entity.camelName}}Repository.getAll({
 page: params.page,
@@ -32,11 +31,12 @@ pagesCount: res.totalPages,
 };
 },
 create: async (data) => {
-// P5.4: Removed `{} as any` — return proper result
-return await {{entity.camelName}}Repository.create(data as Record<string, unknown>);
+const id = await {{entity.camelName}}Repository.create(data as Record<string, unknown>);
+  return { id } as unknown as {{entity.name}};
   },
   update: async (id, data) => {
-  return await {{entity.camelName}}Repository.update(id, data as Record<string, unknown>);
+  await {{entity.camelName}}Repository.update(id, data as Record<string, unknown>);
+    return { id } as unknown as {{entity.name}};
     },
     delete: async (id) => {
     await {{entity.camelName}}Repository.delete(id);
