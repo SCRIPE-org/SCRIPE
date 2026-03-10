@@ -197,6 +197,58 @@ if (builder.Environment.IsDevelopment())
 
 **Critical Detail**: The `NEXORA_` prefix means only environment variables starting with `NEXORA_` are loaded. For example, `NEXORA_ConnectionStrings__DefaultConnection` overrides the connection string.
 
+## Enterprise SSO Architecture (Federation & Keycloak Alternative)
+
+NEXORA implements a full-featured, spec-compliant OAuth 2.0 and OpenID Connect (OIDC) architecture. It is designed to handle **both sides** of the SSO equation:
+1. **NEXORA as an Identity Provider (Server)**: Acting as an internal "Keycloak alternative."
+2. **NEXORA as a Relying Party (Client)**: Federated authentication with external providers like Google or Azure AD.
+
+### 1. External Federation (Integrating with Google, Azure AD, etc.)
+
+One of NEXORA's most powerful features is its zero-code identity federation, managed entirely from the Admin Panel. You do not need to write custom authentication middleware to support new providers.
+
+- **Global vs. Per-Tenant Providers**: SuperAdmins can configure Identity Providers (IdPs) that are available system-wide (Global). Alternatively, Tenant Admins can configure their own specific IdPs (e.g., a corporate tenant hooking up their own private Azure AD directory).
+- **Admin Panel Configuration**: Through the `/settings/identity-providers` UI, administrators can dynamically register OIDC authorities by simply providing a Discovery URL, Client ID, and Secret.
+- **Claim Mapping**: External JWT claims (like `preferred_username`, `picture`, `given_name`) are automatically mapped to NEXORA user profiles, allowing seamless Just-In-Time (JIT) provisioning.
+- **Tenant Isolation**: If Tenant A configures Google Workspace, Tenant B has absolutely no visibility or access to that configuration.
+
+### 2. NEXORA as the Identity Server (Keycloak Alternative)
+
+NEXORA allows external Single Page Applications (SPAs), mobile apps, and third-party bounded contexts to authenticate users against the core identity database without direct credential exposure.
+
+#### Core Capabilities
+
+1. **Authorization Code Flow with PKCE**: The gold standard for modern SPA and mobile applications.
+2. **First-Party vs. Third-Party Apps**: First-party apps bypass the consent screen, while third-party integrations require explicit user authorization.
+3. **Decoupled Architecture**: 
+   - The OIDC Server is cleanly separated into two distinct controllers: `OidcServerController` for standard generic protocol endpoints (`/connect/authorize`, `/connect/token`), and `OidcLoginController` for UX-specific routes (handling the actual user login and returning standard backend cookies).
+   - This design mirrors enterprise IDPs where the protocol handshake is separated from the UI login form.
+
+### OIDC Flow 
+
+```mermaid
+sequenceDiagram
+    participant SPA as External SPA
+    participant OIDC as API: /connect/authorize
+    participant LOGIN as Configured Login Page
+    
+    SPA->>OIDC: 1. GET /connect/authorize
+    OIDC-->>SPA: 2. 302 Redirect to Login (if NO cookie found)
+    SPA->>LOGIN: 3. User provides credentials
+    LOGIN->>OIDC: 4. POST credentials to /api/identity/oidc-login
+    OIDC-->>SPA: 5. 302 Redirect to Consent (or back to App)
+    SPA->>OIDC: 6. GET /connect/authorize (NOW HAS COOKIE)
+    OIDC-->>SPA: 7. 302 Redirect to redirect_uri with ?code=XYZ
+    SPA->>OIDC: 8. POST /connect/token
+    OIDC-->>SPA: 9. Returns Access Context (JWT)
+```
+
+### Cookie-Based Session Management
+
+NEXORA relies on the `OidcSession` authentication scheme (a strict standard ASP.NET Core cookie) to persist the SSO session across browser redirects. 
+- The cookie is marked `SameSite=None` and `Secure=Always` to enable seamless redirect loops between third-party apps and the NEXORA backend.
+- The `consent_ticket` data protection mechanism encrypts state during the consent phase to completely mitigate Cross-Site Request Forgery (CSRF). 
+
 ---
 
 ## Key File References
