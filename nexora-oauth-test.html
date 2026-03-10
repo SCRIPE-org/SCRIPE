@@ -105,7 +105,7 @@
             authUrl.searchParams.append('client_id', clientId);
             authUrl.searchParams.append('redirect_uri', redirectUri);
             authUrl.searchParams.append('response_type', 'code');
-            authUrl.searchParams.append('scope', 'openid profile email roles');
+            authUrl.searchParams.append('scope', 'openid profile email');
             authUrl.searchParams.append('code_challenge', codeChallenge);
             authUrl.searchParams.append('code_challenge_method', 'S256');
             authUrl.searchParams.append('state', state);
