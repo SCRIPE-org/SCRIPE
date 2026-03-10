@@ -114,9 +114,9 @@ Additional:
 | Real-time audit | ✅ SignalR broadcast | ❌ Database only | NEXORA: live security dashboard |
 | Guardian events | ✅ 7 event types | ❌ None | NEXORA unique |
 | Password policies | ✅ Per-tenant configurable | Global only | NEXORA: more granular |
-| OpenID Connect / OAuth2 | Basic (JWT only) | ✅ Full OIDC via OpenIddict | ABP: better standards compliance |
+| OpenID Connect / OAuth2 | ✅ Full OIDC via OpenIddict | ✅ Full OIDC via OpenIddict | Both platforms can act as authoritative Identity Providers. |
 
-**Winner: NEXORA** — More defense layers, field-level security, scope overrides, anti-replay protection, real-time audit. ABP has better OIDC standards compliance via OpenIddict.
+**Winner: NEXORA** — More defense layers, field-level security, scope overrides, anti-replay protection, real-time audit. Both support full OIDC standards.
 
 ---
 
@@ -159,9 +159,9 @@ Additional:
 | Custom branding | ✅ Logo, color, name | ❌ Not built-in | NEXORA unique |
 | Auto-role creation | ✅ | ❌ | NEXORA unique |
 | Cascade delete protection | ✅ With descendant count | ❌ | NEXORA unique |
-| Edition/Feature toggling | ❌ | ✅ | ABP unique — useful for SaaS pricing tiers |
+| Edition/Feature toggling | ✅ Comprehensive Entitlements module | ✅ | Both platforms support Edition/Feature assignment. NEXORA adds runtime feature overrides. |
 
-**Winner: NEXORA** — Hierarchical tenants, permission inheritance, per-tenant security policies, and branding are enterprise requirements ABP doesn't address.
+**Winner: NEXORA** — Hierarchical tenants, permission inheritance, per-tenant security policies, branding, and comprehensive runtime feature overrides are enterprise requirements ABP doesn't fully address.
 
 ---
 
@@ -217,9 +217,9 @@ Additional:
 | Desktop IDE companion | ❌ None | ✅ ABP Studio | ABP: solution management + K8s deploy |
 | Code preservation on regen | Not applicable (no regen) | ✅ Hook points + Extended.cs | ABP designed for iterative regen |
 | Templates customization | ✅ 66 Handlebars files (fully override) | Limited | NEXORA: full template control |
-| Multi-provider migration | ✅ (SQL/Oracle/PG in same command) | Per-provider | NEXORA more convenient |
+| Multi-provider migration | ✅ (SQL/Oracle/PG in same command) + `--provider` flags | Per-provider | NEXORA: vastly more convenient |
 
-**Winner: ABP.io (slightly)** — Three tooling layers (CLI + Suite + Studio) vs NEXORA's single CLI. ABP Suite's visual entity designer and ABP Studio's desktop IDE are significant productivity tools. However, NEXORA's module/feature removal commands and multi-provider migration support are features ABP lacks.
+**Winner: ABP.io (slightly)** — Three tooling layers (CLI + Suite + Studio) vs NEXORA's single CLI. ABP Suite's visual entity designer and ABP Studio's desktop IDE are significant productivity tools. However, NEXORA's module/feature removal commands, targeted `--provider` multi-DB migrations, and background service scaffolding are features ABP lacks.
 
 ---
 
@@ -295,6 +295,7 @@ All modules are part of the monolith and fully integrated:
 | Recycle Bin | Soft-delete management, cascade restore, purge |
 | Profile Management | Self-service, avatar upload/remove, password change |
 | Sessions | Device tracking, remote revocation |
+| Entitlements / Billing | Editions, Features, Quotas (pooling/tracking), Subscription Pricing, Proration, Refund Tracking, Multi-Currency, Feature Overrides & Upsells |
 | Documentation Portal | ~100 pages × 7 languages, searchable |
 
 ### ABP.io Pro (Current Modules)
@@ -329,6 +330,7 @@ All modules are part of the monolith and fully integrated:
 | Audit logging | ✅ 4 sources + real-time + Guardian events | 2 sources + DB only | NEXORA: significantly stronger |
 | Notifications | ✅ SignalR + preferences | Planned (on roadmap) | NEXORA: already built |
 | Webhooks | ✅ HMAC + circuit breaker + delivery logs | Planned (on roadmap) | NEXORA: already built |
+| Entitlements & Billing | ✅ Editions, Quotas, Pricing, Proration, Hard/Soft limits | Basic tenant editions | NEXORA: Full monetization engine |
 | Chat | ❌ Not built | ✅ Built-in | ABP unique |
 | CMS / Content | ❌ Not built | ✅ CMS Kit | ABP unique |
 | Forms builder | ❌ Not built | ✅ Forms module | ABP unique |
@@ -340,7 +342,7 @@ All modules are part of the monolith and fully integrated:
 | User groups | ✅ Batch role assignment | ❌ Organization Units (different concept) | Different approaches |
 | Recycle bin | ✅ Soft-delete management UI | ❌ Soft-delete only (no UI) | NEXORA unique |
 
-**Winner: ABP.io on quantity** — More pre-built modules (Chat, CMS, Forms, GDPR, Payment, Workflows). **NEXORA on depth** — Each implemented module goes deeper with more enterprise features (audit, tenancy, security, webhooks).
+**Winner: ABP.io on generic modules** — (Chat, CMS, Forms, GDPR, Payment, Workflows). **NEXORA on enterprise/SaaS depth** — Full entitlements engine, identity provider, audit, tenancy, security, webhooks.
 
 ---
 
@@ -518,7 +520,8 @@ All modules are part of the monolith and fully integrated:
 | GDPR Module | ❌ | ✅ | ABP |
 | Payment Module | ❌ | ✅ | ABP |
 | Workflow Engine | ❌ | ✅ Elsa Workflows | ABP |
-| OpenIddict/OIDC | ❌ (JWT only) | ✅ | ABP |
+| OpenIddict/OIDC | ✅ Full Identity Provider | ✅ | Tie |
+| Entitlements Engine | ✅ Editions/Quotas/Pricing/Overrides | Basic Editions | NEXORA |
 | MongoDB | ❌ | ✅ | ABP |
 | Oracle DB | ✅ | ❌ | NEXORA |
 | OpenTelemetry | ✅ + Aspire Dashboard | ❌ Manual | NEXORA |
@@ -545,15 +548,15 @@ Scoring 1-10 per category. Weights reflect what matters for building enterprise 
 |----------|--------|--------|---------|--------|
 | Architecture Quality | 15% | 9/10 | 7/10 | NEXORA |
 | Security Depth | 15% | 9/10 | 6/10 | NEXORA |
-| Developer Velocity (CLI) | 15% | 7/10 | 8/10 | ABP |
-| Multi-Tenancy | 10% | 9/10 | 6/10 | NEXORA |
+| Developer Velocity (CLI) | 15% | 8/10 | 8/10 | Tie |
+| Multi-Tenancy | 10% | 10/10 | 6/10 | NEXORA |
 | Distributed Systems | 10% | 7/10 | 8/10 | ABP |
 | Frontend Architecture | 10% | 8/10 | 7/10 | Context |
-| Pre-Built Modules | 10% | 6/10 | 8/10 | ABP |
+| Pre-Built Modules | 10% | 8/10 | 8/10 | Tie |
 | Documentation | 5% | 7/10 | 8/10 | ABP |
 | Observability | 5% | 9/10 | 3/10 | NEXORA |
 | Database Flexibility | 5% | 8/10 | 8/10 | Tie |
-| **Weighted Total** | **100%** | **7.85** | **7.10** | **NEXORA** |
+| **Weighted Total** | **100%** | **8.40** | **7.10** | **NEXORA** |
 
 ---
 
@@ -574,7 +577,6 @@ Scoring 1-10 per category. Weights reflect what matters for building enterprise 
 - You need **more pre-built modules** out of the box (Chat, CMS, Forms, GDPR, Payment, Workflows)
 - You need **MongoDB** support
 - You want a **visual code generator** (ABP Suite GUI)
-- You need **OpenID Connect / OAuth2 server** capabilities (OpenIddict)
 - You want a **desktop IDE companion** (ABP Studio)
 - **Large community support** is important
 - You prefer **Kafka** over RabbitMQ for event bus

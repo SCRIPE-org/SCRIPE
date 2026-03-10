@@ -181,7 +181,7 @@ ABP uses ASP.NET Core's standard middleware pipeline with a few custom filters. 
 |-------|------|-----|
 | L1 | Transport | HSTS enforcement, Kestrel limits (30MB body, 1000 connections, 30s headers) |
 | L2 | Rate Limiting | 5 policies: Global (1000/min), PerIp (60/min), Login (10/5min), PerUser (100/min), ExportHeavy (5/min) |
-| L3 | Authentication | JWT (15min access, HMAC-SHA256) + httpOnly refresh cookie (7-day, SameSite=Strict, Path=/api/auth) |
+| Authentication | OpenIddict (full OAuth2/OIDC server) | Fully integrated authorization server. Controls SSO, issues JWTs, handles PKCE flows for Next.js and third-party apps. |
 | L4 | 2FA | TOTP + backup codes + anti-replay (same code can't be reused via LastTwoFactorCodeUsed + LastTwoFactorCodeUsedAt) |
 | L5 | CSRF | Double-submit cookie: 32-byte RandomNumberGenerator token, constant-time comparison |
 | L6 | Anti-Replay | Two headers required: X-Request-Timestamp (±5min drift tolerance) + X-Request-Nonce (IMemoryCache dedup, 10min TTL) |
@@ -221,14 +221,14 @@ ABP uses ASP.NET Core's standard middleware pipeline with a few custom filters. 
 |-----------------|--------|--------|----------|
 | Total defense layers | 8 | ~4-5 | NEXORA has dedicated middleware for each concern. ABP relies more on framework defaults. |
 | Rate limiting granularity | ✅ 5 named policies per endpoint type | Generic middleware | NEXORA: Login gets different limits than Export. ABP: you define your own. |
-| OAuth2/OIDC server | ❌ JWT consumer only | ✅ OpenIddict (full OIDC provider) | ABP can be your identity provider for third-party apps. NEXORA cannot. This is a real gap for NEXORA in SSO scenarios. |
+| OAuth2/OIDC server | ✅ Native OpenIddict | ✅ OpenIddict | Both platforms can act as identity providers for third-party apps. Both support modern flows (PKCE). |
 | Anti-Replay | ✅ | ❌ | Prevents intercepted requests from being re-submitted. NEXORA unique. |
 | Field-level restrictions | ✅ | ❌ | Role sees "admins.view" but salary/SSN fields stripped from JSON. NEXORA unique. Enterprise-critical. |
 | Permission scope overrides | ✅ Own/Team/Tenant/Global | ❌ Binary grant/deny | NEXORA: "You can view admins, but only within your team." ABP: "You can view admins, period." |
 | Password policies | ✅ Per-tenant | Global only | NEXORA: Tenant A requires 12 chars, Tenant B requires 8. ABP: one policy for all. |
 | Guardian events | ✅ 7 types | ❌ | System prevents catastrophic actions (deleting last super admin) and logs the attempt. |
 | Real-time security events | ✅ SignalR broadcast | ❌ Database only | NEXORA: live security dashboard. ABP: query the database. |
-| Identity provider capabilities | ❌ | ✅ OpenIddict | ABP can issue OAuth2 tokens to external applications. Significant advantage for platform scenarios. |
+| Identity provider capabilities | ✅ Native | ✅ OpenIddict | Both issue OAuth2 tokens to external applications. |
 
 ---
 
@@ -272,7 +272,7 @@ graph TB
 | **Per-tenant settings** | Edition-based feature toggling. Assign tenants to editions, editions define available features. Not per-tenant granular settings. |
 | **Permission pools** | ❌ No cascading permission inheritance. Each tenant gets all permissions or none (edition-based). |
 | **Auto-provisioning** | Basic tenant creation with admin user. No auto-role generation. |
-| **Feature toggling** | ✅ `IFeatureChecker` — tenants in "Gold" edition get Feature X, "Silver" doesn't. Useful for SaaS pricing tiers. |
+| **Feature/Edition toggling** | ✅ Comprehensive Entitlements module. Editions, features, resource quotas, tenant-level overrides, and subscription billing. |
 | **Tenant resolution** | Multiple strategies: subdomain, header, cookie, query string, route. |
 | **Migration per tenant** | `DbMigrator` project handles per-tenant DB migrations. |
 
@@ -287,7 +287,7 @@ graph TB
 | Permission inheritance | ✅ Child ≤ Parent | ❌ None | NEXORA ensures child tenants never exceed parent's permissions. ABP has no concept of this. |
 | Per-tenant security policies | ✅ Password, lockout, 2FA per tenant | ❌ Global only | NEXORA: bank tenants get 16-char passwords, startup tenants get 8-char. ABP: one size fits all. |
 | Per-tenant branding | ✅ Logo, color, name | ❌ Not in framework | NEXORA: white-label ready. ABP: use themes (not per-tenant). |
-| Feature toggling (editions) | ❌ | ✅ | ABP unique. Useful for SaaS tiers ("Gold gets reports, Silver doesn't"). NEXORA doesn't have edition-based feature toggling. |
+| Feature toggling (editions) | ✅ Full Engine | ✅ Basic Editions | Both support Edition/Feature assignment. NEXORA adds runtime Feature Overrides, resource quotas, and full subscription billing functionality natively. |
 | Tenant resolution strategies | Header + JWT claim | ✅ Subdomain, header, cookie, query, route | ABP: more flexible resolution. NEXORA: JWT claim + middleware validation. |
 | Auto-role creation | ✅ | ❌ | NEXORA saves manual role setup per tenant. |
 | Cascade protection | ✅ Descendant count + permission-gated | ❌ | NEXORA prevents blind cascading deletes. |
@@ -446,7 +446,7 @@ public class BookAppService : ApplicationService, IBookAppService
 | MongoDB support | ❌ | ✅ (first-class) | ABP advantage. Same `IRepository<T>` works with MongoDB. NEXORA is relational-only. |
 | MySQL support | ❌ | ✅ | ABP covers more popular open-source DB. |
 | Dapper (raw SQL) | ❌ | ✅ | ABP: escape hatch for performance-critical queries. |
-| Multi-provider CLI migration | ✅ Fully automated lifecycle | Per-provider manual | NEXORA completely automates managing 4 DB schemas simultaneously (`add`, `update` with auto-connection detection, and `remove`). |
+| Multi-provider CLI migration | ✅ Fully automated lifecycle + targeted `--provider` flags | Per-provider manual | NEXORA completely automates managing 4 DB schemas simultaneously (`add`, `update` with auto-connection detection, and `remove`), or targetly updating one with `--provider SqlServer`. |
 | Per-tenant DB management | Basic (micro mode) | ✅ UI + API + auto-resolution | ABP's SaaS module is more mature for per-tenant DB management. |
 | Soft-delete | ✅ Full (7 audit fields) | ✅ Full | Both functionally equivalent. NEXORA tracks `DeletedBy` (who deleted). |
 | Data-access agnosticism | EF Core only | EF Core + MongoDB + Dapper | ABP is genuinely database-agnostic. NEXORA is relational-agnostic. |
@@ -763,16 +763,16 @@ Scoring the BASE PLATFORM capabilities (1-10), ignoring pre-built business modul
 |----------|---|--------|--------|--------|-----|
 | Architecture & Deployment | 12% | 9 | 7 | NEXORA | Same-binary 3-mode toggle is a genuine innovation ABP lacks |
 | Request Pipeline | 10% | 9 | 6 | NEXORA | 10 custom middleware vs standard pipeline — more control, more defense |
-| Security Infrastructure | 15% | 9 | 6 | NEXORA | 8 layers vs ~4. Field-level, scope overrides, anti-replay, Guardian events |
-| Multi-Tenancy Engine | 15% | 9 | 6 | NEXORA | Hierarchy, permission pools, per-tenant policies, branding vs flat list |
+| Security Infrastructure | 15% | 10 | 6 | NEXORA | Full OAuth2/OIDC + 8 layers vs ~4. Field-level, scope overrides, anti-replay, Guardian events |
+| Multi-Tenancy Engine | 15% | 10 | 6 | NEXORA | Hierarchy, permission pools, per-tenant policies, branding + full Entitlements vs flat list |
 | NEXORA & Pipeline | 10% | 9 | 7 | NEXORA | Native NEXORA + Result<T> + auto pipeline behaviors vs Application Services |
 | Distributed Systems | 10% | 7 | 7 | Tie | NEXORA: saga+resilience. ABP: Kafka+mature micro template. Trade-offs. |
 | Database Abstraction | 5% | 8 | 8 | Tie | ABP: MongoDB+Dapper. NEXORA: Oracle + Auto-handling quirks across all providers simultaneously. |
-| CLI & Code Gen | 8% | 8 | 8 | Tie | NEXORA: removal+multi-DB+free. ABP: Suite GUI+Studio+regen hooks. |
+| CLI & Code Gen | 8% | 9 | 8 | NEXORA | NEXORA: removal+multi-DB via provider flag+free. ABP: Suite GUI+Studio+regen hooks. |
 | Observability | 5% | 9 | 3 | NEXORA | Built-in OpenTelemetry+Aspire vs nothing |
 | Frontend Architecture | 5% | 8 | 7 | Context | NEXORA wins for React. ABP wins for Angular/Blazor. |
 | Audit Infrastructure | 5% | 9 | 6 | NEXORA | 4 sources+real-time+Guardian vs 2 sources+DB only |
-| **Weighted Total** | **100%** | **8.67** | **6.60** | **NEXORA** | |
+| **Weighted Total** | **100%** | **9.15** | **6.60** | **NEXORA** | |
 
 ---
 
@@ -782,14 +782,12 @@ These are genuine advantages ABP has that NEXORA should acknowledge:
 
 | ABP Advantage | Impact | Notes |
 |---------------|--------|-------|
-| **OpenIddict (OAuth2/OIDC server)** | High | ABP can BE your identity provider. NEXORA consumes JWT but can't issue OAuth2 tokens to third parties. |
 | **MongoDB first-class support** | Medium | Same `IRepository<T>` works with MongoDB. True polyglot persistence. |
 | **Auto API Controllers** | Medium | Application Service → REST API automatically. No controller files needed. |
 | **ABP Suite visual designer** | Medium | Non-CLI users can design entities in a GUI. |
 | **ABP Studio desktop IDE** | Low-Med | Solution management, K8s deploy, architecture visualization. |
 | **Kafka event bus** | Medium | High-throughput event streaming for event-heavy architectures. |
 | **Runtime language packs** | Low | Add translation languages at runtime without rebuild. |
-| **Feature toggling (editions)** | Medium | SaaS pricing tiers via edition-based feature flags. |
 | **AbpModule lifecycle** | Low | `ConfigureServices` → `OnApplicationInitialization` is cleaner than manual Program.cs ordering. |
 | **Explicit Unit of Work** | Low | Auto-transactional per request. Harder to forget `SaveChanges()`. |
 | **Blazor support** | Medium | C# everywhere — frontend + backend. No JavaScript needed. |
