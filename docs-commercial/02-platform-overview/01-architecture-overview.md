@@ -44,10 +44,10 @@ graph TB
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  Presentation Layer (Next.js 15)                     │
+│  Presentation Layer (Next.js 16)                     │
 │  MVVM pattern: Views → ViewModels → Repositories     │
 ├─────────────────────────────────────────────────────┤
-│  API Layer (ASP.NET Core 8)                          │
+│  API Layer (ASP.NET Core 10)                         │
 │  18 Controllers → MediatR → NEXORA Handlers            │
 ├─────────────────────────────────────────────────────┤
 │  Application Layer                                    │
