@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 /**
  * NEXORA CLI — Production-Quality Code Generation
@@ -25,6 +25,7 @@ import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 import { runTestsCommand } from "../src/commands/run-tests.js";
 import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand, dbUpdateAllCommand } from "../src/commands/db.js";
+import { rebrandCommand } from "../src/commands/rebrand.js";
 
 const program = new Command();
 
@@ -390,6 +391,31 @@ program
             await runTestsCommand(target as any, {
                   watch: opts.watch as boolean | undefined,
                   coverage: opts.coverage as boolean | undefined,
+            });
+      });
+
+// ──────────────────────────────────────────────
+// nexora rebrand --name <NewName>
+// ──────────────────────────────────────────────
+program
+      .command("rebrand")
+      .description(
+            "Rebrand the entire platform — find-and-replace NEXORA across all files"
+      )
+      .requiredOption("-n, --name <name>", "New brand name (e.g., ACME)")
+      .option("--prefix <prefix>", "Cookie/storage prefix (default: lowercase name)")
+      .option("--domain <domain>", "Platform domain (default: <name>.com)")
+      .option("--skip-rename", "Skip directory/file renaming")
+      .option("--dry-run", "Preview changes without applying them")
+      .option("--confirm", "Skip confirmation prompt")
+      .action(async (opts: Record<string, unknown>) => {
+            await rebrandCommand({
+                  name: opts.name as string,
+                  prefix: opts.prefix as string | undefined,
+                  domain: opts.domain as string | undefined,
+                  dryRun: opts.dryRun as boolean | undefined,
+                  skipRename: opts.skipRename as boolean | undefined,
+                  confirm: opts.confirm as boolean | undefined,
             });
       });
 

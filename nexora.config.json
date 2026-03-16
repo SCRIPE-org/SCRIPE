@@ -1,4 +1,13 @@
 {
+      "branding": {
+            "name": "NEXORA",
+            "nameUpper": "NEXORA",
+            "nameLower": "nexora",
+            "namePascal": "Nexora",
+            "prefix": "nxr",
+            "domain": "nexora.com",
+            "cliCommand": "nexora"
+      },
       "backend": {
             "root": "./NEXORA-Backend",
             "solutionFile": "NEXORA-Backend.sln",
