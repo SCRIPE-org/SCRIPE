@@ -1,238 +1,135 @@
-# 📖 NEXORA Customization System — v2 Production-Grade Analysis
+# NEXORA Customization System — v3 Architecture Proposal
 
-> Architecture proposal + implementation reference.
-> Upgraded with production-grade merge engine, security hardening, audit logging, accessibility, design tokens, caching strategy, and honest risk assessment.
+> Production-grade architecture for enterprise multi-tenant branding and theming.
+> All architectural decisions finalized. No contradictions. Ready for engineering review.
+
+---
+
+## Table of Contents
+
+1. [Executive Summary](#1-executive-summary)
+2. [Glossary](#2-glossary)
+3. [Two Core Systems](#3-two-core-systems)
+4. [Storage Model](#4-storage-model)
+5. [Database Schema](#5-database-schema)
+6. [4-Layer Settings Merge Engine](#6-merge-engine)
+7. [JSON Schema Versioning](#7-json-versioning)
+8. [Access Control](#8-access-control)
+9. [Caching & Invalidation](#9-caching)
+10. [SSR & First-Paint Strategy](#10-ssr)
+11. [Login Customizer Studio](#11-studio)
+12. [Draft / Publish / Rollback](#12-draft-publish)
+13. [Audit Logging & Version History](#13-audit)
+14. [Layout Catalog & Edition Gating](#14-layout-catalog)
+15. [Theme Marketplace Governance](#15-themes)
+16. [Security](#16-security)
+17. [Accessibility](#17-accessibility)
+18. [Design Tokens](#18-tokens)
+19. [Component Theming Boundaries](#19-component-theming)
+20. [Asset Governance](#20-assets)
+21. [Operational Safety & Recovery](#21-ops-safety)
+22. [Edge Cases](#22-edge-cases)
+23. [Migration Strategy](#23-migration)
+24. [Testing Strategy](#24-testing)
+25. [Competitive Comparison](#25-competitive)
 
 ---
 
 ## 1. Executive Summary
 
-### Recommendation: Build This (with staged rollout)
+### Recommendation: Build (staged rollout with feature flag)
 
-This feature gives NEXORA a competitive moat that no current platform matches: **50+ dashboard layouts + component-level theming + login customizer studio + edition-gated catalog**, all backed by a 4-layer server-side settings merge engine.
+This system gives NEXORA a competitive differentiator: **50+ dashboard layouts + component-level theming + login customizer studio + edition-gated catalog**, backed by a 4-layer server-side settings merge.
 
-However, the implementation touches sensitive areas. A staged rollout with thorough testing is essential.
+### Risk Assessment
 
-### Honest Risk Assessment
-
-| Area | Risk Level | Why |
+| Area | Risk | Rationale |
 |---|---|---|
-| Database schema | 🟢 Low | All fields nullable, additive migration |
-| Auth page rendering | 🟠 Medium-High | Login pages are critical path — broken login = locked out users |
-| Dashboard layout system | 🟠 Medium | Layout shell changes affect every page |
-| Settings merge precedence | 🟠 Medium | 4-layer merge with permission enforcement is complex logic |
-| Caching / invalidation | 🟠 Medium | Stale settings after admin publishes = visible bugs |
-| Custom CSS/HTML injection | 🔴 High | Even sanitized HTML on auth pages is a security surface |
-| Permissions enforcement | 🟠 Medium | Write path must enforce who can change what at every level |
-| SSR / hydration | 🟠 Medium | Theme affects first paint — mismatch = flash of wrong theme |
+| Database schema | 🟢 Low | All nullable additive columns |
+| Auth page rendering | 🟠 Medium-High | Login pages are the critical path. Broken rendering locks out all tenant admins |
+| Dashboard layout shell | 🟠 Medium | Layout changes affect every dashboard page |
+| Settings merge logic | 🟠 Medium | 4-layer merge with path-based whitelist is non-trivial business logic |
+| Cache invalidation | 🟠 Medium | Stale settings after admin publishes produce visible inconsistencies |
+| Custom content injection | 🟠 Medium | Even with content blocks (not raw HTML), injected content on auth pages is a surface area |
+| Permissions enforcement | 🟠 Medium | Write path must enforce per-field, per-role restrictions on every mutation |
+| SSR / hydration | 🟡 Medium-Low | Theme affects first paint; mismatch causes flash-of-wrong-theme |
 
 > [!WARNING]
-> **Overall risk: Medium.** The DB changes are safe, but the runtime behavior across auth pages, layout shell, caching, and permissions requires careful engineering and thorough testing. This is NOT a "just add fields" project.
+> **Overall: Medium risk.** The database migration is safe, but runtime behavior across auth pages, layout shell, caching, and permissions requires careful integration testing and a feature-flag-controlled rollout.
 
 ---
 
-## 2. Two Core Systems
+## 2. Glossary
 
-| System | Controls | Who |
-|---|---|---|
-| **A: Login Customizer** | All auth pages (login, register, 2FA, reset, error) | System admin + Tenant admin (with `branding.manage` permission) |
-| **B: Dashboard Theme Engine** | Layouts, components, colors, fonts, spacing, animations — everything in [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx) | System admin → Tenant admin → Regular admin (picks from allowed) |
+Precise terminology used throughout this document:
 
-### Critical Entity Correction: Admin vs User
-
-| Entity | Table | Who | Dashboard Access? |
-|---|---|---|---|
-| **[Admin](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Admin.cs#9-123)** | [Admins](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs#476-495) | Platform operators: system admins, tenant admins, regular admins | ✅ Yes — they use the NEXORA dashboard |
-| **[User](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/User.cs#8-76)** | `Users` | End-users / client-side: mobile app users, website visitors, API consumers | ❌ No — managed BY admins, don't log into dashboard |
-
-> [!IMPORTANT]
-> **Per-person dashboard preferences go on `Admin.AdminSettingsJson`, NOT on [User](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/User.cs#8-76).** Users (client-side) see the tenant's login page but never access the dashboard. The [User](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/User.cs#8-76) entity is unchanged.
-
----
-
-## 3. System Architecture
-
-```mermaid
-flowchart TD
-    subgraph Backend["Backend (Source of Truth)"]
-        SYS["SystemSettings"]
-        TS["TenantSettings"]
-        ADMIN["Admin.AdminSettingsJson"]
-        THEME["LoginTheme"]
-        AUDIT["SettingsAuditLog"]
-        SAN["HtmlSanitizer"]
-    end
-
-    subgraph API["API"]
-        MERGED["GET /tenants/my/merged-settings<br/>Returns: 4-layer merged + ETag"]
-        PUT_TS["PUT /tenants/settings"]
-        PUT_ADMIN["PUT /admins/my/settings"]
-    end
-
-    SYS & TS & ADMIN --> MERGED
-    MERGED -->|"ETag + JSON"| FE
-    PUT_TS --> SAN --> TS
-    PUT_TS --> AUDIT
-
-    subgraph FE["Frontend"]
-        TBP["TenantBrandingProvider<br/>(fetches on login)"]
-        SP["SettingsProvider<br/>(applies merge result)"]
-        LS["localStorage<br/>(read cache + ETag)"]
-    end
-
-    TBP --> SP --> LS
-```
-
----
-
-## 4. 4-Layer Settings Merge Engine (Production-Grade)
-
-### Priority (lowest → highest)
-
-```
-Layer 1: Platform Defaults (hardcoded) — fallback for everything
-Layer 2: System Admin Defaults (SystemSettings.DefaultThemeJson)
-Layer 3: Tenant Defaults (TenantSettings.DashboardThemeJson)
-Layer 4: Admin Preferences (Admin.AdminSettingsJson) — only whitelisted keys
-```
-
-### Deep Merge Rules
-
-Settings JSON is **two levels deep** (groups → values). The merge must be schema-aware:
-
-```csharp
-// Server-side merge (C#)
-MergedSettings Merge(
-    Settings platformDefaults,
-    string? systemDefaultsJson,
-    string? tenantDefaultsJson,
-    string? adminPrefsJson,
-    bool allowAdminOverride,
-    string[]? allowedAdminSettings)
-{
-    var result = platformDefaults.DeepClone();
-
-    // Layer 2: System admin defaults
-    if (systemDefaultsJson != null)
-        DeepMerge(result, Parse(systemDefaultsJson));
-
-    // Layer 3: Tenant defaults
-    if (tenantDefaultsJson != null)
-        DeepMerge(result, Parse(tenantDefaultsJson));
-
-    // Layer 4: Admin preferences (whitelisted only)
-    if (allowAdminOverride && adminPrefsJson != null)
-    {
-        var prefs = Parse(adminPrefsJson);
-        foreach (var key in prefs.Keys)
-        {
-            if (IsAlwaysAllowed(key) || allowedAdminSettings?.Contains(key) == true)
-                result[key] = prefs[key];
-        }
-    }
-
-    return result;
-}
-```
-
-### Merge Behavior by Type
-
-| Data Type | Merge Rule | Example |
-|---|---|---|
-| Scalar (string, int, bool) | Higher layer replaces lower | `colorTheme: "blue"` → `"indigo"` |
-| Object (nested settings group) | Deep merge — merge keys individually | `{ card: { style: "glass" } }` merges into `{ card: { style: "default", radius: 8 } }` → `{ card: { style: "glass", radius: 8 } }` |
-| Array (e.g. feature cards) | Full replace (not element merge) | Tenant's feature cards completely replace system defaults |
-| Null / missing key | Skip — does not override lower layer | `fontFamily: null` = "use whatever the lower layer says" |
-
-### Always-Allowed Settings (bypass `AllowUserThemeOverride`)
-
-These are accessibility/preference settings that admins can ALWAYS change:
-- `theme` (dark/light/system)
-- `language`
-- `compactMode`
-- `reducedMotion`
-- `fontSize`
-
-### Immutable Sections
-
-These keys can NEVER be overridden by Layer 4 (admin prefs):
-- `customCss`, `customHtml` — security-sensitive
-- `allowedLayoutsJson` — structural, admin-only
-- `showPoweredBy` — contractual (enterprise-only)
-
----
-
-## 5. JSON Schema Versioning
-
-### The Problem
-
-The system stores 5+ JSON blobs. Over time, the schema will evolve: fields renamed, new fields added, old fields deprecated. Without versioning, deserialization fails silently or produces wrong behavior.
-
-### Strategy
-
-Every JSON blob includes a `_schemaVersion` field:
-
-```json
-{
-  "_schemaVersion": 2,
-  "colorTheme": "indigo",
-  "layoutTemplate": "modern"
-}
-```
-
-### Version Migration Pipeline
-
-```mermaid
-flowchart LR
-    READ["Read JSON from DB"] --> CHECK{"_schemaVersion<br/>== CURRENT?"}
-    CHECK -->|"Yes"| USE["Use as-is"]
-    CHECK -->|"No / Missing"| MIGRATE["Run migration chain:<br/>v1→v2→v3→...→current"]
-    MIGRATE --> SAVE["Save migrated JSON<br/>back to DB"]
-    SAVE --> USE
-```
-
-### Migration Example
-
-```csharp
-// v1 → v2: "primaryColor" renamed to "colorTheme"
-if (version < 2)
-{
-    if (json.ContainsKey("primaryColor"))
-    {
-        json["colorTheme"] = json["primaryColor"];
-        json.Remove("primaryColor");
-    }
-    json["_schemaVersion"] = 2;
-}
-```
-
-### DTO Validation
-
-- Server validates JSON against expected schema on every write
-- Unknown keys are stripped and logged (not silently accepted)
-- Invalid enum values fall back to defaults with a warning in response
-
-### Versioned Entities
-
-| Entity | Version Fields |
+| Term | Definition |
 |---|---|
-| TenantSettings JSON blobs | `_schemaVersion` inside JSON |
-| LoginTheme | `ThemeVersion` column |
-| SystemSettings | `_schemaVersion` inside JSON |
-| SettingsAuditLog | `VersionNumber` column |
+| **System Admin** | An [Admin](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Admin.cs#9-123) record with `IsSuperAdmin = true` and `TenantId = null`. Has platform-wide access |
+| **Tenant Admin** | An [Admin](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Admin.cs#9-123) record with a `TenantId` and the `branding.manage` permission. Can customize their tenant |
+| **Regular Admin** | An [Admin](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Admin.cs#9-123) record with a `TenantId` but without `branding.manage`. Can set personal dashboard preferences from allowed options |
+| **End-User** | A [User](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/User.cs#8-76) record. Client-side consumer (mobile app, website). Does NOT access the NEXORA dashboard |
+| **Admin preferences** | Per-admin dashboard settings (layout, color theme, dark mode). Stored on `Admin.AdminSettingsJson` |
+| **Tenant defaults** | The tenant-wide dashboard configuration set by the tenant admin. Stored in `TenantSettings.DashboardThemeJson` |
+| **Platform defaults** | System-wide defaults set by the system admin. Stored in `SystemSettings.DefaultThemeJson` |
 
 ---
 
-## 6. Database Schema
+## 3. Two Core Systems
 
-### Entity Relationship Diagram
+| System | Scope | Managed By |
+|---|---|---|
+| **A: Login Customizer** | All auth pages: login, registration, 2FA, password reset, error | System admin; Tenant admin (with `branding.manage`) |
+| **B: Dashboard Theme Engine** | Layouts, component styles, colors, fonts, spacing, animations | System admin → Tenant admin → Regular admin (picks from allowed) |
+
+**End-Users ([User](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/User.cs#8-76) entity) are not involved in either system.** They see the tenant's login page but never access the dashboard.
+
+---
+
+## 4. Storage Model
+
+### Final Decision: Hybrid (Columns + Versioned JSON)
+
+The system uses both first-class DB columns and versioned JSON blobs. The distinction is intentional:
+
+| Storage Type | What Goes Here | Why |
+|---|---|---|
+| **First-class columns** | Fields that are queried, filtered, or indexed: `LogoUrl`, [PrimaryColor](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#1007-1008), `CompanyName`, `FaviconUrl`, [SecondaryColor](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#72-73), `LoginHeadline`, `LoginSubtitle`, `TermsOfServiceUrl`, `PrivacyPolicyUrl`, `IsSafeMode`, `SettingsVersion` | Query performance. Can appear in listings, filters, and public branding DTOs without deserializing JSON |
+| **Versioned JSON blobs** | Complex, nested, rapidly-evolving configuration: `DashboardThemeJson`, `DraftBrandingJson`, `LoginTextOverridesJson`, `AllowedLayoutsJson`, `AllowedAdminSettingsJson`, `CustomFeaturesJson`, `LoginBrandingJson` | Flexibility. Schema evolves without migrations. Contains `_schemaVersion` for forward-compatible migration |
+| **Design tokens** | Derived at runtime from the merged settings JSON | Not stored directly. The merge engine produces final settings → [SettingsProvider](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#755-1076) maps them to CSS custom properties at render time |
+| **Snapshots** | `SettingsAuditLog.PreviousValueJson`, `LoginTheme.ThemeDataJson` | Point-in-time captures. Used for rollback and theme application. Never mutated after creation |
+
+### AdminSettingsJson: Direct Field on Admin Entity
+
+**Final decision: `AdminSettingsJson` is a column directly on the [Admin](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Identity/Identity.Domain/Entities/Admin.cs#9-123) entity.** No separate table.
+
+**Rationale:** Admin preferences are always loaded together with the admin record during authentication (token generation). A separate table would require an extra JOIN on every login. The JSON blob is lightweight (< 2KB typical) and does not warrant its own entity.
+
+```csharp
+// On Admin.cs
+[MaxLength(10000)]
+public string? AdminSettingsJson { get; set; }
+```
+
+### Login Branding: Consolidated JSON Blob
+
+**Final decision:** The 18 login-specific branding fields (background type/value, layout, card style, button style, fonts, animation, etc.) are stored in a single `LoginBrandingJson` column on [TenantSettings](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/tenants/src/domain/entities/TenantSettings.ts#77-83), not as 18 separate columns.
+
+**Rationale:** These fields are always read and written together (in the Customizer Studio), never queried individually, and their schema will evolve. A single versioned JSON blob with `_schemaVersion` is the correct choice.
+
+**Fields that remain first-class columns** (queried/filtered/public):
+`LogoUrl`, `FaviconUrl`, [PrimaryColor](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#1007-1008), [SecondaryColor](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#72-73), `CompanyName`, `LoginHeadline`, `LoginSubtitle`, `TermsOfServiceUrl`, `PrivacyPolicyUrl`, `IsSafeMode`, `SettingsVersion`, `AllowAdminThemeOverride`.
+
+---
+
+## 5. Database Schema
 
 ```mermaid
 erDiagram
     SYSTEM_SETTINGS {
         guid Id PK
-        string DefaultThemeJson "Platform defaults"
-        string LayoutCatalogJson "Edition to layout mapping"
+        string DefaultThemeJson "Platform defaults (versioned)"
+        string LayoutCatalogJson "Edition-to-layout mapping"
         datetime UpdatedAt
         string UpdatedBy
     }
@@ -241,46 +138,29 @@ erDiagram
     TENANT_SETTINGS {
         guid Id PK
         guid TenantId FK
-        string LogoUrl
-        string FaviconUrl
-        string PrimaryColor
-        string SecondaryColor
-        string CompanyName
-        string LoginHeadline
-        string LoginSubtitle
-        string BackgroundType
-        string BackgroundValue
-        double BackgroundOverlayOpacity
-        string LoginLayout
-        string LoginCardStyle
-        int LoginCardRadius
-        string LoginButtonStyle
-        string FontFamily
-        string HeadlineFontFamily
-        string CustomCss
-        string CustomHtml
-        bool ShowFeatureCards
-        string CustomFeaturesJson
-        string FooterText
-        bool ShowPoweredBy
-        string SocialButtonLayout
-        string LoginBackgroundImageUrl
-        string LoginAnimationStyle
-        string DashboardThemeJson
-        string AllowedLayoutsJson
-        bool AllowUserThemeOverride
-        string AllowedAdminSettingsJson
-        string TermsOfServiceUrl
-        string PrivacyPolicyUrl
-        string DraftBrandingJson
-        bool IsDraftPublished
-        string LoginTextOverridesJson
+        string LogoUrl "Column: queried in public DTO"
+        string FaviconUrl "Column"
+        string PrimaryColor "Column"
+        string SecondaryColor "Column"
+        string CompanyName "Column"
+        string LoginHeadline "Column"
+        string LoginSubtitle "Column"
+        string TermsOfServiceUrl "Column"
+        string PrivacyPolicyUrl "Column"
+        string LoginBrandingJson "JSON: 18 login customization fields"
+        string DashboardThemeJson "JSON: tenant dashboard defaults"
+        string AllowedLayoutsJson "JSON: array of allowed layout slugs"
+        bool AllowAdminThemeOverride "Can admins personalize dashboard?"
+        string AllowedAdminSettingsJson "JSON: path-based whitelist"
+        string DraftBrandingJson "JSON: unpublished login changes"
+        string LoginTextOverridesJson "JSON: per-lang text overrides"
+        string CustomFeaturesJson "JSON: feature cards array"
         int SettingsVersion "Incremented on publish"
+        bool IsSafeMode "Emergency fallback active"
     }
 
-    ADMIN ||--o| ADMIN_SETTINGS : "has preferences"
-    ADMIN_SETTINGS {
-        string AdminSettingsJson "On Admin entity"
+    ADMIN {
+        string AdminSettingsJson "JSON: per-admin dashboard prefs"
     }
 
     LOGIN_THEME {
@@ -291,8 +171,8 @@ erDiagram
         string Category
         string PreviewImageUrl
         string ThumbnailImageUrl
-        string ThemeDataJson
-        int ThemeVersion
+        string ThemeDataJson "Snapshot: full settings"
+        int ThemeSchemaVersion
         bool IsFree
         string RequiredEdition
         int DisplayOrder
@@ -307,34 +187,270 @@ erDiagram
         guid TenantId FK
         guid ChangedByAdminId FK
         string ChangeType "update/publish/discard/rollback/reset"
-        string PreviousValueJson
-        string NewValueJson
+        string PreviousValueJson "Full snapshot"
+        string NewValueJson "Full snapshot"
         int VersionNumber
         datetime ChangedAt
     }
-
-    TENANT_SETTINGS ||--o{ SETTINGS_AUDIT_LOG : "tracks changes"
 ```
 
 ---
 
-## 7. Access Control
+## 6. 4-Layer Settings Merge Engine
 
-| Action | System Admin | Tenant Admin (perm) | Regular Admin |
+### Priority (lowest → highest)
+
+```
+Layer 1: Platform Defaults (hardcoded constants)
+Layer 2: System Admin Defaults (SystemSettings.DefaultThemeJson)
+Layer 3: Tenant Defaults (TenantSettings.DashboardThemeJson)
+Layer 4: Admin Preferences (Admin.AdminSettingsJson) — path-whitelisted only
+```
+
+### Merge Rules by Data Type
+
+| Type | Rule |
+|---|---|
+| Scalar (string, int, bool) | Higher layer replaces lower |
+| Object (nested group) | Deep merge: individual keys merged recursively |
+| Array | Full replace (higher layer's array replaces lower layer's entirely) |
+| Null / missing key | Skipped — lower layer's value preserved |
+
+### Path-Based Whitelist for Admin Overrides (Layer 4)
+
+Admin preferences are validated against a **path-based whitelist**, not top-level key matching. The whitelist is defined in `TenantSettings.AllowedAdminSettingsJson`:
+
+```json
+{
+  "_schemaVersion": 1,
+  "allowedPaths": [
+    "appearance.colorTheme",
+    "appearance.theme",
+    "layout.template",
+    "preferences.compactMode",
+    "preferences.reducedMotion",
+    "preferences.fontSize",
+    "preferences.language"
+  ]
+}
+```
+
+**Merge enforcement (server-side):**
+
+```
+function applyAdminOverrides(mergedResult, adminPrefs, whitelist):
+    for each path in adminPrefs.allPaths():
+        if path in ALWAYS_ALLOWED:
+            mergedResult.setPath(path, adminPrefs.getPath(path))
+        else if allowAdminThemeOverride AND path in whitelist.allowedPaths:
+            mergedResult.setPath(path, adminPrefs.getPath(path))
+        // else: silently ignored
+```
+
+### Always-Allowed Paths (bypass `AllowAdminThemeOverride`)
+
+These paths represent accessibility and basic preference settings. Admins can always change them, even when `AllowAdminThemeOverride = false`:
+
+- `appearance.theme` (dark / light / system)
+- `preferences.language`
+- `preferences.compactMode`
+- `preferences.reducedMotion`
+- `preferences.fontSize`
+
+### Immutable Paths (never overridable by Layer 4)
+
+These paths are structurally sensitive or security-relevant. Admin preferences for these paths are always rejected:
+
+- `customContent.*` — content blocks on auth pages
+- `allowedLayoutsJson` — structural restriction, tenant-admin-only
+- `showPoweredBy` — contractual (enterprise-only feature)
+
+---
+
+## 7. JSON Schema Versioning
+
+### Every JSON Blob Includes `_schemaVersion`
+
+```json
+{
+  "_schemaVersion": 2,
+  "appearance": {
+    "colorTheme": "indigo",
+    "theme": "dark"
+  }
+}
+```
+
+### Migration Pipeline
+
+```mermaid
+flowchart LR
+    READ["Read JSON from DB"] --> CHECK{"_schemaVersion<br/>== CURRENT?"}
+    CHECK -->|"Yes"| USE["Deserialize"]
+    CHECK -->|"No or missing"| MIGRATE["Run migration chain"]
+    MIGRATE --> WRITE["Write migrated JSON back"]
+    WRITE --> USE
+```
+
+### Handling Invalid / Unknown Values
+
+| Condition | Behavior |
+|---|---|
+| Missing `_schemaVersion` | Treated as v0, full migration applied |
+| Unknown keys | Stripped on write, ignored on read |
+| Invalid enum value | Replaced with default, warning logged |
+| Corrupt JSON (parse failure) | Falls back to platform defaults, error logged, admin notified |
+
+### Versioned Fields
+
+| Blob | Location | Current Version |
+|---|---|---|
+| `DashboardThemeJson` | TenantSettings | Tracked by `_schemaVersion` inside JSON |
+| `LoginBrandingJson` | TenantSettings | Tracked by `_schemaVersion` inside JSON |
+| `AdminSettingsJson` | Admin entity | Tracked by `_schemaVersion` inside JSON |
+| `DefaultThemeJson` | SystemSettings | Tracked by `_schemaVersion` inside JSON |
+| `ThemeDataJson` | LoginTheme | Tracked by `ThemeSchemaVersion` column |
+| Audit snapshots | SettingsAuditLog | Versioned at time of capture; migrated on rollback |
+
+---
+
+## 8. Access Control
+
+| Action | System Admin | Tenant Admin (with perm) | Regular Admin |
 |---|---|---|---|
 | Set platform defaults | ✅ | ❌ | ❌ |
 | Manage layout catalog | ✅ | ❌ | ❌ |
 | Create theme templates | ✅ | ❌ | ❌ |
-| Open Login Customizer | ✅ | ✅ | ❌ |
-| Set tenant dashboard theme | ✅ | ✅ | ❌ |
-| Write custom CSS/HTML | ✅ | ✅ | ❌ |
+| Open Login Customizer Studio | ✅ | ✅ | ❌ |
+| Set tenant dashboard defaults | ✅ | ✅ | ❌ |
+| Define allowed admin settings | ✅ | ✅ | ❌ |
 | Pick layout for self | ✅ | ✅ | ✅ (from allowed) |
-| Toggle dark/light mode | ✅ | ✅ | ✅ (always) |
-| Emergency reset | ✅ | ❌ | ❌ |
+| Toggle dark/light/system | ✅ | ✅ | ✅ (always) |
+| Activate safe mode | ✅ | ❌ | ❌ |
+| View audit history | ✅ | ✅ | ❌ |
+| Rollback to previous version | ✅ | ✅ | ❌ |
+
+> [!IMPORTANT]
+> **All access control is enforced server-side.** The frontend hides unauthorized UI, but the backend validates permissions on every write operation. Admin preferences are validated against the path-based whitelist during the merge, not trusted at face value.
 
 ---
 
-## 8. Login Customizer Studio UI
+## 9. Caching & Invalidation
+
+### Two Separate Strategies
+
+Login/auth pages and the dashboard have fundamentally different trust requirements:
+
+#### 9A. Login / Auth Page Strategy: Server-Authoritative
+
+Login pages are the critical path. A stale or tampered cache must never control what admins see on the auth surface.
+
+| Principle | Implementation |
+|---|---|
+| Source of truth | Backend-resolved tenant settings, fetched per page load via SSR or API |
+| Client cache role | None for login pages. Settings are server-resolved |
+| Stale tolerance | Zero. Login pages always render from server-provided data |
+| Safe mode | If `IsSafeMode = true`, all tenant branding bypassed; platform defaults rendered |
+
+#### 9B. Dashboard Strategy: Stale-While-Revalidate with ETag
+
+Dashboard settings are less security-sensitive. Stale data means a briefly wrong color or layout — inconvenient but not dangerous.
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant LS as localStorage
+    participant API
+
+    Browser->>LS: Read cached merged settings + ETag
+    alt Cache exists
+        Browser->>Browser: Apply cached settings immediately
+        Browser->>API: GET /merged-settings If-None-Match: "etag"
+        alt Unchanged
+            API-->>Browser: 304 Not Modified
+        else Changed
+            API-->>Browser: 200 + new ETag + new JSON
+            Browser->>LS: Update cache
+            Browser->>Browser: Apply new settings (seamless)
+        end
+    else No cache
+        Browser->>API: GET /merged-settings
+        API-->>Browser: 200 + ETag + JSON
+        Browser->>LS: Store
+    end
+```
+
+### ETag Composition
+
+The ETag is a hash of the **per-admin merged output**, computed server-side:
+
+```
+ETag = SHA256(
+    SystemSettings.DefaultThemeJson.hash
+  + TenantSettings.DashboardThemeJson.hash
+  + TenantSettings.SettingsVersion
+  + Admin.AdminSettingsJson.hash
+  + TenantSettings.AllowedLayoutsJson.hash
+)
+```
+
+This means:
+- ETag is **per-admin** (different admins have different merged results)
+- Changes to any layer invalidate the ETag
+- Edition changes (which affect `AllowedLayoutsJson`) are captured
+
+### Invalidation Triggers
+
+| Event | Effect |
+|---|---|
+| Tenant admin publishes new settings | `SettingsVersion++`. All admins in tenant get ETag mismatch on next check |
+| Admin changes own preferences | Only that admin's ETag changes |
+| System admin changes platform defaults | All admins across all tenants get ETag mismatch |
+| Edition upgrade/downgrade | `AllowedLayoutsJson` updated → ETag changes for tenant |
+| Admin clears browser data | Cache miss, full fetch on next load |
+| Multiple tabs | Each tab independently checks ETag. `StorageEvent` listener syncs localStorage updates across tabs |
+
+---
+
+## 10. SSR & First-Paint Strategy
+
+### The Problem
+
+NEXORA uses Next.js. If theme settings are loaded only client-side, there is a flash of default theme (FODT) before the tenant/admin theme applies. Server vs client mismatch causes React hydration warnings.
+
+### Solution: Rendering-Hint Cookie + Server Injection
+
+On successful login, the backend sets a **lightweight, non-sensitive rendering-hint cookie**:
+
+```
+Set-Cookie: nexora-theme-hint=dark;primary=#4f46e5;font=Inter; Path=/; SameSite=Lax; Secure
+```
+
+**Critical constraints:**
+- The cookie is a **rendering hint only**, not a trusted configuration source
+- The server **never reads the cookie for access control or business logic**
+- If the cookie is missing, tampered, or invalid, the server falls back to platform defaults
+- Authoritative settings always come from the validated backend configuration
+- The cookie contains only cosmetic, non-sensitive values (color scheme, primary color, font name)
+
+**SSR injection:**
+```html
+<head>
+  <style id="critical-theme-hint">
+    :root {
+      --tenant-primary: #4f46e5;
+      color-scheme: dark;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+```
+
+**For login/auth pages:** No cookie needed. Settings are server-resolved from the tenant domain and injected directly into the SSR response.
+
+---
+
+## 11. Login Customizer Studio
 
 ### Layout
 
@@ -343,68 +459,93 @@ erDiagram
 │ ← Back    Login Page Customizer     💾 Save Draft  [Publish] │
 ├────────────────────┬──────────────────────────────────────────┤
 │ Panel Tabs:        │                                          │
-│ [🎨][📐][🖼][📝][⚙]│      ┌───────────────────────┐          │
-│                    │      │   LIVE PREVIEW         │          │
-│ Active panel       │      │   (updates on change)  │          │
-│ controls scroll    │      │                       │          │
-│ here               │      └───────────────────────┘          │
-│                    │      [💻 Desktop] [Tablet] [📱 Mobile]   │
+│ [🎨][📐][🖼][📝][⚙]│   ┌────────────────────────────┐        │
+│                    │   │  PREVIEW (sandboxed)        │        │
+│ Active panel       │   │  Read-only render of draft  │        │
+│ scrolls here       │   │  No live mutation           │        │
+│                    │   └────────────────────────────┘        │
+│                    │   [💻 Desktop] [Tablet] [📱 Mobile]     │
 │                    │                                          │
-│                    │   ⚠ Low contrast warning                │
-│                    │   ♿ Accessibility score: 87/100         │
+│                    │   ⚠ Contrast warning (if applicable)    │
+│                    │   ♿ Accessibility: pass / warn / fail   │
 └────────────────────┴──────────────────────────────────────────┘
 ```
+
+### Preview Isolation
+
+- Preview renders inside a **sandboxed `<iframe>`** with `sandbox="allow-same-origin"` (no scripts, no navigation)
+- Draft state is passed into the iframe via `postMessage` — the iframe renders a read-only version of the login page with draft settings applied
+- **No implicit publish:** Every edit updates the in-memory draft only. Nothing is saved until the admin clicks "Save Draft," and nothing goes live until "Publish"
+- The live login page is completely unaffected by studio activity until an explicit publish action
 
 ### 5 Login Layouts
 
 | Layout | Description | Best For |
 |---|---|---|
-| **Split** | 50/50 branding + form | Enterprise, corporate |
-| **Centered** | Logo above, form centered | Minimal, modern |
-| **Fullscreen** | BG image fills screen, form overlaid | Visual brands |
+| **Split** | 50/50 branding panel + form | Enterprise, corporate |
+| **Centered** | Logo above centered form card | Minimal, modern |
+| **Fullscreen** | Background fills viewport, form overlaid | Visual brands |
 | **Overlay** | Glass card on background | Creative, luxury |
-| **Minimal** | No branding panel, clean form | Developer tools |
+| **Minimal** | Clean form, no branding panel | Developer tools, B2B |
+
+### Panel Tabs
+
+| Tab | Controls |
+|---|---|
+| 🎨 Branding | Logo ([ImageUploadField](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/ui/image-upload-field.tsx#56-331)), favicon, company name, primary/secondary color pickers, palette suggestions |
+| 📐 Layout | Layout picker (visual grid), card style, card radius, button style, SSO button layout |
+| 🖼 Background | Type selector (solid/gradient/image/pattern), image upload, gradient builder, overlay opacity, animation style |
+| 📝 Content | Headline, subtitle, feature cards (CRUD list), footer text, powered-by toggle, ToS/privacy URLs, text overrides (per-language) |
+| ⚙ Advanced | Body font, headline font (Google Fonts), custom content blocks, accessibility checker readout |
 
 ---
 
-## 9. Layout Catalog & Edition Gating
+## 12. Draft / Publish / Rollback
 
-Layouts are built by the NEXORA dev team in code. NOT uploaded by tenants.
-
-| Edition | Layouts | Count |
-|---|---|---|
-| Free | navigation, modern, minimal, classic, compact | 5 |
-| Starter | + floating, elegant, tabbed, stacked, dual, dock, executive | 12 |
-| Professional | + glassmorphism, galaxy, neon, cinema, vault, hub, kanban, bento, etc. | 30 |
-| Enterprise | ALL including terminal, chat, map, feed, crm, calendar | 50+ |
-
----
-
-## 10. Draft / Publish Workflow
+### Lifecycle
 
 ```mermaid
 flowchart LR
-    EDIT["Edit in Studio"] --> DRAFT["Save Draft<br/>(DraftBrandingJson)"]
-    DRAFT --> PREVIEW["Preview"]
-    PREVIEW -->|"OK"| PUBLISH["Publish<br/>SettingsVersion++<br/>Audit log entry"]
-    PREVIEW -->|"Not OK"| EDIT
-    DRAFT --> DISCARD["Discard Draft"]
+    EDIT["Edit in Studio"] --> SAVE["Save Draft<br/>(DraftBrandingJson)"]
+    SAVE --> PREVIEW["Preview in sandbox"]
+    PREVIEW -->|"Approve"| PUBLISH["Publish"]
+    PREVIEW -->|"Iterate"| EDIT
+    SAVE --> DISCARD["Discard Draft<br/>(delete DraftBrandingJson)"]
+
+    PUBLISH --> AUDIT["SettingsAuditLog entry<br/>VersionNumber++"]
+    PUBLISH --> LIVE["Live login page updated"]
 ```
 
-On **Publish**: `DraftBrandingJson` → copied to live fields. `SettingsVersion` incremented. `SettingsAuditLog` entry created with `PreviousValueJson` snapshot.
+### On Publish
+
+1. Validate `DraftBrandingJson` against schema
+2. Snapshot current live settings → `SettingsAuditLog.PreviousValueJson`
+3. Copy `DraftBrandingJson` → live `LoginBrandingJson` + column fields
+4. Set `DraftBrandingJson = null`
+5. Increment `SettingsVersion`
+6. Create audit log entry (type: `publish`)
+
+### Concurrency Model: Optimistic Concurrency via `SettingsVersion`
+
+**Final decision: Optimistic concurrency with version check.** No last-write-wins.
+
+| Step | Behavior |
+|---|---|
+| Admin loads Studio | Receives current `SettingsVersion` (e.g., 7) |
+| Admin saves draft | Draft saved (no version conflict possible — drafts are per-tenant, not versioned) |
+| Admin publishes | Request includes `expectedVersion: 7`. Server checks current version |
+| If current version = 7 | Publish succeeds. Version becomes 8 |
+| If current version ≠ 7 | Server returns `409 Conflict`. Admin must reload, review changes, and re-attempt |
+
+This prevents silent overwrite when two tenant admins publish concurrently.
 
 ---
 
-## 11. Audit Logging, Version History & Rollback
+## 13. Audit Logging & Version History
 
-### Why This Is Critical
+### Why
 
-Login page customization changes what users see on the auth page. A bad publish can:
-- Make the login page unusable (broken CSS)
-- Display misleading content (phishing risk)
-- Lock out all tenant users (broken layout)
-
-**We MUST know who changed what, when, and be able to rollback.**
+Login page customization changes what admins and end-users see on the auth surface. A bad publish can make the login page unusable or misleading. The system must track who changed what, when, and support rollback.
 
 ### Audit Log Entry
 
@@ -414,296 +555,183 @@ Login page customization changes what users see on the auth page. A bad publish 
   "tenantId": "uuid",
   "changedByAdminId": "uuid",
   "changeType": "publish",
-  "previousValueJson": "{...full settings snapshot...}",
-  "newValueJson": "{...new settings snapshot...}",
+  "previousValueJson": "{...full snapshot...}",
+  "newValueJson": "{...full snapshot...}",
   "versionNumber": 7,
   "changedAt": "2026-03-18T12:00:00Z"
 }
 ```
 
-### Rollback Flow
+### Rollback
 
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant API
-    participant DB
-
-    Admin->>API: POST /tenants/settings/rollback/{versionNumber}
-    API->>DB: Fetch SettingsAuditLog WHERE versionNumber = target
-    DB-->>API: PreviousValueJson
-    API->>DB: Restore settings from snapshot
-    API->>DB: Create new audit log entry (type: rollback)
-    API-->>Admin: 200 OK — rolled back to version N
-```
+1. Admin selects a version from the audit history
+2. `POST /tenants/my/settings/rollback/{versionNumber}`
+3. Server fetches `PreviousValueJson` from that version
+4. Validates snapshot against current schema (migrates if needed)
+5. Applies as new live settings
+6. Increments `SettingsVersion`
+7. Creates a new audit log entry (type: `rollback`)
 
 ---
 
-## 12. Caching & Invalidation Strategy
+## 14. Layout Catalog & Edition Gating
 
-### ETag-Based Cache
+Layouts are built by the NEXORA development team in code. They are NOT uploaded by tenants.
 
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant Cache as localStorage
-    participant API
-
-    Browser->>Cache: Read cached settings + ETag
-    alt Cache exists
-        Browser->>API: GET /merged-settings<br/>If-None-Match: "etag-v7"
-        alt Settings unchanged
-            API-->>Browser: 304 Not Modified
-            Note over Browser: Use cached (zero transfer)
-        else Settings changed
-            API-->>Browser: 200 + new ETag + new JSON
-            Browser->>Cache: Update cache + ETag
-        end
-    else No cache
-        Browser->>API: GET /merged-settings
-        API-->>Browser: 200 + ETag + JSON
-        Browser->>Cache: Store cache + ETag
-    end
-```
-
-### Cache Invalidation Scenarios
-
-| Event | What Happens |
-|---|---|
-| Tenant admin publishes new settings | `SettingsVersion++`. Next API call from any admin returns new data via ETag mismatch |
-| Admin changes own preferences | Only their cache invalidated (version stays same, ETag changes for their user) |
-| Edition upgrade/downgrade | `AllowedLayoutsJson` updated by system. Admin's cached layouts may include restricted ones — validated on next fetch |
-| Admin clears browser | Next load fetches from API (cache miss) |
-| Multiple tabs open | Each tab checks ETag independently. Tab that detects change updates localStorage, others pick up on next check |
-
-### Stale-While-Revalidate
-
-Frontend loads from cached settings **immediately** (no blocking API call) and revalidates in the background. If settings changed, UI updates seamlessly on next navigation.
-
----
-
-## 13. SSR / First-Paint / Hydration Strategy
-
-### The Problem
-
-NEXORA uses Next.js. If theme settings are loaded client-side only, users see a "flash of default theme" before their actual theme loads. Server vs client theme mismatch causes React hydration errors.
-
-### Solution
-
-```mermaid
-flowchart TD
-    REQUEST["Page request"] --> SSR{"SSR or CSR?"}
-    SSR -->|"SSR (login pages)"| COOKIE["Read theme cookie<br/>(set on last login)"]
-    COOKIE --> INJECT["Inject critical CSS vars<br/>into SSR HTML &lt;head&gt;"]
-    INJECT --> RENDER["Render with correct theme"]
-
-    SSR -->|"CSR (dashboard)"| CACHE["Read localStorage cache"]
-    CACHE --> APPLY["Apply theme immediately"]
-    APPLY --> REVALIDATE["Background: fetch API<br/>check ETag"]
-```
-
-### Critical CSS Variables on First Paint
-
-On login, a lightweight cookie stores essential theme values:
-```
-nexora-theme=dark;primary=#4f46e5;font=Inter
-```
-
-The server reads this cookie and injects into `<head>`:
-```html
-<style id="critical-theme">
-  :root {
-    --tenant-primary: #4f46e5;
-    color-scheme: dark;
-    font-family: 'Inter', sans-serif;
-  }
-</style>
-```
-
-This prevents flash-of-wrong-theme on SSR pages.
-
----
-
-## 14. Security (Hardened)
-
-### Risk Matrix
-
-| Threat | Severity | Mitigation |
+| Edition | Count | Example Layouts |
 |---|---|---|
-| XSS via Custom HTML | 🔴 Critical | Server-side HtmlSanitizer. Strip `<script>`, `<iframe>`, event handlers |
-| Phishing via misleading login content | 🔴 Critical | Content review: custom HTML limited to predefined zones (below form, sidebar). Cannot replace core form elements |
-| CSS injection breaking UX | 🟠 High | Scope all custom CSS to `.tenant-custom-scope`. Core form elements use `!important` fallbacks |
-| External asset loading | 🟠 High | CSP header restricts `img-src`, `font-src` to trusted domains only |
-| SVG XSS | 🟠 High | SVGs uploaded as images are sanitized (strip `<script>`, `onload`, etc.) |
-| Oversized payloads | 🟡 Medium | Max: CSS 10KB, HTML 10KB, JSON 20KB, images 5MB |
-| Data exfiltration via CSS | 🟡 Medium | Block `url()` to external domains in custom CSS |
+| Free | 5 | `navigation`, `modern`, `minimal`, `classic`, `compact` |
+| Starter | 12 | + `floating`, `elegant`, `tabbed`, `stacked`, `dual`, `dock`, `executive` |
+| Professional | 30 | + `glassmorphism`, `galaxy`, `neon`, `vault`, `hub`, `kanban`, `bento`, etc. |
+| Enterprise | 50+ | + `terminal`, `chat`, `map`, `feed`, `crm`, `calendar`, all industry-specific |
 
-### Emergency Safe Mode
+The mapping is stored in `SystemSettings.LayoutCatalogJson` and managed by system admins. Tenants see only layouts available for their edition.
 
-If a tenant publishes broken settings:
-
-```mermaid
-flowchart LR
-    BROKEN["Tenant login broken"] --> DETECT["System admin detects<br/>(or admin reports)"]
-    DETECT --> SAFE["System admin activates<br/>Safe Mode for tenant"]
-    SAFE --> RESET["Tenant settings temporarily<br/>fall back to platform defaults"]
-    RESET --> FIX["Tenant admin fixes<br/>in Studio (draft mode)"]
-    FIX --> PUBLISH["Republish"]
-```
-
-Safe Mode = `TenantSettings.IsSafeMode = true` → all custom branding ignored, platform defaults used.
-
-### Recommendation on Custom HTML
-
-> [!CAUTION]
-> **For v1.0, replace arbitrary Custom HTML with predefined content blocks.** Offer 5-6 block types (text paragraph, image, feature list, testimonial, CTA button). This gives flexibility without the XSS surface area. Full Custom HTML can be released in v1.1 as an Enterprise-tier feature with mandatory review workflow.
+**Downgrade handling:** If a tenant's current layout becomes restricted after an edition downgrade, the system falls back to the tenant's first allowed layout (or `navigation` if none match).
 
 ---
 
-## 15. Accessibility (First-Class Concern)
+## 15. Theme Marketplace Governance
+
+| Concern | Policy |
+|---|---|
+| **Who creates themes** | System admins only. No third-party uploads |
+| **Storage model** | `ThemeDataJson` is a snapshot (copy-on-apply), not a reference. Themes are independent of source settings |
+| **Versioning** | `ThemeSchemaVersion` column on `LoginTheme`. Compared against current system schema version |
+| **Applying old themes** | If `ThemeSchemaVersion < currentVersion`, the JSON is run through the migration pipeline on apply |
+| **Deprecation** | Mark `IsActive = false`. Tenants already using the theme keep their applied settings (which are independent copies). Theme is hidden from the gallery for new applications |
+| **Incompatible themes** | If a deprecated theme's schema is too old to migrate (e.g., major breaking change), the gallery shows "Theme no longer compatible — please select a new theme." Existing tenants' applied settings are not affected (they are independent snapshots) |
+
+---
+
+## 16. Security
+
+### Custom Content: Content Blocks (Not Raw HTML)
+
+**Final v1 decision: No arbitrary Custom HTML in v1.** The `LoginBrandingJson` schema includes a `contentBlocks` array instead.
+
+Available block types:
+- [text](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#506-578) — paragraph of plain text (sanitized, no HTML)
+- `image` — image from trusted CDN with alt text
+- `featureList` — icon + title + description (structured JSON)
+- `testimonial` — quote + author (structured JSON)
+- `ctaButton` — label + URL (validated)
+- `divider` — horizontal rule
+
+**Raw Custom HTML** is reserved for v1.1+ as an Enterprise-tier feature with:
+- Mandatory server-side HtmlSanitizer before storage
+- Admin acknowledgment ("I understand custom HTML may affect login page stability")
+- Content Security Policy enforcement
+- The `CustomHtml` and `CustomCss` fields exist in the schema as nullable, but are **disabled by feature flag** in v1 and return `403` if submitted without the Enterprise edition + feature flag
+
+### Threat Mitigations
+
+| Threat | Mitigation |
+|---|---|
+| XSS via content blocks | Blocks are structured JSON, not HTML. Rendered by controlled React components |
+| CSS injection (v1.1) | Scoped to `.tenant-custom-scope`. Core auth elements use scoped styles. `@import` and external `url()` blocked |
+| Phishing via misleading content | Content blocks render in designated zones (below form, sidebar). Cannot replace core form elements or branding |
+| External asset loading | CSP restricts `img-src`, `font-src`, `style-src` to trusted origins. No arbitrary external resource loading |
+| SVG XSS | Uploaded SVGs sanitized server-side: `<script>`, `onload`, `onclick`, and data URIs stripped |
+| Oversized payloads | Limits: JSON blobs 20KB, images 5MB, video 20MB |
+| Privilege escalation | Backend enforces permissions on every write. Frontend hides UI but is not the enforcement layer |
+
+### Emergency Controls
+
+- **Safe Mode:** System admin sets `IsSafeMode = true` → all tenant branding bypassed, platform defaults rendered
+- **Rollback:** Tenant admin or system admin restores previous version from audit log
+- **System admin override:** System admin can directly edit any tenant's settings
+
+---
+
+## 17. Accessibility
 
 ### Requirements
 
 | Area | Requirement |
 |---|---|
-| **Color contrast** | All text must meet WCAG AA (4.5:1 for body, 3:1 for large text). Studio includes live contrast checker |
-| **Focus states** | All interactive elements must have visible focus indicators, even with custom themes |
-| **Keyboard navigation** | Login page fully navigable via keyboard regardless of layout/theme |
-| **Reduced motion** | `prefers-reduced-motion` disables all animations (particles, gradient-flow, etc.) |
-| **Text over images** | Background overlay opacity enforced minimum (0.4) when text is present over images |
-| **Button/input sizing** | Minimum touch target 44x44px enforced regardless of custom styles |
-| **RTL support** | All layouts tested in RTL. Custom CSS gets `.rtl` container class |
-| **Mobile** | All 5 login layouts responsive. Preview in studio includes mobile view |
+| Color contrast | WCAG AA minimum (4.5:1 body, 3:1 large text). Enforced via studio warnings |
+| Focus states | All interactive elements maintain visible focus indicators regardless of custom theme |
+| Keyboard navigation | Login page fully keyboard-navigable in all 5 layouts |
+| Reduced motion | `prefers-reduced-motion` disables all custom animations |
+| Text readability | Background overlay enforced minimum opacity (0.4) when text overlays images |
+| Touch targets | Minimum 44×44px for buttons and inputs, regardless of custom styling |
+| RTL support | All layouts tested in RTL. Content blocks receive `.rtl` container class |
+| Mobile responsiveness | All 5 login layouts responsive. Studio preview includes mobile viewport |
 
 ### Studio Accessibility Checker
 
-The Customizer Studio includes a live accessibility panel:
+The Customizer Studio includes an automated accessibility panel with pass / warn / fail indicators:
 
-| Check | Warning |
+| Check | Level |
 |---|---|
-| Primary color on white bg < 4.5:1 | ⚠ "Primary color may be hard to read on light backgrounds" |
-| Text over image without overlay | ⚠ "Add background overlay for readable text" |
-| Animation style ≠ none | ℹ "Users with reduced-motion preference will not see animations" |
-| Button radius > 24px + small font | ⚠ "Button text may be clipped" |
+| Primary color contrast ratio on background | Pass (≥ 4.5:1) / Warn (3:1–4.5:1) / Fail (< 3:1) |
+| Text on background image without overlay | Warn |
+| Animation enabled (users with `prefers-reduced-motion` will not see it) | Info |
+| Button text potentially clipped (high radius + small font) | Warn |
+| Missing alt text on content block images | Warn |
 
 ---
 
-## 16. Design Tokens Architecture
-
-### Why Tokens
-
-Instead of scattered raw settings (`buttonStyle: "rounded"`, `cardStyle: "glass"`, etc.), the system should use a **semantic token layer** for consistency and validation.
+## 18. Design Tokens
 
 ### Token Hierarchy
 
 ```mermaid
 flowchart TD
-    RAW["Raw Values<br/>#4f46e5, 8px, Inter"] --> SEMANTIC["Semantic Tokens<br/>--color-primary, --radius-md, --font-body"]
-    SEMANTIC --> COMPONENT["Component Tokens<br/>--btn-bg, --card-radius, --input-border"]
-    COMPONENT --> CSS["CSS Variables<br/>(applied to DOM)"]
+    RAW["Stored Values<br/>(from merged settings JSON)"] --> SEMANTIC["Semantic Tokens<br/>color.primary, radius.md, font.body"]
+    SEMANTIC --> COMPONENT["Component Tokens<br/>btn.bg, card.radius, input.border"]
+    COMPONENT --> CSS["CSS Custom Properties<br/>--btn-bg, --card-border-radius"]
 ```
 
-### How Tokens Map to Settings
+### Mapping
 
-| Setting Field | Semantic Token | CSS Variable |
+| Setting Path | Semantic Token | CSS Variable |
 |---|---|---|
-| `primaryColor: "#4f46e5"` | `color.primary` | `--color-primary` |
-| `loginCardRadius: 12` | `radius.card` | `--card-border-radius` |
-| `fontFamily: "Inter"` | `font.body` | `--font-body` |
-| `loginButtonStyle: "pill"` | `button.variant` | `--btn-border-radius: 999px` |
+| `appearance.colorTheme: "indigo"` | `color.primary` | `--color-primary: #4f46e5` |
+| `appearance.borderRadius: 12` | `radius.md` | `--radius-md: 12px` |
+| `appearance.fontFamily: "Inter"` | `font.body` | `--font-body: 'Inter', sans-serif` |
+| `layout.buttonStyle: "pill"` | `button.variant` | `--btn-border-radius: 999px` |
 
-### Benefits
-
-- **Consistency**: changing one token updates all components that reference it
-- **Validation**: tokens have defined ranges — reject invalid values
-- **Merge safety**: merging at token level is predictable
-- **Theme compatibility**: prebuilt themes define token sets, not raw CSS
+Tokens are derived at runtime by the [SettingsProvider](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#755-1076) from the merged JSON. They are not stored separately. This keeps the DB schema clean while providing consistent, validated styling.
 
 ---
 
-## 17. Component Theming: Realistic Boundaries
+## 19. Component Theming: Realistic Boundaries
 
-### Safe vs Unsafe Combinations
+### Curated Presets vs Mix-and-Match
 
-Not all component style combinations are visually compatible:
+Not all component style combinations are visually compatible. The system uses two modes:
 
-| Combination | Safe? | Issue |
-|---|---|---|
-| `cardStyle: glass` + `darkBg: default` | ✅ | Glass needs dark bg to show blur |
-| `cardStyle: glass` + `lightBg: snow` | ⚠ | Glass barely visible on light |
-| `buttonStyle: neon` + `lightMode` | ⚠ | Neon glows invisible on light |
-| `tableStyle: matrix` + `buttonStyle: elegant` | ❌ | Jarring style clash |
+| Mode | Behavior |
+|---|---|
+| **Preset mode** (default) | Admin selects a complete theme preset (e.g., "Corporate", "Creative"). All component styles, colors, and spacing are set as a guaranteed-compatible package |
+| **Mix-and-match mode** (advanced) | Admin customizes individual component styles freely. Studio shows compatibility warnings for clashing combinations |
 
-### Approach: Curated Compatibility
+### Compatibility Warnings
 
-Rather than allowing all 50+ styles in every combination:
+| Combination | Warning |
+|---|---|
+| `cardStyle: glass` + light background | "Glass effect has low visibility on light backgrounds" |
+| `buttonStyle: neon` + light mode | "Neon glow is not visible in light mode" |
+| `tableStyle: matrix` + `buttonStyle: elegant` | "These styles may not look harmonious together" |
 
-1. **Prebuilt theme packs** = guaranteed-compatible combinations
-2. **"Mix & match" mode** = power users can customize freely, with warnings
-3. **Compatibility rules** stored in `LayoutCatalogJson` — studio shows warnings for clashing combinations
-
----
-
-## 18. Edge Cases (Production-Grade)
-
-| # | Case | Handling |
-|---|---|---|
-| 1 | Schema mismatch after deployment | JSON migration pipeline auto-upgrades on read |
-| 2 | Theme version incompatibility | Theme's `ThemeVersion` < current → show "Update available" |
-| 3 | Invalid asset references (deleted image) | `<img onerror>` fallback to solid color bg |
-| 4 | Deleted Google Font | `font-display: swap` + `sans-serif` fallback |
-| 5 | Multiple admins editing simultaneously | Last-write-wins with optimistic concurrency (`SettingsVersion` check) |
-| 6 | Publish race condition | `SettingsVersion` acts as optimistic lock — 409 Conflict if version mismatch |
-| 7 | Downgrade: tenant loses access to layout | Validate on login. If current layout restricted, fall back to `navigation` |
-| 8 | Admin pref for layout no longer allowed | Validated server-side on merge — silently reset to tenant default |
-| 9 | Corrupted draft JSON | Catch parse error → draft discarded, admin notified |
-| 10 | `AllowUserThemeOverride` toggled false | Admin panel shows "Managed by your organization" badge |
-| 11 | Old localStorage shape after upgrade | Frontend detects `_schemaVersion` mismatch → refetch from API |
-| 12 | RTL + custom CSS | Custom CSS gets `.rtl .tenant-custom-scope` container |
-| 13 | Safe mode activated | All tenant branding bypassed, platform defaults used |
+Warnings are advisory, not blocking. The system does not prevent saving — it informs the admin.
 
 ---
 
-## 19. Asset Governance
+## 20. Asset Governance
 
-| Asset Type | Max Size | Formats | Storage |
+| Asset | Max Size | Formats | Processing |
 |---|---|---|---|
-| Logo | 2 MB | PNG, JPG, SVG, WebP | CDN / static file storage |
-| Favicon | 512 KB | ICO, PNG, SVG | CDN |
-| Background image | 5 MB | JPG, PNG, WebP | CDN with lazy loading |
-| Background video | 20 MB | MP4, WebM | CDN with poster fallback |
-| Theme thumbnail | 500 KB | WebP, PNG | CDN |
-| SVG uploads | 100 KB | SVG (sanitized) | CDN after sanitization |
+| Logo | 2 MB | PNG, JPG, SVG, WebP | Resize to max 400×200, compress |
+| Favicon | 512 KB | ICO, PNG, SVG | Generate multi-size ICO if needed |
+| Background image | 5 MB | JPG, PNG, WebP | Resize to max 2560px wide, compress, generate blur placeholder |
+| Background video | 20 MB | MP4, WebM | Require poster image fallback |
+| Theme thumbnail | 500 KB | WebP, PNG | Auto-generated from studio preview |
+| SVG (any) | 100 KB | SVG | Sanitize: strip `<script>`, event handlers, data URIs |
 
-### Processing Pipeline
-
-```mermaid
-flowchart LR
-    UPLOAD["Admin uploads image"] --> VALIDATE["Validate: size, format, dimensions"]
-    VALIDATE -->|"OK"| OPTIMIZE["Optimize: resize, compress, WebP"]
-    VALIDATE -->|"SVG"| SANITIZE_SVG["Sanitize: strip scripts, events"]
-    OPTIMIZE --> CDN["Store on CDN"]
-    SANITIZE_SVG --> CDN
-    VALIDATE -->|"Rejected"| ERROR["400: File too large / format not supported"]
-```
-
----
-
-## 20. Testing Strategy
-
-| Category | Tests | Priority |
-|---|---|---|
-| **Merge engine** | Unit tests for all 4 layers, deep merge, whitelist enforcement, immutable keys, null handling, schema migration | 🔴 Critical |
-| **Permission enforcement** | System admin CAN set defaults, tenant admin CAN customize, regular admin CANNOT access studio, regular admin CAN pick from allowed | 🔴 Critical |
-| **Sanitization** | XSS payloads in Custom HTML stripped, `<script>` removed, event handlers removed, external URLs blocked in CSS | 🔴 Critical |
-| **Schema migration** | v1→v2 migration works, unknown keys stripped, deprecated fields normalized | 🟠 High |
-| **Cache invalidation** | ETag changes on publish, 304 returned when unchanged, stale cache refreshed | 🟠 High |
-| **Rollback** | Rollback restores previous version, audit log created, version number correct | 🟠 High |
-| **Login page rendering** | All 5 layouts render correctly, custom CSS applied, Google Fonts loaded, backgrounds display | 🟠 High |
-| **Edition gating** | Free tenant sees 5 layouts only, downgraded tenant's locked layout falls back | 🟡 Medium |
-| **Multi-tenant isolation** | Tenant A's settings never leak to Tenant B | 🔴 Critical |
-| **Accessibility** | WCAG AA contrast, keyboard nav, focus states, reduced motion, RTL | 🟡 Medium |
-| **Concurrent edits** | Optimistic concurrency rejects stale writes with 409 | 🟡 Medium |
+**Trusted source policy:** Assets are uploaded to NEXORA's storage and served from a known CDN domain. External URLs for logos/backgrounds are allowed but validated against a blocklist and proxied through the CDN where possible.
 
 ---
 
@@ -711,63 +739,87 @@ flowchart LR
 
 | Scenario | Recovery |
 |---|---|
-| Tenant publishes broken login | System admin activates **Safe Mode** → platform defaults used |
-| Tenant admin locked out by own changes | System admin can reset tenant settings to platform defaults |
-| Rollback needed | Admin selects version from audit log → one-click restore |
-| Corrupted JSON in DB | Schema validator catches on read → falls back to defaults + logs error |
-| CDN outage (images fail) | CSS fallbacks: `background-color` instead of image. Logo: text fallback |
-| All settings lost | Audit log contains full snapshots → can reconstruct from any point |
+| Tenant publishes broken login branding | System admin activates Safe Mode → platform defaults used. Tenant admin fixes in Studio (draft mode) |
+| Tenant admin locked out by own changes | System admin can reset settings or rollback via admin panel |
+| Corrupted JSON in DB | Schema validator catches on read → falls back to platform defaults, error logged |
+| CDN outage (images fail) | CSS `background-color` fallback. Logo: company name text fallback |
+| All settings lost | Audit log contains full snapshots → reconstruct from any point-in-time |
+| Multiple admins editing simultaneously | Optimistic concurrency: stale publish rejected with 409 Conflict |
 
 ---
 
-## 22. Migration Strategy (Honest Assessment)
+## 22. Edge Cases
 
-### What IS backward-compatible
+| # | Case | Handling |
+|---|---|---|
+| 1 | Missing `_schemaVersion` in JSON | Treated as v0, migration pipeline runs |
+| 2 | Theme schema older than current | Migrated on apply via standard pipeline |
+| 3 | Deleted background image | `<img onerror>` fallback to `background-color` |
+| 4 | Deleted Google Font | `font-display: swap` + system `sans-serif` fallback |
+| 5 | Two admins publish concurrently | Optimistic concurrency: second publish gets `409 Conflict` |
+| 6 | Edition downgrade removes active layout | Server validates on merge — falls back to `navigation` |
+| 7 | Admin pref references layout no longer in allowed list | Server-side whitelist validation resets to tenant default |
+| 8 | `AllowAdminThemeOverride` toggled false | Admin panel shows "Managed by your organization" badge. Existing prefs preserved in DB but not applied |
+| 9 | Corrupted `DraftBrandingJson` | Parse error caught → draft treated as empty, admin notified |
+| 10 | Old localStorage has no `_schemaVersion` | Frontend detects, triggers full API refetch |
+| 11 | Safe mode activated | All tenant branding bypassed. Login page renders platform defaults |
+| 12 | RTL + content blocks | Content blocks receive `.rtl` container class |
+| 13 | Rollback to version with old schema | Snapshot migrated through pipeline before applying |
+| 14 | Partial tenant migration (new frontend, old settings) | Feature flag gates new rendering. Old settings path untouched unless flag is on |
+| 15 | Admin preference for a non-existent color theme | Validated on merge — falls back to tenant default color theme |
 
-- All new DB columns are nullable with defaults → existing tenants unaffected
-- No existing API contracts broken — only new fields added
-- LoginTheme and SystemSettings are new tables — no migration conflicts
+---
 
-### What NEEDS careful handling
+## 23. Migration Strategy
 
-| Risk | Mitigation |
+### Backward-Compatible Migration Target
+
+| Aspect | Assessment |
 |---|---|
-| Old localStorage data has no `_schemaVersion` | Frontend treats missing version as v0, triggers API refetch |
-| [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx) currently reads ONLY from localStorage | Must be fully rewritten to accept merged server data. Falls back gracefully during transition |
-| Login page currently has ONE layout (split) | Layout switch must default to `split` when `loginLayout` is null |
-| Existing tenants with `primaryColor` set | Continue working — field is already in DB. New fields extend, not replace |
+| DB schema | Safe: all new columns nullable, new tables additive |
+| Existing tenants | Unaffected: null fields → platform defaults. No behavior change |
+| Existing `primaryColor` / `logoUrl` | Continue working. These remain first-class columns |
+| Login page rendering | Requires feature flag. When flag is off, existing rendering path used. When on, new layout engine activates |
+| [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx) | Requires rewrite. During transition, if backend returns no merged settings, provider falls back to existing localStorage-only behavior |
+| Old localStorage data (no `_schemaVersion`) | Frontend treats as stale → refetches from API on next load |
 
 > [!NOTE]
-> **The DB migration is safe. The runtime migration requires integration testing** across: settings provider merge, login page layouts, and cache behavior. A feature flag is recommended for phased rollout.
+> **The DB migration introduces no breaking changes. The runtime migration requires integration testing.** A feature flag (`ENABLE_CUSTOMIZATION_V2`) is recommended to gate the new [SettingsProvider](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx#755-1076) behavior and login rendering engine, enabling phased rollout.
 
 ---
 
-## 23. Theme Marketplace Governance
+## 24. Testing Strategy
 
-| Concern | Strategy |
-|---|---|
-| Theme compatibility | Themes store `ThemeVersion`. When system schema upgrades, themes with old versions show "Update needed" |
-| Review workflow | System admin creates theme → marks active. No third-party uploads. Internal review only |
-| Deprecation | Theme marked `IsActive = false`. Tenants using deprecated theme keep it, but it's hidden from gallery |
-| Preview generation | On theme creation, studio renders preview images (desktop + mobile) automatically |
-| Asset strategy | Theme thumbnails are snapshots (stored), not references. Theme doesn't break if studio changes |
-| Long-term schema compat | `ThemeDataJson` includes `_schemaVersion`. Migrated on apply if outdated |
+| Category | Tests | Priority |
+|---|---|---|
+| **Merge engine** | 4-layer merge, deep merge, path whitelist enforcement, immutable paths, null handling, always-allowed paths, schema migration during merge | 🔴 Critical |
+| **Permission enforcement** | System admin CAN set defaults; tenant admin CAN customize; regular admin CANNOT access studio; regular admin CAN pick from allowed paths | 🔴 Critical |
+| **Content block safety** | Structured blocks render correctly; no HTML injection possible via block fields | 🔴 Critical |
+| **Multi-tenant isolation** | Tenant A's settings never leak to Tenant B's merge result or cache | 🔴 Critical |
+| **Schema migration** | v0→v1→v2 chain works; unknown keys stripped; deprecated fields normalized | 🟠 High |
+| **Cache invalidation** | ETag changes on publish; 304 returned when unchanged; StorageEvent syncs tabs | 🟠 High |
+| **Optimistic concurrency** | Concurrent publish → 409 Conflict returned to stale writer | 🟠 High |
+| **Rollback** | Restore from audit snapshot; version increments; old schema migrated | 🟠 High |
+| **Login rendering** | All 5 layouts render; safe mode fallback works; feature flag gates new engine | 🟠 High |
+| **Edition gating** | Free tenant sees 5 layouts; downgraded tenant fallback works | 🟡 Medium |
+| **Accessibility** | WCAG AA contrast on default themes; keyboard nav; reduced motion; RTL | 🟡 Medium |
 
 ---
 
-## 24. Competitive Comparison
+## 25. Competitive Comparison
 
 | Feature | Auth0 | Okta | Shopify | Azure B2C | Clerk | WorkOS | **NEXORA** |
 |---|---|---|---|---|---|---|---|
-| Logo/Colors | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Custom CSS | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Logo / Colors | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Custom CSS | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | v1.1 (Enterprise) |
 | Live preview studio | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ |
 | Login layouts | ❌ | ❌ | ❌ | ❌ | ❌ | Split only | **5 layouts** |
-| Dashboard theme | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | **50+ layouts** |
+| Dashboard theme control | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | **50+ layouts** |
 | Component styling | ❌ | ❌ | ❌ | ❌ | CSS vars | ❌ | **27 components** |
-| Per-admin DB settings | ❌ | ❌ | N/A | ❌ | ❌ | ❌ | **✅** |
-| Draft/Publish | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | **✅** |
-| Audit + Rollback | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | **✅** |
+| Per-admin DB prefs | ❌ | ❌ | N/A | ❌ | ❌ | ❌ | **✅** |
+| Draft / Publish | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | **✅** |
+| Audit + Rollback | ❌ | ❌ | Partial | ❌ | ❌ | ❌ | **✅** |
 | Accessibility checker | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | **✅** |
 | Edition-gated catalog | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | **✅** |
 | Emergency safe mode | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | **✅** |
+| Content blocks | Partials | ❌ | Sections | ❌ | ❌ | ❌ | **✅** |
