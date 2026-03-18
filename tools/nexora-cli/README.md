@@ -1,6 +1,6 @@
 # 🚀 NEXORA CLI
 
-> **v1.3.0** — Production-quality code generation for the NEXORA modular monolith platform.
+> **v1.6.0** — Production-quality code generation for the NEXORA modular monolith platform.
 
 Scaffolds full-stack modules and CRUD features across a **.NET backend** and **Next.js frontend**, with automatic wiring into solutions, configs, docker-compose, permissions, DI containers, and environment files.
 
@@ -22,6 +22,8 @@ Scaffolds full-stack modules and CRUD features across a **.NET backend** and **N
   - [build](#build)
   - [install](#install)
   - [dev](#dev)
+  - [test](#test)
+  - [rebrand](#rebrand)
 - [Property Syntax](#property-syntax)
 - [Templates](#templates)
 - [Security Defaults](#security-defaults)
@@ -536,6 +538,127 @@ nexora dev [target]         # Default: frontend
 
 ---
 
+### `test`
+
+Run automated tests across the platform.
+
+```bash
+nexora test [target] [options]     # Default: all
+```
+
+| Target | Description |
+|---|---|
+| `backend` | Run .NET backend tests |
+| `frontend` | Run frontend tests |
+| `e2e` | Run end-to-end tests |
+| `all` | Run all test suites |
+
+| Option | Description |
+|---|---|
+| `-w, --watch` | Run in watch mode (where supported) |
+| `-c, --coverage` | Collect code coverage (frontend only) |
+
+**Examples:**
+
+```bash
+nexora test                         # Run all tests
+nexora test backend                 # Backend tests only
+nexora test frontend --coverage     # Frontend with coverage
+nexora test frontend --watch        # Watch mode
+```
+
+---
+
+### `rebrand`
+
+Perform a **complete platform rebrand** — find-and-replace the brand name across the entire codebase, rename files and directories, and update all configuration references. After running this command, **zero instances** of the old brand name will remain.
+
+```bash
+nexora rebrand --name <NewName> [options]
+```
+
+| Option | Description |
+|---|---|
+| `-n, --name <name>` | **(Required)** New brand name (e.g., `ACME`) |
+| `--prefix <prefix>` | Cookie/storage prefix (default: lowercase name) |
+| `--domain <domain>` | Platform domain (default: `<name>.com`) |
+| `--skip-rename` | Skip directory/file renaming (content replacement only) |
+| `--dry-run` | Preview all changes without applying them |
+| `--confirm` | Skip interactive confirmation prompt |
+
+**Examples:**
+
+```bash
+# Full rebrand with all options
+nexora rebrand --name "ACME" --prefix "acme" --domain "acme.io"
+
+# Preview what would change (safe — no files modified)
+nexora rebrand --name "ACME" --dry-run
+
+# Rebrand content only, keep old file/directory names
+nexora rebrand --name "ACME" --skip-rename --confirm
+
+# Non-interactive (CI/scripting)
+nexora rebrand --name "MyPlatform" --confirm
+```
+
+#### How it works
+
+The rebrand executes in **4 phases**:
+
+| Phase | Description |
+|---|---|
+| **1. File scan** | Recursively collects all source files (`.cs`, `.ts`, `.tsx`, `.json`, `.csproj`, `.sln`, `.md`, `.html`, `.css`, `.yml`, etc.) — skips `node_modules`, `.git`, `dist`, `bin`, `obj` |
+| **2. Content replacement** | Applies an ordered replacement map (30+ patterns) across all files. Longer/more-specific patterns are applied first to prevent partial-match corruption |
+| **3. File & directory renaming** | Renames any file or directory containing "nexora" in its name (processes deepest paths first to avoid path conflicts) |
+| **4. Summary & checklist** | Outputs statistics and a post-rebrand checklist |
+
+#### What gets replaced
+
+The replacement map covers all case variants and compound patterns:
+
+| Category | Examples |
+|---|---|
+| **Database names** | `TemplateNEXORA` → `TemplateAcme` |
+| **Project/directory names** | `NEXORA-Backend`, `NEXORA-Frontend` |
+| **CLI tool references** | `nexora-cli`, `nexora-oauth-test` |
+| **Config file references** | `nexora.config.json`, `nexora-config` |
+| **Cookie/session names** | `nexora_auth`, `nexora_refresh_token`, `nexora.oidc.session` |
+| **Oracle DB usernames** | `NEXORA_SHARED`, `NEXORA_IDENTITY` |
+| **Environment prefixes** | `NEXORA_*` env vars |
+| **Domain references** | `nexora.com`, `nexora.io` |
+| **C# class names** | `NexoraDiagnostics`, `NexoraLocalizer`, `NexoraConfig` |
+| **Generic brand variants** | `NEXORA` (upper), `Nexora` (pascal), `nexora` (lower) |
+
+> **Replacement order matters:** Longer, more-specific strings are replaced before shorter generic ones. For example, `nexora_refresh_token` is replaced before the generic `nexora_` prefix to prevent corrupted output like `acme_refresh_token` being double-processed.
+
+#### Naming derivation
+
+From the `--name` input, the CLI derives all case variants automatically:
+
+| Input: `--name "ACME"` | Derived Value |
+|---|---|
+| Uppercase | `ACME` |
+| Lowercase | `acme` |
+| PascalCase | `Acme` |
+| Prefix (from `--prefix` or lowercase) | `acme` |
+| Domain (from `--domain` or `<lower>.com`) | `acme.com` |
+
+#### Post-rebrand checklist
+
+After a successful rebrand, the CLI outputs these manual follow-up steps:
+
+1. **Rebuild the CLI:** `cd tools/<name>-cli && npm run build`
+2. **Reinstall CLI globally:** `npm install -g .`
+3. **Verify backend build:** `dotnet build`
+4. **Verify frontend build:** `pnpm build`
+5. **Clear browser cookies** (old cookie names won't work)
+6. **Use the new CLI command name** (e.g., `acme` instead of `nexora`)
+
+> **⚠️ This command is irreversible.** Always run with `--dry-run` first to preview changes. Use version control (git) to ensure you can revert if needed.
+
+---
+
 ## Property Syntax
 
 The `--properties` flag uses a compact DSL to define entity properties:
@@ -752,7 +875,7 @@ tools/nexora-cli/
 ├── bin/
 │   └── nexora.ts                  # CLI entry point (Commander.js)
 ├── src/
-│   ├── commands/                  # 9 command handlers
+│   ├── commands/                  # 10 command handlers
 │   │   ├── new-module.ts          # Orchestrates backend + frontend generation
 │   │   ├── new-feature.ts         # CRUD entity generation
 │   │   ├── remove-module.ts       # Full module removal + unwiring
@@ -760,6 +883,7 @@ tools/nexora-cli/
 │   │   ├── add-bg-service.ts      # Add background cleanup job
 │   │   ├── remove-bg-service.ts   # Remove background cleanup job
 │   │   ├── db.ts                  # Multi-database EF Core migration management
+│   │   ├── rebrand.ts             # Full platform rebranding (find-replace + rename)
 │   │   ├── sync-api.ts            # Swagger → TypeScript proxy generation
 │   │   └── run-tests.ts           # Test runner
 │   ├── config/
@@ -882,6 +1006,16 @@ nexora db remove-migration -m Products -p SqlServer  # SqlServer only
 
 # API sync
 nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m products
+
+# Testing
+nexora test                                   # Run all tests
+nexora test backend                           # Backend only
+nexora test frontend --coverage               # Frontend with coverage
+
+# Rebranding
+nexora rebrand --name "ACME" --dry-run         # Preview rebrand
+nexora rebrand --name "ACME" --confirm         # Execute rebrand
+nexora rebrand --name "ACME" --skip-rename     # Content only, no renames
 
 # Utility
 nexora build all                              # Build everything
