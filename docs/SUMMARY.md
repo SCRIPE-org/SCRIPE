@@ -55,6 +55,8 @@
 - [Download & Export](05-features/11-download-export.md)
 - [Message Templates](05-features/12-message-templates.md)
 - [Feature Gating](05-features/13-feature-gating.md)
+- [SSO & OAuth](05-features/14-sso-oauth.md)
+- [Login Customizer Studio](05-features/15-login-customizer-studio.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)

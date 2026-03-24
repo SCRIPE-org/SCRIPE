@@ -78,8 +78,8 @@ NEXORA's customization system is a **platform**, not a feature. It provides 5 la
 | # | Decision | Rationale |
 |---|---|---|
 | 1 | **Hybrid storage** (columns + versioned JSON) | Queryable fields = columns. Evolving config = JSON blobs |
-| 2 | **`AdminSettingsJson` lives on [Admin](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/tenant-settings/src/data/services/CustomizationService.ts#79-83) entity** | No extra JOIN, loaded with admin during auth |
-| 3 | **[LoginBrandingJson](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/auth/signin/src/types/login-branding-types.ts#184-204) is one consolidated blob** | 18 fields always read/written together, schema evolves |
+| 2 | **`AdminSettingsJson` lives on `Admin` entity** | No extra JOIN, loaded with admin during auth |
+| 3 | **`LoginBrandingJson` is one consolidated blob** | 18 fields always read/written together, schema evolves |
 | 4 | **No raw HTML/CSS/JS in v1** | Content blocks + design tokens replace the need |
 | 5 | **Login pages are server-authoritative** | No client cache trust for authentication pages |
 | 6 | **Dashboard uses SWR + ETag** | Fast from localStorage, validated in background |
@@ -204,7 +204,7 @@ flowchart TD
 | Storage Type | What | Why |
 |---|---|---|
 | **DB columns** | Queried/indexed/public: `LogoUrl`, `PrimaryColor`, `CompanyName`, `FaviconUrl`, `SecondaryColor`, `LoginHeadline`, `LoginSubtitle`, `TermsOfServiceUrl`, `PrivacyPolicyUrl`, `IsSafeMode`, `SettingsVersion`, `AllowAdminThemeOverride` | Fast queries, public DTOs |
-| **Versioned JSON** | Complex evolving config: [LoginBrandingJson](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/auth/signin/src/types/login-branding-types.ts#184-204), `DashboardThemeJson`, `AllowedLayoutsJson`, `AllowedAdminSettingsJson`, `DraftBrandingJson`, `LoginTextOverridesJson`, `CustomFeaturesJson`, `SlotConfigJson` | Schema evolves without migrations |
+| **Versioned JSON** | Complex evolving config: `LoginBrandingJson`, `DashboardThemeJson`, `AllowedLayoutsJson`, `AllowedAdminSettingsJson`, `DraftBrandingJson`, `LoginTextOverridesJson`, `CustomFeaturesJson`, `SlotConfigJson` | Schema evolves without migrations |
 | **Snapshots** | `SettingsAuditLog.PreviousValueJson`, `LoginTheme.ThemeDataJson` | Point-in-time, never mutated |
 | **Widget manifests** | `WidgetRegistry.ManifestJson` (v2+) | Extension contracts |
 
@@ -464,7 +464,7 @@ flowchart LR
 
 | Type | Fields | Renders As | Risk |
 |---|---|---|---|
-| [text](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/tenant-branding-provider.tsx#42-58) | `content` (plain text, max 500 chars) | `<p>` | 🟢 None |
+| `text` | `content` (plain text, max 500 chars) | `<p>` | 🟢 None |
 | `image` | `src`, `alt`, `maxWidth` | `<img>` (from trusted CDN only) | 🟢 None (CSP) |
 | `featureList` | `items[{icon, title, description}]` max 6 | Styled list | 🟢 None |
 | `testimonial` | `quote`, `author`, `role`, `avatar` | Quote card | 🟢 None |
@@ -538,7 +538,7 @@ Since v2.0 widgets are internal/system-only code compiled into the platform bund
 | **Data access** | Widgets receive only their declared `capabilities` via a data bridge. No direct API calls, no access to auth tokens, no access to other tenants' data |
 | **DOM scope** | Widgets render inside a scoped React container with CSS isolation (CSS Modules or shadow-like scope). Widget styles cannot leak to parent |
 | **Error containment** | Every widget renders inside a React Error Boundary. Widget crash → placeholder, not app crash |
-| **No direct browser globals** | Widgets must consume the platform SDK. Direct `window.*`, `document.*`, [fetch()](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/tenant-branding-provider.tsx#100-117) access is **unsupported by architecture** and flagged in code review. Linting rules enforce this |
+| **No direct browser globals** | Widgets must consume the platform SDK. Direct `window.*`, `document.*`, `fetch()` access is **unsupported by architecture** and flagged in code review. Linting rules enforce this |
 | **No external fetching** | Widgets cannot make HTTP requests. All data flows through the declared data bridge |
 
 For v2.1+ partner/external widgets, **stronger isolation** will be required:
@@ -664,7 +664,7 @@ Read → Check version → If outdated: migrate v0→v1→v2→...→current →
 | # | Threat | Attack Vector | Mitigation | Severity |
 |---|---|---|---|---|
 | 1 | **XSS via content** | Injecting script in text blocks | Blocks are structured JSON → controlled React components. No `dangerouslySetInnerHTML`. All text is escaped | 🔴 Critical → Eliminated |
-| 2 | **XSS via SVG** | SVG with `<script>` or [onload](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customizer-studio/src/presentation/components/AdvancedPanel.tsx#115-127) | Server-side SVG sanitization: strip all `<script>`, event handlers, `<foreignObject>`, `<use>` with external refs | 🔴 Critical → Eliminated |
+| 2 | **XSS via SVG** | SVG with `<script>` or `onload` | Server-side SVG sanitization: strip all `<script>`, event handlers, `<foreignObject>`, `<use>` with external refs | 🔴 Critical → Eliminated |
 | 3 | **CSS injection** | Custom CSS (T4) overriding platform UI | T4 only (v2.1+). Scoped to `.tenant-custom-scope`. Cannot target `.nexora-core-*`, `#auth-*`, `[data-platform]` selectors. CSP blocks `@import` | 🟠 High → Mitigated |
 | 4 | **URL injection** | `javascript:` protocol in CTA button | Server-side URL validation: whitelist `https://` and relative `/` only. Block `javascript:`, `data:`, `blob:`, `vbscript:` | 🔴 Critical → Eliminated |
 | 5 | **External asset loading** | Loading scripts from untrusted CDN | CSP `img-src`, `font-src` restricted to trusted origins. No `script-src 'unsafe-inline'` | 🟠 High → Eliminated |
@@ -968,7 +968,7 @@ flowchart TD
 
 | Change | Impact | Effort |
 |---|---|---|
-| Add `GlobalBrandingJson` column to [SystemSettings](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/tenant-settings/src/data/services/CustomizationService.ts#70-74) | 🟢 Additive | Small |
+| Add `GlobalBrandingJson` column to `SystemSettings` | 🟢 Additive | Small |
 | New endpoint: `PUT /api/v1/System/display-prefs` (superadmin only) | 🟢 New route | Medium |
 | Modify `MY_BRANDING` fallback: tenant → global → hardcoded | 🟡 Logic change | Medium |
 | Publish/draft/rollback for global settings | 🟡 Reuse existing | Medium |
@@ -1025,8 +1025,8 @@ flowchart LR
 | `StudioDraft.themeMode` | `"unified"` or `"split"` — controls whether dark palette is shown |
 | `StudioDraft.darkPrimaryColor`, etc. | 9 dark color fields mirroring the light palette |
 | `buildDraftJson()` | Emits `dark.color.*` tokens ONLY when `themeMode === "split"` |
-| [useLoginBrandingTokens()](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/auth/signin/src/hooks/useLoginBrandingTokens.ts#36-180) | Injects dark tokens as a `<style>` tag targeting `.dark` class |
-| [StylePanel](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customizer-studio/src/presentation/components/StylePanel.tsx#43-378) | Theme mode toggle (Unified / Light&Dark) + dark palette section |
+| `useLoginBrandingTokens()` | Injects dark tokens as a `<style>` tag targeting `.dark` class |
+| `StylePanel` | Theme mode toggle (Unified / Light&Dark) + dark palette section |
 
 ### CSS Variable Injection
 
@@ -1075,7 +1075,7 @@ flowchart LR
 | Layout Type | Background Image | Overlay | `splitWrapperStyle` |
 |---|---|---|---|
 | **Full-page** (centered, branded-full, overlay, etc.) | On wrapper div via `wrapperStyle` | ✅ where applicable | ❌ |
-| **Split** (split-right, split-left, magazine, etc.) | On branding panel only (via [LoginBranding](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/auth/signin/src/presentation/components/LoginBranding.tsx#16-151)) | ❌ | ✅ (blocks image on wrapper) |
+| **Split** (split-right, split-left, magazine, etc.) | On branding panel only (via `LoginBranding`) | ❌ | ✅ (blocks image on wrapper) |
 
 ### Token → CSS Variable → Layout Pipeline
 
@@ -1097,7 +1097,7 @@ flowchart LR
 
 ## 39. Implementation Status Tracker
 
-> Last updated: 2026-03-21
+> Last updated: 2026-03-25
 
 ### v1.0 Login Customization
 
@@ -1115,6 +1115,10 @@ flowchart LR
 | Overlay/blur controls | §38 | N/A | ✅ | **Done** |
 | Save Draft button | N/A | ✅ | ✅ | **Done** |
 | Superadmin tenant guard | §18 | N/A | ✅ | **Done** |
+| Technical docs page | N/A | N/A | ✅ | **Done** |
+| Commercial docs page | N/A | N/A | ✅ | **Done** |
+| Localization (7 langs, tech + comm) | N/A | N/A | ✅ | **Done** |
+| Standalone markdown guide | N/A | N/A | ✅ | **Done** |
 | System-wide global defaults | §36 | ❌ Needed | ❌ Needed | **Planned** |
 | Per-panel backgrounds (split) | §38 | N/A | ❌ Needed | **Planned** |
 | Theme marketplace | §26 | ❌ | ❌ | **v1.1** |
