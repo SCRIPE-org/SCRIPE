@@ -728,9 +728,9 @@ Rendering-hint cookie (non-sensitive cosmetic values only: `theme`, `colorScheme
 
 ## 22. Login Customizer Studio
 
-Split-pane layout: left = panels, right = sandboxed `<iframe>` preview (`sandbox="allow-same-origin"`). No live mutation — all changes are draft. Preview updates via `postMessage`. Device toggles (desktop/tablet/mobile). Accessibility checker panel (pass/warn/fail per WCAG AA).
+Split-pane layout: left = panels, right = sandboxed `<iframe>` preview (`sandbox="allow-same-origin"`). No live mutation — all changes are draft. Preview updates via `postMessage`. Device toggles (desktop/tablet/mobile). Accessibility tab with real-time WCAG AA audit (score ring, pass/warn/fail, auto-fix).
 
-**5 Login Layouts**: Split, Centered, Fullscreen, Overlay, Minimal.
+**22 Login Layouts**: Split-right, Split-left, Centered, Branded-full, Overlay, Minimal, Magazine, Sidebar-compact, Floating, Immersive, Glass-morphism, Corner-card, Vertical-split, Split-diagonal, Carousel, Stacked, Gradient-wave, Spotlight, Dual-panel, Fullscreen-form, Mosaic, Asymmetric.
 
 ---
 
@@ -767,7 +767,95 @@ Themes created by system admins only. `ThemeDataJson` is a snapshot (copy-on-app
 
 ## 27. Accessibility
 
-WCAG AA enforced. Contrast validation in studio (pass/warn/fail). All layouts keyboard-navigable. `prefers-reduced-motion` disables animations. Minimum 44×44px touch targets. RTL/LTR support. Background overlay minimum opacity (0.4) when text is present over images.
+> [!NOTE]
+> **Fully implemented.** The accessibility system goes far beyond basic WCAG compliance — it provides a complete admin-configurable accessibility suite rivaling UserWay, accessiBe, and EqualWeb.
+
+### Architecture Overview
+
+Accessibility is managed through **32 design tokens** (`a11y.*`) stored in `LoginBrandingJson`, edited in the Customizer Studio's ♿ Accessibility tab, and rendered via CSS injection in `useLoginBrandingTokens.ts`.
+
+```mermaid
+flowchart LR
+    PANEL["AccessibilityPanel\n(32 controls)"]
+    DRAFT["StudioDraft\n(32 a11y fields)"]
+    TOKENS["a11y.* tokens\n(serialized to JSON)"]
+    CSS["useLoginBrandingTokens\n(23 CSS injection rules)"]
+    PREVIEW["LoginPreviewShell\n(live preview + badge)"]
+    LOGIN["Login Page\n(/login)"]
+
+    PANEL --> DRAFT --> TOKENS --> CSS
+    CSS --> PREVIEW
+    CSS --> LOGIN
+```
+
+### 8 Settings Categories (32 Controls)
+
+| # | Category | Controls | WCAG |
+|---|----------|----------|------|
+| 1 | **Focus & Keyboard** | Focus ring (on/off, color, width 1-5px, style solid/dashed/double), skip-to-content link, highlight focus/hover | 2.4.7, 2.4.13, 2.4.1 |
+| 2 | **Screen Reader** | ARIA landmarks, form labels visible, error announcements, custom page title | 1.3.1, 3.3.1, 2.4.2 |
+| 3 | **Contrast & Colors** | High contrast mode, contrast preset (normal/dark/light/inverted/monochrome), saturation 0-200%, highlight links | 1.4.3, 1.4.1 |
+| 4 | **Typography** | Min font size 12-24px, content scaling 100-200%, line height 1-3×, letter spacing 0-5px, word spacing 0-10px, dyslexia-friendly font (OpenDyslexic), text alignment override | 1.4.4, 1.4.12 |
+| 5 | **Cursor & Reading Aids** | Big cursor (default/large/xlarge), reading guide (horizontal line follows mouse), reading mask (dims screen except focus strip) | Cognitive |
+| 6 | **Motion & Animation** | Reduced motion (auto/always/never), animation duration 0-1000ms, autoplay disabled, pause all animations | 2.3.1, 2.2.2 |
+| 7 | **Content & Media** | Hide decorative images, enhanced tooltips | 1.1.1, 3.3.2 |
+| 8 | **Touch & Targets** | Large click targets (≥44×44px), forced colors support (Windows High Contrast) | 2.5.5, 1.4.3 |
+
+### 6 One-Click Accessibility Profiles
+
+Pre-configured bundles — one click applies multiple settings simultaneously:
+
+| Profile | What It Activates |
+|---------|-------------------|
+| **♿ Motor Impaired** | Large targets, big cursor, focus ring (thick), skip link |
+| **👁 Vision Impaired** | High contrast, big font (20px), content scaling 150%, highlight links |
+| **🧠 Cognitive/ADHD** | Reading guide, no animations, large text, increased line height |
+| **📖 Dyslexia Friendly** | OpenDyslexic font, line height 2×, letter spacing 2px, word spacing 4px, reading guide |
+| **⚡ Seizure Safe** | No animations, desaturate 100%, no autoplay, pause animations |
+| **🔊 Screen Reader** | ARIA landmarks, form labels, error announcements, skip link, page title |
+
+### WCAG Audit System
+
+The `useAccessibilityChecker` hook provides real-time WCAG AA validation with a visual score ring:
+
+| Check Category | What It Validates | Auto-Fix |
+|----------------|-------------------|----------|
+| **Contrast** | Text on background (4.5:1), primary on surface (3.0:1), error on surface, dark mode variants | ✅ Adjusts foreground color |
+| **Touch Targets** | Input height ≥ 44px | ✅ Sets to 44px |
+| **Overlay Readability** | Overlay opacity ≥ 0.4 when text over image | ✅ Enables overlay at 0.5 |
+| **Motion** | Reduced motion setting (auto/always vs never) | ✅ Sets to auto |
+
+### CSS Injection Pipeline (23 Rules)
+
+All accessibility features are implemented via dynamic CSS injection in `useLoginBrandingTokens.ts`:
+
+| # | Feature | CSS Technique |
+|---|---------|---------------|
+| 1 | Focus Ring | `:focus-visible` outline with configurable color/width/style |
+| 2 | Skip Link | Positioned off-screen, slides in on `:focus` |
+| 3 | High Contrast | Override `--login-text`, `--login-border` to B&W, bold text, thick borders |
+| 4 | Min Font Size | `font-size: max(Npx, 1rem)` on all elements |
+| 5 | Reduced Motion | `animation-duration: 0.001ms` + `transition-duration: 0.001ms` (forced or `@media`) |
+| 6 | Forced Colors | `@media (forced-colors: active)` with system color keywords |
+| 7-11 | Contrast Presets | Dark/light/inverted (`filter: invert(1)`)/monochrome (`filter: grayscale(1)`) palettes |
+| 12 | Saturation | `filter: saturate(N%)` |
+| 13 | Highlight Links | `text-decoration: underline` + `outline: 2px solid currentColor` |
+| 14 | Highlight Focus/Hover | `outline: 2px dashed` on hover, `background-color` on focus-within |
+| 15 | Content Scaling | `transform: scale(N%)` on form wrapper |
+| 16-18 | Text Spacing | `line-height`, `letter-spacing`, `word-spacing` overrides |
+| 19 | Dyslexic Font | `@font-face` OpenDyslexic from CDN + `font-family` override |
+| 20 | Text Alignment | `text-align` override on text elements |
+| 21 | Big Cursor | Inline SVG data URI cursor at 2× or 3× scale |
+| 22 | Reading Guide/Mask | Fixed-position divs tracked via `mousemove` event |
+| 23 | Pause/Hide/Tooltips/Targets | `animation-play-state: paused`, `background-image: none`, `::after` tooltips, `min-height: 44px` |
+
+### Preview Integration
+
+`LoginPreviewShell.tsx` renders all a11y features in the live preview:
+- **Reading guide**: Horizontal gradient line following cursor (`mousemove` → `ref.style.top`)
+- **Reading mask**: Two fixed divs (top/bottom) that darken everything except a focus strip
+- **Floating badge**: DOM-injected `♿ N active` indicator showing count of enabled features
+- All 22 layouts wrapped via `wrapWithA11y()` pattern
 
 ---
 
@@ -903,7 +991,7 @@ gantt
 
 | Version | Boundary | Features |
 |---|---|---|
-| **v1.0** | Safe structured customization | Branding, tokens, presets, 5 login layouts, **login slots (platform-defined)**, content blocks, merge engine, draft/publish, audit, rollback, safe mode |
+| **v1.0** | Safe structured customization | Branding, tokens, presets, **22 login layouts**, login slots (platform-defined), content blocks, merge engine, draft/publish, audit, rollback, safe mode, **light/dark split theme**, **accessibility suite (32 settings, 6 profiles, WCAG audit)**, system-wide global defaults, per-panel backgrounds |
 | **v1.1** | Advanced reviewed customization | Theme marketplace, multi-page branding, scoped CSS (Enterprise, feature-flagged, T4). Block SDK |
 | **v2.0** | Extension ecosystem | **Generalized slot engine (dashboard-wide)**, widget registry (internal-only), widget runtime with error boundaries, dashboard composition, internal SDK |
 | **v2.1+** | Partner extensibility (future) | Partner-reviewed widgets, iframe sandboxing, per-widget CSP, resource quotas |
@@ -1104,7 +1192,7 @@ flowchart LR
 | Feature | Architecture (§) | Backend | Frontend | Status |
 |---|---|---|---|---|
 | Token pipeline (24 tokens) | §10 | ✅ | ✅ | **Done** |
-| 14 login layouts | §25, §38 | N/A | ✅ | **Done** |
+| 22 login layouts | §25, §38 | N/A | ✅ | **Done** |
 | Slot-based composition | §11 | ✅ | ✅ | **Done** |
 | Content blocks (6 types) | §12 | ✅ | ✅ | **Done** |
 | Draft / publish / rollback | §23 | ✅ | ✅ | **Done** |
@@ -1119,7 +1207,9 @@ flowchart LR
 | Commercial docs page | N/A | N/A | ✅ | **Done** |
 | Localization (7 langs, tech + comm) | N/A | N/A | ✅ | **Done** |
 | Standalone markdown guide | N/A | N/A | ✅ | **Done** |
-| System-wide global defaults | §36 | ❌ Needed | ❌ Needed | **Planned** |
-| Per-panel backgrounds (split) | §38 | N/A | ❌ Needed | **Planned** |
+| System-wide global defaults | §36 | ✅ | ✅ | **Done** |
+| Per-panel backgrounds (split) | §38 | N/A | ✅ | **Done** |
+| **Accessibility suite (32 settings)** | §27 | N/A | ✅ | **Done** |
+| **WCAG audit + auto-fix** | §27 | N/A | ✅ | **Done** |
+| **6 one-click a11y profiles** | §27 | N/A | ✅ | **Done** |
 | Theme marketplace | §26 | ❌ | ❌ | **v1.1** |
-| Accessibility checker panel | §27 | N/A | ❌ | **v1.1** |
