@@ -59,6 +59,30 @@ Split layouts feature a dedicated branding panel alongside the login form. Backg
 | 5 | `vertical-split` | Top/bottom vertical split |
 | 6 | `diagonal-split` | Angled diagonal divider between panels |
 
+#### Per-Panel Backgrounds (Split Layouts)
+
+Split layouts support **independent background configuration** for the branding panel and the form panel. When `splitBgMode` is set to `"independent"`, each panel gets its own background controls:
+
+| Panel | Token Prefix | Supports |
+|---|---|---|
+| **Branding Panel** | `bg.*` | Solid, gradient, image, overlay |
+| **Form Panel** | `panel.*` | Solid, gradient, image, overlay |
+
+Both panels have fully independent **light and dark** mode configurations:
+
+| Token | CSS Variable | Purpose |
+|---|---|---|
+| `panel.color.background` | `--login-panel-bg` | Form panel background color |
+| `panel.bg.image` | `--login-panel-bg-image` | Form panel background image |
+| `panel.bg.gradient` | `--login-panel-bg-gradient` | Form panel gradient |
+| `panel.overlay.opacity` | `--login-panel-overlay-opacity` | Form panel overlay |
+| `dark.panel.color.background` | `--login-dark-panel-bg` | Dark mode form panel background |
+| `dark.panel.bg.image` | `--login-dark-panel-bg-image` | Dark mode form panel image |
+
+**Modes:**
+- `unified` (default) — Both panels share the same background
+- `independent` — Each panel has its own background controls in the Studio
+
 ### Full-Page Layouts (8)
 
 Full-page layouts provide immersive experiences with full-screen backgrounds and card-based form placement.
