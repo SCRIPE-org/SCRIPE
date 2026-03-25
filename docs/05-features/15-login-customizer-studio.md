@@ -1,7 +1,7 @@
 # Login Customizer Studio
 
-> **Source**: `LoginCustomizerStudio.tsx`, `useLoginBranding.ts`, `loginBrandingApi.ts`, `LoginPreviewRenderer.tsx`
-> **Depth**: Full visual customization studio with split-pane editor, 14 layout engine, design token pipeline, draft/publish workflow.
+> **Source**: `CustomizerStudioView.tsx`, `useStudioViewModel.ts`, `AccessibilityPanel.tsx`, `LoginPreviewShell.tsx`
+> **Depth**: Full visual customization studio with split-pane editor, 22 layout engine, design token pipeline, accessibility suite, draft/publish workflow.
 
 ---
 
@@ -25,15 +25,18 @@ The Login Customizer Studio is a **zero-code visual editor** that enables tenant
 
 Split-pane layout with a **configuration panel** (left) and a **sandboxed preview** (right).
 
-### Configuration Panel (5 Tabs)
+### Configuration Panel (8 Tabs)
 
 | Tab | Controls |
 |---|---|
-| **Appearance** | Layout selection (14 layouts), theme presets, logo/favicon upload |
-| **Colors** | Primary, secondary, accent, surface, text colors with live color pickers |
-| **Typography** | Font family (Google Fonts), heading/body size, weight, letter-spacing |
-| **Background** | Solid color, gradient builder, image upload, video background |
-| **Overlay** | Opacity, color, blur (backdrop-filter), blend mode |
+| **Layout** | 22 layout templates with visual grid picker |
+| **Branding** | Logo, favicon, headline, subtitle, company name, copyright |
+| **Appearance** | Light/dark colors (9+9), theme mode (unified/split), backgrounds, overlays |
+| **Typography** | Font family (EN/AR), heading font, sizes, weights, line height, letter-spacing |
+| **Spacing** | Border radius, form width, card padding, element gap, input height, button size |
+| **Blocks** | Slot content editor (6 block types in platform-defined zones) |
+| **Advanced** | Custom CSS, safe mode toggle |
+| **Accessibility** | 32 controls across 8 categories, 6 one-click profiles, WCAG audit |
 
 ### Preview Panel
 
@@ -42,61 +45,52 @@ Split-pane layout with a **configuration panel** (left) and a **sandboxed previe
 - Real-time updates via `postMessage` + CSS variable injection
 - No live mutation — all changes operate on draft state
 
----
+## 22 Login Layouts
 
-## 14 Login Layouts
+### Split Layouts (8)
 
-### Split Layouts (6)
-
-Split layouts feature a dedicated branding panel alongside the login form. Background images apply to the branding panel only.
+Split layouts feature a dedicated branding panel alongside the login form.
 
 | # | Slug | Description |
 |---|---|---|
 | 1 | `split-right` | Form left, branding right |
 | 2 | `split-left` | Branding left, form right |
 | 3 | `magazine` | Editorial-style split with large typography |
-| 4 | `compact-sidebar` | Narrow sidebar with condensed branding |
-| 5 | `vertical-split` | Top/bottom vertical split |
-| 6 | `diagonal-split` | Angled diagonal divider between panels |
+| 4 | `sidebar-compact` | Narrow sidebar with condensed branding |
+| 5 | `asymmetric` | 60/40 split with accent divider |
+| 6 | `split-diagonal` | Angled diagonal divider between panels |
+| 7 | `carousel` | Branding panel with slide-style content |
+| 8 | `dual-panel` | Top nav bar + equal two-panel split |
 
 #### Per-Panel Backgrounds (Split Layouts)
 
-Split layouts support **independent background configuration** for the branding panel and the form panel. When `splitBgMode` is set to `"independent"`, each panel gets its own background controls:
+Split layouts support **independent background configuration** via `splitBgMode`:
 
-| Panel | Token Prefix | Supports |
-|---|---|---|
-| **Branding Panel** | `bg.*` | Solid, gradient, image, overlay |
-| **Form Panel** | `panel.*` | Solid, gradient, image, overlay |
+| Mode | Behavior |
+|---|---|
+| `unified` (default) | Both panels share the same background |
+| `independent` | Each panel has its own solid/gradient/image/overlay controls (light + dark) |
 
-Both panels have fully independent **light and dark** mode configurations:
-
-| Token | CSS Variable | Purpose |
-|---|---|---|
-| `panel.color.background` | `--login-panel-bg` | Form panel background color |
-| `panel.bg.image` | `--login-panel-bg-image` | Form panel background image |
-| `panel.bg.gradient` | `--login-panel-bg-gradient` | Form panel gradient |
-| `panel.overlay.opacity` | `--login-panel-overlay-opacity` | Form panel overlay |
-| `dark.panel.color.background` | `--login-dark-panel-bg` | Dark mode form panel background |
-| `dark.panel.bg.image` | `--login-dark-panel-bg-image` | Dark mode form panel image |
-
-**Modes:**
-- `unified` (default) — Both panels share the same background
-- `independent` — Each panel has its own background controls in the Studio
-
-### Full-Page Layouts (8)
+### Full-Page Layouts (14)
 
 Full-page layouts provide immersive experiences with full-screen backgrounds and card-based form placement.
 
 | # | Slug | Has Overlay | Description |
 |---|---|---|---|
-| 7 | `centered` | ❌ | Classic centered card |
-| 8 | `branded-full` | ✅ | Full background with branded header |
-| 9 | `overlay` | ✅ | Dark overlay on background image |
-| 10 | `simple` | ❌ | Minimal, distraction-free |
-| 11 | `floating-card` | ❌ | Elevated card with shadow |
-| 12 | `immersive` | ✅ | Full-bleed background, glass card |
-| 13 | `glass-morphism` | ✅ | Frosted glass effect card |
-| 14 | `corner-card` | ✅ | Card positioned in corner |
+| 9 | `centered` | ❌ | Classic centered card |
+| 10 | `branded-full` | ✅ | Full background with branded header |
+| 11 | `overlay` | ✅ | Dark overlay on background image |
+| 12 | `minimal` | ❌ | Minimal, distraction-free |
+| 13 | `floating` | ❌ | Elevated card with grid background |
+| 14 | `immersive` | ✅ | Full-bleed background, large hero text |
+| 15 | `glass-morphism` | ✅ | Frosted glass effect card |
+| 16 | `corner-card` | ✅ | Card positioned in corner with hero text |
+| 17 | `stacked` | ❌ | Vertical header + form stack |
+| 18 | `gradient-wave` | ❌ | SVG wave divider between header and form |
+| 19 | `spotlight` | ❌ | Radial gradient highlight behind card |
+| 20 | `vertical-split` | ❌ | Top hero section + bottom form |
+| 21 | `fullscreen-form` | ❌ | Borderless full-screen form |
+| 22 | `mosaic` | ❌ | Mosaic grid background pattern |
 
 ---
 
@@ -223,13 +217,67 @@ Required permission: `branding.manage`
 
 ---
 
+## Accessibility Suite
+
+> The accessibility system provides a complete admin-configurable WCAG AA compliance layer for login pages.
+
+### 8 Settings Categories (32 Controls)
+
+| Category | Controls | WCAG |
+|----------|----------|------|
+| **Focus & Keyboard** | Focus ring (on/off, color, width, style), skip link, highlight focus | 2.4.7, 2.4.1 |
+| **Screen Reader** | ARIA landmarks, form labels, error announcements, page title | 1.3.1, 3.3.1 |
+| **Contrast & Colors** | High contrast, 5 presets (normal/dark/light/inverted/monochrome), saturation, highlight links | 1.4.3 |
+| **Typography** | Min font size, content scaling, line/letter/word spacing, dyslexic font, text align | 1.4.4, 1.4.12 |
+| **Cursor & Reading Aids** | Big cursor, reading guide, reading mask | Cognitive |
+| **Motion & Animation** | Reduced motion, animation duration, autoplay disabled, pause all | 2.3.1, 2.2.2 |
+| **Content & Media** | Hide decorative images, enhanced tooltips | 1.1.1 |
+| **Touch & Targets** | Large targets (≥44×44px), forced colors (Windows High Contrast) | 2.5.5 |
+
+### 6 One-Click Profiles
+
+| Profile | Activates |
+|---------|----------|
+| ♿ Motor Impaired | Large targets, big cursor, thick focus ring, skip link |
+| 👁 Vision Impaired | High contrast, big font, 150% scaling, highlight links |
+| 🧠 Cognitive/ADHD | Reading guide, no animations, large text, line height |
+| 📖 Dyslexia Friendly | OpenDyslexic font, line height 2×, letter spacing 2px, word spacing 4px |
+| ⚡ Seizure Safe | No animations, desaturate, no autoplay, pause all |
+| 🔊 Screen Reader | ARIA landmarks, form labels, error announce, skip link, page title |
+
+### WCAG Audit (Real-Time)
+
+The `useAccessibilityChecker` hook validates in real-time with a visual score ring:
+
+| Check | Standard | Auto-Fix |
+|-------|----------|----------|
+| Text on background contrast | 4.5:1 (AA) | ✅ Adjusts foreground color |
+| Primary on surface contrast | 3.0:1 (AA large) | ✅ Adjusts primary color |
+| Touch target size | ≥ 44px | ✅ Sets to 44px |
+| Overlay readability | Opacity ≥ 0.4 | ✅ Enables at 0.5 |
+| Reduced motion setting | auto/always vs never | ✅ Sets to auto |
+
+### CSS Injection Pipeline
+
+All 32 accessibility settings are rendered via 23 CSS injection rules in `useLoginBrandingTokens.ts`. Each `a11y.*` token maps to dynamic CSS blocks injected into `<style data-studio-tokens>`. This ensures accessibility works on both the studio preview and the production login page.
+
+### Preview Integration
+
+`LoginPreviewShell.tsx` renders all accessibility features live:
+- **Reading guide**: Gradient line following cursor position
+- **Reading mask**: Darkens screen except a focus strip around cursor
+- **Floating badge**: `♿ N active` indicator showing count of enabled features
+
+---
+
 ## Key Source Files
 
 | File | Purpose |
 |---|---|
-| `LoginCustomizerStudio.tsx` | Main studio component with split-pane layout |
-| `useLoginBranding.ts` | React hook for branding state management |
-| `loginBrandingApi.ts` | API client for draft/publish/rollback |
-| `LoginPreviewRenderer.tsx` | Sandboxed iframe preview with postMessage bridge |
-| `loginLayouts.ts` | Layout definitions and metadata for all 14 layouts |
-| `tokenToCssVar.ts` | Design token → CSS variable transformation |
+| `CustomizerStudioView.tsx` | Main studio component with split-pane layout |
+| `useStudioViewModel.ts` | Draft ↔ JSON serialization, publish, API calls |
+| `AccessibilityPanel.tsx` | 8 sections, 32 controls, 6 profiles, WCAG audit UI |
+| `useAccessibilityChecker.ts` | Real-time WCAG AA validation with auto-fix |
+| `useLoginBrandingTokens.ts` | CSS injection engine (23 a11y rules + branding tokens) |
+| `LoginPreviewShell.tsx` | Sandboxed preview with reading guide, mask, badge |
+| `StudioDraft.ts` | Domain entity with 130+ fields (32 a11y) |
