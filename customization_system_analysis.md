@@ -752,10 +752,10 @@ On publish: snapshot current → audit log → apply draft → increment version
 
 | Edition | Login Layouts | Dashboard Layouts |
 |---|---|---|
-| Free | 3 (Centered, Split, Minimal) | 5 |
-| Starter | 5 (all login) | 12 |
-| Professional | 5 | 30 |
-| Enterprise | 5 | 50+ + custom slot config |
+| Free | 6 (Centered, Split-right, Split-left, Minimal, Floating, Stacked) | 5 |
+| Starter | 12 | 12 |
+| Professional | 18 | 30 |
+| Enterprise | 22 (all) + custom slot config | 50+ + custom slot config |
 
 ---
 
@@ -1004,7 +1004,7 @@ gantt
 |---|---|---|---|---|
 | Branding | ✅ | ✅ | ✅ | ✅ |
 | Design token system | ❌ | ❌ | CSS vars | **Full 4-stage pipeline** |
-| Login layouts | ❌ | N/A | ❌ | **14 layouts** |
+| Login layouts | ❌ | N/A | ❌ | **22 layouts** |
 | Dashboard customization | ❌ | N/A | ❌ | **50+ layouts** |
 | Slot-based composition | ❌ | ✅ (sections) | ❌ | **✅ v1 login / v2 all** |
 | Content blocks | Partials | Sections | ❌ | **6 block types** |
@@ -1137,33 +1137,43 @@ flowchart LR
 ## 38. Expanded Layout Catalog
 
 > [!NOTE]
-> **Updated from "5 layouts" to "14 layouts"** implemented in this session.
+> **Updated from "5 layouts" to "22 layouts"** across implementation sessions.
 
-### Full Layout Matrix
+### Full Layout Matrix (22 Layouts)
 
-| # | Layout Slug | Type | Has Overlay | Has `splitWrapperStyle` |
-|---|---|---|---|---|
-| 1 | `split-right` | Split | ❌ | ✅ |
-| 2 | `split-left` | Split | ❌ | ✅ |
-| 3 | `centered` | Full-page | ❌ | ❌ |
-| 4 | `branded-full` | Full-page | ✅ | ❌ |
-| 5 | `overlay` | Full-page | ✅ | ❌ |
-| 6 | `simple` | Full-page | ❌ | ❌ |
-| 7 | `magazine` | Split | ❌ | ✅ |
-| 8 | `compact-sidebar` | Split | ❌ | ✅ |
-| 9 | `floating-card` | Full-page | ❌ | ❌ |
-| 10 | `immersive` | Full-page | ✅ | ❌ |
-| 11 | `glass-morphism` | Full-page | ✅ | ❌ |
-| 12 | `corner-card` | Full-page | ✅ | ❌ |
-| 13 | `vertical-split` | Split | ❌ | ✅ |
-| 14 | `diagonal-split` | Split | ❌ | ✅ |
+| # | Layout Slug | Tier | Type | Has Overlay | Has `splitWrapperStyle` |
+|---|---|---|---|---|---|
+| 1 | `split-right` | T1 | Split | ❌ | ✅ |
+| 2 | `split-left` | T1 | Split | ❌ | ✅ |
+| 3 | `magazine` | T1 | Split | ❌ | ✅ |
+| 4 | `compact-sidebar` | T1 | Split | ❌ | ✅ |
+| 5 | `vertical-split` | T1 | Split | ❌ | ✅ |
+| 6 | `diagonal-split` | T1 | Split | ❌ | ✅ |
+| 7 | `centered` | T2 | Full-page | ❌ | ❌ |
+| 8 | `branded-full` | T2 | Full-page | ✅ | ❌ |
+| 9 | `overlay` | T2 | Full-page | ✅ | ❌ |
+| 10 | `simple` | T2 | Full-page | ❌ | ❌ |
+| 11 | `floating-card` | T2 | Full-page | ❌ | ❌ |
+| 12 | `immersive` | T2 | Full-page | ✅ | ❌ |
+| 13 | `glass-morphism` | T2 | Full-page | ✅ | ❌ |
+| 14 | `corner-card` | T2 | Full-page | ✅ | ❌ |
+| 15 | `carousel` | T3 | Centered | ❌ | ❌ |
+| 16 | `stacked` | T3 | Centered | ❌ | ❌ |
+| 17 | `gradient-wave` | T3 | Centered | ❌ | ❌ |
+| 18 | `spotlight` | T3 | Centered | ✅ | ❌ |
+| 19 | `dual-panel` | T4 | Special | ❌ | ✅ |
+| 20 | `fullscreen-form` | T4 | Special | ✅ | ❌ |
+| 21 | `mosaic` | T4 | Special | ✅ | ❌ |
+| 22 | `asymmetric` | T4 | Special | ❌ | ✅ |
 
 ### Background Handling Per Layout Type
 
 | Layout Type | Background Image | Overlay | `splitWrapperStyle` |
 |---|---|---|---|
-| **Full-page** (centered, branded-full, overlay, etc.) | On wrapper div via `wrapperStyle` | ✅ where applicable | ❌ |
-| **Split** (split-right, split-left, magazine, etc.) | On branding panel only (via `LoginBranding`) | ❌ | ✅ (blocks image on wrapper) |
+| **T1 Split** (split-right, split-left, magazine, etc.) | On branding panel only (via `LoginBranding`) | ❌ | ✅ (blocks image on wrapper) |
+| **T2 Full-page** (centered, branded-full, overlay, etc.) | On wrapper div via `wrapperStyle` | ✅ where applicable | ❌ |
+| **T3 Centered** (carousel, stacked, gradient-wave, spotlight) | On wrapper div, card floats above | ✅ spotlight only | ❌ |
+| **T4 Special** (dual-panel, fullscreen-form, mosaic, asymmetric) | Per-layout strategy | ✅ where applicable | ✅ dual-panel, asymmetric |
 
 ### Token → CSS Variable → Layout Pipeline
 
@@ -1172,9 +1182,9 @@ flowchart LR
 | `color.primary` | `--login-primary` | All layouts | `hsl(var(--primary))` |
 | `color.background` | `--login-bg` | Wrapper background | `hsl(var(--background))` |
 | `color.surface` | `--login-surface` | Card/form backgrounds | `hsl(var(--card))` |
-| `overlay.opacity` | `--login-overlay-opacity` | 5 overlay layouts | `0.5` |
-| `overlay.color` | `--login-overlay-color` | 5 overlay layouts | `#000000` |
-| `overlay.blur` | `--login-overlay-blur` | 5 overlay layouts | `0px` |
+| `overlay.opacity` | `--login-overlay-opacity` | 7 overlay layouts | `0.5` |
+| `overlay.color` | `--login-overlay-color` | 7 overlay layouts | `#000000` |
+| `overlay.blur` | `--login-overlay-blur` | 7 overlay layouts | `0px` |
 | `spacing.formWidth` | `--login-form-width` | Card max-width | `420px` |
 | `spacing.cardPadding` | `--login-card-padding` | Card padding | `32px` |
 | `radius.card` | `--login-radius-card` | Card border-radius | `16px` |
@@ -1185,18 +1195,18 @@ flowchart LR
 
 ## 39. Implementation Status Tracker
 
-> Last updated: 2026-03-25
+> Last updated: 2026-03-26
 
-### v1.0 Login Customization
+### v1.0 Login Customization ✅ COMPLETE
 
 | Feature | Architecture (§) | Backend | Frontend | Status |
 |---|---|---|---|---|
 | Token pipeline (24 tokens) | §10 | ✅ | ✅ | **Done** |
-| 22 login layouts | §25, §38 | N/A | ✅ | **Done** |
-| Slot-based composition | §11 | ✅ | ✅ | **Done** |
+| 22 login layouts (T1-T4) | §25, §38 | N/A | ✅ | **Done** |
+| Slot-based composition (login) | §11 | ✅ | ✅ | **Done** |
 | Content blocks (6 types) | §12 | ✅ | ✅ | **Done** |
 | Draft / publish / rollback | §23 | ✅ | ✅ | **Done** |
-| Customizer Studio (live preview) | §22 | N/A | ✅ | **Done** |
+| Customizer Studio (8-tab, live preview) | §22 | N/A | ✅ | **Done** |
 | Audit logging | §24 | ✅ | ✅ | **Done** |
 | Safe mode | §29 | ✅ | ✅ | **Done** |
 | Light/dark theme (split mode) | §37 | N/A | ✅ | **Done** |
@@ -1212,4 +1222,22 @@ flowchart LR
 | **Accessibility suite (32 settings)** | §27 | N/A | ✅ | **Done** |
 | **WCAG audit + auto-fix** | §27 | N/A | ✅ | **Done** |
 | **6 one-click a11y profiles** | §27 | N/A | ✅ | **Done** |
-| Theme marketplace | §26 | ❌ | ❌ | **v1.1** |
+
+### v1.1 Advanced Customization — NOT STARTED
+
+| Feature | Architecture (§) | Backend | Frontend | Status |
+|---|---|---|---|---|
+| Theme marketplace | §26 | ❌ | ❌ | **Planned** |
+| Multi-page branding | §34 | ❌ | ❌ | **Planned** |
+| Scoped CSS (Enterprise, T4) | §19 | ❌ | ❌ | **Planned** |
+| Block SDK (`@nexora/block-sdk`) | §31 | N/A | ❌ | **Planned** |
+| Theme SDK (`@nexora/theme-sdk`) | §31 | N/A | ❌ | **Planned** |
+
+### v2.0 Extension Ecosystem — NOT STARTED
+
+| Feature | Architecture (§) | Backend | Frontend | Status |
+|---|---|---|---|---|
+| Widget registry + runtime | §13, §14 | ❌ | ❌ | **Planned** |
+| Dashboard slot engine | §11 | ❌ | ❌ | **Planned** |
+| Internal SDK (`@nexora/widget-sdk`, `@nexora/layout-sdk`) | §31 | N/A | ❌ | **Planned** |
+| Analytics | §34 | ❌ | ❌ | **Planned** |
