@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # NEXORA CLI Tool Usage Rules
 
 > Always use the `nexora` CLI for scaffolding, migrations, builds, and development.

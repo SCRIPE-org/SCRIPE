@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # NEXORA Frontend Architecture Rules
 
 > These rules define how to create, modify, and extend frontend modules and features.

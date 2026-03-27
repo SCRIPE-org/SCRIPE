@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # NEXORA Backend Architecture Rules
 
 > These rules define how to create, modify, and extend backend modules and features.
