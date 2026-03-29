@@ -752,10 +752,10 @@ On publish: snapshot current → audit log → apply draft → increment version
 
 | Edition | Login Layouts | Dashboard Layouts |
 |---|---|---|
-| Free | 6 (Centered, Split-right, Split-left, Minimal, Floating, Stacked) | 5 |
-| Starter | 12 | 12 |
-| Professional | 18 | 30 |
-| Enterprise | 22 (all) + custom slot config | 50+ + custom slot config |
+| Free | 3 (Centered, Split, Minimal) | 5 |
+| Starter | 5 (all login) | 12 |
+| Professional | 5 | 30 |
+| Enterprise | 5 | 50+ + custom slot config |
 
 ---
 
@@ -963,38 +963,63 @@ All accessibility features are implemented via dynamic CSS injection in `useLogi
 
 ---
 
-## 34. Phased Roadmap
+## 34. Unified Roadmap (All Versions Merged)
+
+> [!IMPORTANT]
+> **All versions (v1.0 fixes, v1.1, v2.0, v2.5) are merged into one unified execution plan.**
+> No more phased versioning — everything is built as one continuous effort across 12 milestones.
 
 ```mermaid
 gantt
-    title Implementation Phases
+    title NEXORA Customization — Unified Execution
     dateFormat X
     axisFormat %s
 
-    section v1.0 Safe Structured
-        Phase 1 ImageUploadField          :done, p1, 0, 1
-        Phase 2 Backend Schema + API      :p2, 1, 6
-        Phase 3 Frontend Merge            :p3, 6, 10
-        Phase 4 Login Rendering           :p4, 6, 9
-        Phase 5 Customizer Studio         :p5, 10, 16
+    section Fix & Foundation
+        M1 Fix Bugs                    :done, m1, 0, 1
+        M2 Rich Theme Format           :m2, 1, 3
+        M3 Rewrite 36 Themes           :m3, 3, 6
+        M4 Frontend Token Support      :m4, 6, 7
 
-    section v1.1 Advanced
-        Phase 6 Theme Marketplace         :p6, 16, 20
-        Phase 7 Multi-page + Scoped CSS   :p7, 16, 19
+    section Theme Marketplace
+        M5 Theme Management Page       :m5, 7, 11
+        M6 Full-Page Gallery           :m6, 11, 14
+        M7 Theme Detail Modal          :m7, 14, 16
 
-    section v2.0 Extension Ecosystem
-        Phase 8 Widget Registry + Runtime :p8, 20, 28
-        Phase 9 Dashboard Slot Engine     :p9, 22, 28
-        Phase 10 Internal SDK             :p10, 24, 30
-        Phase 11 Analytics                :p11, 28, 32
+    section Multi-Surface
+        M8 Multi-Page Branding         :m8, 16, 19
+        M9 Dashboard Theming           :m9, 19, 23
+
+    section Builder & Bundles
+        M10 Login Page Builder         :m10, 23, 29
+        M11 Dashboard Builder          :m11, 29, 32
+        M12 Bundle Marketplace         :m12, 32, 34
 ```
 
-| Version | Boundary | Features |
+| Milestone | Scope | Key Deliverables |
 |---|---|---|
-| **v1.0** | Safe structured customization | Branding, tokens, presets, **22 login layouts**, login slots (platform-defined), content blocks, merge engine, draft/publish, audit, rollback, safe mode, **light/dark split theme**, **accessibility suite (32 settings, 6 profiles, WCAG audit)**, system-wide global defaults, per-panel backgrounds |
-| **v1.1** | Advanced reviewed customization | Theme marketplace, multi-page branding, scoped CSS (Enterprise, feature-flagged, T4). Block SDK |
-| **v2.0** | Extension ecosystem | **Generalized slot engine (dashboard-wide)**, widget registry (internal-only), widget runtime with error boundaries, dashboard composition, internal SDK |
-| **v2.1+** | Partner extensibility (future) | Partner-reviewed widgets, iframe sandboxing, per-widget CSP, resource quotas |
+| **M1** | Fix existing bugs | Preview pipeline, format mismatch, system admin apply error |
+| **M2** | Rich theme data format | 50+ token `ThemeDesign` record, `BuildFullThemeJson`, 12 CSS effect library |
+| **M3** | Rewrite 36 themes | 5-tier pricing (Free/Starter/Pro/Enterprise/Premium), 8 font pairings, 4 spacing profiles, each theme dramatically unique |
+| **M4** | Frontend token support | `previewTheme()` handles all 50+ fields, apply flow updated |
+| **M5** | Theme Management Page | `/theme-management` CRUD, 8-tab visual builder with live preview, clone/import/export/deprecate, analytics |
+| **M6** | Full-Page Gallery | `/theme-gallery` with hero, category tabs, search/filters, comparison mode, theme grid with mini-previews |
+| **M7** | Theme Detail Modal | Full-size live preview, screenshots carousel, feature matrix, compatibility badges, fork/try/apply actions |
+| **M8** | Multi-Page Branding | 6 auth pages (login/forgot/reset/register/verify/MFA), shared tokens + per-page layout/content, studio page tabs |
+| **M9** | Dashboard Theming | `DashboardThemeJson` populated, dashboard studio, sidebar/header/content customization, SWR+ETag caching |
+| **M10** | Login Drag-and-Drop Builder | Component canvas, 12-col grid, component palette (14 types), snap/resize/z-order, `canvasMode: "builder"` |
+| **M11** | Dashboard Drag-and-Drop Builder | Dashboard slot engine (20+ zones), 8 internal widgets, widget manifest system, drag-and-drop dashboard composition |
+| **M12** | Bundle Marketplace | Login+Dashboard+AuthPages bundles, bundle gallery, bundle apply, 4 bundle types |
+
+### Previously Planned Versions (Now Superseded)
+
+| Old Version | Old Scope | Now Covered By |
+|---|---|---|
+| v1.0 | Safe structured customization | ✅ Done + M1-M4 fixes |
+| v1.1 | Theme marketplace + multi-page | M2-M8 |
+| v2.0 | Extension ecosystem | M9-M11 |
+| v2.5 | Drag-and-drop builder | M10-M11 |
+| v2.1+ | Partner extensibility | Future (not in this plan) |
 
 ---
 
@@ -1004,7 +1029,7 @@ gantt
 |---|---|---|---|---|
 | Branding | ✅ | ✅ | ✅ | ✅ |
 | Design token system | ❌ | ❌ | CSS vars | **Full 4-stage pipeline** |
-| Login layouts | ❌ | N/A | ❌ | **22 layouts** |
+| Login layouts | ❌ | N/A | ❌ | **14 layouts** |
 | Dashboard customization | ❌ | N/A | ❌ | **50+ layouts** |
 | Slot-based composition | ❌ | ✅ (sections) | ❌ | **✅ v1 login / v2 all** |
 | Content blocks | Partials | Sections | ❌ | **6 block types** |
@@ -1137,43 +1162,33 @@ flowchart LR
 ## 38. Expanded Layout Catalog
 
 > [!NOTE]
-> **Updated from "5 layouts" to "22 layouts"** across implementation sessions.
+> **Updated from "5 layouts" to "14 layouts"** implemented in this session.
 
-### Full Layout Matrix (22 Layouts)
+### Full Layout Matrix
 
-| # | Layout Slug | Tier | Type | Has Overlay | Has `splitWrapperStyle` |
-|---|---|---|---|---|---|
-| 1 | `split-right` | T1 | Split | ❌ | ✅ |
-| 2 | `split-left` | T1 | Split | ❌ | ✅ |
-| 3 | `magazine` | T1 | Split | ❌ | ✅ |
-| 4 | `compact-sidebar` | T1 | Split | ❌ | ✅ |
-| 5 | `vertical-split` | T1 | Split | ❌ | ✅ |
-| 6 | `diagonal-split` | T1 | Split | ❌ | ✅ |
-| 7 | `centered` | T2 | Full-page | ❌ | ❌ |
-| 8 | `branded-full` | T2 | Full-page | ✅ | ❌ |
-| 9 | `overlay` | T2 | Full-page | ✅ | ❌ |
-| 10 | `simple` | T2 | Full-page | ❌ | ❌ |
-| 11 | `floating-card` | T2 | Full-page | ❌ | ❌ |
-| 12 | `immersive` | T2 | Full-page | ✅ | ❌ |
-| 13 | `glass-morphism` | T2 | Full-page | ✅ | ❌ |
-| 14 | `corner-card` | T2 | Full-page | ✅ | ❌ |
-| 15 | `carousel` | T3 | Centered | ❌ | ❌ |
-| 16 | `stacked` | T3 | Centered | ❌ | ❌ |
-| 17 | `gradient-wave` | T3 | Centered | ❌ | ❌ |
-| 18 | `spotlight` | T3 | Centered | ✅ | ❌ |
-| 19 | `dual-panel` | T4 | Special | ❌ | ✅ |
-| 20 | `fullscreen-form` | T4 | Special | ✅ | ❌ |
-| 21 | `mosaic` | T4 | Special | ✅ | ❌ |
-| 22 | `asymmetric` | T4 | Special | ❌ | ✅ |
+| # | Layout Slug | Type | Has Overlay | Has `splitWrapperStyle` |
+|---|---|---|---|---|
+| 1 | `split-right` | Split | ❌ | ✅ |
+| 2 | `split-left` | Split | ❌ | ✅ |
+| 3 | `centered` | Full-page | ❌ | ❌ |
+| 4 | `branded-full` | Full-page | ✅ | ❌ |
+| 5 | `overlay` | Full-page | ✅ | ❌ |
+| 6 | `simple` | Full-page | ❌ | ❌ |
+| 7 | `magazine` | Split | ❌ | ✅ |
+| 8 | `compact-sidebar` | Split | ❌ | ✅ |
+| 9 | `floating-card` | Full-page | ❌ | ❌ |
+| 10 | `immersive` | Full-page | ✅ | ❌ |
+| 11 | `glass-morphism` | Full-page | ✅ | ❌ |
+| 12 | `corner-card` | Full-page | ✅ | ❌ |
+| 13 | `vertical-split` | Split | ❌ | ✅ |
+| 14 | `diagonal-split` | Split | ❌ | ✅ |
 
 ### Background Handling Per Layout Type
 
 | Layout Type | Background Image | Overlay | `splitWrapperStyle` |
 |---|---|---|---|
-| **T1 Split** (split-right, split-left, magazine, etc.) | On branding panel only (via `LoginBranding`) | ❌ | ✅ (blocks image on wrapper) |
-| **T2 Full-page** (centered, branded-full, overlay, etc.) | On wrapper div via `wrapperStyle` | ✅ where applicable | ❌ |
-| **T3 Centered** (carousel, stacked, gradient-wave, spotlight) | On wrapper div, card floats above | ✅ spotlight only | ❌ |
-| **T4 Special** (dual-panel, fullscreen-form, mosaic, asymmetric) | Per-layout strategy | ✅ where applicable | ✅ dual-panel, asymmetric |
+| **Full-page** (centered, branded-full, overlay, etc.) | On wrapper div via `wrapperStyle` | ✅ where applicable | ❌ |
+| **Split** (split-right, split-left, magazine, etc.) | On branding panel only (via `LoginBranding`) | ❌ | ✅ (blocks image on wrapper) |
 
 ### Token → CSS Variable → Layout Pipeline
 
@@ -1182,9 +1197,9 @@ flowchart LR
 | `color.primary` | `--login-primary` | All layouts | `hsl(var(--primary))` |
 | `color.background` | `--login-bg` | Wrapper background | `hsl(var(--background))` |
 | `color.surface` | `--login-surface` | Card/form backgrounds | `hsl(var(--card))` |
-| `overlay.opacity` | `--login-overlay-opacity` | 7 overlay layouts | `0.5` |
-| `overlay.color` | `--login-overlay-color` | 7 overlay layouts | `#000000` |
-| `overlay.blur` | `--login-overlay-blur` | 7 overlay layouts | `0px` |
+| `overlay.opacity` | `--login-overlay-opacity` | 5 overlay layouts | `0.5` |
+| `overlay.color` | `--login-overlay-color` | 5 overlay layouts | `#000000` |
+| `overlay.blur` | `--login-overlay-blur` | 5 overlay layouts | `0px` |
 | `spacing.formWidth` | `--login-form-width` | Card max-width | `420px` |
 | `spacing.cardPadding` | `--login-card-padding` | Card padding | `32px` |
 | `radius.card` | `--login-radius-card` | Card border-radius | `16px` |
@@ -1195,18 +1210,18 @@ flowchart LR
 
 ## 39. Implementation Status Tracker
 
-> Last updated: 2026-03-26
+> Last updated: 2026-03-25
 
-### v1.0 Login Customization ✅ COMPLETE
+### v1.0 Login Customization
 
 | Feature | Architecture (§) | Backend | Frontend | Status |
 |---|---|---|---|---|
 | Token pipeline (24 tokens) | §10 | ✅ | ✅ | **Done** |
-| 22 login layouts (T1-T4) | §25, §38 | N/A | ✅ | **Done** |
-| Slot-based composition (login) | §11 | ✅ | ✅ | **Done** |
+| 22 login layouts | §25, §38 | N/A | ✅ | **Done** |
+| Slot-based composition | §11 | ✅ | ✅ | **Done** |
 | Content blocks (6 types) | §12 | ✅ | ✅ | **Done** |
 | Draft / publish / rollback | §23 | ✅ | ✅ | **Done** |
-| Customizer Studio (8-tab, live preview) | §22 | N/A | ✅ | **Done** |
+| Customizer Studio (live preview) | §22 | N/A | ✅ | **Done** |
 | Audit logging | §24 | ✅ | ✅ | **Done** |
 | Safe mode | §29 | ✅ | ✅ | **Done** |
 | Light/dark theme (split mode) | §37 | N/A | ✅ | **Done** |
@@ -1222,22 +1237,4 @@ flowchart LR
 | **Accessibility suite (32 settings)** | §27 | N/A | ✅ | **Done** |
 | **WCAG audit + auto-fix** | §27 | N/A | ✅ | **Done** |
 | **6 one-click a11y profiles** | §27 | N/A | ✅ | **Done** |
-
-### v1.1 Advanced Customization — NOT STARTED
-
-| Feature | Architecture (§) | Backend | Frontend | Status |
-|---|---|---|---|---|
-| Theme marketplace | §26 | ❌ | ❌ | **Planned** |
-| Multi-page branding | §34 | ❌ | ❌ | **Planned** |
-| Scoped CSS (Enterprise, T4) | §19 | ❌ | ❌ | **Planned** |
-| Block SDK (`@nexora/block-sdk`) | §31 | N/A | ❌ | **Planned** |
-| Theme SDK (`@nexora/theme-sdk`) | §31 | N/A | ❌ | **Planned** |
-
-### v2.0 Extension Ecosystem — NOT STARTED
-
-| Feature | Architecture (§) | Backend | Frontend | Status |
-|---|---|---|---|---|
-| Widget registry + runtime | §13, §14 | ❌ | ❌ | **Planned** |
-| Dashboard slot engine | §11 | ❌ | ❌ | **Planned** |
-| Internal SDK (`@nexora/widget-sdk`, `@nexora/layout-sdk`) | §31 | N/A | ❌ | **Planned** |
-| Analytics | §34 | ❌ | ❌ | **Planned** |
+| Theme marketplace | §26 | ❌ | ❌ | **v1.1** |
