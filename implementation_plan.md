@@ -52,28 +52,28 @@ gantt
 
     section Fix & Foundation
         M1 Fix Bugs                    :done, m1, 0, 1
-        M2 Rich Theme Format           :m2, 1, 3
-        M3 Rewrite 36 Themes           :m3, 3, 6
-        M4 Frontend Token Support      :m4, 6, 7
+        M2 Rich Theme Format           :done, m2, 1, 3
+        M3 Rewrite 36 Themes           :done, m3, 3, 6
+        M4 Frontend Token Support      :done, m4, 6, 7
 
     section Theme Marketplace
-        M5 Theme Management Page       :m5, 7, 11
-        M6 Full-Page Gallery           :m6, 11, 14
-        M7 Theme Detail Modal          :m7, 14, 16
+        M5 Theme Management Page       :done, m5, 7, 11
+        M6 Full-Page Gallery           :done, m6, 11, 14
+        M7 Theme Detail Modal          :done, m7, 14, 16
 
     section Multi-Surface
-        M8 Multi-Page Branding         :m8, 16, 19
-        M9 Dashboard Theming           :m9, 19, 23
+        M8 Multi-Page Branding         :done, m8, 16, 19
+        M9 Dashboard Theming           :done, m9, 19, 23
 
     section Builder & Bundles
-        M10 Login Page Builder         :m10, 23, 29
+        M10 Login Page Builder         :active, m10, 23, 29
         M11 Dashboard Builder          :m11, 29, 32
         M12 Bundle Marketplace         :m12, 32, 34
 ```
 
 ---
 
-## ⚡ Milestone 1: Fix Existing Bugs (30 min)
+## ✅ Milestone 1: Fix Existing Bugs — DONE
 
 ### 1.1 Preview Pipeline
 - [x] `ThemeMarketplacePanel.tsx` — `useEffect` forwards `themeDataJson` to studio
@@ -88,7 +88,7 @@ gantt
 
 ---
 
-## ⚡ Milestone 2: Rich Theme Data Format (1-2 hours)
+## ✅ Milestone 2: Rich Theme Data Format — DONE
 
 ### 2.1 `ThemeDesign` Record
 
@@ -153,7 +153,7 @@ Pre-built CSS snippets stored per theme:
 
 ---
 
-## ⚡ Milestone 3: Rewrite All 36 Themes (2-3 hours)
+## ✅ Milestone 3: Rewrite All 36 Themes — DONE
 
 ### Tier Structure
 
@@ -191,7 +191,7 @@ Every theme MUST differ across ALL 7 dimensions:
 
 ---
 
-## ⚡ Milestone 4: Frontend Full Token Support (30 min)
+## ✅ Milestone 4: Frontend Full Token Support — DONE
 
 Update `previewTheme()` and apply flow to handle ALL 50+ values:
 - 18 colors (9 light + 9 dark)
@@ -204,7 +204,7 @@ Update `previewTheme()` and apply flow to handle ALL 50+ values:
 
 ---
 
-## ⚡ Milestone 5: Theme Management Admin Page (3-4 hours)
+## ✅ Milestone 5: Theme Management Admin Page — DONE
 
 ### Route: `/theme-management` — Superadmin only
 
@@ -231,7 +231,7 @@ Save Draft, Publish, Duplicate, Deprecate, Export JSON, Import JSON, Full Previe
 
 ---
 
-## ⚡ Milestone 6: Full-Page Theme Gallery (2-3 hours)
+## ✅ Milestone 6: Full-Page Theme Gallery — DONE
 
 ### Route: `/theme-gallery`
 
@@ -244,7 +244,7 @@ Save Draft, Publish, Duplicate, Deprecate, Export JSON, Import JSON, Full Previe
 
 ---
 
-## ⚡ Milestone 7: Theme Detail Modal (1-2 hours)
+## ✅ Milestone 7: Theme Detail Modal — DONE
 
 Rich modal with:
 - **Live full-size preview** (iframe) with desktop/tablet/mobile + light/dark toggles
@@ -258,7 +258,7 @@ Rich modal with:
 
 ---
 
-## ⚡ Milestone 8: Multi-Page Branding (2-3 hours)
+## ✅ Milestone 8: Multi-Page Branding — COMPLETE
 
 > Extend the studio to customize ALL auth pages, not just login.
 
@@ -308,7 +308,7 @@ Themes now include per-page configurations — a theme sets layouts for ALL auth
 
 ---
 
-## ⚡ Milestone 9: Dashboard Theming (3-4 hours)
+## ✅ Milestone 9: Dashboard Theming — DONE
 
 > Move dashboard layout from localStorage to server-managed, integrated with the theme system.
 
@@ -652,21 +652,21 @@ Same gallery UI but with a "Bundles" tab showing combined themes with split prev
 
 ## 📊 Effort Summary
 
-| Milestone | What | Effort |
-|---|---|---|
-| **M1** | Fix bugs | 30 min |
-| **M2** | Rich theme format | 1-2 hrs |
-| **M3** | Rewrite 36 themes | 2-3 hrs |
-| **M4** | Frontend token support | 30 min |
-| **M5** | Theme management page | 3-4 hrs |
-| **M6** | Full-page gallery | 2-3 hrs |
-| **M7** | Theme detail modal | 1-2 hrs |
-| **M8** | Multi-page branding | 2-3 hrs |
-| **M9** | Dashboard theming | 3-4 hrs |
-| **M10** | Login drag-and-drop builder | 4-6 hrs |
-| **M11** | Dashboard drag-and-drop builder | 2-3 hrs |
-| **M12** | Bundle marketplace | 1-2 hrs |
-| | **TOTAL** | **~25-35 hrs** |
+| Milestone | What | Effort | Status |
+|---|---|---|---|
+| **M1** | Fix bugs | 30 min | ✅ DONE |
+| **M2** | Rich theme format | 1-2 hrs | ✅ DONE |
+| **M3** | Rewrite 36 themes | 2-3 hrs | ✅ DONE |
+| **M4** | Frontend token support | 30 min | ✅ DONE |
+| **M5** | Theme management page | 3-4 hrs | ✅ DONE |
+| **M6** | Full-page gallery | 2-3 hrs | ✅ DONE |
+| **M7** | Theme detail modal | 1-2 hrs | ✅ DONE |
+| **M8** | Multi-page branding | 2-3 hrs | ✅ DONE |
+| **M9** | Dashboard theming | 3-4 hrs | ✅ DONE |
+| **M10** | Login drag-and-drop builder | 4-6 hrs | ⬜ NEXT |
+| **M11** | Dashboard drag-and-drop builder | 2-3 hrs | ⬜ Planned |
+| **M12** | Bundle marketplace | 1-2 hrs | ⬜ Planned |
+| | **TOTAL** | **~25-35 hrs** | **75% complete** |
 
 ---
 
@@ -694,3 +694,146 @@ Same gallery UI but with a "Bundles" tab showing combined themes with split prev
 | Safe mode | ❌ | ❌ | ❌ | ❌ | ❌ | **✅** |
 
 > **NEXORA becomes the ONLY SaaS platform with a complete, Shopify-grade theme + builder system for both authentication pages AND dashboard.**
+
+---
+
+## M9: Dashboard Theming — Implementation Plan
+
+> **Goal**: Allow tenant admins to customize the dashboard appearance — KPI card accent colors, chart color palette, greeting text, section visibility, layout density, and card border/radius styles — all persisted to `DashboardThemeJson` and consuming CSS variables for instant preview.
+
+### Current State
+
+| Layer | Status |
+|-------|--------|
+| **Backend** `DashboardThemeJson` column | ✅ Exists on `TenantSettings` + `SystemSettings` |
+| **Backend** GET/PUT handlers | ✅ `GetSystemSettingsQuery` + `UpdateSystemSettingsCommand` + `saveTenantDisplayPrefs` on customization service |
+| **Frontend** Entity/Model/Mapper | ✅ Fully plumbed (`BrandingConfig.dashboardThemeJson`, `SystemSettingsModel.dashboardThemeJson`) |
+| **Frontend** Service write | ✅ `CustomizationService.saveTenantDisplayPrefs()` |
+| **Frontend** Settings Provider merge | ✅ Layer 3 merge from `PREF_DASHBOARD_SETTINGS` localStorage key |
+| **Frontend** TenantBrandingProvider sync | ✅ Auto-syncs `dashboardThemeJson → localStorage` on login |
+| **DashboardView** CSS token consumption | ❌ **No theming** — hardcoded Tailwind classes only |
+| **Dashboard Studio UI** | ❌ **Missing** — no admin UI to configure dashboard appearance |
+| **Rich schema** | ❌ **Minimal** — only `{theme, sidebarCollapsed, language}`, no visual tokens |
+
+### What We'll Build
+
+#### 9.1 — Extend `DashboardThemeJson` Schema (Domain)
+
+Rich configuration schema stored as JSON:
+
+```typescript
+interface DashboardThemeConfig {
+  // Existing (keep)
+  theme?: string;
+  sidebarCollapsed?: boolean;
+  language?: string;
+  
+  // NEW: Visual Tokens
+  greeting?: {
+    enabled: boolean;
+    text?: string;           // "Good {time}, {name}" format
+    subtitle?: string;       // Custom subtitle below greeting
+  };
+  kpiCards?: {
+    borderRadius?: string;   // "rounded-lg" | "rounded-xl" | "rounded-2xl" | "rounded-none"
+    showBorder?: boolean;
+    shadowLevel?: "none" | "sm" | "md" | "lg";
+    accentColors?: Record<string, string>; // per-KPI accent override
+  };
+  charts?: {
+    colorPalette?: string[]; // 6-8 hex colors for chart series
+    style?: "gradient" | "solid" | "outline";
+    showGrid?: boolean;
+  };
+  sections?: {
+    loginActivity?: boolean;
+    eventDistribution?: boolean;
+    recentChanges?: boolean;
+    securityEvents?: boolean;
+    blockedIPs?: boolean;
+  };
+  layout?: {
+    density?: "compact" | "default" | "comfortable";
+    columnsPerRow?: 3 | 4 | 5;  // KPI cards per row
+  };
+}
+```
+
+#### 9.2 — `useDashboardTheme` Hook (Presentation)
+
+New hook that:
+- Reads `DashboardThemeJson` from branding context (already available globally)
+- Parses it into typed `DashboardThemeConfig`
+- Provides CSS variable builder for injection into the dashboard wrapper
+- Falls back to sensible defaults if no config exists
+
+#### 9.3 — Update `DashboardView` to Consume Theme Tokens
+
+- Wrap in a themed `<div>` with CSS variables from `useDashboardTheme`
+- Add greeting section at top (if enabled)
+- Make section visibility configurable via `sections.*` toggles
+- Apply `layout.density` and `layout.columnsPerRow` to the grid
+- Apply `kpiCards.*` properties to the card container
+
+#### 9.4 — Dashboard Studio Panel (New Component)
+
+A slide-over panel or settings modal accessible from a ⚙️ button on the dashboard page header. Contains:
+
+| Section | Controls |
+|---------|----------|
+| **Greeting** | Enable toggle, custom text, subtitle |
+| **KPI Cards** | Border radius slider, border toggle, shadow level, per-card accent picker |
+| **Charts** | Color palette picker (preset palettes + custom), style toggle, grid toggle |
+| **Sections** | Visibility toggles for each dashboard section |
+| **Layout** | Density radio (compact/default/comfortable), columns-per-row selector |
+
+All changes preview **instantly** via local state before saving to the backend.
+
+#### 9.5 — Prebuilt Dashboard Palettes
+
+5 built-in palette presets:
+- **Default** — current shadcn colors
+- **Ocean** — blue/teal/cyan gradient
+- **Sunset** — warm orange/amber/red
+- **Forest** — green/emerald/lime
+- **Monochrome** — grayscale professional
+
+#### 9.6 — i18n (EN + AR)
+
+All dashboard studio labels, palette names, section names bilingual.
+
+### Files to Create/Modify
+
+#### [NEW] `src/modules/system/dashboard/src/presentation/hooks/useDashboardTheme.ts`
+Hook to parse DashboardThemeJson and provide CSS variables + typed config.
+
+#### [NEW] `src/modules/system/dashboard/src/presentation/components/DashboardStudioPanel.tsx`
+Settings studio panel — greeting, KPI cards, charts, sections, layout.
+
+#### [NEW] `src/modules/system/dashboard/src/domain/entities/DashboardThemeConfig.ts`
+TypeScript interface + defaults for the dashboard theme schema.
+
+#### [MODIFY] `src/modules/system/dashboard/src/presentation/views/DashboardView.tsx`
+- Add greeting section
+- Apply theme tokens from `useDashboardTheme`
+- Section visibility from config
+- Studio panel trigger button
+
+#### [MODIFY] `src/modules/system/dashboard/src/presentation/components/KPICardsSection.tsx`
+- Accept theme config props for radius, border, shadow, accent colors
+
+#### [MODIFY] `src/modules/system/dashboard/src/presentation/components/LoginActivityChart.tsx`
+#### [MODIFY] `src/modules/system/dashboard/src/presentation/components/EventDistributionChart.tsx`
+- Accept chart palette from theme config
+
+#### [MODIFY] `src/core/locales/en.ts` + `ar.ts`
+- Add `dashboard.studio.*` keys (~40 keys)
+
+### Verification Plan
+
+1. `npx next build` → 0 errors
+2. Visual: Dashboard renders with default theme (no regression)
+3. Studio: Open panel → change settings → see instant preview
+4. Save: Changes persist and survive page reload
+5. Palettes: Switching presets applies correct colors
+
