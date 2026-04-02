@@ -58,6 +58,9 @@
 - [SSO & OAuth](05-features/14-sso-oauth.md)
 - [Login Customizer Studio](05-features/15-login-customizer-studio.md)
 - [System-Wide Global Defaults](05-features/16-system-wide-global-defaults.md)
+- [Theme Marketplace](05-features/17-theme-marketplace.md)
+- [Multi-Page Authentication Branding](05-features/18-multi-page-branding.md)
+- [Login Page Builder](05-features/19-login-page-builder.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)

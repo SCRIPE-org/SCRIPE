@@ -15,7 +15,7 @@ This documentation set is the **Internal Engineering Bible** for NEXORA. It cove
 | [02 - Domain](./02-domain/) | Entity hierarchy, primitives, Identity entities, specifications | 6 |
 | [03 - Database](./03-database/) | `BaseDbContext` deep dive, multi-provider, seeding, query filters | 7 |
 | [04 - Security](./04-security/) | Authentication, authorization, CSRF, replay protection, rate limiting | 8 |
-| [05 - Features](./05-features/) | Every backend feature: tenancy, audit, notifications, email, webhooks | 12 |
+| [05 - Features](./05-features/) | Tenancy, audit, notifications, customizer studio, theme marketplace, page builder | 19 |
 | [06 - Infrastructure](./06-infrastructure/) | Outbox, distributed locking, event bus, caching, blob storage, sagas | 10 |
 | [07 - Mediator](./07-mediator/) | NEXORA pipeline, behaviors, domain event dispatch | 3 |
 | [08 - API](./08-api/) | All 18 controllers, versioning, health checks, serialization | 6 |

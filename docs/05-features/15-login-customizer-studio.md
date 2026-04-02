@@ -281,3 +281,14 @@ All 32 accessibility settings are rendered via 23 CSS injection rules in `useLog
 | `useLoginBrandingTokens.ts` | CSS injection engine (23 a11y rules + branding tokens) |
 | `LoginPreviewShell.tsx` | Sandboxed preview with reading guide, mask, badge |
 | `StudioDraft.ts` | Domain entity with 130+ fields (32 a11y) |
+
+---
+
+## Related Documentation
+
+| Document | Topic |
+|---|---|
+| [Theme Marketplace](17-theme-marketplace.md) | 40-theme marketplace with 5 pricing tiers, per-page branding packages |
+| [Multi-Page Branding](18-multi-page-branding.md) | Per-page isolation for Login, Forgot Password, Reset Password |
+| [Login Page Builder](19-login-page-builder.md) | Drag-and-drop canvas with 3 modes and 14 component types |
+| [System-Wide Global Defaults](16-system-wide-global-defaults.md) | Platform-level default branding for new tenants |

@@ -1210,9 +1210,9 @@ flowchart LR
 
 ## 39. Implementation Status Tracker
 
-> Last updated: 2026-03-25
+> Last updated: 2026-03-29
 
-### v1.0 Login Customization
+### v1.0 Login Customization (COMPLETE)
 
 | Feature | Architecture (§) | Backend | Frontend | Status |
 |---|---|---|---|---|
@@ -1237,4 +1237,21 @@ flowchart LR
 | **Accessibility suite (32 settings)** | §27 | N/A | ✅ | **Done** |
 | **WCAG audit + auto-fix** | §27 | N/A | ✅ | **Done** |
 | **6 one-click a11y profiles** | §27 | N/A | ✅ | **Done** |
-| Theme marketplace | §26 | ❌ | ❌ | **v1.1** |
+
+### Unified Milestones (M1–M12)
+
+| Milestone | Description | Backend | Frontend | Status |
+|---|---|---|---|---|
+| **M1** Fix Bugs | Preview pipeline, format mismatch, sysadmin apply | ✅ | ✅ | **Done** |
+| **M2** Rich Theme Format | 50+ token ThemeDesign record, BuildFullThemeJson | ✅ | N/A | **Done** |
+| **M3** Rewrite 40 Themes | 5-tier, 30+ fonts, per-page branding, 40 unique themes | ✅ | N/A | **Done** |
+| **M4** Frontend Tokens | previewTheme() handles all 50+ fields + per-page import | N/A | ✅ | **Done** |
+| **M5** Theme Management Page | /settings/themes CRUD, ThemeManagementView (12KB) | ✅ API | ✅ | **Done** |
+| **M6** Full-Page Gallery | /settings/themes/gallery hero, filters, grid/list (26KB) | ✅ API | ✅ | **Done** |
+| **M7** Theme Detail Modal | ThemeDetailModal (28KB), preview, feature matrix, apply | ✅ API | ✅ | **Done** |
+| **M8** Multi-Page Branding | 3 auth pages (login/forgot/reset), per-page overrides, page tabs | ✅ | ✅ | **Done** |
+| **M9** Dashboard Theming | DashboardPanel (10.5KB), 8 layouts, 12 colors, theme mode | N/A | ✅ | **Done** |
+| **M10** Login Page Builder | Drag-and-drop canvas, 12-col grid, component palette (14 types) | N/A | ✅ | **Done** |
+| **M11** Dashboard Builder | Widget manifest, slots, builder canvas, widget library | ❌ | ❌ | **Not Implemented** |
+| **M12** Bundle Marketplace | BundleGalleryTab, BundleCard, BundleDetailModal, SaveBundle | N/A | ✅ | **Done** |
+
