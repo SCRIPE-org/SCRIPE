@@ -133,7 +133,7 @@ Backend commands/DTOs already exist:
 | `GetMyAdminSettings` query handler | `CustomizationCommandHandlers.cs:515` | ✅ Exists, reads `admin.AdminSettingsJson` |
 | `ICustomizationRepository` | Domain interfaces | ✅ Documents `Admin.AdminSettingsJson` management |
 
-There are **NO new columns or migrations needed**. Everything is already migrated — we just need to **wire the frontend to the existing backend**.
+[FIXED: Issue 1] There are **no new columns or migrations needed for `Admin.AdminSettingsJson` or `TenantSettings`** — those are already migrated. However, Phase 5 introduces a **new `DashboardPreset` entity** which **requires a new migration**: `AddDashboardPresets` in the Identity module. See Section 14 for migration commands.
 
 ### 1.5 Frontend Storage & Auth Gaps
 
@@ -385,6 +385,79 @@ These endpoints are **already implemented** in `CustomizationCommandHandlers.cs`
 
 ---
 
+## 4b. Phase 3a — Component Library Extraction [FIXED: Issue 5]
+
+> [!WARNING]
+> **This phase MUST be completed as a separate PR BEFORE the Dashboard Builder Tab PR.** The DashboardBuilderTab depends on Phase 3a being merged first. Combining them creates a massive, unreviewable diff.
+
+The existing Settings View has ~230KB of visual picker components **embedded directly inside** the 8 tab files. The Dashboard Builder Tab needs to reuse these exact same pickers. Rather than duplicating 230KB, we extract them into a shared component library first.
+
+### What to extract
+
+Move all visual picker components from their current locations into `src/core/settings/components/shared/`:
+
+| # | Component | Current Location | Description |
+|---|---|---|---|
+| 1 | `ColorSwatchPicker` | Embedded in `appearance-tab.tsx` | 22-swatch color grid with active indicator |
+| 2 | `BackgroundCardPicker` | Embedded in `appearance-tab.tsx` | 16-card light/dark background picker |
+| 3 | `GradientCardPicker` | Embedded in `appearance-tab.tsx` | 13-card gradient preview picker |
+| 4 | `GradientDirectionPicker` | Embedded in `appearance-tab.tsx` | 8-way directional compass UI |
+| 5 | `HexColorInput` | Embedded in `appearance-tab.tsx` | Color input with hex validation + preview swatch |
+| 6 | `CardStylePicker` | Embedded in `appearance-tab.tsx` | Visual card style preview picker |
+| 7 | `ToggleStrip` | Embedded in `typography-tab.tsx` | N-option horizontal toggle strip (used for fontSize, spacing, etc.) |
+| 8 | `SliderControl` | Embedded in `typography-tab.tsx` | Labeled slider with value display |
+| 9 | `ComponentStylePicker` | Embedded in `components-tab.tsx` | Generic visual picker for component variants (reused 14 times) |
+| 10 | `CheckboxStyleGrid` | Embedded in `checkbox-radio-tab.tsx` | 24-option visual grid for checkbox styles |
+| 11 | `RadioStyleGrid` | Embedded in `checkbox-radio-tab.tsx` | 24-option visual grid for radio styles |
+| 12 | `AnimationLevelToggle` | Embedded in `behavior-tab.tsx` | 4-level animation intensity toggle |
+| 13 | `HoverEffectPicker` | Embedded in `behavior-tab.tsx` | 7-card hover effect type picker |
+| 14 | `LogoTypePicker` | Embedded in `behavior-tab.tsx` | 4-card logo type picker |
+| 15 | `LayoutGridPicker` | Embedded in `layout-tab.tsx` | 48-layout visual grid with mini-previews |
+| 16 | `ShadowIntensityPicker` | Embedded in `appearance-tab.tsx` | 4-card shadow level picker |
+| 17 | `SectionAccordion` | Shared wrapper | Collapsible section with header, count badge, edition lock |
+| 18 | `EditionGatedControl` | Shared wrapper | Wraps any control with edition-check + upgrade badge |
+
+**Estimated**: ~15-20 shared picker components to extract.
+
+### [NEW] Barrel export file
+
+```typescript
+// src/core/settings/components/shared/index.ts
+export { ColorSwatchPicker } from './ColorSwatchPicker';
+export { BackgroundCardPicker } from './BackgroundCardPicker';
+export { GradientCardPicker } from './GradientCardPicker';
+export { GradientDirectionPicker } from './GradientDirectionPicker';
+export { HexColorInput } from './HexColorInput';
+export { CardStylePicker } from './CardStylePicker';
+export { ToggleStrip } from './ToggleStrip';
+export { SliderControl } from './SliderControl';
+export { ComponentStylePicker } from './ComponentStylePicker';
+export { CheckboxStyleGrid } from './CheckboxStyleGrid';
+export { RadioStyleGrid } from './RadioStyleGrid';
+export { AnimationLevelToggle } from './AnimationLevelToggle';
+export { HoverEffectPicker } from './HoverEffectPicker';
+export { LogoTypePicker } from './LogoTypePicker';
+export { LayoutGridPicker } from './LayoutGridPicker';
+export { ShadowIntensityPicker } from './ShadowIntensityPicker';
+export { SectionAccordion } from './SectionAccordion';
+export { EditionGatedControl } from './EditionGatedControl';
+```
+
+### Rules for extraction
+
+1. Each component gets its own file in `src/core/settings/components/shared/`
+2. Props interfaces are co-located with the component
+3. The original tab files (`appearance-tab.tsx`, etc.) are updated to import from the barrel
+4. **No visual or behavioral changes** — pure refactor, zero functional diff
+5. All existing tests must pass after extraction
+
+### Dependency
+
+> [!IMPORTANT]
+> `DashboardBuilderTab.tsx` (Phase 3) depends on Phase 3a being merged first. The builder tab imports all pickers from `@core/settings/components/shared`.
+
+---
+
 ## 5. Phase 3 — Dashboard Builder Studio Tab (Frontend)
 
 ### [DELETE] Current `DashboardPanel.tsx` (250 lines, 5 controls)
@@ -393,7 +466,10 @@ Replace entirely with the new Dashboard Builder tab.
 
 ### [NEW] `DashboardBuilderTab.tsx`
 
-Full dashboard configuration studio with **8 collapsible sections** containing all 54 settings:
+Full dashboard configuration studio with **8 collapsible sections** containing all 54 settings.
+
+> [!NOTE]
+> This component imports all visual pickers from `@core/settings/components/shared/` (extracted in Phase 3a). It contains NO embedded picker logic — only section layout, edition gating, and draft management.
 
 #### Section 1: Layout & Structure (6 settings)
 
@@ -547,19 +623,25 @@ This ensures that on logout, **all personalization data is wiped**. The next adm
 
 ### 6.2 [NEW] `useAdminSettingsSync.ts` — Production-Grade Server Sync Hook
 
-New hook that manages the full admin settings lifecycle with **4 critical edge case protections**:
+New hook that manages the full admin settings lifecycle with **5 critical edge case protections**:
+
+[FIXED: Issue 2]
+> [!IMPORTANT]
+> **Edge Case 1: FOUC Prevention (Optimistic Render + Silent Reconcile)** — Instead of blocking all rendering for up to 1.5s, the app renders **immediately** using whatever is already cached in `localStorage` from a previous session. In the background, the hook fetches the latest `AdminSettingsJson` from the server. If the server version differs from the cache, it silently updates `localStorage` and dispatches `admin-settings-loaded` so SettingsProvider re-merges. A shimmer loading state is shown **only** on first-ever login on a new device (when `localStorage` is completely empty).
 
 > [!IMPORTANT]
-> **Edge Case 1: FOUC Prevention** — The app must NOT render dashboard UI until admin settings are fetched from the server (or a 1.5s timeout expires). Without this, the user sees a flash of default theme before their personalized settings kick in.
+> **Edge Case 2: Tab Close Data Loss** — The 2-second debounce means settings changed in the last 2 seconds before tab close are lost. We use `fetch({ keepalive: true })` with the JWT Authorization header in a `beforeunload` handler to flush pending changes.
 
+[FIXED: Issue 3]
 > [!IMPORTANT]
-> **Edge Case 2: Tab Close Data Loss** — The 2-second debounce means settings changed in the last 2 seconds before tab close are lost. We use `navigator.sendBeacon()` or `fetch({ keepalive: true })` in a `beforeunload` handler to flush pending changes.
-
-> [!IMPORTANT]  
-> **Edge Case 3: 409 Concurrency Conflict** — Admin has dashboard open on two tabs. Tab A saves, then Tab B saves with old version → 409. Tab B must re-fetch latest settings, show a toast, and merge correctly.
+> **Edge Case 3: 409 Concurrency Conflict (Last-Write-Wins with Field Tracking)** — When a 409 is returned, the hook re-fetches the server's latest version and performs a **field-level merge**: the server version wins on all fields EXCEPT the fields that changed locally since the last successful sync (tracked in a `changedFieldsSinceLastSync` ref). The merged result is immediately saved back to the server (no debounce). A toast lists which specific settings were overridden from the other session.
 
 > [!IMPORTANT]
 > **Edge Case 4: Payload Size Bomb** — Malicious/accidental huge payloads (e.g., Base64 pasted into `logoText`) must be caught before hitting the 10KB `AdminSettingsJson` column. We enforce an 8KB soft limit client-side.
+
+[FIXED: Issue 4]
+> [!IMPORTANT]
+> **Edge Case 5: JWT Expired Before beforeunload** — If the JWT has been cleared (e.g., token expiry, manual clear) before `beforeunload` fires, `fetch({ keepalive: true })` will fail with 401. In this case, the pending payload is stored in `STORAGE_KEYS.PENDING_SETTINGS_FLUSH`. On the **next login**, the hook checks for this key and flushes it to the server before fetching latest settings.
 
 ```typescript
 "use client";
@@ -569,25 +651,29 @@ import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { API_ENDPOINTS } from "@core/config/api-endpoints";
 import { getModuleApiService } from "@core/services/api-factory";
+import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
 import type { AdminSettingsResponse } from "..."; // existing DTO
 
 // ── Constants ──
 const DEBOUNCE_MS = 2000;
-const FETCH_TIMEOUT_MS = 1500; // Max wait for server fetch before unblocking render
 const MAX_PAYLOAD_BYTES = 8000; // 8KB soft limit (column is 10KB)
 const SAVE_ENDPOINT = API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS;
 
 /**
  * useAdminSettingsSync — Production-grade server-first admin preferences
  *
- * Returns `isSettingsReady` boolean that MUST gate the main UI rendering.
- * Until this is `true`, the UI shows a shimmer/skeleton to prevent FOUC.
+ * Returns `isSettingsReady` boolean that gates the main UI rendering.
+ *
+ * FOUC strategy: OPTIMISTIC RENDER + SILENT RECONCILE
+ *   - If localStorage has cached settings from a previous session → render immediately
+ *   - If localStorage is completely empty (first-ever device) → show shimmer until fetch completes
+ *   - In the background, always fetch latest from server and silently reconcile any differences
  *
  * Lifecycle:
- *   1. On login: Fetch AdminSettingsJson → cache to localStorage → signal ready
- *   2. On change: Debounced PUT (2s) + beforeunload flush for pending changes
- *   3. On 409: Re-fetch latest from server, toast notification, merge
+ *   1. On login: Check for deferred flush → fetch AdminSettingsJson → reconcile with cache
+ *   2. On change: Track changed fields → debounced PUT (2s) + beforeunload flush
+ *   3. On 409: Last-write-wins field merge → immediate re-save → toast with override details
  *   4. On logout: AUTH_STORAGE_KEYS_TO_CLEAR wipes everything
  */
 export function useAdminSettingsSync(): { isSettingsReady: boolean } {
@@ -599,11 +685,24 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const hasPendingChanges = useRef(false);
   const latestPayload = useRef<string | null>(null);
+  
+  // [FIXED: Issue 3] Track which fields changed locally since last successful sync.
+  // On 409, these fields "win" over the server version during merge.
+  const changedFieldsSinceLastSync = useRef<Set<string>>(new Set());
 
   // ────────────────────────────────────────────────────────────
-  // EDGE CASE 1: FOUC Prevention
-  // Fetch admin settings from server on login. Block render until
-  // data arrives or 1.5s timeout expires (whichever comes first).
+  // [FIXED: Issue 2] FOUC Prevention — Optimistic Render
+  //
+  // Strategy:
+  //   1. If localStorage already has cached DASHBOARD_SETTINGS
+  //      (from previous session) → set isSettingsReady = true IMMEDIATELY
+  //      → the UI renders with the cached theme, no shimmer.
+  //   2. If localStorage has NOTHING → set isSettingsReady = false
+  //      → show shimmer loading state until server fetch completes.
+  //   3. In BOTH cases: fetch latest from server in background.
+  //      If server data differs from cache → silently update cache
+  //      + dispatch admin-settings-loaded → SettingsProvider re-merges.
+  //      The transition is seamless (theme values swap via CSS vars).
   // ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -612,49 +711,82 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
       return;
     }
 
-    let didTimeout = false;
-
-    // Safety timeout — unblock render after 1.5s even if server is slow
-    const timeoutId = setTimeout(() => {
-      didTimeout = true;
+    // Optimistic: if we have ANY cached settings, render immediately
+    const cachedSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+    if (cachedSettings) {
+      // Cache exists from previous session — render immediately with cached theme
       setIsSettingsReady(true);
-      appLogger.warn("Admin settings fetch timed out after 1.5s — using cached/defaults");
-    }, FETCH_TIMEOUT_MS);
+    } else {
+      // First-ever login on this device — no cache, show shimmer
+      setIsSettingsReady(false);
+    }
 
     async function loadAdminSettings() {
       try {
         const api = getModuleApiService("IDENTITY");
+        
+        // [FIXED: Issue 4] DEFERRED FLUSH — Check if a previous session's
+        // beforeunload failed to send pending changes (e.g., JWT was expired).
+        // If so, flush them to the server BEFORE fetching latest.
+        const pendingFlush = localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH);
+        if (pendingFlush) {
+          try {
+            await api.put(SAVE_ENDPOINT, { adminSettingsJson: pendingFlush });
+            appLogger.info("Deferred settings flush sent successfully");
+          } catch (flushError: any) {
+            // Flush failed — the server fetch below will get the latest anyway.
+            // If it was a 409, the latest server version wins, which is fine.
+            appLogger.warn("Deferred flush failed — server version will be used:", flushError);
+          } finally {
+            // Always clear the pending flush key after attempting
+            localStorage.removeItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH);
+          }
+        }
+        
         const response = await api.get<AdminSettingsResponse>(SAVE_ENDPOINT);
         if (response?.adminSettingsJson) {
-          // Server data → localStorage cache
-          localStorage.setItem(
-            STORAGE_KEYS.DASHBOARD_SETTINGS,
-            response.adminSettingsJson
-          );
-          // Signal SettingsProvider to re-merge with server data
-          window.dispatchEvent(new Event("admin-settings-loaded"));
-          appLogger.auth("Admin settings loaded from server");
+          const currentCache = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+          
+          // Only update + re-merge if server data actually differs from cache
+          if (currentCache !== response.adminSettingsJson) {
+            localStorage.setItem(
+              STORAGE_KEYS.DASHBOARD_SETTINGS,
+              response.adminSettingsJson
+            );
+            // Signal SettingsProvider to re-merge with fresh server data.
+            // Because we rendered optimistically, this is a SILENT reconcile —
+            // the CSS variables update smoothly without any flash.
+            window.dispatchEvent(new Event("admin-settings-loaded"));
+            appLogger.auth("Admin settings reconciled from server (cache was stale)");
+          } else {
+            appLogger.auth("Admin settings cache is fresh — no reconcile needed");
+          }
         }
       } catch {
-        // No saved settings or network error — admin uses tenant defaults
-        appLogger.info("No admin settings on server — using tenant defaults");
+        // No saved settings or network error — admin uses cached/tenant defaults
+        appLogger.info("No admin settings on server — using cached or tenant defaults");
       } finally {
-        clearTimeout(timeoutId);
-        if (!didTimeout) {
-          setIsSettingsReady(true);
+        // If we hadn't set ready yet (first-ever login), signal ready now
+        if (!localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS)) {
+          // Still no settings after fetch — that's fine, tenant defaults apply
         }
+        setIsSettingsReady(true);
       }
     }
 
-    // Reset ready state on user change (e.g., impersonation switch)
-    setIsSettingsReady(false);
+    // Reset changedFields tracking on user change (e.g., impersonation switch)
+    changedFieldsSinceLastSync.current.clear();
     loadAdminSettings();
-
-    return () => clearTimeout(timeoutId);
   }, [isAuthenticated, user?.id]);
 
   // ────────────────────────────────────────────────────────────
-  // Core save function (shared by debounce + beforeunload)
+  // [FIXED: Issue 3] Core save function with field-level 409 merge
+  //
+  // On 409 Conflict:
+  //   1. Re-fetch server's latest version
+  //   2. Merge: server wins on ALL fields EXCEPT those in changedFieldsSinceLastSync
+  //   3. Save merged result immediately (no debounce)
+  //   4. Toast with list of which settings were overridden from another session
   // ────────────────────────────────────────────────────────────
   const saveToServer = useCallback(async (payload: string): Promise<void> => {
     try {
@@ -662,30 +794,64 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
       await api.put(SAVE_ENDPOINT, { adminSettingsJson: payload });
       hasPendingChanges.current = false;
       latestPayload.current = null;
+      // Successful save — clear the changed-fields tracker
+      changedFieldsSinceLastSync.current.clear();
       appLogger.info("Admin settings synced to server");
     } catch (error: any) {
-      // ── EDGE CASE 3: 409 Concurrency Conflict ──
       const status = error?.response?.status || error?.status;
       if (status === 409) {
-        appLogger.warn("409 Conflict — another session updated settings. Re-fetching...");
+        appLogger.warn("409 Conflict — performing field-level last-write-wins merge...");
 
-        // Show toast notification
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("admin-settings-conflict", {
-            detail: { message: "Settings updated from another session. Syncing..." }
-          }));
-        }
-
-        // Re-fetch latest from server and overwrite local state
         try {
           const api = getModuleApiService("IDENTITY");
-          const fresh = await api.get<AdminSettingsResponse>(SAVE_ENDPOINT);
-          if (fresh?.adminSettingsJson) {
-            localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, fresh.adminSettingsJson);
+          const freshResponse = await api.get<AdminSettingsResponse>(SAVE_ENDPOINT);
+          if (freshResponse?.adminSettingsJson) {
+            const serverSettings = JSON.parse(freshResponse.adminSettingsJson);
+            const localSettings = JSON.parse(payload);
+            const overriddenFields: string[] = [];
+
+            // Merge: server wins on everything EXCEPT locally-changed fields
+            const merged = { ...serverSettings };
+            for (const field of changedFieldsSinceLastSync.current) {
+              if (field in localSettings) {
+                // Local change wins — keep the admin's latest edit
+                merged[field] = localSettings[field];
+                // Track which fields the OTHER session changed (for toast)
+                if (field in serverSettings && serverSettings[field] !== localSettings[field]) {
+                  // This field was also changed on server — but local wins
+                }
+              }
+            }
+            // Identify what the OTHER session changed that we're accepting
+            for (const key of Object.keys(serverSettings)) {
+              if (!changedFieldsSinceLastSync.current.has(key) &&
+                  JSON.stringify(serverSettings[key]) !== JSON.stringify(localSettings[key])) {
+                overriddenFields.push(key);
+              }
+            }
+
+            const mergedJson = JSON.stringify(merged);
+            localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, mergedJson);
             window.dispatchEvent(new Event("admin-settings-loaded"));
+
+            // Save merged result immediately (no debounce)
+            await api.put(SAVE_ENDPOINT, { adminSettingsJson: mergedJson });
+            changedFieldsSinceLastSync.current.clear();
+            hasPendingChanges.current = false;
+            latestPayload.current = null;
+
+            // Toast: list which settings were overridden from another session
+            const overrideMessage = overriddenFields.length > 0
+              ? `Updated from another session: ${overriddenFields.slice(0, 5).join(", ")}${overriddenFields.length > 5 ? ` (+${overriddenFields.length - 5} more)` : ""}`
+              : "Settings synced from another session.";
+            window.dispatchEvent(new CustomEvent("admin-settings-conflict", {
+              detail: { message: overrideMessage, fields: overriddenFields }
+            }));
+
+            appLogger.info(`409 resolved: merged ${overriddenFields.length} server changes, kept ${changedFieldsSinceLastSync.current.size} local changes`);
           }
-        } catch {
-          appLogger.error("Failed to re-fetch settings after 409");
+        } catch (mergeError) {
+          appLogger.error("Failed to resolve 409 conflict:", mergeError);
         }
       } else {
         // Non-409 errors — silently fail (localStorage is still the cache)
@@ -701,7 +867,6 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
   const validatePayload = useCallback((payload: string): boolean => {
     if (payload.length > MAX_PAYLOAD_BYTES) {
       appLogger.error(`Settings payload too large: ${payload.length} bytes (max ${MAX_PAYLOAD_BYTES})`);
-      // Notify UI to show error toast
       window.dispatchEvent(new CustomEvent("admin-settings-size-error", {
         detail: {
           size: payload.length,
@@ -716,16 +881,23 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
 
   // ────────────────────────────────────────────────────────────
   // Debounced save listener — 2s after last change
+  // Also tracks which fields changed for 409 conflict resolution
   // ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    const handleStorageChange = () => {
+    const handleStorageChange = (e?: CustomEvent) => {
       const settings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
       if (!settings) return;
 
       // EDGE CASE 4: Size check before queueing
       if (!validatePayload(settings)) return;
+
+      // [FIXED: Issue 3] Track which fields changed in this edit.
+      // The event detail can include { changedField: "colorTheme" } from SettingsProvider
+      if (e?.detail?.changedField) {
+        changedFieldsSinceLastSync.current.add(e.detail.changedField);
+      }
 
       // Mark as pending and store latest payload
       hasPendingChanges.current = true;
@@ -738,18 +910,21 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
       }, DEBOUNCE_MS);
     };
 
-    window.addEventListener("settings-changed", handleStorageChange);
+    window.addEventListener("settings-changed", handleStorageChange as any);
     return () => {
-      window.removeEventListener("settings-changed", handleStorageChange);
+      window.removeEventListener("settings-changed", handleStorageChange as any);
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
   }, [isAuthenticated, saveToServer, validatePayload]);
 
   // ────────────────────────────────────────────────────────────
   // EDGE CASE 2: beforeunload — Flush pending changes on tab close
-  // Uses navigator.sendBeacon() (fire-and-forget) or fetch with
-  // keepalive:true as fallback. This ensures the last 2s of changes
-  // are not lost when the user closes the tab mid-debounce.
+  //
+  // [FIXED: Issue 4] JWT EXPIRY HANDLING:
+  //   1. Read JWT from secureTokenService (in-memory store)
+  //   2. If JWT exists → use fetch({ keepalive: true }) with Authorization header
+  //   3. If JWT is missing/expired → store payload in PENDING_SETTINGS_FLUSH
+  //      localStorage key. The NEXT login will pick it up and flush it.
   // ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -760,28 +935,42 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
       // Cancel the pending debounce timer
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
 
-      const payload = JSON.stringify({
+      const payloadBody = JSON.stringify({
         adminSettingsJson: latestPayload.current,
       });
-
-      // Try sendBeacon first (most reliable for unload)
       const url = `${process.env.NEXT_PUBLIC_IDENTITY_API_URL}${SAVE_ENDPOINT}`;
-      const blob = new Blob([payload], { type: "application/json" });
-      const sent = navigator.sendBeacon(url, blob);
 
-      if (!sent) {
-        // Fallback: fetch with keepalive (survives page unload)
+      // Check if we still have a valid JWT
+      const token = secureTokenService.getAccessToken();
+      
+      if (token) {
+        // JWT exists — use fetch with keepalive + Authorization header
+        // (keepalive: true allows request to outlive the page AND supports custom headers)
         try {
           fetch(url, {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: payload,
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`,
+            },
+            body: payloadBody,
             keepalive: true,
           });
         } catch {
-          // Last resort failed — data in localStorage for next session
-          appLogger.warn("beforeunload: both sendBeacon and fetch failed");
+          // fetch with keepalive failed — fall through to deferred flush
+          localStorage.setItem(
+            STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
+            latestPayload.current
+          );
         }
+      } else {
+        // JWT is missing/expired — store payload for deferred flush on next login.
+        // The loadAdminSettings() effect checks for this key before fetching.
+        localStorage.setItem(
+          STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
+          latestPayload.current
+        );
+        appLogger.warn("beforeunload: JWT expired — payload stored for deferred flush on next login");
       }
 
       hasPendingChanges.current = false;
@@ -795,15 +984,19 @@ export function useAdminSettingsSync(): { isSettingsReady: boolean } {
 }
 ```
 
-### 6.2.1 FOUC Prevention — How `isSettingsReady` Gates the UI
+[FIXED: Issue 2]
+### 6.2.1 FOUC Prevention — Optimistic Render + Silent Reconcile
 
-The hook returns `isSettingsReady: boolean`. The authenticated layout MUST use this to prevent FOUC:
+The hook returns `isSettingsReady: boolean`. The authenticated layout uses this to show a shimmer **only on first-ever device login** (no cache):
 
 ```tsx
 // In authenticated layout.tsx
 export default function ModulesLayout({ children }: { children: React.ReactNode }) {
   const { isSettingsReady } = useAdminSettingsSync();
 
+  // Shimmer ONLY when localStorage has absolutely no cached settings.
+  // This only happens on the very first login on a brand new device.
+  // For all subsequent sessions, the cached theme renders instantly.
   if (!isSettingsReady) {
     return (
       <div className="flex items-center justify-center h-screen bg-background">
@@ -820,19 +1013,30 @@ export default function ModulesLayout({ children }: { children: React.ReactNode 
 ```
 
 This ensures:
-- **First 0-1.5s**: User sees a seamless loading state while settings fetch from server
-- **After fetch completes**: `isSettingsReady = true` → render with correct theme
-- **If server is slow**: 1.5s timeout fires → render with cached/default settings
-- **Never**: Flash of wrong theme followed by jarring switch
+- **Returning admin** (has cache): Instant render with cached theme → silent background reconcile → seamless CSS var update if server differs
+- **First-ever device**: Shimmer (typically <500ms) → fetch completes → render with correct theme
+- **Slow/offline server**: Cached settings used forever; reconcile happens when connectivity returns
+- **Never**: A hard 1.5s block regardless of whether we have cached data
 
-### 6.2.2 409 Conflict Resolution — Toast Integration
+[FIXED: Issue 3]
+### 6.2.2 409 Conflict Resolution — Field-Level Last-Write-Wins with Toast
 
-The hook dispatches `admin-settings-conflict` custom events. The SettingsProvider or a global listener catches them:
+The hook tracks `changedFieldsSinceLastSync: Set<string>` to enable field-level conflict resolution. The `settings-changed` CustomEvent now includes a `changedField` detail property, dispatched by SettingsProvider:
+
+```tsx
+// In SettingsProvider — when a setting changes:
+window.dispatchEvent(new CustomEvent("settings-changed", {
+  detail: { changedField: "colorTheme" }  // track which specific field changed
+}));
+```
+
+The hook also dispatches `admin-settings-conflict` custom events with field details. A global listener catches them:
 
 ```tsx
 // In SettingsProvider or MainProvider
 useEffect(() => {
   const handleConflict = (e: CustomEvent) => {
+    // e.detail.fields contains the list of overridden field names
     toast.warning(e.detail.message, { duration: 5000 });
   };
   const handleSizeError = (e: CustomEvent) => {
@@ -847,15 +1051,25 @@ useEffect(() => {
 }, []);
 ```
 
-### 6.2.3 beforeunload — sendBeacon Authentication Note
+[FIXED: Issue 4]
+### 6.2.3 beforeunload — JWT Expiry + Deferred Flush Pattern
 
 > [!WARNING]
-> `navigator.sendBeacon()` does NOT send JWT Bearer tokens. For the unload flush to work, the `PUT /admins/me/settings` endpoint needs to accept the request via:
-> - **Option A**: httpOnly cookie authentication (already used for refresh tokens — the `CookieAuthMiddleware` can extend to cover this endpoint)
-> - **Option B**: Include the JWT in the sendBeacon URL as a query parameter (less secure but functional)
-> - **Option C**: Use `fetch({ keepalive: true })` with proper `Authorization` header as the primary method, with sendBeacon as a backup
+> `navigator.sendBeacon()` does NOT send JWT Bearer tokens. The implementation uses `fetch({ keepalive: true })` with `Authorization: Bearer <token>` header as the primary unload flush mechanism.
 >
-> **Recommendation**: Use Option C (fetch with keepalive as primary). The `keepalive: true` flag allows the request to outlive the page, AND it supports custom headers including `Authorization: Bearer <token>`.
+> **Critical edge case**: If the JWT has been cleared or expired before `beforeunload` fires (e.g., idle timeout), `fetch` would fail with 401. The hook handles this with a **deferred flush pattern**:
+>
+> 1. In `handleBeforeUnload`: check `secureTokenService.getAccessToken()`
+> 2. If token exists → `fetch({ keepalive: true })` with Authorization header
+> 3. If token is missing → store payload in `STORAGE_KEYS.PENDING_SETTINGS_FLUSH`
+> 4. On **next login** (in `loadAdminSettings`): check for `PENDING_SETTINGS_FLUSH` → if exists, PUT it to server **before** fetching latest → clear the key
+> 5. `PENDING_SETTINGS_FLUSH` is **NOT** in `AUTH_STORAGE_KEYS_TO_CLEAR` — it must survive logout so the deferred flush can be sent on next login
+
+```typescript
+// IMPORTANT: PENDING_SETTINGS_FLUSH is intentionally NOT in AUTH_STORAGE_KEYS_TO_CLEAR.
+// It must survive logout so it can be flushed on the next login.
+// It IS cleared after successful flush in loadAdminSettings().
+```
 
 ### 6.3 [MODIFY] [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx)
 
@@ -1095,7 +1309,8 @@ All 54 setting labels + section headers + tooltips + edition-gated lock messages
 
 ## 11. Complete File Change Summary
 
-### Backend (8 files)
+[FIXED: Issue 1]
+### Backend (10 files)
 
 | Action | File | Description |
 |---|---|---|
@@ -1103,28 +1318,57 @@ All 54 setting labels + section headers + tooltips + edition-gated lock messages
 | MODIFY | `EditionSeeder.cs` | Map features to Free/Standard/Enterprise editions |
 | NEW | `DashboardPresetSeeder.cs` | Seed 20+ presets with full settings JSON |
 | NEW | `DashboardPreset.cs` | Entity for preset storage |
+| NEW | `DashboardPresetConfiguration.cs` | EF Core entity configuration for `DashboardPreset` table |
+| **NEW** | **Migration: `AddDashboardPresets`** | **New migration for `DashboardPreset` table (Identity module)** |
 | MODIFY | `UpdateMyTenantSettingsCommandHandler.cs` | Accept full 54-setting dashboard blob with validation |
 | MODIFY | `GetMyTenantSettingsQueryHandler.cs` | Return expanded dashboard settings + override flags |
 | MODIFY | `TenantsController.cs` | Add preset endpoints |
 | MODIFY | `GetMyBrandingQueryHandler` | Include `allowAdminThemeOverride` + `allowedAdminSettingsJson` in branding response |
 
-### Frontend (16 files)
+[FIXED: Issue 5]
+### Frontend (16 files + ~18 extracted shared components)
+
+#### Phase 3a: Component Extraction (~18 files)
+
+| Action | File | Description |
+|---|---|---|
+| NEW | `src/core/settings/components/shared/index.ts` | Barrel exports for all shared pickers |
+| NEW | `src/core/settings/components/shared/ColorSwatchPicker.tsx` | 22-swatch color grid |
+| NEW | `src/core/settings/components/shared/BackgroundCardPicker.tsx` | 16-card background picker |
+| NEW | `src/core/settings/components/shared/GradientCardPicker.tsx` | 13-card gradient picker |
+| NEW | `src/core/settings/components/shared/GradientDirectionPicker.tsx` | 8-way directional picker |
+| NEW | `src/core/settings/components/shared/HexColorInput.tsx` | Hex color input + preview |
+| NEW | `src/core/settings/components/shared/CardStylePicker.tsx` | Visual card style picker |
+| NEW | `src/core/settings/components/shared/ToggleStrip.tsx` | N-option toggle strip |
+| NEW | `src/core/settings/components/shared/SliderControl.tsx` | Slider with value display |
+| NEW | `src/core/settings/components/shared/ComponentStylePicker.tsx` | Generic component variant picker |
+| NEW | `src/core/settings/components/shared/CheckboxStyleGrid.tsx` | 24-option checkbox grid |
+| NEW | `src/core/settings/components/shared/RadioStyleGrid.tsx` | 24-option radio grid |
+| NEW | `src/core/settings/components/shared/AnimationLevelToggle.tsx` | Animation intensity toggle |
+| NEW | `src/core/settings/components/shared/HoverEffectPicker.tsx` | Hover effect type picker |
+| NEW | `src/core/settings/components/shared/LogoTypePicker.tsx` | Logo type picker |
+| NEW | `src/core/settings/components/shared/LayoutGridPicker.tsx` | 48-layout grid with previews |
+| NEW | `src/core/settings/components/shared/SectionAccordion.tsx` | Collapsible section wrapper |
+| NEW | `src/core/settings/components/shared/EditionGatedControl.tsx` | Edition-check wrapper |
+| MODIFY | `appearance-tab.tsx`, `typography-tab.tsx`, `components-tab.tsx`, `checkbox-radio-tab.tsx`, `behavior-tab.tsx`, `layout-tab.tsx` | Update imports to use shared barrel |
+
+#### Phase 3 + Phase 4-8: Core Feature Files (16 files)
 
 | Action | File | Description |
 |---|---|---|
 | DELETE | `DashboardPanel.tsx` (250 lines) | Replace with full builder |
-| NEW | `DashboardBuilderTab.tsx` | 8-section, 54-setting studio tab |
+| NEW | `DashboardBuilderTab.tsx` | 8-section, 54-setting studio tab (imports from shared components) |
 | NEW | `DashboardPreviewCard.tsx` | Miniature live preview |
 | NEW | `DashboardPresetCard.tsx` | Preset gallery card |
 | NEW | `DashboardPresetGallery.tsx` | Preset browsing panel |
 | NEW | `AdminOverrideControl.tsx` | Admin override toggle + path whitelist |
 | NEW | `LockedSettingBadge.tsx` | Lock badge for read-only settings |
 | NEW | `TenantDefaultIndicator.tsx` | Reset-to-tenant-default action |
-| **NEW** | **`useAdminSettingsSync.ts`** | **Server-first admin preferences sync hook (fetch on login, debounced save, clear on logout)** |
+| **NEW** | **`useAdminSettingsSync.ts`** | **Server-first admin preferences sync hook (optimistic render, field-level 409 merge, deferred flush)** |
 | MODIFY | `StudioSidebar.tsx` | Replace `DashboardPanel` import with `DashboardBuilderTab` |
-| MODIFY | `settings-provider.tsx` | Enhanced 4-layer merge with path filtering + event dispatch for sync |
+| MODIFY | `settings-provider.tsx` | Enhanced 4-layer merge with path filtering + event dispatch with `changedField` detail |
 | MODIFY | `SettingsView.tsx` | Add read-only mode + lock badges |
-| **MODIFY** | **`storage-keys.ts`** | **Add all settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR`** |
+| **MODIFY** | **`storage-keys.ts`** | **Add all settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR` + add `PENDING_SETTINGS_FLUSH` key** |
 | **MODIFY** | **`tenant-branding-provider.tsx`** | **Enrich PREF_DASHBOARD_SETTINGS with override control metadata** |
 | MODIFY | `permissions.ts` | Add dashboard builder permissions |
 | MODIFY | `doc.en.ts` | Add ~200 localization keys |
@@ -1151,11 +1395,12 @@ All 54 setting labels + section headers + tooltips + edition-gated lock messages
 
 ---
 
+[FIXED: Issue 5]
 ## 13. Reuse Strategy — Zero Duplication
 
 | What | Reuse Target | How |
 |---|---|---|
-| 230KB of Settings View components | **Extract as shared components** | Move visual pickers from `components-tab.tsx` into shared `@core/settings/components/` directory. Both Settings View and Dashboard Builder Tab import from the same source |
+| 230KB of Settings View components | **Phase 3a: Extract into shared library** | Extract ~18 visual picker components from tab files into `@core/settings/components/shared/`. Both Settings View and Dashboard Builder Tab import from the barrel `index.ts`. **This is a separate PR merged BEFORE the builder tab PR.** |
 | SettingsProvider types | **Single source of truth** | All 54 setting types already defined in `settings-provider.tsx`. Dashboard Builder imports from there |
 | 3-layer merge logic | **Already implemented** | Lines 765-793 of `settings-provider.tsx`. We enhance the existing code, not duplicate it |
 | Draft/Publish workflow | **Reuse studio mechanism** | `useStudioViewModel.ts` already manages draft → publish for login branding. Dashboard settings hook into the same pipeline |
@@ -1191,11 +1436,15 @@ nexora build frontend  # 0 errors
 16. **Debounced save**: Admin changes 5 settings rapidly → only 1 PUT request sent to server (after 2s debounce)
 17. **Offline resilience**: Admin changes settings while offline → localStorage updated → sync fails silently → next online session sends saved data
 
+[FIXED: Issue 1]
 ### Migration Testing
 ```bash
+# New migration for DashboardPreset entity (Phase 5)
 nexora db add-migration AddDashboardPresets -m Identity
 nexora db update -m Identity
 ```
 
 > [!NOTE]
-> No migration needed for `Admin.AdminSettingsJson` — it was already migrated in `20260318172459_AddCustomizationSystem`. We are purely wiring the existing column to the frontend.
+> **Two migration contexts:**
+> - `Admin.AdminSettingsJson` — **NO migration needed**. Already migrated in `20260318172459_AddCustomizationSystem`. We are purely wiring the existing column to the frontend.
+> - `DashboardPreset` entity — **NEW migration required** (`AddDashboardPresets`). This creates the `DashboardPresets` table with columns: `Id`, `Slug`, `NameEn`, `NameAr`, `Category`, `PricingTier`, `PreviewJson`, `SettingsJson`, `IsSystemPreset`, `SortOrder`, plus standard `AuditableEntity` fields.
