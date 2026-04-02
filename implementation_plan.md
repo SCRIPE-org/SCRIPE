@@ -167,6 +167,24 @@ Current `DashboardPanel.tsx` (250 lines) in the Customizer Studio covers only:
 
 ---
 
+### 1.7 Studio Architecture Decision: Same Studio, No Conflicts
+
+> [!NOTE]
+> **Decision**: Login Customizer and Dashboard Builder stay in the **same** Customizer Studio. There is ZERO conflict risk.
+
+| Concern | Login Customizer | Dashboard Builder |
+|---|---|---|
+| **Save target** | `TenantSettings.LoginBrandingJson` | `TenantSettings.DashboardThemeJson` |
+| **Draft column** | `DraftBrandingJson` | `DraftDashboardThemeJson` |
+| **What it affects** | Login/auth pages only | Dashboard/app after login |
+| **Scope** | Tenant-level (all admins see same login) | Tenant-level (defaults) + per-admin (overrides) |
+| **Already coexists in** | `StudioDraft.ts:254` (`dashboardSettings`) | `useStudioViewModel.ts:777` |
+| **Publish flow** | Saves `LoginBrandingJson` | Saves `DashboardThemeJson` |
+
+They are already architectured as separate concerns sharing the same UI shell. The `StudioDraft` entity already contains `dashboardSettings` (line 254) and the `buildDraftJson()` function already serializes them into separate JSON columns (line 777). Adding 54 settings to the Dashboard tab is just expanding the existing `dashboardSettings` object — no schema conflicts, no save conflicts, no draft collisions.
+
+---
+
 ## 2. Architecture — Data Flow (Server-First)
 
 ```mermaid
@@ -527,91 +545,317 @@ localStorage.removeItem("theme");
 
 This ensures that on logout, **all personalization data is wiped**. The next admin who logs in gets a clean slate until their own settings are fetched from the server.
 
-### 6.2 [NEW] `useAdminSettingsSync.ts` — Server Sync Hook
+### 6.2 [NEW] `useAdminSettingsSync.ts` — Production-Grade Server Sync Hook
 
-New hook that manages the full admin settings lifecycle:
+New hook that manages the full admin settings lifecycle with **4 critical edge case protections**:
+
+> [!IMPORTANT]
+> **Edge Case 1: FOUC Prevention** — The app must NOT render dashboard UI until admin settings are fetched from the server (or a 1.5s timeout expires). Without this, the user sees a flash of default theme before their personalized settings kick in.
+
+> [!IMPORTANT]
+> **Edge Case 2: Tab Close Data Loss** — The 2-second debounce means settings changed in the last 2 seconds before tab close are lost. We use `navigator.sendBeacon()` or `fetch({ keepalive: true })` in a `beforeunload` handler to flush pending changes.
+
+> [!IMPORTANT]  
+> **Edge Case 3: 409 Concurrency Conflict** — Admin has dashboard open on two tabs. Tab A saves, then Tab B saves with old version → 409. Tab B must re-fetch latest settings, show a toast, and merge correctly.
+
+> [!IMPORTANT]
+> **Edge Case 4: Payload Size Bomb** — Malicious/accidental huge payloads (e.g., Base64 pasted into `logoText`) must be caught before hitting the 10KB `AdminSettingsJson` column. We enforce an 8KB soft limit client-side.
 
 ```typescript
+"use client";
+
+import { useEffect, useRef, useCallback, useState } from "react";
+import { useAppStore } from "@core/store/useAppStore";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { API_ENDPOINTS } from "@core/config/api-endpoints";
+import { getModuleApiService } from "@core/services/api-factory";
+import { appLogger } from "@core/common/logger";
+import type { AdminSettingsResponse } from "..."; // existing DTO
+
+// ── Constants ──
+const DEBOUNCE_MS = 2000;
+const FETCH_TIMEOUT_MS = 1500; // Max wait for server fetch before unblocking render
+const MAX_PAYLOAD_BYTES = 8000; // 8KB soft limit (column is 10KB)
+const SAVE_ENDPOINT = API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS;
+
 /**
- * useAdminSettingsSync — Server-first admin preferences management
- * 
- * On mount (after login):
- *   1. Fetch AdminSettingsJson from GET /admins/me/settings
- *   2. Write to DASHBOARD_SETTINGS localStorage (cache)
- *   3. SettingsProvider reads from cache during merge
+ * useAdminSettingsSync — Production-grade server-first admin preferences
  *
- * On settings change (from Settings page):
- *   1. SettingsProvider writes to localStorage (immediate, for responsive UI)
- *   2. This hook debounces and PUTs to server after 2 seconds of inactivity
- *   3. Server validates against AllowedAdminSettingsJson whitelist
+ * Returns `isSettingsReady` boolean that MUST gate the main UI rendering.
+ * Until this is `true`, the UI shows a shimmer/skeleton to prevent FOUC.
  *
- * On logout:
- *   1. AUTH_STORAGE_KEYS_TO_CLEAR wipes all settings keys
- *   2. Next admin login fetches THEIR settings fresh
+ * Lifecycle:
+ *   1. On login: Fetch AdminSettingsJson → cache to localStorage → signal ready
+ *   2. On change: Debounced PUT (2s) + beforeunload flush for pending changes
+ *   3. On 409: Re-fetch latest from server, toast notification, merge
+ *   4. On logout: AUTH_STORAGE_KEYS_TO_CLEAR wipes everything
  */
-export function useAdminSettingsSync() {
+export function useAdminSettingsSync(): { isSettingsReady: boolean } {
   const isAuthenticated = useAppStore(s => s.isAuthenticated);
   const user = useAppStore(s => s.user);
-  
-  // Fetch admin settings from server on login
+  const [isSettingsReady, setIsSettingsReady] = useState(false);
+
+  // Refs for debounce and pending state
+  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const hasPendingChanges = useRef(false);
+  const latestPayload = useRef<string | null>(null);
+
+  // ────────────────────────────────────────────────────────────
+  // EDGE CASE 1: FOUC Prevention
+  // Fetch admin settings from server on login. Block render until
+  // data arrives or 1.5s timeout expires (whichever comes first).
+  // ────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!isAuthenticated || !user) return;
-    
+    if (!isAuthenticated || !user) {
+      // Not logged in — ready immediately (no settings to load)
+      setIsSettingsReady(true);
+      return;
+    }
+
+    let didTimeout = false;
+
+    // Safety timeout — unblock render after 1.5s even if server is slow
+    const timeoutId = setTimeout(() => {
+      didTimeout = true;
+      setIsSettingsReady(true);
+      appLogger.warn("Admin settings fetch timed out after 1.5s — using cached/defaults");
+    }, FETCH_TIMEOUT_MS);
+
     async function loadAdminSettings() {
       try {
         const api = getModuleApiService("IDENTITY");
-        const response = await api.get<AdminSettingsResponse>(
-          API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS
-        );
+        const response = await api.get<AdminSettingsResponse>(SAVE_ENDPOINT);
         if (response?.adminSettingsJson) {
-          // Write server data to localStorage cache
+          // Server data → localStorage cache
           localStorage.setItem(
-            STORAGE_KEYS.DASHBOARD_SETTINGS, 
+            STORAGE_KEYS.DASHBOARD_SETTINGS,
             response.adminSettingsJson
           );
-          // Trigger SettingsProvider re-merge via storage event
-          window.dispatchEvent(new Event('admin-settings-loaded'));
+          // Signal SettingsProvider to re-merge with server data
+          window.dispatchEvent(new Event("admin-settings-loaded"));
+          appLogger.auth("Admin settings loaded from server");
         }
       } catch {
-        // No saved settings — admin uses tenant defaults
+        // No saved settings or network error — admin uses tenant defaults
+        appLogger.info("No admin settings on server — using tenant defaults");
+      } finally {
+        clearTimeout(timeoutId);
+        if (!didTimeout) {
+          setIsSettingsReady(true);
+        }
       }
     }
-    
+
+    // Reset ready state on user change (e.g., impersonation switch)
+    setIsSettingsReady(false);
     loadAdminSettings();
+
+    return () => clearTimeout(timeoutId);
   }, [isAuthenticated, user?.id]);
 
-  // Debounced save to server when localStorage changes
+  // ────────────────────────────────────────────────────────────
+  // Core save function (shared by debounce + beforeunload)
+  // ────────────────────────────────────────────────────────────
+  const saveToServer = useCallback(async (payload: string): Promise<void> => {
+    try {
+      const api = getModuleApiService("IDENTITY");
+      await api.put(SAVE_ENDPOINT, { adminSettingsJson: payload });
+      hasPendingChanges.current = false;
+      latestPayload.current = null;
+      appLogger.info("Admin settings synced to server");
+    } catch (error: any) {
+      // ── EDGE CASE 3: 409 Concurrency Conflict ──
+      const status = error?.response?.status || error?.status;
+      if (status === 409) {
+        appLogger.warn("409 Conflict — another session updated settings. Re-fetching...");
+
+        // Show toast notification
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("admin-settings-conflict", {
+            detail: { message: "Settings updated from another session. Syncing..." }
+          }));
+        }
+
+        // Re-fetch latest from server and overwrite local state
+        try {
+          const api = getModuleApiService("IDENTITY");
+          const fresh = await api.get<AdminSettingsResponse>(SAVE_ENDPOINT);
+          if (fresh?.adminSettingsJson) {
+            localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, fresh.adminSettingsJson);
+            window.dispatchEvent(new Event("admin-settings-loaded"));
+          }
+        } catch {
+          appLogger.error("Failed to re-fetch settings after 409");
+        }
+      } else {
+        // Non-409 errors — silently fail (localStorage is still the cache)
+        appLogger.warn("Settings sync failed (non-409):", error);
+      }
+    }
+  }, []);
+
+  // ────────────────────────────────────────────────────────────
+  // EDGE CASE 4: Payload Size Guard
+  // Validate before saving — prevent 10KB column overflow
+  // ────────────────────────────────────────────────────────────
+  const validatePayload = useCallback((payload: string): boolean => {
+    if (payload.length > MAX_PAYLOAD_BYTES) {
+      appLogger.error(`Settings payload too large: ${payload.length} bytes (max ${MAX_PAYLOAD_BYTES})`);
+      // Notify UI to show error toast
+      window.dispatchEvent(new CustomEvent("admin-settings-size-error", {
+        detail: {
+          size: payload.length,
+          max: MAX_PAYLOAD_BYTES,
+          message: `Settings too large (${(payload.length / 1024).toFixed(1)}KB). Max allowed: ${(MAX_PAYLOAD_BYTES / 1024).toFixed(1)}KB. Remove large text from logoText or other fields.`
+        }
+      }));
+      return false;
+    }
+    return true;
+  }, []);
+
+  // ────────────────────────────────────────────────────────────
+  // Debounced save listener — 2s after last change
+  // ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isAuthenticated) return;
-    
-    const debounceTimer = { current: null as NodeJS.Timeout | null };
-    
+
     const handleStorageChange = () => {
+      const settings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+      if (!settings) return;
+
+      // EDGE CASE 4: Size check before queueing
+      if (!validatePayload(settings)) return;
+
+      // Mark as pending and store latest payload
+      hasPendingChanges.current = true;
+      latestPayload.current = settings;
+
+      // Debounce the actual save
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = setTimeout(async () => {
-        const settings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
-        if (settings) {
-          try {
-            const api = getModuleApiService("IDENTITY");
-            await api.put(API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS, {
-              adminSettingsJson: settings,
-            });
-          } catch {
-            // Silently fail — localStorage is still the cache
-          }
-        }
-      }, 2000); // 2-second debounce
+      debounceTimer.current = setTimeout(() => {
+        saveToServer(settings);
+      }, DEBOUNCE_MS);
     };
-    
-    // Listen for settings changes from SettingsProvider
-    window.addEventListener('settings-changed', handleStorageChange);
+
+    window.addEventListener("settings-changed", handleStorageChange);
     return () => {
-      window.removeEventListener('settings-changed', handleStorageChange);
+      window.removeEventListener("settings-changed", handleStorageChange);
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
+  }, [isAuthenticated, saveToServer, validatePayload]);
+
+  // ────────────────────────────────────────────────────────────
+  // EDGE CASE 2: beforeunload — Flush pending changes on tab close
+  // Uses navigator.sendBeacon() (fire-and-forget) or fetch with
+  // keepalive:true as fallback. This ensures the last 2s of changes
+  // are not lost when the user closes the tab mid-debounce.
+  // ────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const handleBeforeUnload = () => {
+      if (!hasPendingChanges.current || !latestPayload.current) return;
+
+      // Cancel the pending debounce timer
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+
+      const payload = JSON.stringify({
+        adminSettingsJson: latestPayload.current,
+      });
+
+      // Try sendBeacon first (most reliable for unload)
+      const url = `${process.env.NEXT_PUBLIC_IDENTITY_API_URL}${SAVE_ENDPOINT}`;
+      const blob = new Blob([payload], { type: "application/json" });
+      const sent = navigator.sendBeacon(url, blob);
+
+      if (!sent) {
+        // Fallback: fetch with keepalive (survives page unload)
+        try {
+          fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            keepalive: true,
+          });
+        } catch {
+          // Last resort failed — data in localStorage for next session
+          appLogger.warn("beforeunload: both sendBeacon and fetch failed");
+        }
+      }
+
+      hasPendingChanges.current = false;
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isAuthenticated]);
+
+  return { isSettingsReady };
 }
 ```
+
+### 6.2.1 FOUC Prevention — How `isSettingsReady` Gates the UI
+
+The hook returns `isSettingsReady: boolean`. The authenticated layout MUST use this to prevent FOUC:
+
+```tsx
+// In authenticated layout.tsx
+export default function ModulesLayout({ children }: { children: React.ReactNode }) {
+  const { isSettingsReady } = useAdminSettingsSync();
+
+  if (!isSettingsReady) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="animate-pulse flex flex-col items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-muted animate-spin" />
+          <div className="h-4 w-32 bg-muted rounded" />
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+```
+
+This ensures:
+- **First 0-1.5s**: User sees a seamless loading state while settings fetch from server
+- **After fetch completes**: `isSettingsReady = true` → render with correct theme
+- **If server is slow**: 1.5s timeout fires → render with cached/default settings
+- **Never**: Flash of wrong theme followed by jarring switch
+
+### 6.2.2 409 Conflict Resolution — Toast Integration
+
+The hook dispatches `admin-settings-conflict` custom events. The SettingsProvider or a global listener catches them:
+
+```tsx
+// In SettingsProvider or MainProvider
+useEffect(() => {
+  const handleConflict = (e: CustomEvent) => {
+    toast.warning(e.detail.message, { duration: 5000 });
+  };
+  const handleSizeError = (e: CustomEvent) => {
+    toast.error(e.detail.message, { duration: 8000 });
+  };
+  window.addEventListener("admin-settings-conflict", handleConflict as any);
+  window.addEventListener("admin-settings-size-error", handleSizeError as any);
+  return () => {
+    window.removeEventListener("admin-settings-conflict", handleConflict as any);
+    window.removeEventListener("admin-settings-size-error", handleSizeError as any);
+  };
+}, []);
+```
+
+### 6.2.3 beforeunload — sendBeacon Authentication Note
+
+> [!WARNING]
+> `navigator.sendBeacon()` does NOT send JWT Bearer tokens. For the unload flush to work, the `PUT /admins/me/settings` endpoint needs to accept the request via:
+> - **Option A**: httpOnly cookie authentication (already used for refresh tokens — the `CookieAuthMiddleware` can extend to cover this endpoint)
+> - **Option B**: Include the JWT in the sendBeacon URL as a query parameter (less secure but functional)
+> - **Option C**: Use `fetch({ keepalive: true })` with proper `Authorization` header as the primary method, with sendBeacon as a backup
+>
+> **Recommendation**: Use Option C (fetch with keepalive as primary). The `keepalive: true` flag allows the request to outlive the page, AND it supports custom headers including `Authorization: Bearer <token>`.
 
 ### 6.3 [MODIFY] [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx)
 
