@@ -1,514 +1,953 @@
-# Phase 4: Ultimate Studio Pro — The Greatest Auth Customizer Ever Built
+# M11: Dashboard Builder — Complete Feature Specification
 
-> **Vision**: Combine the best of Auth0's Universal Login, Clerk's Appearance API, Webflow's Template Marketplace, and Figma's Design System — into a single, unified studio that no enterprise platform has ever achieved.
-
----
-
-## 🔍 Deep Research Findings
-
-### What Actually Exists in Our Codebase
-
-| Resource | Status | Path |
-|---|---|---|
-| **Auth pages (routes)** | ✅ login, forgot-password, reset-password, sso, authorize | `src/app/(auth)/` |
-| **Auth pages (MISSING)** | ❌ register, verify-email, mfa — **DO NOT EXIST** | No routes, no views |
-| **ImageUploadField** | ✅ Complete with backend upload, drag-drop, URL tab, preview | `@core/ui/image-upload-field.tsx` |
-| **Upload API endpoint** | ✅ `API_ENDPOINTS.UPLOADS.IMAGE` → `POST /api/v1/uploads/image` | `api-endpoints.ts:406` |
-| **LoginPreviewShell** | ✅ 900 lines, all 22 layouts + canvas builder | `LoginPreviewShell.tsx` |
-| **DemoBundles** | ❌ Outputs `--login-*` CSS vars, mismatch with `StudioDraftProps` | `DemoBundles.ts` |
-| **Studio locale keys** | ❌ ZERO `studio.*` keys in EN or AR locale files | `en.ts`, `ar.ts` |
-| **Dashboard panel** | ❌ Uses local `useState`, never persisted to draft | `StudioSidebar.tsx:77` |
-| **Save Template** | ❌ Dialog exists but submit handler doesn't call storage service | `BuilderPanel.tsx` |
-| **Auth page tabs** | ❌ iframe src is always `/studio-preview`, never changes | `StudioPreview.tsx:70` |
-
-### Competitive Advantage Analysis
-
-| Feature | Auth0 | Clerk | Okta | Webflow | **NEXORA Studio Pro** |
-|---|---|---|---|---|---|
-| Visual theme editor | ✅ Limited | ✅ Variables | ✅ Basic | N/A | ✅ **Full visual studio** |
-| Drag-and-drop builder | ❌ | ❌ | ❌ | ✅ | ✅ **Free-form default + grid fallback** |
-| Template marketplace | ❌ | ✅ Themes only | ❌ | ✅ Full | ✅ **Complete experiences** |
-| Per-page customization | ❌ | ❌ | ❌ | N/A | ✅ **Per auth-page overrides** |
-| 22+ layout variants | ❌ | ❌ | ❌ | ✅ Sections | ✅ **22 built-in + builder** |
-| WYSIWYG preview | ✅ Basic | ❌ | ❌ | ✅ | ✅ **Live iframe preview** |
-| Accessibility controls | ❌ | ❌ | ❌ | ❌ | ✅ **30+ a11y settings** |
-| Content blocks/slots | ❌ | ❌ | ❌ | ✅ | ✅ **6 slots + 21 block types** |
-| Image upload integration | ✅ Logo only | ✅ Logo only | ✅ Logo | ✅ Full | ✅ **Full (existing backend)** |
-| Export/import templates | ❌ | ❌ | ❌ | ✅ | ✅ **JSON export/import** |
-| Dark/light mode preview | ✅ | ✅ | ❌ | ❌ | ✅ **Split mode palette** |
-| Bi-directional (RTL/LTR) | ❌ | ❌ | ❌ | ❌ | ✅ **Full Arabic support** |
-
----
-
-## Architecture Decisions (LOCKED IN)
-
-> [!NOTE]
-> These decisions are finalized based on user review. No further discussion needed.
-
-### ✅ Decision 1: Remove Phantom Auth Pages
-`StudioDraft.ts` defines 6 auth pages but only 3 have actual route implementations:
-- ✅ `login` — Real page, real route
-- ✅ `forgot-password` — Real page, real route  
-- ✅ `reset-password` — Real page, real route
-- ❌ `register` — **REMOVE** (no route, no view exists)
-- ❌ `verify-email` — **REMOVE** (no route, no view exists)
-- ❌ `mfa` — **REMOVE** (no route, no view exists)
-
-The `AUTH_PAGES` constant and `AuthPageId` type will be trimmed to only the 3 real pages. The type union stays extensible for future additions.
-
-### ✅ Decision 2: Free-Form Canvas as Default
-The builder canvas will default to **free-form (absolute positioning)** mode. Grid mode remains available as a fallback toggle for users who want aligned placement. New components dropped onto the canvas will use `x`/`y` pixel coordinates, not grid cells. This makes NEXORA the most powerful auth page builder in the world — no competitor offers free-form absolute positioning for auth pages.
-
----
-
-## 10 Work Packages
-
-### WP-1: Experience Gallery (Complete Marketplace Rewrite) 🔴 P0
-
-> The current marketplace outputs `--login-*` CSS variables that our token system doesn't read. The concept itself is wrong — it's a basic color picker pretending to be a marketplace.
-
-#### Root Cause (Confirmed in Code)
-
-[DemoBundles.ts L40-72](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/data/demo/DemoBundles.ts#L40-L72): `makeLoginTheme()` outputs:
-```json
-{
-  "tokens": {
-    "--login-bg": "#f8fafc",        // ← CSS var format
-    "--login-primary": "#2563eb",   // ← CSS var format
-  }
-}
-```
-
-But `useStudioViewModel.ts`'s `previewTheme()` reads `StudioDraftProps` format and `buildDraftJson()` outputs:
-```json
-{
-  "primaryColor": "#2563eb",   // ← StudioDraftProps field names
-  "bgColor": "#f8fafc",
-}
-```
-
-**The two formats are completely incompatible.** Themes apply but nothing visually changes because the preview doesn't recognize the token keys.
-
-#### The Fix: Complete Data Format Rewrite
-
-##### [REWRITE] [DemoBundles.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/data/demo/DemoBundles.ts)
-
-Each experience bundle will now contain a **`Partial<StudioDraftProps>`** — the exact same format the draft state uses. When a theme is applied, it's a simple `batchUpdateDraft(theme.draftSnapshot)`. Zero format conversion needed.
-
-Each of the 12+ bundles will include:
-- **Complete color palette** (light + dark, 9 colors each = 18 color values)
-- **Typography** (heading font, body font, heading size/weight, body size/weight, line height)
-- **Layout** selection (one of the 22 layouts)
-- **Spacing** (border radius, form width, card padding, element gap, input height, button radius)
-- **Background** configuration (solid/gradient type, gradient direction, colors)
-- **Headline and subtitle** content
-- **Content blocks** for sidebar slots (feature lists, testimonials)
-- **Per-page overrides** (forgot-password uses centered, reset-password uses minimal, etc.)
-
-Experience categories (10 bundles minimum):
-1. **Corporate Elite** — Split-right, blue palette, Inter font, clean enterprise
-2. **Dark Luxe** — Overlay layout, dark theme, purple accents, premium feel
-3. **Healthcare Plus** — Centered, teal palette, calming, HIPAA-grade trust
-4. **FinTech Secure** — Split-left, navy/gold, monospace heading, bank-grade
-5. **Creative Studio** — Glass-morphism, vibrant gradient, playful fonts
-6. **Government Portal** — Dual-panel, formal, high-contrast, accessibility-first
-7. **Startup Launch** — Gradient-wave, bold colors, modern fonts, energetic
-8. **Education Hub** — Stacked layout, warm greens, friendly, student-focused
-9. **Minimal Zen** — Minimal layout, monochrome, zero distractions
-10. **Night Owl** — Immersive, full dark mode, dev-friendly, code aesthetic
-11. **Sunset Warm** — Magazine layout, warm amber/orange, welcoming
-12. **Arctic Frost** — Floating card, icy blues, crisp whites, Nordic aesthetics
-
-##### [REWRITE] [ThemeMarketplacePanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/ThemeMarketplacePanel.tsx)
-
-Complete UI overhaul with:
-
-1. **Featured Hero Section** — 2-3 featured experiences with large color swatch previews
-2. **Category Filter Pills** — Horizontal scroll: All, Enterprise, Healthcare, FinTech, Creative, Government, Startup, Education, Minimal, Dark
-3. **Experience Grid** — Each card shows:
-   - Color palette swatch (5 key colors as dots)
-   - Layout icon + name
-   - Bundle type badge (login-only / full-bundle)
-   - Font preview text
-   - "Preview" button (temporarily applies to iframe)
-   - "Apply" button (commits to draft)
-4. **Detail Modal** — When clicking a card:
-   - Full color palette visualization
-   - Typography sample
-   - What's included checklist (✓ Colors, ✓ Fonts, ✓ Layout, ✓ Content, etc.)
-   - **Selective apply**: "Apply Everything" / "Colors Only" / "Layout Only" / "Typography Only" / "Content Only"
-5. **Currently applied indicator** — Shows which experience is active
-
-The panel will receive `batchUpdateDraft` from the sidebar so it can directly apply `Partial<StudioDraftProps>`.
-
-##### [MODIFY] [StudioSidebar.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/StudioSidebar.tsx)
-
-Pass `batchUpdateDraft` to `ThemeMarketplacePanel` so it can directly set draft state.
-
-##### [MODIFY] [useThemeMarketplace.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/hooks/useThemeMarketplace.ts)
-
-- Add `selectiveApply` method: accepts layer filter (colors, fonts, layout, content, spacing)
-- Preview mode: temporarily applies tokens without committing (undo on exit)
-
----
-
-### WP-2: Image Upload Integration 🔴 P0
-
-> We already have `ImageUploadField` at `@core/ui/image-upload-field.tsx` with full upload → backend → URL flow. We just need to use it instead of raw `<Input>` elements!
-
-#### What Changes
-
-##### [MODIFY] [BrandingPanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/BrandingPanel.tsx)
-- Replace `<Input value={draft.logoUrl}>` with `<ImageUploadField value={draft.logoUrl} onChange={(url) => updateDraft('logoUrl', url)} label="Logo" />`
-- Replace `<Input value={draft.faviconUrl}>` with `<ImageUploadField value={draft.faviconUrl} onChange={(url) => updateDraft('faviconUrl', url)} label="Favicon" />`
-
-##### [MODIFY] [BuilderPropsPanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/BuilderPropsPanel.tsx)
-- For `logo` and `image` component types: replace URL `<Input>` with `<ImageUploadField>`
-- For `videoBg`: add `<ImageUploadField>` for poster image URL
-
-##### [MODIFY] [StylePanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/StylePanel.tsx)
-- For background image URL fields (`bgImageUrl`, `darkBgImageUrl`, `panelBgImageUrl`, `darkPanelBgImageUrl`): replace raw `<Input>` with `<ImageUploadField>`
-
-This is a **quick win** — the component already handles everything (upload, preview, drag-drop, URL paste, validation, error display). We just import and use it.
-
----
-
-### WP-3: Free-Form WYSIWYG Canvas 🔴 P0 (DEFAULT MODE)
-
-> Transform the builder from rigid grid-swap to a true free-form canvas. **Free-form is the DEFAULT mode** — the most powerful builder in the enterprise SaaS world.
-
-#### What Changes
-
-##### [MODIFY] [CanvasComponent.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/domain/entities/CanvasComponent.ts)
-Add position model alongside existing grid:
-```typescript
-positionMode: 'grid' | 'absolute';  // Default: 'absolute' (free-form)
-x: number;        // Pixel X position (absolute mode)
-y: number;        // Pixel Y position (absolute mode)  
-width: number;    // Pixel width
-height: number;   // Pixel height
-locked: boolean;  // Prevent drag/resize
-zIndex: number;   // Layer order
-```
-- **Default `positionMode` = `'absolute'`** (free-form is default)
-- Add `minWidth`, `minHeight` per component type in the catalog
-- Keep grid fields for backward compatibility (grid mode available via toggle)
-
-##### [MODIFY] [BuilderCanvas.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/BuilderCanvas.tsx)
-- **Default: free-form mode** — components are `position: absolute` in a `position: relative` container
-- Grid mode toggle available as fallback
-- Snap grid overlay (8px grid lines, toggleable, on by default)
-- Overlap detection: red glow border + warning icon when two bounding boxes intersect
-- Zoom controls: 50% / 75% / 100% / 125% / 150%
-- Canvas auto-height expansion when components are placed near bottom edge
-- Alignment guides: dotted lines appear when component edges align with other components
-
-##### [MODIFY] [DraggableCanvasItem.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/DraggableCanvasItem.tsx)
-- In absolute mode: 8 resize handles (4 corners + 4 edges)
-- Renders WYSIWYG preview inside (via CanvasComponentPreview from WP-10)
-- Show lock icon when locked
-- Selection: blue dotted border + resize handles appear
-
-##### [MODIFY] [useBuilderStore.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/viewmodels/useBuilderStore.ts)
-- `positionMode` state — **initialized to `'absolute'` (free-form default)**
-- `resizeComponent(id, width, height)` action
-- `lockComponent(id)` / `unlockComponent(id)` toggles
-- `getOverlaps()`: returns overlapping component ID pairs
-- `moveComponent` accepts x/y (default) or grid coords in grid mode
-- `bringForward(id)` / `sendBack(id)` for z-index management
-
-##### [MODIFY] [useBuilderDnd.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/hooks/useBuilderDnd.ts)
-- On palette → canvas drop: use drop coordinates in absolute mode
-- Snap to 8px grid when enabled
-
----
-
-### WP-4: Complete Localization 🔴 P0
-
-> **ZERO** `studio.*` keys exist. Every label shows raw keys.
-
-##### [MODIFY] EN locale file (~120+ keys)
-##### [MODIFY] AR locale file (~120+ keys)
-
-| Category | Count | Examples |
-|---|---|---|
-| `studio.tab.*` | 11 | layout, builder, branding, appearance, typography, spacing, blocks, dashboard, advanced, accessibility, themes |
-| `studio.page.*` | 3 | login, forgotPassword, resetPassword (phantom pages removed) |
-| `studio.layout.*` | 44 | 22 layout names + 22 descriptions |
-| `studio.builder.comp.*` | 28 | 14 component names + 14 descriptions |
-| `studio.builder.group.*` | 4 | Core, Content, Media, Structure |
-| `studio.builder.*` | 10 | palette, canvas, save, load, gridMode, freeMode |
-| `studio.block.*` | 21 | All block type labels |
-| `studio.slot.*` | 12 | Slot labels + descriptions |
-| `studio.preset.*` | 6 | Color preset names |
-| `studio.marketplace.*` | 15 | Browse, featured, apply, preview, category, applyFull, colorsOnly, etc. |
-| `studio.dashboard.*` | 8 | Layout, color, theme, language, sidebar |
-| `studio.bundles.*` | 10 | Bundle type labels, layer labels |
-| `studio.actions.*` | 8 | publish, saveDraft, discard, reset, undo, redo |
-| `studio.a11y.*` | 10 | Accessibility section headers |
-| `studio.props.*` | 8 | Position, size, lock, reset, zIndex |
-
----
-
-### WP-5: Auth Page Tab ↔ Preview Sync 🔴 P0
-
-#### Root Cause
-1. `StudioDraft.ts:AUTH_PAGES` lists 6 pages but only 3 exist as routes
-2. `StudioPreview.tsx:70` always loads `/studio-preview` — never changes URL
-3. `LoginPreviewShell.tsx:139` reads `activeAuthPage` from postMessage but there's only ONE form (the login form) — no forgot-password or reset-password form variants
-
-#### What Changes
-
-##### [MODIFY] [StudioDraft.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/domain/entities/StudioDraft.ts)
-- **Remove** register, verify-email, mfa from `AUTH_PAGES` array entirely
-- Trim `AuthPageId` type to: `"login" | "forgot-password" | "reset-password"`
-- Keep the type union extensible for future pages
-
-##### [MODIFY] [StudioPreview.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/StudioPreview.tsx)
-- Accept `activeAuthPage` prop
-- Append `?page=<pageId>` to iframe src when page changes
-- When `activeAuthPage` changes, update iframe URL to trigger preview refresh
-
-##### [MODIFY] [LoginPreviewShell.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/LoginPreviewShell.tsx)
-- Read `page` query param from URL
-- Render different mock form based on active page:
-  - `login`: Username + Password + Login button + SSO (current)
-  - `forgot-password`: Email input + "Send Reset Link" button + "Back to Login" link
-  - `reset-password`: New Password + Confirm Password + "Reset Password" button
-- Each form uses the same CSS token system, so all style customizations apply
-
-##### [MODIFY] [CustomizerStudioView.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/views/CustomizerStudioView.tsx)
-- Pass `activeAuthPage` to `StudioPreview`
-
----
-
-### WP-6: Template System Overhaul 🟠 P1
-
-> Templates should be **complete state snapshots** — not just builder components.
-
-##### [MODIFY] [SavedTemplate.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/domain/entities/SavedTemplate.ts)
-Expand to capture complete studio state:
-```typescript
-export interface SavedTemplate {
-  id: string;
-  name: string;
-  description: string;
-  // Builder canvas
-  components: CanvasComponent[];
-  gridRows: number;
-  background: CanvasBackground;
-  // Design tokens snapshot
-  designSnapshot: Partial<StudioDraftProps>;
-  // Content blocks
-  slotConfig?: SlotConfig;
-  // Page overrides
-  pageOverrides?: AuthPageOverrides;
-  // Metadata
-  createdAt: string;
-  thumbnailColors: string[];  // Top 5 colors for mini preview
-}
-```
-
-##### [MODIFY] [TemplateStorageService.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/data/services/TemplateStorageService.ts)
-- `save(template)`: capture full draft + builder state
-- `load(id)`: restore via `batchUpdateDraft(template.designSnapshot)` + load builder components
-- `exportJson(id)`: download template as `.nexora-template.json` file
-- `importJson(file)`: import from JSON file, add to localStorage
-- `delete(id)`: remove from localStorage
-
-##### [MODIFY] [BuilderPanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/BuilderPanel.tsx)
-- "Save Template" → name/description dialog → `TemplateStorageService.add()` → success toast
-- "Load Template" → dropdown with saved templates + color preview → confirmation dialog → apply
-- "Export" → download JSON file
-- "Import" → file picker → validate → add to list
-- Validate template name (non-empty, max 50 chars) before saving
-
----
-
-### WP-7: Block Rendering in Preview 🟡 P2
-
-#### Root Cause
-Blocks are added to `slotConfig` correctly. `slotConfigJson` IS sent via postMessage. `LoginPreviewShell.tsx` already renders `<SlotRenderer>` in all layouts. The issue is that `SlotRenderer` re-renders when the prop changes — we need to verify this works correctly.
-
-##### [VERIFY] [LoginPreviewShell.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/LoginPreviewShell.tsx)
-- Confirm `slotConfig` from `useLoginBrandingTokens` updates when `slotConfigJson` changes
-- Confirm `SlotRenderer` receives updated `slotConfig` prop
-- If the issue is that `useLoginBrandingTokens` doesn't parse `slotConfigJson` correctly, fix the parsing
-
-##### [VERIFY/MODIFY] SlotRenderer component
-- Ensure it re-renders when `slotConfig` changes (not memoized incorrectly)
-- Ensure all 21 block types have renderers
-
----
-
-### WP-8: Dashboard Panel → Draft State 🟡 P2
-
-#### Root Cause
-[StudioSidebar.tsx L77](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/StudioSidebar.tsx#L77):
-```typescript
-const [dashboardSettings, setDashboardSettings] = useState<DashboardThemeSettings>(DEFAULT_DASHBOARD_SETTINGS);
-```
-This is a **local useState** — completely disconnected from draft persistence!
-
-##### [MODIFY] [StudioDraft.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/domain/entities/StudioDraft.ts)
-- Add `dashboardSettings: DashboardThemeSettings` to `StudioDraftProps`
-- Add sensible defaults in `DEFAULT_DRAFT`
-
-##### [MODIFY] [StudioSidebar.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/StudioSidebar.tsx)
-- Remove local `dashboardSettings` state (L77-80)
-- Wire `DashboardPanel` to `draft.dashboardSettings` via `updateDraft('dashboardSettings', ...)`
-
-##### [MODIFY] [useStudioViewModel.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/viewmodels/useStudioViewModel.ts)
-- Include `dashboardSettings` in `buildDraftJson()` output
-
----
-
-### WP-9: Builder Props Panel Controls 🟡 P2
-
-##### [MODIFY] [BuilderPropsPanel.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/BuilderPropsPanel.tsx)
-
-Enhanced controls for ALL component types:
-- **Position section**: X, Y inputs (default, since free-form is default) or Grid Column / Grid Row in grid mode
-- **Size section**: Width, Height inputs with min/max constraints
-- **Lock toggle**: Prevent drag/resize
-- **Z-Index**: Bring Forward / Send Back buttons
-- **Reset**: "Reset to default size" button
-
-For image components (`logo`, `image`, `videoBg`):
-- Replace all raw `<Input>` URLs with `<ImageUploadField>` (from `@core/ui/image-upload-field`)
-- Object fit dropdown: Cover, Contain, Fill, None
-- Alt text input
-
-For text components (`heading`, `subtitle`):
-- Font size slider
-- Font weight dropdown  
-- Color picker
-- Text alignment
-
----
-
-### WP-10: WYSIWYG Component Previews 🟡 P2
-
-##### [NEW] [CanvasComponentPreview.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/system/customization/src/presentation/components/builder/CanvasComponentPreview.tsx)
-
-Switch-case renderer for each component type:
-
-| Component | Renders |
-|---|---|
-| `logo` | `<img src={draft.logoUrl}>` or styled placeholder |
-| `loginForm` | Mini form wireframe (2 inputs + button) with draft colors |
-| `heading` | `<h2>` with configured text, font, size, weight |
-| `subtitle` | `<p>` with configured text |
-| `socialLogin` | Row of social provider button shells |
-| `featureList` | Vertical list with icons + titles |
-| `testimonial` | Quote card with avatar + text |
-| `image` | `<img>` or dashed "Click to add" placeholder |
-| `ctaButton` | Styled `<button>` with draft.primaryColor |
-| `divider` | `<hr>` styled per props |
-| `footer` | Footer links row |
-| `copyright` | Copyright text |
-| `customHtml` | Code icon + "Custom HTML" label |
-| `videoBg` | Play icon overlay |
-
-Each renderer reads from both `component.props` and `draft` state for colors/fonts, ensuring consistency.
-
----
-
-## Execution Order
-
-```mermaid
-graph TD
-    A[WP-4: Localization<br/>120+ keys EN+AR] --> E[WP-1: Experience Gallery<br/>Marketplace rewrite]
-    B[WP-5: Auth Page Sync<br/>Fix 3 real pages] --> E
-    C[WP-2: Image Upload<br/>Use ImageUploadField] --> E
-    D[WP-8: Dashboard Wire<br/>Fix useState leak] --> E
-    E --> F[WP-3: Free-form Canvas<br/>Absolute positioning]
-    E --> G[WP-6: Template System<br/>Complete snapshots]
-    F --> H[WP-10: WYSIWYG Previews<br/>Component renderers]
-    F --> I[WP-9: Props Panel<br/>Position/size/lock]
-    G --> J[WP-7: Block Rendering<br/>Verify slot pipeline]
-```
-
-| Phase | Packages | Est. Size |
-|---|---|---|
-| **4a** (Quick Fixes) | WP-4 (Locale), WP-5 (Auth Sync + remove phantoms), WP-2 (Images), WP-8 (Dashboard) | Medium |
-| **4b** (Core Rewrite) | WP-1 (Experience Gallery) | Large |
-| **4c** (Builder — Free-form Default) | WP-3 (Free-form canvas, default mode), WP-9 (Props), WP-10 (WYSIWYG) | XL |
-| **4d** (Polish) | WP-6 (Templates), WP-7 (Blocks) | Medium |
-| **4e** (E2E Testing) | Mandatory 38-scenario browser testing, fix any failures | Medium |
-
----
-
-## Mandatory E2E Browser Testing Phase
+> **Scope**: Full SaaS-controlled dashboard theming engine with **server-side per-admin preferences**, edition gating, 54+ configurable settings, 4-layer merge, preset marketplace, and granular admin override control.
 
 > [!CAUTION]
-> After ALL work packages are complete, I will run comprehensive browser testing via browser subagent covering every scenario below. Any issues found will be fixed immediately.
+> **CRITICAL FIX INCLUDED**: The current system stores admin preferences in localStorage ONLY. This means:
+> - Settings are **lost when switching browsers/devices**
+> - Settings **persist after logout** (next admin sees previous admin's theme)
+> - Settings **don't follow the admin** across sessions
+> 
+> M11 fixes this by wiring the existing `Admin.AdminSettingsJson` backend column (already migrated, never connected) with a server-first persistence model.
 
-### Test Matrix
+---
 
-| # | Test Scenario | Steps | Expected |
+## 1. System Inventory — What Already Exists
+
+### 1.1 SettingsProvider (`settings-provider.tsx` — 1,116 lines)
+
+The SettingsProvider is the **runtime engine** that applies dashboard appearance. It currently manages **54 settings** and writes them as `data-*` attributes on `<html>`:
+
+| # | Setting | Type | Variants | data-* Attribute |
+|---|---|---|---|---|
+| 1 | `colorTheme` | `ColorTheme` | 22 values (purple, blue, green, orange, red, teal, pink, indigo, cyan, amber, yellow, lime, emerald, sky, violet, fuchsia, rose, slate, zinc, stone, gold, coral) | `data-theme` |
+| 2 | `secondaryColorTheme` | `SecondaryColorTheme` | Same 22 values | `data-secondary-theme` |
+| 3 | `lightBackgroundTheme` | `LightBackgroundTheme` | 16 values (default, warm, cool, neutral, soft, cream, mint, lavender, rose, sky, sand, pearl, ice, linen, cloud, snow) | `data-light-bg-theme` |
+| 4 | `darkBackgroundTheme` | `DarkBackgroundTheme` | 16 values (default, darker, pitch, slate, warm-dark, forest, ocean, purple-dark, crimson, midnight, charcoal, obsidian, navy, graphite, onyx, volcanic) | `data-dark-bg-theme` |
+| 5 | `shadowIntensity` | `ShadowIntensity` | 4 values (none, subtle, moderate, strong) | `data-shadow` |
+| 6 | `backgroundMode` | `BackgroundMode` | 3 values (preset, gradient, custom) | `data-bg-mode` |
+| 7 | `gradientDirection` | `GradientDirection` | 8 values (to-t, to-tr, to-r, to-br, to-b, to-bl, to-l, to-tl) | `data-gradient-dir` |
+| 8 | `lightGradientTheme` | `LightGradientTheme` | 13 values (none, sunrise, ocean-breeze, lavender-mist, meadow, peach-glow, sky-wash, cotton-candy, lemonade, seafoam, blush, arctic, golden-hour) | `data-light-gradient` |
+| 9 | `darkGradientTheme` | `DarkGradientTheme` | 13 values (none, midnight-blue, aurora, deep-space, ember, twilight, neon-noir, volcanic-ash, northern-lights, abyss, cyber-punk, dark-forest, nebula) | `data-dark-gradient` |
+| 10 | `customPrimaryColor` | `string` | Hex color | CSS `--custom-primary` |
+| 11 | `customSecondaryColor` | `string` | Hex color | CSS `--custom-secondary` |
+| 12 | `customLightBgColor` | `string` | Hex color | CSS `--custom-light-bg` |
+| 13 | `customDarkBgColor` | `string` | Hex color | CSS `--custom-dark-bg` |
+| 14 | `gradientStartColor` | `string` | Hex color | CSS `--bg-override` |
+| 15 | `gradientEndColor` | `string` | Hex color | CSS `--bg-override` |
+| 16 | `activePalette` | `string` | Free text | — |
+| 17 | `layoutTemplate` | `LayoutTemplate` | **48 values** (modern, minimal, classic, compact, floating, elegant, navigation, tabbed, dual, command, stacked, hud, dock, executive, magazine, spotlight, glassmorphism, galaxy, neon, retro, aurora, rail, newspaper, cinema, vault, bottombar, megamenu, breadcrumb, ribbon, treeview, overlay, hub, wizard, shelf, collapseheader, splitpane, inbox, dualheader, topside, focus, multipanel, kanban, bento, chat, map, feed, calendar, crm, terminal) | `data-layout` |
+| 18 | `cardStyle` | `CardStyle` | 5 values | `data-card-style` |
+| 19 | `animationLevel` | `AnimationLevel` | 4 values | `data-animation` |
+| 20 | `fontSize` | `FontSize` | 6 values (xs, small, medium, default, large, xl) | `data-font-size` + CSS `--font-size-base` |
+| 21 | `borderRadius` | `BorderRadius` | 5 values | `data-radius` + CSS `--border-radius` |
+| 22 | `sidebarPosition` | `SidebarPosition` | 2 values (left, right) | `data-sidebar-position` |
+| 23 | `headerStyle` | `HeaderStyle` | 4 values | `data-header-style` |
+| 24 | `sidebarStyle` | `SidebarStyle` | 4 values | `data-sidebar-style` |
+| 25 | `buttonStyle` | `ButtonStyle` | 9 values | `data-button-style` |
+| 26 | `navigationStyle` | `NavigationStyle` | 4 values | `data-navigation-style` |
+| 27 | `spacingSize` | `SpacingSize` | 4 values | `data-spacing` + CSS `--spacing-unit` |
+| 28 | `iconStyle` | `IconStyle` | 4 values | `data-icon-style` |
+| 29 | `inputStyle` | `InputStyle` | 4 values | `data-input-style` |
+| 30 | `tableStyle` | `TableStyle` | 12 values (default, striped, bordered, minimal, glass, neon, gradient, neumorphism, cyberpunk, luxury, matrix, diamond) | `data-table-style` |
+| 31 | `badgeStyle` | `BadgeStyle` | 10 values | `data-badge-style` |
+| 32 | `avatarStyle` | `AvatarStyle` | 4 values | `data-avatar-style` |
+| 33 | `formStyle` | `FormStyle` | 12 values | `data-form-style` |
+| 34 | `loadingStyle` | `LoadingStyle` | 12 values | `data-loading-style` |
+| 35 | `tooltipStyle` | `TooltipStyle` | 8 values | `data-tooltip-style` |
+| 36 | `modalStyle` | `ModalStyle` | 8 values | `data-modal-style` |
+| 37 | `treeStyle` | `TreeStyle` | 12 values | `data-tree-style` |
+| 38 | `datePickerStyle` | `DatePickerStyle` | 7 values | — |
+| 39 | `calendarStyle` | `CalendarStyle` | 6 values | — |
+| 40 | `selectStyle` | `SelectStyle` | 27 values | — |
+| 41 | `switchStyle` | `SwitchStyle` | 15 values | — |
+| 42 | `checkboxStyle` | `CheckboxStyle` | 24 values | `data-checkbox-design` |
+| 43 | `radioStyle` | `RadioStyle` | 24 values | `data-radio-design` |
+| 44 | `toastStyle` | `ToastStyle` | 10 values | — |
+| 45 | `hoverEffectType` | `HoverEffectType` | 7 values | `data-hover-effect-type` |
+| 46 | `hoverEffectIntensity` | `HoverEffectIntensity` | 4 values | `data-hover-effect-intensity` |
+| 47 | `logoType` | `LogoType` | 4 values | `data-logo-type` |
+| 48 | `logoAnimation` | `LogoAnimation` | 4 values | `data-logo-animation` |
+| 49 | `logoSize` | `LogoSize` | 5 values | `data-logo-size` |
+| 50 | `logoText` | `string` | Free text | — |
+| 51-54 | `showBreadcrumbs`, `showUserAvatar`, `showNotifications`, `compactMode`, `highContrast`, `reducedMotion`, `stickyHeader`, `collapsibleSidebar`, `showFooter`, `autoSave`, `showLogo`, `showDetailPanel`, `showToastIcons`, `toastDuration` | boolean/number | — | Various `data-*` attributes |
+
+**Current persistence**: localStorage only via `STORAGE_KEYS.DASHBOARD_SETTINGS`.
+
+**Current merge** (line 765-793): Platform defaults → Tenant defaults (`PREF_DASHBOARD_SETTINGS`) → Admin overrides (`DASHBOARD_SETTINGS`). The 3-layer merge **already exists in code** but Layer 3 (`PREF_DASHBOARD_SETTINGS`) is only populated with 5 basic settings from `DashboardThemeJson`.
+
+> [!WARNING]
+> **5 Critical Gaps in Current System**:
+> 1. `DASHBOARD_SETTINGS` is **NOT** in `AUTH_STORAGE_KEYS_TO_CLEAR` — admin settings persist after logout!
+> 2. `Admin.AdminSettingsJson` column exists in the DB (10KB, migrated) but is **never loaded on login**
+> 3. `UpdateMyAdminSettingsCommand` exists in backend but **frontend never calls it**
+> 4. `AdminSettingsResponse` DTO exists but is **never consumed by frontend**
+> 5. Settings are **browser-local only** — lost on device switch, shared between admins on same browser
+
+---
+
+### 1.2 Settings View UI (8 Tabs, 230KB+ of Components)
+
+The existing `/settings` page provides full visual controls:
+
+| Tab | File | Size | Controls |
 |---|---|---|---|
-| 1 | **Tab navigation** | Click each of the 11 sidebar tabs | Panel content changes, labels show translated text |
-| 2 | **Auth page tabs** | Switch Login → Forgot Password → Reset Password | Preview iframe changes form type |
-| 3 | **Layout selection** | Select each of the 22 layouts | Preview updates to show selected layout |
-| 4 | **Branding - Logo upload** | Upload an image via ImageUploadField | Logo appears in branding preview |
-| 5 | **Branding - Favicon upload** | Upload favicon | Favicon field shows preview |
-| 6 | **Experience Gallery - Browse** | Open Themes tab, browse gallery | See experience cards with color swatches |
-| 7 | **Experience Gallery - Apply** | Click "Apply" on an experience | Preview iframe updates colors, fonts, layout |
-| 8 | **Experience Gallery - Selective** | Apply "Colors Only" | Only colors change, layout stays |
-| 9 | **Color changes** | Change primary color in Appearance tab | Preview updates primary color live |
-| 10 | **Typography changes** | Change font family and size | Preview updates typography live |
-| 11 | **Spacing changes** | Change border radius, form width | Preview updates spacing live |
-| 12 | **Background - Solid** | Set solid background color | Preview background changes |
-| 13 | **Background - Gradient** | Set gradient background | Preview shows gradient |
-| 14 | **Background - Image** | Upload background image | Preview shows background image |
-| 15 | **Builder - Palette drag** | Drag a component from palette to canvas | Component appears on canvas |
-| 16 | **Builder - Reorder** | Drag component to new position | Component moves |
-| 17 | **Builder - Delete** | Click delete on a canvas component | Component removed |
-| 18 | **Builder - Props** | Select component, edit properties | Properties update |
-| 19 | **Builder - WYSIWYG** | Add logo, heading, form components | Canvas shows visual previews |
-| 20 | **Builder - Free-form (default)** | Drop component onto canvas | Component placed at exact pixel coordinates (free-form is default) |
-| 21 | **Builder - Resize** | Drag resize handle on a component | Component changes size |
-| 22 | **Builder - Overlap** | Overlap two components | Red warning indicator appears |
-| 22b | **Builder - Grid fallback** | Toggle to grid mode | Components snap to grid cells |
-| 23 | **Template - Save** | Click "Save Template", enter name | Toast confirms save, template in list |
-| 24 | **Template - Load** | Select a saved template | All state restored |
-| 25 | **Template - Export** | Click export | JSON file downloads |
-| 26 | **Blocks - Add** | Add a text block to a slot | Block appears in slot list |
-| 27 | **Blocks - Preview** | Add block, check preview | Block renders in preview iframe |
-| 28 | **Dashboard panel** | Change dashboard settings | Settings persist in draft state |
-| 29 | **Accessibility** | Toggle a11y settings | Preview reflects changes |
-| 30 | **Advanced - Custom CSS** | Add custom CSS rule | Preview applies CSS |
-| 31 | **Device preview** | Switch Desktop → Tablet → Mobile | iframe resizes correctly |
-| 32 | **Dark/Light theme** | Toggle theme in preview | Preview switches theme |
-| 33 | **RTL/LTR** | Switch language to Arabic | Preview switches to RTL |
-| 34 | **Publish** | Click Publish button | API call succeeds (or shows error gracefully) |
-| 35 | **Save Draft** | Click Save Draft | Auto-save toast confirms |
-| 36 | **Discard** | Click Discard | Confirmation dialog → draft resets |
-| 37 | **Locale - English** | Check all panels in English | No raw keys visible |
-| 38 | **Locale - Arabic** | Switch to Arabic, check all panels | No raw keys, all RTL correct |
+| **Layout** | `layout-tab.tsx` | 6KB | 48 layout templates with visual previews |
+| **Appearance** | `appearance-tab.tsx` | 6KB | Color themes, backgrounds, gradients, custom colors |
+| **Typography** | `typography-tab.tsx` | 34KB | Font sizes, spacing, border radius, component sizing |
+| **Components** | `components-tab.tsx` | **119KB** | Every component style (table, button, input, badge, switch, checkbox, radio, modal, tooltip, tree, calendar, select, form, loading, toast, date picker) |
+| **Checkbox/Radio** | `checkbox-radio-tab.tsx` | 23KB | 24 checkbox + 24 radio visual styles |
+| **Behavior** | `behavior-tab.tsx` | 8KB | Toggle switches (breadcrumbs, avatar, notifications, compact mode, sticky header, etc.) |
+| **Charts** | `charts-tab.tsx` | 7KB | Chart theming |
+| **Preview** | `preview-panel.tsx` | 7KB | Live mini-preview of current settings |
 
-Any test failures will result in immediate hotfixes before considering Phase 4 complete.
+**Total**: ~230KB of existing, battle-tested UI components that render all 54 settings.
 
 ---
 
-## ✅ All Decisions Finalized
+### 1.3 Backend TenantSettings Entity
 
-All open questions have been answered by the user:
-- **Auth pages**: ✅ Remove register/verify-email/mfa entirely (no Coming Soon badges)
-- **Builder default**: ✅ Free-form mode is the default (the most powerful in the world)
+`TenantSettings.cs` already has:
 
-**This plan is ready for execution upon user approval.**
+| Column | Type | MaxLength | Purpose | Status |
+|---|---|---|---|---|
+| `DashboardThemeJson` | `string?` | 20000 | Dashboard theme blob | ✅ Exists (stores 5 settings) |
+| `AllowedLayoutsJson` | `string?` | 5000 | Edition-gated layout whitelist | ✅ Exists (not yet wired) |
+| `AllowAdminThemeOverride` | `bool` | — | Control admin override behavior | ✅ Exists (default `false`) |
+| `AllowedAdminSettingsJson` | `string?` | 5000 | Path-based whitelist for admin overrides | ✅ Exists (not yet wired) |
+
+### 1.4 Backend Admin Entity — Per-Admin Preferences
+
+`Admin.cs` already has:
+
+| Column | Type | MaxLength | Purpose | Status |
+|---|---|---|---|---|
+| `AdminSettingsJson` | `string?` | 10000 | Per-admin dashboard preferences | ✅ Column exists, migrated, **NEVER WIRED** |
+
+Backend commands/DTOs already exist:
+
+| Item | Location | Status |
+|---|---|---|
+| `UpdateMyAdminSettingsCommand` | `CustomizationCommands.cs:49` | ✅ Exists, handler saves to `Admin.AdminSettingsJson` |
+| `AdminSettingsResponse` | `CustomizationDtos.cs:35` | ✅ Exists, returns `AdminSettingsJson` |
+| `GetMyAdminSettings` query handler | `CustomizationCommandHandlers.cs:515` | ✅ Exists, reads `admin.AdminSettingsJson` |
+| `ICustomizationRepository` | Domain interfaces | ✅ Documents `Admin.AdminSettingsJson` management |
+
+There are **NO new columns or migrations needed**. Everything is already migrated — we just need to **wire the frontend to the existing backend**.
+
+### 1.5 Frontend Storage & Auth Gaps
+
+`storage-keys.ts` analysis:
+
+| Key | Storage | Cleared on Logout? | Problem |
+|---|---|---|---|
+| `DASHBOARD_SETTINGS` | localStorage | ❌ **NOT cleared** | Previous admin's settings leak to next admin |
+| `PREF_DASHBOARD_SETTINGS` | localStorage | ❌ **NOT cleared** | Tenant defaults persist across different tenants |
+| `PREF_THEME` | localStorage | ❌ **NOT cleared** | Theme preference leaks |
+| `PREF_LANG` | localStorage | ❌ **NOT cleared** | Language preference leaks |
+| `PREF_SIDEBAR_COLLAPSED` | localStorage | ❌ **NOT cleared** | Sidebar state leaks |
+
+`AUTH_STORAGE_KEYS_TO_CLEAR` only clears: `NAVIGATION_CACHE`, `USER_DATA`, `PERMISSIONS`, `ROLES`, `tenant_context`. **NONE of the settings keys are cleared on logout.**
 
 ---
 
-## Verification Plan
+### 1.4 Existing DashboardPanel (5 settings)
 
-### After Each WP
-- `pnpm run build` (or `npx next build`) must pass with 0 errors
-- Visual screenshot via browser subagent
+Current `DashboardPanel.tsx` (250 lines) in the Customizer Studio covers only:
 
-### After All WPs Complete
-- Execute full 38-test matrix above via browser subagent
-- Fix any failures immediately
-- Final screenshot documentation of every panel/tab
+| Setting | Control | Options |
+|---|---|---|
+| Layout Template | Grid picker | 8 options (of 48 available) |
+| Color Theme | Color swatches | 12 options (of 22 available) |
+| Theme Mode | 3-way toggle | Light / Dark / System |
+| Language | 2-way toggle | English / Arabic |
+| Sidebar State | 2-way toggle | Expanded / Collapsed |
+
+**This will be replaced** with the full 54-setting Dashboard Builder tab.
+
+---
+
+## 2. Architecture — Data Flow (Server-First)
+
+```mermaid
+flowchart TB
+    subgraph "🏢 SaaS Platform (System Admin)"
+        EA[Edition Features<br/>FeatureSeeder.cs] --> EG[Feature Gating<br/>IFeatureChecker]
+        DP[Dashboard Presets<br/>DashboardPresetSeeder.cs] --> PS[20+ Presets<br/>5 Categories]
+    end
+
+    subgraph "🏗 Tenant Admin (Customizer Studio)"
+        EG -->|"AllowedLayoutsJson<br/>AllowedSettingsJson"| DB[Dashboard Builder Tab<br/>54 settings in 8 sections]
+        PS -->|Browse & Apply| DB
+        DB -->|Draft changes| DD[DraftDashboardThemeJson]
+        DD -->|Publish| DT[DashboardThemeJson<br/>Server Layer 3]
+    end
+
+    subgraph "👤 Individual Admin"
+        LOGIN[Admin Logs In] -->|"GET /admins/me/settings"| FETCH[Fetch AdminSettingsJson<br/>from Server]
+        FETCH -->|"Write to localStorage<br/>(cache only)"| LS[localStorage Cache]
+        DT -->|"GET /tenants/my/branding"| TBP[TenantBrandingProvider]
+        TBP -->|"Sync to PREF_ keys"| LS
+    end
+
+    subgraph "⚙️ SettingsProvider (Runtime)"
+        PD[Platform Defaults<br/>Layer 1 Hardcoded] --> MERGE[4-Layer Merge]
+        TBP -->|Layer 3: Tenant Defaults| MERGE
+        LS -->|"Layer 4: Admin Overrides<br/>(if AllowAdminThemeOverride)"| MERGE
+        MERGE -->|"data-* attributes"| HTML["html element"]
+    end
+
+    subgraph "💾 Save Flow (Debounced)"
+        SETTINGS_PAGE[Settings Page Change] -->|"Immediate"| LS
+        LS -->|"Debounced 2s"| SAVE_API["PUT /admins/me/settings<br/>→ Admin.AdminSettingsJson"]
+    end
+
+    subgraph "🚪 Auth Lifecycle"
+        LOGOUT[Admin Logs Out] -->|"Clear ALL settings<br/>from localStorage"| CLEAR[Clean State]
+        SWITCH[Switch Tenant] -->|"Re-fetch tenant branding<br/>+ re-merge settings"| FETCH
+    end
+
+    subgraph "🔒 Security Layer"
+        AAO[AllowAdminThemeOverride] -->|false = skip Layer 4| MERGE
+        AAS[AllowedAdminSettingsJson] -->|"Path whitelist"| MERGE
+        AL[AllowedLayoutsJson] -->|Filter| DB
+        VAL[Server Validation] -->|"Validate overrides against<br/>AllowedAdminSettingsJson"| SAVE_API
+    end
+```
+
+### 4-Layer Merge Resolution (Enhanced)
+
+```
+Layer 1: Platform Defaults (hardcoded in settings-provider.tsx defaultSettings)
+    ↓ override with
+Layer 3: Tenant Defaults (DashboardThemeJson → fetched from API, cached to PREF_DASHBOARD_SETTINGS)
+    ↓ override with (if AllowAdminThemeOverride === true)
+Layer 4: Admin Preferences (AdminSettingsJson → fetched from API on login, cached to DASHBOARD_SETTINGS)
+    ↓ filtered by AllowedAdminSettingsJson path whitelist
+Result: Effective Settings → Applied to <html> data-* attributes → CSS responds
+```
+
+### Admin Settings Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant A as Admin Browser
+    participant S as Server (AdminSettingsJson)
+    participant LS as localStorage (Cache)
+    participant SP as SettingsProvider
+
+    Note over A,SP: 🔑 LOGIN FLOW
+    A->>S: POST /auth/login
+    S-->>A: JWT + user data
+    A->>S: GET /tenants/my/branding
+    S-->>A: DashboardThemeJson + AllowAdminThemeOverride + AllowedAdminSettingsJson
+    A->>LS: Write PREF_DASHBOARD_SETTINGS (Layer 3 cache)
+    A->>S: GET /admins/me/settings
+    S-->>A: AdminSettingsJson (Layer 4)
+    A->>LS: Write DASHBOARD_SETTINGS (Layer 4 cache)
+    SP->>LS: Read all layers
+    SP->>SP: Merge: defaults → tenant → admin (filtered by paths)
+    SP->>A: Apply data-* attributes
+
+    Note over A,SP: ⚙️ SETTINGS CHANGE
+    A->>SP: User changes setting in Settings View
+    SP->>LS: Immediate write (responsive UI)
+    SP->>A: Apply data-* attributes (instant)
+    LS-->>S: Debounced PUT /admins/me/settings (2s delay)
+    S->>S: Validate against AllowedAdminSettingsJson
+    S->>S: Save to Admin.AdminSettingsJson column
+
+    Note over A,SP: 🚪 LOGOUT FLOW
+    A->>LS: Clear DASHBOARD_SETTINGS
+    A->>LS: Clear PREF_DASHBOARD_SETTINGS
+    A->>LS: Clear PREF_THEME, PREF_LANG, PREF_SIDEBAR_COLLAPSED
+    SP->>SP: Reset to defaultSettings
+
+    Note over A,SP: 🔑 DIFFERENT ADMIN LOGS IN
+    A->>S: POST /auth/login (different admin)
+    A->>S: GET /admins/me/settings (THEIR settings)
+    S-->>A: Their AdminSettingsJson
+    A->>LS: Overwrite DASHBOARD_SETTINGS with their data
+    SP->>SP: Merge with their overrides → their dashboard appearance
+
+    Note over A,SP: 🏢 SWITCH TENANT (drill-down)
+    A->>S: GET /tenants/{id}/branding (new tenant)
+    S-->>A: New tenant's DashboardThemeJson
+    A->>LS: Overwrite PREF_DASHBOARD_SETTINGS
+    SP->>SP: Re-merge with new tenant defaults
+```
+
+> [!IMPORTANT]
+> **Server is the source of truth.** localStorage is a **performance cache only**. On every login, admin settings are fetched fresh from `Admin.AdminSettingsJson`. On every tenant switch, tenant defaults are re-fetched from `TenantSettings.DashboardThemeJson`.
+
+> [!IMPORTANT]
+> When `AllowAdminThemeOverride = false`, Layer 4 is **completely skipped**. Tenant defaults are enforced. The Settings page shows read-only controls with a lock badge.
+
+> [!IMPORTANT]
+> When `AllowedAdminSettingsJson` has specific paths (e.g., `["colorTheme", "fontSize", "borderRadius"]`), only those settings can be overridden in Layer 4 — both in the frontend merge AND validated server-side when saving. All other settings are locked to tenant defaults.
+
+---
+
+## 3. Phase 1 — Edition Feature Gating (Backend)
+
+### [MODIFY] [FeatureSeeder.cs](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Persistence/Seeding/FeatureSeeder.cs)
+
+Add **12 new features** for granular dashboard control:
+
+| Feature Key | Type | Default | Purpose |
+|---|---|---|---|
+| `Identity.DashboardBuilder.Enabled` | Boolean | `false` | Enable full dashboard builder in Customizer Studio |
+| `Identity.DashboardBuilder.MaxLayouts` | Numeric | `8` | Number of layout templates accessible. `-1` = all 48 |
+| `Identity.DashboardBuilder.CustomColors.Enabled` | Boolean | `false` | Allow custom hex color pickers |
+| `Identity.DashboardBuilder.Gradients.Enabled` | Boolean | `false` | Allow gradient background mode |
+| `Identity.DashboardBuilder.ComponentStyles.Enabled` | Boolean | `false` | Allow component style customization (table, button, input, etc.) |
+| `Identity.DashboardBuilder.HoverEffects.Enabled` | Boolean | `false` | Allow hover effect configuration |
+| `Identity.DashboardBuilder.AdminOverride.Enabled` | Boolean | `false` | Allow `AllowAdminThemeOverride` toggle |
+| `Identity.DashboardBuilder.AdminOverride.PathControl` | Boolean | `false` | Allow `AllowedAdminSettingsJson` path management |
+| `Identity.DashboardBuilder.Presets.Enabled` | Boolean | `false` | Access to dashboard preset gallery |
+| `Identity.DashboardBuilder.Presets.MaxSaved` | Numeric | `0` | Max saved custom presets per tenant |
+| `Identity.DashboardBuilder.ExportImport.Enabled` | Boolean | `false` | Allow JSON export/import of dashboard config |
+| `Identity.DashboardBuilder.LogoCustomization.Enabled` | Boolean | `false` | Allow logo type/animation/size customization |
+
+### [MODIFY] [EditionSeeder.cs](file:///e:/Templates/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Persistence/Seeding/EditionSeeder.cs)
+
+| Feature | Free | Standard | Enterprise |
+|---|---|---|---|
+| `DashboardBuilder.Enabled` | `false` | `true` | `true` |
+| `DashboardBuilder.MaxLayouts` | `0` | `8` | `-1` (all 48) |
+| `DashboardBuilder.CustomColors.Enabled` | `false` | `false` | `true` |
+| `DashboardBuilder.Gradients.Enabled` | `false` | `false` | `true` |
+| `DashboardBuilder.ComponentStyles.Enabled` | `false` | `true` | `true` |
+| `DashboardBuilder.HoverEffects.Enabled` | `false` | `false` | `true` |
+| `DashboardBuilder.AdminOverride.Enabled` | `false` | `true` | `true` |
+| `DashboardBuilder.AdminOverride.PathControl` | `false` | `false` | `true` |
+| `DashboardBuilder.Presets.Enabled` | `false` | `true` | `true` |
+| `DashboardBuilder.Presets.MaxSaved` | `0` | `3` | `-1` |
+| `DashboardBuilder.ExportImport.Enabled` | `false` | `false` | `true` |
+| `DashboardBuilder.LogoCustomization.Enabled` | `false` | `false` | `true` |
+
+---
+
+## 4. Phase 2 — Backend API Expansion
+
+### [MODIFY] `UpdateTenantSettingsCommandHandler.cs`
+
+Expand `DashboardThemeJson` handling to accept/validate all 54 settings. The existing `DashboardThemeJson` column (20KB max) is already sufficient — a full 54-setting JSON is ~3KB.
+
+### [NEW] Validation rules for incoming dashboard settings:
+
+| Rule | Enforcement |
+|---|---|
+| Layout must be in `AllowedLayoutsJson` | Server-side check before save |
+| Color theme must be valid enum value | Schema validation |
+| MaxLength for custom color strings | MaxLength(7) for hex |
+| Feature gating per setting group | Check `IFeatureChecker` before allowing save |
+| `AllowedAdminSettingsJson` must contain valid setting keys | Validate against known Settings keys |
+
+### [NEW] API Endpoints — Tenant Dashboard Settings
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/tenants/my/dashboard-settings` | Get current tenant's full dashboard settings |
+| `PUT` | `/api/tenants/my/dashboard-settings` | Update dashboard settings (draft workflow) |
+| `POST` | `/api/tenants/my/dashboard-settings/publish` | Publish draft to live |
+| `POST` | `/api/tenants/my/dashboard-settings/discard` | Discard draft |
+| `GET` | `/api/tenants/my/dashboard-presets` | List available presets |
+| `POST` | `/api/tenants/my/dashboard-presets/apply` | Apply a preset |
+| `POST` | `/api/tenants/my/dashboard-presets/save` | Save current config as custom preset |
+
+### [WIRE] API Endpoints — Per-Admin Preferences (Already Exist, Need Frontend Wiring)
+
+| Method | Path | Backend Status | Frontend Status |
+|---|---|---|---|
+| `GET` | `/api/customization/my/admin-settings` | ✅ Handler exists | ❌ **Never called** |
+| `PUT` | `/api/customization/my/admin-settings` | ✅ Handler exists | ❌ **Never called** |
+
+These endpoints are **already implemented** in `CustomizationCommandHandlers.cs` (lines 510-555). The frontend just needs to call them.
+
+---
+
+## 5. Phase 3 — Dashboard Builder Studio Tab (Frontend)
+
+### [DELETE] Current `DashboardPanel.tsx` (250 lines, 5 controls)
+
+Replace entirely with the new Dashboard Builder tab.
+
+### [NEW] `DashboardBuilderTab.tsx`
+
+Full dashboard configuration studio with **8 collapsible sections** containing all 54 settings:
+
+#### Section 1: Layout & Structure (6 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `layoutTemplate` | Visual grid picker with mini-previews (48 options) | `MaxLayouts` |
+| `sidebarPosition` | 2-toggle (Left / Right) | Always |
+| `sidebarStyle` | 4-card picker | `ComponentStyles.Enabled` |
+| `headerStyle` | 4-card picker | `ComponentStyles.Enabled` |
+| `collapsibleSidebar` | Toggle switch | Always |
+| `showBreadcrumbs` | Toggle switch | Always |
+
+#### Section 2: Colors & Theme (14 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `colorTheme` | Color swatch grid (22 options) | Always |
+| `secondaryColorTheme` | Color swatch grid (22 options) | Always |
+| `lightBackgroundTheme` | Card picker (16 options) | Always |
+| `darkBackgroundTheme` | Card picker (16 options) | Always |
+| `shadowIntensity` | 4-card picker | Always |
+| `backgroundMode` | 3-tab switcher (Preset / Gradient / Custom) | `Gradients.Enabled` for gradient tab |
+| `gradientDirection` | 8-way direction picker | `Gradients.Enabled` |
+| `lightGradientTheme` | Card picker (13 options) | `Gradients.Enabled` |
+| `darkGradientTheme` | Card picker (13 options) | `Gradients.Enabled` |
+| `customPrimaryColor` | Hex color picker | `CustomColors.Enabled` |
+| `customSecondaryColor` | Hex color picker | `CustomColors.Enabled` |
+| `customLightBgColor` | Hex color picker | `CustomColors.Enabled` |
+| `customDarkBgColor` | Hex color picker | `CustomColors.Enabled` |
+| `activePalette` | Text input | `CustomColors.Enabled` |
+
+#### Section 3: Typography & Spacing (5 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `fontSize` | 6-toggle strip (XS→XL) | Always |
+| `borderRadius` | 5-card picker | Always |
+| `spacingSize` | 4-card picker | Always |
+| `compactMode` | Toggle switch | Always |
+| `showDetailPanel` | Toggle switch | Always |
+
+#### Section 4: Component Styles (14 settings)
+
+| Setting | Control | Variants | Edition Gate |
+|---|---|---|---|
+| `buttonStyle` | Visual picker | 9 styles | `ComponentStyles.Enabled` |
+| `inputStyle` | Visual picker | 4 styles | `ComponentStyles.Enabled` |
+| `tableStyle` | Visual picker | 12 styles | `ComponentStyles.Enabled` |
+| `badgeStyle` | Visual picker | 10 styles | `ComponentStyles.Enabled` |
+| `avatarStyle` | Visual picker | 4 styles | `ComponentStyles.Enabled` |
+| `formStyle` | Visual picker | 12 styles | `ComponentStyles.Enabled` |
+| `loadingStyle` | Visual picker | 12 styles | `ComponentStyles.Enabled` |
+| `tooltipStyle` | Visual picker | 8 styles | `ComponentStyles.Enabled` |
+| `modalStyle` | Visual picker | 8 styles | `ComponentStyles.Enabled` |
+| `treeStyle` | Visual picker | 12 styles | `ComponentStyles.Enabled` |
+| `datePickerStyle` | Visual picker | 7 styles | `ComponentStyles.Enabled` |
+| `calendarStyle` | Visual picker | 6 styles | `ComponentStyles.Enabled` |
+| `selectStyle` | Visual picker | 27 styles | `ComponentStyles.Enabled` |
+| `switchStyle` | Visual picker | 15 styles | `ComponentStyles.Enabled` |
+
+#### Section 5: Checkbox & Radio Styles (2 settings)
+
+| Setting | Control | Variants | Edition Gate |
+|---|---|---|---|
+| `checkboxStyle` | Visual grid picker | 24 styles | `ComponentStyles.Enabled` |
+| `radioStyle` | Visual grid picker | 24 styles | `ComponentStyles.Enabled` |
+
+#### Section 6: Card, Animation & Hover (5 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `cardStyle` | 5-card picker | Always |
+| `animationLevel` | 4-toggle strip | Always |
+| `hoverEffectType` | 7-card picker | `HoverEffects.Enabled` |
+| `hoverEffectIntensity` | 4-toggle strip | `HoverEffects.Enabled` |
+| `reducedMotion` | Toggle switch | Always |
+
+#### Section 7: Logo & Branding (5 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `logoType` | 4-card picker (sparkles, shield, image, custom) | `LogoCustomization.Enabled` |
+| `logoAnimation` | 4-card picker (none, spin, pulse, fancy) | `LogoCustomization.Enabled` |
+| `logoSize` | 5-toggle strip (xs→xl) | `LogoCustomization.Enabled` |
+| `logoText` | Text input | `LogoCustomization.Enabled` |
+| `showLogo` | Toggle switch | Always |
+
+#### Section 8: Navigation & UX (7 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `navigationStyle` | 4-card picker | Always |
+| `showUserAvatar` | Toggle switch | Always |
+| `showNotifications` | Toggle switch | Always |
+| `stickyHeader` | Toggle switch | Always |
+| `showFooter` | Toggle switch | Always |
+| `iconStyle` | 4-card picker | Always |
+| `autoSave` | Toggle switch | Always |
+
+#### Section 9: Toast Configuration (3 settings)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `toastStyle` | 10-card picker | `ComponentStyles.Enabled` |
+| `showToastIcons` | Toggle switch | Always |
+| `toastDuration` | Slider (1000-10000ms) | Always |
+
+#### Section 10: Admin Override Control (Tenant Admin Only)
+
+| Setting | Control | Edition Gate |
+|---|---|---|
+| `AllowAdminThemeOverride` | Master toggle switch | `AdminOverride.Enabled` |
+| `AllowedAdminSettingsJson` | Multi-select checklist of all 54 setting keys | `AdminOverride.PathControl` |
+
+When `AllowAdminThemeOverride` is ON, the tenant admin defines WHICH settings individual admins can customize via a checkbox list grouped by section. This gives SaaS operators full control over what can and cannot be changed.
+
+---
+
+## 6. Phase 4 — Server-First Admin Preferences + Merge Engine
+
+This is the **most critical phase**. It transforms settings from browser-local to server-persisted.
+
+### 6.1 [MODIFY] [storage-keys.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/config/storage-keys.ts)
+
+Add ALL settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR`:
+
+```typescript
+export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
+  // Auth data (already cleared)
+  STORAGE_KEYS.NAVIGATION_CACHE,
+  STORAGE_KEYS.NAVIGATION_CACHE_EXPIRY,
+  STORAGE_KEYS.USER_DATA,
+  STORAGE_KEYS.PERMISSIONS,
+  STORAGE_KEYS.ROLES,
+  STORAGE_KEYS.nexora_refresh_token,
+  STORAGE_KEYS.tenant_context,
+  // NEW: Dashboard settings (prevent cross-admin leaking)
+  STORAGE_KEYS.DASHBOARD_SETTINGS,
+  STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
+  STORAGE_KEYS.PREF_THEME,
+  STORAGE_KEYS.PREF_LANG,
+  STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
+] as const;
+```
+
+This ensures that on logout, **all personalization data is wiped**. The next admin who logs in gets a clean slate until their own settings are fetched from the server.
+
+### 6.2 [NEW] `useAdminSettingsSync.ts` — Server Sync Hook
+
+New hook that manages the full admin settings lifecycle:
+
+```typescript
+/**
+ * useAdminSettingsSync — Server-first admin preferences management
+ * 
+ * On mount (after login):
+ *   1. Fetch AdminSettingsJson from GET /admins/me/settings
+ *   2. Write to DASHBOARD_SETTINGS localStorage (cache)
+ *   3. SettingsProvider reads from cache during merge
+ *
+ * On settings change (from Settings page):
+ *   1. SettingsProvider writes to localStorage (immediate, for responsive UI)
+ *   2. This hook debounces and PUTs to server after 2 seconds of inactivity
+ *   3. Server validates against AllowedAdminSettingsJson whitelist
+ *
+ * On logout:
+ *   1. AUTH_STORAGE_KEYS_TO_CLEAR wipes all settings keys
+ *   2. Next admin login fetches THEIR settings fresh
+ */
+export function useAdminSettingsSync() {
+  const isAuthenticated = useAppStore(s => s.isAuthenticated);
+  const user = useAppStore(s => s.user);
+  
+  // Fetch admin settings from server on login
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    
+    async function loadAdminSettings() {
+      try {
+        const api = getModuleApiService("IDENTITY");
+        const response = await api.get<AdminSettingsResponse>(
+          API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS
+        );
+        if (response?.adminSettingsJson) {
+          // Write server data to localStorage cache
+          localStorage.setItem(
+            STORAGE_KEYS.DASHBOARD_SETTINGS, 
+            response.adminSettingsJson
+          );
+          // Trigger SettingsProvider re-merge via storage event
+          window.dispatchEvent(new Event('admin-settings-loaded'));
+        }
+      } catch {
+        // No saved settings — admin uses tenant defaults
+      }
+    }
+    
+    loadAdminSettings();
+  }, [isAuthenticated, user?.id]);
+
+  // Debounced save to server when localStorage changes
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    
+    const debounceTimer = { current: null as NodeJS.Timeout | null };
+    
+    const handleStorageChange = () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      debounceTimer.current = setTimeout(async () => {
+        const settings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+        if (settings) {
+          try {
+            const api = getModuleApiService("IDENTITY");
+            await api.put(API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS, {
+              adminSettingsJson: settings,
+            });
+          } catch {
+            // Silently fail — localStorage is still the cache
+          }
+        }
+      }, 2000); // 2-second debounce
+    };
+    
+    // Listen for settings changes from SettingsProvider
+    window.addEventListener('settings-changed', handleStorageChange);
+    return () => {
+      window.removeEventListener('settings-changed', handleStorageChange);
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    };
+  }, [isAuthenticated]);
+}
+```
+
+### 6.3 [MODIFY] [settings-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/settings-provider.tsx)
+
+Enhance the 3-layer merge (lines 765-793) + add event dispatch for sync hook:
+
+```typescript
+// Enhanced merge with AllowAdminThemeOverride + path whitelist filtering
+useEffect(() => {
+  try {
+    // Layer 3: Tenant defaults (DashboardThemeJson — synced by TenantBrandingProvider)
+    let tenantDefaults: Partial<Settings> = {};
+    let allowAdminOverride = true; // default true for backward compat
+    let allowedPaths: string[] | null = null;
+    
+    const tenantSettingsRaw = localStorage.getItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS);
+    if (tenantSettingsRaw) {
+      try {
+        const parsed = JSON.parse(tenantSettingsRaw);
+        const { theme, language, sidebarCollapsed, _schemaVersion, 
+                _allowAdminOverride, _allowedAdminPaths, ...dashboardSettings } = parsed;
+        tenantDefaults = dashboardSettings;
+        if (_allowAdminOverride !== undefined) allowAdminOverride = _allowAdminOverride;
+        if (_allowedAdminPaths) allowedPaths = _allowedAdminPaths;
+      } catch { /* invalid JSON */ }
+    }
+
+    // Layer 4: Admin overrides (from server via useAdminSettingsSync → localStorage cache)
+    let adminOverrides: Partial<Settings> = {};
+    if (allowAdminOverride) {
+      const adminSettingsRaw = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+      if (adminSettingsRaw) {
+        try {
+          const fullOverrides = JSON.parse(adminSettingsRaw);
+          if (allowedPaths && allowedPaths.length > 0) {
+            // FILTERED: only whitelisted paths can override
+            for (const path of allowedPaths) {
+              if (path in fullOverrides) {
+                (adminOverrides as any)[path] = fullOverrides[path];
+              }
+            }
+          } else {
+            // No path filter = all overrides allowed
+            adminOverrides = fullOverrides;
+          }
+        } catch { /* invalid JSON */ }
+      }
+    }
+
+    // Final merge: Layer 1 → Layer 3 → Layer 4
+    setSettings({ ...defaultSettings, ...tenantDefaults, ...adminOverrides });
+  } catch {
+    appLogger.error("Failed to load settings");
+  } finally {
+    setIsHydrated(true);
+  }
+}, []);
+
+// Listen for admin-settings-loaded event to re-merge
+useEffect(() => {
+  const handler = () => { /* re-run merge logic */ };
+  window.addEventListener('admin-settings-loaded', handler);
+  return () => window.removeEventListener('admin-settings-loaded', handler);
+}, []);
+
+// Dispatch settings-changed event when settings change (for sync hook)
+useEffect(() => {
+  if (isHydrated && settings.autoSave) {
+    localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(settings));
+    window.dispatchEvent(new Event('settings-changed'));
+  }
+}, [settings, isHydrated]);
+```
+
+### 6.4 [MODIFY] [tenant-branding-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/tenant-branding-provider.tsx)
+
+Enhance the `DashboardThemeJson` sync (lines 173-207) to include override control metadata:
+
+```typescript
+// Existing: sync DashboardThemeJson to PREF_DASHBOARD_SETTINGS
+localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, branding.dashboardThemeJson);
+
+// NEW: Also embed AllowAdminThemeOverride + AllowedAdminSettingsJson into the cached blob
+// so SettingsProvider can enforce path-level access control during merge
+const enrichedDefaults = {
+  ...JSON.parse(branding.dashboardThemeJson),
+  _allowAdminOverride: branding.allowAdminThemeOverride,
+  _allowedAdminPaths: branding.allowedAdminSettingsJson 
+    ? JSON.parse(branding.allowedAdminSettingsJson) 
+    : null,
+};
+localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(enrichedDefaults));
+```
+
+### 6.5 [MODIFY] Branding API Response
+
+Add `allowAdminThemeOverride` and `allowedAdminSettingsJson` fields to the branding response, so the frontend knows the override rules at login time:
+
+```typescript
+export interface TenantBrandingData {
+  // ... existing fields ...
+  dashboardThemeJson: string | null;
+  // NEW:
+  allowAdminThemeOverride: boolean;
+  allowedAdminSettingsJson: string | null;
+}
+```
+
+### 6.6 [NEW] Register `useAdminSettingsSync` in App Layout
+
+The sync hook must be mounted at the app level (inside `MainProvider` or the authenticated layout), so it runs once after every login and listens for changes:
+
+```tsx
+// In the authenticated layout (e.g., layout.tsx for (modules))
+export default function ModulesLayout({ children }) {
+  useAdminSettingsSync(); // Server-first admin settings lifecycle
+  return <>{children}</>;
+}
+```
+
+---
+
+## 7. Phase 5 — Dashboard Preset Seeder
+
+### [NEW] `DashboardPresetSeeder.cs`
+
+Seed **20+ production-ready presets** across 5 categories:
+
+#### Corporate Presets (4)
+| Preset | Layout | Primary | Secondary | Background | Card | Table |
+|---|---|---|---|---|---|---|
+| Corporate Blue | navigation | blue | slate | default | default | default |
+| Executive Gold | executive | gold | stone | warm | elevated | luxury |
+| Legal Firm | classic | zinc | slate | neutral | bordered | bordered |
+| Banking Pro | command | indigo | zinc | cool | solid | striped |
+
+#### Modern / Startup Presets (4)
+| Preset | Layout | Primary | Secondary | Background | Card | Table |
+|---|---|---|---|---|---|---|
+| Startup Minimal | minimal | violet | pink | soft | glass | minimal |
+| SaaS Modern | modern | blue | cyan | default | default | default |
+| Creative Agency | glassmorphism | fuchsia | violet | lavender | glass | glass |
+| Tech Studio | hud | cyan | emerald | pitch | solid | neon |
+
+#### Dark Mode Presets (4)
+| Preset | Layout | Dark BG | Primary | Card | Hover |
+|---|---|---|---|---|---|
+| Midnight Pro | navigation | midnight | blue | default | elevate |
+| Deep Space | galaxy | ocean | violet | glass | glow |
+| Neon City | neon | obsidian | cyan | solid | shimmer |
+| Dark Forest | elegant | forest | emerald | bordered | scale |
+
+#### Industry Presets (4)
+| Preset | Layout | Primary | Table | Form | Navigation |
+|---|---|---|---|---|---|
+| Healthcare | clean | teal | striped | spacious | pills |
+| Logistics | hub | orange | bordered | default | sidebar |
+| Education | calendar | green | minimal | modern | underline |
+| E-Commerce | crm | rose | luxury | elegant | pills |
+
+#### Premium / Experimental (4)
+| Preset | Layout | Primary | Background | Effects |
+|---|---|---|---|---|
+| Galaxy Pro | galaxy | violet | nebula gradient | glow + high |
+| Cyberpunk | terminal | cyan | cyber-punk gradient | shimmer + strong |
+| Aurora | aurora | emerald | aurora gradient | scale + medium |
+| Retro | retro | amber | warm-dark | none |
+
+Each preset is stored as a JSON blob in a `DashboardPreset` table with: `id`, `slug`, `nameEn`, `nameAr`, `category`, `pricingTier`, `previewJson` (thumbnail data), `settingsJson` (full 54-setting config), `isSystemPreset`, `sortOrder`.
+
+---
+
+## 8. Phase 6 — Dashboard Preview System
+
+### [NEW] `DashboardPreviewCard.tsx`
+
+Miniature real-time preview card (350×220px) that renders a simplified dashboard mockup showing:
+- Current layout structure (sidebar position, header style)
+- Active color theme (applied to sidebar, header, accent elements)
+- Card style preview
+- Typography scale
+- Component style indicators
+
+The preview updates live as settings change in the builder.
+
+### [NEW] `DashboardPresetCard.tsx`
+
+Gallery card for preset browsing with:
+- Visual preview of the preset's appearance
+- Preset name + category badge
+- Pricing tier badge (Free / Standard / Enterprise)
+- "Apply" button (loads all settings into draft)
+- "Preview" button (temporary preview without saving)
+
+---
+
+## 9. Phase 7 — Settings Page Integration
+
+### [MODIFY] [SettingsView.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/settings/presentation/views/SettingsView.tsx)
+
+Add awareness of `AllowAdminThemeOverride` and `AllowedAdminSettingsJson`:
+
+| Scenario | Settings Page Behavior |
+|---|---|
+| `AllowAdminThemeOverride = true`, no path filter | Full edit mode (current behavior) |
+| `AllowAdminThemeOverride = true`, with path filter | Mixed mode — editable settings show normal controls, locked settings show read-only with 🔒 badge |
+| `AllowAdminThemeOverride = false` | Full read-only mode — all controls disabled, banner: "Dashboard appearance is managed by your tenant administrator" |
+
+### [NEW] `LockedSettingBadge.tsx`
+
+Small badge component that overlays on locked settings: "🔒 Managed by tenant admin" tooltip.
+
+### [NEW] `TenantDefaultIndicator.tsx`
+
+When an admin's override differs from the tenant default, show a small indicator: "⟲ Reset to tenant default" action.
+
+---
+
+## 10. Phase 8 — Permissions & Localization
+
+### [MODIFY] `PermissionSeeder.cs`
+
+| Permission | Description |
+|---|---|
+| `settings.dashboard_builder.view` | View dashboard builder settings |
+| `settings.dashboard_builder.update` | Modify dashboard builder settings |
+| `settings.dashboard_builder.publish` | Publish dashboard settings to live |
+| `settings.dashboard_builder.admin_override` | Configure admin override paths |
+| `settings.dashboard_builder.presets` | Access preset gallery |
+| `settings.dashboard_builder.save_presets` | Save custom presets |
+| `settings.dashboard_builder.export` | Export dashboard settings as JSON |
+
+### Localization Keys (EN + AR)
+
+All 54 setting labels + section headers + tooltips + edition-gated lock messages. Estimated ~200 new localization keys.
+
+---
+
+## 11. Complete File Change Summary
+
+### Backend (8 files)
+
+| Action | File | Description |
+|---|---|---|
+| MODIFY | `FeatureSeeder.cs` | Add 12 dashboard builder features |
+| MODIFY | `EditionSeeder.cs` | Map features to Free/Standard/Enterprise editions |
+| NEW | `DashboardPresetSeeder.cs` | Seed 20+ presets with full settings JSON |
+| NEW | `DashboardPreset.cs` | Entity for preset storage |
+| MODIFY | `UpdateMyTenantSettingsCommandHandler.cs` | Accept full 54-setting dashboard blob with validation |
+| MODIFY | `GetMyTenantSettingsQueryHandler.cs` | Return expanded dashboard settings + override flags |
+| MODIFY | `TenantsController.cs` | Add preset endpoints |
+| MODIFY | `GetMyBrandingQueryHandler` | Include `allowAdminThemeOverride` + `allowedAdminSettingsJson` in branding response |
+
+### Frontend (16 files)
+
+| Action | File | Description |
+|---|---|---|
+| DELETE | `DashboardPanel.tsx` (250 lines) | Replace with full builder |
+| NEW | `DashboardBuilderTab.tsx` | 8-section, 54-setting studio tab |
+| NEW | `DashboardPreviewCard.tsx` | Miniature live preview |
+| NEW | `DashboardPresetCard.tsx` | Preset gallery card |
+| NEW | `DashboardPresetGallery.tsx` | Preset browsing panel |
+| NEW | `AdminOverrideControl.tsx` | Admin override toggle + path whitelist |
+| NEW | `LockedSettingBadge.tsx` | Lock badge for read-only settings |
+| NEW | `TenantDefaultIndicator.tsx` | Reset-to-tenant-default action |
+| **NEW** | **`useAdminSettingsSync.ts`** | **Server-first admin preferences sync hook (fetch on login, debounced save, clear on logout)** |
+| MODIFY | `StudioSidebar.tsx` | Replace `DashboardPanel` import with `DashboardBuilderTab` |
+| MODIFY | `settings-provider.tsx` | Enhanced 4-layer merge with path filtering + event dispatch for sync |
+| MODIFY | `SettingsView.tsx` | Add read-only mode + lock badges |
+| **MODIFY** | **`storage-keys.ts`** | **Add all settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR`** |
+| **MODIFY** | **`tenant-branding-provider.tsx`** | **Enrich PREF_DASHBOARD_SETTINGS with override control metadata** |
+| MODIFY | `permissions.ts` | Add dashboard builder permissions |
+| MODIFY | `doc.en.ts` | Add ~200 localization keys |
+
+---
+
+## 12. Security Model
+
+| Threat | Mitigation |
+|---|---|
+| Tenant saves layout not in their edition | Server validates against `AllowedLayoutsJson` + `IFeatureChecker` |
+| Admin overrides locked settings | `AllowAdminThemeOverride` + `AllowedAdminSettingsJson` enforced in SettingsProvider merge **AND** server-side in `UpdateMyAdminSettingsCommand` |
+| Tampering with PREF_DASHBOARD_SETTINGS localStorage | Layer 3 is re-synced on every login/tenant-switch from server; localStorage is cache only |
+| **Previous admin's settings leak after logout** | **All settings keys added to `AUTH_STORAGE_KEYS_TO_CLEAR` — wiped on logout** |
+| **Admin settings lost on device switch** | **Settings stored in `Admin.AdminSettingsJson` (server) — fetched on every login from any device** |
+| **Cross-admin settings bleed on shared browser** | **Logout clears all keys; login fetches per-admin data fresh from server** |
+| XSS via custom color values | Hex validation regex `/^#[0-9a-fA-F]{6}$/` on both client and server |
+| Oversized JSON in AdminSettingsJson | `MaxLength(10000)` on column + server-side validation |
+| Oversized JSON in DashboardThemeJson | `MaxLength(20000)` with server-side validation |
+| Concurrent edits | `SettingsVersion` optimistic concurrency (409 on stale) |
+| Unauthorized preset save | Permission check `settings.dashboard_builder.save_presets` |
+| Cross-tenant preset access | System presets are global; custom presets are tenant-scoped |
+| **Admin saves setting not in whitelist** | **Server validates `AdminSettingsJson` keys against `AllowedAdminSettingsJson` — rejects unknown paths** |
+
+---
+
+## 13. Reuse Strategy — Zero Duplication
+
+| What | Reuse Target | How |
+|---|---|---|
+| 230KB of Settings View components | **Extract as shared components** | Move visual pickers from `components-tab.tsx` into shared `@core/settings/components/` directory. Both Settings View and Dashboard Builder Tab import from the same source |
+| SettingsProvider types | **Single source of truth** | All 54 setting types already defined in `settings-provider.tsx`. Dashboard Builder imports from there |
+| 3-layer merge logic | **Already implemented** | Lines 765-793 of `settings-provider.tsx`. We enhance the existing code, not duplicate it |
+| Draft/Publish workflow | **Reuse studio mechanism** | `useStudioViewModel.ts` already manages draft → publish for login branding. Dashboard settings hook into the same pipeline |
+
+---
+
+## 14. Verification Plan
+
+### Build Verification
+```bash
+nexora build backend   # 0 errors
+nexora build frontend  # 0 errors
+```
+
+### Browser Testing — Dashboard Builder
+1. Open Customizer Studio → Dashboard tab shows full 8-section builder
+2. Change layout → preview card updates
+3. Toggle color theme → preview card updates  
+4. Apply preset → all 54 settings populated
+5. Publish → Settings page reflects new defaults
+6. Individual admin opens Settings → sees tenant defaults applied
+7. Admin customizes allowed settings → override saved
+8. Admin tries to customize locked setting → read-only badge shown
+9. Disable `AllowAdminThemeOverride` → Settings page fully locked
+10. Apply edition downgrade → locked features show upgrade badges
+
+### Browser Testing — Server-First Admin Preferences
+11. **Cross-device persistence**: Admin changes settings on Chrome → opens Firefox → same settings loaded from server
+12. **Logout cleanup**: Admin A logs out → ALL settings cleared from localStorage → blank state confirmed
+13. **Per-admin isolation**: Admin A logs out → Admin B logs in on same browser → Admin B's settings loaded (not Admin A's)
+14. **Tenant switch**: Admin drills down to child tenant → new tenant's defaults applied → admin overrides re-merged
+15. **No-settings admin**: New admin with null `AdminSettingsJson` → gets tenant defaults only → saves first change → server stores it
+16. **Debounced save**: Admin changes 5 settings rapidly → only 1 PUT request sent to server (after 2s debounce)
+17. **Offline resilience**: Admin changes settings while offline → localStorage updated → sync fails silently → next online session sends saved data
+
+### Migration Testing
+```bash
+nexora db add-migration AddDashboardPresets -m Identity
+nexora db update -m Identity
+```
+
+> [!NOTE]
+> No migration needed for `Admin.AdminSettingsJson` — it was already migrated in `20260318172459_AddCustomizationSystem`. We are purely wiring the existing column to the frontend.
