@@ -1,6 +1,6 @@
 # M11: Dashboard Builder — Complete Feature Specification
 
-> **Scope**: Full SaaS-controlled dashboard theming engine with **server-side per-admin preferences**, edition gating, 54+ configurable settings, 4-layer merge, preset marketplace, and granular admin override control.
+> **Scope**: Full SaaS-controlled dashboard theming engine with **server-side per-admin preferences**, edition gating, **61 configurable settings** (corrected from 54 after interface audit), 4-layer merge, preset marketplace, and granular admin override control.
 
 > [!CAUTION]
 > **CRITICAL FIX INCLUDED**: The current system stores admin preferences in localStorage ONLY. This means:
@@ -374,6 +374,19 @@ Expand `DashboardThemeJson` handling to accept/validate all 54 settings. The exi
 | `POST` | `/api/tenants/my/dashboard-presets/apply` | Apply a preset |
 | `POST` | `/api/tenants/my/dashboard-presets/save` | Save current config as custom preset |
 
+[AUDIT FIX: Gap 7] **Add to `api-endpoints.ts`** — These endpoints MUST be added to the centralized `API_ENDPOINTS` constant in [api-endpoints.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/config/api-endpoints.ts), under the `TENANTS` section:
+
+```typescript
+// Inside TENANTS: { ... }
+// ── Dashboard Builder ──
+DASHBOARD_SETTINGS: `${V1}/Tenants/my/dashboard-settings`,
+DASHBOARD_SETTINGS_PUBLISH: `${V1}/Tenants/my/dashboard-settings/publish`,
+DASHBOARD_SETTINGS_DISCARD: `${V1}/Tenants/my/dashboard-settings/draft`,
+DASHBOARD_PRESETS: `${V1}/Tenants/my/dashboard-presets`,
+APPLY_PRESET: `${V1}/Tenants/my/dashboard-presets/apply`,
+SAVE_PRESET: `${V1}/Tenants/my/dashboard-presets/save`,
+```
+
 ### [WIRE] API Endpoints — Per-Admin Preferences (Already Exist, Need Frontend Wiring)
 
 | Method | Path | Backend Status | Frontend Status |
@@ -482,7 +495,9 @@ Full dashboard configuration studio with **8 collapsible sections** containing a
 | `collapsibleSidebar` | Toggle switch | Always |
 | `showBreadcrumbs` | Toggle switch | Always |
 
-#### Section 2: Colors & Theme (14 settings)
+[AUDIT FIX: Gap 9] Updated to include `gradientStartColor` and `gradientEndColor` (previously missing).
+
+#### Section 2: Colors & Theme (16 settings)
 
 | Setting | Control | Edition Gate |
 |---|---|---|
@@ -495,6 +510,8 @@ Full dashboard configuration studio with **8 collapsible sections** containing a
 | `gradientDirection` | 8-way direction picker | `Gradients.Enabled` |
 | `lightGradientTheme` | Card picker (13 options) | `Gradients.Enabled` |
 | `darkGradientTheme` | Card picker (13 options) | `Gradients.Enabled` |
+| `gradientStartColor` | Hex color picker | `Gradients.Enabled` |
+| `gradientEndColor` | Hex color picker | `Gradients.Enabled` |
 | `customPrimaryColor` | Hex color picker | `CustomColors.Enabled` |
 | `customSecondaryColor` | Hex color picker | `CustomColors.Enabled` |
 | `customLightBgColor` | Hex color picker | `CustomColors.Enabled` |
@@ -557,7 +574,9 @@ Full dashboard configuration studio with **8 collapsible sections** containing a
 | `logoText` | Text input | `LogoCustomization.Enabled` |
 | `showLogo` | Toggle switch | Always |
 
-#### Section 8: Navigation & UX (7 settings)
+[AUDIT FIX: Gap 9] Updated to include `highContrast` and `showDetailPanel` (previously missing from all sections).
+
+#### Section 8: Navigation & UX (9 settings)
 
 | Setting | Control | Edition Gate |
 |---|---|---|
@@ -568,6 +587,8 @@ Full dashboard configuration studio with **8 collapsible sections** containing a
 | `showFooter` | Toggle switch | Always |
 | `iconStyle` | 4-card picker | Always |
 | `autoSave` | Toggle switch | Always |
+| `highContrast` | Toggle switch | Always |
+| `showDetailPanel` | Toggle switch | Always |
 
 #### Section 9: Toast Configuration (3 settings)
 
@@ -582,7 +603,7 @@ Full dashboard configuration studio with **8 collapsible sections** containing a
 | Setting | Control | Edition Gate |
 |---|---|---|
 | `AllowAdminThemeOverride` | Master toggle switch | `AdminOverride.Enabled` |
-| `AllowedAdminSettingsJson` | Multi-select checklist of all 54 setting keys | `AdminOverride.PathControl` |
+| `AllowedAdminSettingsJson` | Multi-select checklist of all 61 setting keys | `AdminOverride.PathControl` |
 
 When `AllowAdminThemeOverride` is ON, the tenant admin defines WHICH settings individual admins can customize via a checkbox list grouped by section. This gives SaaS operators full control over what can and cannot be changed.
 
@@ -594,7 +615,25 @@ This is the **most critical phase**. It transforms settings from browser-local t
 
 ### 6.1 [MODIFY] [storage-keys.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/config/storage-keys.ts)
 
-Add ALL settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR`:
+#### 6.1.1 [AUDIT FIX: Gap 1] Add `PENDING_SETTINGS_FLUSH` to `STORAGE_KEYS` constant
+
+This key is used by the deferred flush pattern (Edge Case 5) and MUST be defined in the centralized constant:
+
+```typescript
+export const STORAGE_KEYS = {
+  // ... existing keys ...
+
+  // Builder (login page DnD builder saved templates)
+  BUILDER_TEMPLATES: "nexora_builder_templates",
+
+  // NEW: Deferred flush — persists pending admin settings across logout/login.
+  // When beforeunload fires and JWT is expired, the pending payload is written here.
+  // On the next successful login, the hook reads + flushes this key before fetching fresh settings.
+  PENDING_SETTINGS_FLUSH: "nexora_pending_settings_flush",
+} as const;
+```
+
+#### 6.1.2 Add settings keys to `AUTH_STORAGE_KEYS_TO_CLEAR`
 
 ```typescript
 export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
@@ -612,14 +651,41 @@ export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
   STORAGE_KEYS.PREF_THEME,
   STORAGE_KEYS.PREF_LANG,
   STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
+  // ⚠️ PENDING_SETTINGS_FLUSH is intentionally EXCLUDED from this list!
+  // It must survive logout so it can be flushed on the next login.
+  // It is cleared ONLY after successful flush in loadAdminSettings().
 ] as const;
-
-// ALSO: next-themes uses a raw "theme" key (not in STORAGE_KEYS).
-// Must be manually cleared in clearAllLocalStorage():
-localStorage.removeItem("theme");
 ```
 
-This ensures that on logout, **all personalization data is wiped**. The next admin who logs in gets a clean slate until their own settings are fetched from the server.
+#### 6.1.3 [AUDIT FIX: Gap 5] Add raw `"theme"` key cleanup to `clearAllLocalStorage()`
+
+[MODIFY] [AuthRepository.ts](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/modules/auth/core/data/repositories/AuthRepository.ts)
+
+The `next-themes` library uses a raw `"theme"` key (line 31 of `theme-provider.tsx`) that is NOT in `STORAGE_KEYS`. It must be manually removed in `clearAllLocalStorage()`. Also remove the legacy `nexora_admin_prefs_version` key (line 29 of `theme-provider.tsx`).
+
+```diff
+function clearAllLocalStorage(): void {
+  if (typeof window !== "undefined") {
+    // Clear known keys using centralized constants
+    AUTH_STORAGE_KEYS_TO_CLEAR.forEach((key) => {
+      localStorage.removeItem(key);
+    });
++   // Clear next-themes raw key (not in STORAGE_KEYS — library hardcodes "theme")
++   localStorage.removeItem("theme");
++   // Clear legacy key from old implementation
++   localStorage.removeItem("nexora_admin_prefs_version");
+    // Clear SecureTokenService tokens (in-memory + legacy localStorage keys)
+    secureTokenService.clearTokens();
+    // TARGETED sessionStorage cleanup
+    sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+    sessionStorage.removeItem(STORAGE_KEYS.lastAuthRefresh);
+-   appLogger.auth("Auth data and cache cleared (drill-down state preserved)");
++   appLogger.auth("Auth data, settings, and cache cleared (drill-down state preserved)");
+  }
+}
+```
+
+This ensures that on logout, **all personalization data is wiped** — including the raw `"theme"` key that `next-themes` manages outside of `STORAGE_KEYS`. The next admin who logs in gets a clean slate until their own settings are fetched from the server.
 
 ### 6.2 [NEW] `useAdminSettingsSync.ts` — Production-Grade Server Sync Hook
 
@@ -643,8 +709,17 @@ New hook that manages the full admin settings lifecycle with **5 critical edge c
 > [!IMPORTANT]
 > **Edge Case 5: JWT Expired Before beforeunload** — If the JWT has been cleared (e.g., token expiry, manual clear) before `beforeunload` fires, `fetch({ keepalive: true })` will fail with 401. In this case, the pending payload is stored in `STORAGE_KEYS.PENDING_SETTINGS_FLUSH`. On the **next login**, the hook checks for this key and flushes it to the server before fetching latest settings.
 
+[AUDIT FIX: Gap 11] **File location**: `src/core/providers/useAdminSettingsSync.ts`
+
+This hook lives alongside other core lifecycle providers (`tenant-branding-provider.tsx`, `auth-refresh-provider.tsx`, etc.) because it's a cross-cutting infrastructure concern, not a module-level ViewModel.
+
 ```typescript
 "use client";
+
+// ARCHITECTURE NOTE: This is a core infrastructure hook, not a module ViewModel.
+// Direct getModuleApiService usage is accepted for cross-cutting core concerns
+// (same pattern as TenantBrandingProvider, NotificationProvider, SignalRProvider).
+// See: frontend-architecture.md — exception for core/providers/ layer.
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useAppStore } from "@core/store/useAppStore";
@@ -653,12 +728,13 @@ import { API_ENDPOINTS } from "@core/config/api-endpoints";
 import { getModuleApiService } from "@core/services/api-factory";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
-import type { AdminSettingsResponse } from "..."; // existing DTO
+import type { AdminSettingsResponse } from "@modules/system/customization"; // existing DTO
 
 // ── Constants ──
 const DEBOUNCE_MS = 2000;
 const MAX_PAYLOAD_BYTES = 8000; // 8KB soft limit (column is 10KB)
-const SAVE_ENDPOINT = API_ENDPOINTS.CUSTOMIZATION.MY_ADMIN_SETTINGS;
+// [AUDIT FIX: Gap 2] Use the EXISTING endpoint path (line 144 of api-endpoints.ts)
+const SAVE_ENDPOINT = API_ENDPOINTS.TENANTS.ADMIN_PREFERENCES;
 
 /**
  * useAdminSettingsSync — Production-grade server-first admin preferences
@@ -1075,7 +1151,19 @@ useEffect(() => {
 
 Enhance the 3-layer merge (lines 765-793) + add event dispatch for sync hook:
 
+[AUDIT FIX: Gap 6] **`changedField` Tracking Mechanism**: To support field-level 409 merge, SettingsProvider needs a `lastChangedFieldRef` that tracks which specific field was just changed. Each individual setter updates this ref before calling `setSettings()`. The save effect then includes the field name in the dispatched `settings-changed` event.
+
 ```typescript
+// NEW: Track which field was last changed (for sync hook's 409 field merge)
+const lastChangedFieldRef = useRef<string | null>(null);
+
+// MODIFIED: Each setter now tracks which field it changed. Example for colorTheme:
+const setColorTheme = useCallback((theme: ColorTheme) => {
+  lastChangedFieldRef.current = "colorTheme";
+  setSettings(prev => ({ ...prev, colorTheme: theme }));
+}, []);
+// (Same pattern for all 61 setters — the field name matches the property key)
+
 // Enhanced merge with AllowAdminThemeOverride + path whitelist filtering
 useEffect(() => {
   try {
@@ -1129,19 +1217,27 @@ useEffect(() => {
 
 // Listen for admin-settings-loaded event to re-merge
 useEffect(() => {
-  const handler = () => { /* re-run merge logic */ };
+  const handler = () => { /* re-run merge logic (same as above) */ };
   window.addEventListener('admin-settings-loaded', handler);
   return () => window.removeEventListener('admin-settings-loaded', handler);
 }, []);
 
-// Dispatch settings-changed event when settings change (for sync hook)
+// [AUDIT FIX: Gap 6] Dispatch settings-changed event WITH changedField detail
 useEffect(() => {
   if (isHydrated && settings.autoSave) {
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(settings));
-    window.dispatchEvent(new Event('settings-changed'));
+    // Include which specific field changed — used by useAdminSettingsSync for 409 field-level merge
+    window.dispatchEvent(new CustomEvent('settings-changed', {
+      detail: { changedField: lastChangedFieldRef.current }
+    }));
+    // Reset after dispatch
+    lastChangedFieldRef.current = null;
   }
 }, [settings, isHydrated]);
 ```
+
+> [!IMPORTANT]
+> **Current code at line 801-810** of `settings-provider.tsx` dispatches NO events and just writes to localStorage. The above replaces that `useEffect` with one that dispatches `CustomEvent('settings-changed', { detail: { changedField } })`.
 
 ### 6.4 [MODIFY] [tenant-branding-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/tenant-branding-provider.tsx)
 
@@ -1165,17 +1261,57 @@ localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(enrich
 
 ### 6.5 [MODIFY] Branding API Response
 
-Add `allowAdminThemeOverride` and `allowedAdminSettingsJson` fields to the branding response, so the frontend knows the override rules at login time:
+[AUDIT FIX: Gap 4] Full specification of the branding response changes:
 
-```typescript
+#### 6.5.1 Frontend: [MODIFY] `TenantBrandingData` interface in [tenant-branding-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/tenant-branding-provider.tsx) (line 23-40)
+
+```diff
 export interface TenantBrandingData {
-  // ... existing fields ...
+  tenantId: string;
+  name: string;
+  companyName: string | null;
+  logoUrl: string | null;
+  faviconUrl: string | null;
+  primaryColor: string | null;
+  secondaryColor: string | null;
+  loginBrandingJson: string | null;
+  loginTextOverridesJson: string | null;
+  customFeaturesJson: string | null;
+  slotConfigJson: string | null;
   dashboardThemeJson: string | null;
-  // NEW:
-  allowAdminThemeOverride: boolean;
-  allowedAdminSettingsJson: string | null;
+  termsOfServiceUrl: string | null;
+  privacyPolicyUrl: string | null;
+  isSafeMode: boolean;
++ // Admin override control — determines which settings admins can customize
++ allowAdminThemeOverride: boolean;
++ allowedAdminSettingsJson: string | null;
 }
 ```
+
+#### 6.5.2 Backend: [MODIFY] `GetMyBrandingQueryHandler` in Identity module
+
+The query handler must SELECT `AllowAdminThemeOverride` and `AllowedAdminSettingsJson` from the `TenantSettings` entity and include them in the `TenantBrandingResponse` DTO:
+
+```csharp
+// In GetMyBrandingQueryHandler.cs — add to the projection:
+AllowAdminThemeOverride = settings.AllowAdminThemeOverride,
+AllowedAdminSettingsJson = settings.AllowedAdminSettingsJson,
+```
+
+#### 6.5.3 Backend: [MODIFY] `TenantBrandingResponse` DTO
+
+```csharp
+public record TenantBrandingResponse(
+    // ... existing fields ...
+    string? DashboardThemeJson,
+    // NEW:
+    bool AllowAdminThemeOverride,
+    string? AllowedAdminSettingsJson
+);
+```
+
+> [!NOTE]
+> The `TenantSettings` entity already has both `AllowAdminThemeOverride` (bool, default false) and `AllowedAdminSettingsJson` (string?, 5000 max) columns — see Section 1.3. No migration needed for these fields.
 
 ### 6.6 [NEW] Register `useAdminSettingsSync` in App Layout
 
@@ -1303,7 +1439,7 @@ When an admin's override differs from the tenant default, show a small indicator
 
 ### Localization Keys (EN + AR)
 
-All 54 setting labels + section headers + tooltips + edition-gated lock messages. Estimated ~200 new localization keys.
+All 61 setting labels + section headers + tooltips + edition-gated lock messages. Estimated ~250 new localization keys.
 
 ---
 
@@ -1320,7 +1456,7 @@ All 54 setting labels + section headers + tooltips + edition-gated lock messages
 | NEW | `DashboardPreset.cs` | Entity for preset storage |
 | NEW | `DashboardPresetConfiguration.cs` | EF Core entity configuration for `DashboardPreset` table |
 | **NEW** | **Migration: `AddDashboardPresets`** | **New migration for `DashboardPreset` table (Identity module)** |
-| MODIFY | `UpdateMyTenantSettingsCommandHandler.cs` | Accept full 54-setting dashboard blob with validation |
+| MODIFY | `UpdateMyTenantSettingsCommandHandler.cs` | Accept full 61-setting dashboard blob with validation |
 | MODIFY | `GetMyTenantSettingsQueryHandler.cs` | Return expanded dashboard settings + override flags |
 | MODIFY | `TenantsController.cs` | Add preset endpoints |
 | MODIFY | `GetMyBrandingQueryHandler` | Include `allowAdminThemeOverride` + `allowedAdminSettingsJson` in branding response |
@@ -1392,6 +1528,8 @@ All 54 setting labels + section headers + tooltips + edition-gated lock messages
 | Unauthorized preset save | Permission check `settings.dashboard_builder.save_presets` |
 | Cross-tenant preset access | System presets are global; custom presets are tenant-scoped |
 | **Admin saves setting not in whitelist** | **Server validates `AdminSettingsJson` keys against `AllowedAdminSettingsJson` — rejects unknown paths** |
+| **[AUDIT FIX: Gap 5] Raw `"theme"` key leaks after logout** | **`clearAllLocalStorage()` now removes `"theme"` and `"nexora_admin_prefs_version"` explicitly** |
+| **[AUDIT FIX: Gap 8] Deferred flush accidentally cleared** | **`PENDING_SETTINGS_FLUSH` is explicitly EXCLUDED from `AUTH_STORAGE_KEYS_TO_CLEAR` — survives logout** |
 
 ---
 
@@ -1419,7 +1557,7 @@ nexora build frontend  # 0 errors
 1. Open Customizer Studio → Dashboard tab shows full 8-section builder
 2. Change layout → preview card updates
 3. Toggle color theme → preview card updates  
-4. Apply preset → all 54 settings populated
+4. Apply preset → all 61 settings populated
 5. Publish → Settings page reflects new defaults
 6. Individual admin opens Settings → sees tenant defaults applied
 7. Admin customizes allowed settings → override saved
@@ -1448,3 +1586,83 @@ nexora db update -m Identity
 > **Two migration contexts:**
 > - `Admin.AdminSettingsJson` — **NO migration needed**. Already migrated in `20260318172459_AddCustomizationSystem`. We are purely wiring the existing column to the frontend.
 > - `DashboardPreset` entity — **NEW migration required** (`AddDashboardPresets`). This creates the `DashboardPresets` table with columns: `Id`, `Slug`, `NameEn`, `NameAr`, `Category`, `PricingTier`, `PreviewJson`, `SettingsJson`, `IsSystemPreset`, `SortOrder`, plus standard `AuditableEntity` fields.
+
+### Browser Testing — Audit Gap Fixes
+18. **Raw theme key cleanup**: Admin A sets dark mode → logs out → verify `localStorage.getItem("theme")` returns `null`
+19. **Deferred flush**: Admin changes settings → close tab (with expired JWT) → check `PENDING_SETTINGS_FLUSH` is in localStorage → re-login → verify settings appear on server → `PENDING_SETTINGS_FLUSH` is cleared
+20. **PENDING_SETTINGS_FLUSH survives logout**: Admin has pending flush → logs out → verify `PENDING_SETTINGS_FLUSH` is still in localStorage
+21. **API endpoint correctness**: Network tab shows calls to `/v1/Tenants/admins/my/settings` (not `/customization/...`)
+
+---
+
+## 15. Phase 9 — Documentation Deliverables
+
+### [NEW] Architecture Documentation (Markdown)
+
+#### 15.1 [NEW] `docs/M11-dashboard-builder.md`
+
+Project-root level architecture document covering:
+- 4-layer merge engine explanation with diagram
+- Admin settings lifecycle (login → change → save → logout → re-login)
+- FOUC prevention strategy (optimistic render + silent reconcile)
+- Edge case handling (409 field merge, deferred flush, payload guard)
+- Edition feature gating matrix
+- Preset system architecture
+
+#### 15.2 [NEW] `docs/frontend/admin-settings-sync.md`
+
+Frontend developer guide:
+- How to use `useAdminSettingsSync` hook
+- How to add a NEW setting to the `Settings` interface
+- How to gate a new setting by edition
+- How `changedFieldsSinceLastSync` tracking works
+- How to test the deferred flush pattern
+- Storage key conventions and why `PENDING_SETTINGS_FLUSH` is excluded from logout cleanup
+
+#### 15.3 [NEW] `docs/frontend/settings-reference.md`
+
+Complete settings reference table:
+- All 61 settings with type, default value, valid values, edition gate, and `data-*` attribute
+- Organized by builder tab section
+- Includes CSS variable mappings
+
+### [NEW] Frontend Documentation Pages (In-App)
+
+#### 15.4 [NEW] Settings Architecture Page
+
+Optional internal-only route (dev mode only) that renders:
+- Live visualization of the 4-layer merge result
+- Current source of each setting (platform default / tenant / admin override)
+- Override control status (which settings are locked)
+- Cache vs server data diff viewer
+
+#### 15.5 Localization Keys for Documentation
+
+All new UI text requires localization keys in both `doc.en.ts` and `doc.ar.ts`. Estimated ~250 new keys covering:
+- 61 setting labels + descriptions
+- 10 section headers
+- 20 preset names (EN + AR)
+- Edition upgrade badges and lock messages
+- Error messages (payload too large, conflict resolution toast)
+- Admin override control labels
+
+---
+
+## 16. Audit Trail — All Gap Fixes Applied
+
+> [!NOTE]
+> This section documents all fixes applied from the architecture audit (`plan_audit.md`).
+
+| Gap # | Issue | Fix Applied | Section |
+|---|---|---|---|
+| 1 | `PENDING_SETTINGS_FLUSH` missing from `STORAGE_KEYS` | Added key definition to `STORAGE_KEYS` constant | 6.1.1 |
+| 2 | Wrong API endpoint path (`CUSTOMIZATION.MY_ADMIN_SETTINGS`) | Changed to `TENANTS.ADMIN_PREFERENCES` (existing path at line 144) | 6.2 hook code |
+| 3 | `getModuleApiService` in hook violates DI rule | Documented as accepted exception for core infrastructure hooks | 6.2 header comment |
+| 4 | `TenantBrandingData` interface change underspecified | Full diff + backend handler + DTO specified | 6.5.1, 6.5.2, 6.5.3 |
+| 5 | Raw `"theme"` key not cleared on logout | Added `localStorage.removeItem("theme")` to `clearAllLocalStorage()` in AuthRepository.ts | 6.1.3 |
+| 6 | `settings-changed` event not dispatched with `changedField` | Added `lastChangedFieldRef` tracking + `CustomEvent` dispatch with detail | 6.3 |
+| 7 | Preset API endpoints missing from `api-endpoints.ts` | Added 6 endpoint constants to `TENANTS` section | Section 4 |
+| 8 | `PENDING_SETTINGS_FLUSH` not explicitly excluded from clear list | Added explicit exclusion comment in `AUTH_STORAGE_KEYS_TO_CLEAR` | 6.1.2 |
+| 9 | Settings count wrong (54 → 61), missing builder entries | Added `gradientStartColor`, `gradientEndColor`, `highContrast`, `showDetailPanel` to sections. Updated count globally. | Sections 2, 8 |
+| 10 | Missing documentation deliverables | Added Phase 9 with 5 documentation items | Section 15 |
+| 11 | Hook file location unspecified | Specified `src/core/providers/useAdminSettingsSync.ts` | 6.2 header |
