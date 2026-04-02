@@ -519,6 +519,10 @@ export const AUTH_STORAGE_KEYS_TO_CLEAR: readonly StorageKey[] = [
   STORAGE_KEYS.PREF_LANG,
   STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED,
 ] as const;
+
+// ALSO: next-themes uses a raw "theme" key (not in STORAGE_KEYS).
+// Must be manually cleared in clearAllLocalStorage():
+localStorage.removeItem("theme");
 ```
 
 This ensures that on logout, **all personalization data is wiped**. The next admin who logs in gets a clean slate until their own settings are fetched from the server.
