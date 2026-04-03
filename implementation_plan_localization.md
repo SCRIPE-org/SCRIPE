@@ -1,21 +1,20 @@
-# Frontend Localization Migration — Final Plan v5 (Enterprise Grade)
+# Frontend Localization Migration — Final Plan v6 (Production Blueprint)
 
 > **Audited:** 2026-04-03 — `en.ts` = **7,150 lines** / `ar.ts` = **6,955 lines**
-> **Upgrade from v4:** Resolves all open questions, eliminates SSR state pollution, introduces lazy-loaded code-split module locales, enforces strict namespace boundaries, and splits shared-kernel keys from module-scoped keys with zero cross-module dependency leaks.
+> **Upgrade from v5:** Closes all three outstanding architectural questions with zero-exception invariants. Enforces instant language switching, strict O(1) `Object.assign` with flat namespaces (no 2-level merge), and sub-splits the ~3KB customization chunk to eliminate main-thread parsing bottlenecks.
 
 ---
 
-## 0. v4 → v5 Changelog
+## 0. v5 → v6 Changelog
 
-| Issue in v4 | v5 Resolution |
+| Issue in v5 | v6 Resolution |
 |---|---|
-| **Q1 Open:** `subscription` + `currency` placed in `system/tenants/` | ⛔ **MOVED TO CORE.** Shared domain concepts must not create cross-module dependencies. |
-| **Q2 Open:** Entire `toast` block to `system/customization/` | ⛔ **SPLIT.** CRUD templates (`toast.created`, `toast.messages`) stay in core. Design config (`toast.designOptions`, `toast.durationOptions`, etc.) goes to `system/customization/`. |
-| **Q3 Open:** `tenantStatus` placed in `system/tenants/` | ⛔ **STAYS IN CORE.** Pre-auth pages must remain lightweight — no module-level imports before authentication. |
-| `moduleRegistry` as global mutable state | ⛔ **SSR CROSS-REQUEST LEAK.** Registry moved inside React Context via `useRef`, scoped per-request. |
-| Recursive `deepMerge` on every registration | ⛔ **O(n) RECURSIVE MERGE ELIMINATED.** Replaced with O(1) shallow `Object.assign` on non-overlapping top-level namespaces. |
-| All locales loaded eagerly at boot | ⛔ **7,150 LINES PARSED AT BOOT.** Replaced with dynamic `import()` per-module, chunked by Next.js. Only `core` (~600 lines) loads at boot. |
-| Import-time side-effect registration via `di.ts` | ⛔ **REPLACED.** Module locales loaded on-demand via route-level `useModuleLocales()` hook. |
+| Language switch requires re-fetching module locales for the new language | ✅ **BOTH `en` AND `ar` loaded in the same chunk.** Module chunks are < 3 KB — doubling to < 6 KB is negligible. Language switch is now instant with zero network requests and zero UI flash. |
+| `entitlements` sub-features share a top-level namespace, requiring a 2-level-deep merge exception in `registerTranslations` | ✅ **ZERO-EXCEPTION INVARIANT.** Entitlements refactored to flat top-level namespaces: `entFeatures`, `entEditions`, `entSubscriptions`, `entOverrides`. `registerTranslations` is now strict O(1) `Object.assign` with NO depth exceptions. |
+| `system/customization` locale chunk is ~2,941 lines (~18 KB gzip) — blocks main thread parsing on first visit | ✅ **SPLIT INTO TWO CHUNKS:** `customization-settings/locales/` (~1,796 lines, ~11 KB) and `customization-studio/locales/` (~1,206 lines, ~8 KB). Each loaded independently when visiting Settings vs Studio. |
+| *(Carried from v4→v5)* SSR cross-request state leak | ✅ Registry in `useRef` (unchanged from v5) |
+| *(Carried from v4→v5)* All 7,150 lines parsed at boot | ✅ Dynamic `import()` per-module (unchanged from v5) |
+| *(Carried from v4→v5)* Shared kernel keys in core | ✅ `subscription`, `currency`, `tenantStatus`, toast CRUD in core (unchanged from v5) |
 
 ---
 
@@ -116,77 +115,77 @@ NEXORA-Frontend/src/
 │   │   ├── en.ts                          ← ~600 lines (shared kernel ONLY)
 │   │   └── ar.ts                          ← ~600 lines (shared kernel ONLY)
 │   ├── providers/
-│   │   └── i18n-provider.tsx              ← SSR-safe context + lazy loader
+│   │   └── i18n-provider.tsx              ← SSR-safe context + strict O(1) merge
 │   └── hooks/
-│       └── useModuleLocales.ts            ← Route-level lazy locale loader
+│       └── useModuleLocales.ts            ← Route-level lazy locale loader (loads en+ar)
 │
 ├── modules/
 │   ├── system/
 │   │   ├── di.ts                          ← NO locale imports (lazy loaded)
 │   │   │
 │   │   ├── tenants/
-│   │   │   ├── locales/
-│   │   │   │   ├── index.ts              ← re-exports { en, ar }
-│   │   │   │   ├── en.ts                 ← ~449 lines (tenant + guardian)
-│   │   │   │   └── ar.ts
-│   │   │   └── src/...
-│   │   ├── admin/
-│   │   │   ├── locales/                  ← ~107 lines (admin + role config)
-│   │   │   │   ├── index.ts
+│   │   │   ├── locales/                  ← ~449 lines/lang (tenant + guardian)
+│   │   │   │   ├── index.ts              ← re-exports { en, ar } (both languages)
 │   │   │   │   ├── en.ts
 │   │   │   │   └── ar.ts
 │   │   │   └── src/...
+│   │   ├── admin/
+│   │   │   ├── locales/                  ← ~107 lines/lang (admin + role config)
+│   │   │   └── src/...
 │   │   ├── roles/
-│   │   │   ├── locales/                  ← ~52 lines
+│   │   │   ├── locales/                  ← ~52 lines/lang
 │   │   │   └── src/...
 │   │   ├── permissions/
-│   │   │   ├── locales/                  ← ~21 lines
+│   │   │   ├── locales/                  ← ~21 lines/lang
 │   │   │   └── src/...
 │   │   ├── user-groups/
-│   │   │   ├── locales/                  ← ~125 lines
+│   │   │   ├── locales/                  ← ~125 lines/lang
 │   │   │   └── src/...
 │   │   ├── menus/
-│   │   │   ├── locales/                  ← ~123 lines
+│   │   │   ├── locales/                  ← ~123 lines/lang
 │   │   │   └── src/...
 │   │   ├── audit/
-│   │   │   ├── locales/                  ← ~74 lines
+│   │   │   ├── locales/                  ← ~74 lines/lang
 │   │   │   └── src/...
 │   │   ├── security/
-│   │   │   ├── locales/                  ← ~32 lines
+│   │   │   ├── locales/                  ← ~32 lines/lang
 │   │   │   └── src/...
 │   │   ├── analytics/
-│   │   │   ├── locales/                  ← ~634 lines
+│   │   │   ├── locales/                  ← ~634 lines/lang
 │   │   │   └── src/...
-│   │   ├── customization/
-│   │   │   ├── locales/                  ← ~2,941 lines (settings + studio + toastConfig + layout + product/treeNode)
-│   │   │   └── src/...
+│   │   ├── customization-settings/       ← ⚡ SPLIT FROM customization (v6)
+│   │   │   ├── locales/                  ← ~1,796 lines/lang (settings + toastConfig + layout)
+│   │   │   └── (uses existing customization/src/)
+│   │   ├── customization-studio/         ← ⚡ SPLIT FROM customization (v6)
+│   │   │   ├── locales/                  ← ~1,206 lines/lang (studio + product + treeNode)
+│   │   │   └── (uses existing customization/src/)
 │   │   ├── identity-providers/
-│   │   │   ├── locales/                  ← ~93 lines
+│   │   │   ├── locales/                  ← ~93 lines/lang
 │   │   │   └── src/...
 │   │   ├── oauth-apps/
-│   │   │   ├── locales/                  ← ~123 lines
+│   │   │   ├── locales/                  ← ~123 lines/lang
 │   │   │   └── src/...
 │   │   ├── messaging/
-│   │   │   ├── locales/                  ← ~265 lines
+│   │   │   ├── locales/                  ← ~265 lines/lang
 │   │   │   └── src/...
 │   │   ├── webhooks/
-│   │   │   ├── locales/                  ← ~108 lines
+│   │   │   ├── locales/                  ← ~108 lines/lang
 │   │   │   └── src/...
 │   │   ├── recycle-bin/
-│   │   │   ├── locales/                  ← ~35 lines
+│   │   │   ├── locales/                  ← ~35 lines/lang
 │   │   │   └── src/...
 │   │   ├── dashboard/
-│   │   │   ├── locales/                  ← ~253 lines
+│   │   │   ├── locales/                  ← ~253 lines/lang
 │   │   │   └── src/...
 │   │   ├── tenant-settings/
-│   │   │   ├── locales/                  ← ~154 lines
+│   │   │   ├── locales/                  ← ~154 lines/lang
 │   │   │   └── src/...
 │   │   └── core/                          ← no locales (shared utilities)
 │   │
 │   ├── profile/
 │   │   ├── di.ts
 │   │   └── src/
-│   │       └── locales/                   ← ~113 lines (profile only; sso stays in core)
+│   │       └── locales/                   ← ~113 lines/lang (profile only; sso stays in core)
 │   │           ├── index.ts
 │   │           ├── en.ts
 │   │           └── ar.ts
@@ -194,25 +193,28 @@ NEXORA-Frontend/src/
 │   ├── entitlements/
 │   │   ├── di.ts
 │   │   ├── editions/
-│   │   │   ├── locales/                  ← ~177 lines
+│   │   │   ├── locales/                  ← ~177 lines/lang (namespace: entEditions)
 │   │   │   └── src/...
 │   │   ├── features/
-│   │   │   ├── locales/                  ← ~47 lines
+│   │   │   ├── locales/                  ← ~47 lines/lang (namespace: entFeatures)
 │   │   │   └── src/...
 │   │   ├── subscriptions/
-│   │   │   ├── locales/                  ← ~98 lines
+│   │   │   ├── locales/                  ← ~98 lines/lang (namespace: entSubscriptions)
 │   │   │   └── src/...
 │   │   └── overrides/
-│   │       ├── locales/                  ← ~155 lines
+│   │       ├── locales/                  ← ~155 lines/lang (namespace: entOverrides)
 │   │       └── src/...
 │   │
 │   ├── home/
-│   │   ├── locales/                       ← ~5 lines (minimal)
+│   │   ├── locales/                       ← ~5 lines/lang (minimal)
 │   │   └── presentation/...
 │   │
 │   ├── auth/                              ← NO changes (uses core)
 │   └── docs/                              ← NO changes (already co-located)
 ```
+
+> [!IMPORTANT]
+> **Customization Split (v6):** The former monolithic `system/customization/locales/` is now two independent locale directories. They share the existing `system/customization/src/` codebase — only the locale chunks are split. The Settings page loads `customization-settings/locales/`, the Studio page loads `customization-studio/locales/`. Users who only visit Settings never parse the 1,206-line studio chunk.
 
 ---
 
@@ -247,7 +249,7 @@ flowchart LR
     RA -.->|"ISOLATED — no shared state"| RB
 ```
 
-### v4 vs v5: Bundle Loading Comparison
+### v4 vs v6: Bundle Loading Comparison
 
 ```mermaid
 flowchart LR
@@ -257,50 +259,57 @@ flowchart LR
         V4C --> V4D["First paint"]
     end
 
-    subgraph v5 ["v5: Lazy Loading (✅)"]
-        V5A["App Boot"] --> V5B["Load core ~600 lines"]
-        V5B --> V5C["First paint ⚡"]
-        V5C --> V5D["Navigate to /admins"]
-        V5D --> V5E["Lazy load admin locales<br/>~107 lines"]
+    subgraph v6 ["v6: Lazy + Dual-Lang Chunks (✅)"]
+        V6A["App Boot"] --> V6B["Load core ~600 lines<br/>(en + ar)"]
+        V6B --> V6C["First paint ⚡"]
+        V6C --> V6D["Navigate to /admins"]
+        V6D --> V6E["Lazy load admin chunk<br/>~107 lines × 2 langs"]
+        V6E --> V6F["Switch EN→AR:<br/>instant (zero fetch)"]
     end
 ```
 
-### Namespace Boundary Enforcement
+### Namespace Boundary Enforcement (v6)
 
 ```mermaid
 flowchart TD
-    subgraph Core ["core/locales/en.ts (Shared Kernel)"]
+    subgraph Core ["core/locales/ (Shared Kernel)"]
         K1["auth"]
-        K2["nav"]
-        K3["common"]
-        K4["toast (CRUD only)"]
-        K5["subscription"]
-        K6["currency"]
-        K7["tenantStatus"]
+        K2["nav / common / toast"]
+        K3["subscription / currency"]
+        K4["tenantStatus"]
     end
 
-    subgraph Tenants ["system/tenants/locales/en.ts"]
+    subgraph Tenants ["system/tenants/locales/"]
         T1["tenant"]
         T2["guardian"]
     end
 
-    subgraph Customization ["system/customization/locales/en.ts"]
-        C1["settings"]
-        C2["studio"]
-        C3["toastConfig"]
-        C4["layout"]
-        C5["product"]
-        C6["treeNode"]
+    subgraph CustSettings ["customization-settings/locales/"]
+        CS1["settings"]
+        CS2["toastConfig / layout"]
     end
 
-    Core -.->|"NO overlapping keys"| Tenants
-    Core -.->|"NO overlapping keys"| Customization
-    Tenants -.->|"NO overlapping keys"| Customization
+    subgraph CustStudio ["customization-studio/locales/"]
+        CST1["studio"]
+        CST2["product / treeNode"]
+    end
+
+    subgraph Entitlements ["entitlements/*/locales/"]
+        E1["entFeatures"]
+        E2["entEditions"]
+        E3["entSubscriptions"]
+        E4["entOverrides"]
+    end
+
+    Core -.->|"ZERO overlap"| Tenants
+    Core -.->|"ZERO overlap"| CustSettings
+    CustSettings -.->|"ZERO overlap"| CustStudio
+    Core -.->|"ZERO overlap"| Entitlements
 ```
 
 ---
 
-## 5. I18nProvider v5 — SSR-Safe, O(1) Merge, Lazy-Compatible
+## 5. I18nProvider v6 — SSR-Safe, Strict O(1) Merge, Dual-Lang Chunks
 
 ### [MODIFY] [i18n-provider.tsx](file:///e:/Templates/NEXORA/NEXORA-Frontend/src/core/providers/i18n-provider.tsx)
 
@@ -334,7 +343,7 @@ interface I18nContextType {
   direction: Direction;
   setLanguage: (lang: Language) => void;
   t: (key: string, params?: Record<string, any>) => string;
-  registerTranslations: (lang: Language, translations: TranslationDict) => void;
+  registerBothLanguages: (en: TranslationDict, ar: TranslationDict) => void;
   isModuleLoaded: (moduleKey: string) => boolean;
 }
 
@@ -361,37 +370,31 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const direction: Direction = language === "ar" ? "rtl" : "ltr";
 
-  // ─── O(1) SHALLOW REGISTRATION ────────────────────────
-  // Enforces non-overlapping top-level namespaces.
-  // No recursive merge — just Object.assign at the top level.
-  const registerTranslations = useCallback(
-    (lang: Language, translations: TranslationDict) => {
+  // ─── STRICT O(1) REGISTRATION (v6: both languages at once) ─────
+  // Enforces ZERO-EXCEPTION non-overlapping top-level namespaces.
+  // No recursive merge. No 2-level merge. Pure Object.assign.
+  const registerBothLanguages = useCallback(
+    (enTranslations: TranslationDict, arTranslations: TranslationDict) => {
       if (process.env.NODE_ENV === "development") {
-        // DEV ONLY: Detect namespace collisions
-        for (const key of Object.keys(translations)) {
-          if (key in registryRef.current[lang]) {
+        // DEV ONLY: Detect namespace collisions for both languages
+        for (const key of Object.keys(enTranslations)) {
+          if (key in registryRef.current.en) {
             console.warn(
-              `[I18n] Namespace collision: "${key}" is already registered in "${lang}". ` +
-              `Module locales MUST use unique top-level keys. The new value will overwrite.`
+              `[I18n] Namespace collision: "${key}" is already registered. ` +
+              `Module locales MUST use unique top-level keys.`
             );
           }
         }
       }
-      // O(1) shallow merge — no recursion, no deep cloning
-      registryRef.current[lang] = Object.assign(
-        registryRef.current[lang],
-        translations
-      );
-      forceUpdate((n) => n + 1); // trigger re-render for consumers
+      // O(1) shallow merge — strict, no depth exceptions
+      Object.assign(registryRef.current.en, enTranslations);
+      Object.assign(registryRef.current.ar, arTranslations);
+      forceUpdate((n) => n + 1);
     },
     []
   );
 
   // ─── MODULE TRACKING ──────────────────────────────────
-  const markModuleLoaded = useCallback((moduleKey: string) => {
-    loadedModulesRef.current.add(moduleKey);
-  }, []);
-
   const isModuleLoaded = useCallback((moduleKey: string) => {
     return loadedModulesRef.current.has(moduleKey);
   }, []);
@@ -480,10 +483,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       direction,
       setLanguage: handleSetLanguage,
       t,
-      registerTranslations,
+      registerBothLanguages,
       isModuleLoaded,
     }),
-    [language, direction, handleSetLanguage, t, registerTranslations, isModuleLoaded]
+    [language, direction, handleSetLanguage, t, registerBothLanguages, isModuleLoaded]
   );
 
   return (
@@ -503,7 +506,7 @@ export function useI18n() {
       direction: "rtl" as const,
       setLanguage: () => {},
       t: (key: string) => key,
-      registerTranslations: () => {},
+      registerBothLanguages: () => {},
       isModuleLoaded: () => false,
     };
   }
@@ -513,12 +516,14 @@ export function useI18n() {
 
 ### Key Architectural Properties
 
-| Property | v4 (Broken) | v5 (Fixed) |
+| Property | v4 (Broken) | v6 (Production) |
 |---|---|---|
 | **State isolation** | Global `moduleRegistry` outside React = shared across SSR requests | `useRef` inside provider = per-request instance |
-| **Merge cost** | `O(n)` recursive `deepMerge` per registration | `O(1)` `Object.assign` (shallow, non-overlapping keys) |
-| **Memory** | Full 7,150-line dict in memory at boot | ~600 lines at boot, rest loaded on-demand |
-| **Re-renders** | `deepMerge` creates new object every time, no render control | `forceUpdate` counter, `useMemo` on context value |
+| **Merge cost** | `O(n)` recursive `deepMerge` per registration | `O(1)` `Object.assign` — strict, zero depth exceptions |
+| **Merge invariant** | None — allowed overlapping top-level keys | **ZERO-EXCEPTION:** every top-level key is globally unique |
+| **Language switch** | Re-fetch module locales for new language | **Instant:** both `en` + `ar` loaded in same chunk |
+| **Memory at boot** | Full 7,150-line dict | ~600 lines (core only) |
+| **Re-renders** | `deepMerge` creates new object every time | `forceUpdate` counter, `useMemo` on context value |
 | **Collision detection** | Silent override | `console.warn` in dev mode |
 
 ---
@@ -534,26 +539,24 @@ import { useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**
- * Lazily loads module locale files when a route is accessed.
- * Uses dynamic import() for code splitting — Next.js creates separate chunks.
+ * Lazily loads module locale files (BOTH en + ar) when a route is accessed.
+ * Uses dynamic import() for code splitting — Next.js creates one chunk per module
+ * containing both language dictionaries.
  *
- * @param loader - A function returning a dynamic import, e.g.:
+ * Rationale for dual-language chunks:
+ * - Module locale chunks are < 3 KB each. Loading both languages (~6 KB total)
+ *   eliminates network requests during mid-session EN→AR switches.
+ * - Language switching becomes instant with zero UI flash.
+ *
+ * @param loader - Returns a dynamic import, e.g.:
  *   () => import("@modules/system/tenants/locales")
- * @param moduleKey - Unique key for deduplication, e.g.: "system.tenants"
- *
- * Usage in a view or page component:
- * ```tsx
- * useModuleLocales(
- *   () => import("@modules/system/tenants/locales"),
- *   "system.tenants"
- * );
- * ```
+ * @param moduleKey - Unique deduplication key, e.g.: "system.tenants"
  */
 export function useModuleLocales(
   loader: () => Promise<{ en: Record<string, any>; ar: Record<string, any> }>,
   moduleKey: string
 ): { isLoaded: boolean } {
-  const { registerTranslations, isModuleLoaded, language } = useI18n();
+  const { registerBothLanguages, isModuleLoaded } = useI18n();
   const isLoaded = isModuleLoaded(moduleKey);
   const loadingRef = useRef(false);
 
@@ -562,14 +565,13 @@ export function useModuleLocales(
     loadingRef.current = true;
 
     loader().then((mod) => {
-      registerTranslations("en", mod.en);
-      registerTranslations("ar", mod.ar);
-      // Mark loaded so subsequent navigations skip the import
+      // Register BOTH languages in a single O(1) call
+      registerBothLanguages(mod.en, mod.ar);
     }).catch((err) => {
       console.error(`[I18n] Failed to load locales for "${moduleKey}":`, err);
       loadingRef.current = false;
     });
-  }, [isLoaded, loader, moduleKey, registerTranslations]);
+  }, [isLoaded, loader, moduleKey, registerBothLanguages]);
 
   return { isLoaded };
 }
@@ -579,12 +581,14 @@ export function useModuleLocales(
 
 ```typescript
 // system/tenants/locales/index.ts
-// ⚠️ NO side-effect registration — just re-exports for dynamic import()
+// Pure re-exports — BOTH languages in one chunk.
+// Loaded lazily via: import("./locales") in useModuleLocales()
+// Next.js bundles en.ts + ar.ts into a single chunk (~6 KB max).
 export { en } from "./en";
 export { ar } from "./ar";
 ```
 
-This is the critical difference from v4: **no import-time side effects**. The `index.ts` simply re-exports `{ en, ar }` so `import("./locales")` can tree-shake and chunk correctly.
+**Critical design property:** No import-time side effects. The `index.ts` simply re-exports `{ en, ar }` so `import("./locales")` can tree-shake and chunk correctly. Both languages travel in the same network request.
 
 ---
 
@@ -649,11 +653,11 @@ Since core translations contain all pre-auth and shared UI strings, and module t
 
 ---
 
-## 8. Key-to-Feature Mapping (v5 — Line-Accurate, 7,150-line en.ts)
+## 8. Key-to-Feature Mapping (v6 — Line-Accurate, 7,150-line en.ts)
 
 ### Keys that **MOVE** to co-located module locales
 
-#### System Module — 18 Features
+#### System Module — 19 Locale Targets (split from 18 features)
 
 | # | Key(s) in `en.ts` | Lines | ~Count | Top-Level Namespace(s) | Target Path |
 |---|---|---|---|---|---|
@@ -667,13 +671,13 @@ Since core translations contain all pre-auth and shared UI strings, and module t
 | 8 | `roleDetail` (permissions editor) | 1192–1199 | **8** | `roleDetail` | `system/roles/locales/en.ts` |
 | 9 | `menus` (menu management + overrides) | 910–1032 | **123** | `menus` | `system/menus/locales/en.ts` |
 | 10 | `userGroups` (groups + members + roles + restrictions) | 1066–1190 | **125** | `userGroups` | `system/user-groups/locales/en.ts` |
-| 11 | `product` + `treeNode` (demo data) | 1201–1258 | **58** | `product`, `treeNode` | `system/customization/locales/en.ts` |
+| 11 | `product` + `treeNode` (demo data) | 1201–1258 | **58** | `product`, `treeNode` | `system/customization-studio/locales/en.ts` |
 | 12 | `analytics` (simple labels) | 1282–1288 | **7** | `analytics` | `system/analytics/locales/en.ts` |
 | 13 | `daysFull` (apexCharts — all chart types + sample data) | 1316–1908 | **593** | `daysFull` | `system/analytics/locales/en.ts` |
 | 14 | `tenantAnalytics` (metrics, hierarchy) | 4620–4653 | **34** | `tenantAnalytics` | `system/analytics/locales/en.ts` |
-| 15 | `settings` **ENTIRE** (appearance, layout, components, charts, behavior, etc.) | 1913–3589 | **1,677** | `settings` | `system/customization/locales/en.ts` |
-| 16 | `layout` (detail panel, descriptions) | 3592–3619 | **28** | `layout` | `system/customization/locales/en.ts` |
-| 17 | `toast` **DESIGN ONLY** (designOptions, durationOptions, test, preview, icons) | 3868–3958 | **91** | `toastConfig` | `system/customization/locales/en.ts` |
+| 15 | `settings` **ENTIRE** (appearance, layout, components, charts, behavior, etc.) | 1913–3589 | **1,677** | `settings` | `system/customization-settings/locales/en.ts` |
+| 16 | `layout` (detail panel, descriptions) | 3592–3619 | **28** | `layout` | `system/customization-settings/locales/en.ts` |
+| 17 | `toast` **DESIGN ONLY** (designOptions, durationOptions, test, preview, icons) | 3868–3958 | **91** | `toastConfig` | `system/customization-settings/locales/en.ts` |
 | 18 | `dashboard` (KPIs, charts, builder M11) | 4332–4507 | **176** | `dashboard` | `system/dashboard/locales/en.ts` |
 | 19 | `overview` (greeting, stats, quick actions) | 4656–4695 | **40** | `overview` | `system/dashboard/locales/en.ts` |
 | 20 | `export` (shared export dialog) | 4735–4771 | **37** | `export` | `system/dashboard/locales/en.ts` |
@@ -685,7 +689,7 @@ Since core translations contain all pre-auth and shared UI strings, and module t
 | 26 | `identityProviders` (OIDC/OAuth2/SAML) | 5299–5391 | **93** | `identityProviders` | `system/identity-providers/locales/en.ts` |
 | 27 | `oauthApps` (OAuth applications) | 5394–5495 | **102** | `oauthApps` | `system/oauth-apps/locales/en.ts` |
 | 28 | `oauth` (consent screen) | 5978–5998 | **21** | `oauth` | `system/oauth-apps/locales/en.ts` |
-| 29 | `studio` **ENTIRE** (customizer + builder M10 + gallery + themes M12) | 6001–7148 | **1,148** | `studio` | `system/customization/locales/en.ts` |
+| 29 | `studio` **ENTIRE** (customizer + builder M10 + gallery + themes M12) | 6001–7148 | **1,148** | `studio` | `system/customization-studio/locales/en.ts` |
 
 #### Profile Module (Flat)
 
@@ -696,19 +700,20 @@ Since core translations contain all pre-auth and shared UI strings, and module t
 > [!IMPORTANT]
 > `sso` (lines 91–100) **STAYS IN CORE** — it's cross-module (used by both profile and auth pages).
 
-#### Entitlements Module — 4 Features
+#### Entitlements Module — 4 Features (Flat Namespaces — v6)
 
-| Key(s) | Lines | ~Count | Namespace(s) | Target Path |
+| Key(s) | Lines | ~Count | Flat Top-Level Namespace | Target Path |
 |---|---|---|---|---|
-| `entitlements.features` | 5499–5545 | **47** | `entitlements` (nested) | `entitlements/features/locales/en.ts` |
-| `entitlements.editions` | 5546–5722 | **177** | `entitlements` (nested) | `entitlements/editions/locales/en.ts` |
-| `entitlements.subscriptions` | 5723–5820 | **98** | `entitlements` (nested) | `entitlements/subscriptions/locales/en.ts` |
-| `entitlements.overrides` + `.pooledQuotas` + `.trialNotifications` + `.pricing` + `.promotions` | 5821–5975 | **155** | `entitlements` (nested) | `entitlements/overrides/locales/en.ts` |
+| `entitlements.features` → renamed to `entFeatures` | 5499–5545 | **47** | `entFeatures` | `entitlements/features/locales/en.ts` |
+| `entitlements.editions` → renamed to `entEditions` | 5546–5722 | **177** | `entEditions` | `entitlements/editions/locales/en.ts` |
+| `entitlements.subscriptions` → renamed to `entSubscriptions` | 5723–5820 | **98** | `entSubscriptions` | `entitlements/subscriptions/locales/en.ts` |
+| `entitlements.overrides` + `.pooledQuotas` + `.trialNotifications` + `.pricing` + `.promotions` → merged into `entOverrides` | 5821–5975 | **155** | `entOverrides` | `entitlements/overrides/locales/en.ts` |
+
+> [!WARNING]
+> **Breaking change from v5:** All `t("entitlements.features.xyz")` calls become `t("entFeatures.xyz")`. This is a one-time find-and-replace during migration step 5. The flat namespace ensures the zero-exception `Object.assign` invariant holds for the entire platform.
 
 > [!NOTE]
-> Entitlements sub-features all nest under the single `entitlements` top-level namespace. This is safe because they are all in the same module boundary and will never collide with core or system keys.
-
-> **Namespace splitting strategy for entitlements:** Each sub-feature locale file exports `{ entitlements: { features: {...} } }`, `{ entitlements: { editions: {...} } }`, etc. Since they all load under the same `entitlements` top-level key, we use shallow merge **at the `entitlements` level** — each sub-feature owns its own second-level key (`features`, `editions`, `subscriptions`, `overrides`, `pooledQuotas`, etc.). No collision is possible.
+> The `t()` key rename (`entitlements.features.X` → `entFeatures.X`) is **only a search key change** in view code. No domain logic, DTOs, or backend code is affected.
 
 #### Home Module (Flat)
 
@@ -718,36 +723,40 @@ Since core translations contain all pre-auth and shared UI strings, and module t
 
 ---
 
-## 9. Summary: Target File Sizes After Extraction (v5)
+## 9. Summary: Target File Sizes After Extraction (v6)
 
-| Co-Located Path | Approx Lines | Top-Level Namespaces | Chunk Size (est. gzip) |
+| Co-Located Path | Approx Lines/Lang | Top-Level Namespaces | Chunk Size (en+ar, gzip) |
 |---|---|---|---|
-| `system/customization/locales/en.ts` | **~2,941** | `settings`, `studio`, `toastConfig`, `layout`, `product`, `treeNode` | ~18 KB |
-| `system/analytics/locales/en.ts` | **~634** | `analytics`, `daysFull`, `tenantAnalytics` | ~4 KB |
-| `system/tenants/locales/en.ts` | **~449** | `tenant`, `guardian` | ~3 KB |
-| `system/messaging/locales/en.ts` | **~265** | `messaging` | ~2 KB |
-| `system/dashboard/locales/en.ts` | **~253** | `dashboard`, `overview`, `export` | ~2 KB |
-| `entitlements/editions/locales/en.ts` | **~177** | `entitlements.editions` | ~1 KB |
-| `system/tenant-settings/locales/en.ts` | **~154** | `tenantSettings` | ~1 KB |
-| `entitlements/overrides/locales/en.ts` | **~155** | `entitlements.overrides`, `.pooledQuotas`, `.trialNotifications`, `.pricing`, `.promotions` | ~1 KB |
-| `system/user-groups/locales/en.ts` | **~125** | `userGroups` | < 1 KB |
-| `system/menus/locales/en.ts` | **~123** | `menus` | < 1 KB |
-| `system/oauth-apps/locales/en.ts` | **~123** | `oauthApps`, `oauth` | < 1 KB |
-| `profile/src/locales/en.ts` | **~113** | `profile` | < 1 KB |
-| `system/webhooks/locales/en.ts` | **~108** | `webhooks` | < 1 KB |
-| `system/admin/locales/en.ts` | **~107** | `admin`, `role` | < 1 KB |
-| `entitlements/subscriptions/locales/en.ts` | **~98** | `entitlements.subscriptions` | < 1 KB |
-| `system/identity-providers/locales/en.ts` | **~93** | `identityProviders` | < 1 KB |
-| `system/audit/locales/en.ts` | **~74** | `audit` | < 1 KB |
-| `system/roles/locales/en.ts` | **~52** | `roles`, `roleDetail` | < 1 KB |
-| `entitlements/features/locales/en.ts` | **~47** | `entitlements.features` | < 1 KB |
-| `system/recycle-bin/locales/en.ts` | **~35** | `recycleBin` | < 1 KB |
-| `system/security/locales/en.ts` | **~32** | `security` | < 1 KB |
-| `system/permissions/locales/en.ts` | **~21** | `permission` | < 1 KB |
-| `home/locales/en.ts` | **~5** | (minimal) | < 1 KB |
-| **core/locales/en.ts** (remaining) | **~600** | auth, nav, common, toast, subscription, currency, tenantStatus, sso, etc. | ~4 KB |
+| `system/customization-settings/locales/` | **~1,796** | `settings`, `toastConfig`, `layout` | ~11 KB |
+| `system/customization-studio/locales/` | **~1,206** | `studio`, `product`, `treeNode` | ~8 KB |
+| `system/analytics/locales/` | **~634** | `analytics`, `daysFull`, `tenantAnalytics` | ~5 KB |
+| `system/tenants/locales/` | **~449** | `tenant`, `guardian` | ~4 KB |
+| `system/messaging/locales/` | **~265** | `messaging` | ~3 KB |
+| `system/dashboard/locales/` | **~253** | `dashboard`, `overview`, `export` | ~3 KB |
+| `entitlements/editions/locales/` | **~177** | `entEditions` | ~2 KB |
+| `system/tenant-settings/locales/` | **~154** | `tenantSettings` | ~2 KB |
+| `entitlements/overrides/locales/` | **~155** | `entOverrides` | ~2 KB |
+| `system/user-groups/locales/` | **~125** | `userGroups` | < 2 KB |
+| `system/menus/locales/` | **~123** | `menus` | < 2 KB |
+| `system/oauth-apps/locales/` | **~123** | `oauthApps`, `oauth` | < 2 KB |
+| `profile/src/locales/` | **~113** | `profile` | < 2 KB |
+| `system/webhooks/locales/` | **~108** | `webhooks` | < 2 KB |
+| `system/admin/locales/` | **~107** | `admin`, `role` | < 2 KB |
+| `entitlements/subscriptions/locales/` | **~98** | `entSubscriptions` | < 1 KB |
+| `system/identity-providers/locales/` | **~93** | `identityProviders` | < 1 KB |
+| `system/audit/locales/` | **~74** | `audit` | < 1 KB |
+| `system/roles/locales/` | **~52** | `roles`, `roleDetail` | < 1 KB |
+| `entitlements/features/locales/` | **~47** | `entFeatures` | < 1 KB |
+| `system/recycle-bin/locales/` | **~35** | `recycleBin` | < 1 KB |
+| `system/security/locales/` | **~32** | `security` | < 1 KB |
+| `system/permissions/locales/` | **~21** | `permission` | < 1 KB |
+| `home/locales/` | **~5** | (minimal) | < 1 KB |
+| **core/locales/** (remaining) | **~600** | auth, nav, common, toast, subscription, currency, tenantStatus, sso, etc. | ~4 KB |
 
-**Boot payload: ~4 KB gzipped** (core only). Max additional per-route: ~18 KB (customization — the largest module, loaded only when visiting Settings).
+**Boot payload: ~4 KB gzipped** (core only, both languages). Max additional per-route: ~11 KB (customization-settings, loaded only when visiting Settings).
+
+> [!TIP]
+> **v5 → v6 improvement:** The former ~18 KB single customization chunk is now split into ~11 KB (settings) + ~8 KB (studio). No single route-triggered chunk exceeds 11 KB. Users who only visit Settings never parse the studio chunk, and vice versa.
 
 ---
 
@@ -845,50 +854,73 @@ if (existsSync(featureLocalesDir)) filesToDelete.push(featureLocalesDir);
 
 ---
 
-## 12. Entitlements Namespace Strategy (Special Case)
+## 12. Entitlements Flat Namespace Strategy (v6 — Zero-Exception Invariant)
 
-Entitlements sub-features share the `entitlements` top-level namespace. Each sub-feature owns a unique **second-level** key:
+In v5, entitlements sub-features shared the `entitlements` top-level namespace, requiring a 2-level-deep merge exception. **v6 eliminates this entirely** by flattening to unique top-level keys.
+
+### Locale File Examples
 
 ```typescript
 // entitlements/editions/locales/en.ts
 export const en = {
-  entitlements: {
-    editions: {
-      title: "Editions",
-      // ... 177 lines
-    },
+  entEditions: {
+    title: "Editions",
+    description: "Manage edition tiers and feature sets.",
+    // ... ~177 lines
   },
 };
 
 // entitlements/features/locales/en.ts
 export const en = {
-  entitlements: {
-    features: {
-      title: "Features",
-      // ... 47 lines
-    },
+  entFeatures: {
+    title: "Features",
+    description: "Manage the feature catalog.",
+    // ... ~47 lines
+  },
+};
+
+// entitlements/subscriptions/locales/en.ts
+export const en = {
+  entSubscriptions: {
+    title: "Subscriptions",
+    // ... ~98 lines
+  },
+};
+
+// entitlements/overrides/locales/en.ts
+export const en = {
+  entOverrides: {
+    title: "Feature Overrides",
+    // ... includes pooledQuotas, trialNotifications, pricing, promotions
+    // ... ~155 lines total
   },
 };
 ```
 
-When both are loaded, `Object.assign` at the top level would overwrite `entitlements`. To handle this single case correctly, the `registerTranslations` function performs a **one-level-deep merge** for keys that are objects on both sides:
+### Why This is Superior to Nested Namespaces
 
-```typescript
-// In registerTranslations — enhanced shallow merge:
-registryRef.current[lang] = Object.assign(
-  registryRef.current[lang],
-  // For each key in translations, if both sides are objects, merge shallowly
-  ...Object.entries(translations).map(([key, val]) => {
-    const existing = registryRef.current[lang][key];
-    if (existing && typeof existing === "object" && typeof val === "object") {
-      return { [key]: { ...existing, ...val } };
-    }
-    return { [key]: val };
-  })
-);
+| Concern | v5 (Nested `entitlements.X`) | v6 (Flat `entX`) |
+|---|---|---|
+| `Object.assign` invariant | Requires 2-level merge exception | **Zero exceptions** |
+| Collision risk | `Object.assign` overwrites `entitlements` key on 2nd registration | **Impossible** — each key is unique |
+| Code complexity in `registerBothLanguages` | Special-case branching | **Pure `Object.assign`** |
+| t() call verbosity | `t("entitlements.features.title")` | `t("entFeatures.title")` |
+| Grep-ability | Ambiguous: is `entitlements.X` a module or locale key? | Unambiguous: `entFeatures` is always a locale key |
+
+### Migration Cost
+
+One-time find-and-replace across ~12 entitlements view files:
+```bash
+# Example sed-like replacements
+t("entitlements.features.  →  t("entFeatures.
+t("entitlements.editions.  →  t("entEditions.
+t("entitlements.subscriptions.  →  t("entSubscriptions.
+t("entitlements.overrides.  →  t("entOverrides.
+t("entitlements.pooledQuotas.  →  t("entOverrides.pooledQuotas.
+t("entitlements.trialNotifications.  →  t("entOverrides.trialNotifications.
+t("entitlements.pricing.  →  t("entOverrides.pricing.
+t("entitlements.promotions.  →  t("entOverrides.promotions.
 ```
-
-This is **at most 2 levels deep** — not recursive. It handles `entitlements.editions` + `entitlements.features` without deep-merge overhead.
 
 ---
 
@@ -900,9 +932,9 @@ This is **at most 2 levels deep** — not recursive. It handles `entitlements.ed
 | 2 | Extract `profile/src/locales/` + add `useModuleLocales` to profile views | Low | No change (core still has all keys) |
 | 3 | Test profile pages (general, security, sessions, activity) | Low | Verify lazy loading works |
 | 4 | Extract `home/locales/` (minimal) | Very low | — |
-| 5 | Extract all 4 `entitlements/*/locales/` + add hooks to views | Low | — |
-| 6 | Test editions, features, subscriptions, overrides pages | Low | — |
-| 7 | Extract all 18 `system/*/locales/` (largest step) | Medium | — |
+| 5 | Extract all 4 `entitlements/*/locales/` with **flat** namespaces (`entFeatures`, `entEditions`, etc.) + rename `t()` keys in ~12 view files | Low | — |
+| 6 | Test editions, features, subscriptions, overrides pages with new `entX` keys | Low | — |
+| 7 | Extract all 19 `system/*/locales/` (includes customization-settings + customization-studio split) | Medium | — |
 | 8 | Add `useModuleLocales` to all system views/layouts | Medium | — |
 | 9 | **CRITICAL CUT:** Trim `core/locales/en.ts` to shared kernel (~600 lines) | **HIGH** | **Boot: ~4 KB gzip** |
 | 10 | Repeat steps 2–9 for `ar.ts` (6,955 lines) | Medium | — |
@@ -913,7 +945,7 @@ This is **at most 2 levels deep** — not recursive. It handles `entitlements.ed
 > Steps 1–8 are safe because core still has ALL keys as fallback. Module translations override core via the module-first resolution in `t()`. Step 9 is the critical cut — only done after verifying all modules work.
 
 > [!WARNING]
-> Surgical `toast` split happens in Step 9. The `toast.designOptions`, `toast.durationOptions`, etc. move to `system/customization/locales/en.ts` as `toastConfig`, while `toast.messages`, `toast.created/updated/deleted`, and `toast.loginSuccess/loginError` remain in core under the `toast` key.
+> Surgical `toast` split happens in Step 9. The `toast.designOptions`, `toast.durationOptions`, etc. move to `system/customization-settings/locales/en.ts` as `toastConfig`, while `toast.messages`, `toast.created/updated/deleted`, and `toast.loginSuccess/loginError` remain in core under the `toast` key.
 
 ---
 
@@ -923,13 +955,14 @@ This is **at most 2 levels deep** — not recursive. It handles `entitlements.ed
 
 ```typescript
 /**
- * Enterprise Locale Validation — v5
+ * Enterprise Locale Validation — v6 (Production)
  *
  * Enforces:
- * 1. NO duplicate top-level namespaces across module locale files
- * 2. Key parity: every en key must have an ar counterpart
- * 3. Core/module boundary: no module locale file exports a core key
+ * 1. NO duplicate top-level namespaces across ANY module locale files
+ * 2. Key parity: every en key must have an ar counterpart (and vice versa)
+ * 3. Core/module boundary: no module locale file exports a CORE_RESERVED key
  * 4. No stale keys: every key has at least one t("key") reference in source
+ * 5. Entitlements flat namespace: no module uses nested `entitlements.X` (must use `entX`)
  *
  * Run: npx tsx src/test/validate-locales.ts
  * CI: Runs as part of `nexora build frontend`
@@ -962,7 +995,7 @@ const CORE_RESERVED_KEYS = [
 
 ## 15. File Inventory
 
-### New Files (~76)
+### New Files (~79)
 
 | Module | Feature | Files |
 |--------|---------|-------|
@@ -975,7 +1008,8 @@ const CORE_RESERVED_KEYS = [
 | system | audit | `locales/index.ts`, `en.ts`, `ar.ts` |
 | system | security | `locales/index.ts`, `en.ts`, `ar.ts` |
 | system | analytics | `locales/index.ts`, `en.ts`, `ar.ts` |
-| system | customization | `locales/index.ts`, `en.ts`, `ar.ts` |
+| system | **customization-settings** | `locales/index.ts`, `en.ts`, `ar.ts` |
+| system | **customization-studio** | `locales/index.ts`, `en.ts`, `ar.ts` |
 | system | identity-providers | `locales/index.ts`, `en.ts`, `ar.ts` |
 | system | oauth-apps | `locales/index.ts`, `en.ts`, `ar.ts` |
 | system | messaging | `locales/index.ts`, `en.ts`, `ar.ts` |
@@ -993,23 +1027,24 @@ const CORE_RESERVED_KEYS = [
 | CLI | templates | 5 Handlebars templates |
 | test | validation | `validate-locales.ts` |
 
-**Total: 23 features × 3 files = 69 locale files + 1 hook + 5 templates + 1 validation = 76 files**
+**Total: 24 locale targets × 3 files = 72 locale files + 1 hook + 5 templates + 1 validation = 79 files**
 
-### Modified Files (8)
+### Modified Files (8 + ~20 views)
 
 | File | Change |
 |------|--------|
 | `core/locales/en.ts` | 7,150 → ~600 lines (shared kernel only) |
 | `core/locales/ar.ts` | 6,955 → ~600 lines (shared kernel only) |
-| `core/providers/i18n-provider.tsx` | Complete rewrite: SSR-safe `useRef` registry, `Object.assign` merge, `registerTranslations` API, `isModuleLoaded` |
+| `core/providers/i18n-provider.tsx` | Complete rewrite: SSR-safe `useRef` registry, strict O(1) `Object.assign`, `registerBothLanguages` API, `isModuleLoaded` |
 | `tools/.../module-generator.ts` | Add locale scaffolding + view template with `useModuleLocales` |
 | `tools/.../feature-generator.ts` | Add locale creation (no `di.ts` wiring) |
 | `tools/.../remove-feature.ts` | Add locale directory cleanup |
 | `package.json` | Add `validate-locales` script |
-| ~20 view files across modules | Add `useModuleLocales()` call at top of each view |
+| ~12 entitlements view files | `t("entitlements.X.Y")` → `t("entX.Y")` key renames |
+| ~20 other view files | Add `useModuleLocales()` call at top of each view |
 
 > [!NOTE]
-> `di.ts` files are **NOT modified** in v5. This is intentional — locales are a presentation concern, not a DI concern.
+> `di.ts` files are **NOT modified** in v6. Locales are a presentation concern, not a DI concern.
 
 ---
 
@@ -1028,18 +1063,19 @@ npx next build && npx @next/bundle-analyzer
 npx tsx src/test/validate-locales.ts
 ```
 
-### Bundle Size Assertions
+### Bundle Size Assertions (v6)
 
-| Chunk | Max Size (gzip) | Contains |
+| Chunk | Max Size (en+ar, gzip) | Contains |
 |---|---|---|
-| `core-locales` | ≤ 5 KB | auth + nav + common + toast CRUD + shared |
-| `system-customization-locales` | ≤ 20 KB | settings + studio + toastConfig |
-| `system-analytics-locales` | ≤ 5 KB | daysFull + charts |
-| `system-tenants-locales` | ≤ 4 KB | tenant + guardian |
-| Any other module locale | ≤ 3 KB | Feature-specific keys |
+| `core-locales` | ≤ 5 KB | auth + nav + common + toast CRUD + subscription + currency + tenantStatus |
+| `customization-settings-locales` | ≤ 12 KB | settings + toastConfig + layout (en + ar) |
+| `customization-studio-locales` | ≤ 9 KB | studio + product + treeNode (en + ar) |
+| `analytics-locales` | ≤ 6 KB | daysFull + charts (en + ar) |
+| `tenants-locales` | ≤ 5 KB | tenant + guardian (en + ar) |
+| Any other module locale | ≤ 4 KB | Feature-specific keys (en + ar) |
 
 ### Manual Checks
-- [ ] EN → AR switching works on ALL pages
+- [ ] EN → AR switching is **instant** on ALL pages (no network request, no flash)
 - [ ] No raw keys visible on any page after locale loads
 - [ ] RTL layout correct in Arabic
 - [ ] **Pre-auth pages (login, suspended, 404) render WITHOUT loading module chunks**
@@ -1047,18 +1083,21 @@ npx tsx src/test/validate-locales.ts
 - [ ] Tenants page + detail + subscription lifecycle renders
 - [ ] Tenant status pages (suspended, canceled, not-found) render from core
 - [ ] Toast success/error messages work from ALL modules (core `toast.messages`)
-- [ ] Settings page toast design previews work (from `toastConfig`)
-- [ ] Customization page + Studio + Page Builder render after lazy load
+- [ ] Settings page renders with `customization-settings` chunk (studio NOT loaded)
+- [ ] Studio page renders with `customization-studio` chunk (settings NOT loaded)
 - [ ] Dashboard + Dashboard Builder (M11) render
-- [ ] All entitlements pages render
-- [ ] SSR: Opening two browser tabs simultaneously with different users does NOT leak translations
+- [ ] All entitlements pages render with flat `entX` namespace keys
+- [ ] SSR: Two simultaneous requests with different users do NOT leak translations
 
 ---
 
-## 17. Resolved Questions (No Open Items)
+## 17. Resolved Questions (v6 — No Open Items)
 
 | Question | Resolution | Rationale |
 |---|---|---|
 | **Q1:** `subscription` + `currency` placement | **STAYS IN CORE** | Shared domain concepts consumed by tenants + entitlements. Prevents cross-module dependency. |
-| **Q2:** `toast` split | **SPLIT:** CRUD templates → core, design config → customization | Prevents all modules from depending on customization to show a success message. |
+| **Q2:** `toast` split | **SPLIT:** CRUD templates → core, design config → customization-settings | Prevents all modules from depending on customization to show a success message. |
 | **Q3:** `tenantStatus` pre-auth | **STAYS IN CORE** | Pre-auth pages must be ultra-lightweight. No module bundle loading before authentication. |
+| **Q4:** Language switch cache invalidation | **BOTH LANGUAGES IN SAME CHUNK** | Module chunks are < 3 KB per language. Loading both (~6 KB) eliminates network requests and UI flash on language switch. |
+| **Q5:** `entitlements` namespace strategy | **FLAT TOP-LEVEL KEYS:** `entFeatures`, `entEditions`, `entSubscriptions`, `entOverrides` | Enforces zero-exception `Object.assign` invariant. No 2-level merge. One-time find-and-replace cost. |
+| **Q6:** Customization module chunk size | **SPLIT INTO TWO:** settings (~1,796 lines) + studio (~1,206 lines) | Max per-route chunk reduced from ~18 KB to ~11 KB. Users visiting Settings don't parse studio, and vice versa. |
