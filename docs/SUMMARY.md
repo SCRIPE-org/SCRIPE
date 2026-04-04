@@ -61,6 +61,7 @@
 - [Theme Marketplace](05-features/17-theme-marketplace.md)
 - [Multi-Page Authentication Branding](05-features/18-multi-page-branding.md)
 - [Login Page Builder](05-features/19-login-page-builder.md)
+- [Dashboard Builder](05-features/20-dashboard-builder.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)
