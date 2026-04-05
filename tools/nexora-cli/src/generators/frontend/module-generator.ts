@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Frontend Module Generator
  *
  * Creates the frontend module structure with domain, data, and presentation layers.
@@ -138,6 +138,36 @@ export async function generateFrontendModule(
             dryRun
       );
       ensureDirLogged(join(presentationDir, "components"), dryRun);
+
+      // ─── Co-located Locales (lazy-loaded EN + AR) ─────────────────
+      const localesDir = join(moduleDir, "locales");
+      createFrontendFile(
+            localesDir,
+            `${moduleNaming.kebabName}.en.ts`,
+            "frontend/module/module.en.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
+      createFrontendFile(
+            localesDir,
+            `${moduleNaming.kebabName}.ar.ts`,
+            "frontend/module/module.ar.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
+      createFrontendFile(
+            localesDir,
+            "index.ts",
+            "frontend/module/locales-index.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
 
       // ─── Route Connector ────────────────────────────────────────
       const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);

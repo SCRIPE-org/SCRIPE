@@ -46,6 +46,11 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
     createFrontendFile(join(presentationDir, "viewmodels"), `use${entityNaming.name}ViewModel.ts`, "frontend/module/useEntityViewModel.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(presentationDir, "views"), `${entityNaming.name}ListView.tsx`, "frontend/module/EntityListView.tsx.hbs", context, templatesDir, result, dryRun);
     ensureDirLogged(join(presentationDir, "components"), dryRun);
+    // ─── Co-located Locales (lazy-loaded EN + AR) ─────────────────
+    const localesDir = join(moduleDir, "locales");
+    createFrontendFile(localesDir, `${moduleNaming.kebabName}.en.ts`, "frontend/module/module.en.ts.hbs", context, templatesDir, result, dryRun);
+    createFrontendFile(localesDir, `${moduleNaming.kebabName}.ar.ts`, "frontend/module/module.ar.ts.hbs", context, templatesDir, result, dryRun);
+    createFrontendFile(localesDir, "index.ts", "frontend/module/locales-index.ts.hbs", context, templatesDir, result, dryRun);
     // ─── Route Connector ────────────────────────────────────────
     const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);
     createFrontendFile(routeDir, "page.tsx", "frontend/module/page.tsx.hbs", context, templatesDir, result, dryRun);

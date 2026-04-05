@@ -4,33 +4,53 @@
  * Reads nexora.config.json from the project root and resolves all paths
  * to absolute paths for the generators.
  */
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, readdirSync } from "fs";
 import { resolve, join } from "path";
 /**
- * Find the project root by walking up from CWD looking for nexora.config.json
+ * Find the project root by walking up from CWD looking for a platform config file.
+ * Supports both the original nexora.config.json and any rebranded variant (e.g., sofa.config.json).
  */
 function findProjectRoot() {
     let dir = process.cwd();
     const root = resolve("/");
     while (dir !== root) {
-        if (existsSync(join(dir, "nexora.config.json"))) {
-            return dir;
+        // Check for any *.config.json file that matches the platform pattern
+        try {
+            const entries = readdirSync(dir);
+            const configFile = entries.find((e) => e.endsWith(".config.json") && !e.startsWith("tsconfig") && !e.startsWith("."));
+            if (configFile) {
+                return { rootDir: dir, configName: configFile };
+            }
+        }
+        catch {
+            // skip unreadable dirs
         }
         dir = resolve(dir, "..");
     }
-    throw new Error("Could not find nexora.config.json. Run this command from within the NEXORA project.");
+    throw new Error("Could not find a platform config file (*.config.json). Run this command from within the project.");
 }
 /**
- * Load and resolve the NEXORA configuration
+ * Load and resolve the platform configuration
  */
 export function loadConfig() {
-    const rootDir = findProjectRoot();
-    const configPath = join(rootDir, "nexora.config.json");
+    const { rootDir, configName } = findProjectRoot();
+    const configPath = join(rootDir, configName);
     const raw = readFileSync(configPath, "utf-8");
     const config = JSON.parse(raw);
     const backendRoot = resolve(rootDir, config.backend.root);
     const frontendRoot = resolve(rootDir, config.frontend.root);
-    const cliDir = resolve(rootDir, "tools", "nexora-cli");
+    // Find the CLI tools dir dynamically (supports rebranded names)
+    const toolsDir = join(rootDir, "tools");
+    let cliDir = resolve(rootDir, "tools", "nexora-cli");
+    try {
+        const toolEntries = readdirSync(toolsDir);
+        const cliFolder = toolEntries.find((e) => e.endsWith("-cli"));
+        if (cliFolder)
+            cliDir = join(toolsDir, cliFolder);
+    }
+    catch {
+        // fallback to default
+    }
     return {
         ...config,
         rootDir,

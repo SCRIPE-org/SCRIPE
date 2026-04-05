@@ -51,7 +51,7 @@ export interface ResolvedConfig extends NexoraConfig {
     };
 }
 /**
- * Load and resolve the NEXORA configuration
+ * Load and resolve the platform configuration
  */
 export declare function loadConfig(): ResolvedConfig;
 //# sourceMappingURL=nexora-config.d.ts.map

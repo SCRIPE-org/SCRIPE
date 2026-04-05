@@ -23,12 +23,13 @@ import { removeBgServiceCommand } from "../src/commands/remove-bg-service.js";
 import { syncApiCommand } from "../src/commands/sync-api.js";
 import { runTestsCommand } from "../src/commands/run-tests.js";
 import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand, dbUpdateAllCommand } from "../src/commands/db.js";
+import { rebrandCommand } from "../src/commands/rebrand.js";
 const program = new Command();
 program
     .name("nexora")
     .description(chalk.bold("🚀 NEXORA CLI") +
     " — Production-quality code generation for the NEXORA platform")
-    .version("1.6.0");
+    .version("2.0.0");
 // ──────────────────────────────────────────────
 // nexora db ...
 // ──────────────────────────────────────────────
@@ -315,6 +316,28 @@ program
     await runTestsCommand(target, {
         watch: opts.watch,
         coverage: opts.coverage,
+    });
+});
+// ──────────────────────────────────────────────
+// nexora rebrand --name <NewName>
+// ──────────────────────────────────────────────
+program
+    .command("rebrand")
+    .description("Rebrand the entire platform — find-and-replace NEXORA across all files")
+    .requiredOption("-n, --name <name>", "New brand name (e.g., ACME)")
+    .option("--prefix <prefix>", "Cookie/storage prefix (default: lowercase name)")
+    .option("--domain <domain>", "Platform domain (default: <name>.com)")
+    .option("--skip-rename", "Skip directory/file renaming")
+    .option("--dry-run", "Preview changes without applying them")
+    .option("--confirm", "Skip confirmation prompt")
+    .action(async (opts) => {
+    await rebrandCommand({
+        name: opts.name,
+        prefix: opts.prefix,
+        domain: opts.domain,
+        dryRun: opts.dryRun,
+        skipRename: opts.skipRename,
+        confirm: opts.confirm,
     });
 });
 program.parse();
