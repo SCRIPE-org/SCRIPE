@@ -129,16 +129,36 @@ The app wraps in these providers (order matters):
 
 ## Localization (Frontend)
 
+### Architecture: Module-Scoped Locales
+- **Core kernel (`core/locales/`)**: Only truly shared keys (~1,156) — validation, common UI, navigation, charts
+- **Module locales (`modules/{module}/locales/`)**: All feature-specific keys, co-located and lazy-loaded
+
 ### Using Translations
 ```typescript
 const { t, language, direction, setLanguage } = Language();
-t("common.loading");                    // Simple
+t("common.loading");                    // Core shared key
+t("admin.columns.email");              // Module-scoped key
 t("errors.minLength", { min: 5 });     // Interpolation
 ```
 
-### Adding New Translations
-- Add keys to `src/core/locales/en.ts` and `src/core/locales/ar.ts`
-- Module-specific translations via feature-scoped locale files
+### Registering Module Locales
+Every view/component that uses module-scoped keys must register them:
+```typescript
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+
+export function MyView() {
+  useModuleLocales(() => import("../../../locales"), "my-module");
+  const { t } = useI18n();
+  return <h1>{t("myModule.title")}</h1>;
+}
+```
+
+### Adding New Translation Keys
+1. **Module keys** → Add to `modules/{module}/locales/{module}.en.ts` and `{module}.ar.ts`
+2. **Shared keys** → Only if used by core components or 2+ modules → `core/locales/en.ts` + `ar.ts`
+3. **Parity** → EN and AR files MUST have identical key structures
+4. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
+5. **Verify** → Run `node src/test/validate-locales.js` after changes
 
 ---
 

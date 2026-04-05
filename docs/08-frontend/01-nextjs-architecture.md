@@ -27,7 +27,8 @@ NEXORA-Frontend/src/
 ├── core/                         # Shared infrastructure
 │   ├── ui/                       # Shadcn UI components
 │   ├── providers/                # Context providers
-│   ├── locales/                  # ar.ts, en.ts
+│   ├── locales/                  # Shared kernel: ar.ts, en.ts (common keys only)
+│   ├── hooks/                    # use-module-locales (lazy locale registry)
 │   ├── store/                    # Zustand stores
 │   ├── network/                  # API service
 │   ├── crud/                     # Generic CRUD system
@@ -37,10 +38,18 @@ NEXORA-Frontend/src/
     ├── auth/                     # Auth module
     ├── home/                     # Home module
     └── admin/                    # Admin module
+        ├── locales/              # Co-located EN + AR locale files
+        │   ├── admin.en.ts       # English translations
+        │   ├── admin.ar.ts       # Arabic translations
+        │   └── index.ts          # Barrel re-export
         ├── dashboard/            # Dashboard submodule
         ├── user-management/      # User management submodule
         └── ...
 ```
+
+> **Locale Architecture**: Each module owns its translations in a `locales/` directory. Views register
+> them lazily via `useModuleLocales(() => import("./locales"), "module-name")`. Only truly shared keys
+> (validation, common UI, navigation) remain in `core/locales/`.
 
 ---
 

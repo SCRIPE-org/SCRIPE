@@ -46,3 +46,9 @@ nexora db update -m <Module>
 | Queries (GetAll, GetById) | Service, ViewModel, ListView |
 | DTOs (Response, ListResponse, CreateReq, UpdateReq) | Route page |
 | Mapping profile, Repository, EF Config, Controller | — |
+
+5. **Update module locales** with feature-specific translation keys:
+   - Add keys to `modules/{module}/locales/{module}.en.ts` (English)
+   - Add matching keys to `modules/{module}/locales/{module}.ar.ts` (Arabic)
+   - Ensure `useModuleLocales` is called in the generated ListView
+   - Run `node src/test/validate-locales.js` to verify parity

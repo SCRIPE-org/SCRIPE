@@ -38,6 +38,7 @@ nexora db update -m <ModuleName>
    - `api-factory.ts` ENV_MAP entry
    - `permissions.ts` constants + route mapping
    - Next.js route page
+   - **`locales/` directory** with `{module}.en.ts`, `{module}.ar.ts`, and `index.ts` barrel
 
 6. Start dev servers and verify:
 ```bash

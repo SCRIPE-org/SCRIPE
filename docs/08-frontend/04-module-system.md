@@ -11,6 +11,10 @@ Each module follows Clean Architecture:
 
 ```
 src/modules/{module-name}/
+├── locales/                      # Co-located locale files (lazy-loaded)
+│   ├── {module-name}.en.ts       # English translations
+│   ├── {module-name}.ar.ts       # Arabic translations
+│   └── index.ts                  # Barrel: re-exports { en } and { ar }
 ├── di.ts                         # Module DI Container
 ├── index.ts                      # Public API exports
 └── src/
@@ -23,7 +27,7 @@ src/modules/{module-name}/
     │   └── repositories/         # API implementations
     └── presentation/
         ├── viewmodels/           # All logic hooks
-        ├── views/                # Pure UI components
+        ├── views/                # Pure UI components (register locale via useModuleLocales)
         └── components/           # Section components
 ```
 

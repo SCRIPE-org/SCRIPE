@@ -95,6 +95,45 @@ Entities using this pattern:
 
 ## Frontend Localization
 
+### Architecture: Module-Scoped Locales
+
+Frontend translations follow a **co-located, lazy-loaded** architecture:
+
+```
+core/locales/               → Shared kernel (common, validation, navigation — ~1,156 keys)
+modules/{module}/locales/   → Module-scoped translations (loaded on demand)
+```
+
+Each module has its own `locales/` directory containing:
+- `{module-name}.en.ts` — English translations
+- `{module-name}.ar.ts` — Arabic translations
+- `index.ts` — Barrel that re-exports both
+
+### Registration Hook
+
+Views register their module locale lazily via `useModuleLocales`:
+
+```typescript
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+
+export function MyModuleView() {
+  useModuleLocales(() => import("../../../locales"), "my-module");
+  const { t } = useI18n();
+  return <h1>{t("myModule.title")}</h1>;
+}
+```
+
+### Key Rules
+
+| Rule | Details |
+|------|---------|
+| Core keys | Only truly shared keys (common, validation, navigation, charts) |
+| Module keys | All feature-specific keys live in the module's `locales/` |
+| Cross-module references | Use local `entitlementLabels.*` aliases, never import from another module |
+| Parity | EN and AR files must have identical key structures |
+| Unicode | All AR files must be native UTF-8 (no `\uXXXX` escapes) |
+| CLI scaffolding | `nexora new-module` auto-generates `locales/` with EN + AR + barrel |
+
 See [08-frontend/05-state-management.md](../08-frontend/05-state-management.md) for the `LanguageProvider` details.
 
 | Feature | Implementation |
@@ -105,6 +144,7 @@ See [08-frontend/05-state-management.md](../08-frontend/05-state-management.md) 
 | Font switching | Adds `font-arabic` or `font-english` class to `<body>` |
 | Interpolation | `t('errors.minLength', { min: 5 })` → `{{min}}` replacement |
 | SSR fallback | Returns key string during server-side rendering |
+| Lazy loading | Module locales registered via `useModuleLocales()` hook |
 
 ## RTL Support Implications
 
@@ -117,3 +157,4 @@ See [08-frontend/05-state-management.md](../08-frontend/05-state-management.md) 
 [dir="rtl"] .sidebar { right: 0; left: auto; }
 [dir="rtl"] .breadcrumb { direction: rtl; }
 ```
+

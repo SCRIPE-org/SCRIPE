@@ -151,6 +151,21 @@ const { language, direction, t, setLanguage } = Language();
 // Auto-adds font-arabic / font-english class to <body>
 ```
 
+### Module Locale Registration
+
+Each module lazily registers its own translations via `useModuleLocales`:
+
+```typescript
+// In any view or component that uses module-specific keys:
+useModuleLocales(() => import("../../../locales"), "module-name");
+
+// Then use t() as normal — module keys are merged into the global registry
+const title = t("moduleName.title");
+```
+
+Core `locales/` contains only shared keys (~1,156). Module-specific keys are co-located
+with each module and lazy-loaded on first render.
+
 ---
 
 ## Anti-Patterns
