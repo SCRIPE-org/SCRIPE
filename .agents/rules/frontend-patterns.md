@@ -131,7 +131,7 @@ The app wraps in these providers (order matters):
 
 ### Architecture: Module-Scoped Locales
 - **Core kernel (`core/locales/`)**: Only truly shared keys (~1,156) — validation, common UI, navigation, charts
-- **Module locales (`modules/{module}/locales/`)**: All feature-specific keys, co-located and lazy-loaded
+- **Module locales (`modules/{module}/locales/`)**: All feature-specific keys, co-located and lazy-loaded via `useModuleLocales()`
 
 ### Using Translations
 ```typescript
@@ -141,8 +141,7 @@ t("admin.columns.email");              // Module-scoped key
 t("errors.minLength", { min: 5 });     // Interpolation
 ```
 
-### Registering Module Locales
-Every view/component that uses module-scoped keys must register them:
+### Registering Module Locales (MANDATORY in every view)
 ```typescript
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
@@ -159,6 +158,29 @@ export function MyView() {
 3. **Parity** → EN and AR files MUST have identical key structures
 4. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
 5. **Verify** → Run `node src/test/validate-locales.js` after changes
+
+### Docs Module: Lazy-Loading Per-Page Architecture
+
+The docs module (`modules/docs/`) uses a **separate, isolated i18n system** (`DocsI18nProvider`) that supports 7 languages (EN, AR, FR, RU, ZH, ES, DE) and lazy-loads locale chunks per page section.
+
+#### File naming convention
+```
+locales/pages/{section}.{lang}.ts      # Technical docs
+locales/comm-pages/{section}.{lang}.ts # Commercial docs
+```
+Each file exports a named constant matching the language code: `export const ar = { ... }`
+
+#### Adding a new docs section
+1. Create `{section}.en.ts` with EN content
+2. Create `{section}.{lang}.ts` for all 6 other languages
+3. Add ONE entry to `TECH_SLUG_MAP` or `COMM_SLUG_MAP` in `DocsI18nProvider.tsx`
+4. Build to verify: `nexora build frontend`
+
+#### Architecture rules
+- **Common chrome only** (`common.*.ts`) is eagerly loaded (~30KB)
+- Page sections are lazy-loaded via dynamic `import()` — Turbopack resolves the glob at build time
+- The `loadSection(slug)` function is called from `TechnicalDocsView` / `CommercialDocsView` via `useEffect`
+- **NEVER import docs locale files from core or other modules** — the docs i18n is fully isolated
 
 ---
 

@@ -37,7 +37,14 @@ nexora db add-migration Add<Entity> -m <Module>
 nexora db update -m <Module>
 ```
 
-5. **Generated files (18 backend + 8 frontend):**
+5. **Update module locale files** with feature-specific keys:
+   - Add new keys to `modules/{module}/locales/{module}.en.ts` and `{module}.ar.ts`
+   - Ensure EN↔AR parity — both files MUST have identical key structures
+   - Ensure `useModuleLocales` is called in the generated ListView
+   - Run `node src/test/validate-locales.js` to verify
+   - See `/update-locales` workflow for the full localization guide
+
+6. **Generated files (18 backend + 8 frontend):**
 
 | Backend | Frontend |
 |---|---|
@@ -46,9 +53,3 @@ nexora db update -m <Module>
 | Queries (GetAll, GetById) | Service, ViewModel, ListView |
 | DTOs (Response, ListResponse, CreateReq, UpdateReq) | Route page |
 | Mapping profile, Repository, EF Config, Controller | — |
-
-5. **Update module locales** with feature-specific translation keys:
-   - Add keys to `modules/{module}/locales/{module}.en.ts` (English)
-   - Add matching keys to `modules/{module}/locales/{module}.ar.ts` (Arabic)
-   - Ensure `useModuleLocales` is called in the generated ListView
-   - Run `node src/test/validate-locales.js` to verify parity

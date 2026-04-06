@@ -37,10 +37,15 @@ nexora db update -m <ModuleName>
    - `.env` / `.env.example` API URL
    - `api-factory.ts` ENV_MAP entry
    - `permissions.ts` constants + route mapping
+   - `locales/` directory with EN + AR + barrel (module-scoped translations)
    - Next.js route page
-   - **`locales/` directory** with `{module}.en.ts`, `{module}.ar.ts`, and `index.ts` barrel
 
-6. Start dev servers and verify:
+6. **Locale architecture note:**
+   - Standard modules use `useModuleLocales()` with EN + AR locale files
+   - The docs module uses a separate `DocsI18nProvider` with lazy-loaded per-page sections across 7 languages
+   - See `/update-locales` workflow for details on both patterns
+
+7. Start dev servers and verify:
 ```bash
 nexora dev frontend
 nexora dev backend
