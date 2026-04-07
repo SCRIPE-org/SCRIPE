@@ -1,6 +1,6 @@
 {
   "name": "nexora-cli",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "NEXORA Code Generation CLI — Production-quality scaffolding for backend + frontend modules and features",
   "type": "module",
   "bin": {

@@ -1,4 +1,4 @@
-﻿using Core.Domain.Abstractions;
+using Core.Domain.Abstractions;
 using Core.Infrastructure;
 using Core.Infrastructure.Architecture;
 using Core.Infrastructure.BackgroundJobs;
@@ -20,58 +20,62 @@ using Microsoft.Extensions.DependencyInjection;
 namespace {{module.name}}.Infrastructure;
 
 /// <summary>
-    /// {{module.name}} module dependency injection registration.
-    /// NOTE: Audit logs and notifications are centralized in the Identity module.
-    /// This module does NOT register IAuditDbContext or INotificationDbContext.
-    /// </summary>
+/// {{module.name}} module dependency injection registration.
+/// NOTE: Audit logs and notifications are centralized in the Identity module.
+/// This module does NOT register IAuditDbContext or INotificationDbContext.
+/// </summary>
 public static class DependencyInjection
 {
-/// <summary>
+    /// <summary>
     /// Add {{module.name}} module services
     /// </summary>
-public static IServiceCollection Add{{module.name}}Module(
-this IServiceCollection services,
-IConfiguration configuration)
-{
-// Register Application services (resolvers, AutoMapper profiles)
-services.Add{{module.name}}Application();
+    public static IServiceCollection Add{{module.name}}Module(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Register Application services (resolvers, AutoMapper profiles)
+        services.Add{{module.name}}Application();
 
-// P5.3: Register Derived DbContexts automatically handling Multi-Database Architecture
-// Uses the dynamically resolved specific DbContext based on configuration provider
-services.AddModuleMultiProviderDatabase< {{module.name}}DbContext, SqlServer{{module.name}}DbContext,
-    Oracle{{module.name}}DbContext, PostgreSql{{module.name}}DbContext>(configuration, "{{module.name}}");
+        // Multi-Database Architecture
+        services.AddModuleMultiProviderDatabase<
+            {{module.name}}DbContext,
+            SqlServer{{module.name}}DbContext,
+            Oracle{{module.name}}DbContext,
+            PostgreSql{{module.name}}DbContext
+        >(configuration, "{{module.name}}");
 
-    // Register UnitOfWork for {{module.name}} context
-    services.AddScoped<I{{module.name}}UnitOfWork, {{module.name}}UnitOfWork>();
+        // Register UnitOfWork for {{module.name}} context
+        services.AddScoped<I{{module.name}}UnitOfWork, {{module.name}}UnitOfWork>();
 
         {{#unless withNoEntity}}
         // Register repositories
         services.AddScoped<I{{entity.name}}Repository, {{entity.name}}Repository>();
-            {{/unless}}
+        {{/unless}}
 
-            // Register soft-delete cleanup background job
-            services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
+        // Register soft-delete cleanup background job
+        services.AddScoped<{{module.name}}SoftDeleteCleanupJob>();
 
-                // Register module in the Module Registry
-                services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
+        // Register module in the Module Registry
+        services.AddSingleton<IModuleRegistration>(new {{module.name}}ModuleRegistration());
 
-                    return services;
-                    }
-                    }
+        // Register module seeder for CLI seed command (nexora db seed)
+        services.AddSingleton<IModuleSeeder, {{module.name}}ModuleSeeder>();
 
-                    /// <summary>
-                        /// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
-                        /// </summary>
-                    internal class {{module.name}}ModuleRegistration : IModuleRegistration
-                    {
-                    public void Register(ModuleRegistry registry)
-                    {
-                    {{#unless withNoEntity}}
-                    registry.Register("{{module.name}}",
-                    "/api/v1/{{entity.kebabNamePlural}}", "1.0");
-                    {{else}}
-                    registry.Register("{{module.name}}",
-                    "/api/v1/{{module.kebabName}}", "1.0");
-                    {{/unless}}
-                    }
-                    }
+        return services;
+    }
+}
+
+/// <summary>
+/// {{module.name}} module registration (auto-registers in ModuleRegistry at startup)
+/// </summary>
+internal class {{module.name}}ModuleRegistration : IModuleRegistration
+{
+    public void Register(ModuleRegistry registry)
+    {
+        {{#unless withNoEntity}}
+        registry.Register("{{module.name}}", "/api/v1/{{entity.kebabNamePlural}}", "1.0");
+        {{else}}
+        registry.Register("{{module.name}}", "/api/v1/{{module.kebabName}}", "1.0");
+        {{/unless}}
+    }
+}

@@ -1,0 +1,1 @@
+{"version":3,"file":"validate-locales.d.ts","sourceRoot":"","sources":["../../../src/commands/validate-locales.ts"],"names":[],"mappings":"AAAA;;GAEG;AAeH,wBAAsB,sBAAsB,CAAC,IAAI,CAAC,EAAE;IAC9C,IAAI,CAAC,EAAE,OAAO,CAAC;IACf,MAAM,CAAC,EAAE,MAAM,CAAC;IAChB,GAAG,CAAC,EAAE,OAAO,CAAC;IACd,MAAM,CAAC,EAAE,OAAO,CAAC;IACjB,MAAM,CAAC,EAAE,OAAO,CAAC;CACtB,GAAG,OAAO,CAAC,IAAI,CAAC,CA2GhB"}

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Backend Module Generator
  *
  * Creates the 3-project backend module structure and performs auto-wiring
@@ -235,6 +235,14 @@ export async function generateBackendModule(
                   templateContext, templatesDir, result, dryRun
             );
       }
+
+      // ─── 3c. Module Seeder (CLI seed support) ──────────────────
+      await createProjectFile(
+            join(infraDir, "Persistence"),
+            `${naming.name}ModuleSeeder.cs`,
+            "backend/module/ModuleSeeder.cs.hbs",
+            templateContext, templatesDir, result, dryRun
+      );
 
       // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
       if (!withNoEntity && entityNaming) {

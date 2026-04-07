@@ -1,21 +1,30 @@
 #!/usr/bin/env node
 
 /**
- * NEXORA CLI — Production-Quality Code Generation
+ * NEXORA CLI v3.0 — Enterprise Platform Management
  *
- * Commands:
- *   new-module <name>            Full-stack module scaffolding (backend + frontend)
- *   new-feature <module> <entity>  Generate CRUD entity with all files
- *   sync-api <url>               Generate frontend proxies from Swagger
- *   remove-module [name]         Remove a module and undo all auto-wiring
- *   remove-feature <module> [entity] Remove a CRUD entity from a module
- *   add-bg-service <module>      Add soft-delete cleanup background service
- *   remove-bg-service <module>   Remove background service from a module
+ * 58 commands across 12 categories:
+ *   Scaffolding     new-module, new-feature, new-event, new-spec, new-validator,
+ *                   new-enum, new-middleware, new-hook, new-component, new-page
+ *   Dev Workflow    dev, dev all, storybook, e2e
+ *   Build & Test    build, test, check, lint, format, analyze
+ *   Package Mgmt    add, remove, outdated, restore, deps
+ *   Database        db add-migration, db update, db remove-migration,
+ *                   db seed, db reset, db status, db backup
+ *   Docker          docker up/down/build/logs/status
+ *   Code Quality    validate-locales, locale add, locale sync
+ *   Diagnostics     info, doctor, list, clean
+ *   Environment     env init, env validate, secrets generate
+ *   Security        audit
+ *   Release         release, rebrand
+ *   Monitoring      health, logs
  */
 
 import { join } from "path";
 import { Command } from "commander";
 import chalk from "chalk";
+
+// ── Existing Commands ──
 import { newModuleCommand } from "../src/commands/new-module.js";
 import { newFeatureCommand } from "../src/commands/new-feature.js";
 import { removeModuleCommand } from "../src/commands/remove-module.js";
@@ -27,15 +36,32 @@ import { runTestsCommand } from "../src/commands/run-tests.js";
 import { dbAddMigrationCommand, dbUpdateCommand, dbRemoveMigrationCommand, dbUpdateAllCommand } from "../src/commands/db.js";
 import { rebrandCommand } from "../src/commands/rebrand.js";
 
+// ── New v3 Commands ──
+import { devAllCommand } from "../src/commands/dev-all.js";
+import { infoCommand } from "../src/commands/info.js";
+import { doctorCommand } from "../src/commands/doctor.js";
+import { listCommand } from "../src/commands/list.js";
+import { cleanCommand } from "../src/commands/clean.js";
+import { lintCommand, formatCommand } from "../src/commands/code-quality.js";
+import { addPackageCommand, removePackageCommand, outdatedCommand } from "../src/commands/packages.js";
+import { validateLocalesCommand } from "../src/commands/validate-locales.js";
+import { envInitCommand, envValidateCommand } from "../src/commands/env.js";
+import { checkCommand } from "../src/commands/check.js";
+import { dockerUpCommand, dockerDownCommand, dockerBuildCommand, dockerLogsCommand, dockerStatusCommand } from "../src/commands/docker.js";
+import { dbSeedCommand, dbResetCommand, dbStatusCommand, dbBackupCommand } from "../src/commands/db-lifecycle.js";
+import { secretsGenerateCommand, auditCommand } from "../src/commands/security.js";
+import { newEventCommand, newSpecCommand, newValidatorCommand, newEnumCommand, newMiddlewareCommand, newHookCommand, newComponentCommand, newPageCommand } from "../src/commands/codegen.js";
+import { storybookCommand, e2eCommand, restoreCommand, depsCommand, analyzeCommand, releaseCommand, localeAddCommand, localeSyncCommand, healthCommand, logsCommand } from "../src/commands/advanced.js";
+
 const program = new Command();
 
 program
       .name("nexora")
       .description(
-            chalk.bold("🚀 NEXORA CLI") +
-            " — Production-quality code generation for the NEXORA platform"
+            chalk.bold("🚀 NEXORA CLI v3.0") +
+            " — Enterprise platform management (58 commands)"
       )
-      .version("2.0.1");
+      .version("3.0.0");
 
 // ──────────────────────────────────────────────
 // nexora db ...
@@ -357,14 +383,16 @@ program
             const config = loadConfig();
 
             try {
-                  if (target === "frontend") {
+                  if (target === "all") {
+                        await devAllCommand({ docker: false, noBrowser: false });
+                  } else if (target === "frontend") {
                         console.log(`\n🚀 Starting frontend dev server...\n`);
                         execSync("pnpm dev", { cwd: config.paths.frontend.root, stdio: "inherit" });
                   } else if (target === "backend") {
                         console.log(`\n🚀 Starting backend...\n`);
-                        execSync("dotnet run", { cwd: config.paths.backend.root, stdio: "inherit" });
+                        execSync("dotnet run", { cwd: config.paths.backend.hostDir, stdio: "inherit" });
                   } else {
-                        console.error(`❌ Unknown target "${target}". Use: frontend | backend`);
+                        console.error(`❌ Unknown target "${target}". Use: frontend | backend | all`);
                         process.exit(1);
                   }
             } catch {
@@ -418,5 +446,316 @@ program
                   confirm: opts.confirm as boolean | undefined,
             });
       });
+
+// ══════════════════════════════════════════════
+//  NEW v3.0 COMMANDS
+// ══════════════════════════════════════════════
+
+// ── Diagnostics & Info ──
+
+program.command("info").description("Show platform information dashboard")
+      .option("--json", "JSON output for CI")
+      .action((opts) => infoCommand(opts));
+
+program.command("doctor").description("Full prerequisite and health check")
+      .option("--full", "Include connectivity tests and build checks")
+      .option("--json", "JSON output for CI")
+      .action((opts) => doctorCommand(opts));
+
+program.command("list").description("Discover resources (modules, routes, permissions, etc.)")
+      .argument("<type>", "modules | features | routes | permissions | endpoints | events | seeders | middleware | bg-jobs")
+      .argument("[target]", "Target module for 'features' type")
+      .option("--json", "JSON output")
+      .action((type, target, opts) => listCommand(type, target, opts));
+
+// ── Code Quality ──
+
+program.command("lint").description("Lint code (ESLint + dotnet format)")
+      .argument("[target]", "frontend | backend (default: all)")
+      .option("--fix", "Auto-fix issues")
+      .option("--dry-run", "Preview what --fix would change")
+      .action((target, opts) => lintCommand(target, opts));
+
+program.command("format").description("Format code (Prettier + dotnet format)")
+      .argument("[target]", "frontend | backend (default: all)")
+      .option("--check", "Verify-only mode (CI)")
+      .option("--dry-run", "Same as --check with diff output")
+      .action((target, opts) => formatCommand(target, opts));
+
+program.command("validate-locales").description("Check EN↔AR locale key parity across all modules")
+      .option("--docs", "Also check docs 7-language parity")
+      .option("-m, --module <name>", "Check specific module only")
+      .option("--fix", "Auto-add missing keys with [MISSING] placeholder")
+      .option("--report", "JSON report output")
+      .option("--dry-run", "Preview what --fix would add")
+      .action((opts) => validateLocalesCommand(opts));
+
+program.command("analyze").description("Bundle and code analysis")
+      .argument("[target]", "frontend | backend")
+      .option("--size", "Show bundle size table")
+      .option("--deps", "Dependency count breakdown per module")
+      .action((target, opts) => analyzeCommand(target, opts));
+
+program.command("check").description("Pre-push quality gate (lint + format + build + test + locales)")
+      .option("--quick", "Skip tests (lint + build only)")
+      .option("--fix", "Auto-fix lint + format issues, then build")
+      .option("--json", "JSON results for CI")
+      .action((opts) => checkCommand(opts));
+
+// ── Package Management ──
+
+program.command("add").description("Add packages to frontend, backend, or CLI")
+      .argument("<target>", "frontend | backend | cli")
+      .argument("<packages...>", "Package names to add")
+      .option("-D, --dev", "Dev dependency (frontend only)")
+      .option("-m, --module <name>", "Target module (backend only)")
+      .option("-l, --layer <layer>", "Target layer: Domain | Application | Infrastructure (default: Application)")
+      .option("--dry-run", "Preview only")
+      .action((target, packages, opts) => addPackageCommand(target, packages, opts));
+
+program.command("remove-pkg").description("Remove packages from frontend, backend, or CLI")
+      .argument("<target>", "frontend | backend | cli")
+      .argument("<packages...>", "Package names to remove")
+      .option("-m, --module <name>", "Target module (backend only)")
+      .option("-l, --layer <layer>", "Target layer (backend)")
+      .option("--dry-run", "Preview only")
+      .action((target, packages, opts) => removePackageCommand(target, packages, opts));
+
+program.command("outdated").description("Check for outdated dependencies")
+      .argument("[target]", "frontend | backend | cli (default: all)")
+      .option("--json", "JSON output for CI")
+      .action((target, opts) => outdatedCommand(target, opts));
+
+// ── Cleanup & Restore ──
+
+program.command("clean").description("Clean build artifacts and caches")
+      .argument("[target]", "backend | frontend | docker (default: all)")
+      .option("--deep", "Also remove node_modules + NuGet caches")
+      .option("--dry-run", "Preview what would be deleted + total size")
+      .action((target, opts) => cleanCommand(target, opts));
+
+program.command("restore").description("Restore all dependencies (dotnet restore + pnpm install + dotnet tool restore)")
+      .argument("[target]", "frontend | backend (default: all)")
+      .option("--frozen", "Frozen lockfile mode for CI (pnpm)")
+      .action((target, opts) => restoreCommand(target, opts));
+
+program.command("deps").description("Show dependency tree/list")
+      .argument("[target]", "frontend | backend")
+      .option("-m, --module <name>", "Specific module (backend)")
+      .option("--tree", "Full dependency tree")
+      .option("--json", "JSON output")
+      .action((target, opts) => depsCommand(target, opts));
+
+// ── Environment ──
+
+const env = program.command("env").description("Environment configuration management");
+
+env.command("init").description("Copy .env.example to .env")
+      .option("--force", "Overwrite existing .env")
+      .option("--dry-run", "Preview only")
+      .action((opts) => envInitCommand(opts));
+
+env.command("validate").description("Validate .env and appsettings.json required variables")
+      .option("--backend", "Only check backend appsettings.json")
+      .option("--json", "JSON output")
+      .action((opts) => envValidateCommand(opts));
+
+// ── Docker ──
+
+const docker = program.command("docker").description("Docker compose management");
+
+docker.command("up").description("Start Docker services")
+      .argument("[services...]", "Specific services to start")
+      .option("--monolith", "Use docker-compose.monolith.yml")
+      .option("--observability", "Use docker-compose.observability.yml")
+      .option("--monitoring", "Use docker-compose.monitoring.yml")
+      .option("--all", "Merge all compose files")
+      .option("-d, --detach", "Detached mode (default: true)")
+      .option("-f, --file <path>", "Custom compose file")
+      .option("--dry-run", "Show command only")
+      .action((services, opts) => dockerUpCommand(services, opts));
+
+docker.command("down").description("Stop Docker services")
+      .option("--monolith", "docker-compose.monolith.yml")
+      .option("--all", "All compose files")
+      .option("-v, --volumes", "Also remove volumes")
+      .option("--dry-run", "Preview")
+      .action((opts) => dockerDownCommand(opts));
+
+docker.command("build").description("Build Docker images")
+      .argument("[service]", "Specific service to build")
+      .option("--no-cache", "Force rebuild without cache")
+      .option("--dry-run", "Show command only")
+      .action((service, opts) => dockerBuildCommand(service, opts));
+
+docker.command("logs").description("View Docker service logs")
+      .argument("[service]", "Specific service")
+      .option("-f, --follow", "Follow log output")
+      .option("--tail <n>", "Last N lines")
+      .action((service, opts) => dockerLogsCommand(service, opts));
+
+docker.command("status").description("Show running containers and health")
+      .option("--json", "JSON output")
+      .action((opts) => dockerStatusCommand(opts));
+
+// ── Extended DB Commands (added to existing 'db' group) ──
+
+db.command("seed").description("Run database seeders")
+      .option("-m, --module <name>", "Module-specific seeders only")
+      .option("--dev", "Include DevSeeder (fake test data)")
+      .option("--reset", "Truncate tables first, then seed")
+      .option("--dry-run", "Preview which seeders would run")
+      .action((opts) => dbSeedCommand(opts));
+
+db.command("reset").description("Drop + recreate + migrate + seed (destructive)")
+      .option("-m, --module <name>", "Single module")
+      .option("--all", "All modules")
+      .option("--confirm", "Skip confirmation prompt")
+      .option("--dry-run", "Preview steps")
+      .action((opts) => dbResetCommand(opts));
+
+db.command("status").description("Show migration status per module")
+      .option("-m, --module <name>", "Single module")
+      .option("--all", "All modules")
+      .option("--json", "JSON output")
+      .action((opts) => dbStatusCommand(opts));
+
+db.command("backup").description("Backup database")
+      .option("-m, --module <name>", "Single module")
+      .option("--all", "All modules")
+      .option("-o, --output <dir>", "Output directory")
+      .option("--dry-run", "Preview backup command")
+      .action((opts) => dbBackupCommand(opts));
+
+// ── Security ──
+
+const secrets = program.command("secrets").description("Cryptographic secret management");
+
+secrets.command("generate").description("Generate deployment secrets (JWT, AES)")
+      .option("--jwt", "JWT secret only")
+      .option("--aes", "AES key only")
+      .option("--apply", "Write to appsettings.json")
+      .option("--env", "Write to .env")
+      .option("--dry-run", "Preview only")
+      .action((opts) => secretsGenerateCommand(opts));
+
+program.command("audit").description("Security vulnerability scan (pnpm audit + dotnet --vulnerable)")
+      .argument("[target]", "frontend | backend (default: all)")
+      .option("--json", "JSON output for CI")
+      .option("--fix", "Auto-fix (frontend only)")
+      .option("--dry-run", "Preview fixes")
+      .action((target, opts) => auditCommand(target, opts));
+
+// ── Code Generation (granular scaffolding) ──
+
+program.command("new-event").description("Generate domain event + handler")
+      .argument("<module>", "Module name")
+      .argument("<event>", "Event name (e.g., UserCreated)")
+      .option("-p, --properties <props>", 'Properties (e.g., "UserId:Guid,Email:string")')
+      .option("--dry-run", "Preview files")
+      .action((module, event, opts) => newEventCommand(module, event, opts));
+
+program.command("new-spec").description("Generate Ardalis Specification")
+      .argument("<module>", "Module name")
+      .argument("<entity>", "Entity name")
+      .option("--filter <filters>", 'Filters (e.g., "search,status,dateRange")')
+      .option("--dry-run", "Preview files")
+      .action((module, entity, opts) => newSpecCommand(module, entity, opts));
+
+program.command("new-validator").description("Generate FluentValidation validator")
+      .argument("<module>", "Module name")
+      .argument("<command>", "Command name (e.g., CreateInvoice)")
+      .option("-p, --properties <props>", 'Props (e.g., "Title:required:maxLength(200)")')
+      .option("--dry-run", "Preview files")
+      .action((module, command, opts) => newValidatorCommand(module, command, opts));
+
+program.command("new-enum").description("Generate domain enum")
+      .argument("<module>", "Module name")
+      .argument("<name>", "Enum name (e.g., InvoiceStatus)")
+      .argument("<values>", 'Values (e.g., "Draft,Sent,Paid,Cancelled")')
+      .option("--dry-run", "Preview files")
+      .action((module, name, values, opts) => newEnumCommand(module, name, values, opts));
+
+program.command("new-middleware").description("Generate ASP.NET Core middleware")
+      .argument("<name>", "Middleware name (e.g., IpWhitelist)")
+      .option("--wire", "Auto-add to Program.cs pipeline")
+      .option("--dry-run", "Preview files")
+      .action((name, opts) => newMiddlewareCommand(name, opts));
+
+program.command("new-hook").description("Generate React custom hook with TanStack Query")
+      .argument("<module>", "Module name")
+      .argument("<name>", "Hook name (e.g., useAnalytics)")
+      .option("--dry-run", "Preview files")
+      .action((module, name, opts) => newHookCommand(module, name, opts));
+
+program.command("new-component").description("Generate React component")
+      .argument("<module>", "Module name")
+      .argument("<name>", "Component name (e.g., StatsCard)")
+      .option("-t, --type <type>", "ui | view (default: ui)")
+      .option("--dry-run", "Preview files")
+      .action((module, name, opts) => newComponentCommand(module, name, opts));
+
+program.command("new-page").description("Generate Next.js route page")
+      .argument("<route>", "Route path (e.g., reports, settings/billing, invoices/[id])")
+      .option("--permission <perm>", "Permission to add to PAGE_PERMISSIONS")
+      .option("--dry-run", "Preview files")
+      .action((route, opts) => newPageCommand(route, opts));
+
+// ── Dev Tools ──
+
+program.command("storybook").description("Component library (Storybook)")
+      .option("--build", "Build static output")
+      .option("--port <port>", "Custom port (default: 6006)")
+      .action((opts) => storybookCommand(opts));
+
+program.command("e2e").description("Run Playwright E2E tests")
+      .argument("[suite]", "Specific test file/suite")
+      .option("--headed", "Visible browser")
+      .option("--ui", "Playwright UI mode")
+      .option("--debug", "Step-by-step debug")
+      .option("--update-snapshots", "Update visual baselines")
+      .action((suite, opts) => e2eCommand(suite, opts));
+
+// ── Release ──
+
+program.command("release").description("Version bump + changelog + git tag")
+      .argument("<type>", "patch | minor | major")
+      .option("--tag", "Create git tag and push")
+      .option("--changelog-only", "Generate CHANGELOG.md only")
+      .option("--dry-run", "Preview changes")
+      .action((type, opts) => releaseCommand(type, opts));
+
+// ── Localization ──
+
+const locale = program.command("locale").description("Localization management");
+
+locale.command("add").description("Add a new language to the platform")
+      .argument("<lang>", "Language code (e.g., fr, de, es)")
+      .option("--docs", "Also create docs page locale files")
+      .option("--dry-run", "Preview files that would be created")
+      .action((lang, opts) => localeAddCommand(lang, opts));
+
+locale.command("sync").description("Sync missing keys across all language files")
+      .option("--docs", "Also sync docs 7-language files")
+      .option("-m, --module <name>", "Specific module")
+      .option("--dry-run", "Preview what would be added")
+      .action((opts) => localeSyncCommand(opts));
+
+// ── Monitoring ──
+
+program.command("health").description("Check application health endpoints")
+      .argument("[url]", "Base URL (default: http://localhost:5000)")
+      .option("--ready", "Check /health/ready (readiness probe)")
+      .option("--watch", "Poll every 5s with live status")
+      .option("--json", "JSON output")
+      .action((url, opts) => healthCommand(url, opts));
+
+program.command("logs").description("Tail application logs")
+      .argument("<source>", "backend | docker")
+      .argument("[service]", "Docker service name")
+      .option("--level <level>", "Filter by log level (Error, Warning, etc.)")
+      .option("--since <duration>", "Time filter (e.g., 1h, 30m)")
+      .option("--json", "Raw structured JSON")
+      .action((source, service, opts) => logsCommand(source, service, opts));
 
 program.parse();
