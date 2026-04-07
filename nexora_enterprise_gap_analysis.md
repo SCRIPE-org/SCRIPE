@@ -44,7 +44,7 @@ Phase 5: DOCUMENTATION          🔵 Continuous     (8 gaps)   ← DOCUMENT AS Y
 
 ### Gap 1.1 — Distributed Tracing (OpenTelemetry)
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `TracingBehavior` in Core, OTLP exporter in Program.cs
 **Standard**: OpenTelemetry (CNCF graduated project — industry standard)
 
 **Decision**: Implement OpenTelemetry SDK across the entire .NET backend.
@@ -69,7 +69,7 @@ App → OpenTelemetry SDK → OTLP Exporter → Collector → Jaeger/Tempo
 
 ### Gap 1.2 — Metrics Collection
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `MapPrometheusScrapingEndpoint` in Host, `/metrics` endpoint
 **Standard**: Prometheus + OpenTelemetry Metrics
 
 **Decision**: Expose Prometheus-compatible `/metrics` endpoint with custom business metrics.
@@ -92,7 +92,7 @@ App → /metrics endpoint → Prometheus scraper → Grafana dashboards
 
 ### Gap 1.3 — Dashboards & Visualization
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — Grafana config in `infrastructure/monitoring/grafana/`
 **Standard**: Grafana (industry standard, OSS)
 
 **Decision**: Pre-built Grafana dashboard templates shipped with NEXORA.
@@ -112,7 +112,7 @@ App → /metrics endpoint → Prometheus scraper → Grafana dashboards
 
 ### Gap 1.4 — Alerting
 
-**Status**: ❌ Missing
+**Status**: ⚠️ Partial — Prometheus config exists, needs pre-built alert rules
 **Standard**: Alertmanager (Prometheus) / Grafana Alerts
 
 **Decision**: Pre-configured alert rules with multi-channel notification.
@@ -131,7 +131,7 @@ App → /metrics endpoint → Prometheus scraper → Grafana dashboards
 
 ### Gap 1.5 — Log Aggregation
 
-**Status**: ⚠️ Partial (Serilog exists, but logs to console/file only)
+**Status**: ✅ Done — Serilog Loki sink integrated, structured logging with correlation IDs
 **Standard**: Structured logging → Loki/ELK/Seq
 
 **Decision**: Serilog → Loki (Grafana stack) with correlation IDs.
@@ -159,7 +159,7 @@ App → /metrics endpoint → Prometheus scraper → Grafana dashboards
 
 ### Gap 1.6 — Deep Health Checks
 
-**Status**: ⚠️ Partial (basic `/health` exists)
+**Status**: ✅ Done — `AddHealthChecks()` with DB + Redis probes, `/health/ready`
 **Standard**: ASP.NET Health Checks with dependency probes
 
 **Decision**: Implement granular health check endpoints.
@@ -183,7 +183,7 @@ services.AddHealthChecks()
 
 ### Gap 1.7 — Database Failover & Resilience
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — Polly retry + CircuitBreaker configured
 **Standard**: Polly retry + Circuit Breaker + Read Replicas
 
 **Decision**: Three-layer database resilience.
@@ -225,7 +225,7 @@ Read Operations  → Read Replica (with automatic fallback to primary)
 
 ### Gap 1.9 — Zero-Downtime Deployments
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — K8s rolling update configs in `infrastructure/`
 **Standard**: Blue/Green or Rolling deployments
 
 **Decision**: Rolling deployment with health gates.
@@ -261,7 +261,7 @@ Read Operations  → Read Replica (with automatic fallback to primary)
 
 ### Gap 1.11 — Module-Scoped Partitioning
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `ModuleTag` column in audit entities, shared pipeline
 
 **Decision**: Shared audit pipeline with `ModuleTag` column + table partitioning.
 
@@ -367,7 +367,7 @@ Read Operations  → Read Replica (with automatic fallback to primary)
 
 ### Gap 2.1 — Payment Gateway (Stripe)
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `IPaymentGateway` → `StripePaymentGateway` (Checkout, subs, refunds, webhooks)
 **Standard**: Stripe (90%+ B2B SaaS market share)
 
 **Decision**: Stripe as primary payment provider, abstracted behind `IPaymentGateway` interface.
@@ -400,7 +400,7 @@ Read Operations  → Read Replica (with automatic fallback to primary)
 
 ### Gap 2.2 — Invoice Generation
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `InvoiceGenerationService` + `Invoice` entity + CQRS handlers
 **Standard**: Automated PDF invoices with legal compliance
 
 **Decision**: Scriban-based invoice templates (same engine as email templates).
@@ -421,7 +421,7 @@ Read Operations  → Read Replica (with automatic fallback to primary)
 
 ### Gap 2.3 — Subscription Lifecycle State Machine
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — Full state machine in `SubscriptionCommandHandlers` (2000+ LOC)
 **Standard**: Finite state machine for subscription status
 
 **Decision**: Explicit state machine with audit trail at each transition.
@@ -462,7 +462,7 @@ Each transition:
 
 ### Gap 2.4 — Usage Metering
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `DatabaseMeteringService` + `UsageMeteringFlushJob` (tenant + user level)
 **Standard**: Event-driven metering for usage-based billing
 
 **Decision**: Lightweight metering pipeline for quota-tracked features.
@@ -500,7 +500,7 @@ var usage = await _meteringService.GetPeriodUsage(tenantId, billingPeriod);
 
 ### Gap 2.6 — Tax Calculation
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — Stripe Tax: `AutomaticTax` in `StripePaymentGateway`, `EnableTax` in settings
 **Standard**: Stripe Tax / TaxJar
 
 **Decision**: Stripe Tax (simplest integration, auto-detects VAT/GST/Sales Tax by region).
@@ -519,7 +519,7 @@ var usage = await _meteringService.GetPeriodUsage(tenantId, billingPeriod);
 
 ### Gap 2.7 — Dunning (Failed Payment Recovery)
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `DunningBackgroundJob` with 4-stage escalation (retry→warn→suspend→cancel)
 **Standard**: Automated retry + escalation
 
 **Decision**: 4-stage dunning flow.
@@ -540,7 +540,7 @@ var usage = await _meteringService.GetPeriodUsage(tenantId, billingPeriod);
 
 ### Gap 2.8 — Module Feature Registry
 
-**Status**: ❌ Missing (this is completely new architecture)
+**Status**: ✅ Done — `ModuleFeatureDefinition` entity + `ModuleFeatureRegistryService` + `IModuleFeatureSeeder`
 
 **Decision**: Modules register features via code, similar to how permissions are seeded today.
 
@@ -592,7 +592,7 @@ public class ErpFeatureSeeder : IModuleFeatureSeeder
 
 ### Gap 2.9 — Tenant Plan Builder
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `TenantPlan` + `TenantPlanFeature` entities + CQRS handlers + BillingController
 
 **Decision**: Tenant admin UI to create user plans from registered module features.
 
@@ -620,7 +620,7 @@ TenantPlan
 
 ### Gap 2.10 — User Plan Assignment & Resolution
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `UserSubscription` + `UserPlanOverride` + resolution chain (Override→Plan→Default)
 
 **Decision**: Resolution chain for user features:
 
@@ -654,7 +654,7 @@ Same pattern as Tier 1 Entitlements — proven, consistent.
 
 ### Gap 2.11 — User Subscription Lifecycle
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — Subscribe/Upgrade/Downgrade/Cancel handlers + Stripe Connect + Admin-Only
 
 **Decision**: Separate state machine for user subscriptions (tenant-managed).
 
@@ -675,7 +675,7 @@ Same pattern as Tier 1 Entitlements — proven, consistent.
 
 ### Gap 2.12 — User Feature Enforcement (MediatR Pipeline)
 
-**Status**: ❌ Missing
+**Status**: ✅ Done — `UserFeatureCheckBehavior` + `IRequireUserFeature` registered as MediatR pipeline behavior
 
 **Decision**: New pipeline behavior `UserFeatureCheckBehavior` alongside existing `FeatureCheckBehavior`.
 
@@ -701,7 +701,7 @@ public record CreateInvoiceCommand(...) : ICommand<Guid>, IRequireUserFeature
 
 ### Gap 2.13 — User Feature Usage Dashboard (Tenant Admin)
 
-**Status**: ❌ Missing
+**Status**: ⚠️ Partial — Revenue summary query exists, per-user usage widgets (plan distribution, usage bars, churn risk) not yet built
 
 **Decision**: Tenant admin sees their users' feature consumption.
 
