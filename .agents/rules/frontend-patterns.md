@@ -129,9 +129,11 @@ The app wraps in these providers (order matters):
 
 ## Localization (Frontend)
 
-### Architecture: Module-Scoped Locales
-- **Core kernel (`core/locales/`)**: Only truly shared keys (~1,156) — validation, common UI, navigation, charts
-- **Module locales (`modules/{module}/locales/`)**: All feature-specific keys, co-located and lazy-loaded via `useModuleLocales()`
+### Architecture: Eager-Loaded Module Locales (Zero-Flash)
+- **Core kernel (`core/locales/`)**: Shared keys (~1,156) — validation, common UI, navigation, charts
+- **Module registry (`core/locales/module-registry.ts`)**: Eagerly imports ALL module locales at build time (~568KB) — zero flash on first render
+- **Module locales (`modules/{module}/locales/`)**: Feature-specific keys, co-located with modules for maintainability
+- **Auto-wiring**: `nexora new-module` and `nexora remove-module` automatically update `module-registry.ts`
 
 ### Using Translations
 ```typescript
@@ -141,8 +143,12 @@ t("admin.columns.email");              // Module-scoped key
 t("errors.minLength", { min: 5 });     // Interpolation
 ```
 
-### Registering Module Locales (MANDATORY in every view)
+### Module Locale Registration
+All module translations are eagerly loaded via `module-registry.ts` — available on first render.
+`useModuleLocales()` is still safe to call but becomes a **harmless no-op** since translations are already in the registry.
+
 ```typescript
+// Optional — translations already available via module-registry.ts
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 export function MyView() {
@@ -155,9 +161,10 @@ export function MyView() {
 ### Adding New Translation Keys
 1. **Module keys** → Add to `modules/{module}/locales/{module}.en.ts` and `{module}.ar.ts`
 2. **Shared keys** → Only if used by core components or 2+ modules → `core/locales/en.ts` + `ar.ts`
-3. **Parity** → EN and AR files MUST have identical key structures
-4. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
-5. **Verify** → Run `node src/test/validate-locales.js` after changes
+3. **Registry** → New modules are auto-wired by `nexora new-module`. Manual additions: add import + spread in `module-registry.ts`
+4. **Parity** → EN and AR files MUST have identical key structures
+5. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
+6. **Verify** → Run `node src/test/validate-locales.js` after changes
 
 ### Docs Module: Lazy-Loading Per-Page Architecture
 

@@ -120,6 +120,7 @@ export async function removeModuleCommand(name, options) {
             { label: ".env", path: join(config.paths.frontend.root, ".env") },
             { label: "api-factory.ts", path: join(config.paths.frontend.root, "src", "core", "services", "api-factory.ts") },
             { label: "permissions.ts", path: join(config.paths.frontend.coreDir, "common", "types", "permissions.ts") },
+            { label: "module-registry.ts", path: join(config.paths.frontend.coreDir, "locales", "module-registry.ts") },
         ];
         for (const f of frontendFiles) {
             if (existsSync(f.path))
@@ -330,6 +331,18 @@ export async function removeModuleCommand(name, options) {
         }
         catch (e) {
             log.warn(`Could not modify permissions.ts: ${e.message}`);
+        }
+        // Remove from module-registry.ts (eager locale loading)
+        try {
+            const registryPath = join(config.paths.frontend.coreDir, "locales", "module-registry.ts");
+            if (existsSync(registryPath)) {
+                unwireModuleRegistry(registryPath, naming);
+                log.modified("module-registry.ts (removed module locale imports)");
+                modifiedCount++;
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify module-registry.ts: ${e.message}`);
         }
     }
     // Summary
@@ -602,5 +615,31 @@ function unwireFrontendFeaturePermissions(permissionsPath, entity) {
         `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`, "");
     content = content.replace(routePattern, "");
     writeFileSync(permissionsPath, content, "utf-8");
+}
+/**
+ * Remove module locale imports from the eager-loading module-registry.ts.
+ * Removes the import line and the spread entries from allModulesEn/allModulesAr.
+ */
+function unwireModuleRegistry(registryPath, naming) {
+    if (!existsSync(registryPath))
+        return;
+    let content = readFileSync(registryPath, "utf-8");
+    // Derive the camelCase alias used in imports (e.g., "my-module" → "myModule")
+    const alias = naming.kebabName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    // Check if this module is wired
+    if (!content.includes(`${alias}En`))
+        return;
+    // 1. Remove the import line
+    const importPattern = new RegExp(`import \\{ en as ${alias}En, ar as ${alias}Ar \\} from "[^"]*";\\r?\\n`, "");
+    content = content.replace(importPattern, "");
+    // 2. Remove from allModulesEn Object.assign
+    const enPattern = new RegExp(`\\n\\s*${alias}En,`, "");
+    content = content.replace(enPattern, "");
+    // 3. Remove from allModulesAr Object.assign
+    const arPattern = new RegExp(`\\n\\s*${alias}Ar,`, "");
+    content = content.replace(arPattern, "");
+    // Clean up double blank lines
+    content = content.replace(/\n{3,}/g, "\n\n");
+    writeFileSync(registryPath, content, "utf-8");
 }
 //# sourceMappingURL=remove-module.js.map

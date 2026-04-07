@@ -71,6 +71,23 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
             log.warn(`Could not modify permissions.ts: ${e.message}`);
         }
     }
+    // ─── Auto-wire Module Locale Registry (eager loading) ─────────
+    if (!dryRun) {
+        try {
+            const registryPath = join(config.paths.frontend.coreDir, "locales", "module-registry.ts");
+            if (existsSync(registryPath)) {
+                wireModuleRegistry(registryPath, moduleNaming);
+                log.modified("module-registry.ts (added module locale imports)");
+                result.filesModified.push(registryPath);
+            }
+            else {
+                log.warn("module-registry.ts not found — skipping locale registry wiring");
+            }
+        }
+        catch (e) {
+            log.warn(`Could not modify module-registry.ts: ${e.message}`);
+        }
+    }
     return result;
 }
 function createFrontendFile(dir, fileName, templatePath, context, templatesDir, result, dryRun) {
@@ -99,6 +116,41 @@ function ensureDirLogged(dir, dryRun) {
     else {
         ensureDir(dir);
     }
+}
+/**
+ * Append module permission constants and route mapping to permissions.ts.
+ * Adds entries to SYSTEM_PERMISSIONS and PAGE_PERMISSIONS.
+ */
+/**
+ * Append module locale imports to the eager-loading module-registry.ts.
+ * Adds an import line and entries in both allModulesEn and allModulesAr.
+ */
+function wireModuleRegistry(registryPath, naming) {
+    let content = readFileSync(registryPath, "utf-8");
+    // Derive a camelCase alias from kebab-name (e.g., "my-module" → "myModule")
+    const alias = naming.kebabName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    const importAlias = `${alias}En`;
+    // Check if already wired
+    if (content.includes(importAlias))
+        return;
+    // 1. Add import line before the merged dictionaries section
+    const mergedMarker = "// ─── Merged Dictionaries";
+    const importLine = `import { en as ${alias}En, ar as ${alias}Ar } from "@modules/${naming.kebabName}/locales";\n`;
+    const markerIdx = content.indexOf(mergedMarker);
+    if (markerIdx === -1)
+        return;
+    content = content.slice(0, markerIdx) + importLine + "\n" + content.slice(markerIdx);
+    // 2. Add to allModulesEn Object.assign
+    const enClosing = content.indexOf("\n);", content.indexOf("allModulesEn"));
+    if (enClosing !== -1) {
+        content = content.slice(0, enClosing) + `\n  ${alias}En,` + content.slice(enClosing);
+    }
+    // 3. Add to allModulesAr Object.assign
+    const arClosing = content.indexOf("\n);", content.indexOf("allModulesAr"));
+    if (arClosing !== -1) {
+        content = content.slice(0, arClosing) + `\n  ${alias}Ar,` + content.slice(arClosing);
+    }
+    writeFileSync(registryPath, content, "utf-8");
 }
 /**
  * Append module permission constants and route mapping to permissions.ts.

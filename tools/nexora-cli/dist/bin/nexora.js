@@ -29,7 +29,7 @@ program
     .name("nexora")
     .description(chalk.bold("🚀 NEXORA CLI") +
     " — Production-quality code generation for the NEXORA platform")
-    .version("2.0.0");
+    .version("2.0.1");
 // ──────────────────────────────────────────────
 // nexora db ...
 // ──────────────────────────────────────────────

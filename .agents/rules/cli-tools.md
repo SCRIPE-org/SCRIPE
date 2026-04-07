@@ -19,7 +19,7 @@ nexora new-module <ModuleName> --frontend-only    # Frontend only
 nexora new-module <ModuleName> --with-no-entity   # Bare skeleton
 nexora new-module <ModuleName> --dry-run          # Preview only
 ```
-**Auto-wired:** `.sln`, `API.csproj`, `Program.cs`, `appsettings.json`, `docker-compose.yml`, `PermissionSeeder.cs`, `.env`, `api-factory.ts`, `permissions.ts`
+**Auto-wired:** `.sln`, `API.csproj`, `Program.cs`, `appsettings.json`, `docker-compose.yml`, `PermissionSeeder.cs`, `.env`, `api-factory.ts`, `permissions.ts`, `module-registry.ts`
 
 ### Adding a Feature (CRUD Entity)
 ```bash

@@ -37,11 +37,13 @@ nexora db update -m <ModuleName>
    - `.env` / `.env.example` API URL
    - `api-factory.ts` ENV_MAP entry
    - `permissions.ts` constants + route mapping
+   - `module-registry.ts` eager locale imports (zero-flash loading)
    - `locales/` directory with EN + AR + barrel (module-scoped translations)
    - Next.js route page
 
 6. **Locale architecture note:**
-   - Standard modules use `useModuleLocales()` with EN + AR locale files
+   - All module translations are **eagerly loaded** via `module-registry.ts` — zero flash on first render
+   - `useModuleLocales()` is still safe to call but becomes a harmless no-op
    - The docs module uses a separate `DocsI18nProvider` with lazy-loaded per-page sections across 7 languages
    - See `/update-locales` workflow for details on both patterns
 

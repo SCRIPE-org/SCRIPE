@@ -32,8 +32,14 @@ description: How to add or update translation keys for a module
    };
    ```
 
-4. **Register in view** — ensure `useModuleLocales` is called in any view using the keys:
+4. **Module registry** — if this is a **new module** (not an existing one), ensure it's registered in `module-registry.ts`:
+   - `nexora new-module` handles this automatically
+   - For manual additions: add import + spread entry in `src/core/locales/module-registry.ts`
+   - For existing modules: no changes needed — the module's locales are already eagerly loaded
+
+5. **`useModuleLocales` (optional)** — the hook is still safe to use as a no-op guard, but is no longer required since all module translations are eagerly loaded via `module-registry.ts`:
    ```typescript
+   // Optional — translations already available via module-registry.ts
    import { useModuleLocales } from "@core/hooks/use-module-locales";
 
    export function MyView() {
@@ -43,12 +49,12 @@ description: How to add or update translation keys for a module
    }
    ```
 
-5. **Verify parity** — EN and AR must have identical key structures:
+6. **Verify parity** — EN and AR must have identical key structures:
    ```bash
    node src/test/validate-locales.js
    ```
 
-6. **Build to confirm:**
+7. **Build to confirm:**
    ```bash
    nexora build frontend
    ```
@@ -57,7 +63,7 @@ description: How to add or update translation keys for a module
 
 ## Docs Module (Special: Lazy-Loading Per-Page Architecture)
 
-The docs module uses a **separate, isolated i18n system** (`DocsI18nProvider`) with 7 languages (EN, AR, FR, RU, ZH, ES, DE) and lazy-loaded locale chunks per page section.
+The docs module uses a **separate, isolated i18n system** (`DocsI18nProvider`) with 7 languages (EN, AR, FR, RU, ZH, ES, DE) and lazy-loaded locale chunks per page section. The provider uses **module-scoped state** to persist translations across Next.js route navigations.
 
 ### Adding keys to an existing docs section
 
@@ -85,7 +91,7 @@ locales/comm-pages/{section}.{lang}.ts # Commercial docs
 - **NEVER add module-specific keys to `core/locales/`** — they belong in the module's `locales/` directory
 - **ALWAYS maintain EN↔AR parity** — identical key structures in both files
 - **ALWAYS use native UTF-8** in AR files — no unicode escape sequences
-- **ALWAYS register with `useModuleLocales`** before using `t()` with module keys
+- **New modules must be registered** in `module-registry.ts` (CLI does this automatically)
 - **Cross-module keys** — if module A needs a key from module B, create a local alias rather than importing from another module
 - **Docs module** — uses its own isolated i18n; never import docs locales from core or other modules
 - **Docs parity** — all 7 languages must have identical key structures; ensure all `{section}.{lang}.ts` files have matching keys
