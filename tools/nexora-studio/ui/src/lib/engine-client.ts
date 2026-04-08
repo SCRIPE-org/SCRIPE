@@ -1,0 +1,481 @@
+// ─── Engine API Client ────────────────────────────────────────────
+// Typed HTTP client for communicating with the Studio Engine
+
+// ─── Types ────────────────────────────────────────────────────────
+export interface NexoraConfig {
+  backendPort: number | null;
+  backendFramework: string;
+  architectureMode: string | null;
+  frontendPort: number | null;
+  databaseProvider: string | null;
+  databaseMode: string | null;
+  databaseModules: Array<{
+    name: string;
+    provider: string;
+    hasConnectionString: boolean;
+    schema: string | null;
+  }>;
+  backgroundJobsProvider: string | null;
+  cacheMode: string | null;
+  eventBusProvider: string | null;
+  blobStorageProvider: string | null;
+  distributedLockProvider: string | null;
+  configSource: string | null;
+  configFound: boolean;
+}
+
+export interface FrontendModuleDetail {
+  pages: string[];
+  components: string[];
+  hooks: string[];
+  views: string[];
+  services: string[];
+}
+
+export interface ModuleInfo {
+  name: string;
+  hasBackend: boolean;
+  hasFrontend: boolean;
+  entityCount: number;
+  entities: string[];
+  migrationCount: number;
+  pendingMigrations: number;
+  frontend?: FrontendModuleDetail;
+}
+
+export interface ActivityItem {
+  id?: number;
+  type: string;
+  title: string;
+  detail?: string;
+  status: "success" | "failed" | "warning" | "info";
+  created_at?: string;
+  createdAt?: string;
+}
+
+export interface CommandRecord {
+  id: number;
+  command: string;
+  args?: string[];
+  status: "running" | "success" | "failed";
+  exit_code?: number;
+  duration_ms?: number;
+  output?: string;
+  started_at: string;
+  finished_at?: string;
+  module?: string;
+}
+
+export interface RunningCommand {
+  id: string;
+  command: string;
+  startedAt: number;
+  outputLength: number;
+}
+
+export interface EndpointInfo {
+  method: string;
+  route: string;
+  controller: string;
+}
+
+export interface PermissionDef {
+  resource: string;
+  action: string;
+  key: string;
+  category?: string;
+  nameEn?: string;
+}
+
+export interface HealthScore {
+  score: number;
+  details: Record<string, number>;
+}
+
+export interface EnvEntry {
+  key: string;
+  value: string;
+  masked: boolean;
+}
+
+export interface EnvFileInfo {
+  path: string;
+  entries: EnvEntry[];
+}
+
+export interface EnvConfig {
+  frontend_env?: EnvFileInfo;
+  frontend_env_local?: EnvFileInfo;
+  frontend_env_dev?: EnvFileInfo;
+  backend_env?: EnvFileInfo;
+  backend_appsettings?: EnvFileInfo;
+  backend_appsettings_dev?: EnvFileInfo;
+}
+
+export interface CommandOutput {
+  id: string;
+  command: string;
+  lines: string[];
+}
+
+// ─── Engine URL ───────────────────────────────────────────────────
+const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:4201";
+export function getEnginePort(): string {
+  try {
+    return new URL(ENGINE_URL).port || "4201";
+  } catch {
+    return "4201";
+  }
+}
+
+// ─── Auth Token Cache ─────────────────────────────────────────────
+let cachedToken: string | null = null;
+
+async function fetchToken(): Promise<string> {
+  if (cachedToken) return cachedToken;
+  try {
+    const res = await fetch(`${ENGINE_URL}/api/token`);
+    if (res.ok) {
+      const data = await res.json();
+      cachedToken = data.token;
+      return cachedToken!;
+    }
+  } catch {}
+  return "";
+}
+
+function clearToken() {
+  cachedToken = null;
+}
+
+// ─── HTTP Request Helper ──────────────────────────────────────────
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = await fetchToken();
+  const res = await fetch(`${ENGINE_URL}/api${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
+    ...options,
+  });
+
+  if (res.status === 401) {
+    clearToken();
+    throw new Error("Engine authentication failed — restart the engine");
+  }
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Engine API error: ${res.status} ${res.statusText} ${body}`);
+  }
+  return res.json();
+}
+
+export const engineApi = {
+  // ─── Health (public) ────────────────────────────────────────────
+  health: () => request<{ status: string; version: string; uptime: number }>("/health"),
+
+  // ─── Config ─────────────────────────────────────────────────────
+  getConfig: () => request<NexoraConfig>("/config"),
+  getEnvConfig: () => request<EnvConfig>("/config/env"),
+
+  // ─── Commands ───────────────────────────────────────────────────
+  executeCommand: (command: string, args?: string[], module?: string) =>
+    request<{ id: string }>("/commands/execute", {
+      method: "POST",
+      body: JSON.stringify({ command, args, module }),
+    }),
+  killCommand: (id: string) =>
+    request<{ success: boolean }>(`/commands/${id}/kill`, { method: "POST" }),
+  getRunningCommands: () =>
+    request<RunningCommand[]>("/commands/running"),
+  getCommandHistory: (limit = 20) =>
+    request<CommandRecord[]>(`/commands/history?limit=${limit}`),
+  getCommandOutput: (id: string) =>
+    request<CommandOutput>(`/commands/${id}/output`),
+
+  // ─── Activity ───────────────────────────────────────────────────
+  getActivity: (limit = 30) => request<ActivityItem[]>(`/activity?limit=${limit}`),
+
+  // ─── Modules ────────────────────────────────────────────────────
+  getModules: () => request<ModuleInfo[]>("/modules"),
+  createModule: (name: string, options?: { backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean }) =>
+    request<{ id: string }>("/modules/create", {
+      method: "POST",
+      body: JSON.stringify({ name, ...options }),
+    }),
+  deleteModule: (name: string) =>
+    request<{ id: string }>(`/modules/${name}`, { method: "DELETE" }),
+  addFeature: (moduleName: string, entity: string, properties: string) =>
+    request<{ id: string }>(`/modules/${moduleName}/add-feature`, {
+      method: "POST",
+      body: JSON.stringify({ entity, properties }),
+    }),
+  removeFeature: (moduleName: string, entity: string) =>
+    request<{ id: string }>(`/modules/${moduleName}/features/${entity}`, { method: "DELETE" }),
+  addBgService: (moduleName: string) =>
+    request<{ id: string }>(`/modules/${moduleName}/add-bg-service`, { method: "POST" }),
+  removeBgService: (moduleName: string) =>
+    request<{ id: string }>(`/modules/${moduleName}/bg-service`, { method: "DELETE" }),
+
+  // ─── Solution ───────────────────────────────────────────────────
+  getPermissions: () => request<PermissionDef[]>("/permissions"),
+  getEndpoints: () => request<EndpointInfo[]>("/endpoints"),
+
+  // ─── Quick Actions ──────────────────────────────────────────────
+  buildBackend: () => request<{ id: string }>("/actions/build-backend", { method: "POST" }),
+  buildFrontend: () => request<{ id: string }>("/actions/build-frontend", { method: "POST" }),
+  buildAll: () => request<{ id: string }>("/actions/build-all", { method: "POST" }),
+  buildCli: () => request<{ id: string }>("/actions/build-cli", { method: "POST" }),
+
+  // ─── Dev Servers ────────────────────────────────────────────────
+  devFrontend: () => request<{ id: string }>("/actions/dev-frontend", { method: "POST" }),
+  devBackend: () => request<{ id: string }>("/actions/dev-backend", { method: "POST" }),
+  devAll: () => request<{ id: string }>("/actions/dev-all", { method: "POST" }),
+
+  seed: (options?: { dev?: boolean; module?: string; reset?: boolean }) =>
+    request<{ id: string }>("/actions/seed", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  check: (options?: { quick?: boolean; fix?: boolean }) =>
+    request<{ id: string }>("/actions/check", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  doctor: () => request<{ id: string }>("/actions/doctor", { method: "POST" }),
+  lint: (options?: { fix?: boolean; target?: string }) =>
+    request<{ id: string }>("/actions/lint", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  format: () => request<{ id: string }>("/actions/format", { method: "POST" }),
+  formatCheck: () => request<{ id: string }>("/actions/format-check", { method: "POST" }),
+  install: () => request<{ id: string }>("/actions/install", { method: "POST" }),
+  restore: (options?: { frozen?: boolean }) =>
+    request<{ id: string }>("/actions/restore", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  audit: (options?: { target?: string; fix?: boolean }) =>
+    request<{ id: string }>("/actions/audit", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  healthCheck: (options?: { ready?: boolean; watch?: boolean; url?: string }) =>
+    request<{ id: string }>("/actions/health-check", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  analyze: (target?: string) =>
+    request<{ id: string }>("/actions/analyze", {
+      method: "POST",
+      body: JSON.stringify({ target }),
+    }),
+  clean: (options?: { deep?: boolean; dryRun?: boolean }) =>
+    request<{ id: string }>("/actions/clean", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
+  // ─── Rebrand ────────────────────────────────────────────────────
+  rebrand: (name: string, options?: { confirm?: boolean; dryRun?: boolean }) =>
+    request<{ id: string }>("/actions/rebrand", {
+      method: "POST",
+      body: JSON.stringify({ name, ...options }),
+    }),
+
+  // ─── Sync API ───────────────────────────────────────────────────
+  syncApi: (swaggerUrl: string, module: string) =>
+    request<{ id: string }>("/actions/sync-api", {
+      method: "POST",
+      body: JSON.stringify({ swaggerUrl, module }),
+    }),
+
+  // ─── Storybook ──────────────────────────────────────────────────
+  storybook: (options?: { build?: boolean }) =>
+    request<{ id: string }>("/actions/storybook", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
+  // ─── Logs ───────────────────────────────────────────────────────
+  viewLogs: (options?: { target?: string; level?: string; service?: string; since?: string }) =>
+    request<{ id: string }>("/actions/logs", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
+  // ─── Docker ─────────────────────────────────────────────────────
+  dockerAction: (action: string, services?: string[], flags?: string[]) =>
+    request<{ id: string }>(`/actions/docker/${action}`, {
+      method: "POST",
+      body: JSON.stringify({ services, flags }),
+    }),
+
+  // ─── Database ───────────────────────────────────────────────────
+  addMigration: (name: string, module: string, provider?: string) =>
+    request<{ id: string }>("/database/add-migration", {
+      method: "POST",
+      body: JSON.stringify({ name, module, provider }),
+    }),
+  updateDatabase: (module?: string, all?: boolean, provider?: string) =>
+    request<{ id: string }>("/database/update", {
+      method: "POST",
+      body: JSON.stringify({ module, all, provider }),
+    }),
+  removeMigration: (module: string, provider?: string) =>
+    request<{ id: string }>("/database/remove-migration", {
+      method: "POST",
+      body: JSON.stringify({ module, provider }),
+    }),
+  databaseStatus: (module?: string, all?: boolean) =>
+    request<{ id: string }>(`/database/status?${all ? "all=true" : ""}${module ? `&module=${module}` : ""}`),
+  databaseBackup: (options?: { module?: string; all?: boolean; output?: string }) =>
+    request<{ id: string }>("/database/backup", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  databaseReset: (module: string) =>
+    request<{ id: string }>("/database/reset", {
+      method: "POST",
+      body: JSON.stringify({ module }),
+    }),
+
+  // ─── Code Generators ───────────────────────────────────────────
+  generateEvent: (module: string, name: string, properties?: string) =>
+    request<{ id: string }>("/generators/event", {
+      method: "POST",
+      body: JSON.stringify({ module, name, properties }),
+    }),
+  generateSpec: (module: string, entity: string, filter?: string) =>
+    request<{ id: string }>("/generators/spec", {
+      method: "POST",
+      body: JSON.stringify({ module, entity, filter }),
+    }),
+  generateValidator: (module: string, command: string, properties?: string) =>
+    request<{ id: string }>("/generators/validator", {
+      method: "POST",
+      body: JSON.stringify({ module, command, properties }),
+    }),
+  generateEnum: (module: string, name: string, values: string) =>
+    request<{ id: string }>("/generators/enum", {
+      method: "POST",
+      body: JSON.stringify({ module, name, values }),
+    }),
+  generateMiddleware: (name: string, wire?: boolean) =>
+    request<{ id: string }>("/generators/middleware", {
+      method: "POST",
+      body: JSON.stringify({ name, wire }),
+    }),
+  generateHook: (module: string, name: string) =>
+    request<{ id: string }>("/generators/hook", {
+      method: "POST",
+      body: JSON.stringify({ module, name }),
+    }),
+  generateComponent: (module: string, name: string, type?: string) =>
+    request<{ id: string }>("/generators/component", {
+      method: "POST",
+      body: JSON.stringify({ module, name, type }),
+    }),
+  generatePage: (route: string, permission?: string) =>
+    request<{ id: string }>("/generators/page", {
+      method: "POST",
+      body: JSON.stringify({ route, permission }),
+    }),
+
+  // ─── Package Management ─────────────────────────────────────────
+  addPackage: (target: string, packages: string[], options?: { dev?: boolean; module?: string; layer?: string }) =>
+    request<{ id: string }>("/packages/add", {
+      method: "POST",
+      body: JSON.stringify({ target, packages, ...options }),
+    }),
+  removePackage: (target: string, packages: string[], module?: string) =>
+    request<{ id: string }>("/packages/remove", {
+      method: "POST",
+      body: JSON.stringify({ target, packages, module }),
+    }),
+  outdatedPackages: (target?: string) =>
+    request<{ id: string }>(`/packages/outdated${target ? `?target=${target}` : ""}`),
+  packageDeps: (target?: string, module?: string, tree?: boolean) =>
+    request<{ id: string }>(`/packages/deps?${target ? `target=${target}` : ""}${module ? `&module=${module}` : ""}${tree ? "&tree=true" : ""}`),
+
+  // ─── Environment CRUD ───────────────────────────────────────────
+  writeEnvKey: (file: string, key: string, value: string) =>
+    request<{ success: boolean }>("/config/env/write", {
+      method: "POST",
+      body: JSON.stringify({ file, key, value }),
+    }),
+  deleteEnvKey: (file: string, key: string) =>
+    request<{ success: boolean }>("/config/env/delete", {
+      method: "POST",
+      body: JSON.stringify({ file, key }),
+    }),
+  generateEnvFromAppsettings: () =>
+    request<{ success: boolean; path: string; keyCount: number }>("/config/env/generate", { method: "POST" }),
+  validateEnv: () => request<{ id: string }>("/config/env/validate", { method: "POST" }),
+  initEnv: (force?: boolean) =>
+    request<{ id: string }>("/config/env/init", {
+      method: "POST",
+      body: JSON.stringify({ force }),
+    }),
+  generateSecrets: (options?: { apply?: boolean; env?: boolean }) =>
+    request<{ id: string }>("/config/secrets/generate", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
+  // ─── Testing ────────────────────────────────────────────────────
+  runTests: (options?: { target?: string; coverage?: boolean; watch?: boolean }) =>
+    request<{ id: string }>("/actions/test", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  runE2e: (options?: { headed?: boolean; ui?: boolean; file?: string }) =>
+    request<{ id: string }>("/actions/e2e", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
+  // ─── Localization ───────────────────────────────────────────────
+  validateLocales: (options?: { fix?: boolean; docs?: boolean }) =>
+    request<{ id: string }>("/actions/validate-locales", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  addLocale: (lang: string, docs?: boolean) =>
+    request<{ id: string }>("/locale/add", {
+      method: "POST",
+      body: JSON.stringify({ lang, docs }),
+    }),
+  syncLocales: (module?: string) =>
+    request<{ id: string }>("/locale/sync", {
+      method: "POST",
+      body: JSON.stringify({ module }),
+    }),
+
+  // ─── Diagnostics ────────────────────────────────────────────────
+  getInfo: () => request<{ id: string }>("/diagnostics/info"),
+  listDiagnostics: (type: string, module?: string) =>
+    request<{ id: string }>(`/diagnostics/list/${type}${module ? `?module=${module}` : ""}`),
+
+  // ─── Release ────────────────────────────────────────────────────
+  release: (options: { level: string; tag?: boolean; dryRun?: boolean; changelogOnly?: boolean }) =>
+    request<{ id: string }>("/actions/release", {
+      method: "POST",
+      body: JSON.stringify(options),
+    }),
+
+  // ─── Preferences ────────────────────────────────────────────────
+  getPreference: (key: string) => request<{ key: string; value: string | null }>(`/preferences/${key}`),
+  setPreference: (key: string, value: unknown) =>
+    request<{ success: boolean }>(`/preferences/${key}`, {
+      method: "PUT",
+      body: JSON.stringify({ value }),
+    }),
+
+  // ─── Health Score ───────────────────────────────────────────────
+  getHealthScore: () => request<HealthScore>("/health-score/current"),
+  getHealthHistory: (limit = 50) => request<HealthScore[]>(`/health-score/history?limit=${limit}`),
+};

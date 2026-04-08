@@ -52,6 +52,7 @@ import { dbSeedCommand, dbResetCommand, dbStatusCommand, dbBackupCommand } from 
 import { secretsGenerateCommand, auditCommand } from "../src/commands/security.js";
 import { newEventCommand, newSpecCommand, newValidatorCommand, newEnumCommand, newMiddlewareCommand, newHookCommand, newComponentCommand, newPageCommand } from "../src/commands/codegen.js";
 import { storybookCommand, e2eCommand, restoreCommand, depsCommand, analyzeCommand, releaseCommand, localeAddCommand, localeSyncCommand, healthCommand, logsCommand } from "../src/commands/advanced.js";
+import { registerStudioCommand } from "../src/commands/studio.js";
 
 const program = new Command();
 
@@ -757,5 +758,9 @@ program.command("logs").description("Tail application logs")
       .option("--since <duration>", "Time filter (e.g., 1h, 30m)")
       .option("--json", "Raw structured JSON")
       .action((source, service, opts) => logsCommand(source, service, opts));
+
+// ── Studio ──
+
+registerStudioCommand(program);
 
 program.parse();

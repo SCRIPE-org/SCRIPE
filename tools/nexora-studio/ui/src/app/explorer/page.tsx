@@ -1,0 +1,199 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  FolderTree, ChevronRight, ChevronDown, Blocks, Shield, Globe, WifiOff, RefreshCcw, Search,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { engineApi, getEnginePort, type ModuleInfo, type EndpointInfo, type PermissionDef } from "@/lib/engine-client";
+import { useEngine } from "@/hooks/use-engine";
+
+type ExplorerTab = "modules" | "permissions" | "endpoints";
+
+export default function ExplorerPage() {
+  const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
+  const [tab, setTab] = useState<ExplorerTab>("modules");
+  const [modules, setModules] = useState<ModuleInfo[]>([]);
+  const [permissions, setPermissions] = useState<PermissionDef[]>([]);
+  const [endpoints, setEndpoints] = useState<EndpointInfo[]>([]);
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    if (!connected) return;
+    let mounted = true;
+
+    const loadData = async () => {
+      try {
+        const [mods, perms, eps] = await Promise.all([
+          engineApi.getModules(),
+          engineApi.getPermissions(),
+          engineApi.getEndpoints(),
+        ]);
+        if (mounted) { setModules(mods); setPermissions(perms); setEndpoints(eps); }
+      } catch {}
+    };
+
+    loadData();
+    return () => { mounted = false; };
+  }, [connected]);
+
+  const toggleModule = (name: string) => {
+    setExpandedModules(prev => {
+      const next = new Set(prev);
+      next.has(name) ? next.delete(name) : next.add(name);
+      return next;
+    });
+  };
+
+  // Group permissions by category
+  const permsByCategory = permissions.reduce<Record<string, PermissionDef[]>>((acc, p) => {
+    const cat = p.category || "Other";
+    (acc[cat] ??= []).push(p);
+    return acc;
+  }, {});
+
+  // Filter
+  const filteredEndpoints = search
+    ? endpoints.filter(e => e.route.toLowerCase().includes(search.toLowerCase()) || e.controller.toLowerCase().includes(search.toLowerCase()))
+    : endpoints;
+
+  const filteredPermKeys = search
+    ? Object.entries(permsByCategory).reduce<Record<string, PermissionDef[]>>((acc, [cat, perms]) => {
+        const f = perms.filter(p => p.key.includes(search.toLowerCase()) || (p.nameEn ?? "").toLowerCase().includes(search.toLowerCase()));
+        if (f.length) acc[cat] = f;
+        return acc;
+      }, {})
+    : permsByCategory;
+
+  const tabs: { id: ExplorerTab; label: string; icon: any; count: number }[] = [
+    { id: "modules", label: "Modules", icon: Blocks, count: modules.length },
+    { id: "permissions", label: "Permissions", icon: Shield, count: permissions.length },
+    { id: "endpoints", label: "API Endpoints", icon: Globe, count: endpoints.length },
+  ];
+
+  return (
+    <div className="p-6 space-y-4 animate-fade-in">
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center">
+          <FolderTree className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Solution Explorer</h1>
+          <p className="text-sm text-[rgb(var(--text-secondary))]">Browse modules, permissions &amp; API endpoints</p>
+        </div>
+      </motion.div>
+
+      {!connected && (
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <WifiOff className="w-4 h-4 text-amber-400" />
+          <p className="text-sm text-amber-300">Start the engine on port {enginePort} to explore the solution.</p>
+        </motion.div>
+      )}
+
+      {/* Tab Bar + Search */}
+      <div className="flex items-center gap-2">
+        <div className="flex gap-1">
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={cn(
+                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer",
+                tab === t.id
+                  ? "bg-[rgb(var(--surface-elevated))] text-[rgb(var(--text-primary))] border border-[rgb(var(--border-subtle))]"
+                  : "text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-secondary))]"
+              )}>
+              <t.icon className="w-3.5 h-3.5" />
+              {t.label}
+              {connected && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[rgb(var(--surface-base))]">{t.count}</span>}
+            </button>
+          ))}
+        </div>
+        {tab !== "modules" && (
+          <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-elevated))] border border-[rgb(var(--border-subtle))] max-w-xs ml-auto">
+            <Search className="w-3.5 h-3.5 text-[rgb(var(--text-muted))]" />
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+              placeholder={`Search ${tab}...`}
+              className="flex-1 bg-transparent text-xs text-[rgb(var(--text-primary))] outline-none placeholder:text-[rgb(var(--text-muted))]" />
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-card divide-y divide-[rgb(var(--border-subtle))]">
+        {!connected ? (
+          <div className="flex flex-col items-center justify-center py-12 text-[rgb(var(--text-muted))]">
+            <FolderTree className="w-10 h-10 opacity-20 mb-3" />
+            <p className="text-sm">Connect engine to browse</p>
+          </div>
+        ) : tab === "modules" ? (
+          modules.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))]">No modules found</div>
+          ) : modules.map(mod => (
+            <div key={mod.name}>
+              <button onClick={() => toggleModule(mod.name)}
+                className="w-full flex items-center gap-3 px-5 py-3.5 hover:bg-[rgb(var(--surface-hover))] transition-colors text-left cursor-pointer">
+                {expandedModules.has(mod.name)
+                  ? <ChevronDown className="w-4 h-4 text-[rgb(var(--text-muted))]" />
+                  : <ChevronRight className="w-4 h-4 text-[rgb(var(--text-muted))]" />}
+                <span className="text-sm font-semibold text-[rgb(var(--text-primary))]">{mod.name}</span>
+                <span className="text-xs text-[rgb(var(--text-muted))]">{mod.entityCount} entities · {mod.migrationCount} migrations</span>
+              </button>
+              {expandedModules.has(mod.name) && mod.entities.length > 0 && (
+                <div className="pl-12 pb-3 space-y-1">
+                  {mod.entities.map(e => (
+                    <div key={e} className="text-xs text-[rgb(var(--text-secondary))] py-0.5">📄 {e}</div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        ) : tab === "permissions" ? (
+          Object.keys(filteredPermKeys).length === 0 ? (
+            <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))]">No permissions found</div>
+          ) : (
+            <div className="p-5 space-y-4">
+              {Object.entries(filteredPermKeys).map(([category, perms]) => (
+                <div key={category}>
+                  <h4 className="text-[10px] font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mb-2">{category}</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {perms.map(p => (
+                      <div key={p.key} className="flex items-center gap-2 text-xs bg-[rgb(var(--surface-base))] px-3 py-2 rounded-lg hover:bg-[rgb(var(--surface-hover))] transition-colors">
+                        <Shield className="w-3 h-3 text-amber-400 shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-[rgb(var(--text-secondary))] font-mono">{p.key}</span>
+                          {p.nameEn && <span className="text-[rgb(var(--text-muted))] ml-2 text-[10px]">— {p.nameEn}</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        ) : (
+          filteredEndpoints.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))]">No endpoints found</div>
+          ) : (
+            <div className="divide-y divide-[rgb(var(--border-subtle))]">
+              {filteredEndpoints.map((ep, i) => (
+                <div key={i} className="flex items-center gap-3 px-5 py-2.5">
+                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded uppercase", {
+                    "bg-green-500/10 text-green-400": ep.method === "GET",
+                    "bg-blue-500/10 text-blue-400": ep.method === "POST",
+                    "bg-amber-500/10 text-amber-400": ep.method === "PUT",
+                    "bg-red-500/10 text-red-400": ep.method === "DELETE",
+                    "bg-purple-500/10 text-purple-400": ep.method === "PATCH",
+                  })}>{ep.method}</span>
+                  <span className="text-xs text-[rgb(var(--text-primary))] font-mono">{ep.route}</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))] ml-auto">{ep.controller}</span>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+      </motion.div>
+    </div>
+  );
+}

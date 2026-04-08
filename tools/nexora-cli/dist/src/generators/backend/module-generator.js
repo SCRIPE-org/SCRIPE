@@ -123,6 +123,8 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     if (cleanerBgService) {
         await createProjectFile(join(infraDir, "BackgroundJobs"), `${naming.name}SoftDeleteCleanupJob.cs`, "backend/module/SoftDeleteCleanupJob.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
+    // ─── 3c. Module Seeder (CLI seed support) ──────────────────
+    await createProjectFile(join(infraDir, "Persistence"), `${naming.name}ModuleSeeder.cs`, "backend/module/ModuleSeeder.cs.hbs", templateContext, templatesDir, result, dryRun);
     // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
     if (!withNoEntity && entityNaming) {
         const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);

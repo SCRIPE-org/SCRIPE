@@ -1,0 +1,196 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import {
+  Blocks, Plus, Server, Globe, Layers, ChevronRight, WifiOff, RefreshCcw, X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { engineApi, getEnginePort, type ModuleInfo } from "@/lib/engine-client";
+import { useEngine } from "@/hooks/use-engine";
+import { toast } from "sonner";
+
+export default function ModulesPage() {
+  const { connected, retry, enginePort } = useEngine({ pollInterval: 10_000 });
+  const router = useRouter();
+  const [modules, setModules] = useState<ModuleInfo[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [newModuleName, setNewModuleName] = useState("");
+  const [createOption, setCreateOption] = useState<"full" | "backend" | "frontend">("full");
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (!connected) return;
+    let mounted = true;
+    engineApi.getModules().then(data => { if (mounted) setModules(data); }).catch(() => {});
+    return () => { mounted = false; };
+  }, [connected]);
+
+  // H7 — Wire Create Module button
+  const handleCreate = async () => {
+    if (!newModuleName.trim()) { toast.error("Module name is required"); return; }
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(newModuleName)) {
+      toast.error("Module name must be alphanumeric and start with a letter");
+      return;
+    }
+    setCreating(true);
+    try {
+      await engineApi.createModule(newModuleName.trim(), {
+        backendOnly: createOption === "backend",
+        frontendOnly: createOption === "frontend",
+      });
+      toast.success(`Module "${newModuleName}" creation started`);
+      setShowCreate(false);
+      setNewModuleName("");
+      // Refresh modules list after a delay
+      setTimeout(async () => {
+        const mods = await engineApi.getModules();
+        setModules(mods);
+      }, 3000);
+    } catch (err: any) {
+      toast.error(`Failed: ${err.message}`);
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div className="p-6 space-y-4 animate-fade-in">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-600 flex items-center justify-center">
+            <Blocks className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Modules</h1>
+            <p className="text-sm text-[rgb(var(--text-secondary))]">Backend &amp; frontend platform modules</p>
+          </div>
+        </div>
+        <button onClick={() => setShowCreate(true)} disabled={!connected}
+          className={cn(
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all",
+            connected
+              ? "bg-violet-500 text-white hover:bg-violet-600"
+              : "bg-[rgb(var(--surface-elevated))] text-[rgb(var(--text-muted))] cursor-not-allowed"
+          )}>
+          <Plus className="w-4 h-4" /> Create Module
+        </button>
+      </motion.div>
+
+      {/* H8 — Connection banner */}
+      {!connected && (
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <WifiOff className="w-4 h-4 text-amber-400" />
+          <div className="flex-1">
+            <p className="text-sm text-amber-300 font-medium">Engine not connected</p>
+            <p className="text-xs text-amber-400/70">Start the engine on port {enginePort} to discover modules.</p>
+          </div>
+          <button onClick={retry} className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-400 border border-amber-500/30 hover:bg-amber-500/10 transition-all">
+            <RefreshCcw className="w-3 h-3" /> Retry
+          </button>
+        </motion.div>
+      )}
+
+      {/* Create Module Dialog */}
+      {showCreate && (
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+          className="glass-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Create New Module</h3>
+            <button onClick={() => setShowCreate(false)} className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Module Name</label>
+              <input type="text" value={newModuleName} onChange={e => setNewModuleName(e.target.value)}
+                placeholder="e.g. Products, Reports, Analytics"
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] outline-none focus:border-violet-500" />
+            </div>
+            <div>
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Type</label>
+              <div className="flex gap-2">
+                {(["full", "backend", "frontend"] as const).map(opt => (
+                  <button key={opt} onClick={() => setCreateOption(opt)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                      createOption === opt
+                        ? "bg-violet-500/20 text-violet-400 border-violet-500/30"
+                        : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                    )}>
+                    {opt === "full" ? "Full Stack" : opt === "backend" ? "Backend Only" : "Frontend Only"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button onClick={handleCreate} disabled={creating || !newModuleName.trim()}
+              className="w-full py-2 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+              {creating ? "Creating..." : `Create ${newModuleName || "Module"}`}
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Modules Grid */}
+      {connected ? (
+        modules.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {modules.map((mod, i) => (
+              <motion.div key={mod.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05, duration: 0.4 }}
+                onClick={() => router.push(`/modules/${mod.name}`)}
+                className="glass-card p-5 hover:border-violet-500/30 transition-all group cursor-pointer">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-semibold text-[rgb(var(--text-primary))]">{mod.name}</h3>
+                  <ChevronRight className="w-4 h-4 text-[rgb(var(--text-muted))] group-hover:text-violet-400 transition-colors" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-[rgb(var(--text-muted))]">
+                    {mod.hasBackend && (
+                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400">
+                        <Server className="w-3 h-3" /> Backend
+                      </span>
+                    )}
+                    {mod.hasFrontend && (
+                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400">
+                        <Globe className="w-3 h-3" /> Frontend
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-[rgb(var(--text-muted))]">
+                    <span className="flex items-center gap-1"><Layers className="w-3 h-3" /> {mod.entityCount} entities</span>
+                    <span>{mod.migrationCount} migrations</span>
+                    {mod.pendingMigrations > 0 && (
+                      <span className="text-amber-400">{mod.pendingMigrations} pending</span>
+                    )}
+                  </div>
+                  {mod.entities.length > 0 && (
+                    <p className="text-[10px] text-[rgb(var(--text-muted))] truncate">
+                      {mod.entities.join(" · ")}
+                    </p>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
+            <Blocks className="w-12 h-12 text-[rgb(var(--text-muted))] opacity-20 mb-3" />
+            <p className="text-sm text-[rgb(var(--text-muted))]">No modules found</p>
+            <p className="text-xs text-[rgb(var(--text-muted))] mt-1">Create your first module to get started</p>
+          </div>
+        )
+      ) : (
+        <div className="glass-card p-12 flex flex-col items-center justify-center text-center">
+          <WifiOff className="w-12 h-12 text-[rgb(var(--text-muted))] opacity-20 mb-3" />
+          <p className="text-sm text-[rgb(var(--text-muted))]">Engine not connected</p>
+          <p className="text-xs text-[rgb(var(--text-muted))] mt-1">Start the engine to discover platform modules</p>
+        </div>
+      )}
+    </div>
+  );
+}

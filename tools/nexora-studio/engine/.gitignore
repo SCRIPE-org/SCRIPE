@@ -1,0 +1,21 @@
+# ─── NEXORA Studio Engine .gitignore ──────────────────────────────
+
+# Build output
+dist/
+
+# SQLite development databases (regenerated on start)
+*.db
+*.db-journal
+
+# Dependencies (managed at studio root)
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Debug logs
+npm-debug.log*
+
+# TypeScript cache
+*.tsbuildinfo
