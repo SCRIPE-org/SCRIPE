@@ -5,6 +5,7 @@ import { Package, ArrowUpCircle, Plus, RefreshCcw, WifiOff, Loader2, Trash2 } fr
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -16,52 +17,39 @@ interface PackageInfo {
 export default function PackagesPage() {
   const [tab, setTab] = useState<"frontend" | "backend">("frontend");
   const { connected, retry, enginePort } = useEngine({ pollInterval: 10_000 });
+  const { run } = useRunCommand();
   const [addInput, setAddInput] = useState("");
   const [isDev, setIsDev] = useState(false);
 
-  const handleAdd = async () => {
+  const handleAdd = () => {
     if (!addInput.trim()) { toast.error("Enter a package name"); return; }
     if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      if (tab === "frontend") {
-        const args = isDev ? [addInput.trim(), "-D"] : [addInput.trim()];
-        await engineApi.executeCommand("nexora", ["add", "frontend", ...args]);
-      } else {
-        await engineApi.executeCommand("nexora", ["add", "backend", addInput.trim()]);
-      }
-      toast.success(`Installing ${addInput.trim()}...`);
-      setAddInput("");
-    } catch {
-      toast.error("Failed to add package");
+    if (tab === "frontend") {
+      const args = isDev ? [addInput.trim(), "-D"] : [addInput.trim()];
+      run(() => engineApi.executeCommand("nexora", ["add", "frontend", ...args]), `Install ${addInput.trim()}`);
+    } else {
+      run(() => engineApi.executeCommand("nexora", ["add", "backend", addInput.trim()]), `Install ${addInput.trim()}`);
+    }
+    setAddInput("");
+  };
+
+  const runOutdated = () => {
+    if (!connected) { toast.error("Engine not connected"); return; }
+    run(() => engineApi.executeCommand("nexora", ["outdated", tab]), `Check Outdated (${tab})`);
+  };
+
+  const runUpgrade = () => {
+    if (!connected) { toast.error("Engine not connected"); return; }
+    if (tab === "frontend") {
+      run(() => engineApi.executeCommand("pnpm", ["update", "--interactive"]), "Upgrade Frontend");
+    } else {
+      run(() => engineApi.executeCommand("nexora", ["outdated", "backend"]), "Outdated Backend");
     }
   };
 
-  const runOutdated = async () => {
+  const runDeps = () => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      await engineApi.executeCommand("nexora", ["outdated", tab]);
-      toast.success(`Checking outdated ${tab} packages...`);
-    } catch { toast.error("Failed"); }
-  };
-
-  const runUpgrade = async () => {
-    if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      if (tab === "frontend") {
-        await engineApi.executeCommand("pnpm", ["update", "--interactive"]);
-      } else {
-        await engineApi.executeCommand("nexora", ["outdated", "backend"]);
-      }
-      toast.success(`Upgrading ${tab} packages...`);
-    } catch { toast.error("Failed"); }
-  };
-
-  const runDeps = async () => {
-    if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      await engineApi.executeCommand("nexora", ["deps", tab]);
-      toast.success(`Fetching ${tab} dependency tree...`);
-    } catch { toast.error("Failed"); }
+    run(() => engineApi.executeCommand("nexora", ["deps", tab]), `Dependency Tree (${tab})`);
   };
 
   return (
@@ -158,7 +146,7 @@ export default function PackagesPage() {
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="glass-card p-5 cursor-pointer group" onClick={() => {
           if (!connected) { toast.error("Engine not connected"); return; }
-          engineApi.executeCommand("nexora", ["audit", tab]).then(() => toast.success("Audit started")).catch(() => toast.error("Failed"));
+          run(() => engineApi.executeCommand("nexora", ["audit", tab]), `Security Audit (${tab})`);
         }}>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">

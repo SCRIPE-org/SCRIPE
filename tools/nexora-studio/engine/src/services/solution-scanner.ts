@@ -7,7 +7,7 @@ import type { ModuleInfo, FrontendModuleDetail } from "../types/index.js";
 
 // ─── Frontend Module Scanner ─────────────────────────────────────
 
-function collectFiles(dir: string, ext: string): string[] {
+function collectFiles(dir: string, exts: string[]): string[] {
   if (!existsSync(dir)) return [];
   const results: string[] = [];
   try {
@@ -15,8 +15,8 @@ function collectFiles(dir: string, ext: string): string[] {
     for (const entry of entries) {
       const fullPath = join(dir, entry.name);
       if (entry.isDirectory()) {
-        results.push(...collectFiles(fullPath, ext));
-      } else if (entry.name.endsWith(ext)) {
+        results.push(...collectFiles(fullPath, exts));
+      } else if (exts.some(ext => entry.name.endsWith(ext))) {
         results.push(entry.name.replace(/\.(tsx?|jsx?)$/, ""));
       }
     }
@@ -25,7 +25,10 @@ function collectFiles(dir: string, ext: string): string[] {
 }
 
 /**
- * Scan a frontend module for pages, components, hooks, views, and services
+ * Scan a frontend module for pages, components, hooks, views, and services.
+ * Handles both patterns:
+ *   - Single-src: modules/{name}/src/presentation/...
+ *   - Multi-submodule: modules/{name}/{sub}/src/presentation/...
  */
 export function scanFrontendModule(frontendRoot: string, moduleName: string): FrontendModuleDetail | null {
   const lower = moduleName.toLowerCase();
@@ -54,14 +57,45 @@ export function scanFrontendModule(frontendRoot: string, moduleName: string): Fr
     } catch {}
   }
 
-  // Scan the module src tree
-  const srcDir = join(moduleRoot, "src");
-  const components = collectFiles(join(srcDir, "presentation", "components"), ".tsx");
-  const hooks = collectFiles(join(srcDir, "presentation", "viewmodels"), ".ts");
-  const views = collectFiles(join(srcDir, "presentation", "views"), ".tsx");
-  const services = collectFiles(join(srcDir, "data", "services"), ".ts");
+  const tsExts = [".ts", ".tsx"];
+  const allComponents: string[] = [];
+  const allHooks: string[] = [];
+  const allViews: string[] = [];
+  const allServices: string[] = [];
 
-  return { pages, components, hooks, views, services };
+  // Collect from a specific src dir
+  function scanSrcDir(srcDir: string, prefix: string) {
+    allComponents.push(...collectFiles(join(srcDir, "presentation", "components"), tsExts).map(f => prefix ? `${prefix}/${f}` : f));
+    allHooks.push(...collectFiles(join(srcDir, "presentation", "viewmodels"), tsExts).map(f => prefix ? `${prefix}/${f}` : f));
+    allViews.push(...collectFiles(join(srcDir, "presentation", "views"), tsExts).map(f => prefix ? `${prefix}/${f}` : f));
+    allServices.push(...collectFiles(join(srcDir, "data", "services"), tsExts).map(f => prefix ? `${prefix}/${f}` : f));
+  }
+
+  // Pattern 1: Direct src/ under module root
+  const directSrc = join(moduleRoot, "src");
+  if (existsSync(directSrc)) {
+    scanSrcDir(directSrc, "");
+  }
+
+  // Pattern 2: Submodules — each subdirectory with its own src/
+  try {
+    const subEntries = readdirSync(moduleRoot, { withFileTypes: true });
+    for (const sub of subEntries) {
+      if (!sub.isDirectory() || sub.name === "src" || sub.name === "locales" || sub.name === "node_modules" || sub.name.startsWith(".")) continue;
+      const subSrc = join(moduleRoot, sub.name, "src");
+      if (existsSync(subSrc)) {
+        scanSrcDir(subSrc, sub.name);
+      }
+    }
+  } catch {}
+
+  return {
+    pages,
+    components: allComponents,
+    hooks: allHooks,
+    views: allViews,
+    services: allServices,
+  };
 }
 
 /**

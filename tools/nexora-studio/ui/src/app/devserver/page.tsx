@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Server, Globe, PlayCircle, StopCircle, RotateCcw, Hammer, Terminal,
-  WifiOff, RefreshCcw, Activity,
+  WifiOff, RefreshCcw, Activity, ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type NexoraConfig, type RunningCommand } from "@/lib/engine-client";
@@ -12,9 +12,9 @@ import { useEngine } from "@/hooks/use-engine";
 import { toast } from "sonner";
 
 // ─── Service Control Card (H2 — real tracking) ───────────────────
-function ServiceCard({ icon: Icon, title, subtitle, running, commandId, accent, delay = 0, onStart, onStop, onRestart, onBuild }: {
+function ServiceCard({ icon: Icon, title, subtitle, running, commandId, accent, delay = 0, openUrl, onStart, onStop, onRestart, onBuild }: {
   icon: any; title: string; subtitle: string; running: boolean; commandId?: string;
-  accent: string; delay?: number;
+  accent: string; delay?: number; openUrl?: string;
   onStart: () => void; onStop: () => void; onRestart: () => void; onBuild: () => void;
 }) {
   return (
@@ -38,7 +38,7 @@ function ServiceCard({ icon: Icon, title, subtitle, running, commandId, accent, 
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-5 gap-2">
         <button onClick={onStart} disabled={running}
           className={cn("flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all text-xs font-medium",
             running ? "opacity-40 cursor-not-allowed bg-[rgb(var(--surface-base))]"
@@ -58,6 +58,12 @@ function ServiceCard({ icon: Icon, title, subtitle, running, commandId, accent, 
         <button onClick={onBuild}
           className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-all text-xs font-medium">
           <Hammer className="w-4 h-4" /> Build
+        </button>
+        <button onClick={() => openUrl && window.open(openUrl, "_blank")} disabled={!running || !openUrl}
+          className={cn("flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all text-xs font-medium",
+            !running ? "opacity-40 cursor-not-allowed bg-[rgb(var(--surface-base))]"
+            : "bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/20")}>
+          <ExternalLink className="w-4 h-4" /> Open
         </button>
       </div>
     </motion.div>
@@ -146,6 +152,7 @@ export default function DevServerPage() {
           commandId={backendCmdId ?? undefined}
           subtitle={config ? `Port ${config.backendPort ?? "?"} · ${config.backendFramework}` : "ASP.NET Core"}
           accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.05}
+          openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
           onStart={() => act(() => engineApi.devBackend(), "Backend", setBackendCmdId)}
           onStop={() => stopService("dev backend")}
           onRestart={async () => {
@@ -158,6 +165,7 @@ export default function DevServerPage() {
           commandId={frontendCmdId ?? undefined}
           subtitle={config ? `Port ${config.frontendPort ?? "?"} · Next.js` : "Next.js"}
           accent="bg-gradient-to-br from-purple-500 to-purple-600" delay={0.1}
+          openUrl={config?.frontendPort ? `http://localhost:${config.frontendPort}` : undefined}
           onStart={() => act(() => engineApi.devFrontend(), "Frontend", setFrontendCmdId)}
           onStop={() => stopService("dev frontend")}
           onRestart={async () => {

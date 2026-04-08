@@ -5,7 +5,7 @@
   "description": "NEXORA Studio Engine — CLI executor, WebSocket server, process manager",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"
   },

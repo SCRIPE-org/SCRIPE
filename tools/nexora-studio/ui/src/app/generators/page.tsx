@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { engineApi, type ModuleInfo } from "@/lib/engine-client";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useRunCommand } from "@/hooks/use-run-command";
 import {
   Wand2, Zap, Filter, ShieldCheck, List, GitBranch,
   Component, FileCode, Layout, Loader2, CheckCircle2,
@@ -33,6 +34,7 @@ interface FieldConfig {
 
 export default function GeneratorsPage() {
   const router = useRouter();
+  const { run } = useRunCommand();
   const [selectedGenerator, setSelectedGenerator] = useState<string | null>(null);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [lastResult, setLastResult] = useState<{ id: string; type: string } | null>(null);
@@ -165,10 +167,14 @@ export default function GeneratorsPage() {
     mutationFn: async () => {
       const gen = generators.find((g) => g.id === selectedGenerator);
       if (!gen) throw new Error("No generator selected");
-      return gen.action(formValues);
+      // Use useRunCommand to auto-navigate to terminal
+      const result = await run(() => gen.action(formValues), gen.title, { navigate: true });
+      return result;
     },
-    onSuccess: (data: { id: string }) => {
-      setLastResult({ id: data.id, type: selectedGenerator! });
+    onSuccess: (data: { id: string } | null) => {
+      if (data) {
+        setLastResult({ id: data.id, type: selectedGenerator! });
+      }
       setFormValues({});
     },
   });

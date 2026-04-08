@@ -6,7 +6,7 @@ trigger: always_on
 
 > Always use the `nexora` CLI for scaffolding, migrations, builds, and development.
 > Run all commands from the **NEXORA root directory** (where `nexora.config.json` lives).
-> **58 commands** across 12 categories.
+> **62 commands** across 14 categories.
 
 ---
 
@@ -97,12 +97,40 @@ nexora db backup -m <Module> -o ./backups
 | `nexora build frontend` | `pnpm run build` — verify frontend compiles |
 | `nexora build all` | Build everything |
 | `nexora build cli` | Rebuild CLI after source changes |
-| `nexora dev frontend` | Start Next.js dev server |
+| `nexora dev frontend` | Start Next.js dev server + auto-open browser |
 | `nexora dev backend` | Start .NET dev server |
 | `nexora dev all` | Start **both** concurrently with labeled output |
+| `nexora dev frontend --no-browser` | Dev server without auto-opening browser |
 | `nexora install` | Install all dependencies |
 | `nexora restore` | `dotnet restore` + `pnpm install` + `dotnet tool restore` |
 | `nexora restore --frozen` | Frozen lockfile (CI) |
+
+---
+
+## Production Servers
+
+| Command | Purpose |
+|---|---|
+| `nexora start frontend` | Start production frontend (`next start`) + auto-open browser |
+| `nexora start backend` | Start production backend (`dotnet run --configuration Release`) |
+| `nexora start backend --published` | Start from published DLL (faster, needs `nexora build` first) |
+| `nexora start all` | Start both concurrently + auto-open browser |
+| `nexora start all --published` | Both from pre-compiled builds |
+| `nexora start frontend -p 3001` | Custom frontend port |
+| `nexora start all --no-browser` | Start without opening browser |
+
+---
+
+## Studio (Visual Developer Dashboard)
+
+| Command | Purpose |
+|---|---|
+| `nexora studio` | Launch Studio in production mode + auto-open browser |
+| `nexora studio --dev` | Launch Studio in dev mode with hot-reload + auto-open browser |
+| `nexora studio build` | Build Studio engine + UI (without starting) |
+| `nexora studio --no-browser` | Start without opening browser |
+| `nexora studio --port 4300` | Custom UI port (default: 4200) |
+| `nexora studio --engine-port 4301` | Custom engine port (default: 4201) |
 
 ---
 

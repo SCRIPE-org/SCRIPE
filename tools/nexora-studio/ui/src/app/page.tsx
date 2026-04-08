@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type NexoraConfig, type ModuleInfo, type ActivityItem, type RunningCommand } from "@/lib/engine-client";
 import { toast } from "sonner";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { useRouter } from "next/navigation";
 
 // ─── Client-Only Clock ────────────────────────────────────────────
@@ -230,9 +231,12 @@ export default function DashboardPage() {
     return () => clearInterval(id);
   }, [connected, fetchData]);
 
-  const act = async (fn: () => Promise<unknown>, name: string) => {
+  const { run: runCmd } = useRunCommand();
+
+  const act = (fn: () => Promise<unknown>, name: string) => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    try { await fn(); toast.success(`${name} started`); fetchData(); } catch { toast.error(`Failed: ${name}`); }
+    runCmd(() => fn() as Promise<{ id: string }>, name);
+    setTimeout(fetchData, 2000);
   };
 
   const backendStatus = connected ? deriveServiceStatus(running, "dev backend") : "stopped";

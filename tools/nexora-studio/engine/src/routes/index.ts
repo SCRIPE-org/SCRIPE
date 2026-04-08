@@ -10,6 +10,11 @@ import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, 
 import { scanModules, scanPermissions, scanEndpoints } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "../types/index.js";
+import {
+  sanitizeArg, sanitizeArgs, sanitizeOptional,
+  validateIdentifier, validateEnvKey,
+  validateDockerAction, validateUrl, validateTarget,
+} from "../utils/sanitize.js";
 
 // ─── Security: Command Whitelist ──────────────────────────────────
 // Only these commands can be executed through the engine API.
@@ -34,7 +39,7 @@ const BLOCKED_ARG_PATTERNS = [
   /\bformat\s/i,    // Disk format
 ];
 
-function isCommandAllowed(command: string, args: string[]): { allowed: boolean; reason?: string } {
+export function isCommandAllowed(command: string, args: string[]): { allowed: boolean; reason?: string } {
   if (!ALLOWED_COMMANDS.has(command)) {
     return { allowed: false, reason: `Command '${command}' is not in the whitelist. Allowed: ${[...ALLOWED_COMMANDS].join(", ")}` };
   }
@@ -347,12 +352,17 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.post("/actions/seed", (req: Request, res: Response) => {
-    const args = ["db", "seed"];
-    if (req.body.dev) args.push("--dev");
-    if (req.body.module) args.push("-m", req.body.module);
-    if (req.body.reset) args.push("--reset");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
-    res.json({ id });
+    try {
+      const args = ["db", "seed"];
+      if (req.body.dev) args.push("--dev");
+      if (req.body.module) {
+        const mod = validateIdentifier(String(req.body.module), "module");
+        args.push("-m", mod);
+      }
+      if (req.body.reset) args.push("--reset");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/actions/check", (req: Request, res: Response) => {
@@ -371,7 +381,12 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.post("/actions/lint", (req: Request, res: Response) => {
     const args = ["lint"];
     if (req.body.fix) args.push("--fix");
-    if (req.body.target) args.push(req.body.target);
+    if (req.body.target) {
+      try {
+        validateTarget(req.body.target, ["frontend", "backend"], "lint target");
+        args.push(req.body.target);
+      } catch (err: any) { res.status(400).json({ error: err.message }); return; }
+    }
     const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
     res.json({ id });
   });
@@ -382,12 +397,16 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.post("/actions/docker/:action", (req: Request, res: Response) => {
-    const action = String(req.params.action); // up, down, build, status, logs
-    const args: string[] = ["docker", action];
-    if (req.body.services) args.push(...(req.body.services as string[]));
-    if (req.body.flags) args.push(...(req.body.flags as string[]));
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const action = validateDockerAction(String(req.params.action));
+      const args: string[] = ["docker", action];
+      if (req.body.services) args.push(...sanitizeArgs(req.body.services as string[], "docker service"));
+      if (req.body.flags) args.push(...sanitizeArgs(req.body.flags as string[], "docker flag"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
   });
 
   // ─── Module Operations ─────────────────────────────────────────
@@ -407,190 +426,248 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.post("/modules/:name/add-feature", (req: Request, res: Response) => {
-    const { entity, properties } = req.body;
-    const moduleName = String(req.params.name);
-    const args = ["new-feature", moduleName, entity as string, "-p", `"${properties}"`];
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
-    res.json({ id });
+    try {
+      const { entity, properties } = req.body;
+      const moduleName = validateIdentifier(String(req.params.name), "module name");
+      const safeEntity = sanitizeArg(String(entity), "entity name");
+      const safeProps = sanitizeArg(String(properties), "properties");
+      const args = ["new-feature", moduleName, safeEntity, "-p", `"${safeProps}"`];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
+      res.json({ id });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
   });
 
   router.delete("/modules/:name", (req: Request, res: Response) => {
-    const args = ["remove-module", req.params.name, "--confirm"];
-    const id = executeCommand("nexora", args as string[], io, { cwd: nexoraRoot, module: req.params.name as string });
-    res.json({ id });
+    try {
+      const moduleName = validateIdentifier(String(req.params.name), "module name");
+      const args = ["remove-module", moduleName, "--confirm"];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
+      res.json({ id });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
   });
 
   // ─── Database Operations ───────────────────────────────────────
 
   router.post("/database/add-migration", (req: Request, res: Response) => {
-    const { name, module, provider } = req.body;
-    const args = ["db", "add-migration", name, "-m", module];
-    if (provider) args.push("-p", provider); // Oracle, SqlServer, PostgreSql
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const safeName = sanitizeArg(String(req.body.name), "migration name");
+      const safeModule = validateIdentifier(String(req.body.module), "module");
+      const args = ["db", "add-migration", safeName, "-m", safeModule];
+      if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: safeModule });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/database/update", (req: Request, res: Response) => {
-    const args = ["db", "update"];
-    if (req.body.module) args.push("-m", req.body.module);
-    if (req.body.all) args.push("--all");
-    if (req.body.provider) args.push("-p", req.body.provider);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
-    res.json({ id });
+    try {
+      const args = ["db", "update"];
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.all) args.push("--all");
+      if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/database/remove-migration", (req: Request, res: Response) => {
-    const args = ["db", "remove-migration", "-m", req.body.module];
-    if (req.body.provider) args.push("-p", req.body.provider);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
-    res.json({ id });
+    try {
+      const safeModule = validateIdentifier(String(req.body.module), "module");
+      const args = ["db", "remove-migration", "-m", safeModule];
+      if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: safeModule });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.get("/database/status", (req: Request, res: Response) => {
-    const args = ["db", "status"];
-    if (req.query.all) args.push("--all");
-    if (req.query.module) args.push("-m", String(req.query.module));
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["db", "status"];
+      if (req.query.all) args.push("--all");
+      if (req.query.module) args.push("-m", validateIdentifier(String(req.query.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/database/backup", (req: Request, res: Response) => {
-    const args = ["db", "backup"];
-    if (req.body.all) args.push("--all");
-    if (req.body.module) args.push("-m", req.body.module);
-    if (req.body.output) args.push("-o", req.body.output);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
-    res.json({ id });
+    try {
+      const args = ["db", "backup"];
+      if (req.body.all) args.push("--all");
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.output) args.push("-o", sanitizeArg(String(req.body.output), "output path"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/database/reset", (req: Request, res: Response) => {
-    const { module } = req.body;
-    if (!module) { res.status(400).json({ error: "module is required" }); return; }
-    const args = ["db", "reset", "-m", module, "--confirm"];
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const safeModule = validateIdentifier(String(req.body.module), "module");
+      const args = ["db", "reset", "-m", safeModule, "--confirm"];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: safeModule });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
-  // ─── Code Generators ──────────────────────────────────────────
+  // ─── Code Generators (with input sanitization — N9 fix) ──────
 
   router.post("/generators/event", (req: Request, res: Response) => {
-    const { module, name, properties } = req.body;
-    const args = ["new-event", module, name];
-    if (properties) args.push("-p", `"${properties}"`);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, name, properties } = req.body;
+      const args = ["new-event", validateIdentifier(module, "module"), sanitizeArg(name, "event name")];
+      if (properties) args.push("-p", `"${sanitizeArg(properties, "properties")}"`);
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/spec", (req: Request, res: Response) => {
-    const { module, entity, filter } = req.body;
-    const args = ["new-spec", module, entity];
-    if (filter) args.push("--filter", `"${filter}"`);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, entity, filter } = req.body;
+      const args = ["new-spec", validateIdentifier(module, "module"), sanitizeArg(entity, "entity")];
+      if (filter) args.push("--filter", `"${sanitizeArg(filter, "filter")}"`);
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/validator", (req: Request, res: Response) => {
-    const { module, command, properties } = req.body;
-    const args = ["new-validator", module, command];
-    if (properties) args.push("-p", `"${properties}"`);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, command, properties } = req.body;
+      const args = ["new-validator", validateIdentifier(module, "module"), sanitizeArg(command, "command")];
+      if (properties) args.push("-p", `"${sanitizeArg(properties, "properties")}"`);
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/enum", (req: Request, res: Response) => {
-    const { module, name, values } = req.body;
-    const args = ["new-enum", module, name, `"${values}"`];
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, name, values } = req.body;
+      const args = ["new-enum", validateIdentifier(module, "module"), sanitizeArg(name, "enum name"), `"${sanitizeArg(values, "values")}"`];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/middleware", (req: Request, res: Response) => {
-    const { name, wire } = req.body;
-    const args = ["new-middleware", name];
-    if (wire) args.push("--wire");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const { name, wire } = req.body;
+      const args = ["new-middleware", sanitizeArg(name, "middleware name")];
+      if (wire) args.push("--wire");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/hook", (req: Request, res: Response) => {
-    const { module, name } = req.body;
-    const args = ["new-hook", module, name];
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, name } = req.body;
+      const args = ["new-hook", validateIdentifier(module, "module"), sanitizeArg(name, "hook name")];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/component", (req: Request, res: Response) => {
-    const { module, name, type } = req.body;
-    const args = ["new-component", module, name];
-    if (type) args.push("--type", type);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { module, name, type } = req.body;
+      const args = ["new-component", validateIdentifier(module, "module"), sanitizeArg(name, "component name")];
+      if (type) args.push("--type", validateTarget(type, ["ui", "view"], "component type"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/generators/page", (req: Request, res: Response) => {
-    const { route, permission } = req.body;
-    const args = ["new-page", route];
-    if (permission) args.push("--permission", `"${permission}"`);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const { route, permission } = req.body;
+      const args = ["new-page", sanitizeArg(route, "route")];
+      if (permission) args.push("--permission", `"${sanitizeArg(permission, "permission")}"`);
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Module Feature Management ────────────────────────────────
 
   router.delete("/modules/:name/features/:entity", (req: Request, res: Response) => {
-    const args = ["remove-feature", req.params.name, req.params.entity, "--confirm"];
-    const id = executeCommand("nexora", args as string[], io, { cwd: nexoraRoot, module: req.params.name as string });
-    res.json({ id });
+    try {
+      const moduleName = validateIdentifier(String(req.params.name), "module name");
+      const entity = sanitizeArg(String(req.params.entity), "entity name");
+      const args = ["remove-feature", moduleName, entity, "--confirm"];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/modules/:name/add-bg-service", (req: Request, res: Response) => {
-    const args = ["add-bg-service", req.params.name];
-    const id = executeCommand("nexora", args as string[], io, { cwd: nexoraRoot, module: req.params.name as string });
-    res.json({ id });
+    try {
+      const moduleName = validateIdentifier(String(req.params.name), "module name");
+      const args = ["add-bg-service", moduleName];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.delete("/modules/:name/bg-service", (req: Request, res: Response) => {
-    const args = ["remove-bg-service", req.params.name, "--confirm"];
-    const id = executeCommand("nexora", args as string[], io, { cwd: nexoraRoot, module: req.params.name as string });
-    res.json({ id });
+    try {
+      const moduleName = validateIdentifier(String(req.params.name), "module name");
+      const args = ["remove-bg-service", moduleName, "--confirm"];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Package Management ───────────────────────────────────────
 
   router.post("/packages/add", (req: Request, res: Response) => {
-    const { target, packages, dev, module, layer } = req.body; // target: "frontend"|"backend"
-    const pkgs: string[] = Array.isArray(packages) ? packages : [packages];
-    const args: string[] = ["add", target, ...pkgs];
-    if (dev) args.push("-D");
-    if (module) args.push("-m", module);
-    if (layer) args.push("-l", layer);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const safeTarget = validateTarget(String(req.body.target), ["frontend", "backend"], "package target");
+      const pkgs: string[] = sanitizeArgs(Array.isArray(req.body.packages) ? req.body.packages.map(String) : [String(req.body.packages)], "package name");
+      const args: string[] = ["add", safeTarget, ...pkgs];
+      if (req.body.dev) args.push("-D");
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.layer) args.push("-l", validateTarget(String(req.body.layer), ["Domain", "Application", "Infrastructure"], "layer"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/packages/remove", (req: Request, res: Response) => {
-    const { target, packages, module } = req.body;
-    const pkgs: string[] = Array.isArray(packages) ? packages : [packages];
-    const args: string[] = ["remove-pkg", target, ...pkgs];
-    if (module) args.push("-m", module);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const safeTarget = validateTarget(String(req.body.target), ["frontend", "backend"], "package target");
+      const pkgs: string[] = sanitizeArgs(Array.isArray(req.body.packages) ? req.body.packages.map(String) : [String(req.body.packages)], "package name");
+      const args: string[] = ["remove-pkg", safeTarget, ...pkgs];
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: req.body.module });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.get("/packages/outdated", (req: Request, res: Response) => {
-    const args: string[] = ["outdated"];
-    if (req.query.target) args.push(String(req.query.target));
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args: string[] = ["outdated"];
+      if (req.query.target) args.push(validateTarget(String(req.query.target), ["frontend", "backend"], "target"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.get("/packages/deps", (req: Request, res: Response) => {
-    const args = ["deps"];
-    if (req.query.target) args.push(String(req.query.target));
-    if (req.query.module) args.push("-m", String(req.query.module));
-    if (req.query.tree) args.push("--tree");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["deps"];
+      if (req.query.target) args.push(validateTarget(String(req.query.target), ["frontend", "backend"], "target"));
+      if (req.query.module) args.push("-m", validateIdentifier(String(req.query.module), "module"));
+      if (req.query.tree) args.push("--tree");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Environment CRUD ─────────────────────────────────────────
@@ -598,6 +675,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.post("/config/env/write", (req: Request, res: Response) => {
     try {
       const { file, key, value } = req.body; // file: "frontend_env" | "backend_env" etc.
+      const safeKey = validateEnvKey(String(key));
       const fileMap: Record<string, string> = {
         frontend_env: resolve(nexoraRoot, "NEXORA-Frontend", ".env"),
         frontend_env_local: resolve(nexoraRoot, "NEXORA-Frontend", ".env.local"),
@@ -609,22 +687,25 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
 
       let content = existsSync(filePath) ? readFileSync(filePath, "utf-8") : "";
       const lines = content.split("\n");
-      const idx = lines.findIndex((l: string) => l.startsWith(`${key}=`));
+      // Strip newlines from value to prevent env key injection
+      const safeValue = String(value).replace(/[\n\r]/g, "");
+      const idx = lines.findIndex((l: string) => l.startsWith(`${safeKey}=`));
       if (idx >= 0) {
-        lines[idx] = `${key}=${value}`;
+        lines[idx] = `${safeKey}=${safeValue}`;
       } else {
-        lines.push(`${key}=${value}`);
+        lines.push(`${safeKey}=${safeValue}`);
       }
       writeFileSync(filePath, lines.join("\n"), "utf-8");
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(400).json({ error: err.message });
     }
   });
 
   router.post("/config/env/delete", (req: Request, res: Response) => {
     try {
       const { file, key } = req.body;
+      const safeKey = validateEnvKey(String(key));
       const fileMap: Record<string, string> = {
         frontend_env: resolve(nexoraRoot, "NEXORA-Frontend", ".env"),
         frontend_env_local: resolve(nexoraRoot, "NEXORA-Frontend", ".env.local"),
@@ -635,11 +716,11 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (!filePath || !existsSync(filePath)) { res.status(404).json({ error: "File not found" }); return; }
 
       const content = readFileSync(filePath, "utf-8");
-      const filtered = content.split("\n").filter((l: string) => !l.startsWith(`${key}=`)).join("\n");
+      const filtered = content.split("\n").filter((l: string) => !l.startsWith(`${safeKey}=`)).join("\n");
       writeFileSync(filePath, filtered, "utf-8");
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(400).json({ error: err.message });
     }
   });
 
@@ -704,21 +785,28 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Testing ──────────────────────────────────────────────────
 
   router.post("/actions/test", (req: Request, res: Response) => {
-    const args = ["test"];
-    if (req.body.target) args.push(req.body.target); // backend, frontend
-    if (req.body.coverage) args.push("--coverage");
-    if (req.body.watch) args.push("--watch");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["test"];
+      if (req.body.target) {
+        validateTarget(req.body.target, ["backend", "frontend", "e2e", "all"], "test target");
+        args.push(req.body.target);
+      }
+      if (req.body.coverage) args.push("--coverage");
+      if (req.body.watch) args.push("--watch");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/actions/e2e", (req: Request, res: Response) => {
-    const args = ["e2e"];
-    if (req.body.headed) args.push("--headed");
-    if (req.body.ui) args.push("--ui");
-    if (req.body.file) args.push(req.body.file);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["e2e"];
+      if (req.body.headed) args.push("--headed");
+      if (req.body.ui) args.push("--ui");
+      if (req.body.file) args.push(sanitizeArg(String(req.body.file), "test file"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Localization ─────────────────────────────────────────────
@@ -732,18 +820,22 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.post("/locale/add", (req: Request, res: Response) => {
-    const { lang, docs } = req.body;
-    const args = ["locale", "add", lang];
-    if (docs) args.push("--docs");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const safeLang = sanitizeArg(String(req.body.lang), "language code");
+      const args = ["locale", "add", safeLang];
+      if (req.body.docs) args.push("--docs");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/locale/sync", (req: Request, res: Response) => {
-    const args = ["locale", "sync"];
-    if (req.body.module) args.push("-m", req.body.module);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["locale", "sync"];
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Diagnostics ──────────────────────────────────────────────
@@ -754,11 +846,17 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.get("/diagnostics/list/:type", (req: Request, res: Response) => {
-    const type = String(req.params.type); // modules, features, routes, permissions, endpoints, events, middleware, seeders, bg-jobs
-    const args = ["list", type];
-    if (req.query.module) args.push(String(req.query.module));
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const safeType = validateTarget(
+        String(req.params.type),
+        ["modules", "features", "routes", "permissions", "endpoints", "events", "middleware", "seeders", "bg-jobs"],
+        "list type"
+      );
+      const args = ["list", safeType];
+      if (req.query.module) args.push(validateIdentifier(String(req.query.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/actions/clean", (req: Request, res: Response) => {
@@ -772,13 +870,15 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Release ──────────────────────────────────────────────────
 
   router.post("/actions/release", (req: Request, res: Response) => {
-    const { level, tag, dryRun, changelogOnly } = req.body; // level: "patch"|"minor"|"major"
-    const args = ["release", level ?? "patch"];
-    if (tag) args.push("--tag");
-    if (dryRun) args.push("--dry-run");
-    if (changelogOnly) args.push("--changelog-only");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const safeLevel = validateTarget(String(req.body.level ?? "patch"), ["patch", "minor", "major"], "release level");
+      const args = ["release", safeLevel];
+      if (req.body.tag) args.push("--tag");
+      if (req.body.dryRun) args.push("--dry-run");
+      if (req.body.changelogOnly) args.push("--changelog-only");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Install / Restore / Audit ────────────────────────────────
@@ -796,31 +896,37 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   router.post("/actions/audit", (req: Request, res: Response) => {
-    const args = ["audit"];
-    if (req.body.target) args.push(req.body.target);
-    if (req.body.fix) args.push("--fix");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["audit"];
+      if (req.body.target) args.push(validateTarget(String(req.body.target), ["frontend", "backend"], "audit target"));
+      if (req.body.fix) args.push("--fix");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Health Check Endpoints ───────────────────────────────────
 
   router.post("/actions/health-check", (req: Request, res: Response) => {
-    const args = ["health"];
-    if (req.body.ready) args.push("--ready");
-    if (req.body.watch) args.push("--watch");
-    if (req.body.url) args.push(req.body.url);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["health"];
+      if (req.body.ready) args.push("--ready");
+      if (req.body.watch) args.push("--watch");
+      if (req.body.url) args.push(validateUrl(String(req.body.url)));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Analyze ──────────────────────────────────────────────────
 
   router.post("/actions/analyze", (req: Request, res: Response) => {
-    const args = ["analyze"];
-    if (req.body.target) args.push(req.body.target);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["analyze"];
+      if (req.body.target) args.push(validateTarget(String(req.body.target), ["frontend", "backend"], "analyze target"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Format (with check mode) ─────────────────────────────────
@@ -829,22 +935,29 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({ id });
   });
 
-  // ─── Rebrand ──────────────────────────────────────────────────
+  // ─── Rebrand (N11 — sanitize name) ────────────────────────────
   router.post("/actions/rebrand", (req: Request, res: Response) => {
-    const { name, confirm, dryRun } = req.body;
-    const args = ["rebrand", "--name", name];
-    if (confirm) args.push("--confirm");
-    if (dryRun) args.push("--dry-run");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const { name, confirm, dryRun } = req.body;
+      const safeName = sanitizeArg(String(name), "brand name");
+      const args = ["rebrand", "--name", safeName];
+      if (confirm) args.push("--confirm");
+      if (dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
-  // ─── Sync API (Swagger → TypeScript) ──────────────────────────
+  // ─── Sync API (N12 — validate URL, sanitize module) ───────────
   router.post("/actions/sync-api", (req: Request, res: Response) => {
-    const { swaggerUrl, module } = req.body;
-    const args = ["sync-api", swaggerUrl, "-m", module];
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module });
-    res.json({ id });
+    try {
+      const { swaggerUrl, module } = req.body;
+      const safeUrl = validateUrl(String(swaggerUrl));
+      const safeModule = validateIdentifier(String(module), "module");
+      const args = ["sync-api", safeUrl, "-m", safeModule];
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: safeModule });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   // ─── Storybook ────────────────────────────────────────────────
@@ -855,15 +968,17 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({ id });
   });
 
-  // ─── Logs ─────────────────────────────────────────────────────
+  // ─── Logs (sanitize service name) ─────────────────────────────
   router.post("/actions/logs", (req: Request, res: Response) => {
-    const args = ["logs"];
-    if (req.body.target) args.push(req.body.target); // backend, docker
-    if (req.body.level) args.push("--level", req.body.level);
-    if (req.body.service) args.push(req.body.service);
-    if (req.body.since) args.push("--since", req.body.since);
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["logs"];
+      if (req.body.target) args.push(validateTarget(req.body.target, ["backend", "docker"], "log source"));
+      if (req.body.level) args.push("--level", sanitizeArg(String(req.body.level), "log level"));
+      if (req.body.service) args.push(sanitizeArg(String(req.body.service), "service name"));
+      if (req.body.since) args.push("--since", sanitizeArg(String(req.body.since), "since duration"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   return router;

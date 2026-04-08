@@ -2,7 +2,7 @@
 
 // ─── useEngine Hook ───────────────────────────────────────────────
 // Shared hook for engine connection state + WebSocket integration
-// Fixes: H1 (WebSocket for terminal), H6 (live activity), L6 (AbortController cleanup)
+// FIX: Uses useState for socket so consumers re-render when socket connects
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { io as socketIO, type Socket } from "socket.io-client";
@@ -39,7 +39,9 @@ interface UseEngineResult {
 export function useEngine(options: UseEngineOptions = {}): UseEngineResult {
   const { enableSocket = false, pollInterval = 0 } = options;
   const [connected, setConnected] = useState(false);
-  const socketRef = useRef<Socket | null>(null);
+  // FIX(BUG-5): Use useState instead of useRef so socket changes trigger re-renders
+  const [socket, setSocket] = useState<Socket | null>(null);
+  const socketInstanceRef = useRef<Socket | null>(null);
   const mountedRef = useRef(true);
 
   const checkConnection = useCallback(async () => {
@@ -51,7 +53,7 @@ export function useEngine(options: UseEngineOptions = {}): UseEngineResult {
     }
   }, []);
 
-  // Connection check + polling (L6 — mounted guard)
+  // Connection check + polling
   useEffect(() => {
     mountedRef.current = true;
     checkConnection();
@@ -66,63 +68,73 @@ export function useEngine(options: UseEngineOptions = {}): UseEngineResult {
     };
   }, [checkConnection, pollInterval]);
 
-  // WebSocket connection (H1, H6)
+  // WebSocket connection
   useEffect(() => {
     if (!enableSocket || !connected) return;
 
     const fetchTokenAndConnect = async () => {
       let token = "";
       try {
-        const res = await fetch(`${ENGINE_URL}/api/token`);
+        // Read token from local Next.js API route (same as engine-client.ts)
+        const res = await fetch(`/api/token`);
         if (res.ok) {
           const data = await res.json();
           token = data.token;
         }
       } catch {}
 
-      const socket = socketIO(ENGINE_URL, {
+      const sock = socketIO(ENGINE_URL, {
         auth: { token },
         transports: ["websocket", "polling"],
       });
 
-      socket.on("connect", () => {
-        if (mountedRef.current) socketRef.current = socket;
+      sock.on("connect", () => {
+        if (mountedRef.current) {
+          socketInstanceRef.current = sock;
+          setSocket(sock); // triggers re-render in consumers
+        }
       });
 
-      socket.on("disconnect", () => {
-        if (mountedRef.current) socketRef.current = null;
+      sock.on("disconnect", () => {
+        if (mountedRef.current) {
+          socketInstanceRef.current = null;
+          setSocket(null);
+        }
       });
 
-      socketRef.current = socket;
+      // Set immediately so it's available even before "connect" event
+      socketInstanceRef.current = sock;
+      setSocket(sock);
     };
 
     fetchTokenAndConnect();
 
     return () => {
-      socketRef.current?.disconnect();
-      socketRef.current = null;
+      socketInstanceRef.current?.disconnect();
+      socketInstanceRef.current = null;
+      setSocket(null);
     };
   }, [enableSocket, connected]);
 
   const onCommandOutput = useCallback((handler: (data: CommandOutput) => void) => {
-    const socket = socketRef.current;
-    if (!socket) return () => {};
+    const sock = socketInstanceRef.current;
+    if (!sock) return () => {};
 
-    socket.on("command:output", handler);
-    return () => { socket.off("command:output", handler); };
+    sock.on("command:output", handler);
+    return () => { sock.off("command:output", handler); };
   }, []);
 
   const onActivity = useCallback((handler: (activity: ActivityItem) => void) => {
-    const socket = socketRef.current;
-    if (!socket) return () => {};
+    const sock = socketInstanceRef.current;
+    if (!sock) return () => {};
 
-    socket.on("activity:new" as any, handler);
-    return () => { socket.off("activity:new" as any, handler); };
+    sock.on("activity:new" as any, handler);
+    return () => { sock.off("activity:new" as any, handler); };
   }, []);
 
   return {
     connected,
-    socket: socketRef.current,
+    socket,
     enginePort: getEnginePort(),
     retry: checkConnection,
     onCommandOutput,

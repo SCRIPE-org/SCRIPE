@@ -2,9 +2,12 @@
 
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 // ─── Global Keyboard Shortcuts ────────────────────────────────────
 // Provides studio-wide keyboard shortcuts for navigation, actions, etc.
+// FIX(BUG-4): All action shortcuts now show toasts and navigate to terminal
+// EXPANDED: Full coverage of all 15 sidebar pages + additional action shortcuts
 
 interface ShortcutConfig {
   /** Called to toggle sidebar */
@@ -13,20 +16,29 @@ interface ShortcutConfig {
   onOpenSearch?: () => void;
 }
 
-// Page index mapping for Ctrl+1-9
+// All sidebar pages in order (matches sidebar navigation)
 const PAGE_ROUTES = [
-  "/",
-  "/modules",
-  "/database",
-  "/devserver",
-  "/quality",
-  "/docker",
-  "/environment",
-  "/monitoring",
-  "/packages",
-  "/explorer",
-  "/terminal",
+  "/",              // 1: Dashboard
+  "/modules",       // 2: Modules
+  "/explorer",      // 3: Explorer
+  "/devserver",     // 4: Dev Server
+  "/generators",    // 5: Generators
+  "/terminal",      // 6: Terminal
+  "/database",      // 7: Database
+  "/docker",        // 8: Docker
+  "/environment",   // 9: Environment
+  // Ctrl+0 and beyond use Alt+key instead
 ];
+
+// Extended pages beyond 1-9 (use Alt+key)
+const ALT_PAGE_ROUTES: Record<string, string> = {
+  "p": "/packages",       // Alt+P: Packages
+  "q": "/quality",        // Alt+Q: Quality
+  "t": "/testing",        // Alt+T: Testing
+  "l": "/localization",   // Alt+L: Localization
+  "m": "/monitoring",     // Alt+M: Monitoring
+  "s": "/settings",       // Alt+S: Settings
+};
 
 export function useShortcuts(config: ShortcutConfig = {}) {
   const router = useRouter();
@@ -37,7 +49,7 @@ export function useShortcuts(config: ShortcutConfig = {}) {
     const ctrl = e.ctrlKey || e.metaKey;
 
     // ─── Navigation shortcuts (Ctrl+1-9) ────────────────────
-    if (ctrl && !e.shiftKey && e.key >= "1" && e.key <= "9") {
+    if (ctrl && !e.shiftKey && !e.altKey && e.key >= "1" && e.key <= "9") {
       const idx = parseInt(e.key) - 1;
       if (idx < PAGE_ROUTES.length) {
         e.preventDefault();
@@ -46,13 +58,20 @@ export function useShortcuts(config: ShortcutConfig = {}) {
       return;
     }
 
+    // ─── Extended navigation (Alt+key) ──────────────────────
+    if (e.altKey && !ctrl && !e.shiftKey) {
+      const route = ALT_PAGE_ROUTES[e.key.toLowerCase()];
+      if (route) {
+        e.preventDefault();
+        router.push(route);
+        return;
+      }
+    }
+
     // ─── Ctrl+K — Open search / command palette ──────────────
     if (ctrl && e.key === "k") {
       e.preventDefault();
       config.onOpenSearch?.();
-      // Focus the search input in the header
-      const searchInput = document.querySelector("[data-search-input]") as HTMLInputElement;
-      searchInput?.focus();
       return;
     }
 
@@ -60,7 +79,6 @@ export function useShortcuts(config: ShortcutConfig = {}) {
     if (ctrl && !e.shiftKey && e.key === "b") {
       e.preventDefault();
       config.onToggleSidebar?.();
-      // Click the sidebar toggle button
       const toggleBtn = document.querySelector("[data-sidebar-toggle]") as HTMLButtonElement;
       toggleBtn?.click();
       return;
@@ -68,7 +86,6 @@ export function useShortcuts(config: ShortcutConfig = {}) {
 
     // ─── Ctrl+T — New terminal tab (when on terminal page) ───
     if (ctrl && !e.shiftKey && e.key === "t") {
-      // Only prevent default if we're on terminal page
       if (window.location.pathname === "/terminal") {
         e.preventDefault();
         const addBtn = document.querySelector("[data-add-tab]") as HTMLButtonElement;
@@ -94,48 +111,131 @@ export function useShortcuts(config: ShortcutConfig = {}) {
       return;
     }
 
-    // ─── Ctrl+Shift+B — Build all ────────────────────────────
-    if (ctrl && e.shiftKey && e.key === "B") {
-      e.preventDefault();
-      import("@/lib/engine-client").then(({ engineApi }) => {
-        engineApi.buildAll().catch(() => {});
-      });
-      return;
-    }
-
-    // ─── Ctrl+Shift+D — Start dev servers ────────────────────
-    if (ctrl && e.shiftKey && e.key === "D") {
-      e.preventDefault();
-      import("@/lib/engine-client").then(({ engineApi }) => {
-        engineApi.executeCommand("nexora", ["dev", "all"]).catch(() => {});
-      });
-      return;
-    }
-
-    // ─── Ctrl+Shift+R — Run migrations ───────────────────────
-    if (ctrl && e.shiftKey && e.key === "R") {
-      e.preventDefault();
-      import("@/lib/engine-client").then(({ engineApi }) => {
-        engineApi.updateDatabase(undefined, true).catch(() => {});
-      });
-      return;
-    }
-
-    // ─── Ctrl+` — Jump to terminal ───────────────────────────
+    // ─── Ctrl+\` — Jump to terminal ───────────────────────────
     if (ctrl && e.key === "`") {
       e.preventDefault();
       router.push("/terminal");
       return;
     }
 
-    // ─── Ctrl+Shift+P — Quick command (focus terminal input) ─
+    // ─── Ctrl+Shift+B — Build all → navigate to terminal ─────
+    if (ctrl && e.shiftKey && e.key === "B") {
+      e.preventDefault();
+      toast.success("Build All started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.buildAll().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+D — Start dev servers → navigate to terminal
+    if (ctrl && e.shiftKey && e.key === "D") {
+      e.preventDefault();
+      toast.success("Dev Servers starting", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.executeCommand("nexora", ["dev", "all"]).catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+R — Run migrations → navigate to terminal ─
+    if (ctrl && e.shiftKey && e.key === "R") {
+      e.preventDefault();
+      toast.success("Migrations started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.updateDatabase(undefined, true).catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+P — Run Doctor → navigate to terminal ────
     if (ctrl && e.shiftKey && e.key === "P") {
       e.preventDefault();
+      toast.success("Doctor started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.doctor().catch(() => {});
+      });
       router.push("/terminal");
-      setTimeout(() => {
-        const termInput = document.querySelector("[data-terminal-input]") as HTMLInputElement;
-        termInput?.focus();
-      }, 300);
+      return;
+    }
+
+    // ─── Ctrl+Shift+L — Lint → navigate to terminal ──────────
+    if (ctrl && e.shiftKey && e.key === "L") {
+      e.preventDefault();
+      toast.success("Lint started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.lint({ fix: true }).catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+F — Format → navigate to terminal ────────
+    if (ctrl && e.shiftKey && e.key === "F") {
+      e.preventDefault();
+      toast.success("Format started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.format().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+I — Install deps → navigate to terminal ──
+    if (ctrl && e.shiftKey && e.key === "I") {
+      e.preventDefault();
+      toast.success("Installing dependencies", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.install().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+C — Full check → navigate to terminal ────
+    if (ctrl && e.shiftKey && e.key === "C") {
+      e.preventDefault();
+      toast.success("Full check started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.check().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+T — Run tests → navigate to terminal ─────
+    if (ctrl && e.shiftKey && e.key === "T") {
+      e.preventDefault();
+      toast.success("Tests started", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.runTests().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+S — Seed database → navigate to terminal ─
+    if (ctrl && e.shiftKey && e.key === "S") {
+      e.preventDefault();
+      toast.success("Database seeding", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.seed().catch(() => {});
+      });
+      router.push("/terminal");
+      return;
+    }
+
+    // ─── Ctrl+Shift+K — Clean project → navigate to terminal ─
+    if (ctrl && e.shiftKey && e.key === "K") {
+      e.preventDefault();
+      toast.success("Cleaning project", { description: "Opening terminal..." });
+      import("@/lib/engine-client").then(({ engineApi }) => {
+        engineApi.clean().catch(() => {});
+      });
+      router.push("/terminal");
       return;
     }
   }, [router, config]);
@@ -147,16 +247,45 @@ export function useShortcuts(config: ShortcutConfig = {}) {
 }
 
 // ─── Shortcut Display Helper ────────────────────────────────────
-export const SHORTCUTS = [
-  { keys: "Ctrl+1-9", description: "Navigate to page" },
-  { keys: "Ctrl+K", description: "Open search" },
-  { keys: "Ctrl+B", description: "Toggle sidebar" },
-  { keys: "Ctrl+`", description: "Jump to terminal" },
-  { keys: "Ctrl+T", description: "New terminal tab" },
-  { keys: "Ctrl+W", description: "Close terminal tab" },
-  { keys: "Ctrl+Shift+B", description: "Build all" },
-  { keys: "Ctrl+Shift+D", description: "Start dev servers" },
-  { keys: "Ctrl+Shift+R", description: "Run migrations" },
-  { keys: "Ctrl+Shift+P", description: "Quick command" },
-  { keys: "Escape", description: "Close modal" },
-] as const;
+export const SHORTCUTS = {
+  navigation: [
+    { keys: "Ctrl+1-9", description: "Navigate to page by index" },
+    { keys: "Alt+P", description: "Packages" },
+    { keys: "Alt+Q", description: "Quality" },
+    { keys: "Alt+T", description: "Testing" },
+    { keys: "Alt+L", description: "Localization" },
+    { keys: "Alt+M", description: "Monitoring" },
+    { keys: "Alt+S", description: "Settings" },
+    { keys: "Ctrl+K", description: "Focus command palette / search" },
+    { keys: "Ctrl+\`", description: "Open Terminal" },
+    { keys: "Ctrl+B", description: "Toggle Sidebar" },
+  ],
+  actions: [
+    { keys: "Ctrl+Shift+B", description: "Build All → Terminal" },
+    { keys: "Ctrl+Shift+D", description: "Start Dev Servers → Terminal" },
+    { keys: "Ctrl+Shift+R", description: "Run Migrations → Terminal" },
+    { keys: "Ctrl+Shift+P", description: "Run Doctor → Terminal" },
+    { keys: "Ctrl+Shift+L", description: "Lint + Fix → Terminal" },
+    { keys: "Ctrl+Shift+F", description: "Format → Terminal" },
+    { keys: "Ctrl+Shift+I", description: "Install Dependencies → Terminal" },
+    { keys: "Ctrl+Shift+C", description: "Full Check → Terminal" },
+    { keys: "Ctrl+Shift+T", description: "Run Tests → Terminal" },
+    { keys: "Ctrl+Shift+S", description: "Seed Database → Terminal" },
+    { keys: "Ctrl+Shift+K", description: "Clean Project → Terminal" },
+  ],
+  terminal: [
+    { keys: "Ctrl+T", description: "New terminal tab" },
+    { keys: "Ctrl+W", description: "Close terminal tab" },
+  ],
+  system: [
+    { keys: "Escape", description: "Close modals / dialogs" },
+  ],
+};
+
+// Flat list for backward compatibility
+export const SHORTCUTS_FLAT = [
+  ...SHORTCUTS.navigation,
+  ...SHORTCUTS.actions,
+  ...SHORTCUTS.terminal,
+  ...SHORTCUTS.system,
+];

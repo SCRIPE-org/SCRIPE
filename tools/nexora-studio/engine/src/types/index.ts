@@ -91,7 +91,7 @@ export interface ServerToClientEvents {
 }
 
 export interface ClientToServerEvents {
-  "command:execute": (data: { command: string; args?: string[] }, callback: (id: string) => void) => void;
+  "command:execute": (data: { command: string; args?: string[] }, callback: (result: { id?: string; error?: string }) => void) => void;
   "terminal:input": (data: { id: string; data: string }) => void;
   "terminal:create": (callback: (id: string) => void) => void;
   "terminal:destroy": (data: { id: string }) => void;

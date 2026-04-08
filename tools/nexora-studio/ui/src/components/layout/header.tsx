@@ -42,6 +42,10 @@ export function Header() {
     >
       {/* Search / Command Palette Trigger */}
       <button
+        onClick={() => {
+          const open = (window as any).__openCommandPalette;
+          if (typeof open === "function") open();
+        }}
         className={cn(
           "flex items-center gap-2 px-3 py-1.5 rounded-lg",
           "bg-[rgb(var(--bg-primary))] border border-[rgb(var(--border-subtle))]",

@@ -1,0 +1,85 @@
+# ═══════════════════════════════════════════════════
+# NEXORA Multi-Region Values Override
+# ═══════════════════════════════════════════════════
+# Use: helm install nexora ./helm/nexora -f helm/nexora/values.yaml -f helm/nexora/values-multiregion.yaml
+
+global:
+  environment: production
+  region: us-east-1  # Override per cluster
+
+# ── Backend — multi-region tuning ──
+backend:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    MultiRegion__Enabled: "true"
+    MultiRegion__PrimaryRegion: us-east-1
+    MultiRegion__CurrentRegion: us-east-1
+    MultiRegion__ReadReplicaMode: "true"
+    EventBus__Provider: RabbitMQ
+    DistributedLock__Provider: Redis
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  # Topology spread — distribute pods across availability zones
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/component: backend
+
+# ── Frontend — CDN edge nodes handle most traffic ──
+frontend:
+  replicaCount: 2
+  autoscaling:
+    minReplicas: 2
+    maxReplicas: 8
+
+# ── Redis — sentinel mode for HA ──
+redis:
+  enabled: true
+  architecture: replication
+  replica:
+    replicaCount: 3
+  sentinel:
+    enabled: true
+    masterSet: nexora-master
+  auth:
+    enabled: true
+
+# ── RabbitMQ — clustered for cross-region events ──
+rabbitmq:
+  enabled: true
+  clustering:
+    enabled: true
+  replicaCount: 3
+  auth:
+    username: nexora
+
+# ── PostgreSQL — primary-replica with read replicas ──
+postgresql:
+  enabled: true
+  architecture: replication
+  readReplicas:
+    replicaCount: 2
+
+# ── Network Policy — restrict cross-namespace traffic ──
+networkPolicy:
+  enabled: true
+  allowExternalTraffic: false
+
+# ── PDB — stricter for multi-region ──
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2

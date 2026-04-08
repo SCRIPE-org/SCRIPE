@@ -1,31 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { engineApi } from "@/lib/engine-client";
-import { useMutation } from "@tanstack/react-query";
+import { useRunCommand } from "@/hooks/use-run-command";
 import {
-  FlaskConical, Play, Eye, Loader2, CheckCircle2,
-  AlertCircle, FileCode, MonitorPlay, BarChart3
+  FlaskConical, Play, Eye,
+  FileCode, MonitorPlay, BarChart3
 } from "lucide-react";
 
-type TestTarget = "all" | "backend" | "frontend";
-
 export default function TestingPage() {
-  const router = useRouter();
-  const [lastResult, setLastResult] = useState<{ id: string } | null>(null);
-
-  const runTest = useMutation({
-    mutationFn: (opts: { target?: string; coverage?: boolean; watch?: boolean }) =>
-      engineApi.runTests(opts),
-    onSuccess: (data) => setLastResult(data),
-  });
-
-  const runE2e = useMutation({
-    mutationFn: (opts: { headed?: boolean; ui?: boolean; file?: string }) =>
-      engineApi.runE2e(opts),
-    onSuccess: (data) => setLastResult(data),
-  });
+  const { run } = useRunCommand();
 
   const testActions: Array<{
     id: string;
@@ -34,7 +17,6 @@ export default function TestingPage() {
     icon: React.ElementType;
     color: string;
     action: () => void;
-    isPending: boolean;
   }> = [
     {
       id: "all",
@@ -42,8 +24,7 @@ export default function TestingPage() {
       description: "Backend (.NET) + Frontend (Jest/Vitest) test suites",
       icon: Play,
       color: "from-blue-500 to-cyan-500",
-      action: () => runTest.mutate({}),
-      isPending: runTest.isPending,
+      action: () => run(() => engineApi.runTests({}), "All Tests"),
     },
     {
       id: "backend",
@@ -51,8 +32,7 @@ export default function TestingPage() {
       description: ".NET test projects with xUnit/NUnit",
       icon: FileCode,
       color: "from-violet-500 to-purple-500",
-      action: () => runTest.mutate({ target: "backend" }),
-      isPending: runTest.isPending,
+      action: () => run(() => engineApi.runTests({ target: "backend" }), "Backend Tests"),
     },
     {
       id: "frontend",
@@ -60,8 +40,7 @@ export default function TestingPage() {
       description: "React component tests with Jest or Vitest",
       icon: MonitorPlay,
       color: "from-emerald-500 to-teal-500",
-      action: () => runTest.mutate({ target: "frontend" }),
-      isPending: runTest.isPending,
+      action: () => run(() => engineApi.runTests({ target: "frontend" }), "Frontend Tests"),
     },
     {
       id: "frontend-coverage",
@@ -69,8 +48,7 @@ export default function TestingPage() {
       description: "Run frontend tests with code coverage report",
       icon: BarChart3,
       color: "from-amber-500 to-orange-500",
-      action: () => runTest.mutate({ target: "frontend", coverage: true }),
-      isPending: runTest.isPending,
+      action: () => run(() => engineApi.runTests({ target: "frontend", coverage: true }), "Frontend Tests + Coverage"),
     },
     {
       id: "frontend-watch",
@@ -78,8 +56,7 @@ export default function TestingPage() {
       description: "Re-run tests on file changes (interactive)",
       icon: Eye,
       color: "from-sky-500 to-blue-500",
-      action: () => runTest.mutate({ target: "frontend", watch: true }),
-      isPending: runTest.isPending,
+      action: () => run(() => engineApi.runTests({ target: "frontend", watch: true }), "Frontend Watch"),
     },
   ];
 
@@ -89,31 +66,27 @@ export default function TestingPage() {
     description: string;
     color: string;
     action: () => void;
-    isPending: boolean;
   }> = [
     {
       id: "e2e",
       title: "Run E2E Tests",
       description: "Playwright end-to-end test suite (headless)",
       color: "from-pink-500 to-rose-500",
-      action: () => runE2e.mutate({}),
-      isPending: runE2e.isPending,
+      action: () => run(() => engineApi.runE2e({}), "E2E Tests"),
     },
     {
       id: "e2e-headed",
       title: "E2E (Headed)",
       description: "Run E2E tests with visible browser",
       color: "from-fuchsia-500 to-pink-500",
-      action: () => runE2e.mutate({ headed: true }),
-      isPending: runE2e.isPending,
+      action: () => run(() => engineApi.runE2e({ headed: true }), "E2E (Headed)"),
     },
     {
       id: "e2e-ui",
       title: "Playwright UI",
       description: "Open Playwright interactive UI mode",
       color: "from-indigo-500 to-violet-500",
-      action: () => runE2e.mutate({ ui: true }),
-      isPending: runE2e.isPending,
+      action: () => run(() => engineApi.runE2e({ ui: true }), "Playwright UI"),
     },
   ];
 
@@ -144,15 +117,10 @@ export default function TestingPage() {
               <button
                 key={action.id}
                 onClick={action.action}
-                disabled={action.isPending}
                 className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
               >
                 <div className={`p-2.5 rounded-xl bg-gradient-to-br ${action.color} w-fit mb-3`}>
-                  {action.isPending ? (
-                    <Loader2 className="w-5 h-5 text-white animate-spin" />
-                  ) : (
-                    <Icon className="w-5 h-5 text-white" />
-                  )}
+                  <Icon className="w-5 h-5 text-white" />
                 </div>
                 <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">{action.title}</div>
                 <div className="text-xs text-[rgb(var(--text-muted))] mt-1">{action.description}</div>
@@ -172,15 +140,10 @@ export default function TestingPage() {
             <button
               key={action.id}
               onClick={action.action}
-              disabled={action.isPending}
               className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
             >
               <div className={`p-2.5 rounded-xl bg-gradient-to-br ${action.color} w-fit mb-3`}>
-                {action.isPending ? (
-                  <Loader2 className="w-5 h-5 text-white animate-spin" />
-                ) : (
-                  <FlaskConical className="w-5 h-5 text-white" />
-                )}
+                <FlaskConical className="w-5 h-5 text-white" />
               </div>
               <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">{action.title}</div>
               <div className="text-xs text-[rgb(var(--text-muted))] mt-1">{action.description}</div>
@@ -188,23 +151,6 @@ export default function TestingPage() {
           ))}
         </div>
       </section>
-
-      {/* Result */}
-      {lastResult && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="text-sm text-emerald-300">
-            Test started! Track output in{" "}
-            <button onClick={() => router.push("/terminal")} className="underline font-medium">Terminal</button>
-          </span>
-        </div>
-      )}
-      {(runTest.isError || runE2e.isError) && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
-          <span className="text-sm text-red-300">{runTest.error?.message || runE2e.error?.message}</span>
-        </div>
-      )}
     </div>
   );
 }

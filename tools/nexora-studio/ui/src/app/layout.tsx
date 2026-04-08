@@ -6,6 +6,7 @@ import { QueryProvider } from "@/providers/query-provider";
 import { ShortcutsProvider } from "@/providers/shortcuts-provider";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
+import { CommandPalette } from "@/components/command-palette";
 import { Toaster } from "sonner";
 
 const inter = Inter({
@@ -45,6 +46,9 @@ export default function RootLayout({
             <div className="flex min-h-screen bg-[rgb(var(--bg-primary))]">
               {/* Sidebar */}
               <Sidebar />
+
+              {/* Command Palette (Ctrl+K) */}
+              <CommandPalette />
 
               {/* Main Content Area */}
               <div className="flex-1 transition-all duration-300" style={{ marginLeft: "var(--sidebar-current-width, 260px)" }}>

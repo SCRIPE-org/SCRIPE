@@ -5,7 +5,7 @@ import { ShieldCheck, Wand2, FileCode, Stethoscope, CheckSquare, WifiOff } from 
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
-import { toast } from "sonner";
+import { useRunCommand } from "@/hooks/use-run-command";
 
 function QualityAction({ icon: Icon, title, description, accent, delay = 0, onClick, disabled = false }: {
   icon: any; title: string; description: string; accent: string; delay?: number; onClick: () => void; disabled?: boolean;
@@ -31,16 +31,7 @@ function QualityAction({ icon: Icon, title, description, accent, delay = 0, onCl
 
 export default function QualityPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
-
-  const run = async (fn: () => Promise<unknown>, name: string) => {
-    if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      await fn();
-      toast.success(`${name} started — check Terminal or Monitoring for output`);
-    } catch (err: any) {
-      toast.error(`Failed: ${err.message}`);
-    }
-  };
+  const { run } = useRunCommand();
 
   return (
     <div className="p-6 space-y-4 animate-fade-in">
@@ -55,7 +46,6 @@ export default function QualityPage() {
         </div>
       </motion.div>
 
-      {/* H9 — Connection banner */}
       {!connected && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">

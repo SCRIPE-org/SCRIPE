@@ -40,6 +40,8 @@
 - [ID Encryption](04-security/06-id-encryption.md)
 - [Security Headers](04-security/07-security-headers.md)
 - [Rate Limiting](04-security/08-rate-limiting.md)
+- [Compliance Guide](04-security/compliance-guide.md)
+- [Security Configuration Guide](04-security/security-config-guide.md)
 
 ## Features
 - [Multi-Tenancy](05-features/01-multi-tenancy.md)
@@ -62,6 +64,10 @@
 - [Multi-Page Authentication Branding](05-features/18-multi-page-branding.md)
 - [Login Page Builder](05-features/19-login-page-builder.md)
 - [Dashboard Builder](05-features/20-dashboard-builder.md)
+- [API Reference](05-features/api-reference.md)
+- [Module Builder Guide](05-features/module-builder-guide.md)
+- [Entitlements Module](05-features/21-entitlements-module.md)
+- [Dashboard Builder M11](M11-dashboard-builder.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)
@@ -74,6 +80,7 @@
 - [Background Jobs](06-infrastructure/08-background-jobs.md)
 - [Observability](06-infrastructure/09-observability.md)
 - [Localization](06-infrastructure/10-localization.md)
+- [Payment Gateway](06-infrastructure/11-payment-gateway.md)
 
 ## Mediator (NEXORA)
 - [Pipeline Behaviors](07-mediator/01-pipeline-behaviors.md)
@@ -85,6 +92,8 @@
 - [API Versioning](08-api/02-api-versioning.md)
 - [Health Checks](08-api/03-health-checks.md)
 - [CORS Configuration](08-api/04-cors-configuration.md)
+- [Deployment & Operations Guide](09-deployment/deployment-ops-guide.md)
+- [Multi-Region Blueprint](multi-region-blueprint.md)
 - [Serialization](08-api/05-serialization.md)
 - [ETag Caching](08-api/06-etag-caching.md)
 
@@ -101,12 +110,20 @@
 - [System Modules](09-frontend/10-system-modules.md)
 
 ## CLI Tools
-- [CLI Overview](10-cli/01-cli-overview.md)
-- [Commands Reference](10-cli/02-commands.md)
-- [Parsers](10-cli/03-parsers.md)
-- [Generators](10-cli/04-generators.md)
+- [NEXORA CLI Tooling](06-infrastructure/nexora-cli.md)
+
+## Developer Tools
+- [NEXORA Studio](12-studio/01-studio-overview.md)
+- [Studio Security Model](12-studio/02-studio-security.md)
+- [Studio CLI Commands](12-studio/03-studio-commands.md)
+
+## Production Servers
+- [nexora start](13-production/01-start-command.md)
+- [nexora build](13-production/02-build-command.md)
+- [nexora dev](13-production/03-dev-command.md)
 
 ## Performance
 - [Zero-Allocation Patterns](11-performance/01-zero-allocation.md)
 - [Managed Code Guarantee](11-performance/02-managed-code-guarantee.md)
 - [DateTime Discipline](11-performance/03-datetime-discipline.md)
+

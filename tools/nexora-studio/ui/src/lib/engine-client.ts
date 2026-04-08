@@ -134,7 +134,8 @@ let cachedToken: string | null = null;
 async function fetchToken(): Promise<string> {
   if (cachedToken) return cachedToken;
   try {
-    const res = await fetch(`${ENGINE_URL}/api/token`);
+    // Read token from local Next.js API route (reads .studio/token from filesystem)
+    const res = await fetch(`/api/token`);
     if (res.ok) {
       const data = await res.json();
       cachedToken = data.token;

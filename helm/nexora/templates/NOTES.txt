@@ -1,0 +1,36 @@
+===============================================================================
+  NEXORA Platform — Successfully Deployed!
+===============================================================================
+
+1. Get the application URL:
+{{- if .Values.ingress.enabled }}
+  https://{{ .Values.ingress.host }}
+{{- else }}
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "nexora.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:8080
+  echo "Visit http://127.0.0.1:8080"
+{{- end }}
+
+2. Check health:
+  curl https://{{ .Values.ingress.host | default "localhost:8080" }}/health
+
+3. Verify readiness (DB + Redis + dependencies):
+  curl https://{{ .Values.ingress.host | default "localhost:8080" }}/health/ready
+
+4. Access Swagger (dev only):
+  https://{{ .Values.ingress.host | default "localhost:8080" }}/swagger
+
+5. Access GraphQL Explorer:
+  https://{{ .Values.ingress.host | default "localhost:8080" }}/graphql
+
+6. Run database migrations:
+  nexora db update --all
+
+⚠️  IMPORTANT: Change these secrets for production:
+  - Jwt.Secret
+  - IdEncryption.Key
+  - FieldEncryption.Key
+  - Payment.Stripe.SecretKey / WebhookSecret
+  - Database connection strings
+
+===============================================================================

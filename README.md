@@ -6,49 +6,87 @@
 
 ```
 NEXORA/
-├── NEXORA-Backend/     ← ASP.NET Core 10 · NEXORA · DDD · MediatR
-├── NEXORA-Frontend/    ← Next.js 15 · TypeScript · Modular Clean Architecture
-└── README.md
+├── NEXORA-Backend/        ← ASP.NET Core 10 · DDD · MediatR · CQRS
+├── NEXORA-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
+├── tools/
+│   ├── nexora-cli/        ← CLI v3.0 — 62 commands across 14 categories
+│   └── nexora-studio/     ← Visual Developer Dashboard (Engine + UI)
+├── docs/                  ← Technical documentation (60+ pages)
+├── docs-commercial/       ← Enterprise commercial documentation
+├── helm/                  ← Kubernetes Helm charts
+└── nexora.config.json     ← Monorepo configuration
 ```
 
-## Getting Started
+## Quick Start
 
 ### Clone with Submodules
 
 ```bash
 git clone --recurse-submodules https://github.com/seifmoustafa/NEXORA.git
+cd NEXORA
 ```
 
-If already cloned without submodules:
+### Using the CLI (Recommended)
 
 ```bash
-git submodule update --init --recursive
+# Start everything (backend + frontend) in dev mode
+nexora dev all
+
+# Or start individually
+nexora dev frontend
+nexora dev backend
 ```
 
-### Backend
+### Using NEXORA Studio
 
 ```bash
+# Launch the visual developer dashboard
+nexora studio --dev
+
+# Or production mode
+nexora studio
+```
+
+### Manual Setup
+
+```bash
+# Backend
 cd NEXORA-Backend
 dotnet restore
 dotnet run --project src/Host/API
-```
 
-### Frontend
-
-```bash
+# Frontend
 cd NEXORA-Frontend
 pnpm install
 pnpm dev
+```
+
+## Production
+
+```bash
+# Build everything
+nexora build all
+
+# Start production servers (auto-opens browser)
+nexora start all
+
+# With pre-compiled backend DLL (faster startup)
+nexora start all --published
+
+# Without auto-browser (CI/headless)
+nexora start all --no-browser
 ```
 
 ## Architecture
 
 | Layer | Technology | Description |
 |---|---|---|
-| **Backend** | ASP.NET Core 10, EF Core, MediatR | NEXORA + DDD, Dynamic RBAC, Versioned API (v1) |
+| **Backend** | ASP.NET Core 10, EF Core, MediatR | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
 | **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
-| **Database** | SQL Server | Multi-tenant with data scoping |
+| **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
+| **CLI** | Node.js, Commander | 62 commands, 66 Handlebars templates |
+| **Studio** | Express + Socket.io + Next.js | Visual dashboard, real-time command execution |
 
 ## Key Features
 
@@ -58,6 +96,25 @@ pnpm dev
 - 📊 **Audit System** — Full request/entity/security logging with SignalR
 - 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
 - ♻️ **Recycle Bin** — Soft delete with bulk restore
+- 🛠️ **NEXORA Studio** — Visual developer dashboard with module management
+- ⚡ **CLI v3.0** — 62 commands for scaffolding, builds, migrations, and more
+
+## CLI Quick Reference
+
+| Category | Commands |
+|---|---|
+| **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum` |
+| **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format` |
+| **Database** | `db add-migration`, `db update`, `db seed`, `db reset`, `db status` |
+| **Studio** | `studio`, `studio --dev`, `studio build` |
+| **Docker** | `docker up`, `docker down`, `docker build`, `docker logs` |
+| **Quality** | `test`, `e2e`, `audit`, `analyze`, `validate-locales` |
+
+```bash
+nexora --help           # See all 62 commands
+nexora info             # Platform diagnostics dashboard
+nexora doctor           # Check prerequisites
+```
 
 ## License
 

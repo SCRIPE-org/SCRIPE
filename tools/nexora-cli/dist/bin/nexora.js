@@ -48,6 +48,9 @@ import { dbSeedCommand, dbResetCommand, dbStatusCommand, dbBackupCommand } from 
 import { secretsGenerateCommand, auditCommand } from "../src/commands/security.js";
 import { newEventCommand, newSpecCommand, newValidatorCommand, newEnumCommand, newMiddlewareCommand, newHookCommand, newComponentCommand, newPageCommand } from "../src/commands/codegen.js";
 import { storybookCommand, e2eCommand, restoreCommand, depsCommand, analyzeCommand, releaseCommand, localeAddCommand, localeSyncCommand, healthCommand, logsCommand } from "../src/commands/advanced.js";
+import { registerStudioCommand } from "../src/commands/studio.js";
+import { startCommand } from "../src/commands/start.js";
+import { openBrowser } from "../src/utils/open-browser.js";
 const program = new Command();
 program
     .name("nexora")
@@ -304,17 +307,39 @@ program
 program
     .command("dev")
     .description("Start development server (frontend or backend)")
-    .argument("[target]", "What to start: frontend | backend (default: frontend)", "frontend")
-    .action(async (target) => {
+    .argument("[target]", "What to start: frontend | backend | all (default: frontend)", "frontend")
+    .option("--no-browser", "Don't auto-open browser")
+    .action(async (target, opts) => {
     const { execSync } = await import("child_process");
     const { loadConfig } = await import("../src/config/nexora-config.js");
     const config = loadConfig();
+    const noBrowser = opts.browser === false;
     try {
         if (target === "all") {
-            await devAllCommand({ docker: false, noBrowser: false });
+            await devAllCommand({ docker: false, noBrowser });
         }
         else if (target === "frontend") {
             console.log(`\n🚀 Starting frontend dev server...\n`);
+            // Resolve port: .env.local → .env → env var → 3000
+            let fePort = process.env.PORT ?? "3000";
+            try {
+                const { existsSync, readFileSync } = await import("fs");
+                const { join } = await import("path");
+                for (const envFile of [".env.local", ".env"]) {
+                    const p = join(config.paths.frontend.root, envFile);
+                    if (existsSync(p)) {
+                        const m = readFileSync(p, "utf-8").match(/^PORT=(\d+)/m);
+                        if (m) {
+                            fePort = m[1];
+                            break;
+                        }
+                    }
+                }
+            }
+            catch { /* ignore */ }
+            if (!noBrowser) {
+                setTimeout(() => openBrowser(`http://localhost:${fePort}`), 3000);
+            }
             execSync("pnpm dev", { cwd: config.paths.frontend.root, stdio: "inherit" });
         }
         else if (target === "backend") {
@@ -329,6 +354,23 @@ program
     catch {
         // Dev servers exit with non-zero on Ctrl+C, that's fine
     }
+});
+// ──────────────────────────────────────────────
+// nexora start [target]
+// ──────────────────────────────────────────────
+program
+    .command("start")
+    .description("Start production servers (frontend, backend, or all)")
+    .argument("[target]", "What to start: frontend | backend | all (default: all)", "all")
+    .option("--no-browser", "Don't auto-open the browser")
+    .option("--published", "Use pre-compiled published output (faster startup)")
+    .option("-p, --port <port>", "Frontend port override")
+    .action(async (target, opts) => {
+    await startCommand(target, {
+        browser: opts.browser,
+        published: opts.published,
+        port: opts.port,
+    });
 });
 // ──────────────────────────────────────────────
 // nexora test [target]
@@ -618,5 +660,7 @@ program.command("logs").description("Tail application logs")
     .option("--since <duration>", "Time filter (e.g., 1h, 30m)")
     .option("--json", "Raw structured JSON")
     .action((source, service, opts) => logsCommand(source, service, opts));
+// ── Studio ──
+registerStudioCommand(program);
 program.parse();
 //# sourceMappingURL=nexora.js.map

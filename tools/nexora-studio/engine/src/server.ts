@@ -10,7 +10,7 @@ import { resolve, join } from "path";
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from "fs";
 import { randomBytes } from "crypto";
 import chalk from "chalk";
-import { createRoutes } from "./routes/index.js";
+import { createRoutes, isCommandAllowed } from "./routes/index.js";
 import { getDatabase } from "./services/database.js";
 import { executeCommand, getRunningCommands } from "./services/cli-executor.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "./types/index.js";
@@ -52,6 +52,14 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
 const RATE_LIMIT_MAX = 200; // 200 requests per minute
 
+// Periodic cleanup of stale rate limit entries (every 5 minutes)
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitMap) {
+    if (now > entry.resetAt) rateLimitMap.delete(ip);
+  }
+}, 300_000);
+
 app.use((req, res, next) => {
   const ip = req.ip ?? "unknown";
   const now = Date.now();
@@ -73,8 +81,8 @@ app.use((req, res, next) => {
 // ─── Auth Middleware ───────────────────────────────────────────────
 // Health and token endpoints are public. Everything else requires token.
 app.use("/api", (req, res, next) => {
-  // Allow public endpoints without auth
-  if (req.path === "/health" || req.path === "/token") return next();
+  // Allow health endpoint without auth (liveness probe)
+  if (req.path === "/health") return next();
 
   const authHeader = req.headers.authorization;
   const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
@@ -84,12 +92,6 @@ app.use("/api", (req, res, next) => {
     return;
   }
   next();
-});
-
-// ─── Public Token Endpoint ────────────────────────────────────────
-// UI calls this to get the auth token for subsequent API requests
-app.get("/api/token", (_req, res) => {
-  res.json({ token: ENGINE_TOKEN });
 });
 
 // ─── HTTP Server + Socket.io ──────────────────────────────────────
@@ -122,10 +124,16 @@ app.use("/api", createRoutes(io, NEXORA_ROOT));
 io.on("connection", (socket) => {
   console.log(chalk.cyan(`⚡ Client connected: ${socket.id}`));
 
-  // Handle command execution via WebSocket
+  // Handle command execution via WebSocket (with whitelist validation — N8 fix)
   socket.on("command:execute", (data, callback) => {
-    const id = executeCommand(data.command, data.args ?? [], io, { cwd: NEXORA_ROOT });
-    callback(id);
+    const args = Array.isArray(data.args) ? data.args.map(String) : [];
+    const check = isCommandAllowed(data.command, args);
+    if (!check.allowed) {
+      callback({ error: check.reason ?? "Command not allowed" });
+      return;
+    }
+    const id = executeCommand(data.command, args, io, { cwd: NEXORA_ROOT });
+    callback({ id });
   });
 
   socket.on("disconnect", (reason) => {

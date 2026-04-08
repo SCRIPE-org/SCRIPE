@@ -1,0 +1,27 @@
+apiVersion: v2
+name: nexora
+description: NEXORA Enterprise SaaS Platform Helm Chart
+type: application
+version: 1.0.0
+appVersion: "4.0.0"
+keywords:
+  - nexora
+  - saas
+  - multi-tenant
+  - enterprise
+maintainers:
+  - name: NEXORA Team
+    email: engineering@nexora.dev
+dependencies:
+  - name: redis
+    version: "18.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+  - name: rabbitmq
+    version: "12.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: rabbitmq.enabled
+  - name: postgresql
+    version: "14.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled

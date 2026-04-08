@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { engineApi, type ModuleInfo, type FrontendModuleDetail } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 
 type DetailTab = "entities" | "frontend" | "actions";
@@ -19,6 +20,7 @@ export default function ModuleDetailPage() {
   const { name } = useParams<{ name: string }>();
   const router = useRouter();
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
+  const { run } = useRunCommand();
   const [module, setModule] = useState<ModuleInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<DetailTab>("entities");
@@ -41,9 +43,9 @@ export default function ModuleDetailPage() {
     return () => { mounted = false; };
   }, [connected, name]);
 
-  const act = async (fn: () => Promise<unknown>, label: string) => {
+  const act = (fn: () => Promise<unknown>, label: string) => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    try { await fn(); toast.success(`${label} started`); } catch (e: any) { toast.error(`Failed: ${e.message}`); }
+    run(() => fn() as Promise<{ id: string }>, label);
   };
 
   const handleAddFeature = async () => {
@@ -305,8 +307,8 @@ function FrontendSection({ icon: Icon, label, items, color }: {
         <span className="text-[10px] text-[rgb(var(--text-muted))] ml-auto">{items.length}</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-        {items.map(item => (
-          <div key={item} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] text-xs">
+        {items.map((item, idx) => (
+          <div key={`${idx}-${item}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] text-xs">
             <ChevronRight className="w-3 h-3 text-[rgb(var(--text-muted))]" />
             <span className="text-[rgb(var(--text-secondary))] font-medium truncate">{item}</span>
           </div>
@@ -320,11 +322,22 @@ function ActionButton({ label, icon: Icon, color, disabled, onClick }: {
   label: string; icon: React.ElementType; color: string; disabled: boolean;
   onClick: () => void;
 }) {
+  // Static color map — Tailwind cannot tree-shake dynamic template literals
+  const colorClasses: Record<string, string> = {
+    blue: "hover:bg-blue-500/10 hover:text-blue-400 hover:border-blue-500/30",
+    cyan: "hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/30",
+    green: "hover:bg-green-500/10 hover:text-green-400 hover:border-green-500/30",
+    amber: "hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/30",
+    violet: "hover:bg-violet-500/10 hover:text-violet-400 hover:border-violet-500/30",
+    orange: "hover:bg-orange-500/10 hover:text-orange-400 hover:border-orange-500/30",
+    emerald: "hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30",
+    red: "hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30",
+  };
   return (
     <button onClick={onClick} disabled={disabled}
       className={cn(
         "flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium border border-[rgb(var(--border-subtle))] text-[rgb(var(--text-secondary))]",
-        `hover:bg-${color}-500/10 hover:text-${color}-400 hover:border-${color}-500/30`,
+        colorClasses[color] ?? colorClasses.blue,
         "disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
       )}>
       <Icon className="w-3.5 h-3.5" /> {label}

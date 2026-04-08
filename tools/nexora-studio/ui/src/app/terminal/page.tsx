@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
   Terminal as TerminalIcon, Plus, X, Play, Square, WifiOff, Trash2, Loader2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, stripAnsi } from "@/lib/utils";
 import { engineApi, type RunningCommand } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { toast } from "sonner";
@@ -18,11 +18,6 @@ interface TerminalTab {
   done: boolean;
   exitCode?: number;
   inputValue: string;
-}
-
-const ANSI_REGEX = /\x1B\[[0-9;]*[A-Za-z]/g;
-function stripAnsi(text: string): string {
-  return text.replace(ANSI_REGEX, "");
 }
 
 function classifyLine(line: string): string {

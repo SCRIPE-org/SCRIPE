@@ -14,6 +14,9 @@ Thumbs.db
 *.resolved
 _nexora_tools_temp/
 
+# NEXORA Studio runtime (tokens, SQLite DBs — regenerated on start)
+.studio/
+
 # Environment files  
 .env
 .env.local

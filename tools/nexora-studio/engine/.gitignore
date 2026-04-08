@@ -9,7 +9,7 @@ dist/
 
 # Dependencies (managed at studio root)
 node_modules/
-
+.studio/
 # Environment
 .env
 .env.local

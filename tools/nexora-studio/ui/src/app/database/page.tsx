@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Database, Plus, RefreshCcw, Sprout, Trash2, ArrowUpCircle, WifiOff, HardDrive, RotateCcw } from "lucide-react";
 import { engineApi, type NexoraConfig, type ModuleInfo } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback, useRef } from "react";
 
@@ -16,6 +17,7 @@ const DB_PROVIDERS = [
 
 export default function DatabasePage() {
   const { connected } = useEngine({ pollInterval: 10_000 });
+  const { run } = useRunCommand();
   const [config, setConfig] = useState<NexoraConfig | null>(null);
   const [modules, setModules] = useState<ModuleInfo[]>([]);
 
@@ -46,7 +48,7 @@ export default function DatabasePage() {
 
   const exec = async (fn: () => Promise<unknown>, name: string) => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    try { await fn(); toast.success(`${name} started`); } catch { toast.error(`Failed: ${name}`); }
+    run(() => fn() as Promise<{ id: string }>, name);
   };
 
   const addMigration = () => {

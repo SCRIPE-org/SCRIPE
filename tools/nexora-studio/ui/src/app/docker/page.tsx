@@ -7,6 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type NexoraConfig } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
@@ -31,6 +32,7 @@ function ActionCard({ icon: Icon, title, description, accent, delay = 0, onClick
 
 export default function DockerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
+  const { run: runCmd } = useRunCommand();
   const [config, setConfig] = useState<NexoraConfig | null>(null);
 
   useEffect(() => {
@@ -38,14 +40,9 @@ export default function DockerPage() {
     engineApi.getConfig().then(setConfig).catch(() => {});
   }, [connected]);
 
-  const run = async (action: string, services?: string[], flags?: string[]) => {
+  const run = (action: string, services?: string[], flags?: string[]) => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    try {
-      await engineApi.dockerAction(action, services, flags);
-      toast.success(`Docker ${action} started`);
-    } catch (err: any) {
-      toast.error(`Docker ${action} failed: ${err.message}`);
-    }
+    runCmd(() => engineApi.dockerAction(action, services, flags), `Docker ${action}`);
   };
 
   return (

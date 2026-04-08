@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { engineApi, type ModuleInfo } from "@/lib/engine-client";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useRunCommand } from "@/hooks/use-run-command";
 import {
-  Languages, CheckCircle2, AlertCircle, Loader2,
+  Languages, Loader2,
   FileCheck, FilePlus, RefreshCw, BookOpen
 } from "lucide-react";
 
 export default function LocalizationPage() {
-  const router = useRouter();
-  const [lastResult, setLastResult] = useState<{ id: string; label: string } | null>(null);
+  const { run } = useRunCommand();
   const [newLang, setNewLang] = useState("");
   const [syncModule, setSyncModule] = useState("");
   const [includeDocs, setIncludeDocs] = useState(false);
@@ -23,24 +22,18 @@ export default function LocalizationPage() {
 
   const validateLocales = useMutation({
     mutationFn: (opts: { fix?: boolean; docs?: boolean }) => engineApi.validateLocales(opts),
-    onSuccess: (data: { id: string }) => setLastResult({ id: data.id, label: "Validate Locales" }),
   });
 
   const addLocale = useMutation({
     mutationFn: () => engineApi.addLocale(newLang, includeDocs),
-    onSuccess: (data: { id: string }) => {
-      setLastResult({ id: data.id, label: `Add locale: ${newLang}` });
-      setNewLang("");
-    },
+    onSuccess: () => setNewLang(""),
   });
 
   const syncLocales = useMutation({
     mutationFn: () => engineApi.syncLocales(syncModule || undefined),
-    onSuccess: (data: { id: string }) => setLastResult({ id: data.id, label: "Sync Locales" }),
   });
 
   const anyPending = validateLocales.isPending || addLocale.isPending || syncLocales.isPending;
-  const anyError = validateLocales.error || addLocale.error || syncLocales.error;
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-8">
@@ -60,7 +53,7 @@ export default function LocalizationPage() {
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
-          onClick={() => validateLocales.mutate({})}
+          onClick={() => run(() => engineApi.validateLocales({}), "Validate Locales")}
           disabled={anyPending}
           className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
         >
@@ -72,7 +65,7 @@ export default function LocalizationPage() {
         </button>
 
         <button
-          onClick={() => validateLocales.mutate({ fix: true })}
+          onClick={() => run(() => engineApi.validateLocales({ fix: true }), "Validate + Fix")}
           disabled={anyPending}
           className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
         >
@@ -84,7 +77,7 @@ export default function LocalizationPage() {
         </button>
 
         <button
-          onClick={() => validateLocales.mutate({ docs: true })}
+          onClick={() => run(() => engineApi.validateLocales({ docs: true }), "Validate Docs")}
           disabled={anyPending}
           className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
         >
@@ -96,7 +89,7 @@ export default function LocalizationPage() {
         </button>
 
         <button
-          onClick={() => syncLocales.mutate()}
+          onClick={() => run(() => engineApi.syncLocales(syncModule || undefined), "Sync All")}
           disabled={anyPending}
           className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
         >
@@ -139,7 +132,7 @@ export default function LocalizationPage() {
             </label>
           </div>
           <button
-            onClick={() => addLocale.mutate()}
+            onClick={() => run(() => engineApi.addLocale(newLang, includeDocs), `Add locale: ${newLang}`)}
             disabled={!newLang || addLocale.isPending}
             className="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-semibold hover:from-blue-600 hover:to-cyan-600 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
           >
@@ -168,7 +161,7 @@ export default function LocalizationPage() {
             ))}
           </select>
           <button
-            onClick={() => syncLocales.mutate()}
+            onClick={() => run(() => engineApi.syncLocales(syncModule || undefined), `Sync ${syncModule || "all"} locales`)}
             disabled={syncLocales.isPending}
             className="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-purple-500 text-white text-sm font-semibold hover:from-violet-600 hover:to-purple-600 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
           >
@@ -177,23 +170,6 @@ export default function LocalizationPage() {
           </button>
         </div>
       </div>
-
-      {/* Result */}
-      {lastResult && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="text-sm text-emerald-300">
-            {lastResult.label} started! Track in{" "}
-            <button onClick={() => router.push("/terminal")} className="underline font-medium">Terminal</button>
-          </span>
-        </div>
-      )}
-      {anyError && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
-          <span className="text-sm text-red-300">{(anyError as Error).message}</span>
-        </div>
-      )}
     </div>
   );
 }
