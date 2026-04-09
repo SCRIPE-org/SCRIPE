@@ -64,7 +64,9 @@ export async function doctorCommand(opts: { full?: boolean; json?: boolean }): P
       const appSettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
       let appSettingsOk = false;
       try {
-            let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "").replace(/\/\/.*$/gm, "");
+            let content = readFileSync(appSettingsPath, "utf-8")
+                  .replace(/^\uFEFF/, "")
+                  .replace(/^\s*\/\/.*$/gm, "");
             JSON.parse(content);
             appSettingsOk = true;
       } catch { /* invalid */ }
