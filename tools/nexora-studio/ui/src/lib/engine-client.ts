@@ -101,6 +101,7 @@ export interface PermissionDef {
 export interface HealthScore {
   score: number;
   details: Record<string, number>;
+  externalServices?: { backend: boolean; frontend: boolean; docker: boolean; };
 }
 
 export interface EnvEntry {

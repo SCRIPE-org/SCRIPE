@@ -207,8 +207,11 @@ export default function DashboardPage() {
   const [modules, setModules] = useState<ModuleInfo[]>([]);
   const [running, setRunning] = useState<RunningCommand[]>([]);
   const [healthScore, setHealthScore] = useState<number | null>(null);
+  const [healthData, setHealthData] = useState<any | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchData = useCallback(async () => {
+    setIsRefreshing(true);
     try {
       const [cfg, mods, acts, cmds] = await Promise.all([
         engineApi.getConfig(),
@@ -220,8 +223,11 @@ export default function DashboardPage() {
       try {
         const hs = await engineApi.getHealthScore();
         setHealthScore(hs.score);
+        setHealthData(hs);
       } catch {}
-    } catch {}
+    } catch {} finally {
+      setIsRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -239,9 +245,13 @@ export default function DashboardPage() {
     setTimeout(fetchData, 2000);
   };
 
-  const backendStatus = connected ? deriveServiceStatus(running, "dev backend") : "stopped";
-  const frontendStatus = connected ? deriveServiceStatus(running, "dev frontend") : "stopped";
-  const dockerStatus = connected ? deriveServiceStatus(running, "docker") : "stopped";
+  const isBackendAlive = healthData?.externalServices?.backend ?? false;
+  const isFrontendAlive = healthData?.externalServices?.frontend ?? false;
+  const isDockerAlive = healthData?.externalServices?.docker ?? false;
+
+  const backendStatus = connected ? (isBackendAlive || deriveServiceStatus(running, "dev backend") === "running" ? "running" : "stopped") : "stopped";
+  const frontendStatus = connected ? (isFrontendAlive || deriveServiceStatus(running, "dev frontend") === "running" ? "running" : "stopped") : "stopped";
+  const dockerStatus = connected ? (isDockerAlive || deriveServiceStatus(running, "docker") === "running" ? "running" : "stopped") : "stopped";
 
   const backendDetail = connected && config
     ? `Port ${config.backendPort ?? "?"} · ${config.backendFramework}${config.architectureMode ? ` · ${config.architectureMode}` : ""}`
@@ -288,7 +298,17 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Mission Control</h1>
           <p className="text-sm text-[rgb(var(--text-secondary))] mt-0.5">Your platform. One screen. Total control.</p>
         </div>
-        <LiveClock />
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={fetchData} 
+            disabled={isRefreshing || !connected}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:bg-[rgb(var(--surface-hover))] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm text-[rgb(var(--text-secondary))]"
+          >
+            <RefreshCcw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-blue-400' : ''}`} />
+            Refresh
+          </button>
+          <LiveClock />
+        </div>
       </motion.div>
 
       <div className="bento-grid">
@@ -305,12 +325,12 @@ export default function DashboardPage() {
           accent="bg-gradient-to-br from-amber-500 to-amber-600" delay={0.3} />
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.4 }} className="glass-card p-5 bento-item-1x2">
-          <div className="flex items-center gap-2 mb-4">
+          transition={{ delay: 0.35, duration: 0.4 }} className="glass-card p-5 bento-item-1x2 flex flex-col h-[340px]">
+          <div className="flex items-center gap-2 mb-4 shrink-0">
             <Zap className="w-4 h-4 text-amber-400" />
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Quick Actions</h3>
           </div>
-          <div className="space-y-2">
+          <div className="flex-1 overflow-y-auto pr-2 space-y-2">
             <QuickAction icon={PlayCircle} label="Start All" variant="success" disabled={!connected}
               onClick={() => act(() => engineApi.executeCommand("nexora", ["dev", "all"]), "Dev servers")} />
             <QuickAction icon={Hammer} label="Build All" disabled={!connected}
@@ -327,26 +347,28 @@ export default function DashboardPage() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.4 }} className="glass-card p-5 bento-item-2x1">
-          <div className="flex items-center gap-2 mb-3">
+          transition={{ delay: 0.4, duration: 0.4 }} className="glass-card p-5 bento-item-2x1 flex flex-col h-[340px]">
+          <div className="flex items-center gap-2 mb-3 shrink-0">
             <Activity className="w-4 h-4 text-blue-400" />
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Recent Activity</h3>
           </div>
-          {activity.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-[rgb(var(--text-muted))]">
-              <Timer className="w-8 h-8 mb-2 opacity-30" />
-              <p className="text-xs">{connected ? "No activity yet" : "Engine not connected"}</p>
-              <p className="text-[10px] mt-1">{connected ? "Run a command to see it here" : "Start the engine to track activity"}</p>
-            </div>
-          ) : activity.map((item, i) => (
-            <ActivityItemRow key={item.id ?? i} title={item.title}
-              time={item.created_at ?? item.createdAt ?? "just now"} status={item.status} />
-          ))}
+          <div className="flex-1 overflow-y-auto pr-2">
+            {activity.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 text-[rgb(var(--text-muted))]">
+                <Timer className="w-8 h-8 mb-2 opacity-30" />
+                <p className="text-xs">{connected ? "No activity yet" : "Engine not connected"}</p>
+                <p className="text-[10px] mt-1">{connected ? "Run a command to see it here" : "Start the engine to track activity"}</p>
+              </div>
+            ) : activity.map((item, i) => (
+              <ActivityItemRow key={item.id ?? i} title={item.title}
+                time={item.created_at ?? item.createdAt ?? "just now"} status={item.status} />
+            ))}
+          </div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45, duration: 0.4 }} className="glass-card p-5">
-          <div className="flex items-center justify-between mb-3">
+          transition={{ delay: 0.45, duration: 0.4 }} className="glass-card p-5 flex flex-col h-[340px]">
+          <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-violet-600 flex items-center justify-center">
                 <Activity className="w-4 h-4 text-white" />
@@ -355,26 +377,28 @@ export default function DashboardPage() {
             </div>
             <span className="text-lg font-bold text-[rgb(var(--text-primary))]">{connected ? modules.length : "—"}</span>
           </div>
-          {connected ? (
-            modules.length > 0 ? modules.slice(0, 4).map(mod => (
-              <div key={mod.name} className="flex items-center justify-between py-1.5 text-xs">
-                <span className="text-[rgb(var(--text-secondary))] font-medium">{mod.name}</span>
-                <span className="text-[rgb(var(--text-muted))]">{mod.entityCount} entities</span>
-              </div>
-            )) : <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">No modules found</p>
-          ) : <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">Connect engine to scan</p>}
-
-          {connected && config?.databaseMode === "Multi" && config.databaseModules.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-[rgb(var(--border-subtle))]">
-              <p className="text-[10px] text-[rgb(var(--text-muted))] uppercase tracking-wider mb-2">Database Providers</p>
-              {config.databaseModules.map(m => (
-                <div key={m.name} className="flex items-center justify-between py-1 text-xs">
-                  <span className="text-[rgb(var(--text-secondary))]">{m.name}</span>
-                  <span className="text-cyan-400 font-mono text-[10px]">{m.provider}</span>
+          <div className="flex-1 overflow-y-auto pr-2">
+            {connected ? (
+              modules.length > 0 ? modules.slice(0, 10).map(mod => (
+                <div key={mod.name} className="flex items-center justify-between py-1.5 text-xs">
+                  <span className="text-[rgb(var(--text-secondary))] font-medium">{mod.name}</span>
+                  <span className="text-[rgb(var(--text-muted))]">{mod.entityCount} entities</span>
                 </div>
-              ))}
-            </div>
-          )}
+              )) : <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">No modules found</p>
+            ) : <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">Connect engine to scan</p>}
+
+            {connected && config?.databaseMode === "Multi" && config.databaseModules.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-[rgb(var(--border-subtle))]">
+                <p className="text-[10px] text-[rgb(var(--text-muted))] uppercase tracking-wider mb-2">Database Providers</p>
+                {config.databaseModules.map(m => (
+                  <div key={m.name} className="flex items-center justify-between py-1 text-xs">
+                    <span className="text-[rgb(var(--text-secondary))]">{m.name}</span>
+                    <span className="text-cyan-400 font-mono text-[10px]">{m.provider}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </motion.div>
       </div>
 

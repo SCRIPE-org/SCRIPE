@@ -85,8 +85,8 @@ export function scanConfig(nexoraRoot: string): NexoraConfig {
 
   // ─── Read appsettings.json (prioritize Debug build > source) ──
   const appsettingsPaths = [
-    join(backendRoot, "src", "Host", "API", "bin", "Debug", "net10.0", "appsettings.json"),
     join(backendRoot, "src", "Host", "API", "appsettings.json"),
+    join(backendRoot, "src", "Host", "API", "bin", "Debug", "net10.0", "appsettings.json"),
     join(backendRoot, "src", "Host", "API", "bin", "Release", "net10.0", "appsettings.json"),
   ];
 

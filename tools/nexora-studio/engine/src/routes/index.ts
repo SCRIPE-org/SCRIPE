@@ -10,6 +10,7 @@ import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, 
 import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "../types/index.js";
+import { checkPort } from "../utils/port-checker.js";
 import {
   sanitizeArg, sanitizeArgs, sanitizeOptional,
   validateIdentifier, validateEnvKey,
@@ -346,7 +347,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   // Compute a live health score from current platform state
-  router.get("/health-score/current", (_req: Request, res: Response) => {
+  router.get("/health-score/current", async (_req: Request, res: Response) => {
     const config = scanConfig(nexoraRoot);
     const modules = scanModules(backendRoot);
     const running = getRunningCommands();
@@ -388,7 +389,17 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     // Save snapshot
     insertHealthSnapshot(score, details);
 
-    res.json({ score, details });
+    // Dynamic Live Port Checks (For UI Status)
+    const backendPort = config.backendPort || 5001;
+    const frontendPort = config.frontendPort || 3000;
+    const isBackendAlive = await checkPort(backendPort);
+    const isFrontendAlive = await checkPort(frontendPort);
+    
+    // Check docker by pinging localhost:6379 (Redis) which is common, or let deriveServiceStatus handle docker for now
+    // Actually, checking port 6379 is a good standard for the typical NEXORA docker
+    const isDockerCacheAlive = await checkPort(6379);
+
+    res.json({ score, details, externalServices: { backend: isBackendAlive, frontend: isFrontendAlive, docker: isDockerCacheAlive } });
   });
 
   // ─── Preferences ───────────────────────────────────────────────
