@@ -98,4 +98,4 @@ Use [GitHub Issues](https://github.com/seifmoustafa/NEXORA/issues) with:
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the project's license.
+By contributing, you agree that your contributions will be licensed under the project's [Proprietary License](./LICENSE). All contributions become the intellectual property of the project owner.
