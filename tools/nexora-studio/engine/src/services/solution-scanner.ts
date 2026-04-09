@@ -5,6 +5,46 @@ import { readdirSync, existsSync, readFileSync } from "fs";
 import { join, basename } from "path";
 import type { ModuleInfo, FrontendModuleDetail } from "../types/index.js";
 
+// ─── Frontend Module Entry (for the picker) ──────────────────────
+export interface FrontendModuleEntry {
+  name: string;           // e.g. "identity", "entitlements", "docs"
+  path: string;           // relative path from NEXORA-Frontend/src/modules/
+  subModuleCount: number; // number of subdirectories
+  hasIndex: boolean;      // has index.ts barrel file
+  hasDi: boolean;         // has di.ts DI container
+}
+
+/**
+ * Discover ALL frontend module directories, regardless of backend mapping.
+ * Used by the UI picker so the user can choose which one maps to a backend module.
+ */
+export function scanAllFrontendModules(nexoraRoot: string): FrontendModuleEntry[] {
+  const frontendModulesDir = join(nexoraRoot, "NEXORA-Frontend", "src", "modules");
+  if (!existsSync(frontendModulesDir)) return [];
+
+  const result: FrontendModuleEntry[] = [];
+  try {
+    const entries = readdirSync(frontendModulesDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith("_") || entry.name === "node_modules") continue;
+      const modDir = join(frontendModulesDir, entry.name);
+      let subCount = 0;
+      try {
+        subCount = readdirSync(modDir, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith(".")).length;
+      } catch {}
+
+      result.push({
+        name: entry.name,
+        path: `src/modules/${entry.name}`,
+        subModuleCount: subCount,
+        hasIndex: existsSync(join(modDir, "index.ts")),
+        hasDi: existsSync(join(modDir, "di.ts")),
+      });
+    }
+  } catch {}
+  return result.sort((a, b) => a.name.localeCompare(b.name));
+}
+
 // ─── Frontend Module Scanner ─────────────────────────────────────
 
 function collectFiles(dir: string, exts: string[]): string[] {
@@ -99,9 +139,10 @@ export function scanFrontendModule(frontendRoot: string, moduleName: string): Fr
 }
 
 /**
- * Discover all NEXORA backend modules by scanning the Modules directory
+ * Discover all NEXORA backend modules by scanning the Modules directory.
+ * @param frontendMappings - Optional map of backend module name → frontend module names[] (one-to-many)
  */
-export function scanModules(backendRoot: string): ModuleInfo[] {
+export function scanModules(backendRoot: string, frontendMappings?: Record<string, string[]>): ModuleInfo[] {
   const modulesDir = join(backendRoot, "src", "Modules");
   if (!existsSync(modulesDir)) return [];
 
@@ -143,13 +184,48 @@ export function scanModules(backendRoot: string): ModuleInfo[] {
       existsSync(join(moduleDir, `${moduleName}.Application`)) ||
       existsSync(join(moduleDir, `${moduleName}.Infrastructure`));
 
-    // Check for frontend module
-    const hasFrontend =
-      existsSync(join(frontendRoot, "src", "modules", "system", moduleName.toLowerCase())) ||
-      existsSync(join(frontendRoot, "src", "modules", moduleName.toLowerCase()));
+    // Determine which frontend modules to scan:
+    // 1. If explicit mappings exist, use those (one-to-many)
+    // 2. Otherwise, fall back to name-based matching (single)
+    const mappedFrontends = frontendMappings?.[moduleName];
 
-    // Scan frontend details if frontend exists
-    const frontend = hasFrontend ? scanFrontendModule(frontendRoot, moduleName) ?? undefined : undefined;
+    let hasFrontend = false;
+    let mergedFrontend: FrontendModuleDetail | undefined;
+    const frontendModuleNames: string[] = [];
+    const frontendDetailsMap: Record<string, FrontendModuleDetail> = {};
+
+    if (mappedFrontends && mappedFrontends.length > 0) {
+      // Explicit mapping — scan all mapped frontend modules and merge results
+      for (const feName of mappedFrontends) {
+        if (existsSync(join(frontendRoot, "src", "modules", feName))) {
+          const scanned = scanFrontendModule(frontendRoot, feName);
+          if (scanned) {
+            hasFrontend = true;
+            frontendModuleNames.push(feName);
+            frontendDetailsMap[feName] = scanned;
+            if (!mergedFrontend) {
+              mergedFrontend = { ...scanned };
+            } else {
+              mergedFrontend.pages.push(...scanned.pages);
+              mergedFrontend.components.push(...scanned.components);
+              mergedFrontend.hooks.push(...scanned.hooks);
+              mergedFrontend.views.push(...scanned.views);
+              mergedFrontend.services.push(...scanned.services);
+            }
+          }
+        }
+      }
+    } else {
+      // Fallback: name-based matching
+      const nameMatch =
+        existsSync(join(frontendRoot, "src", "modules", "system", moduleName.toLowerCase())) ||
+        existsSync(join(frontendRoot, "src", "modules", moduleName.toLowerCase()));
+      if (nameMatch) {
+        hasFrontend = true;
+        const scanned = scanFrontendModule(frontendRoot, moduleName);
+        if (scanned) mergedFrontend = scanned;
+      }
+    }
 
     modules.push({
       name: moduleName,
@@ -158,8 +234,10 @@ export function scanModules(backendRoot: string): ModuleInfo[] {
       entityCount: entities.length,
       entities,
       migrationCount,
-      pendingMigrations: 0, // Requires running CLI to determine
-      frontend,
+      pendingMigrations: 0,
+      frontend: mergedFrontend,
+      frontendModuleNames: frontendModuleNames.length > 0 ? frontendModuleNames : undefined,
+      frontendDetailsMap: Object.keys(frontendDetailsMap).length > 0 ? frontendDetailsMap : undefined,
     });
   }
 

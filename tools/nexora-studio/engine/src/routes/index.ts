@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "fs";
 import type { Server as SocketServer } from "socket.io";
 import { executeCommand, killCommand, getRunningCommands } from "../services/cli-executor.js";
 import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot } from "../services/database.js";
-import { scanModules, scanPermissions, scanEndpoints } from "../services/solution-scanner.js";
+import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "../types/index.js";
 import {
@@ -131,10 +131,102 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
 
   // ─── Solution Explorer ──────────────────────────────────────────
 
-  // List all modules
+  // Helper: read frontend-mappings with auto-migration from old string format to string[] format
+  function getMappings(): Record<string, string[]> {
+    const raw = getPreference("frontend-mappings");
+    if (!raw) return {};
+    try {
+      const parsed = JSON.parse(raw);
+      // Check if old format (Record<string, string>) and migrate
+      let needsMigration = false;
+      const result: Record<string, string[]> = {};
+      for (const [key, value] of Object.entries(parsed)) {
+        if (typeof value === "string") {
+          result[key] = [value];
+          needsMigration = true;
+        } else if (Array.isArray(value)) {
+          result[key] = value as string[];
+        }
+      }
+      if (needsMigration) {
+        setPreference("frontend-mappings", JSON.stringify(result));
+      }
+      return result;
+    } catch { return {}; }
+  }
+
+  // List all modules (with frontend mapping overrides from preferences)
   router.get("/modules", (_req: Request, res: Response) => {
-    const modules = scanModules(backendRoot);
+    const mappings = getMappings();
+    const modules = scanModules(backendRoot, Object.keys(mappings).length > 0 ? mappings : undefined);
     res.json(modules);
+  });
+
+  // List all available frontend modules — includes which backend module each is mapped to
+  router.get("/frontend-modules", (_req: Request, res: Response) => {
+    const modules = scanAllFrontendModules(nexoraRoot);
+    const mappings = getMappings();
+    // Invert: frontendModule -> backendModule
+    const reverseMap: Record<string, string> = {};
+    for (const [backend, frontends] of Object.entries(mappings)) {
+      for (const fe of frontends) {
+        reverseMap[fe] = backend;
+      }
+    }
+    const enriched = modules.map(m => ({ ...m, mappedTo: reverseMap[m.name] ?? null }));
+    res.json(enriched);
+  });
+
+  // Get frontend mapping for a specific backend module (returns array)
+  router.get("/modules/:name/frontend-mapping", (req: Request, res: Response) => {
+    try {
+      const moduleName = String(req.params.name);
+      const mappings = getMappings();
+      res.json({ backendModule: moduleName, frontendModules: mappings[moduleName] ?? [] });
+    } catch (err: any) { res.status(500).json({ error: err.message }); }
+  });
+
+  // Add or remove a frontend module from this backend module's mapping
+  // Body: { frontendModule: string, action: "add" | "remove" }
+  // Exclusive: each frontend module can only belong to ONE backend module.
+  // If adding a frontend already owned by another backend, it gets stolen (removed from old).
+  router.put("/modules/:name/frontend-mapping", (req: Request, res: Response) => {
+    try {
+      const moduleName = String(req.params.name);
+      const { frontendModule, action } = req.body;
+      const mappings = getMappings();
+
+      let previousOwner: string | null = null;
+
+      if (action === "clear") {
+        // Remove all mappings for this backend module
+        delete mappings[moduleName];
+      } else if (action === "remove" && frontendModule) {
+        // Remove a specific frontend module from this backend module
+        if (mappings[moduleName]) {
+          mappings[moduleName] = mappings[moduleName].filter(f => f !== frontendModule);
+          if (mappings[moduleName].length === 0) delete mappings[moduleName];
+        }
+      } else if (frontendModule && typeof frontendModule === "string") {
+        // Add — check if this frontend is already owned by another backend (steal it)
+        for (const [backend, frontends] of Object.entries(mappings)) {
+          if (backend !== moduleName && frontends.includes(frontendModule)) {
+            previousOwner = backend;
+            mappings[backend] = frontends.filter(f => f !== frontendModule);
+            if (mappings[backend].length === 0) delete mappings[backend];
+            break;
+          }
+        }
+        // Add to this backend's array (deduplicate)
+        if (!mappings[moduleName]) mappings[moduleName] = [];
+        if (!mappings[moduleName].includes(frontendModule)) {
+          mappings[moduleName].push(frontendModule);
+        }
+      }
+
+      setPreference("frontend-mappings", JSON.stringify(mappings));
+      res.json({ success: true, backendModule: moduleName, frontendModules: mappings[moduleName] ?? [], previousOwner });
+    } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
   // List all permissions (now returns enriched objects)

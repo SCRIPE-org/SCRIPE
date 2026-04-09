@@ -74,6 +74,8 @@ export interface ModuleInfo {
   migrationCount: number;
   pendingMigrations: number;
   frontend?: FrontendModuleDetail;
+  frontendModuleNames?: string[];
+  frontendDetailsMap?: Record<string, FrontendModuleDetail>;  // Per-module details for UI filtering
 }
 
 // WebSocket event types

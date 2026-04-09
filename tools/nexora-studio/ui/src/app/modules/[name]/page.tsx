@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, Blocks, Server, Globe, Layers, Database, Plus, Hammer,
   WifiOff, FileCode, ChevronRight, X, Trash2, Loader2, Component,
-  Layout, Eye, Workflow, BookOpen,
+  Layout, Eye, Workflow, BookOpen, Link2, ChevronDown, Check, AlertTriangle, Filter,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { engineApi, type ModuleInfo, type FrontendModuleDetail } from "@/lib/engine-client";
+import { engineApi, type ModuleInfo, type FrontendModuleDetail, type FrontendModuleEntry } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
@@ -31,17 +32,91 @@ export default function ModuleDetailPage() {
   const [featureProps, setFeatureProps] = useState("");
   const [addingFeature, setAddingFeature] = useState(false);
 
+  // Frontend mapping state (one backend → many frontends)
+  const [frontendModules, setFrontendModules] = useState<FrontendModuleEntry[]>([]);
+  const [mappedFrontends, setMappedFrontends] = useState<string[]>([]);
+  const [mappingLoading, setMappingLoading] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
+
+  // Confirmation dialog for stolen modules
+  const [stealConfirm, setStealConfirm] = useState<{ frontendModule: string; owner: string } | null>(null);
+
+  // Interactive filter: which linked modules to show files for
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+
+  const toggleFilter = (feName: string) => {
+    setActiveFilters(prev =>
+      prev.includes(feName)
+        ? prev.filter(f => f !== feName)
+        : [...prev, feName]
+    );
+  };
+
+  const refreshAll = useCallback(async () => {
+    if (!connected || !name) return;
+    const [mods, feModules, mapping] = await Promise.all([
+      engineApi.getModules(),
+      engineApi.getFrontendModules(),
+      engineApi.getFrontendMapping(name),
+    ]);
+    const m = mods.find(mod => mod.name.toLowerCase() === name.toLowerCase());
+    setModule(m ?? null);
+    setFrontendModules(feModules);
+    setMappedFrontends(mapping.frontendModules);
+  }, [connected, name]);
+
   useEffect(() => {
     if (!connected || !name) { setLoading(false); return; }
     let mounted = true;
-    engineApi.getModules().then(mods => {
-      if (!mounted) return;
-      const m = mods.find(mod => mod.name.toLowerCase() === name.toLowerCase());
-      setModule(m ?? null);
-      setLoading(false);
-    }).catch(() => { if (mounted) setLoading(false); });
+    refreshAll().then(() => { if (mounted) setLoading(false); })
+      .catch(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
-  }, [connected, name]);
+  }, [connected, name, refreshAll]);
+
+  const handleAddMapping = async (frontendModule: string) => {
+    if (!name) return;
+
+    // If this frontend is already linked to another backend, show confirm dialog
+    const entry = frontendModules.find(fm => fm.name === frontendModule);
+    if (entry?.mappedTo && entry.mappedTo.toLowerCase() !== name.toLowerCase()) {
+      setStealConfirm({ frontendModule, owner: entry.mappedTo });
+      return;
+    }
+
+    // Already linked to this module? skip
+    if (mappedFrontends.includes(frontendModule)) return;
+
+    setMappingLoading(true);
+    try {
+      await engineApi.addFrontendMapping(name, frontendModule);
+      toast.success(`Linked "${frontendModule}"`);
+      await refreshAll();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setMappingLoading(false); }
+  };
+
+  const confirmSteal = async () => {
+    if (!stealConfirm || !name) return;
+    setMappingLoading(true);
+    setStealConfirm(null);
+    try {
+      await engineApi.addFrontendMapping(name, stealConfirm.frontendModule);
+      toast.success(`Unlinked "${stealConfirm.frontendModule}" from "${stealConfirm.owner}" and linked here`);
+      await refreshAll();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setMappingLoading(false); }
+  };
+
+  const handleRemoveMapping = async (frontendModule: string) => {
+    if (!name) return;
+    setMappingLoading(true);
+    try {
+      await engineApi.removeFrontendMapping(name, frontendModule);
+      toast.success(`Unlinked "${frontendModule}"`);
+      await refreshAll();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setMappingLoading(false); }
+  };
 
   const act = (fn: () => Promise<unknown>, label: string) => {
     if (!connected) { toast.error("Engine not connected"); return; }
@@ -83,6 +158,28 @@ export default function ModuleDetailPage() {
   const fe = module?.frontend;
   const feTotal = fe ? fe.pages.length + fe.components.length + fe.hooks.length + fe.views.length + fe.services.length : 0;
 
+  // Compute filtered frontend data based on activeFilters
+  const filteredFe = useMemo((): FrontendModuleDetail | undefined => {
+    if (!module) return fe;
+    const detailsMap = module.frontendDetailsMap;
+    // No filters active OR no per-module data → show merged
+    if (activeFilters.length === 0 || !detailsMap) return fe;
+    // Merge only the selected modules' data
+    const merged: FrontendModuleDetail = { pages: [], components: [], hooks: [], views: [], services: [] };
+    for (const filterName of activeFilters) {
+      const detail = detailsMap[filterName];
+      if (detail) {
+        merged.pages.push(...detail.pages);
+        merged.components.push(...detail.components);
+        merged.hooks.push(...detail.hooks);
+        merged.views.push(...detail.views);
+        merged.services.push(...detail.services);
+      }
+    }
+    return merged;
+  }, [fe, module, activeFilters]);
+  const filteredFeTotal = filteredFe ? filteredFe.pages.length + filteredFe.components.length + filteredFe.hooks.length + filteredFe.views.length + filteredFe.services.length : 0;
+
   const tabs: { id: DetailTab; label: string; count: number }[] = [
     { id: "entities", label: "Entities", count: module?.entities.length ?? 0 },
     { id: "frontend", label: "Frontend", count: feTotal },
@@ -90,6 +187,7 @@ export default function ModuleDetailPage() {
   ];
 
   return (
+    <>
     <div className="p-6 space-y-4 animate-fade-in">
       {/* Back + Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
@@ -235,26 +333,144 @@ export default function ModuleDetailPage() {
               </div>
             ) : tab === "frontend" ? (
               <div className="glass-card p-5 space-y-4">
-                {!module.hasFrontend ? (
-                  <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">No frontend module found</p>
-                ) : !fe || feTotal === 0 ? (
-                  <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">Frontend module exists but no files discovered yet</p>
+                {/* Linked Frontend Modules + Add Button */}
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">
+                    Linked Frontend Modules
+                  </h3>
+                  <button onClick={() => setShowPicker(!showPicker)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-xs font-medium text-violet-400 hover:bg-violet-500/20 cursor-pointer transition-all">
+                    <Plus className="w-3 h-3" /> Add Module
+                  </button>
+                </div>
+
+                {/* Currently Linked Badges — interactive filter toggles */}
+                {mappedFrontends.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {mappedFrontends.length > 1 && (
+                      <span className="text-[10px] text-[rgb(var(--text-muted))] flex items-center gap-1 mr-1">
+                        <Filter className="w-3 h-3" /> Filter:
+                      </span>
+                    )}
+                    {mappedFrontends.map(feName => {
+                      const isActive = activeFilters.includes(feName);
+                      return (
+                        <button key={feName}
+                          onClick={() => mappedFrontends.length > 1 ? toggleFilter(feName) : undefined}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all group",
+                            mappedFrontends.length > 1 ? "cursor-pointer" : "cursor-default",
+                            isActive
+                              ? "bg-violet-500/20 border border-violet-500/30 text-violet-300 ring-1 ring-violet-500/30"
+                              : activeFilters.length > 0
+                                ? "bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-[rgb(var(--text-muted))] opacity-60"
+                                : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                          )}>
+                          <Link2 className="w-3 h-3" />
+                          {feName}
+                          {isActive && <Check className="w-2.5 h-2.5 text-violet-400" />}
+                          <span onClick={(e) => { e.stopPropagation(); handleRemoveMapping(feName); }}
+                            className="p-0.5 rounded hover:bg-red-500/20 text-current/60 hover:text-red-400 cursor-pointer transition-all opacity-0 group-hover:opacity-100"
+                            title={`Unlink ${feName}`}>
+                            <X className="w-2.5 h-2.5" />
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {activeFilters.length > 0 && (
+                      <button onClick={() => setActiveFilters([])}
+                        className="text-[10px] text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] underline underline-offset-2 cursor-pointer transition-colors">
+                        Show all
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Module Picker */}
+                {showPicker && (
+                  <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}
+                    className="rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-base))] max-h-52 overflow-y-auto">
+                    {frontendModules.length === 0 ? (
+                      <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">No frontend modules found</p>
+                    ) : (
+                      frontendModules.map((fm) => {
+                        const isLinkedHere = mappedFrontends.includes(fm.name);
+                        const isReservedByOther = fm.mappedTo && fm.mappedTo.toLowerCase() !== name!.toLowerCase();
+
+                        return (
+                          <button key={fm.name} onClick={() => handleAddMapping(fm.name)}
+                            disabled={mappingLoading || isLinkedHere}
+                            className={cn(
+                              "w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-[rgb(var(--surface-hover))] transition-colors text-xs cursor-pointer",
+                              isLinkedHere && "bg-emerald-500/5 opacity-60 cursor-not-allowed",
+                              isReservedByOther && !isLinkedHere && "bg-amber-500/5"
+                            )}>
+                            <div className={cn(
+                              "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
+                              isLinkedHere
+                                ? "bg-gradient-to-br from-emerald-500/20 to-green-500/20"
+                                : isReservedByOther
+                                  ? "bg-gradient-to-br from-amber-500/20 to-orange-500/20"
+                                  : "bg-gradient-to-br from-violet-500/20 to-purple-500/20"
+                            )}>
+                              {isLinkedHere
+                                ? <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                : isReservedByOther
+                                  ? <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                                  : <Globe className="w-3.5 h-3.5 text-violet-400" />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-[rgb(var(--text-primary))]">{fm.name}</span>
+                                {isLinkedHere && (
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-medium text-emerald-400">
+                                    linked here
+                                  </span>
+                                )}
+                                {isReservedByOther && (
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[9px] font-medium text-amber-400">
+                                    linked to {fm.mappedTo}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-[rgb(var(--text-muted))]">
+                                {fm.subModuleCount} submodule{fm.subModuleCount !== 1 ? "s" : ""}
+                                {fm.hasDi && " · DI"}
+                                {fm.hasIndex && " · barrel"}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </motion.div>
+                )}
+
+                {/* Frontend File Tree — uses filtered data */}
+                {!module.hasFrontend || !filteredFe || filteredFeTotal === 0 ? (
+                  <p className="text-xs text-[rgb(var(--text-muted))] text-center py-4">
+                    {mappedFrontends.length === 0
+                      ? "Link a frontend module above to view its files"
+                      : activeFilters.length > 0
+                        ? "No files found for the selected filter"
+                        : "Frontend module exists but no files discovered yet"}
+                  </p>
                 ) : (
                   <>
-                    {fe.pages.length > 0 && (
-                      <FrontendSection icon={Layout} label="Pages" items={fe.pages} color="text-blue-400" />
+                    {filteredFe.pages.length > 0 && (
+                      <FrontendSection icon={Layout} label="Pages" items={filteredFe.pages} color="text-blue-400" />
                     )}
-                    {fe.views.length > 0 && (
-                      <FrontendSection icon={Eye} label="Views" items={fe.views} color="text-purple-400" />
+                    {filteredFe.views.length > 0 && (
+                      <FrontendSection icon={Eye} label="Views" items={filteredFe.views} color="text-purple-400" />
                     )}
-                    {fe.components.length > 0 && (
-                      <FrontendSection icon={Component} label="Components" items={fe.components} color="text-cyan-400" />
+                    {filteredFe.components.length > 0 && (
+                      <FrontendSection icon={Component} label="Components" items={filteredFe.components} color="text-cyan-400" />
                     )}
-                    {fe.hooks.length > 0 && (
-                      <FrontendSection icon={Workflow} label="ViewModels / Hooks" items={fe.hooks} color="text-amber-400" />
+                    {filteredFe.hooks.length > 0 && (
+                      <FrontendSection icon={Workflow} label="ViewModels / Hooks" items={filteredFe.hooks} color="text-amber-400" />
                     )}
-                    {fe.services.length > 0 && (
-                      <FrontendSection icon={BookOpen} label="Services" items={fe.services} color="text-green-400" />
+                    {filteredFe.services.length > 0 && (
+                      <FrontendSection icon={BookOpen} label="Services" items={filteredFe.services} color="text-green-400" />
                     )}
                   </>
                 )}
@@ -321,6 +537,46 @@ export default function ModuleDetailPage() {
         </>
       )}
     </div>
+
+      {/* Steal Confirmation Dialog — rendered via portal at document.body to avoid layout issues */}
+      {stealConfirm && typeof document !== "undefined" && createPortal(
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={() => setStealConfirm(null)}>
+          <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[rgb(var(--surface-raised))] border border-[rgb(var(--border-subtle))] rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-amber-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Module Already Linked</h3>
+                <p className="text-xs text-[rgb(var(--text-muted))]">This will reassign the module</p>
+              </div>
+            </div>
+            <p className="text-xs text-[rgb(var(--text-secondary))] leading-relaxed mb-5">
+              <span className="font-medium text-amber-400">&quot;{stealConfirm.frontendModule}&quot;</span> is currently linked to{' '}
+              <span className="font-medium text-[rgb(var(--text-primary))]">&quot;{stealConfirm.owner}&quot;</span>.
+              <br /><br />
+              Continuing will <span className="text-red-400 font-medium">unlink</span> it from &quot;{stealConfirm.owner}&quot; and{' '}
+              <span className="text-emerald-400 font-medium">link</span> it to &quot;{name}&quot; instead.
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button onClick={() => setStealConfirm(null)}
+                className="px-4 py-2 rounded-lg text-xs font-medium text-[rgb(var(--text-secondary))] hover:bg-[rgb(var(--surface-hover))] transition-colors cursor-pointer">
+                Cancel
+              </button>
+              <button onClick={confirmSteal} disabled={mappingLoading}
+                className="px-4 py-2 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-500/30 text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer disabled:opacity-50">
+                {mappingLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Unlink & Reassign"}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>,
+        document.body
+      )}
+    </>
   );
 }
 

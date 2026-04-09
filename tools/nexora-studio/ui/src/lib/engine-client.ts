@@ -41,6 +41,17 @@ export interface ModuleInfo {
   migrationCount: number;
   pendingMigrations: number;
   frontend?: FrontendModuleDetail;
+  frontendModuleNames?: string[];
+  frontendDetailsMap?: Record<string, FrontendModuleDetail>;
+}
+
+export interface FrontendModuleEntry {
+  name: string;
+  path: string;
+  subModuleCount: number;
+  hasIndex: boolean;
+  hasDi: boolean;
+  mappedTo: string | null;  // Which backend module has claimed this, or null
 }
 
 export interface ActivityItem {
@@ -219,6 +230,27 @@ export const engineApi = {
     request<{ id: string }>(`/modules/${moduleName}/add-bg-service`, { method: "POST" }),
   removeBgService: (moduleName: string) =>
     request<{ id: string }>(`/modules/${moduleName}/bg-service`, { method: "DELETE" }),
+
+  // ─── Frontend Module Mapping ────────────────────────────────────
+  getFrontendModules: () =>
+    request<FrontendModuleEntry[]>("/frontend-modules"),
+  getFrontendMapping: (backendModule: string) =>
+    request<{ backendModule: string; frontendModules: string[] }>(`/modules/${backendModule}/frontend-mapping`),
+  addFrontendMapping: (backendModule: string, frontendModule: string) =>
+    request<{ success: boolean; frontendModules: string[]; previousOwner: string | null }>(`/modules/${backendModule}/frontend-mapping`, {
+      method: "PUT",
+      body: JSON.stringify({ frontendModule, action: "add" }),
+    }),
+  removeFrontendMapping: (backendModule: string, frontendModule: string) =>
+    request<{ success: boolean; frontendModules: string[] }>(`/modules/${backendModule}/frontend-mapping`, {
+      method: "PUT",
+      body: JSON.stringify({ frontendModule, action: "remove" }),
+    }),
+  clearFrontendMappings: (backendModule: string) =>
+    request<{ success: boolean }>(`/modules/${backendModule}/frontend-mapping`, {
+      method: "PUT",
+      body: JSON.stringify({ action: "clear" }),
+    }),
 
   // ─── Solution ───────────────────────────────────────────────────
   getPermissions: () => request<PermissionDef[]>("/permissions"),
