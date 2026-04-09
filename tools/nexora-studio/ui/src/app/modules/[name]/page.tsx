@@ -278,12 +278,42 @@ export default function ModuleDetailPage() {
                     onClick={() => act(() => engineApi.removeBgService(name!), "Remove BG Service")} />
                   <ActionButton label="Seed Module" icon={Database} color="emerald" disabled={!connected}
                     onClick={() => act(() => engineApi.seed({ module: name!, dev: true }), "Seed Module")} />
+                  <ActionButton label="Sync Locales" icon={Globe} color="teal" disabled={!connected}
+                    onClick={() => act(() => engineApi.syncLocales(name!), "Sync Locales")} />
+                  <ActionButton label="List Features" icon={Layers} color="sky" disabled={!connected}
+                    onClick={() => act(() => engineApi.listDiagnostics("features", name!), "List Features")} />
+                  <ActionButton label="DB Backup" icon={Database} color="slate" disabled={!connected}
+                    onClick={() => act(() => engineApi.databaseBackup({ module: name! }), "DB Backup")} />
                   <ActionButton label="Remove Module" icon={Blocks} color="red" disabled={!connected}
                     onClick={() => {
                       if (confirm(`Permanently remove module "${name}"?`)) {
                         act(() => engineApi.deleteModule(name!), "Delete Module");
                       }
                     }} />
+                </div>
+
+                {/* Sync API Section */}
+                <div className="mt-4 pt-4 border-t border-[rgb(var(--border-subtle))]">
+                  <h4 className="text-xs font-semibold text-[rgb(var(--text-secondary))] mb-2">Swagger → TypeScript Sync</h4>
+                  <div className="flex gap-2">
+                    <input
+                      id={`sync-api-url-${name}`}
+                      type="text"
+                      placeholder="https://localhost:5001/swagger/v1/swagger.json"
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                    />
+                    <button
+                      disabled={!connected}
+                      onClick={() => {
+                        const url = (document.getElementById(`sync-api-url-${name}`) as HTMLInputElement)?.value;
+                        if (url) act(() => engineApi.syncApi(url, name!), `Sync API → ${name}`);
+                        else toast.error("Enter a Swagger JSON URL");
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-blue-500 text-white text-xs font-medium hover:bg-blue-600 transition-all disabled:opacity-50"
+                    >
+                      Sync
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

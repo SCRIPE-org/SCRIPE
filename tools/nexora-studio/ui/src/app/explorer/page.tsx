@@ -8,11 +8,13 @@ import {
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type ModuleInfo, type EndpointInfo, type PermissionDef } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 
 type ExplorerTab = "modules" | "permissions" | "endpoints";
 
 export default function ExplorerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
+  const { run } = useRunCommand();
   const [tab, setTab] = useState<ExplorerTab>("modules");
   const [modules, setModules] = useState<ModuleInfo[]>([]);
   const [permissions, setPermissions] = useState<PermissionDef[]>([]);
@@ -194,6 +196,38 @@ export default function ExplorerPage() {
           )
         )}
       </motion.div>
+
+      {/* Quick Discover — all nexora list types */}
+      {connected && (
+        <section>
+          <h2 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mb-3">
+            Quick Discover (nexora list)
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {[
+              { type: "modules", label: "Modules", color: "from-violet-500 to-purple-500" },
+              { type: "features", label: "Features", color: "from-blue-500 to-cyan-500" },
+              { type: "routes", label: "Routes", color: "from-teal-500 to-emerald-500" },
+              { type: "permissions", label: "Permissions", color: "from-amber-500 to-orange-500" },
+              { type: "endpoints", label: "Endpoints", color: "from-green-500 to-emerald-500" },
+              { type: "events", label: "Events", color: "from-pink-500 to-rose-500" },
+              { type: "middleware", label: "Middleware", color: "from-indigo-500 to-violet-500" },
+              { type: "seeders", label: "Seeders", color: "from-sky-500 to-blue-500" },
+              { type: "bg-jobs", label: "BG Jobs", color: "from-red-500 to-rose-500" },
+            ].map((item) => (
+              <button
+                key={item.type}
+                onClick={() => run(() => engineApi.listDiagnostics(item.type), `List ${item.label}`)}
+                className="flex flex-col items-center p-3.5 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-center"
+              >
+                <div className={`w-2.5 h-2.5 rounded-full bg-gradient-to-r ${item.color} mb-2`} />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">{item.label}</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">nexora list</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

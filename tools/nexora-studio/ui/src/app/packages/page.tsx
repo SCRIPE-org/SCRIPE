@@ -35,7 +35,7 @@ export default function PackagesPage() {
 
   const runOutdated = () => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    run(() => engineApi.executeCommand("nexora", ["outdated", tab]), `Check Outdated (${tab})`);
+    run(() => engineApi.outdatedPackages(tab), `Check Outdated (${tab})`);
   };
 
   const runUpgrade = () => {
@@ -49,7 +49,7 @@ export default function PackagesPage() {
 
   const runDeps = () => {
     if (!connected) { toast.error("Engine not connected"); return; }
-    run(() => engineApi.executeCommand("nexora", ["deps", tab]), `Dependency Tree (${tab})`);
+    run(() => engineApi.packageDeps(tab), `Dependency Tree (${tab})`);
   };
 
   return (

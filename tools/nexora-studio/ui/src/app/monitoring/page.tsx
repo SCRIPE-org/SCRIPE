@@ -8,12 +8,14 @@ import {
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type ActivityItem } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
+import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 
 type StatusFilter = "all" | "success" | "failed" | "warning" | "info";
 
 export default function MonitoringPage() {
   const { connected, onActivity, enginePort } = useEngine({ enableSocket: true, pollInterval: 10_000 });
+  const { run } = useRunCommand();
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [paused, setPaused] = useState(false);
@@ -132,6 +134,29 @@ export default function MonitoringPage() {
           <Trash2 className="w-3 h-3" /> Clear
         </button>
       </div>
+
+      {/* ─── Ops Actions (Health Check, Logs, Storybook) ──────── */}
+      {connected && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: "Health Check", desc: "nexora health", color: "from-emerald-500 to-teal-500", action: () => run(() => engineApi.healthCheck({}), "Health Check") },
+            { label: "Readiness Check", desc: "nexora health --ready", color: "from-green-500 to-emerald-500", action: () => run(() => engineApi.healthCheck({ ready: true }), "Readiness Check") },
+            { label: "Backend Logs", desc: "nexora logs backend", color: "from-blue-500 to-cyan-500", action: () => run(() => engineApi.viewLogs({ target: "backend" }), "Backend Logs") },
+            { label: "Docker Logs", desc: "nexora logs docker", color: "from-violet-500 to-purple-500", action: () => run(() => engineApi.viewLogs({ target: "docker" }), "Docker Logs") },
+            { label: "Error Logs", desc: "nexora logs backend --level Error", color: "from-red-500 to-rose-500", action: () => run(() => engineApi.viewLogs({ target: "backend", level: "Error" }), "Error Logs") },
+            { label: "Recent Logs (1h)", desc: "nexora logs docker --since 1h", color: "from-amber-500 to-orange-500", action: () => run(() => engineApi.viewLogs({ target: "docker", since: "1h" }), "Recent Docker Logs") },
+            { label: "Health Watch", desc: "nexora health --watch", color: "from-sky-500 to-blue-500", action: () => run(() => engineApi.healthCheck({ watch: true }), "Health Watch") },
+            { label: "Storybook", desc: "nexora storybook", color: "from-pink-500 to-rose-500", action: () => run(() => engineApi.storybook({}), "Storybook") },
+          ].map((item) => (
+            <button key={item.label} onClick={item.action}
+              className="flex flex-col p-3.5 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+              <div className={`w-2 h-2 rounded-full bg-gradient-to-r ${item.color} mb-2`} />
+              <div className="text-xs font-semibold text-[rgb(var(--text-primary))]">{item.label}</div>
+              <div className="text-[10px] text-[rgb(var(--text-muted))] mt-0.5">{item.desc}</div>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Activity List */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}

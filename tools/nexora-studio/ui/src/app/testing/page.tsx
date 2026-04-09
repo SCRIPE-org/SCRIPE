@@ -151,6 +151,31 @@ export default function TestingPage() {
           ))}
         </div>
       </section>
+
+      {/* Storybook */}
+      <section>
+        <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider mb-3">
+          Storybook (Component Explorer)
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[
+            { id: "storybook", title: "Start Storybook", description: "Launch interactive component explorer", color: "from-pink-500 to-rose-500", action: () => run(() => engineApi.storybook({}), "Storybook") },
+            { id: "storybook-build", title: "Build Storybook", description: "Build static Storybook output", color: "from-fuchsia-500 to-pink-500", action: () => run(() => engineApi.storybook({ build: true }), "Storybook Build") },
+          ].map((action) => (
+            <button
+              key={action.id}
+              onClick={action.action}
+              className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
+            >
+              <div className={`p-2.5 rounded-xl bg-gradient-to-br ${action.color} w-fit mb-3`}>
+                <Play className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">{action.title}</div>
+              <div className="text-xs text-[rgb(var(--text-muted))] mt-1">{action.description}</div>
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
