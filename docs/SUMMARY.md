@@ -40,8 +40,6 @@
 - [ID Encryption](04-security/06-id-encryption.md)
 - [Security Headers](04-security/07-security-headers.md)
 - [Rate Limiting](04-security/08-rate-limiting.md)
-- [Compliance Guide](04-security/compliance-guide.md)
-- [Security Configuration Guide](04-security/security-config-guide.md)
 
 ## Features
 - [Multi-Tenancy](05-features/01-multi-tenancy.md)
@@ -64,10 +62,6 @@
 - [Multi-Page Authentication Branding](05-features/18-multi-page-branding.md)
 - [Login Page Builder](05-features/19-login-page-builder.md)
 - [Dashboard Builder](05-features/20-dashboard-builder.md)
-- [API Reference](05-features/api-reference.md)
-- [Module Builder Guide](05-features/module-builder-guide.md)
-- [Entitlements Module](05-features/21-entitlements-module.md)
-- [Dashboard Builder M11](M11-dashboard-builder.md)
 
 ## Infrastructure
 - [Outbox Pattern](06-infrastructure/01-outbox-pattern.md)
@@ -80,7 +74,6 @@
 - [Background Jobs](06-infrastructure/08-background-jobs.md)
 - [Observability](06-infrastructure/09-observability.md)
 - [Localization](06-infrastructure/10-localization.md)
-- [Payment Gateway](06-infrastructure/11-payment-gateway.md)
 
 ## Mediator (NEXORA)
 - [Pipeline Behaviors](07-mediator/01-pipeline-behaviors.md)
@@ -92,8 +85,6 @@
 - [API Versioning](08-api/02-api-versioning.md)
 - [Health Checks](08-api/03-health-checks.md)
 - [CORS Configuration](08-api/04-cors-configuration.md)
-- [Deployment & Operations Guide](09-deployment/deployment-ops-guide.md)
-- [Multi-Region Blueprint](multi-region-blueprint.md)
 - [Serialization](08-api/05-serialization.md)
 - [ETag Caching](08-api/06-etag-caching.md)
 
