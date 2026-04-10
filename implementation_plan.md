@@ -1,76 +1,587 @@
-# 🚀 NEXORA SaaS Platform — Complete Architecture & Implementation Plan
+# 🚀 NEXORA SaaS Platform — Complete System Analysis & Implementation Plan
 
-## Executive Summary
-
-After deep exploration of the **actual codebase** (not just documentation), here is the ground truth:
-
-> [!CAUTION]
-> **Critical Finding:** The gap analysis document claims 60/60 gaps complete, but all gap analysis code (Phases 2–4) has been **surgically removed**. The codebase is clean but contains ONLY the core foundation. There is **no payment gateway, no billing controller, no invoice entity, no user-level subscriptions, no plugins, no workflows, no GraphQL** in the actual source code.
-
-### What Actually Exists (Verified in Code)
-
-| Component | Status | Evidence |
-|---|---|---|
-| Identity Module (30 entities) | ✅ Exists | Admin, User, Role, Permission, Tenant, SSO, OAuth, Themes, Menus, etc. |
-| Entitlements Module (19 entities) | ✅ Exists | Edition, Feature, EditionFeature, EditionPrice, TenantSubscription, Promotions, etc. |
-| Feature Resolution Chain | ✅ Working | `FeatureChecker.cs` — Override → Edition → Default with merge rules |
-| EditionSeeder (3 tiers + 9 prices) | ✅ Working | Free, Standard ($49/mo), Enterprise ($99/mo) with USD/EUR/SAR |
-| Subscription Controller (14 endpoints) | ✅ Working | Assign, Change, Renew, Convert, Suspend, Resume, Cancel, Export, Receipt |
-| Core Abstractions (42 interfaces) | ✅ Exists | IFeatureChecker, IWebhookService, ICacheService, IEmailSender, etc. |
-| Frontend (11 modules, 44 routes) | ✅ Exists | Dashboard, IAM, Tenants, Entitlements, Messaging, Customization, etc. |
-| Webhook Service | ✅ Exists | `WebhookService.cs` with HMAC signing |
-| MediatR Pipeline | ✅ Working | Validation → Auth → FeatureCheck → Cache → Audit → Handler |
-| NEXORA CLI (62 commands) | ✅ Working | Module/feature scaffolding, migrations, builds |
-
-### What Does NOT Exist (Must Be Built)
-
-| Component | Status | What's Needed |
-|---|---|---|
-| Payment Gateway (Stripe/PayPal/Paymob) | ❌ Missing | `IPaymentGateway`, Stripe implementation, webhook handler |
-| Invoice Generation | ❌ Missing | Invoice entity, PDF generation, Scriban templates |
-| Dunning (Failed Payment Recovery) | ❌ Missing | Background job, email notifications, status transitions |
-| User-Level Subscriptions (Tier 2) | ❌ Missing | TenantPlan, UserSubscription, UserFeatureChecker |
-| Module Feature Registry | ❌ Missing | IModuleFeatureSeeder, ModuleFeatureDefinition |
-| Stripe Connect (Tenant Payments) | ❌ Missing | Connected accounts, commission tracking |
-| Revenue Dashboard | ❌ Missing | MRR/ARR/Churn widgets, financial analytics |
-| Compliance Features | ❌ Missing | Retention policies, DSR, consent management |
-| Plugin Architecture | ❌ Missing | IPluginRegistry, plugin manifest, lifecycle |
-| Workflow Engine | ❌ Missing | Workflow definitions, instances, approvals |
-| GraphQL Gateway | ❌ Missing | Hot Chocolate setup, resolvers |
+> **Skills Applied:** brainstorming, multi-agent-brainstorming, senior-architect, software-architecture, architecture-patterns, ddd-strategic-design, saas-multi-tenant, micro-saas-launcher, stripe-integration, payment-integration, billing-automation, kpi-dashboard-design, product-manager, security-audit, api-design-principles
+>
+> **Research Sources:** Shopify, Odoo, Atlassian, HubSpot, Salesforce, Stripe Docs
 
 ---
 
-## Part A: Business Analysis
+## Table of Contents
 
-### A1. Complete Business Domain Model
+1. [Platform Ground Truth — What Actually Exists](#part-1-ground-truth)
+2. [Industry Benchmark — How the Greats Do It](#part-2-industry-benchmark)
+3. [Feature Map — What Each Feature Does & How They Connect](#part-3-feature-map)
+4. [Subscription Engine Architecture — The Best Flow Ever](#part-4-subscription-engine)
+5. [Complete Gap Matrix — Everything Missing](#part-5-gap-matrix)
+6. [Domain Model & Entity Relationships](#part-6-domain-model)
+7. [Phased Implementation Roadmap (25 Phases)](#part-7-roadmap)
+8. [Security & Compliance Review](#part-8-security)
+9. [Public Website Architecture (Future)](#part-9-public-website)
+10. [Decision Log](#part-10-decisions)
+
+---
+
+## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
+
+> [!CAUTION]
+> The gap analysis document claims 60/60 gaps complete. After deep codebase exploration, **all Phase 2-4 implementation code has been removed**. Only the core foundation remains. This plan treats the actual codebase as the source of truth.
+
+### 1.1 Backend Architecture (Verified in Source)
+
+```
+NEXORA-Backend/src/
+├── Core/                          # Shared abstractions (42 interfaces)
+│   ├── Core.Domain/               # Base entities, enums, shared types
+│   ├── Core.Application/          # IFeatureChecker, IWebhookService, ICacheService, etc.
+│   └── Core.Infrastructure/       # Redis, Email, WebhookService, FileStorage
+├── Host/
+│   └── API/                       # Controllers, middleware, startup
+│       └── Controllers/
+│           ├── Auth/              # AdminAuth, UserAuth (JWT + refresh)
+│           ├── Identity/          # Admins, Users, Roles, Permissions, etc.
+│           └── Entitlements/      # Editions, Features, Subscriptions, Overrides
+├── Modules/
+│   ├── Identity/                  # 30 entities, full IAM
+│   │   ├── Identity.Domain/       # Admin, User, Role, Tenant, SSO, OAuth, etc.
+│   │   ├── Identity.Application/  # CQRS commands/queries + 49 permissions
+│   │   └── Identity.Infrastructure/
+│   └── Entitlements/              # 19 entities, subscription engine
+│       ├── Entitlements.Domain/   # Edition, Feature, TenantSubscription, etc.
+│       ├── Entitlements.Application/
+│       └── Entitlements.Infrastructure/
+```
+
+### 1.2 Frontend Architecture (Verified in Source)
+
+```
+NEXORA-Frontend/src/
+├── app/
+│   ├── (auth)/                    # Login, register pages
+│   ├── (modules)/                 # 44 protected routes
+│   ├── (docs)/                    # Technical docs (7 languages)
+│   └── (com-docs)/                # Commercial docs
+├── modules/
+│   ├── system/                    # Core admin modules
+│   │   ├── admin/                 # Admin management
+│   │   ├── roles/                 # Role management
+│   │   ├── permissions/           # Permission management
+│   │   ├── tenants/               # Tenant management
+│   │   └── ...                    # Users, groups, audit, notifications, etc.
+│   ├── entitlements/              # Billing modules
+│   │   ├── editions/              # Edition CRUD
+│   │   ├── features/              # Feature catalog
+│   │   ├── subscriptions/         # Subscription management
+│   │   └── overrides/             # Tenant feature overrides
+│   ├── messaging/                 # Communication
+│   │   ├── email-templates/       # Email template builder
+│   │   └── webhooks/              # Webhook management
+│   ├── customization/             # Branding & theming
+│   │   ├── themes/                # Login theme marketplace
+│   │   ├── branding/              # Logo, colors
+│   │   └── menus/                 # Menu customization
+│   └── docs/                      # Docs portal
+├── core/
+│   ├── ui/                        # 75+ shadcn/ui components
+│   ├── crud/                      # Generic CRUD engine
+│   ├── store/                     # Zustand stores
+│   ├── providers/                 # QueryProvider, LanguageProvider
+│   └── network/                   # Axios, API interceptors
+```
+
+### 1.3 What Each Existing System Actually Does
+
+#### Identity Module — IAM + Multi-Tenancy
+
+| System | What It Does | Features |
+|---|---|---|
+| **Admin Management** | CRUD for admin users within a tenant | Create, invite, lock/unlock, reset password, 2FA, impersonate |
+| **User Management** | CRUD for end-users (tenant's customers) | Registration, profile, suspend, bulk ops |
+| **Role Management** | Dynamic RBAC | 49+ permissions, clone roles, per-tenant scoping |
+| **Permission System** | Granular access control | Field-level, feature-gated, per-role, per-group |
+| **Tenant Hierarchy** | Parent-child organizations | Multi-level nesting, cascade delete, drill-down |
+| **SSO Federation** | External identity providers | Google, Microsoft, OIDC, SAML |
+| **OAuth2 Server** | NEXORA as identity provider | Client credentials, authorization code, PKCE |
+| **Session Management** | Concurrent session control | Max sessions, timeout, device tracking |
+| **Audit Trail** | Forensic logging | Who did what, when, from where (IP, device) |
+| **Recycle Bin** | Soft-delete recovery | Restore deleted entities within retention period |
+
+#### Entitlements Module — Subscription Engine
+
+| System | What It Does | Features |
+|---|---|---|
+| **Edition Management** | Plan tiers (Free/Standard/Enterprise) | Name, description, tier level, fallback edition, self-service toggle |
+| **Feature Catalog** | 80+ configurable features | Boolean/Numeric/String types, grouped by module |
+| **EditionFeature** | Links features to editions with values | Maps each feature to a specific value per edition |
+| **EditionPrice** | Multi-currency pricing | 9 currencies × 3 billing cycles (Monthly/Yearly/Lifetime) |
+| **EditionPromotion** | Discount codes | Percentage/fixed, time-limited, max redemptions, promo codes |
+| **TenantSubscription** | Tenant → Edition binding | Lifecycle: Pending → Trial → Active → PastDue → Suspended → Cancelled → Expired |
+| **Feature Resolution** | 3-level value resolution | TenantOverride → EditionFeature → Feature.DefaultValue |
+| **Feature Merge** | Multi-subscription merge | Boolean=OR, Numeric=MAX, String=first wins |
+| **Quota Tracking** | Usage limits | QuotaCounter per tenant per feature |
+| **Trial Management** | Free trial periods | TrialSnapshot, TrialNotification, auto-conversion |
+| **Edition Versioning** | Track edition changes | EditionVersion history |
+
+#### Communication Module
+
+| System | What It Does | Features |
+|---|---|---|
+| **Email Templates** | Reusable email designs | Scriban templating, HTML editor, test send |
+| **Manual Emails** | Send emails from admin panel | Single recipient, template selection |
+| **Bulk Emails** | Mass email campaigns | CSV upload, template merge, rate-limited |
+| **Notifications** | Real-time push via SignalR | Bell icon, read/unread, grouped |
+| **Webhooks** | Event-driven HTTP callbacks | HMAC-signed, per-tenant URLs, event selection |
+
+#### Customization Module
+
+| System | What It Does | Features |
+|---|---|---|
+| **Theme Marketplace** | Login page themes | 20+ designs, tier-gated, preview, apply log |
+| **Branding** | Tenant identity | Logo upload, primary/secondary colors, company name |
+| **Menu Customization** | Sidebar navigation | Reorder, hide, rename, per-role scoping |
+| **Dashboard Builder** | Configurable home screen | Drag-and-drop layouts, presets, export/import |
+| **Logo Customization** | Dashboard/login logo | Per-tenant logo override |
+
+#### Developer Tools
+
+| System | What It Does | Features |
+|---|---|---|
+| **NEXORA CLI** | 62 scaffolding commands | new-module, new-feature, migrations, builds, docker |
+| **NEXORA Studio** | Visual developer dashboard | Module browser, entity inspector, health checks, config viewer |
+| **Docs Portal** | 7-language documentation | Technical + commercial, lazy-loaded sections |
+
+---
+
+## Part 2: Industry Benchmark — How the Greats Do It {#part-2-industry-benchmark}
+
+### 2.1 Platform Architecture Comparison
+
+```mermaid
+flowchart TB
+    subgraph "Shopify Architecture"
+        S1[shopify.com<br/>Public Website<br/>Marketing + Pricing]
+        S2[admin.shopify.com<br/>Admin Panel<br/>Store Management]
+        S3[developers.shopify.com<br/>API + Docs<br/>Developer Portal]
+        S4[apps.shopify.com<br/>App Store<br/>Marketplace]
+    end
+    
+    subgraph "Odoo Architecture"
+        O1[odoo.com<br/>Public Website<br/>Pricing + Apps]
+        O2[mydb.odoo.com<br/>Admin Panel<br/>ERP Modules]
+        O3[apps.odoo.com<br/>App Store<br/>Marketplace]
+    end
+    
+    subgraph "NEXORA Architecture (Current + Planned)"
+        N1[nexora.io<br/>Public Website<br/>FUTURE - Phase 15+]
+        N2[app.nexora.io<br/>Admin Panel<br/>✅ EXISTS]
+        N3[docs.nexora.io<br/>Docs Portal<br/>✅ EXISTS]
+        N4[studio.nexora.io<br/>Developer Studio<br/>✅ EXISTS]
+    end
+```
+
+### 2.2 How Great Platforms Handle Subscriptions
+
+| Platform | Self-Service | Contact Sales | Payment Gateway | Customer Portal | Dunning |
+|---|---|---|---|---|---|
+| **Shopify** | ✅ Free trial → auto-convert | ✅ Shopify Plus (Enterprise) | Stripe | ✅ Billing page in admin | ✅ Smart Retries + email |
+| **Odoo** | ✅ Pick app → pay → deploy | ✅ Custom plans for large orgs | Stripe + Wire transfer | ✅ Customer portal | ✅ Auto-retry + suspend |
+| **Atlassian** | ✅ Jira/Confluence tiers | ✅ Data Center (on-premise) | Stripe + PayPal | ✅ admin.atlassian.com | ✅ Grace period → suspend |
+| **HubSpot** | ✅ Free → Starter → Pro | ✅ Enterprise (call sales) | Stripe | ✅ Account settings | ✅ Failed payment → downgrade |
+| **Salesforce** | ❌ (mostly sales-led) | ✅ Everything via sales team | Wire + Invoice | Portal for billing | ✅ Net-30 invoicing |
+
+### 2.3 The Universal Pattern
+
+**Every great B2B SaaS follows this formula:**
+
+1. **3-4 edition tiers** (Free/Starter → Professional → Enterprise → Custom)
+2. **Self-service for lower tiers** with Stripe Checkout
+3. **"Contact Sales" for top tier** with generated payment links
+4. **Manual override for exceptions** (partners, internal, custom deals)
+5. **Stripe Customer Portal** for self-service billing management
+6. **Webhooks** as the single source of truth for state synchronization
+7. **Dunning** with graduated stages (retry → email → suspend → cancel)
+8. **Invoice generation** for tax and compliance
+
+---
+
+## Part 3: Feature Map — How Everything Connects {#part-3-feature-map}
+
+### 3.1 Feature Connection Diagram
+
+```mermaid
+flowchart TD
+    subgraph "Tenant Onboarding Flow"
+        A[New Tenant Signup] --> B{Edition Selection}
+        B -->|Free| C[Instant Activation]
+        B -->|Paid Self-Service| D[Stripe Checkout]
+        B -->|Contact Sales| E[Admin Creates + Payment Link]
+        B -->|Manual| F[Admin Assigns + Skip Payment]
+        D --> G[Webhook: checkout.session.completed]
+        E --> G
+        G --> H[Subscription Activated]
+        C --> H
+        F --> H
+    end
+    
+    subgraph "Feature Resolution (Per Request)"
+        H --> I[MediatR Pipeline]
+        I --> J[FeatureCheckBehavior]
+        J --> K{3-Level Resolution}
+        K --> L[TenantFeatureOverride]
+        K --> M[EditionFeature Value]
+        K --> N[Feature Default]
+    end
+    
+    subgraph "What Features Control"
+        M --> O[Admin Management quotas]
+        M --> P[Theme Marketplace access]
+        M --> Q[Branding capabilities]
+        M --> R[Menu Customization]
+        M --> S[Dashboard Builder limits]
+        M --> T[Webhook limits]
+        M --> U[Email sending limits]
+        M --> V[Storage limits]
+        M --> W[Audit retention]
+    end
+    
+    subgraph "Webhook System (Integration)"
+        X[Domain Events Fire] --> Y[WebhookService.DispatchAsync]
+        Y --> Z[HMAC Sign Payload]
+        Z --> AA[POST to tenant webhook URLs]
+        AA --> AB[Retry on failure]
+    end
+    
+    subgraph "Customization System"
+        CC[Theme Marketplace] -->|Tier-gated| DD[Feature: ThemeMarketplace.Enabled]
+        EE[Branding] -->|Tier-gated| FF[Feature: Tenancy.Branding.Enabled]
+        GG[Menu Custom] -->|Tier-gated| HH[Feature: MenuCustomization.Enabled]
+        II[Dashboard Builder] -->|Tier-gated| JJ[Feature: DashboardBuilder.Enabled + MaxLayouts]
+    end
+```
+
+### 3.2 Webhook System — Current State vs. Should-Be
+
+#### What It Currently Does:
+```csharp
+// WebhookService.cs in Core.Infrastructure
+// 1. Receives a domain event (e.g., "admin.created")
+// 2. Looks up webhook subscriptions for the tenant
+// 3. Serializes event data as JSON
+// 4. Signs with HMAC-SHA256 using tenant's webhook secret
+// 5. POSTs to the registered URL
+// 6. Returns success/failure
+```
+
+#### What It Should Do (Enhanced):
+
+| Feature | Current | Enhanced |
+|---|---|---|
+| Event dispatch + HMAC signing | ✅ | ✅ |
+| Retry with exponential backoff (1s, 5s, 30s, 5m, 30m) | ❌ | ✅ |
+| Dead letter queue (store failed events for manual replay) | ❌ | ✅ |
+| Delivery logs (timestamp, HTTP status, response body) | ❌ | ✅ |
+| Event filtering per subscription (tenant picks which events) | ❌ | ✅ |
+| "Send test event" button in UI | ❌ | ✅ |
+| Rate limiting per webhook URL (prevent flooding) | ❌ | ✅ |
+| Circuit breaker (auto-disable after N consecutive failures) | ❌ | ✅ |
+| Billing events (subscription.activated, payment.received, etc.) | ❌ | ✅ |
+| Webhook delivery dashboard (success rate, avg latency) | ❌ | ✅ |
+
+### 3.3 Studio — Current State vs. Should-Be
+
+| Feature | Current | Enhanced |
+|---|---|---|
+| Module registry browser | ✅ | ✅ |
+| Entity inspector | ✅ | ✅ |
+| Health check dashboard | ✅ | ✅ |
+| API endpoint browser | ✅ | ✅ |
+| Config viewer | ✅ | ✅ |
+| Migration status | ✅ | ✅ |
+| Live subscription metrics (MRR/ARR) | ❌ | ✅ Add billing dashboard |
+| Webhook delivery monitor | ❌ | ✅ Add realtime delivery view |
+| Payment gateway health | ❌ | ✅ Stripe connection status |
+| Feature flag override tool | ❌ | ✅ Quick override UI for testing |
+
+### 3.4 Customization Features ↔ Edition Features Mapping
+
+| Customization Feature | Edition Feature Key | Free | Standard | Enterprise |
+|---|---|---|---|---|
+| Login Themes | `Identity.ThemeMarketplace.Enabled` | ❌ | ✅ | ✅ |
+| Tenant Logo | `Tenancy.Logo.Enabled` | ❌ | ✅ | ✅ |
+| Brand Colors | `Tenancy.Branding.Enabled` | ❌ | ❌ | ✅ |
+| Custom Domain | `Tenancy.CustomDomain.Enabled` | ❌ | ✅ (3 max) | ✅ (unlimited) |
+| Menu Customization | `Identity.MenuCustomization.Enabled` | ❌ | ✅ | ✅ |
+| Dashboard Builder | `Identity.DashboardBuilder.Enabled` | ❌ | ✅ (8 layouts) | ✅ (unlimited) |
+| Dashboard Custom Colors | `Identity.DashboardBuilder.CustomColors.Enabled` | ❌ | ❌ | ✅ |
+| Dashboard Gradients | `Identity.DashboardBuilder.Gradients.Enabled` | ❌ | ❌ | ✅ |
+| Dashboard Presets | `Identity.DashboardBuilder.Presets.Enabled` | ❌ | ✅ (3 saved) | ✅ (unlimited) |
+| Dashboard Export/Import | `Identity.DashboardBuilder.ExportImport.Enabled` | ❌ | ❌ | ✅ |
+| Logo in Dashboard | `Identity.DashboardBuilder.LogoCustomization.Enabled` | ❌ | ❌ | ✅ |
+
+> ✅ **Verdict:** The customization features are **perfectly mapped** to edition features. Every customization capability is tier-gated via the feature catalog. This is exactly how it should work.
+
+---
+
+## Part 4: Subscription Engine Architecture — The Best Flow Ever {#part-4-subscription-engine}
+
+### 4.1 Complete Subscription Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> PendingPayment : Create subscription - paid edition
+    [*] --> Active : Create subscription - free or skip payment
+    [*] --> Trial : Create subscription - trial enabled
+
+    PendingPayment --> Active : Payment confirmed via webhook
+    PendingPayment --> Expired : Payment timeout 72h
+
+    Trial --> Active : Trial converts via payment or manual
+    Trial --> Expired : Trial ends without conversion
+
+    Active --> PastDue : Payment failed via webhook
+    Active --> Suspended : Admin suspends manually
+    Active --> Cancelled : Admin or user cancels
+    Active --> Active : Renewed via invoice.paid
+
+    PastDue --> Active : Payment recovered via webhook
+    PastDue --> Suspended : Grace period expired - dunning
+
+    Suspended --> Active : Payment recovered or admin reactivates
+    Suspended --> Cancelled : Extended grace expired
+
+    Cancelled --> [*] : Terminal state
+    Expired --> [*] : Terminal state
+```
+
+### 4.2 The Three Subscription Modes
+
+#### Mode 1: Self-Service (Automated — for Free/Standard)
+
+```mermaid
+sequenceDiagram
+    participant T as Tenant
+    participant App as NEXORA Admin Panel
+    participant API as NEXORA API
+    participant Stripe as Stripe
+    participant WH as Webhook Handler
+    
+    T->>App: Clicks "Subscribe to Standard" 
+    App->>API: POST /api/v1/billing/checkout-session<br/>{editionId, billingCycle, currency}
+    API->>API: Lookup EditionPrice ($49/mo USD)
+    API->>API: Check for active EditionPromotion
+    API->>Stripe: Create Checkout Session<br/>{price: $49, mode: "subscription"}
+    Stripe-->>API: {sessionId, url}
+    API->>API: Create TenantSubscription(status=PendingPayment)
+    API-->>App: {checkoutUrl}
+    App->>T: Redirect to Stripe Checkout
+    T->>Stripe: Enter card, complete payment
+    Stripe->>WH: POST /api/stripe-webhooks<br/>{event: checkout.session.completed}
+    WH->>WH: Verify HMAC signature
+    WH->>WH: Update TenantSubscription(status=Active)
+    WH->>WH: Create Invoice + PaymentTransaction
+    WH->>WH: Sync tenant permissions from edition
+    WH->>WH: Dispatch domain event: SubscriptionActivatedEvent
+    WH->>WH: Fire webhook: subscription.activated
+    WH-->>Stripe: 200 OK
+    
+    Note over T, Stripe: Tenant is now active with Standard features!
+```
+
+#### Mode 2: Contact Sales (Admin-Assisted — for Enterprise/Custom)
+
+```mermaid
+sequenceDiagram
+    participant Client as Potential Client
+    participant Admin as Platform Admin
+    participant API as NEXORA API
+    participant Stripe as Stripe
+    participant WH as Webhook Handler
+    
+    Client->>Admin: Contacts sales team (email/form)
+    Note over Admin: Discusses needs, negotiates pricing
+    
+    Admin->>API: POST /api/v1/billing/create-manual-subscription<br/>{tenantId, editionId, customPrice?, promoCode?}
+    API->>API: Create TenantSubscription(status=PendingPayment)
+    API->>Stripe: Create Payment Link<br/>{price, metadata: {subscriptionId}}
+    Stripe-->>API: {paymentLinkUrl}
+    API-->>Admin: {paymentLinkUrl, subscriptionId}
+    
+    Admin->>Client: Sends payment link via email
+    Client->>Stripe: Opens link, completes payment
+    Stripe->>WH: POST /api/stripe-webhooks<br/>{event: checkout.session.completed}
+    WH->>WH: Same flow as self-service
+    WH-->>Stripe: 200 OK
+    
+    Note over Client, Stripe: Client is now active — zero manual intervention!
+```
+
+#### Mode 3: Manual Assignment (Skip Payment)
+
+```mermaid
+sequenceDiagram
+    participant Admin as Platform Admin
+    participant API as NEXORA API
+    
+    Admin->>API: POST /api/v1/subscriptions/assign<br/>{tenantId, editionId, skipPayment: true}
+    API->>API: Create TenantSubscription(status=Active)
+    API->>API: No Stripe interaction
+    API->>API: Sync tenant permissions from edition
+    API->>API: Dispatch SubscriptionActivatedEvent
+    API-->>Admin: {subscription}
+    
+    Note over Admin, API: Instant activation — for partners/internal/free
+```
+
+### 4.3 Dunning Flow (Failed Payment Recovery)
+
+```mermaid
+flowchart TD
+    A[invoice.payment_failed webhook] --> B[Stage 0: Silent]
+    B --> C{Day 1-3: Stripe Smart Retries}
+    C -->|Payment recovered| D[✅ Active]
+    C -->|Still failing| E[Stage 1: Email Warning]
+    E --> F[Send: 'Please update your payment method']
+    F --> G{Day 4-7: Wait}
+    G -->|Payment recovered| D
+    G -->|Still failing| H[Stage 2: Final Warning]
+    H --> I[Send: 'Your account will be suspended in 3 days']
+    I --> J{Day 8-10: Wait}
+    J -->|Payment recovered| D
+    J -->|Still failing| K[Stage 3: Suspend]
+    K --> L[TenantSubscription → Suspended]
+    L --> M[Tenant loses access to paid features]
+    L --> N[Send: 'Your account has been suspended']
+    N --> O{Day 11-14: Grace period}
+    O -->|Payment recovered| P[✅ Reactivate → Active]
+    O -->|No payment| Q[Stage 4: Cancel]
+    Q --> R[TenantSubscription → Cancelled]
+    R --> S[Send: 'Your subscription has been cancelled']
+    R --> T[Tenant falls back to Free edition]
+```
+
+### 4.4 Stripe Customer Portal Integration
+
+After a tenant has an active subscription, they can manage billing via Stripe's hosted portal:
+
+```
+Admin Panel → "Manage Billing" button → Creates Stripe Portal Session → 
+Redirects to Stripe-hosted page where tenant can:
+  ✅ Update credit card
+  ✅ View invoice history
+  ✅ Download invoices as PDF
+  ✅ Upgrade/downgrade plan
+  ✅ Cancel subscription
+  ✅ View payment receipts
+```
+
+This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles the entire billing management UI, removing our need to build custom card capture forms.
+
+---
+
+## Part 5: Complete Gap Matrix {#part-5-gap-matrix}
+
+### 5.1 Revenue Engine (MUST BUILD — Revenue-Critical)
+
+| # | Feature | Entities/Files | Priority | Phase |
+|---|---|---|---|---|
+| 1 | **IPaymentGateway abstraction** | Core interface + DTOs | 🔴 Critical | 1 |
+| 2 | **Stripe payment gateway** | StripePaymentGateway.cs + Stripe.net package | 🔴 Critical | 1 |
+| 3 | **Invoice entity + line items** | Invoice, InvoiceLineItem, PaymentTransaction | 🔴 Critical | 2 |
+| 4 | **Stripe webhook handler** | StripeWebhooksController (no auth, HMAC verified) | 🔴 Critical | 2 |
+| 5 | **Checkout session creation** | CreateCheckoutSessionCommand + handler | 🔴 Critical | 3 |
+| 6 | **Payment link generation** | CreatePaymentLinkCommand (for Contact Sales) | 🔴 Critical | 3 |
+| 7 | **Self-service mode on Edition** | `IsSelfServiceEnabled`, `IsContactSalesOnly` fields | 🔴 Critical | 3 |
+| 8 | **Stripe Customer Portal** | CreatePortalSessionCommand → redirect URL | 🔴 Critical | 3 |
+| 9 | **Billing settings page** | BillingController + frontend module | 🟡 High | 4 |
+| 10 | **Invoice list + PDF download** | InvoiceController + frontend views | 🟡 High | 4 |
+| 11 | **Revenue dashboard (MRR/ARR)** | BillingDashboardQuery + frontend widgets | 🟡 High | 4 |
+| 12 | **Dunning background job** | DunningBackgroundJob, 4-stage system | 🟡 High | 5 |
+| 13 | **Dunning email templates** | 4 templates: warning, final, suspended, cancelled | 🟡 High | 5 |
+| 14 | **Auto-fallback on cancel** | Subscription → FallbackEdition logic | 🟡 High | 5 |
+| 15 | **Proration on upgrade/downgrade** | Stripe handles, we sync via webhook | 🟡 High | 6 |
+| 16 | **Promotion code validation** | Validate promo → apply to checkout | 🟡 High | 6 |
+| 17 | **PayPal gateway (future)** | PayPalPaymentGateway implementing IPaymentGateway | 🟢 Future | 12 |
+| 18 | **Paymob gateway (MENA)** | PaymobPaymentGateway implementing IPaymentGateway | 🟢 Future | 13 |
+
+### 5.2 Webhook System Enhancements (MUST BUILD)
+
+| # | Feature | Priority | Phase |
+|---|---|---|---|
+| 19 | **Retry with exponential backoff** | 🔴 Critical | 7 |
+| 20 | **Dead letter queue** | 🟡 High | 7 |
+| 21 | **Delivery logs (per event)** | 🟡 High | 7 |
+| 22 | **Event filtering per subscription** | 🟡 High | 7 |
+| 23 | **"Send test event" UI** | 🟡 High | 7 |
+| 24 | **Circuit breaker** | 🟡 High | 7 |
+| 25 | **Billing webhook events** | 🔴 Critical | 2 |
+| 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 9 |
+
+### 5.3 User-Level Subscriptions — Tier 2 (Build After Revenue Works)
+
+| # | Feature | Priority | Phase |
+|---|---|---|---|
+| 27 | **TenantPlan entity** | 🟡 High | 8 |
+| 28 | **TenantPlanFeature entity** | 🟡 High | 8 |
+| 29 | **UserSubscription entity** | 🟡 High | 8 |
+| 30 | **UserFeatureChecker** | 🟡 High | 8 |
+| 31 | **TenantPlans CRUD (backend)** | 🟡 High | 8 |
+| 32 | **UserSubscriptions CRUD (backend)** | 🟡 High | 8 |
+| 33 | **Plan builder UI (frontend)** | 🟡 High | 9 |
+| 34 | **User subscription management UI** | 🟡 High | 9 |
+| 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 |
+| 36 | **Platform commission tracking** | 🟡 High | 10 |
+| 37 | **Revenue sharing dashboard** | 🟡 High | 11 |
+
+### 5.4 Enterprise Features (Build After Core Revenue)
+
+| # | Feature | Priority | Phase |
+|---|---|---|---|
+| 38 | **GDPR consent management** | 🟢 Future | 14 |
+| 39 | **Data subject request workflow** | 🟢 Future | 14 |
+| 40 | **Data retention policies** | 🟢 Future | 14 |
+| 41 | **Field-level PII encryption** | 🟢 Future | 15 |
+| 42 | **Key rotation automation** | 🟢 Future | 15 |
+| 43 | **IP allowlisting** | 🟢 Future | 16 |
+| 44 | **Geo-blocking** | 🟢 Future | 16 |
+| 45 | **Anomaly detection** | 🟢 Future | 16 |
+
+### 5.5 Ecosystem Features (Build After Enterprise)
+
+| # | Feature | Priority | Phase |
+|---|---|---|---|
+| 46 | **Plugin architecture** | 🟢 Future | 17 |
+| 47 | **Module marketplace** | 🟢 Future | 18 |
+| 48 | **Workflow engine** | 🟢 Future | 19 |
+| 49 | **Report/BI engine** | 🟢 Future | 20 |
+| 50 | **GraphQL gateway** | 🟢 Future | 21 |
+| 51 | **Integration framework** | 🟢 Future | 22 |
+| 52 | **Public website (nexora.io)** | 🟢 Future | 23 |
+
+---
+
+## Part 6: Domain Model & Entity Relationships {#part-6-domain-model}
+
+### 6.1 Complete ER Diagram (Existing + New)
 
 ```mermaid
 erDiagram
-    %% ═══════════ IDENTITY MODULE ═══════════
-    Tenant ||--o{ TenantSubscription : "subscribes to"
-    Tenant ||--o| TenantSettings : "has"
-    Tenant ||--o{ TenantDomain : "has"
-    Tenant ||--o{ TenantPermission : "granted"
+    %% ═══════ IDENTITY MODULE (EXISTING) ═══════
     Tenant ||--o{ Admin : "employs"
     Tenant ||--o{ User : "serves"
     Tenant ||--o{ Role : "defines"
     Tenant ||--o{ UserGroup : "organizes"
+    Tenant ||--o| TenantSettings : "has"
+    Tenant ||--o{ TenantDomain : "has"
     Tenant }|--o| Tenant : "parent/child"
     
-    Admin }o--o{ Role : "assigned via AdminRole"
-    Admin }o--o{ UserGroup : "member via AdminUserGroup"
+    Admin }o--o{ Role : "via AdminRole"
     User }o--o{ UserGroup : "member"
-    
     Role ||--o{ RolePermission : "has"
-    Role ||--o{ RoleMenuItem : "has"
-    Permission ||--o{ RolePermission : "granted to"
     
-    %% ═══════════ ENTITLEMENTS MODULE ═══════════
+    %% ═══════ ENTITLEMENTS MODULE (EXISTING) ═══════
     Edition ||--o{ EditionFeature : "defines"
     Edition ||--o{ EditionPrice : "priced at"
     Edition ||--o{ EditionPromotion : "discounted by"
     Edition ||--o{ EditionVersion : "versioned"
-    Edition ||--o{ TenantSubscription : "subscribed via"
     Edition }|--o| Edition : "fallback to"
     
     Feature ||--o{ EditionFeature : "valued in"
@@ -78,777 +589,400 @@ erDiagram
     
     TenantSubscription }|--|| Edition : "for edition"
     TenantSubscription }|--|| Tenant : "for tenant"
-    TenantSubscription ||--o| TrialSnapshot : "snapshot if trial"
     
-    TenantFeatureOverride }|--|| Tenant : "for tenant"
-    TenantFeatureOverride }|--|| Feature : "overrides"
-    
-    QuotaCounter }|--|| Tenant : "tracks for"
-    QuotaCounter }|--|| Feature : "tracks feature"
-    
-    %% ═══════════ NEW: BILLING MODULE ═══════════
+    %% ═══════ NEW: BILLING (Phase 1-6) ═══════
     Invoice }|--|| Tenant : "billed to"
     Invoice }|--|| TenantSubscription : "for subscription"
+    Invoice ||--o{ InvoiceLineItem : "contains"
     PaymentTransaction }|--|| Invoice : "pays"
     PaymentTransaction }|--|| Tenant : "from"
     
-    %% ═══════════ NEW: USER SUBSCRIPTIONS (TIER 2) ═══════════
+    %% ═══════ NEW: USER SUBSCRIPTIONS (Phase 8-11) ═══════
     TenantPlan }|--|| Tenant : "created by"
     TenantPlan ||--o{ TenantPlanFeature : "includes"
     UserSubscription }|--|| User : "for user"
     UserSubscription }|--|| TenantPlan : "to plan"
-```
-
-### A2. Feature Resolution Chain (EXISTING — Working in Code)
-
-```mermaid
-flowchart TD
-    A[Request hits endpoint] --> B{MediatR Pipeline}
-    B --> C[FeatureCheckBehavior]
-    C --> D{Command implements IRequireFeature?}
-    D -->|No| E[Skip check]
-    D -->|Yes| F[FeatureChecker.IsEnabledAsync / GetLimitAsync]
-    F --> G{Step 1: TenantFeatureOverride}
-    G -->|Found| H[Return override value]
-    G -->|Not found| I{Step 2: EditionFeature from active subscription}
-    I -->|Found| J{Multiple subscriptions?}
-    J -->|Single| K[Return edition value]
-    J -->|Multiple| L[Merge: Boolean=OR, Numeric=MAX, String=first]
-    L --> K
-    I -->|Not found| M{Step 3: Feature.DefaultValue}
-    M --> N[Return global default]
     
-    style G fill:#f9f,stroke:#333
-    style I fill:#bbf,stroke:#333
-    style M fill:#bfb,stroke:#333
+    %% ═══════ NEW: WEBHOOK ENHANCEMENTS (Phase 7) ═══════
+    WebhookDeliveryLog }|--|| Tenant : "for"
 ```
 
-### A3. User Journey Maps
+### 6.2 New Entities Specification
 
-#### Persona 1: Platform Super Admin (NEXORA Owner)
-
-```mermaid
-journey
-    title Platform Super Admin Journey
-    section Setup
-      Login as super admin: 5: Super Admin
-      Configure editions & pricing: 4: Super Admin
-      Seed features catalog: 4: Super Admin
-      Configure payment gateway: 3: Super Admin
-    section Manage Tenants
-      Create tenant organization: 5: Super Admin
-      Assign edition to tenant: 5: Super Admin
-      Set per-tenant feature overrides: 4: Super Admin
-      Monitor subscription status: 4: Super Admin
-    section Revenue
-      View MRR/ARR dashboard: 5: Super Admin
-      Handle failed payments: 3: Super Admin
-      Generate invoices: 4: Super Admin
-      Track trial conversions: 4: Super Admin
-    section Operations
-      Monitor audit trail: 4: Super Admin
-      Manage security policies: 4: Super Admin
-      Configure webhooks: 3: Super Admin
+#### Invoice (Phase 2)
+```
+Invoice : AuditableEntity<Guid>
+├── TenantId          : Guid (FK → Tenant)
+├── SubscriptionId    : Guid? (FK → TenantSubscription, nullable for manual invoices)
+├── InvoiceNumber     : string (INV-2026-00001, auto-incremented)
+├── Currency          : Currency (enum)
+├── SubTotal          : decimal(18,2)
+├── DiscountAmount    : decimal(18,2) (from promotion)
+├── TaxAmount         : decimal(18,2)
+├── Total             : decimal(18,2)
+├── Status            : InvoiceStatus (Draft → Pending → Paid → Void → Refunded)
+├── DueDate           : DateTime
+├── PaidAt            : DateTime?
+├── StripeInvoiceId   : string? (Stripe invoice ID for reconciliation)
+├── PdfUrl            : string? (generated PDF path)
+├── Notes             : string?
+└── LineItems         : ICollection<InvoiceLineItem>
 ```
 
-#### Persona 2: Tenant Admin (Customer Using NEXORA)
-
-```mermaid
-journey
-    title Tenant Admin Journey
-    section Onboarding
-      Sign up or receive invite: 5: Tenant Admin
-      Choose edition/plan: 4: Tenant Admin
-      Complete payment: 3: Tenant Admin
-      Configure organization: 5: Tenant Admin
-    section User Management
-      Create admins and roles: 5: Tenant Admin
-      Invite end-users: 4: Tenant Admin
-      Set up user groups: 4: Tenant Admin
-      Configure SSO/OIDC: 3: Tenant Admin
-    section Plan Management (Tier 2)
-      Create plans for end-users: 4: Tenant Admin
-      Set plan pricing and features: 4: Tenant Admin
-      Monitor user subscriptions: 4: Tenant Admin
-      View revenue dashboard: 5: Tenant Admin
-    section Customization
-      Upload logo and branding: 5: Tenant Admin
-      Customize login theme: 4: Tenant Admin
-      Configure menu items: 4: Tenant Admin
+#### PaymentTransaction (Phase 2)
+```
+PaymentTransaction : AuditableEntity<Guid>
+├── InvoiceId             : Guid (FK → Invoice)
+├── TenantId              : Guid (FK → Tenant)
+├── Gateway               : PaymentGateway (Stripe / PayPal / Paymob / Manual)
+├── GatewayTransactionId  : string (Stripe payment intent ID)
+├── Amount                : decimal(18,2)
+├── Currency              : Currency
+├── Status                : TransactionStatus (Pending → Succeeded → Failed → Refunded)
+├── FailureReason         : string?
+├── GatewayResponse       : string? (JSON blob for debugging)
+├── ProcessedAt           : DateTime?
+└── RefundedAt            : DateTime?
 ```
 
-### A4. Revenue Model Analysis
-
-```mermaid
-flowchart LR
-    subgraph "Tier 1: Platform → Tenant (B2B)"
-        P[NEXORA Platform] -->|Subscription| T[Tenant]
-        T -->|Pays| P
-        P -->|Provides| E[Editions: Free/Standard/Enterprise]
-    end
-    
-    subgraph "Tier 2: Tenant → End-User (B2B2C)"
-        T -->|Creates Plans| TP[Tenant Plans]
-        TP -->|Subscribes| U[End Users]
-        U -->|Pays via Stripe Connect| T
-        T -->|Commission %| P
-    end
-    
-    subgraph "Revenue Streams"
-        R1[Subscription Revenue<br/>$49-$99/mo per tenant]
-        R2[Platform Commission<br/>5-15% of Tier 2 revenue]
-        R3[Professional Services<br/>Custom development]
-        R4[Marketplace Commission<br/>Module sales cut]
-    end
+#### WebhookDeliveryLog (Phase 7)
+```
+WebhookDeliveryLog : Entity<Guid>
+├── TenantId          : Guid
+├── WebhookEndpointId : Guid
+├── EventType         : string (e.g., "subscription.activated")
+├── PayloadJson       : string
+├── HttpStatusCode    : int?
+├── ResponseBody      : string? (first 500 chars)
+├── DeliveredAt       : DateTime?
+├── AttemptCount      : int
+├── NextRetryAt       : DateTime?
+├── Status            : DeliveryStatus (Pending → Delivered → Failed → DeadLettered)
+├── ErrorMessage      : string?
+└── DurationMs        : int?
 ```
 
 ---
 
-## Part B: Architecture Design
-
-### B1. Multi-Tier Subscription Architecture
-
-```mermaid
-flowchart TD
-    subgraph "Tier 1: Platform Billing"
-        A1[Edition: Free/Standard/Enterprise] 
-        A2[EditionPrice: USD/EUR/SAR × Monthly/Yearly/Lifetime]
-        A3[TenantSubscription: Links tenant to edition]
-        A4[EditionPromotion: Discount codes]
-        A1 --> A2
-        A1 --> A3
-        A1 --> A4
-    end
-    
-    subgraph "NEW: Payment Processing"
-        B1[IPaymentGateway abstraction]
-        B2[StripePaymentGateway]
-        B3[PayPalPaymentGateway]
-        B4[PaymobPaymentGateway]
-        B1 --> B2
-        B1 --> B3
-        B1 --> B4
-    end
-    
-    subgraph "NEW: Invoice & Billing"
-        C1[Invoice entity]
-        C2[InvoiceLineItem]
-        C3[PaymentTransaction]
-        C4[InvoiceGenerationService]
-        C1 --> C2
-        C1 --> C3
-        C4 --> C1
-    end
-    
-    subgraph "NEW: Tier 2 User Plans"
-        D1[TenantPlan]
-        D2[TenantPlanFeature]
-        D3[UserSubscription]
-        D4[UserFeatureChecker]
-        D1 --> D2
-        D3 --> D1
-    end
-    
-    A3 -->|"triggers"| C4
-    B2 -->|"webhook"| C3
-    A3 -->|"defines features"| D1
-```
-
-### B2. Payment Integration Design
-
-```mermaid
-sequenceDiagram
-    participant Admin as Platform Admin
-    participant API as NEXORA API
-    participant Stripe as Stripe API
-    participant DB as Database
-    participant Webhook as Webhook Handler
-    
-    Note over Admin, DB: Subscription Assignment Flow
-    Admin->>API: POST /tenants/{id}/subscription
-    API->>DB: Create TenantSubscription (Status=PendingPayment)
-    API->>Stripe: Create Checkout Session
-    Stripe-->>API: Return checkout URL
-    API-->>Admin: Redirect to checkout URL
-    
-    Note over Admin, Stripe: Payment Flow
-    Admin->>Stripe: Complete payment on Stripe checkout
-    Stripe->>Webhook: POST /api/stripe-webhooks (checkout.session.completed)
-    Webhook->>DB: Update TenantSubscription (Status=Active)
-    Webhook->>DB: Create Invoice + PaymentTransaction
-    Webhook->>DB: Sync tenant permissions from edition
-    
-    Note over Stripe, DB: Renewal Flow
-    Stripe->>Webhook: POST /api/stripe-webhooks (invoice.paid)
-    Webhook->>DB: Extend subscription.EndDate
-    Webhook->>DB: Create Invoice for renewal
-    
-    Note over Stripe, DB: Failed Payment (Dunning)
-    Stripe->>Webhook: POST /api/stripe-webhooks (invoice.payment_failed)
-    Webhook->>DB: Update TenantSubscription (Status=PastDue)
-    Webhook->>API: Trigger dunning flow (email, retry, suspend)
-```
-
-### B3. New Entities Needed
-
-#### Billing Module (New — in Entitlements)
-
-| Entity | Purpose | Key Fields |
-|---|---|---|
-| `Invoice` | Billing document | TenantId, SubscriptionId, InvoiceNumber, Currency, SubTotal, Tax, Total, Status, PdfUrl, DueDate, PaidAt |
-| `InvoiceLineItem` | Invoice detail | InvoiceId, Description, Quantity, UnitPrice, Amount |
-| `PaymentTransaction` | Payment record | InvoiceId, TenantId, Gateway (Stripe/PayPal/Paymob), GatewayTransactionId, Amount, Currency, Status, GatewayResponse |
-| `PaymentGatewayConfig` | Per-tenant gateway config | TenantId, Gateway, ApiKey (encrypted), WebhookSecret (encrypted), IsActive |
-
-#### User Subscription Engine (New — in Entitlements)
-
-| Entity | Purpose | Key Fields |
-|---|---|---|
-| `ModuleFeatureDefinition` | Module-registered features | Key, Module, DisplayNameEn, DisplayNameAr, ValueType, DefaultValue, IsEnforceable |
-| `TenantPlan` | Tenant's plan for end-users | TenantId, Name, Description, Price, Currency, BillingCycle, IsActive, SortOrder |
-| `TenantPlanFeature` | Features in a tenant plan | TenantPlanId, ModuleFeatureKey, Value, IsIncluded |
-| `UserSubscription` | End-user subscription | UserId, TenantId, TenantPlanId, Status, StartDate, EndDate, StripeSubscriptionId |
-| `PlatformRevenueRecord` | Commission tracking | UserSubscriptionId, TenantId, GrossAmount, CommissionRate, CommissionAmount, Currency |
-
-### B4. API Endpoints Needed
-
-#### Phase-by-Phase Endpoint Design
-
-**Phase 1 — Payment Gateway Integration:**
-```
-POST   /api/v1/billing/gateway-config          # Configure payment gateway
-GET    /api/v1/billing/gateway-config           # Get gateway config
-POST   /api/v1/billing/checkout-session         # Create Stripe checkout
-POST   /api/stripe-webhooks                     # Stripe webhook handler (no auth)
-```
-
-**Phase 2 — Invoice & Billing:**
-```
-GET    /api/v1/billing/invoices                 # List invoices (paginated)
-GET    /api/v1/billing/invoices/{id}            # Get invoice detail
-GET    /api/v1/billing/invoices/{id}/pdf        # Download invoice PDF
-POST   /api/v1/billing/invoices/{id}/send       # Email invoice to tenant
-GET    /api/v1/billing/transactions             # Payment history
-```
-
-**Phase 3 — User Subscription Engine:**
-```
-POST   /api/v1/tenant-plans                     # Create plan (tenant admin)
-GET    /api/v1/tenant-plans                     # List plans
-PUT    /api/v1/tenant-plans/{id}                # Update plan
-DELETE /api/v1/tenant-plans/{id}                # Delete plan
-POST   /api/v1/user-subscriptions               # Subscribe user to plan
-PUT    /api/v1/user-subscriptions/{id}           # Change user plan
-DELETE /api/v1/user-subscriptions/{id}           # Cancel user subscription
-GET    /api/v1/user-subscriptions                # List user subscriptions
-```
-
-**Phase 4 — Revenue Dashboard:**
-```
-GET    /api/v1/billing/dashboard                 # Revenue summary (MRR, ARR, churn)
-GET    /api/v1/billing/dashboard/trends          # Revenue trends over time
-GET    /api/v1/billing/dashboard/breakdown       # Revenue by edition/currency
-```
-
-### B5. Event/Webhook Architecture
-
-```mermaid
-flowchart LR
-    subgraph "Domain Events (Internal)"
-        E1[SubscriptionActivatedEvent]
-        E2[SubscriptionCancelledEvent]
-        E3[SubscriptionSuspendedEvent]
-        E4[PaymentReceivedEvent]
-        E5[PaymentFailedEvent]
-        E6[InvoiceGeneratedEvent]
-        E7[UserSubscribedEvent]
-    end
-    
-    subgraph "Webhook Dispatch"
-        WS[WebhookService.DispatchAsync]
-    end
-    
-    subgraph "External Subscribers"
-        S1[Tenant webhook URLs]
-        S2[Integration connectors]
-    end
-    
-    E1 --> WS
-    E2 --> WS
-    E3 --> WS
-    E4 --> WS
-    E5 --> WS
-    E6 --> WS
-    E7 --> WS
-    
-    WS -->|HMAC-signed POST| S1
-    WS -->|HMAC-signed POST| S2
-```
-
-**Webhook Event Types to Implement:**
-| Event | Payload | Triggered When |
-|---|---|---|
-| `subscription.activated` | TenantId, EditionId, StartDate | Payment confirmed or manually assigned |
-| `subscription.cancelled` | TenantId, Reason, RefundAmount | Admin cancels or auto-cancel after dunning |
-| `subscription.suspended` | TenantId, Reason | Payment failure after grace period |
-| `subscription.renewed` | TenantId, NewEndDate, Amount | Auto-renewal payment succeeds |
-| `subscription.trial_ending` | TenantId, TrialEndsAt, DaysLeft | 3 days before trial expires |
-| `payment.received` | TenantId, Amount, Currency, InvoiceId | Any successful payment |
-| `payment.failed` | TenantId, Amount, FailureReason | Payment attempt fails |
-| `invoice.generated` | TenantId, InvoiceId, Amount, PdfUrl | Invoice created |
-| `user.subscribed` | UserId, TenantId, PlanId | End-user subscribes to tenant plan |
-
----
-
-## Part C: Phased Implementation Roadmap
+## Part 7: Phased Implementation Roadmap {#part-7-roadmap}
 
 > [!IMPORTANT]
-> Each phase is **self-contained** and produces a **testable deliverable**. NO phase starts until the previous is user-verified.
+> **Rule: BUILD → TEST → VERIFY → NEXT.** Each phase is self-contained. No phase starts until the previous is verified end-to-end.
+
+### Phase 0: Verify Clean Compile ⬜
+**Goal:** Ensure everything compiles and existing features work.
+- `nexora build backend` → 0 errors
+- `nexora build frontend` → 0 errors
+- Login → Editions → Subscriptions → all working
+- **Size:** Small | **Est:** 30 minutes
 
 ---
 
-### Phase 0: Codebase Verification & Clean Compile ⬜
+### Phase 1: Payment Gateway Abstraction ⬜
+**Goal:** `IPaymentGateway` interface + Stripe implementation (infrastructure only, no API endpoints yet).
 
-**Goal:** Verify the current codebase compiles and the existing features work.
+**Files to create/modify:**
+- `Core.Application/Abstractions/Payment/IPaymentGateway.cs`
+- `Core.Application/Abstractions/Payment/PaymentModels.cs`
+- `Entitlements.Infrastructure/Payment/StripePaymentGateway.cs`
+- `Entitlements.Infrastructure/Payment/StripeSettings.cs`
+- `Entitlements.Infrastructure/DependencyInjection.cs` (register)
+- `appsettings.json` (add Stripe section)
+- Add `Stripe.net` NuGet package
 
-**What to do:**
-- [ ] Run `nexora build backend` — confirm 0 errors
-- [ ] Run `nexora build frontend` — confirm 0 errors
-- [ ] Start both servers and verify login works
-- [ ] Navigate to `/entitlements/editions` and confirm Free/Standard/Enterprise are seeded
-- [ ] Navigate to `/tenants` and confirm tenant listing works
-- [ ] Assign an edition to a tenant via `/entitlements/subscriptions` and confirm it works
+**Interface methods:**
+```csharp
+Task<CheckoutSessionResult> CreateCheckoutSessionAsync(CheckoutRequest request, CancellationToken ct);
+Task<PaymentLinkResult> CreatePaymentLinkAsync(PaymentLinkRequest request, CancellationToken ct);
+Task<PortalSessionResult> CreatePortalSessionAsync(string stripeCustomerId, string returnUrl, CancellationToken ct);
+Task<bool> CancelSubscriptionAsync(string stripeSubscriptionId, bool immediately, CancellationToken ct);
+Task<StripeEvent?> VerifyWebhookAsync(string payload, string signature, CancellationToken ct);
+Task<string> CreateCustomerAsync(string email, string name, Dictionary<string,string>? metadata, CancellationToken ct);
+```
 
-**Definition of Done:** Both backends compile, frontend builds, and existing subscription assignment works end-to-end.
-
-**Test Plan:**
-1. `nexora build backend` → 0 errors
-2. `nexora build frontend` → 0 errors
-3. `nexora dev backend` → starts on localhost:5001
-4. `nexora dev frontend` → starts on localhost:3000
-5. Login with super admin credentials
-6. Navigate to Editions → see 3 editions
-7. Navigate to Tenants → see tenant list
-8. Assign Standard edition to a tenant → subscription appears
-
-**Estimated Complexity:** Small
-
----
-
-### Phase 1: Payment Gateway Abstraction (Backend Only) ⬜
-
-**Goal:** Build the `IPaymentGateway` interface and Stripe implementation in Core + Entitlements modules.
-
-**What to build:**
-- [ ] `Core.Application/Abstractions/Payment/IPaymentGateway.cs` — Gateway interface
-- [ ] `Core.Application/Abstractions/Payment/PaymentDTOs.cs` — DTOs (CheckoutSession, PaymentResult, etc.)
-- [ ] `Entitlements.Infrastructure/Payment/StripePaymentGateway.cs` — Stripe implementation
-- [ ] `Entitlements.Infrastructure/Payment/StripeSettings.cs` — Config class
-- [ ] Add `Stripe.net` NuGet package to Entitlements.Infrastructure
-- [ ] Register in DI: `Entitlements.Infrastructure/DependencyInjection.cs`
-- [ ] Add Stripe configuration section to `appsettings.json`
-
-**Dependencies:** Phase 0 verified
-
-**Definition of Done:**
-- Backend builds with 0 errors
-- `IPaymentGateway` interface has: `CreateCheckoutSessionAsync`, `CreatePortalSessionAsync`, `CancelSubscriptionAsync`, `VerifyWebhookSignatureAsync`
-- Stripe implementation reads config from `appsettings.json`
-- No API endpoints yet — this is infrastructure only
-
-**Test Plan:**
-1. `nexora build backend` → 0 errors
-2. Verify DI registration resolves correctly (check startup logs)
-3. Verify Stripe config section exists in appsettings.json
-
-**Estimated Complexity:** Medium
+**DOD:** Backend builds, DI resolves, Stripe config in appsettings. No endpoints yet.
+**Size:** Medium | **Est:** 2-3 hours
 
 ---
 
-### Phase 2: Stripe Webhook Handler + Invoice Entity ⬜
+### Phase 2: Invoice Entity + Webhook Handler ⬜
+**Goal:** Invoice/PaymentTransaction entities + Stripe webhook controller.
 
-**Goal:** Handle Stripe webhook events and create the Invoice entity for billing records.
+**Files to create/modify:**
+- `Entitlements.Domain/Entities/Invoice.cs`
+- `Entitlements.Domain/Entities/InvoiceLineItem.cs`
+- `Entitlements.Domain/Entities/PaymentTransaction.cs`
+- `Entitlements.Domain/Enums/InvoiceStatus.cs`
+- `Entitlements.Domain/Enums/TransactionStatus.cs`
+- `Entitlements.Domain/Enums/PaymentGateway.cs` (enum)
+- `Entitlements.Domain/Interfaces/IInvoiceRepository.cs`
+- `Entitlements.Domain/Interfaces/IPaymentTransactionRepository.cs`
+- `Entitlements.Domain/Events/BillingEvents.cs`
+- `Entitlements.Infrastructure/Persistence/EntityConfigurations/InvoiceConfiguration.cs`
+- `Entitlements.Infrastructure/Persistence/Repositories/InvoiceRepository.cs`
+- `Entitlements.Application/Commands/Billing/ProcessStripeWebhookCommand.cs`
+- `Host/API/Controllers/Billing/StripeWebhooksController.cs` (NO AUTH — HMAC only)
+- Migration: `AddBillingEntities`
 
-**What to build:**
-- [ ] `Entitlements.Domain/Entities/Invoice.cs` — Invoice entity
-- [ ] `Entitlements.Domain/Entities/InvoiceLineItem.cs` — Line items
-- [ ] `Entitlements.Domain/Entities/PaymentTransaction.cs` — Payment records
-- [ ] `Entitlements.Domain/Interfaces/IInvoiceRepository.cs`
-- [ ] `Entitlements.Domain/Interfaces/IPaymentTransactionRepository.cs`
-- [ ] `Entitlements.Infrastructure/Persistence/EntityConfigurations/InvoiceConfiguration.cs`
-- [ ] `Entitlements.Infrastructure/Persistence/Repositories/InvoiceRepository.cs`
-- [ ] `Entitlements.Application/Commands/Payment/` — Webhook processing commands
-- [ ] `Host/API/Controllers/Billing/StripeWebhooksController.cs` — Webhook endpoint (no auth)
-- [ ] `Entitlements.Application/Events/BillingEvents.cs` — Domain events
-- [ ] Migration: `nexora db add-migration AddBillingEntities -m Entitlements`
-
-**Dependencies:** Phase 1 complete
-
-**Definition of Done:**
-- Backend builds with 0 errors
-- Migration applies successfully
-- Webhook endpoint accepts POST at `/api/stripe-webhooks`
-- Invoice records are created on successful payment
-- Domain events fire for payment success/failure
-
-**Test Plan:**
-1. `nexora build backend` → 0 errors
-2. `nexora db add-migration AddBillingEntities -m Entitlements` → success
-3. `nexora db update -m Entitlements` → success
-4. Start backend: `nexora dev backend`
-5. Use Stripe CLI: `stripe listen --forward-to localhost:5001/api/stripe-webhooks`
-6. Send test event: `stripe trigger invoice.paid`
-7. Check logs for webhook processing confirmation
-8. Verify Invoice record in database
-
-**Estimated Complexity:** Large
+**DOD:** Backend builds, migration applies, webhook endpoint at `/api/stripe-webhooks` accepts POST.
+**Test:** `stripe listen --forward-to localhost:5001/api/stripe-webhooks` + `stripe trigger invoice.paid`
+**Size:** Large | **Est:** 4-6 hours
 
 ---
 
-### Phase 3: Checkout Session Flow + Payment-Gated Subscriptions ⬜
+### Phase 3: Checkout Flow + Payment Link + Portal ⬜
+**Goal:** End-to-end payment flow working for all 3 modes.
 
-**Goal:** Create checkout sessions when assigning subscriptions, so subscriptions are "pending" until payment is confirmed.
+**Files to create/modify:**
+- `Entitlements.Application/Commands/Billing/CreateCheckoutSessionCommand.cs`
+- `Entitlements.Application/Commands/Billing/CreatePaymentLinkCommand.cs`
+- `Entitlements.Application/Commands/Billing/CreatePortalSessionCommand.cs`
+- `Host/API/Controllers/Billing/BillingController.cs`
+- Add `IsSelfServiceEnabled` + `IsContactSalesOnly` to `Edition` entity
+- Modify `AssignEditionCommand` handler for payment-gated flow
+- Migration: `AddEditionSelfServiceFields`
 
-**What to build:**
-- [ ] Modify `AssignEditionCommand` handler to create Stripe checkout session for paid editions
-- [ ] Add `SubscriptionStatus.PendingPayment` to existing enum
-- [ ] `Host/API/Controllers/Billing/BillingController.cs` — Billing endpoints
-- [ ] `Entitlements.Application/Commands/Billing/CreateCheckoutSessionCommand.cs`
-- [ ] `Entitlements.Application/Commands/Billing/ProcessWebhookCommand.cs`
-- [ ] Update `StripeWebhooksController.cs` to activate subscription on `checkout.session.completed`
-- [ ] Add billing config page endpoint: `GET/PUT /api/v1/billing/config`
+**Endpoints:**
+```
+POST /api/v1/billing/checkout-session     → Self-service checkout
+POST /api/v1/billing/payment-link         → Admin-generated link (Contact Sales)
+POST /api/v1/billing/portal-session       → Stripe Customer Portal
+GET  /api/v1/billing/config               → Get billing config
+PUT  /api/v1/billing/config               → Update billing config
+```
 
-**Dependencies:** Phase 2 complete
+**Test with Stripe test cards:**
+- `4242 4242 4242 4242` → Payment succeeds
+- `4000 0000 0000 0002` → Payment declined
+- `4000 0025 0000 3155` → 3D Secure required
 
-**Definition of Done:**
-- Assigning a paid edition to a tenant returns a Stripe checkout URL
-- After payment on Stripe checkout → subscription becomes Active
-- Free edition assignment remains instant (no checkout)
-- Trial subscription assignment works without payment
-
-**Test Plan:**
-1. Start backend + frontend
-2. Login as super admin
-3. Go to Tenants → select a tenant → Assign Edition
-4. Select "Standard" edition (paid, $49/mo)
-5. Expected: Subscription created with status "PendingPayment" + checkout URL returned
-6. Open checkout URL in browser
-7. Use test card: `4242 4242 4242 4242`, any future date, any CVC
-8. After payment: Subscription status → Active in database
-9. Verify Invoice record created
-10. Verify tenant permissions synced from Standard edition features
-
-**Edge Cases:**
-- Assign "Free" edition → should be instant Active (no payment)
-- Assign with promo code "LAUNCH50" → verify discounted checkout
-- Payment declined with card `4000 0000 0000 0002` → subscription stays PendingPayment
-
-**Estimated Complexity:** Large
+**DOD:** All 3 subscription modes work end-to-end. Free = instant. Paid = Stripe checkout. Manual = skip payment.
+**Size:** Large | **Est:** 6-8 hours
 
 ---
 
 ### Phase 4: Billing Dashboard (Frontend) ⬜
+**Goal:** Frontend billing module with revenue stats + invoice list.
 
-**Goal:** Create the billing/revenue dashboard page for platform admins.
+**Files to create:**
+- Backend: `Entitlements.Application/Queries/Billing/GetBillingDashboardQuery.cs`
+- Backend: `Entitlements.Application/Queries/Billing/GetInvoicesQuery.cs`
+- Frontend: Full clean-arch module at `src/modules/entitlements/billing/`
+- Frontend: Route at `/entitlements/billing`
+- Add billing permissions, locales (EN/AR), menu item
 
-**What to build:**
-- [ ] Backend: `Entitlements.Application/Queries/Billing/GetBillingDashboardQuery.cs` — MRR, ARR, churn stats
-- [ ] Backend: `BillingController.cs` → `GET /api/v1/billing/dashboard`
-- [ ] Frontend: `src/modules/entitlements/billing/` — Full clean architecture module
-  - [ ] Domain: `BillingEntities.ts`, `IBillingRepository.ts`
-  - [ ] Data: Models, Service, Repository, Mapper
-  - [ ] Presentation: ViewModel, View components
-- [ ] Frontend: `src/app/(modules)/entitlements/billing/page.tsx`
-- [ ] Frontend: Revenue stat cards (MRR, ARR, Total Revenue, Active Subscriptions)
-- [ ] Frontend: Invoice list table with PDF download
-- [ ] Add `BILLING` permissions to `permissions.ts`
-- [ ] Add billing menu item to navigation
-- [ ] Add EN/AR locales for billing module
-
-**Dependencies:** Phase 3 complete
-
-**Definition of Done:**
-- Frontend builds with 0 errors
-- Billing dashboard page renders at `/entitlements/billing`
-- Shows MRR, ARR, Active Subscriptions, Churn Rate stat cards
-- Shows invoice history table
-- Invoice PDF download works
-
-**Test Plan:**
-1. `nexora build frontend` → 0 errors
-2. Start both servers
-3. Login → navigate to `/entitlements/billing`
-4. Expected: Revenue dashboard with stat cards showing real data
-5. Scroll down → Invoice list table with at least 1 invoice from Phase 3 testing
-6. Click PDF icon on an invoice → downloads PDF document
-7. Switch language to Arabic → verify RTL layout and Arabic labels
-
-**Estimated Complexity:** Large
+**Dashboard widgets:** MRR, ARR, Active Subscriptions, Churn Rate, Revenue Trend chart, Invoice table
+**DOD:** Frontend builds, dashboard shows real data, invoices downloadable as PDF.
+**Size:** Large | **Est:** 8-10 hours
 
 ---
 
-### Phase 5: Dunning — Failed Payment Recovery ⬜
+### Phase 5: Dunning System ⬜
+**Goal:** Automated failed payment recovery.
 
-**Goal:** Implement the 4-stage dunning flow for failed payments.
+**Files to create:**
+- `Entitlements.Domain/Enums/DunningStage.cs`
+- Add dunning fields to `TenantSubscription` entity
+- `Entitlements.Infrastructure/BackgroundJobs/DunningBackgroundJob.cs`
+- `Entitlements.Application/Commands/Billing/ProcessDunningCommand.cs`
+- Email templates: payment_warning, final_warning, account_suspended, account_cancelled
+- Migration: `AddDunningFields`
 
-**What to build:**
-- [ ] `Entitlements.Infrastructure/BackgroundJobs/DunningBackgroundJob.cs` — Daily job
-- [ ] `Entitlements.Application/Commands/Billing/ProcessDunningCommand.cs`
-- [ ] Add `DunningStage` enum: SilentRetry → EmailWarning → FinalWarning → Suspend → Cancel
-- [ ] Add `DunningStage`, `DunningStartedAt`, `NextDunningAction` fields to TenantSubscription
-- [ ] Email templates for each dunning stage (via existing IEmailSender)
-- [ ] Auto-suspension after configurable grace period
-- [ ] Auto-cancellation after extended grace period
-- [ ] Auto-reactivation when payment recovers
-- [ ] Migration for new fields
-- [ ] Register background job in DI
-
-**Dependencies:** Phase 3 complete (needs webhook handler for `invoice.payment_failed`)
-
-**Definition of Done:**
-- Backend builds with 0 errors
-- Failed payment webhook → subscription moves to PastDue
-- Day 1-3: Silent retry (Stripe handles)
-- Day 4: Email warning sent
-- Day 7: Final warning email
-- Day 10: Subscription suspended
-- Day 14: Subscription cancelled + tenant suspended
-- If payment recovered at any stage → subscription reactivated
-
-**Test Plan:**
-1. Assign paid edition to tenant
-2. Use Stripe test card `4000 0000 0000 0341` (attach succeeds, payment fails)
-3. Send test webhook: `stripe trigger invoice.payment_failed`
-4. Check subscription status → PastDue
-5. Run dunning job manually or wait for schedule
-6. Check email logs for warning emails
-7. After grace period: verify subscription → Suspended
-8. Send `invoice.paid` webhook → verify reactivation
-
-**Edge Cases:**
-- Tenant already suspended by admin → dunning should not interfere
-- Multiple failed payments in a row → should not send duplicate emails
-- Tenant cancels during dunning → stop dunning flow
-
-**Estimated Complexity:** Medium
+**DOD:** Failed payment → PastDue → email warnings → Suspend → Cancel → auto-fallback to Free.
+**Size:** Medium | **Est:** 4-5 hours
 
 ---
 
-### Phase 6: User-Level Subscription Engine (Tier 2 - Backend) ⬜
+### Phase 6: Proration + Promotions in Checkout ⬜
+**Goal:** Upgrade/downgrade with proration, promo codes in checkout.
 
-**Goal:** Allow tenant admins to create plans for their end-users.
+**Files to create/modify:**
+- Modify checkout session creation to pass promo code to Stripe
+- Handle `customer.subscription.updated` webhook for plan changes
+- Proration logic (Stripe handles amounts, we sync via webhook)
+- Promotion validation endpoint
 
-**What to build:**
-- [ ] `Entitlements.Domain/Entities/TenantPlan.cs` — Tenant's plan for users
-- [ ] `Entitlements.Domain/Entities/TenantPlanFeature.cs` — Plan features
-- [ ] `Entitlements.Domain/Entities/UserSubscription.cs` — User → Plan link
-- [ ] `Entitlements.Domain/Entities/ModuleFeatureDefinition.cs` — Module-registered features
-- [ ] `Core.Application/Abstractions/IModuleFeatureSeeder.cs` — Interface for modules to register features
-- [ ] `Core.Application/Abstractions/IUserFeatureChecker.cs` — User-level feature checks
-- [ ] `Entitlements.Infrastructure/Services/UserFeatureChecker.cs` — Implementation
-- [ ] `Entitlements.Application/Commands/TenantPlans/` — CRUD commands
-- [ ] `Entitlements.Application/Commands/UserSubscriptions/` — Subscribe/Cancel commands
-- [ ] `Entitlements.Application/Queries/TenantPlans/` — List/Get queries
-- [ ] `Host/API/Controllers/Billing/TenantPlansController.cs` — REST endpoints
-- [ ] `Host/API/Controllers/Billing/UserSubscriptionsController.cs` — REST endpoints
-- [ ] `Core.Application/Behaviors/UserFeatureCheckBehavior.cs` — MediatR pipeline
-- [ ] Migration: `nexora db add-migration AddUserSubscriptions -m Entitlements`
-
-**Dependencies:** Phase 4 complete
-
-**Definition of Done:**
-- Backend builds with 0 errors
-- Tenant admin can create plans with features and pricing
-- Users can be subscribed to plans
-- UserFeatureChecker resolves features: UserPlanOverride → UserPlan → TenantDefault
-- MediatR pipeline enforces user-level feature checks
-
-**Test Plan:**
-1. `nexora build backend` → 0 errors
-2. Login as tenant admin (impersonate tenant)
-3. `POST /api/v1/tenant-plans` → create "Basic Doctor Plan" with features
-4. `GET /api/v1/tenant-plans` → see the plan listed
-5. `POST /api/v1/user-subscriptions` → subscribe a user to the plan
-6. Verify user feature values resolve correctly via UserFeatureChecker
-
-**Estimated Complexity:** Large
+**DOD:** Upgrade Standard→Enterprise prorates correctly. Promo code "LAUNCH50" gives 50% off.
+**Size:** Medium | **Est:** 3-4 hours
 
 ---
 
-### Phase 7: User Plans UI (Frontend) ⬜
+### Phase 7: Webhook System Enhancements ⬜
+**Goal:** Make webhooks production-grade with retries, logs, circuit breaker.
 
-**Goal:** Build the frontend for tenant admins to manage their user plans.
+**Files to create/modify:**
+- `Core.Domain/Entities/WebhookDeliveryLog.cs`
+- `Core.Infrastructure/Services/WebhookService.cs` (enhance)
+- `Core.Infrastructure/BackgroundJobs/WebhookRetryJob.cs`
+- Add billing events to webhook event catalog
+- Frontend: webhook delivery log viewer at `/messaging/webhooks/{id}/logs`
+- Frontend: "Send Test Event" button
+- Migration: `AddWebhookDeliveryLogs`
 
-**What to build:**
-- [ ] Frontend module: `src/modules/entitlements/user-plans/`
-- [ ] Plan builder UI with feature toggles
-- [ ] User subscription management UI
-- [ ] User subscription status tracking
-- [ ] Route: `/entitlements/user-plans`
-- [ ] Route: `/entitlements/user-subscriptions`
-- [ ] Update DI container, API endpoints, permissions, locales
-
-**Dependencies:** Phase 6 complete
-
-**Definition of Done:**
-- Frontend builds with 0 errors
-- Tenant admin can create/edit/delete user plans
-- Tenant admin can subscribe/unsubscribe users
-- Plan feature matrix view shows which features each plan includes
-
-**Estimated Complexity:** Large
+**DOD:** Webhooks retry 5 times with backoff. Test events work. Delivery logs visible in UI.
+**Size:** Large | **Est:** 6-8 hours
 
 ---
 
-### Phase 8: Stripe Connect for Tenant Payments (Tier 2 Billing) ⬜
+### Phase 8: User Subscriptions — Backend (Tier 2) ⬜
+**Goal:** Allow tenants to create plans for their end-users.
 
-**Goal:** Enable tenants to collect payments from their end-users via Stripe Connect.
-
-**What to build:**
-- [ ] `Entitlements.Infrastructure/Payment/StripeConnectedAccountService.cs`
-- [ ] `Entitlements.Domain/Entities/PlatformRevenueRecord.cs` — Commission tracking
-- [ ] `Entitlements.Application/Commands/StripeConnect/` — Onboard, Create session
-- [ ] Tenant onboarding flow for Stripe Connect
-- [ ] Platform commission calculation and tracking
-- [ ] User checkout session creation (through tenant's connected account)
-- [ ] Webhook handler for connected account events
-
-**Dependencies:** Phase 7 complete, Requires Stripe Connect account
-
-**Definition of Done:**
-- Tenants can onboard to Stripe Connect
-- Users can pay for tenant plans via Stripe checkout
-- Platform commission is automatically deducted
-- Revenue records track gross, commission, and net amounts
-
-**Estimated Complexity:** Large
+**New entities + CRUD + endpoints.** (Details in Phase 6 of prior plan)
+**Size:** Large | **Est:** 8-10 hours
 
 ---
 
-### Phase 9: Revenue Analytics Dashboard ⬜
-
-**Goal:** Comprehensive revenue dashboard with MRR/ARR/Churn/LTV metrics.
-
-**What to build:**
-- [ ] Backend: Revenue analytics queries (MRR trends, churn calculation, ARPU, LTV)
-- [ ] Frontend: Enhanced billing dashboard with charts
-- [ ] MRR trend chart (line chart over time)
-- [ ] Churn rate tracking (monthly/weekly)
-- [ ] Revenue by edition breakdown (pie chart)
-- [ ] Revenue by currency breakdown
-- [ ] Trial conversion rate
-- [ ] Top tenants by revenue table
-
-**Dependencies:** Phase 4 (basic dashboard) + at least 1 month of billing data
-
-**Definition of Done:**
-- Dashboard shows real-time revenue metrics
-- Charts render correctly with real data
-- Export to CSV/PDF works
-
-**Estimated Complexity:** Medium
+### Phase 9: User Subscriptions — Frontend (Tier 2) ⬜
+**Goal:** Plan builder UI + user subscription management.
+**Size:** Large | **Est:** 8-10 hours
 
 ---
 
-### Phase 10: Compliance Foundation ⬜
-
-**Goal:** Data retention policies, consent management, DSR workflow.
-
-**What to build:**
-- [ ] `Core.Domain/Entities/RetentionPolicy.cs`
-- [ ] `Core.Domain/Entities/ConsentRecord.cs`
-- [ ] `Core.Domain/Entities/DataSubjectRequest.cs`
-- [ ] `Core.Infrastructure/BackgroundJobs/RetentionEnforcementJob.cs`
-- [ ] `Core.Infrastructure/Services/DataSubjectRequestService.cs`
-- [ ] `Host/API/Controllers/System/ComplianceController.cs`
-- [ ] Frontend compliance settings page
-
-**Dependencies:** Phase 0 (core compiles)
-
-**Definition of Done:**
-- Retention policies configurable per entity type
-- Consent records with version tracking
-- DSR workflow: Request → Review → Execute → Confirm
-
-**Estimated Complexity:** Large
+### Phase 10: Stripe Connect (Tenant Billing) ⬜
+**Goal:** Tenants collect payments from users via Stripe Connect.
+**Size:** Large | **Est:** 8-10 hours
 
 ---
 
-## Part D: Security Review
+### Phase 11: Revenue Analytics ⬜
+**Goal:** Comprehensive MRR/ARR/Churn/LTV dashboard.
+**Size:** Medium | **Est:** 4-6 hours
 
-### D1. Payment Flow Security Assessment
+---
 
-| Risk | Mitigation | Status |
+### Phases 12-13: PayPal + Paymob Gateways ⬜
+**Goal:** Add alternative payment gateways implementing `IPaymentGateway`.
+**Size:** Medium each | **Est:** 3-4 hours each
+
+---
+
+### Phase 14: Compliance Foundation ⬜
+**Goal:** GDPR consent, DSR workflow, retention policies.
+**Size:** Large | **Est:** 8-10 hours
+
+---
+
+### Phases 15-22: Enterprise & Ecosystem ⬜
+PII encryption, security hardening, plugins, marketplace, workflows, reports, GraphQL, integrations.
+**Detailed planning happens after Phase 14.**
+
+---
+
+### Phase 23: Public Website ⬜
+**Goal:** Separate Next.js site at nexora.io with pricing page, about us, etc.
+
+**Architecture:** Completely separate codebase consuming NEXORA public API.
+**Pages:** Landing, Pricing, Features, About, Contact Sales, Blog, Docs
+**Detailed planning happens after Phase 14.**
+
+---
+
+## Part 8: Security & Compliance {#part-8-security}
+
+### 8.1 Payment Security (PCI-DSS)
+
+| Requirement | Our Approach | Status |
 |---|---|---|
-| **PCI-DSS Compliance** | Never store card data — Stripe handles all card processing. NEXORA only stores Stripe customer/subscription IDs | ✅ Designed |
-| **Webhook Signature Verification** | Every Stripe webhook verified via HMAC using webhook secret. Invalid signatures → HTTP 400 immediately | ✅ Designed |
-| **CSRF on Payment Endpoints** | Checkout sessions created server-side. Payment happens on Stripe's domain. No CSRF risk on Stripe-hosted checkout | ✅ Designed |
-| **Idempotency** | Stripe webhook events include `event.id`. Handler checks for duplicate processing | ✅ Designed |
-| **API Key Storage** | Stripe secret key stored in `appsettings.json` (never in code). Production uses Azure Key Vault / env vars | ✅ Designed |
-| **Amount Tampering** | Amounts calculated server-side from EditionPrice. Never trust client-provided amounts | ✅ Designed |
-| **Race Conditions** | TenantSubscription has `ConcurrencyStamp` for optimistic concurrency. Distributed lock for checkout creation | ✅ Existing |
+| Never store card data | Stripe Checkout (hosted) — card data never touches our servers | ✅ By design |
+| Webhook signature verification | HMAC-SHA256 via Stripe SDK | ✅ Planned |
+| Idempotent webhook handlers | Check event.id before processing | ✅ Planned |
+| HTTPS for all payment endpoints | Enforced via ASP.NET HTTPS middleware | ✅ Existing |
+| Amount validation server-side | Prices from EditionPrice DB, never trust client | ✅ Planned |
+| Stripe Customer ID storage | Stored encrypted in TenantSubscription | ✅ Planned |
+| Test vs. production key isolation | Different keys per environment in appsettings | ✅ Planned |
 
-### D2. Tenant Data Isolation
+### 8.2 Tenant Data Isolation for Billing
 
-| Check | Implementation |
+| Data | Isolation Method |
 |---|---|
-| Invoice data isolation | `WHERE TenantId = @currentTenantId` enforced in all queries |
-| Payment transaction isolation | PaymentTransaction scoped to tenant |
-| User subscription isolation | UserSubscription filtered by TenantId |
-| Billing dashboard isolation | Dashboard queries scoped to current tenant (or all for super admin) |
-
-### D3. API Security Audit
-
-| Endpoint Group | Auth | RBAC | Rate Limit | CSRF |
-|---|---|---|---|---|
-| Stripe Webhooks | None (verified by HMAC) | N/A | IP-based | N/A |
-| Billing Config | JWT + Admin | `billing.configure` | per-user | ✅ |
-| Invoice API | JWT + Admin | `billing.view` | per-user | ✅ |
-| Tenant Plans | JWT + TenantAdmin | `plans.manage` | per-user | ✅ |
-| User Subscriptions | JWT + TenantAdmin | `subscriptions.manage` | per-user | ✅ |
-| Checkout Session | JWT + Admin | `billing.manage` | per-user + custom (10/min) | ✅ |
+| Invoices | `WHERE TenantId = @current` in all queries |
+| Payment transactions | Scoped to tenant via Invoice FK |
+| Stripe customer IDs | Per-tenant, never shared |
+| Webhook secrets | Per-tenant, AES-encrypted in DB |
+| Revenue dashboard | Super admin = all, tenant admin = own data only |
 
 ---
 
-## Open Questions for User Review
+## Part 9: Public Website Architecture (Future — Phase 23+) {#part-9-public-website}
 
-> [!IMPORTANT]
-> **Q1: PayPal + Paymob Priority** — Should we build Stripe integration first (Phase 1-5) and add PayPal/Paymob later? Or do you need all three from the start?
+### 9.1 Platform Architecture (How Shopify/Odoo Do It)
 
-> [!IMPORTANT]
-> **Q2: Self-Service vs Admin-Assigned Subscriptions** — Should tenants be able to self-service subscribe via a pricing page, or should subscriptions only be assigned by platform admins? This significantly changes the checkout flow.
+```mermaid
+flowchart TB
+    subgraph "nexora.io (Public Website)"
+        PW1[Landing Page]
+        PW2[Pricing Page]
+        PW3[Features Page]
+        PW4[About Us]
+        PW5[Contact Sales]
+        PW6[Blog]
+        PW7[Login → Redirect to app]
+    end
+    
+    subgraph "app.nexora.io (SaaS Admin Panel)"
+        AP1[Dashboard]
+        AP2[Tenant Management]
+        AP3[Billing & Subscriptions]
+        AP4[All admin functions]
+    end
+    
+    subgraph "docs.nexora.io"
+        D1[Technical Docs]
+        D2[API Reference]
+        D3[CLI Docs]
+    end
+    
+    PW2 -->|"Subscribe" button| AP3
+    PW5 -->|"Contact Sales" form| AP2
+    PW7 -->|Redirect| AP1
+```
 
-> [!IMPORTANT]
-> **Q3: Compliance Features Timing** — Phases 1-9 cover the core revenue engine. Phase 10 (compliance) and beyond (plugins, workflows, GraphQL) are intentionally deferred. Do you want compliance alongside billing, or after billing is complete?
+### 9.2 Public Website Pages (Based on Shopify/Odoo/Atlassian Research)
 
-> [!IMPORTANT]
-> **Q4: Module Ecosystem (Plugins/Marketplace/Workflows)** — The gap analysis described plugins, marketplace, workflow engine, report builder, bulk operations, and GraphQL. These are massive features. Should they be in a separate planning session AFTER the billing/payment engine is working, or should I include rough phases for them now?
+| Page | Content | What It Does |
+|---|---|---|
+| **/** | Hero banner, features showcase, testimonials, CTA | First impression, conversion |
+| **/pricing** | Edition cards with pricing, feature comparison table, FAQs | Self-service subscription start |
+| **/features** | Detailed feature breakdown by category | Education before purchase |
+| **/about** | Company story, team, mission | Trust building |
+| **/contact** | Sales inquiry form, WhatsApp, email | Enterprise lead capture |
+| **/blog** | Content marketing, SEO articles | Organic traffic |
+| **/docs** | Technical documentation (redirects to docs.nexora.io) | Developer onboarding |
+| **/login** | Redirects to app.nexora.io/login | User access |
 
-> [!IMPORTANT]
-> **Q5: Edition Seeder Updates** — The current seeder creates Free ($0), Standard ($49/mo), Enterprise ($99/mo). Do these prices, names, and feature allocations match your intended pricing strategy, or should we adjust them?
+**⚠️ This is Phase 23+ — AFTER the core SaaS engine is complete. The public website is a marketing tool; building it before the product works is putting the cart before the horse.**
 
 ---
 
-## Verification Plan
+## Part 10: Decision Log {#part-10-decisions}
 
-### Automated Tests (Per Phase)
-- `nexora build backend` — 0 errors after each phase
-- `nexora build frontend` — 0 errors after each phase
-- Stripe CLI webhook testing: `stripe trigger <event>`
-- SQL queries to verify database state
+### Decisions Made
 
-### Manual Verification (Per Phase)
-- Full E2E walkthrough with step-by-step instructions
-- Browser DevTools → Network tab verification for API calls
-- Database verification queries
-- Edge case testing with Stripe test cards
+| # | Decision | Alternatives Considered | Rationale |
+|---|---|---|---|
+| D1 | **Stripe-first, PayPal/Paymob later** | All three simultaneously | 90%+ payment coverage. `IPaymentGateway` abstraction makes adding providers trivial. |
+| D2 | **Both self-service AND admin-assigned subscriptions** | Self-service only / Admin only | Industry standard. Free/Standard = self-service. Enterprise = contact sales. Manual = exceptions. |
+| D3 | **Stripe Customer Portal for billing management** | Build custom billing UI | Stripe Portal handles card updates, upgrades, cancellations, invoice history out-of-the-box. Saves weeks of development. |
+| D4 | **Stripe Checkout (hosted) for payment capture** | Custom card form (Payment Intents) | Minimal PCI scope (SAQ A). Handles 3D Secure, multi-currency, tax automatically. |
+| D5 | **Billing inside admin panel first, public website later** | Build public website first | Revenue engine must work before marketing it. Phase 23+. |
+| D6 | **4-stage dunning system** | Simple retry only | Shopify/Atlassian-grade recovery. Retry → Email Warning → Final Warning → Suspend → Cancel. |
+| D7 | **Webhook enhancements (retry, logs, circuit breaker)** | Current basic system | Production-grade webhook delivery is essential for integration ecosystem. |
+| D8 | **User-level subscriptions (Tier 2) after platform billing** | Build both simultaneously | Platform billing must work first. Tier 2 builds on top of it. |
+| D9 | **Edition pricing fully flexible from edition management** | Hardcoded pricing | Already implemented — EditionPrice entity supports any currency × any billing cycle. |
+| D10 | **Public website as completely separate codebase** | Same codebase as admin panel | Industry standard (Shopify, Atlassian, HubSpot). Separate codebases for operational isolation. |
 
-### Integration Testing
-- Complete subscription lifecycle: Trial → Active → PastDue → Suspended → Cancelled
-- Payment flow: Checkout → Payment → Invoice → Receipt
-- Downgrade flow: Enterprise → Standard → Free (with prorated refund)
-- Upgrade flow: Free → Standard → Enterprise (with proration)
+### Assumptions
+
+| # | Assumption | Impact if Wrong |
+|---|---|---|
+| A1 | Stripe is accessible in target deployment regions | Need PayPal/Paymob sooner |
+| A2 | Current 3 editions (Free/Standard/Enterprise) are sufficient initial tiers | Need to add more tiers in seeder |
+| A3 | Redis is available for webhook retry queue | Need in-memory fallback |
+| A4 | PDF invoice generation can use a simple HTML→PDF library | May need a dedicated PDF service |
+| A5 | Stripe Customer Portal branding can match NEXORA brand | May need custom billing management UI |
 
 ---
 
-> **The approach is clear: Build one phase at a time. Test it. Verify it. Then move on. Quality over speed. Every. Single. Time.**
+> **NEXORA will be the greatest B2B SaaS platform because we're not guessing — we're implementing the exact patterns that made Shopify, Atlassian, and Odoo what they are today, combined with our unique 9-layer security pipeline, multi-tenancy engine, and bilingual (EN/AR) architecture that no competitor offers.**
+>
+> **The approach is clear: Build one phase at a time. Test it. Verify it. Then move on.**
