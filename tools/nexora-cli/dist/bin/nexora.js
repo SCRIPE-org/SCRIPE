@@ -1,22 +1,29 @@
 #!/usr/bin/env node
 /**
- * NEXORA CLI v3.0 — Enterprise Platform Management
+ * NEXORA CLI v3.5 — Enterprise Platform Management
  *
- * 58 commands across 12 categories:
+ * 110 commands across 14 categories:
  *   Scaffolding     new-module, new-feature, new-event, new-spec, new-validator,
- *                   new-enum, new-middleware, new-hook, new-component, new-page
- *   Dev Workflow    dev, dev all, storybook, e2e
+ *                   new-enum, new-middleware, new-hook, new-component, new-page,
+ *                   new-dto, new-mapper, new-repository, new-service, new-seeder,
+ *                   new-test, new-controller, new-job, new-integration-test, scaffold full
+ *   Dev Workflow    dev, dev all, start, storybook, e2e
  *   Build & Test    build, test, check, lint, format, analyze
  *   Package Mgmt    add, remove, outdated, restore, deps
  *   Database        db add-migration, db update, db remove-migration,
- *                   db seed, db reset, db status, db backup
+ *                   db seed, db reset, db status, db backup,
+ *                   db compare, db snapshot, db history, db generate-seed,
+ *                   db anonymize, db export, db import
  *   Docker          docker up/down/build/logs/status
  *   Code Quality    validate-locales, locale add, locale sync
- *   Diagnostics     info, doctor, list, clean
+ *   Architecture    graph, stats, diff, inspect, unused, complexity, coverage merge, search, open
+ *   Diagnostics     info, doctor, list, clean, config show
  *   Environment     env init, env validate, secrets generate
- *   Security        audit
+ *   Security        audit, license check, secret-scan, cors check, permissions audit
+ *   Enterprise      cache flush/stats, tenant list/clone/export, webhook test, feature toggle/list
+ *   DevOps          benchmark, changelog, publish, init-contributor, report, ci-pipeline, upgrade
  *   Release         release, rebrand
- *   Monitoring      health, logs
+ *   Monitoring      health, logs, trace
  */
 import { join } from "path";
 import { Command } from "commander";
@@ -51,12 +58,17 @@ import { storybookCommand, e2eCommand, restoreCommand, depsCommand, analyzeComma
 import { registerStudioCommand } from "../src/commands/studio.js";
 import { startCommand } from "../src/commands/start.js";
 import { openBrowser } from "../src/utils/open-browser.js";
+// ── v3.5 Extended Commands ──
+import { newDtoCommand, newMapperCommand, newRepositoryCommand, newServiceCommand, newSeederCommand, newTestCommand, newControllerCommand, newJobCommand, newIntegrationTestCommand } from "../src/commands/codegen-extended.js";
+import { graphCommand, statsCommand, diffCommand, inspectCommand, unusedCommand, complexityCommand, coverageMergeCommand, configShowCommand, searchCommand, openCommand } from "../src/commands/architecture.js";
+import { dbCompareCommand, dbSnapshotCommand, dbHistoryCommand, dbGenerateSeedCommand, dbAnonymizeCommand, dbExportCommand, dbImportCommand } from "../src/commands/db-extended.js";
+import { tenantListCommand, tenantCloneCommand, tenantExportCommand, cacheFlushCommand, cacheStatsCommand, webhookTestCommand, featureToggleCommand, featureListCommand, benchmarkCommand, changelogCommand, publishCommand, initContributorCommand, reportCommand, ciPipelineCommand, upgradeCommand, licenseCheckCommand, secretScanCommand, corsCheckCommand, permissionsAuditCommand, scaffoldFullCommand, traceCommand } from "../src/commands/enterprise.js";
 const program = new Command();
 program
     .name("nexora")
-    .description(chalk.bold("🚀 NEXORA CLI v3.0") +
-    " — Enterprise platform management (58 commands)")
-    .version("3.0.0");
+    .description(chalk.bold("🚀 NEXORA CLI v3.5") +
+    " — Enterprise platform management (110 commands)")
+    .version("3.5.0");
 // ──────────────────────────────────────────────
 // nexora db ...
 // ──────────────────────────────────────────────
@@ -662,5 +674,219 @@ program.command("logs").description("Tail application logs")
     .action((source, service, opts) => logsCommand(source, service, opts));
 // ── Studio ──
 registerStudioCommand(program);
+// ══════════════════════════════════════════════════════
+// NEW v3.5 Commands (47 total)
+// ══════════════════════════════════════════════════════
+// ── Extended Scaffolding Generators ──
+program.command("new-dto").description("Generate Request/Response DTOs for an entity")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("-p, --properties <props>", "Comma-separated Name:Type pairs")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => newDtoCommand(mod, entity, opts));
+program.command("new-mapper").description("Generate AutoMapper profile for an entity")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => newMapperCommand(mod, entity, opts));
+program.command("new-repository").description("Generate repository interface + implementation")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => newRepositoryCommand(mod, entity, opts));
+program.command("new-service").description("Generate application service class")
+    .argument("<module>", "Module name")
+    .argument("<name>", "Service name")
+    .option("--dry-run", "Preview files")
+    .action((mod, name, opts) => newServiceCommand(mod, name, opts));
+program.command("new-seeder").description("Generate database seeder class")
+    .argument("<module>", "Module name")
+    .argument("<name>", "Seeder name")
+    .option("--dry-run", "Preview files")
+    .action((mod, name, opts) => newSeederCommand(mod, name, opts));
+program.command("new-test").description("Generate unit test class with xUnit + Moq")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("-t, --type <type>", "Test type: unit | integration", "unit")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => newTestCommand(mod, entity, opts));
+program.command("new-controller").description("Generate CRUD controller")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => newControllerCommand(mod, entity, opts));
+program.command("new-job").description("Generate background job class")
+    .argument("<module>", "Module name")
+    .argument("<name>", "Job name")
+    .option("-s, --schedule <cron>", "Cron schedule", "0 3 * * *")
+    .option("--dry-run", "Preview files")
+    .action((mod, name, opts) => newJobCommand(mod, name, opts));
+program.command("new-integration-test").description("Generate integration test project")
+    .argument("<module>", "Module name")
+    .option("--dry-run", "Preview files")
+    .action((mod, opts) => newIntegrationTestCommand(mod, opts));
+// ── Architecture Intelligence ──
+program.command("graph").description("Module dependency graph visualization")
+    .option("--format <format>", "Output format: mermaid | json", "mermaid")
+    .option("--json", "JSON output")
+    .action((opts) => graphCommand(opts));
+program.command("stats").description("Codebase metrics dashboard")
+    .option("--json", "JSON output")
+    .action((opts) => statsCommand(opts));
+program.command("diff").description("Show module changes since a reference")
+    .argument("<module>", "Module name")
+    .option("--since <ref>", "Git reference (tag, branch, commit)", "HEAD~10")
+    .action((mod, opts) => diffCommand(mod, opts));
+program.command("inspect").description("Deep module inspection")
+    .argument("<module>", "Module name")
+    .action((mod) => inspectCommand(mod));
+program.command("unused").description("Dead code detection")
+    .option("-t, --type <type>", "What to scan: permissions | endpoints | imports", "permissions")
+    .option("-m, --module <name>", "Specific module")
+    .action((opts) => unusedCommand(opts));
+program.command("complexity").description("Cyclomatic complexity report")
+    .option("-m, --module <name>", "Specific module")
+    .action((opts) => complexityCommand(opts));
+program.command("coverage").description("Merge coverage reports")
+    .command("merge")
+    .option("-o, --output <path>", "Output directory")
+    .action((opts) => coverageMergeCommand(opts));
+program.command("config").description("Configuration management")
+    .command("show")
+    .option("--resolved", "Show resolved values")
+    .option("--json", "JSON output")
+    .action((opts) => configShowCommand(opts));
+// ── Extended Database Commands ──
+const dbExt = program.commands.find(c => c.name() === "db");
+if (dbExt) {
+    dbExt.command("compare").description("Compare database schemas")
+        .argument("<source>", "Source environment")
+        .argument("<target>", "Target environment")
+        .option("-m, --module <name>", "Specific module")
+        .action((src, tgt, opts) => dbCompareCommand(src, tgt, opts));
+    dbExt.command("snapshot").description("Point-in-time database backup")
+        .option("-m, --module <name>", "Specific module")
+        .action((opts) => dbSnapshotCommand(opts));
+    dbExt.command("history").description("Migration history timeline")
+        .option("-m, --module <name>", "Specific module")
+        .action((opts) => dbHistoryCommand(opts));
+    dbExt.command("generate-seed").description("Generate seeder from current data")
+        .argument("<module>", "Module name")
+        .argument("<entity>", "Entity name")
+        .option("--dry-run", "Preview files")
+        .action((mod, entity, opts) => dbGenerateSeedCommand(mod, entity, opts));
+    dbExt.command("anonymize").description("Scramble PII data in local database")
+        .option("-m, --module <name>", "Specific module")
+        .option("--dry-run", "Preview changes")
+        .action((opts) => dbAnonymizeCommand(opts));
+    dbExt.command("export").description("Export module data as SQL/JSON")
+        .option("-m, --module <name>", "Specific module")
+        .option("--format <format>", "Format: sql | json", "json")
+        .option("-o, --output <path>", "Output directory")
+        .action((opts) => dbExportCommand(opts));
+    dbExt.command("import").description("Import data from SQL/JSON file")
+        .argument("<file>", "File to import")
+        .option("-m, --module <name>", "Target module")
+        .action((file, opts) => dbImportCommand(file, opts));
+}
+// ── Quality & DevOps ──
+program.command("benchmark").description("HTTP load test")
+    .argument("<url>", "Target URL")
+    .option("--rps <n>", "Requests per second", "50")
+    .option("--duration <dur>", "Duration", "10s")
+    .action((url, opts) => benchmarkCommand(url, opts));
+program.command("changelog").description("Generate CHANGELOG from git commits")
+    .option("--since <ref>", "Git reference", "HEAD~50")
+    .option("-o, --output <path>", "Output file")
+    .action((opts) => changelogCommand(opts));
+program.command("publish").description("Build + package for deployment")
+    .option("-t, --target <target>", "Target: docker | zip | azure", "docker")
+    .option("--tag", "Tag git release")
+    .action((opts) => publishCommand(opts));
+program.command("init-contributor").description("Setup new contributor environment")
+    .action(() => initContributorCommand());
+program.command("report").description("Generate platform health report")
+    .option("--format <format>", "Format: text | json | html", "text")
+    .option("-o, --output <path>", "Output file")
+    .action((opts) => reportCommand(opts));
+program.command("ci-pipeline").description("Generate CI/CD pipeline config")
+    .option("-p, --provider <provider>", "Provider: github | gitlab | azure", "github")
+    .action((opts) => ciPipelineCommand(opts));
+program.command("upgrade").description("Rebuild CLI from latest source")
+    .action(() => upgradeCommand());
+// ── Enterprise: Tenants ──
+const tenant = program.command("tenant").description("Multi-tenant management");
+tenant.command("list").description("List all tenants")
+    .option("--json", "JSON output")
+    .action((opts) => tenantListCommand(opts));
+tenant.command("clone").description("Deep clone a tenant for debugging")
+    .argument("<id>", "Tenant ID")
+    .option("--target <env>", "Target environment", "dev")
+    .action((id, opts) => tenantCloneCommand(id, opts));
+tenant.command("export").description("Export tenant-scoped data")
+    .argument("<id>", "Tenant ID")
+    .option("--format <format>", "Format: json | sql", "json")
+    .option("-o, --output <path>", "Output file")
+    .action((id, opts) => tenantExportCommand(id, opts));
+// ── Enterprise: Cache ──
+const cache = program.command("cache").description("Redis cache management");
+cache.command("flush").description("Flush cache keys")
+    .option("--tenant <id>", "Tenant-specific flush")
+    .option("--prefix <key>", "Key prefix to flush")
+    .option("--all", "Flush entire cache")
+    .action((opts) => cacheFlushCommand(opts));
+cache.command("stats").description("Redis memory and key statistics")
+    .action(() => cacheStatsCommand());
+// ── Enterprise: Webhooks & Features ──
+program.command("webhook").description("Webhook management")
+    .command("test")
+    .argument("<event-type>", "Event type to dispatch")
+    .option("--url <url>", "Target webhook URL")
+    .action((eventType, opts) => webhookTestCommand(eventType, opts));
+const feature = program.command("feature").description("Feature flag management");
+feature.command("toggle").description("Enable/disable a feature")
+    .argument("<feature>", "Feature name")
+    .option("--tenant <id>", "Tenant-specific")
+    .option("--enable", "Enable the feature")
+    .option("--disable", "Disable the feature")
+    .option("--value <val>", "Set specific value")
+    .action((feat, opts) => featureToggleCommand(feat, opts));
+feature.command("list").description("List all features")
+    .option("--tenant <id>", "Tenant-specific")
+    .option("--json", "JSON output")
+    .action((opts) => featureListCommand(opts));
+// ── DX Shortcuts ──
+program.command("search").description("Full-text search across codebase")
+    .argument("<query>", "Search query")
+    .option("--scope <scope>", "Scope: backend | frontend | all", "all")
+    .option("--max <n>", "Max results", "25")
+    .action((query, opts) => searchCommand(query, opts));
+program.command("open").description("Quick navigation shortcuts")
+    .argument("<target>", "Target: studio | swagger | frontend | dashboard | <module>")
+    .action((target) => openCommand(target));
+program.command("trace").description("OpenTelemetry trace viewer")
+    .option("-p, --port <port>", "Port", "5001")
+    .action((opts) => traceCommand(opts));
+program.command("scaffold").description("Full entity scaffold")
+    .command("full")
+    .argument("<module>", "Module name")
+    .argument("<entity>", "Entity name")
+    .option("-p, --properties <props>", "Comma-separated Name:Type pairs")
+    .option("--dry-run", "Preview files")
+    .action((mod, entity, opts) => scaffoldFullCommand(mod, entity, opts));
+// ── Security & Compliance ──
+program.command("license").description("License management")
+    .command("check")
+    .action(() => licenseCheckCommand());
+program.command("secret-scan").description("Scan for accidentally committed secrets")
+    .action(() => secretScanCommand());
+program.command("cors").description("CORS configuration")
+    .command("check")
+    .option("--url <url>", "Target URL")
+    .action((opts) => corsCheckCommand(opts));
+program.command("permissions").description("Permission management")
+    .command("audit")
+    .option("-m, --module <name>", "Specific module")
+    .action((opts) => permissionsAuditCommand(opts));
 program.parse();
 //# sourceMappingURL=nexora.js.map

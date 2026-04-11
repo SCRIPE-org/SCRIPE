@@ -2,10 +2,14 @@
 
 import { engineApi } from "@/lib/engine-client";
 import { useRunCommand } from "@/hooks/use-run-command";
+import { useEngine } from "@/hooks/use-engine";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
+import { useState } from "react";
 import {
   Settings, Keyboard, Shield, Trash2, Download,
-  RefreshCw, Loader2,
-  Info, Wrench, Search, FileText
+  RefreshCw, Info, Wrench, Search, FileText,
+  Lock, Eye, Globe, KeyRound, Send, Users,
+  WifiOff,
 } from "lucide-react";
 
 import { SHORTCUTS } from "@/hooks/use-shortcuts";
@@ -19,6 +23,10 @@ const shortcutGroups = [
 
 export default function SettingsPage() {
   const { run } = useRunCommand();
+  const { connected } = useEngine({ pollInterval: 10_000 });
+  const [rebrandTarget, setRebrandTarget] = useState<string | null>(null);
+  const [webhookEvent, setWebhookEvent] = useState("tenant.created");
+  const [webhookUrl, setWebhookUrl] = useState("");
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-8">
@@ -30,10 +38,17 @@ export default function SettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Settings & Utilities</h1>
           <p className="text-sm text-[rgb(var(--text-muted))]">
-            Shortcuts, diagnostics, cleanup, secrets, and release management
+            Shortcuts, diagnostics, security scans, secrets, webhooks & release management
           </p>
         </div>
       </div>
+
+      {!connected && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <WifiOff className="w-4 h-4 text-amber-400" />
+          <p className="text-sm text-amber-300">Connect the engine for full functionality.</p>
+        </div>
+      )}
 
       {/* Keyboard Shortcuts */}
       <section>
@@ -88,11 +103,42 @@ export default function SettingsPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <button
-                key={item.label}
-                onClick={item.action}
-                className="group flex flex-col p-4 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
-              >
+              <button key={item.label} onClick={item.action}
+                className="group flex flex-col p-4 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} w-fit mb-2`}>
+                  <Icon className="w-4 h-4 text-white" />
+                </div>
+                <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">{item.label}</div>
+                <div className="text-xs text-[rgb(var(--text-muted))] mt-0.5">{item.desc}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Security Scans */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Lock className="w-4 h-4 text-red-400" />
+          <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">
+            Security Scans
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: "License Check", desc: "Check license compliance of all dependencies", icon: FileText, color: "from-blue-500 to-indigo-500",
+              action: () => run(() => engineApi.licenseCheck(), "License Check") },
+            { label: "Secret Scan", desc: "Scan codebase for leaked credentials", icon: Eye, color: "from-red-500 to-rose-500",
+              action: () => run(() => engineApi.secretScan(), "Secret Scan") },
+            { label: "CORS Check", desc: "Validate CORS configuration is secure", icon: Globe, color: "from-amber-500 to-orange-500",
+              action: () => run(() => engineApi.corsCheck(), "CORS Check") },
+            { label: "Permissions Audit", desc: "Audit permission seeding vs actual usage", icon: Users, color: "from-violet-500 to-purple-500",
+              action: () => run(() => engineApi.permissionsAudit(), "Permissions Audit") },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.label} onClick={item.action}
+                className="group flex flex-col p-4 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
                 <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} w-fit mb-2`}>
                   <Icon className="w-4 h-4 text-white" />
                 </div>
@@ -109,16 +155,16 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2 mb-3">
           <Shield className="w-4 h-4 text-emerald-400" />
           <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">
-            Security & Release
+            Secrets & Release
           </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             { label: "Security Audit", desc: "Vulnerability scan", icon: Shield, color: "from-emerald-500 to-teal-500", action: () => run(() => engineApi.audit({}), "Security Audit") },
             { label: "Audit Frontend + Fix", desc: "Auto-fix frontend vulnerabilities", icon: Shield, color: "from-teal-500 to-emerald-500", action: () => run(() => engineApi.audit({ target: "frontend", fix: true }), "Audit Frontend Fix") },
-            { label: "Generate Secrets", desc: "JWT + AES + Refresh keys", icon: Shield, color: "from-amber-500 to-orange-500", action: () => run(() => engineApi.generateSecrets({}), "Generate Secrets") },
-            { label: "Apply Secrets", desc: "Write to appsettings.json", icon: Shield, color: "from-violet-500 to-purple-500", action: () => run(() => engineApi.generateSecrets({ apply: true }), "Apply Secrets") },
-            { label: "Secrets → .env", desc: "Write secrets to .env file", icon: Shield, color: "from-fuchsia-500 to-pink-500", action: () => run(() => engineApi.generateSecrets({ env: true }), "Secrets to .env") },
+            { label: "Generate Secrets", desc: "JWT + AES + Refresh keys", icon: KeyRound, color: "from-amber-500 to-orange-500", action: () => run(() => engineApi.generateSecrets({}), "Generate Secrets") },
+            { label: "Apply Secrets", desc: "Write to appsettings.json", icon: KeyRound, color: "from-violet-500 to-purple-500", action: () => run(() => engineApi.generateSecrets({ apply: true }), "Apply Secrets") },
+            { label: "Secrets → .env", desc: "Write secrets to .env file", icon: KeyRound, color: "from-fuchsia-500 to-pink-500", action: () => run(() => engineApi.generateSecrets({ env: true }), "Secrets to .env") },
             { label: "Release Patch", desc: "Bump patch + changelog", icon: FileText, color: "from-blue-500 to-cyan-500", action: () => run(() => engineApi.release({ level: "patch" }), "Release Patch") },
             { label: "Release Minor", desc: "Feature release", icon: FileText, color: "from-sky-500 to-blue-500", action: () => run(() => engineApi.release({ level: "minor" }), "Release Minor") },
             { label: "Release Major", desc: "Breaking change release", icon: FileText, color: "from-red-500 to-rose-500", action: () => run(() => engineApi.release({ level: "major" }), "Release Major") },
@@ -129,11 +175,8 @@ export default function SettingsPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <button
-                key={item.label}
-                onClick={item.action}
-                className="group flex flex-col p-4 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
-              >
+              <button key={item.label} onClick={item.action}
+                className="group flex flex-col p-4 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
                 <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} w-fit mb-2`}>
                   <Icon className="w-4 h-4 text-white" />
                 </div>
@@ -142,6 +185,45 @@ export default function SettingsPage() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Webhooks */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Send className="w-4 h-4 text-sky-400" />
+          <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">
+            Webhooks
+          </h2>
+        </div>
+        <div className="rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] p-6 space-y-4">
+          <p className="text-xs text-[rgb(var(--text-muted))]">
+            Test webhook delivery by simulating an event. Enter the event type and optional target URL.
+          </p>
+          <div className="flex gap-3 flex-wrap">
+            <div className="flex-1 min-w-[180px]">
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Event Type</label>
+              <select value={webhookEvent} onChange={e => setWebhookEvent(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] focus:outline-none focus:ring-1 focus:ring-sky-500/50">
+                {["tenant.created","tenant.updated","tenant.deleted","subscription.created","subscription.cancelled","admin.created","admin.updated","invoice.paid","feature.toggled"].map(e =>
+                  <option key={e} value={e}>{e}</option>
+                )}
+              </select>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Target URL (optional)</label>
+              <input value={webhookUrl} onChange={e => setWebhookUrl(e.target.value)}
+                placeholder="https://webhook.site/..."
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] focus:outline-none focus:ring-1 focus:ring-sky-500/50"
+              />
+            </div>
+            <div className="flex items-end">
+              <button onClick={() => run(() => engineApi.testWebhook(webhookEvent, webhookUrl || undefined), `Webhook: ${webhookEvent}`)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 text-white text-sm font-semibold hover:from-sky-600 hover:to-blue-600 transition-all">
+                Send Test
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -176,8 +258,8 @@ export default function SettingsPage() {
             <button
               onClick={() => {
                 const name = (document.getElementById("rebrand-name") as HTMLInputElement)?.value;
-                if (name && confirm(`Are you sure you want to rebrand to "${name}"? This modifies many files.`))
-                  run(() => engineApi.rebrand(name, { confirm: true }), `Rebrand → ${name}`);
+                if (!name) { return; }
+                setRebrandTarget(name);
               }}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold hover:from-pink-600 hover:to-rose-600 transition-all"
             >
@@ -186,6 +268,30 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
+
+      {/* Rebrand Confirmation Dialog */}
+      <ConfirmationDialog
+        open={!!rebrandTarget}
+        onClose={() => setRebrandTarget(null)}
+        onConfirm={() => {
+          if (rebrandTarget) {
+            run(() => engineApi.rebrand(rebrandTarget, { confirm: true }), `Rebrand → ${rebrandTarget}`);
+            setRebrandTarget(null);
+          }
+        }}
+        severity="critical"
+        title={`Rebrand to "${rebrandTarget}"`}
+        description={<>You are about to <strong className="text-red-400">rebrand the entire platform</strong> to <strong className="text-[rgb(var(--text-primary))]">&quot;{rebrandTarget}&quot;</strong>. This modifies hundreds of files across the codebase.</>}
+        consequences={[
+          "Rename all C# namespaces and assembly names",
+          "Update package.json, .sln, and .csproj files",
+          "Modify appsettings.json, docker-compose, and CI configs",
+          "Update frontend branding references",
+          "Run a Dry Run first to preview changes",
+        ]}
+        confirmText={rebrandTarget ?? ""}
+        confirmLabel="Rebrand Platform"
+      />
     </div>
   );
 }

@@ -454,6 +454,30 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({ id });
   });
 
+  // ─── Production Server Management ─────────────────────────────
+
+  router.post("/actions/start-frontend", (req: Request, res: Response) => {
+    const args = ["start", "frontend", "--no-browser"];
+    if (req.body.port) args.push("-p", String(Math.max(1000, Math.min(65535, parseInt(req.body.port) || 3000))));
+    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/actions/start-backend", (req: Request, res: Response) => {
+    const args = ["start", "backend"];
+    if (req.body.published) args.push("--published");
+    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/actions/start-all", (req: Request, res: Response) => {
+    const args = ["start", "all", "--no-browser"];
+    if (req.body.published) args.push("--published");
+    if (req.body.port) args.push("-p", String(Math.max(1000, Math.min(65535, parseInt(req.body.port) || 3000))));
+    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
   router.post("/actions/seed", (req: Request, res: Response) => {
     try {
       const args = ["db", "seed"];
@@ -1079,6 +1103,415 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (req.body.level) args.push("--level", sanitizeArg(String(req.body.level), "log level"));
       if (req.body.service) args.push(sanitizeArg(String(req.body.service), "service name"));
       if (req.body.since) args.push("--since", sanitizeArg(String(req.body.since), "since duration"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ═══════════════════════════════════════════════════════
+  // NEW v3.5 Routes (47 commands → 49 routes)
+  // ═══════════════════════════════════════════════════════
+
+  // ── Extended Scaffolding Generators ──
+  const generatorNames = ["dto", "mapper", "repository", "service", "seeder", "test", "controller", "job"] as const;
+  for (const gen of generatorNames) {
+    router.post(`/generators/${gen}`, (req: Request, res: Response) => {
+      try {
+        const args = [`new-${gen}`, sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name || req.body.entity, "name")];
+        if (req.body.properties) args.push("-p", sanitizeArg(req.body.properties, "properties"));
+        if (req.body.schedule) args.push("-s", sanitizeArg(req.body.schedule, "schedule"));
+        if (req.body.type) args.push("-t", sanitizeArg(req.body.type, "type"));
+        if (req.body.dryRun) args.push("--dry-run");
+        const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+        res.json({ id });
+      } catch (err: any) { res.status(400).json({ error: err.message }); }
+    });
+  }
+
+  router.post("/generators/integration-test", (req: Request, res: Response) => {
+    try {
+      const args = ["new-integration-test", sanitizeArg(req.body.module, "module")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/full-scaffold", (req: Request, res: Response) => {
+    try {
+      const args = ["scaffold", "full", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.entity, "entity")];
+      if (req.body.properties) args.push("-p", sanitizeArg(req.body.properties, "properties"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/dto", (req: Request, res: Response) => {
+    try {
+      const args = ["new-dto", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.entity, "entity")];
+      if (req.body.properties) args.push("-p", sanitizeArg(req.body.properties, "properties"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/mapper", (req: Request, res: Response) => {
+    try {
+      const args = ["new-mapper", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.entity, "entity")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/repository", (req: Request, res: Response) => {
+    try {
+      const args = ["new-repository", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.entity, "entity")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/service", (req: Request, res: Response) => {
+    try {
+      const args = ["new-service", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name, "name")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/seeder", (req: Request, res: Response) => {
+    try {
+      const args = ["new-seeder", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name, "name")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/test", (req: Request, res: Response) => {
+    try {
+      const args = ["new-test", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name || req.body.entity, "name")];
+      if (req.body.type) args.push("--type", validateTarget(req.body.type, ["unit", "integration", "e2e"], "test type"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/controller", (req: Request, res: Response) => {
+    try {
+      const args = ["new-controller", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name || req.body.entity, "name")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/generators/job", (req: Request, res: Response) => {
+    try {
+      const args = ["new-job", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name, "name")];
+      if (req.body.schedule) args.push("--schedule", sanitizeArg(req.body.schedule, "schedule"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ── Architecture Intelligence ──
+  router.get("/diagnostics/graph", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["graph", "--json"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.get("/diagnostics/stats", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["stats", "--json"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/diagnostics/diff", (req: Request, res: Response) => {
+    try {
+      const args = ["diff", sanitizeArg(req.body.module, "module")];
+      if (req.body.since) args.push("--since", sanitizeArg(req.body.since, "since"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.get("/diagnostics/inspect/:module", (req: Request, res: Response) => {
+    try {
+      const id = executeCommand("nexora", ["inspect", sanitizeArg(String(req.params.module), "module")], io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/diagnostics/unused", (req: Request, res: Response) => {
+    try {
+      const args = ["unused"];
+      if (req.body.type) args.push("-t", sanitizeArg(req.body.type, "type"));
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/diagnostics/complexity", (req: Request, res: Response) => {
+    try {
+      const args = ["complexity"];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/diagnostics/coverage-merge", (req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["coverage", "merge"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.get("/config/show", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["config", "show", "--json"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  // ── Extended Database Commands ──
+  router.post("/database/compare", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "compare", sanitizeArg(req.body.source, "source"), sanitizeArg(req.body.target, "target")];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/database/snapshot", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "snapshot"];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.get("/database/history", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "history"];
+      if (req.query.module) args.push("-m", sanitizeArg(String(req.query.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/database/generate-seed", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "generate-seed", sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.entity, "entity")];
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/database/anonymize", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "anonymize"];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/database/export", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "export"];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      if (req.body.format) args.push("--format", validateTarget(req.body.format, ["sql", "json"], "format"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/database/import", (req: Request, res: Response) => {
+    try {
+      const args = ["db", "import", sanitizeArg(req.body.file, "file")];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ── Quality & DevOps ──
+  router.post("/actions/benchmark", (req: Request, res: Response) => {
+    try {
+      const args = ["benchmark", sanitizeArg(req.body.url, "url")];
+      if (req.body.rps) args.push("--rps", sanitizeArg(String(req.body.rps), "rps"));
+      if (req.body.duration) args.push("--duration", sanitizeArg(String(req.body.duration), "duration"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/actions/changelog", (req: Request, res: Response) => {
+    try {
+      const args = ["changelog"];
+      if (req.body.since) args.push("--since", sanitizeArg(req.body.since, "since"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/actions/publish", (req: Request, res: Response) => {
+    try {
+      const args = ["publish"];
+      if (req.body.target) args.push("-t", validateTarget(req.body.target, ["docker", "zip", "azure"], "target"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/actions/init-contributor", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["init-contributor"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/actions/report", (req: Request, res: Response) => {
+    try {
+      const args = ["report"];
+      if (req.body.format) args.push("--format", validateTarget(req.body.format, ["text", "json", "html"], "format"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/actions/ci-pipeline", (req: Request, res: Response) => {
+    try {
+      const args = ["ci-pipeline"];
+      if (req.body.provider) args.push("-p", validateTarget(req.body.provider, ["github", "gitlab", "azure"], "provider"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/actions/upgrade", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["upgrade"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  // ── Enterprise: Tenants ──
+  router.get("/tenants", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["tenant", "list", "--json"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/tenants/:id/clone", (req: Request, res: Response) => {
+    try {
+      const args = ["tenant", "clone", sanitizeArg(String(req.params.id), "tenant id")];
+      if (req.body.target) args.push("--target", sanitizeArg(req.body.target, "target"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/tenants/:id/export", (req: Request, res: Response) => {
+    try {
+      const args = ["tenant", "export", sanitizeArg(String(req.params.id), "tenant id")];
+      if (req.body.format) args.push("--format", validateTarget(req.body.format, ["json", "sql"], "format"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ── Enterprise: Cache ──
+  router.post("/cache/flush", (req: Request, res: Response) => {
+    try {
+      const args = ["cache", "flush"];
+      if (req.body.tenant) args.push("--tenant", sanitizeArg(req.body.tenant, "tenant"));
+      if (req.body.prefix) args.push("--prefix", sanitizeArg(req.body.prefix, "prefix"));
+      if (req.body.all) args.push("--all");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.get("/cache/stats", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["cache", "stats"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  // ── Enterprise: Webhooks & Features ──
+  router.post("/webhooks/test", (req: Request, res: Response) => {
+    try {
+      const args = ["webhook", "test", sanitizeArg(req.body.eventType, "event type")];
+      if (req.body.url) args.push("--url", sanitizeArg(req.body.url, "url"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/features/toggle", (req: Request, res: Response) => {
+    try {
+      const args = ["feature", "toggle", sanitizeArg(req.body.feature, "feature")];
+      if (req.body.tenant) args.push("--tenant", sanitizeArg(req.body.tenant, "tenant"));
+      if (req.body.enable) args.push("--enable");
+      if (req.body.disable) args.push("--disable");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.get("/features", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["feature", "list", "--json"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  // ── DX Shortcuts ──
+  router.post("/actions/search", (req: Request, res: Response) => {
+    try {
+      const args = ["search", sanitizeArg(req.body.query, "query")];
+      if (req.body.scope) args.push("--scope", validateTarget(req.body.scope, ["backend", "frontend", "all"], "scope"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ── Security & Compliance ──
+  router.post("/security/license-check", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["license", "check"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/security/secret-scan", (_req: Request, res: Response) => {
+    const id = executeCommand("nexora", ["secret-scan"], io, { cwd: nexoraRoot });
+    res.json({ id });
+  });
+
+  router.post("/security/cors-check", (req: Request, res: Response) => {
+    try {
+      const args = ["cors", "check"];
+      if (req.body.url) args.push("--url", sanitizeArg(req.body.url, "url"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  router.post("/security/permissions-audit", (req: Request, res: Response) => {
+    try {
+      const args = ["permissions", "audit"];
+      if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ── Observability ──
+  router.post("/actions/trace", (req: Request, res: Response) => {
+    try {
+      const args = ["trace"];
+      if (req.body.port) args.push("--port", sanitizeArg(String(req.body.port), "port"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }

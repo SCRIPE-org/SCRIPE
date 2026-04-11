@@ -1,8 +1,8 @@
 # 🚀 NEXORA CLI
 
-> **v1.6.0** — Production-quality code generation for the NEXORA modular monolith platform.
+> **v3.5.0** — Production-grade code generation, architecture intelligence, database lifecycle management, enterprise tooling, and security compliance for the NEXORA modular monolith platform.
 
-Scaffolds full-stack modules and CRUD features across a **.NET backend** and **Next.js frontend**, with automatic wiring into solutions, configs, docker-compose, permissions, DI containers, and environment files.
+**110+ commands** across 14 categories. Scaffolds full-stack modules and CRUD features across a **.NET backend** and **Next.js frontend**, with automatic wiring into solutions, configs, docker-compose, permissions, DI containers, and environment files.
 
 ---
 
@@ -11,23 +11,27 @@ Scaffolds full-stack modules and CRUD features across a **.NET backend** and **N
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Commands](#commands)
-  - [new-module](#new-module)
-  - [new-feature](#new-feature)
-  - [remove-module](#remove-module)
-  - [remove-feature](#remove-feature)
-  - [add-bg-service](#add-bg-service)
-  - [remove-bg-service](#remove-bg-service)
-  - [db](#db)
-  - [sync-api](#sync-api)
-  - [build](#build)
-  - [install](#install)
-  - [dev](#dev)
-  - [test](#test)
-  - [rebrand](#rebrand)
+  - [Module & Feature Lifecycle](#module--feature-lifecycle)
+  - [Granular Code Generators](#granular-code-generators)
+  - [Database Lifecycle](#database-lifecycle)
+  - [Build & Dev](#build--dev)
+  - [Production Servers](#production-servers)
+  - [Code Quality & CI](#code-quality--ci)
+  - [Architecture Intelligence](#architecture-intelligence)
+  - [Enterprise & DevOps](#enterprise--devops)
+  - [Security & Compliance](#security--compliance)
+  - [Package Management](#package-management)
+  - [Docker Management](#docker-management)
+  - [Environment & Secrets](#environment--secrets)
+  - [Diagnostics & Info](#diagnostics--info)
+  - [Localization](#localization)
+  - [Testing & E2E](#testing--e2e)
+  - [Release & Rebranding](#release--rebranding)
 - [Property Syntax](#property-syntax)
 - [Templates](#templates)
 - [Security Defaults](#security-defaults)
 - [Architecture](#architecture)
+- [Quick Reference](#quick-reference)
 
 ---
 
@@ -875,17 +879,23 @@ tools/nexora-cli/
 ├── bin/
 │   └── nexora.ts                  # CLI entry point (Commander.js)
 ├── src/
-│   ├── commands/                  # 10 command handlers
-│   │   ├── new-module.ts          # Orchestrates backend + frontend generation
+│   ├── commands/                  # 17 command modules
+│   │   ├── new-module.ts          # Full-stack module scaffolding
 │   │   ├── new-feature.ts         # CRUD entity generation
 │   │   ├── remove-module.ts       # Full module removal + unwiring
 │   │   ├── remove-feature.ts      # Entity removal + unwiring
 │   │   ├── add-bg-service.ts      # Add background cleanup job
 │   │   ├── remove-bg-service.ts   # Remove background cleanup job
 │   │   ├── db.ts                  # Multi-database EF Core migration management
-│   │   ├── rebrand.ts             # Full platform rebranding (find-replace + rename)
+│   │   ├── db-extended.ts         # Schema compare, snapshots, export/import, anonymize
+│   │   ├── codegen.ts             # Granular generators (event, spec, validator, enum, etc.)
+│   │   ├── codegen-extended.ts    # Extended generators (dto, mapper, repository, service, etc.)
+│   │   ├── architecture.ts        # Graph, stats, diff, inspect, complexity, search, config
+│   │   ├── enterprise.ts          # Cache, tenants, webhooks, features, CI, secrets scan
+│   │   ├── rebrand.ts             # Full platform rebranding
 │   │   ├── sync-api.ts            # Swagger → TypeScript proxy generation
-│   │   └── run-tests.ts           # Test runner
+│   │   ├── run-tests.ts           # Test runner
+│   │   └── printer.ts             # Colored console utilities
 │   ├── config/
 │   │   └── nexora-config.ts       # Config loader (finds nexora.config.json)
 │   ├── generators/
@@ -953,73 +963,1059 @@ The CLI automatically generates all naming variants from a PascalCase input:
 
 ---
 
-## Typical Workflow
+## Extended Scaffolding Generators (v3.5)
+
+These commands generate individual code artifacts for fine-grained control, complementing the existing `new-feature` mega-generator.
+
+### `new-dto`
+
+Generate Request/Response DTOs for an entity.
 
 ```bash
-# 1. Create a new module (backend + frontend)
-nexora new-module Products
+nexora new-dto <module> <entity> [options]
+```
 
-# 2. Build backend to verify
-nexora build backend
+| Argument | Description |
+|---|---|
+| `<module>` | Target module (e.g., `Products`) |
+| `<entity>` | Entity name (e.g., `Invoice`) |
 
-# 3. Add entities with properties
-nexora new-feature Products Invoice \
-  -p "Number:string:required:max(50),Amount:decimal:required,DueDate:datetime:required,Status:enum(Draft|Sent|Paid|Overdue):required:default(Draft),CustomerId:FK:Customer:required"
+| Option | Description |
+|---|---|
+| `-p, --properties <props>` | Property definitions for auto-population |
+| `--dry-run` | Preview without creating files |
 
-nexora new-feature Products LineItem \
-  -p "Description:string:required:max(500),Quantity:int:required:min(1),UnitPrice:decimal:required:min(0),InvoiceId:FK:Invoice:required"
+**Generated files:**
 
-# 4. Build to verify everything compiles
-nexora build all
+```
+{Module}.Application/DTOs/{Entity}/
+├── {Entity}Response.cs             # Full detail response DTO
+├── {Entity}ListResponse.cs         # Lightweight list item DTO
+├── Create{Entity}Request.cs        # Input for creation
+└── Update{Entity}Request.cs        # Input for update
+```
 
-# 5. Sync API types to frontend (after running backend)
-nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m Products
-
-# 6. Start development
-nexora dev frontend
+**Example:**
+```bash
+nexora new-dto Products Invoice -p "Title:string:required,Amount:decimal"
+nexora new-dto Identity Tenant --dry-run       # Preview only
 ```
 
 ---
 
-## Quick Reference
+### `new-mapper`
+
+Generate an AutoMapper profile that maps between entity and DTOs.
 
 ```bash
-# Module lifecycle
-nexora new-module Products                    # Create
-nexora remove-module Products --confirm       # Destroy
-
-# Feature lifecycle
-nexora new-feature Products Invoice -p "..."  # Create
-nexora remove-feature Products Invoice --confirm  # Destroy
-
-# Background jobs
-nexora add-bg-service Products                # Add cleanup job
-nexora remove-bg-service Products --confirm   # Remove cleanup job
-
-# Database Migrations
-nexora db add-migration Initial -m Products   # All 3 DBs
-nexora db add-migration Init -m Products -p SqlServer  # SqlServer only
-nexora db update -m Products                  # Auto-detect provider & update
-nexora db update -m Products -p Oracle        # Force Oracle update
-nexora db remove-migration -m Products        # Remove from all 3 DBs
-nexora db remove-migration -m Products -p SqlServer  # SqlServer only
-
-# API sync
-nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m products
-
-# Testing
-nexora test                                   # Run all tests
-nexora test backend                           # Backend only
-nexora test frontend --coverage               # Frontend with coverage
-
-# Rebranding
-nexora rebrand --name "ACME" --dry-run         # Preview rebrand
-nexora rebrand --name "ACME" --confirm         # Execute rebrand
-nexora rebrand --name "ACME" --skip-rename     # Content only, no renames
-
-# Utility
-nexora build all                              # Build everything
-nexora install                                # Install all deps
-nexora dev frontend                           # Start Next.js dev server
-nexora dev backend                            # Start .NET dev server
+nexora new-mapper <module> <entity> [--dry-run]
 ```
+
+**Generated file:** `{Module}.Application/Mapping/{Entity}MappingProfile.cs`
+
+Maps: `{Entity}` ↔ `{Entity}Response`, `{Entity}ListResponse`, `Create{Entity}Request`, `Update{Entity}Request`
+
+---
+
+### `new-repository`
+
+Generate repository interface + implementation pair for an entity.
+
+```bash
+nexora new-repository <module> <entity> [--dry-run]
+```
+
+**Generated files:**
+
+| File | Location |
+|---|---|
+| `I{Entity}Repository.cs` | `{Module}.Domain/Interfaces/` |
+| `{Entity}Repository.cs` | `{Module}.Infrastructure/Persistence/` |
+
+Inherits from `IRepository<{Entity}>` base interface and auto-wires into DI.
+
+---
+
+### `new-service`
+
+Generate an Application-layer service class for complex cross-entity orchestration.
+
+```bash
+nexora new-service <module> <name> [--dry-run]
+```
+
+| Argument | Description |
+|---|---|
+| `<name>` | Service name (e.g., `InvoiceCalculation`) |
+
+**Generated file:** `{Module}.Application/Services/{Name}Service.cs`
+
+Includes constructor injection boilerplate for `IUnitOfWork`, `ILogger<T>`, and relevant repositories.
+
+---
+
+### `new-seeder`
+
+Generate a database seeder class wired into `DatabaseSeeder.cs`.
+
+```bash
+nexora new-seeder <module> <name> [--dry-run]
+```
+
+**Generated file:** `{Module}.Infrastructure/Persistence/{Name}Seeder.cs`
+
+**Auto-wiring:** Registers the seeder call in `DatabaseSeeder.cs` so it runs during `nexora db seed`.
+
+---
+
+### `new-test`
+
+Generate unit or integration test boilerplate with xUnit + Moq.
+
+```bash
+nexora new-test <module> <entity> [options]
+```
+
+| Option | Description |
+|---|---|
+| `-t, --type <type>` | Test type: `unit` (default) or `integration` |
+| `--dry-run` | Preview without creating files |
+
+**Generated file (unit):** `tests/{Module}.Tests/{Entity}Tests.cs`
+**Generated file (integration):** `tests/{Module}.IntegrationTests/{Entity}IntegrationTests.cs`
+
+Includes test methods for Create, GetById, Update, Delete with AAA (Arrange-Act-Assert) pattern.
+
+---
+
+### `new-controller`
+
+Generate a standalone REST API controller following NEXORA conventions.
+
+```bash
+nexora new-controller <module> <entity> [--dry-run]
+```
+
+**Generated file:** `Host/API/Controllers/{Module}/{Entities}Controller.cs`
+
+Includes: `[Authorize]`, `[AdminOnly]`, `[EnableRateLimiting("per-user")]`, `[PermissionRequired("...")]` for all 5 CRUD endpoints (GET list, GET by ID, POST, PUT, DELETE).
+
+---
+
+### `new-job`
+
+Generate a background job class (supports Hangfire, Quartz.NET, or Native).
+
+```bash
+nexora new-job <module> <name> [options]
+```
+
+| Option | Description |
+|---|---|
+| `-s, --schedule <cron>` | Cron schedule (default: `"0 3 * * *"` = 3:00 AM daily) |
+| `--dry-run` | Preview without creating files |
+
+**Generated file:** `{Module}.Infrastructure/BackgroundJobs/{Name}Job.cs`
+
+**Auto-wiring:** Registers in `BackgroundJobsConfiguration.cs` with the specified schedule.
+
+---
+
+### `new-integration-test`
+
+Scaffold a complete integration test project for a module.
+
+```bash
+nexora new-integration-test <module> [--dry-run]
+```
+
+**Generated project:** `tests/{Module}.IntegrationTests/`
+
+Includes:
+- `.csproj` with `WebApplicationFactory` references
+- `CustomWebApplicationFactory.cs` with in-memory SQLite provider
+- `BaseIntegrationTest.cs` with HTTP client setup
+- Sample CRUD integration test file
+
+---
+
+### `scaffold full`
+
+The **mega-generator** — creates everything for an entity in one command.
+
+```bash
+nexora scaffold full <module> <entity> -p "<properties>" [--dry-run]
+```
+
+**Generates ALL of the following in one shot:**
+
+| Layer | Files |
+|---|---|
+| **Domain** | Entity, Repository interface, Search specification, Enum (if any) |
+| **Application** | Commands (3), Queries (2), DTOs (4), Mapper, Validator |
+| **Infrastructure** | Repository implementation, EF Configuration, Background job entity |
+| **Host** | REST Controller |
+| **Tests** | Unit test class |
+| **Frontend** | Entity, Repository, Model, Mapper, ViewModel, ListView, Route page |
+
+Equivalent to running `new-feature` + `new-dto` + `new-mapper` + `new-test` + `new-controller` combined.
+
+---
+
+## Architecture Intelligence Commands (v3.5)
+
+### `graph`
+
+Visualize module dependency relationships as a graph.
+
+```bash
+nexora graph [options]
+```
+
+| Option | Description |
+|---|---|
+| `--format <type>` | Output format: `mermaid` (default), `text`, or `json` |
+| `--json` | Shorthand for `--format json` |
+
+**Output (Mermaid):**
+```mermaid
+graph LR
+  Identity --> Core
+  Entitlements --> Core
+  Entitlements --> Identity
+  Products --> Core
+```
+
+**Use case:** Spot circular dependencies, understand architecture at a glance, generate documentation diagrams.
+
+---
+
+### `stats`
+
+Display comprehensive codebase metrics.
+
+```bash
+nexora stats [--json]
+```
+
+**Output example:**
+```
+📊 NEXORA Codebase Statistics
+────────────────────────────────
+Modules:        5 backend, 8 frontend
+Entities:       23 total
+Lines of Code:  142,891 (backend: 98,234 | frontend: 44,657)
+Files:          1,847
+Endpoints:      67 REST API
+Permissions:    45 seeded
+Migrations:     12 applied
+Test Coverage:  78.4% backend, 65.2% frontend
+```
+
+---
+
+### `diff`
+
+Show what changed in a specific module since a git reference.
+
+```bash
+nexora diff <module> [options]
+```
+
+| Option | Description |
+|---|---|
+| `--since <ref>` | Git ref to compare against (tag, commit, branch). Default: `HEAD~10` |
+
+**Output:** Filtered `git diff` showing only files within the module's backend and frontend directories.
+
+---
+
+### `inspect`
+
+Deep-dive analysis of a single module's internals.
+
+```bash
+nexora inspect <module>
+```
+
+**Output:**
+```
+🔍 Module: Identity
+────────────────────────────────
+Entities:       Admin, RefreshToken, Permission, Role
+Enums:          AdminStatus, TokenType
+Domain Events:  AdminCreatedEvent, PasswordChangedEvent
+Commands:       12 (Create, Update, Delete × 4 entities)
+Queries:        8 (GetAll, GetById × 4 entities)
+Migrations:     5 applied, 0 pending
+Validators:     4 FluentValidation
+Background Jobs: AdminSoftDeleteCleanupJob
+Layer Sizes:    Domain: 2.1KB | Application: 14.3KB | Infrastructure: 8.7KB
+```
+
+---
+
+### `unused`
+
+Detect dead code, orphaned permissions, and unused endpoints.
+
+```bash
+nexora unused [options]
+```
+
+| Option | Description |
+|---|---|
+| `-t, --type <type>` | What to scan: `permissions`, `endpoints`, `imports`, `css` |
+| `-m, --module <module>` | Scope to a specific module |
+
+Scans for:
+- **Permissions** seeded but never referenced in `[PermissionRequired]` attributes
+- **Endpoints** defined in controllers but unreachable from frontend
+- **Imports** unused TypeScript imports
+- **CSS** orphaned CSS classes
+
+---
+
+### `complexity`
+
+Report cyclomatic complexity for all handlers and components.
+
+```bash
+nexora complexity [-m <module>]
+```
+
+**Output:** Top 20 most complex files, sorted by nesting depth and branching factor. Flags files exceeding threshold for refactoring.
+
+---
+
+### `coverage merge`
+
+Merge .NET and Jest/Vitest coverage reports into a unified HTML report.
+
+```bash
+nexora coverage merge [--output <dir>]
+```
+
+**Default output:** `./coverage-report/index.html`
+
+Combines `cobertura.xml` (dotnet) and `coverage-final.json` (Jest) into a single report showing total platform coverage.
+
+---
+
+### `config show`
+
+Display the resolved CLI configuration with all defaults applied.
+
+```bash
+nexora config show [--resolved] [--json]
+```
+
+Shows: `nexora.config.json` values, resolved absolute paths, detected database provider, active modules, and environment state.
+
+---
+
+### `search`
+
+Full-text search across all source files in the project.
+
+```bash
+nexora search <query> [options]
+```
+
+| Option | Description |
+|---|---|
+| `--scope <scope>` | Limit to `backend` or `frontend` |
+| `--max-results <n>` | Maximum results (default: 25) |
+
+Uses `grep -rnI` internally. Excludes `node_modules/`, `bin/`, `obj/`, `.next/`, `dist/`.
+
+---
+
+### `open`
+
+Quick-open a target in the default browser or file explorer.
+
+```bash
+nexora open <target>
+```
+
+| Target | Opens |
+|---|---|
+| `studio` | Studio UI at `http://localhost:4200` |
+| `swagger` | Swagger UI at `https://localhost:5001/swagger` |
+| `frontend` | Frontend at `http://localhost:3000` |
+| `dashboard` | Studio dashboard |
+| `<module>` | Module directory in file explorer |
+
+---
+
+## Extended Database Commands (v3.5)
+
+### `db compare`
+
+Compare schemas between two database connections to detect drift.
+
+```bash
+nexora db compare <source> <target> [-m <module>]
+```
+
+| Argument | Description |
+|---|---|
+| `<source>` | Source connection (e.g., `dev`, connection string, or file path) |
+| `<target>` | Target connection (e.g., `staging`, connection string, or file path) |
+
+**Output:** Table of differences (added/removed/modified tables, columns, indexes, constraints).
+
+---
+
+### `db snapshot`
+
+Create a point-in-time backup before destructive operations.
+
+```bash
+nexora db snapshot [-m <module>] [--output <dir>]
+```
+
+Creates a timestamped `.bak` / `.sql` dump in `./backups/`. Automatically triggered before `db reset` for safety.
+
+---
+
+### `db history`
+
+Display a timeline of all applied migrations with dates and sequence.
+
+```bash
+nexora db history [-m <module>]
+```
+
+**Output:**
+```
+📜 Migration History — Identity
+─────────────────────────────────────────────
+  #1  20240101_Initial              2024-01-01 10:23:45
+  #2  20240115_AddRoles             2024-01-15 14:02:13
+  #3  20240201_AddRefreshTokens     2024-02-01 09:45:00
+  ⏳  20240301_AddAuditLog          PENDING
+```
+
+---
+
+### `db generate-seed`
+
+Auto-generate a seeder class from current database rows.
+
+```bash
+nexora db generate-seed <module> <entity> [--max-rows <n>]
+```
+
+Queries the database for existing rows and generates a C# seeder class that reproduces them. Useful for creating realistic test data from production.
+
+---
+
+### `db anonymize`
+
+Scramble PII columns (names, emails, phones) in the local database for GDPR-safe development.
+
+```bash
+nexora db anonymize [-m <module>] [--dry-run]
+```
+
+| Column Pattern | Anonymization |
+|---|---|
+| `*Email*` | `user{n}@example.com` |
+| `*Name*`, `*FirstName*`, `*LastName*` | Faker-generated names |
+| `*Phone*` | `+1-555-{random}` |
+| `*Address*` | `{n} Example Street` |
+
+`--dry-run` shows which columns would be affected without modifying data.
+
+---
+
+### `db export`
+
+Export module-scoped data as SQL or JSON dump.
+
+```bash
+nexora db export [-m <module>] [--format <type>] [--output <file>]
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `--format` | `sql` | Export format: `sql` or `json` |
+| `--output` | `./exports/` | Output directory |
+| `-m` | all | Scope to specific module |
+
+---
+
+### `db import`
+
+Import data from a SQL or JSON dump file.
+
+```bash
+nexora db import <file> [-m <module>]
+```
+
+Auto-detects format from file extension (`.sql` or `.json`). Validates schema compatibility before import.
+
+---
+
+## Enterprise & DevOps Commands (v3.5)
+
+### `cache flush`
+
+Manage Redis cache — flush all or scope to tenant/prefix.
+
+```bash
+nexora cache flush [options]
+```
+
+| Option | Description |
+|---|---|
+| `--all` | Flush the entire Redis cache |
+| `--tenant <id>` | Flush only keys for a specific tenant |
+| `--prefix <key>` | Flush keys matching a prefix pattern |
+
+> ⚠️ Without options, this command prompts for confirmation.
+
+---
+
+### `cache stats`
+
+Display Redis memory usage, key distribution, and hit/miss statistics.
+
+```bash
+nexora cache stats
+```
+
+**Output:**
+```
+🗄️  Redis Cache Statistics
+─────────────────────────────────
+Memory Used:    45.2 MB / 256 MB
+Total Keys:     12,453
+Hit Rate:       94.7%
+Key Prefixes:   Admin: 2,341 | Tenant: 8,112 | Feature: 2,000
+Eviction Policy: allkeys-lru
+```
+
+---
+
+### `tenant list`
+
+List all tenants with subscription status and metadata.
+
+```bash
+nexora tenant list [--json]
+```
+
+---
+
+### `tenant clone`
+
+Deep clone a tenant and its data for local debugging.
+
+```bash
+nexora tenant clone <id> [--target <name>]
+```
+
+Creates a complete copy of tenant data (users, settings, subscriptions) under a new tenant name. Useful for reproducing production issues safely.
+
+---
+
+### `tenant export`
+
+Export all data scoped to a single tenant.
+
+```bash
+nexora tenant export <id> [--format json|sql]
+```
+
+Exports only rows associated with the specified tenant — useful for GDPR data export requests.
+
+---
+
+### `webhook test`
+
+Dispatch a test webhook payload to verify integration.
+
+```bash
+nexora webhook test <eventType> [--url <target>]
+```
+
+| Argument | Description |
+|---|---|
+| `<eventType>` | Event type to simulate (e.g., `SubscriptionCreated`, `TenantDeleted`) |
+
+Sends a properly formatted webhook payload with test data to the specified URL (or the default registered endpoint).
+
+---
+
+### `feature toggle`
+
+Enable or disable feature flags from the command line.
+
+```bash
+nexora feature toggle <name> [options]
+```
+
+| Option | Description |
+|---|---|
+| `--enable` | Enable the feature |
+| `--disable` | Disable the feature |
+| `--tenant <id>` | Scope to a specific tenant (override) |
+
+---
+
+### `feature list`
+
+Show all registered features with their current values.
+
+```bash
+nexora feature list [--tenant <id>] [--json]
+```
+
+Displays the feature resolution chain: `TenantOverride → EditionFeature → DefaultValue`.
+
+---
+
+### `benchmark`
+
+Run HTTP load testing against any API endpoint.
+
+```bash
+nexora benchmark <url> [options]
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `--rps <n>` | `50` | Requests per second |
+| `--duration <time>` | `10s` | Test duration |
+
+**Output:** P50, P95, P99 latency, error rate, throughput, and status code distribution.
+
+---
+
+### `changelog`
+
+Auto-generate CHANGELOG.md from conventional git commits.
+
+```bash
+nexora changelog [--since <ref>] [--output <file>]
+```
+
+Groups commits by type: `feat:`, `fix:`, `docs:`, `refactor:`, `perf:`, `test:`, `chore:`.
+
+---
+
+### `publish`
+
+Build and package the platform for deployment.
+
+```bash
+nexora publish [-t <target>]
+```
+
+| Target | Output |
+|---|---|
+| `docker` | Build Docker images and tag with current version |
+| `zip` | Create deployable ZIP archive |
+| `azure` | Publish to Azure App Service |
+
+---
+
+### `init-contributor`
+
+One-command setup for new team members.
+
+```bash
+nexora init-contributor
+```
+
+Runs: `.env` copy from `.env.example` → `dotnet restore` → `pnpm install` → `npm run build` (CLI) → `nexora doctor` → Git hooks setup.
+
+---
+
+### `report`
+
+Generate a comprehensive platform health report.
+
+```bash
+nexora report [--format text|json|html]
+```
+
+Includes: module inventory, entity count, migration status, test coverage, dependency audit, code complexity summary.
+
+---
+
+### `ci-pipeline`
+
+Scaffold CI/CD pipeline configuration files.
+
+```bash
+nexora ci-pipeline [-p <provider>]
+```
+
+| Provider | Generated File |
+|---|---|
+| `github` | `.github/workflows/ci.yml` |
+| `gitlab` | `.gitlab-ci.yml` |
+| `azure` | `azure-pipelines.yml` |
+
+Includes: lint, format, build, test, migration check, and deploy stages.
+
+---
+
+### `upgrade`
+
+Self-update the CLI tools from the current source.
+
+```bash
+nexora upgrade
+```
+
+Rebuilds the CLI (`npm run build` in `tools/nexora-cli/`), re-links the global binary, and verifies the new version.
+
+---
+
+### `trace`
+
+Terminal-based OpenTelemetry trace viewer.
+
+```bash
+nexora trace [--port <port>]
+```
+
+Connects to the running backend's OpenTelemetry exporter and displays request traces in the terminal. Default port: `5000`.
+
+---
+
+## Security & Compliance Commands (v3.5)
+
+### `license check`
+
+Scan all project dependencies for license compliance.
+
+```bash
+nexora license check
+```
+
+Verifies that all npm and NuGet packages use approved licenses (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC). Flags any packages with copyleft (GPL) or unknown licenses.
+
+---
+
+### `secret-scan`
+
+Detect accidentally committed secrets, API keys, and credentials.
+
+```bash
+nexora secret-scan
+```
+
+Scans for: JWT secrets, API keys, connection strings with passwords, AWS/Azure keys, private keys, and tokens in all source files. Excludes `node_modules/`, `.git/`, `bin/`, `obj/`.
+
+---
+
+### `cors check`
+
+Validate CORS configuration against the running backend.
+
+```bash
+nexora cors check [--url <url>]
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `--url` | `https://localhost:5001` | Backend URL to test |
+
+Sends preflight requests and validates: allowed origins, methods, headers, credentials policy, and max-age configuration.
+
+---
+
+### `permissions audit`
+
+Cross-reference seeded permissions against actual usage in controllers.
+
+```bash
+nexora permissions audit [-m <module>]
+```
+
+**Output:**
+```
+🔐 Permissions Audit
+─────────────────────────────────
+✅ Used:     42 permissions actively referenced
+⚠️  Orphaned: 3 seeded but never used
+   • products.reports.export
+   • identity.admins.bulk_delete  
+   • settings.notifications.manage
+❌ Missing:  1 used but not seeded
+   • entitlements.billing.refund
+```
+
+---
+
+## Quick Reference (110+ Commands)
+
+### Module & Feature Lifecycle
+
+```bash
+nexora new-module <Name>                          # Full stack (backend + frontend)
+nexora new-module <Name> --backend-only           # Backend only
+nexora new-module <Name> --frontend-only          # Frontend only
+nexora new-module <Name> --with-no-entity         # Bare skeleton
+nexora new-module <Name> --dry-run                # Preview only
+
+nexora new-feature <Module> <Entity> -p "<props>" # Add CRUD entity
+nexora new-feature <M> <E> -p "..." --backend-only
+
+nexora remove-module <Name> --confirm             # Full removal
+nexora remove-feature <Module> <Entity> --confirm # Feature removal
+nexora remove-module --last --confirm             # Last created module
+```
+
+### Granular Code Generators
+
+```bash
+nexora new-event <Module> <Event> -p "UserId:Guid,Email:string"
+nexora new-spec <Module> <Entity> --filter "search,status"
+nexora new-validator <Module> <Command> -p "Title:required:maxLength(200)"
+nexora new-enum <Module> <Name> "Draft,Sent,Paid,Cancelled"
+nexora new-middleware <Name> --wire
+nexora new-hook <Module> <useName>
+nexora new-component <Module> <Name> --type view
+nexora new-page <route> --permission "reports.view"
+```
+
+### Extended Scaffolding (v3.5)
+
+```bash
+nexora new-dto <Module> <Entity>                  # Request/Response DTOs
+nexora new-mapper <Module> <Entity>               # AutoMapper profile
+nexora new-repository <Module> <Entity>           # Repository + interface
+nexora new-service <Module> <Name>                # Application service
+nexora new-seeder <Module> <Name>                 # Database seeder
+nexora new-test <Module> <Entity> [-t unit|int]   # Unit or integration test
+nexora new-controller <Module> <Entity>           # REST API controller
+nexora new-job <Module> <Name> [-s "0 3 * * *"]   # Background job (cron)
+nexora new-integration-test <Module>              # Full integration test project
+nexora scaffold full <Module> <Entity> -p "<props>" # All-in-one mega-generator
+```
+
+### Database Lifecycle
+
+```bash
+nexora db add-migration <Name> -m <Module>        # All 3 providers
+nexora db add-migration <Name> -m <Module> -p Oracle
+nexora db update -m <Module>                      # Auto-detect provider
+nexora db update --all                            # All modules
+nexora db remove-migration -m <Module>
+
+# Extended (v3.5)
+nexora db compare <source> <target> [-m <Module>] # Schema diff
+nexora db snapshot [-m <Module>]                  # Backup snapshot
+nexora db history [-m <Module>]                   # Migration timeline
+nexora db generate-seed <Module> <Entity>         # Auto-generate seeder
+nexora db anonymize [-m <Module>] [--dry-run]     # PII scrubbing
+nexora db export [--format sql|json] [-m <Module>]
+nexora db import <file> [-m <Module>]
+
+nexora db seed                                    # Production seeders
+nexora db seed --dev -m Identity                  # Dev seeders
+nexora db seed --reset                            # Truncate + re-seed
+nexora db status --all                            # Pending vs applied
+nexora db reset -m <Module> --confirm             # Drop + recreate
+nexora db backup --all                            # Backup all databases
+```
+
+### Build & Dev
+
+```bash
+nexora build backend          # dotnet build
+nexora build frontend         # pnpm run build
+nexora build all              # Build everything
+nexora build cli              # Rebuild CLI
+
+nexora dev frontend           # Next.js dev server
+nexora dev backend            # .NET dev server
+nexora dev all                # Both concurrently
+nexora install                # All dependencies
+nexora restore                # dotnet restore + pnpm install
+```
+
+### Production Servers
+
+```bash
+nexora start frontend                   # next start + open browser
+nexora start backend                    # dotnet run --Release
+nexora start backend --published        # From pre-built DLL
+nexora start all                        # Both + open browser
+nexora start all --published --no-browser
+nexora start frontend -p 3001           # Custom port
+```
+
+### Code Quality & CI
+
+```bash
+nexora lint                             # Full lint
+nexora lint frontend --fix              # Auto-fix
+nexora format                           # Prettier + dotnet format
+nexora format --check                   # CI verify-only
+nexora check                            # Full gate (lint+format+build+test+locales)
+nexora check --quick                    # Skip tests
+nexora check --fix                      # Auto-fix then verify
+nexora analyze frontend                 # Bundle size analysis
+nexora validate-locales                 # EN↔AR parity
+```
+
+### Architecture Intelligence (v3.5)
+
+| Command | Description |
+|---|---|
+| `nexora graph [--format mermaid\|text] [--json]` | Module dependency visualization |
+| `nexora stats [--json]` | Codebase metrics (LOC, files, modules, entities) |
+| `nexora diff <module> [--since <ref>]` | Git changes since tag/commit |
+| `nexora inspect <module>` | Deep module analysis (entities, enums, events, commands, queries, migrations, layer sizes) |
+| `nexora unused [-t permissions\|endpoints] [-m <module>]` | Dead code / orphan permission detection |
+| `nexora complexity [-m <module>]` | Cyclomatic complexity report (top 20 files) |
+| `nexora coverage merge [--output <dir>]` | Merge .NET + Jest coverage reports |
+| `nexora config show [--resolved] [--json]` | Display resolved CLI configuration |
+| `nexora search <query> [--scope backend\|frontend] [--max-results 25]` | Full-text codebase search |
+| `nexora open <target>` | Quick open: `studio`, `swagger`, `frontend`, `dashboard`, or any module name |
+
+### Enterprise & DevOps (v3.5)
+
+| Command | Description |
+|---|---|
+| `nexora cache flush [--tenant <id>] [--prefix <key>] [--all]` | Redis cache management |
+| `nexora cache stats` | Redis memory & key statistics |
+| `nexora tenant list [--json]` | List all tenants |
+| `nexora tenant clone <id> [--target <name>]` | Clone tenant data |
+| `nexora tenant export <id> [--format json\|sql]` | Export tenant data |
+| `nexora webhook test <eventType> [--url <url>]` | Test webhook delivery |
+| `nexora feature toggle <name> [--tenant <id>] [--enable\|--disable]` | Toggle feature flags |
+| `nexora feature list [--json]` | List all feature flags |
+| `nexora changelog [--since <ref>] [--output <file>]` | Auto-generate CHANGELOG from git |
+| `nexora publish [-t docker\|zip\|azure]` | Build & package for deployment |
+| `nexora init-contributor` | Setup project for new developer |
+| `nexora report [--format text\|json\|html]` | Full platform health report |
+| `nexora ci-pipeline [-p github\|gitlab\|azure]` | Scaffold CI/CD configuration |
+| `nexora benchmark <url> [--rps 50] [--duration 10s]` | HTTP load testing |
+| `nexora upgrade` | Self-upgrade CLI from source |
+
+### Security & Compliance (v3.5)
+
+| Command | Description |
+|---|---|
+| `nexora license check` | Scan all dependency licenses for compliance |
+| `nexora secret-scan` | Detect leaked credentials in source code |
+| `nexora cors check [--url <url>]` | Validate CORS configuration |
+| `nexora permissions audit [-m <module>]` | Audit seeded vs used permissions |
+
+### Package Management
+
+```bash
+nexora add frontend <packages...>                 # pnpm add
+nexora add frontend <packages...> -D              # pnpm add --dev
+nexora add backend <packages...> -m Identity      # dotnet add package
+nexora remove-pkg frontend <packages...>          # pnpm remove
+nexora remove-pkg backend <packages...> -m Identity
+nexora outdated                                   # All targets
+nexora deps frontend                              # Show dep list
+nexora deps backend -m Identity --tree            # Dependency tree
+```
+
+### Docker Management
+
+```bash
+nexora docker up                    # Start compose (detached)
+nexora docker up redis rabbitmq     # Specific services
+nexora docker down                  # Stop all
+nexora docker down -v               # Stop + remove volumes
+nexora docker build                 # Build all images
+nexora docker build --no-cache      # Force rebuild
+nexora docker logs [-f <service>]   # Container logs
+nexora docker status                # Health table
+```
+
+### Environment & Secrets
+
+```bash
+nexora env init                     # .env.example → .env
+nexora env validate                 # Check completeness
+nexora secrets generate             # JWT + AES + Refresh
+nexora secrets generate --apply     # Write to appsettings.json
+nexora audit                        # Vulnerability scan
+nexora audit frontend --fix         # Auto-fix frontend
+```
+
+### Diagnostics & Info
+
+```bash
+nexora info           # Platform dashboard
+nexora doctor         # Prerequisite check
+nexora doctor --full  # Include connectivity
+nexora list modules   # Discover modules
+nexora list features Identity
+nexora list routes    # Next.js routes
+nexora list permissions
+nexora list endpoints
+nexora list events
+nexora list middleware
+nexora list seeders
+nexora list bg-jobs
+nexora clean          # Remove bin/ obj/ .next/
+nexora clean --deep   # Also node_modules
+```
+
+### Localization
+
+```bash
+nexora validate-locales --fix       # Add [MISSING] placeholders
+nexora locale add fr                # Scaffold new language
+nexora locale sync                  # Sync missing keys
+nexora locale sync -m Identity
+```
+
+### Testing & E2E
+
+```bash
+nexora test                         # All tests
+nexora test backend                 # .NET tests
+nexora test frontend --coverage     # Frontend with coverage
+nexora test frontend --watch        # Watch mode
+nexora e2e                          # Playwright E2E
+nexora e2e --headed                 # Visible browser
+nexora e2e auth.spec.ts             # Specific suite
+nexora storybook                    # Start Storybook
+```
+
+### Release & Rebranding
+
+```bash
+nexora release patch                # Bump + changelog
+nexora release minor --tag          # Bump + git tag
+nexora release major --dry-run      # Preview
+nexora rebrand --name "ACME" --dry-run
+nexora rebrand --name "ACME" --confirm
+```
+
+### API Sync & Background Jobs
+
+```bash
+nexora sync-api <swagger-url> -m <module>         # Swagger → TypeScript
+nexora add-bg-service <Module>                    # Soft-delete cleanup job
+nexora remove-bg-service <Module> --confirm
+```
+
+### Monitoring & Logs
+
+```bash
+nexora health                       # Liveness
+nexora health --ready               # Readiness
+nexora health --watch               # Live polling
+nexora logs backend                 # Serilog tail
+nexora logs backend --level Error   # Filter
+nexora logs docker                  # Docker logs
+nexora logs docker gateway --since 1h
+```
+

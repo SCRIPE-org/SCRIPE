@@ -58,6 +58,12 @@ function usePaletteItems(): PaletteItem[] {
     { id: "act-dev-frontend", label: "Dev Frontend", description: "Start Next.js dev server", icon: Play, category: "action" as const, action: () => { engineApi.devFrontend().catch(() => {}); toast.success("Frontend dev starting"); router.push("/terminal"); } },
     { id: "act-dev-backend", label: "Dev Backend", description: "Start .NET dev server", icon: Play, category: "action" as const, action: () => { engineApi.devBackend().catch(() => {}); toast.success("Backend dev starting"); router.push("/terminal"); } },
 
+    // ─── Production Actions ──────────────────────────────
+    { id: "act-start-all", label: "Start All (Production)", description: "Start both production servers", icon: Play, category: "action" as const, action: () => { engineApi.startAll().catch(() => {}); toast.success("Production servers starting"); router.push("/terminal"); }, keywords: ["production", "start"] },
+    { id: "act-start-frontend", label: "Start Frontend (Prod)", description: "next start", icon: Play, category: "action" as const, action: () => { engineApi.startFrontend().catch(() => {}); toast.success("Production frontend starting"); router.push("/terminal"); }, keywords: ["production"] },
+    { id: "act-start-backend", label: "Start Backend (Prod)", description: "dotnet run --Release", icon: Play, category: "action" as const, action: () => { engineApi.startBackend().catch(() => {}); toast.success("Production backend starting"); router.push("/terminal"); }, keywords: ["production"] },
+    { id: "act-start-backend-published", label: "Start Backend (Published)", description: "From pre-built DLL", icon: Play, category: "action" as const, action: () => { engineApi.startBackend({ published: true }).catch(() => {}); toast.success("Backend starting from DLL"); router.push("/terminal"); }, keywords: ["production", "published"] },
+
     // ─── Quality Actions ──────────────────────────────────
     { id: "act-lint", label: "Lint", description: "ESLint + dotnet format", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.lint({}).catch(() => {}); toast.success("Lint started"); router.push("/terminal"); }, keywords: ["eslint"] },
     { id: "act-lint-fix", label: "Lint + Fix", description: "Auto-fix lint issues", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.lint({ fix: true }).catch(() => {}); toast.success("Lint + Fix started"); router.push("/terminal"); } },
@@ -89,6 +95,44 @@ function usePaletteItems(): PaletteItem[] {
     { id: "act-info", label: "Platform Info", description: "nexora info dashboard", icon: Settings, category: "action" as const, action: () => { engineApi.getInfo().catch(() => {}); toast.success("Fetching info"); router.push("/terminal"); }, keywords: ["version", "platform"] },
     { id: "act-release", label: "Release Patch", description: "Bump patch version + changelog", icon: ArrowRight, category: "action" as const, action: () => { engineApi.release({ level: "patch" }).catch(() => {}); toast.success("Release started"); router.push("/terminal"); }, keywords: ["version", "bump", "changelog"] },
     { id: "act-rebrand", label: "Rebrand (Dry Run)", description: "Preview rebranding changes", icon: Wand2, category: "action" as const, action: () => { engineApi.rebrand("NewBrand", { dryRun: true }).catch(() => {}); toast.success("Rebrand preview started"); router.push("/terminal"); }, keywords: ["rename", "brand"] },
+
+    // ═══════════════════════════════════════════════════════
+    // NEW v3.5 Palette Commands
+    // ═══════════════════════════════════════════════════════
+
+    // ── Architecture Intelligence ──
+    { id: "act-graph", label: "Dependency Graph", description: "Module dependency visualization", icon: Activity, category: "quality" as const, action: () => { engineApi.getGraph().catch(() => {}); toast.success("Generating graph"); router.push("/terminal"); }, keywords: ["dependency", "graph", "mermaid"] },
+    { id: "act-stats", label: "Codebase Stats", description: "LOC, files, modules metrics", icon: Activity, category: "quality" as const, action: () => { engineApi.getStats().catch(() => {}); toast.success("Calculating stats"); router.push("/terminal"); }, keywords: ["metrics", "lines", "code"] },
+    { id: "act-complexity", label: "Complexity Report", description: "Cyclomatic complexity analysis", icon: Activity, category: "quality" as const, action: () => { engineApi.getComplexity().catch(() => {}); toast.success("Analyzing complexity"); router.push("/terminal"); }, keywords: ["cyclomatic", "nesting"] },
+    { id: "act-unused", label: "Dead Code Scan", description: "Find unused permissions/endpoints", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.scanUnused().catch(() => {}); toast.success("Scanning for unused code"); router.push("/terminal"); }, keywords: ["dead", "unused", "orphan"] },
+    { id: "act-coverage-merge", label: "Merge Coverage", description: "Combine .NET + Jest coverage", icon: FlaskConical, category: "quality" as const, action: () => { engineApi.mergeCoverage().catch(() => {}); toast.success("Merging coverage"); router.push("/terminal"); }, keywords: ["coverage", "report"] },
+    { id: "act-config-show", label: "Show Config", description: "Display resolved configuration", icon: Settings, category: "action" as const, action: () => { engineApi.showConfig().catch(() => {}); toast.success("Loading config"); router.push("/terminal"); }, keywords: ["config", "settings"] },
+
+    // ── Extended Database ──
+    { id: "act-db-snapshot", label: "DB Snapshot", description: "Create database backup snapshot", icon: Database, category: "database" as const, action: () => { engineApi.dbSnapshot().catch(() => {}); toast.success("Snapshot creating"); router.push("/terminal"); }, keywords: ["backup", "snapshot"] },
+    { id: "act-db-history", label: "Migration History", description: "View applied migrations timeline", icon: Database, category: "database" as const, action: () => { engineApi.dbHistory().catch(() => {}); toast.success("Fetching history"); router.push("/terminal"); }, keywords: ["migration", "timeline"] },
+    { id: "act-db-export", label: "DB Export", description: "Export database to SQL/JSON", icon: Database, category: "database" as const, action: () => { engineApi.dbExport().catch(() => {}); toast.success("Exporting database"); router.push("/terminal"); }, keywords: ["export", "dump"] },
+    { id: "act-db-anonymize", label: "Anonymize PII", description: "Scrub sensitive data for dev", icon: Database, category: "database" as const, action: () => { engineApi.dbAnonymize().catch(() => {}); toast.success("Anonymizing data"); router.push("/terminal"); }, keywords: ["pii", "gdpr", "scrub"] },
+
+    // ── Enterprise ──
+    { id: "act-cache-flush", label: "Flush Cache", description: "Clear Redis cache", icon: Zap, category: "action" as const, action: () => { engineApi.flushCache({ all: true }).catch(() => {}); toast.success("Flushing cache"); router.push("/terminal"); }, keywords: ["redis", "cache", "clear"] },
+    { id: "act-cache-stats", label: "Cache Statistics", description: "Redis memory and key stats", icon: Activity, category: "action" as const, action: () => { engineApi.getCacheStats().catch(() => {}); toast.success("Fetching cache stats"); router.push("/terminal"); }, keywords: ["redis", "memory"] },
+    { id: "act-feature-list", label: "List Features", description: "Show all feature flags", icon: Settings, category: "action" as const, action: () => { engineApi.getFeatures().catch(() => {}); toast.success("Loading features"); router.push("/terminal"); }, keywords: ["feature", "flag", "toggle"] },
+
+    // ── Security & Compliance ──
+    { id: "act-license-check", label: "License Check", description: "Scan dependency licenses", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.licenseCheck().catch(() => {}); toast.success("Checking licenses"); router.push("/terminal"); }, keywords: ["license", "compliance", "legal"] },
+    { id: "act-secret-scan", label: "Secret Scan", description: "Find leaked credentials in code", icon: KeyRound, category: "quality" as const, action: () => { engineApi.secretScan().catch(() => {}); toast.success("Scanning for secrets"); router.push("/terminal"); }, keywords: ["secret", "leak", "credential"] },
+    { id: "act-cors-check", label: "CORS Validation", description: "Check CORS configuration", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.corsCheck().catch(() => {}); toast.success("Checking CORS"); router.push("/terminal"); }, keywords: ["cors", "origin", "security"] },
+    { id: "act-perms-audit", label: "Permissions Audit", description: "Audit seeded vs used permissions", icon: ShieldCheck, category: "quality" as const, action: () => { engineApi.permissionsAudit().catch(() => {}); toast.success("Auditing permissions"); router.push("/terminal"); }, keywords: ["permission", "rbac"] },
+
+    // ── DevOps ──
+    { id: "act-changelog", label: "Generate Changelog", description: "Auto-generate from git history", icon: ArrowRight, category: "action" as const, action: () => { engineApi.generateChangelog().catch(() => {}); toast.success("Generating changelog"); router.push("/terminal"); }, keywords: ["changelog", "history", "release"] },
+    { id: "act-ci-pipeline", label: "Generate CI Pipeline", description: "Scaffold GitHub/GitLab CI config", icon: Settings, category: "action" as const, action: () => { engineApi.generateCiPipeline("github").catch(() => {}); toast.success("Generating CI pipeline"); router.push("/terminal"); }, keywords: ["ci", "cd", "github", "pipeline"] },
+    { id: "act-report", label: "Project Report", description: "Full platform health report", icon: Activity, category: "quality" as const, action: () => { engineApi.generateReport().catch(() => {}); toast.success("Generating report"); router.push("/terminal"); }, keywords: ["report", "summary", "dashboard"] },
+    { id: "act-upgrade-cli", label: "Upgrade CLI", description: "Rebuild CLI from latest source", icon: ArrowRight, category: "action" as const, action: () => { engineApi.upgradeCli().catch(() => {}); toast.success("Upgrading CLI"); router.push("/terminal"); }, keywords: ["upgrade", "update", "self"] },
+    { id: "act-init-contributor", label: "Init Contributor", description: "Setup project for new developer", icon: Settings, category: "action" as const, action: () => { engineApi.initContributor().catch(() => {}); toast.success("Initializing contributor env"); router.push("/terminal"); }, keywords: ["onboard", "setup", "contributor"] },
+    { id: "act-benchmark", label: "Run Benchmark", description: "HTTP load testing with latency stats", icon: Activity, category: "quality" as const, action: () => { engineApi.benchmark().catch(() => {}); toast.success("Running benchmark"); router.push("/terminal"); }, keywords: ["benchmark", "load", "performance", "latency"] },
+    { id: "act-trace", label: "OpenTelemetry Trace", description: "View real-time distributed traces", icon: Activity, category: "quality" as const, action: () => { engineApi.trace().catch(() => {}); toast.success("Starting trace viewer"); router.push("/terminal"); }, keywords: ["trace", "otel", "telemetry", "observability"] },
   ], [router]);
 }
 

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { engineApi, type ModuleInfo, type FrontendModuleDetail, type FrontendModuleEntry } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { toast } from "sonner";
 
 type DetailTab = "entities" | "frontend" | "actions";
@@ -43,6 +44,10 @@ export default function ModuleDetailPage() {
 
   // Interactive filter: which linked modules to show files for
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
+
+  // Confirmation dialogs
+  const [removeFeatureTarget, setRemoveFeatureTarget] = useState<string | null>(null);
+  const [showDeleteModule, setShowDeleteModule] = useState(false);
 
   const toggleFilter = (feName: string) => {
     setActiveFilters(prev =>
@@ -148,11 +153,16 @@ export default function ModuleDetailPage() {
   };
 
   const handleRemoveFeature = async (entity: string) => {
-    if (!confirm(`Remove feature "${entity}" from ${name}? This cannot be undone.`)) return;
+    setRemoveFeatureTarget(entity);
+  };
+
+  const executeRemoveFeature = async () => {
+    if (!removeFeatureTarget) return;
     try {
-      await engineApi.removeFeature(name!, entity);
-      toast.success(`Remove feature "${entity}" started`);
+      await engineApi.removeFeature(name!, removeFeatureTarget);
+      toast.success(`Remove feature "${removeFeatureTarget}" started`);
     } catch (e: any) { toast.error(e.message); }
+    finally { setRemoveFeatureTarget(null); }
   };
 
   const fe = module?.frontend;
@@ -501,11 +511,7 @@ export default function ModuleDetailPage() {
                   <ActionButton label="DB Backup" icon={Database} color="slate" disabled={!connected}
                     onClick={() => act(() => engineApi.databaseBackup({ module: name! }), "DB Backup")} />
                   <ActionButton label="Remove Module" icon={Blocks} color="red" disabled={!connected}
-                    onClick={() => {
-                      if (confirm(`Permanently remove module "${name}"?`)) {
-                        act(() => engineApi.deleteModule(name!), "Delete Module");
-                      }
-                    }} />
+                    onClick={() => setShowDeleteModule(true)} />
                 </div>
 
                 {/* Sync API Section */}
@@ -576,6 +582,45 @@ export default function ModuleDetailPage() {
         </motion.div>,
         document.body
       )}
+
+      {/* Remove Feature Confirmation (Warning tier) */}
+      <ConfirmationDialog
+        open={!!removeFeatureTarget}
+        onClose={() => setRemoveFeatureTarget(null)}
+        onConfirm={executeRemoveFeature}
+        severity="warning"
+        title={`Remove Feature "${removeFeatureTarget}"`}
+        description={<>This will remove the entity <strong className="text-[rgb(var(--text-primary))]">&quot;{removeFeatureTarget}&quot;</strong> from module <strong className="text-[rgb(var(--text-primary))]">&quot;{name}&quot;</strong>.</>}
+        consequences={[
+          "Delete the domain entity and all related files",
+          "Remove commands, queries, DTOs, and handlers",
+          "Remove controller endpoints for this entity",
+          "This cannot be undone",
+        ]}
+        confirmLabel="Remove Feature"
+      />
+
+      {/* Delete Module Confirmation (Critical tier) */}
+      <ConfirmationDialog
+        open={showDeleteModule}
+        onClose={() => setShowDeleteModule(false)}
+        onConfirm={() => {
+          act(() => engineApi.deleteModule(name!), "Delete Module");
+          setShowDeleteModule(false);
+        }}
+        severity="critical"
+        title={`Delete Module "${name}"`}
+        description={<>You are about to <strong className="text-red-400">permanently delete</strong> the entire <strong className="text-[rgb(var(--text-primary))]">&quot;{name}&quot;</strong> module from your platform.</>}
+        consequences={[
+          "Remove all backend projects (Domain, Application, Infrastructure)",
+          "Remove all frontend module files",
+          "Unregister from solution, Program.cs, and appsettings.json",
+          "Delete all database migrations for this module",
+          "This action is permanent and cannot be undone",
+        ]}
+        confirmText={name ?? ""}
+        confirmLabel="Delete Module"
+      />
     </>
   );
 }

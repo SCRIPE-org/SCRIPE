@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import {
   KeyRound, Shield, Settings, WifiOff, Eye, EyeOff, FileJson, FileCode,
   Server, Globe, ChevronDown, ChevronRight, Plus, Pencil, Trash2,
@@ -302,6 +303,7 @@ function EnvFileCard({
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   const handleAdd = async () => {
     if (!newKey.trim()) return;
@@ -331,17 +333,24 @@ function EnvFileCard({
   };
 
   const handleDelete = async (key: string) => {
-    if (!confirm(`Delete ${key}?`)) return;
+    setDeleteTarget(key);
+  };
+
+  const executeDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await engineApi.deleteEnvKey(fileKey, key);
-      toast.success(`Deleted ${key}`);
+      await engineApi.deleteEnvKey(fileKey, deleteTarget);
+      toast.success(`Deleted ${deleteTarget}`);
       onRefresh();
     } catch (e: any) {
       toast.error(e.message);
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
   return (
+    <>
     <div className="glass-card overflow-hidden">
       <div className="flex items-center gap-3 px-5 py-3.5 border-b border-[rgb(var(--border-subtle))]">
         <FileCode className="w-4 h-4 text-green-400" />
@@ -434,5 +443,21 @@ function EnvFileCard({
         )}
       </div>
     </div>
+
+    {/* Delete Env Key Confirmation (Warning tier) */}
+    <ConfirmationDialog
+      open={!!deleteTarget}
+      onClose={() => setDeleteTarget(null)}
+      onConfirm={executeDelete}
+      severity="warning"
+      title={`Delete "${deleteTarget}"`}
+      description={<>Remove the environment variable <strong className="font-mono text-[rgb(var(--text-primary))]">{deleteTarget}</strong> from <strong className="text-[rgb(var(--text-primary))]">{label}</strong>?</>}
+      consequences={[
+        "Remove this key from the configuration file",
+        "May cause runtime errors if the application depends on this key",
+      ]}
+      confirmLabel="Delete Key"
+    />
+    </>
   );
 }

@@ -4,9 +4,10 @@ import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Activity, Filter, Pause, Play, Trash2, CheckCircle2, XCircle, AlertTriangle, Zap, WifiOff, RefreshCcw,
+  Gauge, BarChart3, HardDrive, Flame,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { engineApi, getEnginePort, type ActivityItem } from "@/lib/engine-client";
+import { engineApi, getEnginePort, type ActivityItem, type HealthScore } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
@@ -19,8 +20,10 @@ export default function MonitoringPage() {
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [paused, setPaused] = useState(false);
+  const [healthScore, setHealthScore] = useState<HealthScore | null>(null);
+  const [cacheStats, setCacheStats] = useState<Record<string, unknown> | null>(null);
 
-  // H6 — Fetch activity with polling
+  // Fetch activity with polling
   const fetchActivity = useCallback(async () => {
     if (!connected || paused) return;
     try {
@@ -29,13 +32,28 @@ export default function MonitoringPage() {
     } catch {}
   }, [connected, paused]);
 
+  // Fetch health score & cache stats
+  const fetchExtras = useCallback(async () => {
+    if (!connected) return;
+    try {
+      const [hs, cs] = await Promise.allSettled([
+        engineApi.getHealthScore(),
+        engineApi.getCacheStats(),
+      ]);
+      if (hs.status === "fulfilled") setHealthScore(hs.value as HealthScore);
+      if (cs.status === "fulfilled") setCacheStats(cs.value as Record<string, unknown>);
+    } catch {}
+  }, [connected]);
+
   useEffect(() => {
     fetchActivity();
-    const id = setInterval(fetchActivity, 5_000); // Poll every 5 seconds
-    return () => clearInterval(id);
-  }, [fetchActivity]);
+    fetchExtras();
+    const id = setInterval(fetchActivity, 5_000);
+    const id2 = setInterval(fetchExtras, 15_000);
+    return () => { clearInterval(id); clearInterval(id2); };
+  }, [fetchActivity, fetchExtras]);
 
-  // H6 — Also subscribe to WebSocket for instant updates
+  // Subscribe to WebSocket for instant updates
   useEffect(() => {
     if (paused) return;
     const unsubscribe = onActivity((item) => {
@@ -44,13 +62,11 @@ export default function MonitoringPage() {
     return unsubscribe;
   }, [onActivity, paused]);
 
-  // H5 — Wire the Clear button
   const clearActivity = () => {
     setActivity([]);
     toast.success("Activity log cleared");
   };
 
-  // H5 — Filtered results
   const filtered = filter === "all" ? activity : activity.filter(a => a.status === filter);
 
   const statusIcons: Record<string, React.ReactNode> = {
@@ -68,6 +84,12 @@ export default function MonitoringPage() {
     { value: "info", label: "Info", color: "text-blue-400" },
   ];
 
+  // Health score breakdown
+  const healthDetails = healthScore?.details ?? {};
+  const healthCategories = Object.entries(healthDetails).sort((a, b) => a[0].localeCompare(b[0]));
+  const getBarColor = (score: number) =>
+    score >= 80 ? "bg-green-500" : score >= 50 ? "bg-amber-500" : "bg-red-500";
+
   return (
     <div className="p-6 space-y-4 animate-fade-in">
       {/* Header */}
@@ -78,7 +100,7 @@ export default function MonitoringPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Monitoring</h1>
-            <p className="text-sm text-[rgb(var(--text-secondary))]">Real-time activity feed &amp; command history</p>
+            <p className="text-sm text-[rgb(var(--text-secondary))]">Health, cache, activity & operations</p>
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs text-[rgb(var(--text-muted))]">
@@ -95,9 +117,108 @@ export default function MonitoringPage() {
         </motion.div>
       )}
 
-      {/* H5 — Toolbar: Filter + Pause + Clear (fully wired) */}
+      {/* ── Health Score & Cache Stats ── */}
+      {connected && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Health Score Gauge */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+            className="glass-card p-5 flex items-center gap-5">
+            <div className="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgb(var(--border-subtle))" strokeWidth="8" />
+                {healthScore && (
+                  <motion.circle cx="50" cy="50" r="40" fill="none"
+                    stroke={healthScore.score >= 80 ? "rgb(var(--accent-green))" : healthScore.score >= 50 ? "rgb(var(--accent-amber))" : "rgb(var(--accent-red))"}
+                    strokeWidth="8" strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 40}
+                    initial={{ strokeDashoffset: 2 * Math.PI * 40 }}
+                    animate={{ strokeDashoffset: 2 * Math.PI * 40 - (healthScore.score / 100) * 2 * Math.PI * 40 }}
+                    transition={{ duration: 1.2, ease: "easeOut" }}
+                  />
+                )}
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-xl font-bold text-[rgb(var(--text-primary))]">{healthScore?.score ?? "—"}</span>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))] flex items-center gap-2">
+                <Gauge className="w-4 h-4 text-emerald-400" /> Health Score
+              </h3>
+              <p className="text-xs text-[rgb(var(--text-muted))] mt-1">Overall platform health</p>
+              {healthScore?.externalServices && (
+                <div className="flex items-center gap-2 mt-2">
+                  {(["backend", "frontend", "docker"] as const).map(svc => (
+                    <span key={svc} className={cn("text-[10px] px-1.5 py-0.5 rounded",
+                      healthScore.externalServices?.[svc] ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"
+                    )}>{svc}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+
+          {/* Health Breakdown */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
+            className="glass-card p-5">
+            <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))] flex items-center gap-2 mb-3">
+              <BarChart3 className="w-4 h-4 text-violet-400" /> Breakdown
+            </h3>
+            {healthCategories.length === 0 ? (
+              <p className="text-xs text-[rgb(var(--text-muted))]">No breakdown data</p>
+            ) : (
+              <div className="space-y-2">
+                {healthCategories.map(([key, value]) => (
+                  <div key={key}>
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-[11px] text-[rgb(var(--text-secondary))] capitalize">{key.replace(/_/g, " ")}</span>
+                      <span className={cn("text-[11px] font-bold", value >= 80 ? "text-green-400" : value >= 50 ? "text-amber-400" : "text-red-400")}>{value}%</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[rgb(var(--bg-inset))]">
+                      <motion.div className={cn("h-full rounded-full", getBarColor(value))}
+                        initial={{ width: 0 }} animate={{ width: `${value}%` }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Cache Stats */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            className="glass-card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))] flex items-center gap-2">
+                <HardDrive className="w-4 h-4 text-cyan-400" /> Cache
+              </h3>
+              <button onClick={() => {
+                run(() => engineApi.flushCache({ all: true }), "Flush Cache");
+                setTimeout(fetchExtras, 2000);
+              }}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium text-red-400 border border-red-500/20 hover:bg-red-500/10 transition-all">
+                <Flame className="w-3 h-3" /> Flush All
+              </button>
+            </div>
+            {cacheStats ? (
+              <div className="space-y-2">
+                {Object.entries(cacheStats).map(([key, value]) => (
+                  <div key={key} className="flex items-center justify-between py-1 border-b border-[rgb(var(--border-subtle))] last:border-0">
+                    <span className="text-[11px] text-[rgb(var(--text-secondary))] capitalize">{key.replace(/_/g, " ")}</span>
+                    <span className="text-[11px] font-mono text-cyan-400">{String(value)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[rgb(var(--text-muted))]">No cache data available</p>
+            )}
+          </motion.div>
+        </div>
+      )}
+
+      {/* Toolbar: Filter + Pause + Clear */}
       <div className="flex items-center gap-2 flex-wrap">
-        {/* Filter buttons */}
         {filterButtons.map(btn => (
           <button key={btn.value} onClick={() => setFilter(btn.value)}
             className={cn(
@@ -118,7 +239,6 @@ export default function MonitoringPage() {
 
         <div className="flex-1" />
 
-        {/* Pause button */}
         <button onClick={() => setPaused(!paused)}
           className={cn(
             "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-[rgb(var(--border-subtle))]",
@@ -128,14 +248,13 @@ export default function MonitoringPage() {
           {paused ? "Resume" : "Pause"}
         </button>
 
-        {/* Clear button */}
         <button onClick={clearActivity}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-500/10 transition-all border border-[rgb(var(--border-subtle))]">
           <Trash2 className="w-3 h-3" /> Clear
         </button>
       </div>
 
-      {/* ─── Ops Actions (Health Check, Logs, Storybook) ──────── */}
+      {/* Ops Actions */}
       {connected && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[

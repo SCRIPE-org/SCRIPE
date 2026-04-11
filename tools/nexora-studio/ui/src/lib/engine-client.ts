@@ -268,6 +268,23 @@ export const engineApi = {
   devBackend: () => request<{ id: string }>("/actions/dev-backend", { method: "POST" }),
   devAll: () => request<{ id: string }>("/actions/dev-all", { method: "POST" }),
 
+  // ─── Production Servers ───────────────────────────────────────
+  startFrontend: (options?: { port?: number }) =>
+    request<{ id: string }>("/actions/start-frontend", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  startBackend: (options?: { published?: boolean }) =>
+    request<{ id: string }>("/actions/start-backend", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  startAll: (options?: { published?: boolean; port?: number }) =>
+    request<{ id: string }>("/actions/start-all", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+
   seed: (options?: { dev?: boolean; module?: string; reset?: boolean }) =>
     request<{ id: string }>("/actions/seed", {
       method: "POST",
@@ -512,4 +529,111 @@ export const engineApi = {
   // ─── Health Score ───────────────────────────────────────────────
   getHealthScore: () => request<HealthScore>("/health-score/current"),
   getHealthHistory: (limit = 50) => request<HealthScore[]>(`/health-score/history?limit=${limit}`),
+
+  // ═══════════════════════════════════════════════════════
+  // NEW v3.5 Client Methods (49 total)
+  // ═══════════════════════════════════════════════════════
+
+  // ── Extended Generators ──
+  generateDto: (module: string, entity: string, opts?: { properties?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/dto", { method: "POST", body: JSON.stringify({ module, entity, ...opts }) }),
+  generateMapper: (module: string, entity: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/mapper", { method: "POST", body: JSON.stringify({ module, entity, ...opts }) }),
+  generateRepository: (module: string, entity: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/repository", { method: "POST", body: JSON.stringify({ module, entity, ...opts }) }),
+  generateService: (module: string, name: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/service", { method: "POST", body: JSON.stringify({ module, name, ...opts }) }),
+  generateSeeder: (module: string, name: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/seeder", { method: "POST", body: JSON.stringify({ module, name, ...opts }) }),
+  generateTest: (module: string, entity: string, opts?: { type?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/test", { method: "POST", body: JSON.stringify({ module, entity: entity, name: entity, ...opts }) }),
+  generateController: (module: string, entity: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/controller", { method: "POST", body: JSON.stringify({ module, entity: entity, name: entity, ...opts }) }),
+  generateJob: (module: string, name: string, opts?: { schedule?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/job", { method: "POST", body: JSON.stringify({ module, name, ...opts }) }),
+  generateIntegrationTest: (module: string, opts?: { dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/integration-test", { method: "POST", body: JSON.stringify({ module, ...opts }) }),
+  fullScaffold: (module: string, entity: string, opts?: { properties?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/generators/full-scaffold", { method: "POST", body: JSON.stringify({ module, entity, ...opts }) }),
+
+  // ── Architecture Intelligence ──
+  getGraph: () => request<{ id: string }>("/diagnostics/graph"),
+  getStats: () => request<{ id: string }>("/diagnostics/stats"),
+  getDiff: (module: string, since?: string) =>
+    request<{ id: string }>("/diagnostics/diff", { method: "POST", body: JSON.stringify({ module, since }) }),
+  inspectModule: (module: string) => request<{ id: string }>(`/diagnostics/inspect/${module}`),
+  scanUnused: (opts?: { type?: string; module?: string }) =>
+    request<{ id: string }>("/diagnostics/unused", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  getComplexity: (module?: string) =>
+    request<{ id: string }>("/diagnostics/complexity", { method: "POST", body: JSON.stringify({ module }) }),
+  mergeCoverage: () =>
+    request<{ id: string }>("/diagnostics/coverage-merge", { method: "POST" }),
+  showConfig: () => request<{ id: string }>("/config/show"),
+
+  // ── Extended Database ──
+  dbCompare: (source: string, target: string, module?: string) =>
+    request<{ id: string }>("/database/compare", { method: "POST", body: JSON.stringify({ source, target, module }) }),
+  dbSnapshot: (module?: string) =>
+    request<{ id: string }>("/database/snapshot", { method: "POST", body: JSON.stringify({ module }) }),
+  dbHistory: (module?: string) =>
+    request<{ id: string }>(`/database/history${module ? `?module=${module}` : ""}`),
+  dbGenerateSeed: (module: string, entity: string, dryRun?: boolean) =>
+    request<{ id: string }>("/database/generate-seed", { method: "POST", body: JSON.stringify({ module, entity, dryRun }) }),
+  dbAnonymize: (opts?: { module?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/database/anonymize", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  dbExport: (opts?: { module?: string; format?: string }) =>
+    request<{ id: string }>("/database/export", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  dbImport: (file: string, module?: string) =>
+    request<{ id: string }>("/database/import", { method: "POST", body: JSON.stringify({ file, module }) }),
+
+  // ── Quality & DevOps ──
+  benchmark: (url?: string, opts?: { rps?: string; duration?: string }) =>
+    request<{ id: string }>("/actions/benchmark", { method: "POST", body: JSON.stringify({ url, ...opts }) }),
+  generateChangelog: (since?: string) =>
+    request<{ id: string }>("/actions/changelog", { method: "POST", body: JSON.stringify({ since }) }),
+  publish: (target?: string) =>
+    request<{ id: string }>("/actions/publish", { method: "POST", body: JSON.stringify({ target }) }),
+  initContributor: () =>
+    request<{ id: string }>("/actions/init-contributor", { method: "POST" }),
+  generateReport: (format?: string) =>
+    request<{ id: string }>("/actions/report", { method: "POST", body: JSON.stringify({ format }) }),
+  generateCiPipeline: (provider?: string) =>
+    request<{ id: string }>("/actions/ci-pipeline", { method: "POST", body: JSON.stringify({ provider }) }),
+  upgradeCli: () =>
+    request<{ id: string }>("/actions/upgrade", { method: "POST" }),
+
+  // ── Enterprise: Tenants ──
+  getTenants: () => request<{ id: string }>("/tenants"),
+  cloneTenant: (id: string, target?: string) =>
+    request<{ id: string }>(`/tenants/${id}/clone`, { method: "POST", body: JSON.stringify({ target }) }),
+  exportTenant: (id: string, format?: string) =>
+    request<{ id: string }>(`/tenants/${id}/export`, { method: "POST", body: JSON.stringify({ format }) }),
+
+  // ── Enterprise: Cache ──
+  flushCache: (opts?: { tenant?: string; prefix?: string; all?: boolean }) =>
+    request<{ id: string }>("/cache/flush", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  getCacheStats: () => request<{ id: string }>("/cache/stats"),
+
+  // ── Enterprise: Webhooks & Features ──
+  testWebhook: (eventType: string, url?: string) =>
+    request<{ id: string }>("/webhooks/test", { method: "POST", body: JSON.stringify({ eventType, url }) }),
+  toggleFeature: (feature: string, opts?: { tenant?: string; enable?: boolean; disable?: boolean }) =>
+    request<{ id: string }>("/features/toggle", { method: "POST", body: JSON.stringify({ feature, ...opts }) }),
+  getFeatures: () => request<{ id: string }>("/features"),
+
+  // ── DX ──
+  searchCodebase: (query: string, scope?: string) =>
+    request<{ id: string }>("/actions/search", { method: "POST", body: JSON.stringify({ query, scope }) }),
+  trace: (port?: number) =>
+    request<{ id: string }>("/actions/trace", { method: "POST", body: JSON.stringify({ port }) }),
+
+  // ── Security ──
+  licenseCheck: () =>
+    request<{ id: string }>("/security/license-check", { method: "POST" }),
+  secretScan: () =>
+    request<{ id: string }>("/security/secret-scan", { method: "POST" }),
+  corsCheck: (url?: string) =>
+    request<{ id: string }>("/security/cors-check", { method: "POST", body: JSON.stringify({ url }) }),
+  permissionsAudit: (module?: string) =>
+    request<{ id: string }>("/security/permissions-audit", { method: "POST", body: JSON.stringify({ module }) }),
 };

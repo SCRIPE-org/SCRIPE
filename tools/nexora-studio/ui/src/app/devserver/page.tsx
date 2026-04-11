@@ -77,6 +77,7 @@ export default function DevServerPage() {
   const [runningCmds, setRunningCmds] = useState<RunningCommand[]>([]);
   const [backendCmdId, setBackendCmdId] = useState<string | null>(null);
   const [frontendCmdId, setFrontendCmdId] = useState<string | null>(null);
+  const [usePublished, setUsePublished] = useState(false);
 
   // Poll running commands to derive real status (H2)
   const fetchStatus = useCallback(async () => {
@@ -100,6 +101,8 @@ export default function DevServerPage() {
   // Derive real running state from running commands
   const backendRunning = runningCmds.some(c => c.command.includes("dev backend") || c.command.includes("dev all"));
   const frontendRunning = runningCmds.some(c => c.command.includes("dev frontend") || c.command.includes("dev all"));
+  const prodBackendRunning = runningCmds.some(c => c.command.includes("start backend") || c.command.includes("start all"));
+  const prodFrontendRunning = runningCmds.some(c => c.command.includes("start frontend") || c.command.includes("start all"));
 
   const act = async (fn: () => Promise<{ id: string }>, name: string, setCmdId?: (id: string) => void) => {
     if (!connected) { toast.error("Engine not connected"); return; }
@@ -134,8 +137,8 @@ export default function DevServerPage() {
           <Terminal className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Dev Servers</h1>
-          <p className="text-sm text-[rgb(var(--text-secondary))]">Manage backend and frontend development servers</p>
+          <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Servers</h1>
+          <p className="text-sm text-[rgb(var(--text-secondary))]">Manage development and production servers</p>
         </div>
       </motion.div>
 
@@ -143,41 +146,105 @@ export default function DevServerPage() {
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
           <WifiOff className="w-4 h-4 text-amber-400" />
-          <p className="text-sm text-amber-300">Start the engine on port {enginePort} to control dev servers.</p>
+          <p className="text-sm text-amber-300">Start the engine on port {enginePort} to control servers.</p>
         </motion.div>
       )}
 
-      <div className="grid gap-4">
-        <ServiceCard icon={Server} title="Backend" running={backendRunning}
-          commandId={backendCmdId ?? undefined}
-          subtitle={config ? `Port ${config.backendPort ?? "?"} · ${config.backendFramework}` : "ASP.NET Core"}
-          accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.05}
-          openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
-          onStart={() => act(() => engineApi.devBackend(), "Backend", setBackendCmdId)}
-          onStop={() => stopService("dev backend")}
-          onRestart={async () => {
-            await stopService("dev backend");
-            setTimeout(() => act(() => engineApi.devBackend(), "Backend restart", setBackendCmdId), 2000);
-          }}
-          onBuild={() => act(() => engineApi.buildBackend(), "Backend build")} />
+      {/* Development Servers */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-2 h-2 rounded-full bg-green-400" />
+          <h2 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider">Development</h2>
+        </div>
+        <div className="grid gap-4">
+          <ServiceCard icon={Server} title="Backend" running={backendRunning}
+            commandId={backendCmdId ?? undefined}
+            subtitle={config ? `Port ${config.backendPort ?? "?"} · ${config.backendFramework}` : "ASP.NET Core"}
+            accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.05}
+            openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
+            onStart={() => act(() => engineApi.devBackend(), "Backend", setBackendCmdId)}
+            onStop={() => stopService("dev backend")}
+            onRestart={async () => {
+              await stopService("dev backend");
+              setTimeout(() => act(() => engineApi.devBackend(), "Backend restart", setBackendCmdId), 2000);
+            }}
+            onBuild={() => act(() => engineApi.buildBackend(), "Backend build")} />
 
-        <ServiceCard icon={Globe} title="Frontend" running={frontendRunning}
-          commandId={frontendCmdId ?? undefined}
-          subtitle={config ? `Port ${config.frontendPort ?? "?"} · Next.js` : "Next.js"}
-          accent="bg-gradient-to-br from-purple-500 to-purple-600" delay={0.1}
-          openUrl={config?.frontendPort ? `http://localhost:${config.frontendPort}` : undefined}
-          onStart={() => act(() => engineApi.devFrontend(), "Frontend", setFrontendCmdId)}
-          onStop={() => stopService("dev frontend")}
-          onRestart={async () => {
-            await stopService("dev frontend");
-            setTimeout(() => act(() => engineApi.devFrontend(), "Frontend restart", setFrontendCmdId), 2000);
-          }}
-          onBuild={() => act(() => engineApi.buildFrontend(), "Frontend build")} />
+          <ServiceCard icon={Globe} title="Frontend" running={frontendRunning}
+            commandId={frontendCmdId ?? undefined}
+            subtitle={config ? `Port ${config.frontendPort ?? "?"} · Next.js` : "Next.js"}
+            accent="bg-gradient-to-br from-purple-500 to-purple-600" delay={0.1}
+            openUrl={config?.frontendPort ? `http://localhost:${config.frontendPort}` : undefined}
+            onStart={() => act(() => engineApi.devFrontend(), "Frontend", setFrontendCmdId)}
+            onStop={() => stopService("dev frontend")}
+            onRestart={async () => {
+              await stopService("dev frontend");
+              setTimeout(() => act(() => engineApi.devFrontend(), "Frontend restart", setFrontendCmdId), 2000);
+            }}
+            onBuild={() => act(() => engineApi.buildFrontend(), "Frontend build")} />
+        </div>
       </div>
+
+      {/* Production Servers */}
+      <div>
+        <div className="flex items-center gap-2 mb-3 mt-2">
+          <div className="w-2 h-2 rounded-full bg-amber-400" />
+          <h2 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider">Production</h2>
+          <div className="ml-auto flex items-center gap-2">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" checked={usePublished} onChange={e => setUsePublished(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-inset))] accent-amber-500" />
+              <span className="text-[10px] text-[rgb(var(--text-muted))]">Use pre-built (--published)</span>
+            </label>
+          </div>
+        </div>
+        <div className="grid gap-4">
+          <ServiceCard icon={Server} title="Backend (Production)" running={prodBackendRunning}
+            subtitle={`dotnet run --Release${usePublished ? " (published)" : ""}`}
+            accent="bg-gradient-to-br from-amber-500 to-orange-600" delay={0.15}
+            openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
+            onStart={() => act(() => engineApi.startBackend({ published: usePublished }), "Production Backend")}
+            onStop={() => stopService("start backend")}
+            onRestart={async () => {
+              await stopService("start backend");
+              setTimeout(() => act(() => engineApi.startBackend({ published: usePublished }), "Production Backend restart"), 2000);
+            }}
+            onBuild={() => act(() => engineApi.buildBackend(), "Backend build")} />
+
+          <ServiceCard icon={Globe} title="Frontend (Production)" running={prodFrontendRunning}
+            subtitle="next start"
+            accent="bg-gradient-to-br from-emerald-500 to-teal-600" delay={0.2}
+            openUrl={config?.frontendPort ? `http://localhost:${config.frontendPort}` : `http://localhost:3000`}
+            onStart={() => act(() => engineApi.startFrontend(), "Production Frontend")}
+            onStop={() => stopService("start frontend")}
+            onRestart={async () => {
+              await stopService("start frontend");
+              setTimeout(() => act(() => engineApi.startFrontend(), "Production Frontend restart"), 2000);
+            }}
+            onBuild={() => act(() => engineApi.buildFrontend(), "Frontend build")} />
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      {connected && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+          className="glass-card p-4">
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => act(() => engineApi.devAll(), "All Dev Servers")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all">
+              <PlayCircle className="w-3.5 h-3.5" /> Start All (Dev)
+            </button>
+            <button onClick={() => act(() => engineApi.startAll({ published: usePublished }), "All Production Servers")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all">
+              <PlayCircle className="w-3.5 h-3.5" /> Start All (Production)
+            </button>
+          </div>
+        </motion.div>
+      )}
 
       {/* Running Processes */}
       {connected && runningCmds.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
           className="glass-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <Activity className="w-4 h-4 text-green-400" />

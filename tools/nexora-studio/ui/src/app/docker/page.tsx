@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type NexoraConfig } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
@@ -34,6 +35,7 @@ export default function DockerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
   const { run: runCmd } = useRunCommand();
   const [config, setConfig] = useState<NexoraConfig | null>(null);
+  const [showDestroyVolumes, setShowDestroyVolumes] = useState(false);
 
   useEffect(() => {
     if (!connected) return;
@@ -85,7 +87,7 @@ export default function DockerPage() {
           onClick={() => run("down")} />
         {/* C5 — Fixed: now passes -v flag properly */}
         <ActionCard icon={Trash2} title="Stop + Remove Volumes" description="docker compose down -v" accent="bg-gradient-to-br from-rose-600 to-rose-700" delay={0.15}
-          onClick={() => run("down", undefined, ["-v"])} />
+          onClick={() => setShowDestroyVolumes(true)} />
         <ActionCard icon={Hammer} title="Build Images" description="docker compose build" accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.2}
           onClick={() => run("build")} />
         <ActionCard icon={RefreshCcw} title="Rebuild (No Cache)" description="docker compose build --no-cache" accent="bg-gradient-to-br from-amber-500 to-amber-600" delay={0.25}
@@ -95,6 +97,28 @@ export default function DockerPage() {
         <ActionCard icon={Activity} title="Container Status" description="docker compose ps" accent="bg-gradient-to-br from-cyan-500 to-cyan-600" delay={0.35}
           onClick={() => run("status")} />
       </div>
+
+      {/* Destroy Volumes Confirmation (Critical tier) */}
+      <ConfirmationDialog
+        open={showDestroyVolumes}
+        onClose={() => setShowDestroyVolumes(false)}
+        onConfirm={() => {
+          run("down", undefined, ["-v"]);
+          setShowDestroyVolumes(false);
+        }}
+        severity="critical"
+        title="Stop Containers & Remove Volumes"
+        description={<>You are about to <strong className="text-red-400">stop all Docker containers</strong> and <strong className="text-red-400">permanently delete all volumes</strong>.</>}
+        consequences={[
+          "Stop all running Docker containers",
+          "Permanently delete all Docker volumes",
+          "Destroy all persisted database data in containers",
+          "Destroy all cached data (Redis, RabbitMQ, etc.)",
+          "You will need to re-seed databases after restart",
+        ]}
+        confirmText="DESTROY"
+        confirmLabel="Stop & Destroy Volumes"
+      />
     </div>
   );
 }
