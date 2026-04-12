@@ -24,6 +24,7 @@ import {
   FlaskConical,
   Languages,
   Settings,
+  Building2,
 } from "lucide-react";
 
 interface NavItem {
@@ -67,6 +68,7 @@ const navGroups: NavGroup[] = [
     label: "Quality & Ops",
     items: [
       { href: "/quality", label: "Quality", icon: ShieldCheck },
+      { href: "/architecture", label: "Architecture", icon: Building2 },
       { href: "/testing", label: "Testing", icon: FlaskConical },
       { href: "/localization", label: "Localization", icon: Languages },
       { href: "/monitoring", label: "Monitoring", icon: Activity },

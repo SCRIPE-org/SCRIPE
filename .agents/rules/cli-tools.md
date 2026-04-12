@@ -147,6 +147,10 @@ nexora check                    # Full pre-push gate (lint+format+build+test+loc
 nexora check --quick            # Skip tests
 nexora check --fix              # Auto-fix then verify
 nexora analyze frontend         # Bundle size analysis
+nexora arch-check               # Architecture compliance audit (30 rules, deep scan)
+nexora arch-check --target frontend --depth quick  # Frontend structure-only check
+nexora arch-check --export docx -o ./reports/      # Export branded DOCX report
+nexora arch-check --json        # JSON output for CI (exit 1 if critical violations)
 ```
 
 ---

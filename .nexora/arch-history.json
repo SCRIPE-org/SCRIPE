@@ -1,0 +1,806 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "timestamp": "2026-04-12T21:41:14.758Z",
+      "duration_ms": 100,
+      "target": "backend",
+      "depth": "deep",
+      "overallScore": 79,
+      "frontendScore": null,
+      "backendScore": 79,
+      "totalViolations": 86,
+      "bySeverity": {
+        "critical": 0,
+        "warning": 5,
+        "info": 81
+      },
+      "modules": [
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T21:41:24.369Z",
+      "duration_ms": 100,
+      "target": "backend",
+      "depth": "deep",
+      "overallScore": 79,
+      "frontendScore": null,
+      "backendScore": 79,
+      "totalViolations": 86,
+      "bySeverity": {
+        "critical": 0,
+        "warning": 5,
+        "info": 81
+      },
+      "modules": [
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:09:37.786Z",
+      "duration_ms": 348,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:13:21.999Z",
+      "duration_ms": 403,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:54:30.195Z",
+      "duration_ms": 310,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:54:54.722Z",
+      "duration_ms": 247,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:55:16.765Z",
+      "duration_ms": 3856,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:55:23.522Z",
+      "duration_ms": 3184,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-12T22:55:55.368Z",
+      "duration_ms": 3352,
+      "target": "all",
+      "depth": "deep",
+      "overallScore": 77,
+      "frontendScore": 75,
+      "backendScore": 79,
+      "totalViolations": 251,
+      "bySeverity": {
+        "critical": 2,
+        "warning": 50,
+        "info": 199
+      },
+      "modules": [
+        {
+          "module": "customization",
+          "target": "frontend",
+          "score": 49,
+          "criticalCount": 1,
+          "warningCount": 10,
+          "infoCount": 20
+        },
+        {
+          "module": "identity",
+          "target": "frontend",
+          "score": 58,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 44
+        },
+        {
+          "module": "Identity",
+          "target": "backend",
+          "score": 63,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 65
+        },
+        {
+          "module": "auth",
+          "target": "frontend",
+          "score": 69,
+          "criticalCount": 1,
+          "warningCount": 4,
+          "infoCount": 4
+        },
+        {
+          "module": "messaging",
+          "target": "frontend",
+          "score": 75,
+          "criticalCount": 0,
+          "warningCount": 4,
+          "infoCount": 27
+        },
+        {
+          "module": "docs",
+          "target": "frontend",
+          "score": 77,
+          "criticalCount": 0,
+          "warningCount": 8,
+          "infoCount": 0
+        },
+        {
+          "module": "entitlements",
+          "target": "frontend",
+          "score": 78,
+          "criticalCount": 0,
+          "warningCount": 5,
+          "infoCount": 13
+        },
+        {
+          "module": "monitoring",
+          "target": "frontend",
+          "score": 87,
+          "criticalCount": 0,
+          "warningCount": 3,
+          "infoCount": 6
+        },
+        {
+          "module": "profile",
+          "target": "frontend",
+          "score": 90,
+          "criticalCount": 0,
+          "warningCount": 2,
+          "infoCount": 1
+        },
+        {
+          "module": "ecosystem",
+          "target": "frontend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 1,
+          "infoCount": 3
+        },
+        {
+          "module": "Entitlements",
+          "target": "backend",
+          "score": 94,
+          "criticalCount": 0,
+          "warningCount": 0,
+          "infoCount": 16
+        }
+      ]
+    }
+  ]
+}

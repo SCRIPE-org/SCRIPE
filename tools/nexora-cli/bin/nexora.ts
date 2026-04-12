@@ -59,6 +59,7 @@ import { dbSeedCommand, dbResetCommand, dbStatusCommand, dbBackupCommand } from 
 import { secretsGenerateCommand, auditCommand } from "../src/commands/security.js";
 import { newEventCommand, newSpecCommand, newValidatorCommand, newEnumCommand, newMiddlewareCommand, newHookCommand, newComponentCommand, newPageCommand } from "../src/commands/codegen.js";
 import { storybookCommand, e2eCommand, restoreCommand, depsCommand, analyzeCommand, releaseCommand, localeAddCommand, localeSyncCommand, healthCommand, logsCommand } from "../src/commands/advanced.js";
+import { localeStatsCommand, localeFixUndefinedCommand, localeExportCommand } from "../src/commands/locale-commands.js";
 import { registerStudioCommand } from "../src/commands/studio.js";
 import { startCommand } from "../src/commands/start.js";
 import { openBrowser } from "../src/utils/open-browser.js";
@@ -66,6 +67,7 @@ import { openBrowser } from "../src/utils/open-browser.js";
 // ── v3.5 Extended Commands ──
 import { newDtoCommand, newMapperCommand, newRepositoryCommand, newServiceCommand, newSeederCommand, newTestCommand, newControllerCommand, newJobCommand, newIntegrationTestCommand } from "../src/commands/codegen-extended.js";
 import { graphCommand, statsCommand, diffCommand, inspectCommand, unusedCommand, complexityCommand, coverageMergeCommand, configShowCommand, searchCommand, openCommand } from "../src/commands/architecture.js";
+import { archCheckCommand } from "../src/commands/arch-check.js";
 import { dbCompareCommand, dbSnapshotCommand, dbHistoryCommand, dbGenerateSeedCommand, dbAnonymizeCommand, dbExportCommand, dbImportCommand } from "../src/commands/db-extended.js";
 import { tenantListCommand, tenantCloneCommand, tenantExportCommand, cacheFlushCommand, cacheStatsCommand, webhookTestCommand, featureToggleCommand, featureListCommand, benchmarkCommand, changelogCommand, publishCommand, initContributorCommand, reportCommand, ciPipelineCommand, upgradeCommand, licenseCheckCommand, secretScanCommand, corsCheckCommand, permissionsAuditCommand, scaffoldFullCommand, traceCommand } from "../src/commands/enterprise.js";
 
@@ -540,12 +542,15 @@ program.command("format").description("Format code (Prettier + dotnet format)")
       .option("--dry-run", "Same as --check with diff output")
       .action((target, opts) => formatCommand(target, opts));
 
-program.command("validate-locales").description("Check EN↔AR locale key parity across all modules")
+program.command("validate-locales").description("Deep locale health audit: parity, usage, and dead key detection")
       .option("--docs", "Also check docs 7-language parity")
       .option("-m, --module <name>", "Check specific module only")
-      .option("--fix", "Auto-add missing keys with [MISSING] placeholder")
-      .option("--report", "JSON report output")
-      .option("--dry-run", "Preview what --fix would add")
+      .option("--fix", "Auto-add missing AR keys with [MISSING] placeholder")
+      .option("--deep", "Show cross-module references and full usage analysis")
+      .option("--missing", "Show keys used in code but missing from all locale files")
+      .option("--unused", "Show dead keys (defined in locale, never used in code)")
+      .option("--report", "Output machine-readable JSON report")
+      .option("--dry-run", "Preview what --fix would add without making changes")
       .action((opts) => validateLocalesCommand(opts));
 
 program.command("analyze").description("Bundle and code analysis")
@@ -785,19 +790,34 @@ program.command("release").description("Version bump + changelog + git tag")
 
 // ── Localization ──
 
-const locale = program.command("locale").description("Localization management");
+const locale = program.command("locale").description("Localization management — add languages, sync keys, audit health");
 
-locale.command("add").description("Add a new language to the platform")
-      .argument("<lang>", "Language code (e.g., fr, de, es)")
-      .option("--docs", "Also create docs page locale files")
-      .option("--dry-run", "Preview files that would be created")
+locale.command("add").description("Scaffold a new language across all module locale files")
+      .argument("<lang>", "Language code (e.g., fr, de, es, zh)")
+      .option("--docs", "Also create docs 7-language locale files")
+      .option("--dry-run", "Preview files that would be created without writing")
       .action((lang, opts) => localeAddCommand(lang, opts));
 
-locale.command("sync").description("Sync missing keys across all language files")
+locale.command("sync").description("Sync missing AR keys (delegates to validate-locales --fix)")
       .option("--docs", "Also sync docs 7-language files")
-      .option("-m, --module <name>", "Specific module")
-      .option("--dry-run", "Preview what would be added")
+      .option("-m, --module <name>", "Sync specific module only")
+      .option("--dry-run", "Preview what would be added without writing")
       .action((opts) => localeSyncCommand(opts));
+
+locale.command("stats").description("Show locale health dashboard: key counts, parity %, per-module breakdown")
+      .option("-m, --module <name>", "Filter to specific module")
+      .option("--json", "Machine-readable JSON output")
+      .action((opts) => localeStatsCommand(opts));
+
+locale.command("fix-undefined").description("Scaffold undefined keys (used in code, missing from all locales) into EN files with [TODO] placeholder")
+      .option("-m, --module <name>", "Fix specific module only")
+      .option("--dry-run", "Preview what would be scaffolded without writing")
+      .action((opts) => localeFixUndefinedCommand(opts));
+
+locale.command("export").description("Export the full locale audit report to a JSON file")
+      .option("-o, --output <path>", "Output file path (default: ./locale-audit.json)")
+      .option("-m, --module <name>", "Export specific module only")
+      .action((opts) => localeExportCommand(opts));
 
 // ── Monitoring ──
 
@@ -915,6 +935,19 @@ program.command("coverage").description("Merge coverage reports")
       .command("merge")
       .option("-o, --output <path>", "Output directory")
       .action((opts) => coverageMergeCommand(opts));
+
+program.command("arch-check").description("Scan codebase for architecture compliance violations")
+      .option("--target <target>", "Scan target: all, frontend, backend", "all")
+      .option("--depth <depth>", "Scan depth: quick, standard, deep", "deep")
+      .option("-m, --module <modules...>", "Scan specific module(s)")
+      .option("--exclude <modules...>", "Exclude module(s) from scan")
+      .option("--rules <rules...>", "Run specific rule IDs only (e.g., FE-001 BE-007)")
+      .option("--export <format>", "Export report: docx, html, json")
+      .option("-o, --output <path>", "Export output directory", "./reports")
+      .option("--json", "Output raw JSON to stdout")
+      .action(async (opts) => {
+            await archCheckCommand(opts);
+      });
 
 program.command("config").description("Configuration management")
       .command("show")

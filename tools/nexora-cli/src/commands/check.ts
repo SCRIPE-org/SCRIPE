@@ -76,15 +76,30 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
             results.push({ name: "Tests", ok: true, duration: 0 });
       }
 
-      // Step 5: Locale validation
+      // Step 5: Locale validation — real deep check (parity + undefined keys)
       {
             console.log(chalk.dim("  [5/5] Validating locales..."));
             const s = Date.now();
 
-            // Re-use the validate-locales logic inline (basic check)
-            const result = tryRun("node -e \"process.exit(0)\"", { cwd: config.rootDir }); // placeholder — actual check below
-            results.push({ name: "Locales", ok: true, duration: Date.now() - s });
-            printStep("Locales", true);
+            try {
+                  const { validateLocalesCommand } = await import("./validate-locales.js");
+                  // Run without --deep or --unused (fast mode for CI gate)
+                  // Exit code 1 is caught → locale step fails
+                  let localeOk = true;
+                  const oldExit = process.exit.bind(process);
+                  // Temporarily intercept process.exit to capture failure
+                  (process as any).exit = (code?: number) => {
+                        if (code !== 0) localeOk = false;
+                  };
+                  await validateLocalesCommand({ missing: true });
+                  (process as any).exit = oldExit;
+
+                  results.push({ name: "Locales", ok: localeOk, duration: Date.now() - s });
+                  printStep("Locales", localeOk);
+            } catch {
+                  results.push({ name: "Locales", ok: false, duration: Date.now() - s, error: "Locale validation threw" });
+                  printStep("Locales", false);
+            }
       }
 
       // ── Summary ──

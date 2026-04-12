@@ -387,6 +387,19 @@ Visual interface for all 18 code generators.
 | Coverage Merge | Combine .NET + Jest coverage into unified report |
 | Benchmark | HTTP load testing with P50/P95/P99 latency stats |
 
+**Architecture Compliance Auditor (v3.5):**
+
+| Feature | Description |
+|---|---|
+| Run Audit | Scan frontend/backend/all for architecture violations (30 rules) |
+| Target Selector | Choose `all`, `frontend`, or `backend` scope |
+| Depth Selector | `quick` (structure), `standard` (imports), `deep` (full validation) |
+| Score Cards | Overall, Frontend, Backend health scores (0-100) |
+| Module Scorecard | Expandable table with per-module and per-feature scores |
+| Severity Filter | Filter violations by Critical / Warning / Info |
+| Export DOCX | Download branded Word document report |
+| Export HTML | Download styled HTML report |
+
 ---
 
 ### 🔒 Security (`/security`)
@@ -743,6 +756,8 @@ The Studio Engine exposes **122 RESTful API endpoints** across 14 categories. Al
 | `POST` | `/api/diagnostics/unused` | Dead code detection (v3.5) |
 | `POST` | `/api/diagnostics/complexity` | Complexity report (v3.5) |
 | `POST` | `/api/diagnostics/coverage-merge` | Merge coverage (v3.5) |
+| `POST` | `/api/diagnostics/arch-check` | Architecture compliance audit — returns structured JSON report with scores and violations (v3.5) |
+| `POST` | `/api/diagnostics/arch-check/export` | Architecture compliance audit — returns DOCX or HTML file blob (v3.5) |
 
 ### Enterprise (v3.5)
 

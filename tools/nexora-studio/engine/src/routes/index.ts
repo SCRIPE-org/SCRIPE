@@ -9,6 +9,8 @@ import { executeCommand, killCommand, getRunningCommands } from "../services/cli
 import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot } from "../services/database.js";
 import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
+import { runArchCheck, getRecentHistory as getRecentArchHistory, getScoreDelta as getArchScoreDelta } from "../services/arch-auditor.js";
+import { exportDocx, exportHtml } from "../services/arch-rules/export-report.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "../types/index.js";
 import { checkPort } from "../utils/port-checker.js";
 import {
@@ -1271,6 +1273,56 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.post("/diagnostics/coverage-merge", (req: Request, res: Response) => {
     const id = executeCommand("nexora", ["coverage", "merge"], io, { cwd: nexoraRoot });
     res.json({ id });
+  });
+
+  // ── Architecture Compliance Auditor ──
+  router.post("/diagnostics/arch-check", async (req: Request, res: Response) => {
+    try {
+      const options = {
+        target: req.body.target || "all",
+        depth: req.body.depth || "deep",
+        modules: req.body.modules,
+        exclude: req.body.exclude,
+        features: req.body.features,
+        rules: req.body.rules,
+      };
+      const report = await runArchCheck(nexoraRoot, options);
+      res.json(report);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  router.post("/diagnostics/arch-check/export", async (req: Request, res: Response) => {
+    try {
+      const options = req.body.options || {};
+      const format = req.body.format || "docx";
+      const report = await runArchCheck(nexoraRoot, options);
+
+      if (format === "docx") {
+        const buffer = await exportDocx(report);
+        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        res.setHeader("Content-Disposition", 'attachment; filename="nexora-arch-report.docx"');
+        res.send(buffer);
+      } else {
+        const html = exportHtml(report);
+        res.setHeader("Content-Type", "text/html");
+        res.setHeader("Content-Disposition", 'attachment; filename="nexora-arch-report.html"');
+        res.send(html);
+      }
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  router.get("/diagnostics/arch-check/history", (_req: Request, res: Response) => {
+    try {
+      const history = getRecentArchHistory(nexoraRoot, 50);
+      const delta = getArchScoreDelta(nexoraRoot);
+      res.json({ entries: history, delta });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
   });
 
   router.get("/config/show", (_req: Request, res: Response) => {

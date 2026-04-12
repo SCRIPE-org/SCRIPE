@@ -1349,6 +1349,115 @@ nexora open <target>
 
 ---
 
+### `arch-check`
+
+Scan the codebase for architecture compliance violations against established Clean Architecture, CQRS, and DDD rules.
+
+```bash
+nexora arch-check [options]
+```
+
+| Option | Description | Default |
+|---|---|---|
+| `--target <target>` | Scan target: `all`, `frontend`, `backend` | `all` |
+| `--depth <depth>` | Scan depth: `quick` (structure), `standard` (+imports), `deep` (full validation) | `deep` |
+| `-m, --module <modules...>` | Scan specific module(s) only | all modules |
+| `--exclude <modules...>` | Exclude module(s) from the scan | `_template` |
+| `--rules <rules...>` | Run only specific rule IDs (e.g., `FE-001 BE-007`) | all rules |
+| `--export <format>` | Export report as `docx`, `html`, or `json` | — |
+| `-o, --output <path>` | Output directory for exported report | `./reports` |
+| `--json` | Output raw JSON to stdout (for CI) | — |
+
+**Examples:**
+
+```bash
+# Full deep scan of everything
+nexora arch-check
+
+# Quick structure check for frontend only
+nexora arch-check --target frontend --depth quick
+
+# Scan specific backend module in deep mode
+nexora arch-check --target backend -m Identity --depth deep
+
+# Exclude certain modules
+nexora arch-check --exclude docs home _template
+
+# Run only specific rules
+nexora arch-check --rules FE-001 FE-011 BE-007
+
+# Export as DOCX report
+nexora arch-check --export docx -o ./reports/
+
+# JSON output for CI pipeline (exits with code 1 if critical violations found)
+nexora arch-check --json
+```
+
+**Frontend Rules (16 rules, IDs: FE-001 to FE-016):**
+
+| ID | Rule | Depth | Severity |
+|---|---|---|---|
+| FE-001 | Entity class exists in `domain/entities/` | quick | 🔴 Critical |
+| FE-002 | IService interface exists in `domain/interfaces/` | quick | 🔴 Critical |
+| FE-003 | IRepository interface exists in `domain/interfaces/` | quick | 🔴 Critical |
+| FE-004 | Data models exist in `data/models/` | quick | 🔴 Critical |
+| FE-005 | Mapper exists in `data/mappers/` | quick | 🟡 Warning |
+| FE-006 | Service implementation exists in `data/services/` | quick | 🔴 Critical |
+| FE-007 | Repository implementation exists in `data/repositories/` | quick | 🔴 Critical |
+| FE-008 | ViewModel hook exists in `presentation/viewmodels/` | quick | 🔴 Critical |
+| FE-009 | View component exists in `presentation/views/` | quick | 🔴 Critical |
+| FE-010 | Entity has constructor + copyWith pattern | deep | 🟡 Warning |
+| FE-011 | ViewModel never imports IApiService directly | standard | 🔴 Critical |
+| FE-012 | View never imports data layer directly | standard | 🔴 Critical |
+| FE-013 | Service takes IApiService in constructor | deep | 🟡 Warning |
+| FE-014 | Feature registered in DI container | deep | 🟡 Warning |
+| FE-015 | Barrel export (index.ts) exists | standard | 🔵 Info |
+| FE-016 | Mapper has static toEntity() with null-coalescing | deep | 🔵 Info |
+
+**Backend Rules (14 rules, IDs: BE-001 to BE-014):**
+
+| ID | Rule | Depth | Severity |
+|---|---|---|---|
+| BE-001 | 3-project layout (Domain/Application/Infrastructure) | quick | 🔴 Critical |
+| BE-002 | Entities inherit AuditableEntity | standard | 🔴 Critical |
+| BE-003 | Entity uses Guid Id | deep | 🟡 Warning |
+| BE-004 | Commands use ICommand\<T\> record pattern | standard | 🔴 Critical |
+| BE-005 | Queries use IQuery\<T\> record pattern | standard | 🔴 Critical |
+| BE-006 | DTOs exist for entities | quick | 🟡 Warning |
+| BE-007 | Controller only dispatches to ISender | deep | 🔴 Critical |
+| BE-008 | Application never references Infrastructure | standard | 🔴 Critical |
+| BE-009 | Domain has zero module project references | standard | 🔴 Critical |
+| BE-010 | Repository interface in Domain, impl in Infrastructure | standard | 🟡 Warning |
+| BE-011 | Handlers return Result\<T\> (no throw for business logic) | deep | 🔴 Critical |
+| BE-012 | Write handlers use IUnitOfWork | deep | 🟡 Warning |
+| BE-013 | EF entity configurations exist | quick | 🔵 Info |
+| BE-014 | FluentValidation validators exist | deep | 🔵 Info |
+
+**Health Score Calculation:**
+
+```
+Score = max(0, 100 - (critical × 10) - (warning × 3) - (info × 1))
+```
+
+| Score Range | Label |
+|---|---|
+| 90–100 | 🟢 Excellent |
+| 80–89 | 🟢 Good |
+| 60–79 | 🟡 Needs Work |
+| 40–59 | 🟡 Poor |
+| 0–39 | 🔴 Critical |
+
+**CI Integration:**
+
+```yaml
+# GitHub Actions
+- name: Architecture Check
+  run: nexora arch-check --json > arch-report.json
+  # Exits with code 1 if critical violations found
+```
+
+---
+
 ## Extended Database Commands (v3.5)
 
 ### `db compare`
@@ -1881,6 +1990,7 @@ nexora validate-locales                 # EN↔AR parity
 | `nexora config show [--resolved] [--json]` | Display resolved CLI configuration |
 | `nexora search <query> [--scope backend\|frontend] [--max-results 25]` | Full-text codebase search |
 | `nexora open <target>` | Quick open: `studio`, `swagger`, `frontend`, `dashboard`, or any module name |
+| `nexora arch-check [--target all\|frontend\|backend] [--depth quick\|standard\|deep] [-m <modules>] [--export docx\|html]` | Architecture compliance auditor (30 rules) |
 
 ### Enterprise & DevOps (v3.5)
 

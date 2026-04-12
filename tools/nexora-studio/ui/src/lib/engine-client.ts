@@ -130,6 +130,88 @@ export interface CommandOutput {
   lines: string[];
 }
 
+// ── Architecture Compliance Auditor Types ─────────────────────────
+export interface ArchViolation {
+  id: string;
+  severity: "critical" | "warning" | "info";
+  module: string;
+  feature?: string;
+  rule: string;
+  message: string;
+  file?: string;
+  line?: number;
+  expected?: string;
+  actual?: string;
+  fix?: string;
+}
+
+export interface ArchFeatureScore {
+  feature: string;
+  score: number;
+  criticalCount: number;
+  warningCount: number;
+  infoCount: number;
+  violations: ArchViolation[];
+}
+
+export interface ArchModuleScore {
+  module: string;
+  target: "frontend" | "backend";
+  score: number;
+  criticalCount: number;
+  warningCount: number;
+  infoCount: number;
+  featureScores: ArchFeatureScore[];
+}
+
+export interface ArchCheckReport {
+  timestamp: string;
+  duration_ms: number;
+  options: {
+    target: string;
+    depth: string;
+    modules?: string[];
+    exclude?: string[];
+    features?: string[];
+    rules?: string[];
+  };
+  overallScore: number;
+  frontendScore: number | null;
+  backendScore: number | null;
+  totalViolations: number;
+  bySeverity: { critical: number; warning: number; info: number };
+  modules: ArchModuleScore[];
+  violations: ArchViolation[];
+}
+
+export interface ArchHistoryEntry {
+  timestamp: string;
+  duration_ms: number;
+  target: string;
+  depth: string;
+  overallScore: number;
+  frontendScore: number | null;
+  backendScore: number | null;
+  totalViolations: number;
+  bySeverity: { critical: number; warning: number; info: number };
+  modules: {
+    module: string;
+    target: "frontend" | "backend";
+    score: number;
+    criticalCount: number;
+    warningCount: number;
+    infoCount: number;
+  }[];
+}
+
+export interface ArchHistoryResponse {
+  entries: ArchHistoryEntry[];
+  delta: {
+    overall: number;
+    modules: { module: string; target: string; delta: number }[];
+  } | null;
+}
+
 // ─── Engine URL ───────────────────────────────────────────────────
 const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:4201";
 export function getEnginePort(): string {
@@ -569,6 +651,28 @@ export const engineApi = {
   mergeCoverage: () =>
     request<{ id: string }>("/diagnostics/coverage-merge", { method: "POST" }),
   showConfig: () => request<{ id: string }>("/config/show"),
+
+  // ── Architecture Compliance Auditor ──
+  archCheck: (opts?: { target?: string; depth?: string; modules?: string[]; exclude?: string[]; features?: string[]; rules?: string[] }) =>
+    request<ArchCheckReport>("/diagnostics/arch-check", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  archCheckExport: async (opts: { target?: string; depth?: string; modules?: string[]; exclude?: string[]; features?: string[]; rules?: string[] }, format: "docx" | "html" = "docx") => {
+    const token = await fetchToken();
+    const res = await fetch(`${ENGINE_URL}/api/diagnostics/arch-check/export`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ options: opts, format }),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`Export failed: ${res.status} ${text}`);
+    }
+    return res.blob();
+  },
+  archCheckHistory: () =>
+    request<ArchHistoryResponse>("/diagnostics/arch-check/history"),
 
   // ── Extended Database ──
   dbCompare: (source: string, target: string, module?: string) =>

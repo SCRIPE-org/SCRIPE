@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck, Wand2, FileCode, Stethoscope, CheckSquare, WifiOff,
   FlaskConical, BookOpen, Braces, Trash2, GitCompare, SearchCode, BarChart3, Layers,
+  Building2, Download, FileText, ChevronDown, ChevronUp, Filter, AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { engineApi, getEnginePort, type ModuleInfo } from "@/lib/engine-client";
+import {
+  engineApi, getEnginePort,
+  type ModuleInfo, type ArchCheckReport, type ArchViolation, type ArchModuleScore,
+} from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
-import { useEffect, useCallback } from "react";
+import { toast } from "sonner";
 
 function QualityAction({ icon: Icon, title, description, accent, delay = 0, onClick, disabled = false }: {
   icon: any; title: string; description: string; accent: string; delay?: number; onClick: () => void; disabled?: boolean;
@@ -33,6 +37,277 @@ function QualityAction({ icon: Icon, title, description, accent, delay = 0, onCl
     </motion.button>
   );
 }
+
+// ── Score helpers ──────────────────────────────────────
+
+function scoreColor(score: number) {
+  if (score >= 80) return "text-emerald-400";
+  if (score >= 50) return "text-amber-400";
+  return "text-red-400";
+}
+function scoreBg(score: number) {
+  if (score >= 80) return "bg-emerald-500";
+  if (score >= 50) return "bg-amber-500";
+  return "bg-red-500";
+}
+function severityColor(s: string) {
+  return s === "critical" ? "text-red-400" : s === "warning" ? "text-amber-400" : "text-blue-400";
+}
+function severityBorder(s: string) {
+  return s === "critical" ? "border-l-red-500" : s === "warning" ? "border-l-amber-500" : "border-l-blue-500";
+}
+function severityEmoji(s: string) {
+  return s === "critical" ? "🔴" : s === "warning" ? "🟡" : "🔵";
+}
+
+// ── Architecture Compliance Section ───────────────────
+
+function ArchCheckSection({ connected }: { connected: boolean }) {
+  const [report, setReport] = useState<ArchCheckReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [target, setTarget] = useState<string>("all");
+  const [depth, setDepth] = useState<string>("deep");
+  const [severityFilter, setSeverityFilter] = useState<string>("all");
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
+
+  const runAudit = async () => {
+    setLoading(true);
+    try {
+      const result = await engineApi.archCheck({ target, depth });
+      setReport(result);
+      toast.success(`Audit complete — Score: ${result.overallScore}/100`);
+    } catch (err: any) {
+      toast.error(`Audit failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const exportReport = async (format: "docx" | "html") => {
+    try {
+      toast.info(`Generating ${format.toUpperCase()} report...`);
+      const blob = await engineApi.archCheckExport({ target, depth }, format);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nexora-arch-report.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`${format.toUpperCase()} downloaded!`);
+    } catch (err: any) {
+      toast.error(`Export failed: ${err.message}`);
+    }
+  };
+
+  const toggleModule = (key: string) => {
+    setExpandedModules(prev => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+  };
+
+  const filteredViolations = report?.violations.filter(v =>
+    severityFilter === "all" || v.severity === severityFilter
+  ) ?? [];
+
+  return (
+    <section>
+      <h2 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mb-3 flex items-center gap-2">
+        <Building2 className="w-3.5 h-3.5" /> Architecture Compliance
+      </h2>
+
+      {/* Controls */}
+      <div className="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-xl bg-[rgb(var(--bg-surface))] border border-[rgb(var(--border-subtle))]">
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-[rgb(var(--text-muted))] font-medium">Target:</label>
+          <select value={target} onChange={e => setTarget(e.target.value)}
+            className="px-3 py-1.5 rounded-lg bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] focus:outline-none focus:border-violet-500/50">
+            <option value="all">All</option>
+            <option value="frontend">Frontend</option>
+            <option value="backend">Backend</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-[rgb(var(--text-muted))] font-medium">Depth:</label>
+          <select value={depth} onChange={e => setDepth(e.target.value)}
+            className="px-3 py-1.5 rounded-lg bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] focus:outline-none focus:border-violet-500/50">
+            <option value="quick">Quick (structure)</option>
+            <option value="standard">Standard (+imports)</option>
+            <option value="deep">Deep (full validation)</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-2 ml-auto">
+          <button onClick={runAudit} disabled={!connected || loading}
+            className={cn(
+              "px-4 py-1.5 rounded-lg text-sm font-medium transition-all",
+              loading ? "bg-violet-500/30 text-violet-300 cursor-wait"
+                : connected ? "bg-violet-600 hover:bg-violet-500 text-white" : "bg-gray-600 text-gray-400 cursor-not-allowed"
+            )}>
+            {loading ? "Scanning..." : "🔍 Run Audit"}
+          </button>
+          {report && (
+            <>
+              <button onClick={() => exportReport("docx")} className="px-3 py-1.5 rounded-lg text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 transition-all flex items-center gap-1">
+                <Download className="w-3 h-3" /> DOCX
+              </button>
+              <button onClick={() => exportReport("html")} className="px-3 py-1.5 rounded-lg text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 transition-all flex items-center gap-1">
+                <FileText className="w-3 h-3" /> HTML
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Results */}
+      <AnimatePresence>
+        {report && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+
+            {/* Score Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="glass-card p-4 text-center">
+                <div className={cn("text-3xl font-bold", scoreColor(report.overallScore))}>{report.overallScore}</div>
+                <div className="text-xs text-[rgb(var(--text-muted))] mt-1">Overall Score</div>
+                <div className="mt-2 h-2 bg-[rgb(var(--bg-inset))] rounded-full overflow-hidden">
+                  <div className={cn("h-full rounded-full transition-all duration-700", scoreBg(report.overallScore))} style={{ width: `${report.overallScore}%` }} />
+                </div>
+              </div>
+              <div className="glass-card p-4 text-center">
+                <div className={cn("text-3xl font-bold", report.frontendScore !== null ? scoreColor(report.frontendScore) : "text-gray-500")}>
+                  {report.frontendScore ?? "—"}
+                </div>
+                <div className="text-xs text-[rgb(var(--text-muted))] mt-1">Frontend</div>
+              </div>
+              <div className="glass-card p-4 text-center">
+                <div className={cn("text-3xl font-bold", report.backendScore !== null ? scoreColor(report.backendScore) : "text-gray-500")}>
+                  {report.backendScore ?? "—"}
+                </div>
+                <div className="text-xs text-[rgb(var(--text-muted))] mt-1">Backend</div>
+              </div>
+              <div className="glass-card p-4 text-center">
+                <div className="text-3xl font-bold text-[rgb(var(--text-primary))]">{report.totalViolations}</div>
+                <div className="text-xs text-[rgb(var(--text-muted))] mt-1">
+                  <span className="text-red-400">🔴{report.bySeverity.critical}</span>
+                  {" "}
+                  <span className="text-amber-400">🟡{report.bySeverity.warning}</span>
+                  {" "}
+                  <span className="text-blue-400">🔵{report.bySeverity.info}</span>
+                </div>
+                <div className="text-[10px] text-[rgb(var(--text-muted))] mt-1">{report.duration_ms}ms</div>
+              </div>
+            </div>
+
+            {/* Module Scores */}
+            {report.modules.length > 0 && (
+              <div className="glass-card overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-[rgb(var(--border-subtle))] text-[rgb(var(--text-muted))]">
+                      <th className="text-left px-4 py-2.5 font-medium">Module</th>
+                      <th className="text-center px-3 py-2.5 font-medium">Target</th>
+                      <th className="text-center px-3 py-2.5 font-medium">Score</th>
+                      <th className="text-center px-3 py-2.5 font-medium">🔴</th>
+                      <th className="text-center px-3 py-2.5 font-medium">🟡</th>
+                      <th className="text-center px-3 py-2.5 font-medium">🔵</th>
+                      <th className="w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.modules.map((m, i) => {
+                      const key = `${m.module}-${m.target}`;
+                      const expanded = expandedModules.has(key);
+                      return (
+                        <>
+                          <tr key={key} onClick={() => toggleModule(key)}
+                            className="border-b border-[rgb(var(--border-subtle))]/50 hover:bg-[rgb(var(--bg-surface))] cursor-pointer transition-colors">
+                            <td className="px-4 py-2 font-medium text-[rgb(var(--text-primary))]">{m.module}</td>
+                            <td className="text-center px-3 py-2">
+                              <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-medium",
+                                m.target === "frontend" ? "bg-blue-500/15 text-blue-400" : "bg-emerald-500/15 text-emerald-400")}>
+                                {m.target}
+                              </span>
+                            </td>
+                            <td className={cn("text-center px-3 py-2 font-bold", scoreColor(m.score))}>{m.score}</td>
+                            <td className={cn("text-center px-3 py-2", m.criticalCount > 0 ? "text-red-400 font-semibold" : "text-gray-600")}>{m.criticalCount}</td>
+                            <td className={cn("text-center px-3 py-2", m.warningCount > 0 ? "text-amber-400 font-semibold" : "text-gray-600")}>{m.warningCount}</td>
+                            <td className={cn("text-center px-3 py-2", m.infoCount > 0 ? "text-blue-400 font-semibold" : "text-gray-600")}>{m.infoCount}</td>
+                            <td className="px-2">{expanded ? <ChevronUp className="w-3.5 h-3.5 text-gray-500" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-500" />}</td>
+                          </tr>
+                          {expanded && m.featureScores.map(fs => (
+                            <tr key={`${key}/${fs.feature}`} className="bg-[rgb(var(--bg-inset))]/50">
+                              <td className="px-6 py-1.5 text-xs text-[rgb(var(--text-secondary))]">↳ {fs.feature}</td>
+                              <td></td>
+                              <td className={cn("text-center text-xs font-bold", scoreColor(fs.score))}>{fs.score}</td>
+                              <td className="text-center text-xs text-gray-500">{fs.criticalCount}</td>
+                              <td className="text-center text-xs text-gray-500">{fs.warningCount}</td>
+                              <td className="text-center text-xs text-gray-500">{fs.infoCount}</td>
+                              <td></td>
+                            </tr>
+                          ))}
+                        </>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Violation Filter + List */}
+            {report.violations.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Filter className="w-3.5 h-3.5 text-[rgb(var(--text-muted))]" />
+                  <div className="flex gap-1">
+                    {["all", "critical", "warning", "info"].map(s => (
+                      <button key={s} onClick={() => setSeverityFilter(s)} className={cn(
+                        "px-3 py-1 rounded-full text-xs font-medium transition-all",
+                        severityFilter === s ? "bg-violet-600 text-white" : "bg-[rgb(var(--bg-surface))] text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]"
+                      )}>
+                        {s === "all" ? `All (${report.violations.length})` :
+                          `${severityEmoji(s)} ${s.charAt(0).toUpperCase() + s.slice(1)} (${report.bySeverity[s as keyof typeof report.bySeverity]})`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+                  {filteredViolations.map((v, i) => (
+                    <motion.div key={`${v.id}-${v.module}-${v.feature}-${i}`}
+                      initial={{ opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: Math.min(i * 0.03, 0.5) }}
+                      className={cn("p-3 rounded-lg bg-[rgb(var(--bg-surface))] border-l-2", severityBorder(v.severity))}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-mono font-bold text-[rgb(var(--text-muted))]">{v.id}</span>
+                          <span className="font-medium text-sm text-[rgb(var(--text-primary))]">{v.rule}</span>
+                          <span className="text-xs text-[rgb(var(--text-muted))]">{v.module}{v.feature ? `/${v.feature}` : ""}</span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[rgb(var(--text-secondary))] mt-1">{v.message}</p>
+                      {v.file && <p className="text-[10px] text-[rgb(var(--text-muted))] mt-1 font-mono">📁 {v.file}{v.line ? `:${v.line}` : ""}</p>}
+                      {v.fix && <p className="text-[10px] text-emerald-400/80 mt-1">💡 {v.fix}</p>}
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {report.violations.length === 0 && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">✅</div>
+                <p className="text-emerald-400 font-semibold">Architecture is fully compliant!</p>
+                <p className="text-xs text-[rgb(var(--text-muted))] mt-1">No violations found</p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────
 
 export default function QualityPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
@@ -73,6 +348,9 @@ export default function QualityPage() {
           <p className="text-sm text-amber-300">Start the engine on port {enginePort} to run quality checks.</p>
         </motion.div>
       )}
+
+      {/* ── Architecture Compliance ── */}
+      <ArchCheckSection connected={connected} />
 
       {/* ── Quality Gate ── */}
       <section>
