@@ -3,6 +3,7 @@
 import { engineApi } from "@/lib/engine-client";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { useEngine } from "@/hooks/use-engine";
+import { toast } from "sonner";
 import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { useState } from "react";
 import {
@@ -27,6 +28,8 @@ export default function SettingsPage() {
   const [rebrandTarget, setRebrandTarget] = useState<string | null>(null);
   const [webhookEvent, setWebhookEvent] = useState("tenant.created");
   const [webhookUrl, setWebhookUrl] = useState("");
+  const [prefKey, setPrefKey] = useState("");
+  const [prefValue, setPrefValue] = useState("");
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-8">
@@ -38,7 +41,7 @@ export default function SettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">Settings & Utilities</h1>
           <p className="text-sm text-[rgb(var(--text-muted))]">
-            Shortcuts, diagnostics, security scans, secrets, webhooks & release management
+            Shortcuts, preferences, diagnostics, security scans, secrets, webhooks & release management
           </p>
         </div>
       </div>
@@ -49,6 +52,60 @@ export default function SettingsPage() {
           <p className="text-sm text-amber-300">Connect the engine for full functionality.</p>
         </div>
       )}
+
+      {/* Studio Preferences */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Settings className="w-4 h-4 text-teal-400" />
+          <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">
+            Studio Preferences
+          </h2>
+        </div>
+        <div className="rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Preference Key</label>
+              <input value={prefKey} onChange={e => setPrefKey(e.target.value)}
+                placeholder="e.g. theme, default-module, auto-build"
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] focus:outline-none focus:ring-1 focus:ring-teal-500/50" />
+            </div>
+            <div>
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Value (for set)</label>
+              <input value={prefValue} onChange={e => setPrefValue(e.target.value)}
+                placeholder="e.g. dark, Identity, true"
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] focus:outline-none focus:ring-1 focus:ring-teal-500/50" />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={async () => {
+              if (!prefKey) return;
+              try {
+                const result = await engineApi.getPreference(prefKey);
+                toast.success(`${prefKey} = ${result.value ?? "(not set)"}`);
+              } catch (err: any) { toast.error(err.message); }
+            }}
+              disabled={!prefKey}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-teal-500/10 text-teal-400 border border-teal-500/20 hover:bg-teal-500/20 transition-all disabled:opacity-40">
+              <Search className="w-3.5 h-3.5" /> Get
+            </button>
+            <button onClick={async () => {
+              if (!prefKey || !prefValue) return;
+              try {
+                await engineApi.setPreference(prefKey, prefValue);
+                toast.success(`Set ${prefKey} = ${prefValue}`);
+              } catch (err: any) { toast.error(err.message); }
+            }}
+              disabled={!prefKey || !prefValue}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all disabled:opacity-40">
+              <Settings className="w-3.5 h-3.5" /> Set
+            </button>
+            <button onClick={() => run(() => engineApi.showConfig(), "Show Full Config")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-all">
+              <Info className="w-3.5 h-3.5" /> Show Full Config
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Keyboard Shortcuts */}
       <section>
@@ -171,6 +228,7 @@ export default function SettingsPage() {
             { label: "Release + Tag", desc: "Bump minor + git tag + push", icon: FileText, color: "from-indigo-500 to-violet-500", action: () => run(() => engineApi.release({ level: "minor", tag: true }), "Release + Tag") },
             { label: "Changelog Only", desc: "Update CHANGELOG.md only", icon: FileText, color: "from-slate-500 to-zinc-500", action: () => run(() => engineApi.release({ level: "patch", changelogOnly: true }), "Changelog Only") },
             { label: "Release (Dry Run)", desc: "Preview version bump", icon: FileText, color: "from-gray-500 to-slate-500", action: () => run(() => engineApi.release({ level: "patch", dryRun: true }), "Release Dry Run") },
+            { label: "Publish", desc: "Publish artifacts to registry", icon: FileText, color: "from-green-500 to-emerald-500", action: () => run(() => engineApi.publish(), "Publish") },
             { label: "Restore (Frozen)", desc: "CI mode — frozen lockfile", icon: RefreshCw, color: "from-cyan-500 to-sky-500", action: () => run(() => engineApi.restore({ frozen: true }), "Restore Frozen") },
           ].map((item) => {
             const Icon = item.icon;

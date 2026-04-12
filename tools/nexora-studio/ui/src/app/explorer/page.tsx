@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type ModuleInfo, type EndpointInfo, type PermissionDef } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
+import { toast } from "sonner";
 
-type ExplorerTab = "modules" | "permissions" | "endpoints";
+type ExplorerTab = "modules" | "permissions" | "endpoints" | "features";
 
 export default function ExplorerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
@@ -73,6 +74,7 @@ export default function ExplorerPage() {
     { id: "modules", label: "Modules", icon: Blocks, count: modules.length },
     { id: "permissions", label: "Permissions", icon: Shield, count: permissions.length },
     { id: "endpoints", label: "API Endpoints", icon: Globe, count: endpoints.length },
+    { id: "features", label: "Features", icon: Blocks, count: 0 },
   ];
 
   return (
@@ -174,7 +176,7 @@ export default function ExplorerPage() {
               ))}
             </div>
           )
-        ) : (
+        ) : tab === "endpoints" ? (
           filteredEndpoints.length === 0 ? (
             <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))]">No endpoints found</div>
           ) : (
@@ -194,7 +196,91 @@ export default function ExplorerPage() {
               ))}
             </div>
           )
-        )}
+        ) : tab === "features" ? (
+          <div className="p-5 space-y-3">
+            <p className="text-xs text-[rgb(var(--text-muted))] mb-3">Discover features, architecture graph, and project stats.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <button onClick={() => run(() => engineApi.getFeatures(), "Feature List")}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-emerald-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Feature Flags</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">List all registered features</span>
+              </button>
+              <button onClick={() => run(() => engineApi.getGraph(), "Architecture Graph")}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-violet-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Architecture Graph</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Module dependency graph</span>
+              </button>
+              <button onClick={() => run(() => engineApi.getStats(), "Project Stats")}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-blue-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Project Stats</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Lines of code, file counts, etc.</span>
+              </button>
+              <button onClick={() => {
+                const name = prompt("Feature name to toggle:");
+                if (name) run(() => engineApi.toggleFeature(name), `Toggle: ${name}`);
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-amber-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Toggle Feature</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Enable/disable a feature flag</span>
+              </button>
+              <button onClick={() => {
+                const query = prompt("Search query:");
+                if (query) run(() => engineApi.searchCodebase(query), `Search: ${query}`);
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-pink-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Search Codebase</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Full-text search across all code</span>
+              </button>
+              <button onClick={() => {
+                const mod = prompt("Module name to inspect:");
+                if (mod) run(() => engineApi.inspectModule(mod), `Inspect: ${mod}`);
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-sky-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Inspect Module</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Deep-dive module structure</span>
+              </button>
+            </div>
+            <h4 className="text-[10px] font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mt-4 mb-2">Tenant Management</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <button onClick={async () => {
+                try {
+                  const tenants = await engineApi.getTenants();
+                  const list = Array.isArray(tenants) ? tenants : (tenants as any)?.items ?? [];
+                  toast.success(`${list.length} tenants found`);
+                } catch { toast.error("Failed to load tenants"); }
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-teal-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">List Tenants</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">View all registered tenants</span>
+              </button>
+              <button onClick={() => {
+                const id = prompt("Tenant ID to clone:");
+                if (id) run(() => engineApi.cloneTenant(id), `Clone tenant: ${id}`);
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-cyan-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-sky-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Clone Tenant</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Duplicate tenant with all data</span>
+              </button>
+              <button onClick={() => {
+                const id = prompt("Tenant ID to export:");
+                if (id) run(() => engineApi.exportTenant(id), `Export tenant: ${id}`);
+              }}
+                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-indigo-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
+                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 mb-2" />
+                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Export Tenant</span>
+                <span className="text-[10px] text-[rgb(var(--text-muted))]">Export tenant data to file</span>
+              </button>
+            </div>
+          </div>
+        ) : null}
       </motion.div>
 
       {/* Quick Discover — all nexora list types */}

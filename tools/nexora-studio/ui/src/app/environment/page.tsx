@@ -156,6 +156,10 @@ export default function EnvironmentPage() {
               className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-emerald-500/20 text-[rgb(var(--text-secondary))] hover:bg-emerald-500/10 hover:text-emerald-400 disabled:opacity-50 cursor-pointer transition-all">
               <Download className="w-3.5 h-3.5" /> Init .env
             </button>
+            <button onClick={() => { if (connected) run(() => engineApi.showConfig(), "Show Config"); }} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-violet-500/20 text-[rgb(var(--text-secondary))] hover:bg-violet-500/10 hover:text-violet-400 disabled:opacity-50 cursor-pointer transition-all">
+              <Settings className="w-3.5 h-3.5" /> Show Config
+            </button>
           </div>
         </div>
       </motion.div>

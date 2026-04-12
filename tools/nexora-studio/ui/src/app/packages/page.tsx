@@ -21,16 +21,20 @@ export default function PackagesPage() {
   const [addInput, setAddInput] = useState("");
   const [isDev, setIsDev] = useState(false);
 
+  const [removeInput, setRemoveInput] = useState("");
+
   const handleAdd = () => {
     if (!addInput.trim()) { toast.error("Enter a package name"); return; }
     if (!connected) { toast.error("Engine not connected"); return; }
-    if (tab === "frontend") {
-      const args = isDev ? [addInput.trim(), "-D"] : [addInput.trim()];
-      run(() => engineApi.executeCommand("nexora", ["add", "frontend", ...args]), `Install ${addInput.trim()}`);
-    } else {
-      run(() => engineApi.executeCommand("nexora", ["add", "backend", addInput.trim()]), `Install ${addInput.trim()}`);
-    }
+    run(() => engineApi.addPackage(tab, [addInput.trim()], { dev: isDev }), `Install ${addInput.trim()}`);
     setAddInput("");
+  };
+
+  const handleRemove = () => {
+    if (!removeInput.trim()) { toast.error("Enter a package name"); return; }
+    if (!connected) { toast.error("Engine not connected"); return; }
+    run(() => engineApi.removePackage(tab, [removeInput.trim()]), `Remove ${removeInput.trim()}`);
+    setRemoveInput("");
   };
 
   const runOutdated = () => {
@@ -123,7 +127,7 @@ export default function PackagesPage() {
       </motion.div>
 
       {/* Package Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="glass-card p-5 cursor-pointer group" onClick={runOutdated}>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
@@ -146,7 +150,7 @@ export default function PackagesPage() {
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="glass-card p-5 cursor-pointer group" onClick={() => {
           if (!connected) { toast.error("Engine not connected"); return; }
-          run(() => engineApi.executeCommand("nexora", ["audit", tab]), `Security Audit (${tab})`);
+          run(() => engineApi.audit({ target: tab }), `Security Audit (${tab})`);
         }}>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
@@ -156,7 +160,41 @@ export default function PackagesPage() {
           </div>
           <p className="text-xs text-[rgb(var(--text-muted))]">Run <code className="font-mono text-red-400">nexora audit {tab}</code></p>
         </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="glass-card p-5 cursor-pointer group" onClick={() => {
+          if (!connected) { toast.error("Engine not connected"); return; }
+          run(() => engineApi.analyze(tab), `Bundle Analysis (${tab})`);
+        }}>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+              <Package className="w-4 h-4 text-white" />
+            </div>
+            <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Analyze Bundle</h3>
+          </div>
+          <p className="text-xs text-[rgb(var(--text-muted))]">Run <code className="font-mono text-violet-400">nexora analyze {tab}</code></p>
+        </motion.div>
       </div>
+
+      {/* Remove Package */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="glass-card p-4">
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <label className="text-xs text-[rgb(var(--text-muted))] mb-1.5 block">
+              Remove {tab === "frontend" ? "npm" : "NuGet"} package
+            </label>
+            <input
+              value={removeInput}
+              onChange={(e) => setRemoveInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleRemove()}
+              placeholder={tab === "frontend" ? "e.g. lodash" : "e.g. Newtonsoft.Json"}
+              className="w-full px-4 py-2.5 rounded-xl bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))]/50 focus:outline-none focus:border-red-500/50 transition-all"
+            />
+          </div>
+          <button onClick={handleRemove} className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-red-500 to-rose-500 text-white hover:from-red-600 hover:to-rose-600 transition-all shadow-lg shadow-red-500/25">
+            <Trash2 className="w-4 h-4" /> Remove
+          </button>
+        </div>
+      </motion.div>
     </div>
   );
 }

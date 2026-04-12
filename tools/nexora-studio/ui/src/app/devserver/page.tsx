@@ -229,6 +229,7 @@ export default function DevServerPage() {
       {connected && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
           className="glass-card p-4">
+          <h3 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mb-2">Quick Actions</h3>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => act(() => engineApi.devAll(), "All Dev Servers")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all">
@@ -237,6 +238,22 @@ export default function DevServerPage() {
             <button onClick={() => act(() => engineApi.startAll({ published: usePublished }), "All Production Servers")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all">
               <PlayCircle className="w-3.5 h-3.5" /> Start All (Production)
+            </button>
+            <button onClick={() => act(() => engineApi.buildAll(), "Build All")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-all">
+              <Hammer className="w-3.5 h-3.5" /> Build All
+            </button>
+            <button onClick={() => act(() => engineApi.buildCli(), "Build CLI")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-all">
+              <Hammer className="w-3.5 h-3.5" /> Build CLI
+            </button>
+            <button onClick={() => act(() => engineApi.install(), "Install Dependencies")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all">
+              <RotateCcw className="w-3.5 h-3.5" /> Install
+            </button>
+            <button onClick={() => act(() => engineApi.restore(), "Restore")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-teal-500/10 text-teal-400 border border-teal-500/20 hover:bg-teal-500/20 transition-all">
+              <RotateCcw className="w-3.5 h-3.5" /> Restore
             </button>
           </div>
         </motion.div>

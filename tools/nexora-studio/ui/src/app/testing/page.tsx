@@ -176,6 +176,35 @@ export default function TestingPage() {
           ))}
         </div>
       </section>
+
+      {/* Performance & Benchmark */}
+      <section>
+        <h2 className="text-sm font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider mb-3">
+          Performance & Benchmarking
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button
+            onClick={() => run(() => engineApi.benchmark(), "API Benchmark")}
+            className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
+          >
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 w-fit mb-3">
+              <BarChart3 className="w-5 h-5 text-white" />
+            </div>
+            <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">API Benchmark</div>
+            <div className="text-xs text-[rgb(var(--text-muted))] mt-1">Load test your API endpoints</div>
+          </button>
+          <button
+            onClick={() => run(() => engineApi.benchmark(undefined, { rps: "100", duration: "10s" }), "Load Test")}
+            className="group flex flex-col p-5 rounded-2xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-[rgb(var(--border-default))] hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left"
+          >
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-red-500 to-rose-500 w-fit mb-3">
+              <BarChart3 className="w-5 h-5 text-white" />
+            </div>
+            <div className="text-sm font-semibold text-[rgb(var(--text-primary))]">Load Test (100 RPS)</div>
+            <div className="text-xs text-[rgb(var(--text-muted))] mt-1">Stress test with 100 req/sec for 10 seconds</div>
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

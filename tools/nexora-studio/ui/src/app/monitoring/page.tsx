@@ -214,6 +214,25 @@ export default function MonitoringPage() {
               <p className="text-xs text-[rgb(var(--text-muted))]">No cache data available</p>
             )}
           </motion.div>
+
+          {/* Health History */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            className="glass-card p-5">
+            <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))] flex items-center gap-2 mb-3">
+              <BarChart3 className="w-4 h-4 text-violet-400" /> Health Trend
+            </h3>
+            <button onClick={async () => {
+              try {
+                const history = await engineApi.getHealthHistory(24);
+                const points = (history as any[]) ?? [];
+                if (points.length === 0) { toast.info("No health history yet"); return; }
+                toast.success(`${points.length} health snapshots loaded (last 24h)`);
+              } catch { toast.error("Failed to load health history"); }
+            }}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-all">
+              <BarChart3 className="w-3.5 h-3.5" /> Load History (24h)
+            </button>
+          </motion.div>
         </div>
       )}
 
@@ -260,6 +279,7 @@ export default function MonitoringPage() {
           {[
             { label: "Health Check", desc: "nexora health", color: "from-emerald-500 to-teal-500", action: () => run(() => engineApi.healthCheck({}), "Health Check") },
             { label: "Readiness Check", desc: "nexora health --ready", color: "from-green-500 to-emerald-500", action: () => run(() => engineApi.healthCheck({ ready: true }), "Readiness Check") },
+            { label: "System Doctor", desc: "nexora doctor --full", color: "from-indigo-500 to-violet-500", action: () => run(() => engineApi.doctor(), "System Doctor") },
             { label: "Backend Logs", desc: "nexora logs backend", color: "from-blue-500 to-cyan-500", action: () => run(() => engineApi.viewLogs({ target: "backend" }), "Backend Logs") },
             { label: "Docker Logs", desc: "nexora logs docker", color: "from-violet-500 to-purple-500", action: () => run(() => engineApi.viewLogs({ target: "docker" }), "Docker Logs") },
             { label: "Error Logs", desc: "nexora logs backend --level Error", color: "from-red-500 to-rose-500", action: () => run(() => engineApi.viewLogs({ target: "backend", level: "Error" }), "Error Logs") },

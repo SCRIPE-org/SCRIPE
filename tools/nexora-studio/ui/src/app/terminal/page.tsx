@@ -6,7 +6,7 @@ import {
   Terminal as TerminalIcon, Plus, X, Play, Square, WifiOff, Trash2, Loader2,
 } from "lucide-react";
 import { cn, stripAnsi } from "@/lib/utils";
-import { engineApi, type RunningCommand } from "@/lib/engine-client";
+import { engineApi, type RunningCommand, type CommandRecord } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { toast } from "sonner";
 
@@ -204,6 +204,18 @@ export default function TerminalPage() {
     }
   };
 
+  const [history, setHistory] = useState<CommandRecord[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  const loadHistory = async () => {
+    if (!connected) return;
+    try {
+      const h = await engineApi.getCommandHistory();
+      setHistory(h);
+      setShowHistory(true);
+    } catch (err: any) { toast.error(err.message); }
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-56px)] animate-fade-in">
       {/* Header */}
@@ -218,6 +230,10 @@ export default function TerminalPage() {
           </p>
         </div>
         <div className="ml-auto flex gap-1">
+          <button onClick={loadHistory} title="Command History"
+            className="p-2 rounded-lg hover:bg-[rgb(var(--surface-hover))] text-[rgb(var(--text-muted))] transition-all cursor-pointer">
+            <Play className="w-4 h-4 rotate-180" />
+          </button>
           {currentTab?.commandId && !currentTab.done && (
             <button onClick={killActive} title="Kill command"
               className="p-2 rounded-lg hover:bg-red-500/10 text-red-400 transition-all cursor-pointer">
@@ -231,6 +247,34 @@ export default function TerminalPage() {
           </button>
         </div>
       </div>
+
+      {/* Command History Panel */}
+      {showHistory && (
+        <div className="px-4 py-2 bg-[rgb(var(--bg-base))] border-b border-[rgb(var(--border-subtle))] max-h-40 overflow-y-auto">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[10px] font-semibold text-[rgb(var(--text-muted))] uppercase">Command History</span>
+            <button onClick={() => setShowHistory(false)} className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+          {history.length === 0 ? (
+            <p className="text-xs text-[rgb(var(--text-muted))]">No history</p>
+          ) : (
+            history.map((rec, i) => (
+              <button key={i} onClick={() => {
+                const fullCmd = [rec.command, ...(rec.args ?? [])].join(" ");
+                setTabs(prev => prev.map(t => t.id === activeTab ? { ...t, inputValue: fullCmd } : t));
+                setShowHistory(false);
+                inputRef.current?.focus();
+              }}
+                className="w-full text-left px-2 py-1 text-xs font-mono text-[rgb(var(--text-secondary))] hover:bg-[rgb(var(--surface-hover))] rounded transition-colors cursor-pointer flex items-center justify-between">
+                <span>$ {rec.command} {(rec.args ?? []).join(" ")}</span>
+                <span className={cn("text-[9px] px-1.5 py-0.5 rounded", rec.status === "success" ? "text-green-400 bg-green-500/10" : rec.status === "failed" ? "text-red-400 bg-red-500/10" : "text-blue-400 bg-blue-500/10")}>{rec.status}</span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Connection Warning */}
       {!connected && (

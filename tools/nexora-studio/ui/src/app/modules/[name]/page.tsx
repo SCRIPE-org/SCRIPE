@@ -123,6 +123,16 @@ export default function ModuleDetailPage() {
     finally { setMappingLoading(false); }
   };
 
+  const handleClearMappings = async () => {
+    if (!name) return;
+    setMappingLoading(true);
+    try {
+      await engineApi.clearFrontendMappings(name);
+      toast.success(`Cleared all mappings for "${name}"`);
+      await refreshAll();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setMappingLoading(false); }
+  };
   const act = (fn: () => Promise<unknown>, label: string) => {
     if (!connected) { toast.error("Engine not connected"); return; }
     run(() => fn() as Promise<{ id: string }>, label);
@@ -512,6 +522,10 @@ export default function ModuleDetailPage() {
                     onClick={() => act(() => engineApi.databaseBackup({ module: name! }), "DB Backup")} />
                   <ActionButton label="Remove Module" icon={Blocks} color="red" disabled={!connected}
                     onClick={() => setShowDeleteModule(true)} />
+                  <ActionButton label="Inspect Module" icon={Layers} color="indigo" disabled={!connected}
+                    onClick={() => act(() => engineApi.inspectModule(name!), "Inspect Module")} />
+                  <ActionButton label="Clear Mappings" icon={Trash2} color="rose" disabled={!connected}
+                    onClick={handleClearMappings} />
                 </div>
 
                 {/* Sync API Section */}
