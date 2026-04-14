@@ -9,7 +9,7 @@ Thumbs.db
 
 # Logs
 *.log
-
+.nexora*
 # Temp/artifacts
 *.resolved
 _nexora_tools_temp/
