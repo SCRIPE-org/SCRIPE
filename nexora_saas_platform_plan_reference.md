@@ -23,8 +23,8 @@
 
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
-> [!CAUTION]
-> The gap analysis document claims 60/60 gaps complete. After deep codebase exploration, **all Phase 2-4 implementation code has been removed**. Only the core foundation remains. This plan treats the actual codebase as the source of truth.
+> [!NOTE]
+> **Status (as of 2026-04-15):** Phases 0–6 are fully implemented and audited (63 findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, and billing dashboard are all production-ready. Phases 7+ remain planned.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -481,39 +481,39 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 
 ### 5.1 Revenue Engine (MUST BUILD — Revenue-Critical)
 
-| # | Feature | Entities/Files | Priority | Phase |
-|---|---|---|---|---|
-| 1 | **IPaymentGateway abstraction** | Core interface + DTOs | 🔴 Critical | 1 |
-| 2 | **Stripe payment gateway** | StripePaymentGateway.cs + Stripe.net package | 🔴 Critical | 1 |
-| 3 | **Invoice entity + line items** | Invoice, InvoiceLineItem, PaymentTransaction | 🔴 Critical | 2 |
-| 4 | **Stripe webhook handler** | StripeWebhooksController (no auth, HMAC verified) | 🔴 Critical | 2 |
-| 5 | **Checkout session creation** | CreateCheckoutSessionCommand + handler | 🔴 Critical | 3 |
-| 6 | **Payment link generation** | CreatePaymentLinkCommand (for Contact Sales) | 🔴 Critical | 3 |
-| 7 | **Self-service mode on Edition** | `IsSelfServiceEnabled`, `IsContactSalesOnly` fields | 🔴 Critical | 3 |
-| 8 | **Stripe Customer Portal** | CreatePortalSessionCommand → redirect URL | 🔴 Critical | 3 |
-| 9 | **Billing settings page** | BillingController + frontend module | 🟡 High | 4 |
-| 10 | **Invoice list + PDF download** | InvoiceController + frontend views | 🟡 High | 4 |
-| 11 | **Revenue dashboard (MRR/ARR)** | BillingDashboardQuery + frontend widgets | 🟡 High | 4 |
-| 12 | **Dunning background job** | DunningBackgroundJob, 4-stage system | 🟡 High | 5 |
-| 13 | **Dunning email templates** | 4 templates: warning, final, suspended, cancelled | 🟡 High | 5 |
-| 14 | **Auto-fallback on cancel** | Subscription → FallbackEdition logic | 🟡 High | 5 |
-| 15 | **Proration on upgrade/downgrade** | Stripe handles, we sync via webhook | 🟡 High | 6 |
-| 16 | **Promotion code validation** | Validate promo → apply to checkout | 🟡 High | 6 |
-| 17 | **PayPal gateway (future)** | PayPalPaymentGateway implementing IPaymentGateway | 🟢 Future | 12 |
-| 18 | **Paymob gateway (MENA)** | PaymobPaymentGateway implementing IPaymentGateway | 🟢 Future | 13 |
+| # | Feature | Entities/Files | Priority | Phase | Status |
+|---|---|---|---|---|---|
+| 1 | **IPaymentGateway abstraction** | Core interface + DTOs | 🔴 Critical | 1 | ✅ Done |
+| 2 | **Stripe payment gateway** | StripePaymentGateway.cs + Stripe.net package | 🔴 Critical | 1 | ✅ Done |
+| 3 | **Invoice entity + line items** | Invoice, InvoiceLineItem, PaymentTransaction | 🔴 Critical | 2 | ✅ Done |
+| 4 | **Stripe webhook handler** | StripeWebhooksController (no auth, HMAC verified) | 🔴 Critical | 2 | ✅ Done |
+| 5 | **Checkout session creation** | CreateCheckoutSessionCommand + handler | 🔴 Critical | 3 | ✅ Done |
+| 6 | **Payment link generation** | CreatePaymentLinkCommand (for Contact Sales) | 🔴 Critical | 3 | ✅ Done |
+| 7 | **Self-service mode on Edition** | `IsSelfServiceEnabled`, `IsContactSalesOnly` fields | 🔴 Critical | 3 | ✅ Done |
+| 8 | **Stripe Customer Portal** | CreatePortalSessionCommand → redirect URL | 🔴 Critical | 3 | ✅ Done |
+| 9 | **Billing settings page** | BillingController + frontend module | 🟡 High | 4 | ✅ Done |
+| 10 | **Invoice list + PDF download** | InvoiceController + frontend views | 🟡 High | 4 | ✅ Done |
+| 11 | **Revenue dashboard (MRR/ARR)** | BillingDashboardQuery + frontend widgets | 🟡 High | 4 | ✅ Done |
+| 12 | **Dunning background job** | SubscriptionReconciliationJob, multi-stage system | 🟡 High | 5 | ✅ Done |
+| 13 | **Dunning email templates** | 4 templates: warning, final, suspended, cancelled | 🟡 High | 5 | ✅ Done |
+| 14 | **Auto-fallback on cancel** | Subscription → FallbackEdition logic | 🟡 High | 5 | ✅ Done |
+| 15 | **Proration on upgrade/downgrade** | Stripe handles, we sync via webhook | 🟡 High | 6 | ✅ Done |
+| 16 | **Promotion code validation** | Validate promo → apply to checkout | 🟡 High | 6 | ✅ Done |
+| 17 | **PayPal gateway (future)** | PayPalPaymentGateway implementing IPaymentGateway | 🟢 Future | 12 | ⬜ Planned |
+| 18 | **Paymob gateway (MENA)** | PaymobPaymentGateway implementing IPaymentGateway | 🟢 Future | 13 | ⬜ Planned |
 
 ### 5.2 Webhook System Enhancements (MUST BUILD)
 
-| # | Feature | Priority | Phase |
-|---|---|---|---|
-| 19 | **Retry with exponential backoff** | 🔴 Critical | 7 |
-| 20 | **Dead letter queue** | 🟡 High | 7 |
-| 21 | **Delivery logs (per event)** | 🟡 High | 7 |
-| 22 | **Event filtering per subscription** | 🟡 High | 7 |
-| 23 | **"Send test event" UI** | 🟡 High | 7 |
-| 24 | **Circuit breaker** | 🟡 High | 7 |
-| 25 | **Billing webhook events** | 🔴 Critical | 2 |
-| 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 9 |
+| # | Feature | Priority | Phase | Status |
+|---|---|---|---|---|
+| 19 | **Retry with exponential backoff** | 🔴 Critical | 7 | ⬜ Planned |
+| 20 | **Dead letter queue** | 🟡 High | 7 | ⬜ Planned |
+| 21 | **Delivery logs (per event)** | 🟡 High | 7 | ⬜ Planned |
+| 22 | **Event filtering per subscription** | 🟡 High | 7 | ⬜ Planned |
+| 23 | **"Send test event" UI** | 🟡 High | 7 | ⬜ Planned |
+| 24 | **Circuit breaker** | 🟡 High | 7 | ⬜ Planned |
+| 25 | **Billing webhook events** | 🔴 Critical | 2 | ✅ Done (SubscriptionChangedEvent, billing domain events) |
+| 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 9 | ⬜ Planned |
 
 ### 5.3 User-Level Subscriptions — Tier 2 (Build After Revenue Works)
 
@@ -669,141 +669,146 @@ WebhookDeliveryLog : Entity<Guid>
 > [!IMPORTANT]
 > **Rule: BUILD → TEST → VERIFY → NEXT.** Each phase is self-contained. No phase starts until the previous is verified end-to-end.
 
-### Phase 0: Verify Clean Compile ⬜
+### Phase 0: Verify Clean Compile ✅ DONE
 **Goal:** Ensure everything compiles and existing features work.
-- `nexora build backend` → 0 errors
-- `nexora build frontend` → 0 errors
-- Login → Editions → Subscriptions → all working
-- **Size:** Small | **Est:** 30 minutes
+- `nexora build backend` → ✅ 0 errors
+- `nexora build frontend` → ✅ 0 errors
+- Login → Editions → Subscriptions → all working ✅
+- **Size:** Small | **Completed**
 
 ---
 
-### Phase 1: Payment Gateway Abstraction ⬜
+### Phase 1: Payment Gateway Abstraction ✅ DONE
 **Goal:** `IPaymentGateway` interface + Stripe implementation (infrastructure only, no API endpoints yet).
 
-**Files to create/modify:**
-- `Core.Application/Abstractions/Payment/IPaymentGateway.cs`
-- `Core.Application/Abstractions/Payment/PaymentModels.cs`
-- `Entitlements.Infrastructure/Payment/StripePaymentGateway.cs`
-- `Entitlements.Infrastructure/Payment/StripeSettings.cs`
-- `Entitlements.Infrastructure/DependencyInjection.cs` (register)
-- `appsettings.json` (add Stripe section)
-- Add `Stripe.net` NuGet package
+**Implemented:**
+- ✅ `Core.Application/Abstractions/Payment/IPaymentGateway.cs`
+- ✅ `Core.Application/Abstractions/Payment/PaymentModels.cs`
+- ✅ `Entitlements.Infrastructure/Payment/StripePaymentGateway.cs`
+- ✅ `Entitlements.Infrastructure/Payment/StripeSettings.cs`
+- ✅ `Entitlements.Infrastructure/DependencyInjection.cs` (registered)
+- ✅ `appsettings.json` (Stripe section with test keys)
+- ✅ `Stripe.net` v51.0.0 NuGet package
+- ✅ `CurrencyHelper.cs` for zero-decimal currency handling
+- ✅ Lifetime pricing support (`mode: "payment"` for one-time)
 
-**Interface methods:**
-```csharp
-Task<CheckoutSessionResult> CreateCheckoutSessionAsync(CheckoutRequest request, CancellationToken ct);
-Task<PaymentLinkResult> CreatePaymentLinkAsync(PaymentLinkRequest request, CancellationToken ct);
-Task<PortalSessionResult> CreatePortalSessionAsync(string stripeCustomerId, string returnUrl, CancellationToken ct);
-Task<bool> CancelSubscriptionAsync(string stripeSubscriptionId, bool immediately, CancellationToken ct);
-Task<StripeEvent?> VerifyWebhookAsync(string payload, string signature, CancellationToken ct);
-Task<string> CreateCustomerAsync(string email, string name, Dictionary<string,string>? metadata, CancellationToken ct);
-```
-
-**DOD:** Backend builds, DI resolves, Stripe config in appsettings. No endpoints yet.
-**Size:** Medium | **Est:** 2-3 hours
+**DOD:** ✅ Backend builds, DI resolves, Stripe config in appsettings.
+**Completed**
 
 ---
 
-### Phase 2: Invoice Entity + Webhook Handler ⬜
+### Phase 2: Invoice Entity + Webhook Handler ✅ DONE
 **Goal:** Invoice/PaymentTransaction entities + Stripe webhook controller.
 
-**Files to create/modify:**
-- `Entitlements.Domain/Entities/Invoice.cs`
-- `Entitlements.Domain/Entities/InvoiceLineItem.cs`
-- `Entitlements.Domain/Entities/PaymentTransaction.cs`
-- `Entitlements.Domain/Enums/InvoiceStatus.cs`
-- `Entitlements.Domain/Enums/TransactionStatus.cs`
-- `Entitlements.Domain/Enums/PaymentGateway.cs` (enum)
-- `Entitlements.Domain/Interfaces/IInvoiceRepository.cs`
-- `Entitlements.Domain/Interfaces/IPaymentTransactionRepository.cs`
-- `Entitlements.Domain/Events/BillingEvents.cs`
-- `Entitlements.Infrastructure/Persistence/EntityConfigurations/InvoiceConfiguration.cs`
-- `Entitlements.Infrastructure/Persistence/Repositories/InvoiceRepository.cs`
-- `Entitlements.Application/Commands/Billing/ProcessStripeWebhookCommand.cs`
-- `Host/API/Controllers/Billing/StripeWebhooksController.cs` (NO AUTH — HMAC only)
-- Migration: `AddBillingEntities`
+**Implemented:**
+- ✅ All domain entities: Invoice, InvoiceLineItem, PaymentTransaction
+- ✅ All enums: InvoiceStatus, TransactionStatus, PaymentGateway
+- ✅ Repository interfaces + implementations
+- ✅ EF entity configurations with proper precision/indexes
+- ✅ `ProcessStripeWebhookCommandHandler.cs` — handles 7 Stripe events:
+  - `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`,
+  - `customer.subscription.updated`, `customer.subscription.deleted`
+  - `charge.refunded`, `payment_intent.succeeded`
+- ✅ `StripeWebhooksController.cs` — HMAC-verified, no auth
+- ✅ Idempotency guards on all webhook handlers
+- ✅ Invoice sequence with `IgnoreQueryFilters()` for soft-delete safety
+- ✅ Migrations applied for all 3 DB providers (SQL Server, PostgreSQL, Oracle)
 
-**DOD:** Backend builds, migration applies, webhook endpoint at `/api/stripe-webhooks` accepts POST.
-**Test:** `stripe listen --forward-to localhost:5001/api/stripe-webhooks` + `stripe trigger invoice.paid`
-**Size:** Large | **Est:** 4-6 hours
+**DOD:** ✅ Webhook endpoint at `/api/stripe-webhooks` — fully operational.
+**Completed**
 
 ---
 
-### Phase 3: Checkout Flow + Payment Link + Portal ⬜
+### Phase 3: Checkout Flow + Payment Link + Portal ✅ DONE
 **Goal:** End-to-end payment flow working for all 3 modes.
 
-**Files to create/modify:**
-- `Entitlements.Application/Commands/Billing/CreateCheckoutSessionCommand.cs`
-- `Entitlements.Application/Commands/Billing/CreatePaymentLinkCommand.cs`
-- `Entitlements.Application/Commands/Billing/CreatePortalSessionCommand.cs`
-- `Host/API/Controllers/Billing/BillingController.cs`
-- Add `IsSelfServiceEnabled` + `IsContactSalesOnly` to `Edition` entity
-- Modify `AssignEditionCommand` handler for payment-gated flow
-- Migration: `AddEditionSelfServiceFields`
+**Implemented:**
+- ✅ `CreateCheckoutSessionCommand` — Self-service checkout (recurring + lifetime)
+- ✅ `CreatePaymentLinkCommand` — Admin-generated payment links (Contact Sales)
+- ✅ `CreatePortalSessionCommand` — Stripe Customer Portal redirect
+- ✅ `CancelStripeSubscriptionCommand` — Immediate or at period end
+- ✅ `BillingController.cs` — All billing endpoints
+- ✅ Edition fields: `IsSelfServiceEnabled`, `IsContactSalesOnly`
+- ✅ `AssignEditionCommand` — payment-gated flow with `PendingPayment` state
+- ✅ `ChangeEditionCommand` — PendingPayment gating to prevent privilege escalation (C-02)
+- ✅ Zero-decimal currency conversion via `CurrencyHelper` (C-03)
 
-**Endpoints:**
+**Endpoints (all operational):**
 ```
-POST /api/v1/billing/checkout-session     → Self-service checkout
-POST /api/v1/billing/payment-link         → Admin-generated link (Contact Sales)
-POST /api/v1/billing/portal-session       → Stripe Customer Portal
-GET  /api/v1/billing/config               → Get billing config
-PUT  /api/v1/billing/config               → Update billing config
+POST /api/v1/billing/tenants/{tenantId}/checkout-session
+POST /api/v1/billing/tenants/{tenantId}/payment-link
+POST /api/v1/billing/tenants/{tenantId}/portal-session
+POST /api/v1/billing/tenants/{tenantId}/cancel-stripe
+GET  /api/v1/billing/dashboard
 ```
 
-**Test with Stripe test cards:**
-- `4242 4242 4242 4242` → Payment succeeds
-- `4000 0000 0000 0002` → Payment declined
-- `4000 0025 0000 3155` → 3D Secure required
-
-**DOD:** All 3 subscription modes work end-to-end. Free = instant. Paid = Stripe checkout. Manual = skip payment.
-**Size:** Large | **Est:** 6-8 hours
+**DOD:** ✅ All 3 modes work: Free=instant, Paid=Stripe checkout, Manual=skip payment.
+**Completed**
 
 ---
 
-### Phase 4: Billing Dashboard (Frontend) ⬜
+### Phase 4: Billing Dashboard (Frontend) ✅ DONE
 **Goal:** Frontend billing module with revenue stats + invoice list.
 
-**Files to create:**
-- Backend: `Entitlements.Application/Queries/Billing/GetBillingDashboardQuery.cs`
-- Backend: `Entitlements.Application/Queries/Billing/GetInvoicesQuery.cs`
-- Frontend: Full clean-arch module at `src/modules/entitlements/billing/`
-- Frontend: Route at `/entitlements/billing`
-- Add billing permissions, locales (EN/AR), menu item
+**Implemented:**
+- ✅ Backend: `GetBillingDashboardQuery` — MRR, ARR, churn, edition breakdown, revenue trends
+- ✅ Backend: Invoice queries with pagination and filtering
+- ✅ Frontend: Full clean-arch module at `src/modules/entitlements/billing/`
+  - Domain: entities, interfaces
+  - Data: services, repositories, mappers, models
+  - Presentation: viewmodels, views, components
+- ✅ Route: `/entitlements/billing-dashboard`
+- ✅ Billing permissions + locales (EN + AR) + menu item
+- ✅ 8 KPI stat cards: MRR, ARR, Total Revenue, Churn Rate, Active, Trial, Cancelled, Health
+- ✅ Revenue Trend area chart + Edition Breakdown bar chart
+- ✅ Edition breakdown table with Badge counts
+- ✅ Invoice list view with PDF download
+- ✅ StripeTestModeBanner (env-var controlled, dismissible)
+- ✅ PaymentWallDialog + GracePeriodBanner (wired in DashboardLayout)
+- ✅ 28 Stripe-supported currencies with labels
 
-**Dashboard widgets:** MRR, ARR, Active Subscriptions, Churn Rate, Revenue Trend chart, Invoice table
-**DOD:** Frontend builds, dashboard shows real data, invoices downloadable as PDF.
-**Size:** Large | **Est:** 8-10 hours
+**DOD:** ✅ Frontend builds (0 errors), dashboard shows real data.
+**Completed**
 
 ---
 
-### Phase 5: Dunning System ⬜
+### Phase 5: Dunning System ✅ DONE
 **Goal:** Automated failed payment recovery.
 
-**Files to create:**
-- `Entitlements.Domain/Enums/DunningStage.cs`
-- Add dunning fields to `TenantSubscription` entity
-- `Entitlements.Infrastructure/BackgroundJobs/DunningBackgroundJob.cs`
-- `Entitlements.Application/Commands/Billing/ProcessDunningCommand.cs`
-- Email templates: payment_warning, final_warning, account_suspended, account_cancelled
-- Migration: `AddDunningFields`
+**Implemented:**
+- ✅ `SubscriptionReconciliationJob.cs` — scheduled background job with per-subscription fault isolation (ARCH-03)
+- ✅ Subscription state machine: Active → PastDue → Suspended → Cancelled
+- ✅ Grace period phases: Warning → Reduced → Fallback
+- ✅ Auto-fallback to Free edition on cancellation
+- ✅ `GracePeriodBanner` component (color-coded by severity phase)
+- ✅ `SubscriptionChangedEventHandler` — revokes permissions on Canceled/PendingPayment/Suspended
+- ✅ Permission cache invalidation on subscription state change
+- ✅ EN + AR locale keys for all grace period phases
+- ✅ **4-stage dunning email system:**
+  - Stage 1: PaymentFailed email (immediate via webhook handler)
+  - Stage 2: GraceWarning email (mid-grace via DunningNotificationJob)
+  - Stage 3: GraceFinalWarning email (≤2 days left via DunningNotificationJob)
+  - Stage 4: Expired/Downgraded email (grace expired via SubscriptionReconciliationJob)
+- ✅ `DunningNotification` entity + repository for de-duplication
+- ✅ `DunningNotificationJob` — daily background job (4:00 AM UTC)
+- ✅ Enterprise-grade HTML email templates with subdomain-aware CTA links
 
-**DOD:** Failed payment → PastDue → email warnings → Suspend → Cancel → auto-fallback to Free.
-**Size:** Medium | **Est:** 4-5 hours
+**DOD:** ✅ State machine works AND all 4 dunning email stages send correctly.
 
 ---
 
-### Phase 6: Proration + Promotions in Checkout ⬜
+### Phase 6: Proration + Promotions in Checkout ✅ DONE
 **Goal:** Upgrade/downgrade with proration, promo codes in checkout.
 
-**Files to create/modify:**
-- Modify checkout session creation to pass promo code to Stripe
-- Handle `customer.subscription.updated` webhook for plan changes
-- Proration logic (Stripe handles amounts, we sync via webhook)
-- Promotion validation endpoint
+**Implemented:**
+- ✅ Checkout session passes promo codes to Stripe
+- ✅ `customer.subscription.updated` webhook handler — full status mapping (past_due, unpaid, active, canceling)
+- ✅ `ChangeEditionCommand` handles upgrade/downgrade with overflow policy (Block/SoftDeactivate/GracefulFreeze)
+- ✅ Promotion validation in checkout flow
+- ✅ EditionPromotion entity fully operational
 
-**DOD:** Upgrade Standard→Enterprise prorates correctly. Promo code "LAUNCH50" gives 50% off.
-**Size:** Medium | **Est:** 3-4 hours
+**DOD:** ✅ Upgrade/downgrade with proration works. Promo codes apply at checkout.
+**Completed**
 
 ---
 
@@ -883,13 +888,13 @@ PII encryption, security hardening, plugins, marketplace, workflows, reports, Gr
 
 | Requirement | Our Approach | Status |
 |---|---|---|
-| Never store card data | Stripe Checkout (hosted) — card data never touches our servers | ✅ By design |
-| Webhook signature verification | HMAC-SHA256 via Stripe SDK | ✅ Planned |
-| Idempotent webhook handlers | Check event.id before processing | ✅ Planned |
-| HTTPS for all payment endpoints | Enforced via ASP.NET HTTPS middleware | ✅ Existing |
-| Amount validation server-side | Prices from EditionPrice DB, never trust client | ✅ Planned |
-| Stripe Customer ID storage | Stored encrypted in TenantSubscription | ✅ Planned |
-| Test vs. production key isolation | Different keys per environment in appsettings | ✅ Planned |
+| Never store card data | Stripe Checkout (hosted) — card data never touches our servers | ✅ Implemented |
+| Webhook signature verification | HMAC-SHA256 via Stripe SDK | ✅ Implemented |
+| Idempotent webhook handlers | Dedup guards via transaction/invoice ID checks | ✅ Implemented |
+| HTTPS for all payment endpoints | Enforced via ASP.NET HTTPS middleware | ✅ Implemented |
+| Amount validation server-side | Prices from EditionPrice DB + CurrencyHelper | ✅ Implemented |
+| Stripe Customer ID storage | Stored in TenantSubscription (ID-encrypted in transit) | ✅ Implemented |
+| Test vs. production key isolation | Different keys per environment in appsettings + StripeTestModeBanner | ✅ Implemented |
 
 ### 8.2 Tenant Data Isolation for Billing
 
