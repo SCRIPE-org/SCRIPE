@@ -128,6 +128,11 @@ export async function generateBackendModule(
       await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
 
+      // Webhook Event Catalog (only when --with-webhooks is specified)
+      if (withWebhooks) {
+            await createProjectFile(appDir, "WebhookEventCatalog.cs", "backend/module/WebhookEventCatalog.cs.hbs", templateContext, templatesDir, result, dryRun);
+      }
+
       // Module-Specific Unit of Work Interface (Abstractions)
       await createProjectFile(
             join(appDir, "Abstractions"),

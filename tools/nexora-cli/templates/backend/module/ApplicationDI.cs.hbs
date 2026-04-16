@@ -19,15 +19,9 @@ public static class DependencyInjection
         services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
 {{#if withWebhooks}}
 
-        // ═══ Webhook Event Registration ═══
+        // Webhook event catalog — delegates to dedicated file (SRP)
         if (webhookRegistry is not null)
-        {
-{{#unless withNoEntity}}
-            webhookRegistry.Register("{{entity.kebabName}}.created", "{{entity.name}}", "New {{entity.camelName}} created");
-            webhookRegistry.Register("{{entity.kebabName}}.updated", "{{entity.name}}", "{{entity.name}} updated");
-            webhookRegistry.Register("{{entity.kebabName}}.deleted", "{{entity.name}}", "{{entity.name}} soft-deleted");
-{{/unless}}
-        }
+            WebhookEventCatalog.Register(webhookRegistry);
 {{/if}}
 
         return services;

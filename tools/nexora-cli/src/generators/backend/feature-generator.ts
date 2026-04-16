@@ -234,8 +234,8 @@ export async function generateBackendFeature(
                         const appDiPath = join(appDir, "DependencyInjection.cs");
                         if (existsSync(appDiPath)) {
                               wireWebhookEvents(appDiPath, moduleNaming, entityNaming);
-                              log.modified(`Application/DependencyInjection.cs (registered ${entityNaming.name} webhook events)`);
-                              result.filesModified.push(appDiPath);
+                              log.modified(`WebhookEventCatalog.cs (registered ${entityNaming.name} webhook events)`);
+                              result.filesModified.push(join(appDir, "WebhookEventCatalog.cs"));
                         }
                   } catch (e) {
                         log.warn(`Could not register webhook events: ${(e as Error).message}`);
@@ -474,72 +474,106 @@ function wirePermissionSeeder(seederPath: string, naming: NamingContext, moduleN
 }
 
 /**
- * Register webhook events for a new entity in the module's Application DI.
- * Adds 3 events (created, updated, deleted) to the existing webhook registration block,
- * or creates the full webhook infrastructure if not yet present.
+ * Register webhook events for a new entity in the module's WebhookEventCatalog.cs.
+ * Adds 3 events (created, updated, deleted) to the existing catalog,
+ * or creates the catalog file + wires DI to delegate to it if not yet present.
+ *
+ * Architecture: Event declarations belong in WebhookEventCatalog.cs (SRP),
+ * NOT in DependencyInjection.cs which only wires services.
  */
 function wireWebhookEvents(
       appDiPath: string,
       module: NamingContext,
       entity: NamingContext
 ): void {
-      let content = readFile(appDiPath);
-
-      // Check if events for this entity already exist
-      if (content.includes(`"${entity.kebabName}.created"`)) return;
+      const appDir = appDiPath.replace(/DependencyInjection\.cs$/, "");
+      const catalogPath = join(appDir, "WebhookEventCatalog.cs");
 
       const eventBlock =
-            `            webhookRegistry.Register("${entity.kebabName}.created", "${entity.name}", "New ${entity.camelName} created");\r\n` +
-            `            webhookRegistry.Register("${entity.kebabName}.updated", "${entity.name}", "${entity.name} updated");\r\n` +
-            `            webhookRegistry.Register("${entity.kebabName}.deleted", "${entity.name}", "${entity.name} soft-deleted");`;
+            `        // ─── ${entity.name} Lifecycle ─────────────────────────────────\r\n` +
+            `        registry.Register("${entity.kebabName}.created", "${entity.name}", "New ${entity.camelName} created");\r\n` +
+            `        registry.Register("${entity.kebabName}.updated", "${entity.name}", "${entity.name} updated");\r\n` +
+            `        registry.Register("${entity.kebabName}.deleted", "${entity.name}", "${entity.name} soft-deleted");`;
 
-      // Case 1: Webhook registration block already exists — append events
-      if (content.includes("webhookRegistry is not null")) {
-            // Find the closing "}" of the "if (webhookRegistry is not null)" block
-            const registryBlockIdx = content.indexOf("webhookRegistry is not null");
-            const afterBlock = content.substring(registryBlockIdx);
+      // Case 1: WebhookEventCatalog.cs already exists — append events
+      if (existsSync(catalogPath)) {
+            let content = readFile(catalogPath);
 
-            // Find last Register() call in the block
-            const lastRegisterIdx = afterBlock.lastIndexOf('webhookRegistry.Register(');
+            // Already registered?
+            if (content.includes(`"${entity.kebabName}.created"`)) return;
+
+            // Find the last registry.Register() call and insert after it
+            const lastRegisterIdx = content.lastIndexOf("registry.Register(");
             if (lastRegisterIdx !== -1) {
-                  // Find the end of that line (the semicolon + newline)
-                  const absLastRegister = registryBlockIdx + lastRegisterIdx;
-                  const endOfLine = content.indexOf(";", absLastRegister);
+                  const endOfLine = content.indexOf(";", lastRegisterIdx);
                   if (endOfLine !== -1) {
                         content = content.slice(0, endOfLine + 1) +
-                              `\r\n            // ${entity.name} events\r\n` + eventBlock +
+                              "\r\n\r\n" + eventBlock +
                               content.slice(endOfLine + 1);
                   }
+            } else {
+                  // Fallback: insert before closing brace of Register method
+                  const closingBrace = content.lastIndexOf("}");
+                  const secondLast = content.lastIndexOf("}", closingBrace - 1);
+                  if (secondLast !== -1) {
+                        content = content.slice(0, secondLast) +
+                              eventBlock + "\r\n    " +
+                              content.slice(secondLast);
+                  }
             }
-      } else {
-            // Case 2: No webhook support yet — add full infrastructure
-            // 1. Add webhookRegistry parameter to AddXApplication method
+
+            writeFileSync(catalogPath, content, "utf-8");
+            return;
+      }
+
+      // Case 2: No WebhookEventCatalog.cs exists — create it from scratch
+      const catalogContent =
+            `using Core.Application.Abstractions;\r\n` +
+            `\r\n` +
+            `namespace ${module.name}.Application;\r\n` +
+            `\r\n` +
+            `/// <summary>\r\n` +
+            `/// Declares all webhook event types owned by the ${module.name} module.\r\n` +
+            `/// Called once during startup by the module's DI registration.\r\n` +
+            `/// </summary>\r\n` +
+            `internal static class WebhookEventCatalog\r\n` +
+            `{\r\n` +
+            `    public static void Register(IWebhookEventRegistry registry)\r\n` +
+            `    {\r\n` +
+            eventBlock + `\r\n` +
+            `    }\r\n` +
+            `}\r\n`;
+
+      writeFileSync(catalogPath, catalogContent, "utf-8");
+
+      // Also wire DI to accept the registry and delegate to the catalog
+      let diContent = readFile(appDiPath);
+
+      // Add webhookRegistry parameter if not already present
+      if (!diContent.includes("IWebhookEventRegistry")) {
             const methodPattern = new RegExp(
                   `(Add${module.name}Application\\(\\s*this\\s+IServiceCollection\\s+services)\\)`,
                   "s"
             );
-            if (methodPattern.test(content)) {
-                  content = content.replace(
+            if (methodPattern.test(diContent)) {
+                  diContent = diContent.replace(
                         methodPattern,
                         `$1,\r\n        Core.Application.Abstractions.IWebhookEventRegistry? webhookRegistry = null)`
                   );
             }
 
-            // 2. Add the registration block before "return services;"
-            const returnIdx = content.indexOf("return services;");
+            // Add the catalog delegate call before "return services;"
+            const returnIdx = diContent.indexOf("return services;");
             if (returnIdx !== -1) {
-                  const webhookBlock =
-                        `\r\n        // ═══ Webhook Event Registration ═══\r\n` +
+                  const delegateBlock =
+                        `\r\n        // Webhook event catalog — delegates to dedicated file (SRP)\r\n` +
                         `        if (webhookRegistry is not null)\r\n` +
-                        `        {\r\n` +
-                        `            // ${entity.name} events\r\n` +
-                        eventBlock + `\r\n` +
-                        `        }\r\n\r\n        `;
-                  content = content.slice(0, returnIdx) + webhookBlock + content.slice(returnIdx);
+                        `            WebhookEventCatalog.Register(webhookRegistry);\r\n\r\n        `;
+                  diContent = diContent.slice(0, returnIdx) + delegateBlock + diContent.slice(returnIdx);
             }
-      }
 
-      writeFileSync(appDiPath, content, "utf-8");
+            writeFileSync(appDiPath, diContent, "utf-8");
+      }
 }
 
 /**
@@ -567,3 +601,4 @@ function wireWebhookRegistry(
 
       writeFileSync(infraDiPath, content, "utf-8");
 }
+
