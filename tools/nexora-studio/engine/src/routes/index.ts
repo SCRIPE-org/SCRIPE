@@ -541,7 +541,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Module Operations ─────────────────────────────────────────
 
   router.post("/modules/create", (req: Request, res: Response) => {
-    const { name, backendOnly, frontendOnly, withNoEntity } = req.body;
+    const { name, backendOnly, frontendOnly, withNoEntity, withWebhooks } = req.body;
     if (!name || typeof name !== "string" || !/^[A-Za-z][A-Za-z0-9]*$/.test(name)) {
       res.status(400).json({ error: "Module name must be alphanumeric and start with a letter" });
       return;
@@ -550,17 +550,19 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     if (backendOnly) args.push("--backend-only");
     if (frontendOnly) args.push("--frontend-only");
     if (withNoEntity) args.push("--with-no-entity");
+    if (withWebhooks) args.push("--with-webhooks");
     const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: name as string });
     res.json({ id });
   });
 
   router.post("/modules/:name/add-feature", (req: Request, res: Response) => {
     try {
-      const { entity, properties } = req.body;
+      const { entity, properties, withWebhooks } = req.body;
       const moduleName = validateIdentifier(String(req.params.name), "module name");
       const safeEntity = sanitizeArg(String(entity), "entity name");
       const safeProps = sanitizeArg(String(properties), "properties");
       const args = ["new-feature", moduleName, safeEntity, "-p", `"${safeProps}"`];
+      if (withWebhooks) args.push("--with-webhooks");
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
       res.json({ id });
     } catch (err: any) {

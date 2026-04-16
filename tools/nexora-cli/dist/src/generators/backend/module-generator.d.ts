@@ -18,6 +18,8 @@ export interface BackendModuleOptions {
     entityName?: string;
     /** Skip first entity creation entirely — bare module skeleton */
     withNoEntity?: boolean;
+    /** Whether to include IWebhookEmitter on generated CRUD commands */
+    withWebhooks?: boolean;
 }
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).

@@ -9,6 +9,8 @@ export interface BackendFeatureOptions {
     cacheable?: boolean;
     /** Whether to check for / append to soft-delete cleanup job (default: true) */
     cleanerBgService?: boolean;
+    /** Whether to include IWebhookEmitter on generated CRUD commands */
+    withWebhooks?: boolean;
 }
 /**
  * Generate a complete CRUD feature (entity) within an existing backend module.

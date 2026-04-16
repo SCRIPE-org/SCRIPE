@@ -1,4 +1,4 @@
-﻿/**
+/**
  * new-module Command
  *
  * Orchestrates backend + frontend module generation.
@@ -23,6 +23,7 @@ interface NewModuleOptions {
       noCleanerBgService?: boolean;
       entity?: string;
       withNoEntity?: boolean;
+      withWebhooks?: boolean;
       dryRun?: boolean;
 }
 
@@ -54,6 +55,7 @@ export async function newModuleCommand(
                         cleanerBgService,
                         entityName: options.entity,
                         withNoEntity: options.withNoEntity,
+                        withWebhooks: options.withWebhooks,
                   });
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

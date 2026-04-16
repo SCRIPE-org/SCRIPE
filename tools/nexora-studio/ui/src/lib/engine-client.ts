@@ -295,17 +295,17 @@ export const engineApi = {
 
   // ─── Modules ────────────────────────────────────────────────────
   getModules: () => request<ModuleInfo[]>("/modules"),
-  createModule: (name: string, options?: { backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean }) =>
+  createModule: (name: string, options?: { backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean; withWebhooks?: boolean }) =>
     request<{ id: string }>("/modules/create", {
       method: "POST",
       body: JSON.stringify({ name, ...options }),
     }),
   deleteModule: (name: string) =>
     request<{ id: string }>(`/modules/${name}`, { method: "DELETE" }),
-  addFeature: (moduleName: string, entity: string, properties: string) =>
+  addFeature: (moduleName: string, entity: string, properties: string, options?: { withWebhooks?: boolean }) =>
     request<{ id: string }>(`/modules/${moduleName}/add-feature`, {
       method: "POST",
-      body: JSON.stringify({ entity, properties }),
+      body: JSON.stringify({ entity, properties, ...options }),
     }),
   removeFeature: (moduleName: string, entity: string) =>
     request<{ id: string }>(`/modules/${moduleName}/features/${entity}`, { method: "DELETE" }),

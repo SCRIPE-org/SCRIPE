@@ -14,6 +14,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     const templatesDir = config.paths.cli.templatesDir;
     const cacheable = featureOptions.cacheable !== false; // default true
     const cleanerBgService = featureOptions.cleanerBgService !== false; // default true
+    const withWebhooks = featureOptions.withWebhooks === true; // default false
     // Validate module exists
     if (!existsSync(moduleDir) && !dryRun) {
         throw new Error(`Module "${moduleNaming.name}" does not exist at ${moduleDir}. ` +
@@ -46,6 +47,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         listProperties,
         firstSearchableProperty,
         cacheable,
+        withWebhooks,
     };
     log.header(`Feature: ${entityNaming.name} → ${moduleNaming.name}`);
     // ─── Domain Layer ───────────────────────────────────────────
@@ -130,6 +132,30 @@ export async function generateBackendFeature(moduleName, entityName, properties,
                 log.warn(`No SoftDeleteCleanupJob found for ${moduleNaming.name}. ` +
                     `Soft-deleted ${entityNaming.namePlural} will NOT be permanently cleaned up. ` +
                     `Re-create the module with cleanup, or add a job manually.`);
+            }
+        }
+        // 5. Wire webhook event registration (when --with-webhooks)
+        if (withWebhooks) {
+            try {
+                const appDiPath = join(appDir, "DependencyInjection.cs");
+                if (existsSync(appDiPath)) {
+                    wireWebhookEvents(appDiPath, moduleNaming, entityNaming);
+                    log.modified(`Application/DependencyInjection.cs (registered ${entityNaming.name} webhook events)`);
+                    result.filesModified.push(appDiPath);
+                }
+            }
+            catch (e) {
+                log.warn(`Could not register webhook events: ${e.message}`);
+            }
+            try {
+                const infraDiPath = join(infraDir, "DependencyInjection.cs");
+                if (existsSync(infraDiPath)) {
+                    wireWebhookRegistry(infraDiPath, moduleNaming);
+                    log.modified(`Infrastructure/DependencyInjection.cs (wired IWebhookEventRegistry)`);
+                }
+            }
+            catch (e) {
+                log.warn(`Could not wire webhook registry: ${e.message}`);
             }
         }
     }
@@ -314,5 +340,76 @@ function wirePermissionSeeder(seederPath, naming, moduleName) {
         return;
     content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
     writeFileSync(seederPath, content, "utf-8");
+}
+/**
+ * Register webhook events for a new entity in the module's Application DI.
+ * Adds 3 events (created, updated, deleted) to the existing webhook registration block,
+ * or creates the full webhook infrastructure if not yet present.
+ */
+function wireWebhookEvents(appDiPath, module, entity) {
+    let content = readFile(appDiPath);
+    // Check if events for this entity already exist
+    if (content.includes(`"${entity.kebabName}.created"`))
+        return;
+    const eventBlock = `            webhookRegistry.Register("${entity.kebabName}.created", "${entity.name}", "New ${entity.camelName} created");\r\n` +
+        `            webhookRegistry.Register("${entity.kebabName}.updated", "${entity.name}", "${entity.name} updated");\r\n` +
+        `            webhookRegistry.Register("${entity.kebabName}.deleted", "${entity.name}", "${entity.name} soft-deleted");`;
+    // Case 1: Webhook registration block already exists — append events
+    if (content.includes("webhookRegistry is not null")) {
+        // Find the closing "}" of the "if (webhookRegistry is not null)" block
+        const registryBlockIdx = content.indexOf("webhookRegistry is not null");
+        const afterBlock = content.substring(registryBlockIdx);
+        // Find last Register() call in the block
+        const lastRegisterIdx = afterBlock.lastIndexOf('webhookRegistry.Register(');
+        if (lastRegisterIdx !== -1) {
+            // Find the end of that line (the semicolon + newline)
+            const absLastRegister = registryBlockIdx + lastRegisterIdx;
+            const endOfLine = content.indexOf(";", absLastRegister);
+            if (endOfLine !== -1) {
+                content = content.slice(0, endOfLine + 1) +
+                    `\r\n            // ${entity.name} events\r\n` + eventBlock +
+                    content.slice(endOfLine + 1);
+            }
+        }
+    }
+    else {
+        // Case 2: No webhook support yet — add full infrastructure
+        // 1. Add webhookRegistry parameter to AddXApplication method
+        const methodPattern = new RegExp(`(Add${module.name}Application\\(\\s*this\\s+IServiceCollection\\s+services)\\)`, "s");
+        if (methodPattern.test(content)) {
+            content = content.replace(methodPattern, `$1,\r\n        Core.Application.Abstractions.IWebhookEventRegistry? webhookRegistry = null)`);
+        }
+        // 2. Add the registration block before "return services;"
+        const returnIdx = content.indexOf("return services;");
+        if (returnIdx !== -1) {
+            const webhookBlock = `\r\n        // ═══ Webhook Event Registration ═══\r\n` +
+                `        if (webhookRegistry is not null)\r\n` +
+                `        {\r\n` +
+                `            // ${entity.name} events\r\n` +
+                eventBlock + `\r\n` +
+                `        }\r\n\r\n        `;
+            content = content.slice(0, returnIdx) + webhookBlock + content.slice(returnIdx);
+        }
+    }
+    writeFileSync(appDiPath, content, "utf-8");
+}
+/**
+ * Ensure the Infrastructure DI resolves IWebhookEventRegistry and passes it
+ * to the Application DI method. Idempotent — skips if already wired.
+ */
+function wireWebhookRegistry(infraDiPath, module) {
+    let content = readFile(infraDiPath);
+    // Already wired?
+    if (content.includes("IWebhookEventRegistry"))
+        return;
+    // Replace the simple AddXApplication() call with the webhook-aware version
+    const simpleCall = `services.Add${module.name}Application();`;
+    if (content.includes(simpleCall)) {
+        const replacement = `// Register Application services (resolvers, AutoMapper profiles, webhook events)\r\n` +
+            `        var webhookRegistry = services.BuildServiceProvider().GetService<Core.Application.Abstractions.IWebhookEventRegistry>();\r\n` +
+            `        services.Add${module.name}Application(webhookRegistry);`;
+        content = content.replace(simpleCall, replacement);
+    }
+    writeFileSync(infraDiPath, content, "utf-8");
 }
 //# sourceMappingURL=feature-generator.js.map

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  Blocks, Plus, Server, Globe, Layers, ChevronRight, WifiOff, RefreshCcw, X,
+  Blocks, Plus, Server, Globe, Layers, ChevronRight, WifiOff, RefreshCcw, X, Webhook, Box,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type ModuleInfo } from "@/lib/engine-client";
@@ -18,6 +18,8 @@ export default function ModulesPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [newModuleName, setNewModuleName] = useState("");
   const [createOption, setCreateOption] = useState<"full" | "backend" | "frontend">("full");
+  const [withNoEntity, setWithNoEntity] = useState(false);
+  const [withWebhooks, setWithWebhooks] = useState(false);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,6 @@ export default function ModulesPage() {
     return () => { mounted = false; };
   }, [connected]);
 
-  // H7 — Wire Create Module button
   const handleCreate = async () => {
     if (!newModuleName.trim()) { toast.error("Module name is required"); return; }
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(newModuleName)) {
@@ -39,11 +40,14 @@ export default function ModulesPage() {
       await engineApi.createModule(newModuleName.trim(), {
         backendOnly: createOption === "backend",
         frontendOnly: createOption === "frontend",
+        withNoEntity: withNoEntity || undefined,
+        withWebhooks: withWebhooks || undefined,
       });
       toast.success(`Module "${newModuleName}" creation started`);
       setShowCreate(false);
       setNewModuleName("");
-      // Refresh modules list after a delay
+      setWithNoEntity(false);
+      setWithWebhooks(false);
       setTimeout(async () => {
         const mods = await engineApi.getModules();
         setModules(mods);
@@ -79,7 +83,7 @@ export default function ModulesPage() {
         </button>
       </motion.div>
 
-      {/* H8 — Connection banner */}
+      {/* Connection banner */}
       {!connected && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
@@ -100,19 +104,28 @@ export default function ModulesPage() {
           className="glass-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Create New Module</h3>
-            <button onClick={() => setShowCreate(false)} className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
+            <button onClick={() => { setShowCreate(false); setNewModuleName(""); setWithNoEntity(false); setWithWebhooks(false); }}
+              className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {/* Module Name */}
             <div>
               <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Module Name</label>
-              <input type="text" value={newModuleName} onChange={e => setNewModuleName(e.target.value)}
+              <input
+                type="text"
+                value={newModuleName}
+                onChange={e => setNewModuleName(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && handleCreate()}
                 placeholder="e.g. Products, Reports, Analytics"
-                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] outline-none focus:border-violet-500" />
+                className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+              />
             </div>
+
+            {/* Stack Type */}
             <div>
-              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Type</label>
+              <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Stack</label>
               <div className="flex gap-2">
                 {(["full", "backend", "frontend"] as const).map(opt => (
                   <button key={opt} onClick={() => setCreateOption(opt)}
@@ -127,8 +140,59 @@ export default function ModulesPage() {
                 ))}
               </div>
             </div>
-            <button onClick={handleCreate} disabled={creating || !newModuleName.trim()}
-              className="w-full py-2 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+
+            {/* Options Row */}
+            <div className="flex flex-wrap gap-3">
+              {/* Bare skeleton toggle */}
+              <label className={cn(
+                "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none",
+                withNoEntity
+                  ? "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                  : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+              )}>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={withNoEntity}
+                  onChange={e => setWithNoEntity(e.target.checked)}
+                />
+                <Box className="w-3.5 h-3.5" />
+                Bare Skeleton (no entity)
+              </label>
+
+              {/* Webhook toggle — only relevant for backend/full and when entity is generated */}
+              {!withNoEntity && createOption !== "frontend" && (
+                <label className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none",
+                  withWebhooks
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                    : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                )}>
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={withWebhooks}
+                    onChange={e => setWithWebhooks(e.target.checked)}
+                  />
+                  <Webhook className="w-3.5 h-3.5" />
+                  Enable Webhook Events
+                </label>
+              )}
+            </div>
+
+            {/* Summary hint */}
+            <p className="text-[10px] text-[rgb(var(--text-muted))] leading-relaxed">
+              {withNoEntity
+                ? "Creates a bare module skeleton with no initial entity. Add entities later with new-feature."
+                : `Creates a ${createOption === "full" ? "full-stack" : createOption} module with an auto-named initial entity${withWebhooks ? " with IWebhookEmitter on all CRUD commands" : ""}.`
+              }
+            </p>
+
+            <button
+              onClick={handleCreate}
+              disabled={creating || !newModuleName.trim()}
+              className="w-full py-2 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            >
               {creating ? "Creating..." : `Create ${newModuleName || "Module"}`}
             </button>
           </div>

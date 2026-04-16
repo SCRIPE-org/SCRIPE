@@ -28,6 +28,8 @@ export interface BackendModuleOptions {
       entityName?: string;
       /** Skip first entity creation entirely — bare module skeleton */
       withNoEntity?: boolean;
+      /** Whether to include IWebhookEmitter on generated CRUD commands */
+      withWebhooks?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export async function generateBackendModule(
       const cacheable = moduleOptions.cacheable !== false; // default true
       const cleanerBgService = moduleOptions.cleanerBgService !== false; // default true
       const withNoEntity = moduleOptions.withNoEntity === true;
+      const withWebhooks = moduleOptions.withWebhooks === true; // default false
 
       // Resolve entity naming:
       // 1. Explicit --entity flag wins
@@ -85,6 +88,7 @@ export async function generateBackendModule(
             targetFramework: config.defaults.targetFramework,
             cacheable,
             withNoEntity,
+            withWebhooks,
             ...(entityNaming ? { entity: entityNaming } : {}),
       };
 

@@ -31,6 +31,7 @@ export default function ModuleDetailPage() {
   const [showAddFeature, setShowAddFeature] = useState(false);
   const [featureEntity, setFeatureEntity] = useState("");
   const [featureProps, setFeatureProps] = useState("");
+  const [featureWithWebhooks, setFeatureWithWebhooks] = useState(false);
   const [addingFeature, setAddingFeature] = useState(false);
 
   // Frontend mapping state (one backend → many frontends)
@@ -147,11 +148,14 @@ export default function ModuleDetailPage() {
     }
     setAddingFeature(true);
     try {
-      await engineApi.addFeature(name!, featureEntity.trim(), featureProps.trim());
+      await engineApi.addFeature(name!, featureEntity.trim(), featureProps.trim(), {
+        withWebhooks: featureWithWebhooks || undefined,
+      });
       toast.success(`Feature "${featureEntity}" creation started`);
       setShowAddFeature(false);
       setFeatureEntity("");
       setFeatureProps("");
+      setFeatureWithWebhooks(false);
       // Refresh
       setTimeout(async () => {
         const mods = await engineApi.getModules();
@@ -264,6 +268,18 @@ export default function ModuleDetailPage() {
               <p className="text-[10px] text-[rgb(var(--text-muted))] mt-1">
                 Format: Name:Type[:modifier] — Types: string, int, decimal, bool, datetime, guid, FK:Entity, enum(Val1|Val2)
               </p>
+            </div>
+            <div className="flex items-center gap-2 py-1">
+              <input
+                type="checkbox"
+                id="feature-webhooks"
+                checked={featureWithWebhooks}
+                onChange={e => setFeatureWithWebhooks(e.target.checked)}
+                className="w-4 h-4 rounded border-[rgb(var(--border-subtle))] accent-violet-500 cursor-pointer"
+              />
+              <label htmlFor="feature-webhooks" className="text-xs text-[rgb(var(--text-secondary))] cursor-pointer select-none">
+                Enable Webhook Events <span className="text-[rgb(var(--text-muted))]">(IWebhookEmitter on CRUD commands)</span>
+              </label>
             </div>
             <button onClick={handleAddFeature} disabled={addingFeature || !featureEntity.trim() || !featureProps.trim()}
               className="w-full py-2 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">

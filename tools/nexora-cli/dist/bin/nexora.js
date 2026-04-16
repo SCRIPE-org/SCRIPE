@@ -127,6 +127,7 @@ program
     .option("--with-no-entity", "Create module without initial entity (bare skeleton)")
     .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job generation")
+    .option("--with-webhooks", "Include IWebhookEmitter on generated CRUD commands")
     .option("--dry-run", "Preview files without creating them")
     .action(async (name, opts) => {
     await newModuleCommand(name, {
@@ -136,6 +137,7 @@ program
         noCleanerBgService: opts.cleanerBgService === false,
         entity: opts.entity,
         withNoEntity: opts.withNoEntity,
+        withWebhooks: opts.withWebhooks,
         dryRun: opts.dryRun,
     });
 });
@@ -153,12 +155,14 @@ program
     .option("--no-controller", "Skip controller generation")
     .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job check/append")
+    .option("--with-webhooks", "Include IWebhookEmitter on generated CRUD commands")
     .option("--dry-run", "Preview files without creating them")
     .action(async (module, entity, opts) => {
     await newFeatureCommand(module, entity, {
         ...opts,
         noCache: opts.cache === false,
         noCleanerBgService: opts.cleanerBgService === false,
+        withWebhooks: opts.withWebhooks,
     });
 });
 // ──────────────────────────────────────────────

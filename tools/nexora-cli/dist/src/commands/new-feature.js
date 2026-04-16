@@ -52,7 +52,7 @@ export async function newFeatureCommand(module, entity, options) {
     // ─── Backend ───────────────────────────────────────────────
     if (!opts.frontendOnly) {
         try {
-            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable, cleanerBgService });
+            const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable, cleanerBgService, withWebhooks: opts.withWebhooks });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;
         }

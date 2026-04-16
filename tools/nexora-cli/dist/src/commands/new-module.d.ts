@@ -16,6 +16,7 @@ interface NewModuleOptions {
     noCleanerBgService?: boolean;
     entity?: string;
     withNoEntity?: boolean;
+    withWebhooks?: boolean;
     dryRun?: boolean;
 }
 export declare function newModuleCommand(name: string, options: NewModuleOptions): Promise<void>;

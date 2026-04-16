@@ -21,6 +21,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const cacheable = moduleOptions.cacheable !== false; // default true
     const cleanerBgService = moduleOptions.cleanerBgService !== false; // default true
     const withNoEntity = moduleOptions.withNoEntity === true;
+    const withWebhooks = moduleOptions.withWebhooks === true; // default false
     // Resolve entity naming:
     // 1. Explicit --entity flag wins
     // 2. Otherwise auto-singularize the module name
@@ -58,6 +59,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         targetFramework: config.defaults.targetFramework,
         cacheable,
         withNoEntity,
+        withWebhooks,
         ...(entityNaming ? { entity: entityNaming } : {}),
     };
     log.header(`Backend Module: ${naming.name}`);

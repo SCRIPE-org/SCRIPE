@@ -35,6 +35,7 @@ export async function newModuleCommand(name, options) {
                 cleanerBgService,
                 entityName: options.entity,
                 withNoEntity: options.withNoEntity,
+                withWebhooks: options.withWebhooks,
             });
             backendCount = result.filesCreated.length;
             modifiedCount += result.filesModified.length;

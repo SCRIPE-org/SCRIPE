@@ -11,10 +11,24 @@ public static class DependencyInjection
     /// <summary>
     /// Add {{module.name}} Application services (for MediatR assembly scanning)
     /// </summary>
-    public static IServiceCollection Add{{module.name}}Application(this IServiceCollection services)
+    public static IServiceCollection Add{{module.name}}Application(
+        this IServiceCollection services{{#if withWebhooks}},
+        Core.Application.Abstractions.IWebhookEventRegistry? webhookRegistry = null{{/if}})
     {
         // AutoMapper profiles (v16+ API requires configuration delegate)
         services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
+{{#if withWebhooks}}
+
+        // ═══ Webhook Event Registration ═══
+        if (webhookRegistry is not null)
+        {
+{{#unless withNoEntity}}
+            webhookRegistry.Register("{{entity.kebabName}}.created", "{{entity.name}}", "New {{entity.camelName}} created");
+            webhookRegistry.Register("{{entity.kebabName}}.updated", "{{entity.name}}", "{{entity.name}} updated");
+            webhookRegistry.Register("{{entity.kebabName}}.deleted", "{{entity.name}}", "{{entity.name}} soft-deleted");
+{{/unless}}
+        }
+{{/if}}
 
         return services;
     }

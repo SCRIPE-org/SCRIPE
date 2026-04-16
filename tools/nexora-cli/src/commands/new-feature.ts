@@ -1,4 +1,4 @@
-﻿/**
+/**
  * new-feature Command
  *
  * Generates complete CRUD files for a new entity within an existing module.
@@ -23,6 +23,7 @@ interface NewFeatureOptions {
       noController?: boolean;
       noCache?: boolean;
       noCleanerBgService?: boolean;
+      withWebhooks?: boolean;
       dryRun?: boolean;
 }
 
@@ -79,7 +80,7 @@ export async function newFeatureCommand(
                         properties,
                         config,
                         opts.dryRun,
-                        { cacheable, cleanerBgService }
+                        { cacheable, cleanerBgService, withWebhooks: opts.withWebhooks }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
