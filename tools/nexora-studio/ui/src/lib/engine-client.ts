@@ -295,14 +295,20 @@ export const engineApi = {
 
   // ─── Modules ────────────────────────────────────────────────────
   getModules: () => request<ModuleInfo[]>("/modules"),
-  createModule: (name: string, options?: { backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean; withWebhooks?: boolean }) =>
+  createModule: (name: string, options?: {
+    backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean; withWebhooks?: boolean;
+    entity?: string; dryRun?: boolean; noCache?: boolean; noCleanerBgService?: boolean;
+  }) =>
     request<{ id: string }>("/modules/create", {
       method: "POST",
       body: JSON.stringify({ name, ...options }),
     }),
   deleteModule: (name: string) =>
     request<{ id: string }>(`/modules/${name}`, { method: "DELETE" }),
-  addFeature: (moduleName: string, entity: string, properties: string, options?: { withWebhooks?: boolean }) =>
+  addFeature: (moduleName: string, entity: string, properties: string, options?: {
+    backendOnly?: boolean; frontendOnly?: boolean; noController?: boolean;
+    noCache?: boolean; noCleanerBgService?: boolean; withWebhooks?: boolean; dryRun?: boolean;
+  }) =>
     request<{ id: string }>(`/modules/${moduleName}/add-feature`, {
       method: "POST",
       body: JSON.stringify({ entity, properties, ...options }),
@@ -372,12 +378,16 @@ export const engineApi = {
       method: "POST",
       body: JSON.stringify(options ?? {}),
     }),
-  check: (options?: { quick?: boolean; fix?: boolean }) =>
+  check: (options?: { quick?: boolean; fix?: boolean; json?: boolean }) =>
     request<{ id: string }>("/actions/check", {
       method: "POST",
       body: JSON.stringify(options ?? {}),
     }),
-  doctor: () => request<{ id: string }>("/actions/doctor", { method: "POST" }),
+  doctor: (options?: { full?: boolean; json?: boolean }) =>
+    request<{ id: string }>("/actions/doctor", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
   lint: (options?: { fix?: boolean; target?: string }) =>
     request<{ id: string }>("/actions/lint", {
       method: "POST",
@@ -413,7 +423,7 @@ export const engineApi = {
     }),
 
   // ─── Rebrand ────────────────────────────────────────────────────
-  rebrand: (name: string, options?: { confirm?: boolean; dryRun?: boolean }) =>
+  rebrand: (name: string, options?: { prefix?: string; domain?: string; skipRename?: boolean; confirm?: boolean; dryRun?: boolean }) =>
     request<{ id: string }>("/actions/rebrand", {
       method: "POST",
       body: JSON.stringify({ name, ...options }),
@@ -427,7 +437,7 @@ export const engineApi = {
     }),
 
   // ─── Storybook ──────────────────────────────────────────────────
-  storybook: (options?: { build?: boolean }) =>
+  storybook: (options?: { build?: boolean; port?: number }) =>
     request<{ id: string }>("/actions/storybook", {
       method: "POST",
       body: JSON.stringify(options ?? {}),
@@ -565,27 +575,42 @@ export const engineApi = {
       method: "POST",
       body: JSON.stringify(options ?? {}),
     }),
-  runE2e: (options?: { headed?: boolean; ui?: boolean; file?: string }) =>
+  runE2e: (options?: { headed?: boolean; ui?: boolean; debug?: boolean; updateSnapshots?: boolean; file?: string }) =>
     request<{ id: string }>("/actions/e2e", {
       method: "POST",
       body: JSON.stringify(options ?? {}),
     }),
 
   // ─── Localization ───────────────────────────────────────────────
-  validateLocales: (options?: { fix?: boolean; docs?: boolean }) =>
+  validateLocales: (options?: {
+    fix?: boolean; docs?: boolean; module?: string;
+    deep?: boolean; unused?: boolean; missing?: boolean; report?: boolean; dryRun?: boolean;
+  }) =>
     request<{ id: string }>("/actions/validate-locales", {
       method: "POST",
       body: JSON.stringify(options ?? {}),
     }),
-  addLocale: (lang: string, docs?: boolean) =>
+  addLocale: (lang: string, options?: { docs?: boolean; dryRun?: boolean }) =>
     request<{ id: string }>("/locale/add", {
       method: "POST",
-      body: JSON.stringify({ lang, docs }),
+      body: JSON.stringify({ lang, ...options }),
     }),
-  syncLocales: (module?: string) =>
+  syncLocales: (options?: { module?: string; docs?: boolean; dryRun?: boolean }) =>
     request<{ id: string }>("/locale/sync", {
       method: "POST",
-      body: JSON.stringify({ module }),
+      body: JSON.stringify(options ?? {}),
+    }),
+  localeStats: (module?: string) =>
+    request<{ id: string }>(`/locale/stats${module ? `?module=${module}` : ""}`),
+  localeFixUndefined: (options?: { module?: string; dryRun?: boolean }) =>
+    request<{ id: string }>("/locale/fix-undefined", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
+    }),
+  localeExport: (options?: { module?: string; output?: string }) =>
+    request<{ id: string }>("/locale/export", {
+      method: "POST",
+      body: JSON.stringify(options ?? {}),
     }),
 
   // ─── Diagnostics ────────────────────────────────────────────────

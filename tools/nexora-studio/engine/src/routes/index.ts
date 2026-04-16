@@ -498,12 +498,16 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     const args = ["check"];
     if (req.body.quick) args.push("--quick");
     if (req.body.fix) args.push("--fix");
+    if (req.body.json) args.push("--json");
     const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
     res.json({ id });
   });
 
-  router.post("/actions/doctor", (_req: Request, res: Response) => {
-    const id = executeCommand("nexora", ["doctor"], io, { cwd: nexoraRoot });
+  router.post("/actions/doctor", (req: Request, res: Response) => {
+    const args = ["doctor"];
+    if (req.body.full) args.push("--full");
+    if (req.body.json) args.push("--json");
+    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
     res.json({ id });
   });
 
@@ -541,7 +545,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Module Operations ─────────────────────────────────────────
 
   router.post("/modules/create", (req: Request, res: Response) => {
-    const { name, backendOnly, frontendOnly, withNoEntity, withWebhooks } = req.body;
+    const { name, backendOnly, frontendOnly, withNoEntity, withWebhooks, entity, dryRun, noCache, noCleanerBgService } = req.body;
     if (!name || typeof name !== "string" || !/^[A-Za-z][A-Za-z0-9]*$/.test(name)) {
       res.status(400).json({ error: "Module name must be alphanumeric and start with a letter" });
       return;
@@ -551,18 +555,28 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     if (frontendOnly) args.push("--frontend-only");
     if (withNoEntity) args.push("--with-no-entity");
     if (withWebhooks) args.push("--with-webhooks");
+    if (entity && typeof entity === "string" && /^[A-Za-z][A-Za-z0-9]*$/.test(entity)) args.push("--entity", entity);
+    if (dryRun) args.push("--dry-run");
+    if (noCache) args.push("--no-cache");
+    if (noCleanerBgService) args.push("--no-cleaner-bg-service");
     const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: name as string });
     res.json({ id });
   });
 
   router.post("/modules/:name/add-feature", (req: Request, res: Response) => {
     try {
-      const { entity, properties, withWebhooks } = req.body;
+      const { entity, properties, withWebhooks, backendOnly, frontendOnly, noController, noCache, noCleanerBgService, dryRun } = req.body;
       const moduleName = validateIdentifier(String(req.params.name), "module name");
       const safeEntity = sanitizeArg(String(entity), "entity name");
       const safeProps = sanitizeArg(String(properties), "properties");
       const args = ["new-feature", moduleName, safeEntity, "-p", `"${safeProps}"`];
+      if (backendOnly) args.push("--backend-only");
+      if (frontendOnly) args.push("--frontend-only");
+      if (noController) args.push("--no-controller");
+      if (noCache) args.push("--no-cache");
+      if (noCleanerBgService) args.push("--no-cleaner-bg-service");
       if (withWebhooks) args.push("--with-webhooks");
+      if (dryRun) args.push("--dry-run");
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot, module: moduleName });
       res.json({ id });
     } catch (err: any) {
@@ -934,6 +948,8 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const args = ["e2e"];
       if (req.body.headed) args.push("--headed");
       if (req.body.ui) args.push("--ui");
+      if (req.body.debug) args.push("--debug");
+      if (req.body.updateSnapshots) args.push("--update-snapshots");
       if (req.body.file) args.push(sanitizeArg(String(req.body.file), "test file"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
@@ -943,11 +959,19 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Localization ─────────────────────────────────────────────
 
   router.post("/actions/validate-locales", (req: Request, res: Response) => {
-    const args = ["validate-locales"];
-    if (req.body.fix) args.push("--fix");
-    if (req.body.docs) args.push("--docs");
-    const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-    res.json({ id });
+    try {
+      const args = ["validate-locales"];
+      if (req.body.fix) args.push("--fix");
+      if (req.body.docs) args.push("--docs");
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.deep) args.push("--deep");
+      if (req.body.unused) args.push("--unused");
+      if (req.body.missing) args.push("--missing");
+      if (req.body.report) args.push("--report");
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
 
   router.post("/locale/add", (req: Request, res: Response) => {
@@ -955,6 +979,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const safeLang = sanitizeArg(String(req.body.lang), "language code");
       const args = ["locale", "add", safeLang];
       if (req.body.docs) args.push("--docs");
+      if (req.body.dryRun) args.push("--dry-run");
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -964,6 +989,40 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     try {
       const args = ["locale", "sync"];
       if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.docs) args.push("--docs");
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // Locale stats — key parity dashboard
+  router.get("/locale/stats", (req: Request, res: Response) => {
+    try {
+      const args = ["locale", "stats", "--json"];
+      if (req.query.module) args.push("-m", validateIdentifier(String(req.query.module), "module"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // Locale fix-undefined — scaffold [TODO] keys for undefined t() calls
+  router.post("/locale/fix-undefined", (req: Request, res: Response) => {
+    try {
+      const args = ["locale", "fix-undefined"];
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.dryRun) args.push("--dry-run");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // Locale export — export full audit JSON
+  router.post("/locale/export", (req: Request, res: Response) => {
+    try {
+      const args = ["locale", "export"];
+      if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
+      if (req.body.output) args.push("-o", sanitizeArg(String(req.body.output), "output path"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -1069,9 +1128,12 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   // ─── Rebrand (N11 — sanitize name) ────────────────────────────
   router.post("/actions/rebrand", (req: Request, res: Response) => {
     try {
-      const { name, confirm, dryRun } = req.body;
+      const { name, prefix, domain, confirm, dryRun, skipRename } = req.body;
       const safeName = sanitizeArg(String(name), "brand name");
       const args = ["rebrand", "--name", safeName];
+      if (prefix) args.push("--prefix", sanitizeArg(String(prefix), "prefix"));
+      if (domain) args.push("--domain", sanitizeArg(String(domain), "domain"));
+      if (skipRename) args.push("--skip-rename");
       if (confirm) args.push("--confirm");
       if (dryRun) args.push("--dry-run");
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
@@ -1095,6 +1157,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.post("/actions/storybook", (req: Request, res: Response) => {
     const args = ["storybook"];
     if (req.body.build) args.push("--build");
+    if (req.body.port) args.push("--port", String(Math.max(1000, Math.min(65535, parseInt(req.body.port) || 6006))));
     const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
     res.json({ id });
   });
@@ -1113,24 +1176,11 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   });
 
   // ═══════════════════════════════════════════════════════
-  // NEW v3.5 Routes (47 commands → 49 routes)
+  // NEW v3.5 Routes (47 commands → 52 routes)
   // ═══════════════════════════════════════════════════════
 
-  // ── Extended Scaffolding Generators ──
-  const generatorNames = ["dto", "mapper", "repository", "service", "seeder", "test", "controller", "job"] as const;
-  for (const gen of generatorNames) {
-    router.post(`/generators/${gen}`, (req: Request, res: Response) => {
-      try {
-        const args = [`new-${gen}`, sanitizeArg(req.body.module, "module"), sanitizeArg(req.body.name || req.body.entity, "name")];
-        if (req.body.properties) args.push("-p", sanitizeArg(req.body.properties, "properties"));
-        if (req.body.schedule) args.push("-s", sanitizeArg(req.body.schedule, "schedule"));
-        if (req.body.type) args.push("-t", sanitizeArg(req.body.type, "type"));
-        if (req.body.dryRun) args.push("--dry-run");
-        const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-        res.json({ id });
-      } catch (err: any) { res.status(400).json({ error: err.message }); }
-    });
-  }
+  // NOTE: Extended generator routes (dto, mapper, repository, service, seeder, test, controller, job)
+  // are defined individually below with proper validateIdentifier() sanitization.
 
   router.post("/generators/integration-test", (req: Request, res: Response) => {
     try {

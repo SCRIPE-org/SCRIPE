@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import {
   Container, ArrowUp, ArrowDown, Hammer, ScrollText, Activity, Trash2, RefreshCcw, WifiOff,
+  Play, Layers, Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type NexoraConfig } from "@/lib/engine-client";
@@ -12,14 +13,26 @@ import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
-function ActionCard({ icon: Icon, title, description, accent, delay = 0, onClick }: {
-  icon: any; title: string; description: string; accent: string; delay?: number; onClick: () => void;
+const COMPOSE_PROFILES = [
+  { id: "default", label: "Default", flag: undefined, desc: "Standard compose file" },
+  { id: "monolith", label: "Monolith", flag: "--monolith", desc: "Monolithic deployment" },
+  { id: "observability", label: "Observability", flag: "--observability", desc: "Jaeger + OpenTelemetry" },
+  { id: "monitoring", label: "Monitoring", flag: "--monitoring", desc: "Prometheus + Grafana" },
+  { id: "all", label: "All Profiles", flag: "--all", desc: "Merge all compose files" },
+] as const;
+
+function ActionCard({ icon: Icon, title, description, accent, delay = 0, onClick, disabled }: {
+  icon: any; title: string; description: string; accent: string; delay?: number; onClick: () => void; disabled?: boolean;
 }) {
   return (
     <motion.button initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }} whileHover={{ y: -2, scale: 1.01 }}
       onClick={onClick}
-      className="glass-card p-5 text-left w-full flex items-start gap-4 hover:border-[rgb(var(--accent-primary))] transition-all">
+      disabled={disabled}
+      className={cn(
+        "glass-card p-5 text-left w-full flex items-start gap-4 hover:border-[rgb(var(--accent-primary))] transition-all",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}>
       <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", accent)}>
         <Icon className="w-5 h-5 text-white" />
       </div>
@@ -37,10 +50,31 @@ export default function DockerPage() {
   const [config, setConfig] = useState<NexoraConfig | null>(null);
   const [showDestroyVolumes, setShowDestroyVolumes] = useState(false);
 
+  // Compose profile
+  const [profile, setProfile] = useState("default");
+
+  // Service filtering
+  const [serviceInput, setServiceInput] = useState("");
+
+  // Log options
+  const [logService, setLogService] = useState("");
+  const [logFollow, setLogFollow] = useState(false);
+  const [logTail, setLogTail] = useState("100");
+
   useEffect(() => {
     if (!connected) return;
     engineApi.getConfig().then(setConfig).catch(() => {});
   }, [connected]);
+
+  const getProfileFlags = (): string[] => {
+    const p = COMPOSE_PROFILES.find(cp => cp.id === profile);
+    return p?.flag ? [p.flag] : [];
+  };
+
+  const getServices = (): string[] => {
+    if (!serviceInput.trim()) return [];
+    return serviceInput.split(",").map(s => s.trim()).filter(Boolean);
+  };
 
   const run = (action: string, services?: string[], flags?: string[]) => {
     if (!connected) { toast.error("Engine not connected"); return; }
@@ -79,24 +113,116 @@ export default function DockerPage() {
         </motion.div>
       )}
 
+      {/* Compose Profile & Service Filter */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
+        className="glass-card p-4 space-y-3">
+        <div className="flex items-center gap-2 mb-1">
+          <Layers className="w-4 h-4 text-sky-400" />
+          <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Compose Profile & Services</h3>
+        </div>
+        {/* Profile selector */}
+        <div className="flex flex-wrap gap-2">
+          {COMPOSE_PROFILES.map(cp => (
+            <button key={cp.id} onClick={() => setProfile(cp.id)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                profile === cp.id
+                  ? "bg-sky-500/20 text-sky-400 border-sky-500/30"
+                  : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+              )}
+              title={cp.desc}
+            >
+              {cp.label}
+            </button>
+          ))}
+        </div>
+        {/* Service filter */}
+        <div>
+          <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Service Filter (comma-separated, optional)</label>
+          <input
+            type="text"
+            value={serviceInput}
+            onChange={e => setServiceInput(e.target.value)}
+            placeholder="e.g. redis, rabbitmq, gateway"
+            className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] outline-none focus:ring-1 focus:ring-sky-500/50 transition-all"
+          />
+        </div>
+      </motion.div>
+
       {/* Actions Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard icon={ArrowUp} title="Start All Services" description="docker compose up -d" accent="bg-gradient-to-br from-green-500 to-green-600" delay={0.05}
-          onClick={() => run("up")} />
-        <ActionCard icon={ArrowDown} title="Stop All Services" description="docker compose down" accent="bg-gradient-to-br from-red-500 to-red-600" delay={0.1}
-          onClick={() => run("down")} />
-        {/* C5 — Fixed: now passes -v flag properly */}
+        <ActionCard icon={ArrowUp} title="Start Services" description={`docker compose up -d${profile !== "default" ? ` (${profile})` : ""}`} accent="bg-gradient-to-br from-green-500 to-green-600" delay={0.05}
+          onClick={() => run("up", getServices().length ? getServices() : undefined, getProfileFlags())} disabled={!connected} />
+        <ActionCard icon={ArrowDown} title="Stop Services" description="docker compose down" accent="bg-gradient-to-br from-red-500 to-red-600" delay={0.1}
+          onClick={() => run("down")} disabled={!connected} />
         <ActionCard icon={Trash2} title="Stop + Remove Volumes" description="docker compose down -v" accent="bg-gradient-to-br from-rose-600 to-rose-700" delay={0.15}
-          onClick={() => setShowDestroyVolumes(true)} />
+          onClick={() => setShowDestroyVolumes(true)} disabled={!connected} />
         <ActionCard icon={Hammer} title="Build Images" description="docker compose build" accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.2}
-          onClick={() => run("build")} />
+          onClick={() => run("build", getServices().length ? getServices() : undefined, getProfileFlags())} disabled={!connected} />
         <ActionCard icon={RefreshCcw} title="Rebuild (No Cache)" description="docker compose build --no-cache" accent="bg-gradient-to-br from-amber-500 to-amber-600" delay={0.25}
-          onClick={() => run("build", undefined, ["--no-cache"])} />
-        <ActionCard icon={ScrollText} title="View Logs" description="docker compose logs" accent="bg-gradient-to-br from-purple-500 to-purple-600" delay={0.3}
-          onClick={() => run("logs")} />
+          onClick={() => run("build", getServices().length ? getServices() : undefined, [...getProfileFlags(), "--no-cache"])} disabled={!connected} />
         <ActionCard icon={Activity} title="Container Status" description="docker compose ps" accent="bg-gradient-to-br from-cyan-500 to-cyan-600" delay={0.35}
-          onClick={() => run("status")} />
+          onClick={() => run("status")} disabled={!connected} />
       </div>
+
+      {/* Log Viewer Controls */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+        className="glass-card p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <ScrollText className="w-4 h-4 text-purple-400" />
+          <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Container Logs</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Service (optional)</label>
+            <input
+              type="text"
+              value={logService}
+              onChange={e => setLogService(e.target.value)}
+              placeholder="e.g. gateway, redis"
+              className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))] outline-none focus:ring-1 focus:ring-purple-500/50"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Tail Lines</label>
+            <input
+              type="number"
+              value={logTail}
+              onChange={e => setLogTail(e.target.value)}
+              min={10}
+              max={5000}
+              className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--bg-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] outline-none focus:ring-1 focus:ring-purple-500/50"
+            />
+          </div>
+          <div className="flex items-end gap-2">
+            <label className={cn(
+              "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none h-[38px]",
+              logFollow
+                ? "bg-purple-500/20 text-purple-400 border-purple-500/30"
+                : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+            )}>
+              <input type="checkbox" className="sr-only" checked={logFollow} onChange={e => setLogFollow(e.target.checked)} />
+              <Eye className="w-3.5 h-3.5" />
+              Follow
+            </label>
+          </div>
+        </div>
+        <button
+          onClick={() => {
+            if (!connected) { toast.error("Engine not connected"); return; }
+            const services = logService.trim() ? [logService.trim()] : undefined;
+            const flags = [];
+            if (logFollow) flags.push("-f");
+            if (logTail) flags.push("--tail", logTail);
+            run("logs", services, flags.length > 0 ? flags : undefined);
+          }}
+          disabled={!connected}
+          className="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-violet-500 text-white text-sm font-semibold hover:from-purple-600 hover:to-violet-600 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+        >
+          <ScrollText className="w-4 h-4" />
+          View Logs
+        </button>
+      </motion.div>
 
       {/* Destroy Volumes Confirmation (Critical tier) */}
       <ConfirmationDialog

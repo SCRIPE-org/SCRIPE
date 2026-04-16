@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Blocks, Plus, Server, Globe, Layers, ChevronRight, WifiOff, RefreshCcw, X, Webhook, Box,
+  Eye, Zap, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { engineApi, getEnginePort, type ModuleInfo } from "@/lib/engine-client";
@@ -20,6 +21,10 @@ export default function ModulesPage() {
   const [createOption, setCreateOption] = useState<"full" | "backend" | "frontend">("full");
   const [withNoEntity, setWithNoEntity] = useState(false);
   const [withWebhooks, setWithWebhooks] = useState(false);
+  const [entityName, setEntityName] = useState("");
+  const [dryRun, setDryRun] = useState(false);
+  const [noCache, setNoCache] = useState(false);
+  const [noCleanerBgService, setNoCleanerBgService] = useState(false);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -42,16 +47,26 @@ export default function ModulesPage() {
         frontendOnly: createOption === "frontend",
         withNoEntity: withNoEntity || undefined,
         withWebhooks: withWebhooks || undefined,
+        entity: entityName.trim() || undefined,
+        dryRun: dryRun || undefined,
+        noCache: noCache || undefined,
+        noCleanerBgService: noCleanerBgService || undefined,
       });
-      toast.success(`Module "${newModuleName}" creation started`);
+      toast.success(dryRun ? `Dry run for "${newModuleName}" started` : `Module "${newModuleName}" creation started`);
       setShowCreate(false);
       setNewModuleName("");
       setWithNoEntity(false);
       setWithWebhooks(false);
-      setTimeout(async () => {
-        const mods = await engineApi.getModules();
-        setModules(mods);
-      }, 3000);
+      setEntityName("");
+      setDryRun(false);
+      setNoCache(false);
+      setNoCleanerBgService(false);
+      if (!dryRun) {
+        setTimeout(async () => {
+          const mods = await engineApi.getModules();
+          setModules(mods);
+        }, 3000);
+      }
     } catch (err: any) {
       toast.error(`Failed: ${err.message}`);
     } finally {
@@ -104,7 +119,7 @@ export default function ModulesPage() {
           className="glass-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Create New Module</h3>
-            <button onClick={() => { setShowCreate(false); setNewModuleName(""); setWithNoEntity(false); setWithWebhooks(false); }}
+            <button onClick={() => { setShowCreate(false); setNewModuleName(""); setWithNoEntity(false); setWithWebhooks(false); setEntityName(""); setDryRun(false); setNoCache(false); setNoCleanerBgService(false); }}
               className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
               <X className="w-4 h-4" />
             </button>
@@ -180,11 +195,68 @@ export default function ModulesPage() {
               )}
             </div>
 
+            {/* Entity Name (custom initial entity) */}
+            {!withNoEntity && createOption !== "frontend" && (
+              <div>
+                <label className="text-xs text-[rgb(var(--text-muted))] mb-1 block">Custom Entity Name (optional)</label>
+                <input
+                  type="text"
+                  value={entityName}
+                  onChange={e => setEntityName(e.target.value)}
+                  placeholder={`Default: ${newModuleName || 'ModuleName'}`}
+                  className="w-full px-3 py-2 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                />
+              </div>
+            )}
+
+            {/* Advanced Options */}
+            <div className="flex flex-wrap gap-3">
+              {/* Dry Run toggle */}
+              <label className={cn(
+                "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none",
+                dryRun
+                  ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
+                  : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+              )}>
+                <input type="checkbox" className="sr-only" checked={dryRun} onChange={e => setDryRun(e.target.checked)} />
+                <Eye className="w-3.5 h-3.5" />
+                Dry Run (preview)
+              </label>
+
+              {/* No Cache toggle — only for backend */}
+              {createOption !== "frontend" && (
+                <label className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none",
+                  noCache
+                    ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30"
+                    : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                )}>
+                  <input type="checkbox" className="sr-only" checked={noCache} onChange={e => setNoCache(e.target.checked)} />
+                  <Zap className="w-3.5 h-3.5" />
+                  No Cache Boilerplate
+                </label>
+              )}
+
+              {/* No Cleaner BG Service toggle — only for backend */}
+              {createOption !== "frontend" && (
+                <label className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border text-xs font-medium transition-all select-none",
+                  noCleanerBgService
+                    ? "bg-rose-500/20 text-rose-400 border-rose-500/30"
+                    : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                )}>
+                  <input type="checkbox" className="sr-only" checked={noCleanerBgService} onChange={e => setNoCleanerBgService(e.target.checked)} />
+                  <Trash2 className="w-3.5 h-3.5" />
+                  No Cleanup Job
+                </label>
+              )}
+            </div>
+
             {/* Summary hint */}
             <p className="text-[10px] text-[rgb(var(--text-muted))] leading-relaxed">
               {withNoEntity
                 ? "Creates a bare module skeleton with no initial entity. Add entities later with new-feature."
-                : `Creates a ${createOption === "full" ? "full-stack" : createOption} module with an auto-named initial entity${withWebhooks ? " with IWebhookEmitter on all CRUD commands" : ""}.`
+                : `Creates a ${createOption === "full" ? "full-stack" : createOption} module${entityName ? ` with entity "${entityName}"` : " with an auto-named initial entity"}${withWebhooks ? " with IWebhookEmitter on all CRUD commands" : ""}${noCache ? ", no caching" : ""}${noCleanerBgService ? ", no cleanup job" : ""}${dryRun ? " (DRY RUN — preview only)" : ""}.`
               }
             </p>
 

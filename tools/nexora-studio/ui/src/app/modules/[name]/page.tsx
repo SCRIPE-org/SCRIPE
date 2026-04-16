@@ -531,7 +531,7 @@ export default function ModuleDetailPage() {
                   <ActionButton label="Seed Module" icon={Database} color="emerald" disabled={!connected}
                     onClick={() => act(() => engineApi.seed({ module: name!, dev: true }), "Seed Module")} />
                   <ActionButton label="Sync Locales" icon={Globe} color="teal" disabled={!connected}
-                    onClick={() => act(() => engineApi.syncLocales(name!), "Sync Locales")} />
+                    onClick={() => act(() => engineApi.syncLocales({ module: name! }), "Sync Locales")} />
                   <ActionButton label="List Features" icon={Layers} color="sky" disabled={!connected}
                     onClick={() => act(() => engineApi.listDiagnostics("features", name!), "List Features")} />
                   <ActionButton label="DB Backup" icon={Database} color="slate" disabled={!connected}
