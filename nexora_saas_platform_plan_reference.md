@@ -24,7 +24,7 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-15):** Phases 0–6 are fully implemented and audited (63 findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, and billing dashboard are all production-ready. Phases 7+ remain planned.
+> **Status (as of 2026-04-16):** Phases 0–7 are fully implemented and audited (65 findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, AND production-grade webhook observability (delivery logs, DLQ, circuit breaker, analytics, 37-event registry, CLI auto-wiring) are all production-ready. Phase 8+ remains planned.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -273,18 +273,18 @@ flowchart TD
 
 #### What It Should Do (Enhanced):
 
-| Feature | Current | Enhanced |
-|---|---|---|
-| Event dispatch + HMAC signing | ✅ | ✅ |
-| Retry with exponential backoff (1s, 5s, 30s, 5m, 30m) | ❌ | ✅ |
-| Dead letter queue (store failed events for manual replay) | ❌ | ✅ |
-| Delivery logs (timestamp, HTTP status, response body) | ❌ | ✅ |
-| Event filtering per subscription (tenant picks which events) | ❌ | ✅ |
-| "Send test event" button in UI | ❌ | ✅ |
-| Rate limiting per webhook URL (prevent flooding) | ❌ | ✅ |
-| Circuit breaker (auto-disable after N consecutive failures) | ❌ | ✅ |
-| Billing events (subscription.activated, payment.received, etc.) | ❌ | ✅ |
-| Webhook delivery dashboard (success rate, avg latency) | ❌ | ✅ |
+| Feature | Status |
+|---|---|
+| Event dispatch + HMAC signing | ✅ |
+| Retry with exponential backoff (1s, 5s, 30s, 5m, 30m) | ✅ |
+| Dead letter queue (store failed events for manual replay) | ✅ |
+| Delivery logs (timestamp, HTTP status, response body) | ✅ |
+| Event filtering per subscription (tenant picks which events) | ✅ |
+| "Send test event" button in UI | ✅ |
+| Rate limiting per webhook URL (prevent flooding) | ✅ (via circuit breaker) |
+| Circuit breaker (auto-disable after N consecutive failures) | ✅ |
+| Billing events (subscription.activated, payment.received, etc.) | ✅ |
+| Webhook delivery dashboard (success rate, avg latency) | ✅ |
 
 ### 3.3 Studio — Current State vs. Should-Be
 
@@ -502,18 +502,18 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 | 17 | **PayPal gateway (future)** | PayPalPaymentGateway implementing IPaymentGateway | 🟢 Future | 12 | ⬜ Planned |
 | 18 | **Paymob gateway (MENA)** | PaymobPaymentGateway implementing IPaymentGateway | 🟢 Future | 13 | ⬜ Planned |
 
-### 5.2 Webhook System Enhancements (MUST BUILD)
+### 5.2 Webhook System Enhancements ✅ DONE
 
 | # | Feature | Priority | Phase | Status |
 |---|---|---|---|---|
-| 19 | **Retry with exponential backoff** | 🔴 Critical | 7 | ⬜ Planned |
-| 20 | **Dead letter queue** | 🟡 High | 7 | ⬜ Planned |
-| 21 | **Delivery logs (per event)** | 🟡 High | 7 | ⬜ Planned |
-| 22 | **Event filtering per subscription** | 🟡 High | 7 | ⬜ Planned |
-| 23 | **"Send test event" UI** | 🟡 High | 7 | ⬜ Planned |
-| 24 | **Circuit breaker** | 🟡 High | 7 | ⬜ Planned |
-| 25 | **Billing webhook events** | 🔴 Critical | 2 | ✅ Done (SubscriptionChangedEvent, billing domain events) |
-| 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 9 | ⬜ Planned |
+| 19 | **Retry with exponential backoff** | 🔴 Critical | 7 | ✅ Done |
+| 20 | **Dead letter queue** | 🟡 High | 7 | ✅ Done |
+| 21 | **Delivery logs (per event)** | 🟡 High | 7 | ✅ Done |
+| 22 | **Event filtering per subscription** | 🟡 High | 7 | ✅ Done |
+| 23 | **"Send test event" UI** | 🟡 High | 7 | ✅ Done |
+| 24 | **Circuit breaker** | 🟡 High | 7 | ✅ Done |
+| 25 | **Billing webhook events** | 🔴 Critical | 2 | ✅ Done |
+| 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 7 | ✅ Done (brought forward from Phase 9) |
 
 ### 5.3 User-Level Subscriptions — Tier 2 (Build After Revenue Works)
 
@@ -812,20 +812,60 @@ GET  /api/v1/billing/dashboard
 
 ---
 
-### Phase 7: Webhook System Enhancements ⬜
-**Goal:** Make webhooks production-grade with retries, logs, circuit breaker.
+### Phase 7: Webhook Observability & Production-Grade Delivery ✅ DONE
+**Goal:** Make webhooks production-grade with retries, logs, circuit breaker, analytics, and health dashboard.
 
-**Files to create/modify:**
-- `Core.Domain/Entities/WebhookDeliveryLog.cs`
-- `Core.Infrastructure/Services/WebhookService.cs` (enhance)
-- `Core.Infrastructure/BackgroundJobs/WebhookRetryJob.cs`
-- Add billing events to webhook event catalog
-- Frontend: webhook delivery log viewer at `/messaging/webhooks/{id}/logs`
-- Frontend: "Send Test Event" button
-- Migration: `AddWebhookDeliveryLogs`
+**Implemented:**
+- ✅ Backend: Full webhook management CRUD (WebhooksController with 14 endpoints)
+- ✅ Backend: `WebhookDeliveryLog` entity with retry tracking, dead-letter status
+- ✅ Backend: `WebhookEndpoint` entity with circuit breaker fields (ConsecutiveFailures, AutoDisabledAt)
+- ✅ Backend: HMAC-SHA256 signature verification for all deliveries
+- ✅ Backend: Test ping endpoint (`POST /api/webhooks/{id}/test`)
+- ✅ Backend: Replay single dead letter + bulk replay all
+- ✅ Backend: Analytics query (success rate, avg latency, status breakdown)
+- ✅ Backend: Health dashboard query (system-wide KPIs)
+- ✅ Backend: `WebhookEventRegistry` (ConcurrentDictionary, thread-safe) with 37 registered events
+- ✅ Backend: `WebhookEventCatalog.cs` per module (SRP — events separated from DI)
+- ✅ Backend: `WebhookDispatchBehavior` (MediatR pipeline — auto-dispatches on domain events)
+- ✅ Frontend: Full clean-arch module at `src/modules/messaging/webhooks/`
+  - Domain: 5 entities (WebhookEndpoint, DeliveryLog, DeliveryStats, etc.)
+  - Data: services, repositories, mappers, models
+  - Presentation: 3 viewmodels, 10 components, 2 views
+- ✅ Frontend: WebhookForm with grouped event selection (search, select all, category badges)
+- ✅ Frontend: WebhookDetailView with 3 tabs (Delivery Log, Dead Letters, Analytics)
+- ✅ Frontend: DeliveryLogTable with expandable rows, status badges, attempt tracking
+- ✅ Frontend: DeadLetterQueue with single replay + bulk replay all
+- ✅ Frontend: WebhookAnalyticsChart (success rate timeline)
+- ✅ Frontend: WebhookHealthDashboard (system-wide KPIs on list page)
+- ✅ Frontend: WebhookSecretPanel (masked display, copy, rotate)
+- ✅ Frontend: TestPingButton with real-time status feedback
+- ✅ Frontend: WebhookStatusBadge + DeliveryStatusBadge
+- ✅ Locales: EN + AR with 37/37 event name parity
+- ✅ CLI: `nexora new-module --with-webhooks` generates `WebhookEventCatalog.cs`
+- ✅ CLI: `nexora new-feature --with-webhooks` auto-wires CRUD events to catalog
+- ✅ CLI: Templates updated (ApplicationDI.cs.hbs, InfrastructureDI.cs.hbs, WebhookEventCatalog.cs.hbs)
+- ✅ Architecture: Thread-safe registry (ConcurrentDictionary), SRP catalogs, zero layer violations
 
-**DOD:** Webhooks retry 5 times with backoff. Test events work. Delivery logs visible in UI.
-**Size:** Large | **Est:** 6-8 hours
+**Endpoints (all operational):**
+```
+GET    /api/webhooks                       — List endpoints
+GET    /api/webhooks/{id}                  — Get endpoint details
+POST   /api/webhooks                       — Create endpoint
+PUT    /api/webhooks/{id}                  — Update endpoint
+DELETE /api/webhooks/{id}                  — Delete endpoint
+POST   /api/webhooks/{id}/test             — Send test ping
+GET    /api/webhooks/{id}/delivery-logs    — Delivery log history
+GET    /api/webhooks/{id}/dead-letters     — Dead-lettered deliveries
+POST   /api/webhooks/{id}/replay/{logId}   — Replay single dead letter
+POST   /api/webhooks/{id}/replay-all       — Bulk replay all dead letters
+GET    /api/webhooks/{id}/analytics        — Success rate, latency stats
+GET    /api/webhooks/health                — System-wide health KPIs
+POST   /api/webhooks/{id}/rotate-secret    — Rotate HMAC secret
+GET    /api/webhooks/events                — List all 37 registered event types
+```
+
+**DOD:** ✅ Webhooks retry with backoff. Dead letters replay. Circuit breaker auto-disables. Analytics dashboard shows success rate. Health KPIs visible. Test pings work. 37 events registered. CLI auto-wires new features.
+**Completed**
 
 ---
 

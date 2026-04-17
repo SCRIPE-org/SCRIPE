@@ -177,7 +177,9 @@ export async function dbBackupCommand(opts: {
       const appSettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
       let appSettings: any;
       try {
-            let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "").replace(/\/\/.*$/gm, "");
+            let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "");
+            // Strip single-line comments only outside of quoted strings
+            content = content.replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, (_, str) => str ?? "");
             appSettings = JSON.parse(content);
       } catch {
             print.error("Cannot read appsettings.json");

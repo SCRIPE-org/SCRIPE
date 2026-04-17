@@ -256,7 +256,14 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const appsettingsPath = resolve(nexoraRoot, "NEXORA-Backend", "src", "Host", "API", "appsettings.json");
       const appsettingsDevPath = resolve(nexoraRoot, "NEXORA-Backend", "src", "Host", "API", "appsettings.Development.json");
 
-      const SENSITIVE_KEYS = /secret|password|key|token|connection/i;
+      // Pattern-based secret detection: any env key matching these patterns gets masked in the UI.
+      // Uses SUBSTRING matching (not word boundaries) because appsettings keys are PascalCase/camelCase
+      // (e.g. "SecretKey", "ClientSecret", "AwsAccessKey" — word boundaries fail on these).
+      // To mark a new key as secret, either:
+      //   1. Name it using one of these patterns (recommended), OR
+      //   2. Add a new pattern to this regex.
+      // Full reference of matched patterns is in tools/README.md → "Secret Key Naming Convention".
+      const SENSITIVE_KEYS = /(secret|password|passwd|pwd|pass\b|connectionstring|apikey|accesskey|secretkey|token|credential|certificate|encryption|signing|authtoken|webhooksecret|sid\b)/i;
 
       function parseEnv(filePath: string): Array<{ key: string; value: string; masked: boolean }> {
         if (!existsSync(filePath)) return [];
@@ -270,25 +277,46 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
             const key = line.slice(0, eqIndex).trim();
             const rawValue = line.slice(eqIndex + 1).trim();
             const isSensitive = SENSITIVE_KEYS.test(key);
-            return { key, value: isSensitive ? "••••••••" : rawValue, masked: isSensitive };
+            return { key, value: rawValue, masked: isSensitive };
           })
           .filter((e): e is { key: string; value: string; masked: boolean } => e !== null);
       }
 
       // Flatten JSON into key=value pairs (e.g. "Database.Provider" = "Oracle")
+      // Handles nested objects and arrays with index-based keys
       function flattenJson(obj: any, prefix = ""): Array<{ key: string; value: string; masked: boolean }> {
         const entries: Array<{ key: string; value: string; masked: boolean }> = [];
         for (const [k, v] of Object.entries(obj)) {
           const fullKey = prefix ? `${prefix}.${k}` : k;
           if (v !== null && typeof v === "object" && !Array.isArray(v)) {
             entries.push(...flattenJson(v, fullKey));
+          } else if (Array.isArray(v)) {
+            // Handle arrays: expand each element with index-based keys
+            for (let i = 0; i < v.length; i++) {
+              const itemKey = `${fullKey}[${i}]`;
+              const item = v[i];
+              if (item !== null && typeof item === "object") {
+                entries.push(...flattenJson(item, itemKey));
+              } else {
+                const isSensitive = SENSITIVE_KEYS.test(fullKey);
+                entries.push({ key: itemKey, value: String(item ?? ""), masked: isSensitive });
+              }
+            }
           } else {
             const strVal = String(v ?? "");
             const isSensitive = SENSITIVE_KEYS.test(fullKey);
-            entries.push({ key: fullKey, value: isSensitive ? "••••••••" : strVal, masked: isSensitive });
+            entries.push({ key: fullKey, value: strVal, masked: isSensitive });
           }
         }
         return entries;
+      }
+
+      // Helper to safely parse JSON with BOM stripping
+      function safeParseJson(filePath: string): any | null {
+        try {
+          const raw = readFileSync(filePath, "utf-8").replace(/^\uFEFF/, "");
+          return JSON.parse(raw);
+        } catch { return null; }
       }
 
       const result: Record<string, any> = {};
@@ -311,18 +339,14 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
 
       // Backend appsettings.json (flattened)
       if (existsSync(appsettingsPath)) {
-        try {
-          const json = JSON.parse(readFileSync(appsettingsPath, "utf-8"));
-          result["backend_appsettings"] = { path: appsettingsPath, entries: flattenJson(json) };
-        } catch {}
+        const json = safeParseJson(appsettingsPath);
+        if (json) result["backend_appsettings"] = { path: appsettingsPath, entries: flattenJson(json) };
       }
 
       // Backend appsettings.Development.json
       if (existsSync(appsettingsDevPath)) {
-        try {
-          const json = JSON.parse(readFileSync(appsettingsDevPath, "utf-8"));
-          result["backend_appsettings_dev"] = { path: appsettingsDevPath, entries: flattenJson(json) };
-        } catch {}
+        const json = safeParseJson(appsettingsDevPath);
+        if (json) result["backend_appsettings_dev"] = { path: appsettingsDevPath, entries: flattenJson(json) };
       }
 
       res.json(result);
@@ -876,16 +900,29 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const envOutPath = resolve(nexoraRoot, "NEXORA-Backend", ".env");
       if (!existsSync(appsettingsPath)) { res.status(404).json({ error: "appsettings.json not found" }); return; }
 
-      const json = JSON.parse(readFileSync(appsettingsPath, "utf-8"));
+      // Strip BOM + safely remove // comments outside of quoted strings (preserves URLs like https://...)
+      let rawContent = readFileSync(appsettingsPath, "utf-8").replace(/^\uFEFF/, "");
+      rawContent = rawContent.replace(/("(?:[^"\\]|\\.)*")|\/{2}.*$/gm, (_, str) => str ?? "");
+      const json = JSON.parse(rawContent);
       const brandingPrefix = json.Branding?.EnvironmentPrefix ?? "NEXORA_";
 
       // Flatten JSON to NEXORA_Database__Provider=Oracle format
+      // Arrays use ASP.NET Core convention: Key__0, Key__1, etc.
       function flatten(obj: any, prefix = ""): string[] {
         const lines: string[] = [];
         for (const [k, v] of Object.entries(obj)) {
           const fullKey = prefix ? `${prefix}__${k}` : k;
           if (v !== null && typeof v === "object" && !Array.isArray(v)) {
             lines.push(...flatten(v, fullKey));
+          } else if (Array.isArray(v)) {
+            for (let i = 0; i < v.length; i++) {
+              const item = v[i];
+              if (item !== null && typeof item === "object") {
+                lines.push(...flatten(item, `${fullKey}__${i}`));
+              } else {
+                lines.push(`${brandingPrefix}${fullKey}__${i}=${item ?? ""}`);
+              }
+            }
           } else {
             lines.push(`${brandingPrefix}${fullKey}=${v ?? ""}`);
           }

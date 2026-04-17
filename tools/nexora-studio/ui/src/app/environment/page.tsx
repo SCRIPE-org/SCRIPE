@@ -396,52 +396,72 @@ function EnvFileCard({
         </div>
       )}
 
-      <div className="divide-y divide-[rgb(var(--border-subtle))]">
-        {info.entries.map((entry: EnvEntry) => (
-          <div key={entry.key} className="flex items-center gap-3 px-5 py-2.5 group">
-            <span className="text-xs text-[rgb(var(--text-muted))] w-64 shrink-0 font-mono font-medium">{entry.key}</span>
-
-            {editingKey === entry.key ? (
-              <>
-                <input
-                  type="text"
-                  value={editValue}
-                  onChange={(e) => setEditValue(e.target.value)}
-                  className="flex-1 px-2 py-1 text-xs font-mono rounded bg-[rgb(var(--bg-base))] border border-blue-500/40 text-[rgb(var(--text-primary))]"
-                  autoFocus
-                />
-                <button onClick={() => handleEdit(entry.key)} disabled={saving}
-                  className="p-1 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30">
-                  {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
-                </button>
-                <button onClick={() => setEditingKey(null)} className="p-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20">
-                  <X className="w-3 h-3" />
-                </button>
-              </>
-            ) : (
-              <>
-                <span className={cn("text-xs font-mono truncate flex-1", entry.masked ? "text-amber-400" : "text-[rgb(var(--text-secondary))]")}>
-                  {entry.masked && !showSecrets ? "••••••••" : entry.value}
-                </span>
-                {entry.masked && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">SECRET</span>
-                )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
+          <thead>
+            <tr className="border-b border-[rgb(var(--border-subtle))]">
+              <th className="px-5 py-2 text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-muted))] w-[40%]">Key</th>
+              <th className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-muted))]">Value</th>
+              {editable && <th className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-muted))] w-24 text-right">Actions</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[rgb(var(--border-subtle))]">
+            {info.entries.map((entry: EnvEntry) => (
+              <tr key={entry.key} className="group hover:bg-[rgb(var(--surface-hover))]/40 transition-colors">
+                <td className="px-5 py-2.5">
+                  <span className="text-xs font-mono font-medium text-[rgb(var(--text-muted))] break-all leading-relaxed" title={entry.key}>
+                    {entry.key}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5">
+                  {editingKey === entry.key ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        className="flex-1 px-2 py-1 text-xs font-mono rounded bg-[rgb(var(--bg-base))] border border-blue-500/40 text-[rgb(var(--text-primary))]"
+                        autoFocus
+                      />
+                      <button onClick={() => handleEdit(entry.key)} disabled={saving}
+                        className="p-1 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30">
+                        {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                      </button>
+                      <button onClick={() => setEditingKey(null)} className="p-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className={cn("text-xs font-mono break-all leading-relaxed", entry.masked ? "text-amber-400" : "text-[rgb(var(--text-secondary))]")} title={showSecrets || !entry.masked ? entry.value : "••••••••"}>
+                        {entry.masked && !showSecrets ? "••••••••" : entry.value}
+                      </span>
+                      {entry.masked && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 shrink-0">SECRET</span>
+                      )}
+                    </div>
+                  )}
+                </td>
                 {editable && (
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => { setEditingKey(entry.key); setEditValue(entry.value === "••••••••" ? "" : entry.value); }}
-                      className="p-1 rounded hover:bg-[rgb(var(--bg-surface-hover))] text-[rgb(var(--text-muted))]">
-                      <Pencil className="w-3 h-3" />
-                    </button>
-                    <button onClick={() => handleDelete(entry.key)}
-                      className="p-1 rounded hover:bg-red-500/10 text-[rgb(var(--text-muted))] hover:text-red-400">
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
+                  <td className="px-3 py-2.5 text-right">
+                    {editingKey !== entry.key && (
+                      <div className="flex gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onClick={() => { setEditingKey(entry.key); setEditValue(entry.value); }}
+                          className="p-1 rounded hover:bg-[rgb(var(--surface-hover))] text-[rgb(var(--text-muted))]">
+                          <Pencil className="w-3 h-3" />
+                        </button>
+                        <button onClick={() => handleDelete(entry.key)}
+                          className="p-1 rounded hover:bg-red-500/10 text-[rgb(var(--text-muted))] hover:text-red-400">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+                  </td>
                 )}
-              </>
-            )}
-          </div>
-        ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
         {info.entries.length === 0 && (
           <div className="p-4 text-center text-xs text-[rgb(var(--text-muted))]">Empty file</div>
         )}

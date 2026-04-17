@@ -79,7 +79,7 @@ graph LR
    - Go to [webhook.site](https://webhook.site/) and copy your unique test URL.
 2. **Create a Subscription:**
    - In NEXORA, click **"Add Webhook"**.
-   - Input your `webhook.site` URL and subscribe to `identity.user.created` (or any available event).
+   - Input your `webhook.site` URL and subscribe to `user.created` (or any available event).
 3. **Trigger Event:**
    - Go to the webhook details page.
    - Click the **"Send Test Ping"** button.

@@ -9,8 +9,8 @@ NEXORA/
 ├── NEXORA-Backend/        ← ASP.NET Core 10 · DDD · MediatR · CQRS
 ├── NEXORA-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
 ├── tools/
-│   ├── nexora-cli/        ← CLI v3.0 — 62 commands across 14 categories
-│   └── nexora-studio/     ← Visual Developer Dashboard (Engine + UI)
+│   ├── nexora-cli/        ← CLI v3.5 — 110+ commands across 14 categories
+│   └── nexora-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
 ├── docs/                  ← Technical documentation (60+ pages)
 ├── docs-commercial/       ← Enterprise commercial documentation
 ├── helm/                  ← Kubernetes Helm charts
@@ -85,7 +85,7 @@ nexora start all --no-browser
 | **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
 | **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
-| **CLI** | Node.js, Commander | 62 commands, 66 Handlebars templates |
+| **CLI** | Node.js, Commander | 110+ commands, 66 Handlebars templates |
 | **Studio** | Express + Socket.io + Next.js | Visual dashboard, real-time command execution |
 
 ## Key Features
@@ -97,21 +97,24 @@ nexora start all --no-browser
 - 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
 - ♻️ **Recycle Bin** — Soft delete with bulk restore
 - 🛠️ **NEXORA Studio** — Visual developer dashboard with module management
-- ⚡ **CLI v3.0** — 62 commands for scaffolding, builds, migrations, and more
+- ⚡ **CLI v3.5** — 110+ commands for scaffolding, builds, migrations, architecture intelligence, and more
 
 ## CLI Quick Reference
 
 | Category | Commands |
 |---|---|
-| **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum` |
-| **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format` |
-| **Database** | `db add-migration`, `db update`, `db seed`, `db reset`, `db status` |
+| **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum`, `new-dto`, `new-mapper`, `new-repository`, `new-service`, `new-seeder`, `new-test`, `new-controller`, `new-job` |
+| **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format`, `install`, `restore` |
+| **Database** | `db add-migration`, `db update`, `db seed`, `db reset`, `db status`, `db backup`, `db compare`, `db snapshot`, `db history`, `db export`, `db import` |
 | **Studio** | `studio`, `studio --dev`, `studio build` |
-| **Docker** | `docker up`, `docker down`, `docker build`, `docker logs` |
-| **Quality** | `test`, `e2e`, `audit`, `analyze`, `validate-locales` |
+| **Docker** | `docker up`, `docker down`, `docker build`, `docker logs`, `docker status` |
+| **Quality** | `test`, `e2e`, `audit`, `analyze`, `validate-locales`, `arch-check` |
+| **Architecture** | `graph`, `stats`, `diff`, `inspect`, `unused`, `complexity`, `coverage merge`, `search` |
+| **Enterprise** | `cache flush`, `cache stats`, `tenant list`, `webhook test`, `feature toggle`, `benchmark` |
+| **Security** | `license check`, `secret-scan`, `cors check`, `permissions audit` |
 
 ```bash
-nexora --help           # See all 62 commands
+nexora --help           # See all 110+ commands
 nexora info             # Platform diagnostics dashboard
 nexora doctor           # Check prerequisites
 ```

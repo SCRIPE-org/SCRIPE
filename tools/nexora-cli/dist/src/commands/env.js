@@ -51,7 +51,9 @@ export async function envValidateCommand(opts) {
         const appSettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
         if (existsSync(appSettingsPath)) {
             try {
-                let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "").replace(/\/\/.*$/gm, "");
+                let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "");
+                // Strip single-line comments only outside of quoted strings
+                content = content.replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, (_, str) => str ?? "");
                 const settings = JSON.parse(content);
                 // Required keys
                 const requiredKeys = [
