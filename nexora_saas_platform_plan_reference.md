@@ -24,7 +24,7 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-16):** Phases 0–7 are fully implemented and audited (65 findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, AND production-grade webhook observability (delivery logs, DLQ, circuit breaker, analytics, 37-event registry, CLI auto-wiring) are all production-ready. Phase 8+ remains planned.
+> **Status (as of 2026-04-18):** Phases 0–9 are fully implemented and audited (73+ findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, AND Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit) are all production-ready. Phase 10+ remains planned.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -515,21 +515,21 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 | 25 | **Billing webhook events** | 🔴 Critical | 2 | ✅ Done |
 | 26 | **Webhook delivery dashboard** | 🟢 Nice-to-have | 7 | ✅ Done (brought forward from Phase 9) |
 
-### 5.3 User-Level Subscriptions — Tier 2 (Build After Revenue Works)
+### 5.3 User-Level Subscriptions — Tier 2 ✅ DONE
 
-| # | Feature | Priority | Phase |
-|---|---|---|---|
-| 27 | **TenantPlan entity** | 🟡 High | 8 |
-| 28 | **TenantPlanFeature entity** | 🟡 High | 8 |
-| 29 | **UserSubscription entity** | 🟡 High | 8 |
-| 30 | **UserFeatureChecker** | 🟡 High | 8 |
-| 31 | **TenantPlans CRUD (backend)** | 🟡 High | 8 |
-| 32 | **UserSubscriptions CRUD (backend)** | 🟡 High | 8 |
-| 33 | **Plan builder UI (frontend)** | 🟡 High | 9 |
-| 34 | **User subscription management UI** | 🟡 High | 9 |
-| 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 |
-| 36 | **Platform commission tracking** | 🟡 High | 10 |
-| 37 | **Revenue sharing dashboard** | 🟡 High | 11 |
+| # | Feature | Priority | Phase | Status |
+|---|---|---|---|---|
+| 27 | **TenantPlan entity** | 🟡 High | 8 | ✅ Done |
+| 28 | **TenantPlanFeature entity** | 🟡 High | 8 | ✅ Done |
+| 29 | **UserSubscription entity** | 🟡 High | 8 | ✅ Done |
+| 30 | **UserFeatureChecker** | 🟡 High | 8 | ✅ Done |
+| 31 | **TenantPlans CRUD (backend)** | 🟡 High | 8 | ✅ Done |
+| 32 | **UserSubscriptions CRUD (backend)** | 🟡 High | 8 | ✅ Done |
+| 33 | **Plan builder UI (frontend)** | 🟡 High | 9 | ✅ Done |
+| 34 | **User subscription management UI** | 🟡 High | 9 | ✅ Done |
+| 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 | ⬜ Planned |
+| 36 | **Platform commission tracking** | 🟡 High | 10 | ⬜ Planned |
+| 37 | **Revenue sharing dashboard** | 🟡 High | 11 | ⬜ Planned |
 
 ### 5.4 Enterprise Features (Build After Core Revenue)
 
@@ -869,17 +869,72 @@ GET    /api/webhooks/events                — List all 37 registered event type
 
 ---
 
-### Phase 8: User Subscriptions — Backend (Tier 2) ⬜
+### Phase 8: User Subscriptions — Backend (Tier 2) ✅ DONE
 **Goal:** Allow tenants to create plans for their end-users.
 
-**New entities + CRUD + endpoints.** (Details in Phase 6 of prior plan)
-**Size:** Large | **Est:** 8-10 hours
+**Implemented:**
+- ✅ `TenantPlan` entity — Name, Price, Currency, BillingCycle (Monthly/Yearly/Lifetime/Free), MaxUsers, TrialDays
+- ✅ `TenantPlanFeature` entity — Key/Value feature bindings per plan
+- ✅ `UserSubscription` entity — Full lifecycle: Free → Trial → Active → PastDue → Cancelled → Expired
+- ✅ `UserSubscriptionStatus` enum — 6 states with terminal/non-terminal semantics
+- ✅ `UserFeatureCheckerService` — resolves features for Active, Trial, Free subscribers
+- ✅ `TenantPlansController` — Full CRUD (GET list, GET/{id}, POST, PUT/{id}, DELETE/{id})
+- ✅ `UserSubscriptionsController` — CRUD + Cancel + Renew + /me self-service endpoint
+- ✅ Commands: Create, Cancel, Renew with FluentValidation
+- ✅ Queries: List (paginated/filtered), GetById, GetMySubscription
+- ✅ Repository implementations: TenantPlanRepository, UserSubscriptionRepository
+- ✅ `UserSubscriptionReconciliationJob` — daily at 5:00 AM UTC (Trial→Active, Active→Expired, AutoRenew)
+  - Registered for all 3 BG providers (Native, Hangfire, Quartz)
+  - Configurable via `appsettings.json` (`BackgroundJobs.Jobs.entitlements-user-subscription-reconciliation`)
+- ✅ Domain events: Created, Cancelled, Renewed
+- ✅ Migrations applied for all 3 DB providers (SqlServer, PostgreSql, Oracle)
+- ✅ Permissions seeded: `tenant_plans.*`, `user_subscriptions.*`
+- ✅ Immutable subscription design (Cancel + Replace pattern) for audit purity
+- ✅ S+ audit: 8 findings resolved (2 critical, 3 medium, 3 low)
+
+**Endpoints (all operational):**
+```
+GET    /api/v1/tenant-plans                    — List plans
+GET    /api/v1/tenant-plans/{id}               — Plan details + features
+POST   /api/v1/tenant-plans                    — Create plan
+PUT    /api/v1/tenant-plans/{id}               — Update plan
+DELETE /api/v1/tenant-plans/{id}               — Delete plan
+GET    /api/v1/user-subscriptions              — List subscriptions
+GET    /api/v1/user-subscriptions/{id}         — Subscription details
+POST   /api/v1/user-subscriptions              — Assign user to plan
+POST   /api/v1/user-subscriptions/{id}/cancel  — Cancel subscription
+POST   /api/v1/user-subscriptions/{id}/renew   — Renew subscription
+GET    /api/v1/user-subscriptions/me           — Current user's subscription
+```
+
+**DOD:** ✅ All entities, CRUD, lifecycle, feature gating, reconciliation job — production-ready.
+**Completed**
 
 ---
 
-### Phase 9: User Subscriptions — Frontend (Tier 2) ⬜
+### Phase 9: User Subscriptions — Frontend (Tier 2) ✅ DONE
 **Goal:** Plan builder UI + user subscription management.
-**Size:** Large | **Est:** 8-10 hours
+
+**Implemented:**
+- ✅ Frontend: Full clean-arch module at `src/modules/entitlements/tenant-plans/`
+  - Domain: TenantPlan entity, ITenantPlanService, ITenantPlanRepository
+  - Data: services, repositories, mappers, models
+  - Presentation: viewmodel, view (GenericCrudView pattern)
+- ✅ Frontend: Full clean-arch module at `src/modules/entitlements/user-subscriptions/`
+  - Domain: UserSubscription entity (optional billing fields), request types, interfaces
+  - Data: services, repositories, mappers (list + detail), models
+  - Presentation: viewmodel (TanStack Query), view with View/Cancel/Renew actions
+- ✅ Routes: `/entitlements/tenant-plans`, `/entitlements/user-subscriptions`
+- ✅ API endpoints config: `TENANT_PLANS.*`, `USER_SUBSCRIPTIONS.*` in api-endpoints.ts
+- ✅ Permissions config: `SYSTEM_PERMISSIONS.TENANT_PLANS`, `SYSTEM_PERMISSIONS.USER_SUBSCRIPTIONS`
+- ✅ DI: Both modules registered in `entitlementsContainer`
+- ✅ Locales: EN + AR (47+ keys, 0 missing, full parity)
+- ✅ Status badges: Free, Trial, Active, PastDue, Cancelled, Expired
+- ✅ Action guards: Cancel hidden for Expired/Cancelled, Renew shown only for Cancelled
+- ✅ useMemo optimized (stable deps, statusMap inside callback)
+
+**DOD:** ✅ Frontend builds (0 errors, 68 routes). Plan builder + subscription management fully functional.
+**Completed**
 
 ---
 
