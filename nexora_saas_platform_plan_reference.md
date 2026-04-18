@@ -24,7 +24,9 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-18):** Phases 0–9 are fully implemented and audited (73+ findings resolved, 0 build errors). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, AND Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit) are all production-ready. Phase 10+ remains planned.
+> **Status (as of 2026-04-18, 22:00 UTC+2):** Phases 0–9 are fully implemented, audited, and **architecture-remediated** (73+ findings resolved, 0 build errors, 0 type violations). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, AND Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit) are all production-ready.
+>
+> **Architecture Remediation (completed 2026-04-18):** All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors. Phase 10+ remains planned.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -934,6 +936,40 @@ GET    /api/v1/user-subscriptions/me           — Current user's subscription
 - ✅ useMemo optimized (stable deps, statusMap inside callback)
 
 **DOD:** ✅ Frontend builds (0 errors, 68 routes). Plan builder + subscription management fully functional.
+**Completed**
+
+---
+
+### Phase 9.5: Architecture Remediation & Deep Refactoring ✅ DONE
+**Goal:** Bring all entitlements frontend modules to strict Clean Architecture compliance. Eliminate all type safety violations, extract monolithic views, and verify backend layer compliance.
+
+**Frontend — All 5 Submodules Remediated:**
+- ✅ **editions**: `EditionDetailView` reduced from 587→177 lines (thin orchestrator). Extracted `FeaturesTab` (312 lines), `ChangeActionBar` (179 lines), `FeatureControl` component. `IEditionService`/`EditionService`/`EditionMapper` → typed DTOs (0 `Record<string, unknown>`). `EditionsView` → 0 `: any` types.
+- ✅ **features**: `IFeatureService`/`FeatureService`/`FeatureMapper` → `CreateFeatureRequest`/`UpdateFeatureRequest` typed DTOs.
+- ✅ **tenant-plans**: `TenantPlanDetailView` split into 5 tab components (`GeneralTab`, `FeaturesTab`, `PricingTab`, `VersionsTab`, `PromotionsTab`) + `shared-helpers.tsx`. All services/repositories use typed request DTOs.
+- ✅ **user-subscriptions**: Full clean-arch compliance. Typed DTOs end-to-end.
+- ✅ **subscriptions**: `ChangeDialog` + `AssignDialog` → `(v: any)` replaced with `(v: string)`.
+
+**Final Verification Sweep Results:**
+- `Record<string, unknown>` across all entitlements: **0 matches**
+- `: any` across all entitlements: **0 matches**
+- `as any` across all entitlements: **0 matches**
+- `IApiService` in repositories: **0 imports**
+- Frontend build: **exit code 0**
+
+**Backend Audit Results:**
+- 19/19 entities inherit `AuditableEntity<Guid>` ✅
+- 0 exception-based flow control (Result pattern only) ✅
+- 0 `DateTime.Now` (all UTC) ✅
+- 0 unsafe code / InteropServices ✅
+- 0 Newtonsoft (System.Text.Json only) ✅
+- All 13 controllers: `[Authorize]` + `[AdminOnly]` + `[PermissionRequired]` + `[EnableRateLimiting]` ✅
+- All controllers dispatch to MediatR only (no business logic) ✅
+- Domain layer: 0 infrastructure imports ✅
+- Application layer: 0 infrastructure imports ✅
+- All 3 layers build with 0 errors ✅
+
+**DOD:** ✅ Zero architecture violations across frontend + backend. All modules production-ready.
 **Completed**
 
 ---
