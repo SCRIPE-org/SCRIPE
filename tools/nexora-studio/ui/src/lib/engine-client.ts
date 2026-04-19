@@ -765,4 +765,36 @@ export const engineApi = {
     request<{ id: string }>("/security/cors-check", { method: "POST", body: JSON.stringify({ url }) }),
   permissionsAudit: (module?: string) =>
     request<{ id: string }>("/security/permissions-audit", { method: "POST", body: JSON.stringify({ module }) }),
+
+  // ── Docs Management ──
+  docsSync: (opts?: { clean?: boolean; dryRun?: boolean; category?: string; lang?: string }) =>
+    request<{ id: string }>("/actions/docs-sync", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  docsValidate: (opts?: { strict?: boolean; category?: string; lang?: string }) =>
+    request<{ id: string }>("/actions/docs-validate", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  docsExport: (opts?: { category?: string; lang?: string; singleFile?: boolean; toc?: boolean }) =>
+    request<{ id: string }>("/actions/docs-export", { method: "POST", body: JSON.stringify(opts ?? {}) }),
+  docsNew: (category: string, slug: string, opts?: { title?: string; template?: string }) =>
+    request<{ id: string }>("/actions/docs-new", { method: "POST", body: JSON.stringify({ category, slug, ...opts }) }),
+  getDocsTree: (lang?: string) =>
+    request<any[]>(`/docs/tree${lang ? `?lang=${lang}` : ""}`),
+  getDocsFile: (filePath: string, lang?: string) =>
+    request<{ content: string; size: number; modified: string; path: string; lang: string }>(
+      `/docs/file?path=${encodeURIComponent(filePath)}${lang ? `&lang=${lang}` : ""}`
+    ),
+  getDocsStats: () =>
+    request<{ totalPages: number; totalWords: number; totalFlowcharts: number; totalCodeBlocks: number; avgReadingTimeMin: number }>("/docs/stats"),
+  searchDocs: (q: string, opts?: { limit?: number; lang?: string }) =>
+    request<{ file: string; line: number; context: string }[]>(
+      `/docs/search?q=${encodeURIComponent(q)}${opts?.limit ? `&limit=${opts.limit}` : ""}${opts?.lang ? `&lang=${opts.lang}` : ""}`
+    ),
+  getDocsHealth: (opts?: { min?: number }) =>
+    request<{ slug: string; score: number; grade: string; file: string }[]>(
+      `/docs/health${opts?.min !== undefined ? `?min=${opts.min}` : ""}`
+    ),
+  getDocsStale: (days?: number) =>
+    request<{ file: string; lastUpdated: string; daysSince: number }[]>(
+      `/docs/stale${days ? `?days=${days}` : ""}`
+    ),
+  getDocsLanguages: () =>
+    request<{ code: string; synced: boolean; pageCount: number }[]>("/docs/languages"),
 };

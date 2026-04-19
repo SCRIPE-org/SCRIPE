@@ -70,16 +70,22 @@ import { graphCommand, statsCommand, diffCommand, inspectCommand, unusedCommand,
 import { archCheckCommand } from "../src/commands/arch-check.js";
 import { dbCompareCommand, dbSnapshotCommand, dbHistoryCommand, dbGenerateSeedCommand, dbAnonymizeCommand, dbExportCommand, dbImportCommand } from "../src/commands/db-extended.js";
 import { tenantListCommand, tenantCloneCommand, tenantExportCommand, cacheFlushCommand, cacheStatsCommand, webhookTestCommand, featureToggleCommand, featureListCommand, benchmarkCommand, changelogCommand, publishCommand, initContributorCommand, reportCommand, ciPipelineCommand, upgradeCommand, licenseCheckCommand, secretScanCommand, corsCheckCommand, permissionsAuditCommand, scaffoldFullCommand, traceCommand } from "../src/commands/enterprise.js";
+import { registerDocsCommands } from "../src/commands/docs-sync.js";
 
 const program = new Command();
 
 program
       .name("nexora")
       .description(
-            chalk.bold("🚀 NEXORA CLI v3.5") +
-            " — Enterprise platform management (110 commands)"
+            chalk.bold("🚀 NEXORA CLI v3.6") +
+            " — Enterprise platform management (123 commands)"
       )
-      .version("3.5.0");
+      .version("3.6.0");
+
+// ──────────────────────────────────────────────
+// nexora docs ...
+// ──────────────────────────────────────────────
+registerDocsCommands(program);
 
 // ──────────────────────────────────────────────
 // nexora db ...

@@ -24,9 +24,9 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-18, 22:00 UTC+2):** Phases 0–9 are fully implemented, audited, and **architecture-remediated** (73+ findings resolved, 0 build errors, 0 type violations). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, AND Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit) are all production-ready.
+> **Status (as of 2026-04-19, 17:30 UTC+2):** Phases 0–9.5 are fully implemented, audited, and **architecture-remediated** (73+ findings resolved, 0 build errors, 0 type violations). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit), AND **Entitlements↔Identity architecture decoupling** (8 handlers migrated, 2 Core abstractions created, `.csproj` reference removed — compile-time boundary enforcement) are all production-ready. **Phase 10 (Stripe Connect) is NEXT.**
 >
-> **Architecture Remediation (completed 2026-04-18):** All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors. Phase 10+ remains planned.
+> **Architecture Decoupling (completed 2026-04-19):** Purged ALL `Identity.Domain.Interfaces` imports from `Entitlements.Application`. Created `ITenantInfoResolver` + `ITenantAdminEmailResolver` Core abstractions. Removed `Identity.Domain` project reference from `Entitlements.Application.csproj`. Multi-agent brainstorming review confirmed 0 issues, 0 regressions. All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors. Phase 10 (Stripe Connect) is next.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -969,14 +969,40 @@ GET    /api/v1/user-subscriptions/me           — Current user's subscription
 - Application layer: 0 infrastructure imports ✅
 - All 3 layers build with 0 errors ✅
 
-**DOD:** ✅ Zero architecture violations across frontend + backend. All modules production-ready.
+**Architecture Decoupling (completed 2026-04-19):**
+- ✅ Purged ALL `Identity.Domain.Interfaces` imports from Entitlements module (8 handlers migrated)
+- ✅ Created `ITenantInfoResolver` (Core abstraction for tenant Name/Code lookups — single + batch)
+- ✅ Created `ITenantAdminEmailResolver` (Core abstraction for protected admin email resolution)
+- ✅ Implemented both resolvers in `Identity.Infrastructure` (scoped lifetime, correct DI)
+- ✅ Removed `Identity.Domain` project reference from `Entitlements.Application.csproj` (compile-time boundary enforcement)
+- ✅ Multi-agent brainstorming review: all 4 objections resolved, 0 issues found
+- ✅ Verified: `grep -r "using Identity.Domain" Entitlements/` → **0 matches**
+
+**DOD:** ✅ Zero architecture violations across frontend + backend. Zero Identity domain leakage. All modules production-ready.
 **Completed**
 
 ---
 
-### Phase 10: Stripe Connect (Tenant Billing) ⬜
-**Goal:** Tenants collect payments from users via Stripe Connect.
+### Phase 10: Stripe Connect (Tenant Billing) ⬜ ← NEXT
+**Goal:** Tenants collect payments from their end-users via Stripe Connect (marketplace model).
 **Size:** Large | **Est:** 8-10 hours
+
+**What Phase 10 Builds:**
+- Stripe Connect account onboarding (Standard or Express accounts per tenant)
+- `TenantStripeAccount` entity — stores Connect account ID, onboarding status, payout schedule
+- Payment split: tenant receives payment, platform takes commission (application_fee_amount)
+- `PlatformCommission` entity — tracks commission per user subscription payment
+- Connect webhook handler: `account.updated`, `payout.paid`, `payout.failed`
+- Tenant onboarding flow: OAuth → Stripe dashboard link → verification status
+- Commission configuration: global default % + per-tenant override
+- Payout tracking: when Stripe pays out to tenant's bank account
+
+**Prerequisites (all met ✅):**
+- ✅ User subscriptions exist (Phase 8-9)
+- ✅ Stripe integration works (Phase 1-6)
+- ✅ IPaymentGateway abstraction exists
+- ✅ Webhook infrastructure production-ready (Phase 7)
+- ✅ Entitlements fully decoupled from Identity (Phase 9.5)
 
 ---
 

@@ -3,7 +3,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { resolve } from "path";
-import { readFileSync, writeFileSync, existsSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "fs";
 import type { Server as SocketServer } from "socket.io";
 import { executeCommand, killCommand, getRunningCommands } from "../services/cli-executor.js";
 import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot } from "../services/database.js";
@@ -1654,6 +1654,249 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const args = ["trace"];
       if (req.body.port) args.push("--port", sanitizeArg(String(req.body.port), "port"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ─── Docs Management ────────────────────────────────────────────
+
+  const docsRoot = resolve(nexoraRoot, "docs");
+  let docsTreeCache: any = null;
+  let docsTreeCacheTime = 0;
+  const DOCS_CACHE_TTL = 5000; // 5s
+
+  // Safe path validator — prevents directory traversal
+  function safeDocsPath(rel: string): string | null {
+    const abs = resolve(docsRoot, rel);
+    if (!abs.startsWith(docsRoot)) return null;
+    return abs;
+  }
+
+  // Build docs tree node recursively
+  function buildDocsTree(dir: string, relBase: string): any[] {
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((entry) => {
+        const rel = `${relBase}/${entry.name}`.replace(/^\//, "");
+        const abs = resolve(dir, entry.name);
+        if (entry.isDirectory()) {
+          return { name: entry.name, path: rel, type: "dir", children: buildDocsTree(abs, rel) };
+        }
+        if (entry.name.endsWith(".md")) {
+          const stat = statSync(abs);
+          return { name: entry.name, path: rel, type: "file", size: stat.size, modified: stat.mtime };
+        }
+        return null;
+      })
+      .filter(Boolean);
+  }
+
+  // GET /api/docs/tree
+  router.get("/docs/tree", (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (docsTreeCache && now - docsTreeCacheTime < DOCS_CACHE_TTL) {
+      res.json(docsTreeCache);
+      return;
+    }
+    const tree = buildDocsTree(docsRoot, "");
+    docsTreeCache = tree;
+    docsTreeCacheTime = now;
+    res.json(tree);
+  });
+
+  // GET /api/docs/file?path=...&lang=en
+  router.get("/docs/file", (req: Request, res: Response) => {
+    const rel = String(req.query.path || "");
+    const lang = String(req.query.lang || "en");
+    const base = lang === "en" ? docsRoot : resolve(docsRoot, lang);
+    const abs = resolve(base, rel);
+    if (!abs.startsWith(docsRoot)) { res.status(403).json({ error: "Path traversal denied" }); return; }
+    if (!existsSync(abs)) { res.status(404).json({ error: "File not found" }); return; }
+    const content = readFileSync(abs, "utf-8");
+    const stat = statSync(abs);
+    res.json({ content, size: stat.size, modified: stat.mtime, path: rel, lang });
+  });
+
+  // GET /api/docs/stats
+  router.get("/docs/stats", (_req: Request, res: Response) => {
+    if (!existsSync(docsRoot)) { res.json({ totalPages: 0, totalWords: 0 }); return; }
+    let totalPages = 0, totalWords = 0, totalFlowcharts = 0, totalCodeBlocks = 0;
+    function scan(dir: string) {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = resolve(dir, e.name);
+        if (e.isDirectory()) { scan(full); continue; }
+        if (!e.name.endsWith(".md") || e.name === "README.md") continue;
+        totalPages++;
+        const content = readFileSync(full, "utf-8");
+        totalWords += content.split(/\s+/).length;
+        totalFlowcharts += (content.match(/```mermaid/g) || []).length;
+        totalCodeBlocks += (content.match(/```/g) || []).length / 2;
+      }
+    }
+    scan(docsRoot);
+    res.json({ totalPages, totalWords, totalFlowcharts, totalCodeBlocks,
+      avgReadingTimeMin: Math.round(totalWords / 200 / Math.max(totalPages, 1) * 10) / 10 });
+  });
+
+  // GET /api/docs/search?q=...&limit=20&lang=en
+  router.get("/docs/search", (req: Request, res: Response) => {
+    const q = String(req.query.q || "").toLowerCase();
+    const limit = Math.min(Number(req.query.limit) || 20, 100);
+    const lang = String(req.query.lang || "en");
+    if (!q) { res.json([]); return; }
+    const base = lang === "en" ? docsRoot : resolve(docsRoot, lang);
+    const results: any[] = [];
+    function scan(dir: string) {
+      if (results.length >= limit) return;
+      if (!existsSync(dir)) return;
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = resolve(dir, e.name);
+        if (e.isDirectory()) { scan(full); continue; }
+        if (!e.name.endsWith(".md")) continue;
+        const content = readFileSync(full, "utf-8");
+        const lines = content.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].toLowerCase().includes(q)) {
+            const rel = full.replace(base + "/", "").replace(base + "\\", "");
+            results.push({ file: rel, line: i + 1, context: lines.slice(Math.max(0,i-1), i+3).join("\n") });
+            break;
+          }
+        }
+      }
+    }
+    scan(base);
+    res.json(results.slice(0, limit));
+  });
+
+  // GET /api/docs/coverage
+  router.get("/docs/coverage", (_req: Request, res: Response) => {
+    try {
+      const id = executeCommand("nexora", ["docs", "coverage", "--json"], io, { cwd: nexoraRoot });
+      res.json({ id, message: "Coverage scan started — subscribe to command output" });
+    } catch (err: any) { res.status(500).json({ error: err.message }); }
+  });
+
+  // GET /api/docs/stale?days=30
+  router.get("/docs/stale", (req: Request, res: Response) => {
+    const days = Number(req.query.days) || 30;
+    const stale: any[] = [];
+    if (!existsSync(docsRoot)) { res.json([]); return; }
+    function scan(dir: string) {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = resolve(dir, e.name);
+        if (e.isDirectory()) { scan(full); continue; }
+        if (!e.name.endsWith(".md") || e.name === "README.md") continue;
+        const content = readFileSync(full, "utf-8");
+        const match = content.match(/last_updated:\s*"([^"]+)"/);
+        if (match) {
+          const daysSince = Math.floor((Date.now() - new Date(match[1]).getTime()) / 86400000);
+          if (daysSince > days) stale.push({ file: full.replace(docsRoot, ""), lastUpdated: match[1], daysSince });
+        }
+      }
+    }
+    scan(docsRoot);
+    res.json(stale);
+  });
+
+  // GET /api/docs/health?category=&min=0
+  router.get("/docs/health", (req: Request, res: Response) => {
+    const min = Number(req.query.min) || 0;
+    const health: any[] = [];
+    if (!existsSync(docsRoot)) { res.json([]); return; }
+    function scan(dir: string) {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = resolve(dir, e.name);
+        if (e.isDirectory()) { scan(full); continue; }
+        if (!e.name.endsWith(".md") || e.name === "README.md") continue;
+        const content = readFileSync(full, "utf-8");
+        const scoreMatch = content.match(/health_score:\s*(\d+)/);
+        const gradeMatch = content.match(/health_grade:\s*"([^"]+)"/);
+        const slugMatch = content.match(/slug:\s*"([^"]+)"/);
+        const score = Number(scoreMatch?.[1] ?? 0);
+        if (score >= min) {
+          health.push({ slug: slugMatch?.[1] ?? e.name, score, grade: gradeMatch?.[1] ?? "—", file: full.replace(docsRoot, "") });
+        }
+      }
+    }
+    scan(docsRoot);
+    res.json(health.sort((a, b) => a.score - b.score));
+  });
+
+  // GET /api/docs/languages
+  router.get("/docs/languages", (_req: Request, res: Response) => {
+    const langs = ["en", "ar", "fr", "ru", "zh", "es", "de"];
+    const result = langs.map((code) => {
+      const dir = code === "en" ? docsRoot : resolve(docsRoot, code);
+      let pageCount = 0;
+      if (existsSync(dir)) {
+        function count(d: string) {
+          for (const e of readdirSync(d, { withFileTypes: true })) {
+            if (e.isDirectory()) count(resolve(d, e.name));
+            else if (e.name.endsWith(".md") && e.name !== "README.md") pageCount++;
+          }
+        }
+        count(dir);
+      }
+      return { code, synced: pageCount > 0, pageCount };
+    });
+    res.json(result);
+  });
+
+  // POST /api/actions/docs-sync
+  router.post("/actions/docs-sync", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "sync"];
+      if (req.body.clean)    args.push("--clean");
+      if (req.body.dryRun)   args.push("--dry-run");
+      if (req.body.json)     args.push("--json");
+      if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      docsTreeCache = null; // Invalidate tree cache after sync
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-validate
+  router.post("/actions/docs-validate", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "validate"];
+      if (req.body.strict)   args.push("--strict");
+      if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      args.push("--json");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-export
+  router.post("/actions/docs-export", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "export"];
+      if (req.body.category)   args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.lang)       args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      if (req.body.singleFile) args.push("--single-file");
+      if (req.body.toc)        args.push("--toc");
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-new
+  router.post("/actions/docs-new", (req: Request, res: Response) => {
+    try {
+      const { category, slug, title, template } = req.body;
+      if (!category || !slug) { res.status(400).json({ error: "category and slug are required" }); return; }
+      const args = ["docs", "new",
+        sanitizeArg(category, "category"),
+        sanitizeArg(slug, "slug"),
+      ];
+      if (title)    args.push("--title", sanitizeArg(title, "title"));
+      if (template) args.push("--template", sanitizeArg(template, "template"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      docsTreeCache = null;
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
