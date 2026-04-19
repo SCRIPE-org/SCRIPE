@@ -1,0 +1,227 @@
+---
+title: "Feature Overrides"
+description: "Per-tenant feature value customization that bypasses edition defaults."
+category: "modules"
+order: 5
+last_updated: "2026-03-02"
+---
+
+# Feature Overrides
+
+Per-tenant feature value customization that bypasses edition defaults.
+
+Feature Overrides allow platform administrators to customize feature values for individual tenants, regardless of their subscribed edition. Overrides take the highest priority in the resolution chain, making them perfect for custom sales deals, special promotions, or one-off exceptions.
+
+## Override Entity
+
+A TenantFeatureOverride sets a custom value for a specific feature on a specific tenant. It includes an optional Reason field for audit purposes.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| Id | Guid | Primary key |
+| TenantId | Guid | The tenant this override applies to |
+| FeatureId | Guid | The feature being overridden |
+| Value | string | Custom value (must match Feature.ValueType) |
+| Reason | string? | Why this override was applied (audit trail) |
+| ExpiresAt | DateTime? | Optional expiration (null = permanent) |
+| IsActive | bool | Whether the override is currently active |
+| AppliedBy | Guid | Admin who set this override |
+| CreatedAt | DateTime | When the override was created |
+| UpdatedAt | DateTime? | Last modification timestamp |
+
+<!-- TenantFeatureOverride Entity -->
+```csharp
+public class TenantFeatureOverride : AuditableEntity
+{
+    public Guid TenantId { get; set; }
+    
+    public Guid FeatureId { get; set; }
+    public Feature Feature { get; set; } = null!;
+    
+    public string Value { get; set; } = string.Empty;
+    // Must match Feature.ValueType:
+    //   Boolean → "true" / "false"
+    //   Numeric → integer string (e.g. "500")
+    //   String  → arbitrary string
+    
+    public string? Reason { get; set; }                // Audit trail
+    public DateTime? ExpiresAt { get; set; }           // null = permanent
+    public bool IsActive { get; set; } = true;
+    public Guid AppliedBy { get; set; }                // Who set it
+}
+```
+
+## Resolution Priority
+
+Overrides sit at the top of the resolution chain. When the system resolves a feature value for a tenant, it checks for an override first:
+
+**Flow Description:**
+
+- Feature Check ➔ 1. Check Override
+- 1. Check Override ➔ 2. Check Edition
+- 2. Check Edition ➔ 3. Use Default
+- 1. Check Override ➔ Resolved Value
+- 2. Check Edition ➔ Resolved Value
+- 3. Use Default ➔ Resolved Value
+
+```mermaid
+graph TD
+    check["Feature Check"]
+    ovr["1. Check Override"]
+    ed["2. Check Edition"]
+    def["3. Use Default"]
+    result["Resolved Value"]
+    check --> ovr
+    ovr --> ed
+    ed --> def
+    ovr --> result
+    ed --> result
+    def --> result
+```
+
+## Use Case Scenarios
+
+The following real-world scenarios demonstrate when overrides provide the most value:
+
+| Scenario | Feature | Edition Default | Override Value | Result |
+| --- | --- | --- | --- | --- |
+| Enterprise deal with extra admins | MaxAdmins | 50 (Pro plan) | 500 | 500 admins |
+| Temporary feature trial | AdvancedReporting.Enabled | false (Basic plan) | true (expires in 30 days) | true until expiry, then false |
+| Custom branding for VIP | WhiteLabel.LogoUrl | null (Pro plan) | "acme-logo.png" | Custom logo used |
+| Unlimited quota for partner | MaxApiCalls | 10000 (Pro plan) | "-1" (unlimited) | Unlimited API calls |
+| Feature disabled for compliance | Chat.Enabled | true (Enterprise plan) | false | Chat disabled for this tenant |
+
+## Setting an Override
+
+To set an override, POST to the tenant features endpoint with the feature ID, custom value, and an optional reason for audit purposes.
+
+<!-- POST /api/v1/tenants/{tenantId}/features/overrides -->
+```json
+{
+  "featureId": "550e8400-e29b-41d4-a716-446655440000",
+  "value": "500",
+  "reason": "Enterprise deal — 500 admins for annual contract",
+  "expiresAt": null
+}
+
+// Response 200:
+{
+  "id": "770e8400-e29b-41d4-a716-446655440099",
+  "tenantId": "660e8400-e29b-41d4-a716-446655440001",
+  "featureId": "550e8400-e29b-41d4-a716-446655440000",
+  "featureName": "MaxAdmins",
+  "value": "500",
+  "previousValue": "50",
+  "source": "Override",
+  "reason": "Enterprise deal — 500 admins for annual contract",
+  "expiresAt": null,
+  "isActive": true,
+  "appliedBy": "admin-user-id",
+  "createdAt": "2026-03-02T10:00:00Z"
+}
+```
+
+> [!TIP]
+> Always include a reason when setting overrides — it makes audit trails meaningful and helps future admins understand why the override was applied.
+
+## Resolved Features Endpoint
+
+The GET /api/v1/tenants/{tenantId}/features/resolved endpoint returns the final, effective value for every feature for a given tenant. It shows the resolution source (Override, Edition, or Default) for each entry, making it easy to debug and audit.
+
+<!-- GET /api/v1/tenants/{tenantId}/features/resolved -->
+```json
+{
+  "tenantId": "660e8400-e29b-41d4-a716-446655440001",
+  "editionName": "Pro",
+  "resolvedFeatures": [
+    {
+      "featureId": "...",
+      "name": "Chat.Enabled",
+      "displayName": "Chat",
+      "valueType": "Boolean",
+      "value": "true",
+      "source": "Edition",
+      "editionDefault": "true",
+      "overrideValue": null,
+      "featureDefault": "false"
+    },
+    {
+      "featureId": "...",
+      "name": "MaxAdmins",
+      "displayName": "Maximum Administrators",
+      "valueType": "Numeric",
+      "value": "500",
+      "source": "Override",
+      "editionDefault": "50",
+      "overrideValue": "500",
+      "featureDefault": "5",
+      "currentUsage": 12,
+      "overrideReason": "Enterprise deal",
+      "overrideExpiresAt": null
+    },
+    {
+      "featureId": "...",
+      "name": "SSO.Enabled",
+      "displayName": "Single Sign-On",
+      "valueType": "Boolean",
+      "value": "false",
+      "source": "Default",
+      "editionDefault": null,
+      "overrideValue": null,
+      "featureDefault": "false"
+    }
+  ]
+}
+```
+
+## Expiring Overrides
+
+Overrides can have an optional ExpiresAt date. When the expiration date passes, the override is automatically deactivated and the feature falls back to the edition value (or global default).
+
+<!-- Temporary Override (30-day trial) -->
+```json
+{
+  "featureId": "...")
+  "value": "true",
+  "reason": "30-day trial of Advanced Reporting feature",
+  "expiresAt": "2026-04-02T00:00:00Z"
+}
+
+// After expiry:
+// - Override is automatically marked isActive = false
+// - Feature falls back to edition value (or default)
+// - No manual intervention needed
+```
+
+> [!NOTE]
+> Expired overrides are soft-deactivated (IsActive = false), not deleted. This preserves the audit trail and allows re-activation if needed.
+
+## Audit Trail
+
+Every override operation is tracked with full audit information. The Reason field on each override provides context for why the custom value was applied.
+
+| Event | Tracked Data | Purpose |
+| --- | --- | --- |
+| Override Created | Who, When, Feature, Value, Reason | Know who gave custom access and why |
+| Override Updated | Previous value, New value, Changed by | Track all modifications |
+| Override Removed | Removed by, Removal reason | Know when custom deals end |
+| Override Expired | Expiry date, Feature reverted to | Automatic lifecycle events |
+
+## API Endpoints
+
+The TenantFeatures controller exposes 4 endpoints for managing per-tenant overrides and resolved values:
+
+| Method | Endpoint | Description | Auth | Permission |
+|---|---|---|---|---|
+| `GET` | `/api/v1/tenants/{tenantId}/features/overrides` | List all overrides for a specific tenant | Public | `features.view` |
+| `POST` | `/api/v1/tenants/{tenantId}/features/overrides` | Set or update a feature override for a tenant | Public | `features.update` |
+| `DELETE` | `/api/v1/tenants/{tenantId}/features/overrides/{id}` | Remove (deactivate) a feature override | Public | `features.delete` |
+| `GET` | `/api/v1/tenants/{tenantId}/features/resolved` | Get all resolved feature values for a tenant (shows source: Override/Edition/Default) | Public | `features.view` |
+
+## Best Practices
+
+Follow these guidelines to keep your override system maintainable and auditable.
+
+> [!WARNING]
+> Overrides should be used sparingly. If many tenants need the same override, consider creating a new edition instead. Excessive overrides make the system harder to manage and create maintenance debt.
+
