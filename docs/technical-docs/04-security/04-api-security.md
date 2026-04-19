@@ -4,6 +4,10 @@ description: "Rate limiting, CORS configuration, input validation, CSRF protecti
 category: "security"
 order: 4
 last_updated: "2026-03-13"
+lang: "en"
+slug: "security/api-security"
+health_score: 60
+health_grade: "Good"
 ---
 
 # API Security
@@ -17,6 +21,7 @@ NEXORA applies multiple layers of API security: rate limiting prevents abuse, CO
 NEXORA implements 4-tier rate limiting using ASP.NET Core's built-in rate limiter: global DDoS protection, per-IP limits, per-endpoint limits, and authentication-specific limits for login and token refresh.
 
 <!-- RateLimitingConfiguration.cs -->
+<!-- highlight lines: 7, 8, 9, 10, 15, 16, 17, 18, 24, 25, 26, 27 -->
 ```csharp
 public static IServiceCollection AddRateLimitingConfiguration(
     this IServiceCollection services)
@@ -125,6 +130,7 @@ policy.WithOrigins(allowedOrigins)
 NEXORA uses the SameSite cookie attribute and anti-forgery tokens to prevent Cross-Site Request Forgery attacks. API endpoints rely on Bearer token authentication which is inherently CSRF-resistant.
 
 <!-- CsrfMiddleware.cs -->
+<!-- highlight lines: 19, 20, 32, 33, 34 -->
 ```csharp
 /// <summary>
 /// S0.15: Double-submit cookie pattern for CSRF protection.
@@ -174,6 +180,7 @@ public class CsrfMiddleware
 Short-lived access tokens (15 minutes), single-use refresh tokens with rotation, and TOTP time-step validation prevent replay attacks across all authentication flows.
 
 <!-- ReplayProtectionMiddleware.cs -->
+<!-- highlight lines: 4, 16, 17, 24, 25, 32, 33 -->
 ```csharp
 /// <summary>
 /// P6.3: Request replay protection — MANDATORY on all authenticated mutations.
@@ -276,4 +283,12 @@ Production responses include security headers: X-Content-Type-Options (nosniff),
 
 > [!TIP]
 > Test your security headers using securityheaders.com. NEXORA's default configuration scores A+ when properly configured.
+
+---
+
+## See Also
+
+- [Security Overview](../../technical-docs/04-security)
+- [Authentication Deep Dive](../../technical-docs/04-security)
+- [Middleware Pipeline](../../technical-docs/04-security)
 

@@ -4,6 +4,10 @@ description: "k6 performance test suites with custom metrics, SLA thresholds, CI
 category: "infrastructure"
 order: 10
 last_updated: "2026-04-06"
+lang: "en"
+slug: "infrastructure/load-testing"
+health_score: 85
+health_grade: "Excellent"
 ---
 
 # Load Testing & Backup
@@ -234,4 +238,12 @@ cp /var/lib/redis/dump.rdb /backups/redis_$(date +%Y%m%d).rdb
 
 > [!WARNING]
 > Critical: Test your disaster recovery procedures quarterly. A backup that has never been restored is not a backup — it is a hope. Schedule DR drills on a calendar, document the recovery steps, and measure actual RTO.
+
+---
+
+## See Also
+
+- [Observability & Monitoring](../../technical-docs/07-infrastructure)
+- [Resilience Patterns](../../technical-docs/07-infrastructure)
+- [Health Checks & K8s Probes](../../technical-docs/07-infrastructure)
 

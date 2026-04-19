@@ -4,6 +4,10 @@ description: "Advanced JWT authentication, brute-force protection, multi-factor 
 category: "commercial-security"
 order: 2
 last_updated: "2026-03-13"
+lang: "en"
+slug: "commercial/authentication-security"
+health_score: 40
+health_grade: "Needs Work"
 ---
 
 # Authentication & Security
@@ -70,13 +74,20 @@ Enforce NIST-compliant password complexity. Dictate required lengths, specialize
 ## API Key Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/auth/login` | Authenticate user | Public | `None` |
-| `POST` | `/api/auth/refresh` | Refresh access token | Public | `None` |
-| `POST` | `/api/auth/logout` | Invalidate session | Public | `None` |
-| `POST` | `/api/auth/2fa/enable` | Enable 2FA | Public | `None` |
-| `POST` | `/api/auth/2fa/verify` | Verify 2FA code | Public | `None` |
-| `POST` | `/api/auth/forgot-password` | Request password reset | Public | `None` |
-| `POST` | `/api/auth/reset-password` | Complete password reset | Public | `None` |
-| `GET` | `/api/auth/sessions` | List active sessions | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/auth/login` | [Authenticate user] | Public | — |
+| `POST` | `/api/auth/refresh` | [Refresh access token] | Required | — |
+| `POST` | `/api/auth/logout` | [Invalidate session] | Required | — |
+| `POST` | `/api/auth/2fa/enable` | [Enable 2FA] | Required | — |
+| `POST` | `/api/auth/2fa/verify` | [Verify 2FA code] | Required | — |
+| `POST` | `/api/auth/forgot-password` | [Request password reset] | Public | — |
+| `POST` | `/api/auth/reset-password` | [Complete password reset] | Public | — |
+| `GET` | `/api/auth/sessions` | [List active sessions] | Required | — |
+
+---
+
+## See Also
+
+- [Zero-Trust Security Posture](../../commercial-docs/13-security)
+- [Data Protection & Privacy](../../commercial-docs/13-security)
 

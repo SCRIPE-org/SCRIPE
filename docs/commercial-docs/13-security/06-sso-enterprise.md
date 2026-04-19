@@ -4,6 +4,10 @@ description: "NEXORA serves as a standalone, enterprise-grade OIDC/OAuth2 Server
 category: "commercial-security"
 order: 6
 last_updated: "2026-03-07"
+lang: "en"
+slug: "commercial/sso-enterprise"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Enterprise SSO & Identity Federation
@@ -14,22 +18,28 @@ Eliminate password fatigue and centralize identity management completely. NEXORA
 
 ## Strategic IAM Value
 
-### 🔑 Zero-Trust Identity Protocol
+### ShieldCheck Zero-Trust Identity Protocol
+
 Every authentication flow is fortified with stringent PKCE (Proof Key for Code Exchange) validation. We enforce strict state-checking to thwart CSRF attacks and encrypt all latent client secrets at rest. Secret keys never touch the browser.
 
-### 🔑 Zero-Code Federation (IdP)
+### Users Zero-Code Federation (IdP)
+
 Employees and B2B clients sign in instantly with their existing corporate credentials. Connect Azure AD, Google Workspace, Okta, or AWS Cognito directly from the Admin Panel in exactly 30 seconds—no custom backend middleware required.
 
-### 🔑 NEXORA as the Identity Server
+### Zap NEXORA as the Identity Server
+
 Why pay for Auth0 or deploy Keycloak? Turn NEXORA into your primary authentication broker. Register distinct OAuth applications (SPAs, Mobile Apps, external dashboards) to securely consume NEXORA's JWTs.
 
-### 🔑 Absolute Tenant IAM Isolation
+### Building2 Absolute Tenant IAM Isolation
+
 B2B SaaS superpower: Every single tenant can configure their own isolated SSO providers. Tenant A's Azure AD is mathematically invisible to Tenant B's Google Workspace. SuperAdmins can also provide Global SSO fallbacks.
 
-### 🔑 White-Labeled Login Experience
+### Palette White-Labeled Login Experience
+
 Every configured Identity Provider dynamically renders on the login screen with custom hex colors, branded labels, and distinct vectorized SVGs perfectly matching the tenant's brand identity.
 
-### 🔑 Future-Proof Standardization
+### Globe Future-Proof Standardization
+
 NEXORA relies entirely on the battle-tested OpenIddict framework for robust OIDC and OAuth 2.0 compliance, with planned architecture expansions into SAML 2.0 for legacy government system compliance.
 
 ## Supported Authentication Protocols
@@ -93,9 +103,18 @@ The deprecated Implicit Flow is eradicated. Every SSO login flows exclusively th
 
 Invert the identity paradigm. By registering third-party software as OAuth Applications within NEXORA, you instantly transform your application into a centralized enterprise Identity Provider. Mobile applications, partner portals, and decoupled internal microservices can all aggressively rely on NEXORA for unified identity resolution.
 
-### 🔑 Confidential Clients (Backend)
+### Server Confidential Clients (Backend)
+
 Server-side applications with secure backend storage for client secrets. Perfect for B2B API integrations enforcing the full Authorization Code flow with PKCE.
 
-### 🔑 Public Clients (SPA & Mobile)
+### Smartphone Public Clients (SPA & Mobile)
+
 React, Vue, iOS, and Android applications that cannot securely store static secrets. Strictly leverages the PKCE-only flow, ensuring access tokens are generated flawlessly without risking a compromised client secret.
+
+---
+
+## See Also
+
+- [Authentication & Security](../../commercial-docs/13-security)
+- [Zero-Trust Security Posture](../../commercial-docs/13-security)
 

@@ -4,6 +4,10 @@ description: "Massive productivity with 66 scaffolding templates, multi-database
 category: "infrastructure"
 order: 2
 last_updated: "2026-03-03"
+lang: "en"
+slug: "infrastructure/nexora-cli"
+health_score: 75
+health_grade: "Good"
 ---
 
 # NEXORA CLI Tooling
@@ -168,13 +172,13 @@ When generating REST API Controllers from the CLI, highly constrained security a
 
 Generating code is trivial; safely embedding that code into a massive compiled ecosystem is the true engineering victory. The CLI performs autonomous modifications to all critical junctions including:
 
-- .sln injection (Guids and explicit pathways mapped across solution structures).
-- Program.cs (Host registrations).
-- appsettings.json (Database scaling connection string integrations).
-- docker-compose.yml (Injects gateway microservices references).
-- permissions.ts (Next.js client-bound RBAC constant mapping arrays).
-- src/app/ (Next.js server-routing injection).
-- .env variables mapping proxy configurations cleanly.
+- infrastructure.nexoraCli.wiringSln
+- infrastructure.nexoraCli.wiringProgram
+- infrastructure.nexoraCli.wiringSettings
+- infrastructure.nexoraCli.wiringDocker
+- infrastructure.nexoraCli.wiringPermissions
+- infrastructure.nexoraCli.wiringFrontendApp
+- infrastructure.nexoraCli.wiringFrontEnv
 
 > [!TIP]
 > Remove commands accurately reverse all mapped configurations without destructive breaking changes.
@@ -183,8 +187,8 @@ Generating code is trivial; safely embedding that code into a massive compiled e
 
 High tier commands handle parallel database architectures and frontend proxies seamlessly, closing the infrastructure loop entirely.
 
-- Intelligently executes `add-migration`, `update`, and `remove-migration` against SqlServer, Oracle, and PostgreSQL — either all providers simultaneously or a specific one with the `-p` flag.
-- Consumes a remote Swagger/OpenAPI endpoint, parsing into pixel-perfect TypeScript Zod schemas, React controllers, and structured models instantly.
+- infrastructure.nexoraCli.dbCliCmd
+- infrastructure.nexoraCli.syncApiCmd
 
 <!-- Database Migration Commands -->
 ```bash
@@ -272,4 +276,11 @@ $ nexora build backend      # dotnet build
 $ nexora dev frontend       # Next.js Server
 $ nexora dev backend        # Kestrel .NET Engine
 ```
+
+---
+
+## See Also
+
+- [Enterprise Database Migrations](../../technical-docs/07-infrastructure)
+- [Supercharged Deterministic Tooling](../../commercial-docs/15-developer)
 

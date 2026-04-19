@@ -4,6 +4,10 @@ description: "Complete directory layout of the NEXORA monorepo  root, backend, f
 category: "get-started"
 order: 4
 last_updated: "2026-02-19"
+lang: "en"
+slug: "get-started/project-structure"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Project Structure
@@ -107,12 +111,19 @@ Every frontend module follows an identical structure. This consistency makes it 
 | di.ts | Root | DI container for module | Repositories, services |
 | index.ts | Root | Public API exports | Views, entities |
 
-| Features |  Allowed Imports |  Forbidden Imports |
-|---|---|---|
-| Item 1 | @core/* — Shared infrastructure | @modules/{other}/* — NEVER import from other modules |
-| Item 2 | @modules/{self}/* — Own module files | ../../modules/{other}/ — Relative paths to other modules |
-| Item 3 | External npm packages | Embedding other module entities directly |
+|  Allowed Imports |  Forbidden Imports |
+| --- | --- |
+| ✅ @core/* — Shared infrastructure | ❌ @modules/{other}/* — NEVER import from other modules |
+| ✅ @modules/{self}/* — Own module files | ❌ ../../modules/{other}/ — Relative paths to other modules |
+| ✅ External npm packages | ❌ Embedding other module entities directly |
 
 > [!WARNING]
 > Module boundaries are absolute law. Modules CANNOT import from each other. If code needs to be shared, it must be moved to @core/. Cross-module data is passed only via route parameters (URL) or shared IDs.
+
+---
+
+## See Also
+
+- [Overview](../../technical-docs/01-get-started)
+- [Module System](../../technical-docs/02-architecture)
 

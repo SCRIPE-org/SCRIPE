@@ -4,6 +4,10 @@ description: "Program.cs anatomy, middleware pipeline, DI service map, module re
 category: "architecture"
 order: 2
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/backend"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Backend Architecture
@@ -17,6 +21,7 @@ The NEXORA backend is a .NET 10 Modular Monolith with 288 lines in Program.cs th
 Program.cs is the application's entry point and wiring center. It detects the deployment mode, registers services in a specific order, and builds the middleware pipeline. The file follows a clear 5-section structure.
 
 <!-- Program.cs — Simplified Architecture (288 lines) -->
+<!-- highlight lines: 4, 5, 6, 17, 18, 19, 20 -->
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,30 +62,20 @@ app.Run();
 
 The middleware pipeline processes every HTTP request in a specific order. Each middleware can short-circuit the pipeline (e.g., rate limiter returns 429, auth returns 401). Order matters  changing it can break security.
 
-**Flow Description:**
-
-- 1. CORS ➔ 2. HSTS (Production)
-- 2. HSTS (Production) ➔ 3. Exception Handler
-- 3. Exception Handler ➔ 4. Rate Limiter
-- 4. Rate Limiter ➔ 5. Request Logging
-- 5. Request Logging ➔ 6. Static Files
-- 6. Static Files ➔ 7. Authentication
-- 7. Authentication ➔ 8. Authorization
-- 8. Authorization ➔ 9. Response Caching
-- 9. Response Caching ➔ 10. Compression (Brotli+Gzip)
+**Middleware Pipeline (Order Matters)**
 
 ```mermaid
 graph TD
     cors["1. CORS"]
     hsts["2. HSTS (Production)"]
     exception["3. Exception Handler"]
-    ratelimit["4. Rate Limiter"]
-    reqlog["5. Request Logging"]
+    ratelimit{{"4. Rate Limiter"}}
+    reqlog(["5. Request Logging"])
     static["6. Static Files"]
-    auth["7. Authentication"]
-    authz["8. Authorization"]
-    caching["9. Response Caching"]
-    compress["10. Compression (Brotli+Gzip)"]
+    auth(["7. Authentication"])
+    authz(["8. Authorization"])
+    caching(["9. Response Caching"])
+    compress(["10. Compression (Brotli+Gzip)"])
     cors --> hsts
     hsts --> exception
     exception --> ratelimit
@@ -115,6 +110,7 @@ The following table shows all major service interfaces, their implementations, l
 Every new module follows the same DI registration pattern. The AddXxxModule() extension method registers the module's DbContext, repositories, services, and module registration marker.
 
 <!-- Identity Module — DependencyInjection.cs Pattern -->
+<!-- highlight lines: 8, 27, 28, 29, 37 -->
 ```csharp
 public static class DependencyInjection
 {
@@ -178,4 +174,12 @@ public static class DependencyInjection
 
 > [!TIP]
 > All controllers inherit from a base ApiController that provides standardized Result<T> response mapping. Controllers should be thin  they only validate the request model and delegate to MediatR.
+
+---
+
+## See Also
+
+- [Architecture Overview](../../technical-docs/02-architecture)
+- [CQRS Pattern](../../technical-docs/02-architecture)
+- [Data Flow](../../technical-docs/02-architecture)
 

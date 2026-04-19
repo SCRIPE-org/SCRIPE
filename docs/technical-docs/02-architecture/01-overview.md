@@ -4,6 +4,10 @@ description: "Clean Architecture layers, backend pipeline, frontend SOLID flow, 
 category: "architecture"
 order: 1
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/overview"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Architecture Overview
@@ -14,21 +18,17 @@ NEXORA follows a strict Clean Architecture with four layers: Presentation, Appli
 
 ## Clean Architecture Layers
 
-**Flow Description:**
-
-- Presentation Layer — Next.js Views + ViewModels ➔ Application Layer — CQRS Commands/Queries + Behaviors
-- Application Layer — CQRS Commands/Queries + Behaviors ➔ Domain Layer — Entities + Interfaces + Specifications
-- Infrastructure Layer — EF Core + Repos + External Services ➔ Domain Layer — Entities + Interfaces + Specifications
+**Clean Architecture Layers**
 
 ```mermaid
 graph TD
-    presentation["Presentation Layer — Next.js Views + ViewModels"]
-    application["Application Layer — CQRS Commands/Queries + Behaviors"]
-    domain["Domain Layer — Entities + Interfaces + Specifications"]
+    presentation(["Presentation Layer — Next.js Views + ViewModels"])
+    application(["Application Layer — CQRS Commands/Queries + Behaviors"])
+    domain{{"Domain Layer — Entities + Interfaces + Specifications"}}
     infrastructure["Infrastructure Layer — EF Core + Repos + External Services"]
-    presentation --> application
-    application --> domain
-    infrastructure --> domain
+    presentation -->|"Depends on"| application
+    application -->|"Depends on"| domain
+    infrastructure -->|"Implements"| domain
 ```
 
 | Layer | Responsibility | Key Technologies | Dependency Rule |
@@ -42,26 +42,18 @@ graph TD
 
 The backend follows a request pipeline architecture where every HTTP request flows through middleware, controllers, MediatR behaviors, and finally the CQRS handler. This ensures consistent validation, auditing, and error handling.
 
-**Flow Description:**
-
-- HTTP Request ➔ Middleware Stack
-- Middleware Stack ➔ Controller
-- Controller ➔ MediatR Send
-- MediatR Send ➔ Validation
-- Validation ➔ Audit Behavior
-- Audit Behavior ➔ CQRS Handler
-- CQRS Handler ➔ Result<T>
+**Backend Request Pipeline**
 
 ```mermaid
 graph LR
     request["HTTP Request"]
-    middleware["Middleware Stack"]
-    controller["Controller"]
-    mediatr["MediatR Send"]
-    validation["Validation"]
-    audit["Audit Behavior"]
-    handler["CQRS Handler"]
-    response["Result<T>"]
+    middleware(["Middleware Stack"])
+    controller(["Controller"])
+    mediatr(["MediatR Send"])
+    validation{{"Validation"}}
+    audit(["Audit Behavior"])
+    handler(["CQRS Handler"])
+    response(["Result<T>"])
     request --> middleware
     middleware --> controller
     controller --> mediatr
@@ -75,37 +67,32 @@ graph LR
 
 The frontend uses a SOLID View/ViewModel pattern where Views are pure UI (no state, no logic) and ViewModels contain all business logic. The connector pattern separates Next.js routing (Server Components) from application logic (Client Components).
 
-**Flow Description:**
-
-- page.tsx (Connector) ➔ View (Pure UI)
-- View (Pure UI) ➔ ViewModel (Logic)
-- ViewModel (Logic) ➔ Repository
-- Repository ➔ API Service
+**Frontend SOLID Architecture**
 
 ```mermaid
 graph LR
     page["page.tsx (Connector)"]
-    view["View (Pure UI)"]
-    vm["ViewModel (Logic)"]
-    repo["Repository"]
+    view(["View (Pure UI)"])
+    vm(["ViewModel (Logic)"])
+    repo{{"Repository"}}
     api["API Service"]
-    page --> view
-    view --> vm
-    vm --> repo
-    repo --> api
+    page -->|"renders"| view
+    view -->|"uses hook"| vm
+    vm -->|"calls"| repo
+    repo -->|"fetches"| api
 ```
 
 ## Module Boundaries
 
 Modules are isolated islands. They cannot import from each other. This enables independent development, isolated failures, and the ability to extract modules to separate repositories.
 
-| Features |  With Module Boundaries |  Without Module Boundaries |
-|---|---|---|
-| Item 1 | Clear dependency graph | Spaghetti imports across modules |
-| Item 2 | Isolated failures — one module crash doesn't affect others | Breaking one module breaks all |
-| Item 3 | Easy extraction to separate repository or microservice | Cannot extract to separate repo |
-| Item 4 | Team autonomy — parallel development | Merge conflicts everywhere |
-| Item 5 | Incremental builds and tests | Full rebuild on any change |
+|  With Module Boundaries |  Without Module Boundaries |
+| --- | --- |
+| ✅ Clear dependency graph | ❌ Spaghetti imports across modules |
+| ✅ Isolated failures — one module crash doesn't affect others | ❌ Breaking one module breaks all |
+| ✅ Easy extraction to separate repository or microservice | ❌ Cannot extract to separate repo |
+| ✅ Team autonomy — parallel development | ❌ Merge conflicts everywhere |
+| ✅ Incremental builds and tests | ❌ Full rebuild on any change |
 
 ## Cross-Module Communication
 
@@ -118,4 +105,12 @@ Modules are isolated islands. They cannot import from each other. This enables i
 
 > [!NOTE]
 > The Event Bus pattern is planned for future releases. Currently, modules communicate exclusively through URL navigation and shared IDs.
+
+---
+
+## See Also
+
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [Module System](../../technical-docs/02-architecture)
 

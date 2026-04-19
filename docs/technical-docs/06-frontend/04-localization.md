@@ -4,6 +4,10 @@ description: "LanguageProvider, module-scoped locales, useModuleLocales hook, t(
 category: "frontend"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/localization"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Localization (i18n)
@@ -14,27 +18,25 @@ NEXORA uses a module-scoped localization system. Shared keys (~1,156) live in co
 
 ## Architecture
 
-**Flow Description:**
-
-- LanguageProvider ➔ Language() Hook
-- LanguageProvider ➔ en.ts Dictionary
-- LanguageProvider ➔ ar.ts Dictionary
-- LanguageProvider ➔ <html> Element
-- LanguageProvider ➔ <body> Element
+**Localization Architecture**
 
 ```mermaid
 graph LR
-    provider["LanguageProvider"]
-    hook["Language() Hook"]
-    en["en.ts Dictionary"]
-    ar["ar.ts Dictionary"]
-    html["<html> Element"]
-    body["<body> Element"]
+    provider(["LanguageProvider"])
+    %% provider: React Context + localStorage
+    hook(["Language() Hook"])
+    %% hook: language, direction, t()
+    en(["en.ts Dictionary"])
+    ar(["ar.ts Dictionary"])
+    html{{"<html> Element"}}
+    %% html: dir, lang attributes
+    body{{"<body> Element"}}
+    %% body: font-class
     provider --> hook
     provider --> en
     provider --> ar
-    provider --> html
-    provider --> body
+    provider -->|"sets dir/lang"| html
+    provider -->|"sets font"| body
 ```
 
 ## Dictionary Structure
@@ -193,4 +195,12 @@ Call t('moduleName.keyPath') using the namespace from your locale file. For inte
 
 > [!WARNING]
 > NEXORA does NOT use locale-based routing ([locale]/page.tsx). All localization is handled via the LanguageProvider context and localStorage, not file-based routing.
+
+---
+
+## See Also
+
+- [State Management](../../technical-docs/06-frontend)
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [CRUD System](../../technical-docs/06-frontend)
 

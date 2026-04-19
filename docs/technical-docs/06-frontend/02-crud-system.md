@@ -4,6 +4,10 @@ description: "useCrudViewModel hook, GenericCrudView, DataTable, column helpers,
 category: "frontend"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/crud-system"
+health_score: 65
+health_grade: "Good"
 ---
 
 # CRUD System
@@ -14,27 +18,27 @@ The CRUD System provides a complete, reusable solution for building list/detail/
 
 ## Architecture Overview
 
-**Flow Description:**
-
-- GenericCrudView ➔ DataTable
-- GenericCrudView ➔ FormDialog
-- GenericCrudView ➔ ConfirmDialog
-- GenericCrudView ➔ useCrudViewModel
-- useCrudViewModel ➔ ICrudRepository
+**CRUD System Architecture**
 
 ```mermaid
 graph TD
-    view["GenericCrudView"]
-    datatable["DataTable"]
-    formDialog["FormDialog"]
+    view(["GenericCrudView"])
+    %% view: Orchestrates table, dialogs, pagination
+    datatable(["DataTable"])
+    %% datatable: Flexible table with sorting, search, selection
+    formDialog(["FormDialog"])
+    %% formDialog: Create/Edit form in a dialog
     confirm["ConfirmDialog"]
-    viewModel["useCrudViewModel"]
+    %% confirm: Delete/bulk action confirmation
+    viewModel{{"useCrudViewModel"}}
+    %% viewModel: Hook: all CRUD state & mutations
     repo["ICrudRepository"]
+    %% repo: Data access abstraction
     view --> datatable
     view --> formDialog
     view --> confirm
-    view --> viewModel
-    viewModel --> repo
+    view -->|"uses"| viewModel
+    viewModel -->|"calls"| repo
 ```
 
 ## useCrudViewModel Hook
@@ -204,22 +208,28 @@ column.custom("actions", t("actions"), (row) => (  // Fully custom
 
 ## DataTable Features
 
-### 🔑 Global Search
+### 🔍 Global Search
+
 Debounced search across all text columns with configurable delay.
 
-### 🔑 Column Sorting
+### 🔄 Column Sorting
+
 Click column headers to sort. Supports multi-directional sorting (asc/desc).
 
-### 🔑 Pagination
+### 📄 Pagination
+
 Server-side pagination with configurable page sizes (10/25/50/100).
 
-### 🔑 Row Selection
+### ☑️ Row Selection
+
 Checkbox selection with select-all, bulk actions, and exclusion mode.
 
-### 🔑 Responsive Layout
+### 📱 Responsive Layout
+
 Responsive design with horizontal scrolling on mobile and priority columns.
 
-### 🔑 RTL Support
+### 🌐 RTL Support
+
 Full RTL layout support with automatic direction switching based on language.
 
 ## Form System
@@ -266,4 +276,12 @@ The form system integrates GenericForm (Zod schema-driven) with FormDialog for c
 
 > [!TIP]
 > The CRUD system is designed for extension, not modification. Wrap GenericCrudView with custom sections (statistics, filters) instead of modifying its internals.
+
+---
+
+## See Also
+
+- [State Management](../../technical-docs/06-frontend)
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [Localization (i18n)](../../technical-docs/06-frontend)
 

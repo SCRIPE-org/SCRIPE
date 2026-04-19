@@ -4,6 +4,10 @@ description: "Enterprise-grade server-synced admin preferences with 61 customiza
 category: "commercial"
 order: 10
 last_updated: "2026-04-05"
+lang: "en"
+slug: "commercial/dashboard-builder"
+health_score: 85
+health_grade: "Excellent"
 ---
 
 # Dashboard Builder — Admin Preference Engine
@@ -29,21 +33,17 @@ Personalized workspaces increase user engagement by 40% and reduce admin onboard
 
 The Dashboard Builder uses a 4-layer settings resolution engine that intelligently merges platform defaults, tenant branding standards, and individual admin preferences. Settings are cached locally for instant rendering and synced to the server for cross-device persistence — all transparently, with zero user intervention.
 
-**Flow Description:**
-
-- Platform Defaults ➔ Tenant Branding
-- Tenant Branding ➔ Admin Preferences
-- Admin Preferences ➔ Rendered Dashboard
+**Settings Resolution Chain**
 
 ```mermaid
 graph LR
     platform["Platform Defaults"]
-    tenant["Tenant Branding"]
-    admin["Admin Preferences"]
-    render["Rendered Dashboard"]
-    platform --> tenant
-    tenant --> admin
-    admin --> render
+    tenant(["Tenant Branding"])
+    admin{{"Admin Preferences"}}
+    render(["Rendered Dashboard"])
+    platform -->|"Overridden by"| tenant
+    tenant -->|"Overridden by"| admin
+    admin -->|"Applied"| render
 ```
 
 > [!TIP]
@@ -100,21 +100,17 @@ Admin preferences follow the user across devices seamlessly. The sync system han
 
 IT administrators gain granular control over which settings their team members can customize. This enables brand compliance without sacrificing personalization — the perfect balance for enterprise deployments where corporate identity matters.
 
-**Flow Description:**
-
-- Tenant Admin (IT) ➔ Enable/Disable Overrides
-- Enable/Disable Overrides ➔ Select Allowed Settings
-- Select Allowed Settings ➔ Regular Admin Experience
+**Override Control Flow**
 
 ```mermaid
 graph TD
     tenant-admin["Tenant Admin (IT)"]
-    toggle["Enable/Disable Overrides"]
-    whitelist["Select Allowed Settings"]
-    user["Regular Admin Experience"]
+    toggle(["Enable/Disable Overrides"])
+    whitelist{{"Select Allowed Settings"}}
+    user(["Regular Admin Experience"])
     tenant-admin --> toggle
-    toggle --> whitelist
-    whitelist --> user
+    toggle -->|"If enabled"| whitelist
+    whitelist -->|"Path-filtered"| user
 ```
 
 ## Enterprise Security
@@ -144,4 +140,12 @@ The Dashboard Builder is deeply integrated with NEXORA's existing customization 
 
 > [!TIP]
 > The Dashboard Builder is the perfect complement to the Login Customizer — together, they provide end-to-end visual control of the entire platform experience. A Complete Bundle in the Theme Marketplace can include both login branding and dashboard settings, enabling one-click full-platform deployment.
+
+---
+
+## See Also
+
+- [Login Page Customizer](../../commercial-docs/12-enterprise)
+- [Premium Theme Marketplace](../../commercial-docs/12-enterprise)
+- [No-Code Page Builder & Complete Customization Platform](../../commercial-docs/12-enterprise)
 

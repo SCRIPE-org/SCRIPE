@@ -4,6 +4,10 @@ description: "JWT lifecycle, BCrypt hashing, account lockout, 2FA TOTP, external
 category: "security"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "security/authentication-deep"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Authentication Deep Dive
@@ -16,34 +20,30 @@ This page dives deep into every authentication mechanism in NEXORA  from JWT tok
 
 Access tokens are short-lived (15 minutes) JWT tokens signed with HMAC-SHA256. When an access token expires, the client uses the refresh token to obtain a new token pair. Refresh tokens are single-use and rotated on every use.
 
-**Flow Description:**
-
-- POST /auth/login ➔ Validate Credentials
-- Validate Credentials ➔ Issue Token Pair
-- Issue Token Pair ➔ API Requests
-- API Requests ➔ Access Token Expires
-- Access Token Expires ➔ POST /auth/refresh
-- POST /auth/refresh ➔ New Token Pair
-- New Token Pair ➔ API Requests
-- API Requests ➔ POST /auth/logout
+**JWT Token Lifecycle**
 
 ```mermaid
 graph LR
-    login["POST /auth/login"]
-    validate["Validate Credentials"]
-    issue["Issue Token Pair"]
-    use["API Requests"]
+    login(["POST /auth/login"])
+    validate{{"Validate Credentials"}}
+    %% validate: BCrypt verify + account checks
+    issue(["Issue Token Pair"])
+    %% issue: Access (15min) + Refresh (7d)
+    use(["API Requests"])
+    %% use: Bearer token in Authorization header
     expire["Access Token Expires"]
-    refresh["POST /auth/refresh"]
-    reissue["New Token Pair"]
+    refresh(["POST /auth/refresh"])
+    reissue(["New Token Pair"])
+    %% reissue: Old refresh token revoked
     logout["POST /auth/logout"]
+    %% logout: Revoke all tokens
     login --> validate
-    validate --> issue
+    validate -->|"success"| issue
     issue --> use
-    use --> expire
+    use -->|"after 15min"| expire
     expire --> refresh
     refresh --> reissue
-    reissue --> use
+    reissue -.->|"continue"| use
     use --> logout
 ```
 
@@ -112,35 +112,29 @@ var isValid = BCrypt.Net.BCrypt.Verify(plainPassword, storedHash);
 
 After 5 consecutive failed login attempts, the account is locked for 5 minutes. The counter resets on successful login. Admins can manually unlock accounts via the admin panel.
 
-**Flow Description:**
-
-- Login Attempt ➔ Check Lockout Status
-- Check Lockout Status ➔ Account Locked
-- Check Lockout Status ➔ Verify Password
-- Verify Password ➔ Wrong Password
-- Verify Password ➔ Login Success
-- Wrong Password ➔ FailedCount >= 5?
-- FailedCount >= 5? ➔ Lock Account (5 min)
-- FailedCount >= 5? ➔ Login Attempt
+**Account Lockout Flow**
 
 ```mermaid
 graph TD
-    attempt["Login Attempt"]
-    check["Check Lockout Status"]
+    attempt(["Login Attempt"])
+    check(["Check Lockout Status"])
     locked["Account Locked"]
-    verify["Verify Password"]
+    %% locked: Return 423 Locked
+    verify{{"Verify Password"}}
     fail["Wrong Password"]
-    threshold["FailedCount >= 5?"]
+    %% fail: Increment FailedCount
+    threshold{{"FailedCount >= 5?"}}
     lock["Lock Account (5 min)"]
-    success["Login Success"]
+    success(["Login Success"])
+    %% success: Reset FailedCount
     attempt --> check
-    check --> locked
-    check --> verify
-    verify --> fail
-    verify --> success
+    check -->|"is locked"| locked
+    check -->|"not locked"| verify
+    verify -->|"wrong"| fail
+    verify -->|"correct"| success
     fail --> threshold
-    threshold --> lock
-    threshold --> attempt
+    threshold -->|"yes"| lock
+    threshold -.->|"no"| attempt
 ```
 
 | Setting | Default Value | Configurable |
@@ -155,34 +149,33 @@ graph TD
 
 NEXORA supports TOTP-based 2FA compatible with Google Authenticator, Authy, and Microsoft Authenticator. When enabled, users must enter a 6-digit time-based code after password verification.
 
-**Flow Description:**
-
-- POST /auth/2fa/enable ➔ Display QR Code
-- Display QR Code ➔ POST /auth/2fa/confirm
-- POST /auth/2fa/confirm ➔ Generate Backup Codes
-- Generate Backup Codes ➔ 2FA Active
-- Login Attempt ➔ POST /auth/2fa/verify
-- POST /auth/2fa/verify ➔ Access Granted
+**2FA Setup & Verification Flow**
 
 ```mermaid
 graph TD
-    enable["POST /auth/2fa/enable"]
-    qr["Display QR Code"]
-    confirm["POST /auth/2fa/confirm"]
-    backup["Generate Backup Codes"]
-    active["2FA Active"]
-    login["Login Attempt"]
-    verify["POST /auth/2fa/verify"]
-    granted["Access Granted"]
+    enable(["POST /auth/2fa/enable"])
+    %% enable: Generate TOTP secret + QR code
+    qr(["Display QR Code"])
+    %% qr: User scans with authenticator app
+    confirm{{"POST /auth/2fa/confirm"}}
+    %% confirm: User enters 6-digit code to verify setup
+    backup(["Generate Backup Codes"])
+    %% backup: 10 one-time-use recovery codes
+    active(["2FA Active"])
+    login(["Login Attempt"])
+    verify{{"POST /auth/2fa/verify"}}
+    %% verify: Enter TOTP code or backup code
+    granted(["Access Granted"])
     enable --> qr
     qr --> confirm
     confirm --> backup
     backup --> active
-    login --> verify
-    verify --> granted
+    login -->|"if 2FA enabled"| verify
+    verify -->|"valid code"| granted
 ```
 
 <!-- TfaService — TOTP Implementation -->
+<!-- highlight lines: 3, 4, 5, 6, 27, 28, 29, 30 -->
 ```csharp
 public class TfaService : ITfaService
 {
@@ -274,6 +267,7 @@ OTP codes are used for email verification, phone verification, and password rese
 | Rate Limit | Per IP | — | 60 seconds cooldown | 5 per hour |
 
 <!-- OtpService — Code Generation & Verification -->
+<!-- highlight lines: 10, 15, 16, 17, 30, 31 -->
 ```csharp
 public class OtpService : IOtpService
 {
@@ -327,27 +321,22 @@ public class OtpService : IOtpService
 
 SuperAdmins can impersonate other admins to troubleshoot issues. An impersonation token carries the target admin's claims plus an impersonator_id claim. All actions during impersonation are audited with the original admin's identity.
 
-**Flow Description:**
-
-- SuperAdmin ➔ POST /admins/{id}/impersonate
-- POST /admins/{id}/impersonate ➔ Security Checks
-- Security Checks ➔ Issue Impersonation Token
-- Issue Impersonation Token ➔ Act as Target Admin
-- Act as Target Admin ➔ POST /admins/stop-impersonation
-- POST /admins/stop-impersonation ➔ Restore Original Token
+**Admin Impersonation Flow**
 
 ```mermaid
 graph LR
-    super["SuperAdmin"]
-    impersonate["POST /admins/{id}/impersonate"]
+    super(["SuperAdmin"])
+    impersonate{{"POST /admins/{id}/impersonate"}}
     check["Security Checks"]
-    token["Issue Impersonation Token"]
-    act["Act as Target Admin"]
-    stop["POST /admins/stop-impersonation"]
-    restore["Restore Original Token"]
+    %% check: Can't impersonate protected/superior admins
+    token(["Issue Impersonation Token"])
+    %% token: Claims of target + impersonator_id claim
+    act(["Act as Target Admin"])
+    stop(["POST /admins/stop-impersonation"])
+    restore(["Restore Original Token"])
     super --> impersonate
     impersonate --> check
-    check --> token
+    check -->|"allowed"| token
     token --> act
     act --> stop
     stop --> restore
@@ -369,4 +358,12 @@ NEXORA uses a stateless JWT-based session model. Access tokens are held in clien
 
 > [!TIP]
 > For maximum security, configure refresh tokens to be sent as HttpOnly, Secure, SameSite=Strict cookies. This prevents XSS attacks from accessing refresh tokens via JavaScript.
+
+---
+
+## See Also
+
+- [Security Overview](../../technical-docs/04-security)
+- [Data Protection](../../technical-docs/04-security)
+- [API Security](../../technical-docs/04-security)
 

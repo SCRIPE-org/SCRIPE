@@ -4,6 +4,10 @@ description: "Invoice entity lifecycle, PaymentTransaction tracking, revenue das
 category: "modules"
 order: 7
 last_updated: "2026-04-18"
+lang: "en"
+slug: "modules/invoices"
+health_score: 85
+health_grade: "Excellent"
 ---
 
 # Invoices & Revenue
@@ -73,24 +77,17 @@ A PaymentTransaction records the raw payment event from the gateway. It is linke
 
 Invoices move through a linear lifecycle from creation to settlement or cancellation.
 
-**Flow Description:**
-
-- Draft ➔ Pending
-- Pending ➔ Paid
-- Pending ➔ Void
-- Paid ➔ Refunded
-
 ```mermaid
 graph LR
     draft["Draft"]
-    pending["Pending"]
-    paid["Paid"]
+    pending{{"Pending"}}
+    paid(["Paid"])
     void["Void"]
     refunded["Refunded"]
-    draft --> pending
-    pending --> paid
-    pending --> void
-    paid --> refunded
+    draft -->|"issued"| pending
+    pending -->|"payment succeeds"| paid
+    pending -->|"cancelled"| void
+    paid -->|"charge.refunded"| refunded
 ```
 
 ## Invoice Numbering
@@ -105,14 +102,14 @@ The billing dashboard aggregates invoice data into 8 key performance indicators.
 
 The dashboard provides the following metrics, all computed from the Invoice and TenantSubscription tables:
 
-- MRR (Monthly Recurring Revenue) — Sum of all active monthly subscriptions
-- ARR (Annual Recurring Revenue) — MRR × 12
-- Total Revenue — All-time sum of paid invoices
-- Churn Rate — Percentage of subscriptions cancelled in the last 30 days
-- Active Subscriptions — Count of currently active tenants
-- Trial Subscriptions — Count of tenants in trial phase
-- Cancelled This Month — Count of cancellations in current month
-- Platform Health Score — Composite score based on MRR trend, churn, and trial conversion
+- modules.invoices.metric1
+- modules.invoices.metric2
+- modules.invoices.metric3
+- modules.invoices.metric4
+- modules.invoices.metric5
+- modules.invoices.metric6
+- modules.invoices.metric7
+- modules.invoices.metric8
 
 ## Multi-Currency Support
 
@@ -128,19 +125,27 @@ NEXORA supports 28 Stripe-supported currencies. Each Invoice stores the Currency
 
 The subscription export system (GET /api/v1/subscriptions/export) generates comprehensive reports in three formats.
 
-- CSV — Lightweight, importable into any spreadsheet or BI tool
-- XLSX — Professional Excel workbook with styled headers, filter metadata sheet, conditional formatting, and auto-sized columns (ClosedXML)
-- PDF — Print-ready document with branded cover page, statistical summary, and paginated data tables (QuestPDF)
+- modules.invoices.exportCsv
+- modules.invoices.exportExcel
+- modules.invoices.exportPdf
 
 ## API Endpoints
 
 Invoice endpoints are exposed through the InvoicesController and the BillingController:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/invoices` | List invoices with pagination and filters (status, tenant, date range) | Public | `billing.view` |
-| `GET` | `/api/v1/invoices/{id}` | Get invoice details including line items | Public | `billing.view` |
-| `GET` | `/api/v1/invoices/{id}/pdf` | Download invoice as PDF | Public | `billing.view` |
-| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | Public | `billing.view` |
-| `GET` | `/api/v1/subscriptions/export` | Export subscriptions as CSV, Excel, or PDF | Public | `billing.export` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/invoices` | List invoices with pagination and filters (status, tenant, date range) | JWT | `billing.view` |
+| `GET` | `/api/v1/invoices/{id}` | Get invoice details including line items | JWT | `billing.view` |
+| `GET` | `/api/v1/invoices/{id}/pdf` | Download invoice as PDF | JWT | `billing.view` |
+| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | JWT | `billing.view` |
+| `GET` | `/api/v1/subscriptions/export` | Export subscriptions as CSV, Excel, or PDF | JWT | `billing.export` |
+
+---
+
+## See Also
+
+- [Billing Engine](../../technical-docs/09-modules/entitlements)
+- [Dunning System](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
 

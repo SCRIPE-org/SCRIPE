@@ -4,6 +4,10 @@ description: "A comprehensive breakdown of NEXORA’s multi-layered, defense-in-
 category: "commercial-security"
 order: 1
 last_updated: "2026-03-13"
+lang: "en"
+slug: "commercial/security-overview"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Zero-Trust Security Posture
@@ -16,27 +20,18 @@ We don't trust the network, we don't trust the client, and we don't trust the pa
 
 Every single API request is immediately evaluated against the FluentValidation engine. If a payload violates domain constraints (e.g., invalid email formats, out-of-bounds numbers), the pipeline instantly rejects the payload with a 400 Bad Request before a controller is ever instantiated.
 
-**Flow Description:**
-
-- L1: TLS 1.3 Transport Encryption ➔ L2: Rate Limiting & IP Filtering (7-tier)
-- L2: Rate Limiting & IP Filtering (7-tier) ➔ L3: JWT Authentication + 2FA
-- L3: JWT Authentication + 2FA ➔ L4: CSRF Token Validation (timing-safe)
-- L4: CSRF Token Validation (timing-safe) ➔ L5: Input Sanitization (HTML stripping)
-- L5: Input Sanitization (HTML stripping) ➔ L6: RBAC + Field-Level Authorization
-- L6: RBAC + Field-Level Authorization ➔ L7: Anti-Replay (Mandatory Nonce + Timestamp)
-- L7: Anti-Replay (Mandatory Nonce + Timestamp) ➔ L8: Response Field Projection
-- L8: Response Field Projection ➔ L9: Comprehensive Audit Trail
+**9-Layer Security Architecture**
 
 ```mermaid
 graph TD
     l1["L1: TLS 1.3 Transport Encryption"]
-    l2["L2: Rate Limiting & IP Filtering (7-tier)"]
-    l3["L3: JWT Authentication + 2FA"]
-    l4["L4: CSRF Token Validation (timing-safe)"]
-    l5["L5: Input Sanitization (HTML stripping)"]
-    l6["L6: RBAC + Field-Level Authorization"]
-    l7["L7: Anti-Replay (Mandatory Nonce + Timestamp)"]
-    l8["L8: Response Field Projection"]
+    l2(["L2: Rate Limiting & IP Filtering (7-tier)"])
+    l3(["L3: JWT Authentication + 2FA"])
+    l4{{"L4: CSRF Token Validation (timing-safe)"}}
+    l5{{"L5: Input Sanitization (HTML stripping)"}}
+    l6(["L6: RBAC + Field-Level Authorization"])
+    l7{{"L7: Anti-Replay (Mandatory Nonce + Timestamp)"}}
+    l8(["L8: Response Field Projection"])
     l9["L9: Comprehensive Audit Trail"]
     l1 --> l2
     l2 --> l3
@@ -77,12 +72,22 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 ## Foundation for Compliance
 
-### 🔑 SOX Compliance Triggers
+### shield SOX Compliance Triggers
+
 Mathematical immutability in financial audit logs to support highly regulated environments.
 
-### 🔑 GDPR Let-To-Forget
+### globe GDPR Let-To-Forget
+
 Out-of-the-box support for strict PII anonymization and hard-deletion protocols.
 
-### 🔑 SOC 2 Type II Readiness
+### building SOC 2 Type II Readiness
+
 Built-in forensic audit trailing and strict data isolation accelerates successful SOC 2 audits.
+
+---
+
+## See Also
+
+- [Authentication & Security](../../commercial-docs/13-security)
+- [Data Protection & Privacy](../../commercial-docs/13-security)
 

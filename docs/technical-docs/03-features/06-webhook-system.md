@@ -4,6 +4,10 @@ description: "Event-driven webhooks with HMAC rotation (24h grace), tenant hiera
 category: "features"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/webhook-system"
+health_score: 85
+health_grade: "Excellent"
 ---
 
 # Webhook System
@@ -14,38 +18,31 @@ Event-driven webhooks with HMAC rotation (24h grace), tenant hierarchy subscript
 
 The Webhook System enables external integrations by delivering event payloads to subscriber URLs. Each payload is HMAC-signed for verification, and failed deliveries are retried with exponential backoff.
 
-**Flow Description:**
-
-- Domain Event ➔ WebhookService
-- WebhookService ➔ Match event †’ active subscriptions
-- Match event †’ active subscriptions ➔ HMAC-SHA256 Sign Payload
-- HMAC-SHA256 Sign Payload ➔ HTTP POST to subscriber URL
-- HTTP POST to subscriber URL ➔ Log delivery attempt
-- HTTP POST to subscriber URL ➔ Retry with exponential backoff
-- Retry with exponential backoff ➔ Circuit breaker if MaxConsecutiveFailures reached
+**Webhook Delivery Flow**
 
 ```mermaid
 graph TD
     event["Domain Event"]
-    whs["WebhookService"]
-    db["Match event †’ active subscriptions"]
-    sign["HMAC-SHA256 Sign Payload"]
-    send["HTTP POST to subscriber URL"]
-    log["Log delivery attempt"]
+    whs(["WebhookService"])
+    db(["Match event †’ active subscriptions"])
+    sign(["HMAC-SHA256 Sign Payload"])
+    send{{"HTTP POST to subscriber URL"}}
+    log(["Log delivery attempt"])
     retry["Retry with exponential backoff"]
     circuit["Circuit breaker if MaxConsecutiveFailures reached"]
     event --> whs
     whs --> db
     db --> sign
     sign --> send
-    send --> log
-    send --> retry
-    retry --> circuit
+    send -->|"Success"| log
+    send -->|"Failure"| retry
+    retry -->|"Max retries exceeded"| circuit
 ```
 
 ## WebhookSubscription Entity
 
 <!-- WebhookSubscription Entity -->
+<!-- highlight lines: 10, 11, 16, 19, 20 -->
 ```csharp
 public class WebhookSubscription : AuditableEntity<Guid>
 {
@@ -79,6 +76,7 @@ public class WebhookSubscription : AuditableEntity<Guid>
 Every webhook payload is signed with HMAC-SHA256 using the subscription's secret key. The receiver can verify the signature by computing the HMAC of the raw request body and comparing it to the X-Webhook-Signature header.
 
 <!-- HMAC Signing & Verification -->
+<!-- highlight lines: 8, 9, 10 -->
 ```csharp
 // Server-side: Sign payload
 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(subscription.Secret));
@@ -103,27 +101,21 @@ bool isValid = computedSignature == request.Headers["X-Webhook-Signature"];
 
 The RotateSecret endpoint generates a new HMAC secret while keeping the old one valid for 24 hours. This prevents missed deliveries during migration  the system signs payloads with the new secret and includes the old signature in X-Webhook-Signature-Old header.
 
-**Flow Description:**
-
-- POST /webhooks/{id}/rotate-secret ➔ New Secret generated
-- POST /webhooks/{id}/rotate-secret ➔ Old Secret †’ PreviousSecret
-- Old Secret †’ PreviousSecret ➔ PreviousSecretExpiresAt = Now + 24h
-- PreviousSecretExpiresAt = Now + 24h ➔ Dual-sign payloads (24h)
-- Dual-sign payloads (24h) ➔ PreviousSecret = null
+**Secret Rotation with 24h Grace Period**
 
 ```mermaid
 graph LR
-    rotate["POST /webhooks/{id}/rotate-secret"]
-    new["New Secret generated"]
-    old["Old Secret †’ PreviousSecret"]
-    grace["PreviousSecretExpiresAt = Now + 24h"]
+    rotate(["POST /webhooks/{id}/rotate-secret"])
+    new(["New Secret generated"])
+    old{{"Old Secret †’ PreviousSecret"}}
+    grace(["PreviousSecretExpiresAt = Now + 24h"])
     dual["Dual-sign payloads (24h)"]
     expire["PreviousSecret = null"]
     rotate --> new
     rotate --> old
     old --> grace
     grace --> dual
-    dual --> expire
+    dual -->|"After 24h"| expire
 ```
 
 ## Tenant Hierarchy Subscriptions
@@ -139,26 +131,20 @@ When IncludeChildren is enabled on a subscription, the webhook receives events f
 
 Each subscription has a MaxConsecutiveFailures threshold. When reached, the subscription is automatically disabled (IsActive = false) to avoid hammering failing endpoints. An AuditLog entry is created and the admin is notified.
 
-**Flow Description:**
-
-- Delivery fails ➔ ConsecutiveFailures++
-- ConsecutiveFailures++ ➔ ConsecutiveFailures >= MaxConsecutiveFailures?
-- ConsecutiveFailures >= MaxConsecutiveFailures? ➔ Schedule retry
-- ConsecutiveFailures >= MaxConsecutiveFailures? ➔ IsActive = false (auto-disabled)
-- IsActive = false (auto-disabled) ➔ AuditLog: WebhookCircuitBroken
+**Circuit Breaker Flow**
 
 ```mermaid
 graph TD
-    fail["Delivery fails"]
+    fail{{"Delivery fails"}}
     inc["ConsecutiveFailures++"]
-    check["ConsecutiveFailures >= MaxConsecutiveFailures?"]
-    no["Schedule retry"]
+    check(["ConsecutiveFailures >= MaxConsecutiveFailures?"])
+    no(["Schedule retry"])
     yes["IsActive = false (auto-disabled)"]
-    audit["AuditLog: WebhookCircuitBroken"]
+    audit{{"AuditLog: WebhookCircuitBroken"}}
     fail --> inc
     inc --> check
-    check --> no
-    check --> yes
+    check -->|"No"| no
+    check -->|"Yes"| yes
     yes --> audit
 ```
 
@@ -179,6 +165,7 @@ Failed webhook deliveries are retried with exponential backoff. The system track
 Every delivery attempt is recorded in the WebhookDeliveryLog table with status code, response body, duration, and attempt number. Failed deliveries include error details for debugging.
 
 <!-- WebhookDeliveryLog Entity -->
+<!-- highlight lines: 5, 6, 9 -->
 ```csharp
 public class WebhookDeliveryLog : AuditableEntity<Guid>
 {
@@ -210,20 +197,27 @@ public class WebhookDeliveryLog : AuditableEntity<Guid>
 ## Subscription Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/webhooks` | List subscriptions (tenant-scoped) | Public | `None` |
-| `GET` | `/api/v1/webhooks/{id}` | Get subscription detail | Public | `None` |
-| `POST` | `/api/v1/webhooks` | Create subscription (with IncludeChildren, MaxRetries, MaxConsecutiveFailures) | Public | `None` |
-| `PUT` | `/api/v1/webhooks/{id}` | Update subscription URL, events, settings | Public | `None` |
-| `DELETE` | `/api/v1/webhooks/{id}` | Delete subscription | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/webhooks` | [List subscriptions (tenant-scoped)] | webhooks.view | — |
+| `GET` | `/api/v1/webhooks/{id}` | [Get subscription detail] | webhooks.view | — |
+| `POST` | `/api/v1/webhooks` | [Create subscription (with IncludeChildren, MaxRetries, MaxConsecutiveFailures)] | webhooks.create | — |
+| `PUT` | `/api/v1/webhooks/{id}` | [Update subscription URL, events, settings] | webhooks.edit | — |
+| `DELETE` | `/api/v1/webhooks/{id}` | [Delete subscription] | webhooks.delete | — |
 
 ## Operations & Monitoring
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/webhooks/{id}/rotate-secret` | HMAC rotation with 24h grace period | Public | `None` |
-| `PUT` | `/api/v1/webhooks/{id}/toggle` | Activate/deactivate subscription | Public | `None` |
-| `POST` | `/api/v1/webhooks/{id}/test` | Send test ping payload | Public | `None` |
-| `GET` | `/api/v1/webhooks/{id}/delivery-logs` | Paginated delivery history with status filter | Public | `None` |
-| `GET` | `/api/v1/webhooks/available-events` | Catalog of all subscribable event types | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/webhooks/{id}/rotate-secret` | [HMAC rotation with 24h grace period] | webhooks.edit | — |
+| `PUT` | `/api/v1/webhooks/{id}/toggle` | [Activate/deactivate subscription] | webhooks.edit | — |
+| `POST` | `/api/v1/webhooks/{id}/test` | [Send test ping payload] | webhooks.edit | — |
+| `GET` | `/api/v1/webhooks/{id}/delivery-logs` | [Paginated delivery history with status filter] | webhooks.view | — |
+| `GET` | `/api/v1/webhooks/available-events` | [Catalog of all subscribable event types] | webhooks.view | — |
+
+---
+
+## See Also
+
+- [Audit System](../../technical-docs/03-features)
+- [Multi-Tenancy](../../technical-docs/03-features)
 

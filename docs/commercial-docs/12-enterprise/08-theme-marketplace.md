@@ -4,6 +4,10 @@ description: "40 meticulously designed branding packages across 7 categories, 5 
 category: "commercial-enterprise"
 order: 8
 last_updated: "2026-04-02"
+lang: "en"
+slug: "commercial/theme-marketplace"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Premium Theme Marketplace
@@ -98,4 +102,11 @@ When a theme is applied, it's COPIED — not linked. Your tenant's branding is p
 
 > [!TIP]
 > The Theme Marketplace transforms branding from a cost center into a revenue driver. Premium themes visible to lower-tier tenants create natural upsell moments that increase subscription upgrade rates by 15-25%.
+
+---
+
+## See Also
+
+- [Login Page Customizer](../../commercial-docs/12-enterprise)
+- [No-Code Page Builder & Complete Customization Platform](../../commercial-docs/12-enterprise)
 

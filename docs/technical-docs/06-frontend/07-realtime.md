@@ -4,6 +4,10 @@ description: "SignalR hubs (AuditHub, NotificationHub), React hooks, connection 
 category: "frontend"
 order: 7
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/realtime"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Real-Time (SignalR)
@@ -14,27 +18,23 @@ NEXORA uses SignalR for real-time bi-directional communication between the backe
 
 ## Real-Time Architecture
 
-**Flow Description:**
-
-- ASP.NET Core ➔ SignalR Hubs
-- SignalR Hubs ➔ AuditHub
-- SignalR Hubs ➔ NotificationHub
-- SignalRProvider ➔ SignalR Hubs
-- Custom Hooks ➔ SignalRProvider
+**Real-Time Communication Architecture**
 
 ```mermaid
 graph LR
-    backend["ASP.NET Core"]
-    signalr["SignalR Hubs"]
-    provider["SignalRProvider"]
-    hooks["Custom Hooks"]
-    audit["AuditHub"]
-    notif["NotificationHub"]
+    backend(["ASP.NET Core"])
+    signalr(["SignalR Hubs"])
+    %% signalr: WebSocket + fallback
+    provider(["SignalRProvider"])
+    %% provider: React Context
+    hooks{{"Custom Hooks"}}
+    audit(["AuditHub"])
+    notif(["NotificationHub"])
     backend --> signalr
     signalr --> audit
     signalr --> notif
-    provider --> signalr
-    hooks --> provider
+    provider -->|"connects"| signalr
+    hooks -->|"uses context"| provider
 ```
 
 ## SignalR Hubs
@@ -47,6 +47,7 @@ graph LR
 ## SignalR Provider
 
 <!-- SignalRProvider — Connection Management -->
+<!-- highlight lines: 14, 15, 16, 26, 27 -->
 ```typescript
 // Manages SignalR connections with automatic reconnection
 export function SignalRProvider({ children }: { children: ReactNode }) {
@@ -161,4 +162,12 @@ export function useNotifications() {
 
 > [!NOTE]
 > SignalR connections are automatically grouped by tenant ID. When an audit event occurs for TenantA, only clients connected with TenantA's token receive the broadcast. This ensures complete tenant isolation for real-time events.
+
+---
+
+## See Also
+
+- [Audit & Compliance](../../technical-docs/04-security)
+- [State Management](../../technical-docs/06-frontend)
+- [Webhook, Email & Notification API](../../technical-docs/05-api-reference)
 

@@ -4,6 +4,10 @@ description: "Step-by-step guide to creating a new frontend module following SOL
 category: "tutorials"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "tutorials/add-module"
+health_score: 50
+health_grade: "Needs Work"
 ---
 
 # Add a Frontend Module
@@ -247,4 +251,12 @@ export default function InventoryPage() {
 
 > [!TIP]
 > Before submitting, verify:  Module follows SOLID pattern,  View is under 60 lines,  No cross-module imports,  Translations added to dictionaries,  Navigation entry added.
+
+---
+
+## See Also
+
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [CRUD System](../../technical-docs/06-frontend)
+- [Add a Backend Module](../../technical-docs/08-tutorials)
 

@@ -4,6 +4,10 @@ description: "Tier 2 user-to-plan binding with full lifecycle management, featur
 category: "modules"
 order: 10
 last_updated: "2026-04-18"
+lang: "en"
+slug: "modules/user-subscriptions"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # User Subscriptions
@@ -34,35 +38,23 @@ A UserSubscription links a User to a TenantPlan. It captures the full lifecycle 
 
 User subscriptions move through 6 states. Terminal states (Cancelled, Expired) cannot be reactivated — a new subscription must be created instead.
 
-**Flow Description:**
-
-- Free ➔ Trial
-- Free ➔ Active
-- Trial ➔ Active
-- Trial ➔ Expired
-- Active ➔ PastDue
-- Active ➔ Cancelled
-- Active ➔ Expired
-- PastDue ➔ Active
-- PastDue ➔ Expired
-
 ```mermaid
 graph LR
     free["Free"]
-    trial["Trial"]
-    active["Active"]
-    pastdue["PastDue"]
+    trial(["Trial"])
+    active(["Active"])
+    pastdue{{"PastDue"}}
     cancelled["Cancelled"]
     expired["Expired"]
-    free --> trial
-    free --> active
-    trial --> active
-    trial --> expired
-    active --> pastdue
-    active --> cancelled
-    active --> expired
-    pastdue --> active
-    pastdue --> expired
+    free -->|"assign trial plan"| trial
+    free -->|"assign paid plan"| active
+    trial -->|"trial ends + auto-renew"| active
+    trial -->|"trial ends, no renew"| expired
+    active -->|"payment fails"| pastdue
+    active -->|"manual cancel"| cancelled
+    active -->|"period ends, no renew"| expired
+    pastdue -.->|"payment recovered"| active
+    pastdue -->|"grace expires"| expired
 ```
 
 | Status | Description | Terminal? |
@@ -131,9 +123,9 @@ Authorization: Bearer <user-jwt>
 
 The following domain events are fired by user subscription commands and can be consumed by webhook handlers or notification systems:
 
-- UserSubscriptionCreatedEvent — Fired when a new subscription is assigned
-- UserSubscriptionCancelledEvent — Fired when a subscription is cancelled
-- UserSubscriptionRenewedEvent — Fired when a subscription is renewed
+- modules.userSubscriptions.event1
+- modules.userSubscriptions.event2
+- modules.userSubscriptions.event3
 
 ## Tenant Context Required
 
@@ -144,11 +136,19 @@ User Subscriptions require a valid tenant context. The menu item is gated by Req
 The UserSubscriptionsController exposes 11 endpoints. All require the user_subscriptions.* permission:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/user-subscriptions` | List subscriptions (paginated, filterable by status/plan/user) | Public | `user_subscriptions.view` |
-| `GET` | `/api/v1/user-subscriptions/{id}` | Get subscription details by ID | Public | `user_subscriptions.view` |
-| `POST` | `/api/v1/user-subscriptions` | Assign a user to a plan (create subscription) | Public | `user_subscriptions.create` |
-| `POST` | `/api/v1/user-subscriptions/{id}/cancel` | Cancel a subscription | Public | `user_subscriptions.update` |
-| `POST` | `/api/v1/user-subscriptions/{id}/renew` | Renew a cancelled subscription (creates new row) | Public | `user_subscriptions.update` |
-| `GET` | `/api/v1/user-subscriptions/me` | Get the current user's active subscription (self-service) | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/user-subscriptions` | List subscriptions (paginated, filterable by status/plan/user) | JWT | `user_subscriptions.view` |
+| `GET` | `/api/v1/user-subscriptions/{id}` | Get subscription details by ID | JWT | `user_subscriptions.view` |
+| `POST` | `/api/v1/user-subscriptions` | Assign a user to a plan (create subscription) | JWT | `user_subscriptions.create` |
+| `POST` | `/api/v1/user-subscriptions/{id}/cancel` | Cancel a subscription | JWT | `user_subscriptions.update` |
+| `POST` | `/api/v1/user-subscriptions/{id}/renew` | Renew a cancelled subscription (creates new row) | JWT | `user_subscriptions.update` |
+| `GET` | `/api/v1/user-subscriptions/me` | Get the current user's active subscription (self-service) | JWT (User) | — |
+
+---
+
+## See Also
+
+- [Tenant Plans](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Tenant Context Gate](../../technical-docs/03-features)
 

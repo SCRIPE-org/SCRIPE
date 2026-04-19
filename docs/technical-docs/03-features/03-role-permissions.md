@@ -4,6 +4,10 @@ description: "RBAC system with scope override, field-level restrictions, anti-es
 category: "features"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/role-permissions"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Roles & Permissions
@@ -14,21 +18,17 @@ NEXORA implements a comprehensive RBAC (Role-Based Access Control) system with c
 
 ## Permission Hierarchy
 
-**Flow Description:**
-
-- Super Admin (Full Access) ➔ Tenant Admin
-- Tenant Admin ➔ Manager Roles
-- Manager Roles ➔ Regular User Roles
+**Permission Hierarchy**
 
 ```mermaid
 graph TD
     super["Super Admin (Full Access)"]
-    admin["Tenant Admin"]
-    manager["Manager Roles"]
+    admin{{"Tenant Admin"}}
+    manager(["Manager Roles"])
     user["Regular User Roles"]
-    super --> admin
-    admin --> manager
-    manager --> user
+    super -->|"Can create"| admin
+    admin -->|"Can assign"| manager
+    manager -->|"Can manage"| user
 ```
 
 ## Permission System
@@ -53,6 +53,7 @@ Permissions are organized into categories, each containing multiple granular per
 Each RolePermission can override the default scope of a permission. This controls how much data a role can access for a given permission. The scope override is stored in the RolePermission junction table, allowing fine-grained control per role.
 
 <!-- RolePermission.cs  Scope Override & Restricted Fields -->
+<!-- highlight lines: 7, 8, 11, 12 -->
 ```csharp
 public class RolePermission : AuditableEntity<Guid>
 {
@@ -89,6 +90,7 @@ public class RolePermission : AuditableEntity<Guid>
 NEXORA uses a 4-attribute authorization system. The PermissionRequired attribute supports an optional scope parameter. The DynamicPermissionPolicyProvider creates ASP.NET Core authorization policies on-the-fly from these attributes. The PermissionChecker service resolves the effective scope and checks tenant hierarchy access.
 
 <!-- Authorization Attributes -->
+<!-- highlight lines: 3, 4, 5 -->
 ```csharp
 // 4 Authorization Attributes
 
@@ -106,26 +108,20 @@ NEXORA uses a 4-attribute authorization system. The PermissionRequired attribute
 [Authenticated]
 ```
 
-**Flow Description:**
-
-- Request ➔ DynamicPermissionPolicyProvider
-- DynamicPermissionPolicyProvider ➔ PermissionAuthorizationHandler
-- PermissionAuthorizationHandler ➔ PermissionChecker
-- PermissionChecker ➔ ITenantHierarchyService
-- ITenantHierarchyService ➔ Allow / Deny
+**Permission Resolution Flow**
 
 ```mermaid
 graph LR
     req["Request"]
-    policy["DynamicPermissionPolicyProvider"]
-    handler["PermissionAuthorizationHandler"]
-    checker["PermissionChecker"]
-    tenant["ITenantHierarchyService"]
+    policy(["DynamicPermissionPolicyProvider"])
+    handler{{"PermissionAuthorizationHandler"}}
+    checker(["PermissionChecker"])
+    tenant(["ITenantHierarchyService"])
     result["Allow / Deny"]
-    req --> policy
-    policy --> handler
-    handler --> checker
-    checker --> tenant
+    req -->|"[PermissionRequired]"| policy
+    policy -->|"Creates policy"| handler
+    handler -->|"HasPermission?"| checker
+    checker -->|"CanAccessTenant?"| tenant
     tenant --> result
 ```
 
@@ -134,6 +130,7 @@ graph LR
 Beyond standard CRUD permissions, roles can have field-level restrictions. The RestrictedFieldsJson column stores a JSON array of field names that should be hidden from API responses for that role. This means a role might have 'users.read' permission but with certain fields (like salary or SSN) nullified.
 
 <!-- RestrictedFieldsJson Example -->
+<!-- highlight lines: 3, 4, 11, 12, 13 -->
 ```json
 // RolePermission for role "HR_VIEWER" on permission "admins.view"
 {
@@ -156,21 +153,17 @@ Beyond standard CRUD permissions, roles can have field-level restrictions. The R
 
 The CloneRole endpoint creates a copy of an existing role with a new name. Crucially, it implements anti-privilege-escalation: the cloned role only receives permissions that the cloning admin also has. This prevents a lower-privileged admin from cloning a higher-privileged role to gain access.
 
-**Flow Description:**
-
-- Admin (has 40 permissions) ➔ Intersection: 40 ˆ© 60 = 35
-- Source Role (has 60 permissions) ➔ Intersection: 40 ˆ© 60 = 35
-- Intersection: 40 ˆ© 60 = 35 ➔ Cloned Role (gets 35 permissions)
+**Clone Role Anti-Escalation**
 
 ```mermaid
 graph TD
-    admin["Admin (has 40 permissions)"]
-    source["Source Role (has 60 permissions)"]
-    intersect["Intersection: 40 ˆ© 60 = 35"]
-    clone["Cloned Role (gets 35 permissions)"]
+    admin(["Admin (has 40 permissions)"])
+    source(["Source Role (has 60 permissions)"])
+    intersect{{"Intersection: 40 ˆ© 60 = 35"}}
+    clone(["Cloned Role (gets 35 permissions)"])
     admin --> intersect
     source --> intersect
-    intersect --> clone
+    intersect -->|"Only shared permissions"| clone
 ```
 
 ## Role Entity Properties
@@ -192,31 +185,38 @@ Each role has several system flags that control its behavior and protection leve
 ## Role API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/roles` | List all roles (data-scope aware) | Public | `None` |
-| `GET` | `/api/v1/roles/{id}` | Get role with permissions | Public | `None` |
-| `GET` | `/api/v1/roles/{id}/admin-count` | Count admins with this role (delete warning) | Public | `None` |
-| `GET` | `/api/v1/roles/{id}/permissions` | Get role's assigned permissions with scopes | Public | `None` |
-| `POST` | `/api/v1/roles` | Create new role (with TenantId) | Public | `None` |
-| `PUT` | `/api/v1/roles/{id}` | Update role details | Public | `None` |
-| `DELETE` | `/api/v1/roles/{id}` | Delete role (if IsDeletable) | Public | `None` |
-| `PUT` | `/api/v1/roles/{id}/permissions` | Assign permissions with scope overrides | Public | `None` |
-| `DELETE` | `/api/v1/roles/{id}/permissions/{permId}` | Remove single permission from role | Public | `None` |
-| `POST` | `/api/v1/roles/{id}/clone` | Clone role (anti-escalation) | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/roles` | [List all roles (data-scope aware)] | roles.view | — |
+| `GET` | `/api/v1/roles/{id}` | [Get role with permissions] | roles.view | — |
+| `GET` | `/api/v1/roles/{id}/admin-count` | [Count admins with this role (delete warning)] | roles.view | — |
+| `GET` | `/api/v1/roles/{id}/permissions` | [Get role's assigned permissions with scopes] | roles.view | — |
+| `POST` | `/api/v1/roles` | [Create new role (with TenantId)] | roles.create | — |
+| `PUT` | `/api/v1/roles/{id}` | [Update role details] | roles.edit | — |
+| `DELETE` | `/api/v1/roles/{id}` | [Delete role (if IsDeletable)] | roles.delete | — |
+| `PUT` | `/api/v1/roles/{id}/permissions` | [Assign permissions with scope overrides] | roles.assign | — |
+| `DELETE` | `/api/v1/roles/{id}/permissions/{permId}` | [Remove single permission from role] | roles.assign | — |
+| `POST` | `/api/v1/roles/{id}/clone` | [Clone role (anti-escalation)] | roles.create | — |
 
 ## My Tenant Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/roles/my-tenant` | Roles in current user's tenant (from JWT) | Public | `None` |
-| `GET` | `/api/v1/roles/my-tenant/available-permissions` | Permissions available for role assignment (filtered by tenant pool) | Public | `None` |
-| `POST` | `/api/v1/roles/my-tenant` | Create role for current tenant | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/roles/my-tenant` | [Roles in current user's tenant (from JWT)] | roles.view | — |
+| `GET` | `/api/v1/roles/my-tenant/available-permissions` | [Permissions available for role assignment (filtered by tenant pool)] | roles.assign | — |
+| `POST` | `/api/v1/roles/my-tenant` | [Create role for current tenant] | roles.create | — |
 
 ## Permission Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/permissions` | List all permissions grouped by category | Public | `None` |
-| `GET` | `/api/v1/permissions/categories` | Get permission category list | Public | `None` |
-| `GET` | `/api/v1/permissions/flat` | Flat list of all permissions | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/permissions` | [List all permissions grouped by category] | roles.view | — |
+| `GET` | `/api/v1/permissions/categories` | [Get permission category list] | roles.view | — |
+| `GET` | `/api/v1/permissions/flat` | [Flat list of all permissions] | roles.view | — |
+
+---
+
+## See Also
+
+- [Authentication](../../technical-docs/03-features)
+- [Multi-Tenancy](../../technical-docs/03-features)
 

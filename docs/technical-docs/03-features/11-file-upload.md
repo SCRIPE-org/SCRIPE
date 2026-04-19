@@ -4,6 +4,10 @@ description: "Dual upload pipeline for images and documents with validation, pro
 category: "features"
 order: 11
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/file-upload"
+health_score: 70
+health_grade: "Good"
 ---
 
 # File Upload System
@@ -14,22 +18,16 @@ Dual upload pipeline for images and documents with validation, processing, and t
 
 NEXORA has two upload paths: ImageUploadController for profile photos and logos (with resize/crop/format processing), and UploadsController for general files (documents, attachments). Both validate file types and sizes before delegating to IBlobStorage.
 
-**Flow Description:**
-
-- ImageUploadController (Profile photos, logos) ➔ ImageService (Resize, crop, format)
-- UploadsController (General files) ➔ FileService (Validation, storage)
-- ImageService (Resize, crop, format) ➔ FileService (Validation, storage)
-- FileService (Validation, storage) ➔ IBlobStorage (Local / Azure / S3 / MinIO)
-- IBlobStorage (Local / Azure / S3 / MinIO) ➔ StaticFileMiddleware (Serves from storage)
+**Upload Architecture**
 
 ```mermaid
 graph TD
     img["ImageUploadController (Profile photos, logos)"]
     file["UploadsController (General files)"]
-    is["ImageService (Resize, crop, format)"]
-    fs["FileService (Validation, storage)"]
-    blob["IBlobStorage (Local / Azure / S3 / MinIO)"]
-    static["StaticFileMiddleware (Serves from storage)"]
+    is(["ImageService (Resize, crop, format)"])
+    fs(["FileService (Validation, storage)"])
+    blob(["IBlobStorage (Local / Azure / S3 / MinIO)"])
+    static(["StaticFileMiddleware (Serves from storage)"])
     img --> is
     file --> fs
     is --> fs
@@ -134,4 +132,10 @@ uploads/
     ├── logos/tenant-logo.png
     └── documents/{file-id}.pdf
 ```
+
+---
+
+## See Also
+
+- [Download & Export System](../../technical-docs/03-features)
 

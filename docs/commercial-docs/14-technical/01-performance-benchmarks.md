@@ -4,6 +4,10 @@ description: "Transparent, real-world performance metrics, optimization strategi
 category: "commercial-technical"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/performance-benchmarks"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Performance Benchmarks
@@ -68,4 +72,11 @@ We don't query the database unless legally required. NEXORA implements a sophist
 
 > [!TIP]
 > Performance Note: The included multi-stage Dockerfiles guarantee the absolute smallest container footprints, allowing instance clusters to auto-scale in milliseconds.
+
+---
+
+## See Also
+
+- [Database Agnosticism](../../commercial-docs/14-technical)
+- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
 

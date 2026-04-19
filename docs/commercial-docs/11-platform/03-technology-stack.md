@@ -4,6 +4,10 @@ description: "A fully transparent breakdown of the exact frameworks, libraries, 
 category: "commercial-platform"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/technology-stack"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # The Enterprise Technology Stack
@@ -52,9 +56,9 @@ We don't reinvent the wheel. NEXORA acts as the ultimate architectural glue, sea
 | commercial.technologyStack.tblInfraR5C1 | commercial.technologyStack.tblInfraR5C2 | commercial.technologyStack.tblInfraR5C3 |
 | commercial.technologyStack.tblInfraR6C1 | commercial.technologyStack.tblInfraR6C2 | commercial.technologyStack.tblInfraR6C3 |
 
-## commercial.technologyStack.multiDbTitle
+## [commercial.technologyStack.multiDbTitle]
 
-commercial.technologyStack.multiDbContent
+[commercial.technologyStack.multiDbContent]
 
 | commercial.technologyStack.tblMultiDbHeader1 | commercial.technologyStack.tblMultiDbHeader2 | commercial.technologyStack.tblMultiDbHeader3 |
 | --- | --- | --- |
@@ -77,4 +81,11 @@ commercial.technologyStack.multiDbContent
 
 > [!TIP]
 > Architecture Note: NEXORA deliberately avoids bleeding-edge alpha frameworks. Every technology chosen has a massive enterprise backing, ensuring support for the next 15 years.
+
+---
+
+## See Also
+
+- [Platform Architecture](../../commercial-docs/11-platform)
+- [Infrastructure & System Requirements](../../commercial-docs/11-platform)
 

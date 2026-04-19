@@ -4,6 +4,10 @@ description: "Abstracted, hyper-scalable binary storage arrays seamlessly suppor
 category: "commercial-technical"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/storage-backends"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Abstracted Storage Infrastructure
@@ -26,16 +30,20 @@ The platform dynamically injects the appropriate storage provider via Dependency
 
 ## Storage Subsystem Features
 
-### 🔑 Cryptographic Path Isolation
+### shield Cryptographic Path Isolation
+
 Files are physically bucketed by `[TenantId]`, guaranteeing massive data security.
 
-### 🔑 On-The-Fly Image Optimization
+### zap On-The-Fly Image Optimization
+
 Automatically compress, resize, and convert uploaded images to modern WebP formats.
 
-### 🔑 Multi-Part Uploads
+### server Multi-Part Uploads
+
 Reliably stream massive gigabyte-scale files without crashing API nodes or exhausting memory.
 
-### 🔑 Provider Agnosticism
+### building Provider Agnosticism
+
 Switch storage paradigms seamlessly via strictly standardized interface abstractions.
 
 ## Secure File Transmission
@@ -87,4 +95,11 @@ Deploy seamlessly to staging using open-source MinIO containers.
 ### Step 3: 3. Infinite Production Scale
 
 Scale infinitely in production using AWS S3 or Azure Blob Storage.
+
+---
+
+## See Also
+
+- [Database Agnosticism](../../commercial-docs/14-technical)
+- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
 

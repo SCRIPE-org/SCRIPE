@@ -4,6 +4,10 @@ description: "Military-grade fault tolerance utilizing intelligent retry pipelin
 category: "commercial-technical"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/resilience-patterns"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Defensive Resilience Architecture
@@ -16,22 +20,17 @@ In a distributed enterprise environment, network failures aren't a possibility; 
 
 If a third-party payment gateway goes offline, NEXORA's circuit breakers instantly ‘trip’ after a configured threshold of failures. This physically prevents your application from sending thousands of doomed requests, allowing the external service time to recover while your app fails fast.
 
-**Flow Description:**
-
-- Closed (Normal) ➔ Open (Failing)
-- Open (Failing) ➔ Half-Open (Testing)
-- Half-Open (Testing) ➔ Closed (Normal)
-- Half-Open (Testing) ➔ Open (Failing)
+**Circuit Breaker States**
 
 ```mermaid
 graph LR
-    closed["Closed (Normal)"]
+    closed(["Closed (Normal)"])
     open["Open (Failing)"]
-    half["Half-Open (Testing)"]
-    closed --> open
-    open --> half
-    half --> closed
-    half --> open
+    half{{"Half-Open (Testing)"}}
+    closed -->|"N failures"| open
+    open -->|"Timeout expires"| half
+    half -->|"Success"| closed
+    half -->|"Failure"| open
 ```
 
 ## Jittered Exponential Backoff
@@ -94,4 +93,11 @@ When an external dependency fails, the system doesn't crash—it elegantly degra
 
 > [!TIP]
 > Architectural Tip: Never write standard try/catch blocks for network calls. Always utilize the centralized Polly HTTP interceptors injected throughout the platform.
+
+---
+
+## See Also
+
+- [Performance Benchmarks](../../commercial-docs/14-technical)
+- [Observability & Telemetry](../../commercial-docs/14-technical)
 

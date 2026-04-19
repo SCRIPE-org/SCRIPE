@@ -4,6 +4,10 @@ description: "A profound analysis of the NEXORA testing pyramid: Blazing-fast CQ
 category: "commercial-developer"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/testing-strategy"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Automated Resiliency & Testing
@@ -65,11 +69,11 @@ public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAnd
 
 Mocking the database extensively leads to dangerous false positives. NEXORA deploys Testcontainers to dynamically provision, execute, and destroy real physical instances of PostgreSQL and Redis specifically for each test suite. This ensures your EF Core schemas are tested against veritable infrastructure rather than fragile in-memory mocks.
 
-- WebApplicationFactory for realistic HTTP pipeline testing
-- TestContainers for disposable database instances
-- Automatic test data seeding and cleanup
-- Parallel test execution with isolated databases
-- Authentication simulation with test JWT tokens
+- commercial.testingStrategy.lstIntI1
+- commercial.testingStrategy.lstIntI2
+- commercial.testingStrategy.lstIntI3
+- commercial.testingStrategy.lstIntI4
+- commercial.testingStrategy.lstIntI5
 
 ## Relentless End-To-End Browser Automation
 
@@ -108,4 +112,11 @@ Trigger massive Playwright browser clusters. Headless Chromium workers relentles
 
 > [!TIP]
 > Architectural Directive: Do not aim for vanity metrics. Enforce an absolute 100% coverage baseline for core Domain Entities and CQRS Handlers, utilizing Playwright UI clusters to cover the Presentation surface.
+
+---
+
+## See Also
+
+- [Clean Architecture](../../commercial-docs/15-developer)
+- [CI/CD & DevOps Automation](../../commercial-docs/16-integration)
 

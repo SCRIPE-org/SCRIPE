@@ -4,6 +4,10 @@ description: "Complete audit pipeline  interceptors, entity tracking, SignalR st
 category: "security"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "security/audit-compliance"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Audit & Compliance
@@ -16,30 +20,27 @@ NEXORA provides a comprehensive audit system that tracks every data modification
 
 The audit system consists of three layers: the AuditableEntityInterceptor captures entity changes during SaveChanges, the AuditBehavior in the MediatR pipeline logs command execution, and the RequestLoggingMiddleware records HTTP request metadata.
 
-**Flow Description:**
-
-- HTTP Request ➔ RequestLoggingMiddleware
-- RequestLoggingMiddleware ➔ IAuditService
-- AuditableEntityInterceptor ➔ IAuditService
-- AuditBehavior (MediatR) ➔ IAuditService
-- IAuditService ➔ AuditLog Table
-- IAuditService ➔ AuditHub (SignalR)
+**Audit Log Pipeline**
 
 ```mermaid
 graph LR
-    req["HTTP Request"]
-    logging["RequestLoggingMiddleware"]
-    interceptor["AuditableEntityInterceptor"]
-    behavior["AuditBehavior (MediatR)"]
-    service["IAuditService"]
-    db["AuditLog Table"]
-    hub["AuditHub (SignalR)"]
+    req(["HTTP Request"])
+    logging(["RequestLoggingMiddleware"])
+    %% logging: Logs method, path, duration, user
+    interceptor{{"AuditableEntityInterceptor"}}
+    %% interceptor: Captures entity changes (before/after)
+    behavior(["AuditBehavior (MediatR)"])
+    %% behavior: Business-level audit events
+    service(["IAuditService"])
+    db(["AuditLog Table"])
+    hub(["AuditHub (SignalR)"])
+    %% hub: Real-time streaming to dashboard
     req --> logging
     logging --> service
     interceptor --> service
     behavior --> service
-    service --> db
-    service --> hub
+    service -->|"persist"| db
+    service -->|"broadcast"| hub
 ```
 
 ## AuditLog Entity Structure
@@ -88,6 +89,7 @@ public class AuditLog : Entity<Guid>
 The AuditableEntityInterceptor hooks into EF Core's SaveChangesAsync pipeline. For every Added, Modified, or Deleted entity, it captures the old and new values as JSON, the user who made the change, and the timestamp.
 
 <!-- AuditableEntityInterceptor — Change Tracking -->
+<!-- highlight lines: 13, 17, 18, 19, 20, 33, 34, 35, 36, 37, 38 -->
 ```csharp
 /// <summary>
 /// EF Core interceptor that captures entity changes before SaveChanges.
@@ -243,11 +245,11 @@ public class ExportOptions
 The audit API provides search, filter, and export capabilities for audit logs. All endpoints require admin authentication and the audit.view or audit.export permission.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/audit` | Search and filter audit logs with pagination | Public | `None` |
-| `GET` | `/api/v1/audit/export?format=csv` | Export audit logs as CSV file | Public | `None` |
-| `GET` | `/api/v1/audit/export?format=excel` | Export audit logs as Excel spreadsheet | Public | `None` |
-| `GET` | `/api/v1/audit/export?format=pdf` | Export audit logs as PDF document | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/audit` | Search and filter audit logs with pagination | Admin + audit.view | — |
+| `GET` | `/api/v1/audit/export?format=csv` | Export audit logs as CSV file | Admin + audit.export | — |
+| `GET` | `/api/v1/audit/export?format=excel` | Export audit logs as Excel spreadsheet | Admin + audit.export | — |
+| `GET` | `/api/v1/audit/export?format=pdf` | Export audit logs as PDF document | Admin + audit.export | — |
 
 <!-- Search Audit Logs — Query Parameters -->
 ```json
@@ -266,21 +268,35 @@ GET /api/v1/audit?
 
 ## Compliance Features
 
-### 🔑 Full Trace
-security.auditCompliance.fullTraceDesc
+### 📝 Full Trace
 
-### 🔑 Immutable Logs
-security.auditCompliance.immutableDesc
+[security.auditCompliance.fullTraceDesc]
 
-### 🔑 Tenant Scoped
-security.auditCompliance.tenantScopedDesc
+### 🔒 Immutable Logs
 
-### 🔑 Retention Policy
-security.auditCompliance.retentionDesc
+[security.auditCompliance.immutableDesc]
 
-### 🔑 Searchable
-security.auditCompliance.searchableDesc
+### 🏢 Tenant Scoped
 
-### 🔑 Real-Time
-security.auditCompliance.realtimeDesc
+[security.auditCompliance.tenantScopedDesc]
+
+### 📊 Retention Policy
+
+[security.auditCompliance.retentionDesc]
+
+### 🔍 Searchable
+
+[security.auditCompliance.searchableDesc]
+
+### 📡 Real-Time
+
+[security.auditCompliance.realtimeDesc]
+
+---
+
+## See Also
+
+- [Security Overview](../../technical-docs/04-security)
+- [Middleware Pipeline](../../technical-docs/04-security)
+- [Data Protection](../../technical-docs/04-security)
 

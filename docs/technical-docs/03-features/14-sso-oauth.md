@@ -4,6 +4,10 @@ description: "Enterprise-grade Authentication Server capable of replacing Keyclo
 category: "features"
 order: 14
 last_updated: "2026-03-07"
+lang: "en"
+slug: "features/sso-oauth"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Enterprise SSO Architecture (Federation & Keycloak Alternative)
@@ -14,16 +18,20 @@ NEXORA is built as a complete Enterprise Identity and Access Management (IAM) Se
 
 ## Massive IAM Capabilities
 
-### 🔑 Global & Per-Tenant External Identity Providers
+### Fingerprint Global & Per-Tenant External Identity Providers
+
 Federate instantly with external OIDC/OAuth2 providers (Google, Azure AD, Okta, AWS Cognito). SuperAdmins can configure Global providers for all users, while Tenant Admins can bind their own isolated Corporate Azure AD or Workspace directly from the Admin Panel, enabling zero-code B2B SSO setups.
 
-### 🔑 NEXORA as the Identity Server
+### KeyRound NEXORA as the Identity Server
+
 Replace Keycloak entirely. Register third-party business systems, mobile apps, and external dashboards directly into NEXORA via the Admin Panel. Issue Client IDs and Secrets, control scopes, and generate enterprise-grade JWTs backed by NEXORA's identity store.
 
-### 🔑 Strict PKCE & Zero-Code Config
+### Shield Strict PKCE & Zero-Code Config
+
 The deprecated Implicit Flow is eradicated. All authentication is strictly enforced via Proof Key for Code Exchange (PKCE). Easily toggle integrations on or off, define claim mapping rules, and manage secrets without touching a single line of backend code.
 
-### 🔑 Multi-Tenant Realm Isolation
+### Building2 Multi-Tenant Realm Isolation
+
 Every tenant is an isolated IAM realm. If Tenant A connects to their Corporate Azure AD, Tenant B has absolutely no visibility. Tenant A issues credentials to its own OAuth apps without polluting the global root infrastructure.
 
 ## IAM Setup Guide (Admin Panel)
@@ -80,4 +88,11 @@ NEXORA matches Keycloak's Realm concept perfectly through Tenant Partitions. Ide
 
 > [!TIP]
 > A B2B SaaS super-power: Your customers can bring their own Identity Provider. A tenant admin can log into the NEXORA Admin Panel, configure their corporate Azure AD, and immediately their employees can SSO into their tenant. Zero code required.
+
+---
+
+## See Also
+
+- [SSO & Identity Providers](../../technical-docs/04-security)
+- [Authentication](../../technical-docs/03-features)
 

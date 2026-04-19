@@ -4,6 +4,10 @@ description: "TanStack Query for server state, Zustand for global UI state, and 
 category: "frontend"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/state-management"
+health_score: 70
+health_grade: "Good"
 ---
 
 # State Management
@@ -14,15 +18,18 @@ NEXORA uses three state management tools, each for a specific category: TanStack
 
 ## State Categories
 
-**Flow Description:**
-
+**State Management Architecture**
 
 ```mermaid
 graph TD
-    server["Server State (TanStack Query v5)"]
-    global["Global UI State (Zustand)"]
-    local["Local Component State (useState)"]
-    lang["Language State (LanguageProvider)"]
+    server(["Server State (TanStack Query v5)"])
+    %% server: API data: admins, users, tenants, roles, etc.
+    global{{"Global UI State (Zustand)"}}
+    %% global: Auth, sidebar, theme, toasts
+    local(["Local Component State (useState)"])
+    %% local: Form inputs, modals, toggles
+    lang(["Language State (LanguageProvider)"])
+    %% lang: Arabic/English, RTL/LTR, translations
 ```
 
 | State Type | Tool | Location | Persistence |
@@ -161,10 +168,18 @@ t('errors.minLength', { min: '8' });        // "Must be at least 8 characters"
 
 ## Anti-Patterns
 
-| Features | frontend.stateManagement.antiPatternsDont | frontend.stateManagement.antiPatternsDo |
-|---|---|---|
-| Item 1 | Store API data in Zustand (useEffect + fetch → Zustand setState) | Use TanStack Query for all server-state (useQuery + useQueryClient) |
-| Item 2 | Prop-drill sidebar/theme state through 5+ components | Access Zustand directly where needed (useUIStore()) |
-| Item 3 | Use [locale] file-based routing for i18n | Use LanguageProvider + t() function with localStorage persistence |
-| Item 4 | Create new Zustand stores per module | Use hooks + TanStack Query per module; Zustand only for global UI |
+| [frontend.stateManagement.antiPatternsDont] | [frontend.stateManagement.antiPatternsDo] |
+| --- | --- |
+| ❌ Store API data in Zustand (useEffect + fetch → Zustand setState) | ✅ Use TanStack Query for all server-state (useQuery + useQueryClient) |
+| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useUIStore()) |
+| ❌ Use [locale] file-based routing for i18n | ✅ Use LanguageProvider + t() function with localStorage persistence |
+| ❌ Create new Zustand stores per module | ✅ Use hooks + TanStack Query per module; Zustand only for global UI |
+
+---
+
+## See Also
+
+- [CRUD System](../../technical-docs/06-frontend)
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [Localization (i18n)](../../technical-docs/06-frontend)
 

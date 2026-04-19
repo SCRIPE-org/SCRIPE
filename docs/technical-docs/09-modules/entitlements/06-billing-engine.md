@@ -4,6 +4,10 @@ description: "Stripe-powered payment processing with self-service checkout, paym
 category: "modules"
 order: 6
 last_updated: "2026-04-18"
+lang: "en"
+slug: "modules/billing-engine"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Billing Engine
@@ -35,26 +39,16 @@ Every tenant onboarding follows one of three paths. The mode is chosen by whethe
 
 The tenant selects an edition and billing cycle in the admin panel. NEXORA creates a Stripe Checkout Session, sets TenantSubscription to PendingPayment, and redirects the tenant to Stripe's hosted checkout page. On successful payment, the checkout.session.completed webhook fires and NEXORA activates the subscription automatically.
 
-**Flow Description:**
-
-- Tenant selects edition + billing cycle ➔ POST /billing/checkout-session
-- POST /billing/checkout-session ➔ Stripe Checkout Session created
-- Stripe Checkout Session created ➔ TenantSubscription → PendingPayment
-- TenantSubscription → PendingPayment ➔ Tenant redirected to Stripe Checkout
-- Tenant redirected to Stripe Checkout ➔ checkout.session.completed webhook
-- checkout.session.completed webhook ➔ HMAC signature verified
-- HMAC signature verified ➔ TenantSubscription → Active ✅
-
 ```mermaid
 graph TD
     A["Tenant selects edition + billing cycle"]
-    B["POST /billing/checkout-session"]
-    C["Stripe Checkout Session created"]
-    D["TenantSubscription → PendingPayment"]
+    B(["POST /billing/checkout-session"])
+    C(["Stripe Checkout Session created"])
+    D{{"TenantSubscription → PendingPayment"}}
     E["Tenant redirected to Stripe Checkout"]
-    F["checkout.session.completed webhook"]
+    F(["checkout.session.completed webhook"])
     G["HMAC signature verified"]
-    H["TenantSubscription → Active ✅"]
+    H(["TenantSubscription → Active ✅"])
     A --> B
     B --> C
     C --> D
@@ -68,22 +62,14 @@ graph TD
 
 For enterprise or custom-priced deals, the admin creates a subscription with a payment link. NEXORA calls Stripe to create a Payment Link, returns the URL to the admin, who sends it to the client. The same webhook flow activates the subscription once the client pays.
 
-**Flow Description:**
-
-- Admin negotiates deal with client ➔ POST /billing/payment-link
-- POST /billing/payment-link ➔ Stripe Payment Link created
-- Stripe Payment Link created ➔ Admin sends URL to client
-- Admin sends URL to client ➔ Client pays via Stripe
-- Client pays via Stripe ➔ Same webhook flow as self-service
-
 ```mermaid
 graph TD
     A["Admin negotiates deal with client"]
-    B["POST /billing/payment-link"]
-    C["Stripe Payment Link created"]
+    B(["POST /billing/payment-link"])
+    C(["Stripe Payment Link created"])
     D["Admin sends URL to client"]
     E["Client pays via Stripe"]
-    F["Same webhook flow as self-service"]
+    F(["Same webhook flow as self-service"])
     A --> B
     B --> C
     C --> D
@@ -168,11 +154,20 @@ NEXORA includes a CurrencyHelper that correctly converts amounts for Stripe's ze
 The BillingController exposes 5 endpoints under /api/v1/billing:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | Create Stripe Checkout Session (self-service payment) | Public | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | Generate Stripe Payment Link (Contact Sales flow) | Public | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | Create Stripe Customer Portal session (billing self-management) | Public | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | Cancel Stripe subscription (immediate or at period end) | Public | `billing.manage` |
-| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | Public | `billing.view` |
-| `POST` | `/api/stripe-webhooks` | Stripe webhook receiver — no auth, HMAC-verified | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | Create Stripe Checkout Session (self-service payment) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | Generate Stripe Payment Link (Contact Sales flow) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | Create Stripe Customer Portal session (billing self-management) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | Cancel Stripe subscription (immediate or at period end) | JWT | `billing.manage` |
+| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | JWT | `billing.view` |
+| `POST` | `/api/stripe-webhooks` | [Stripe webhook receiver — no auth, HMAC-verified] | HMAC | — |
+
+---
+
+## See Also
+
+- [Invoices & Revenue](../../technical-docs/09-modules/entitlements)
+- [Dunning System](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Webhook System](../../technical-docs/03-features)
 

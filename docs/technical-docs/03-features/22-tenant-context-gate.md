@@ -4,6 +4,10 @@ description: "RequiresTenantContext flag, multi-layer menu visibility defense, d
 category: "features"
 order: 22
 last_updated: "2026-04-18"
+lang: "en"
+slug: "features/tenant-context-gate"
+health_score: 85
+health_grade: "Excellent"
 ---
 
 # Tenant Context Gate
@@ -24,9 +28,9 @@ We introduced the RequiresTenantContext boolean flag in the DocNavigationItem sc
 
 The gate operates at three levels:
 
-### features.tenantContextGate.layer1Title
+### [features.tenantContextGate.layer1Title]
 
-features.tenantContextGate.layer1Intro
+[features.tenantContextGate.layer1Intro]
 
 <!-- GetMyMenuQueryHandler.cs -->
 ```csharp
@@ -44,13 +48,13 @@ if (currentUser.IsSystemProtectedAdmin)
 }
 ```
 
-### features.tenantContextGate.layer2Title
+### [features.tenantContextGate.layer2Title]
 
-features.tenantContextGate.layer2Intro
+[features.tenantContextGate.layer2Intro]
 
-### features.tenantContextGate.layer3Title
+### [features.tenantContextGate.layer3Title]
 
-features.tenantContextGate.layer3Intro
+[features.tenantContextGate.layer3Intro]
 
 <!-- TenantPlansController.cs -->
 ```csharp
@@ -73,22 +77,14 @@ public async Task<IActionResult> GetAll(int page = 1, int pageSize = 20)
 
 System admins can still access these pages, but only through explicit context-switching mechanisms:
 
-**Flow Description:**
-
-- System Admin (no TenantId in JWT) ➔ Opens Tenant list, clicks 'Drill Down'
-- Opens Tenant list, clicks 'Drill Down' ➔ Backend adds DrillDownTenantId to JWT context
-- Backend adds DrillDownTenantId to JWT context ➔ EffectiveTenantId = DrillDownTenantId ≠ null
-- EffectiveTenantId = DrillDownTenantId ≠ null ➔ RequiresTenantContext pages now accessible
-- RequiresTenantContext pages now accessible ➔ Admin sees tenant data with full permissions
-
 ```mermaid
 graph TD
     A["System Admin (no TenantId in JWT)"]
     B["Opens Tenant list, clicks 'Drill Down'"]
-    C["Backend adds DrillDownTenantId to JWT context"]
-    D["EffectiveTenantId = DrillDownTenantId ≠ null"]
-    E["RequiresTenantContext pages now accessible"]
-    F["Admin sees tenant data with full permissions"]
+    C(["Backend adds DrillDownTenantId to JWT context"])
+    D(["EffectiveTenantId = DrillDownTenantId ≠ null"])
+    E(["RequiresTenantContext pages now accessible"])
+    F(["Admin sees tenant data with full permissions"])
     A --> B
     B --> C
     C --> D
@@ -97,11 +93,11 @@ graph TD
 ```
 
 > [!NOTE]
-> features.tenantContextGate.drillDownNote
+> [features.tenantContextGate.drillDownNote]
 
-## features.tenantContextGate.impersonationTitle
+## [features.tenantContextGate.impersonationTitle]
 
-features.tenantContextGate.impersonationIntro
+[features.tenantContextGate.impersonationIntro]
 
 | Mode | Who is the user? | Permissions | TenantId source |
 | --- | --- | --- | --- |
@@ -109,9 +105,9 @@ features.tenantContextGate.impersonationIntro
 | Drill-Down | System Admin themselves | System admin bypass (all) | DrillDownTenantId from session |
 | Impersonation | The impersonated admin | That admin's roles/permissions only | Impersonated admin's TenantId |
 
-## features.tenantContextGate.flaggedPagesTitle
+## [features.tenantContextGate.flaggedPagesTitle]
 
-features.tenantContextGate.flaggedPagesIntro
+[features.tenantContextGate.flaggedPagesIntro]
 
 - features.tenantContextGate.flaggedPage1
 - features.tenantContextGate.flaggedPage2
@@ -120,9 +116,9 @@ features.tenantContextGate.flaggedPagesIntro
 - features.tenantContextGate.flaggedPage5
 - features.tenantContextGate.flaggedPage6
 
-## features.tenantContextGate.addingTitle
+## [features.tenantContextGate.addingTitle]
 
-features.tenantContextGate.addingIntro
+[features.tenantContextGate.addingIntro]
 
 <!-- MenuItemSeeder.cs -->
 ```csharp
@@ -139,9 +135,17 @@ new MenuItem
 ```
 
 > [!TIP]
-> features.tenantContextGate.addingTip
+> [features.tenantContextGate.addingTip]
 
-## features.tenantContextGate.seederTitle
+## [features.tenantContextGate.seederTitle]
 
-features.tenantContextGate.seederIntro
+[features.tenantContextGate.seederIntro]
+
+---
+
+## See Also
+
+- [Tenant Plans](../../technical-docs/09-modules/entitlements)
+- [User Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Menu System](../../technical-docs/03-features)
 

@@ -4,6 +4,10 @@ description: "State-of-the-art WebSockets integration enabling sub-second live d
 category: "commercial-enterprise"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/real-time-capabilities"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Real-Time Reactivity
@@ -57,16 +61,20 @@ The platform's unified notification hub can instantly push transactional alerts,
 
 Stop forcing your users to refresh the page. Operational dashboards dynamically re-render the exact millisecond underlying database metrics shift, providing a massive competitive advantage for dispatch, trading, and monitoring applications.
 
-### 🔑 Dynamic Telemetry Rendering
+### bar-chart Dynamic Telemetry Rendering
+
 Chart data points animate onto the screen the moment a backend event is published.
 
-### 🔑 Real-Time Forensic Streaming
+### zap Real-Time Forensic Streaming
+
 Stream critical security and audit logs directly to administrator dashboards as they occur globally.
 
-### 🔑 User Presence & Locking
+### users User Presence & Locking
+
 Visually indicate when a colleague is actively editing a specific entity to prevent logical overwrites.
 
-### 🔑 Instant Threat Broadcasting
+### shield Instant Threat Broadcasting
+
 Broadcast critical security protocol changes forcing immediate client re-authentications.
 
 ## Redis-Backed Global Scale
@@ -78,4 +86,11 @@ Broadcast critical security protocol changes forcing immediate client re-authent
 | Sticky sessions needed | No | No | No |
 | Infrastructure cost | Included | Redis server | Pay-per-unit |
 | Best for | Small teams | Growing orgs | Enterprise scale |
+
+---
+
+## See Also
+
+- [Audit & Compliance Engine](../../commercial-docs/12-enterprise)
+- [Global Enterprise i18n](../../commercial-docs/12-enterprise)
 

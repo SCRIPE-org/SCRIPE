@@ -4,6 +4,10 @@ description: "Webhook subscriptions, email sending/bulk, message templates, and 
 category: "api-reference"
 order: 7
 last_updated: "2026-02-20"
+lang: "en"
+slug: "api-reference/webhook-email-api"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Webhook, Email & Notification API
@@ -17,12 +21,12 @@ The Webhook, Email & Notification API provides event-driven integrations, transa
 Webhooks allow external systems to subscribe to NEXORA events. When an event occurs (admin created, user registered, etc.), NEXORA sends an HTTP POST to the subscriber URL with a signed payload. Failed deliveries are retried up to 3 times with exponential backoff.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/webhooks` | List all webhook subscriptions for the current tenant. | Public | `None` |
-| `POST` | `/api/v1/webhooks` | Create a new webhook subscription with URL, events, and HMAC secret. | Public | `None` |
-| `PUT` | `/api/v1/webhooks/{id}` | Update a webhook's URL, events, or active status. | Public | `None` |
-| `DELETE` | `/api/v1/webhooks/{id}` | Delete a webhook subscription. | Public | `None` |
-| `POST` | `/api/v1/webhooks/{id}/test` | Send a test event to the webhook URL to verify connectivity. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/webhooks` | List all webhook subscriptions for the current tenant. | webhooks.view | — |
+| `POST` | `/api/v1/webhooks` | Create a new webhook subscription with URL, events, and HMAC secret. | webhooks.create | — |
+| `PUT` | `/api/v1/webhooks/{id}` | Update a webhook's URL, events, or active status. | webhooks.update | — |
+| `DELETE` | `/api/v1/webhooks/{id}` | Delete a webhook subscription. | webhooks.delete | — |
+| `POST` | `/api/v1/webhooks/{id}/test` | Send a test event to the webhook URL to verify connectivity. | webhooks.update | — |
 
 #### Create Webhook
 
@@ -87,14 +91,14 @@ Webhooks allow external systems to subscribe to NEXORA events. When an event occ
 The email system supports individual and bulk email sending with template variable interpolation. Emails are queued via background services and processed asynchronously. The system supports scheduling, cancellation, and resending of failed emails.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/emails` | List sent/queued/failed emails with pagination and status filters. | Public | `None` |
-| `POST` | `/api/v1/emails/send` | Send a single email using a template with variable substitution. | Public | `None` |
-| `POST` | `/api/v1/emails/send-bulk` | Send bulk emails to multiple recipients or a filtered group. | Public | `None` |
-| `DELETE` | `/api/v1/emails/{id}/cancel` | Cancel a queued (not yet sent) email. | Public | `None` |
-| `POST` | `/api/v1/emails/{id}/resend` | Resend a failed email. | Public | `None` |
-| `GET` | `/api/v1/emails/stats` | Get email statistics (sent, failed, queued, bounce rate). | Public | `None` |
-| `GET` | `/api/v1/emails/search-recipients` | Search for valid email recipients (admins/users) by name or email. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/emails` | List sent/queued/failed emails with pagination and status filters. | emails.view | — |
+| `POST` | `/api/v1/emails/send` | Send a single email using a template with variable substitution. | emails.send | — |
+| `POST` | `/api/v1/emails/send-bulk` | Send bulk emails to multiple recipients or a filtered group. | emails.send | — |
+| `DELETE` | `/api/v1/emails/{id}/cancel` | Cancel a queued (not yet sent) email. | emails.send | — |
+| `POST` | `/api/v1/emails/{id}/resend` | Resend a failed email. | emails.send | — |
+| `GET` | `/api/v1/emails/stats` | Get email statistics (sent, failed, queued, bounce rate). | emails.view | — |
+| `GET` | `/api/v1/emails/search-recipients` | Search for valid email recipients (admins/users) by name or email. | emails.send | — |
 
 #### Send Email
 
@@ -142,14 +146,14 @@ The email system supports individual and bulk email sending with template variab
 Message templates use the Scriban engine (Liquid-compatible) for variable interpolation. Templates support HTML and plain-text bodies, with preview and render endpoints for testing before sending.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/message-templates` | List all message templates with category and status filters. | Public | `None` |
-| `GET` | `/api/v1/message-templates/{id}` | Get a single template with full body content and variable definitions. | Public | `None` |
-| `POST` | `/api/v1/message-templates` | Create a new message template with HTML/text body and variables. | Public | `None` |
-| `PUT` | `/api/v1/message-templates/{id}` | Update a template's content, subject, or variables. | Public | `None` |
-| `DELETE` | `/api/v1/message-templates/{id}` | Delete a message template. | Public | `None` |
-| `POST` | `/api/v1/message-templates/{id}/preview` | Preview a template with sample data (returns rendered HTML). | Public | `None` |
-| `POST` | `/api/v1/message-templates/{id}/render` | Render a template with provided variables (returns final HTML + text). | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/message-templates` | List all message templates with category and status filters. | templates.view | — |
+| `GET` | `/api/v1/message-templates/{id}` | Get a single template with full body content and variable definitions. | templates.view | — |
+| `POST` | `/api/v1/message-templates` | Create a new message template with HTML/text body and variables. | templates.create | — |
+| `PUT` | `/api/v1/message-templates/{id}` | Update a template's content, subject, or variables. | templates.update | — |
+| `DELETE` | `/api/v1/message-templates/{id}` | Delete a message template. | templates.delete | — |
+| `POST` | `/api/v1/message-templates/{id}/preview` | Preview a template with sample data (returns rendered HTML). | templates.view | — |
+| `POST` | `/api/v1/message-templates/{id}/render` | Render a template with provided variables (returns final HTML + text). | templates.view | — |
 
 <!-- Message Template Example -->
 ```json
@@ -171,14 +175,22 @@ Message templates use the Scriban engine (Liquid-compatible) for variable interp
 ## Notifications
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/notifications` | List in-app notifications for the current user with pagination. | Public | `None` |
-| `GET` | `/api/v1/notifications/unread-count` | Get the count of unread notifications. | Public | `None` |
-| `PUT` | `/api/v1/notifications/{id}/read` | Mark a single notification as read. | Public | `None` |
-| `PUT` | `/api/v1/notifications/read-all` | Mark all notifications as read. | Public | `None` |
-| `DELETE` | `/api/v1/notifications/{id}` | Delete a notification. | Public | `None` |
-| `GET` | `/api/v1/notifications/search-targets` | Search for notification targets (users/admins) by name or email. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/notifications` | List in-app notifications for the current user with pagination. | Bearer Token | — |
+| `GET` | `/api/v1/notifications/unread-count` | Get the count of unread notifications. | Bearer Token | — |
+| `PUT` | `/api/v1/notifications/{id}/read` | Mark a single notification as read. | Bearer Token | — |
+| `PUT` | `/api/v1/notifications/read-all` | Mark all notifications as read. | Bearer Token | — |
+| `DELETE` | `/api/v1/notifications/{id}` | Delete a notification. | Bearer Token | — |
+| `GET` | `/api/v1/notifications/search-targets` | Search for notification targets (users/admins) by name or email. | notifications.send | — |
 
 > [!TIP]
 > Real-time notifications are delivered via SignalR WebSocket at /hubs/notification. The client receives instant push notifications without polling. Connect with your JWT token for authenticated real-time updates.
+
+---
+
+## See Also
+
+- [System API](../../technical-docs/05-api-reference)
+- [Audit & Compliance](../../technical-docs/04-security)
+- [Admin Management API](../../technical-docs/05-api-reference)
 

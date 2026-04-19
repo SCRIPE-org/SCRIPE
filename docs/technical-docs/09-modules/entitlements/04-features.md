@@ -4,6 +4,10 @@ description: "Controllable platform capabilities with Boolean, Numeric, and Stri
 category: "modules"
 order: 4
 last_updated: "2026-03-02"
+lang: "en"
+slug: "modules/features"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Features
@@ -193,26 +197,23 @@ if (resolved.ValueType == FeatureValueType.Numeric)
 
 Resolved feature values are cached in the IFeatureCache to avoid database queries on every request. The cache is invalidated whenever an edition's features change, a subscription is modified, or an override is set/removed. In microservice deployments without the Entitlements module, a NoOpFeatureCache treats all features as enabled.
 
-**Flow Description:**
-
-- Feature Request ➔ FeatureCache
-- FeatureCache ➔ Cache Hit
-- FeatureCache ➔ Cache Miss
-- Cache Miss ➔ Resolution Chain
-- Resolution Chain ➔ FeatureCache
-
 ```mermaid
 graph TD
     req["Feature Request"]
+    %% req: IRequireFeature command
     cache["FeatureCache"]
+    %% cache: In-memory cache
     miss["Cache Miss"]
+    %% miss: First access
     resolve["Resolution Chain"]
+    %% resolve: Override → Edition → Default
     hit["Cache Hit"]
-    req --> cache
-    cache --> hit
-    cache --> miss
-    miss --> resolve
-    resolve --> cache
+    %% hit: Instant return
+    req -->|"GetResolvedValue()"| cache
+    cache -->|"exists?"| hit
+    cache -->|"not found"| miss
+    miss -->|"query DB"| resolve
+    resolve -->|"store result"| cache
 ```
 
 > [!NOTE]
@@ -254,10 +255,18 @@ public class CreateProjectCommand : IRequest<Result<Guid>>, IRequireFeature
 The Features controller exposes 5 CRUD endpoints. System features cannot be deleted:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/features` | List all features (paginated, filterable by category/type) | Public | `features.view` |
-| `GET` | `/api/v1/features/{id}` | Get feature details by ID | Public | `features.view` |
-| `POST` | `/api/v1/features` | Create a new custom feature | Public | `features.create` |
-| `PUT` | `/api/v1/features/{id}` | Update feature metadata (system features: DefaultValue/Description only) | Public | `features.update` |
-| `DELETE` | `/api/v1/features/{id}` | Soft-delete a custom feature (system features cannot be deleted) | Public | `features.delete` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/features` | List all features (paginated, filterable by category/type) | JWT | `features.view` |
+| `GET` | `/api/v1/features/{id}` | Get feature details by ID | JWT | `features.view` |
+| `POST` | `/api/v1/features` | Create a new custom feature | JWT | `features.create` |
+| `PUT` | `/api/v1/features/{id}` | Update feature metadata (system features: DefaultValue/Description only) | JWT | `features.update` |
+| `DELETE` | `/api/v1/features/{id}` | Soft-delete a custom feature (system features cannot be deleted) | JWT | `features.delete` |
+
+---
+
+## See Also
+
+- [Entitlements Overview](../../technical-docs/09-modules/entitlements)
+- [Editions](../../technical-docs/09-modules/entitlements)
+- [Feature Overrides](../../technical-docs/09-modules/entitlements)
 

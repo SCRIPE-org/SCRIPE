@@ -4,6 +4,10 @@ description: "A transparent overview of our strategic architectural initiatives,
 category: "commercial-support"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/roadmap"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Engineering Roadmap
@@ -58,15 +62,25 @@ NEXORA is continuously evolving. Our engineering roadmap is public, predictable,
 
 We don't chase trends. Our roadmap focuses exclusively on compounding the ROI of our enterprise partners by automating architectural complexity and expanding the catalog of pre-built business domains.
 
-### 🔑 Gen-AI Module Generation
+### zap Gen-AI Module Generation
+
 Generate entire full-stack bounded contexts merely by describing the domain in natural language.
 
-### 🔑 Active-Active Multi-Region
+### globe Active-Active Multi-Region
+
 Natively supported architectures for globally distributed, masterless database topologies.
 
-### 🔑 Dynamic Plugin Architecture
+### layers Dynamic Plugin Architecture
+
 Load pre-compiled C# DLLs and React components at runtime without restarting the host process.
 
 > [!TIP]
 > Got a critical requirement? Enterprise License holders determine our backlog priorities. Reach out to the architecture team.
+
+---
+
+## See Also
+
+- [FAQ](../../commercial-docs/18-support)
+- [Why Choose NEXORA?](../../commercial-docs/10-why-nexora)
 

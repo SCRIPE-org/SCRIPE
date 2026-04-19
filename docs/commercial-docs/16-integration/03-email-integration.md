@@ -4,6 +4,10 @@ description: "Asynchronous, queue-based transactional email delivery with rich c
 category: "commercial-integration"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/email-integration"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Resilient Email Infrastructure
@@ -14,27 +18,21 @@ Transactional communications must never block an API request. NEXORA includes an
 
 ## The Transactional Pipeline
 
-**Flow Description:**
-
-- Business Event ➔ Resolve Template
-- Resolve Template ➔ Scriban Render
-- Scriban Render ➔ Channel Queue
-- Channel Queue ➔ SMTP / SendGrid
-- SMTP / SendGrid ➔ Retry on Failure
+**Email Delivery Pipeline**
 
 ```mermaid
 graph LR
     trigger["Business Event"]
-    resolve["Resolve Template"]
-    render["Scriban Render"]
-    queue["Channel Queue"]
-    send["SMTP / SendGrid"]
+    resolve(["Resolve Template"])
+    render(["Scriban Render"])
+    queue{{"Channel Queue"}}
+    send(["SMTP / SendGrid"])
     retry["Retry on Failure"]
     trigger --> resolve
     resolve --> render
     render --> queue
     queue --> send
-    send --> retry
+    send -->|"Failed"| retry
 ```
 
 ## Agnostic Transport Providers
@@ -61,16 +59,20 @@ Write logic immediately inside your email layouts. Using the blazing-fast Scriba
 
 ## Enterprise Delivery Features
 
-### 🔑 Background Dispatches
+### zap Background Dispatches
+
 APIs respond strictly under 50ms, while heavy string manipulations and external network calls are delegated to persistent background services.
 
-### 🔑 Bilingual Template Routing
+### globe Bilingual Template Routing
+
 Automatically detect tenant locales and dispatch deeply personalized HTML emails in Arabic (RTL) or English (LTR) from strictly categorized templates.
 
-### 🔑 Exponential Backoff
+### shield Exponential Backoff
+
 Gracefully handle temporary network partitions or rate-limits from external providers with built-in, configurable resilient retry policies.
 
-### 🔑 Audit & Delivery Tracking
+### bar-chart Audit & Delivery Tracking
+
 Record the dispatch ID, exact timestamp, and provider response for every single email sent, creating an undeniable audit trail.
 
 ## Dynamic SMTP Configurations
@@ -94,4 +96,11 @@ Record the dispatch ID, exact timestamp, and provider response for every single 
   }
 }
 ```
+
+---
+
+## See Also
+
+- [High-Volume Webhook Dispatch](../../commercial-docs/16-integration)
+- [Dynamic Message Templating](../../commercial-docs/12-enterprise)
 

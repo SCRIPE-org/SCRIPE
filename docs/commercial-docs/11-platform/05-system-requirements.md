@@ -4,6 +4,10 @@ description: "Baseline hardware profiles, necessary software toolchains, and exa
 category: "commercial-platform"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/system-requirements"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Infrastructure & System Requirements
@@ -60,14 +64,21 @@ NEXORA is engineered to be extraordinarily resource-efficient. While it scales d
 
 ## Network Topology & Ports
 
-- Port 443 (HTTPS) — Required for all production deployments
-- Port 80 (HTTP) — Redirect to HTTPS only
-- Port 5000/5001 — Kestrel backend (behind reverse proxy)
-- Port 3000 — Next.js frontend (behind reverse proxy)
-- Port 6379 — Redis (internal network only)
-- Port 1433/5432/1521 — Database (internal network only)
-- WebSocket support — Required for SignalR real-time features
+- commercial.systemRequirements.lstNetI1
+- commercial.systemRequirements.lstNetI2
+- commercial.systemRequirements.lstNetI3
+- commercial.systemRequirements.lstNetI4
+- commercial.systemRequirements.lstNetI5
+- commercial.systemRequirements.lstNetI6
+- commercial.systemRequirements.lstNetI7
 
 > [!TIP]
 > Cloud Migration Tip: NEXORA is completely cloud-agnostic. Deploy to AWS ECS, Azure App Services, or Google Kubernetes Engine (GKE) using our provided Infrastructure-as-Code (IaC) templates.
+
+---
+
+## See Also
+
+- [Deployment Architectures](../../commercial-docs/11-platform)
+- [The Enterprise Technology Stack](../../commercial-docs/11-platform)
 

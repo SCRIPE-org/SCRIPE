@@ -4,6 +4,10 @@ description: "MediatR pipeline behaviors — ValidationBehavior, LoggingBehavior
 category: "architecture"
 order: 11
 last_updated: "2026-02-20"
+lang: "en"
+slug: "architecture/cqrs-pipeline"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # CQRS Pipeline
@@ -16,29 +20,28 @@ Every command and query in NEXORA flows through a MediatR pipeline with 4 behavi
 
 The MediatR pipeline executes behaviors in registration order: Logging → Caching → Validation → FeatureCheck → Handler. Each behavior can short-circuit the pipeline (validation returns errors without hitting the handler, caching returns cached results without hitting the handler, feature check blocks requests for disabled features).
 
-**Flow Description:**
-
-- Controller ➔ IMediator.Send()
-- IMediator.Send() ➔ ValidationBehavior
-- ValidationBehavior ➔ LoggingBehavior
-- LoggingBehavior ➔ CachingBehavior
-- CachingBehavior ➔ Command/Query Handler
-- Command/Query Handler ➔ Result<T>
+**MediatR Pipeline — Request Lifecycle**
 
 ```mermaid
 graph LR
     controller["Controller"]
-    mediator["IMediator.Send()"]
-    validation["ValidationBehavior"]
-    logging["LoggingBehavior"]
-    caching["CachingBehavior"]
-    handler["Command/Query Handler"]
-    result["Result<T>"]
+    %% controller: API endpoint entry
+    mediator(["IMediator.Send()"])
+    validation{{"ValidationBehavior"}}
+    %% validation: FluentValidation rules
+    logging(["LoggingBehavior"])
+    %% logging: Structured request logging
+    caching(["CachingBehavior"])
+    %% caching: Cache hit/miss check
+    handler(["Command/Query Handler"])
+    %% handler: Business logic
+    result(["Result<T>"])
+    %% result: Success or error
     controller --> mediator
-    mediator --> validation
-    validation --> logging
-    logging --> caching
-    caching --> handler
+    mediator -->|"1st behavior"| validation
+    validation -->|"if valid"| logging
+    logging -->|"2nd behavior"| caching
+    caching -->|"cache miss"| handler
     handler --> result
 ```
 
@@ -46,15 +49,15 @@ graph LR
 
 CQRS separates the application into two distinct paths: Commands (writes) mutate state and go through full validation + audit, while Queries (reads) are optimized for performance with caching and AsNoTracking.
 
-| Features | Commands (Write) | Queries (Read) |
-|---|---|---|
-| Item 1 | Modify state (Create, Update, Delete) | Read-only — never modify state |
-| Item 2 | Return Result<T> with success value or error | Return Result<T> with data or error |
-| Item 3 | Validated by FluentValidation | May use caching (CachingBehavior) |
-| Item 4 | Trigger domain events | No side effects |
-| Item 5 | Invalidate caches | May use IDataScopeService for tenant filtering |
-| Item 6 | Logged with full request body | Optimized with AsNoTracking() |
-| Item 7 | Example: CreateAdminCommand, DeleteUserCommand | Example: GetAdminsQuery, GetTenantByIdQuery |
+| Commands (Write) | Queries (Read) |
+| --- | --- |
+| ✅ Modify state (Create, Update, Delete) | ➖ Read-only — never modify state |
+| ✅ Return Result<T> with success value or error | ➖ Return Result<T> with data or error |
+| ✅ Validated by FluentValidation | ➖ May use caching (CachingBehavior) |
+| ✅ Trigger domain events | ➖ No side effects |
+| ✅ Invalidate caches | ➖ May use IDataScopeService for tenant filtering |
+| ✅ Logged with full request body | ➖ Optimized with AsNoTracking() |
+| ✅ Example: CreateAdminCommand, DeleteUserCommand | ➖ Example: GetAdminsQuery, GetTenantByIdQuery |
 
 ## Result Pattern
 
@@ -112,6 +115,7 @@ public async Task<IActionResult> GetAdmin(string id)
 The ValidationBehavior is the first pipeline behavior. It collects all IValidator<TRequest> registered for the command, runs them, and throws ValidationException with structured field-level errors if validation fails — before the handler ever executes.
 
 <!-- Core.Application/Behaviors/ValidationBehavior.cs -->
+<!-- highlight lines: 20, 21, 25, 26, 27, 28, 29, 32, 33, 34, 35, 38 -->
 ```csharp
 /// <summary>
 /// MediatR pipeline behavior that runs FluentValidation validators
@@ -239,6 +243,7 @@ public class CreateTenantCommandValidator
 The LoggingBehavior logs every MediatR request with the user ID, tenant ID, request type, and execution time. Requests exceeding 500ms are logged as warnings for performance monitoring.
 
 <!-- Core.Application/Behaviors/LoggingBehavior.cs -->
+<!-- highlight lines: 28, 29, 30, 31, 32 -->
 ```csharp
 /// <summary>
 /// Pipeline behavior that logs every MediatR request with timing.
@@ -291,6 +296,7 @@ public class LoggingBehavior<TRequest, TResponse>
 The CachingBehavior intercepts queries that implement the ICacheable interface. It checks the cache for existing results before executing the handler. On cache miss, it executes the handler and stores the result with a configurable duration (default: 5 minutes).
 
 <!-- Core.Application/Behaviors/CachingBehavior.cs -->
+<!-- highlight lines: 18, 19, 22, 23, 33, 34, 35, 36 -->
 ```csharp
 /// <summary>
 /// Pipeline behavior that caches query results.
@@ -374,6 +380,7 @@ The following table lists every command, query, and validator registered in the 
 Pipeline behaviors are registered in AddCoreApplication() in the order they should execute. All MediatR handlers and FluentValidation validators are auto-discovered from module assemblies.
 
 <!-- Core.Application/DependencyInjection.cs -->
+<!-- highlight lines: 11, 12, 13, 14, 15, 16, 20 -->
 ```csharp
 public static IServiceCollection AddCoreApplication(
     this IServiceCollection services,
@@ -402,4 +409,12 @@ public static IServiceCollection AddCoreApplication(
 
 > [!TIP]
 > Pipeline behavior registration order determines execution order. Validation runs before feature checks to reject invalid requests early. Changing this order can lead to cached invalid data or missing audit logs.
+
+---
+
+## See Also
+
+- [CQRS Pattern](../../technical-docs/02-architecture)
+- [Domain Events](../../technical-docs/02-architecture)
+- [Backend Architecture](../../technical-docs/02-architecture)
 

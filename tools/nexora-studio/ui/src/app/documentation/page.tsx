@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   BookOpen, RefreshCw, Search, FileText, Globe, Heart,
-  AlertTriangle, Clock, FolderTree, Plus, Download, Play,
+  AlertTriangle, Clock, FolderTree, Download, Play,
   CheckCircle2, XCircle, BarChart3, Languages,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,9 @@ import { engineApi } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
 
 // ── Types ─────────────────────────────────────────────────────────
 interface DocsStats {
@@ -138,28 +141,18 @@ export default function DocumentationPage() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  // ── Actions ───────────────────────────────────────────────────
-  const handleSync = async () => {
-    try {
-      await engineApi.docsSync({ clean: false });
-      toast.success("Docs sync started");
-      setTimeout(loadData, 3000);
-    } catch { toast.error("Failed to start sync"); }
-  };
+  // ── Actions (all use run() → auto-navigate to Terminal) ────
+  const handleSync = () =>
+    run(() => engineApi.docsSync({ clean: false }), "Docs Sync");
 
-  const handleValidate = async () => {
-    try {
-      await engineApi.docsValidate({ strict: true });
-      toast.success("Validation started");
-    } catch { toast.error("Failed to start validation"); }
-  };
+  const handleSyncClean = () =>
+    run(() => engineApi.docsSync({ clean: true }), "Docs Sync (clean)");
 
-  const handleExport = async () => {
-    try {
-      await engineApi.docsExport({ toc: true });
-      toast.success("Export started");
-    } catch { toast.error("Failed to start export"); }
-  };
+  const handleValidate = () =>
+    run(() => engineApi.docsValidate({ strict: true }), "Docs Validate");
+
+  const handleExport = () =>
+    run(() => engineApi.docsExport({ toc: true, singleFile: true }), "Docs Export HTML");
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -176,9 +169,8 @@ export default function DocumentationPage() {
     try {
       const res = await engineApi.getDocsFile(filePath);
       setFileContent(res.content);
-    } catch {
-      setFileContent("⚠️ Failed to load file");
-    }
+      if (activeTab !== "browse") setActiveTab("browse");
+    } catch { toast.error("Failed to load file"); }
   };
 
   // ── Computed ──────────────────────────────────────────────────
@@ -187,6 +179,7 @@ export default function DocumentationPage() {
     : 0;
   const lowHealth = health.filter(h => h.score < 60);
   const syncedLangs = langs.filter(l => l.synced).length;
+  const healthColor = avgHealth >= 80 ? "text-emerald-400" : avgHealth >= 60 ? "text-amber-400" : avgHealth > 0 ? "text-red-400" : "";
 
   // ── Tabs ──────────────────────────────────────────────────────
   const tabs = [
@@ -232,7 +225,7 @@ export default function DocumentationPage() {
         ))}
       </div>
 
-      {/* Tab Content */}
+      {/* ═══ OVERVIEW TAB ═══ */}
       {activeTab === "overview" && (
         <div className="space-y-6">
           {/* Stats Row */}
@@ -240,17 +233,18 @@ export default function DocumentationPage() {
             <StatCard icon={FileText} label="Total Pages" value={stats?.totalPages ?? "—"} accent="bg-violet-500" delay={0} />
             <StatCard icon={BookOpen} label="Total Words" value={stats?.totalWords?.toLocaleString() ?? "—"} accent="bg-blue-500" delay={0.05} />
             <StatCard icon={Clock} label="Avg Read Time" value={stats?.avgReadingTimeMin ? `${stats.avgReadingTimeMin}m` : "—"} accent="bg-cyan-500" delay={0.1} />
-            <StatCard icon={Heart} label="Avg Health" value={avgHealth || "—"} accent="bg-emerald-500" delay={0.15} />
+            <StatCard icon={Heart} label="Avg Health" value={avgHealth > 0 ? avgHealth : "—"} accent="bg-emerald-500" delay={0.15} />
             <StatCard icon={Globe} label="Languages" value={`${syncedLangs}/${langs.length || 7}`} accent="bg-amber-500" delay={0.2} />
           </div>
 
           {/* Actions Grid */}
           <div>
             <h2 className="text-sm font-semibold text-[rgb(var(--text-primary))] mb-3">Quick Actions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <ActionBtn icon={Play} title="Sync Docs" desc="Generate markdown from source" accent="bg-emerald-500" onClick={handleSync} delay={0.1} />
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <ActionBtn icon={Play} title="Sync Docs" desc="Generate from source" accent="bg-emerald-500" onClick={handleSync} delay={0.1} />
+              <ActionBtn icon={RefreshCw} title="Sync Clean" desc="Clean rebuild all" accent="bg-teal-500" onClick={handleSyncClean} delay={0.12} />
               <ActionBtn icon={CheckCircle2} title="Validate" desc="Run quality audit" accent="bg-blue-500" onClick={handleValidate} delay={0.15} />
-              <ActionBtn icon={Download} title="Export HTML" desc="Export with table of contents" accent="bg-violet-500" onClick={handleExport} delay={0.2} />
+              <ActionBtn icon={Download} title="Export HTML" desc="Export with TOC" accent="bg-violet-500" onClick={handleExport} delay={0.2} />
             </div>
           </div>
 
@@ -287,8 +281,8 @@ export default function DocumentationPage() {
             )}
           </div>
 
-          {/* Low Health Warning */}
-          {lowHealth.length > 0 && (
+          {/* Health Summary */}
+          {lowHealth.length > 0 && avgHealth > 0 && (
             <div className="glass-card p-4 border-amber-500/30">
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -301,12 +295,19 @@ export default function DocumentationPage() {
                     <HealthBadge score={h.score} />
                   </div>
                 ))}
+                {lowHealth.length > 5 && (
+                  <button onClick={() => setActiveTab("health")}
+                    className="text-[11px] text-violet-400 hover:underline mt-1">
+                    View all {lowHealth.length} pages →
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
       )}
 
+      {/* ═══ BROWSE TAB ═══ */}
       {activeTab === "browse" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* File Tree */}
@@ -318,22 +319,38 @@ export default function DocumentationPage() {
               <TreeView nodes={tree} onFileClick={handleFileClick} selectedFile={selectedFile} depth={0} />
             )}
           </div>
-          {/* Preview */}
+          {/* Rendered Markdown Preview */}
           <div className="glass-card p-4 md:col-span-2 max-h-[600px] overflow-y-auto">
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))] mb-3">
               {selectedFile ? selectedFile : "Select a file to preview"}
             </h3>
             {selectedFile ? (
-              <pre className="text-xs text-[rgb(var(--text-secondary))] whitespace-pre-wrap font-mono leading-relaxed">
-                {fileContent}
-              </pre>
+              <div className="prose prose-invert prose-sm max-w-none
+                prose-headings:text-[rgb(var(--text-primary))]
+                prose-p:text-[rgb(var(--text-secondary))]
+                prose-a:text-violet-400
+                prose-strong:text-[rgb(var(--text-primary))]
+                prose-code:text-emerald-400 prose-code:bg-[rgb(var(--bg-inset))] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
+                prose-pre:bg-[rgb(var(--bg-inset))] prose-pre:border prose-pre:border-[rgb(var(--border-subtle))]
+                prose-table:text-xs prose-th:text-[rgb(var(--text-primary))] prose-td:text-[rgb(var(--text-secondary))]
+                prose-hr:border-[rgb(var(--border-subtle))]
+                prose-li:text-[rgb(var(--text-secondary))]
+                prose-blockquote:border-violet-500/50 prose-blockquote:text-[rgb(var(--text-muted))]">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+                  {fileContent}
+                </ReactMarkdown>
+              </div>
             ) : (
-              <p className="text-xs text-[rgb(var(--text-muted))]">Click a .md file in the tree to preview its content.</p>
+              <div className="flex flex-col items-center justify-center py-16 text-[rgb(var(--text-muted))]">
+                <BookOpen className="w-10 h-10 mb-3 opacity-30" />
+                <p className="text-xs">Click a .md file in the tree to preview its rendered content.</p>
+              </div>
             )}
           </div>
         </div>
       )}
 
+      {/* ═══ HEALTH TAB ═══ */}
       {activeTab === "health" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -373,6 +390,7 @@ export default function DocumentationPage() {
         </div>
       )}
 
+      {/* ═══ LANGUAGES TAB ═══ */}
       {activeTab === "languages" && (
         <div className="space-y-4">
           <h2 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Language Coverage</h2>

@@ -4,6 +4,10 @@ description: "Pre-configured technical controls enabling extremely rapid certifi
 category: "commercial-security"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/compliance-readiness"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Compliance Readiness
@@ -52,16 +56,20 @@ Auditors don't want promises; they want evidence. NEXORA provides exportable, ta
 
 ## GDPR & CCPA Native
 
-### 🔑 Orchestrated Right To Erasure
+### shield Orchestrated Right To Erasure
+
 Execute platform-wide soft or hard deletes that automatically cascade across all relational tables.
 
-### 🔑 Instant Data Portability
+### database Instant Data Portability
+
 Allow users to securely download a cryptographic archive of their complete data footprint in machine-readable JSON formats.
 
-### 🔑 Advanced Consent Management
+### users Advanced Consent Management
+
 Programmatically track, version, and enforce user consent across multiple privacy policies and terms of service iterations.
 
-### 🔑 Intelligent Data Minimization
+### bar-chart Intelligent Data Minimization
+
 Automatically expire or redact PII (Personally Identifiable Information) from your databases when retention policies are met.
 
 ## The Compliance Fast-Track
@@ -78,4 +86,11 @@ Automatically expire or redact PII (Personally Identifiable Information) from yo
 
 > [!WARNING]
 > Disclaimer: NEXORA provides the technical foundation; consult legal counsel for procedural compliance.
+
+---
+
+## See Also
+
+- [Zero-Trust Security Posture](../../commercial-docs/13-security)
+- [Audit & Compliance Engine](../../commercial-docs/12-enterprise)
 

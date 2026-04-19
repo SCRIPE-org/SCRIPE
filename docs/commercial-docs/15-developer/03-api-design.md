@@ -4,6 +4,10 @@ description: "Discover the rigorous RESTful API design principles, strictly enfo
 category: "commercial-developer"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/api-design"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # API Design & Architecture
@@ -96,4 +100,11 @@ The API pipeline utilizes a highly optimized MediatR request lifecycle. Every en
 ## Interactive Swagger UI
 
 Explore the live Swagger/OpenAPI 3.0 documentation to instantly interact with over 119 pre-configured endpoints. We generate strict OpenAPI specifications, enabling seamless SDK generation for frontend and mobile platforms.
+
+---
+
+## See Also
+
+- [Clean Architecture](../../commercial-docs/15-developer)
+- [The RESTful Surface](../../commercial-docs/16-integration)
 

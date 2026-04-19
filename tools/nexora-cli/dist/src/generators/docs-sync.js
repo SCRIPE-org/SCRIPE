@@ -321,8 +321,7 @@ function scoreHealth(page, t) {
     const emoji = score >= 80 ? '🟢' : score >= 60 ? '🟡' : score >= 40 ? '🟠' : '🔴';
     return { score, grade, emoji, suggestions };
 }
-// ── MD5 hash ──
-function md5(s) { return crypto.createHash('md5').update(s).digest('hex'); }
+// (md5 defined at line 62)
 // ── Write with change detection ──
 function writeIfChanged(filePath, content, force) {
     const exists = fs.existsSync(filePath);

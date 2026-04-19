@@ -4,6 +4,10 @@ description: "Command/Query Responsibility Segregation with MediatR pipeline, be
 category: "architecture"
 order: 4
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/cqrs"
+health_score: 65
+health_grade: "Good"
 ---
 
 # CQRS Pattern
@@ -16,34 +20,28 @@ NEXORA uses the CQRS (Command Query Responsibility Segregation) pattern to separ
 
 CQRS separates your application into two sides: Commands (writes) and Queries (reads). Each side can be optimized independently  commands focus on data integrity and validation, while queries focus on performance and caching.
 
-| Features | Command Side (Write) | Query Side (Read) |
-|---|---|---|
-| Item 1 | Commands CHANGE state (Create, Update, Delete) | Queries READ state (Get, List, Search) |
-| Item 2 | Always return Result<T> or Result<Unit> | Return domain entities or DTOs |
-| Item 3 | Go through validation + audit behaviors | Skip audit behavior (read-only) |
-| Item 4 | Invalidate related caches on success | Can leverage caching |
-| Item 5 | Named: CreateXxxCommand, UpdateXxxCommand | Named: GetXxxQuery, ListXxxQuery |
+| Command Side (Write) | Query Side (Read) |
+| --- | --- |
+| ➖ Commands CHANGE state (Create, Update, Delete) | ➖ Queries READ state (Get, List, Search) |
+| ➖ Always return Result<T> or Result<Unit> | ➖ Return domain entities or DTOs |
+| ➖ Go through validation + audit behaviors | ➖ Skip audit behavior (read-only) |
+| ➖ Invalidate related caches on success | ➖ Can leverage caching |
+| ➖ Named: CreateXxxCommand, UpdateXxxCommand | ➖ Named: GetXxxQuery, ListXxxQuery |
 
 ## MediatR Pipeline
 
-**Flow Description:**
-
-- mediator.Send(command) ➔ 1. ValidationBehavior — FluentValidation
-- 1. ValidationBehavior — FluentValidation ➔ 2. AuditBehavior — Log to AuditLog table
-- 2. AuditBehavior — Log to AuditLog table ➔ 3. PerformanceBehavior — Log slow queries
-- 3. PerformanceBehavior — Log slow queries ➔ CommandHandler.Handle()
-- CommandHandler.Handle() ➔ Result<T>
+**MediatR Pipeline (3 Behaviors)**
 
 ```mermaid
 graph TD
-    send["mediator.Send(command)"]
-    validation["1. ValidationBehavior — FluentValidation"]
-    audit["2. AuditBehavior — Log to AuditLog table"]
+    send(["mediator.Send(command)"])
+    validation{{"1. ValidationBehavior — FluentValidation"}}
+    audit(["2. AuditBehavior — Log to AuditLog table"])
     perf["3. PerformanceBehavior — Log slow queries"]
-    handler["CommandHandler.Handle()"]
-    result["Result<T>"]
+    handler(["CommandHandler.Handle()"])
+    result(["Result<T>"])
     send --> validation
-    validation --> audit
+    validation -->|"Valid ✓"| audit
     audit --> perf
     perf --> handler
     handler --> result
@@ -52,6 +50,7 @@ graph TD
 ### Validation Behavior
 
 <!-- ValidationBehavior.cs -->
+<!-- highlight lines: 11, 22, 23 -->
 ```csharp
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
@@ -158,6 +157,7 @@ public class CreateAdminCommandHandler
 ## Query Example
 
 <!-- GetAdminByIdQuery + Handler -->
+<!-- highlight lines: 15, 16, 17, 24 -->
 ```csharp
 // Query
 public record GetAdminByIdQuery(Guid Id) : IRequest<Result<AdminDetailResponse>>;
@@ -191,4 +191,11 @@ public class GetAdminByIdQueryHandler
 
 > [!TIP]
 > Queries can use server-side caching to avoid hitting the database on every request. The cache key should include all query parameters to ensure uniqueness. Cache is automatically invalidated when related commands succeed.
+
+---
+
+## See Also
+
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [Data Flow](../../technical-docs/02-architecture)
 

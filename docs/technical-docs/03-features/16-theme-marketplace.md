@@ -4,6 +4,10 @@ description: "40 premium branding packages, 7 categories, 5 pricing tiers, per-p
 category: "features"
 order: 16
 last_updated: "2026-04-02"
+lang: "en"
+slug: "features/theme-marketplace"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Theme Marketplace
@@ -20,37 +24,24 @@ The Theme Marketplace follows a pipeline architecture: backend seeder populates 
 
 1. LoginThemeSeeder.cs seeds 40 themes at application startup (upsert-safe). 2. ThemesController exposes GET /themes (list), GET /themes/{id} (detail), POST /themes/{id}/apply (apply). 3. Frontend ThemeMarketplaceService calls the API via IApiService. 4. ThemeMarketplaceMapper converts DTOs to domain entities. 5. ThemeMarketplaceRepository orchestrates services + mappers. 6. useThemeMarketplace hook provides ViewModel state. 7. ThemeGalleryView renders the marketplace UI.
 
-**Flow Description:**
-
-- LoginThemeSeeder
-(40 themes) ➔ LoginTheme Table
-(ThemeDataJson)
-- LoginTheme Table
-(ThemeDataJson) ➔ Themes API
-(list/detail/apply)
-- Themes API
-(list/detail/apply) ➔ ThemeGalleryView
-(browse + filter)
-- ThemeGalleryView
-(browse + filter) ➔ DraftBrandingJson
-(copy-on-apply)
+**Theme Marketplace Pipeline**
 
 ```mermaid
 graph LR
     seeder["LoginThemeSeeder
 (40 themes)"]
-    db["LoginTheme Table
-(ThemeDataJson)"]
-    api["Themes API
-(list/detail/apply)"]
-    gallery["ThemeGalleryView
-(browse + filter)"]
+    db(["LoginTheme Table
+(ThemeDataJson)"])
+    api{{"Themes API
+(list/detail/apply)"}}
+    gallery(["ThemeGalleryView
+(browse + filter)"])
     draft["DraftBrandingJson
 (copy-on-apply)"]
     seeder --> db
     db --> api
     api --> gallery
-    gallery --> draft
+    gallery -->|"Apply"| draft
 ```
 
 ### Clean Architecture Layers
@@ -257,26 +248,16 @@ When a theme is applied, the ThemeDataJson is COPIED into the tenant's DraftBran
 
 The previewTheme() function in useStudioViewModel.ts performs a non-destructive preview by temporarily injecting theme tokens into the draft state. The preview is displayed in the sandboxed iframe via postMessage CSS variable injection. The draft is NOT saved until the user explicitly confirms the application. Canceling the preview restores the previous draft state.
 
-**Flow Description:**
-
-- Browse Gallery ➔ previewTheme()
-(non-destructive)
-- previewTheme()
-(non-destructive) ➔ Confirm Apply
-- Confirm Apply ➔ Copy ThemeDataJson
-to DraftBrandingJson
-- Copy ThemeDataJson
-to DraftBrandingJson ➔ Publish Draft
-(version++)
+**Theme Apply Flow**
 
 ```mermaid
 graph TD
     browse["Browse Gallery"]
-    preview["previewTheme()
-(non-destructive)"]
-    confirm["Confirm Apply"]
-    snapshot["Copy ThemeDataJson
-to DraftBrandingJson"]
+    preview(["previewTheme()
+(non-destructive)"])
+    confirm{{"Confirm Apply"}}
+    snapshot(["Copy ThemeDataJson
+to DraftBrandingJson"])
     publish["Publish Draft
 (version++)"]
     browse --> preview
@@ -356,4 +337,12 @@ Data Layer: ThemeMarketplaceService.ts, ThemeMarketplaceRepository.ts, ThemeMark
 Domain Layer: ThemeDetail.ts (entity), IThemeMarketplaceService.ts, IThemeMarketplaceRepository.ts
 
 ViewModel: useThemeMarketplace.ts (gallery state), useStudioViewModel.ts (preview/apply integration)
+
+---
+
+## See Also
+
+- [Login Customizer Studio](../../technical-docs/03-features)
+- [Multi-Page Branding](../../technical-docs/03-features)
+- [Login Page Builder](../../technical-docs/03-features)
 

@@ -4,6 +4,10 @@ description: "Per-tenant feature value customization that bypasses edition defau
 category: "modules"
 order: 5
 last_updated: "2026-03-02"
+lang: "en"
+slug: "modules/overrides"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Feature Overrides
@@ -55,28 +59,24 @@ public class TenantFeatureOverride : AuditableEntity
 
 Overrides sit at the top of the resolution chain. When the system resolves a feature value for a tenant, it checks for an override first:
 
-**Flow Description:**
-
-- Feature Check ➔ 1. Check Override
-- 1. Check Override ➔ 2. Check Edition
-- 2. Check Edition ➔ 3. Use Default
-- 1. Check Override ➔ Resolved Value
-- 2. Check Edition ➔ Resolved Value
-- 3. Use Default ➔ Resolved Value
-
 ```mermaid
 graph TD
     check["Feature Check"]
+    %% check: FeatureCheckBehavior triggered
     ovr["1. Check Override"]
+    %% ovr: TenantFeatureOverride exists + active + not expired?
     ed["2. Check Edition"]
+    %% ed: EditionFeature value for tenant's subscribed edition?
     def["3. Use Default"]
+    %% def: Feature.DefaultValue (global fallback)
     result["Resolved Value"]
-    check --> ovr
-    ovr --> ed
-    ed --> def
-    ovr --> result
-    ed --> result
-    def --> result
+    %% result: Applied to the request
+    check -->|"highest priority"| ovr
+    ovr -->|"not found"| ed
+    ed -->|"not found"| def
+    ovr -->|"found ✓"| result
+    ed -->|"found ✓"| result
+    def -->|"always exists"| result
 ```
 
 ## Use Case Scenarios
@@ -212,11 +212,11 @@ Every override operation is tracked with full audit information. The Reason fiel
 The TenantFeatures controller exposes 4 endpoints for managing per-tenant overrides and resolved values:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/tenants/{tenantId}/features/overrides` | List all overrides for a specific tenant | Public | `features.view` |
-| `POST` | `/api/v1/tenants/{tenantId}/features/overrides` | Set or update a feature override for a tenant | Public | `features.update` |
-| `DELETE` | `/api/v1/tenants/{tenantId}/features/overrides/{id}` | Remove (deactivate) a feature override | Public | `features.delete` |
-| `GET` | `/api/v1/tenants/{tenantId}/features/resolved` | Get all resolved feature values for a tenant (shows source: Override/Edition/Default) | Public | `features.view` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/tenants/{tenantId}/features/overrides` | List all overrides for a specific tenant | JWT | `features.view` |
+| `POST` | `/api/v1/tenants/{tenantId}/features/overrides` | Set or update a feature override for a tenant | JWT | `features.update` |
+| `DELETE` | `/api/v1/tenants/{tenantId}/features/overrides/{id}` | Remove (deactivate) a feature override | JWT | `features.delete` |
+| `GET` | `/api/v1/tenants/{tenantId}/features/resolved` | Get all resolved feature values for a tenant (shows source: Override/Edition/Default) | JWT | `features.view` |
 
 ## Best Practices
 
@@ -224,4 +224,12 @@ Follow these guidelines to keep your override system maintainable and auditable.
 
 > [!WARNING]
 > Overrides should be used sparingly. If many tenants need the same override, consider creating a new edition instead. Excessive overrides make the system harder to manage and create maintenance debt.
+
+---
+
+## See Also
+
+- [Entitlements Overview](../../technical-docs/09-modules/entitlements)
+- [Features](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
 

@@ -4,6 +4,10 @@ description: "Polly-based retry, circuit breaker, and timeout policies for HTTP 
 category: "infrastructure"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "infrastructure/resilience"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Resilience Patterns
@@ -14,20 +18,18 @@ NEXORA uses Polly resilience policies for all external HTTP calls and service in
 
 ## Resilience Architecture
 
-**Flow Description:**
-
-- HTTP Request ➔ Timeout Policy
-- Timeout Policy ➔ Retry Policy
-- Retry Policy ➔ Circuit Breaker
-- Circuit Breaker ➔ External Service
+**Resilience Policy Pipeline**
 
 ```mermaid
 graph LR
-    req["HTTP Request"]
+    req(["HTTP Request"])
     timeout["Timeout Policy"]
-    retry["Retry Policy"]
-    circuit["Circuit Breaker"]
-    service["External Service"]
+    %% timeout: 30s default
+    retry{{"Retry Policy"}}
+    %% retry: Exponential backoff
+    circuit(["Circuit Breaker"])
+    %% circuit: Fail-fast on degraded service
+    service(["External Service"])
     req --> timeout
     timeout --> retry
     retry --> circuit
@@ -37,6 +39,7 @@ graph LR
 ## Retry Policy
 
 <!-- Retry Policy Configuration -->
+<!-- highlight lines: 10, 11, 12, 13, 14, 15, 16, 17 -->
 ```csharp
 /// <summary>
 /// Configures retry with exponential or linear backoff + jitter.
@@ -135,5 +138,13 @@ builder.AddTimeout(TimeSpan.FromSeconds(
 ```
 
 > [!TIP]
-> infrastructure.resilience.usageTip
+> [infrastructure.resilience.usageTip]
+
+---
+
+## See Also
+
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [Background Jobs](../../technical-docs/07-infrastructure)
+- [API Security](../../technical-docs/04-security)
 

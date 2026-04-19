@@ -4,6 +4,10 @@ description: "Scriban-powered bilingual message templates with preview, built-in
 category: "features"
 order: 13
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/message-templates"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Message Templates
@@ -14,26 +18,18 @@ Scriban-powered bilingual message templates with preview, built-in templates, an
 
 The Message Templates system provides a centralized way to manage email, notification, and webhook message content. Templates use the Scriban engine (Liquid-like syntax) for variable substitution, conditionals, and loops.
 
-**Flow Description:**
-
-- MessageTemplatesController ➔ CRUD Operations
-- MessageTemplatesController ➔ Preview Rendering
-- Preview Rendering ➔ ITemplateRenderer
-- ITemplateRenderer ➔ Scriban Engine (Liquid-like)
-- EmailService ➔ ITemplateRenderer
-- NotificationService ➔ ITemplateRenderer
-- WebhookService ➔ ITemplateRenderer
+**Template Architecture**
 
 ```mermaid
 graph TD
     ctrl["MessageTemplatesController"]
-    crud["CRUD Operations"]
-    preview["Preview Rendering"]
-    itr["ITemplateRenderer"]
-    scriban["Scriban Engine (Liquid-like)"]
-    email["EmailService"]
-    notif["NotificationService"]
-    webhook["WebhookService"]
+    crud(["CRUD Operations"])
+    preview(["Preview Rendering"])
+    itr(["ITemplateRenderer"])
+    scriban(["Scriban Engine (Liquid-like)"])
+    email{{"EmailService"}}
+    notif{{"NotificationService"}}
+    webhook{{"WebhookService"}}
     ctrl --> crud
     ctrl --> preview
     preview --> itr
@@ -132,13 +128,13 @@ public class TemplateRenderer : ITemplateRenderer
 ## Template API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/message-templates` | List all templates | Public | `templates.view` |
-| `GET` | `/message-templates/{id}` | Get template detail | Public | `templates.view` |
-| `POST` | `/message-templates` | Create custom template | Public | `templates.create` |
-| `PUT` | `/message-templates/{id}` | Update template | Public | `templates.edit` |
-| `DELETE` | `/message-templates/{id}` | Delete (non-system only) | Public | `templates.delete` |
-| `POST` | `/message-templates/{id}/preview` | Render with sample data | Public | `templates.view` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/message-templates` | [List all templates] | JWT | `templates.view` |
+| `GET` | `/message-templates/{id}` | [Get template detail] | JWT | `templates.view` |
+| `POST` | `/message-templates` | [Create custom template] | JWT | `templates.create` |
+| `PUT` | `/message-templates/{id}` | [Update template] | JWT | `templates.edit` |
+| `DELETE` | `/message-templates/{id}` | [Delete (non-system only)] | JWT | `templates.delete` |
+| `POST` | `/message-templates/{id}/preview` | [Render with sample data] | JWT | `templates.view` |
 
 ## Preview Feature
 
@@ -157,4 +153,11 @@ The preview endpoint renders a template with sample data, allowing admins to see
 
 // Response: rendered HTML body
 ```
+
+---
+
+## See Also
+
+- [Email System](../../technical-docs/03-features)
+- [Notification System](../../technical-docs/03-features)
 

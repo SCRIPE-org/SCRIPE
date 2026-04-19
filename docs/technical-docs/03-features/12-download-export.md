@@ -4,6 +4,10 @@ description: "Authenticated and session-based downloads with Range support, ETag
 category: "features"
 order: 12
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/download-export"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Download & Export System
@@ -14,24 +18,17 @@ Authenticated and session-based downloads with Range support, ETag caching, and 
 
 The Download System supports two modes: authenticated downloads (JWT required) and session-based downloads (temporary URL, no auth). Both support resumable downloads via HTTP Range headers and cache validation via ETags.
 
-**Flow Description:**
-
-- GET /api/downloads/{filePath} (JWT Required) ➔ DownloadService
-- POST /api/downloads/session (Returns sessionId) ➔ GET /api/downloads/session/{sessionId} (No Auth)
-- GET /api/downloads/session/{sessionId} (No Auth) ➔ DownloadService
-- DownloadService ➔ Cache: ETag check †’ 304
-- DownloadService ➔ Range: partial †’ 206
-- DownloadService ➔ FileStream: 64KB buffer †’ 200
+**Download Architecture**
 
 ```mermaid
 graph TD
     auth["GET /api/downloads/{filePath} (JWT Required)"]
     session-create["POST /api/downloads/session (Returns sessionId)"]
-    session-get["GET /api/downloads/session/{sessionId} (No Auth)"]
-    ds["DownloadService"]
-    cache["Cache: ETag check †’ 304"]
-    range["Range: partial †’ 206"]
-    stream["FileStream: 64KB buffer †’ 200"]
+    session-get{{"GET /api/downloads/session/{sessionId} (No Auth)"}}
+    ds(["DownloadService"])
+    cache(["Cache: ETag check †’ 304"])
+    range(["Range: partial †’ 206"])
+    stream(["FileStream: 64KB buffer †’ 200"])
     auth --> ds
     session-create --> session-get
     session-get --> ds
@@ -43,10 +40,10 @@ graph TD
 ## Download Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/downloads/{*filePath}` | Download file (supports Range headers) | Public | `None` |
-| `POST` | `/api/downloads/session` | Create temp download URL | Public | `None` |
-| `GET` | `/api/downloads/session/{sessionId}` | Download via session (no auth required) | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/downloads/{*filePath}` | [Download file (supports Range headers)] | JWT | — |
+| `POST` | `/api/downloads/session` | [Create temp download URL] | JWT | — |
+| `GET` | `/api/downloads/session/{sessionId}` | [Download via session (no auth required)] | Public | — |
 
 ## Resumable Downloads (Range Headers)
 
@@ -145,4 +142,10 @@ var stream = new FileStream(
     useAsync: true         // Async I/O for non-blocking reads
 );
 ```
+
+---
+
+## See Also
+
+- [File Upload System](../../technical-docs/03-features)
 

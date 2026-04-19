@@ -4,6 +4,10 @@ description: "OIDC/OAuth2 SSO architecture, PKCE flow, identity provider model, 
 category: "security"
 order: 7
 last_updated: "2026-03-07"
+lang: "en"
+slug: "security/sso-identity-providers"
+health_score: 75
+health_grade: "Good"
 ---
 
 # SSO & Identity Providers
@@ -117,17 +121,25 @@ Identity Providers are tenant-scoped via the TenantId column. Providers with nul
 ## API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/auth/oidc/providers/admin` | List SSO providers for admin login | Public | `None` |
-| `GET` | `/api/v1/auth/oidc/providers/user` | List SSO providers for user login | Public | `None` |
-| `POST` | `/api/v1/auth/oidc/challenge` | Generate PKCE authorization URL | Public | `None` |
-| `POST` | `/api/v1/auth/oidc/callback` | Exchange auth code for linked account | Public | `None` |
-| `GET` | `/api/v1/IdentityProviders` | List identity providers (CRUD) | Public | `identity_providers.view` |
-| `POST` | `/api/v1/IdentityProviders` | Create identity provider | Public | `identity_providers.create` |
-| `PUT` | `/api/v1/IdentityProviders/{id}` | Update identity provider | Public | `identity_providers.update` |
-| `DELETE` | `/api/v1/IdentityProviders/{id}` | Delete identity provider | Public | `identity_providers.delete` |
-| `POST` | `/api/v1/IdentityProviders/{id}/test` | Test OIDC connection | Public | `identity_providers.update` |
-| `GET` | `/api/v1/OAuthApplications` | List OAuth applications (CRUD) | Public | `oauth_apps.view` |
-| `POST` | `/api/v1/OAuthApplications` | Create OAuth application | Public | `oauth_apps.create` |
-| `POST` | `/api/v1/OAuthApplications/{id}/regenerate-secret` | Regenerate client secret | Public | `oauth_apps.update` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/oidc/providers/admin` | [List SSO providers for admin login] | Public | — |
+| `GET` | `/api/v1/auth/oidc/providers/user` | [List SSO providers for user login] | Public | — |
+| `POST` | `/api/v1/auth/oidc/challenge` | [Generate PKCE authorization URL] | Public | — |
+| `POST` | `/api/v1/auth/oidc/callback` | [Exchange auth code for linked account] | Public | — |
+| `GET` | `/api/v1/IdentityProviders` | [List identity providers (CRUD)] | Required | `identity_providers.view` |
+| `POST` | `/api/v1/IdentityProviders` | [Create identity provider] | Required | `identity_providers.create` |
+| `PUT` | `/api/v1/IdentityProviders/{id}` | [Update identity provider] | Required | `identity_providers.update` |
+| `DELETE` | `/api/v1/IdentityProviders/{id}` | [Delete identity provider] | Required | `identity_providers.delete` |
+| `POST` | `/api/v1/IdentityProviders/{id}/test` | [Test OIDC connection] | Required | `identity_providers.update` |
+| `GET` | `/api/v1/OAuthApplications` | [List OAuth applications (CRUD)] | Required | `oauth_apps.view` |
+| `POST` | `/api/v1/OAuthApplications` | [Create OAuth application] | Required | `oauth_apps.create` |
+| `POST` | `/api/v1/OAuthApplications/{id}/regenerate-secret` | [Regenerate client secret] | Required | `oauth_apps.update` |
+
+---
+
+## See Also
+
+- [Authentication Deep Dive](../../technical-docs/04-security)
+- [API Security](../../technical-docs/04-security)
+- [Enterprise SSO Architecture (Federation & Keycloak Alternative)](../../technical-docs/03-features)
 

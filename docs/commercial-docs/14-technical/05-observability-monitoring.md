@@ -4,6 +4,10 @@ description: "Forensic structured logging, zero-downtime health probes, Promethe
 category: "commercial-technical"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/observability-monitoring"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Observability & Telemetry
@@ -43,16 +47,20 @@ Traditional text logs are useless at scale. NEXORA utilizes Serilog to generate 
 
 By integrating standard OpenTelemetry protocols, NEXORA exposes thousands of internal platform metrics directly to your existing Prometheus and Grafana dashboards.
 
-### 🔑 API Request Throughput
+### bar-chart API Request Throughput
+
 Monitor latency percentiles (p95, p99), payload sizes, and precise execution durations per endpoint.
 
-### 🔑 Database Pool Exhaustion
+### database Database Pool Exhaustion
+
 Track active connections, slow query executions, and command compilation times directly from EF Core.
 
-### 🔑 Redis Cache Efficacy
+### zap Redis Cache Efficacy
+
 Continuously monitor memory fragmentation, hit/miss ratios, and eviction metrics to tune performance.
 
-### 🔑 Authentication Velocity
+### users Authentication Velocity
+
 Track login successes, brute-force attempts, and specific tenant activity in real-time.
 
 | Metric | Type | Description |
@@ -102,4 +110,11 @@ Visual dashboards mean nothing if nobody is looking. Configure strict baseline t
 
 > [!TIP]
 > Executive Tip: Implement distributed tracing to track a single user request seamlessly across all deployed microservices.
+
+---
+
+## See Also
+
+- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
+- [Performance Benchmarks](../../commercial-docs/14-technical)
 

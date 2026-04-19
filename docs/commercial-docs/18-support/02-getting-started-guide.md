@@ -4,6 +4,10 @@ description: "From clone to production. The definitive, step-by-step masterclass
 category: "commercial-support"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/getting-started-guide"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Enterprise Deployment Guide
@@ -97,10 +101,17 @@ NEXORA/
 
 ## Architectural Next Steps
 
-1. Configure your database provider in appsettings.json
-2. Set up email settings for notification delivery
-3. Create your first tenant via the admin panel
-4. Add custom roles and permissions
-5. Build your first business module with the CLI
-6. Explore the full technical documentation for deep dives
+1. commercial.gettingStartedGuide.lstNextI1
+2. commercial.gettingStartedGuide.lstNextI2
+3. commercial.gettingStartedGuide.lstNextI3
+4. commercial.gettingStartedGuide.lstNextI4
+5. commercial.gettingStartedGuide.lstNextI5
+6. commercial.gettingStartedGuide.lstNextI6
+
+---
+
+## See Also
+
+- [Documentation & Technical Training](../../commercial-docs/18-support)
+- [FAQ](../../commercial-docs/18-support)
 

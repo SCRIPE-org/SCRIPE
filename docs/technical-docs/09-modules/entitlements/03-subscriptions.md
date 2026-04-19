@@ -4,6 +4,10 @@ description: "Tenant-to-edition binding with full lifecycle management, multi-cu
 category: "modules"
 order: 3
 last_updated: "2026-03-02"
+lang: "en"
+slug: "modules/subscriptions"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Subscriptions
@@ -45,26 +49,23 @@ A TenantSubscription binds a tenant to an edition with lifecycle tracking. It su
 
 Subscriptions move through a series of statuses during their lifecycle:
 
-**Flow Description:**
-
-- Pending ➔ Active
-- Active ➔ Suspended
-- Suspended ➔ Active
-- Active ➔ Cancelled
-- Active ➔ Expired
-
 ```mermaid
 graph LR
     pending["Pending"]
+    %% pending: Awaiting activation
     active["Active"]
+    %% active: Full access
     suspended["Suspended"]
+    %% suspended: Access paused
     cancelled["Cancelled"]
+    %% cancelled: Terminated
     expired["Expired"]
-    pending --> active
-    active --> suspended
-    suspended --> active
-    active --> cancelled
-    active --> expired
+    %% expired: Past end date
+    pending -->|"Activate"| active
+    active -->|"Suspend"| suspended
+    suspended -->|"Resume"| active
+    active -->|"Cancel"| cancelled
+    active -->|"End date passes"| expired
 ```
 
 ## Subscription Types
@@ -166,21 +167,19 @@ Before changing a tenant's edition, use the Downgrade Impact endpoint to preview
 
 Trial subscriptions have a TrialEndDate. When a trial is upgraded to a paid plan, IsTrialConverted is set to true and the subscription transitions to the new type. If the trial expires without conversion, ExpiryBehavior determines what happens next.
 
-**Flow Description:**
-
-- Trial ➔ Convert
-- Convert ➔ Paid
-- Trial ➔ Expired
-
 ```mermaid
 graph LR
     trial["Trial"]
+    %% trial: Free trial period
     convert["Convert"]
+    %% convert: Choose paid plan
     paid["Paid"]
+    %% paid: Full subscription
     exp["Expired"]
-    trial --> convert
-    convert --> paid
-    trial --> exp
+    %% exp: Trial not converted
+    trial -->|"Upgrade"| convert
+    convert -->|"Auto-assign"| paid
+    trial -->|"TrialEndDate passes"| exp
 ```
 
 ## Renewal — New Row Pattern (B2)
@@ -215,16 +214,24 @@ Subscription lifecycle events publish domain events consumed by the Identity mod
 The Subscriptions controller provides 13 endpoints covering the full subscription lifecycle:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/subscriptions` | List all subscriptions (paginated, filterable by status/type/tenant) | Public | `subscriptions.view` |
-| `GET` | `/api/v1/subscriptions/{id}` | Get subscription details by ID | Public | `subscriptions.view` |
-| `POST` | `/api/v1/subscriptions` | Create a new subscription (assign tenant to edition with currency/promo) | Public | `subscriptions.create` |
-| `POST` | `/api/v1/subscriptions/{id}/upgrade` | Upgrade to a higher edition | Public | `subscriptions.update` |
-| `POST` | `/api/v1/subscriptions/{id}/downgrade` | Downgrade to a lower edition (checks OverflowPolicy) | Public | `subscriptions.update` |
-| `GET` | `/api/v1/subscriptions/{id}/downgrade-impact` | Preview downgrade impact before executing | Public | `subscriptions.view` |
-| `POST` | `/api/v1/subscriptions/{id}/suspend` | Suspend subscription (block tenant access) | Public | `subscriptions.update` |
-| `POST` | `/api/v1/subscriptions/{id}/resume` | Resume a suspended subscription | Public | `subscriptions.update` |
-| `POST` | `/api/v1/subscriptions/{id}/cancel` | Cancel subscription permanently | Public | `subscriptions.update` |
-| `POST` | `/api/v1/subscriptions/{id}/renew` | Renew an expiring subscription | Public | `subscriptions.update` |
-| `GET` | `/api/v1/tenants/{tenantId}/subscription` | Get the active subscription for a specific tenant | Public | `subscriptions.view` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/subscriptions` | List all subscriptions (paginated, filterable by status/type/tenant) | JWT | `subscriptions.view` |
+| `GET` | `/api/v1/subscriptions/{id}` | Get subscription details by ID | JWT | `subscriptions.view` |
+| `POST` | `/api/v1/subscriptions` | Create a new subscription (assign tenant to edition with currency/promo) | JWT | `subscriptions.create` |
+| `POST` | `/api/v1/subscriptions/{id}/upgrade` | Upgrade to a higher edition | JWT | `subscriptions.update` |
+| `POST` | `/api/v1/subscriptions/{id}/downgrade` | Downgrade to a lower edition (checks OverflowPolicy) | JWT | `subscriptions.update` |
+| `GET` | `/api/v1/subscriptions/{id}/downgrade-impact` | Preview downgrade impact before executing | JWT | `subscriptions.view` |
+| `POST` | `/api/v1/subscriptions/{id}/suspend` | Suspend subscription (block tenant access) | JWT | `subscriptions.update` |
+| `POST` | `/api/v1/subscriptions/{id}/resume` | Resume a suspended subscription | JWT | `subscriptions.update` |
+| `POST` | `/api/v1/subscriptions/{id}/cancel` | Cancel subscription permanently | JWT | `subscriptions.update` |
+| `POST` | `/api/v1/subscriptions/{id}/renew` | Renew an expiring subscription | JWT | `subscriptions.update` |
+| `GET` | `/api/v1/tenants/{tenantId}/subscription` | Get the active subscription for a specific tenant | JWT | `subscriptions.view` |
+
+---
+
+## See Also
+
+- [Entitlements Overview](../../technical-docs/09-modules/entitlements)
+- [Editions](../../technical-docs/09-modules/entitlements)
+- [Feature Overrides](../../technical-docs/09-modules/entitlements)
 

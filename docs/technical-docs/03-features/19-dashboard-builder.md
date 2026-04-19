@@ -4,6 +4,10 @@ description: "Server-synced admin preferences with 4-layer merge engine, 61 cust
 category: "features"
 order: 19
 last_updated: "2026-04-05"
+lang: "en"
+slug: "features/dashboard-builder"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Dashboard Builder
@@ -32,21 +36,17 @@ The Dashboard Builder provides a complete admin preference lifecycle — from im
 
 Settings follow a strict 4-layer precedence chain. Each layer can override the previous, with optional path-level access control at the tenant layer. This architecture enables white-label deployments where tenant administrators enforce brand standards while still allowing individual admins to personalize their workspace within allowed boundaries.
 
-**Flow Description:**
-
-- Layer 1: Platform Defaults ➔ Layer 3: Tenant Defaults
-- Layer 3: Tenant Defaults ➔ Layer 4: Admin Overrides
-- Layer 4: Admin Overrides ➔ Final Applied Settings
+**Settings Merge Pipeline**
 
 ```mermaid
 graph LR
     l1["Layer 1: Platform Defaults"]
-    l3["Layer 3: Tenant Defaults"]
-    l4["Layer 4: Admin Overrides"]
-    final["Final Applied Settings"]
-    l1 --> l3
-    l3 --> l4
-    l4 --> final
+    l3(["Layer 3: Tenant Defaults"])
+    l4{{"Layer 4: Admin Overrides"}}
+    final(["Final Applied Settings"])
+    l1 -->|"Spread merge"| l3
+    l3 -->|"Path-filtered"| l4
+    l4 -->|"Applied to DOM"| final
 ```
 
 | Layer | Source | Persistence | Scope |
@@ -62,25 +62,18 @@ graph LR
 
 The useAdminSettingsSync hook manages the complete lifecycle of admin settings: initial load from cache, deferred flush of pending changes from previous sessions, background server fetch, silent reconciliation, debounced save on changes, and tab-close protection. The hook is wired in DashboardLayout — the root client component for all authenticated pages.
 
-**Flow Description:**
-
-- Admin Logs In ➔ Check localStorage Cache
-- Check localStorage Cache ➔ Check PENDING_SETTINGS_FLUSH
-- Check PENDING_SETTINGS_FLUSH ➔ GET AdminSettingsJson
-- GET AdminSettingsJson ➔ Silent Reconcile
-- User Changes Setting ➔ 2s Debounce
-- 2s Debounce ➔ PUT to Server
+**Admin Settings Lifecycle**
 
 ```mermaid
 graph TD
     login["Admin Logs In"]
-    cache["Check localStorage Cache"]
-    flush["Check PENDING_SETTINGS_FLUSH"]
-    fetch["GET AdminSettingsJson"]
-    reconcile["Silent Reconcile"]
+    cache(["Check localStorage Cache"])
+    flush{{"Check PENDING_SETTINGS_FLUSH"}}
+    fetch(["GET AdminSettingsJson"])
+    reconcile(["Silent Reconcile"])
     change["User Changes Setting"]
-    debounce["2s Debounce"]
-    save["PUT to Server"]
+    debounce{{"2s Debounce"}}
+    save(["PUT to Server"])
     login --> cache
     cache --> flush
     flush --> fetch
@@ -178,4 +171,12 @@ src/modules/auth/core/data/
 
 > [!TIP]
 > To add a new setting, add the property to the Settings interface and defaultSettings in settings-provider.tsx, then add the setter in the context. The merge engine, sync hook, and persistence all work automatically with the new field.
+
+---
+
+## See Also
+
+- [Login Customizer Studio](../../technical-docs/03-features)
+- [Theme Marketplace](../../technical-docs/03-features)
+- [Login Page Builder](../../technical-docs/03-features)
 

@@ -4,6 +4,10 @@ description: "Cryptographic safeguards, at-rest encryption strategies, and compr
 category: "commercial-security"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/data-protection"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Data Protection & Privacy
@@ -88,4 +92,11 @@ We utilize robust, sequential UUIDs (v7) and Hashids to prevent easily guessable
 | Parameter tampering | Easy: change 42 to 43 | Impossible: encrypted |
 | Data enumeration | Trivial: iterate 1, 2, 3... | Prevented: non-sequential |
 | Information leakage | Reveals total record count | No count information |
+
+---
+
+## See Also
+
+- [Zero-Trust Security Posture](../../commercial-docs/13-security)
+- [Perimeter & Infrastructure Security](../../commercial-docs/13-security)
 

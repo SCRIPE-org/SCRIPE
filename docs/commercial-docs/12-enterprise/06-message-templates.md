@@ -4,6 +4,10 @@ description: "Turing-complete Scriban-powered dynamic template engine for locali
 category: "commercial-enterprise"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/message-templates"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Dynamic Message Templating
@@ -64,19 +68,28 @@ public class MessageTemplate : AuditableEntity
 
 Developers and product owners can instantly iterate on template designs via the integrated live-preview interface. Inject mock JSON payloads to test complex logic loops and error handling without ever deploying code.
 
-### 🔑 Real-Time Payload Injection
+### globe Real-Time Payload Injection
+
 Visualize exact rendered outputs by feeding the sandbox dynamic data objects.
 
-### 🔑 Secure Model Binding
+### zap Secure Model Binding
+
 Only explicitly allowed ViewModels can be accessed by the template, guaranteeing data security.
 
 ## Centralized Template Hub
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/templates` | List all templates | Public | `Templates.View` |
-| `GET` | `/api/templates/{key}` | Get template by key | Public | `Templates.View` |
-| `PUT` | `/api/templates/{id}` | Update template content | Public | `Templates.Update` |
-| `POST` | `/api/templates/preview` | Preview rendered output | Public | `Templates.View` |
-| `POST` | `/api/templates/reset/{key}` | Reset to default | Public | `Templates.Update` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/templates` | [List all templates] | Required | `Templates.View` |
+| `GET` | `/api/templates/{key}` | [Get template by key] | Required | `Templates.View` |
+| `PUT` | `/api/templates/{id}` | [Update template content] | Required | `Templates.Update` |
+| `POST` | `/api/templates/preview` | [Preview rendered output] | Required | `Templates.View` |
+| `POST` | `/api/templates/reset/{key}` | [Reset to default] | Required | `Templates.Update` |
+
+---
+
+## See Also
+
+- [Global Enterprise i18n](../../commercial-docs/12-enterprise)
+- [Resilient Email Infrastructure](../../commercial-docs/16-integration)
 

@@ -4,6 +4,10 @@ description: "Page type scenarios  CRUD lists, dashboards, profiles, settings, w
 category: "architecture"
 order: 6
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/solid-pattern"
+health_score: 60
+health_grade: "Good"
 ---
 
 # SOLID View/ViewModel
@@ -70,6 +74,7 @@ dashboard/src/presentation/
 Use for viewing a single entity with tabs and sections. The orchestrator fetches the main entity and composes tab ViewModels.
 
 <!-- Profile Orchestrator ViewModel -->
+<!-- highlight lines: 9, 10, 11 -->
 ```typescript
 export function useUserProfileViewModel(userId: string) {
   const [activeTab, setActiveTab] = useState("activity");
@@ -104,6 +109,7 @@ Use for multiple independently-saveable form sections. Each settings section get
 Use for complex multi-step flows like onboarding or checkout. The wizard ViewModel coordinates step navigation, validation gates, and combined submission.
 
 <!-- Wizard ViewModel Pattern -->
+<!-- highlight lines: 5, 6, 7, 9 -->
 ```typescript
 export function useOnboardingViewModel() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -153,4 +159,11 @@ export function useOnboardingViewModel() {
 
 > [!WARNING]
 > Anti-pattern: Putting useState, useEffect, or useQuery directly in a View component. ALL state and logic must live in ViewModels. Views are pure UI composition only.
+
+---
+
+## See Also
+
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [State Management](../../technical-docs/02-architecture)
 

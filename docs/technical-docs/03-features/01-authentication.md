@@ -4,6 +4,10 @@ description: "Dual auth (Admin + User), JWT tokens, 2FA with backup codes, and t
 category: "features"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/authentication"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Authentication
@@ -14,31 +18,23 @@ NEXORA provides a secure authentication system with JWT access tokens, refresh t
 
 ## Authentication Flow
 
-**Flow Description:**
-
-- POST /auth/login ➔ Validate Credentials + BCrypt
-- Validate Credentials + BCrypt ➔ Check Lockout (5 attempts / 15 min)
-- Check Lockout (5 attempts / 15 min) ➔ 2FA Required?
-- 2FA Required? ➔ Issue JWT + Refresh Token
-- 2FA Required? ➔ Issue Temporary 2FA Token
-- Issue Temporary 2FA Token ➔ POST /auth/verify-2fa
-- POST /auth/verify-2fa ➔ Issue Full JWT + Refresh Token
+**Authentication Flow**
 
 ```mermaid
 graph TD
     login["POST /auth/login"]
-    validate["Validate Credentials + BCrypt"]
+    validate{{"Validate Credentials + BCrypt"}}
     lockout["Check Lockout (5 attempts / 15 min)"]
-    2fa["2FA Required?"]
-    no2fa["Issue JWT + Refresh Token"]
-    yes2fa["Issue Temporary 2FA Token"]
+    2fa(["2FA Required?"])
+    no2fa(["Issue JWT + Refresh Token"])
+    yes2fa(["Issue Temporary 2FA Token"])
     verify2fa["POST /auth/verify-2fa"]
-    jwt["Issue Full JWT + Refresh Token"]
+    jwt(["Issue Full JWT + Refresh Token"])
     login --> validate
     validate --> lockout
     lockout --> 2fa
-    2fa --> no2fa
-    2fa --> yes2fa
+    2fa -->|"No"| no2fa
+    2fa -->|"Yes"| yes2fa
     yes2fa --> verify2fa
     verify2fa --> jwt
 ```
@@ -54,6 +50,7 @@ The system uses short-lived access tokens (15 minutes) with long-lived refresh t
 | 2FA Temporary Token | 5 minutes | Memory | Discarded after 2FA verification |
 
 <!-- JWT Generation -->
+<!-- highlight lines: 3, 4, 5 -->
 ```csharp
 var claims = new[]
 {
@@ -110,6 +107,7 @@ The Admin entity has several security-critical fields that control account behav
 2FA is implemented with TOTP (Time-based One-Time Password) using a per-admin TwoFactorSecret. Backup codes are hashed and stored in BackupCodesJson. Anti-replay protection ensures the same code cannot be used twice via LastTwoFactorCodeUsed and LastTwoFactorCodeUsedAt timestamps.
 
 <!-- 2FA Anti-Replay Protection -->
+<!-- highlight lines: 2, 3, 17, 25, 26 -->
 ```csharp
 // In Verify2FA handler:
 if (admin.LastTwoFactorCodeUsed == code &&
@@ -158,29 +156,29 @@ Password requirements are configurable per-tenant via TenantSettings. Each tenan
 ## Admin Auth Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/admin-auth/login` | Username + password login | Public | `None` |
-| `POST` | `/api/v1/admin-auth/refresh` | Rotate refresh token | Public | `None` |
-| `POST` | `/api/v1/admin-auth/verify-2fa` | Verify TOTP code or backup code | Public | `None` |
-| `POST` | `/api/v1/admin-auth/logout` | Revoke current refresh token | Public | `None` |
-| `GET` | `/api/v1/admin-auth/me` | Current admin profile + roles | Public | `None` |
-| `POST` | `/api/v1/admin-auth/enable-2fa` | Generate TOTP secret + QR code | Public | `None` |
-| `POST` | `/api/v1/admin-auth/disable-2fa` | Disable 2FA (requires current code) | Public | `None` |
-| `POST` | `/api/v1/admin-auth/regenerate-backup-codes` | Generate new set of backup codes | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/admin-auth/login` | [Username + password login] | Public | — |
+| `POST` | `/api/v1/admin-auth/refresh` | [Rotate refresh token] | Refresh Token | — |
+| `POST` | `/api/v1/admin-auth/verify-2fa` | [Verify TOTP code or backup code] | 2FA Token | — |
+| `POST` | `/api/v1/admin-auth/logout` | [Revoke current refresh token] | JWT | — |
+| `GET` | `/api/v1/admin-auth/me` | [Current admin profile + roles] | JWT | — |
+| `POST` | `/api/v1/admin-auth/enable-2fa` | [Generate TOTP secret + QR code] | JWT | — |
+| `POST` | `/api/v1/admin-auth/disable-2fa` | [Disable 2FA (requires current code)] | JWT | — |
+| `POST` | `/api/v1/admin-auth/regenerate-backup-codes` | [Generate new set of backup codes] | JWT | — |
 
 ## User Auth Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/user-auth/register` | Self-registration | Public | `None` |
-| `POST` | `/api/v1/user-auth/login` | Email/phone + password login | Public | `None` |
-| `POST` | `/api/v1/user-auth/refresh` | Rotate refresh token | Public | `None` |
-| `POST` | `/api/v1/user-auth/logout` | Revoke current session | Public | `None` |
-| `GET` | `/api/v1/user-auth/me` | Current user profile | Public | `None` |
-| `POST` | `/api/v1/user-auth/verify-email` | Verify email via OTP | Public | `None` |
-| `POST` | `/api/v1/user-auth/verify-phone` | Verify phone via OTP | Public | `None` |
-| `POST` | `/api/v1/user-auth/forgot-password` | Send password reset OTP | Public | `None` |
-| `POST` | `/api/v1/user-auth/reset-password` | Reset password with OTP | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/user-auth/register` | [Self-registration] | Public | — |
+| `POST` | `/api/v1/user-auth/login` | [Email/phone + password login] | Public | — |
+| `POST` | `/api/v1/user-auth/refresh` | [Rotate refresh token] | Refresh Token | — |
+| `POST` | `/api/v1/user-auth/logout` | [Revoke current session] | JWT | — |
+| `GET` | `/api/v1/user-auth/me` | [Current user profile] | JWT | — |
+| `POST` | `/api/v1/user-auth/verify-email` | [Verify email via OTP] | Public | — |
+| `POST` | `/api/v1/user-auth/verify-phone` | [Verify phone via OTP] | Public | — |
+| `POST` | `/api/v1/user-auth/forgot-password` | [Send password reset OTP] | Public | — |
+| `POST` | `/api/v1/user-auth/reset-password` | [Reset password with OTP] | Public | — |
 
 ## Rate Limiting
 
@@ -197,4 +195,11 @@ Authentication endpoints are protected by multiple rate limiting policies to pre
 
 > [!WARNING]
 > After 5 failed login attempts, the account is locked for 15 minutes. The lockout counter resets after a successful login. Admins can manually unlock accounts from the admin panel.
+
+---
+
+## See Also
+
+- [Roles & Permissions](../../technical-docs/03-features)
+- [Audit System](../../technical-docs/03-features)
 

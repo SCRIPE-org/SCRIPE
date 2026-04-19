@@ -4,6 +4,10 @@ description: "Tenant isolation, data encryption at rest and in transit, restrict
 category: "security"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "security/data-protection"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Data Protection
@@ -16,20 +20,18 @@ NEXORA protects data at every layer  from network encryption (TLS 1.2+) and data
 
 Every query is automatically scoped to the current tenant via EF Core global query filters. The ITenantAwareEntity interface marks entities that must be tenant-scoped, and the TenantContextMiddleware extracts the tenant ID from the JWT token.
 
-**Flow Description:**
-
-- Incoming Request ➔ JWT tenant_id Claim
-- JWT tenant_id Claim ➔ IDataScopeService
-- IDataScopeService ➔ EF Global Query Filter
-- EF Global Query Filter ➔ Tenant-Scoped Data Only
+**Multi-Layer Tenant Isolation**
 
 ```mermaid
 graph TD
-    req["Incoming Request"]
-    jwt["JWT tenant_id Claim"]
-    scope["IDataScopeService"]
-    filter["EF Global Query Filter"]
-    data["Tenant-Scoped Data Only"]
+    req(["Incoming Request"])
+    jwt(["JWT tenant_id Claim"])
+    %% jwt: Extracted by TenantContextMiddleware
+    scope{{"IDataScopeService"}}
+    %% scope: Sets current tenant context
+    filter(["EF Global Query Filter"])
+    %% filter: WHERE TenantId = @currentTenantId
+    data(["Tenant-Scoped Data Only"])
     req --> jwt
     jwt --> scope
     scope --> filter
@@ -37,6 +39,7 @@ graph TD
 ```
 
 <!-- TenantContextMiddleware.cs -->
+<!-- highlight lines: 11, 12, 13, 14 -->
 ```csharp
 /// <summary>
 /// Extracts tenant_id from JWT claims and sets it in IDataScopeService.
@@ -61,6 +64,7 @@ public class TenantContextMiddleware
 ```
 
 <!-- DataScopeService — Scoping Mechanism -->
+<!-- highlight lines: 10, 11, 12, 13, 14, 15 -->
 ```csharp
 public class DataScopeService : IDataScopeService
 {
@@ -160,6 +164,7 @@ Services that need to access tenant-specific data inject IDataScopeService to ge
 | IAdminSecurityService | Protected admin operations | IsProtected(), CanTransfer(), ValidateTransfer() |
 
 <!-- TenantGuardianService — Hierarchy Validation -->
+<!-- highlight lines: 15, 16, 17, 18, 19 -->
 ```csharp
 public class TenantGuardianService : ITenantGuardianService
 {
@@ -217,21 +222,35 @@ All communication uses TLS 1.2 or higher. HSTS headers enforce HTTPS in producti
 
 NEXORA provides mechanisms for GDPR compliance including data portability (export user data as JSON), right to delete (anonymize or purge user data), consent tracking, and configurable data retention policies.
 
-### 🔑 Right to Delete
-security.dataProtection.rightToDeleteDesc
+### 🗑️ Right to Delete
 
-### 🔑 Data Portability
-security.dataProtection.dataPortabilityDesc
+[security.dataProtection.rightToDeleteDesc]
 
-### 🔑 Consent Management
-security.dataProtection.consentDesc
+### 📋 Data Portability
 
-### 🔑 Audit Trail for Compliance
-security.dataProtection.auditTrailDesc
+[security.dataProtection.dataPortabilityDesc]
 
-### 🔑 Query Filter Scoping
-security.dataProtection.tenantScopingDesc
+### 🔒 Consent Management
 
-### 🔑 Data Retention Policies
-security.dataProtection.retentionDesc
+[security.dataProtection.consentDesc]
+
+### 📊 Audit Trail for Compliance
+
+[security.dataProtection.auditTrailDesc]
+
+### 🏢 Query Filter Scoping
+
+[security.dataProtection.tenantScopingDesc]
+
+### ⏰ Data Retention Policies
+
+[security.dataProtection.retentionDesc]
+
+---
+
+## See Also
+
+- [Security Overview](../../technical-docs/04-security)
+- [Authentication Deep Dive](../../technical-docs/04-security)
+- [Audit & Compliance](../../technical-docs/04-security)
 

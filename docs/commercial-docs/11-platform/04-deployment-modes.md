@@ -4,6 +4,10 @@ description: "Three deployment topologies from a single codebase: Monolith, Dist
 category: "commercial-platform"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/deployment-modes"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Deployment Architectures
@@ -112,4 +116,11 @@ Deploy physical containers via Kubernetes or ECS orchestrators.
 
 > [!WARNING]
 > Architectural Guarantee
+
+---
+
+## See Also
+
+- [Platform Architecture](../../commercial-docs/11-platform)
+- [Infrastructure & System Requirements](../../commercial-docs/11-platform)
 

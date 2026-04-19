@@ -4,6 +4,10 @@ description: "Full audit logging with 23 entity fields, module auto-detection, c
 category: "infrastructure"
 order: 9
 last_updated: "2026-04-06"
+lang: "en"
+slug: "infrastructure/audit-trail"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Enterprise Audit Trail
@@ -14,22 +18,21 @@ NEXORA's enterprise audit trail captures every significant action across the pla
 
 ## Audit Trail Architecture
 
-**Flow Description:**
-
-- User Action ➔ AuditMiddleware
-- AuditMiddleware ➔ AuditBehavior
-- AuditBehavior ➔ AuditService
-- AuditService ➔ AuditLogs Table
-- AuditService ➔ SignalR Hub
+**Audit Trail Data Flow**
 
 ```mermaid
 graph LR
-    action["User Action"]
-    middleware["AuditMiddleware"]
-    behavior["AuditBehavior"]
-    service["AuditService"]
-    db["AuditLogs Table"]
+    action(["User Action"])
+    middleware(["AuditMiddleware"])
+    %% middleware: HTTP request capture
+    behavior(["AuditBehavior"])
+    %% behavior: MediatR pipeline
+    service{{"AuditService"}}
+    %% service: Module auto-detect
+    db(["AuditLogs Table"])
+    %% db: Persistent storage
     signalr["SignalR Hub"]
+    %% signalr: Real-time broadcast
     action --> middleware
     middleware --> behavior
     behavior --> service
@@ -205,4 +208,12 @@ GET /api/audit-logs?eventType=Create&entityType=Admin&moduleTag=Identity&dateFro
 
 > [!TIP]
 > Pro tip: Use CorrelationId to trace the complete lifecycle of a single HTTP request across all audit entries. This is invaluable for debugging and incident investigation — one CorrelationId links the request log, entity changes, permission checks, and any errors.
+
+---
+
+## See Also
+
+- [Audit System](../../technical-docs/03-features)
+- [Audit & Compliance](../../technical-docs/04-security)
+- [Observability & Monitoring](../../technical-docs/07-infrastructure)
 

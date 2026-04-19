@@ -4,6 +4,10 @@ description: "Auto-adaptive EF Core multi-database architecture supporting SQL S
 category: "infrastructure"
 order: 1
 last_updated: "2026-03-03"
+lang: "en"
+slug: "infrastructure/database-migrations"
+health_score: 80
+health_grade: "Excellent"
 ---
 
 # Enterprise Database Migrations
@@ -16,21 +20,21 @@ NEXORA employs a highly sophisticated, multi-provider database architecture. Rat
 
 At the core of a NEXORA module lies an abstract base DbContext (e.g., `IdentityDbContext`). This base class contains all `DbSet` properties and business-level schema configurations. We then generate sealed derived classes for each supported provider: `SqlServerIdentityDbContext`, `OracleIdentityDbContext`, and `PostgreSqlIdentityDbContext`.
 
-**Flow Description:**
-
-- SqlServerDbContext ➔ Abstract BaseDbContext
-- OracleDbContext ➔ Abstract BaseDbContext
-- PostgreSqlDbContext ➔ Abstract BaseDbContext
+**Derived DbContext Architecture**
 
 ```mermaid
 graph TD
-    base["Abstract BaseDbContext"]
-    sqlserver["SqlServerDbContext"]
-    oracle["OracleDbContext"]
-    postgres["PostgreSqlDbContext"]
-    sqlserver --> base
-    oracle --> base
-    postgres --> base
+    base(["Abstract BaseDbContext"])
+    %% base: Contains DbSets & Business Logic
+    sqlserver(["SqlServerDbContext"])
+    %% sqlserver: ModelSnapshot for SQL Server
+    oracle(["OracleDbContext"])
+    %% oracle: ModelSnapshot for Oracle
+    postgres{{"PostgreSqlDbContext"}}
+    %% postgres: ModelSnapshot for PostgreSQL
+    sqlserver -->|"inherits"| base
+    oracle -->|"inherits"| base
+    postgres -->|"inherits"| base
 ```
 
 ## Runtime Provider Injection
@@ -111,10 +115,10 @@ $ nexora db remove-migration -m Identity -p SqlServer
 
 To introduce a new provider (e.g., SQLite for testing), follow the Clean Architecture extension pattern:
 
-1. Create a new sealed derived context (e.g., `SqliteIdentityDbContext`).
-2. Implement an `IDesignTimeDbContextFactory<T>` specifically for the new context.
-3. Update `InfrastructureDI.cs` to include the new context in the provider registration array.
-4. Execute `nexora db add-migration Initial -m Identity` to generate the initial snapshot.
+1. infrastructure.databaseMigrations.newProviderStep1
+2. infrastructure.databaseMigrations.newProviderStep2
+3. infrastructure.databaseMigrations.newProviderStep3
+4. infrastructure.databaseMigrations.newProviderStep4
 
 <!-- SqliteIdentityDbContextFactory.cs -->
 ```csharp
@@ -126,4 +130,12 @@ public class SqliteIdentityDbContextFactory : BaseIdentityDbContextFactory<Sqlit
     }
 }
 ```
+
+---
+
+## See Also
+
+- [Dependency Injection](../../technical-docs/02-architecture)
+- [Supercharged Deterministic Tooling](../../commercial-docs/15-developer)
+- [Module System](../../technical-docs/02-architecture)
 

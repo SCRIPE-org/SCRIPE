@@ -4,6 +4,10 @@ description: "A massively resilient, asynchronous, event-driven Webhook dispatch
 category: "commercial-integration"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/webhook-integration"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # High-Volume Webhook Dispatch
@@ -74,11 +78,18 @@ If a subscriber's server goes offline, NEXORA does not discard the payload. Util
 ## Dynamic Subscription Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/webhooks` | List subscriptions | Public | `Webhooks.View` |
-| `POST` | `/api/webhooks` | Create subscription | Public | `Webhooks.Create` |
-| `PUT` | `/api/webhooks/{id}` | Update subscription | Public | `Webhooks.Update` |
-| `DELETE` | `/api/webhooks/{id}` | Delete subscription | Public | `Webhooks.Delete` |
-| `POST` | `/api/webhooks/{id}/test` | Send test event | Public | `Webhooks.View` |
-| `GET` | `/api/webhooks/{id}/logs` | View delivery logs | Public | `Webhooks.View` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/webhooks` | [List subscriptions] | Required | `Webhooks.View` |
+| `POST` | `/api/webhooks` | [Create subscription] | Required | `Webhooks.Create` |
+| `PUT` | `/api/webhooks/{id}` | [Update subscription] | Required | `Webhooks.Update` |
+| `DELETE` | `/api/webhooks/{id}` | [Delete subscription] | Required | `Webhooks.Delete` |
+| `POST` | `/api/webhooks/{id}/test` | [Send test event] | Required | `Webhooks.View` |
+| `GET` | `/api/webhooks/{id}/logs` | [View delivery logs] | Required | `Webhooks.View` |
+
+---
+
+## See Also
+
+- [The RESTful Surface](../../commercial-docs/16-integration)
+- [Resilient Email Infrastructure](../../commercial-docs/16-integration)
 

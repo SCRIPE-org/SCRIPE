@@ -4,6 +4,10 @@ description: "Complete REST API documentation with endpoints, request/response e
 category: "api-reference"
 order: 1
 last_updated: "2026-02-19"
+lang: "en"
+slug: "api-reference/overview"
+health_score: 60
+health_grade: "Good"
 ---
 
 # API Reference
@@ -26,77 +30,77 @@ The NEXORA API is a RESTful JSON API. All endpoints use JWT Bearer-token authent
 ## Authentication Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/auth/login` | Authenticate user with email/password | Public | `None` |
-| `POST` | `/auth/refresh` | Refresh access token using refresh token | Public | `None` |
-| `POST` | `/auth/logout` | Invalidate refresh token and end session | Public | `None` |
-| `POST` | `/auth/verify-2fa` | Verify two-factor authentication OTP | Public | `None` |
-| `POST` | `/auth/forgot-password` | Send password reset email | Public | `None` |
-| `POST` | `/auth/reset-password` | Reset password with token | Public | `None` |
-| `GET` | `/auth/me` | Get current authenticated user | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/auth/login` | [Authenticate user with email/password] | None | — |
+| `POST` | `/auth/refresh` | [Refresh access token using refresh token] | Refresh Token | — |
+| `POST` | `/auth/logout` | [Invalidate refresh token and end session] | Bearer | — |
+| `POST` | `/auth/verify-2fa` | [Verify two-factor authentication OTP] | Partial | — |
+| `POST` | `/auth/forgot-password` | [Send password reset email] | None | — |
+| `POST` | `/auth/reset-password` | [Reset password with token] | None | — |
+| `GET` | `/auth/me` | [Get current authenticated user] | Bearer | — |
 
 ## Admin Management Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/admin` | List admins with pagination/search | Public | `None` |
-| `POST` | `/admin` | Create a new admin user | Public | `None` |
-| `GET` | `/admin/{id}` | Get admin by ID with roles | Public | `None` |
-| `PUT` | `/admin/{id}` | Update admin details | Public | `None` |
-| `DELETE` | `/admin/{id}` | Soft-delete admin | Public | `None` |
-| `PUT` | `/admin/{id}/block` | Block/unblock admin account | Public | `None` |
-| `POST` | `/admin/{id}/impersonate` | Impersonate admin user | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/admin` | [List admins with pagination/search] | admin.read | — |
+| `POST` | `/admin` | [Create a new admin user] | admin.create | — |
+| `GET` | `/admin/{id}` | [Get admin by ID with roles] | admin.read | — |
+| `PUT` | `/admin/{id}` | [Update admin details] | admin.update | — |
+| `DELETE` | `/admin/{id}` | [Soft-delete admin] | admin.delete | — |
+| `PUT` | `/admin/{id}/block` | [Block/unblock admin account] | admin.block | — |
+| `POST` | `/admin/{id}/impersonate` | [Impersonate admin user] | admin.impersonate | — |
 
 ## User Management Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/users` | List users (tenant-scoped) | Public | `None` |
-| `POST` | `/users` | Create user | Public | `None` |
-| `GET` | `/users/{id}` | Get user details | Public | `None` |
-| `PUT` | `/users/{id}` | Update user | Public | `None` |
-| `DELETE` | `/users/{id}` | Soft-delete user | Public | `None` |
-| `PUT` | `/users/{id}/block` | Block/unblock user | Public | `None` |
-| `PUT` | `/users/{id}/avatar` | Upload user avatar | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/users` | [List users (tenant-scoped)] | users.read | — |
+| `POST` | `/users` | [Create user] | users.create | — |
+| `GET` | `/users/{id}` | [Get user details] | users.read | — |
+| `PUT` | `/users/{id}` | [Update user] | users.update | — |
+| `DELETE` | `/users/{id}` | [Soft-delete user] | users.delete | — |
+| `PUT` | `/users/{id}/block` | [Block/unblock user] | users.block | — |
+| `PUT` | `/users/{id}/avatar` | [Upload user avatar] | users.update | — |
 
 ## Role & Permission Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/roles` | List roles (tenant-scoped) | Public | `None` |
-| `POST` | `/roles` | Create custom role | Public | `None` |
-| `GET` | `/roles/{id}` | Get role with permissions | Public | `None` |
-| `PUT` | `/roles/{id}` | Update role | Public | `None` |
-| `PUT` | `/roles/{id}/permissions` | Assign permissions to role | Public | `None` |
-| `DELETE` | `/roles/{id}` | Delete role | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/roles` | [List roles (tenant-scoped)] | roles.read | — |
+| `POST` | `/roles` | [Create custom role] | roles.create | — |
+| `GET` | `/roles/{id}` | [Get role with permissions] | roles.read | — |
+| `PUT` | `/roles/{id}` | [Update role] | roles.update | — |
+| `PUT` | `/roles/{id}/permissions` | [Assign permissions to role] | roles.assign | — |
+| `DELETE` | `/roles/{id}` | [Delete role] | roles.delete | — |
 
 ## Tenant Management Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/tenants` | List tenants | Public | `None` |
-| `POST` | `/tenants` | Create tenant | Public | `None` |
-| `GET` | `/tenants/{id}` | Get tenant details + settings | Public | `None` |
-| `PUT` | `/tenants/{id}` | Update tenant | Public | `None` |
-| `PUT` | `/tenants/{id}/logo` | Upload tenant logo | Public | `None` |
-| `PUT` | `/tenants/{id}/settings` | Update tenant settings | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/tenants` | [List tenants] | tenants.read | — |
+| `POST` | `/tenants` | [Create tenant] | tenants.create | — |
+| `GET` | `/tenants/{id}` | [Get tenant details + settings] | tenants.read | — |
+| `PUT` | `/tenants/{id}` | [Update tenant] | tenants.update | — |
+| `PUT` | `/tenants/{id}/logo` | [Upload tenant logo] | tenants.update | — |
+| `PUT` | `/tenants/{id}/settings` | [Update tenant settings] | tenants.settings | — |
 
 ## Other Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/dashboard/stats` | Dashboard KPI statistics | Public | `None` |
-| `GET` | `/dashboard/charts` | Chart data (users over time) | Public | `None` |
-| `GET` | `/audit` | Search audit logs | Public | `None` |
-| `GET` | `/audit/export` | Export audit logs (CSV/PDF) | Public | `None` |
-| `GET` | `/menus` | Get menu tree | Public | `None` |
-| `POST` | `/menus` | Create menu item | Public | `None` |
-| `PUT` | `/menus/reorder` | Reorder menu items | Public | `None` |
-| `GET` | `/notifications` | List notifications | Public | `None` |
-| `PUT` | `/notifications/{id}/read` | Mark notification read | Public | `None` |
-| `GET` | `/recycle-bin` | List soft-deleted items | Public | `None` |
-| `PUT` | `/recycle-bin/{id}/restore` | Restore deleted item | Public | `None` |
-| `GET` | `/health` | Health check (liveness) | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/dashboard/stats` | [Dashboard KPI statistics] | dashboard.stats | — |
+| `GET` | `/dashboard/charts` | [Chart data (users over time)] | dashboard.charts | — |
+| `GET` | `/audit` | [Search audit logs] | audit.read | — |
+| `GET` | `/audit/export` | [Export audit logs (CSV/PDF)] | audit.export | — |
+| `GET` | `/menus` | [Get menu tree] | menus.read | — |
+| `POST` | `/menus` | [Create menu item] | menus.create | — |
+| `PUT` | `/menus/reorder` | [Reorder menu items] | menus.reorder | — |
+| `GET` | `/notifications` | [List notifications] | Bearer | — |
+| `PUT` | `/notifications/{id}/read` | [Mark notification read] | Bearer | — |
+| `GET` | `/recycle-bin` | [List soft-deleted items] | recycleBin.read | — |
+| `PUT` | `/recycle-bin/{id}/restore` | [Restore deleted item] | recycleBin.restore | — |
+| `GET` | `/health` | [Health check (liveness)] | None | — |
 
 ## Response Format
 
@@ -150,4 +154,11 @@ The NEXORA API is a RESTful JSON API. All endpoints use JWT Bearer-token authent
 
 > [!TIP]
 > All API endpoints are also documented in the built-in Swagger UI at /swagger. You can authorize with a JWT token and try requests interactively.
+
+---
+
+## See Also
+
+- [Authentication](../../technical-docs/03-features)
+- [Data Flow](../../technical-docs/02-architecture)
 

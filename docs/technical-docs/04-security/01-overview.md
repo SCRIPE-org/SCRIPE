@@ -4,6 +4,10 @@ description: "5-layer defense strategy, security features, CORS configuration, r
 category: "security"
 order: 1
 last_updated: "2026-02-19"
+lang: "en"
+slug: "security/overview"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Security Overview
@@ -14,20 +18,15 @@ NEXORA implements a defense-in-depth security strategy with five layers: network
 
 ## Security Defense Layers
 
-**Flow Description:**
-
-- Layer 1: Network (CORS + HSTS + Rate Limiting) ➔ Layer 2: Authentication (JWT + 2FA + Lockout)
-- Layer 2: Authentication (JWT + 2FA + Lockout) ➔ Layer 3: Authorization (RBAC + Permissions)
-- Layer 3: Authorization (RBAC + Permissions) ➔ Layer 4: Data (Tenant Isolation + Encryption)
-- Layer 4: Data (Tenant Isolation + Encryption) ➔ Layer 5: Audit (Full Event Logging + Real-time)
+**Security Defense Layers**
 
 ```mermaid
 graph TD
     l1["Layer 1: Network (CORS + HSTS + Rate Limiting)"]
-    l2["Layer 2: Authentication (JWT + 2FA + Lockout)"]
-    l3["Layer 3: Authorization (RBAC + Permissions)"]
-    l4["Layer 4: Data (Tenant Isolation + Encryption)"]
-    l5["Layer 5: Audit (Full Event Logging + Real-time)"]
+    l2{{"Layer 2: Authentication (JWT + 2FA + Lockout)"}}
+    l3(["Layer 3: Authorization (RBAC + Permissions)"])
+    l4(["Layer 4: Data (Tenant Isolation + Encryption)"])
+    l5(["Layer 5: Audit (Full Event Logging + Real-time)"])
     l1 --> l2
     l2 --> l3
     l3 --> l4
@@ -36,22 +35,28 @@ graph TD
 
 ## Security Features
 
-### 🔑 JWT Authentication
+### lock JWT Authentication
+
 Short-lived access tokens (15 min) with automatic refresh. HMAC-SHA256 signing with configurable secret.
 
-### 🔑 Two-Factor Auth
+### shield Two-Factor Auth
+
 TOTP-based 2FA with QR code setup. Optional per-user, enforceable per-tenant or globally.
 
-### 🔑 RBAC Permissions
+### key RBAC Permissions
+
 A complete PBAC enforcement engine executing Role-Based (RBAC), Group-Based (GBAC), and Attribute/Field-Based (ABAC) rules instantly via zero-latency server-side JWT caching.
 
-### 🔑 Rate Limiting
+### clock Rate Limiting
+
 4-tier rate limiting: global DDoS, per-IP, per-endpoint, and authentication-specific.
 
-### 🔑 Audit Logging
+### eye Audit Logging
+
 Every action logged with who, what, when, where. Real-time SignalR broadcasting.
 
-### 🔑 CORS Configuration
+### globe CORS Configuration
+
 Strict origin validation in production. Open CORS for localhost in development.
 
 ## CORS Configuration
@@ -105,4 +110,11 @@ policy.WithOrigins(allowedOrigins)
 
 > [!WARNING]
 > Always review security settings before deploying to production. Change default secrets, configure CORS origins, and set appropriate rate limits. Enable 2FA for all admin accounts.
+
+---
+
+## See Also
+
+- [Authentication](../../technical-docs/03-features)
+- [Roles & Permissions](../../technical-docs/03-features)
 

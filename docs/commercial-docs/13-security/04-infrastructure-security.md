@@ -4,6 +4,10 @@ description: "Deep dive into the outer defensive perimeter: Rate limiting, CORS,
 category: "commercial-security"
 order: 4
 last_updated: "2026-03-13"
+lang: "en"
+slug: "commercial/infrastructure-security"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Perimeter & Infrastructure Security
@@ -52,16 +56,20 @@ Our pre-configured Content Security Policy (CSP) headers mathematically eliminat
 
 ## Topological Shielding
 
-### 🔑 Mandatory TLS 1.3
+### shield Mandatory TLS 1.3
+
 Enforce the highest cryptographic cipher suites while aggressively rejecting deprecated, insecure protocols like TLS 1.1 or SSLv3.
 
-### 🔑 Proxy Header Validation
+### server Proxy Header Validation
+
 Securely resolve original client IPs behind load balancers using rigidly validated X-Forwarded-For headers, preventing IP spoofing.
 
-### 🔑 Layer 4 IP Whitelisting
+### zap Layer 4 IP Whitelisting
+
 Restrict highly sensitive administrative endpoints to traffic originating strictly from your corporate VPN or physical office subnets.
 
-### 🔑 Micro-Segmentation
+### building Micro-Segmentation
+
 Isolate databases and background workers into private, unroutable subnets completely disconnected from the public internet.
 
 ## Zero-Trust Secret Management
@@ -76,4 +84,11 @@ Hardcoded passwords are a catastrophic vulnerability. The NEXORA configuration p
 
 > [!WARNING]
 > Warning: Disabling these default defensive mechanisms without consulting your CISO dramatically increases your organizational attack surface.
+
+---
+
+## See Also
+
+- [Data Protection & Privacy](../../commercial-docs/13-security)
+- [Compliance Readiness](../../commercial-docs/13-security)
 

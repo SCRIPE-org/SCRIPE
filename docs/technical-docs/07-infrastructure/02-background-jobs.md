@@ -4,6 +4,10 @@ description: "Background job processing (Native, Hangfire, Quartz.NET)  recurrin
 category: "infrastructure"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "infrastructure/background-jobs"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Background Jobs
@@ -14,24 +18,24 @@ NEXORA uses multiple providers (Native, Hangfire, Quartz.NET) setup via appsetti
 
 ## Background Job Architecture
 
-**Flow Description:**
-
-- Job Trigger ➔ Hangfire Server
-- Hangfire Server ➔ Job Storage
-- Job Storage ➔ Hangfire Dashboard
-- Hangfire Server ➔ Retry Policy
+**Background Job Processing Pipeline**
 
 ```mermaid
 graph TD
-    trigger["Job Trigger"]
-    hangfire["Hangfire Server"]
-    storage["Job Storage"]
-    dashboard["Hangfire Dashboard"]
+    trigger(["Job Trigger"])
+    %% trigger: Recurring, Enqueued, Scheduled, or Continuation
+    hangfire(["Hangfire Server"])
+    %% hangfire: Worker threads process jobs
+    storage{{"Job Storage"}}
+    %% storage: SQL Server / Memory
+    dashboard(["Hangfire Dashboard"])
+    %% dashboard: /hangfire (admin-only)
     retry["Retry Policy"]
+    %% retry: Auto-retry on failure
     trigger --> hangfire
-    hangfire --> storage
-    storage --> dashboard
-    hangfire --> retry
+    hangfire -->|"persists state"| storage
+    storage -->|"visualizes"| dashboard
+    hangfire -->|"on failure"| retry
 ```
 
 ## Recurring Jobs
@@ -74,6 +78,7 @@ RecurringJob.AddOrUpdate<IOutboxCleanupJob>(
 The SoftDeleteCleanupJob permanently deletes soft-deleted entities older than the retention period (default: 30 days). It processes entities in dependency order to respect foreign key constraints.
 
 <!-- SoftDeleteCleanupJob — Deletion Order -->
+<!-- highlight lines: 10, 11, 19, 32, 33 -->
 ```csharp
 /// <summary>
 /// Permanently deletes soft-deleted entities older than retention period.
@@ -172,4 +177,12 @@ app.MapHangfireDashboard("/hangfire", new DashboardOptions
 
 > [!WARNING]
 > Background jobs run outside of HTTP request context, so there is no tenant context available. Jobs that process tenant-specific data must explicitly set the tenant scope for each operation.
+
+---
+
+## See Also
+
+- [Domain Events](../../technical-docs/02-architecture)
+- [Audit & Compliance](../../technical-docs/04-security)
+- [Resilience Patterns](../../technical-docs/07-infrastructure)
 

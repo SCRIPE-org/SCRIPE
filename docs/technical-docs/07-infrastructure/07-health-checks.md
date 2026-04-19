@@ -4,6 +4,10 @@ description: "Enterprise health endpoints for Kubernetes liveness, readiness, an
 category: "infrastructure"
 order: 7
 last_updated: "2026-04-06"
+lang: "en"
+slug: "infrastructure/health-checks"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Health Checks & K8s Probes
@@ -14,22 +18,21 @@ NEXORA provides 5 enterprise-grade health endpoints designed for Kubernetes orch
 
 ## Health Endpoint Architecture
 
-**Flow Description:**
-
-- Load Balancer / K8s ➔ /health/live
-- Load Balancer / K8s ➔ /health/startup
-- Load Balancer / K8s ➔ /health/ready
-- Load Balancer / K8s ➔ /health
-- Load Balancer / K8s ➔ /health/deep
+**Health Check Endpoint Architecture**
 
 ```mermaid
 graph LR
-    lb["Load Balancer / K8s"]
-    live["/health/live"]
-    startup["/health/startup"]
-    ready["/health/ready"]
+    lb(["Load Balancer / K8s"])
+    live(["/health/live"])
+    %% live: Always 200
+    startup(["/health/startup"])
+    %% startup: DB migration + seed
+    ready{{"/health/ready"}}
+    %% ready: DB + Redis + Modules
     health["/health"]
+    %% health: All checks (auth)
     deep["/health/deep"]
+    %% deep: Full diagnostic (auth)
     lb --> live
     lb --> startup
     lb --> ready
@@ -243,4 +246,12 @@ NEXORA supports two response formats depending on the endpoint. Public probe end
 
 > [!TIP]
 > For IIS deployments: configure the Application Request Routing (ARR) health probe to use /health/ready as the health check URL. Set the response match to 'Healthy'. For Azure App Service: configure the Health Check feature in Configuration → General settings → Health check path = /health/ready.
+
+---
+
+## See Also
+
+- [Resilience Patterns](../../technical-docs/07-infrastructure)
+- [Gateway & Deployment](../../technical-docs/07-infrastructure)
+- [Observability & Monitoring](../../technical-docs/07-infrastructure)
 

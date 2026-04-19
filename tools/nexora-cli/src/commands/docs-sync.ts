@@ -12,14 +12,17 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const NEXORA_ROOT = path.resolve(__dirname, '../../..');
+// When compiled, __dirname = dist/src/commands/ — 5 levels up reaches the NEXORA root
+const CLI_ROOT = path.resolve(__dirname, '../../..');     // tools/nexora-cli/
+const NEXORA_ROOT = path.resolve(CLI_ROOT, '../..');      // NEXORA root
 const FRONTEND_DIR = path.resolve(NEXORA_ROOT, 'NEXORA-Frontend');
-const SCRIPT = path.resolve(__dirname, '../generators/docs-sync.ts');
+const SCRIPT = path.resolve(CLI_ROOT, 'src/generators/docs-sync.ts');
+const DOCS_TSCONFIG = path.resolve(CLI_ROOT, 'tsconfig.docs.json');
 
 /** Spawn npx tsx with the given script + args, streaming output */
 function runScript(extraArgs: string[]): Promise<number> {
   return new Promise((resolve) => {
-    const proc = spawn('npx', ['tsx', SCRIPT, ...extraArgs], {
+    const proc = spawn('npx', ['tsx', '--tsconfig', DOCS_TSCONFIG, SCRIPT, ...extraArgs], {
       cwd: NEXORA_ROOT,
       stdio: 'inherit',
       shell: true,

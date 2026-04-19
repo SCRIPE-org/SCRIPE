@@ -4,6 +4,10 @@ description: "Admin authentication endpoints — login, refresh, logout, 2FA, pr
 category: "api-reference"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "api-reference/authentication-api"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Authentication API (Admin)
@@ -24,8 +28,8 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 ## Login
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/auth/login` | Authenticate admin with email/password. Returns JWT access + refresh tokens. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/auth/login` | Authenticate admin with email/password. Returns JWT access + refresh tokens. | None | — |
 
 #### Request
 
@@ -99,8 +103,8 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 ## Refresh Token
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/auth/refresh` | Exchange a valid refresh token for a new access + refresh token pair. Single-use rotation. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/auth/refresh` | Exchange a valid refresh token for a new access + refresh token pair. Single-use rotation. | None (uses refresh token) | — |
 
 #### Request
 
@@ -127,8 +131,8 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 ## Logout
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/auth/logout` | Revoke all refresh tokens for the authenticated user. Access token remains valid until expiry. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/auth/logout` | Revoke all refresh tokens for the authenticated user. Access token remains valid until expiry. | Bearer Token | — |
 
 <!-- POST /api/v1/auth/logout — Response (200) -->
 ```json
@@ -144,12 +148,12 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 NEXORA supports TOTP-based 2FA using authenticator apps (Google Authenticator, Authy, Microsoft Authenticator). Once enabled, login returns a session token instead of access tokens — the client must verify the TOTP code to complete authentication.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/auth/2fa/enable` | Generate a TOTP secret and QR code URI for setup in an authenticator app. | Public | `None` |
-| `POST` | `/api/v1/auth/2fa/confirm` | Confirm 2FA setup by verifying the first TOTP code. Returns backup codes. | Public | `None` |
-| `POST` | `/api/v1/auth/2fa/verify` | Complete login by verifying the TOTP code with the 2FA session token. | Public | `None` |
-| `POST` | `/api/v1/auth/2fa/disable` | Disable 2FA for the current admin account. Requires valid bearer token. | Public | `None` |
-| `POST` | `/api/v1/auth/2fa/backup-codes` | Regenerate a new set of 10 backup codes. Previous codes are invalidated. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/auth/2fa/enable` | Generate a TOTP secret and QR code URI for setup in an authenticator app. | Bearer Token | — |
+| `POST` | `/api/v1/auth/2fa/confirm` | Confirm 2FA setup by verifying the first TOTP code. Returns backup codes. | Bearer Token | — |
+| `POST` | `/api/v1/auth/2fa/verify` | Complete login by verifying the TOTP code with the 2FA session token. | 2FA Session Token | — |
+| `POST` | `/api/v1/auth/2fa/disable` | Disable 2FA for the current admin account. Requires valid bearer token. | Bearer Token | — |
+| `POST` | `/api/v1/auth/2fa/backup-codes` | Regenerate a new set of 10 backup codes. Previous codes are invalidated. | Bearer Token | — |
 
 #### Enable 2FA
 
@@ -202,12 +206,12 @@ NEXORA supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 ## Profile Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/auth/me` | Get the full profile of the currently authenticated admin, including role, permissions, and tenant info. | Public | `None` |
-| `PUT` | `/api/v1/auth/profile` | Update the current admin's name and phone number. | Public | `None` |
-| `PUT` | `/api/v1/auth/change-password` | Change password. Requires current password for verification. | Public | `None` |
-| `POST` | `/api/v1/auth/avatar` | Upload a new avatar image (max 2 MB, jpg/png/webp). | Public | `None` |
-| `DELETE` | `/api/v1/auth/avatar` | Remove the current avatar and revert to the default. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/me` | Get the full profile of the currently authenticated admin, including role, permissions, and tenant info. | Bearer Token | — |
+| `PUT` | `/api/v1/auth/profile` | Update the current admin's name and phone number. | Bearer Token | — |
+| `PUT` | `/api/v1/auth/change-password` | Change password. Requires current password for verification. | Bearer Token | — |
+| `POST` | `/api/v1/auth/avatar` | Upload a new avatar image (max 2 MB, jpg/png/webp). | Bearer Token | — |
+| `DELETE` | `/api/v1/auth/avatar` | Remove the current avatar and revert to the default. | Bearer Token | — |
 
 #### Get Profile (GET /me)
 
@@ -262,11 +266,19 @@ NEXORA supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 ## Security Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/auth/security-log` | View the admin's recent security events (logins, password changes, 2FA changes). | Public | `None` |
-| `GET` | `/api/v1/auth/sessions` | List all active sessions with device info, IP address, and last activity. | Public | `None` |
-| `DELETE` | `/api/v1/auth/sessions/{id}` | Revoke a specific session by ID, forcing re-authentication on that device. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/security-log` | View the admin's recent security events (logins, password changes, 2FA changes). | Bearer Token | — |
+| `GET` | `/api/v1/auth/sessions` | List all active sessions with device info, IP address, and last activity. | Bearer Token | — |
+| `DELETE` | `/api/v1/auth/sessions/{id}` | Revoke a specific session by ID, forcing re-authentication on that device. | Bearer Token | — |
 
 > [!TIP]
 > Security logs are retained for 90 days by default. Admins can only see their own security events; SuperAdmins can query the full audit log at /api/v1/audit.
+
+---
+
+## See Also
+
+- [User Authentication API](../../technical-docs/05-api-reference)
+- [Authentication Deep Dive](../../technical-docs/04-security)
+- [Admin Management API](../../technical-docs/05-api-reference)
 

@@ -4,6 +4,10 @@ description: "Modular tabbed dashboard with domain-segregated sub-modules (Audit
 category: "features"
 order: 20
 last_updated: "2026-04-07"
+lang: "en"
+slug: "features/dashboard-hub"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Dashboard Hub (Hub-and-Spoke)
@@ -16,24 +20,19 @@ The Dashboard Hub is NEXORA's central operational command center — a tabbed in
 
 The Dashboard Hub uses a Hub-and-Spoke pattern where the main DashboardView serves as the central hub rendering a tab strip, and each tab lazy-loads an independent domain-specific view (spoke). The Overview tab is inlined for instant rendering. Audit, Security, and Analytics tabs are loaded on-demand via React.lazy with Suspense fallbacks, keeping the initial bundle lean.
 
-**Flow Description:**
-
-- DashboardView (Tabbed Hub) ➔ Overview Tab
-- DashboardView (Tabbed Hub) ➔ Audit Tab
-- DashboardView (Tabbed Hub) ➔ Security Tab
-- DashboardView (Tabbed Hub) ➔ Analytics Tab
+**Hub-and-Spoke Dashboard Architecture**
 
 ```mermaid
 graph LR
-    hub["DashboardView (Tabbed Hub)"]
+    hub(["DashboardView (Tabbed Hub)"])
     overview["Overview Tab"]
-    audit["Audit Tab"]
-    security["Security Tab"]
-    analytics["Analytics Tab"]
-    hub --> overview
-    hub --> audit
-    hub --> security
-    hub --> analytics
+    audit(["Audit Tab"])
+    security{{"Security Tab"}}
+    analytics(["Analytics Tab"])
+    hub -->|"Inline"| overview
+    hub -->|"Lazy-load"| audit
+    hub -->|"Lazy-load"| security
+    hub -->|"Lazy-load"| analytics
 ```
 
 | Tab | Module | Load Strategy | Permission Gate |
@@ -50,24 +49,19 @@ graph LR
 
 Previously, all dashboard data flowed through a single DashboardRepository (God Interface) with 8+ methods spanning audit, security, and analytics concerns. The refactored architecture extracts each domain into an independent module with its own repository interface, eliminating monolithic coupling and adhering to the Interface Segregation Principle (ISP).
 
-**Flow Description:**
-
-- Before: DashboardRepository (God Interface — 8 methods) ➔ After: DashboardRepository (4 overview methods)
-- Before: DashboardRepository (God Interface — 8 methods) ➔ After: AuditRepository (5 audit methods)
-- Before: DashboardRepository (God Interface — 8 methods) ➔ After: SecurityRepository (4 security methods)
-- Before: DashboardRepository (God Interface — 8 methods) ➔ After: AnalyticsRepository (3 analytics methods)
+**Before vs After — Interface Segregation**
 
 ```mermaid
 graph TD
-    before["Before: DashboardRepository (God Interface — 8 methods)"]
-    after_dash["After: DashboardRepository (4 overview methods)"]
-    after_audit["After: AuditRepository (5 audit methods)"]
-    after_sec["After: SecurityRepository (4 security methods)"]
-    after_analytics["After: AnalyticsRepository (3 analytics methods)"]
-    before --> after_dash
-    before --> after_audit
-    before --> after_sec
-    before --> after_analytics
+    before{{"Before: DashboardRepository (God Interface — 8 methods)"}}
+    after_dash(["After: DashboardRepository (4 overview methods)"])
+    after_audit(["After: AuditRepository (5 audit methods)"])
+    after_sec(["After: SecurityRepository (4 security methods)"])
+    after_analytics(["After: AnalyticsRepository (3 analytics methods)"])
+    before -->|"Slimmed"| after_dash
+    before -->|"Extracted"| after_audit
+    before -->|"Extracted"| after_sec
+    before -->|"Extracted"| after_analytics
 ```
 
 | Module | Entities | Interface | Repository |
@@ -284,4 +278,12 @@ Locales:
   modules/system/dashboard/locales/dashboard.en.ts
   modules/system/dashboard/locales/dashboard.ar.ts
 ```
+
+---
+
+## See Also
+
+- [Dashboard Builder](../../technical-docs/03-features)
+- [Audit System](../../technical-docs/03-features)
+- [Enterprise Audit Trail](../../technical-docs/07-infrastructure)
 

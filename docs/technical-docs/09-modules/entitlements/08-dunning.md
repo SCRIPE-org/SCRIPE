@@ -4,6 +4,10 @@ description: "4-stage failed payment recovery pipeline: warning emails, grace pe
 category: "modules"
 order: 8
 last_updated: "2026-04-18"
+lang: "en"
+slug: "modules/dunning"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Dunning System
@@ -16,30 +20,18 @@ The dunning system is NEXORA's automated failed-payment recovery pipeline. When 
 
 Dunning stages are managed by two background jobs: SubscriptionReconciliationJob (daily at 3:00 AM UTC) and DunningNotificationJob (daily at 4:00 AM UTC).
 
-**Flow Description:**
-
-- Payment fails ➔ Stage 1: PaymentFailed email (Day 0)
-- Stage 1: PaymentFailed email (Day 0) ➔ Stripe Smart Retry (Days 1-3)
-- Stripe Smart Retry (Days 1-3) ➔ Still failing? → Stage 2: GraceWarning email
-- Still failing? → Stage 2: GraceWarning email ➔ PastDue status, yellow banner shown
-- PastDue status, yellow banner shown ➔ ≤2 days left → Stage 3: GraceFinalWarning email
-- ≤2 days left → Stage 3: GraceFinalWarning email ➔ Grace expires → Stage 4: Suspend subscription
-- Grace expires → Stage 4: Suspend subscription ➔ All tenant admins deactivated
-- All tenant admins deactivated ➔ Extended grace expires → Cancel + Fallback edition
-- Grace expires → Stage 4: Suspend subscription ➔ Payment recovered? → Reactivate
-
 ```mermaid
 graph TD
     A["Payment fails"]
-    B["Stage 1: PaymentFailed email (Day 0)"]
-    C["Stripe Smart Retry (Days 1-3)"]
-    D["Still failing? → Stage 2: GraceWarning email"]
-    E["PastDue status, yellow banner shown"]
+    B{{"Stage 1: PaymentFailed email (Day 0)"}}
+    C(["Stripe Smart Retry (Days 1-3)"])
+    D{{"Still failing? → Stage 2: GraceWarning email"}}
+    E{{"PastDue status, yellow banner shown"}}
     F["≤2 days left → Stage 3: GraceFinalWarning email"]
     G["Grace expires → Stage 4: Suspend subscription"]
     H["All tenant admins deactivated"]
     I["Extended grace expires → Cancel + Fallback edition"]
-    J["Payment recovered? → Reactivate"]
+    J(["Payment recovered? → Reactivate"])
     A --> B
     B --> C
     C --> D
@@ -48,7 +40,7 @@ graph TD
     F --> G
     G --> H
     H --> I
-    G --> J
+    G -.->|"if payment recovered"| J
 ```
 
 ### Stage 1: Payment Failed (Day 0)
@@ -103,6 +95,8 @@ A DunningNotification entity tracks which emails have been sent per subscription
 When a subscription is suspended, the SubscriptionChangedEventHandler fires and deactivates all tenant admins with DeactivationReason='SubscriptionSuspended'. When the subscription is resumed (payment recovered), only admins with that specific reason are reactivated — admins manually deactivated by the tenant admin remain off.
 
 > [!WARNING]
+> **Cross-Module Integration**
+> 
 > When a subscription is suspended, the SubscriptionChangedEventHandler fires and deactivates all tenant admins with DeactivationReason='SubscriptionSuspended'. When the subscription is resumed (payment recovered), only admins with that specific reason are reactivated — admins manually deactivated by the tenant admin remain off.
 
 ## Auto-Fallback Edition
@@ -121,8 +115,17 @@ When a promotion has DurationDays > 0, the system calculates a PromotionExpiresA
 
 NEXORA includes 4 HTML email templates for the dunning pipeline, all with subdomain-aware CTA links and bilingual support (EN + AR).
 
-- payment-failed — Sent immediately on invoice.payment_failed. Links to Stripe Customer Portal.
-- grace-warning — Sent at mid-grace. Shows days remaining and links to update payment.
-- grace-final-warning — Sent ≤2 days before suspension. Maximum urgency.
-- subscription-expired — Sent after grace expires. Informs tenant of downgrade to free tier.
+- modules.dunning.email1
+- modules.dunning.email2
+- modules.dunning.email3
+- modules.dunning.email4
+
+---
+
+## See Also
+
+- [Billing Engine](../../technical-docs/09-modules/entitlements)
+- [Invoices & Revenue](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Notification System](../../technical-docs/03-features)
 

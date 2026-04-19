@@ -4,6 +4,10 @@ description: "An immaculate, fully documented RESTful API surface area featuring
 category: "commercial-integration"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/rest-api-overview"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # The RESTful Surface
@@ -86,10 +90,17 @@ X-Tenant-Id: 550e8400-e29b-41d4-a716-446655440000
 
 We generate comprehensive, deeply annotated Swagger (OpenAPI 3.0) documentation directly from the C# source code at runtime. Developers can interactively test authenticated payloads directly from their browser the moment the system boots.
 
-- Auto-generated from controller attributes and XML documentation
-- Try-it-out mode for testing endpoints directly
-- JWT authentication support in the Swagger UI
-- Request/response schema documentation with examples
-- Grouped by controller for easy navigation
-- Available at /swagger in development mode
+- commercial.restApiOverview.lstSwagI1
+- commercial.restApiOverview.lstSwagI2
+- commercial.restApiOverview.lstSwagI3
+- commercial.restApiOverview.lstSwagI4
+- commercial.restApiOverview.lstSwagI5
+- commercial.restApiOverview.lstSwagI6
+
+---
+
+## See Also
+
+- [High-Volume Webhook Dispatch](../../commercial-docs/16-integration)
+- [API Design & Architecture](../../commercial-docs/15-developer)
 

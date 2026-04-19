@@ -4,6 +4,10 @@ description: "A comprehensive directory of the pre-built, production-ready enter
 category: "commercial-platform"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/module-catalog"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Enterprise Module Catalog
@@ -49,24 +53,30 @@ The Foundation layer provides the absolute non-negotiables: the Identity Provide
 NEXORA isn't an empty shell; it's a functioning enterprise ecosystem from day one. Use our existing business modules—such as User Management, Audit Logging, and Notifications—as immediate starting points, or clone them to rapidly build proprietary features.
 
 > [!TIP]
-> commercial.moduleCatalog.dbAgnosticTip
+> [commercial.moduleCatalog.dbAgnosticTip]
 
-### 🔑 Identity & Access Management
+### users Identity & Access Management
+
 Control granular role-based permissions, JWT lifetimes, and directory synchronizations.
 
-### 🔑 Asset Tracking Module
+### boxes Asset Tracking Module
+
 Map complex hierarchical inventories and track state changes through strictly applied domain events.
 
-### 🔑 Invoicing & Billing Engine
+### bar-chart Invoicing & Billing Engine
+
 Generate PDF invoices, manage tax localities, and integrate with Stripe or custom payment gateways.
 
-### 🔑 Headless CRM Module
+### building Headless CRM Module
+
 Manage organizational hierarchies, client relationships, and custom attributes with a fully API-driven CRM architecture.
 
-### 🔑 Workflow & Project Module
+### briefcase Workflow & Project Module
+
 Manage complex state machines and multi-step organizational approval workflows.
 
-### 🔑 Proprietary Integration Module
+### book Proprietary Integration Module
+
 A pristine sandbox utilizing the exact same Clean Architecture boundaries to house your unique industry logic.
 
 ## Cryptographic Module Isolation
@@ -89,4 +99,11 @@ nexora new-module --name "ProjectManagement"
 # │   └── presentation/ → Views, ViewModels, components
 # └── Auto-registered in DI and module registry
 ```
+
+---
+
+## See Also
+
+- [Platform Architecture](../../commercial-docs/11-platform)
+- [The Enterprise Technology Stack](../../commercial-docs/11-platform)
 

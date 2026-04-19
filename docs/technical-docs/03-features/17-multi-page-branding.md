@@ -4,6 +4,10 @@ description: "Independent visual customization for Login, Forgot Password, and R
 category: "features"
 order: 17
 last_updated: "2026-04-02"
+lang: "en"
+slug: "features/multi-page-branding"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Multi-Page Branding
@@ -43,25 +47,18 @@ The global layer contains all 50+ design tokens: colors, typography, spacing, ov
 
 Each page's override layer contains ONLY the tokens that differ from the global configuration. For example, if the Forgot Password page has a different headline and subtitle but shares all colors and typography, only panelHeadline and panelSubtitle are stored in the override. Empty fields inherit from the global layer.
 
-**Flow Description:**
-
-- Global Settings
-(50+ tokens) ➔ Merged Result
-(global + override)
-- Per-Page Overrides
-(pages.forgotPassword.*) ➔ Merged Result
-(global + override)
+**Settings Resolution Chain**
 
 ```mermaid
 graph TD
     global["Global Settings
 (50+ tokens)"]
-    override["Per-Page Overrides
-(pages.forgotPassword.*)"]
-    merged["Merged Result
-(global + override)"]
-    global --> merged
-    override --> merged
+    override(["Per-Page Overrides
+(pages.forgotPassword.*)"])
+    merged(["Merged Result
+(global + override)"])
+    global -->|"Base"| merged
+    override -->|"Override"| merged
 ```
 
 ### Runtime Merge Strategy
@@ -105,28 +102,18 @@ When a marketplace theme includes per-page overrides (pages.forgotPassword, page
 
 The previewTheme() function checks for the 'pages' key in the theme's ThemeDataJson. If found, it extracts the forgotPassword and resetPassword objects and stores them as pageOverrides. If the theme does not include page overrides, the existing pageOverrides are preserved (or cleared, depending on the apply mode).
 
-**Flow Description:**
-
-- Apply Theme
-(from marketplace) ➔ Merge 50+ global
-tokens to draft
-- Merge 50+ global
-tokens to draft ➔ Check theme.pages
-for overrides
-- Check theme.pages
-for overrides ➔ Merge each page's
-overrides to draft
+**Theme Import with Per-Page Merge**
 
 ```mermaid
 graph TD
     apply["Apply Theme
 (from marketplace)"]
-    global2["Merge 50+ global
-tokens to draft"]
-    pages["Check theme.pages
-for overrides"]
-    merge["Merge each page's
-overrides to draft"]
+    global2(["Merge 50+ global
+tokens to draft"])
+    pages{{"Check theme.pages
+for overrides"}}
+    merge(["Merge each page's
+overrides to draft"])
     apply --> global2
     global2 --> pages
     pages --> merge
@@ -194,4 +181,12 @@ Components: AuthPageTabs.tsx (tab strip), StylePanel.tsx (sidebar with per-page 
 Types: StudioDraft.ts (pageOverrides interface), ThemeTypes.ts (page override type definitions)
 
 Backend: LoginThemeSeeder.cs (PageOverrideDesign records, BuildFullThemeJson pages serialization)
+
+---
+
+## See Also
+
+- [Theme Marketplace](../../technical-docs/03-features)
+- [Login Customizer Studio](../../technical-docs/03-features)
+- [Login Page Builder](../../technical-docs/03-features)
 

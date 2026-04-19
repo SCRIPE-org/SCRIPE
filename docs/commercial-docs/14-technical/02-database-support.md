@@ -4,6 +4,10 @@ description: "Seamlessly deploy NEXORA on SQL Server, PostgreSQL, Oracle, or SQL
 category: "commercial-technical"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/database-support"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Database Agnosticism
@@ -86,4 +90,11 @@ For complex schema refactors, NEXORA provides pre/post migration hooks allowing 
 
 > [!TIP]
 > Tip: For microservice deployments, consider utilizing different database providers for different bounded contexts based on their unique performance profiles.
+
+---
+
+## See Also
+
+- [Performance Benchmarks](../../commercial-docs/14-technical)
+- [Abstracted Storage Infrastructure](../../commercial-docs/14-technical)
 

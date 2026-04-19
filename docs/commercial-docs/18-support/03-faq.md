@@ -4,6 +4,10 @@ description: "Frequently asked questions about NEXORA."
 category: "commercial-support"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/faq"
+health_score: 60
+health_grade: "Good"
 ---
 
 # FAQ
@@ -116,4 +120,11 @@ Yes. Professional and Enterprise license holders have access to migration consul
 
 > [!TIP]
 > Have a question not covered here? Reach out to our team at support@nexora.dev or join the community Discord for real-time assistance.
+
+---
+
+## See Also
+
+- [Enterprise Deployment Guide](../../commercial-docs/18-support)
+- [Engineering Roadmap](../../commercial-docs/18-support)
 

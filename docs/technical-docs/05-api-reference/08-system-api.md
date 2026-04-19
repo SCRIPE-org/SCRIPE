@@ -4,6 +4,10 @@ description: "Dashboard analytics, menu management, recycle bin, file management
 category: "api-reference"
 order: 8
 last_updated: "2026-02-20"
+lang: "en"
+slug: "api-reference/system-api"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # System API
@@ -17,13 +21,13 @@ The System API covers platform-level operations including dashboard analytics, d
 The dashboard endpoints provide real-time KPI summaries, login activity trends, security event monitoring, and audit event distribution. All data is tenant-scoped based on the authenticated admin's context.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/dashboard/summary` | Get KPI summary with admin/user/tenant counts, today's logins, and storage usage. | Public | `None` |
-| `GET` | `/api/v1/dashboard/login-activity` | Get login activity over time (successful vs failed logins per day). | Public | `None` |
-| `GET` | `/api/v1/dashboard/recent-changes` | Get recent entity changes across the system (creates, updates, deletes). | Public | `None` |
-| `GET` | `/api/v1/dashboard/event-distribution` | Get audit event type distribution for pie/bar charts. | Public | `None` |
-| `GET` | `/api/v1/dashboard/security-events` | Get security events including brute-force attempts, locked accounts, and blocked IPs. | Public | `None` |
-| `GET` | `/api/v1/dashboard/top-blocked-ips` | Get the top blocked IP addresses with attempt counts. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/dashboard/summary` | Get KPI summary with admin/user/tenant counts, today's logins, and storage usage. | dashboard.view | — |
+| `GET` | `/api/v1/dashboard/login-activity` | Get login activity over time (successful vs failed logins per day). | dashboard.view | — |
+| `GET` | `/api/v1/dashboard/recent-changes` | Get recent entity changes across the system (creates, updates, deletes). | dashboard.view | — |
+| `GET` | `/api/v1/dashboard/event-distribution` | Get audit event type distribution for pie/bar charts. | dashboard.view | — |
+| `GET` | `/api/v1/dashboard/security-events` | Get security events including brute-force attempts, locked accounts, and blocked IPs. | dashboard.view | — |
+| `GET` | `/api/v1/dashboard/top-blocked-ips` | Get the top blocked IP addresses with attempt counts. | dashboard.view | — |
 
 #### KPI Summary
 
@@ -91,10 +95,10 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
 ## Dashboard Export
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/dashboard/export/overview` | Export the overview dashboard as CSV, Excel, or PDF. | Public | `None` |
-| `GET` | `/api/v1/dashboard/export/analytics` | Export analytics data with optional chart images (PDF). | Public | `None` |
-| `GET` | `/api/v1/dashboard/export/security` | Export security event data for compliance reporting. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/dashboard/export/overview` | Export the overview dashboard as CSV, Excel, or PDF. | dashboard.export | — |
+| `GET` | `/api/v1/dashboard/export/analytics` | Export analytics data with optional chart images (PDF). | dashboard.export | — |
+| `GET` | `/api/v1/dashboard/export/security` | Export security event data for compliance reporting. | dashboard.export | — |
 
 | Parameter | Values | Description |
 | --- | --- | --- |
@@ -105,16 +109,16 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
 ## Menu Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/menus` | List all menu items in tree structure. | Public | `None` |
-| `GET` | `/api/v1/menus/my-menu` | Get the personalized menu tree for the current admin (filtered by role visibility). | Public | `None` |
-| `POST` | `/api/v1/menus` | Create a new menu item with title, icon, path, and parent. | Public | `None` |
-| `PUT` | `/api/v1/menus/{id}` | Update a menu item's title, icon, path, or parent. | Public | `None` |
-| `DELETE` | `/api/v1/menus/{id}` | Delete a menu item and all its children. | Public | `None` |
-| `PUT` | `/api/v1/menus/reorder` | Reorder menu items by providing an array of {id, order} pairs. | Public | `None` |
-| `PUT` | `/api/v1/menus/{id}/role-visibility` | Set which roles can see a specific menu item. | Public | `None` |
-| `PUT` | `/api/v1/menus/{id}/tenant-override` | Override a menu item's visibility or order for a specific tenant. | Public | `None` |
-| `GET` | `/api/v1/menus/my-overrides` | Get the current tenant's menu overrides. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/menus` | List all menu items in tree structure. | menus.view | — |
+| `GET` | `/api/v1/menus/my-menu` | Get the personalized menu tree for the current admin (filtered by role visibility). | Bearer Token | — |
+| `POST` | `/api/v1/menus` | Create a new menu item with title, icon, path, and parent. | menus.create | — |
+| `PUT` | `/api/v1/menus/{id}` | Update a menu item's title, icon, path, or parent. | menus.update | — |
+| `DELETE` | `/api/v1/menus/{id}` | Delete a menu item and all its children. | menus.delete | — |
+| `PUT` | `/api/v1/menus/reorder` | Reorder menu items by providing an array of {id, order} pairs. | menus.update | — |
+| `PUT` | `/api/v1/menus/{id}/role-visibility` | Set which roles can see a specific menu item. | menus.update | — |
+| `PUT` | `/api/v1/menus/{id}/tenant-override` | Override a menu item's visibility or order for a specific tenant. | menus.update | — |
+| `GET` | `/api/v1/menus/my-overrides` | Get the current tenant's menu overrides. | Bearer Token | — |
 
 <!-- GET /menus/my-menu — Personalized Menu Tree -->
 ```json
@@ -144,10 +148,10 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
 ## Recycle Bin
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/recycle-bin` | List soft-deleted entities with type, name, deleted date, and restore eligibility. | Public | `None` |
-| `POST` | `/api/v1/recycle-bin/{id}/restore` | Restore a soft-deleted entity back to active state. | Public | `None` |
-| `DELETE` | `/api/v1/recycle-bin/{id}` | Permanently delete an entity from the recycle bin (irreversible). | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/recycle-bin` | List soft-deleted entities with type, name, deleted date, and restore eligibility. | recyclebin.view | — |
+| `POST` | `/api/v1/recycle-bin/{id}/restore` | Restore a soft-deleted entity back to active state. | recyclebin.restore | — |
+| `DELETE` | `/api/v1/recycle-bin/{id}` | Permanently delete an entity from the recycle bin (irreversible). | recyclebin.purge | — |
 
 <!-- GET /recycle-bin — Deleted Items -->
 ```json
@@ -169,10 +173,10 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
 ## File Management
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/api/v1/files/upload` | Upload a file (image, document). Returns file metadata with access URL. | Public | `None` |
-| `GET` | `/api/v1/files/{id}` | Download or stream a file by ID. | Public | `None` |
-| `DELETE` | `/api/v1/files/{id}` | Delete an uploaded file from storage. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/files/upload` | Upload a file (image, document). Returns file metadata with access URL. | Bearer Token | — |
+| `GET` | `/api/v1/files/{id}` | Download or stream a file by ID. | Bearer Token | — |
+| `DELETE` | `/api/v1/files/{id}` | Delete an uploaded file from storage. | files.delete | — |
 
 | Constraint | Value |
 | --- | --- |
@@ -187,17 +191,17 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
 ## System Settings
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/settings` | Get global system settings (email config, security policies, feature flags). | Public | `None` |
-| `PUT` | `/api/v1/settings` | Update system settings. Changes take effect immediately. | Public | `None` |
-| `POST` | `/api/v1/settings/reset` | Reset all settings to factory defaults. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/settings` | Get global system settings (email config, security policies, feature flags). | settings.view | — |
+| `PUT` | `/api/v1/settings` | Update system settings. Changes take effect immediately. | settings.update | — |
+| `POST` | `/api/v1/settings/reset` | Reset all settings to factory defaults. | settings.update | — |
 
-## apiReference.systemApi.healthTitle
+## [apiReference.systemApi.healthTitle]
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/health` | apiReference.systemApi.healthCheckDesc | Public | `None` |
-| `GET` | `/health/ready` | Readiness probe — checks database, cache, blob storage, and background jobs. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/health` | [apiReference.systemApi.healthCheckDesc] | None | — |
+| `GET` | `/health/ready` | Readiness probe — checks database, cache, blob storage, and background jobs. | None | — |
 
 <!-- GET /health — Response -->
 ```json
@@ -212,4 +216,12 @@ The dashboard endpoints provide real-time KPI summaries, login activity trends, 
   }
 }
 ```
+
+---
+
+## See Also
+
+- [Admin Management API](../../technical-docs/05-api-reference)
+- [Audit & Compliance](../../technical-docs/04-security)
+- [Webhook, Email & Notification API](../../technical-docs/05-api-reference)
 

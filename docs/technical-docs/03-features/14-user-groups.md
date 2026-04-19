@@ -4,6 +4,10 @@ description: "Group-based role and restriction assignment with tenant scoping, m
 category: "features"
 order: 14
 last_updated: "2026-02-21"
+lang: "en"
+slug: "features/user-groups"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # User Groups
@@ -16,15 +20,7 @@ User Groups provide a scalable way to assign roles and field-level restrictions 
 
 Each UserGroup belongs to a single tenant and contains three collections: Members (AdminUserGroup junction), Roles (UserGroupRole), and Restrictions (UserGroupRestriction). The group inherits from AuditableEntity for soft-delete support and implements ITenantAwareEntity for automatic tenant scoping.
 
-**Flow Description:**
-
-- Tenant ➔ UserGroup
-- UserGroup ➔ Members (Admins)
-- UserGroup ➔ Assigned Roles
-- UserGroup ➔ Field Restrictions
-- Members (Admins) ➔ JWT Claims
-- Assigned Roles ➔ JWT Claims
-- Field Restrictions ➔ JWT Claims
+**User Group Hierarchy**
 
 ```mermaid
 graph TD
@@ -34,13 +30,13 @@ graph TD
     roles["Assigned Roles"]
     restrictions["Field Restrictions"]
     jwt["JWT Claims"]
-    tenant --> group
-    group --> members
-    group --> roles
-    group --> restrictions
-    members --> jwt
-    roles --> jwt
-    restrictions --> jwt
+    tenant -->|"owns"| group
+    group -->|"AdminUserGroup"| members
+    group -->|"UserGroupRole"| roles
+    group -->|"UserGroupRestriction"| restrictions
+    members -->|"inherits"| jwt
+    roles -->|"merge"| jwt
+    restrictions -->|"merge"| jwt
 ```
 
 ## Domain Model
@@ -55,6 +51,7 @@ The User Groups feature adds 4 entities to the Identity domain. UserGroup is the
 | UserGroupRestriction | Field-level restriction per permission | UserGroupId, PermissionCode, RestrictedFieldsJson |
 
 <!-- UserGroup.cs — Domain Entity -->
+<!-- highlight lines: 1, 12, 13, 17, 18, 19, 20 -->
 ```csharp
 public class UserGroup : AuditableEntity<Guid>, ITenantAwareEntity
 {
@@ -82,14 +79,7 @@ public class UserGroup : AuditableEntity<Guid>, ITenantAwareEntity
 
 When an admin logs in, the AdminSecurityService loads their direct roles AND all groups they belong to. For each group, it collects the group's roles and restrictions. The final set of permissions is the UNION of direct roles and all group-inherited roles. Restrictions are merged additively — if any source restricts a field, it is restricted in the effective claim set.
 
-**Flow Description:**
-
-- Admin Login ➔ Direct Roles
-- Admin Login ➔ Group Roles + Restrictions
-- Direct Roles ➔ Union/Merge
-- Group Roles + Restrictions ➔ Union/Merge
-- Union/Merge ➔ Cache Prime
-- Cache Prime ➔ JWT Token
+**Login → Group Resolution → JWT**
 
 ```mermaid
 graph LR
@@ -99,11 +89,11 @@ graph LR
     merge["Union/Merge"]
     cache["Cache Prime"]
     jwt["JWT Token"]
-    login --> direct
-    login --> groups
+    login -->|"AdminRoles"| direct
+    login -->|"AdminUserGroups"| groups
     direct --> merge
     groups --> merge
-    merge --> cache
+    merge -->|"Effective perms"| cache
     cache --> jwt
 ```
 
@@ -129,6 +119,7 @@ Group roles use a nuke-and-pave pattern (PUT replaces all). This ensures the dat
 Group restrictions follow the same model as role-level RestrictedFields. Each restriction targets a specific permission code and lists the fields to hide. At login, the system takes the UNION of all restricted fields across direct roles and all group memberships — if any source restricts 'salary', it's restricted regardless of other assignments.
 
 <!-- UserGroupRestriction Example -->
+<!-- highlight lines: 3, 4, 11 -->
 ```json
 // Group "Finance Team" restriction for "admins.view" permission
 {
@@ -147,27 +138,21 @@ Group restrictions follow the same model as role-level RestrictedFields. Each re
 
 User Groups support massive bulk operations and cascading soft-deletes. When a UserGroup is deactivated or deleted, an administrator can optionally trigger a cascade operation to also deactivate or soft-delete all Administrators exclusively belonging to that group.
 
-**Flow Description:**
-
-- Bulk Delete (Cascade = true) ➔ Soft Delete Selected UserGroups
-- Soft Delete Selected UserGroups ➔ Retrieve Assigned Admins
-- Retrieve Assigned Admins ➔ Check: IsProtected Admin?
-- Check: IsProtected Admin? ➔ Skip (Root Admin Immune)
-- Check: IsProtected Admin? ➔ Soft Delete Admin
+**Cascade Delete Logic with Root Immunity**
 
 ```mermaid
 graph TD
     trigger["Bulk Delete (Cascade = true)"]
-    soft_del_group["Soft Delete Selected UserGroups"]
-    find_admins["Retrieve Assigned Admins"]
-    is_protected["Check: IsProtected Admin?"]
-    immune["Skip (Root Admin Immune)"]
+    soft_del_group{{"Soft Delete Selected UserGroups"}}
+    find_admins(["Retrieve Assigned Admins"])
+    is_protected(["Check: IsProtected Admin?"])
+    immune(["Skip (Root Admin Immune)"])
     soft_del_admin["Soft Delete Admin"]
     trigger --> soft_del_group
     soft_del_group --> find_admins
     find_admins --> is_protected
-    is_protected --> immune
-    is_protected --> soft_del_admin
+    is_protected -->|"Yes (System Root)"| immune
+    is_protected -->|"No (Cascades)"| soft_del_admin
 ```
 
 > [!NOTE]
@@ -176,22 +161,22 @@ graph TD
 ## API Endpoints (12)
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/usergroups` | Paginated list (SuperAdmin: all tenants) | Public | `None` |
-| `GET` | `/api/v1/usergroups/myTenantGroups` | Groups for current user's tenant | Public | `None` |
-| `GET` | `/api/v1/usergroups/{id}` | Full detail with members, roles, restrictions | Public | `None` |
-| `GET` | `/api/v1/usergroups/byTenant/{tenantId}` | Groups for a specific tenant | Public | `None` |
-| `POST` | `/api/v1/usergroups` | Create group (specify tenant) | Public | `None` |
-| `POST` | `/api/v1/usergroups/createForMyTenant` | Create group for JWT tenant | Public | `None` |
-| `PUT` | `/api/v1/usergroups/{id}` | Update group metadata | Public | `None` |
-| `DELETE` | `/api/v1/usergroups/{id}` | Soft-delete group | Public | `None` |
-| `POST` | `/api/v1/usergroups/bulk/activate` | Bulk activate groups (supports Cascade Admins) | Public | `None` |
-| `POST` | `/api/v1/usergroups/bulk/deactivate` | Bulk deactivate groups (supports Cascade Admins) | Public | `None` |
-| `POST` | `/api/v1/usergroups/bulk/delete` | Bulk soft-delete groups (supports Cascade Admins) | Public | `None` |
-| `POST` | `/api/v1/usergroups/{id}/members` | Add members (idempotent) | Public | `None` |
-| `DELETE` | `/api/v1/usergroups/{id}/members/{adminId}` | Remove member | Public | `None` |
-| `PUT` | `/api/v1/usergroups/{id}/roles` | Set roles (nuke-and-pave) | Public | `None` |
-| `PUT` | `/api/v1/usergroups/{id}/restrictions` | Set restrictions (nuke-and-pave) | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/usergroups` | [Paginated list (SuperAdmin: all tenants)] | user_groups.view | — |
+| `GET` | `/api/v1/usergroups/myTenantGroups` | [Groups for current user's tenant] | user_groups.view | — |
+| `GET` | `/api/v1/usergroups/{id}` | [Full detail with members, roles, restrictions] | user_groups.view | — |
+| `GET` | `/api/v1/usergroups/byTenant/{tenantId}` | [Groups for a specific tenant] | user_groups.view | — |
+| `POST` | `/api/v1/usergroups` | [Create group (specify tenant)] | user_groups.create | — |
+| `POST` | `/api/v1/usergroups/createForMyTenant` | [Create group for JWT tenant] | user_groups.create | — |
+| `PUT` | `/api/v1/usergroups/{id}` | [Update group metadata] | user_groups.update | — |
+| `DELETE` | `/api/v1/usergroups/{id}` | [Soft-delete group] | user_groups.delete | — |
+| `POST` | `/api/v1/usergroups/bulk/activate` | [Bulk activate groups (supports Cascade Admins)] | user_groups.update | — |
+| `POST` | `/api/v1/usergroups/bulk/deactivate` | [Bulk deactivate groups (supports Cascade Admins)] | user_groups.update | — |
+| `POST` | `/api/v1/usergroups/bulk/delete` | [Bulk soft-delete groups (supports Cascade Admins)] | user_groups.delete | — |
+| `POST` | `/api/v1/usergroups/{id}/members` | [Add members (idempotent)] | user_groups.update | — |
+| `DELETE` | `/api/v1/usergroups/{id}/members/{adminId}` | [Remove member] | user_groups.update | — |
+| `PUT` | `/api/v1/usergroups/{id}/roles` | [Set roles (nuke-and-pave)] | user_groups.update | — |
+| `PUT` | `/api/v1/usergroups/{id}/restrictions` | [Set restrictions (nuke-and-pave)] | user_groups.update | — |
 
 ## Frontend Module
 
@@ -204,4 +189,12 @@ The frontend module follows the standard NEXORA module structure with domain, da
 
 > [!NOTE]
 > User Groups are tenant-scoped. SuperAdmins see all groups across tenants. Tenant admins can only manage groups within their own tenant. All mutations are audited and require the user_groups.* permission set.
+
+---
+
+## See Also
+
+- [Roles & Permissions](../../technical-docs/03-features)
+- [Multi-Tenancy](../../technical-docs/03-features)
+- [User Management](../../technical-docs/03-features)
 

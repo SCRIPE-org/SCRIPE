@@ -4,6 +4,10 @@ description: "11 middleware components in execution order  from exception handli
 category: "security"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "security/middleware-pipeline"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Middleware Pipeline
@@ -16,44 +20,38 @@ NEXORA's HTTP request pipeline consists of 11 middleware components executed in 
 
 Requests flow through the middleware pipeline from top to bottom. Each middleware can process the request, modify it, or short-circuit by returning a response directly. The order matters  tenant context must be established before any tenant-scoped operation.
 
-**Flow Description:**
-
-- 1. GlobalExceptionMiddleware ➔ 2. CorrelationIdMiddleware
-- 2. CorrelationIdMiddleware ➔ 3. RequestLoggingMiddleware
-- 3. RequestLoggingMiddleware ➔ 4. CORS Middleware
-- 4. CORS Middleware ➔ 5. HSTS Middleware
-- 5. HSTS Middleware ➔ 6. Rate Limiter
-- 6. Rate Limiter ➔ 7. CsrfMiddleware
-- 7. CsrfMiddleware ➔ 8. ReplayProtectionMiddleware
-- 8. ReplayProtectionMiddleware ➔ 9. Authentication
-- 9. Authentication ➔ 10. CookieAuthMiddleware
-- 10. CookieAuthMiddleware ➔ 11. TenantContextMiddleware
-- 11. TenantContextMiddleware ➔ 12. Authorization
-- 12. Authorization ➔ 13. FieldProjectionMiddleware
-- 13. FieldProjectionMiddleware ➔ 14. CacheHeadersMiddleware
-- 14. CacheHeadersMiddleware ➔ 15. ObservabilityMiddleware
-- 15. ObservabilityMiddleware ➔ 16. Response Compression
-- 16. Response Compression ➔ Controller / Endpoint
+**Full Middleware Pipeline (Order of Execution)**
 
 ```mermaid
 graph TD
     m1["1. GlobalExceptionMiddleware"]
-    m2["2. CorrelationIdMiddleware"]
-    m3["3. RequestLoggingMiddleware"]
+    %% m1: Catches all unhandled exceptions
+    m2(["2. CorrelationIdMiddleware"])
+    %% m2: Assigns X-Correlation-Id to every request
+    m3(["3. RequestLoggingMiddleware"])
+    %% m3: Structured logging with timing
     m4["4. CORS Middleware"]
     m5["5. HSTS Middleware"]
-    m6["6. Rate Limiter"]
-    m7["7. CsrfMiddleware"]
-    m8["8. ReplayProtectionMiddleware"]
-    m9["9. Authentication"]
-    m10["10. CookieAuthMiddleware"]
-    m11["11. TenantContextMiddleware"]
-    m12["12. Authorization"]
-    m13["13. FieldProjectionMiddleware"]
-    m14["14. CacheHeadersMiddleware"]
-    m15["15. ObservabilityMiddleware"]
-    m16["16. Response Compression"]
-    controller["Controller / Endpoint"]
+    %% m5: Production only
+    m6{{"6. Rate Limiter"}}
+    m7{{"7. CsrfMiddleware"}}
+    %% m7: Double-submit cookie validation
+    m8{{"8. ReplayProtectionMiddleware"}}
+    %% m8: Nonce-based replay prevention
+    m9(["9. Authentication"])
+    m10(["10. CookieAuthMiddleware"])
+    %% m10: Cookie-based auth fallback
+    m11(["11. TenantContextMiddleware"])
+    %% m11: Sets tenant scope from JWT
+    m12(["12. Authorization"])
+    m13(["13. FieldProjectionMiddleware"])
+    %% m13: Restricted field filtering
+    m14(["14. CacheHeadersMiddleware"])
+    %% m14: ETag + Cache-Control
+    m15(["15. ObservabilityMiddleware"])
+    %% m15: Metrics + distributed tracing
+    m16(["16. Response Compression"])
+    controller(["Controller / Endpoint"])
     m1 --> m2
     m2 --> m3
     m3 --> m4
@@ -77,6 +75,7 @@ graph TD
 Catches all unhandled exceptions and returns structured JSON error responses. In development, includes stack traces. In production, returns generic error messages to prevent information leakage.
 
 <!-- GlobalExceptionMiddleware.cs -->
+<!-- highlight lines: 3, 4, 14, 23, 32, 37, 42, 43 -->
 ```csharp
 /// <summary>
 /// Top-level exception handler. Catches ALL unhandled exceptions
@@ -139,6 +138,7 @@ public class GlobalExceptionMiddleware
 Generates or reads an X-Correlation-ID header for distributed tracing. The same ID is attached to all log entries, audit records, and downstream API calls for the request.
 
 <!-- CorrelationIdMiddleware.cs -->
+<!-- highlight lines: 15, 16, 18, 19, 21, 22, 23 -->
 ```csharp
 /// <summary>
 /// Assigns a unique correlation ID to every request for distributed tracing.
@@ -176,6 +176,7 @@ public class CorrelationIdMiddleware
 Logs request metadata (method, path, status, duration) with Serilog structured logging. Sensitive paths (login, password) have their body masked to prevent credential leakage in logs.
 
 <!-- RequestLoggingMiddleware.cs -->
+<!-- highlight lines: 10, 25, 26, 27, 31, 32, 33, 34 -->
 ```csharp
 /// <summary>
 /// Logs every HTTP request with structured data:
@@ -231,6 +232,7 @@ public class RequestLoggingMiddleware
 Reads the access_token cookie and injects it as a Bearer token in the Authorization header. This allows the frontend to use HttpOnly cookies while maintaining JWT-based authentication.
 
 <!-- CookieAuthMiddleware.cs -->
+<!-- highlight lines: 14, 15, 17, 18, 20 -->
 ```csharp
 /// <summary>
 /// Fallback authentication middleware that reads JWT from HttpOnly cookie
@@ -271,6 +273,7 @@ Extracts the tenant_id claim from the JWT token and sets the current tenant in I
 Removes restricted fields from JSON responses based on the current user's role permissions. Uses the restrictedFields configuration to filter out sensitive properties before the response is sent to the client.
 
 <!-- FieldProjectionMiddleware.cs -->
+<!-- highlight lines: 21, 22, 23, 24, 25 -->
 ```csharp
 /// <summary>
 /// Filters response JSON to only include fields the user's role permits.
@@ -311,6 +314,7 @@ public class FieldProjectionMiddleware
 Sets appropriate Cache-Control headers based on response type. API responses use no-cache, no-store. Static files use max-age with ETag validation. Uploaded files use tenant-specific cache keys.
 
 <!-- CacheHeadersMiddleware.cs -->
+<!-- highlight lines: 13, 14, 17, 21, 22, 23, 24 -->
 ```csharp
 /// <summary>
 /// Implements conditional caching with ETag support:
@@ -349,6 +353,7 @@ public class CacheHeadersMiddleware
 Collects request metrics (duration, status codes, error rates) and exposes them via a /metrics endpoint for Prometheus scraping. Includes distributed tracing with OpenTelemetry integration.
 
 <!-- ObservabilityMiddleware.cs -->
+<!-- highlight lines: 9, 10, 12, 13, 20, 21, 36, 37 -->
 ```csharp
 /// <summary>
 /// Enriches distributed traces and metrics for monitoring:
@@ -398,6 +403,7 @@ public class ObservabilityMiddleware
 The middleware registration order in Program.cs determines execution order. Changing the order can break functionality  for example, registering TenantContext before Authentication would fail because the JWT hasn't been validated yet.
 
 <!-- Program.cs — Middleware Pipeline Registration -->
+<!-- highlight lines: 3, 4, 5, 6, 12, 13, 14, 16, 17, 18, 20, 21, 22, 23 -->
 ```csharp
 var app = builder.Build();
 
@@ -454,4 +460,12 @@ app.Run();
 | 14 | CacheHeadersMiddleware | ETag + conditional 304 responses | On cache hit (304) | GET requests |
 | 15 | ObservabilityMiddleware | Metrics + OpenTelemetry enrichment | No | All requests |
 | 16 | Response Compression | Brotli + Gzip compression | No | Responses > threshold |
+
+---
+
+## See Also
+
+- [API Security](../../technical-docs/04-security)
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [Authentication Deep Dive](../../technical-docs/04-security)
 

@@ -4,48 +4,40 @@ description: "Pluggable email delivery pipeline with queue strategies, backgroun
 category: "features"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/email-system"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Email System
 
 Pluggable email delivery pipeline with queue strategies, background processing, and HTML sanitization.
 
-## features.emailSystem.pipelineTitle
+## [features.emailSystem.pipelineTitle]
 
-features.emailSystem.pipelineIntro
+[features.emailSystem.pipelineIntro]
 
-**Flow Description:**
-
-- SendManualEmailCommand ➔ IEmailQueue interface
-- SendBulkEmailCommand ➔ IEmailQueue interface
-- System Events (OTP, Reset) ➔ IEmailQueue interface
-- IEmailQueue interface ➔ EmailQueue (In-memory Channel)
-- IEmailQueue interface ➔ HangfireEmailQueue (Persistent)
-- EmailQueue (In-memory Channel) ➔ EmailQueueWorker (BackgroundService)
-- HangfireEmailQueue (Persistent) ➔ EmailSendingWorker (Hangfire)
-- EmailQueueWorker (BackgroundService) ➔ SmtpEmailSender (Production)
-- EmailSendingWorker (Hangfire) ➔ SmtpEmailSender (Production)
-- SmtpEmailSender (Production) ➔ SentEmailLog (Audit)
-- DevEmailSender (Console log) ➔ SentEmailLog (Audit)
+**Email Pipeline**
 
 ```mermaid
 graph TD
     manual["SendManualEmailCommand"]
     bulk["SendBulkEmailCommand"]
     system["System Events (OTP, Reset)"]
-    ieq["IEmailQueue interface"]
-    mq["EmailQueue (In-memory Channel)"]
-    hq["HangfireEmailQueue (Persistent)"]
-    eqw["EmailQueueWorker (BackgroundService)"]
-    esw["EmailSendingWorker (Hangfire)"]
-    smtp["SmtpEmailSender (Production)"]
-    dev["DevEmailSender (Console log)"]
+    ieq(["IEmailQueue interface"])
+    mq(["EmailQueue (In-memory Channel)"])
+    hq(["HangfireEmailQueue (Persistent)"])
+    eqw(["EmailQueueWorker (BackgroundService)"])
+    esw(["EmailSendingWorker (Hangfire)"])
+    smtp{{"SmtpEmailSender (Production)"}}
+    dev{{"DevEmailSender (Console log)"}}
     log["SentEmailLog (Audit)"]
     manual --> ieq
     bulk --> ieq
     system --> ieq
-    ieq --> mq
-    ieq --> hq
+    ieq -.-> mq
+    ieq -.-> hq
     mq --> eqw
     hq --> esw
     eqw --> smtp
@@ -57,19 +49,19 @@ graph TD
 ## Email Controller Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `POST` | `/emails/send` | Send manual email †’ queued | Public | `emails.create` |
-| `POST` | `/emails/send-bulk` | Send to multiple recipients | Public | `emails.create` |
-| `GET` | `/emails/search-recipients` | Autocomplete for admin/user selection | Public | `emails.view` |
-| `GET` | `/emails/sent` | Paginated sent history (filter: status, date range, search) | Public | `emails.view` |
-| `GET` | `/emails/{id}` | Single sent email detail | Public | `emails.view` |
-| `GET` | `/emails/statistics` | Totals by status + time-based counts | Public | `emails.view` |
-| `POST` | `/emails/{id}/resend` | Re-queue a failed/sent email | Public | `emails.create` |
-| `DELETE` | `/emails/{id}` | Cancel pending email (soft-delete) | Public | `emails.create` |
+|--------|----------|-------------|------|------------|
+| `POST` | `/emails/send` | [Send manual email †’ queued] | JWT | `emails.create` |
+| `POST` | `/emails/send-bulk` | [Send to multiple recipients] | JWT | `emails.create` |
+| `GET` | `/emails/search-recipients` | [Autocomplete for admin/user selection] | JWT | `emails.view` |
+| `GET` | `/emails/sent` | [Paginated sent history (filter: status, date range, search)] | JWT | `emails.view` |
+| `GET` | `/emails/{id}` | [Single sent email detail] | JWT | `emails.view` |
+| `GET` | `/emails/statistics` | [Totals by status + time-based counts] | JWT | `emails.view` |
+| `POST` | `/emails/{id}/resend` | [Re-queue a failed/sent email] | JWT | `emails.create` |
+| `DELETE` | `/emails/{id}` | [Cancel pending email (soft-delete)] | JWT | `emails.create` |
 
 ## Queue Implementations
 
-### features.emailSystem.inMemoryTitle
+### [features.emailSystem.inMemoryTitle]
 
 <!-- EmailQueue.cs -->
 ```csharp
@@ -83,7 +75,7 @@ await _channel.Writer.WriteAsync(message);
 var message = await _channel.Reader.ReadAsync(stoppingToken);
 ```
 
-### features.emailSystem.hangfireTitle
+### [features.emailSystem.hangfireTitle]
 
 <!-- HangfireEmailQueue.cs -->
 ```csharp
@@ -91,7 +83,7 @@ var message = await _channel.Reader.ReadAsync(stoppingToken);
 BackgroundJob.Enqueue<IEmailSender>(sender => sender.SendEmailAsync(to, subject, body, ...));
 ```
 
-## features.emailSystem.sendersTitle
+## [features.emailSystem.sendersTitle]
 
 | Sender | Environment | Behavior |
 | --- | --- | --- |
@@ -100,9 +92,9 @@ BackgroundJob.Enqueue<IEmailSender>(sender => sender.SendEmailAsync(to, subject,
 | NullEmailSender | Testing | No-op, always succeeds |
 
 > [!NOTE]
-> features.emailSystem.senderNote
+> [features.emailSystem.senderNote]
 
-## features.emailSystem.workerTitle
+## [features.emailSystem.workerTitle]
 
 <!-- EmailQueueWorker.cs -->
 ```csharp
@@ -134,11 +126,18 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 - ResendEmail endpoint allows re-queuing failed emails
 - CancelEmail soft-deletes pending emails before they're processed
 
-## features.emailSystem.sanitizerTitle
+## [features.emailSystem.sanitizerTitle]
 
-features.emailSystem.sanitizerIntro
+[features.emailSystem.sanitizerIntro]
 
 - Removes <script> tags
 - Removes javascript: URLs in href attributes
 - Strips event handlers (onclick, onerror, etc.)
+
+---
+
+## See Also
+
+- [Notification System](../../technical-docs/03-features)
+- [Message Templates](../../technical-docs/03-features)
 

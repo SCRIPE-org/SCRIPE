@@ -4,6 +4,10 @@ description: "A comprehensive visual design platform — drag-and-drop login pag
 category: "commercial-enterprise"
 order: 9
 last_updated: "2026-04-02"
+lang: "en"
+slug: "commercial/page-builder"
+health_score: 70
+health_grade: "Good"
 ---
 
 # No-Code Page Builder & Complete Customization Platform
@@ -113,4 +117,11 @@ Every customization operation is protected by NEXORA's enterprise safety framewo
 
 > [!TIP]
 > The complete customization platform — Page Builder + Theme Marketplace + Multi-Page Branding + Dashboard Theming + Bundle Marketplace — positions NEXORA as the only enterprise IAM platform where tenant administrators can fully design, preview, and deploy their complete visual identity without touching a single line of code. This eliminates the customization bottleneck that plagues every competing platform.
+
+---
+
+## See Also
+
+- [Login Page Customizer](../../commercial-docs/12-enterprise)
+- [Premium Theme Marketplace](../../commercial-docs/12-enterprise)
 

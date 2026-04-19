@@ -4,6 +4,10 @@ description: "Program.cs registration flow, module DI pattern, service discovery
 category: "architecture"
 order: 12
 last_updated: "2026-02-20"
+lang: "en"
+slug: "architecture/dependency-injection"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Dependency Injection
@@ -16,31 +20,27 @@ NEXORA uses .NET's built-in Dependency Injection container with a structured reg
 
 Program.cs follows a strict 4-phase registration order: (1) Core Infrastructure — cache, blob storage, audit, etc. (2) CORS & Rate Limiting. (3) Modules — each module registers its own DbContext, repositories, and services. (4) Application Layer — MediatR, behaviors, validators.
 
-**Flow Description:**
-
-- Program.cs ➔ AddCoreInfrastructure()
-- Program.cs ➔ AddCorsConfiguration()
-- Program.cs ➔ AddRateLimitingConfiguration()
-- Program.cs ➔ AddIdentityModule()
-- Program.cs ➔ AddCoreApplication()
-- Program.cs ➔ AddBackgroundJobsConfiguration()
-- Program.cs ➔ AddSignalRConfiguration()
+**Dependency Injection Registration Flow**
 
 ```mermaid
 graph TD
-    program["Program.cs"]
-    core-infra["AddCoreInfrastructure()"]
-    core-app["AddCoreApplication()"]
-    identity["AddIdentityModule()"]
+    program(["Program.cs"])
+    %% program: Entry point — orchestrates all registrations
+    core-infra(["AddCoreInfrastructure()"])
+    %% core-infra: Core services: cache, blob, audit, etc.
+    core-app(["AddCoreApplication()"])
+    %% core-app: MediatR, behaviors, validators
+    identity(["AddIdentityModule()"])
+    %% identity: Repositories, services, DbContext
     cors["AddCorsConfiguration()"]
     rate["AddRateLimitingConfiguration()"]
-    bg["AddBackgroundJobsConfiguration()"]
+    bg{{"AddBackgroundJobsConfiguration()"}}
     signalr["AddSignalRConfiguration()"]
-    program --> core-infra
+    program -->|"1st"| core-infra
     program --> cors
     program --> rate
-    program --> identity
-    program --> core-app
+    program -->|"Module"| identity
+    program -->|"after modules"| core-app
     program --> bg
     program --> signalr
 ```
@@ -50,6 +50,7 @@ graph TD
 Each module exposes an AddXxxModule() extension method that registers all its services. The MODULE_NAME environment variable controls which modules are loaded: empty = monolith (all modules), 'Identity' = only Identity module, 'Gateway' = API gateway mode.
 
 <!-- Program.cs — Module Registration Pattern -->
+<!-- highlight lines: 4, 5, 6, 17, 18, 19, 20 -->
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,6 +93,7 @@ builder.Services.AddCoreApplication(mediatRAssemblies);
 The ModuleControllerFeatureProvider filters which controllers are loaded at startup based on the MODULE_NAME. In monolith mode, all controllers are loaded. In microservice mode, only controllers tagged with the matching [BelongsToModule] attribute are loaded.
 
 <!-- ModuleControllerFeatureProvider.cs -->
+<!-- highlight lines: 16, 17, 19, 20 -->
 ```csharp
 /// <summary>
 /// Custom controller feature provider that filters controllers
@@ -244,13 +246,13 @@ The Identity module registers 24 repository interfaces and 10 service interfaces
 
 ## Service Lifetime Rules
 
-| Features | Singleton Lifetime | Scoped Lifetime |
-|---|---|---|
-| Item 1 | One instance for entire application lifetime | One instance per HTTP request |
-| Item 2 | Use for: cache, blob storage, encryption, queues | Use for: repositories, DbContext, current user |
-| Item 3 | Must be thread-safe | Automatically disposed at end of request |
-| Item 4 | Cannot inject Scoped services | Can inject other Scoped and Singleton services |
-| Item 5 | Example: ICacheService, IBlobStorage, IIdEncryptionService | Example: IAdminRepository, ICurrentUser, IAuditService |
+| Singleton Lifetime | Scoped Lifetime |
+| --- | --- |
+| ✅ One instance for entire application lifetime | ➖ One instance per HTTP request |
+| ✅ Use for: cache, blob storage, encryption, queues | ➖ Use for: repositories, DbContext, current user |
+| ✅ Must be thread-safe | ➖ Automatically disposed at end of request |
+| ✅ Cannot inject Scoped services | ➖ Can inject other Scoped and Singleton services |
+| ✅ Example: ICacheService, IBlobStorage, IIdEncryptionService | ➖ Example: IAdminRepository, ICurrentUser, IAuditService |
 
 ## YARP Gateway Configuration
 
@@ -326,4 +328,12 @@ public static class GatewayConfiguration
 
 > [!TIP]
 > A captive dependency occurs when a Singleton service injects a Scoped service — the Scoped service becomes a de-facto Singleton, causing stale data and memory leaks. Use IServiceScopeFactory to create a new scope inside Singleton services when you need Scoped dependencies.
+
+---
+
+## See Also
+
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [CQRS Pipeline](../../technical-docs/02-architecture)
+- [Domain Model](../../technical-docs/02-architecture)
 

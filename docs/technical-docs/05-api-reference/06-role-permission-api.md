@@ -4,6 +4,10 @@ description: "Role CRUD, permission assignment, tenant-scoped roles, and permiss
 category: "api-reference"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "api-reference/role-permission-api"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Role & Permission API
@@ -15,13 +19,13 @@ The Role & Permission API manages the RBAC (Role-Based Access Control) system. R
 ## Role CRUD
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/roles` | List all roles in the current tenant with admin counts. | Public | `None` |
-| `GET` | `/api/v1/roles/{id}` | Get role details including permissions, menu items, and field restrictions. | Public | `None` |
-| `POST` | `/api/v1/roles` | Create a new custom role with permissions and menu visibility. | Public | `None` |
-| `PUT` | `/api/v1/roles/{id}` | Update role name, description, and menu visibility. | Public | `None` |
-| `DELETE` | `/api/v1/roles/{id}` | Delete a role. Fails if admins are still assigned to it. | Public | `None` |
-| `POST` | `/api/v1/roles/{id}/clone` | Clone an existing role with all its permissions and menu items. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/roles` | List all roles in the current tenant with admin counts. | roles.view | — |
+| `GET` | `/api/v1/roles/{id}` | Get role details including permissions, menu items, and field restrictions. | roles.view | — |
+| `POST` | `/api/v1/roles` | Create a new custom role with permissions and menu visibility. | roles.create | — |
+| `PUT` | `/api/v1/roles/{id}` | Update role name, description, and menu visibility. | roles.update | — |
+| `DELETE` | `/api/v1/roles/{id}` | Delete a role. Fails if admins are still assigned to it. | roles.delete | — |
+| `POST` | `/api/v1/roles/{id}/clone` | Clone an existing role with all its permissions and menu items. | roles.create | — |
 
 #### Role Detail
 
@@ -68,10 +72,10 @@ The Role & Permission API manages the RBAC (Role-Based Access Control) system. R
 ## Permission Assignment
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `PUT` | `/api/v1/roles/{id}/permissions` | Replace all permissions for a role. Supports field-level restrictions per permission. | Public | `None` |
-| `GET` | `/api/v1/roles/{id}/permissions` | Get the current permissions assigned to a role. | Public | `None` |
-| `POST` | `/api/v1/roles/{id}/sync-scopes` | Sync permission scopes and restricted fields from the parent tenant. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `PUT` | `/api/v1/roles/{id}/permissions` | Replace all permissions for a role. Supports field-level restrictions per permission. | roles.update | — |
+| `GET` | `/api/v1/roles/{id}/permissions` | Get the current permissions assigned to a role. | roles.view | — |
+| `POST` | `/api/v1/roles/{id}/sync-scopes` | Sync permission scopes and restricted fields from the parent tenant. | roles.update | — |
 
 <!-- PUT /roles/{id}/permissions — Assign Permissions -->
 ```json
@@ -102,21 +106,21 @@ The Role & Permission API manages the RBAC (Role-Based Access Control) system. R
 Each tenant has its own set of roles that can only use permissions available in the tenant's scope. The available permissions are controlled by the parent tenant's role assignment. Admins can only see and assign permissions their tenant is allowed to use.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/roles/my-tenant-roles` | List roles available in the current admin's tenant. | Public | `None` |
-| `GET` | `/api/v1/roles/my-tenant-available-permissions` | List permissions available for assignment in the current tenant's scope. | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/roles/my-tenant-roles` | List roles available in the current admin's tenant. | Bearer Token | — |
+| `GET` | `/api/v1/roles/my-tenant-available-permissions` | List permissions available for assignment in the current tenant's scope. | Bearer Token | — |
 
 ## Permissions (Read-Only)
 
 Permissions are seeded automatically from the backend. They cannot be created or modified through the API. Each permission belongs to a category and can have field-level restrictions when assigned to a role.
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/permissions` | List all permissions grouped by category. | Public | `None` |
-| `GET` | `/api/v1/permissions/my` | Get the current admin's effective permissions. | Public | `None` |
-| `GET` | `/api/v1/permissions/{id}` | Get a single permission by ID with full details. | Public | `None` |
-| `GET` | `/api/v1/permissions/categories` | Get permission categories with all permissions in each. | Public | `None` |
-| `GET` | `/api/v1/permissions/available-for-tenant` | List permissions available for a specific tenant (for tenant creation/editing). | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/permissions` | List all permissions grouped by category. | permissions.view | — |
+| `GET` | `/api/v1/permissions/my` | Get the current admin's effective permissions. | Bearer Token | — |
+| `GET` | `/api/v1/permissions/{id}` | Get a single permission by ID with full details. | permissions.view | — |
+| `GET` | `/api/v1/permissions/categories` | Get permission categories with all permissions in each. | permissions.view | — |
+| `GET` | `/api/v1/permissions/available-for-tenant` | List permissions available for a specific tenant (for tenant creation/editing). | tenants.create | — |
 
 <!-- GET /permissions/categories — Response -->
 ```json
@@ -144,4 +148,12 @@ Permissions are seeded automatically from the backend. They cannot be created or
 
 > [!NOTE]
 > Permissions are seeded from backend code during application startup. Adding new endpoints with [RequirePermission] attributes automatically creates new permissions on next deploy.
+
+---
+
+## See Also
+
+- [Admin Management API](../../technical-docs/05-api-reference)
+- [Tenant Management API](../../technical-docs/05-api-reference)
+- [Data Protection](../../technical-docs/04-security)
 

@@ -4,6 +4,10 @@ description: "IDomainEvent interface, outbox pattern, OutboxInterceptor, OutboxP
 category: "architecture"
 order: 10
 last_updated: "2026-02-20"
+lang: "en"
+slug: "architecture/domain-events"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Domain Events
@@ -43,27 +47,25 @@ public interface IDomainEvent : INotification
 
 Domain events follow a 6-step lifecycle: the entity raises an event via RaiseDomainEvent(), the OutboxInterceptor captures it during SaveChanges, the event is persisted as an OutboxMessage in the same transaction, the OutboxProcessor polls for unprocessed messages, deserializes the event, and publishes it via MediatR.
 
-**Flow Description:**
-
-- Entity.RaiseDomainEvent() ➔ OutboxInterceptor
-- OutboxInterceptor ➔ OutboxMessage Table
-- OutboxMessage Table ➔ OutboxProcessor
-- OutboxProcessor ➔ MediatR Publish
-- MediatR Publish ➔ IDomainEventHandler<T>
+**Domain Event Flow**
 
 ```mermaid
 graph LR
-    entity["Entity.RaiseDomainEvent()"]
-    interceptor["OutboxInterceptor"]
-    outbox["OutboxMessage Table"]
-    processor["OutboxProcessor"]
-    mediator["MediatR Publish"]
-    handler["IDomainEventHandler<T>"]
-    entity --> interceptor
-    interceptor --> outbox
-    outbox --> processor
-    processor --> mediator
-    mediator --> handler
+    entity(["Entity.RaiseDomainEvent()"])
+    interceptor{{"OutboxInterceptor"}}
+    %% interceptor: Captures events before SaveChanges
+    outbox(["OutboxMessage Table"])
+    %% outbox: Persisted in same transaction
+    processor(["OutboxProcessor"])
+    %% processor: Background job, polls every 5s
+    mediator(["MediatR Publish"])
+    handler(["IDomainEventHandler<T>"])
+    %% handler: One or more handlers
+    entity -->|"SaveChanges"| interceptor
+    interceptor -->|"same DB transaction"| outbox
+    outbox -->|"polls unprocessed"| processor
+    processor -->|"deserialize & publish"| mediator
+    mediator -->|"fan-out"| handler
 ```
 
 ### IDomainEventPublisher
@@ -157,6 +159,7 @@ public class OutboxMessage
 The OutboxInterceptor is an EF Core SaveChanges interceptor that runs BEFORE the transaction is committed. It collects all domain events from tracked entities, serializes them as OutboxMessage records, and adds them to the same database context — ensuring atomicity.
 
 <!-- Core.Infrastructure/Outbox/OutboxInterceptor.cs -->
+<!-- highlight lines: 16, 17, 18, 19, 29, 30, 31, 32, 33, 34, 37 -->
 ```csharp
 /// <summary>
 /// EF Core SaveChanges interceptor that captures domain events
@@ -207,6 +210,7 @@ public class OutboxInterceptor : SaveChangesInterceptor
 The OutboxProcessor is a BackgroundService that polls the OutboxMessage table every 5 seconds for unprocessed messages. It processes them in batches of 20, deserializing each event and publishing it via MediatR. Failed events are retried with an incrementing RetryCount.
 
 <!-- Core.Infrastructure/Outbox/OutboxProcessor.cs — Simplified -->
+<!-- highlight lines: 16, 17, 18, 19, 20, 31, 34 -->
 ```csharp
 /// <summary>
 /// Background service that polls the Outbox table for unprocessed messages
@@ -306,7 +310,8 @@ Follow these 3 steps to add a new domain event to NEXORA. The outbox infrastruct
 
 Create a record implementing IDomainEvent in the module's Domain/Events/ directory. Include all contextual data that handlers will need.
 
-```text
+<!-- Identity.Domain/Events/AdminCreatedEvent.cs -->
+```csharp
 // 1. Define the event
 public record AdminCreatedEvent(
     Guid AdminId,
@@ -319,7 +324,8 @@ public record AdminCreatedEvent(
 
 Call entity.RaiseDomainEvent(new YourEvent(...)) in the command handler, then call SaveChangesAsync. The OutboxInterceptor captures the event automatically.
 
-```text
+<!-- CreateAdminCommandHandler.cs -->
+```csharp
 // 2. Raise the event from entity/command handler
 public class CreateAdminCommandHandler : IRequestHandler<CreateAdminCommand, Result<Guid>>
 {
@@ -344,7 +350,8 @@ public class CreateAdminCommandHandler : IRequestHandler<CreateAdminCommand, Res
 
 Implement INotificationHandler<DomainEventNotification> to react to the event. Multiple handlers can subscribe to the same event for different side-effects (email, audit, webhook, etc.).
 
-```text
+<!-- SendWelcomeEmailOnAdminCreated.cs -->
+```csharp
 // 3. Handle the event (one or more handlers)
 public class SendWelcomeEmailOnAdminCreated
     : INotificationHandler<DomainEventNotification>
@@ -365,12 +372,20 @@ public class SendWelcomeEmailOnAdminCreated
 
 ## Reliability Guarantees
 
-| Features | ✅ With Outbox Pattern | ❌ Without Outbox Pattern |
-|---|---|---|
-| Item 1 | Events persisted in same DB transaction as entity changes | Events published in-memory — lost if app crashes |
-| Item 2 | Survives application crashes — events are in the database | No guarantee of delivery after SaveChanges |
-| Item 3 | At-least-once delivery guaranteed | Race condition: DB saved but event publish fails |
-| Item 4 | Automatic retry with configurable retry count | No retry mechanism for failed handlers |
-| Item 5 | Cleanup job removes old processed messages | No auditing of which events were processed |
-| Item 6 | Events processed in order (by OccurredOnUtc) | Order not guaranteed in async scenarios |
+| ✅ With Outbox Pattern | ❌ Without Outbox Pattern |
+| --- | --- |
+| ✅ Events persisted in same DB transaction as entity changes | ❌ Events published in-memory — lost if app crashes |
+| ✅ Survives application crashes — events are in the database | ❌ No guarantee of delivery after SaveChanges |
+| ✅ At-least-once delivery guaranteed | ❌ Race condition: DB saved but event publish fails |
+| ✅ Automatic retry with configurable retry count | ❌ No retry mechanism for failed handlers |
+| ✅ Cleanup job removes old processed messages | ❌ No auditing of which events were processed |
+| ✅ Events processed in order (by OccurredOnUtc) | ❌ Order not guaranteed in async scenarios |
+
+---
+
+## See Also
+
+- [Domain Model](../../technical-docs/02-architecture)
+- [CQRS Pipeline](../../technical-docs/02-architecture)
+- [Backend Architecture](../../technical-docs/02-architecture)
 

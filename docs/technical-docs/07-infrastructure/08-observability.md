@@ -4,6 +4,10 @@ description: "OpenTelemetry distributed tracing, Prometheus metrics, Grafana Lok
 category: "infrastructure"
 order: 8
 last_updated: "2026-04-06"
+lang: "en"
+slug: "infrastructure/observability"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Observability & Monitoring
@@ -14,22 +18,20 @@ NEXORA implements a complete observability stack built on open standards: OpenTe
 
 ## Observability Stack Architecture
 
-**Flow Description:**
-
-- NEXORA Backend ➔ Prometheus
-- NEXORA Backend ➔ Jaeger
-- NEXORA Backend ➔ Loki
-- Prometheus ➔ Grafana
-- Jaeger ➔ Grafana
-- Loki ➔ Grafana
+**NEXORA Observability Stack**
 
 ```mermaid
 graph TD
-    app["NEXORA Backend"]
-    metrics["Prometheus"]
-    traces["Jaeger"]
-    logs["Loki"]
+    app(["NEXORA Backend"])
+    %% app: OpenTelemetry SDK
+    metrics(["Prometheus"])
+    %% metrics: Scrapes /metrics
+    traces(["Jaeger"])
+    %% traces: OTLP gRPC :4317
+    logs{{"Loki"}}
+    %% logs: Serilog push API
     grafana["Grafana"]
+    %% grafana: Unified dashboards
     app --> metrics
     app --> traces
     app --> logs
@@ -278,4 +280,12 @@ docker compose -f infrastructure/monitoring/docker-compose.monitoring.yml down
 
 > [!WARNING]
 > In production: set TraceSampleRatio to 0.1 (10% sampling) to reduce performance overhead, change the default Grafana password (admin/nexora-admin), restrict /metrics endpoint access via reverse proxy IP whitelist, never expose monitoring ports (9090, 3001, 16686) to the public internet, and configure Prometheus storage retention (default: 30 days, 10GB).
+
+---
+
+## See Also
+
+- [Health Checks & K8s Probes](../../technical-docs/07-infrastructure)
+- [Resilience Patterns](../../technical-docs/07-infrastructure)
+- [Enterprise Audit Trail](../../technical-docs/07-infrastructure)
 

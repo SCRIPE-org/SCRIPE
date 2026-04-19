@@ -4,6 +4,10 @@ description: "Dedicated Service Level Agreements, architectural reviews, and pri
 category: "commercial-pricing"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/support-plans"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Enterprise SLAs & Support
@@ -44,16 +48,20 @@ We stand behind the code. Our SLAs are contractually binding and definitively gu
 
 ## Standard Inclusion Matrix
 
-### 🔑 Emergency Patch Routing
+### zap Emergency Patch Routing
+
 Bypass standard release cycles for immediate security and stability patches.
 
-### 🔑 Hands-On Remote Debugging
+### terminal Hands-On Remote Debugging
+
 We join your screen to forensically dismantle complex integration bottlenecks in real-time.
 
-### 🔑 Extensive Knowledge Base
+### book Extensive Knowledge Base
+
 Deep architectural blueprints, known migration paths, and specific tutorials.
 
-### 🔑 Global Discord & GitHub Access
+### users Global Discord & GitHub Access
+
 Collaborate directly with hundreds of elite software engineers building on NEXORA.
 
 ## Incubation & Onboarding
@@ -80,4 +88,11 @@ The transition to new major versions of .NET or Next.js can be risky. Profession
 
 > [!TIP]
 > Ensure your organization selects a tier matching the operational criticality of your deployment.
+
+---
+
+## See Also
+
+- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
+- [Documentation & Technical Training](../../commercial-docs/18-support)
 

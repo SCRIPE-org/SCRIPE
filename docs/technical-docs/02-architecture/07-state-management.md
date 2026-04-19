@@ -4,6 +4,10 @@ description: "TanStack Query for server state, Zustand for global UI state, and 
 category: "architecture"
 order: 7
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/state-management"
+health_score: 60
+health_grade: "Good"
 ---
 
 # State Management
@@ -27,6 +31,7 @@ NEXORA uses three state management tools, each for a specific category: TanStack
 Use TanStack Query for any data that comes from the API. It handles caching, background refetching, pagination, optimistic updates, and request deduplication automatically.
 
 <!-- TanStack Query — ViewModel Pattern -->
+<!-- highlight lines: 2, 15, 36 -->
 ```typescript
 // Key factory for consistent cache keys
 export const employeeKeys = {
@@ -80,6 +85,7 @@ Use Zustand for global UI state that needs to be shared across components but do
 | useToastStore | Toast notification queue | None | @core/store/useToastStore |
 
 <!-- Auth Store — Zustand with persist -->
+<!-- highlight lines: 2, 17, 18, 19, 20 -->
 ```typescript
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -109,13 +115,13 @@ export const useAuthStore = create<AuthState>()(
 
 ## Anti-Patterns
 
-| Features |  DO |  DON'T |
-|---|---|---|
-| Item 1 | Use TanStack Query for ALL server data | DON'T put server data in Zustand |
-| Item 2 | Access Zustand stores directly where needed | DON'T prop-drill global state through 5+ components |
-| Item 3 | Use useState for component-local state | DON'T use useEffect+fetch for API calls |
-| Item 4 | Let TanStack Query handle caching & refetching | DON'T create manual cache invalidation |
-| Item 5 | Use key factories for consistent cache keys | DON'T mix concerns in a single hook |
+|  DO |  DON'T |
+| --- | --- |
+| ✅ Use TanStack Query for ALL server data | ❌ DON'T put server data in Zustand |
+| ✅ Access Zustand stores directly where needed | ❌ DON'T prop-drill global state through 5+ components |
+| ✅ Use useState for component-local state | ❌ DON'T use useEffect+fetch for API calls |
+| ✅ Let TanStack Query handle caching & refetching | ❌ DON'T create manual cache invalidation |
+| ✅ Use key factories for consistent cache keys | ❌ DON'T mix concerns in a single hook |
 
 ## Localization (LanguageProvider + Module Locales)
 
@@ -132,4 +138,11 @@ Localization uses a custom LanguageProvider with localStorage persistence plus a
 
 > [!WARNING]
 > Do NOT use [locale] folders in src/app/! Localization is handled via LanguageProvider context, not file-based routing. No next-intl, no next-i18next, no URL-based language (/en/, /ar/).
+
+---
+
+## See Also
+
+- [Frontend Architecture](../../technical-docs/02-architecture)
+- [SOLID View/ViewModel](../../technical-docs/02-architecture)
 

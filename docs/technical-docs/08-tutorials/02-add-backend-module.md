@@ -4,6 +4,10 @@ description: "Step-by-step guide to creating a new backend module with Clean Arc
 category: "tutorials"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "tutorials/add-backend-module"
+health_score: 50
+health_grade: "Needs Work"
 ---
 
 # Add a Backend Module
@@ -106,6 +110,7 @@ src/Modules/Inventory/
 ## Domain Entity
 
 <!-- Domain/Entities/Product.cs -->
+<!-- highlight lines: 5, 6, 16, 17, 20, 21, 22 -->
 ```csharp
 /// <summary>
 /// Product entity — inherits from AuditableEntity for automatic
@@ -237,6 +242,7 @@ public static class DependencyInjection
 ## API Controller
 
 <!-- API/Controllers/ProductsController.cs -->
+<!-- highlight lines: 4, 15, 21, 27 -->
 ```csharp
 [ApiController]
 [Route("api/v1/[controller]")]
@@ -273,6 +279,7 @@ public class ProductsController : ControllerBase
 ## Module Registration
 
 <!-- Program.cs — Add Module -->
+<!-- highlight lines: 2, 3, 8 -->
 ```csharp
 // Add to the module switch in Program.cs:
 case "inventory":
@@ -287,4 +294,12 @@ default:
 
 > [!WARNING]
 > After creating your entity configuration, run 'dotnet ef migrations add AddYourEntity' to generate the database migration. Test with 'dotnet ef database update' before committing.
+
+---
+
+## See Also
+
+- [CQRS Pipeline](../../technical-docs/02-architecture)
+- [Dependency Injection](../../technical-docs/02-architecture)
+- [Add a Frontend Module](../../technical-docs/08-tutorials)
 

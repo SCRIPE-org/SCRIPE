@@ -4,6 +4,10 @@ description: "Explore the structural perfection of NEXORA's Clean Architecture, 
 category: "commercial-platform"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/platform-architecture"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Platform Architecture
@@ -43,21 +47,17 @@ Start with radical operational simplicity and dynamically evolve into profound m
 
 Your proprietary business logic sits at the protected nucleus. By mathematically isolating the domain from infrastructure and HTTP transport layers, we guarantee your core intellectual property remains perfectly readable, technologically agnostic, and effortlessly testable.
 
-**Flow Description:**
-
-- commercial.platformArchitecture.fnPres ➔ commercial.platformArchitecture.fnApp
-- commercial.platformArchitecture.fnApp ➔ commercial.platformArchitecture.fnDomain
-- commercial.platformArchitecture.fnInfra ➔ commercial.platformArchitecture.fnDomain
+**commercial.platformArchitecture.flowchartTitle**
 
 ```mermaid
 graph LR
-    pres["commercial.platformArchitecture.fnPres"]
-    app["commercial.platformArchitecture.fnApp"]
-    domain["commercial.platformArchitecture.fnDomain"]
-    infra["commercial.platformArchitecture.fnInfra"]
-    pres --> app
-    app --> domain
-    infra --> domain
+    pres(["commercial.platformArchitecture.fnPres"])
+    app(["commercial.platformArchitecture.fnApp"])
+    domain(["commercial.platformArchitecture.fnDomain"])
+    infra{{"commercial.platformArchitecture.fnInfra"}}
+    pres -->|"commercial.platformArchitecture.fcDepends"| app
+    app -->|"commercial.platformArchitecture.fcDepends"| domain
+    infra -->|"commercial.platformArchitecture.fcImplements"| domain
 ```
 
 ## Impermeable Module Boundaries
@@ -76,23 +76,16 @@ Cross-module namespace pollution is physically impossible. NEXORA enforces defin
 
 Demolish database deadlocks by definitively splitting read and write operational responsibilities. The MediatR request pipeline acts as a high-speed central nervous system, aggressively intercepting, validating, authenticating, and cryptographically logging every atomic action before execution.
 
-**Flow Description:**
-
-- commercial.platformArchitecture.cqrsReq ➔ commercial.platformArchitecture.cqrsVal
-- commercial.platformArchitecture.cqrsVal ➔ commercial.platformArchitecture.cqrsCache
-- commercial.platformArchitecture.cqrsCache ➔ commercial.platformArchitecture.cqrsAudit
-- commercial.platformArchitecture.cqrsAudit ➔ commercial.platformArchitecture.cqrsAuth
-- commercial.platformArchitecture.cqrsAuth ➔ commercial.platformArchitecture.cqrsHandler
-- commercial.platformArchitecture.cqrsHandler ➔ commercial.platformArchitecture.cqrsResp
+**commercial.platformArchitecture.cqrsFlowTitle**
 
 ```mermaid
 graph LR
     req["commercial.platformArchitecture.cqrsReq"]
-    val["commercial.platformArchitecture.cqrsVal"]
-    cache["commercial.platformArchitecture.cqrsCache"]
-    audit["commercial.platformArchitecture.cqrsAudit"]
+    val(["commercial.platformArchitecture.cqrsVal"])
+    cache(["commercial.platformArchitecture.cqrsCache"])
+    audit{{"commercial.platformArchitecture.cqrsAudit"}}
     auth["commercial.platformArchitecture.cqrsAuth"]
-    handler["commercial.platformArchitecture.cqrsHandler"]
+    handler(["commercial.platformArchitecture.cqrsHandler"])
     resp["commercial.platformArchitecture.cqrsResp"]
     req --> val
     val --> cache
@@ -104,11 +97,18 @@ graph LR
 
 ## Frictionless Deployment Topologies
 
-| Features | Monolithic Dominance | Gateway Agility | Microservice Supremacy |
-|---|---|---|---|
-| Item 1 | Single deployable unit | API Gateway + backend services | Each module as separate service |
-| Item 2 | Simplest to operate | Module-level scaling | Independent deployment cycles |
-| Item 3 | Best for teams < 10 devs | Team autonomy per module | Maximum horizontal scaling |
-| Item 4 | Lowest infrastructure cost | Moderate infrastructure cost | Full team independence |
-| Item 5 | Ideal for MVP/startup phase | Ideal for growing organizations | Ideal for enterprise scale |
+| Monolithic Dominance | Gateway Agility | Microservice Supremacy |
+| --- | --- | --- |
+| ✅ commercial.platformArchitecture.deplMonoI1 | ➖ commercial.platformArchitecture.deplGateI1 | ✅ commercial.platformArchitecture.deplMicroI1 |
+| ✅ commercial.platformArchitecture.deplMonoI2 | ➖ commercial.platformArchitecture.deplGateI2 | ✅ commercial.platformArchitecture.deplMicroI2 |
+| ✅ commercial.platformArchitecture.deplMonoI3 | ➖ commercial.platformArchitecture.deplGateI3 | ✅ commercial.platformArchitecture.deplMicroI3 |
+| ✅ commercial.platformArchitecture.deplMonoI4 | ➖ commercial.platformArchitecture.deplGateI4 | ✅ commercial.platformArchitecture.deplMicroI4 |
+| ✅ commercial.platformArchitecture.deplMonoI5 | ➖ commercial.platformArchitecture.deplGateI5 | ✅ commercial.platformArchitecture.deplMicroI5 |
+
+---
+
+## See Also
+
+- [The Enterprise Technology Stack](../../commercial-docs/11-platform)
+- [Deployment Architectures](../../commercial-docs/11-platform)
 

@@ -4,6 +4,10 @@ description: "Named subscription plans with feature bundles, overflow policies, 
 category: "modules"
 order: 2
 last_updated: "2026-03-02"
+lang: "en"
+slug: "modules/editions"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Editions
@@ -136,18 +140,16 @@ Edition Versions provide a versioning and rollout system for feature changes. In
 | PublishedBy | Guid? | Who published the version |
 | CreatedAt | DateTime | When the version was created |
 
-**Flow Description:**
-
-- Draft ➔ Published
-- Published ➔ Rolled Back
-
 ```mermaid
 graph LR
     draft["Draft"]
+    %% draft: Created, not applied
     pub["Published"]
+    %% pub: Applied to subscribers
     rb["Rolled Back"]
-    draft --> pub
-    pub --> rb
+    %% rb: Reverted to previous
+    draft -->|"Publish"| pub
+    pub -->|"Rollback"| rb
 ```
 
 ## Rollout Strategies
@@ -180,16 +182,24 @@ NEXORA provides two ways to update edition features, each suited for different s
 The Editions controller exposes 11 endpoints for managing editions, their features, and version lifecycle:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/editions` | List all editions (paginated, filterable) | Public | `editions.view` |
-| `GET` | `/api/v1/editions/{id}` | Get edition details by ID | Public | `editions.view` |
-| `POST` | `/api/v1/editions` | Create a new edition | Public | `editions.create` |
-| `PUT` | `/api/v1/editions/{id}` | Update edition metadata | Public | `editions.update` |
-| `DELETE` | `/api/v1/editions/{id}` | Soft-delete an edition | Public | `editions.delete` |
-| `GET` | `/api/v1/editions/{id}/features` | List features configured for this edition | Public | `editions.view` |
-| `PUT` | `/api/v1/editions/{id}/features` | Set/update features for this edition | Public | `editions.update` |
-| `POST` | `/api/v1/editions/{id}/features/apply` | Apply feature changes immediately (no versioning) | Public | `editions.update` |
-| `GET` | `/api/v1/editions/{id}/versions` | List all versions for this edition | Public | `editions.view` |
-| `POST` | `/api/v1/editions/{id}/versions` | Create a new draft version with feature snapshot | Public | `editions.update` |
-| `POST` | `/api/v1/editions/{id}/versions/{vId}/publish` | Publish a draft version with chosen rollout strategy | Public | `editions.update` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/editions` | List all editions (paginated, filterable) | JWT | `editions.view` |
+| `GET` | `/api/v1/editions/{id}` | Get edition details by ID | JWT | `editions.view` |
+| `POST` | `/api/v1/editions` | Create a new edition | JWT | `editions.create` |
+| `PUT` | `/api/v1/editions/{id}` | Update edition metadata | JWT | `editions.update` |
+| `DELETE` | `/api/v1/editions/{id}` | Soft-delete an edition | JWT | `editions.delete` |
+| `GET` | `/api/v1/editions/{id}/features` | List features configured for this edition | JWT | `editions.view` |
+| `PUT` | `/api/v1/editions/{id}/features` | Set/update features for this edition | JWT | `editions.update` |
+| `POST` | `/api/v1/editions/{id}/features/apply` | Apply feature changes immediately (no versioning) | JWT | `editions.update` |
+| `GET` | `/api/v1/editions/{id}/versions` | List all versions for this edition | JWT | `editions.view` |
+| `POST` | `/api/v1/editions/{id}/versions` | Create a new draft version with feature snapshot | JWT | `editions.update` |
+| `POST` | `/api/v1/editions/{id}/versions/{vId}/publish` | Publish a draft version with chosen rollout strategy | JWT | `editions.update` |
+
+---
+
+## See Also
+
+- [Entitlements Overview](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Features](../../technical-docs/09-modules/entitlements)
 

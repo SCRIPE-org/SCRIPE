@@ -4,6 +4,10 @@ description: "Entity inheritance hierarchy, AuditableEntity, ITenantAwareEntity,
 category: "architecture"
 order: 9
 last_updated: "2026-02-20"
+lang: "en"
+slug: "architecture/domain-model"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Domain Model
@@ -16,21 +20,21 @@ NEXORA's domain model follows a strict inheritance hierarchy where all business 
 
 All domain entities follow a three-level inheritance chain: IEntity (marker interface) → Entity<TId> (identity + equality + domain events) → AuditableEntity (audit fields + soft-delete). Entities that belong to a specific tenant also implement the ITenantAwareEntity interface.
 
-**Flow Description:**
-
-- IEntity ➔ Entity<TId>
-- Entity<TId> ➔ AuditableEntity
-- AuditableEntity ➔ ITenantAwareEntity
+**Entity Inheritance Hierarchy**
 
 ```mermaid
 graph TD
-    ientity["IEntity"]
-    entity["Entity<TId>"]
-    auditable["AuditableEntity"]
-    tenant["ITenantAwareEntity"]
-    ientity --> entity
-    entity --> auditable
-    auditable --> tenant
+    ientity(["IEntity"])
+    %% ientity: Marker interface — Id property
+    entity(["Entity<TId>"])
+    %% entity: Base class — Id, Equals, GetHashCode
+    auditable(["AuditableEntity"])
+    %% auditable: Adds CreatedBy, CreatedAt, ModifiedBy, ModifiedAt, IsDeleted, DeletedAt, DeletedBy
+    tenant{{"ITenantAwareEntity"}}
+    %% tenant: Interface — TenantId for multi-tenancy
+    ientity -->|"implements"| entity
+    entity -->|"extends"| auditable
+    auditable -.->|"may implement"| tenant
 ```
 
 ### IEntity Interface
@@ -161,29 +165,28 @@ public interface ITenantAwareEntity
 
 All entities use soft-delete via the IsDeleted flag. When a DELETE endpoint is called, the AuditableEntityInterceptor converts the hard delete into a soft-delete by setting IsDeleted=true, DeletedAt, and DeletedBy. The entity remains in the database but is hidden from normal queries by the global query filter.
 
-**Flow Description:**
-
-- Active Entity ➔ Soft Deleted
-- Soft Deleted ➔ Recycle Bin
-- Recycle Bin ➔ Restored
-- Recycle Bin ➔ Purged
-- Restored ➔ Active Entity
+**Soft-Delete Lifecycle**
 
 ```mermaid
 graph LR
-    active["Active Entity"]
-    softdel["Soft Deleted"]
-    bin["Recycle Bin"]
-    restore["Restored"]
+    active(["Active Entity"])
+    softdel{{"Soft Deleted"}}
+    %% softdel: IsDeleted=true, hidden from queries
+    bin(["Recycle Bin"])
+    %% bin: Visible via IgnoreQueryFilters()
+    restore(["Restored"])
+    %% restore: IsDeleted=false, cascade restore
     purge["Purged"]
-    active --> softdel
-    softdel --> bin
-    bin --> restore
-    bin --> purge
-    restore --> active
+    %% purge: Permanently deleted from DB
+    active -->|"DELETE endpoint"| softdel
+    softdel -->|"appears in"| bin
+    bin -->|"Restore action"| restore
+    bin -->|"Purge action"| purge
+    restore -->|"back to normal"| active
 ```
 
 <!-- AuditableEntityInterceptor — Soft Delete Handling -->
+<!-- highlight lines: 22, 23, 24, 25, 26 -->
 ```csharp
 // In SaveChangesInterceptor — automatically set audit fields
 public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
@@ -304,6 +307,7 @@ public interface IRepository<TEntity> :
 EF Core global query filters are applied to every entity that inherits from AuditableEntity (soft-delete filter) and implements ITenantAwareEntity (tenant isolation filter). These filters are registered once in OnModelCreating and apply to every LINQ query automatically.
 
 <!-- DbContext — Global Query Filters -->
+<!-- highlight lines: 7, 8, 9, 10, 11, 12, 17, 18 -->
 ```csharp
 protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
@@ -334,12 +338,20 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 
 ## Best Practices
 
-| Features | ✅ DO | ❌ DON'T |
-|---|---|---|
-| Item 1 | Inherit from AuditableEntity for all business entities | Never hard-delete entities — always soft-delete via AuditableEntity |
-| Item 2 | Use Guid IDs for all entities | Never inject DbContext into domain entities |
-| Item 3 | Implement ITenantAwareEntity for tenant-scoped data | Never skip ITenantAwareEntity for tenant-specific data |
-| Item 4 | Keep entities pure — no infrastructure dependencies | Never put business logic in repositories |
-| Item 5 | Use domain events instead of calling services directly | Never call external services from entity methods |
-| Item 6 | Define repositories as interfaces in Domain layer | Never use auto-increment IDs (Guid only) |
+| ✅ DO | ❌ DON'T |
+| --- | --- |
+| ✅ Inherit from AuditableEntity for all business entities | ❌ Never hard-delete entities — always soft-delete via AuditableEntity |
+| ✅ Use Guid IDs for all entities | ❌ Never inject DbContext into domain entities |
+| ✅ Implement ITenantAwareEntity for tenant-scoped data | ❌ Never skip ITenantAwareEntity for tenant-specific data |
+| ✅ Keep entities pure — no infrastructure dependencies | ❌ Never put business logic in repositories |
+| ✅ Use domain events instead of calling services directly | ❌ Never call external services from entity methods |
+| ✅ Define repositories as interfaces in Domain layer | ❌ Never use auto-increment IDs (Guid only) |
+
+---
+
+## See Also
+
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [CQRS Pattern](../../technical-docs/02-architecture)
+- [Data Flow](../../technical-docs/02-architecture)
 

@@ -4,6 +4,10 @@ description: "B2B2C plan builder allowing tenants to create subscription plans f
 category: "modules"
 order: 9
 last_updated: "2026-04-18"
+lang: "en"
+slug: "modules/tenant-plans"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Tenant Plans
@@ -16,20 +20,13 @@ Tenant Plans enable NEXORA's B2B2C model — the platform operator sells subscri
 
 The standard NEXORA Entitlements module manages Tenant → Platform subscriptions (Tier 1). The Tenant Plans module adds Tier 2: User → Tenant subscriptions. This two-tier model enables SaaS resellers, multi-sided marketplaces, and platform operators who want to monetize their end-users.
 
-**Flow Description:**
-
-- NEXORA Platform (Operator) ➔ Tier 1: Editions → Tenants
-- Tier 1: Editions → Tenants ➔ Tenant Admin
-- Tenant Admin ➔ Tier 2: TenantPlans → Users
-- Tier 2: TenantPlans → Users ➔ End Users (UserSubscription)
-
 ```mermaid
 graph TD
-    A["NEXORA Platform (Operator)"]
-    B["Tier 1: Editions → Tenants"]
+    A(["NEXORA Platform (Operator)"])
+    B(["Tier 1: Editions → Tenants"])
     C["Tenant Admin"]
-    D["Tier 2: TenantPlans → Users"]
-    E["End Users (UserSubscription)"]
+    D(["Tier 2: TenantPlans → Users"])
+    E(["End Users (UserSubscription)"])
     A --> B
     B --> C
     C --> D
@@ -82,12 +79,12 @@ The Tenant Plans module requires a valid tenant context. System admins (without 
 The TenantPlansController exposes 5 endpoints. All require the tenant_plans.* permission and a valid TenantId in the JWT context:
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/tenant-plans` | List plans for the current tenant (paginated) | Public | `tenant_plans.view` |
-| `GET` | `/api/v1/tenant-plans/{id}` | Get plan details including features | Public | `tenant_plans.view` |
-| `POST` | `/api/v1/tenant-plans` | Create a new tenant plan | Public | `tenant_plans.create` |
-| `PUT` | `/api/v1/tenant-plans/{id}` | Update plan metadata or features | Public | `tenant_plans.update` |
-| `DELETE` | `/api/v1/tenant-plans/{id}` | Soft-delete a plan | Public | `tenant_plans.delete` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/tenant-plans` | List plans for the current tenant (paginated) | JWT | `tenant_plans.view` |
+| `GET` | `/api/v1/tenant-plans/{id}` | Get plan details including features | JWT | `tenant_plans.view` |
+| `POST` | `/api/v1/tenant-plans` | Create a new tenant plan | JWT | `tenant_plans.create` |
+| `PUT` | `/api/v1/tenant-plans/{id}` | Update plan metadata or features | JWT | `tenant_plans.update` |
+| `DELETE` | `/api/v1/tenant-plans/{id}` | Soft-delete a plan | JWT | `tenant_plans.delete` |
 
 ## Permissions
 
@@ -99,4 +96,12 @@ Tenant Plans use the following permission constants: tenant_plans.view, tenant_p
 | tenant_plans.create | Create new plans |
 | tenant_plans.update | Edit plan name, price, features |
 | tenant_plans.delete | Soft-delete a plan |
+
+---
+
+## See Also
+
+- [User Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Entitlements Overview](../../technical-docs/09-modules/entitlements)
+- [Tenant Context Gate](../../technical-docs/03-features)
 

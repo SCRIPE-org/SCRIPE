@@ -4,6 +4,10 @@ description: "Introduction to the NEXORA Enterprise Platform  architecture, capa
 category: "get-started"
 order: 1
 last_updated: "2026-02-19"
+lang: "en"
+slug: "get-started/overview"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Overview
@@ -12,50 +16,49 @@ Introduction to the NEXORA Enterprise Platform  architecture, capabilities, and 
 
 NEXORA is a production-ready enterprise platform built with a Modular Monolith architecture. It provides everything you need to build scalable business applications  authentication, authorization, multi-tenancy, audit logging, real-time events, and a comprehensive admin panel  all out of the box. The platform runs as a single binary that can be deployed as a monolith or decomposed into microservices without code changes.
 
-### 🔑 Modular Monolith
+### layers Modular Monolith
+
 Isolated modules with clean boundaries  develop, test, and deploy independently. Same binary, flexible deployment.
 
-### 🔑 CQRS + MediatR
+### zap CQRS + MediatR
+
 Command/Query separation with a 4-behavior pipeline: validation, feature gating, caching, and performance monitoring.
 
-### 🔑 Enterprise Security
+### shield Enterprise Security
+
 Unified Policy-Based Access Control (PBAC) engine uniting Role-Based (RBAC), Group-Based (GBAC), and Attribute-Based (ABAC) Access Control. Includes 2FA, Field-Level Restrictions, Rate Limiting, Session Management, and immutable Audit Trails.
 
-### 🔑 Multi-Tenancy
+### users Multi-Tenancy
+
 Row-level tenant isolation with EF Core global query filters. Per-tenant settings, branding, and data scoping.
 
-### 🔑 Flexible Database
+### database Flexible Database
+
 Switch between SQL Server, PostgreSQL, or Oracle. Run all modules in a single shared database (Single mode) or give each module its own database (Multi mode) — controlled by a single config toggle.
 
-### 🔑 Flexible Deployment
+### rocket Flexible Deployment
+
 Deploy as monolith, microservices, or hybrid via a single MODULE_NAME environment variable.
 
-### 🔑 Enterprise SSO & Identity Provider
+### key Enterprise SSO & Identity Provider
+
 Native OIDC/OAuth2 Identity Provider enabling true Single Sign-On across your ecosystem. Act as a primary IDP (like Keycloak) managing external client applications seamlessly.
 
 ## Architecture Topology
 
 NEXORA operates in three deployment modes controlled entirely by a single environment variable. The same compiled binary can run as a monolith (all modules), a microservice (single module), or an API gateway (YARP proxy).
 
-**Flow Description:**
-
-- Client (Next.js 16) ➔ API Gateway (YARP)
-- API Gateway (YARP) ➔ Host Layer — Program.cs
-- Host Layer — Program.cs ➔ 10 Middleware Pipeline
-- 10 Middleware Pipeline ➔ 18 REST Controllers
-- 18 REST Controllers ➔ MediatR CQRS + 3 Behaviors
-- MediatR CQRS + 3 Behaviors ➔ Domain Layer — 15 Entities
-- Domain Layer — 15 Entities ➔ Infrastructure — Multi-DB + Cache
+**System Architecture**
 
 ```mermaid
 graph TD
-    client["Client (Next.js 16)"]
-    gateway["API Gateway (YARP)"]
+    client(["Client (Next.js 16)"])
+    gateway(["API Gateway (YARP)"])
     host["Host Layer — Program.cs"]
-    middleware["10 Middleware Pipeline"]
+    middleware{{"10 Middleware Pipeline"}}
     controllers["18 REST Controllers"]
-    cqrs["MediatR CQRS + 3 Behaviors"]
-    domain["Domain Layer — 15 Entities"]
+    cqrs(["MediatR CQRS + 3 Behaviors"])
+    domain(["Domain Layer — 15 Entities"])
     infra["Infrastructure — Multi-DB + Cache"]
     client --> gateway
     gateway --> host
@@ -79,6 +82,7 @@ The MODULE_NAME environment variable determines which modules load at startup. W
 | MODULE_NAME=Orders | Microservice | Orders module only | Independent scaling |
 
 <!-- Program.cs — Deployment Detection -->
+<!-- highlight lines: 1, 2, 3 -->
 ```csharp
 var moduleName = Environment.GetEnvironmentVariable("MODULE_NAME") ?? "";
 var isMonolith = string.IsNullOrEmpty(moduleName);
@@ -153,4 +157,12 @@ Priority (highest wins):
 
 > [!TIP]
 > Only environment variables starting with NEXORA_ are loaded. For example, NEXORA_ConnectionStrings__DefaultConnection overrides the connection string. Double underscores (__) represent nesting in JSON config.
+
+---
+
+## See Also
+
+- [Prerequisites](../../technical-docs/01-get-started)
+- [Quick Start](../../technical-docs/01-get-started)
+- [Architecture Overview](../../technical-docs/02-architecture)
 

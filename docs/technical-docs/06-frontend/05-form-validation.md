@@ -4,6 +4,10 @@ description: "Zod schemas, React Hook Form integration, FluentValidation server-
 category: "frontend"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/form-validation"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Form Validation
@@ -14,25 +18,22 @@ Form validation in NEXORA follows a dual-layer approach: client-side validation 
 
 ## Validation Architecture
 
-**Flow Description:**
-
-- Frontend Validation ➔ Zod Schemas
-- Zod Schemas ➔ React Hook Form
-- React Hook Form ➔ Backend Validation
-- Backend Validation ➔ FluentValidation
-- FluentValidation ➔ ValidationBehavior (MediatR)
+**Validation Architecture (Frontend + Backend)**
 
 ```mermaid
 graph TD
-    frontend["Frontend Validation"]
-    zod["Zod Schemas"]
-    rhf["React Hook Form"]
-    backend["Backend Validation"]
+    frontend(["Frontend Validation"])
+    zod(["Zod Schemas"])
+    %% zod: Type-safe schema definitions
+    rhf(["React Hook Form"])
+    %% rhf: Form state + zodResolver
+    backend{{"Backend Validation"}}
     fluent["FluentValidation"]
+    %% fluent: Server-side validators
     pipeline["ValidationBehavior (MediatR)"]
     frontend --> zod
-    zod --> rhf
-    rhf --> backend
+    zod -->|"zodResolver"| rhf
+    rhf -->|"API call"| backend
     backend --> fluent
     fluent --> pipeline
 ```
@@ -86,6 +87,7 @@ export type CreateAdminInput = z.infer<typeof CreateAdminSchema>;
 ## React Hook Form Integration
 
 <!-- Form ViewModel with zodResolver -->
+<!-- highlight lines: 5, 6, 27, 28, 29, 30, 31, 32 -->
 ```typescript
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -202,4 +204,12 @@ error.errors.forEach(e => {
 | Custom | z.refine(fn) | .Must(fn) / .MustAsync(fn) |
 | Cross-field | z.refine() on parent | .Must() with context |
 | Unique (async) | Custom hook | .MustAsync() with repo query |
+
+---
+
+## See Also
+
+- [CRUD System](../../technical-docs/06-frontend)
+- [CQRS Pipeline](../../technical-docs/02-architecture)
+- [State Management](../../technical-docs/06-frontend)
 

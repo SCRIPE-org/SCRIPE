@@ -4,6 +4,10 @@ description: "Transparent, predictable, and scalable licensing structures design
 category: "commercial-pricing"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/licensing-model"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Commercial Licensing & ROI
@@ -42,12 +46,12 @@ Choose the exact tier that aligns with your current runway and projected enterpr
 
 You don't lease NEXORA; you own it. You receive the complete, un-obfuscated TypeScript and C# source code. You are legally free to audit, modify, fork, and embed the framework directly into your proprietary, commercial SaaS offerings.
 
-- Full source code for backend (.NET 10) and frontend (Next.js 16)
-- No obfuscation, no compiled-only libraries
-- Full Git history for understanding design decisions
-- Freedom to modify, extend, and customize everything
-- No runtime license checks or phone-home mechanisms
-- Deploy anywhere without license server dependency
+- commercial.licensingModel.lstSourceI1
+- commercial.licensingModel.lstSourceI2
+- commercial.licensingModel.lstSourceI3
+- commercial.licensingModel.lstSourceI4
+- commercial.licensingModel.lstSourceI5
+- commercial.licensingModel.lstSourceI6
 
 ## Continuous Architectural Delivery
 
@@ -62,26 +66,30 @@ Every license includes a full 12 months of direct access to our private GitHub r
 
 ## Clear Commercial Terms
 
-- Perpetual fallback license for the version at renewal expiry
-- 30-day money-back guarantee on first purchase
-- No vendor lock-in — you own your data and customizations
-- Transfer rights available for company acquisitions
-- Educational and non-profit discounts available
+- commercial.licensingModel.lstTermsI1
+- commercial.licensingModel.lstTermsI2
+- commercial.licensingModel.lstTermsI3
+- commercial.licensingModel.lstTermsI4
+- commercial.licensingModel.lstTermsI5
 
 ## Entitlements-Powered Plan Differentiation
 
 NEXORA's built-in Entitlements module powers the actual plan differentiation behind every license tier. Editions define what features each plan includes, subscriptions link tenants to plans, and overrides enable custom deals — all enforced automatically at the API level.
 
-### 🔑 Edition-Based Feature Bundling
+### layers Edition-Based Feature Bundling
+
 Define named plans (Basic, Pro, Enterprise) that bundle Boolean, Numeric, and String feature values. Each tenant's subscribed edition automatically determines their feature access.
 
-### 🔑 Full Subscription Lifecycle
+### refresh-cw Full Subscription Lifecycle
+
 Assign, upgrade, downgrade, suspend, and renew tenant subscriptions with complete audit tracking. Supports trials, add-ons, and automatic expiry behavior.
 
-### 🔑 Per-Tenant Overrides
+### sliders Per-Tenant Overrides
+
 Customize feature values for individual tenants regardless of their plan. Perfect for enterprise deals, promotions, or beta testing — with full audit trails.
 
-### 🔑 Version & Rollout Control
+### git-branch Version & Rollout Control
+
 Create edition versions with feature snapshots and deploy via immediate, canary, or scheduled rollout strategies without interrupting existing tenants.
 
 > [!TIP]
@@ -89,4 +97,11 @@ Create edition versions with feature snapshots and deploy via immediate, canary,
 
 > [!TIP]
 > Executive Action: If you aren't sure which tier fits your 3-year roadmap, contact our sales engineering team for a customized architectural risk assessment.
+
+---
+
+## See Also
+
+- [Executive ROI & TCO Analysis](../../commercial-docs/17-pricing)
+- [Enterprise SLAs & Support](../../commercial-docs/17-pricing)
 

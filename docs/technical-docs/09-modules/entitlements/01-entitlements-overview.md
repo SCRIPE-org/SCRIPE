@@ -4,6 +4,10 @@ description: "Edition-based feature gating with Features, Editions, Subscription
 category: "modules"
 order: 1
 last_updated: "2026-03-02"
+lang: "en"
+slug: "modules/entitlements-overview"
+health_score: 90
+health_grade: "Excellent"
 ---
 
 # Entitlements Overview
@@ -27,27 +31,25 @@ Entitlements is the module responsible for controlling which features a tenant c
 
 The Entitlements system is composed of four interconnected domains that work together to provide a complete feature-gating solution.
 
-**Flow Description:**
-
-- Features ➔ Editions
-- Editions ➔ Subscriptions
-- Subscriptions ➔ FeatureCache
-- Overrides ➔ FeatureCache
-- FeatureCache ➔ FeatureCheckBehavior
-
 ```mermaid
 graph TD
     feat["Features"]
+    %% feat: Boolean / Numeric / String capabilities
     ed["Editions"]
+    %% ed: Named plans (Basic, Pro, Enterprise)
     sub["Subscriptions"]
+    %% sub: Tenant ↔ Edition binding
     ovr["Overrides"]
+    %% ovr: Per-tenant custom values
     cache["FeatureCache"]
+    %% cache: In-memory resolved values
     pipe["FeatureCheckBehavior"]
-    feat --> ed
-    ed --> sub
-    sub --> cache
-    ovr --> cache
-    cache --> pipe
+    %% pipe: MediatR pipeline gate
+    feat -->|"bundled into"| ed
+    ed -->|"linked via"| sub
+    sub -->|"resolved into"| cache
+    ovr -->|"overrides"| cache
+    cache -->|"checked by"| pipe
 ```
 
 ## Four Domains
@@ -370,4 +372,14 @@ Step 5: Apply Overrides (Optional)
   → POST /api/v1/tenants/{id}/features/overrides
   → Give specific tenants custom values
 ```
+
+---
+
+## See Also
+
+- [Editions](../../technical-docs/09-modules/entitlements)
+- [Subscriptions](../../technical-docs/09-modules/entitlements)
+- [Features](../../technical-docs/09-modules/entitlements)
+- [Feature Overrides](../../technical-docs/09-modules/entitlements)
+- [CQRS Pipeline](../../technical-docs/02-architecture)
 

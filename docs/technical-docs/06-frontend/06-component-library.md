@@ -4,6 +4,10 @@ description: "shadcn/ui foundation, cn() utility, GenericSelect, theme system, a
 category: "frontend"
 order: 6
 last_updated: "2026-02-20"
+lang: "en"
+slug: "frontend/component-library"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Component Library
@@ -126,23 +130,29 @@ GenericSelect is a custom tree-select component that supports hierarchical data,
 
 ## Component Categories
 
-### 🔑 Form Components
-frontend.componentLibrary.formsDesc
+### 📝 Form Components
 
-### 🔑 Chart Components
-frontend.componentLibrary.chartsDesc
+[frontend.componentLibrary.formsDesc]
 
-### 🔑 Layout Components
-frontend.componentLibrary.layoutDesc
+### 📊 Chart Components
 
-### 🔑 Feedback Components
-frontend.componentLibrary.feedbackDesc
+[frontend.componentLibrary.chartsDesc]
 
-### 🔑 Responsive Design
-frontend.componentLibrary.responsiveDesc
+### 🎨 Layout Components
 
-### 🔑 Accessibility
-frontend.componentLibrary.a11yDesc
+[frontend.componentLibrary.layoutDesc]
+
+### 🔔 Feedback Components
+
+[frontend.componentLibrary.feedbackDesc]
+
+### 📱 Responsive Design
+
+[frontend.componentLibrary.responsiveDesc]
+
+### ♿ Accessibility
+
+[frontend.componentLibrary.a11yDesc]
 
 ## Component Placement Rules
 
@@ -155,4 +165,12 @@ frontend.componentLibrary.a11yDesc
 
 > [!WARNING]
 > NEVER place business components in src/app/. Only routing connectors (page.tsx, layout.tsx) belong there. All UI components go in @core/ui/ (shared) or @modules/{name}/components/ (module-specific).
+
+---
+
+## See Also
+
+- [CRUD System](../../technical-docs/06-frontend)
+- [Localization (i18n)](../../technical-docs/06-frontend)
+- [Frontend Architecture](../../technical-docs/02-architecture)
 

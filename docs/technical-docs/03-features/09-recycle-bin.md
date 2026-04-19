@@ -4,6 +4,10 @@ description: "Soft-delete management with cascade restore, bulk operations, and 
 category: "features"
 order: 9
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/recycle-bin"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Recycle Bin
@@ -24,24 +28,19 @@ public abstract class AuditableEntity<TId>
 }
 ```
 
-**Flow Description:**
-
-- Soft Delete ➔ Hidden from normal queries
-- Hidden from normal queries ➔ Recycle Bin (IgnoreQueryFilters)
-- Recycle Bin (IgnoreQueryFilters) ➔ IsDeleted = false (Visible again)
-- Recycle Bin (IgnoreQueryFilters) ➔ Hard delete from DB
+**Soft-Delete Lifecycle**
 
 ```mermaid
 graph LR
     delete["Soft Delete"]
-    hidden["Hidden from normal queries"]
-    rb["Recycle Bin (IgnoreQueryFilters)"]
-    restore["IsDeleted = false (Visible again)"]
+    hidden{{"Hidden from normal queries"}}
+    rb(["Recycle Bin (IgnoreQueryFilters)"])
+    restore(["IsDeleted = false (Visible again)"])
     purge["Hard delete from DB"]
-    delete --> hidden
+    delete -->|"IsDeleted = true"| hidden
     hidden --> rb
-    rb --> restore
-    rb --> purge
+    rb -->|"Restore"| restore
+    rb -->|"Purge"| purge
 ```
 
 ## IgnoreQueryFilters Pattern
@@ -107,12 +106,12 @@ public async Task CascadeRestoreTenantChildrenAsync(Guid tenantId, CancellationT
 ## Recycle Bin Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/recycle-bin/tenants` | List deleted tenants | Public | `recycle-bin.view` |
-| `POST` | `/api/recycle-bin/tenants/{id}/restore` | Restore tenant + cascade children | Public | `recycle-bin.restore` |
-| `DELETE` | `/api/recycle-bin/tenants/{id}/purge` | Permanent hard delete | Public | `recycle-bin.purge` |
-| `GET` | `/api/recycle-bin/admins` | List deleted admins | Public | `recycle-bin.view` |
-| `POST` | `/api/recycle-bin/admins/{id}/restore` | Restore admin | Public | `recycle-bin.restore` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/recycle-bin/tenants` | [List deleted tenants] | JWT | `recycle-bin.view` |
+| `POST` | `/api/recycle-bin/tenants/{id}/restore` | [Restore tenant + cascade children] | JWT | `recycle-bin.restore` |
+| `DELETE` | `/api/recycle-bin/tenants/{id}/purge` | [Permanent hard delete] | JWT | `recycle-bin.purge` |
+| `GET` | `/api/recycle-bin/admins` | [List deleted admins] | JWT | `recycle-bin.view` |
+| `POST` | `/api/recycle-bin/admins/{id}/restore` | [Restore admin] | JWT | `recycle-bin.restore` |
 
 ## Purge vs Restore
 
@@ -123,4 +122,10 @@ public async Task CascadeRestoreTenantChildrenAsync(Guid tenantId, CancellationT
 
 > [!CAUTION]
 > Purge is a destructive, irreversible operation. It permanently removes the record from the database using a hard DELETE. Use this only for GDPR compliance or when absolutely certain the data is no longer needed.
+
+---
+
+## See Also
+
+- [User Management](../../technical-docs/03-features)
 

@@ -1804,6 +1804,55 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     const min = Number(req.query.min) || 0;
     const health: any[] = [];
     if (!existsSync(docsRoot)) { res.json([]); return; }
+
+    // Runtime health scorer — computes score from content when frontmatter is absent
+    function computeHealthScore(content: string): { score: number; grade: string } {
+      let score = 0;
+      const lines = content.split("\n");
+      const bodyLines = lines.filter(l => !l.startsWith("---"));
+      const words = bodyLines.join(" ").split(/\s+/).filter(Boolean).length;
+
+      // Word count (max 20)
+      if (words >= 300) score += 20;
+      else if (words >= 100) score += 10;
+      else if (words >= 50) score += 5;
+
+      // Has headings (max 15)
+      const headings = bodyLines.filter(l => /^#{1,4}\s/.test(l)).length;
+      if (headings >= 3) score += 15;
+      else if (headings >= 1) score += 8;
+
+      // Has code blocks (max 15)
+      const codeBlocks = (content.match(/```/g) || []).length / 2;
+      if (codeBlocks >= 2) score += 15;
+      else if (codeBlocks >= 1) score += 8;
+
+      // Has mermaid diagrams (max 15)
+      const mermaid = (content.match(/```mermaid/g) || []).length;
+      if (mermaid >= 1) score += 15;
+
+      // Has tables (max 10)
+      const tables = bodyLines.filter(l => /^\|.*\|$/.test(l.trim())).length;
+      if (tables >= 4) score += 10;
+      else if (tables >= 2) score += 5;
+
+      // Has callouts/alerts (max 10)
+      const callouts = bodyLines.filter(l => /^>\s*\[!/.test(l)).length;
+      if (callouts >= 1) score += 10;
+
+      // Has links/references (max 10)
+      const links = bodyLines.filter(l => /\[.*\]\(.*\)/.test(l)).length;
+      if (links >= 2) score += 10;
+      else if (links >= 1) score += 5;
+
+      // Has description/frontmatter meta (max 5)
+      if (content.includes("description:")) score += 5;
+
+      score = Math.min(score, 100);
+      const grade = score >= 80 ? "Excellent" : score >= 60 ? "Good" : score >= 40 ? "Needs Work" : "Poor";
+      return { score, grade };
+    }
+
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
@@ -1813,9 +1862,22 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
         const scoreMatch = content.match(/health_score:\s*(\d+)/);
         const gradeMatch = content.match(/health_grade:\s*"([^"]+)"/);
         const slugMatch = content.match(/slug:\s*"([^"]+)"/);
-        const score = Number(scoreMatch?.[1] ?? 0);
+
+        let score: number;
+        let grade: string;
+        if (scoreMatch && Number(scoreMatch[1]) > 0) {
+          // Use frontmatter score if present and non-zero
+          score = Number(scoreMatch[1]);
+          grade = gradeMatch?.[1] ?? "—";
+        } else {
+          // Compute dynamically from content
+          const computed = computeHealthScore(content);
+          score = computed.score;
+          grade = computed.grade;
+        }
+
         if (score >= min) {
-          health.push({ slug: slugMatch?.[1] ?? e.name, score, grade: gradeMatch?.[1] ?? "—", file: full.replace(docsRoot, "") });
+          health.push({ slug: slugMatch?.[1] ?? e.name, score, grade, file: full.replace(docsRoot, "") });
         }
       }
     }

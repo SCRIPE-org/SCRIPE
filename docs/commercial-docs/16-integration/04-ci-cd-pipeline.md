@@ -4,6 +4,10 @@ description: "Turnkey, battle-tested continuous integration and deployment pipel
 category: "commercial-integration"
 order: 4
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/ci-cd-pipeline"
+health_score: 70
+health_grade: "Good"
 ---
 
 # CI/CD & DevOps Automation
@@ -14,21 +18,15 @@ NEXORA eliminates 'works on my machine' syndrome. From day one, you receive ente
 
 ## Automated Workflows
 
-**Flow Description:**
-
-- Git Push ➔ Lint + Type Check
-- Lint + Type Check ➔ Unit Tests
-- Unit Tests ➔ Build
-- Build ➔ Integration Tests
-- Integration Tests ➔ Deploy
+**CI/CD Pipeline**
 
 ```mermaid
 graph LR
     push["Git Push"]
-    lint["Lint + Type Check"]
-    test["Unit Tests"]
-    build["Build"]
-    int["Integration Tests"]
+    lint(["Lint + Type Check"])
+    test(["Unit Tests"])
+    build{{"Build"}}
+    int(["Integration Tests"])
     deploy["Deploy"]
     push --> lint
     lint --> test
@@ -72,4 +70,11 @@ curl http://localhost:5000/health/ready
 | Linux (systemd) | Full | Direct Kestrel hosting |
 | Docker / Kubernetes | Full | Container orchestration |
 | On-Premise | Full | Air-gapped environments |
+
+---
+
+## See Also
+
+- [Deployment Architectures](../../commercial-docs/11-platform)
+- [Automated Resiliency & Testing](../../commercial-docs/15-developer)
 

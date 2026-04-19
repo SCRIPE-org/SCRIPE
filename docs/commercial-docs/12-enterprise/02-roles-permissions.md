@@ -4,6 +4,10 @@ description: "A mathematically rigorous, hierarchically scoped Role-Based Access
 category: "commercial-enterprise"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/roles-permissions"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Granular Access Control
@@ -16,26 +20,20 @@ In a B2B SaaS environment, 'Admin' and 'User' are entirely insufficient. NEXORA 
 
 Instead of hardcoding role checks (`if (user.Role == 'Admin')`), NEXORA checks for granular capabilities (`[HasPermission(Permissions.Invoices.Delete)]`). This fundamentally decouples your business authorization logic from the ever-changing nature of job titles.
 
-**Flow Description:**
-
-- API Request with JWT ➔ Extract User Permissions from Token
-- Extract User Permissions from Token ➔ Check Required Permission
-- Check Required Permission ➔ Apply Field-Level Restrictions
-- Check Required Permission ➔ 403 Forbidden ✗
-- Apply Field-Level Restrictions ➔ Request Authorized ✓
+**RBAC Authorization Flow**
 
 ```mermaid
 graph TD
     req["API Request with JWT"]
-    extract["Extract User Permissions from Token"]
-    check["Check Required Permission"]
-    field["Apply Field-Level Restrictions"]
-    allow["Request Authorized ✓"]
+    extract(["Extract User Permissions from Token"])
+    check(["Check Required Permission"])
+    field{{"Apply Field-Level Restrictions"}}
+    allow(["Request Authorized ✓"])
     deny["403 Forbidden ✗"]
     req --> extract
     extract --> check
-    check --> field
-    check --> deny
+    check -->|"Has permission"| field
+    check -->|"No permission"| deny
     field --> allow
 ```
 
@@ -70,15 +68,26 @@ Standard system roles (e.g., 'Tenant_Admin') are physically locked and cannot be
 
 ## Enterprise Access Control Features
 
-### 🔑 Scope-Restricted Inheritance
+### shield Scope-Restricted Inheritance
+
 Prevent escalation of privilege by mathematically ensuring users cannot grant permissions they do not possess.
 
-### 🔑 Frictionless Role Cloning
+### users Frictionless Role Cloning
+
 Administrators can instantly clone complex permission matrices to rapidly create new departmental roles.
 
-### 🔑 Tenant-Isolated Roles
+### building Tenant-Isolated Roles
+
 Role configurations belong exclusively to the Tenant. A 'Manager' in Tenant A has completely different bounds than a 'Manager' in Tenant B.
 
-### 🔑 Runtime Permission Discovery
+### zap Runtime Permission Discovery
+
 Modules dynamically register their available permissions at application boot, requiring zero hardcoding.
+
+---
+
+## See Also
+
+- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
+- [Authentication & Security](../../commercial-docs/13-security)
 

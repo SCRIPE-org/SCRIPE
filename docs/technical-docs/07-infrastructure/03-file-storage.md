@@ -4,6 +4,10 @@ description: "Strategy pattern with 4 providers (Local, Azure Blob, AWS S3, MinI
 category: "infrastructure"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "infrastructure/file-storage"
+health_score: 75
+health_grade: "Good"
 ---
 
 # File Storage
@@ -14,27 +18,27 @@ NEXORA uses the Strategy pattern for file storage, allowing seamless switching b
 
 ## Storage Architecture
 
-**Flow Description:**
-
-- LocalFileStorage ➔ IFileStorageService
-- AzureBlobStorage ➔ IFileStorageService
-- AwsS3Storage ➔ IFileStorageService
-- MinIOStorage ➔ IFileStorageService
+**File Storage Architecture (Strategy Pattern)**
 
 ```mermaid
 graph TD
-    interface["IFileStorageService"]
-    local["LocalFileStorage"]
-    azure["AzureBlobStorage"]
-    aws["AwsS3Storage"]
+    interface(["IFileStorageService"])
+    %% interface: Abstraction interface
+    local(["LocalFileStorage"])
+    %% local: wwwroot/ filesystem
+    azure(["AzureBlobStorage"])
+    %% azure: Azure Blob Containers
+    aws{{"AwsS3Storage"}}
+    %% aws: AWS S3 Buckets
     minio["MinIOStorage"]
-    local --> interface
-    azure --> interface
-    aws --> interface
-    minio --> interface
+    %% minio: Self-hosted S3-compatible
+    local -->|"implements"| interface
+    azure -->|"implements"| interface
+    aws -->|"implements"| interface
+    minio -->|"implements"| interface
 ```
 
-## infrastructure.fileStorage.interfaceTitle
+## [infrastructure.fileStorage.interfaceTitle]
 
 <!-- IFileStorageService — Contract -->
 ```csharp
@@ -59,7 +63,7 @@ public interface IFileStorageService
 }
 ```
 
-## infrastructure.fileStorage.providerTitle
+## [infrastructure.fileStorage.providerTitle]
 
 #### Local Storage
 
@@ -132,7 +136,7 @@ public interface IFileStorageService
 }
 ```
 
-## infrastructure.fileStorage.uploadTitle
+## [infrastructure.fileStorage.uploadTitle]
 
 <!-- Upload Flow with Validation -->
 ```csharp
@@ -174,5 +178,13 @@ public async Task<IActionResult> Upload(IFormFile file)
 | Filename sanitization | Remove special chars, limit length | Applied automatically |
 
 > [!TIP]
-> infrastructure.fileStorage.tenantIsolationTip
+> [infrastructure.fileStorage.tenantIsolationTip]
+
+---
+
+## See Also
+
+- [System API](../../technical-docs/05-api-reference)
+- [Background Jobs](../../technical-docs/07-infrastructure)
+- [Data Protection](../../technical-docs/04-security)
 

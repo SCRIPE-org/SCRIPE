@@ -4,6 +4,10 @@ description: "A forensic financial breakdown comparing the Total Cost of Ownersh
 category: "commercial-pricing"
 order: 2
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/roi-analysis"
+health_score: 45
+health_grade: "Needs Work"
 ---
 
 # Executive ROI & TCO Analysis
@@ -67,4 +71,11 @@ A recent enterprise client migrated to NEXORA after 18 months of struggling with
 
 > [!TIP]
 > ROI Tip: Redirect thousands of engineering hours from foundational infrastructure directly into proprietary feature development and market differentiation.
+
+---
+
+## See Also
+
+- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
+- [Platform Success Metrics](../../commercial-docs/10-why-nexora)
 

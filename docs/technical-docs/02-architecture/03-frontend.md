@@ -4,6 +4,10 @@ description: "SOLID View/ViewModel pattern, module structure, and the connector 
 category: "architecture"
 order: 3
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/frontend"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Frontend Architecture
@@ -26,17 +30,18 @@ The SOLID pattern ensures each piece of the UI has a single responsibility. View
 
 ## View Rules
 
-| Features |  View SHOULD |  View SHOULD NOT |
-|---|---|---|
-| Item 1 | Max ~60 lines of JSX | No business logic in views |
-| Item 2 | Zero useState, zero useEffect | No API calls or data transformations |
-| Item 3 | Only destructures props from ViewModel | No direct state management |
-| Item 4 | Returns JSX with component composition | No inline styles with logic |
-| Item 5 | Imports section components for layout | No conditional data fetching |
+|  View SHOULD |  View SHOULD NOT |
+| --- | --- |
+| ✅ Max ~60 lines of JSX | ❌ No business logic in views |
+| ✅ Zero useState, zero useEffect | ❌ No API calls or data transformations |
+| ✅ Only destructures props from ViewModel | ❌ No direct state management |
+| ✅ Returns JSX with component composition | ❌ No inline styles with logic |
+| ✅ Imports section components for layout | ❌ No conditional data fetching |
 
 ### View Example
 
 <!-- UserManagementView.tsx — Pure UI View -->
+<!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
 'use client';
 
@@ -60,6 +65,7 @@ export function UserManagementView() {
 ViewModels are React hooks that contain all business logic. They compose section-specific ViewModels (statistics, filters, table) and return typed interfaces consumed by Views.
 
 <!-- useUserManagementViewModel.ts — Orchestrator -->
+<!-- highlight lines: 3, 4, 5, 6, 9 -->
 ```typescript
 export function useUserManagementViewModel() {
   // Compose section ViewModels (Single Responsibility)
@@ -146,4 +152,12 @@ export function UserManagementView() {
 
 > [!WARNING]
 > NEVER put business logic, data fetching, forms, or state management in src/app/ files. These are Server Components that only connect routes to module Views.
+
+---
+
+## See Also
+
+- [Architecture Overview](../../technical-docs/02-architecture)
+- [SOLID View/ViewModel](../../technical-docs/02-architecture)
+- [State Management](../../technical-docs/02-architecture)
 

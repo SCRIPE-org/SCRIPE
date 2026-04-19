@@ -4,6 +4,10 @@ description: "Real-time notification delivery via SignalR with auto-join groups,
 category: "features"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/notification-system"
+health_score: 70
+health_grade: "Good"
 ---
 
 # Notification System
@@ -14,24 +18,19 @@ Real-time notification delivery via SignalR with auto-join groups, unread count 
 
 The Notification System uses SignalR for real-time push delivery. When a backend service calls NotificationService, the notification is persisted to the database and simultaneously pushed to the user's browser via the NotificationHub.
 
-**Flow Description:**
-
-- Backend Service ➔ NotificationService
-- NotificationService ➔ Database
-- NotificationService ➔ NotificationHub
-- NotificationHub ➔ Browser (SignalR)
+**Notification Flow**
 
 ```mermaid
 graph TD
     backend["Backend Service"]
-    svc["NotificationService"]
-    db["Database"]
-    hub["NotificationHub"]
-    client["Browser (SignalR)"]
-    backend --> svc
-    svc --> db
-    svc --> hub
-    hub --> client
+    svc(["NotificationService"])
+    db(["Database"])
+    hub(["NotificationHub"])
+    client{{"Browser (SignalR)"}}
+    backend -->|"SendNotification(userId, message)"| svc
+    svc -->|"Save Notification entity"| db
+    svc -->|"SendAsync()"| hub
+    hub -->|"Real-time push to user_{userId} group"| client
 ```
 
 ## NotificationHub
@@ -88,10 +87,17 @@ public interface INotificationHubClient
 ## Notification API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/notifications` | List notifications (paginated) | Public | `None` |
-| `GET` | `/api/notifications/unread-count` | Get unread count | Public | `None` |
-| `PUT` | `/api/notifications/{id}/read` | Mark as read | Public | `None` |
-| `PUT` | `/api/notifications/read-all` | Mark all as read | Public | `None` |
-| `DELETE` | `/api/notifications/{id}` | Delete notification | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/notifications` | [List notifications (paginated)] | JWT | — |
+| `GET` | `/api/notifications/unread-count` | [Get unread count] | JWT | — |
+| `PUT` | `/api/notifications/{id}/read` | [Mark as read] | JWT | — |
+| `PUT` | `/api/notifications/read-all` | [Mark all as read] | JWT | — |
+| `DELETE` | `/api/notifications/{id}` | [Delete notification] | JWT | — |
+
+---
+
+## See Also
+
+- [Email System](../../technical-docs/03-features)
+- [Webhook System](../../technical-docs/03-features)
 

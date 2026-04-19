@@ -4,6 +4,10 @@ description: "Visual login page customization with 22 layouts, design tokens, ov
 category: "features"
 order: 15
 last_updated: "2026-04-02"
+lang: "en"
+slug: "features/login-customizer"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Login Customizer Studio
@@ -54,18 +58,14 @@ NEXORA ships with 22 production-ready login layouts organized into four tiers: T
 
 The customization system is built on a comprehensive design token pipeline. Tenant settings stored as JSON are transformed into semantic design tokens, which are then emitted as CSS custom properties and injected into the live DOM. This architecture ensures consistent, type-safe styling across all 22 layouts, including 23+ accessibility-specific CSS rules.
 
-**Flow Description:**
-
-- Tenant Settings (JSON) ➔ Design Tokens (24)
-- Design Tokens (24) ➔ CSS Variables
-- CSS Variables ➔ Live DOM
+**Token Pipeline**
 
 ```mermaid
 graph LR
     store["Tenant Settings (JSON)"]
-    tokens["Design Tokens (24)"]
-    css["CSS Variables"]
-    dom["Live DOM"]
+    tokens(["Design Tokens (24)"])
+    css{{"CSS Variables"}}
+    dom(["Live DOM"])
     store --> tokens
     tokens --> css
     css --> dom
@@ -126,24 +126,19 @@ The Branding Panel (visible in split layouts) provides dedicated controls for th
 
 The studio implements a safe Draft → Preview → Publish workflow using optimistic concurrency control. All changes are saved as drafts (DraftBrandingJson) until the admin explicitly publishes. Publishing increments the SettingsVersion counter — concurrent publishes from other admins are rejected with a 409 Conflict. Any previously published version can be rolled back from the audit log snapshots.
 
-**Flow Description:**
-
-- Edit in Studio (Draft) ➔ Live Preview (iframe)
-- Live Preview (iframe) ➔ Save Draft (API)
-- Save Draft (API) ➔ Publish (version++)
-- Publish (version++) ➔ Rollback (any snapshot)
+**Publish Workflow**
 
 ```mermaid
 graph TD
     edit["Edit in Studio (Draft)"]
-    preview["Live Preview (iframe)"]
-    save["Save Draft (API)"]
-    publish["Publish (version++)"]
+    preview(["Live Preview (iframe)"])
+    save{{"Save Draft (API)"}}
+    publish(["Publish (version++)"])
     rollback["Rollback (any snapshot)"]
     edit --> preview
     preview --> save
     save --> publish
-    publish --> rollback
+    publish -->|"If needed"| rollback
 ```
 
 > [!NOTE]
@@ -190,4 +185,14 @@ src/modules/system/customization/
 
 > [!TIP]
 > The BgControls and PresetDots components are intentionally defined at module level (not inline) to prevent React from unmounting/remounting input fields during re-renders, which would cause focus loss on every keystroke.
+
+---
+
+## See Also
+
+- [Multi-Tenancy](../../technical-docs/03-features)
+- [Authentication](../../technical-docs/03-features)
+- [Theme Marketplace](../../technical-docs/03-features)
+- [Multi-Page Branding](../../technical-docs/03-features)
+- [Login Page Builder](../../technical-docs/03-features)
 

@@ -4,6 +4,10 @@ description: "4-source pipeline, 35+ event types, 7 Guardian events, real-time S
 category: "features"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "features/audit-system"
+health_score: 75
+health_grade: "Good"
 ---
 
 # Audit System
@@ -14,30 +18,23 @@ NEXORA captures every significant action in the audit log through a 4-source pip
 
 ## Audit Architecture
 
-**Flow Description:**
-
-- MediatR AuditBehavior (CQRS commands) ➔ AuditService
-- EF Core AuditableEntityInterceptor ➔ AuditService
-- RequestLoggingMiddleware (HTTP) ➔ AuditService
-- Explicit IAuditService calls (security events) ➔ AuditService
-- AuditService ➔ AuditLogs Table
-- AuditService ➔ SignalR AuditHub (real-time)
+**4-Source Audit Pipeline**
 
 ```mermaid
 graph TD
-    source1["MediatR AuditBehavior (CQRS commands)"]
-    source2["EF Core AuditableEntityInterceptor"]
-    source3["RequestLoggingMiddleware (HTTP)"]
+    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source2{{"EF Core AuditableEntityInterceptor"}}
+    source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]
     service["AuditService"]
-    db["AuditLogs Table"]
-    hub["SignalR AuditHub (real-time)"]
+    db(["AuditLogs Table"])
+    hub(["SignalR AuditHub (real-time)"])
     source1 --> service
     source2 --> service
     source3 --> service
     source4 --> service
     service --> db
-    service --> hub
+    service -->|"Broadcast"| hub
 ```
 
 ## Event Types (35+ Categories)
@@ -133,6 +130,7 @@ Guardian events are audit records created when the system BLOCKS a dangerous ope
 The IAuditService interface exposes 5 specialized logging methods, each capturing different metadata. All methods are async and fire-and-forget  they never block the main request pipeline.
 
 <!-- IAuditService Interface -->
+<!-- highlight lines: 4, 7, 10, 14, 18 -->
 ```csharp
 public interface IAuditService
 {
@@ -160,6 +158,7 @@ public interface IAuditService
 Every audit event is broadcast in real-time via SignalR. Connected clients receive events scoped to their tenant, enabling live audit dashboards and instant security alerts. Events are sent to both the tenant group and a global group (for super admins).
 
 <!-- AuditHub  SignalR Broadcasting -->
+<!-- highlight lines: 3, 15 -->
 ```csharp
 // In AuditService.BroadcastAuditEventAsync:
 await _hubContext.Clients
@@ -186,14 +185,21 @@ The AuditExportService supports CSV and PDF export of filtered audit logs. Expor
 ## Audit API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
-|---|---|---|---|---|
-| `GET` | `/api/v1/audit-logs` | Paginated list with filters (event type, date, admin, tenant) | Public | `None` |
-| `GET` | `/api/v1/audit-logs/{id}` | Single log detail with full metadata | Public | `None` |
-| `GET` | `/api/v1/audit-logs/stats` | Aggregate statistics by event type | Public | `None` |
-| `GET` | `/api/v1/audit-logs/export` | CSV/PDF export of filtered logs | Public | `None` |
-| `GET` | `/api/v1/audit-logs/event-types` | List all available event types | Public | `None` |
-| `DELETE` | `/api/v1/audit-logs/purge` | Purge logs older than retention period | Public | `None` |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/audit-logs` | [Paginated list with filters (event type, date, admin, tenant)] | audit.read | — |
+| `GET` | `/api/v1/audit-logs/{id}` | [Single log detail with full metadata] | audit.read | — |
+| `GET` | `/api/v1/audit-logs/stats` | [Aggregate statistics by event type] | audit.read | — |
+| `GET` | `/api/v1/audit-logs/export` | [CSV/PDF export of filtered logs] | audit.export | — |
+| `GET` | `/api/v1/audit-logs/event-types` | [List all available event types] | audit.read | — |
+| `DELETE` | `/api/v1/audit-logs/purge` | [Purge logs older than retention period] | audit.purge | — |
 
 > [!TIP]
 > Audit logs are retained per-tenant via TenantSettings.AuditRetentionDays. Set to 0 for indefinite retention. A background job automatically purges expired records.
+
+---
+
+## See Also
+
+- [Authentication](../../technical-docs/03-features)
+- [Roles & Permissions](../../technical-docs/03-features)
 

@@ -4,6 +4,10 @@ description: "YARP reverse proxy gateway, module system, IIS deployment, and Kes
 category: "infrastructure"
 order: 5
 last_updated: "2026-02-20"
+lang: "en"
+slug: "infrastructure/gateway-deployment"
+health_score: 65
+health_grade: "Good"
 ---
 
 # Gateway & Deployment
@@ -16,24 +20,23 @@ NEXORA uses YARP (Yet Another Reverse Proxy) as an API gateway that routes reque
 
 YARP routes incoming API requests to the appropriate backend module based on URL path prefix matching. The gateway handles SSL termination, request buffering, and load balancing.
 
-**Flow Description:**
-
-- Frontend / Mobile ➔ YARP Gateway
-- YARP Gateway ➔ Identity Module
-- YARP Gateway ➔ Inventory Module
-- YARP Gateway ➔ HR Module
+**Gateway Architecture**
 
 ```mermaid
 graph LR
-    client["Frontend / Mobile"]
-    gateway["YARP Gateway"]
-    identity["Identity Module"]
-    inventory["Inventory Module"]
+    client(["Frontend / Mobile"])
+    gateway(["YARP Gateway"])
+    %% gateway: Reverse proxy + load balancing
+    identity(["Identity Module"])
+    %% identity: Auth, Users, Roles
+    inventory{{"Inventory Module"}}
+    %% inventory: (Future)
     hr["HR Module"]
+    %% hr: (Future)
     client --> gateway
-    gateway --> identity
-    gateway --> inventory
-    gateway --> hr
+    gateway -->|"/api/v1/auth/*"| identity
+    gateway -->|"/api/v1/inventory/*"| inventory
+    gateway -->|"/api/v1/hr/*"| hr
 ```
 
 <!-- appsettings.json — YARP Route Configuration -->
@@ -83,6 +86,7 @@ graph LR
 The MODULE_NAME environment variable determines which backend modules are loaded at startup. Setting it to 'all' loads all modules as a monolith. Setting it to a specific module name (e.g., 'identity') loads only that module for microservice deployment.
 
 <!-- Conditional Module Loading via Environment Variable -->
+<!-- highlight lines: 2, 4, 21, 22, 23, 24 -->
 ```csharp
 // Program.cs — Module registration
 var moduleName = Environment.GetEnvironmentVariable("MODULE_NAME") ?? "all";
@@ -111,30 +115,30 @@ builder.Services.AddControllers()
 
 ## Deployment Modes
 
-| Features | Monolith Mode | infrastructure.gatewayDeployment.microserviceTitle |
-|---|---|---|
-| Item 1 | MODULE_NAME=all (all modules in one process) | MODULE_NAME=identity (one module per process) |
-| Item 2 | Single database connection string | Per-module database |
-| Item 3 | No YARP gateway needed | YARP gateway routes to each service |
-| Item 4 | Simpler deployment (1 process) | Independent scaling per module |
-| Item 5 | Shared appsettings.json | Per-service configuration |
-| Item 6 | Direct method calls between modules | HTTP/gRPC between services |
+| Monolith Mode | [infrastructure.gatewayDeployment.microserviceTitle] |
+| --- | --- |
+| ✅ MODULE_NAME=all (all modules in one process) | ➖ MODULE_NAME=identity (one module per process) |
+| ✅ Single database connection string | ➖ Per-module database |
+| ✅ No YARP gateway needed | ➖ YARP gateway routes to each service |
+| ✅ Simpler deployment (1 process) | ➖ Independent scaling per module |
+| ✅ Shared appsettings.json | ➖ Per-service configuration |
+| ✅ Direct method calls between modules | ➖ HTTP/gRPC between services |
 
 ## IIS Deployment
 
-### Step 1: infrastructure.gatewayDeployment.iisStep1
+### Step 1: [infrastructure.gatewayDeployment.iisStep1]
 
 Run dotnet publish to create the deployment package with all dependencies.
 
-### Step 2: infrastructure.gatewayDeployment.iisStep2
+### Step 2: [infrastructure.gatewayDeployment.iisStep2]
 
 Create an IIS website pointing to the publish output directory.
 
-### Step 3: infrastructure.gatewayDeployment.iisStep3
+### Step 3: [infrastructure.gatewayDeployment.iisStep3]
 
 Configure MODULE_NAME and connection strings in the IIS application settings.
 
-### Step 4: infrastructure.gatewayDeployment.iisStep4
+### Step 4: [infrastructure.gatewayDeployment.iisStep4]
 
 Set the application pool to 'No Managed Code' for ASP.NET Core out-of-process hosting.
 
@@ -167,4 +171,12 @@ Set the application pool to 'No Managed Code' for ASP.NET Core out-of-process ho
 
 > [!NOTE]
 > Each module instance listens on a different port in microservices mode. The YARP gateway routes to the correct port based on the module name.
+
+---
+
+## See Also
+
+- [Dependency Injection](../../technical-docs/02-architecture)
+- [Backend Architecture](../../technical-docs/02-architecture)
+- [Resilience Patterns](../../technical-docs/07-infrastructure)
 

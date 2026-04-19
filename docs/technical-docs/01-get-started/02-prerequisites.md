@@ -4,6 +4,10 @@ description: "Required tools, database setup, and environment configuration for 
 category: "get-started"
 order: 2
 last_updated: "2026-02-19"
+lang: "en"
+slug: "get-started/prerequisites"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Prerequisites
@@ -44,7 +48,8 @@ NEXORA supports three database providers out of the box: SQL Server, PostgreSQL,
 
 Ensure all required tools are installed and meet the minimum version requirements.
 
-```text
+<!-- Verify installations -->
+```bash
 dotnet --version
 node --version
 pnpm --version
@@ -54,7 +59,8 @@ pnpm --version
 
 Clone the monorepo with Git submodules for both backend and frontend.
 
-```text
+<!-- Clone with submodules -->
+```bash
 git clone https://github.com/seifmoustafa/NEXORA.git
 cd NEXORA
 git submodule update --init --recursive
@@ -64,7 +70,8 @@ git submodule update --init --recursive
 
 Update the database connection string to point to your local database instance.
 
-```text
+<!-- appsettings.Development.json -->
+```json
 // appsettings.Development.json
 {
   "ConnectionStrings": {
@@ -78,7 +85,8 @@ Update the database connection string to point to your local database instance.
 
 Restore NuGet packages and apply Entity Framework migrations to create the database schema.
 
-```text
+<!-- Backend setup -->
+```bash
 cd NEXORA-Backend
 dotnet restore
 dotnet ef database update -p src/Modules/Identity/Identity.Infrastructure -s src/Host/API
@@ -88,7 +96,8 @@ dotnet ef database update -p src/Modules/Identity/Identity.Infrastructure -s src
 
 Install npm dependencies and create your local environment configuration file.
 
-```text
+<!-- Frontend setup -->
+```bash
 cd NEXORA-Frontend
 pnpm install
 cp .env.example .env.local
@@ -134,4 +143,11 @@ volumes:
 
 > [!NOTE]
 > The Docker Compose file above sets up SQL Server 2022 and Redis 7 for local development. The nexora-api service builds from the backend Dockerfile and connects to both services automatically.
+
+---
+
+## See Also
+
+- [Overview](../../technical-docs/01-get-started)
+- [Quick Start](../../technical-docs/01-get-started)
 

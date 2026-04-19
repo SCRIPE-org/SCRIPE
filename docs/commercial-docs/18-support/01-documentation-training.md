@@ -4,6 +4,10 @@ description: "Comprehensive architectural blueprints, interactive tutorials, and
 category: "commercial-support"
 order: 1
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/documentation-training"
+health_score: 40
+health_grade: "Needs Work"
 ---
 
 # Documentation & Technical Training
@@ -28,16 +32,20 @@ Our documentation site isn't just an API reference. It features deep dives into 
 
 ## Enterprise Training Seminars
 
-### 🔑 Self-Paced Certification
+### book Self-Paced Certification
+
 Certify your team members as NEXORA Architects via our comprehensive online learning management system.
 
-### 🔑 Live Instructor Tracks
+### users Live Instructor Tracks
+
 Engage in live, hands-on architectural workshops led by senior .NET and Next.js engineers.
 
-### 🔑 On-Site Incubation
+### building On-Site Incubation
+
 Fly our expert engineers to your headquarters for dedicated, week-long sprint accelerations.
 
-### 🔑 Bespoke Consulting
+### zap Bespoke Consulting
+
 Hire the core NEXORA architectural team for deep architectural reviews, custom module development, and high-availability system design.
 
 ## Developer Proficiency Tracks
@@ -77,4 +85,11 @@ Explore thousands of categorized knowledge base articles covering everything fro
 - Best practices library for performance and security
 - Community forum with expert moderation
 - Monthly newsletter with tips and new features
+
+---
+
+## See Also
+
+- [Enterprise Deployment Guide](../../commercial-docs/18-support)
+- [Enterprise SLAs & Support](../../commercial-docs/17-pricing)
 

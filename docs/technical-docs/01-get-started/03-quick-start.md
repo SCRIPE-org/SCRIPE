@@ -4,6 +4,10 @@ description: "Get NEXORA running locally in under 5 minutes with backend, fronte
 category: "get-started"
 order: 3
 last_updated: "2026-02-19"
+lang: "en"
+slug: "get-started/quick-start"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Quick Start
@@ -18,7 +22,7 @@ This guide walks you through starting both the backend API server and the fronte
 
 Restore all NuGet packages for the solution.
 
-```text
+```bash
 cd NEXORA-Backend
 dotnet restore
 ```
@@ -27,7 +31,8 @@ dotnet restore
 
 Run Entity Framework migrations to create or update the database schema.
 
-```text
+<!-- Apply migrations -->
+```bash
 dotnet ef database update \
   -p src/Modules/Identity/Identity.Infrastructure \
   -s src/Host/API
@@ -37,7 +42,7 @@ dotnet ef database update \
 
 Start the backend API server on https://localhost:5001.
 
-```text
+```bash
 dotnet run --project src/Host/API
 ```
 
@@ -50,7 +55,7 @@ dotnet run --project src/Host/API
 
 Install all npm dependencies using pnpm for faster, disk-efficient installation.
 
-```text
+```bash
 cd NEXORA-Frontend
 pnpm install
 ```
@@ -59,7 +64,8 @@ pnpm install
 
 Create a .env.local file with the API URL and app name.
 
-```text
+<!-- .env.local -->
+```bash
 # .env.local
 NEXT_PUBLIC_API_URL=https://localhost:5001
 NEXT_PUBLIC_APP_NAME=NEXORA
@@ -69,7 +75,7 @@ NEXT_PUBLIC_APP_NAME=NEXORA
 
 Start the Next.js development server on http://localhost:3000.
 
-```text
+```bash
 pnpm dev
 ```
 
@@ -138,4 +144,11 @@ nexora sync-api https://localhost:5001/swagger/v1/swagger.json -m inventory
 # Build the entire platform
 nexora build all
 ```
+
+---
+
+## See Also
+
+- [Prerequisites](../../technical-docs/01-get-started)
+- [Project Structure](../../technical-docs/01-get-started)
 

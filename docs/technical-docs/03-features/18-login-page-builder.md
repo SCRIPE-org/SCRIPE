@@ -4,6 +4,10 @@ description: "No-code drag-and-drop visual canvas with 3 design modes (Freeform,
 category: "features"
 order: 18
 last_updated: "2026-04-02"
+lang: "en"
+slug: "features/login-page-builder"
+health_score: 100
+health_grade: "Excellent"
 ---
 
 # Login Page Builder
@@ -119,31 +123,18 @@ The builder uses @dnd-kit/core (not react-beautiful-dnd) for drag-and-drop inter
 
 1. User drags a component type from the palette sidebar. 2. @dnd-kit creates a DragOverlay with a preview of the component. 3. The canvas renders drop zone indicators (grid cells in Grid mode, free areas in Freeform mode). 4. On drop, a new component instance is created with default properties and added to the builder state. 5. The component is rendered on the canvas at the drop position.
 
-**Flow Description:**
-
-- Component Palette
-(14 types) ➔ Drag Start
-(@dnd-kit/core)
-- Drag Start
-(@dnd-kit/core) ➔ Canvas Drop Zone
-(collision detection)
-- Canvas Drop Zone
-(collision detection) ➔ Create Component
-(defaults + auto-ID)
-- Create Component
-(defaults + auto-ID) ➔ Select Component
-(Properties Panel)
+**Drag & Drop Component Lifecycle**
 
 ```mermaid
 graph TD
     palette2["Component Palette
 (14 types)"]
-    drag["Drag Start
-(@dnd-kit/core)"]
-    canvas["Canvas Drop Zone
-(collision detection)"]
-    create["Create Component
-(defaults + auto-ID)"]
+    drag(["Drag Start
+(@dnd-kit/core)"])
+    canvas{{"Canvas Drop Zone
+(collision detection)"}}
+    create(["Create Component
+(defaults + auto-ID)"])
     select["Select Component
 (Properties Panel)"]
     palette2 --> drag
@@ -344,4 +335,12 @@ src/modules/system/customization/src/presentation/
 
 > [!TIP]
 > The builder components are intentionally defined as stable, memoized React components to prevent re-renders during drag operations. Each canvas component is wrapped in React.memo with custom equality checks on position and properties.
+
+---
+
+## See Also
+
+- [Login Customizer Studio](../../technical-docs/03-features)
+- [Theme Marketplace](../../technical-docs/03-features)
+- [Multi-Page Branding](../../technical-docs/03-features)
 

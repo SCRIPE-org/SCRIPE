@@ -4,6 +4,10 @@ description: "Module isolation rules, backend/frontend templates, module registr
 category: "architecture"
 order: 5
 last_updated: "2026-02-19"
+lang: "en"
+slug: "architecture/modules"
+health_score: 60
+health_grade: "Good"
 ---
 
 # Module System
@@ -14,11 +18,11 @@ NEXORA uses a strict module system where each module is an isolated island with 
 
 ## Module Isolation Rules
 
-| Features |  Allowed Imports |  Forbidden Imports |
-|---|---|---|
-| Item 1 | @core/* — Shared infrastructure (Result, API client, UI) | @modules/{other}/* — NEVER import from other modules |
-| Item 2 | @modules/{self}/* — Own module files only | ../../../modules/{other}/ — Relative paths to other modules |
-| Item 3 | External npm packages (React, TanStack Query, etc.) | Embedding another module's entity or component |
+|  Allowed Imports |  Forbidden Imports |
+| --- | --- |
+| ✅ @core/* — Shared infrastructure (Result, API client, UI) | ❌ @modules/{other}/* — NEVER import from other modules |
+| ✅ @modules/{self}/* — Own module files only | ❌ ../../../modules/{other}/ — Relative paths to other modules |
+| ✅ External npm packages (React, TanStack Query, etc.) | ❌ Embedding another module's entity or component |
 
 ## Backend Module Template
 
@@ -102,7 +106,7 @@ The module registry tracks all active modules at runtime. It is populated during
 
 Navigate to another module's page via standard URL links. No imports needed.
 
-```text
+```typescript
 // In HR module — link to Vendor details via URL
 import Link from 'next/link';
 
@@ -115,7 +119,7 @@ import Link from 'next/link';
 
 Store only the foreign module's entity ID. Never embed the whole entity.
 
-```text
+```typescript
 // ✅ Store ONLY the vendor ID, not the whole entity
 const EmployeeSchema = z.object({
   id: z.string().uuid(),
@@ -131,7 +135,7 @@ const EmployeeSchema = z.object({
 
 Publish and subscribe to events through a shared event bus in @core/. Future pattern  not yet implemented.
 
-```text
+```typescript
 // Core Event Bus (future pattern)
 eventBus.emit("employee:created", { id: "123", name: "John" });
 
@@ -143,4 +147,11 @@ eventBus.on("employee:created", (data) => {
 
 > [!WARNING]
 > Module boundaries are absolute law. If you need to share code between modules, it MUST go in @core/. Any import from @modules/{other}/ is a violation and will be caught in code review.
+
+---
+
+## See Also
+
+- [Architecture Overview](../../technical-docs/02-architecture)
+- [Project Structure](../../technical-docs/01-get-started)
 

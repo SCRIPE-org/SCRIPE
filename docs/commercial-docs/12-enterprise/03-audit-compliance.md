@@ -4,6 +4,10 @@ description: "A forensic-grade audit pipeline capturing HTTP requests, entity sn
 category: "commercial-enterprise"
 order: 3
 last_updated: "2026-02-20"
+lang: "en"
+slug: "commercial/audit-compliance"
+health_score: 55
+health_grade: "Needs Work"
 ---
 
 # Audit & Compliance Engine
@@ -16,24 +20,17 @@ Data governance is non-negotiable. NEXORA features a background-threaded, milita
 
 Built on Entity Framework Core's interceptors constraint model, the audit pipeline takes a temporal snapshot of your entites before and after mutation. Changes are serialized to JSON and stored immutably.
 
-**Flow Description:**
-
-- Source 1: API Request Logging ➔ Audit Aggregation Service
-- Source 2: Entity Change Tracking ➔ Audit Aggregation Service
-- Source 3: Security Event Capture ➔ Audit Aggregation Service
-- Source 4: Business Operation Audit ➔ Audit Aggregation Service
-- Audit Aggregation Service ➔ Persistent Storage
-- Audit Aggregation Service ➔ Real-Time SignalR Stream
+**4-Source Audit Pipeline**
 
 ```mermaid
 graph TD
-    s1["Source 1: API Request Logging"]
-    s2["Source 2: Entity Change Tracking"]
-    s3["Source 3: Security Event Capture"]
-    s4["Source 4: Business Operation Audit"]
+    s1(["Source 1: API Request Logging"])
+    s2(["Source 2: Entity Change Tracking"])
+    s3{{"Source 3: Security Event Capture"}}
+    s4(["Source 4: Business Operation Audit"])
     agg["Audit Aggregation Service"]
     store["Persistent Storage"]
-    rt["Real-Time SignalR Stream"]
+    rt(["Real-Time SignalR Stream"])
     s1 --> agg
     s2 --> agg
     s3 --> agg
@@ -68,19 +65,30 @@ NEXORA provides a turnkey path to ISO 27001, SOC 2, HIPAA, and GDPR compliance. 
 
 Watch your system operate with transparent observability. Webhook integration and SignalR streams deliver forensic insights instantly, empowering your DevSecOps teams to respond proactively rather than reactively.
 
-### 🔑 Live SignalR Stream
+### zap Live SignalR Stream
+
 Watch administrative and security events flow in real-time across the platform via protected WebSockets.
 
-### 🔑 Visual Dashboard
+### bar-chart Visual Dashboard
+
 Instantly drill down into gigabytes of audit data using our high-performance Vue/Next.js reporting dashboards.
 
-### 🔑 Real-Time Alerting
+### shield Real-Time Alerting
+
 Automate security alerts via webhooks or Slack when specific high-privilege audit thresholds are breached.
 
-### 🔑 Adaptive Retention
+### database Adaptive Retention
+
 Configure cold-storage policies that automatically archive or purge audit logs based on your specific compliance temporal limits.
 
 ## Forensic Export & SIEM
 
 Export massive audit datasets directly to encrypted CSV or Excel formats, or stream them securely into your existing SIEM solutions like Splunk or Datadog.
+
+---
+
+## See Also
+
+- [Zero-Trust Security Posture](../../commercial-docs/13-security)
+- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
 
