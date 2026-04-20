@@ -22,7 +22,8 @@ const SCRIPT = path.resolve(CLI_ROOT, 'src/generators/docs-sync.ts');
 /** Spawn npx tsx with the given script + args, streaming output */
 function runScript(extraArgs: string[]): Promise<number> {
   return new Promise((resolve) => {
-    const proc = spawn('npx', ['tsx', SCRIPT, ...extraArgs], {
+    const cmd = ['npx', 'tsx', SCRIPT, ...extraArgs].join(' ');
+    const proc = spawn(cmd, [], {
       cwd: NEXORA_ROOT,
       stdio: 'inherit',
       shell: true,
@@ -302,6 +303,7 @@ export function registerDocsCommands(program: Command) {
     .option('--out <path>', 'Output directory/file path')
     .option('--no-logo', 'Omit NEXORA logo from headers')
     .option('--no-header', 'Omit page headers/footers')
+    .option('--self-contained', 'Inline assets for offline use (skip CDN fonts)')
     .action(async (opts) => {
       const exportScript = path.resolve(CLI_ROOT, 'src/generators/docs-export.ts');
       const args: string[] = [];
@@ -316,7 +318,9 @@ export function registerDocsCommands(program: Command) {
       if (opts.out)      args.push('--out', opts.out);
       if (opts.noLogo)   args.push('--no-logo');
       if (opts.noHeader) args.push('--no-header');
-      const proc = spawn('npx', ['tsx', exportScript, ...args], {
+      if (opts.selfContained) args.push('--self-contained');
+      const exportCmd = ['npx', 'tsx', exportScript, ...args].join(' ');
+      const proc = spawn(exportCmd, [], {
         cwd: NEXORA_ROOT, stdio: 'inherit', shell: true,
       });
       proc.on('close', (code) => process.exit(code ?? 0));

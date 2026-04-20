@@ -2088,6 +2088,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (req.body.theme)      args.push("--theme", sanitizeArg(req.body.theme, "theme"));
       if (req.body.noLogo)     args.push("--no-logo");
       if (req.body.noHeader)   args.push("--no-header");
+      if (req.body.selfContained) args.push("--self-contained");
       if (req.body.output)     args.push("--out", sanitizeArg(req.body.output, "output"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });

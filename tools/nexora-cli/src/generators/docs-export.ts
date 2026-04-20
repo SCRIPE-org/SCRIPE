@@ -29,6 +29,7 @@ const THEME = getArg("theme", "light");
 const OUT_DIR = getArg("out", "");
 const NO_LOGO = hasFlag("no-logo");
 const NO_HEADER = hasFlag("no-header");
+const SELF_CONTAINED = hasFlag("self-contained");
 const PRIMARY = getArg("primary", "#0f172a");   // slate-900 (deep navy)
 const ACCENT = getArg("accent", "#0ea5e9");      // sky-500 (professional blue)
 
@@ -37,8 +38,20 @@ const DOCS_ROOT = path.join(ROOT, "docs");
 const DEFAULT_OUT = path.join(ROOT, "docs-export");
 const outDir = OUT_DIR || DEFAULT_OUT;
 
-// ── Configure marked with syntax highlighting ────────────────
+// ── Heading slug helper for marked renderer ──────────────────
+function headingSlug(text: string): string {
+  return text.replace(/<[^>]+>/g, "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+}
+
+// ── Configure marked with syntax highlighting + heading IDs ──
+const renderer = new marked.Renderer();
+renderer.heading = function (this: any, { tokens, depth }: { tokens: any[]; depth: number }) {
+  const text = this.parser.parseInline(tokens);
+  const id = headingSlug(text);
+  return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+};
 marked.setOptions({
+  renderer,
   highlight(code: string, lang: string) {
     if (lang && hljs.getLanguage(lang)) {
       return hljs.highlight(code, { language: lang }).value;
@@ -104,8 +117,11 @@ function getLogoBase64(): string {
 function getCSS(): string {
   const accent = ACCENT;
   const primary = PRIMARY;
+  const fontImport = SELF_CONTAINED
+    ? `/* self-contained: fonts rely on system fallbacks */`
+    : `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');`;
   return `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+${fontImport}
 :root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:${accent};--primary:${primary};--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
 [data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
@@ -114,15 +130,22 @@ html{scroll-behavior:smooth}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
 .container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
 h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid ${accent}40;padding-bottom:10px;letter-spacing:-.02em}
-h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em}
-h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg)}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
 h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+h2 .anchor-link:hover,h3 .anchor-link:hover{opacity:1}
 p{margin:.75em 0}
 a{color:var(--accent);text-decoration:none;border-bottom:1px solid ${accent}40;transition:border-color .2s}
 a:hover{border-bottom-color:var(--accent)}
 code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
-pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
 pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;font-family:'Inter',system-ui,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:rgba(255,255,255,.2);color:#e2e8f0}
+.copy-btn.copied{color:#10b981;border-color:#10b981}
 .hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
 .hljs-string,.hljs-attr{color:#98c379}
 .hljs-number,.hljs-literal{color:#d19a66}
@@ -218,7 +241,7 @@ function buildTocHTML(files: DocFile[]): string {
 
 // ── Slug helper ─────────────────────────────────────────────
 function slugify(relPath: string): string {
-  return relPath.replace(/\.md$/i, "").replace(/[\\/\\\\]/g, "-").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase();
+  return relPath.replace(/\.md$/i, "").replace(/[\/\\]/g, "-").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase();
 }
 
 // ── Order files with Tech first, then Comm for "both" mode ──
@@ -231,21 +254,39 @@ function orderFiles(files: DocFile[]): DocFile[] {
 // ── Resolve See Also / relative links in book mode ──────────
 function resolveBookLinks(html: string, allFiles: DocFile[]): string {
   const fileMap = new Map<string, string>();
+  // Map of directory paths to first file's slug (for links pointing to directories)
+  const dirMap = new Map<string, string>();
   for (const f of allFiles) {
     const slug = slugify(f.relPath);
     fileMap.set(f.relPath, slug);
     fileMap.set(f.relPath.replace(/\.md$/i, ""), slug);
     fileMap.set(path.basename(f.relPath, ".md"), slug);
-    const parts = f.relPath.replace(/\.md$/i, "").split(/[\\/]/);
+    const parts = f.relPath.replace(/\.md$/i, "").split(/[\/\\]/);
     if (parts.length >= 2) fileMap.set(parts.slice(-2).join("/"), slug);
+    // Build directory map: technical-docs/03-features → first file in that dir
+    const dirPath = path.dirname(f.relPath).replace(/\\/g, "/");
+    if (!dirMap.has(dirPath)) dirMap.set(dirPath, slug);
+    // Also map just the last 2 segments of the dir: 09-modules/entitlements
+    const dirParts = dirPath.split("/");
+    if (dirParts.length >= 2) {
+      const short = dirParts.slice(-2).join("/");
+      if (!dirMap.has(short)) dirMap.set(short, slug);
+    }
   }
   return html.replace(/href="([^"#]*?)"/g, (_m, href: string) => {
     if (href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) return _m;
     let clean = decodeURIComponent(href).replace(/^file:\/\/\//g, "");
-    clean = clean.replace(/^(\.\.\/)+/g, "").replace(/^\.\//, "");
+    clean = clean.replace(/^(\.\.\/)+/g, "").replace(/^\.\//g, "");
     const withoutMd = clean.replace(/\.md$/i, "");
+    // Try exact file match first
     for (const [key, slug] of fileMap) {
       if (clean === key || withoutMd === key || clean.endsWith(key) || withoutMd.endsWith(key) || key.endsWith(withoutMd)) {
+        return `href="#chapter-${slug}"`;
+      }
+    }
+    // Try directory match (See Also links often point to directories)
+    for (const [dir, slug] of dirMap) {
+      if (withoutMd === dir || withoutMd.endsWith(dir) || dir.endsWith(withoutMd)) {
         return `href="#chapter-${slug}"`;
       }
     }
@@ -308,7 +349,8 @@ function buildFullHTML(files: DocFile[]): string {
     idx++;
   }
   // Mermaid: classic script tag (ESM blocked on file:// by CORS)
-  const mermaidScript = `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  // In self-contained mode, skip CDN — diagrams render as raw text
+  const mermaidScript = SELF_CONTAINED ? `<!-- self-contained: mermaid CDN skipped -->` : `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
   if(typeof mermaid!=='undefined'){
@@ -347,10 +389,28 @@ document.addEventListener('DOMContentLoaded',function(){
       updateIcon(next==='dark');
     });
   }
-  function updateIcon(dark){if(toggle)toggle.textContent=dark?'\\u2600':'\\u263D';}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'\u2600':'\u263D';}
   // Set initial icon
   var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
   updateIcon(initDark);
+  // Copy-to-clipboard for code blocks
+  document.querySelectorAll('pre').forEach(function(pre){
+    var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';
+    btn.addEventListener('click',function(){
+      var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';
+      function onSuccess(){btn.textContent='Copied!';btn.classList.add('copied');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('copied')},1500);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+      }else{fallbackCopy();}
+      function fallbackCopy(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}
+    });
+    pre.appendChild(btn);
+  });
+  // Heading anchor links
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){
+    var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='\u00A7';a.title='Link to this section';
+    h.appendChild(a);
+  });
 });
 </script>`;
   return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>${css}</style></head><body><div id="progress-bar"></div><div class="container">${body}</div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button>${mermaidScript}${interactiveJS}</body></html>`;
@@ -541,6 +601,52 @@ async function exportDOCX(files: DocFile[]) {
 
       // Horizontal rules
       if (/^---+$/.test(line.trim())) { children.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "─────────────────────────────────", color: "D1D5DB", size: 16 })] })); i++; continue; }
+
+      // Bullet lists (- item, * item)
+      const bulletMatch = line.match(/^(\s*)[*\-]\s+(.+)/);
+      if (bulletMatch) {
+        const depth = Math.floor(bulletMatch[1].length / 2);
+        const bulletText = bulletMatch[2];
+        const bulletRuns: any[] = [];
+        let bt = bulletText;
+        bt = bt.replace(/\*\*(.+?)\*\*/g, (_: string, t: string) => { bulletRuns.push(new TextRun({ text: t, bold: true, font: "Inter", size: 21 })); return "\x00"; });
+        bt = bt.replace(/`(.+?)`/g, (_: string, t: string) => { bulletRuns.push(new TextRun({ text: t, font: "Fira Code", size: 18, shading: { type: ShadingType.SOLID, color: "F6F8FA" } })); return "\x00"; });
+        const bParts = bt.split("\x00");
+        const bFinal: any[] = [];
+        let bi = 0;
+        for (const p of bParts) {
+          if (p) bFinal.push(new TextRun({ text: p, font: "Inter", size: 21 }));
+          if (bi < bulletRuns.length) bFinal.push(bulletRuns[bi++]);
+        }
+        while (bi < bulletRuns.length) bFinal.push(bulletRuns[bi++]);
+        children.push(new Paragraph({
+          spacing: { before: 40, after: 40 },
+          indent: { left: 360 + depth * 360 },
+          children: [
+            new TextRun({ text: "•  ", font: "Inter", size: 21, color: accentHex }),
+            ...(bFinal.length > 0 ? bFinal : [new TextRun({ text: bulletText, font: "Inter", size: 21 })])
+          ]
+        }));
+        i++; continue;
+      }
+
+      // Numbered lists (1. item, 2. item)
+      const numMatch = line.match(/^(\s*)\d+\.\s+(.+)/);
+      if (numMatch) {
+        const depth = Math.floor(numMatch[1].length / 2);
+        const numText = numMatch[2];
+        const numIdx = line.match(/^(\s*)(\d+)\./);
+        const numLabel = numIdx ? numIdx[2] + "." : "1.";
+        children.push(new Paragraph({
+          spacing: { before: 40, after: 40 },
+          indent: { left: 360 + depth * 360 },
+          children: [
+            new TextRun({ text: `${numLabel}  `, font: "Inter", size: 21, bold: true, color: accentHex }),
+            new TextRun({ text: numText, font: "Inter", size: 21 })
+          ]
+        }));
+        i++; continue;
+      }
 
       // Regular paragraph
       const runs: any[] = [];
