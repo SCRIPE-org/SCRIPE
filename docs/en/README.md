@@ -26,6 +26,3 @@
 - [Pricing & Licensing](./commercial-docs/17-pricing/README.md)
 - [Support & Resources](./commercial-docs/18-support/README.md)
 - [Modules](./commercial-docs/19-modules/README.md)
-
----
-*Generated: 2026-04-20T00:56:22.064Z*
