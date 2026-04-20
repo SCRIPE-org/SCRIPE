@@ -306,6 +306,7 @@ export function registerDocsCommands(program: Command) {
     .option('--no-logo', 'Omit NEXORA logo from headers')
     .option('--no-header', 'Omit page headers/footers')
     .option('--self-contained', 'Inline assets for offline use (skip CDN fonts)')
+    .option('--flat', 'Export all files flat (no directory grouping)')
     .action(async (opts) => {
       const exportScript = path.resolve(CLI_ROOT, 'src/generators/docs-export.ts');
       const args: string[] = [];
@@ -321,6 +322,7 @@ export function registerDocsCommands(program: Command) {
       if (opts.noLogo)   args.push('--no-logo');
       if (opts.noHeader) args.push('--no-header');
       if (opts.selfContained) args.push('--self-contained');
+      if (opts.flat) args.push('--flat');
       const exportCmd = ['npx', 'tsx', exportScript, ...args].join(' ');
       const proc = spawn(exportCmd, [], {
         cwd: NEXORA_ROOT, stdio: 'inherit', shell: true, env: cleanEnv(),

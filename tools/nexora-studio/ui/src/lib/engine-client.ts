@@ -771,7 +771,7 @@ export const engineApi = {
     request<{ id: string }>("/actions/docs-sync", { method: "POST", body: JSON.stringify(opts ?? {}) }),
   docsValidate: (opts?: { strict?: boolean; category?: string; lang?: string; fix?: boolean }) =>
     request<{ id: string }>("/actions/docs-validate", { method: "POST", body: JSON.stringify(opts ?? {}) }),
-  docsExport: (opts?: { format?: string; scope?: string; lang?: string; book?: boolean; page?: string; toc?: boolean; cover?: boolean; theme?: string; noLogo?: boolean; noHeader?: boolean; selfContained?: boolean; output?: string }) =>
+  docsExport: (opts?: { format?: string; scope?: string; lang?: string; book?: boolean; page?: string; toc?: boolean; cover?: boolean; theme?: string; noLogo?: boolean; noHeader?: boolean; selfContained?: boolean; flat?: boolean; output?: string }) =>
     request<{ id: string }>("/actions/docs-export", { method: "POST", body: JSON.stringify(opts ?? {}) }),
   docsNew: (category: string, slug: string, opts?: { title?: string; template?: string }) =>
     request<{ id: string }>("/actions/docs-new", { method: "POST", body: JSON.stringify({ category, slug, ...opts }) }),

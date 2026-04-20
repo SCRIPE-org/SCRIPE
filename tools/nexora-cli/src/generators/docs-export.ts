@@ -30,6 +30,7 @@ const OUT_DIR = getArg("out", "");
 const NO_LOGO = hasFlag("no-logo");
 const NO_HEADER = hasFlag("no-header");
 const SELF_CONTAINED = hasFlag("self-contained");
+const FLAT = hasFlag("flat");
 const PRIMARY = getArg("primary", "#0f172a");   // slate-900 (deep navy)
 const ACCENT = getArg("accent", "#0ea5e9");      // sky-500 (professional blue)
 
@@ -416,6 +417,81 @@ document.addEventListener('DOMContentLoaded',function(){
   return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>${css}</style></head><body><div id="progress-bar"></div><div class="container">${body}</div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button>${mermaidScript}${interactiveJS}</body></html>`;
 }
 
+// ── Grouping helpers ────────────────────────────────────────
+/** Convert folder name like "03-features" → "Features" */
+function prettifyFolder(name: string): string {
+  return name.replace(/^\d+-/, "").replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+/** Group files by their directory tree: { dirPath → DocFile[] } */
+function groupByDirectory(files: DocFile[]): Map<string, DocFile[]> {
+  const map = new Map<string, DocFile[]>();
+  for (const f of files) {
+    const parts = f.relPath.split("/");
+    const dir = parts.slice(0, -1).join("/"); // e.g. "technical-docs/03-features"
+    if (!map.has(dir)) map.set(dir, []);
+    map.get(dir)!.push(f);
+  }
+  return map;
+}
+
+/** Build a lightweight index page (hub or section) */
+function buildIndexPage(title: string, breadcrumbs: { label: string; href: string }[], sections: { label: string; href: string; count: number; description?: string }[], isLeaf = false): string {
+  const css = getCSS();
+  const logo = getLogoBase64();
+  const bc = breadcrumbs.map(b => `<a href="${b.href}" style="color:var(--accent);text-decoration:none">${b.label}</a>`).join(` <span style="color:var(--muted)">›</span> `);
+  const logoImg = logo ? `<img src="data:image/png;base64,${logo}" style="height:36px;margin-right:12px;vertical-align:middle" />` : "";
+  const cards = sections.map(s => {
+    const meta = isLeaf
+      ? `Chapter ${s.count}`
+      : `${s.count} page${s.count !== 1 ? "s" : ""}${s.description ? ` · ${s.description}` : ""}`;
+    return `
+    <a href="${s.href}" class="index-card">
+      <div class="card-title">${s.label}</div>
+      <div class="card-meta">${meta}</div>
+    </a>`;
+  }).join("\n");
+  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — NEXORA</title>
+<style>${css}
+.index-header{text-align:center;padding:60px 20px 40px}
+.index-header h1{font-size:2rem;margin:12px 0 4px;color:var(--fg)}
+.index-header .subtitle{color:var(--muted);font-size:.95em}
+.breadcrumb{padding:12px 40px;font-size:.85em;color:var(--muted)}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:0 40px 60px;max-width:1100px;margin:0 auto}
+.index-card{display:block;background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:24px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+.index-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:var(--accent)}
+.card-title{font-size:1.1em;font-weight:600;color:var(--fg);margin-bottom:6px}
+.card-meta{font-size:.82em;color:var(--muted)}
+.scope-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7em;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-left:8px}
+.scope-tech{background:rgba(14,165,233,.12);color:#0ea5e9}
+.scope-comm{background:rgba(168,85,247,.12);color:#a855f7}
+</style></head><body>
+<div class="index-header">
+  ${logoImg}<h1>${title}</h1>
+  <div class="subtitle">NEXORA Documentation Export · ${LANG.toUpperCase()}</div>
+</div>
+${breadcrumbs.length > 0 ? `<div class="breadcrumb">${bc}</div>` : ""}
+<div class="index-grid">${cards}</div>
+<button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button>
+<script>
+(function(){
+  var t=document.getElementById('theme-toggle');
+  var s=localStorage.getItem('nexora-docs-theme');
+  if(s)document.documentElement.setAttribute('data-theme',s);
+  function u(d){if(t)t.textContent=d?'\u2600':'\u263D';}
+  u(s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme:dark)').matches));
+  if(t)t.addEventListener('click',function(){
+    var c=document.documentElement.getAttribute('data-theme');
+    var d=c==='dark'||(c!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    var n=d?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    localStorage.setItem('nexora-docs-theme',n);u(n==='dark');
+  });
+})();
+</script>
+</body></html>`;
+}
+
 // ── Export HTML ─────────────────────────────────────────────
 function exportHTML(files: DocFile[]) {
   fs.mkdirSync(outDir, { recursive: true });
@@ -423,13 +499,79 @@ function exportHTML(files: DocFile[]) {
     const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.html`);
     fs.writeFileSync(outPath, buildFullHTML(files), "utf-8");
     console.log(`✅ HTML book → ${outPath}`);
-  } else {
+    return;
+  }
+  if (FLAT) {
+    // Legacy flat export
     for (const f of files) {
       const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
       fs.writeFileSync(path.join(outDir, `${slug}.html`), buildFullHTML([f]), "utf-8");
     }
-    console.log(`✅ ${files.length} HTML files → ${outDir}/`);
+    console.log(`✅ ${files.length} HTML files (flat) → ${outDir}/`);
+    return;
   }
+  // ── Grouped export ──────────────────────────────────────
+  const grouped = groupByDirectory(files);
+  const scopeDirs = new Map<string, { label: string; count: number; badge: string }>();
+  let totalFiles = 0;
+  // Write individual HTML files into grouped directories
+  for (const [dir, dirFiles] of grouped) {
+    const outSubDir = path.join(outDir, dir);
+    fs.mkdirSync(outSubDir, { recursive: true });
+    for (const f of dirFiles) {
+      const fileName = path.basename(f.relPath, ".md") + ".html";
+      fs.writeFileSync(path.join(outSubDir, fileName), buildFullHTML([f]), "utf-8");
+      totalFiles++;
+    }
+    // Build section index
+    const parts = dir.split("/");
+    const sectionTitle = prettifyFolder(parts[parts.length - 1]);
+    const parentDir = parts.slice(0, -1).join("/");
+    const depth = parts.length;
+    const breadcrumbs: { label: string; href: string }[] = [{ label: "Home", href: "../".repeat(depth) + "index.html" }];
+    for (let i = 0; i < parts.length - 1; i++) {
+      breadcrumbs.push({ label: prettifyFolder(parts[i]), href: "../".repeat(depth - 1 - i) + "index.html" });
+    }
+    const pageSections = dirFiles.map(f => ({
+      label: f.title,
+      href: path.basename(f.relPath, ".md") + ".html",
+      count: 1,
+    }));
+    // Use a simple numbered list layout for section index
+    const sectionIndex = buildIndexPage(sectionTitle, breadcrumbs, pageSections.map((s, i) => ({ ...s, count: i + 1, description: undefined })), true);
+    fs.writeFileSync(path.join(outSubDir, "index.html"), sectionIndex, "utf-8");
+    // Track scope directories for parent indices
+    const scopeDir = parts[0]; // "technical-docs" or "commercial-docs"
+    if (!scopeDirs.has(scopeDir)) {
+      const isComm = scopeDir.includes("commercial");
+      scopeDirs.set(scopeDir, { label: isComm ? "Commercial Documentation" : "Technical Documentation", count: 0, badge: isComm ? "comm" : "tech" });
+    }
+    scopeDirs.get(scopeDir)!.count += dirFiles.length;
+  }
+  // Build scope-level indices (technical-docs/index.html, commercial-docs/index.html)
+  for (const [scopeDir, info] of scopeDirs) {
+    const scopeSubDirs = [...grouped.keys()].filter(d => d.startsWith(scopeDir + "/")).sort();
+    const sections = scopeSubDirs.map(d => {
+      const sectionName = d.split("/").slice(1).map(prettifyFolder).join(" › ");
+      const count = grouped.get(d)?.length || 0;
+      return { label: sectionName, href: d.replace(scopeDir + "/", "") + "/index.html", count };
+    });
+    const scopeIndex = buildIndexPage(info.label, [{ label: "Home", href: "../index.html" }], sections);
+    fs.mkdirSync(path.join(outDir, scopeDir), { recursive: true });
+    fs.writeFileSync(path.join(outDir, scopeDir, "index.html"), scopeIndex, "utf-8");
+  }
+  // Build root hub index
+  const hubSections = [...scopeDirs.entries()].map(([dir, info]) => ({
+    label: info.label,
+    href: dir + "/index.html",
+    count: info.count,
+    description: info.badge === "tech" ? "Architecture, API, Security, Tutorials" : "Platform, Pricing, Modules, Support",
+  }));
+  const hubIndex = buildIndexPage("NEXORA Documentation", [], hubSections);
+  fs.writeFileSync(path.join(outDir, "index.html"), hubIndex, "utf-8");
+  const dirCount = grouped.size;
+  console.log(`✅ ${totalFiles} HTML files in ${dirCount} sections → ${outDir}/`);
+  console.log(`   Hub: ${outDir}/index.html`);
 }
 
 // ── Export MD ───────────────────────────────────────────────
@@ -450,159 +592,186 @@ function exportMD(files: DocFile[]) {
     const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.md`);
     fs.writeFileSync(outPath, md, "utf-8");
     console.log(`✅ MD book → ${outPath}`);
-  } else {
+    return;
+  }
+  if (FLAT) {
     for (const f of files) {
       const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
       fs.writeFileSync(path.join(outDir, `${slug}.md`), f.content, "utf-8");
     }
-    console.log(`✅ ${files.length} MD files → ${outDir}/`);
+    console.log(`✅ ${files.length} MD files (flat) → ${outDir}/`);
+    return;
   }
+  // Grouped export: mirror source directory
+  const grouped = groupByDirectory(files);
+  let totalFiles = 0;
+  for (const [dir, dirFiles] of grouped) {
+    const outSubDir = path.join(outDir, dir);
+    fs.mkdirSync(outSubDir, { recursive: true });
+    // Section README.md with links
+    let readme = `# ${prettifyFolder(dir.split("/").pop()!)}\n\n`;
+    for (const f of dirFiles) {
+      const fileName = path.basename(f.relPath);
+      fs.writeFileSync(path.join(outSubDir, fileName), f.content, "utf-8");
+      readme += `- [${f.title}](./${fileName})\n`;
+      totalFiles++;
+    }
+    fs.writeFileSync(path.join(outSubDir, "README.md"), readme, "utf-8");
+  }
+  // Root README
+  let rootReadme = `# NEXORA Documentation\n\n`;
+  for (const dir of [...grouped.keys()].sort()) {
+    const parts = dir.split("/");
+    const indent = "  ".repeat(parts.length - 1);
+    rootReadme += `${indent}- [${prettifyFolder(parts[parts.length - 1])}](./${dir}/README.md) (${grouped.get(dir)!.length} pages)\n`;
+  }
+  fs.writeFileSync(path.join(outDir, "README.md"), rootReadme, "utf-8");
+  console.log(`✅ ${totalFiles} MD files in ${grouped.size} sections → ${outDir}/`);
 }
 
 // ── Export PDF (HTML → Puppeteer) ────────────────────────────
-async function exportPDF(files: DocFile[]) {
-  fs.mkdirSync(outDir, { recursive: true });
-  const html = buildFullHTML(files);
+async function renderPDF(browser: any, htmlContent: string, pdfPath: string, title: string) {
   const tmpHtml = path.join(outDir, `_tmp_${Date.now()}.html`);
-  fs.writeFileSync(tmpHtml, html, "utf-8");
-
+  fs.writeFileSync(tmpHtml, htmlContent, "utf-8");
   try {
-    const puppeteer = await import("puppeteer");
-    const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
     const page = await browser.newPage();
-    // Force light mode for PDF (dark PDFs waste ink and look bad in print)
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
     await page.goto(`file://${tmpHtml.replace(/\\/g, "/")}`, { waitUntil: "networkidle0", timeout: 60000 });
-    // Ensure light theme is set on the document element
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
-    // Wait for mermaid to render
-    await new Promise(r => setTimeout(r, 2000));
-    const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
+    await new Promise(r => setTimeout(r, 1000));
     await page.pdf({
-      path: outPath,
+      path: pdfPath,
       format: "A4",
       printBackground: true,
       margin: { top: "0.8in", bottom: "0.8in", left: "0.7in", right: "0.7in" },
       displayHeaderFooter: true,
-      headerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#6b7280;font-family:Inter,sans-serif;">NEXORA Documentation</div>`,
+      headerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#6b7280;font-family:Inter,sans-serif;">${title}</div>`,
       footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#6b7280;font-family:Inter,sans-serif;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
     });
-    await browser.close();
-    console.log(`✅ PDF exported → ${outPath}`);
-  } catch (err: any) {
-    // Fallback: try md-to-pdf
-    console.log("⚠️  Puppeteer unavailable, falling back to md-to-pdf...");
-    try {
-      const { mdToPdf } = await import("md-to-pdf");
-      const ordered = orderFiles(files);
-      let combinedMd = "";
-      for (const f of ordered) combinedMd += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
-      const result = await mdToPdf({ content: combinedMd }, { stylesheet: [], css: getCSS() });
-      if (result?.content) {
-        const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
-        fs.writeFileSync(outPath, result.content);
-        console.log(`✅ PDF (fallback) → ${outPath}`);
-      }
-    } catch (e2: any) { console.error("❌ PDF export failed:", e2.message); }
+    await page.close();
   } finally {
     if (fs.existsSync(tmpHtml)) fs.unlinkSync(tmpHtml);
   }
 }
 
-// ── Export DOCX ─────────────────────────────────────────────
+async function exportPDF(files: DocFile[]) {
+  fs.mkdirSync(outDir, { recursive: true });
+
+  // Book mode: single combined PDF
+  if (BOOK) {
+    const html = buildFullHTML(files);
+    try {
+      const puppeteer = await import("puppeteer");
+      const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
+      const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
+      await renderPDF(browser, html, outPath, "NEXORA Documentation");
+      await browser.close();
+      console.log(`✅ PDF book → ${outPath}`);
+    } catch (err: any) {
+      console.log("⚠️  Puppeteer unavailable, falling back to md-to-pdf...");
+      try {
+        const { mdToPdf } = await import("md-to-pdf");
+        const ordered = orderFiles(files);
+        let combinedMd = "";
+        for (const f of ordered) combinedMd += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+        const result = await mdToPdf({ content: combinedMd }, { stylesheet: [], css: getCSS() });
+        if (result?.content) {
+          const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
+          fs.writeFileSync(outPath, result.content);
+          console.log(`✅ PDF book (fallback) → ${outPath}`);
+        }
+      } catch (e2: any) { console.error("❌ PDF export failed:", e2.message); }
+    }
+    return;
+  }
+
+  // Individual PDFs (flat or grouped)
+  try {
+    const puppeteer = await import("puppeteer");
+    const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
+    let totalFiles = 0;
+
+    if (FLAT) {
+      for (const f of files) {
+        const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
+        const html = buildFullHTML([f]);
+        await renderPDF(browser, html, path.join(outDir, `${slug}.pdf`), f.title);
+        totalFiles++;
+      }
+      console.log(`✅ ${totalFiles} PDF files (flat) → ${outDir}/`);
+    } else {
+      // Grouped: mirror directory structure
+      const grouped = groupByDirectory(files);
+      for (const [dir, dirFiles] of grouped) {
+        const outSubDir = path.join(outDir, dir);
+        fs.mkdirSync(outSubDir, { recursive: true });
+        for (const f of dirFiles) {
+          const fileName = path.basename(f.relPath, ".md") + ".pdf";
+          const html = buildFullHTML([f]);
+          await renderPDF(browser, html, path.join(outSubDir, fileName), f.title);
+          totalFiles++;
+        }
+      }
+      console.log(`✅ ${totalFiles} PDF files in ${grouped.size} sections → ${outDir}/`);
+    }
+    await browser.close();
+  } catch (err: any) {
+    console.error("❌ PDF export requires Puppeteer for individual files:", err.message);
+    console.log("   Install: npm install puppeteer");
+    console.log("   Or use --book for a combined single PDF (supports md-to-pdf fallback).");
+  }
+}
+
+// â”€â”€ Export DOCX â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function exportDOCX(files: DocFile[]) {
   fs.mkdirSync(outDir, { recursive: true });
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, HeadingLevel, BorderStyle, WidthType, AlignmentType, ShadingType, PageBreak } = await import("docx");
 
-  const children: any[] = [];
-  const ordered = orderFiles(files);
-
-  // Cover
   const accentHex = ACCENT.replace("#", "");
   const primaryHex = PRIMARY.replace("#", "");
-  if (COVER) {
-    children.push(new Paragraph({ spacing: { before: 6000 } }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: primaryHex, font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference", size: 28, color: "64748B", font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600 }, children: [new TextRun({ text: `${files.length} pages · ${LANG.toUpperCase()} · ${new Date().toLocaleDateString()}`, size: 20, color: "94A3B8", font: "Inter" })] }));
-    children.push(new Paragraph({ children: [new PageBreak()] }));
-  }
 
-  // Part divider helper
-  const addPartDivider = (title: string) => {
-    children.push(new Paragraph({ spacing: { before: 2000 } }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: accentHex })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 }, children: [new TextRun({ text: title, bold: true, size: 36, color: primaryHex, font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: accentHex })] }));
-    children.push(new Paragraph({ children: [new PageBreak()] }));
-  };
-
-  let prevComm: boolean | null = null;
-  for (const f of ordered) {
-    if (SCOPE === "both" && prevComm === null) addPartDivider("Part I — Technical Documentation");
-    if (SCOPE === "both" && prevComm !== null && f.isCommercial && !prevComm) addPartDivider("Part II — Commercial Documentation");
-    prevComm = f.isCommercial;
-
+  /** Parse a single DocFile's markdown into DOCX paragraph children */
+  function buildDocxChildren(f: DocFile): any[] {
+    const result: any[] = [];
     const lines = f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "").split("\n");
     let i = 0;
     while (i < lines.length) {
       const line = lines[i];
-
-      // Headings
       const hMatch = line.match(/^(#{1,4})\s+(.+)/);
       if (hMatch) {
         const level = hMatch[1].length;
         const heading = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][level - 1] || HeadingLevel.HEADING_4;
-        children.push(new Paragraph({ heading, spacing: { before: 300, after: 100 }, children: [new TextRun({ text: hMatch[2], font: "Inter" })] }));
+        result.push(new Paragraph({ heading, spacing: { before: 300, after: 100 }, children: [new TextRun({ text: hMatch[2], font: "Inter" })] }));
         i++; continue;
       }
-
-      // Code blocks
       if (line.startsWith("```")) {
-        const lang = line.slice(3).trim();
         i++;
         const codeLines: string[] = [];
         while (i < lines.length && !lines[i].startsWith("```")) { codeLines.push(lines[i]); i++; }
-        i++; // skip closing ```
-        const codeText = codeLines.join("\n");
-        children.push(new Paragraph({
+        i++;
+        result.push(new Paragraph({
           spacing: { before: 120, after: 120 },
           shading: { type: ShadingType.SOLID, color: "F6F8FA" },
           border: { top: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, bottom: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, left: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, right: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" } },
-          children: [new TextRun({ text: codeText, font: "Fira Code", size: 18 })]
+          children: [new TextRun({ text: codeLines.join("\n"), font: "Fira Code", size: 18 })]
         }));
         continue;
       }
-
-      // Tables
       if (line.startsWith("|") && line.endsWith("|")) {
         const tableLines: string[] = [];
         while (i < lines.length && lines[i].startsWith("|") && lines[i].endsWith("|")) { tableLines.push(lines[i]); i++; }
-        const dataRows = tableLines.filter(l => !/^\|[\s\-:]+\|$/.test(l))
-          .filter(l => l.split("|").filter(c => c.trim() !== "").some(c => c.trim().length > 0)); // skip empty rows
+        const dataRows = tableLines.filter(l => !/^\|[\s\-:]+\|$/.test(l)).filter(l => l.split("|").filter(c => c.trim() !== "").some(c => c.trim().length > 0));
         if (dataRows.length > 0) {
           const rows = dataRows.map((row, ri) => {
             const cells = row.split("|").filter(c => c.trim() !== "").map(c => c.trim());
-            return new TableRow({
-              children: cells.map(cell => new TableCell({
-                width: { size: Math.floor(9000 / cells.length), type: WidthType.DXA },
-                shading: ri === 0 ? { type: ShadingType.SOLID, color: primaryHex.replace("#", "") || "0F172A" } : undefined,
-                children: [new Paragraph({ children: [new TextRun({ text: cell, bold: ri === 0, font: "Inter", size: 18, color: ri === 0 ? "FFFFFF" : undefined })] })]
-              }))
-            });
+            return new TableRow({ children: cells.map(cell => new TableCell({ width: { size: Math.floor(9000 / cells.length), type: WidthType.DXA }, shading: ri === 0 ? { type: ShadingType.SOLID, color: primaryHex || "0F172A" } : undefined, children: [new Paragraph({ children: [new TextRun({ text: cell, bold: ri === 0, font: "Inter", size: 18, color: ri === 0 ? "FFFFFF" : undefined })] })] })) });
           });
-          children.push(new Table({ rows, width: { size: 9000, type: WidthType.DXA } }));
+          result.push(new Table({ rows, width: { size: 9000, type: WidthType.DXA } }));
         }
         continue;
       }
-
-      // Empty lines
-      if (line.trim() === "") { children.push(new Paragraph({ spacing: { before: 60 } })); i++; continue; }
-
-      // Horizontal rules
-      if (/^---+$/.test(line.trim())) { children.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "─────────────────────────────────", color: "D1D5DB", size: 16 })] })); i++; continue; }
-
-      // Bullet lists (- item, * item)
+      if (line.trim() === "") { result.push(new Paragraph({ spacing: { before: 60 } })); i++; continue; }
+      if (/^---+$/.test(line.trim())) { result.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500", color: "D1D5DB", size: 16 })] })); i++; continue; }
       const bulletMatch = line.match(/^(\s*)[*\-]\s+(.+)/);
       if (bulletMatch) {
         const depth = Math.floor(bulletMatch[1].length / 2);
@@ -614,68 +783,95 @@ async function exportDOCX(files: DocFile[]) {
         const bParts = bt.split("\x00");
         const bFinal: any[] = [];
         let bi = 0;
-        for (const p of bParts) {
-          if (p) bFinal.push(new TextRun({ text: p, font: "Inter", size: 21 }));
-          if (bi < bulletRuns.length) bFinal.push(bulletRuns[bi++]);
-        }
+        for (const p of bParts) { if (p) bFinal.push(new TextRun({ text: p, font: "Inter", size: 21 })); if (bi < bulletRuns.length) bFinal.push(bulletRuns[bi++]); }
         while (bi < bulletRuns.length) bFinal.push(bulletRuns[bi++]);
-        children.push(new Paragraph({
-          spacing: { before: 40, after: 40 },
-          indent: { left: 360 + depth * 360 },
-          children: [
-            new TextRun({ text: "•  ", font: "Inter", size: 21, color: accentHex }),
-            ...(bFinal.length > 0 ? bFinal : [new TextRun({ text: bulletText, font: "Inter", size: 21 })])
-          ]
-        }));
+        result.push(new Paragraph({ spacing: { before: 40, after: 40 }, indent: { left: 360 + depth * 360 }, children: [new TextRun({ text: "\u2022  ", font: "Inter", size: 21, color: accentHex }), ...(bFinal.length > 0 ? bFinal : [new TextRun({ text: bulletText, font: "Inter", size: 21 })])] }));
         i++; continue;
       }
-
-      // Numbered lists (1. item, 2. item)
       const numMatch = line.match(/^(\s*)\d+\.\s+(.+)/);
       if (numMatch) {
         const depth = Math.floor(numMatch[1].length / 2);
         const numText = numMatch[2];
         const numIdx = line.match(/^(\s*)(\d+)\./);
         const numLabel = numIdx ? numIdx[2] + "." : "1.";
-        children.push(new Paragraph({
-          spacing: { before: 40, after: 40 },
-          indent: { left: 360 + depth * 360 },
-          children: [
-            new TextRun({ text: `${numLabel}  `, font: "Inter", size: 21, bold: true, color: accentHex }),
-            new TextRun({ text: numText, font: "Inter", size: 21 })
-          ]
-        }));
+        result.push(new Paragraph({ spacing: { before: 40, after: 40 }, indent: { left: 360 + depth * 360 }, children: [new TextRun({ text: `${numLabel}  `, font: "Inter", size: 21, bold: true, color: accentHex }), new TextRun({ text: numText, font: "Inter", size: 21 })] }));
         i++; continue;
       }
-
-      // Regular paragraph
       const runs: any[] = [];
       let text = line;
-      // Bold
       text = text.replace(/\*\*(.+?)\*\*/g, (_, t) => { runs.push(new TextRun({ text: t, bold: true, font: "Inter", size: 21 })); return "\x00"; });
-      // Inline code
       text = text.replace(/`(.+?)`/g, (_, t) => { runs.push(new TextRun({ text: t, font: "Fira Code", size: 18, shading: { type: ShadingType.SOLID, color: "F6F8FA" } })); return "\x00"; });
-      // Split remaining
       const parts = text.split("\x00");
       const finalRuns: any[] = [];
       let ri = 0;
-      for (const part of parts) {
-        if (part) finalRuns.push(new TextRun({ text: part, font: "Inter", size: 21 }));
-        if (ri < runs.length) finalRuns.push(runs[ri++]);
-      }
+      for (const part of parts) { if (part) finalRuns.push(new TextRun({ text: part, font: "Inter", size: 21 })); if (ri < runs.length) finalRuns.push(runs[ri++]); }
       while (ri < runs.length) finalRuns.push(runs[ri++]);
-      children.push(new Paragraph({ spacing: { before: 60, after: 60 }, children: finalRuns.length > 0 ? finalRuns : [new TextRun({ text: line, font: "Inter", size: 21 })] }));
+      result.push(new Paragraph({ spacing: { before: 60, after: 60 }, children: finalRuns.length > 0 ? finalRuns : [new TextRun({ text: line, font: "Inter", size: 21 })] }));
       i++;
     }
-    // Page break between files
-    if (BOOK) children.push(new Paragraph({ children: [new PageBreak()] }));
+    return result;
   }
 
-  const doc = new Document({ sections: [{ properties: {}, children }] });
-  const buffer = await Packer.toBuffer(doc);
-  const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.docx`);
-  fs.writeFileSync(outPath, buffer);
-  console.log(`✅ DOCX exported → ${outPath}`);
+  async function writeDOCX(children: any[], filePath: string) {
+    const doc = new Document({ sections: [{ properties: {}, children }] });
+    const buffer = await Packer.toBuffer(doc);
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  // Book mode
+  if (BOOK) {
+    const children: any[] = [];
+    const ordered = orderFiles(files);
+    if (COVER) {
+      children.push(new Paragraph({ spacing: { before: 6000 } }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: primaryHex, font: "Inter" })] }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference", size: 28, color: "64748B", font: "Inter" })] }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600 }, children: [new TextRun({ text: `${files.length} pages \u00b7 ${LANG.toUpperCase()} \u00b7 ${new Date().toLocaleDateString()}`, size: 20, color: "94A3B8", font: "Inter" })] }));
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+    }
+    const addPartDivider = (title: string) => {
+      children.push(new Paragraph({ spacing: { before: 2000 } }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501", size: 24, color: accentHex })] }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 }, children: [new TextRun({ text: title, bold: true, size: 36, color: primaryHex, font: "Inter" })] }));
+      children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501", size: 24, color: accentHex })] }));
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+    };
+    let prevComm: boolean | null = null;
+    for (const f of ordered) {
+      if (SCOPE === "both" && prevComm === null) addPartDivider("Part I \u2014 Technical Documentation");
+      if (SCOPE === "both" && prevComm !== null && f.isCommercial && !prevComm) addPartDivider("Part II \u2014 Commercial Documentation");
+      prevComm = f.isCommercial;
+      children.push(...buildDocxChildren(f));
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+    }
+    const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.docx`);
+    await writeDOCX(children, outPath);
+    console.log(`\u2705 DOCX book \u2192 ${outPath}`);
+    return;
+  }
+
+  // Individual DOCX files
+  let totalFiles = 0;
+  if (FLAT) {
+    for (const f of files) {
+      const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
+      await writeDOCX(buildDocxChildren(f), path.join(outDir, `${slug}.docx`));
+      totalFiles++;
+    }
+    console.log(`\u2705 ${totalFiles} DOCX files (flat) \u2192 ${outDir}/`);
+  } else {
+    const grouped = groupByDirectory(files);
+    for (const [dir, dirFiles] of grouped) {
+      const outSubDir = path.join(outDir, dir);
+      fs.mkdirSync(outSubDir, { recursive: true });
+      for (const f of dirFiles) {
+        const fileName = path.basename(f.relPath, ".md") + ".docx";
+        await writeDOCX(buildDocxChildren(f), path.join(outSubDir, fileName));
+        totalFiles++;
+      }
+    }
+    console.log(`\u2705 ${totalFiles} DOCX files in ${grouped.size} sections \u2192 ${outDir}/`);
+  }
 }
 
 // ── Main Entry ──────────────────────────────────────────────
@@ -695,4 +891,3 @@ async function main() {
 }
 
 main().catch(err => { console.error("❌ Export failed:", err); process.exit(1); });
-
