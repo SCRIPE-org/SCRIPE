@@ -1,13 +1,14 @@
 #!/usr/bin/env tsx
 /**
- * NEXORA Documentation Export Engine
- * Multi-format export: MD, HTML, PDF, DOCX
- * Supports: single-page, full export, and "Reference Book" compilation
+ * NEXORA Documentation Export Engine v2
+ * Professional multi-format export: MD, HTML, PDF, DOCX
+ * With syntax highlighting, Mermaid diagrams, and Tech/Comm split
  */
 import * as fs from "fs";
 import * as path from "path";
 import { marked } from "marked";
-// ── CLI Args ──────────────────────────────────────────────────────
+import hljs from "highlight.js";
+// ── CLI Args ──────────────────────────────────────────────────
 const args = process.argv.slice(2);
 function getArg(name, def = "") {
     const i = args.indexOf(`--${name}`);
@@ -29,13 +30,24 @@ const ROOT = process.cwd();
 const DOCS_ROOT = path.join(ROOT, "docs");
 const DEFAULT_OUT = path.join(ROOT, "docs-export");
 const outDir = OUT_DIR || DEFAULT_OUT;
-// ── Scope classifier ──────────────────────────────────────────────
+// ── Configure marked with syntax highlighting ────────────────
+marked.setOptions({
+    highlight(code, lang) {
+        if (lang && hljs.getLanguage(lang)) {
+            return hljs.highlight(code, { language: lang }).value;
+        }
+        return hljs.highlightAuto(code).value;
+    },
+});
+// ── Scope classifier ─────────────────────────────────────────
+function isCommercialPath(filePath) {
+    const rel = filePath.replace(/\\/g, "/").toLowerCase();
+    return rel.includes("commercial") || rel.includes("comm-");
+}
 function matchesScope(filePath) {
     if (SCOPE === "both")
         return true;
-    const rel = filePath.replace(/\\/g, "/").toLowerCase();
-    const isComm = rel.includes("commercial") || rel.includes("comm-");
-    return SCOPE === "comm" ? isComm : !isComm;
+    return SCOPE === "comm" ? isCommercialPath(filePath) : !isCommercialPath(filePath);
 }
 function collectFiles(lang) {
     const langDir = path.join(DOCS_ROOT, lang);
@@ -61,346 +73,440 @@ function collectFiles(lang) {
             const title = titleMatch ? titleMatch[1].trim() : e.name.replace(".md", "");
             const parts = relPath.split("/");
             const category = parts.length > 1 ? parts[0] : "General";
-            files.push({ relPath, absPath: full, content, title, category });
+            files.push({ relPath, absPath: full, content, title, category, isCommercial: isCommercialPath(full) });
         }
     }
     scan(langDir);
     files.sort((a, b) => a.relPath.localeCompare(b.relPath));
     return files;
 }
-// ── Logo (base64 inline for HTML/PDF) ─────────────────────────────
+// ── Split files for "both" mode ──────────────────────────────
+function splitByScope(files) {
+    return {
+        tech: files.filter(f => !f.isCommercial),
+        comm: files.filter(f => f.isCommercial),
+    };
+}
+// ── Logo base64 ──────────────────────────────────────────────
 function getLogoBase64() {
     const logoPath = path.join(ROOT, "NEXORA-Frontend/public/app-logo.png");
     if (!fs.existsSync(logoPath))
         return "";
     return fs.readFileSync(logoPath).toString("base64");
 }
-// ── HTML Styles ───────────────────────────────────────────────────
+// ── Professional CSS ─────────────────────────────────────────
 function getCSS() {
-    const isDark = THEME === "dark";
-    const bg = isDark ? "#0f1117" : "#ffffff";
-    const fg = isDark ? "#e2e8f0" : "#1a202c";
-    const muted = isDark ? "#718096" : "#718096";
+    const dk = THEME === "dark";
+    const bg = dk ? "#0d1117" : "#ffffff";
+    const fg = dk ? "#e6edf3" : "#1f2937";
+    const muted = dk ? "#8b949e" : "#6b7280";
     const accent = "#7c3aed";
-    const codeBg = isDark ? "#1a1e2e" : "#f7fafc";
-    const border = isDark ? "#2d3748" : "#e2e8f0";
+    const accentLight = "#a78bfa";
+    const codeBg = dk ? "#161b22" : "#f6f8fa";
+    const border = dk ? "#30363d" : "#d1d5db";
+    const cardBg = dk ? "#161b22" : "#f9fafb";
     return `
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: ${bg}; color: ${fg}; line-height: 1.7; }
-    .container { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
-    h1 { font-size: 2em; font-weight: 800; margin: 1.5em 0 0.5em; color: ${accent}; border-bottom: 2px solid ${accent}30; padding-bottom: 8px; }
-    h2 { font-size: 1.5em; font-weight: 700; margin: 1.4em 0 0.4em; color: ${fg}; }
-    h3 { font-size: 1.2em; font-weight: 600; margin: 1.2em 0 0.3em; }
-    p { margin: 0.8em 0; }
-    a { color: ${accent}; text-decoration: none; }
-    code { background: ${codeBg}; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; font-family: 'Fira Code', monospace; }
-    pre { background: ${codeBg}; border: 1px solid ${border}; border-radius: 8px; padding: 16px; overflow-x: auto; margin: 1em 0; }
-    pre code { background: none; padding: 0; }
-    table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.9em; }
-    th, td { border: 1px solid ${border}; padding: 10px 14px; text-align: left; }
-    th { background: ${codeBg}; font-weight: 600; }
-    blockquote { border-left: 4px solid ${accent}; padding: 8px 16px; margin: 1em 0; color: ${muted}; background: ${codeBg}; border-radius: 0 8px 8px 0; }
-    hr { border: none; border-top: 2px solid ${border}; margin: 2em 0; }
-    ul, ol { margin: 0.5em 0; padding-left: 1.5em; }
-    li { margin: 0.3em 0; }
-    img { max-width: 100%; border-radius: 8px; }
-    .cover { text-align: center; padding: 120px 40px; page-break-after: always; }
-    .cover h1 { font-size: 3em; border: none; color: ${accent}; margin-bottom: 0.2em; }
-    .cover .subtitle { font-size: 1.3em; color: ${muted}; margin-bottom: 2em; }
-    .cover .meta { font-size: 0.9em; color: ${muted}; }
-    .cover .logo { width: 120px; margin-bottom: 24px; }
-    .toc { page-break-after: always; }
-    .toc h2 { color: ${accent}; }
-    .toc ul { list-style: none; padding: 0; }
-    .toc li { padding: 6px 0; border-bottom: 1px solid ${border}30; }
-    .toc a { color: ${fg}; font-weight: 500; }
-    .toc .cat { font-size: 0.8em; color: ${muted}; margin-left: 8px; }
-    .chapter-divider { page-break-before: always; padding: 60px 0 20px; text-align: center; border-top: 3px solid ${accent}; margin-top: 40px; }
-    .chapter-divider h2 { color: ${accent}; font-size: 1.8em; }
-    .page-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; margin-bottom: 16px; border-bottom: 1px solid ${border}; font-size: 0.75em; color: ${muted}; }
-    .page-header img { height: 20px; }
-    @media print { .page-header { position: running(header); } @page { margin: 1in; @top-center { content: element(header); } } }
-  `;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, sans-serif; background: ${bg}; color: ${fg}; line-height: 1.75; font-size: 15px; }
+.container { max-width: 880px; margin: 0 auto; padding: 48px 40px; }
+h1 { font-size: 1.9em; font-weight: 800; margin: 2em 0 0.5em; color: ${accent}; border-bottom: 3px solid ${accent}30; padding-bottom: 10px; letter-spacing: -0.02em; }
+h2 { font-size: 1.45em; font-weight: 700; margin: 1.6em 0 0.5em; color: ${fg}; letter-spacing: -0.01em; }
+h3 { font-size: 1.15em; font-weight: 600; margin: 1.3em 0 0.4em; }
+h4 { font-size: 1em; font-weight: 600; margin: 1em 0 0.3em; color: ${muted}; }
+p { margin: 0.75em 0; }
+a { color: ${accentLight}; text-decoration: none; border-bottom: 1px solid ${accentLight}40; }
+a:hover { border-bottom-color: ${accentLight}; }
+code { background: ${codeBg}; padding: 2px 7px; border-radius: 5px; font-size: 0.85em; font-family: 'Fira Code', monospace; border: 1px solid ${border}40; }
+pre { background: ${codeBg}; border: 1px solid ${border}; border-radius: 10px; padding: 20px; overflow-x: auto; margin: 1.2em 0; font-size: 0.85em; line-height: 1.6; }
+pre code { background: none; padding: 0; border: none; font-size: 1em; }
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in { color: #c678dd; }
+.hljs-string,.hljs-attr { color: #98c379; }
+.hljs-number,.hljs-literal { color: #d19a66; }
+.hljs-comment { color: #5c6370; font-style: italic; }
+.hljs-function .hljs-title,.hljs-title.function_ { color: #61afef; }
+.hljs-type,.hljs-class .hljs-title { color: #e5c07b; }
+.hljs-variable,.hljs-template-variable { color: #e06c75; }
+table { width: 100%; border-collapse: collapse; margin: 1.2em 0; font-size: 0.9em; border-radius: 8px; overflow: hidden; border: 1px solid ${border}; }
+th { background: ${accent}15; font-weight: 600; color: ${accent}; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
+th, td { border: 1px solid ${border}; padding: 10px 16px; text-align: left; }
+tr:nth-child(even) { background: ${cardBg}; }
+blockquote { border-left: 4px solid ${accent}; padding: 12px 20px; margin: 1.2em 0; background: ${accent}08; border-radius: 0 8px 8px 0; color: ${muted}; font-style: italic; }
+blockquote p:first-child strong { color: ${accent}; font-style: normal; }
+hr { border: none; height: 1px; background: linear-gradient(to right, transparent, ${border}, transparent); margin: 2.5em 0; }
+ul, ol { margin: 0.6em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li::marker { color: ${accent}; }
+img { max-width: 100%; border-radius: 8px; }
+.mermaid { background: ${codeBg}; border: 1px solid ${border}; border-radius: 10px; padding: 20px; margin: 1.2em 0; text-align: center; }
+.cover { text-align: center; padding: 140px 40px 100px; page-break-after: always; background: linear-gradient(135deg, ${accent}12 0%, ${bg} 50%, ${accent}08 100%); border-bottom: 4px solid ${accent}; }
+.cover .logo { width: 100px; margin-bottom: 32px; filter: drop-shadow(0 4px 12px ${accent}40); }
+.cover h1 { font-size: 3.2em; border: none; color: ${accent}; margin: 0 0 0.15em; letter-spacing: -0.03em; }
+.cover .subtitle { font-size: 1.3em; color: ${muted}; margin-bottom: 2em; font-weight: 500; }
+.cover .meta { font-size: 0.9em; color: ${muted}; line-height: 2; }
+.cover .badge { display: inline-block; background: ${accent}; color: white; padding: 4px 16px; border-radius: 20px; font-size: 0.8em; font-weight: 600; margin-top: 24px; }
+.toc { page-break-after: always; padding: 40px 0; }
+.toc h2 { color: ${accent}; font-size: 1.6em; margin-bottom: 1em; border-bottom: 2px solid ${accent}30; padding-bottom: 8px; }
+.toc ul { list-style: none; padding: 0; }
+.toc li { padding: 8px 0; border-bottom: 1px dashed ${border}50; display: flex; justify-content: space-between; }
+.toc a { color: ${fg}; font-weight: 500; text-decoration: none; border: none; }
+.toc .cat { font-size: 0.8em; color: ${muted}; }
+.toc .part-header { font-weight: 700; font-size: 1.1em; color: ${accent}; margin-top: 16px; padding-bottom: 4px; border-bottom: 2px solid ${accent}30; }
+.chapter-sep { page-break-before: always; padding: 60px 0 24px; text-align: center; }
+.chapter-sep h2 { color: ${accent}; font-size: 1.8em; font-weight: 800; letter-spacing: -0.02em; }
+.chapter-sep .line { width: 60px; height: 4px; background: linear-gradient(to right, ${accent}, ${accentLight}); margin: 12px auto; border-radius: 2px; }
+.page-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; margin-bottom: 16px; border-bottom: 1px solid ${border}50; font-size: 0.7em; color: ${muted}; font-weight: 500; }
+@media print { body { font-size: 11pt; } @page { margin: 0.9in 0.8in; @bottom-center { content: counter(page); font-size: 9pt; color: ${muted}; } } .cover { padding-top: 200px; } }
+`;
 }
-// ── Cover Page ────────────────────────────────────────────────────
+// ── Cover Page HTML ──────────────────────────────────────────
 function buildCoverHTML(fileCount, lang) {
     const logo64 = getLogoBase64();
     const logoTag = logo64 && !NO_LOGO ? `<img class="logo" src="data:image/png;base64,${logo64}" alt="NEXORA" />` : "";
     const scopeLabel = SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference";
     const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-    return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages · ${lang.toUpperCase()} · Generated ${date}</p></div>`;
+    const version = "v3.0";
+    return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages · ${lang.toUpperCase()} · Generated ${date}</p><span class="badge">${version}</span></div>`;
 }
-// ── TOC Builder ───────────────────────────────────────────────────
+// ── TOC Builder (with Tech/Comm split for "both" mode) ───────
 function buildTocHTML(files) {
-    const byCategory = new Map();
-    for (const f of files) {
-        const list = byCategory.get(f.category) || [];
-        list.push(f);
-        byCategory.set(f.category, list);
-    }
     let html = `<div class="toc"><h2>Table of Contents</h2><ul>`;
-    let idx = 1;
-    for (const [cat, catFiles] of byCategory) {
-        html += `<li style="font-weight:700;margin-top:12px">${cat}</li>`;
-        for (const f of catFiles) {
-            html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.relPath}</span></li>`;
-            idx++;
+    if (SCOPE === "both") {
+        const { tech, comm } = splitByScope(files);
+        let idx = 1;
+        if (tech.length > 0) {
+            html += `<li class="part-header">Part I — Technical Documentation</li>`;
+            for (const f of tech) {
+                html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`;
+                idx++;
+            }
+        }
+        if (comm.length > 0) {
+            html += `<li class="part-header">Part II — Commercial Documentation</li>`;
+            for (const f of comm) {
+                html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`;
+                idx++;
+            }
+        }
+    }
+    else {
+        let idx = 1;
+        const byCategory = new Map();
+        for (const f of files) {
+            const list = byCategory.get(f.category) || [];
+            list.push(f);
+            byCategory.set(f.category, list);
+        }
+        for (const [cat, catFiles] of byCategory) {
+            html += `<li style="font-weight:700;margin-top:12px">${cat}</li>`;
+            for (const f of catFiles) {
+                html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.relPath}</span></li>`;
+                idx++;
+            }
         }
     }
     html += `</ul></div>`;
     return html;
 }
-// ── Export: Markdown ──────────────────────────────────────────────
-function exportMarkdown(files, lang) {
-    if (BOOK) {
-        // Single merged file
-        let md = `# NEXORA Reference Book\n\n`;
-        if (TOC) {
-            md += `## Table of Contents\n\n`;
-            files.forEach((f, i) => { md += `${i + 1}. [${f.title}](#${f.title.toLowerCase().replace(/\s+/g, "-")})\n`; });
-            md += `\n---\n\n`;
-        }
-        let lastCat = "";
-        for (const f of files) {
-            if (f.category !== lastCat) {
-                md += `\n---\n\n# Part: ${f.category}\n\n---\n\n`;
-                lastCat = f.category;
-            }
-            md += f.content + "\n\n---\n\n";
-        }
-        const outFile = path.join(outDir, `nexora-reference-book-${lang}.md`);
-        fs.mkdirSync(path.dirname(outFile), { recursive: true });
-        fs.writeFileSync(outFile, md);
-        console.log(`  📖 Book: ${outFile}`);
-    }
-    else {
-        // Individual files
-        for (const f of files) {
-            const outFile = path.join(outDir, lang, f.relPath);
-            fs.mkdirSync(path.dirname(outFile), { recursive: true });
-            fs.writeFileSync(outFile, f.content);
-        }
-        console.log(`  📁 ${files.length} files → ${path.join(outDir, lang)}/`);
-    }
+// ── Order files with Tech first, then Comm for "both" mode ──
+function orderFiles(files) {
+    if (SCOPE !== "both")
+        return files;
+    const { tech, comm } = splitByScope(files);
+    return [...tech, ...comm];
 }
-// ── Export: HTML ──────────────────────────────────────────────────
-function exportHTML(files, lang) {
+// ── Convert markdown to styled HTML ─────────────────────────
+function mdToHtml(content) {
+    let md = content.replace(/^---[\s\S]*?---\n*/m, "");
+    md = md.replace(/<!--[\s\S]*?-->/g, "");
+    md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_m, code) => `<div class="mermaid">${code.trim()}</div>`);
+    md = md.replace(/^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\n((?:>.*\n?)*)/gm, (_m, type, body) => {
+        const text = body.replace(/^>\s?/gm, "").trim();
+        const colors = { NOTE: "#3b82f6", TIP: "#22c55e", IMPORTANT: "#7c3aed", WARNING: "#f59e0b", CAUTION: "#ef4444" };
+        return `<blockquote style="border-left-color:${colors[type] || "#7c3aed"}"><p><strong>${type}</strong></p><p>${text}</p></blockquote>\n`;
+    });
+    return marked.parse(md, { async: false });
+}
+// ── Build full HTML document ────────────────────────────────
+function buildFullHTML(files) {
     const css = getCSS();
-    if (BOOK) {
-        let body = "";
-        if (COVER)
-            body += buildCoverHTML(files.length, lang);
-        if (TOC)
-            body += buildTocHTML(files);
-        let lastCat = "", idx = 1;
-        for (const f of files) {
-            if (f.category !== lastCat) {
-                body += `<div class="chapter-divider"><h2>${f.category}</h2></div>`;
-                lastCat = f.category;
-            }
-            if (!NO_HEADER)
-                body += `<div class="page-header"><span>NEXORA Reference · ${f.category}</span><span>${f.relPath}</span></div>`;
-            body += `<div id="page-${idx}">${marked.parse(f.content)}</div><hr/>`;
-            idx++;
+    const ordered = orderFiles(files);
+    let body = "";
+    if (COVER)
+        body += buildCoverHTML(files.length, LANG);
+    if (TOC)
+        body += buildTocHTML(files);
+    let idx = 1;
+    let prevComm = null;
+    for (const f of ordered) {
+        if (SCOPE === "both" && prevComm === null) {
+            body += `<div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div>`;
         }
-        const html = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>NEXORA Reference Book</title><style>${css}</style></head><body><div class="container">${body}</div></body></html>`;
-        const outFile = path.join(outDir, `nexora-reference-book-${lang}.html`);
-        fs.mkdirSync(path.dirname(outFile), { recursive: true });
-        fs.writeFileSync(outFile, html);
-        console.log(`  📖 Book: ${outFile}`);
+        if (SCOPE === "both" && prevComm !== null && f.isCommercial !== prevComm && f.isCommercial) {
+            body += `<div class="chapter-sep"><div class="line"></div><h2>Part II — Commercial</h2><div class="line"></div></div>`;
+        }
+        prevComm = f.isCommercial;
+        if (!NO_HEADER && BOOK) {
+            body += `<div class="page-header"><span>NEXORA · ${f.category}</span><span>Ch ${idx}</span></div>`;
+        }
+        body += `<div id="page-${idx}">${mdToHtml(f.content)}</div>`;
+        if (BOOK)
+            body += `<hr />`;
+        idx++;
+    }
+    const mermaidScript = `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:'${THEME === "dark" ? "dark" : "default"}'});</script>`;
+    return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><title>NEXORA Docs</title><style>${css}</style></head><body><div class="container">${body}</div>${mermaidScript}</body></html>`;
+}
+// ── Export HTML ─────────────────────────────────────────────
+function exportHTML(files) {
+    fs.mkdirSync(outDir, { recursive: true });
+    if (BOOK) {
+        const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.html`);
+        fs.writeFileSync(outPath, buildFullHTML(files), "utf-8");
+        console.log(`✅ HTML book → ${outPath}`);
     }
     else {
         for (const f of files) {
-            const htmlContent = marked.parse(f.content);
-            const header = NO_HEADER ? "" : `<div class="page-header"><span>NEXORA · ${f.category}</span><span>${f.relPath}</span></div>`;
-            const html = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${f.title}</title><style>${css}</style></head><body><div class="container">${header}${htmlContent}</div></body></html>`;
-            const outFile = path.join(outDir, lang, f.relPath.replace(/\.md$/, ".html"));
-            fs.mkdirSync(path.dirname(outFile), { recursive: true });
-            fs.writeFileSync(outFile, html);
+            const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
+            fs.writeFileSync(path.join(outDir, `${slug}.html`), buildFullHTML([f]), "utf-8");
         }
-        console.log(`  📁 ${files.length} files → ${path.join(outDir, lang)}/`);
+        console.log(`✅ ${files.length} HTML files → ${outDir}/`);
     }
 }
-// ── Export: PDF (via md-to-pdf) ───────────────────────────────────
-async function exportPDF(files, lang) {
-    let mdToPdf;
-    try {
-        mdToPdf = (await import("md-to-pdf")).mdToPdf;
-    }
-    catch {
-        console.error("  ❌ md-to-pdf not installed. Run: pnpm add md-to-pdf");
-        return;
-    }
-    const css = getCSS();
+// ── Export MD ───────────────────────────────────────────────
+function exportMD(files) {
+    fs.mkdirSync(outDir, { recursive: true });
     if (BOOK) {
-        let md = "";
-        if (COVER) {
-            const scopeLabel = SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference";
-            md += `<div style="text-align:center;padding:100px 0"><h1 style="font-size:3em;color:#7c3aed">NEXORA</h1><p style="font-size:1.3em;color:#718096">${scopeLabel}</p><p style="color:#718096">${files.length} pages · ${lang.toUpperCase()}</p></div>\n\n---\n\n`;
+        const ordered = orderFiles(files);
+        let md = `# NEXORA Documentation\n\n---\n\n`;
+        if (SCOPE === "both") {
+            const { tech, comm } = splitByScope(files);
+            md += `## Part I — Technical\n\n---\n\n`;
+            for (const f of tech)
+                md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+            md += `## Part II — Commercial\n\n---\n\n`;
+            for (const f of comm)
+                md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
         }
-        if (TOC) {
-            md += `## Table of Contents\n\n`;
-            files.forEach((f, i) => { md += `${i + 1}. ${f.title}\n`; });
-            md += `\n---\n\n`;
+        else {
+            for (const f of ordered)
+                md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
         }
-        let lastCat = "";
-        for (const f of files) {
-            if (f.category !== lastCat) {
-                md += `\n---\n\n# ${f.category}\n\n`;
-                lastCat = f.category;
-            }
-            md += f.content + "\n\n---\n\n";
-        }
-        const outFile = path.join(outDir, `nexora-reference-book-${lang}.pdf`);
-        fs.mkdirSync(path.dirname(outFile), { recursive: true });
-        const pdf = await mdToPdf({ content: md }, { stylesheet: [], css, dest: outFile });
-        if (pdf?.filename)
-            console.log(`  📖 Book: ${outFile}`);
+        const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.md`);
+        fs.writeFileSync(outPath, md, "utf-8");
+        console.log(`✅ MD book → ${outPath}`);
     }
     else {
         for (const f of files) {
-            const outFile = path.join(outDir, lang, f.relPath.replace(/\.md$/, ".pdf"));
-            fs.mkdirSync(path.dirname(outFile), { recursive: true });
-            await mdToPdf({ content: f.content }, { css, dest: outFile });
+            const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
+            fs.writeFileSync(path.join(outDir, `${slug}.md`), f.content, "utf-8");
         }
-        console.log(`  📁 ${files.length} PDFs → ${path.join(outDir, lang)}/`);
+        console.log(`✅ ${files.length} MD files → ${outDir}/`);
     }
 }
-// ── Export: DOCX (via docx lib) ──────────────────────────────────
-async function exportDOCX(files, lang) {
-    let docxLib;
+// ── Export PDF (HTML → Puppeteer) ────────────────────────────
+async function exportPDF(files) {
+    fs.mkdirSync(outDir, { recursive: true });
+    const html = buildFullHTML(files);
+    const tmpHtml = path.join(outDir, `_tmp_${Date.now()}.html`);
+    fs.writeFileSync(tmpHtml, html, "utf-8");
     try {
-        docxLib = await import("docx");
+        const puppeteer = await import("puppeteer");
+        const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
+        const page = await browser.newPage();
+        await page.goto(`file://${tmpHtml.replace(/\\/g, "/")}`, { waitUntil: "networkidle0", timeout: 60000 });
+        // Wait for mermaid to render
+        await new Promise(r => setTimeout(r, 2000));
+        const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
+        await page.pdf({
+            path: outPath,
+            format: "A4",
+            printBackground: true,
+            margin: { top: "0.8in", bottom: "0.8in", left: "0.7in", right: "0.7in" },
+            displayHeaderFooter: true,
+            headerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#6b7280;font-family:Inter,sans-serif;">NEXORA Documentation</div>`,
+            footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#6b7280;font-family:Inter,sans-serif;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
+        });
+        await browser.close();
+        console.log(`✅ PDF exported → ${outPath}`);
     }
-    catch {
-        console.error("  ❌ docx not installed. Run: pnpm add docx");
-        return;
+    catch (err) {
+        // Fallback: try md-to-pdf
+        console.log("⚠️  Puppeteer unavailable, falling back to md-to-pdf...");
+        try {
+            const { mdToPdf } = await import("md-to-pdf");
+            const ordered = orderFiles(files);
+            let combinedMd = "";
+            for (const f of ordered)
+                combinedMd += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+            const result = await mdToPdf({ content: combinedMd }, { stylesheet: [], css: getCSS() });
+            if (result?.content) {
+                const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
+                fs.writeFileSync(outPath, result.content);
+                console.log(`✅ PDF (fallback) → ${outPath}`);
+            }
+        }
+        catch (e2) {
+            console.error("❌ PDF export failed:", e2.message);
+        }
     }
-    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, TableRow, TableCell, Table, WidthType, PageBreak } = docxLib;
-    function mdToDocxChildren(content) {
-        const children = [];
-        for (const line of content.split("\n")) {
-            const trimmed = line.trim();
-            if (!trimmed) {
-                children.push(new Paragraph({ text: "" }));
+    finally {
+        if (fs.existsSync(tmpHtml))
+            fs.unlinkSync(tmpHtml);
+    }
+}
+// ── Export DOCX ─────────────────────────────────────────────
+async function exportDOCX(files) {
+    fs.mkdirSync(outDir, { recursive: true });
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, HeadingLevel, BorderStyle, WidthType, AlignmentType, ShadingType, PageBreak } = await import("docx");
+    const children = [];
+    const ordered = orderFiles(files);
+    // Cover
+    if (COVER) {
+        children.push(new Paragraph({ spacing: { before: 4000 } }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: "7C3AED", font: "Inter" })] }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference", size: 28, color: "6B7280", font: "Inter" })] }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600 }, children: [new TextRun({ text: `${files.length} pages · ${LANG.toUpperCase()} · ${new Date().toLocaleDateString()}`, size: 20, color: "9CA3AF", font: "Inter" })] }));
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+    }
+    // Part divider helper
+    const addPartDivider = (title) => {
+        children.push(new Paragraph({ spacing: { before: 2000 } }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: "7C3AED" })] }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 }, children: [new TextRun({ text: title, bold: true, size: 36, color: "7C3AED", font: "Inter" })] }));
+        children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: "7C3AED" })] }));
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+    };
+    let prevComm = null;
+    for (const f of ordered) {
+        if (SCOPE === "both" && prevComm === null)
+            addPartDivider("Part I — Technical Documentation");
+        if (SCOPE === "both" && prevComm !== null && f.isCommercial && !prevComm)
+            addPartDivider("Part II — Commercial Documentation");
+        prevComm = f.isCommercial;
+        const lines = f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/<!--[\s\S]*?-->/g, "").split("\n");
+        let i = 0;
+        while (i < lines.length) {
+            const line = lines[i];
+            // Headings
+            const hMatch = line.match(/^(#{1,4})\s+(.+)/);
+            if (hMatch) {
+                const level = hMatch[1].length;
+                const heading = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][level - 1] || HeadingLevel.HEADING_4;
+                children.push(new Paragraph({ heading, spacing: { before: 300, after: 100 }, children: [new TextRun({ text: hMatch[2], font: "Inter" })] }));
+                i++;
                 continue;
             }
-            if (trimmed.startsWith("# ")) {
-                children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: trimmed.slice(2), bold: true, size: 36, color: "7c3aed" })] }));
-            }
-            else if (trimmed.startsWith("## ")) {
-                children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: trimmed.slice(3), bold: true, size: 28 })] }));
-            }
-            else if (trimmed.startsWith("### ")) {
-                children.push(new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun({ text: trimmed.slice(4), bold: true, size: 24 })] }));
-            }
-            else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-                children.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: trimmed.slice(2) })] }));
-            }
-            else if (trimmed.startsWith("```")) {
-                // skip code fences
-            }
-            else if (trimmed.startsWith("---")) {
-                children.push(new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "cccccc" } }, children: [] }));
-            }
-            else {
-                // Handle inline bold/code
-                const runs = [];
-                const parts = trimmed.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-                for (const p of parts) {
-                    if (p.startsWith("**") && p.endsWith("**")) {
-                        runs.push(new TextRun({ text: p.slice(2, -2), bold: true }));
-                    }
-                    else if (p.startsWith("`") && p.endsWith("`")) {
-                        runs.push(new TextRun({ text: p.slice(1, -1), font: "Consolas", size: 18, color: "16a34a" }));
-                    }
-                    else if (p) {
-                        runs.push(new TextRun({ text: p }));
-                    }
+            // Code blocks
+            if (line.startsWith("```")) {
+                const lang = line.slice(3).trim();
+                i++;
+                const codeLines = [];
+                while (i < lines.length && !lines[i].startsWith("```")) {
+                    codeLines.push(lines[i]);
+                    i++;
                 }
-                if (runs.length)
-                    children.push(new Paragraph({ children: runs }));
+                i++; // skip closing ```
+                const codeText = codeLines.join("\n");
+                children.push(new Paragraph({
+                    spacing: { before: 120, after: 120 },
+                    shading: { type: ShadingType.SOLID, color: "F6F8FA" },
+                    border: { top: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, bottom: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, left: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" }, right: { style: BorderStyle.SINGLE, size: 1, color: "D1D5DB" } },
+                    children: [new TextRun({ text: codeText, font: "Fira Code", size: 18 })]
+                }));
+                continue;
             }
+            // Tables
+            if (line.startsWith("|") && line.endsWith("|")) {
+                const tableLines = [];
+                while (i < lines.length && lines[i].startsWith("|") && lines[i].endsWith("|")) {
+                    tableLines.push(lines[i]);
+                    i++;
+                }
+                const dataRows = tableLines.filter(l => !/^\|[\s\-:]+\|$/.test(l));
+                if (dataRows.length > 0) {
+                    const rows = dataRows.map((row, ri) => {
+                        const cells = row.split("|").filter(c => c.trim() !== "").map(c => c.trim());
+                        return new TableRow({
+                            children: cells.map(cell => new TableCell({
+                                width: { size: Math.floor(9000 / cells.length), type: WidthType.DXA },
+                                shading: ri === 0 ? { type: ShadingType.SOLID, color: "F3F0FF" } : undefined,
+                                children: [new Paragraph({ children: [new TextRun({ text: cell, bold: ri === 0, font: "Inter", size: 18 })] })]
+                            }))
+                        });
+                    });
+                    children.push(new Table({ rows, width: { size: 9000, type: WidthType.DXA } }));
+                }
+                continue;
+            }
+            // Empty lines
+            if (line.trim() === "") {
+                children.push(new Paragraph({ spacing: { before: 60 } }));
+                i++;
+                continue;
+            }
+            // Horizontal rules
+            if (/^---+$/.test(line.trim())) {
+                children.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "─────────────────────────────────", color: "D1D5DB", size: 16 })] }));
+                i++;
+                continue;
+            }
+            // Regular paragraph
+            const runs = [];
+            let text = line;
+            // Bold
+            text = text.replace(/\*\*(.+?)\*\*/g, (_, t) => { runs.push(new TextRun({ text: t, bold: true, font: "Inter", size: 21 })); return "\x00"; });
+            // Inline code
+            text = text.replace(/`(.+?)`/g, (_, t) => { runs.push(new TextRun({ text: t, font: "Fira Code", size: 18, shading: { type: ShadingType.SOLID, color: "F6F8FA" } })); return "\x00"; });
+            // Split remaining
+            const parts = text.split("\x00");
+            const finalRuns = [];
+            let ri = 0;
+            for (const part of parts) {
+                if (part)
+                    finalRuns.push(new TextRun({ text: part, font: "Inter", size: 21 }));
+                if (ri < runs.length)
+                    finalRuns.push(runs[ri++]);
+            }
+            while (ri < runs.length)
+                finalRuns.push(runs[ri++]);
+            children.push(new Paragraph({ spacing: { before: 60, after: 60 }, children: finalRuns.length > 0 ? finalRuns : [new TextRun({ text: line, font: "Inter", size: 21 })] }));
+            i++;
         }
-        return children;
+        // Page break between files
+        if (BOOK)
+            children.push(new Paragraph({ children: [new PageBreak()] }));
     }
-    const sections = [];
-    // Cover page
-    if (COVER) {
-        const scopeLabel = SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference";
-        sections.push({
-            children: [
-                new Paragraph({ children: [] }), new Paragraph({ children: [] }), new Paragraph({ children: [] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: "7c3aed" })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 400 }, children: [new TextRun({ text: scopeLabel, size: 28, color: "718096" })] }),
-                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${files.length} pages · ${lang.toUpperCase()} · ${new Date().toLocaleDateString()}`, size: 20, color: "a0aec0" })] }),
-            ],
-        });
-    }
-    // TOC page
-    if (TOC) {
-        const tocChildren = [
-            new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "Table of Contents", color: "7c3aed", bold: true })] }),
-        ];
-        files.forEach((f, i) => {
-            tocChildren.push(new Paragraph({ children: [new TextRun({ text: `${i + 1}. ${f.title}`, size: 22 }), new TextRun({ text: `  — ${f.category}`, size: 18, color: "718096", italics: true })] }));
-        });
-        sections.push({ children: tocChildren });
-    }
-    // Content sections
-    let lastCat = "";
-    for (const f of files) {
-        const sectionChildren = [];
-        if (f.category !== lastCat && BOOK) {
-            sectionChildren.push(new Paragraph({ children: [] }), new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600, after: 200 }, border: { top: { style: BorderStyle.SINGLE, size: 3, color: "7c3aed" } }, children: [new TextRun({ text: f.category, bold: true, size: 40, color: "7c3aed" })] }));
-            lastCat = f.category;
-        }
-        sectionChildren.push(...mdToDocxChildren(f.content));
-        sections.push({ children: sectionChildren });
-    }
-    const doc = new Document({ sections });
+    const doc = new Document({ sections: [{ properties: {}, children }] });
     const buffer = await Packer.toBuffer(doc);
-    const fileName = BOOK ? `nexora-reference-book-${lang}.docx` : `nexora-docs-${lang}.docx`;
-    const outFile = path.join(outDir, fileName);
-    fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    fs.writeFileSync(outFile, buffer);
-    console.log(`  📖 ${BOOK ? "Book" : "Export"}: ${outFile}`);
+    const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.docx`);
+    fs.writeFileSync(outPath, buffer);
+    console.log(`✅ DOCX exported → ${outPath}`);
 }
-// ── Main ──────────────────────────────────────────────────────────
+// ── Main Entry ──────────────────────────────────────────────
 async function main() {
-    console.log(`\n╔══════════════════════════════════════════════════════╗`);
-    console.log(`║  📚  NEXORA Documentation Export Engine              ║`);
-    console.log(`╚══════════════════════════════════════════════════════╝\n`);
-    const scopeLabel = SCOPE === "tech" ? "Technical" : SCOPE === "comm" ? "Commercial" : "Both";
-    console.log(`  Format: ${FORMAT.toUpperCase()}  |  Scope: ${scopeLabel}  |  Lang: ${LANG}  |  Book: ${BOOK ? "Yes" : "No"}`);
-    console.log(`  Output: ${outDir}\n`);
-    const languages = LANG === "all" ? ["en", "ar", "fr", "ru", "zh", "es", "de"] : [LANG];
-    for (const lang of languages) {
-        const files = collectFiles(lang);
-        if (files.length === 0) {
-            console.log(`  ⚠  No docs found for lang=${lang}, scope=${SCOPE}`);
-            continue;
-        }
-        console.log(`  🌐 ${lang.toUpperCase()}: ${files.length} pages`);
-        switch (FORMAT) {
-            case "md":
-                exportMarkdown(files, lang);
-                break;
-            case "html":
-                exportHTML(files, lang);
-                break;
-            case "pdf":
-                await exportPDF(files, lang);
-                break;
-            case "docx":
-                await exportDOCX(files, lang);
-                break;
-            default:
-                console.error(`  ❌ Unknown format: ${FORMAT}`);
-                process.exit(1);
-        }
+    console.log(`\n📚 NEXORA Docs Export — ${FORMAT.toUpperCase()} · ${SCOPE} · ${LANG}\n`);
+    const files = collectFiles(LANG);
+    if (files.length === 0) {
+        console.log("⚠️  No files found.");
+        process.exit(0);
     }
-    console.log(`\n  ✅ Export complete!\n`);
+    console.log(`Found ${files.length} files (scope: ${SCOPE})`);
+    switch (FORMAT) {
+        case "html":
+            exportHTML(files);
+            break;
+        case "md":
+            exportMD(files);
+            break;
+        case "pdf":
+            await exportPDF(files);
+            break;
+        case "docx":
+            await exportDOCX(files);
+            break;
+        default: console.error(`Unknown format: ${FORMAT}`);
+    }
 }
-main().catch((err) => { console.error("Export failed:", err); process.exit(1); });
+main().catch(err => { console.error("❌ Export failed:", err); process.exit(1); });
 //# sourceMappingURL=docs-export.js.map

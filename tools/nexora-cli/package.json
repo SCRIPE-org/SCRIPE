@@ -19,6 +19,7 @@
     "commander": "^13.1.0",
     "docx": "^9.6.1",
     "handlebars": "^4.7.8",
+    "highlight.js": "^11.11.1",
     "inquirer": "^12.4.2",
     "marked": "^18.0.2",
     "md-to-pdf": "^5.2.5",

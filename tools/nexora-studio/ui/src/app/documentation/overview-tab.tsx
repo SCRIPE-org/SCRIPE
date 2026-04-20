@@ -16,6 +16,7 @@ interface OverviewProps {
   lang: string; setActiveTab: (t: string) => void;
   onSearch: (q: string) => void; searchResults: any[];
   searching: boolean; onFileClick: (f: string) => void;
+  scope: string; setScope: (s: string) => void;
 }
 
 // ── Scope Select ──────────────────────────────────────────────
@@ -148,9 +149,8 @@ function ExportPanel({ lang, scope }: { lang: string; scope: string }) {
 }
 
 // ── Main Overview ────────────────────────────────────────────
-export function OverviewTab({ stats, health, langs, stale, lang, setActiveTab, onSearch, searchResults, searching, onFileClick }: OverviewProps) {
+export function OverviewTab({ stats, health, langs, stale, lang, setActiveTab, onSearch, searchResults, searching, onFileClick, scope, setScope }: OverviewProps) {
   const { run } = useRunCommand();
-  const [scope, setScope] = useState("both");
   const avgHealth = stats?.avgHealth || (health.length > 0 ? Math.round(health.reduce((s: number, h: any) => s + h.score, 0) / health.length) : 0);
   const syncedLangs = langs.filter((l: any) => l.synced).length;
   const excellent = health.filter((h: any) => h.score >= 90).length;

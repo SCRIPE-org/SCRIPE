@@ -791,17 +791,17 @@ export const engineApi = {
     request<{ content: string; size: number; modified: string; path: string; lang: string }>(
       `/docs/file?path=${encodeURIComponent(filePath)}&lang=${lang || "en"}`
     ),
-  getDocsStats: (lang?: string) =>
+  getDocsStats: (opts?: { lang?: string; scope?: string }) =>
     request<{ totalPages: number; totalWords: number; avgHealth: number; avgReadingTimeMin: number }>(
-      `/docs/stats?lang=${lang || "en"}`
+      `/docs/stats?lang=${opts?.lang || "en"}&scope=${opts?.scope || "both"}`
     ),
   searchDocs: (q: string, opts?: { limit?: number; lang?: string }) =>
     request<{ file: string; line: number; context: string }[]>(
       `/docs/search?q=${encodeURIComponent(q)}${opts?.limit ? `&limit=${opts.limit}` : ""}${opts?.lang ? `&lang=${opts.lang}` : "&lang=en"}`
     ),
-  getDocsHealth: (opts?: { min?: number; lang?: string }) =>
+  getDocsHealth: (opts?: { min?: number; lang?: string; scope?: string }) =>
     request<{ slug: string; score: number; grade: string; file: string }[]>(
-      `/docs/health?lang=${opts?.lang || "en"}${opts?.min !== undefined ? `&min=${opts.min}` : ""}`
+      `/docs/health?lang=${opts?.lang || "en"}&scope=${opts?.scope || "both"}${opts?.min !== undefined ? `&min=${opts.min}` : ""}`
     ),
   getDocsHealthDetail: (slug: string, lang?: string) =>
     request<{

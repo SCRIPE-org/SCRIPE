@@ -1722,35 +1722,126 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({ content, size: stat.size, modified: stat.mtime, path: rel, lang });
   });
 
-  // GET /api/docs/stats?lang=en
+  // ── Scope classifier (shared) ──────────────────────────────────
+  function matchesScope(filePath: string, scope: string): boolean {
+    if (scope === "both") return true;
+    const rel = filePath.replace(/\\/g, "/").toLowerCase();
+    const isComm = rel.includes("commercial") || rel.includes("comm-");
+    return scope === "comm" ? isComm : !isComm;
+  }
+
+  // ── Unified Health Scorer (10 criteria, max 100) ─────────────
+  // Used by BOTH /docs/health (list) and /docs/health-detail (detail)
+  function computeUnifiedHealth(content: string, filePath: string, dbPage?: any) {
+    const lines = content.split("\n");
+    const words = content.replace(/```[\s\S]*?```/g, "").replace(/[#*>`\[\]]/g, "").trim().split(/\s+/).filter(Boolean).length;
+    const headings = lines.filter(l => /^#{1,4}\s/.test(l)).length;
+    const codeBlocks = Math.floor((content.match(/```/g) || []).length / 2);
+    const mermaid = (content.match(/```mermaid/g) || []).length;
+    const tableRows = lines.filter(l => /^\|.*\|$/.test(l.trim())).length;
+    const callouts = lines.filter(l => /^>\s*\[!/.test(l)).length;
+    const linkCount = lines.filter(l => /\[.*\]\(.*\)/.test(l)).length;
+    const hasIntro = lines.slice(1).some(l => l.trim().length > 30 && !l.startsWith("#") && !l.startsWith("|") && !l.startsWith(">") && !l.startsWith("```"));
+    const hasSeeAlso = content.includes("## See Also");
+    const isComm = filePath.replace(/\\/g, "/").toLowerCase().includes("commercial");
+    const sections = lines.filter(l => /^#{2,4}\s/.test(l)).length;
+
+    type HealthCriterion = { criterion: string; maxPoints: number; earned: number; status: "pass" | "fail"; priority: "high" | "medium" | "low"; suggestion?: string };
+    const breakdown: HealthCriterion[] = [];
+    let total = 0;
+
+    // 1. Description / Intro (10 pts)
+    const introEarned = hasIntro ? 10 : 0;
+    total += introEarned;
+    breakdown.push({ criterion: "Description / Intro", maxPoints: 10, earned: introEarned, status: introEarned > 0 ? "pass" : "fail", priority: "high", ...(!introEarned ? { suggestion: "Add an introductory paragraph after the title" } : {}) });
+
+    // 2. Word Count (15 pts)
+    const minWords = isComm ? 80 : 150;
+    const wordEarned = words >= minWords ? 15 : 0;
+    total += wordEarned;
+    breakdown.push({ criterion: "Word Count", maxPoints: 15, earned: wordEarned, status: wordEarned > 0 ? "pass" : "fail", priority: "high", ...(!wordEarned ? { suggestion: `Expand content — currently ${words} words, aim for ${minWords}+` } : {}) });
+
+    // 3. Code Examples (15 pts)
+    const codeEarned = isComm ? 15 : (codeBlocks >= 1 ? 15 : 0);
+    total += codeEarned;
+    breakdown.push({ criterion: "Code Examples", maxPoints: 15, earned: codeEarned, status: codeEarned > 0 ? "pass" : "fail", priority: "high", ...(!codeEarned ? { suggestion: "Add code blocks with examples" } : {}) });
+
+    // 4. Visual Aids (10 pts)
+    const hasVisuals = mermaid > 0 || tableRows >= 4 || callouts > 0;
+    const visualEarned = hasVisuals ? 10 : 0;
+    total += visualEarned;
+    breakdown.push({ criterion: "Visual Aids", maxPoints: 10, earned: visualEarned, status: visualEarned > 0 ? "pass" : "fail", priority: "medium", ...(!visualEarned ? { suggestion: "Add a diagram, table, or comparison" } : {}) });
+
+    // 5. Reference Tables (10 pts)
+    const tableEarned = tableRows >= 4 ? 10 : (isComm && linkCount >= 2 ? 10 : 0);
+    total += tableEarned;
+    breakdown.push({ criterion: "Reference Tables", maxPoints: 10, earned: tableEarned, status: tableEarned > 0 ? "pass" : "fail", priority: "medium", ...(!tableEarned ? { suggestion: "Add a reference table for structured data" } : {}) });
+
+    // 6. Related Links (10 pts)
+    const linkEarned = hasSeeAlso || linkCount >= 2 ? 10 : 0;
+    total += linkEarned;
+    breakdown.push({ criterion: "Related Links", maxPoints: 10, earned: linkEarned, status: linkEarned > 0 ? "pass" : "fail", priority: "low", ...(!linkEarned ? { suggestion: "Add relatedSlugs or cross-references" } : {}) });
+
+    // 7. Freshness (10 pts)
+    const lastUpdated = dbPage?.last_updated;
+    let freshnessEarned = 10;
+    let freshnessSuggestion: string | undefined;
+    if (lastUpdated) {
+      const days = Math.floor((Date.now() - new Date(lastUpdated).getTime()) / 86400000);
+      if (days > 90) { freshnessEarned = 0; freshnessSuggestion = `Content is ${days} days old — update lastUpdated`; }
+    }
+    total += freshnessEarned;
+    breakdown.push({ criterion: "Freshness", maxPoints: 10, earned: freshnessEarned, status: freshnessEarned > 0 ? "pass" : "fail", priority: "high", ...(freshnessSuggestion ? { suggestion: freshnessSuggestion } : {}) });
+
+    // 8. Section Depth (10 pts)
+    const depthEarned = sections >= 2 ? 10 : 0;
+    total += depthEarned;
+    breakdown.push({ criterion: "Section Depth", maxPoints: 10, earned: depthEarned, status: depthEarned > 0 ? "pass" : "fail", priority: "low", ...(!depthEarned ? { suggestion: "Add more sub-sections for depth" } : {}) });
+
+    // 9. Heading Structure (5 pts)
+    const headingEarned = headings >= 2 ? 5 : 0;
+    total += headingEarned;
+    breakdown.push({ criterion: "Heading Structure", maxPoints: 5, earned: headingEarned, status: headingEarned > 0 ? "pass" : "fail", priority: "low", ...(!headingEarned ? { suggestion: "Add heading hierarchy (## / ###)" } : {}) });
+
+    // 10. Callouts / Tips (5 pts)
+    const calloutEarned = callouts >= 1 ? 5 : 0;
+    total += calloutEarned;
+    breakdown.push({ criterion: "Callouts / Tips", maxPoints: 5, earned: calloutEarned, status: calloutEarned > 0 ? "pass" : "fail", priority: "low", ...(!calloutEarned ? { suggestion: "Add info boxes or tips (> [!NOTE])" } : {}) });
+
+    const score = Math.min(total, 100);
+    const grade = score >= 90 ? "Excellent" : score >= 70 ? "Good" : score >= 50 ? "Needs Work" : "Poor";
+    return { score, grade, words, breakdown };
+  }
+
+  // GET /api/docs/stats?lang=en&scope=both
   router.get("/docs/stats", (req: Request, res: Response) => {
     const lang = String(req.query.lang || "en");
-    // Try SQLite first
-    const dbStats = dbGetDocsStats(lang);
-    if (dbStats.totalPages > 0) {
-      res.json({
-        totalPages: dbStats.totalPages, totalWords: dbStats.totalWords,
-        avgHealth: dbStats.avgHealth,
-        avgReadingTimeMin: Math.round(dbStats.totalWords / 200 / Math.max(dbStats.totalPages, 1) * 10) / 10,
-      });
-      return;
-    }
-    // Fallback: scan files
+    const scope = String(req.query.scope || "both");
+
+    // Always scan files to support scope filtering
     const langDir = resolve(docsRoot, lang);
     if (!existsSync(langDir)) { res.json({ totalPages: 0, totalWords: 0, avgHealth: 0, avgReadingTimeMin: 0 }); return; }
-    let totalPages = 0, totalWords = 0;
+
+    let totalPages = 0, totalWords = 0, totalHealth = 0;
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
         if (e.isDirectory()) { scan(full); continue; }
         if (!e.name.endsWith(".md") || e.name === "README.md") continue;
+        if (!matchesScope(full, scope)) continue;
+        const content = readFileSync(full, "utf-8");
         totalPages++;
-        totalWords += readFileSync(full, "utf-8").split(/\s+/).length;
+        totalWords += content.replace(/```[\s\S]*?```/g, "").replace(/[#*>`\[\]]/g, "").trim().split(/\s+/).filter(Boolean).length;
+        const { score } = computeUnifiedHealth(content, full);
+        totalHealth += score;
       }
     }
     scan(langDir);
-    res.json({ totalPages, totalWords, avgHealth: 0,
-      avgReadingTimeMin: Math.round(totalWords / 200 / Math.max(totalPages, 1) * 10) / 10 });
+    res.json({
+      totalPages, totalWords,
+      avgHealth: totalPages > 0 ? Math.round(totalHealth / totalPages) : 0,
+      avgReadingTimeMin: totalPages > 0 ? Math.round(totalWords / 200 / totalPages * 10) / 10 : 0,
+    });
   });
 
   // GET /api/docs/search?q=...&limit=20&lang=en
@@ -1806,83 +1897,27 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     }
   });
 
-  // GET /api/docs/health?category=&min=0
+  // GET /api/docs/health?min=0&lang=en&scope=both
   router.get("/docs/health", (req: Request, res: Response) => {
     const min = Number(req.query.min) || 0;
+    const lang = String(req.query.lang || "en");
+    const scope = String(req.query.scope || "both");
     const health: any[] = [];
     if (!existsSync(docsRoot)) { res.json([]); return; }
 
-    // Runtime health scorer — computes score from content when frontmatter is absent
-    function computeHealthScore(content: string): { score: number; grade: string } {
-      let score = 0;
-      const lines = content.split("\n");
-      const bodyLines = lines.filter(l => !l.startsWith("---"));
-      const words = bodyLines.join(" ").split(/\s+/).filter(Boolean).length;
-
-      // Word count (max 20)
-      if (words >= 300) score += 20;
-      else if (words >= 100) score += 10;
-      else if (words >= 50) score += 5;
-
-      // Has headings (max 15)
-      const headings = bodyLines.filter(l => /^#{1,4}\s/.test(l)).length;
-      if (headings >= 3) score += 15;
-      else if (headings >= 1) score += 8;
-
-      // Has code blocks (max 15)
-      const codeBlocks = (content.match(/```/g) || []).length / 2;
-      if (codeBlocks >= 2) score += 15;
-      else if (codeBlocks >= 1) score += 8;
-
-      // Has mermaid diagrams (max 15)
-      const mermaid = (content.match(/```mermaid/g) || []).length;
-      if (mermaid >= 1) score += 15;
-
-      // Has tables (max 10)
-      const tables = bodyLines.filter(l => /^\|.*\|$/.test(l.trim())).length;
-      if (tables >= 4) score += 10;
-      else if (tables >= 2) score += 5;
-
-      // Has callouts/alerts (max 10)
-      const callouts = bodyLines.filter(l => /^>\s*\[!/.test(l)).length;
-      if (callouts >= 1) score += 10;
-
-      // Has links/references (max 10)
-      const links = bodyLines.filter(l => /\[.*\]\(.*\)/.test(l)).length;
-      if (links >= 2) score += 10;
-      else if (links >= 1) score += 5;
-
-      // Has substantial intro paragraph after heading (max 5)
-      const afterHeading = bodyLines.slice(1).find(l => l.trim().length > 30);
-      if (afterHeading) score += 5;
-
-      score = Math.min(score, 100);
-      const grade = score >= 90 ? "Excellent" : score >= 70 ? "Good" : score >= 50 ? "Needs Work" : "Poor";
-      return { score, grade };
-    }
-
-    // Try SQLite first
-    const lang = String(req.query.lang || "en");
-    const dbHealth = dbGetDocsHealth(lang, min > 0 ? min : undefined);
-    if (dbHealth.length > 0) {
-      const mapped = dbHealth.map(p => ({
-        slug: p.slug, score: p.health_score, grade: p.health_grade,
-        file: p.file_path,
-      }));
-      res.json(mapped.sort((a, b) => a.score - b.score));
-      return;
-    }
-    // Fallback: scan files
+    // Always scan files for unified scoring + scope filtering
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
         if (e.isDirectory()) { scan(full); continue; }
         if (!e.name.endsWith(".md") || e.name === "README.md") continue;
+        if (!matchesScope(full, scope)) continue;
         const content = readFileSync(full, "utf-8");
-        const computed = computeHealthScore(content);
-        const slug = e.name.replace(".md", "");
-        if (computed.score >= min) {
-          health.push({ slug, score: computed.score, grade: computed.grade, file: full.replace(docsRoot, "") });
+        const { score, grade } = computeUnifiedHealth(content, full);
+        const rel = full.replace(/\\/g, "/");
+        const slug = rel.substring(rel.lastIndexOf("/") + 1).replace(".md", "");
+        if (score >= min) {
+          health.push({ slug, score, grade, file: full.replace(docsRoot, "").replace(/\\/g, "/") });
         }
       }
     }
@@ -1891,20 +1926,19 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json(health.sort((a, b) => a.score - b.score));
   });
 
-  // GET /api/docs/health-detail?slug=X&lang=Y — per-page health breakdown
+  // GET /api/docs/health-detail?slug=X&lang=Y — per-page health breakdown (uses unified scorer)
   router.get("/docs/health-detail", (req: Request, res: Response) => {
     const slug = String(req.query.slug || "");
     const lang = String(req.query.lang || "en");
     if (!slug) { res.status(400).json({ error: "slug is required" }); return; }
 
-    // Find the file from SQLite
+    // Find the file from SQLite or scan
     const dbPages = dbGetDocsPagesByLang(lang);
     const page = dbPages.find(p => p.slug === slug);
     let filePath = "";
     if (page?.file_path) {
       filePath = resolve(docsRoot, lang, page.file_path.replace(/^[\\/]+/, ""));
     } else {
-      // Fallback: scan for the slug in the language directory
       const langDir = resolve(docsRoot, lang);
       const slugEnd = slug.split("/").pop() || slug;
       function findFile(dir: string): string | null {
@@ -1925,86 +1959,8 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     }
 
     const content = readFileSync(filePath, "utf-8");
-    const lines = content.split("\n");
-    const words = content.replace(/```[\s\S]*?```/g, "").replace(/[#*>`\[\]]/g, "").trim().split(/\s+/).filter(Boolean).length;
-    const headings = lines.filter(l => /^#{1,4}\s/.test(l)).length;
-    const codeBlocks = Math.floor((content.match(/```/g) || []).length / 2);
-    const mermaid = (content.match(/```mermaid/g) || []).length;
-    const tableRows = lines.filter(l => /^\|.*\|$/.test(l.trim())).length;
-    const callouts = lines.filter(l => /^>\s*\[!/.test(l)).length;
-    const links = lines.filter(l => /\[.*\]\(.*\)/.test(l)).length;
-    const hasIntro = lines.slice(1).some(l => l.trim().length > 30 && !l.startsWith("#") && !l.startsWith("|") && !l.startsWith(">") && !l.startsWith("```"));
-    const hasSeeAlso = content.includes("## See Also");
-
-    // Determine if commercial (from slug or DB category)
-    const isCommercial = filePath.includes("commercial-docs") || (page?.category || "").startsWith("commercial");
-
-    const breakdown: Array<{ criterion: string; maxPoints: number; earned: number; status: "pass" | "fail"; priority: "high" | "medium" | "low"; suggestion?: string }> = [];
-    let total = 0;
-
-    // 1. Description / Intro (10 pts)
-    const introEarned = hasIntro ? 10 : 0;
-    total += introEarned;
-    breakdown.push({ criterion: "Description / Intro", maxPoints: 10, earned: introEarned, status: introEarned > 0 ? "pass" : "fail", priority: "high", ...(!introEarned ? { suggestion: "Add an introductory paragraph after the title" } : {}) });
-
-    // 2. Word Count (15 pts)
-    const minWords = isCommercial ? 80 : 150;
-    const wordEarned = words >= minWords ? 15 : 0;
-    total += wordEarned;
-    breakdown.push({ criterion: "Word Count", maxPoints: 15, earned: wordEarned, status: wordEarned > 0 ? "pass" : "fail", priority: "high", ...(!wordEarned ? { suggestion: `Expand content — currently ${words} words, aim for ${minWords}+` } : {}) });
-
-    // 3. Code Examples (15 pts)
-    const codeEarned = isCommercial ? 15 : (codeBlocks >= 1 ? 15 : 0);
-    total += codeEarned;
-    breakdown.push({ criterion: "Code Examples", maxPoints: 15, earned: codeEarned, status: codeEarned > 0 ? "pass" : "fail", priority: "high", ...(!codeEarned ? { suggestion: "Add code blocks with examples" } : {}) });
-
-    // 4. Visual Aids (10 pts)
-    const hasVisuals = mermaid > 0 || tableRows >= 4 || callouts > 0;
-    const visualEarned = hasVisuals ? 10 : 0;
-    total += visualEarned;
-    breakdown.push({ criterion: "Visual Aids", maxPoints: 10, earned: visualEarned, status: visualEarned > 0 ? "pass" : "fail", priority: "medium", ...(!visualEarned ? { suggestion: "Add a diagram, table, or comparison" } : {}) });
-
-    // 5. Reference Tables (10 pts)
-    const tableEarned = tableRows >= 4 ? 10 : (isCommercial && links >= 2 ? 10 : 0);
-    total += tableEarned;
-    breakdown.push({ criterion: "Reference Tables", maxPoints: 10, earned: tableEarned, status: tableEarned > 0 ? "pass" : "fail", priority: "medium", ...(!tableEarned ? { suggestion: "Add a reference table for structured data" } : {}) });
-
-    // 6. Related Links (10 pts)
-    const linkEarned = hasSeeAlso || links >= 2 ? 10 : 0;
-    total += linkEarned;
-    breakdown.push({ criterion: "Related Links", maxPoints: 10, earned: linkEarned, status: linkEarned > 0 ? "pass" : "fail", priority: "low", ...(!linkEarned ? { suggestion: "Add relatedSlugs or cross-references" } : {}) });
-
-    // 7. Freshness (10 pts) — use DB lastUpdated or assume fresh
-    const lastUpdated = page?.last_updated;
-    let freshnessEarned = 10;
-    let freshnessSuggestion: string | undefined;
-    if (lastUpdated) {
-      const days = Math.floor((Date.now() - new Date(lastUpdated).getTime()) / 86400000);
-      if (days > 90) { freshnessEarned = 0; freshnessSuggestion = `Content is ${days} days old — update lastUpdated`; }
-    }
-    total += freshnessEarned;
-    breakdown.push({ criterion: "Freshness", maxPoints: 10, earned: freshnessEarned, status: freshnessEarned > 0 ? "pass" : "fail", priority: "high", ...(freshnessSuggestion ? { suggestion: freshnessSuggestion } : {}) });
-
-    // 8. Section Depth (10 pts)
-    const sections = lines.filter(l => /^#{2,4}\s/.test(l)).length;
-    const depthEarned = sections >= 2 ? 10 : 0;
-    total += depthEarned;
-    breakdown.push({ criterion: "Section Depth", maxPoints: 10, earned: depthEarned, status: depthEarned > 0 ? "pass" : "fail", priority: "low", ...(!depthEarned ? { suggestion: "Add more sub-sections for depth" } : {}) });
-
-    // 9. Heading Structure (5 pts)
-    const headingEarned = headings >= 2 ? 5 : 0;
-    total += headingEarned;
-    breakdown.push({ criterion: "Heading Structure", maxPoints: 5, earned: headingEarned, status: headingEarned > 0 ? "pass" : "fail", priority: "low", ...(!headingEarned ? { suggestion: "Add heading hierarchy (## / ###)" } : {}) });
-
-    // 10. Callouts / Tips (5 pts)
-    const calloutEarned = callouts >= 1 ? 5 : 0;
-    total += calloutEarned;
-    breakdown.push({ criterion: "Callouts / Tips", maxPoints: 5, earned: calloutEarned, status: calloutEarned > 0 ? "pass" : "fail", priority: "low", ...(!calloutEarned ? { suggestion: "Add info boxes or tips (> [!NOTE])" } : {}) });
-
-    const score = Math.min(total, 100);
-    const grade = score >= 90 ? "Excellent" : score >= 70 ? "Good" : score >= 50 ? "Needs Work" : "Poor";
-
-    res.json({ slug, score, grade, words, breakdown });
+    const result = computeUnifiedHealth(content, filePath, page);
+    res.json({ slug, score: result.score, grade: result.grade, words: result.words, breakdown: result.breakdown });
   });
 
   // POST /api/docs/reconcile — remove SQLite entries for files that no longer exist on disk

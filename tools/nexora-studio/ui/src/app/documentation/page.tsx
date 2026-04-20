@@ -43,6 +43,7 @@ export default function DocumentationPage() {
   const [fileContent, setFileContent] = useState("");
   const [activeTab, setActiveTab] = useState<"overview" | "browse" | "health" | "languages">("overview");
   const [selectedLang, setSelectedLang] = useState("en");
+  const [scope, setScope] = useState("both");
 
   // ── Data Loading ──────────────────────────────────────────────
   const loadData = useCallback(async () => {
@@ -52,8 +53,8 @@ export default function DocumentationPage() {
       // Reconcile SQLite with filesystem (removes stale entries for deleted files)
       await engineApi.reconcileDocs(lang).catch(() => {});
       const [s, h, l, t, st] = await Promise.all([
-        engineApi.getDocsStats(lang),
-        engineApi.getDocsHealth({ lang }),
+        engineApi.getDocsStats({ lang, scope }),
+        engineApi.getDocsHealth({ lang, scope }),
         engineApi.getDocsLanguages(),
         engineApi.getDocsTree(lang),
         engineApi.getDocsStale({ lang }),
@@ -64,7 +65,7 @@ export default function DocumentationPage() {
       setTree(t);
       setStale(st);
     } catch { /* engine not ready */ }
-  }, [connected, selectedLang]);
+  }, [connected, selectedLang, scope]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -145,7 +146,8 @@ export default function DocumentationPage() {
         <OverviewTab stats={stats} health={health} langs={langs} stale={stale}
           lang={selectedLang} setActiveTab={setActiveTab as any}
           onSearch={handleSearch} searchResults={searchResults}
-          searching={searching} onFileClick={handleFileClick} />
+          searching={searching} onFileClick={handleFileClick}
+          scope={scope} setScope={setScope} />
       )}
 
       {/* ═══ BROWSE TAB ═══ */}
