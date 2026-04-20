@@ -44,6 +44,7 @@ const OPT_VERBOSE   = hasFlag('--verbose');
 const OPT_QUIET     = hasFlag('--quiet');
 const OPT_NO_HEALTH = hasFlag('--no-health');
 const OPT_CATEGORY  = getArg('--category');
+const OPT_SCOPE     = getArg('--scope') || 'both';  // tech|comm|both
 const OPT_LANG      = getArg('--lang') || 'en';
 const OPT_OUT       = getArg('--out');
 
@@ -454,6 +455,13 @@ async function main() {
 
     for (const slug of slugs) {
       if (OPT_CATEGORY && !slug.startsWith(OPT_CATEGORY)) continue;
+      // Scope filtering: tech = non-commercial only, comm = commercial only
+      if (OPT_SCOPE !== 'both') {
+        const folder = slugMap.get(slug) || '';
+        const isComm = folder.startsWith('commercial-docs') || slug.includes('commercial');
+        if (OPT_SCOPE === 'tech' && isComm) continue;
+        if (OPT_SCOPE === 'comm' && !isComm) continue;
+      }
       const pageObj = repo.getPage(slug);
       if (!pageObj) { result.errors.push(`No content for: ${slug}`); continue; }
       const page = pageObj.data;

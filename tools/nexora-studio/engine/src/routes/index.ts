@@ -1891,6 +1891,122 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json(health.sort((a, b) => a.score - b.score));
   });
 
+  // GET /api/docs/health-detail?slug=X&lang=Y — per-page health breakdown
+  router.get("/docs/health-detail", (req: Request, res: Response) => {
+    const slug = String(req.query.slug || "");
+    const lang = String(req.query.lang || "en");
+    if (!slug) { res.status(400).json({ error: "slug is required" }); return; }
+
+    // Find the file from SQLite
+    const dbPages = dbGetDocsPagesByLang(lang);
+    const page = dbPages.find(p => p.slug === slug);
+    let filePath = "";
+    if (page?.file_path) {
+      filePath = resolve(docsRoot, lang, page.file_path.replace(/^[\\/]+/, ""));
+    } else {
+      // Fallback: scan for the slug in the language directory
+      const langDir = resolve(docsRoot, lang);
+      const slugEnd = slug.split("/").pop() || slug;
+      function findFile(dir: string): string | null {
+        if (!existsSync(dir)) return null;
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const full = resolve(dir, e.name);
+          if (e.isDirectory()) { const r = findFile(full); if (r) return r; }
+          else if (e.name.endsWith(".md") && e.name.includes(slugEnd)) return full;
+        }
+        return null;
+      }
+      filePath = findFile(langDir) || "";
+    }
+
+    if (!filePath || !existsSync(filePath)) {
+      res.status(404).json({ error: `File not found for slug: ${slug}` });
+      return;
+    }
+
+    const content = readFileSync(filePath, "utf-8");
+    const lines = content.split("\n");
+    const words = content.replace(/```[\s\S]*?```/g, "").replace(/[#*>`\[\]]/g, "").trim().split(/\s+/).filter(Boolean).length;
+    const headings = lines.filter(l => /^#{1,4}\s/.test(l)).length;
+    const codeBlocks = Math.floor((content.match(/```/g) || []).length / 2);
+    const mermaid = (content.match(/```mermaid/g) || []).length;
+    const tableRows = lines.filter(l => /^\|.*\|$/.test(l.trim())).length;
+    const callouts = lines.filter(l => /^>\s*\[!/.test(l)).length;
+    const links = lines.filter(l => /\[.*\]\(.*\)/.test(l)).length;
+    const hasIntro = lines.slice(1).some(l => l.trim().length > 30 && !l.startsWith("#") && !l.startsWith("|") && !l.startsWith(">") && !l.startsWith("```"));
+    const hasSeeAlso = content.includes("## See Also");
+
+    // Determine if commercial (from slug or DB category)
+    const isCommercial = filePath.includes("commercial-docs") || (page?.category || "").startsWith("commercial");
+
+    const breakdown: Array<{ criterion: string; maxPoints: number; earned: number; status: "pass" | "fail"; priority: "high" | "medium" | "low"; suggestion?: string }> = [];
+    let total = 0;
+
+    // 1. Description / Intro (10 pts)
+    const introEarned = hasIntro ? 10 : 0;
+    total += introEarned;
+    breakdown.push({ criterion: "Description / Intro", maxPoints: 10, earned: introEarned, status: introEarned > 0 ? "pass" : "fail", priority: "high", ...(!introEarned ? { suggestion: "Add an introductory paragraph after the title" } : {}) });
+
+    // 2. Word Count (15 pts)
+    const minWords = isCommercial ? 80 : 150;
+    const wordEarned = words >= minWords ? 15 : 0;
+    total += wordEarned;
+    breakdown.push({ criterion: "Word Count", maxPoints: 15, earned: wordEarned, status: wordEarned > 0 ? "pass" : "fail", priority: "high", ...(!wordEarned ? { suggestion: `Expand content — currently ${words} words, aim for ${minWords}+` } : {}) });
+
+    // 3. Code Examples (15 pts)
+    const codeEarned = isCommercial ? 15 : (codeBlocks >= 1 ? 15 : 0);
+    total += codeEarned;
+    breakdown.push({ criterion: "Code Examples", maxPoints: 15, earned: codeEarned, status: codeEarned > 0 ? "pass" : "fail", priority: "high", ...(!codeEarned ? { suggestion: "Add code blocks with examples" } : {}) });
+
+    // 4. Visual Aids (10 pts)
+    const hasVisuals = mermaid > 0 || tableRows >= 4 || callouts > 0;
+    const visualEarned = hasVisuals ? 10 : 0;
+    total += visualEarned;
+    breakdown.push({ criterion: "Visual Aids", maxPoints: 10, earned: visualEarned, status: visualEarned > 0 ? "pass" : "fail", priority: "medium", ...(!visualEarned ? { suggestion: "Add a diagram, table, or comparison" } : {}) });
+
+    // 5. Reference Tables (10 pts)
+    const tableEarned = tableRows >= 4 ? 10 : (isCommercial && links >= 2 ? 10 : 0);
+    total += tableEarned;
+    breakdown.push({ criterion: "Reference Tables", maxPoints: 10, earned: tableEarned, status: tableEarned > 0 ? "pass" : "fail", priority: "medium", ...(!tableEarned ? { suggestion: "Add a reference table for structured data" } : {}) });
+
+    // 6. Related Links (10 pts)
+    const linkEarned = hasSeeAlso || links >= 2 ? 10 : 0;
+    total += linkEarned;
+    breakdown.push({ criterion: "Related Links", maxPoints: 10, earned: linkEarned, status: linkEarned > 0 ? "pass" : "fail", priority: "low", ...(!linkEarned ? { suggestion: "Add relatedSlugs or cross-references" } : {}) });
+
+    // 7. Freshness (10 pts) — use DB lastUpdated or assume fresh
+    const lastUpdated = page?.last_updated;
+    let freshnessEarned = 10;
+    let freshnessSuggestion: string | undefined;
+    if (lastUpdated) {
+      const days = Math.floor((Date.now() - new Date(lastUpdated).getTime()) / 86400000);
+      if (days > 90) { freshnessEarned = 0; freshnessSuggestion = `Content is ${days} days old — update lastUpdated`; }
+    }
+    total += freshnessEarned;
+    breakdown.push({ criterion: "Freshness", maxPoints: 10, earned: freshnessEarned, status: freshnessEarned > 0 ? "pass" : "fail", priority: "high", ...(freshnessSuggestion ? { suggestion: freshnessSuggestion } : {}) });
+
+    // 8. Section Depth (10 pts)
+    const sections = lines.filter(l => /^#{2,4}\s/.test(l)).length;
+    const depthEarned = sections >= 2 ? 10 : 0;
+    total += depthEarned;
+    breakdown.push({ criterion: "Section Depth", maxPoints: 10, earned: depthEarned, status: depthEarned > 0 ? "pass" : "fail", priority: "low", ...(!depthEarned ? { suggestion: "Add more sub-sections for depth" } : {}) });
+
+    // 9. Heading Structure (5 pts)
+    const headingEarned = headings >= 2 ? 5 : 0;
+    total += headingEarned;
+    breakdown.push({ criterion: "Heading Structure", maxPoints: 5, earned: headingEarned, status: headingEarned > 0 ? "pass" : "fail", priority: "low", ...(!headingEarned ? { suggestion: "Add heading hierarchy (## / ###)" } : {}) });
+
+    // 10. Callouts / Tips (5 pts)
+    const calloutEarned = callouts >= 1 ? 5 : 0;
+    total += calloutEarned;
+    breakdown.push({ criterion: "Callouts / Tips", maxPoints: 5, earned: calloutEarned, status: calloutEarned > 0 ? "pass" : "fail", priority: "low", ...(!calloutEarned ? { suggestion: "Add info boxes or tips (> [!NOTE])" } : {}) });
+
+    const score = Math.min(total, 100);
+    const grade = score >= 90 ? "Excellent" : score >= 70 ? "Good" : score >= 50 ? "Needs Work" : "Poor";
+
+    res.json({ slug, score, grade, words, breakdown });
+  });
+
   // POST /api/docs/reconcile — remove SQLite entries for files that no longer exist on disk
   router.post("/docs/reconcile", (req: Request, res: Response) => {
     try {
@@ -1980,9 +2096,10 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (req.body.dryRun)   args.push("--dry-run");
       if (req.body.json)     args.push("--json");
       if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.scope)    args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
-      docsTreeCache = null; // Invalidate tree cache after sync
+      docsTreeCache = null;
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
@@ -1993,6 +2110,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const args = ["docs", "validate"];
       if (req.body.strict)   args.push("--strict");
       if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.scope)    args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       args.push("--json");
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
@@ -2004,10 +2122,17 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.post("/actions/docs-export", (req: Request, res: Response) => {
     try {
       const args = ["docs", "export"];
-      if (req.body.category)   args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.format)     args.push("--format", sanitizeArg(req.body.format, "format"));
+      if (req.body.scope)      args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)       args.push("--lang", sanitizeArg(req.body.lang, "lang"));
-      if (req.body.singleFile) args.push("--single-file");
+      if (req.body.book)       args.push("--book");
+      if (req.body.page)       args.push("--page", sanitizeArg(req.body.page, "page"));
       if (req.body.toc)        args.push("--toc");
+      if (req.body.cover)      args.push("--cover");
+      if (req.body.theme)      args.push("--theme", sanitizeArg(req.body.theme, "theme"));
+      if (req.body.noLogo)     args.push("--no-logo");
+      if (req.body.noHeader)   args.push("--no-header");
+      if (req.body.output)     args.push("--out", sanitizeArg(req.body.output, "output"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -2036,6 +2161,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       const args = ["docs", "clean"];
       if (req.body.dryRun)      args.push("--dry-run");
       if (req.body.orphansOnly) args.push("--orphans-only");
+      if (req.body.scope)       args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)        args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       docsTreeCache = null;
@@ -2048,6 +2174,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     try {
       const args = ["docs", "coverage", "--json"];
       if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.scope)    args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
@@ -2074,6 +2201,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (req.body.stale)     args.push("--stale");
       if (req.body.lowHealth) args.push("--low-health");
       if (req.body.category)  args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.scope)     args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)      args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       if (req.body.sort)      args.push("--sort", sanitizeArg(req.body.sort, "sort"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
@@ -2089,6 +2217,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (req.body.failOnOrphans)  args.push("--fail-on-orphans");
       if (req.body.failOnCoverage) args.push("--fail-on-coverage");
       if (req.body.failOnHealth)   args.push("--fail-on-health", String(req.body.failOnHealth));
+      if (req.body.scope)          args.push("--scope", sanitizeArg(req.body.scope, "scope"));
       if (req.body.lang)           args.push("--lang", sanitizeArg(req.body.lang, "lang"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });

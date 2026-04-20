@@ -15,6 +15,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { LangSelect, TreeView, HealthBadge } from "./components";
 import { OverviewTab } from "./overview-tab";
+import { HealthTab } from "./health-tab";
 
 // ── Types ─────────────────────────────────────────────────────────
 interface DocsStats {
@@ -192,43 +193,7 @@ export default function DocumentationPage() {
 
       {/* ═══ HEALTH TAB ═══ */}
       {activeTab === "health" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[rgb(var(--text-primary))]">
-              Page Health Scores — {selectedLang.toUpperCase()} ({health.length} pages)
-            </h2>
-            <div className="flex items-center gap-2 text-[11px] text-[rgb(var(--text-muted))]">
-              <span className="text-emerald-400">●</span> 90+ Excellent
-              <span className="text-amber-400 ml-2">●</span> 70-89 Good
-              <span className="text-orange-400 ml-2">●</span> 50-69 Needs Work
-              <span className="text-red-400 ml-2">●</span> &lt;50 Poor
-            </div>
-          </div>
-          <div className="space-y-2">
-            {health.map((h, i) => (
-              <motion.div key={h.slug} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.02 }}
-                className="glass-card p-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-4 h-4 text-[rgb(var(--text-muted))]" />
-                  <div>
-                    <span className="text-xs font-medium text-[rgb(var(--text-primary))]">{h.slug}</span>
-                    <span className="text-[10px] text-[rgb(var(--text-muted))] ml-2">{h.file}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-[rgb(var(--text-muted))]">{h.grade}</span>
-                  <HealthBadge score={h.score} />
-                </div>
-              </motion.div>
-            ))}
-            {health.length === 0 && (
-              <p className="text-xs text-[rgb(var(--text-muted))] text-center py-8">
-                No health data available. Run sync first.
-              </p>
-            )}
-          </div>
-        </div>
+        <HealthTab health={health} lang={selectedLang} />
       )}
 
       {/* ═══ LANGUAGES TAB ═══ */}

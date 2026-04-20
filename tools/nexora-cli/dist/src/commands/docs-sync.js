@@ -51,6 +51,7 @@ export function registerDocsCommands(program) {
         .option('--json', 'Output results as JSON')
         .option('--watch', 'Re-sync on source file changes (500ms debounce)')
         .option('--category <name>', 'Sync only a specific category (slug prefix)')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'Language: en|ar|fr|ru|zh|es|de|all (default: en)', 'en')
         .option('--no-readme', 'Skip README generation')
         .option('--out <dir>', 'Override output directory')
@@ -79,6 +80,8 @@ export function registerDocsCommands(program) {
             args.push('--no-health');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         if (opts.out)
@@ -96,6 +99,7 @@ export function registerDocsCommands(program) {
         .description('Run quality audit on generated documentation')
         .option('--json', 'JSON output')
         .option('--category <name>', 'Validate specific category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'Validate specific language (default: en)', 'en')
         .option('--strict', 'Fail on warnings too (exit code 1)')
         .option('--fix', 'Auto-fix fixable issues')
@@ -109,6 +113,8 @@ export function registerDocsCommands(program) {
             args.push('--fix');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         process.exit(await runScript(args));
@@ -119,6 +125,7 @@ export function registerDocsCommands(program) {
         .description('Show content coverage report (nav items vs generated pages)')
         .option('--json', 'JSON output')
         .option('--category <name>', 'Filter by category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'Check specific language', 'en')
         .action(async (opts) => {
         const args = ['--coverage'];
@@ -126,6 +133,8 @@ export function registerDocsCommands(program) {
             args.push('--json');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         process.exit(await runScript(args));
@@ -136,6 +145,7 @@ export function registerDocsCommands(program) {
         .description('Show per-page health scores (0-100) with improvement suggestions')
         .option('--json', 'JSON output')
         .option('--category <name>', 'Filter by category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--min-score <n>', 'Only show pages below threshold', '100')
         .option('--suggestions', 'Include improvement suggestions')
         .option('--sort <field>', 'Sort by: score|name|category (default: score)', 'score')
@@ -147,6 +157,8 @@ export function registerDocsCommands(program) {
             args.push('--suggestions');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.minScore)
             args.push('--min-score', opts.minScore);
         if (opts.sort)
@@ -161,6 +173,7 @@ export function registerDocsCommands(program) {
         .option('--fail-on-orphans', 'Exit 1 if orphaned files exist')
         .option('--fail-on-coverage', 'Exit 1 if coverage < 100%')
         .option('--fail-on-health <n>', 'Exit 1 if avg health score below threshold')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code|all>', 'Validate specific language(s)', 'en')
         .option('--json', 'JSON output for CI reporting')
         .action(async (opts) => {
@@ -173,6 +186,8 @@ export function registerDocsCommands(program) {
             args.push('--fail-on-coverage');
         if (opts.failOnHealth)
             args.push('--fail-on-health', opts.failOnHealth);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         if (opts.json)
@@ -233,6 +248,7 @@ export function registerDocsCommands(program) {
         .option('--stale', 'Show only stale pages')
         .option('--low-health', 'Show only pages with health score < 60')
         .option('--category <name>', 'Filter by category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'List specific language', 'en')
         .option('--sort <field>', 'Sort by: name|date|words|category|health', 'name')
         .option('--json', 'JSON output')
@@ -249,6 +265,8 @@ export function registerDocsCommands(program) {
             args.push('--json');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         if (opts.sort)
@@ -263,6 +281,7 @@ export function registerDocsCommands(program) {
         .description('Show documentation statistics')
         .option('--json', 'JSON output')
         .option('--category <name>', 'Stats for specific category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code|all>', 'Stats per language or all', 'en')
         .action(async (opts) => {
         const args = ['--stats'];
@@ -270,6 +289,8 @@ export function registerDocsCommands(program) {
             args.push('--json');
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         process.exit(await runScript(args));
@@ -279,6 +300,7 @@ export function registerDocsCommands(program) {
         .command('search <query>')
         .description('Full-text search across generated documentation')
         .option('--category <name>', 'Search within category')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'Search specific language', 'en')
         .option('--limit <n>', 'Max results (default: 20)', '20')
         .option('--context <n>', 'Lines around match (default: 2)', '2')
@@ -286,6 +308,8 @@ export function registerDocsCommands(program) {
         const args = ['--search', query];
         if (opts.category)
             args.push('--category', opts.category);
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         if (opts.limit)
@@ -312,31 +336,48 @@ export function registerDocsCommands(program) {
     // ── export ────────────────────────────────────────────────────────────
     docs
         .command('export')
-        .description('Export documentation as HTML bundle')
-        .option('--output <path>', 'Output directory')
-        .option('--category <name>', 'Export specific category')
+        .description('Export documentation in multiple formats (MD, HTML, PDF, DOCX)')
+        .option('--format <fmt>', 'Output format: md|html|pdf|docx (default: html)', 'html')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code|all>', 'Export specific language(s)', 'en')
-        .option('--single-file', 'Merge into one HTML document')
+        .option('--book', 'Compile as NEXORA Reference Book (single file, all chapters)')
         .option('--toc', 'Include table of contents')
+        .option('--cover', 'Include professional cover page (for book mode)')
         .option('--page <slug>', 'Export single page only')
-        .option('--theme <light|dark>', 'HTML theme', 'light')
+        .option('--theme <light|dark>', 'Visual theme', 'light')
+        .option('--out <path>', 'Output directory/file path')
+        .option('--no-logo', 'Omit NEXORA logo from headers')
+        .option('--no-header', 'Omit page headers/footers')
         .action(async (opts) => {
-        const args = ['--export'];
-        if (opts.output)
-            args.push('--out', opts.output);
-        if (opts.category)
-            args.push('--category', opts.category);
+        const exportScript = path.resolve(CLI_ROOT, 'src/generators/docs-export.ts');
+        const args = [];
+        if (opts.format)
+            args.push('--format', opts.format);
+        if (opts.scope)
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
-        if (opts.singleFile)
-            args.push('--single-file');
+        if (opts.book)
+            args.push('--book');
         if (opts.toc)
             args.push('--toc');
+        if (opts.cover)
+            args.push('--cover');
         if (opts.page)
             args.push('--page', opts.page);
         if (opts.theme)
             args.push('--theme', opts.theme);
-        process.exit(await runScript(args));
+        if (opts.out)
+            args.push('--out', opts.out);
+        if (opts.noLogo)
+            args.push('--no-logo');
+        if (opts.noHeader)
+            args.push('--no-header');
+        const proc = spawn('npx', ['tsx', exportScript, ...args], {
+            cwd: NEXORA_ROOT, stdio: 'inherit', shell: true,
+        });
+        proc.on('close', (code) => process.exit(code ?? 0));
+        proc.on('error', (err) => { console.error(err.message); process.exit(1); });
     });
     // ── clean ─────────────────────────────────────────────────────────────
     docs
@@ -344,6 +385,7 @@ export function registerDocsCommands(program) {
         .description('Remove generated documentation files')
         .option('--dry-run', 'Preview what would be deleted')
         .option('--orphans-only', 'Delete only orphaned files')
+        .option('--scope <scope>', 'Scope filter: tech|comm|both (default: both)', 'both')
         .option('--lang <code>', 'Clean specific language only')
         .action(async (opts) => {
         const args = ['--clean-docs'];
@@ -351,6 +393,8 @@ export function registerDocsCommands(program) {
             args.push('--dry-run');
         if (opts.orphansOnly)
             args.push('--orphans-only');
+        if (opts.scope && opts.scope !== 'both')
+            args.push('--scope', opts.scope);
         if (opts.lang)
             args.push('--lang', opts.lang);
         process.exit(await runScript(args));

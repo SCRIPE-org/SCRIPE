@@ -771,7 +771,7 @@ export const engineApi = {
     request<{ id: string }>("/actions/docs-sync", { method: "POST", body: JSON.stringify(opts ?? {}) }),
   docsValidate: (opts?: { strict?: boolean; category?: string; lang?: string; fix?: boolean }) =>
     request<{ id: string }>("/actions/docs-validate", { method: "POST", body: JSON.stringify(opts ?? {}) }),
-  docsExport: (opts?: { category?: string; lang?: string; singleFile?: boolean; toc?: boolean; theme?: string }) =>
+  docsExport: (opts?: { format?: string; scope?: string; lang?: string; book?: boolean; page?: string; toc?: boolean; cover?: boolean; theme?: string; noLogo?: boolean; noHeader?: boolean; output?: string }) =>
     request<{ id: string }>("/actions/docs-export", { method: "POST", body: JSON.stringify(opts ?? {}) }),
   docsNew: (category: string, slug: string, opts?: { title?: string; template?: string }) =>
     request<{ id: string }>("/actions/docs-new", { method: "POST", body: JSON.stringify({ category, slug, ...opts }) }),
@@ -803,6 +803,11 @@ export const engineApi = {
     request<{ slug: string; score: number; grade: string; file: string }[]>(
       `/docs/health?lang=${opts?.lang || "en"}${opts?.min !== undefined ? `&min=${opts.min}` : ""}`
     ),
+  getDocsHealthDetail: (slug: string, lang?: string) =>
+    request<{
+      slug: string; score: number; grade: string; words: number;
+      breakdown: Array<{ criterion: string; maxPoints: number; earned: number; status: "pass" | "fail"; priority: "high" | "medium" | "low"; suggestion?: string }>;
+    }>(`/docs/health-detail?slug=${encodeURIComponent(slug)}&lang=${lang || "en"}`),
   getDocsStale: (opts?: { days?: number; lang?: string }) =>
     request<{ file: string; lastUpdated: string; daysSince: number }[]>(
       `/docs/stale?lang=${opts?.lang || "en"}${opts?.days ? `&days=${opts.days}` : ""}`
