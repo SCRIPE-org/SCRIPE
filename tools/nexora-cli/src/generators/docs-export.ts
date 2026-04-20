@@ -102,31 +102,26 @@ function getLogoBase64(): string {
 
 // ── Professional CSS ─────────────────────────────────────────
 function getCSS(): string {
-  const dk = THEME === "dark";
-  const bg = dk ? "#0d1117" : "#f8fafc";
-  const pageBg = dk ? "#161b22" : "#ffffff";
-  const fg = dk ? "#e6edf3" : "#1e293b";
-  const muted = dk ? "#8b949e" : "#64748b";
   const accent = ACCENT;
   const primary = PRIMARY;
-  const codeBg = dk ? "#0d1117" : "#f1f5f9";
-  const border = dk ? "#30363d" : "#e2e8f0";
-  const cardBg = dk ? "#161b22" : "#f8fafc";
   return `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:${accent};--primary:${primary};--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,sans-serif;background:${bg};color:${fg};line-height:1.75;font-size:15px}
-.container{max-width:880px;margin:0 auto;padding:48px 40px;background:${pageBg};min-height:100vh;box-shadow:${dk ? "none" : "0 0 40px rgba(0,0,0,0.06)"}}
-h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:${primary};border-bottom:3px solid ${accent}40;padding-bottom:10px;letter-spacing:-.02em}
-h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:${primary};letter-spacing:-.01em}
-h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:${fg}}
-h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:${muted}}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid ${accent}40;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg)}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
 p{margin:.75em 0}
-a{color:${accent};text-decoration:none;border-bottom:1px solid ${accent}40;transition:border-color .2s}
-a:hover{border-bottom-color:${accent}}
-code{background:${codeBg};padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid ${border}}
-pre{background:${dk ? "#0d1117" : "#1e293b"};border:1px solid ${border};border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid ${accent}40;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0}
 pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
 .hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
 .hljs-string,.hljs-attr{color:#98c379}
@@ -135,50 +130,54 @@ pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
 .hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
 .hljs-type,.hljs-class .hljs-title{color:#e5c07b}
 .hljs-variable,.hljs-template-variable{color:#e06c75}
-table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid ${border}}
-th{background:${primary};font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
-th,td{border:1px solid ${border};padding:10px 16px;text-align:left}
-tr:nth-child(even){background:${cardBg}}
-blockquote{border-left:4px solid ${accent};padding:14px 20px;margin:1.2em 0;background:${accent}0a;border-radius:0 8px 8px 0;color:${fg};font-style:normal}
-blockquote p:first-child strong{color:${accent};font-weight:700;font-style:normal}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:${accent}0a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
 .callout-note{border-left-color:#3b82f6;background:#3b82f60a}
 .callout-tip{border-left-color:#10b981;background:#10b9810a}
 .callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
 .callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
 .callout-caution{border-left-color:#ef4444;background:#ef44440a}
-hr{border:none;height:1px;background:linear-gradient(to right,transparent,${border},transparent);margin:2.5em 0}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
 ul,ol{margin:.6em 0;padding-left:1.6em}
 li{margin:.35em 0}
-li::marker{color:${accent}}
+li::marker{color:var(--accent)}
 img{max-width:100%;border-radius:8px}
-.mermaid{background:${dk ? "#0d1117" : "#fff"};border:1px solid ${border};border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
 .mermaid svg{max-width:100%}
-.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,${primary}08 0%,${pageBg} 40%,${accent}06 100%);border-bottom:4px solid ${accent}}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,${primary}08 0%,var(--page-bg) 40%,${accent}06 100%);border-bottom:4px solid ${accent}}
 .cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px ${accent}30)}
-.cover h1{font-size:3.6em;border:none;color:${primary};margin:0 0 .15em;letter-spacing:-.04em}
-.cover .subtitle{font-size:1.4em;color:${muted};margin-bottom:2em;font-weight:500}
-.cover .meta{font-size:.95em;color:${muted};line-height:2.2}
-.cover .badge{display:inline-block;background:${accent};color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
 .toc{page-break-after:always;padding:60px 0}
-.toc h2{color:${primary};font-size:1.6em;margin-bottom:1em;border-bottom:2px solid ${accent}40;padding-bottom:8px}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid ${accent}40;padding-bottom:8px}
 .toc ul{list-style:none;padding:0}
-.toc li{padding:10px 0;border-bottom:1px solid ${border}30;display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
 .toc li:hover{background:${accent}06;padding-left:8px;border-radius:6px}
-.toc a{color:${fg};font-weight:500;text-decoration:none;border:none}
-.toc a:hover{color:${accent}}
-.toc .cat{font-size:.78em;color:${muted};font-family:'Fira Code',monospace}
-.toc .part-header{font-weight:700;font-size:1.1em;color:${accent};margin-top:20px;padding-bottom:6px;border-bottom:2px solid ${accent}30}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid ${accent}30}
 .chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
-.chapter-sep h2{color:${primary};font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
 .chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,${accent},${primary});margin:12px auto;border-radius:2px}
-.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid ${border}40;font-size:.7em;color:${muted};font-weight:500}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
 #progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,${accent},${primary});z-index:9999;transition:width .1s}
-#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:${primary};color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
 #back-to-top.visible{opacity:1}
-#back-to-top:hover{background:${accent};transform:scale(1.1)}
-@media print{body{font-size:11pt;background:#fff}.container{box-shadow:none;padding:0}@page{margin:.9in .8in;@bottom-center{content:counter(page);font-size:9pt;color:${muted}}}#progress-bar,#back-to-top{display:none!important}.cover{min-height:auto;padding-top:200px}}
+#back-to-top:hover{background:var(--accent);transform:scale(1.1)}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}.toc li{flex-direction:column;align-items:flex-start;gap:4px}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}#theme-toggle{right:78px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in;@bottom-center{content:counter(page);font-size:9pt;color:#64748b}}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
 `;
 }
+
 
 // ── Cover Page HTML ──────────────────────────────────────────
 function buildCoverHTML(fileCount: number, lang: string): string {
@@ -258,8 +257,9 @@ function resolveBookLinks(html: string, allFiles: DocFile[]): string {
 function mdToHtml(content: string, allFiles?: DocFile[]): string {
   let md = content.replace(/^---[\s\S]*?---\n*/m, "");
   md = md.replace(/<!--[\s\S]*?-->/g, "");
-  // Strip raw locale keys like [features.emailSystem.pipelineTitle]
-  md = md.replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z.]+)\]/g, "");
+  // Strip raw locale keys like [features.emailSystem.pipelineTitle] or [commercial.roadmap.tblNextR1C1]
+  // Pattern: [word.word.wordOrCamelCase123] — must have at least 2 dots
+  md = md.replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "");
   // Mermaid blocks
   md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_m, code) => `<div class="mermaid">${code.trim()}</div>`);
   // Callouts with CSS classes
@@ -272,6 +272,12 @@ function mdToHtml(content: string, allFiles?: DocFile[]): string {
   // Sanitize literal <script> tags in doc content (e.g. security docs discussing XSS)
   html = html.replace(/<script(?![^>]*src=)/gi, "&lt;script");
   html = html.replace(/<\/script>/gi, "&lt;/script&gt;");
+  // Post-parse cleanup: strip any locale keys that survived markdown processing (e.g. inside tables/links)
+  html = html.replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "");
+  // Remove table rows where ALL cells are empty (left behind after locale key stripping)
+  html = html.replace(/<tr>\s*(<td[^>]*>\s*<\/td>\s*)+<\/tr>/gi, "");
+  // Remove tables that have only a header row and no data rows left
+  html = html.replace(/<table>\s*<thead>[\s\S]*?<\/thead>\s*<tbody>\s*<\/tbody>\s*<\/table>/gi, "");
   // Resolve links in book mode
   if (BOOK && allFiles) html = resolveBookLinks(html, allFiles);
   return html;
@@ -306,27 +312,48 @@ function buildFullHTML(files: DocFile[]): string {
 <script>
 document.addEventListener('DOMContentLoaded',function(){
   if(typeof mermaid!=='undefined'){
-    mermaid.initialize({startOnLoad:false,theme:'${THEME === "dark" ? "dark" : "default"}',securityLevel:'loose'});
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
     mermaid.run({querySelector:'.mermaid'}).catch(function(){});
   }
 });
 </script>`;
-  // Interactive JS: progress bar + back-to-top
+  // Interactive JS: progress bar + back-to-top + theme toggle
   const interactiveJS = `<script>
 document.addEventListener('DOMContentLoaded',function(){
   var pb=document.getElementById('progress-bar');
   var btn=document.getElementById('back-to-top');
-  if(!pb||!btn)return;
-  window.addEventListener('scroll',function(){
-    var h=document.documentElement.scrollHeight-window.innerHeight;
-    var p=h>0?(window.scrollY/h)*100:0;
-    pb.style.width=p+'%';
-    if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}
-  });
-  btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var toggle=document.getElementById('theme-toggle');
+  // Progress bar + back-to-top
+  if(pb&&btn){
+    window.addEventListener('scroll',function(){
+      var h=document.documentElement.scrollHeight-window.innerHeight;
+      var p=h>0?(window.scrollY/h)*100:0;
+      pb.style.width=p+'%';
+      if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}
+    });
+    btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  }
+  // Theme toggle with localStorage persistence
+  if(toggle){
+    var saved=localStorage.getItem('nexora-docs-theme');
+    if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+    toggle.addEventListener('click',function(){
+      var current=document.documentElement.getAttribute('data-theme');
+      var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+      var next=isDark?'light':'dark';
+      document.documentElement.setAttribute('data-theme',next);
+      localStorage.setItem('nexora-docs-theme',next);
+      updateIcon(next==='dark');
+    });
+  }
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'\\u2600':'\\u263D';}
+  // Set initial icon
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  updateIcon(initDark);
 });
 </script>`;
-  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>${css}</style></head><body><div id="progress-bar"></div><div class="container">${body}</div><button id="back-to-top" title="Back to top">&#8593;</button>${mermaidScript}${interactiveJS}</body></html>`;
+  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>${css}</style></head><body><div id="progress-bar"></div><div class="container">${body}</div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button>${mermaidScript}${interactiveJS}</body></html>`;
 }
 
 // ── Export HTML ─────────────────────────────────────────────
@@ -354,11 +381,11 @@ function exportMD(files: DocFile[]) {
     if (SCOPE === "both") {
       const { tech, comm } = splitByScope(files);
       md += `## Part I — Technical\n\n---\n\n`;
-      for (const f of tech) md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+      for (const f of tech) md += f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "") + "\n\n---\n\n";
       md += `## Part II — Commercial\n\n---\n\n`;
-      for (const f of comm) md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+      for (const f of comm) md += f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "") + "\n\n---\n\n";
     } else {
-      for (const f of ordered) md += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
+      for (const f of ordered) md += f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "") + "\n\n---\n\n";
     }
     const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.md`);
     fs.writeFileSync(outPath, md, "utf-8");
@@ -383,7 +410,11 @@ async function exportPDF(files: DocFile[]) {
     const puppeteer = await import("puppeteer");
     const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
     const page = await browser.newPage();
+    // Force light mode for PDF (dark PDFs waste ink and look bad in print)
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
     await page.goto(`file://${tmpHtml.replace(/\\/g, "/")}`, { waitUntil: "networkidle0", timeout: 60000 });
+    // Ensure light theme is set on the document element
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
     // Wait for mermaid to render
     await new Promise(r => setTimeout(r, 2000));
     const outPath = path.join(outDir, `nexora-docs-${SCOPE}-${LANG}.pdf`);
@@ -452,7 +483,7 @@ async function exportDOCX(files: DocFile[]) {
     if (SCOPE === "both" && prevComm !== null && f.isCommercial && !prevComm) addPartDivider("Part II — Commercial Documentation");
     prevComm = f.isCommercial;
 
-    const lines = f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/<!--[\s\S]*?-->/g, "").split("\n");
+    const lines = f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "").split("\n");
     let i = 0;
     while (i < lines.length) {
       const line = lines[i];
@@ -487,7 +518,8 @@ async function exportDOCX(files: DocFile[]) {
       if (line.startsWith("|") && line.endsWith("|")) {
         const tableLines: string[] = [];
         while (i < lines.length && lines[i].startsWith("|") && lines[i].endsWith("|")) { tableLines.push(lines[i]); i++; }
-        const dataRows = tableLines.filter(l => !/^\|[\s\-:]+\|$/.test(l));
+        const dataRows = tableLines.filter(l => !/^\|[\s\-:]+\|$/.test(l))
+          .filter(l => l.split("|").filter(c => c.trim() !== "").some(c => c.trim().length > 0)); // skip empty rows
         if (dataRows.length > 0) {
           const rows = dataRows.map((row, ri) => {
             const cells = row.split("|").filter(c => c.trim() !== "").map(c => c.trim());
