@@ -6,7 +6,7 @@ import { resolve } from "path";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "fs";
 import type { Server as SocketServer } from "socket.io";
 import { executeCommand, killCommand, getRunningCommands } from "../services/cli-executor.js";
-import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot, upsertDocsPage, clearDocsPages, getDocsPagesByLang, getDocsStats as dbGetDocsStats, getDocsHealth as dbGetDocsHealth, getDocsStale as dbGetDocsStale, getAllDocsLangs } from "../services/database.js";
+import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot, upsertDocsPage, clearDocsPages, getDocsPagesByLang as dbGetDocsPagesByLang, getDocsStats as dbGetDocsStats, getDocsHealth as dbGetDocsHealth, getDocsStale as dbGetDocsStale, getAllDocsLangs as dbGetAllDocsLangs, getDatabase } from "../services/database.js";
 import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
 import { runArchCheck, getRecentHistory as getRecentArchHistory, getScoreDelta as getArchScoreDelta } from "../services/arch-auditor.js";
@@ -1795,24 +1795,15 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.get("/docs/stale", (req: Request, res: Response) => {
     const days = Number(req.query.days) || 90;
     const lang = String(req.query.lang || "en");
-    const langDir = resolve(docsRoot, lang);
-    const stale: any[] = [];
-    if (!existsSync(langDir)) { res.json([]); return; }
-    function scan(dir: string) {
-      for (const e of readdirSync(dir, { withFileTypes: true })) {
-        const full = resolve(dir, e.name);
-        if (e.isDirectory()) { scan(full); continue; }
-        if (!e.name.endsWith(".md") || e.name === "README.md") continue;
-        const content = readFileSync(full, "utf-8");
-        const match = content.match(/last_updated:\s*"([^"]+)"/);
-        if (match) {
-          const daysSince = Math.floor((Date.now() - new Date(match[1]).getTime()) / 86400000);
-          if (daysSince > days) stale.push({ file: full.replace(langDir, ""), lastUpdated: match[1], daysSince });
-        }
-      }
+    try {
+      const stalePages = dbGetDocsStale(lang, days);
+      res.json(stalePages.map(p => ({
+        file: p.file_path, lastUpdated: p.last_updated || "unknown",
+        daysSince: p.last_updated ? Math.floor((Date.now() - new Date(p.last_updated).getTime()) / 86400000) : 999,
+      })));
+    } catch {
+      res.json([]);
     }
-    scan(langDir);
-    res.json(stale);
   });
 
   // GET /api/docs/health?category=&min=0
@@ -1861,66 +1852,90 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (links >= 2) score += 10;
       else if (links >= 1) score += 5;
 
-      // Has description/frontmatter meta (max 5)
-      if (content.includes("description:")) score += 5;
+      // Has substantial intro paragraph after heading (max 5)
+      const afterHeading = bodyLines.slice(1).find(l => l.trim().length > 30);
+      if (afterHeading) score += 5;
 
       score = Math.min(score, 100);
-      const grade = score >= 80 ? "Excellent" : score >= 60 ? "Good" : score >= 40 ? "Needs Work" : "Poor";
+      const grade = score >= 90 ? "Excellent" : score >= 70 ? "Good" : score >= 50 ? "Needs Work" : "Poor";
       return { score, grade };
     }
 
+    // Try SQLite first
+    const lang = String(req.query.lang || "en");
+    const dbHealth = dbGetDocsHealth(lang, min > 0 ? min : undefined);
+    if (dbHealth.length > 0) {
+      const mapped = dbHealth.map(p => ({
+        slug: p.slug, score: p.health_score, grade: p.health_grade,
+        file: p.file_path,
+      }));
+      res.json(mapped.sort((a, b) => a.score - b.score));
+      return;
+    }
+    // Fallback: scan files
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
         if (e.isDirectory()) { scan(full); continue; }
         if (!e.name.endsWith(".md") || e.name === "README.md") continue;
         const content = readFileSync(full, "utf-8");
-        const scoreMatch = content.match(/health_score:\s*(\d+)/);
-        const gradeMatch = content.match(/health_grade:\s*"([^"]+)"/);
-        const slugMatch = content.match(/slug:\s*"([^"]+)"/);
-
-        let score: number;
-        let grade: string;
-        if (scoreMatch && Number(scoreMatch[1]) > 0) {
-          // Use frontmatter score if present and non-zero
-          score = Number(scoreMatch[1]);
-          grade = gradeMatch?.[1] ?? "—";
-        } else {
-          // Compute dynamically from content
-          const computed = computeHealthScore(content);
-          score = computed.score;
-          grade = computed.grade;
-        }
-
-        if (score >= min) {
-          health.push({ slug: slugMatch?.[1] ?? e.name, score, grade, file: full.replace(docsRoot, "") });
+        const computed = computeHealthScore(content);
+        const slug = e.name.replace(".md", "");
+        if (computed.score >= min) {
+          health.push({ slug, score: computed.score, grade: computed.grade, file: full.replace(docsRoot, "") });
         }
       }
     }
-    const healthLangDir = resolve(docsRoot, String(req.query.lang || "en"));
+    const healthLangDir = resolve(docsRoot, lang);
     if (existsSync(healthLangDir)) scan(healthLangDir);
     res.json(health.sort((a, b) => a.score - b.score));
+  });
+
+  // POST /api/docs/reconcile — remove SQLite entries for files that no longer exist on disk
+  router.post("/docs/reconcile", (req: Request, res: Response) => {
+    try {
+      const lang = String(req.body.lang || "en");
+      const dbPages = dbGetDocsPagesByLang(lang);
+      const langDir = resolve(docsRoot, lang);
+      let removed = 0;
+      if (!existsSync(langDir)) {
+        // Entire lang folder gone — clear all
+        clearDocsPages(lang);
+        removed = dbPages.length;
+      } else {
+        for (const p of dbPages) {
+          const fullPath = resolve(langDir, p.file_path.replace(/^[\\\/]+/, ""));
+          if (!existsSync(fullPath)) {
+            getDatabase().prepare("DELETE FROM docs_pages WHERE slug = ? AND lang = ?").run(p.slug, p.lang);
+            removed++;
+          }
+        }
+      }
+      docsTreeCache = null;
+      res.json({ reconciled: true, removed, remaining: dbPages.length - removed });
+    } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
   // GET /api/docs/languages
   router.get("/docs/languages", (_req: Request, res: Response) => {
     const langs = ["en", "ar", "fr", "ru", "zh", "es", "de"];
+    // Merge file-system presence with SQLite counts
+    const dbLangs = dbGetAllDocsLangs();
+    const dbMap = new Map(dbLangs.map(l => [l.lang, l.pageCount]));
     const result = langs.map((code) => {
       const dir = resolve(docsRoot, code);
-      let pageCount = 0;
+      let fsCount = 0;
       if (existsSync(dir)) {
         function count(d: string) {
           for (const e of readdirSync(d, { withFileTypes: true })) {
             if (e.isDirectory()) count(resolve(d, e.name));
-            else if (e.name.endsWith(".md") && e.name !== "README.md") pageCount++;
+            else if (e.name.endsWith(".md") && e.name !== "README.md") fsCount++;
           }
         }
         count(dir);
       }
-      // Also check DB
-      const dbLangs = getAllDocsLangs();
-      const dbEntry = dbLangs.find(l => l.lang === code);
-      if (dbEntry && dbEntry.pageCount > pageCount) pageCount = dbEntry.pageCount;
+      // Use the higher count between filesystem and DB (DB may be stale until reconcile)
+      const pageCount = Math.max(fsCount, dbMap.get(code) || 0);
       return { code, synced: pageCount > 0, pageCount };
     });
     res.json(result);

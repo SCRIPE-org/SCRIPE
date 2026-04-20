@@ -809,4 +809,9 @@ export const engineApi = {
     ),
   getDocsLanguages: () =>
     request<{ code: string; synced: boolean; pageCount: number }[]>("/docs/languages"),
+  reconcileDocs: (lang: string) =>
+    request<{ reconciled: boolean; removed: number; remaining: number }>("/docs/reconcile", {
+      method: "POST",
+      body: JSON.stringify({ lang }),
+    }),
 };

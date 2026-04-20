@@ -48,6 +48,8 @@ export default function DocumentationPage() {
     if (!connected) return;
     try {
       const lang = selectedLang === "all" ? "en" : selectedLang;
+      // Reconcile SQLite with filesystem (removes stale entries for deleted files)
+      await engineApi.reconcileDocs(lang).catch(() => {});
       const [s, h, l, t, st] = await Promise.all([
         engineApi.getDocsStats(lang),
         engineApi.getDocsHealth({ lang }),
@@ -82,8 +84,9 @@ export default function DocumentationPage() {
     try {
       const lang = selectedLang === "all" ? "en" : selectedLang;
       const res = await engineApi.getDocsFile(filePath, lang);
-      // Strip YAML frontmatter if present
-      const content = res.content.replace(/^---[\s\S]*?---\n*/, "");
+      // Strip YAML frontmatter and HTML comments
+      let content = res.content.replace(/^---[\s\S]*?---\n*/, "");
+      content = content.replace(/<!--[\s\S]*?-->/g, "");
       setFileContent(content);
       if (activeTab !== "browse") setActiveTab("browse");
     } catch { toast.error("Failed to load file"); }
