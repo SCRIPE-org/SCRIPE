@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync } from "fs";
 import { join } from "path";
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
-import { spawnPrefixed } from "../utils/runner.js";
+import { spawnPrefixed, cleanEnv } from "../utils/runner.js";
 import { openBrowser } from "../utils/open-browser.js";
 import * as print from "../utils/printer.js";
 import { spawn } from "child_process";
@@ -127,6 +127,7 @@ export async function startCommand(target, opts) {
             cwd: config.paths.frontend.root,
             stdio: "inherit",
             shell: true,
+            env: cleanEnv(),
         });
         fe.on("error", (err) => {
             console.error(chalk.red("Failed to start frontend:"), err.message);
@@ -151,6 +152,7 @@ export async function startCommand(target, opts) {
                 cwd: publishDir,
                 stdio: "inherit",
                 shell: true,
+                env: cleanEnv(),
             });
             be.on("error", (err) => {
                 console.error(chalk.red("Failed to start backend:"), err.message);
@@ -165,6 +167,7 @@ export async function startCommand(target, opts) {
                 cwd: config.paths.backend.hostDir,
                 stdio: "inherit",
                 shell: true,
+                env: cleanEnv(),
             });
             be.on("error", (err) => {
                 console.error(chalk.red("Failed to start backend:"), err.message);

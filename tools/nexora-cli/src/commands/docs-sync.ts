@@ -8,6 +8,7 @@ import { spawn } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
 import { fileURLToPath } from 'url';
+import { cleanEnv } from '../utils/runner.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +28,7 @@ function runScript(extraArgs: string[]): Promise<number> {
       cwd: NEXORA_ROOT,
       stdio: 'inherit',
       shell: true,
+      env: cleanEnv(),
     });
     proc.on('close', (code) => resolve(code ?? 0));
     proc.on('error', (err) => { console.error(err.message); resolve(1); });
@@ -321,7 +323,7 @@ export function registerDocsCommands(program: Command) {
       if (opts.selfContained) args.push('--self-contained');
       const exportCmd = ['npx', 'tsx', exportScript, ...args].join(' ');
       const proc = spawn(exportCmd, [], {
-        cwd: NEXORA_ROOT, stdio: 'inherit', shell: true,
+        cwd: NEXORA_ROOT, stdio: 'inherit', shell: true, env: cleanEnv(),
       });
       proc.on('close', (code) => process.exit(code ?? 0));
       proc.on('error', (err) => { console.error(err.message); process.exit(1); });

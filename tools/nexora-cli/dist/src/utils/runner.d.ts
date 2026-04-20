@@ -34,6 +34,14 @@ export declare function commandExists(cmd: string): boolean;
  * Get a command's version string
  */
 export declare function getVersion(cmd: string, flag?: string): string | null;
+/**
+ * Spawn a long-running process with prefixed output
+ */
+/**
+ * Build a clean env that strips pnpm-injected npm config keys
+ * (prevents "npm warn Unknown env config" noise)
+ */
+export declare function cleanEnv(): NodeJS.ProcessEnv;
 export declare function spawnPrefixed(cmd: string, args: string[], opts: {
     cwd: string;
     prefix: string;

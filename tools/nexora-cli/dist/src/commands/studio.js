@@ -7,6 +7,7 @@ import { execSync, spawn } from "child_process";
 import { existsSync } from "fs";
 import chalk from "chalk";
 import { openBrowser } from "../utils/open-browser.js";
+import { cleanEnv } from "../utils/runner.js";
 export function registerStudioCommand(program) {
     const studioCmd = program
         .command("studio")
@@ -28,7 +29,7 @@ export function registerStudioCommand(program) {
         // Check dependencies
         if (!existsSync(resolve(studioDir, "node_modules"))) {
             console.log(chalk.cyan("⟳ Installing Studio dependencies..."));
-            execSync("pnpm install", { cwd: studioDir, stdio: "inherit" });
+            execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: cleanEnv() });
         }
         const noBrowser = options.browser === false;
         if (options.dev) {
@@ -42,7 +43,7 @@ export function registerStudioCommand(program) {
                 stdio: "inherit",
                 shell: true,
                 env: {
-                    ...process.env,
+                    ...cleanEnv(),
                     STUDIO_UI_PORT: options.port,
                     STUDIO_ENGINE_PORT: options.enginePort,
                     NEXORA_ROOT: root,
@@ -63,15 +64,16 @@ export function registerStudioCommand(program) {
         else {
             // ─── Production Mode ──────────────────────────────────
             console.log(chalk.cyan("\n  ⟳ Building Studio for production...\n"));
+            const buildEnv = { ...cleanEnv() };
             // Build engine
             if (!existsSync(resolve(engineDir, "dist", "server.js"))) {
                 console.log(chalk.dim("  Building engine..."));
-                execSync("pnpm run build", { cwd: engineDir, stdio: "inherit" });
+                execSync("pnpm run build", { cwd: engineDir, stdio: "inherit", env: buildEnv });
             }
             // Build UI
             if (!existsSync(resolve(uiDir, ".next"))) {
                 console.log(chalk.dim("  Building UI..."));
-                execSync("pnpm run build", { cwd: uiDir, stdio: "inherit" });
+                execSync("pnpm run build", { cwd: uiDir, stdio: "inherit", env: buildEnv });
             }
             console.log(chalk.green.bold("\n  ✓ NEXORA Studio — Production Mode\n"));
             console.log(chalk.dim("  Engine:  ") + chalk.cyan(`http://localhost:${options.enginePort}`));
@@ -82,7 +84,7 @@ export function registerStudioCommand(program) {
                 stdio: "inherit",
                 shell: true,
                 env: {
-                    ...process.env,
+                    ...cleanEnv(),
                     STUDIO_UI_PORT: options.port,
                     STUDIO_ENGINE_PORT: options.enginePort,
                     NEXORA_ROOT: root,
@@ -117,16 +119,17 @@ export function registerStudioCommand(program) {
         // Ensure dependencies
         if (!existsSync(resolve(studioDir, "node_modules"))) {
             console.log(chalk.cyan("⟳ Installing Studio dependencies..."));
-            execSync("pnpm install", { cwd: studioDir, stdio: "inherit" });
+            execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: cleanEnv() });
         }
         console.log(chalk.cyan.bold("\n  🔨 Building NEXORA Studio\n"));
+        const buildEnv = { ...cleanEnv() };
         // Build engine (TypeScript → dist/)
         console.log(chalk.dim("  [1/2] Building engine (tsc)..."));
-        execSync("pnpm run build", { cwd: engineDir, stdio: "inherit" });
+        execSync("pnpm run build", { cwd: engineDir, stdio: "inherit", env: buildEnv });
         console.log(chalk.green("  ✓ Engine built\n"));
         // Build UI (Next.js → .next/)
         console.log(chalk.dim("  [2/2] Building UI (next build)..."));
-        execSync("pnpm run build", { cwd: uiDir, stdio: "inherit" });
+        execSync("pnpm run build", { cwd: uiDir, stdio: "inherit", env: buildEnv });
         console.log(chalk.green("  ✓ UI built\n"));
         console.log(chalk.green.bold("  ✓ Studio build complete\n"));
         console.log(chalk.dim("  Run `nexora studio` to start in production mode."));

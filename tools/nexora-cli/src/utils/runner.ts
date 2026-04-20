@@ -99,7 +99,7 @@ export function getVersion(cmd: string, flag = "--version"): string | null {
  * Build a clean env that strips pnpm-injected npm config keys
  * (prevents "npm warn Unknown env config" noise)
  */
-function cleanEnv(): NodeJS.ProcessEnv {
+export function cleanEnv(): NodeJS.ProcessEnv {
       const env = { ...process.env };
       const pnpmKeys = ["npm_config_npm-globalconfig", "npm_config_recursive",
             "npm_config_verify-deps-before-run", "npm_config__jsr-registry"];
