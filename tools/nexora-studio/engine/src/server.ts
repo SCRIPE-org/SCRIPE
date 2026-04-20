@@ -81,8 +81,8 @@ app.use((req, res, next) => {
 // ─── Auth Middleware ───────────────────────────────────────────────
 // Health and token endpoints are public. Everything else requires token.
 app.use("/api", (req, res, next) => {
-  // Allow health endpoint without auth (liveness probe)
-  if (req.path === "/health") return next();
+  // Allow health endpoint and CLI ingest without auth (localhost-only internal endpoints)
+  if (req.path === "/health" || req.path === "/docs/ingest") return next();
 
   const authHeader = req.headers.authorization;
   const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;

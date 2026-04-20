@@ -13,11 +13,10 @@ const CLI_ROOT = path.resolve(__dirname, '../../..'); // tools/nexora-cli/
 const NEXORA_ROOT = path.resolve(CLI_ROOT, '../..'); // NEXORA root
 const FRONTEND_DIR = path.resolve(NEXORA_ROOT, 'NEXORA-Frontend');
 const SCRIPT = path.resolve(CLI_ROOT, 'src/generators/docs-sync.ts');
-const DOCS_TSCONFIG = path.resolve(CLI_ROOT, 'tsconfig.docs.json');
 /** Spawn npx tsx with the given script + args, streaming output */
 function runScript(extraArgs) {
     return new Promise((resolve) => {
-        const proc = spawn('npx', ['tsx', '--tsconfig', DOCS_TSCONFIG, SCRIPT, ...extraArgs], {
+        const proc = spawn('npx', ['tsx', SCRIPT, ...extraArgs], {
             cwd: NEXORA_ROOT,
             stdio: 'inherit',
             shell: true,

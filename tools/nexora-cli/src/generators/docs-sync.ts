@@ -107,15 +107,23 @@ function buildSlugMap(): Map<string, string> {
   return map;
 }
 
+// ── Smart key resolver ──
+// Detects whether a string is a locale key (dot.notation.path) or a raw value.
+// Locale keys look like: "module.section.field" — 2+ dot-separated segments, no spaces.
+// Raw values: code, URLs, plain text with spaces.
+function isLocaleKey(s: string): boolean {
+  return /^[a-zA-Z][a-zA-Z0-9]*(?:\.[a-zA-Z][a-zA-Z0-9]*){2,}$/.test(s);
+}
+
 // ── Mermaid node shape by type ──
-function mermaidShape(node: FlowNode): string {
-  switch (node.type) {
-    case 'primary': return `(["${node.label}"])`;
-    case 'success': return `(["${node.label}"])`;
-    case 'warning': return `{{"${node.label}"}}`;
-    case 'danger':  return `["${node.label}"]`;
-    case 'info':    return `(["${node.label}"])`;
-    default:        return `["${node.label}"]`;
+function mermaidShape(label: string, nodeType?: string): string {
+  switch (nodeType) {
+    case 'primary': return `(["${label}"])`;
+    case 'success': return `(["${label}"])`;
+    case 'warning': return `{{"${label}"}}`;
+    case 'danger':  return `["${label}"]`;
+    case 'info':    return `(["${label}"])`;
+    default:        return `["${label}"]`;
   }
 }
 
@@ -155,16 +163,22 @@ function renderSection(section: DocSection, t: (k: string | undefined) => string
     case 'flowchart': {
       const s = section as FlowchartSection;
       let md = '';
-      if (s.title) md += `**${s.title}**\n\n`;
+      const resolvedTitle = s.title ? (isLocaleKey(s.title) ? t(s.title) : s.title) : '';
+      if (resolvedTitle) md += `**${resolvedTitle}**\n\n`;
       md += `\`\`\`mermaid\ngraph ${s.direction === 'horizontal' ? 'LR' : 'TD'}\n`;
       for (const node of s.nodes) {
-        md += `    ${node.id}${mermaidShape(node)}\n`;
-        if (node.description) md += `    %% ${node.id}: ${node.description}\n`;
+        const nodeLabel = isLocaleKey(node.label) ? t(node.label) : node.label;
+        md += `    ${node.id}${mermaidShape(nodeLabel, node.type)}\n`;
+        if (node.description) {
+          const desc = isLocaleKey(node.description) ? t(node.description) : node.description;
+          md += `    %% ${node.id}: ${desc}\n`;
+        }
       }
       for (const conn of s.connections) {
         const arrow = conn.style === 'dashed' ? '-.->' : '-->';
-        const label = conn.label ? `|"${conn.label}"|` : '';
-        md += `    ${conn.from} ${arrow}${label} ${conn.to}\n`;
+        const connLabel = conn.label ? (isLocaleKey(conn.label) ? t(conn.label) : conn.label) : '';
+        const labelStr = connLabel ? `|"${connLabel}"|` : '';
+        md += `    ${conn.from} ${arrow}${labelStr} ${conn.to}\n`;
       }
       md += '```\n\n';
       return md;
@@ -206,10 +220,12 @@ function renderSection(section: DocSection, t: (k: string | undefined) => string
     }
     case 'table': {
       const s = section as TableSection;
-      let md = `| ${s.headers.join(' | ')} |\n`;
-      md += `| ${s.headers.map(() => '---').join(' | ')} |\n`;
+      const resolvedHeaders = s.headers.map(h => isLocaleKey(h) ? t(h) : h);
+      let md = `| ${resolvedHeaders.join(' | ')} |\n`;
+      md += `| ${resolvedHeaders.map(() => '---').join(' | ')} |\n`;
       for (const row of s.rows) {
-        md += `| ${row.join(' | ')} |\n`;
+        const resolvedRow = row.map(cell => isLocaleKey(cell) ? t(cell) : cell);
+        md += `| ${resolvedRow.join(' | ')} |\n`;
       }
       return md + '\n';
     }
@@ -218,7 +234,8 @@ function renderSection(section: DocSection, t: (k: string | undefined) => string
       let md = '';
       for (let i = 0; i < s.items.length; i++) {
         const prefix = s.variant === 'ordered' ? `${i + 1}.` : '-';
-        md += `${prefix} ${s.items[i]}\n`;
+        const item = isLocaleKey(s.items[i]) ? t(s.items[i]) : s.items[i];
+        md += `${prefix} ${item}\n`;
       }
       return md + '\n';
     }
@@ -240,7 +257,9 @@ function renderSection(section: DocSection, t: (k: string | undefined) => string
       for (let i = 0; i < maxLen; i++) {
         const cells = s.columns.map((c: any) => {
           const icon = variantIcon[c.variant] || '';
-          return i < c.items.length ? `${icon} ${c.items[i]}` : '';
+          if (i >= c.items.length) return '';
+          const val = isLocaleKey(c.items[i]) ? t(c.items[i]) : c.items[i];
+          return `${icon} ${val}`;
         });
         md += `| ${cells.join(' | ')} |\n`;
       }
@@ -266,23 +285,66 @@ function renderSection(section: DocSection, t: (k: string | undefined) => string
 function scoreHealth(page: DocPageData, t: (k: string | undefined) => string) {
   let score = 0;
   const suggestions: string[] = [];
+  const isCommercial = page.category.startsWith('commercial');
+  const sectionTypes = new Set(page.sections.map((s: any) => s.type));
+
+  // Description (10 pts)
   const desc = page.descriptionKey ? t(page.descriptionKey) : '';
   if (desc && !desc.startsWith('[')) { score += 10; } else { suggestions.push('Add a page description'); }
+
+  // Word count (15 pts)
   const words = page.sections.filter((s: any) => s.type === 'paragraph')
     .map((s: any) => t(s.contentKey)).join(' ').split(/\s+/).length;
-  if (words >= 200) { score += 15; } else { suggestions.push('Expand content — aim for 200+ words'); }
-  if (page.sections.some((s: any) => s.type === 'code' || s.type === 'tabs')) { score += 15; } else { suggestions.push('Add code examples'); }
-  if (page.sections.some((s: any) => s.type === 'flowchart')) { score += 15; } else { suggestions.push('Add a flowchart diagram'); }
-  if (page.sections.some((s: any) => s.type === 'table' || s.type === 'api-table')) { score += 10; } else { suggestions.push('Add a reference table'); }
+  const minWords = isCommercial ? 80 : 150;
+  if (words >= minWords) { score += 15; } else { suggestions.push(`Expand content — aim for ${minWords}+ words`); }
+
+  // Code or rich content (15 pts — commercial auto-pass)
+  if (isCommercial) {
+    score += 15;
+  } else if (sectionTypes.has('code') || sectionTypes.has('tabs')) {
+    score += 15;
+  } else {
+    suggestions.push('Add code examples');
+  }
+
+  // Visual aids — diagrams, grids, comparisons, tables (10 pts)
+  const visualTypes = ['flowchart', 'feature-grid', 'comparison', 'table', 'api-table', 'step-guide'];
+  if (visualTypes.some(t => sectionTypes.has(t))) {
+    score += 10;
+  } else {
+    suggestions.push('Add a visual element (table, diagram, comparison)');
+  }
+
+  // Reference data — tables or api-tables (10 pts)
+  if (sectionTypes.has('table') || sectionTypes.has('api-table')) { score += 10; } else {
+    if (isCommercial && (sectionTypes.has('feature-grid') || sectionTypes.has('comparison') || sectionTypes.has('list'))) {
+      score += 10; // Commercial: lists/grids count as structured data
+    } else {
+      suggestions.push('Add a reference table');
+    }
+  }
+
+  // Related links (10 pts)
   if (page.relatedSlugs && page.relatedSlugs.length > 0) { score += 10; } else { suggestions.push('Add relatedSlugs links'); }
+
+  // Freshness (10 pts — 90 day threshold)
   if (page.lastUpdated) {
     const days = Math.floor((Date.now() - new Date(page.lastUpdated).getTime()) / 86400000);
-    if (days <= 30) { score += 10; } else { suggestions.push(`Update lastUpdated (${days} days old)`); }
+    if (days <= 90) { score += 10; } else { suggestions.push(`Update lastUpdated (${days} days old)`); }
   } else { suggestions.push('Set lastUpdated date'); }
-  if (page.sections.length >= 5) { score += 10; } else { suggestions.push('Add more sections for depth'); }
-  if (page.sections.some((s: any) => s.type === 'info')) { score += 5; } else { suggestions.push('Add callouts'); }
-  const grade = score >= 80 ? 'Excellent' : score >= 60 ? 'Good' : score >= 40 ? 'Needs Work' : 'Poor';
-  const emoji = score >= 80 ? '🟢' : score >= 60 ? '🟡' : score >= 40 ? '🟠' : '🔴';
+
+  // Section depth (10 pts — ≥3 sections is enough)
+  if (page.sections.length >= 3) { score += 10; } else { suggestions.push('Add more sections for depth'); }
+
+  // Heading structure (5 pts — at least 2 headings)
+  const headingCount = page.sections.filter((s: any) => s.type === 'heading').length;
+  if (headingCount >= 2) { score += 5; } else { suggestions.push('Add heading structure'); }
+
+  // Callouts / info blocks (5 pts)
+  if (sectionTypes.has('info')) { score += 5; } else { suggestions.push('Add callouts or tips'); }
+
+  const grade = score >= 90 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Needs Work' : 'Poor';
+  const emoji = score >= 90 ? '🟢' : score >= 70 ? '🟡' : score >= 50 ? '🟠' : '🔴';
   return { score, grade, emoji, suggestions };
 }
 
@@ -382,10 +444,9 @@ async function main() {
   for (const lang of LANGS) {
     const locale = LOCALE_MAP[lang];
     const t = makeTranslator(locale);
-    const langSuffix = lang === 'en' ? '' : lang;
     const rootOut = OPT_OUT
-      ? path.resolve(OPT_OUT, langSuffix)
-      : path.resolve(__dirname, '../../../../docs', langSuffix);
+      ? path.resolve(OPT_OUT, lang)
+      : path.resolve(__dirname, '../../../../docs', lang);
 
     if (OPT_CLEAN && !OPT_DRY_RUN && fs.existsSync(rootOut)) fs.rmSync(rootOut, { recursive: true, force: true });
     const existingFiles = new Set(scanMdFiles(rootOut));
@@ -407,7 +468,7 @@ async function main() {
       // Stale check
       if (page.lastUpdated) {
         const days = Math.floor((Date.now() - new Date(page.lastUpdated).getTime()) / 86400000);
-        if (days > 30) result.stalePages.push({ slug, lastUpdated: page.lastUpdated, daysSince: days });
+        if (days > 90) result.stalePages.push({ slug, lastUpdated: page.lastUpdated, daysSince: days });
       }
       // Broken links
       for (const rel of (page.relatedSlugs || [])) {
@@ -417,9 +478,8 @@ async function main() {
       const health = OPT_NO_HEALTH ? { score:0, grade:'—', emoji:'⚪', suggestions:[] } : scoreHealth(page, t);
       result.healthScores.push({ slug, ...health });
 
-      // Build markdown
-      let md = `---\ntitle: "${t(page.titleKey)}"\ndescription: "${page.descriptionKey ? t(page.descriptionKey) : ''}"\ncategory: "${page.category}"\norder: ${page.order}\nlast_updated: "${page.lastUpdated || new Date().toISOString().split('T')[0]}"\nlang: "${lang}"\nslug: "${slug}"\nhealth_score: ${health.score}\nhealth_grade: "${health.grade}"\n---\n\n`;
-      md += `# ${t(page.titleKey)}\n\n`;
+      // Build markdown — clean content only (metadata stored in SQLite via engine)
+      let md = `# ${t(page.titleKey)}\n\n`;
       const descText = page.descriptionKey ? t(page.descriptionKey) : '';
       if (descText && !descText.startsWith('[')) md += `${descText}\n\n`;
 
@@ -493,7 +553,7 @@ async function main() {
     console.log(JSON.stringify(result, null, 2));
   } else if (!OPT_QUIET) {
     const avg = result.stats.avgHealthScore;
-    const hEmoji = avg>=80?'🟢':avg>=60?'🟡':avg>=40?'🟠':'🔴';
+    const hEmoji = avg>=90?'🟢':avg>=70?'🟡':avg>=50?'🟠':'🔴';
     console.log(`\n  ✅ Created:   ${result.created.length}`);
     console.log(`  🔵 Changed:   ${result.changed.length}`);
     console.log(`  ⚪ Unchanged: ${result.unchanged.length}`);
@@ -506,6 +566,38 @@ async function main() {
     result.warnings.forEach(w => console.warn(`  ⚠  ${w}`));
     console.log(`✨ Done!\n`);
   }
+
+  // ── Push metadata to Studio SQLite (if engine is running) ──
+  try {
+    const pages = result.healthScores.map((h: any) => {
+      const pageObj = repo.getPage(h.slug);
+      const page = pageObj?.data;
+      const entry = [...result.created, ...result.changed].find((e: any) => e.path?.includes(h.slug.split('/').pop()));
+      return {
+        slug: h.slug,
+        title: page ? makeTranslator(LOCALE_MAP[LANGS[0]])(page.titleKey) : h.slug,
+        description: page?.descriptionKey ? makeTranslator(LOCALE_MAP[LANGS[0]])(page.descriptionKey) : null,
+        category: page?.category || '',
+        order: page?.order || 0,
+        filePath: entry?.path || '',
+        words: entry?.words || 0,
+        sections: entry?.sections || 0,
+        health: h.score,
+        healthGrade: h.grade,
+        lastUpdated: page?.lastUpdated || null,
+      };
+    });
+    const ingestPromises = LANGS.map(lang => {
+      const body = JSON.stringify({ pages, lang });
+      return fetch('http://localhost:4201/api/docs/ingest', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+        signal: AbortSignal.timeout(5000), // 5s max wait
+      }).then(r => {
+        if (!OPT_QUIET && !OPT_JSON) console.log(`  📦 Ingested ${pages.length} pages → Studio (${lang})`);
+      }).catch(() => {}); // Silent fail if Studio not running
+    });
+    await Promise.allSettled(ingestPromises);
+  } catch { /* Studio not running — ignore */ }
 
   process.exit(result.errors.length > 0 ? 1 : 0);
 }

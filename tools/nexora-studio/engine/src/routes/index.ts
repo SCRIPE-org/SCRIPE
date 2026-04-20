@@ -6,7 +6,7 @@ import { resolve } from "path";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "fs";
 import type { Server as SocketServer } from "socket.io";
 import { executeCommand, killCommand, getRunningCommands } from "../services/cli-executor.js";
-import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot } from "../services/database.js";
+import { getRecentCommands, getRecentActivity, getHealthHistory, getPreference, setPreference, insertHealthSnapshot, upsertDocsPage, clearDocsPages, getDocsPagesByLang, getDocsStats as dbGetDocsStats, getDocsHealth as dbGetDocsHealth, getDocsStale as dbGetDocsStale, getAllDocsLangs } from "../services/database.js";
 import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { scanConfig } from "../services/config-scanner.js";
 import { runArchCheck, getRecentHistory as getRecentArchHistory, getScoreDelta as getArchScoreDelta } from "../services/arch-auditor.js";
@@ -1692,15 +1692,19 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       .filter(Boolean);
   }
 
-  // GET /api/docs/tree
-  router.get("/docs/tree", (_req: Request, res: Response) => {
+  // GET /api/docs/tree?lang=en
+  router.get("/docs/tree", (req: Request, res: Response) => {
+    const lang = String(req.query.lang || "en");
+    const langDir = resolve(docsRoot, lang);
+    if (!existsSync(langDir)) { res.json([]); return; }
+    const cacheKey = `tree:${lang}`;
     const now = Date.now();
-    if (docsTreeCache && now - docsTreeCacheTime < DOCS_CACHE_TTL) {
-      res.json(docsTreeCache);
+    if (docsTreeCache?._key === cacheKey && now - docsTreeCacheTime < DOCS_CACHE_TTL) {
+      res.json(docsTreeCache.data);
       return;
     }
-    const tree = buildDocsTree(docsRoot, "");
-    docsTreeCache = tree;
+    const tree = buildDocsTree(langDir, "");
+    docsTreeCache = { _key: cacheKey, data: tree };
     docsTreeCacheTime = now;
     res.json(tree);
   });
@@ -1709,8 +1713,8 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.get("/docs/file", (req: Request, res: Response) => {
     const rel = String(req.query.path || "");
     const lang = String(req.query.lang || "en");
-    const base = lang === "en" ? docsRoot : resolve(docsRoot, lang);
-    const abs = resolve(base, rel);
+    const langDir = resolve(docsRoot, lang);
+    const abs = resolve(langDir, rel);
     if (!abs.startsWith(docsRoot)) { res.status(403).json({ error: "Path traversal denied" }); return; }
     if (!existsSync(abs)) { res.status(404).json({ error: "File not found" }); return; }
     const content = readFileSync(abs, "utf-8");
@@ -1718,24 +1722,34 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({ content, size: stat.size, modified: stat.mtime, path: rel, lang });
   });
 
-  // GET /api/docs/stats
-  router.get("/docs/stats", (_req: Request, res: Response) => {
-    if (!existsSync(docsRoot)) { res.json({ totalPages: 0, totalWords: 0 }); return; }
-    let totalPages = 0, totalWords = 0, totalFlowcharts = 0, totalCodeBlocks = 0;
+  // GET /api/docs/stats?lang=en
+  router.get("/docs/stats", (req: Request, res: Response) => {
+    const lang = String(req.query.lang || "en");
+    // Try SQLite first
+    const dbStats = dbGetDocsStats(lang);
+    if (dbStats.totalPages > 0) {
+      res.json({
+        totalPages: dbStats.totalPages, totalWords: dbStats.totalWords,
+        avgHealth: dbStats.avgHealth,
+        avgReadingTimeMin: Math.round(dbStats.totalWords / 200 / Math.max(dbStats.totalPages, 1) * 10) / 10,
+      });
+      return;
+    }
+    // Fallback: scan files
+    const langDir = resolve(docsRoot, lang);
+    if (!existsSync(langDir)) { res.json({ totalPages: 0, totalWords: 0, avgHealth: 0, avgReadingTimeMin: 0 }); return; }
+    let totalPages = 0, totalWords = 0;
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
         if (e.isDirectory()) { scan(full); continue; }
         if (!e.name.endsWith(".md") || e.name === "README.md") continue;
         totalPages++;
-        const content = readFileSync(full, "utf-8");
-        totalWords += content.split(/\s+/).length;
-        totalFlowcharts += (content.match(/```mermaid/g) || []).length;
-        totalCodeBlocks += (content.match(/```/g) || []).length / 2;
+        totalWords += readFileSync(full, "utf-8").split(/\s+/).length;
       }
     }
-    scan(docsRoot);
-    res.json({ totalPages, totalWords, totalFlowcharts, totalCodeBlocks,
+    scan(langDir);
+    res.json({ totalPages, totalWords, avgHealth: 0,
       avgReadingTimeMin: Math.round(totalWords / 200 / Math.max(totalPages, 1) * 10) / 10 });
   });
 
@@ -1777,11 +1791,13 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
-  // GET /api/docs/stale?days=30
+  // GET /api/docs/stale?days=90&lang=en
   router.get("/docs/stale", (req: Request, res: Response) => {
-    const days = Number(req.query.days) || 30;
+    const days = Number(req.query.days) || 90;
+    const lang = String(req.query.lang || "en");
+    const langDir = resolve(docsRoot, lang);
     const stale: any[] = [];
-    if (!existsSync(docsRoot)) { res.json([]); return; }
+    if (!existsSync(langDir)) { res.json([]); return; }
     function scan(dir: string) {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, e.name);
@@ -1791,11 +1807,11 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
         const match = content.match(/last_updated:\s*"([^"]+)"/);
         if (match) {
           const daysSince = Math.floor((Date.now() - new Date(match[1]).getTime()) / 86400000);
-          if (daysSince > days) stale.push({ file: full.replace(docsRoot, ""), lastUpdated: match[1], daysSince });
+          if (daysSince > days) stale.push({ file: full.replace(langDir, ""), lastUpdated: match[1], daysSince });
         }
       }
     }
-    scan(docsRoot);
+    scan(langDir);
     res.json(stale);
   });
 
@@ -1881,7 +1897,8 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
         }
       }
     }
-    scan(docsRoot);
+    const healthLangDir = resolve(docsRoot, String(req.query.lang || "en"));
+    if (existsSync(healthLangDir)) scan(healthLangDir);
     res.json(health.sort((a, b) => a.score - b.score));
   });
 
@@ -1889,7 +1906,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
   router.get("/docs/languages", (_req: Request, res: Response) => {
     const langs = ["en", "ar", "fr", "ru", "zh", "es", "de"];
     const result = langs.map((code) => {
-      const dir = code === "en" ? docsRoot : resolve(docsRoot, code);
+      const dir = resolve(docsRoot, code);
       let pageCount = 0;
       if (existsSync(dir)) {
         function count(d: string) {
@@ -1900,9 +1917,44 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
         }
         count(dir);
       }
+      // Also check DB
+      const dbLangs = getAllDocsLangs();
+      const dbEntry = dbLangs.find(l => l.lang === code);
+      if (dbEntry && dbEntry.pageCount > pageCount) pageCount = dbEntry.pageCount;
       return { code, synced: pageCount > 0, pageCount };
     });
     res.json(result);
+  });
+
+  // POST /api/docs/ingest — accepts CLI JSON output and populates SQLite
+  router.post("/docs/ingest", (req: Request, res: Response) => {
+    try {
+      const { pages, lang } = req.body;
+      if (!pages || !Array.isArray(pages)) {
+        res.status(400).json({ error: "pages array is required" });
+        return;
+      }
+      const targetLang = lang || "en";
+      // Clear old entries for this lang, then insert new
+      clearDocsPages(targetLang);
+      for (const p of pages) {
+        upsertDocsPage({
+          slug: p.slug,
+          lang: targetLang,
+          title: p.title || "",
+          description: p.description || null,
+          category: p.category || "",
+          page_order: p.order || 0,
+          file_path: p.filePath || p.path || "",
+          word_count: p.words || 0,
+          section_count: p.sections || 0,
+          health_score: p.health || p.healthScore || 0,
+          health_grade: p.healthGrade || p.grade || "—",
+          last_updated: p.lastUpdated || null,
+        });
+      }
+      res.json({ inserted: pages.length, lang: targetLang });
+    } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
   // POST /api/actions/docs-sync
@@ -1959,6 +2011,71 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
       if (template) args.push("--template", sanitizeArg(template, "template"));
       const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       docsTreeCache = null;
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-clean
+  router.post("/actions/docs-clean", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "clean"];
+      if (req.body.dryRun)      args.push("--dry-run");
+      if (req.body.orphansOnly) args.push("--orphans-only");
+      if (req.body.lang)        args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      docsTreeCache = null;
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-coverage
+  router.post("/actions/docs-coverage", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "coverage", "--json"];
+      if (req.body.category) args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.lang)     args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-diff
+  router.post("/actions/docs-diff", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "diff"];
+      if (req.body.since) args.push("--since", sanitizeArg(req.body.since, "since"));
+      if (req.body.stat)  args.push("--stat");
+      if (req.body.lang)  args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-list
+  router.post("/actions/docs-list", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "list"];
+      if (req.body.orphans)   args.push("--orphans");
+      if (req.body.stale)     args.push("--stale");
+      if (req.body.lowHealth) args.push("--low-health");
+      if (req.body.category)  args.push("--category", sanitizeArg(req.body.category, "category"));
+      if (req.body.lang)      args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      if (req.body.sort)      args.push("--sort", sanitizeArg(req.body.sort, "sort"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
+      res.json({ id });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // POST /api/actions/docs-ci
+  router.post("/actions/docs-ci", (req: Request, res: Response) => {
+    try {
+      const args = ["docs", "ci", "--json"];
+      if (req.body.failOnDrift)    args.push("--fail-on-drift");
+      if (req.body.failOnOrphans)  args.push("--fail-on-orphans");
+      if (req.body.failOnCoverage) args.push("--fail-on-coverage");
+      if (req.body.failOnHealth)   args.push("--fail-on-health", String(req.body.failOnHealth));
+      if (req.body.lang)           args.push("--lang", sanitizeArg(req.body.lang, "lang"));
+      const id = executeCommand("nexora", args, io, { cwd: nexoraRoot });
       res.json({ id });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
   });
