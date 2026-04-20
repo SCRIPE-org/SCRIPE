@@ -34,9 +34,6 @@ export declare function commandExists(cmd: string): boolean;
  * Get a command's version string
  */
 export declare function getVersion(cmd: string, flag?: string): string | null;
-/**
- * Spawn a long-running process with prefixed output
- */
 export declare function spawnPrefixed(cmd: string, args: string[], opts: {
     cwd: string;
     prefix: string;

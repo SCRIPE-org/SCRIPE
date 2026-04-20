@@ -17,7 +17,7 @@ export function run(cmd, opts) {
             cwd: opts.cwd,
             stdio: opts.stdio ?? "pipe",
             encoding: "utf-8",
-            env: { ...process.env, ...opts.env },
+            env: { ...cleanEnv(), ...opts.env },
         });
         return typeof result === "string" ? result.trim() : "";
     }
@@ -80,12 +80,31 @@ export function getVersion(cmd, flag = "--version") {
 /**
  * Spawn a long-running process with prefixed output
  */
+/**
+ * Build a clean env that strips pnpm-injected npm config keys
+ * (prevents "npm warn Unknown env config" noise)
+ */
+function cleanEnv() {
+    const env = { ...process.env };
+    const pnpmKeys = ["npm_config_npm-globalconfig", "npm_config_recursive",
+        "npm_config_verify-deps-before-run", "npm_config__jsr-registry"];
+    for (const key of pnpmKeys)
+        delete env[key];
+    // Also strip any npm_config_ keys with hyphens (non-standard)
+    for (const key of Object.keys(env)) {
+        if (key.startsWith("npm_config_") && key.includes("-"))
+            delete env[key];
+    }
+    return env;
+}
 export function spawnPrefixed(cmd, args, opts) {
-    const child = spawn(cmd, args, {
+    // Join cmd + args to avoid DEP0190 (shell:true + args is deprecated in Node 22+)
+    const fullCmd = [cmd, ...args].join(" ");
+    const child = spawn(fullCmd, [], {
         cwd: opts.cwd,
         stdio: ["ignore", "pipe", "pipe"],
         shell: true,
-        env: process.env,
+        env: cleanEnv(),
     });
     const prefix = opts.color(`[${opts.prefix}]`);
     child.stdout?.on("data", (data) => {

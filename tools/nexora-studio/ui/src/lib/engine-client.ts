@@ -792,7 +792,7 @@ export const engineApi = {
       `/docs/file?path=${encodeURIComponent(filePath)}&lang=${lang || "en"}`
     ),
   getDocsStats: (opts?: { lang?: string; scope?: string }) =>
-    request<{ totalPages: number; totalWords: number; avgHealth: number; avgReadingTimeMin: number }>(
+    request<{ totalPages: number; totalWords: number; avgHealth: number; totalReadingTimeMin: number }>(
       `/docs/stats?lang=${opts?.lang || "en"}&scope=${opts?.scope || "both"}`
     ),
   searchDocs: (q: string, opts?: { limit?: number; lang?: string }) =>

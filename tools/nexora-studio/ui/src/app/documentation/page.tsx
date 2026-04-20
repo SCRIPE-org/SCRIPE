@@ -20,7 +20,7 @@ import { HealthTab } from "./health-tab";
 // ── Types ─────────────────────────────────────────────────────────
 interface DocsStats {
   totalPages: number; totalWords: number; avgHealth: number;
-  avgReadingTimeMin: number;
+  totalReadingTimeMin: number;
 }
 interface DocsHealthEntry { slug: string; score: number; grade: string; file: string; }
 interface DocsLang { code: string; synced: boolean; pageCount: number; }

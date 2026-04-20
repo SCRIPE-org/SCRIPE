@@ -1820,7 +1820,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
 
     // Always scan files to support scope filtering
     const langDir = resolve(docsRoot, lang);
-    if (!existsSync(langDir)) { res.json({ totalPages: 0, totalWords: 0, avgHealth: 0, avgReadingTimeMin: 0 }); return; }
+    if (!existsSync(langDir)) { res.json({ totalPages: 0, totalWords: 0, avgHealth: 0, totalReadingTimeMin: 0 }); return; }
 
     let totalPages = 0, totalWords = 0, totalHealth = 0;
     function scan(dir: string) {
@@ -1840,7 +1840,7 @@ export function createRoutes(io: SocketServer<ClientToServerEvents, ServerToClie
     res.json({
       totalPages, totalWords,
       avgHealth: totalPages > 0 ? Math.round(totalHealth / totalPages) : 0,
-      avgReadingTimeMin: totalPages > 0 ? Math.round(totalWords / 200 / totalPages * 10) / 10 : 0,
+      totalReadingTimeMin: totalPages > 0 ? Math.round(totalWords / 200) : 0,
     });
   });
 

@@ -29,6 +29,8 @@ const THEME = getArg("theme", "light");
 const OUT_DIR = getArg("out", "");
 const NO_LOGO = hasFlag("no-logo");
 const NO_HEADER = hasFlag("no-header");
+const PRIMARY = getArg("primary", "#0f172a");   // slate-900 (deep navy)
+const ACCENT = getArg("accent", "#0ea5e9");      // sky-500 (professional blue)
 
 const ROOT = process.cwd();
 const DOCS_ROOT = path.join(ROOT, "docs");
@@ -101,66 +103,80 @@ function getLogoBase64(): string {
 // ── Professional CSS ─────────────────────────────────────────
 function getCSS(): string {
   const dk = THEME === "dark";
-  const bg = dk ? "#0d1117" : "#ffffff";
-  const fg = dk ? "#e6edf3" : "#1f2937";
-  const muted = dk ? "#8b949e" : "#6b7280";
-  const accent = "#7c3aed";
-  const accentLight = "#a78bfa";
-  const codeBg = dk ? "#161b22" : "#f6f8fa";
-  const border = dk ? "#30363d" : "#d1d5db";
-  const cardBg = dk ? "#161b22" : "#f9fafb";
+  const bg = dk ? "#0d1117" : "#f8fafc";
+  const pageBg = dk ? "#161b22" : "#ffffff";
+  const fg = dk ? "#e6edf3" : "#1e293b";
+  const muted = dk ? "#8b949e" : "#64748b";
+  const accent = ACCENT;
+  const primary = PRIMARY;
+  const codeBg = dk ? "#0d1117" : "#f1f5f9";
+  const border = dk ? "#30363d" : "#e2e8f0";
+  const cardBg = dk ? "#161b22" : "#f8fafc";
   return `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Inter', system-ui, sans-serif; background: ${bg}; color: ${fg}; line-height: 1.75; font-size: 15px; }
-.container { max-width: 880px; margin: 0 auto; padding: 48px 40px; }
-h1 { font-size: 1.9em; font-weight: 800; margin: 2em 0 0.5em; color: ${accent}; border-bottom: 3px solid ${accent}30; padding-bottom: 10px; letter-spacing: -0.02em; }
-h2 { font-size: 1.45em; font-weight: 700; margin: 1.6em 0 0.5em; color: ${fg}; letter-spacing: -0.01em; }
-h3 { font-size: 1.15em; font-weight: 600; margin: 1.3em 0 0.4em; }
-h4 { font-size: 1em; font-weight: 600; margin: 1em 0 0.3em; color: ${muted}; }
-p { margin: 0.75em 0; }
-a { color: ${accentLight}; text-decoration: none; border-bottom: 1px solid ${accentLight}40; }
-a:hover { border-bottom-color: ${accentLight}; }
-code { background: ${codeBg}; padding: 2px 7px; border-radius: 5px; font-size: 0.85em; font-family: 'Fira Code', monospace; border: 1px solid ${border}40; }
-pre { background: ${codeBg}; border: 1px solid ${border}; border-radius: 10px; padding: 20px; overflow-x: auto; margin: 1.2em 0; font-size: 0.85em; line-height: 1.6; }
-pre code { background: none; padding: 0; border: none; font-size: 1em; }
-.hljs-keyword,.hljs-selector-tag,.hljs-built_in { color: #c678dd; }
-.hljs-string,.hljs-attr { color: #98c379; }
-.hljs-number,.hljs-literal { color: #d19a66; }
-.hljs-comment { color: #5c6370; font-style: italic; }
-.hljs-function .hljs-title,.hljs-title.function_ { color: #61afef; }
-.hljs-type,.hljs-class .hljs-title { color: #e5c07b; }
-.hljs-variable,.hljs-template-variable { color: #e06c75; }
-table { width: 100%; border-collapse: collapse; margin: 1.2em 0; font-size: 0.9em; border-radius: 8px; overflow: hidden; border: 1px solid ${border}; }
-th { background: ${accent}15; font-weight: 600; color: ${accent}; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
-th, td { border: 1px solid ${border}; padding: 10px 16px; text-align: left; }
-tr:nth-child(even) { background: ${cardBg}; }
-blockquote { border-left: 4px solid ${accent}; padding: 12px 20px; margin: 1.2em 0; background: ${accent}08; border-radius: 0 8px 8px 0; color: ${muted}; font-style: italic; }
-blockquote p:first-child strong { color: ${accent}; font-style: normal; }
-hr { border: none; height: 1px; background: linear-gradient(to right, transparent, ${border}, transparent); margin: 2.5em 0; }
-ul, ol { margin: 0.6em 0; padding-left: 1.6em; }
-li { margin: 0.35em 0; }
-li::marker { color: ${accent}; }
-img { max-width: 100%; border-radius: 8px; }
-.mermaid { background: ${codeBg}; border: 1px solid ${border}; border-radius: 10px; padding: 20px; margin: 1.2em 0; text-align: center; }
-.cover { text-align: center; padding: 140px 40px 100px; page-break-after: always; background: linear-gradient(135deg, ${accent}12 0%, ${bg} 50%, ${accent}08 100%); border-bottom: 4px solid ${accent}; }
-.cover .logo { width: 100px; margin-bottom: 32px; filter: drop-shadow(0 4px 12px ${accent}40); }
-.cover h1 { font-size: 3.2em; border: none; color: ${accent}; margin: 0 0 0.15em; letter-spacing: -0.03em; }
-.cover .subtitle { font-size: 1.3em; color: ${muted}; margin-bottom: 2em; font-weight: 500; }
-.cover .meta { font-size: 0.9em; color: ${muted}; line-height: 2; }
-.cover .badge { display: inline-block; background: ${accent}; color: white; padding: 4px 16px; border-radius: 20px; font-size: 0.8em; font-weight: 600; margin-top: 24px; }
-.toc { page-break-after: always; padding: 40px 0; }
-.toc h2 { color: ${accent}; font-size: 1.6em; margin-bottom: 1em; border-bottom: 2px solid ${accent}30; padding-bottom: 8px; }
-.toc ul { list-style: none; padding: 0; }
-.toc li { padding: 8px 0; border-bottom: 1px dashed ${border}50; display: flex; justify-content: space-between; }
-.toc a { color: ${fg}; font-weight: 500; text-decoration: none; border: none; }
-.toc .cat { font-size: 0.8em; color: ${muted}; }
-.toc .part-header { font-weight: 700; font-size: 1.1em; color: ${accent}; margin-top: 16px; padding-bottom: 4px; border-bottom: 2px solid ${accent}30; }
-.chapter-sep { page-break-before: always; padding: 60px 0 24px; text-align: center; }
-.chapter-sep h2 { color: ${accent}; font-size: 1.8em; font-weight: 800; letter-spacing: -0.02em; }
-.chapter-sep .line { width: 60px; height: 4px; background: linear-gradient(to right, ${accent}, ${accentLight}); margin: 12px auto; border-radius: 2px; }
-.page-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; margin-bottom: 16px; border-bottom: 1px solid ${border}50; font-size: 0.7em; color: ${muted}; font-weight: 500; }
-@media print { body { font-size: 11pt; } @page { margin: 0.9in 0.8in; @bottom-center { content: counter(page); font-size: 9pt; color: ${muted}; } } .cover { padding-top: 200px; } }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:${bg};color:${fg};line-height:1.75;font-size:15px}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:${pageBg};min-height:100vh;box-shadow:${dk ? "none" : "0 0 40px rgba(0,0,0,0.06)"}}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:${primary};border-bottom:3px solid ${accent}40;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:${primary};letter-spacing:-.01em}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:${fg}}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:${muted}}
+p{margin:.75em 0}
+a{color:${accent};text-decoration:none;border-bottom:1px solid ${accent}40;transition:border-color .2s}
+a:hover{border-bottom-color:${accent}}
+code{background:${codeBg};padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid ${border}}
+pre{background:${dk ? "#0d1117" : "#1e293b"};border:1px solid ${border};border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+.hljs-variable,.hljs-template-variable{color:#e06c75}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid ${border}}
+th{background:${primary};font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid ${border};padding:10px 16px;text-align:left}
+tr:nth-child(even){background:${cardBg}}
+blockquote{border-left:4px solid ${accent};padding:14px 20px;margin:1.2em 0;background:${accent}0a;border-radius:0 8px 8px 0;color:${fg};font-style:normal}
+blockquote p:first-child strong{color:${accent};font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,${border},transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:${accent}}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:${dk ? "#0d1117" : "#fff"};border:1px solid ${border};border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.mermaid svg{max-width:100%}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,${primary}08 0%,${pageBg} 40%,${accent}06 100%);border-bottom:4px solid ${accent}}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px ${accent}30)}
+.cover h1{font-size:3.6em;border:none;color:${primary};margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:${muted};margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:${muted};line-height:2.2}
+.cover .badge{display:inline-block;background:${accent};color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:${primary};font-size:1.6em;margin-bottom:1em;border-bottom:2px solid ${accent}40;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid ${border}30;display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:${accent}06;padding-left:8px;border-radius:6px}
+.toc a{color:${fg};font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:${accent}}
+.toc .cat{font-size:.78em;color:${muted};font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:${accent};margin-top:20px;padding-bottom:6px;border-bottom:2px solid ${accent}30}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:${primary};font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,${accent},${primary});margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid ${border}40;font-size:.7em;color:${muted};font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,${accent},${primary});z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:${primary};color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#back-to-top:hover{background:${accent};transform:scale(1.1)}
+@media print{body{font-size:11pt;background:#fff}.container{box-shadow:none;padding:0}@page{margin:.9in .8in;@bottom-center{content:counter(page);font-size:9pt;color:${muted}}}#progress-bar,#back-to-top{display:none!important}.cover{min-height:auto;padding-top:200px}}
 `;
 }
 
@@ -182,11 +198,11 @@ function buildTocHTML(files: DocFile[]): string {
     let idx = 1;
     if (tech.length > 0) {
       html += `<li class="part-header">Part I — Technical Documentation</li>`;
-      for (const f of tech) { html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
+      for (const f of tech) { html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
     }
     if (comm.length > 0) {
       html += `<li class="part-header">Part II — Commercial Documentation</li>`;
-      for (const f of comm) { html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
+      for (const f of comm) { html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
     }
   } else {
     let idx = 1;
@@ -194,11 +210,16 @@ function buildTocHTML(files: DocFile[]): string {
     for (const f of files) { const list = byCategory.get(f.category) || []; list.push(f); byCategory.set(f.category, list); }
     for (const [cat, catFiles] of byCategory) {
       html += `<li style="font-weight:700;margin-top:12px">${cat}</li>`;
-      for (const f of catFiles) { html += `<li><a href="#page-${idx}">${idx}. ${f.title}</a><span class="cat">${f.relPath}</span></li>`; idx++; }
+      for (const f of catFiles) { html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.relPath}</span></li>`; idx++; }
     }
   }
   html += `</ul></div>`;
   return html;
+}
+
+// ── Slug helper ─────────────────────────────────────────────
+function slugify(relPath: string): string {
+  return relPath.replace(/\.md$/i, "").replace(/[\\/\\\\]/g, "-").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase();
 }
 
 // ── Order files with Tech first, then Comm for "both" mode ──
@@ -208,17 +229,52 @@ function orderFiles(files: DocFile[]): DocFile[] {
   return [...tech, ...comm];
 }
 
+// ── Resolve See Also / relative links in book mode ──────────
+function resolveBookLinks(html: string, allFiles: DocFile[]): string {
+  const fileMap = new Map<string, string>();
+  for (const f of allFiles) {
+    const slug = slugify(f.relPath);
+    fileMap.set(f.relPath, slug);
+    fileMap.set(f.relPath.replace(/\.md$/i, ""), slug);
+    fileMap.set(path.basename(f.relPath, ".md"), slug);
+    const parts = f.relPath.replace(/\.md$/i, "").split(/[\\/]/);
+    if (parts.length >= 2) fileMap.set(parts.slice(-2).join("/"), slug);
+  }
+  return html.replace(/href="([^"#]*?)"/g, (_m, href: string) => {
+    if (href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) return _m;
+    let clean = decodeURIComponent(href).replace(/^file:\/\/\//g, "");
+    clean = clean.replace(/^(\.\.\/)+/g, "").replace(/^\.\//, "");
+    const withoutMd = clean.replace(/\.md$/i, "");
+    for (const [key, slug] of fileMap) {
+      if (clean === key || withoutMd === key || clean.endsWith(key) || withoutMd.endsWith(key) || key.endsWith(withoutMd)) {
+        return `href="#chapter-${slug}"`;
+      }
+    }
+    return _m;
+  });
+}
+
 // ── Convert markdown to styled HTML ─────────────────────────
-function mdToHtml(content: string): string {
+function mdToHtml(content: string, allFiles?: DocFile[]): string {
   let md = content.replace(/^---[\s\S]*?---\n*/m, "");
   md = md.replace(/<!--[\s\S]*?-->/g, "");
+  // Strip raw locale keys like [features.emailSystem.pipelineTitle]
+  md = md.replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z.]+)\]/g, "");
+  // Mermaid blocks
   md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_m, code) => `<div class="mermaid">${code.trim()}</div>`);
+  // Callouts with CSS classes
   md = md.replace(/^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\n((?:>.*\n?)*)/gm, (_m, type, body) => {
     const text = body.replace(/^>\s?/gm, "").trim();
-    const colors: Record<string, string> = { NOTE: "#3b82f6", TIP: "#22c55e", IMPORTANT: "#7c3aed", WARNING: "#f59e0b", CAUTION: "#ef4444" };
-    return `<blockquote style="border-left-color:${colors[type] || "#7c3aed"}"><p><strong>${type}</strong></p><p>${text}</p></blockquote>\n`;
+    const cls = `callout-${type.toLowerCase()}`;
+    return `<blockquote class="${cls}"><p><strong>${type}</strong></p><p>${text}</p></blockquote>\n`;
   });
-  return marked.parse(md, { async: false }) as string;
+  let html = marked.parse(md, { async: false }) as string;
+  // Sanitize literal <script> tags in doc content (e.g. security docs discussing XSS)
+  html = html.replace(/<script(?![^>]*src=)/gi, "&lt;script");
+  html = html.replace(/<\/script>/gi, "&lt;/script&gt;");
+  // Resolve links in book mode
+  if (BOOK && allFiles) html = resolveBookLinks(html, allFiles);
+  return html;
 }
 
 // ── Build full HTML document ────────────────────────────────
@@ -227,7 +283,7 @@ function buildFullHTML(files: DocFile[]): string {
   const ordered = orderFiles(files);
   let body = "";
   if (COVER) body += buildCoverHTML(files.length, LANG);
-  if (TOC) body += buildTocHTML(files);
+  if (TOC) body += buildTocHTML(ordered);
   let idx = 1;
   let prevComm: boolean | null = null;
   for (const f of ordered) {
@@ -241,12 +297,36 @@ function buildFullHTML(files: DocFile[]): string {
     if (!NO_HEADER && BOOK) {
       body += `<div class="page-header"><span>NEXORA · ${f.category}</span><span>Ch ${idx}</span></div>`;
     }
-    body += `<div id="page-${idx}">${mdToHtml(f.content)}</div>`;
+    body += `<div id="chapter-${slugify(f.relPath)}">${mdToHtml(f.content, ordered)}</div>`;
     if (BOOK) body += `<hr />`;
     idx++;
   }
-  const mermaidScript = `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:'${THEME === "dark" ? "dark" : "default"}'});</script>`;
-  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><title>NEXORA Docs</title><style>${css}</style></head><body><div class="container">${body}</div>${mermaidScript}</body></html>`;
+  // Mermaid: classic script tag (ESM blocked on file:// by CORS)
+  const mermaidScript = `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    mermaid.initialize({startOnLoad:false,theme:'${THEME === "dark" ? "dark" : "default"}',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script>`;
+  // Interactive JS: progress bar + back-to-top
+  const interactiveJS = `<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');
+  var btn=document.getElementById('back-to-top');
+  if(!pb||!btn)return;
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?(window.scrollY/h)*100:0;
+    pb.style.width=p+'%';
+    if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}
+  });
+  btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+});
+</script>`;
+  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>${css}</style></head><body><div id="progress-bar"></div><div class="container">${body}</div><button id="back-to-top" title="Back to top">&#8593;</button>${mermaidScript}${interactiveJS}</body></html>`;
 }
 
 // ── Export HTML ─────────────────────────────────────────────
@@ -347,20 +427,22 @@ async function exportDOCX(files: DocFile[]) {
   const ordered = orderFiles(files);
 
   // Cover
+  const accentHex = ACCENT.replace("#", "");
+  const primaryHex = PRIMARY.replace("#", "");
   if (COVER) {
-    children.push(new Paragraph({ spacing: { before: 4000 } }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: "7C3AED", font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference", size: 28, color: "6B7280", font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600 }, children: [new TextRun({ text: `${files.length} pages · ${LANG.toUpperCase()} · ${new Date().toLocaleDateString()}`, size: 20, color: "9CA3AF", font: "Inter" })] }));
+    children.push(new Paragraph({ spacing: { before: 6000 } }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NEXORA", bold: true, size: 72, color: primaryHex, font: "Inter" })] }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference", size: 28, color: "64748B", font: "Inter" })] }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600 }, children: [new TextRun({ text: `${files.length} pages · ${LANG.toUpperCase()} · ${new Date().toLocaleDateString()}`, size: 20, color: "94A3B8", font: "Inter" })] }));
     children.push(new Paragraph({ children: [new PageBreak()] }));
   }
 
   // Part divider helper
   const addPartDivider = (title: string) => {
     children.push(new Paragraph({ spacing: { before: 2000 } }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: "7C3AED" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 }, children: [new TextRun({ text: title, bold: true, size: 36, color: "7C3AED", font: "Inter" })] }));
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: "7C3AED" })] }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: accentHex })] }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 }, children: [new TextRun({ text: title, bold: true, size: 36, color: primaryHex, font: "Inter" })] }));
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "━━━━━━━━━━", size: 24, color: accentHex })] }));
     children.push(new Paragraph({ children: [new PageBreak()] }));
   };
 
@@ -412,8 +494,8 @@ async function exportDOCX(files: DocFile[]) {
             return new TableRow({
               children: cells.map(cell => new TableCell({
                 width: { size: Math.floor(9000 / cells.length), type: WidthType.DXA },
-                shading: ri === 0 ? { type: ShadingType.SOLID, color: "F3F0FF" } : undefined,
-                children: [new Paragraph({ children: [new TextRun({ text: cell, bold: ri === 0, font: "Inter", size: 18 })] })]
+                shading: ri === 0 ? { type: ShadingType.SOLID, color: primaryHex.replace("#", "") || "0F172A" } : undefined,
+                children: [new Paragraph({ children: [new TextRun({ text: cell, bold: ri === 0, font: "Inter", size: 18, color: ri === 0 ? "FFFFFF" : undefined })] })]
               }))
             });
           });

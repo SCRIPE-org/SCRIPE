@@ -182,7 +182,7 @@ export function OverviewTab({ stats, health, langs, stale, lang, setActiveTab, o
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <StatCard icon={FileText} label="Total Pages" value={stats?.totalPages ?? "—"} accent="bg-violet-500" delay={0} />
         <StatCard icon={BookOpen} label="Total Words" value={stats?.totalWords?.toLocaleString() ?? "—"} accent="bg-blue-500" delay={0.05} />
-        <StatCard icon={Clock} label="Avg Read Time" value={stats?.avgReadingTimeMin ? `${stats.avgReadingTimeMin}m` : "—"} accent="bg-cyan-500" delay={0.1} />
+        <StatCard icon={Clock} label="Total Read Time" value={stats?.totalReadingTimeMin ? (stats.totalReadingTimeMin >= 60 ? `${(stats.totalReadingTimeMin / 60).toFixed(1)}h` : `${stats.totalReadingTimeMin}m`) : "—"} accent="bg-cyan-500" delay={0.1} />
         <StatCard icon={AlertTriangle} label="Avg Health" value={avgHealth > 0 ? avgHealth : "—"} accent="bg-emerald-500" delay={0.15} />
         <StatCard icon={FileText} label="Languages" value={`${syncedLangs}/${langs.length || 7}`} accent="bg-amber-500" delay={0.2} />
       </div>
