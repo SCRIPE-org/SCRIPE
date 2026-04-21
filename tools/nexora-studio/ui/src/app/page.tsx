@@ -382,7 +382,7 @@ export default function DashboardPage() {
   const hasFrontend = modules.filter(m => m.hasFrontend).length;
 
   return (
-    <div className="p-6 space-y-4 animate-fade-in">
+    <div className="page-container">
       {!connected && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl mb-4 bg-amber-500/10 border border-amber-500/20">

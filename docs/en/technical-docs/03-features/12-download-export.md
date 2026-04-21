@@ -126,7 +126,7 @@ var stream = new FileStream(
     FileMode.Open,
     FileAccess.Read,
     FileShare.Read,      // Allow concurrent reads
-    bufferSize: 64 * 1024, // 64KB buffer (4× default)
+    bufferSize: 64 * 1024, // 64KB buffer (4Ã— default)
     useAsync: true         // Async I/O for non-blocking reads
 );
 ```

@@ -79,7 +79,7 @@ export default function DatabasePage() {
   const currentModule = modules.find(m => m.name === selectedModule);
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
+    <div className="page-container">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

@@ -305,7 +305,7 @@ export default function GeneratorsPage() {
   const activeGen = generators.find((g) => g.id === selectedGenerator);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="page-container page-container--lg">
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-500/20 to-purple-500/20 border border-violet-500/20">

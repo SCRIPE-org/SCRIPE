@@ -275,7 +275,7 @@ export default function ArchitecturePage() {
   }, [report, showPassing, searchQuery, severityFilter, filteredViolations]);
 
   return (
-    <div className="p-6 space-y-6 pb-10 animate-fade-in">
+    <div className="page-container">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
         <div>

@@ -7,12 +7,13 @@ import { createServer } from "http";
 import { Server as SocketServer } from "socket.io";
 import cors from "cors";
 import { resolve, join } from "path";
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from "fs";
+import { writeFileSync, mkdirSync, existsSync } from "fs";
 import { randomBytes } from "crypto";
 import chalk from "chalk";
-import { createRoutes, isCommandAllowed } from "./routes/index.js";
-import { getDatabase } from "./services/database.js";
+import { createRoutes } from "./controllers/index.js";
+import { initializeContainer } from "./container.js";
 import { executeCommand, getRunningCommands } from "./services/cli-executor.js";
+import { logger, requestLogger, errorHandler } from "./middleware/index.js";
 import type { ClientToServerEvents, ServerToClientEvents } from "./types/index.js";
 
 const ENGINE_PORT = parseInt(process.env.STUDIO_ENGINE_PORT ?? "4201");
@@ -46,6 +47,9 @@ const ALLOWED_ORIGINS = [
 const app: ReturnType<typeof express> = express();
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
+
+// ─── Request Logging ──────────────────────────────────────────────
+app.use("/api", requestLogger);
 
 // ─── Rate Limiting (basic per-IP) ─────────────────────────────────
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -114,20 +118,27 @@ io.use((socket, next) => {
   }
 });
 
-// ─── Initialize Database ──────────────────────────────────────────
-getDatabase(); // Creates tables on first run
+// ─── Initialize DI Container ─────────────────────────────────────
+const container = initializeContainer({
+  nexoraRoot: NEXORA_ROOT,
+  io,
+  engineToken: ENGINE_TOKEN,
+});
 
-// ─── Mount API Routes ─────────────────────────────────────────────
+// ─── Mount API Routes (Controller-based architecture) ─────────
 app.use("/api", createRoutes(io, NEXORA_ROOT));
+
+// ─── Global Error Handler (must be AFTER routes) ──────────────────
+app.use("/api", errorHandler);
 
 // ─── WebSocket Handlers ───────────────────────────────────────────
 io.on("connection", (socket) => {
-  console.log(chalk.cyan(`⚡ Client connected: ${socket.id}`));
+  logger.info("WebSocket", `Client connected: ${socket.id}`);
 
-  // Handle command execution via WebSocket (with whitelist validation — N8 fix)
+  // Handle command execution via WebSocket (with whitelist validation)
   socket.on("command:execute", (data, callback) => {
     const args = Array.isArray(data.args) ? data.args.map(String) : [];
-    const check = isCommandAllowed(data.command, args);
+    const check = container.securityPolicy.checkCommand(data.command, args);
     if (!check.allowed) {
       callback({ error: check.reason ?? "Command not allowed" });
       return;
@@ -137,7 +148,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", (reason) => {
-    console.log(chalk.gray(`   Client disconnected: ${socket.id} (${reason})`));
+    logger.debug("WebSocket", `Client disconnected: ${socket.id} (${reason})`);
   });
 });
 
@@ -145,7 +156,7 @@ io.on("connection", (socket) => {
 server.listen(ENGINE_PORT, () => {
   console.log("");
   console.log(chalk.bold.cyan("  ╔══════════════════════════════════════════╗"));
-  console.log(chalk.bold.cyan("  ║        NEXORA Studio Engine              ║"));
+  console.log(chalk.bold.cyan("  ║        NEXORA Studio Engine v4.0        ║"));
   console.log(chalk.bold.cyan("  ╚══════════════════════════════════════════╝"));
   console.log("");
   console.log(chalk.white("  🚀 Engine:     ") + chalk.green(`http://localhost:${ENGINE_PORT}`));
@@ -154,18 +165,18 @@ server.listen(ENGINE_PORT, () => {
   console.log(chalk.white("  🗄️  Database:   ") + chalk.yellow(`.studio/studio.db`));
   console.log(chalk.white("  🔐 Auth Token: ") + chalk.gray(`.studio/token`));
   console.log("");
-  console.log(chalk.gray("  Waiting for Studio UI connection..."));
+  logger.info("Server", "Waiting for Studio UI connection...");
   console.log("");
 });
 
 // ─── Graceful Shutdown (L2 — kill running commands) ───────────────
 async function shutdown() {
-  console.log(chalk.yellow("\n  Shutting down Studio Engine..."));
+  logger.warn("Server", "Shutting down Studio Engine...");
 
   // Kill all running child processes
   const running = getRunningCommands();
   if (running.size > 0) {
-    console.log(chalk.yellow(`  Killing ${running.size} running command(s)...`));
+    logger.warn("Server", `Killing ${running.size} running command(s)...`);
     const treeKill = (await import("tree-kill")).default;
     for (const [, cmd] of running) {
       if (cmd.process.pid) {

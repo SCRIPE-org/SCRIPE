@@ -82,7 +82,7 @@ export default function DockerPage() {
   };
 
   return (
-    <div className="p-6 space-y-4 animate-fade-in">
+    <div className="page-container">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 flex items-center justify-center">

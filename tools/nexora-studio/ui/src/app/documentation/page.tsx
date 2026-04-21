@@ -103,7 +103,7 @@ export default function DocumentationPage() {
   ];
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
+    <div className="page-container">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
         className="flex items-center justify-between">

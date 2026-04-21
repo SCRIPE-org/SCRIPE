@@ -47,6 +47,12 @@
   --header-height: 56px;
   --status-bar-height: 32px;
 
+  /* Page Layout — unified spacing tokens */
+  --page-padding-x: 24px;
+  --page-padding-y: 24px;
+  --page-gap: 24px;
+  --page-max-width: none;  /* pages can override via class */
+
   /* Animations */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -266,3 +272,19 @@ button:disabled,
 [disabled] {
   cursor: not-allowed;
 }
+
+/* ─── Page Container (unified spacing) ────────────────────────── */
+/* Apply to the outermost wrapper div in every page for consistent spacing */
+.page-container {
+  padding: var(--page-padding-y) var(--page-padding-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  animation: fadeIn 300ms ease-out;
+}
+
+/* Width-constrained variants */
+.page-container--md { max-width: 64rem; margin-inline: auto; width: 100%; }
+.page-container--lg { max-width: 80rem; margin-inline: auto; width: 100%; }
+.page-container--xl { max-width: 96rem; margin-inline: auto; width: 100%; }
+

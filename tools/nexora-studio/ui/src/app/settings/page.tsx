@@ -32,7 +32,7 @@ export default function SettingsPage() {
   const [prefValue, setPrefValue] = useState("");
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-8">
+    <div className="page-container page-container--md">
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-slate-500/20 to-zinc-500/20 border border-slate-500/20">
