@@ -86,7 +86,7 @@ export function LangSelect({ value, onChange }: { value: string; onChange: (v: s
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-1 z-50 glass-card p-1 min-w-[180px] shadow-xl border border-[rgb(var(--border-primary))] rounded-lg overflow-hidden">
+          <div className="absolute right-0 top-full mt-1 z-50 bg-[#0B0D14] p-1 min-w-[180px] shadow-2xl border border-[rgb(var(--border-primary))] rounded-lg overflow-hidden">
             {langs.map(l => (
               <button key={l.code} onClick={() => { onChange(l.code); setOpen(false); }}
                 className={cn(
