@@ -1,0 +1,98 @@
+# Supercharged Deterministic Tooling
+
+Amplify engineering throughput by an order of magnitude. The proprietary NEXORA CLI eradicates architectural friction by deterministically generating flawless Clean Architecture topologies on demand.
+
+NEXORA isn't merely an application framework; it is an industrial-scale developer multiplier. Our custom-built, cross-platform CLI abolishes boilerplate permanently. By instantaneously wiring up complex multi-layer dependencies, your engineers immediately pivot from tedious plumbing into aggressive domain feature delivery.
+
+## Generative Lexicon
+
+| Execution Syntax | Enterprise Concept | Command Example |
+| --- | --- | --- |
+| Module | Scaffold an entire end-to-end Bounded Context instantaneously. | pnpm run cli module new HR |
+| Entity | Generate mathematically sound DDD Entities and configurations. | pnpm run cli entity new HR Employee |
+| Command | Spin up isolated CQRS Create/Update/Delete mutation handlers. | pnpm run cli command new HR CreateEmployee |
+| Query | Architect read-optimized CQRS Search handlers transparently. | pnpm run cli query new HR GetEmployees |
+| Migration | Autonomously compile abstract cross-provider database migrations. | pnpm run cli db migrations add HR Initial |
+| Dev | Execute the entire local containerized micro-infrastructure. | pnpm run dev |
+
+## The Deterministic Scaffolding Engine
+
+Eliminate architectural decay at the source. The NEXORA CLI deterministically executes intricate full-stack scaffolding operations—compiling everything from isolated Entity Framework aggregates to meticulously typed Next.js Zustand stores—in absolute physical conformance to strict Clean Architecture design primitives.
+
+### Step 1: 1. Define The Domain Target
+
+Provide the CLI strictly with the Bounded Context name. It will immediately compute the multi-layered structural topology required to house the new feature.
+
+### Step 2: 2. Handlebars Execution Phase
+
+The engine sequentially evaluates 66 embedded Handlebars layouts. It dynamically parses namespaces, entity associations, and React component tree structures without human intervention.
+
+### Step 3: 3. Absolute Dependency Wiring
+
+Every generated C# Repository and TypeScript Zod schema is autonomously registered within the global Dependency Injection containers, completely eliminating configuration drift and runtime `NullReference` exceptions.
+
+### Step 4: 4. Immediate Deployment Readiness
+
+Within 0.8 seconds, the CLI terminates. The entire end-to-end Bounded Context is complete, compiled, and actively secured. Your engineers can immediately begin writing raw business logic.
+
+<!-- Continuous Deterministic Delivery (CDD) -->
+```bash
+$ pnpm run cli module new EnterpriseBilling
+
+[SYS] Booting Deterministic Scaffolding Engine...
+[SYS] Compiling 66 Handlebars Execution Matrices...
+
+✓ Created Domain Layer [EnterpriseBilling.Domain]
+  → Aggregates/BillingAccount.cs
+  → ValueObjects/Currency.cs
+  → Events/InvoiceGeneratedDomainEvent.cs
+  
+✓ Created Application Layer [EnterpriseBilling.Application]
+  → Commands/GenerateInvoice/GenerateInvoiceCommand.cs
+  → Commands/GenerateInvoice/GenerateInvoiceValidator.cs (FluentValidation)
+  → Queries/GetAccountLedger/GetAccountLedgerQuery.cs
+  
+✓ Created Infrastructure Layer [EnterpriseBilling.Infrastructure]
+  → Persistence/BillingAccountConfiguration.cs (EF Core)
+  → Persistence/BillingAccountRepository.cs
+  → Security/BillingPermissionSeeder.cs (RBAC Injection)
+
+✓ Created Presentation Layer [EnterpriseBilling.Presentation]
+  → Controllers/BillingController.cs (JWT Secured)
+  
+✓ Created Next.js Frontend [EnterpriseBilling.UI]
+  → domain/entities/BillingAccount.ts (Zod Schema)
+  → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
+  → presentation/views/BillingDashboardView.tsx (Tailwind UI)
+  
+[VERIFY] Mathematical Clean Architecture Conformance: PASSED
+[READY] Successfully generated 18 immutable artifacts in 0.8s.
+```
+
+## Provable Architectural Perfection
+
+| Architectural Boundary | Generated Topography | Included Functional Artifacts |
+| --- | --- | --- |
+| Domain Engine | 2 Core Files | Rich Entity class, agnostic Repository specification interface. |
+| Application Pipeline | 4 Pipeline Files | Create command + handler, list query + handler, rigorous Fluent Validation. |
+| Infrastructure Layer | 4 Concrete Files | Repository implementation, EF Core mapping, DI resolution, Permission Seeding. |
+| Presentation Surface | 5 Modular Files | Zod Schema, TanStack Query integration, View, ViewModel orchestrator, DI Registry. |
+| Connective Routing | 1 Entrypoint | Next.js App Router layout and dynamic data connector. |
+
+## Unrestricted Template Extensibility
+
+NEXORA categorically rejects rigid generation constraints. The entire internal schema is powered by 66 deeply configurable Handlebars templates, enabling your principal architects to override rendering behavior at a granular level. Every generated byte is fully under your dominion.
+
+- 66 independent Handlebars files dictate exact syntactic layouts.
+- Mathematically enforces Clean Architecture, physically eliminating developer drift.
+- Abolishes the cognitive load of boilerplate writing entirely.
+- REST endpoints are injected with strict tenant-scoped cryptography immediately.
+- Granular control via rigorous nexora.config.json schemas.
+
+---
+
+## See Also
+
+- [Clean Architecture](../../commercial-docs/15-developer)
+- [API Design & Architecture](../../commercial-docs/15-developer)
+
