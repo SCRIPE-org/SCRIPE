@@ -2,6 +2,7 @@
  * Remaining Phase 3 commands:
  * nexora storybook / e2e / restore / deps / analyze / release / locale / health / logs
  */
+export { localeAddCommand, localeSyncCommand } from "./advanced-locale.js";
 export declare function storybookCommand(opts?: {
     build?: boolean;
     port?: string;
@@ -27,15 +28,6 @@ export declare function analyzeCommand(target?: "frontend" | "backend", opts?: {
 export declare function releaseCommand(type: "patch" | "minor" | "major", opts?: {
     tag?: boolean;
     changelogOnly?: boolean;
-    dryRun?: boolean;
-}): Promise<void>;
-export declare function localeAddCommand(lang: string, opts?: {
-    docs?: boolean;
-    dryRun?: boolean;
-}): Promise<void>;
-export declare function localeSyncCommand(opts?: {
-    docs?: boolean;
-    module?: string;
     dryRun?: boolean;
 }): Promise<void>;
 export declare function healthCommand(url?: string, opts?: {

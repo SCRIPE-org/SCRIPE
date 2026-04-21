@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Code generation commands:
  * nexora new-event / new-spec / new-validator / new-enum / new-middleware / new-hook / new-component / new-page
  */
@@ -8,8 +8,9 @@ import { loadConfig } from "../config/nexora-config.js";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
+import { ensureDir, parseSimpleProperties as parseProperties, parseValidationProps } from "./codegen-helpers.js";
 
-// ── Event Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Event Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newEventCommand(
       module: string, eventName: string,
@@ -69,7 +70,7 @@ public class ${eventName}EventHandler : INotificationHandler<${eventName}Event>
       print.fileAction("CREATE", handlerFile);
 }
 
-// ── Specification Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Specification Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newSpecCommand(
       module: string, entity: string,
@@ -113,7 +114,7 @@ ${filterLogic}
       print.fileAction("CREATE", specFile);
 }
 
-// ── Validator Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Validator Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newValidatorCommand(
       module: string, command: string,
@@ -154,7 +155,7 @@ ${rules}
       print.fileAction("CREATE", validatorFile);
 }
 
-// ── Enum Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Enum Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newEnumCommand(
       module: string, enumName: string, valuesStr: string,
@@ -176,7 +177,7 @@ export async function newEnumCommand(
       print.fileAction("CREATE", enumFile);
 }
 
-// ── Middleware Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Middleware Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newMiddlewareCommand(
       name: string,
@@ -231,11 +232,11 @@ public static class ${name}MiddlewareExtensions
       print.fileAction("CREATE", middlewareFile);
 
       if (opts.wire) {
-            print.warn("Auto-wiring to Program.cs — please verify placement manually");
+            print.warn("Auto-wiring to Program.cs Ã¢â‚¬â€ please verify placement manually");
       }
 }
 
-// ── React Hook Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ React Hook Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newHookCommand(
       module: string, hookName: string,
@@ -253,6 +254,7 @@ export async function newHookCommand(
       const content = `"use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
 
 const QUERY_KEY = ["${hookName.replace("use", "").toLowerCase()}"];
 
@@ -289,7 +291,7 @@ export function ${hookName}() {
       print.fileAction("CREATE", hookFile);
 }
 
-// ── React Component Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ React Component Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newComponentCommand(
       module: string, componentName: string,
@@ -328,7 +330,7 @@ export function ${componentName}({}: ${componentName}Props) {
       print.fileAction("CREATE", compFile);
 }
 
-// ── Next.js Page Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Next.js Page Generator Ã¢â€â‚¬Ã¢â€â‚¬
 
 export async function newPageCommand(
       route: string,
@@ -373,37 +375,4 @@ export async function newPageCommand(
       }
 }
 
-// ── Helpers ──
-
-function ensureDir(filePath: string): void {
-      const dir = join(filePath, "..");
-      if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-}
-
-interface Property { name: string; type: string; }
-
-function parseProperties(propsStr?: string): Property[] {
-      if (!propsStr) return [];
-      return propsStr.split(",").map((p) => {
-            const [name, type] = p.trim().split(":");
-            return { name: name.trim(), type: (type || "string").trim() };
-      });
-}
-
-interface ValidationProp { name: string; required?: boolean; maxLength?: number; min?: number; }
-
-function parseValidationProps(propsStr?: string): ValidationProp[] {
-      if (!propsStr) return [];
-      return propsStr.split(",").map((p) => {
-            const parts = p.trim().split(":");
-            const name = parts[0];
-            const prop: ValidationProp = { name };
-            for (let i = 1; i < parts.length; i++) {
-                  const mod = parts[i];
-                  if (mod === "required") prop.required = true;
-                  else if (mod.startsWith("maxLength(")) prop.maxLength = parseInt(mod.match(/\d+/)![0]);
-                  else if (mod.startsWith("min(")) prop.min = parseInt(mod.match(/\d+/)![0]);
-            }
-            return prop;
-      });
-}
+// Ã¢â€â‚¬Ã¢â€â‚¬ Helpers Ã¢â€â‚¬Ã¢â€â‚¬

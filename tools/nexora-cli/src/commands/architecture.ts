@@ -6,9 +6,10 @@
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
-import { join, relative, extname } from "path";
+import { join, relative } from "path";
 import { execSync } from "child_process";
 import * as print from "../utils/printer.js";
+import { countFiles, countDirFiles, scanComplexity, type ComplexityResult } from "./architecture-scanners.js";
 
 // ── Graph: Module dependency visualization ──
 
@@ -118,27 +119,6 @@ export async function statsCommand(
   console.log();
 }
 
-function countFiles(dir: string, exts: string[], stats: any, target: "backend" | "frontend") {
-  if (!existsSync(dir)) return;
-  try {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules" && entry.name !== "bin" && entry.name !== "obj") {
-        countFiles(full, exts, stats, target);
-      } else if (entry.isFile() && exts.includes(extname(entry.name))) {
-        if (target === "backend") stats.backendFiles++;
-        else stats.frontendFiles++;
-        try {
-          const content = readFileSync(full, "utf-8");
-          const loc = content.split("\n").filter(l => l.trim().length > 0).length;
-          if (target === "backend") stats.backendLoc += loc;
-          else stats.frontendLoc += loc;
-        } catch {}
-      }
-    }
-  } catch {}
-}
 
 // ── Diff: Module changes since tag/commit ──
 
@@ -223,16 +203,6 @@ export async function inspectCommand(
   console.log();
 }
 
-function countDirFiles(dir: string, filter: (f: string) => boolean, cb: () => void) {
-  try {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const e of entries) {
-      if (e.isDirectory() && !e.name.startsWith(".") && e.name !== "bin" && e.name !== "obj") {
-        countDirFiles(join(dir, e.name), filter, cb);
-      } else if (e.isFile() && filter(e.name)) cb();
-    }
-  } catch {}
-}
 
 // ── Unused: Dead code detection ──
 
@@ -295,28 +265,6 @@ export async function complexityCommand(
   console.log();
 }
 
-function scanComplexity(dir: string, results: { file: string; methods: number; maxDepth: number }[]) {
-  try {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const e of entries) {
-      const full = join(dir, e.name);
-      if (e.isDirectory() && !["bin", "obj", ".git", "node_modules", "Migrations"].includes(e.name)) {
-        scanComplexity(full, results);
-      } else if (e.isFile() && e.name.endsWith(".cs")) {
-        try {
-          const content = readFileSync(full, "utf-8");
-          const methods = (content.match(/\b(public|private|protected|internal)\s+(async\s+)?(Task|void|IActionResult|Result)/g) || []).length;
-          let maxDepth = 0, depth = 0;
-          for (const char of content) {
-            if (char === "{") { depth++; maxDepth = Math.max(maxDepth, depth); }
-            else if (char === "}") depth--;
-          }
-          if (methods > 0) results.push({ file: full, methods, maxDepth });
-        } catch {}
-      }
-    }
-  } catch {}
-}
 
 // ── Coverage Merge ──
 

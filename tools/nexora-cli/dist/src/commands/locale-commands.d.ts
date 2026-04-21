@@ -1,9 +1,9 @@
 /**
- * nexora locale — Localization sub-commands
+ * nexora locale â€” Localization sub-commands
  *
- * locale stats         — Dashboard: key counts, parity %, health scores per module
- * locale fix-undefined — Scaffold all undefined keys (used in code, not in any locale) into EN files
- * locale export        — Export the full audit JSON to a file
+ * locale stats         â€” Dashboard: key counts, parity %, health scores per module
+ * locale fix-undefined â€” Scaffold all undefined keys (used in code, not in any locale) into EN files
+ * locale export        â€” Export the full audit JSON to a file
  */
 export declare function localeStatsCommand(opts?: {
     module?: string;

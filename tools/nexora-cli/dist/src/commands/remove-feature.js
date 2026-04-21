@@ -12,12 +12,11 @@
  *   nexora remove-feature Products --last                   # Remove last created entity
  */
 import { join } from "path";
-import { existsSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from "fs";
+import { existsSync, rmSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { createNamingContext, toPascalCase } from "../utils/naming.js";
-import { readFile } from "../utils/file-ops.js";
 import { log } from "../utils/logger.js";
-import * as readline from "readline";
+import { findLastEntity, findLastFrontendEntity, askConfirmation, unwireDbSet, unwireDI, unwirePermissions, unwireFrontendPermissions, } from "./remove-feature-helpers.js";
 export async function removeFeatureCommand(moduleName, entityName, options) {
     const module = createNamingContext(toPascalCase(moduleName));
     const config = loadConfig();
@@ -58,16 +57,16 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         return;
     }
     const entity = createNamingContext(toPascalCase(resolvedEntity));
-    log.header(`NEXORA CLI — Remove Feature: ${entity.name} from ${module.name}`);
+    log.header(`NEXORA CLI â€” Remove Feature: ${entity.name} from ${module.name}`);
     if (options.dryRun) {
-        log.info("DRY RUN — no files will be deleted or modified");
+        log.info("DRY RUN â€” no files will be deleted or modified");
         log.blank();
     }
     const domainDir = join(backendModuleDir, `${module.name}.Domain`);
     const appDir = join(backendModuleDir, `${module.name}.Application`);
     const infraDir = join(backendModuleDir, `${module.name}.Infrastructure`);
     const controllersDir = join(config.paths.backend.hostDir, "Controllers", module.name);
-    // ─── Gather files to delete ──────────────────────────────
+    // â”€â”€â”€ Gather files to delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const filesToDelete = [];
     if (doBackend) {
         const backendFiles = [
@@ -124,10 +123,10 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     }
     else {
         for (const f of filesToDelete) {
-            log.info(`  🗑️  ${f}`);
+            log.info(`  ðŸ—‘ï¸  ${f}`);
         }
     }
-    // ─── Gather modifications ────────────────────────────────
+    // â”€â”€â”€ Gather modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const modsToMake = [];
     if (doBackend) {
         const dbContextPath = join(infraDir, "Persistence", `${module.name}DbContext.cs`);
@@ -148,7 +147,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     log.blank();
     log.header("Files to MODIFY:");
     for (const m of modsToMake) {
-        log.info(`  ✏️  ${m.split(/[/\\]/).pop()}`);
+        log.info(`  âœï¸  ${m.split(/[/\\]/).pop()}`);
     }
     if (filesToDelete.length === 0 && modsToMake.length === 0) {
         log.warn(`Entity "${entity.name}" not found in module "${module.name}".`);
@@ -156,12 +155,12 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     }
     if (options.dryRun) {
         log.blank();
-        log.info("DRY RUN complete — no changes made.");
+        log.info("DRY RUN complete â€” no changes made.");
         return;
     }
     // Confirmation
     if (!options.confirm) {
-        const confirmed = await askConfirmation(`⚠️  This will permanently delete ${entity.name} from ${module.name}. Continue? (y/N) `);
+        const confirmed = await askConfirmation(`âš ï¸  This will permanently delete ${entity.name} from ${module.name}. Continue? (y/N) `);
         if (!confirmed) {
             log.info("Aborted.");
             return;
@@ -175,7 +174,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         deletedCount++;
     }
     let modifiedCount = 0;
-    // ─── Backend unwiring ────────────────────────────────────
+    // â”€â”€â”€ Backend unwiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doBackend) {
         // Remove DbSet from DbContext
         const dbContextPath = join(infraDir, "Persistence", `${module.name}DbContext.cs`);
@@ -214,7 +213,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
             }
         }
     }
-    // ─── Frontend unwiring ───────────────────────────────────
+    // â”€â”€â”€ Frontend unwiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doFrontend) {
         // Remove permissions from permissions.ts
         const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");
@@ -233,101 +232,5 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         { label: "Files deleted", value: deletedCount },
         { label: "Files modified", value: modifiedCount },
     ]);
-}
-// ─── Helpers ──────────────────────────────────────────────────
-/**
- * Find the most recently created entity file in the module's Domain/Entities directory.
- * Returns the entity name (without .cs extension), or undefined if none found.
- */
-function findLastEntity(moduleDir, moduleName) {
-    const entitiesDir = join(moduleDir, `${moduleName}.Domain`, "Entities");
-    if (!existsSync(entitiesDir))
-        return undefined;
-    const entities = readdirSync(entitiesDir)
-        .filter((f) => f.endsWith(".cs") && !f.startsWith("_"))
-        .map((f) => ({
-        name: f.replace(".cs", ""),
-        birthtime: statSync(join(entitiesDir, f)).birthtimeMs,
-    }))
-        .sort((a, b) => b.birthtime - a.birthtime);
-    return entities[0]?.name;
-}
-/**
- * Find the most recently created entity in the frontend module's domain/entities directory.
- */
-function findLastFrontendEntity(frontendModuleDir) {
-    const entitiesDir = join(frontendModuleDir, "src", "domain", "entities");
-    if (!existsSync(entitiesDir))
-        return undefined;
-    const entities = readdirSync(entitiesDir)
-        .filter((f) => f.endsWith(".ts") && !f.startsWith("_") && !f.startsWith("index"))
-        .map((f) => ({
-        name: f.replace(".ts", ""),
-        birthtime: statSync(join(entitiesDir, f)).birthtimeMs,
-    }))
-        .sort((a, b) => b.birthtime - a.birthtime);
-    return entities[0]?.name;
-}
-async function askConfirmation(prompt) {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    return new Promise((resolve) => {
-        rl.question(prompt, (answer) => {
-            rl.close();
-            resolve(answer.toLowerCase() === "y" || answer.toLowerCase() === "yes");
-        });
-    });
-}
-function unwireDbSet(dbContextPath, entity) {
-    if (!existsSync(dbContextPath))
-        return;
-    let content = readFile(dbContextPath);
-    // Remove the DbSet property line
-    const pattern = new RegExp(`\\s*public DbSet<${entity.name}> ${entity.namePlural} \\{ get; set; \\}[^\\n]*\\n`, "g");
-    content = content.replace(pattern, "");
-    writeFileSync(dbContextPath, content, "utf-8");
-}
-function unwireDI(diPath, entity) {
-    if (!existsSync(diPath))
-        return;
-    let content = readFile(diPath);
-    // Remove repository registration line
-    const pattern = new RegExp(`\\s*services\\.AddScoped<I${entity.name}Repository,\\s*${entity.name}Repository>\\(\\);[^\\n]*\\n`, "g");
-    content = content.replace(pattern, "");
-    writeFileSync(diPath, content, "utf-8");
-}
-function unwirePermissions(seederPath, entity) {
-    if (!existsSync(seederPath))
-        return;
-    let content = readFile(seederPath);
-    // Remove the entire permission block for this entity
-    const escapedName = entity.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const blockPattern = new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escapedName} MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
-        `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, "");
-    content = content.replace(blockPattern, "");
-    writeFileSync(seederPath, content, "utf-8");
-}
-/**
- * Remove entity permissions from frontend permissions.ts.
- */
-function unwireFrontendPermissions(permissionsPath, entity) {
-    if (!existsSync(permissionsPath))
-        return;
-    let content = readFileSync(permissionsPath, "utf-8");
-    const upperPlural = entity.snakeNamePlural.toUpperCase();
-    // Check if this entity's permissions exist
-    if (!content.includes(`${upperPlural}_VIEW`))
-        return;
-    // Remove SYSTEM_PERMISSIONS block
-    const permPattern = new RegExp(`\\n\\n\\s*// ${entity.name} Management\\n` +
-        `\\s*${upperPlural}_VIEW:[^\\n]*\\n` +
-        `\\s*${upperPlural}_CREATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_UPDATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_DELETE:[^\\n]*`, "");
-    content = content.replace(permPattern, "");
-    // Remove PAGE_PERMISSIONS route mapping
-    const routePattern = new RegExp(`\\n\\n\\s*// ${entity.name} Feature\\n` +
-        `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`, "");
-    content = content.replace(routePattern, "");
-    writeFileSync(permissionsPath, content, "utf-8");
 }
 //# sourceMappingURL=remove-feature.js.map

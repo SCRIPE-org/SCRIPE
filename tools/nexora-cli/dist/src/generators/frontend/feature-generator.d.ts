@@ -16,16 +16,16 @@ export interface FrontendFeatureResult {
  *
  * Creates a nested sub-module structure:
  *   module/
- *   ├── di.ts                           ← parent DI (modified)
- *   └── feature-name/
- *       └── src/
- *           ├── domain/entities/
- *           ├── domain/interfaces/
- *           ├── data/models/
- *           ├── data/mappers/
- *           ├── data/services/
- *           ├── data/repositories/
- *           └── presentation/viewmodels/
+ *   â”œâ”€â”€ di.ts                           â† parent DI (modified)
+ *   â””â”€â”€ feature-name/
+ *       â””â”€â”€ src/
+ *           â”œâ”€â”€ domain/entities/
+ *           â”œâ”€â”€ domain/interfaces/
+ *           â”œâ”€â”€ data/models/
+ *           â”œâ”€â”€ data/mappers/
+ *           â”œâ”€â”€ data/services/
+ *           â”œâ”€â”€ data/repositories/
+ *           â””â”€â”€ presentation/viewmodels/
  *               presentation/views/
  */
 export declare function generateFrontendFeature(moduleName: string, entityName: string, properties: ParsedProperty[], config: ResolvedConfig, dryRun?: boolean): Promise<FrontendFeatureResult>;

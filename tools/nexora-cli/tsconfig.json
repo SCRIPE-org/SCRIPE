@@ -1,4 +1,4 @@
-{
+﻿{
       "compilerOptions": {
             "target": "ES2022",
             "module": "NodeNext",
@@ -23,6 +23,7 @@
             "dist",
             "templates",
             "**/*.test.ts",
-            "src/generators/docs-sync.ts"
+            "src/generators/docs-sync.ts",
+            "src/generators/docs-sync-helpers.ts"
       ]
 }

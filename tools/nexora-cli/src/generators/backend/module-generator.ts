@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend Module Generator
  *
  * Creates the 3-project backend module structure and performs auto-wiring
@@ -13,6 +13,10 @@ import { createNamingContext, toSingular, toPascalCase, type NamingContext } fro
 import { addModuleToSln } from "./sln-modifier.js";
 import { log } from "../../utils/logger.js";
 import type { ResolvedConfig } from "../../config/nexora-config.js";
+import {
+  wireApiCsproj, wireProgramCs, wirePermissionSeeder, wireCleanupJobRegistration,
+  wireAppsettingsDatabase, wireDockerCompose, wireServiceDiscovery, wireGatewayDockerEnv, wireFrontendEnv,
+} from "./module-wirers.js";
 
 export interface BackendModuleResult {
       filesCreated: string[];
@@ -26,7 +30,7 @@ export interface BackendModuleOptions {
       cleanerBgService?: boolean;
       /** Explicit first entity name (overrides auto-singularization) */
       entityName?: string;
-      /** Skip first entity creation entirely — bare module skeleton */
+      /** Skip first entity creation entirely â€” bare module skeleton */
       withNoEntity?: boolean;
       /** Whether to include IWebhookEmitter on generated CRUD commands */
       withWebhooks?: boolean;
@@ -60,8 +64,8 @@ export async function generateBackendModule(
 
             // SAFETY: Entity name MUST differ from module name to avoid C# namespace collision.
             // If singularization didn't change the name, flip it:
-            //   Module "Order" → Entity "Orders" (pluralize)
-            //   Module "Orders" → Entity "Order" (already singular, but if same, force trim)
+            //   Module "Order" â†’ Entity "Orders" (pluralize)
+            //   Module "Orders" â†’ Entity "Order" (already singular, but if same, force trim)
             if (resolvedEntityName === naming.name) {
                   // Try the opposite: if module looks plural, force-trim trailing 's'
                   // If module looks singular, force-add 's'
@@ -94,7 +98,7 @@ export async function generateBackendModule(
 
       log.header(`Backend Module: ${naming.name}`);
 
-      // ─── 1. Create Domain Project ───────────────────────────────
+      // â”€â”€â”€ 1. Create Domain Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const domainDir = join(moduleDir, `${naming.name}.Domain`);
       await createProjectFile(domainDir, `${naming.name}.Domain.csproj`, "backend/module/Domain.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(domainDir, "GlobalUsings.cs", "backend/module/GlobalUsings.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -123,7 +127,7 @@ export async function generateBackendModule(
             );
       }
 
-      // ─── 2. Create Application Project ──────────────────────────
+      // â”€â”€â”€ 2. Create Application Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const appDir = join(moduleDir, `${naming.name}.Application`);
       await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -177,7 +181,7 @@ export async function generateBackendModule(
       await createProjectFile(resourcesDir, "en.json", "backend/module/en.json.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(resourcesDir, "ar.json", "backend/module/ar.json.hbs", templateContext, templatesDir, result, dryRun);
 
-      // ─── 3. Create Infrastructure Project ───────────────────────
+      // â”€â”€â”€ 3. Create Infrastructure Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const infraDir = join(moduleDir, `${naming.name}.Infrastructure`);
       await createProjectFile(infraDir, `${naming.name}.Infrastructure.csproj`, "backend/module/Infrastructure.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(infraDir, "DependencyInjection.cs", "backend/module/InfrastructureDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -235,7 +239,7 @@ export async function generateBackendModule(
             );
       }
 
-      // ─── 3b. Background Jobs (Soft-Delete Cleanup) ─────────────
+      // â”€â”€â”€ 3b. Background Jobs (Soft-Delete Cleanup) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       if (cleanerBgService) {
             await createProjectFile(
                   join(infraDir, "BackgroundJobs"),
@@ -245,7 +249,7 @@ export async function generateBackendModule(
             );
       }
 
-      // ─── 3c. Module Seeder (CLI seed support) ──────────────────
+      // â”€â”€â”€ 3c. Module Seeder (CLI seed support) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       await createProjectFile(
             join(infraDir, "Persistence"),
             `${naming.name}ModuleSeeder.cs`,
@@ -253,7 +257,7 @@ export async function generateBackendModule(
             templateContext, templatesDir, result, dryRun
       );
 
-      // ─── 4. Create Controller in Host (skipped if --with-no-entity) ─────
+      // â”€â”€â”€ 4. Create Controller in Host (skipped if --with-no-entity) â”€â”€â”€â”€â”€
       if (!withNoEntity && entityNaming) {
             const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
             await createProjectFile(
@@ -264,7 +268,7 @@ export async function generateBackendModule(
             );
       }
 
-      // ─── 5. Auto-wiring ─────────────────────────────────────────
+      // â”€â”€â”€ 5. Auto-wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
       if (!dryRun) {
             log.blank();
@@ -309,7 +313,7 @@ export async function generateBackendModule(
                               log.modified("PermissionSeeder.cs (added module permissions)");
                               result.filesModified.push(seederPath);
                         } else {
-                              log.warn("PermissionSeeder.cs not found — skipping permission seeding");
+                              log.warn("PermissionSeeder.cs not found â€” skipping permission seeding");
                         }
                   } catch (e) {
                         log.warn(`Could not modify PermissionSeeder.cs: ${(e as Error).message}`);
@@ -327,7 +331,7 @@ export async function generateBackendModule(
                               log.modified("BackgroundJobsConfiguration.cs (added cleanup job)");
                               result.filesModified.push(bgConfigPath);
                         } else {
-                              log.warn("BackgroundJobsConfiguration.cs not found — skipping cleanup job wiring");
+                              log.warn("BackgroundJobsConfiguration.cs not found â€” skipping cleanup job wiring");
                         }
                   } catch (e) {
                         log.warn(`Could not wire cleanup job: ${(e as Error).message}`);
@@ -342,7 +346,7 @@ export async function generateBackendModule(
                         log.modified("appsettings.json (added module database config)");
                         result.filesModified.push(appsettingsPath);
                   } else {
-                        log.warn("appsettings.json not found — skipping database config");
+                        log.warn("appsettings.json not found â€” skipping database config");
                   }
             } catch (e) {
                   log.warn(`Could not modify appsettings.json: ${(e as Error).message}`);
@@ -396,7 +400,7 @@ export async function generateBackendModule(
       return result;
 }
 
-// ─── Helpers ──────────────────────────────────────────────────
+// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function createProjectFile(
       dir: string,
@@ -425,525 +429,4 @@ async function createProjectFile(
       }
 }
 
-function ensureDirLogged(
-      dir: string,
-      result: BackendModuleResult,
-      dryRun: boolean
-): void {
-      if (dryRun) {
-            log.dryRun(`${dir}/`);
-      } else {
-            ensureDir(dir);
-      }
-}
-
-/**
- * Add ProjectReferences from API.csproj → Infrastructure.csproj & Application.csproj
- */
-function wireApiCsproj(apiCsprojPath: string, moduleName: string): void {
-      let content = readFile(apiCsprojPath);
-      const infraRef = `    <ProjectReference Include="..\\..\\Modules\\${moduleName}\\${moduleName}.Infrastructure\\${moduleName}.Infrastructure.csproj" />`;
-      const appRef = `    <ProjectReference Include="..\\..\\Modules\\${moduleName}\\${moduleName}.Application\\${moduleName}.Application.csproj" />`;
-
-      const refsToAdd: string[] = [];
-      if (!content.includes(`${moduleName}.Infrastructure.csproj`)) refsToAdd.push(infraRef);
-      if (!content.includes(`${moduleName}.Application.csproj`)) refsToAdd.push(appRef);
-
-      if (refsToAdd.length === 0) return;
-
-      // Find the ProjectReference ItemGroup and insert before its closing tag
-      const projectRefMarker = '<ProjectReference Include=';
-      if (content.includes(projectRefMarker)) {
-            const lastRef = content.lastIndexOf(projectRefMarker);
-            const closingTag = content.indexOf("</ItemGroup>", lastRef);
-            if (closingTag !== -1) {
-                  const before = content.slice(0, closingTag);
-                  const after = content.slice(closingTag);
-                  const newContent = before + refsToAdd.join("\r\n") + "\r\n  " + after;
-                  writeFileSync(apiCsprojPath, newContent, "utf-8");
-                  return;
-            }
-      }
-
-      // Fallback: insert before </Project>
-      insertBefore(apiCsprojPath, "</Project>", `  <ItemGroup>\r\n  ${refsToAdd.join("\r\n  ")}\r\n  </ItemGroup>\r\n\r\n`);
-}
-
-/**
- * Add module registration to Program.cs:
- * 1. Add "using {Module}.Infrastructure;" import
- * 2. Add a conditional block with mediatR assembly + module services registration
- */
-function wireProgramCs(programCsPath: string, moduleName: string): void {
-      let content = readFile(programCsPath);
-
-      // 1. Add using statement
-      const usingLine = `using ${moduleName}.Infrastructure;\r\n`;
-      if (!content.includes(usingLine.trim())) {
-            // Insert after the last "using" import
-            const lastUsing = content.lastIndexOf("using ");
-            const endOfLine = content.indexOf("\r\n", lastUsing);
-            if (endOfLine !== -1) {
-                  content =
-                        content.slice(0, endOfLine + 2) +
-                        usingLine +
-                        content.slice(endOfLine + 2);
-            }
-      }
-
-      // 2. Add module registration as its own conditional block
-      const moduleReg = `builder.Services.Add${moduleName}Module(builder.Configuration);`;
-      if (!content.includes(moduleReg)) {
-            // Find the closing "}" of the last module registration block before AddCoreApplication
-            const coreAppLine = "builder.Services.AddCoreApplication(";
-            const coreAppIdx = content.indexOf(coreAppLine);
-            if (coreAppIdx !== -1) {
-                  // Find the line with "// Register Core Application" comment above it
-                  const commentLine = "// Register Core Application";
-                  const commentIdx = content.lastIndexOf(commentLine, coreAppIdx);
-                  if (commentIdx !== -1) {
-                        // Find the start of this comment line (go back to newline)
-                        const lineStart = content.lastIndexOf("\r\n", commentIdx);
-                        const insertPoint = lineStart !== -1 ? lineStart : commentIdx;
-                        const newBlock =
-                              `\r\nif (isMonolith || moduleName.Equals("${moduleName}", StringComparison.OrdinalIgnoreCase))\r\n` +
-                              `{\r\n` +
-                              `    mediatRAssemblies.Add(typeof(${moduleName}.Application.DependencyInjection));\r\n` +
-                              `    ${moduleReg}\r\n` +
-                              `}\r\n`;
-                        content =
-                              content.slice(0, insertPoint) +
-                              newBlock +
-                              content.slice(insertPoint);
-                  }
-            }
-      }
-
-      writeFileSync(programCsPath, content, "utf-8");
-}
-
-/**
- * Append CRUD permissions for the new module to Identity's PermissionSeeder.cs.
- * Inserts P() calls before the closing "};" of the GetDefinitions() list.
- */
-function wirePermissionSeeder(seederPath: string, naming: NamingContext, moduleName: string): void {
-      let content = readFile(seederPath);
-
-      // Check if permissions for this module already exist
-      const resourceKey = naming.kebabNamePlural;
-      if (content.includes(`"${resourceKey}"`)) {
-            return; // Already seeded
-      }
-
-      // Build the 4 CRUD permission entries using P() helper
-      const category = `${naming.name} Management`;
-      const permissions = [
-            {
-                  action: "view",
-                  descEn: `View the list of ${naming.camelNamePlural} and their basic information.`,
-                  descAr: `عرض قائمة ${naming.namePlural} ومعلوماتهم الأساسية.`,
-                  nameEn: `View ${naming.namePlural}`,
-                  nameAr: `عرض ${naming.namePlural}`,
-            },
-            {
-                  action: "create",
-                  descEn: `Create new ${naming.camelName} records.`,
-                  descAr: `إنشاء سجلات ${naming.name} جديدة.`,
-                  nameEn: `Create ${naming.name}`,
-                  nameAr: `إنشاء ${naming.name}`,
-            },
-            {
-                  action: "update",
-                  descEn: `Modify existing ${naming.camelName} details.`,
-                  descAr: `تعديل تفاصيل ${naming.name} الحالي.`,
-                  nameEn: `Update ${naming.name}`,
-                  nameAr: `تعديل ${naming.name}`,
-            },
-            {
-                  action: "delete",
-                  descEn: `Delete a ${naming.camelName} record (soft delete).`,
-                  descAr: `حذف سجل ${naming.name} (حذف مؤقت).`,
-                  nameEn: `Delete ${naming.name}`,
-                  nameAr: `حذف ${naming.name}`,
-            },
-      ];
-
-      // Build P() calls
-      const pCalls = permissions
-            .map(
-                  (p) =>
-                        `            P(\r\n` +
-                        `                "${resourceKey}",\r\n` +
-                        `                "${p.action}",\r\n` +
-                        `                "${p.descEn}",\r\n` +
-                        `                "${p.descAr}",\r\n` +
-                        `                "${category}",\r\n` +
-                        `                "${p.nameEn}",\r\n` +
-                        `                "${p.nameAr}",\r\n` +
-                        `                "${moduleName}"\r\n` +
-                        `            )`
-            )
-            .join(",\r\n");
-
-      const block =
-            `\r\n            // ═══ ${naming.name.toUpperCase()} MANAGEMENT (4 permissions) ═══\r\n` +
-            pCalls +
-            ",";
-
-      // Find the closing "};" of the GetDefinitions() list
-      const getDefsIdx = content.indexOf("GetDefinitions()");
-      if (getDefsIdx === -1) return;
-
-      // Find the last "};" (closing of the list initializer) after GetDefinitions()
-      const afterGetDefs = content.substring(getDefsIdx);
-      const closingMatch = afterGetDefs.lastIndexOf("};");
-      if (closingMatch === -1) return;
-
-      const absoluteClosingIdx = getDefsIdx + closingMatch;
-
-      // Find the last newline before the closing "};" to insert before it
-      const lastNewline = content.lastIndexOf("\r\n", absoluteClosingIdx);
-      if (lastNewline === -1) return;
-
-      content = content.slice(0, lastNewline) + block + content.slice(lastNewline);
-
-      writeFileSync(seederPath, content, "utf-8");
-}
-
-/**
- * Wire the module's SoftDeleteCleanupJob into BackgroundJobsConfiguration.cs.
- * Adds both DI registration (AddBackgroundJobsConfiguration) and recurring job scheduling (RegisterRecurringJobs).
- */
-function wireCleanupJobRegistration(bgConfigPath: string, naming: NamingContext): void {
-      let content = readFile(bgConfigPath);
-      const jobType = `${naming.name}.Infrastructure.BackgroundJobs.${naming.name}SoftDeleteCleanupJob`;
-
-      // Skip if already wired
-      if (content.includes(jobType)) return;
-
-      // 1. Add DI registration: services.AddScoped<ModuleSoftDeleteCleanupJob>()
-      //    Insert before "} // Close if (settings.UseHangfire)"
-      const closeHangfireMarker = "} // Close if (settings.UseHangfire)";
-      const closeIdx = content.indexOf(closeHangfireMarker);
-      if (closeIdx !== -1) {
-            const diBlock =
-                  `\r\n            // Register ${naming.name} cleanup job when module is loaded\r\n` +
-                  `            {\r\n` +
-                  `                var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
-                  `                    || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
-                  `                if (${naming.camelName}Loaded)\r\n` +
-                  `                {\r\n` +
-                  `                    services.AddScoped<${jobType}>();\r\n` +
-                  `                }\r\n` +
-                  `            }\r\n`;
-
-            content = content.slice(0, closeIdx) + diBlock + "        " + content.slice(closeIdx);
-      }
-
-      // 2. Add recurring job scheduling in RegisterRecurringJobs
-      //    Insert INSIDE the "if (cleanupOptions.Enabled)" block where moduleName is declared
-      const registerMethodMarker = "public static void RegisterRecurringJobs(";
-      const registerIdx = content.indexOf(registerMethodMarker);
-      if (registerIdx !== -1) {
-            const scheduleBlock =
-                  `\r\n            // Register ${naming.name} cleanup job\r\n` +
-                  `            {\r\n` +
-                  `                var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
-                  `                    || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
-                  `                if (${naming.camelName}Loaded)\r\n` +
-                  `                {\r\n` +
-                  `                    RecurringJob.AddOrUpdate<${jobType}>(\r\n` +
-                  `                        "${naming.kebabName}-soft-delete-cleanup",\r\n` +
-                  `                        job => job.ExecuteAsync(CancellationToken.None),\r\n` +
-                  `                        cleanupOptions.CronExpression,\r\n` +
-                  `                        new RecurringJobOptions\r\n` +
-                  `                        {\r\n` +
-                  `                            TimeZone = TimeZoneInfo.Local,\r\n` +
-                  `                            MisfireHandling = MisfireHandlingMode.Relaxed,\r\n` +
-                  `                        }\r\n` +
-                  `                    );\r\n` +
-                  `                }\r\n` +
-                  `            }\r\n`;
-
-            // Find the "Deferred Email Processing" comment as boundary —
-            // everything before it is inside the "if (cleanupOptions.Enabled)" block
-            const emailMarker = "Deferred Email Processing";
-            const emailIdx = content.indexOf(emailMarker, registerIdx);
-            if (emailIdx !== -1) {
-                  // Find the closing "}" of the cleanupOptions.Enabled block, just before the email section
-                  const cleanupCloseIdx = content.lastIndexOf("}", emailIdx);
-                  if (cleanupCloseIdx !== -1 && cleanupCloseIdx > registerIdx) {
-                        content = content.slice(0, cleanupCloseIdx) + scheduleBlock + "        " + content.slice(cleanupCloseIdx);
-                  }
-            } else {
-                  // Fallback: find the method closing brace (before UseBackgroundJobsConfiguration)
-                  const nextMethodMarker = "public static IApplicationBuilder UseBackgroundJobsConfiguration(";
-                  const nextMethodIdx = content.indexOf(nextMethodMarker, registerIdx);
-                  if (nextMethodIdx !== -1) {
-                        const methodCloseIdx = content.lastIndexOf("    }", nextMethodIdx);
-                        if (methodCloseIdx !== -1 && methodCloseIdx > registerIdx) {
-                              content = content.slice(0, methodCloseIdx) + scheduleBlock + content.slice(methodCloseIdx);
-                        }
-                  }
-            }
-      }
-
-      // 3. Add the using statement for the module
-      const usingLine = `using ${naming.name}.Infrastructure.BackgroundJobs;\r\n`;
-      if (!content.includes(usingLine.trim())) {
-            // Insert after the last "using" import at the top of the file
-            const namespaceIdx = content.indexOf("namespace ");
-            if (namespaceIdx !== -1) {
-                  // Find the last using before the namespace
-                  const beforeNamespace = content.slice(0, namespaceIdx);
-                  const lastUsing = beforeNamespace.lastIndexOf("using ");
-                  const endOfLine = content.indexOf("\r\n", lastUsing);
-                  if (endOfLine !== -1) {
-                        content = content.slice(0, endOfLine + 2) + usingLine + content.slice(endOfLine + 2);
-                  }
-            }
-      }
-
-      writeFileSync(bgConfigPath, content, "utf-8");
-}
-
-/**
- * Wire the module's database configuration into appsettings.json.
- * Adds an entry under Database.Modules.{ModuleName} with default SqlServer config.
- */
-function wireAppsettingsDatabase(appsettingsPath: string, moduleName: string): void {
-      const raw = readFile(appsettingsPath);
-      const json = JSON.parse(stripJsonComments(raw));
-
-      // Ensure Database.Modules exists
-      if (!json.Database) json.Database = {};
-      if (!json.Database.Modules) json.Database.Modules = {};
-
-      // Skip if already configured
-      if (json.Database.Modules[moduleName]) return;
-
-      json.Database.Modules[moduleName] = {
-            Provider: "SqlServer",
-            ConnectionString: `Server=.\\Seif;Database=${moduleName};Trusted_Connection=True;TrustServerCertificate=True;`,
-            Schema: null,
-      };
-
-      writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
-}
-
-/**
- * Wire a new service block into docker-compose.yml for microservice mode.
- * Auto-calculates the next port by scanning existing "500X:8080" patterns.
- */
-function wireDockerCompose(dockerPath: string, naming: NamingContext): void {
-      let content = readFile(dockerPath);
-      const kebab = naming.kebabName.toLowerCase();
-
-      // Skip if already wired
-      if (content.includes(`MODULE_NAME=${naming.name}`)) return;
-
-      // Find next available port by scanning for "500X:8080" patterns
-      const portPattern = /"(50\d+):8080"/g;
-      let maxPort = 5000;
-      let m: RegExpExecArray | null;
-      while ((m = portPattern.exec(content)) !== null) {
-            const port = parseInt(m[1], 10);
-            if (port > maxPort) maxPort = port;
-      }
-      const nextPort = maxPort + 1;
-
-      const serviceBlock =
-            `\n  # ── ${naming.name} Module — Port ${nextPort} (uses SQL Server) ──\n` +
-            `  ${kebab}:\n` +
-            `    build:\n` +
-            `      context: .\n` +
-            `      dockerfile: Dockerfile\n` +
-            `    ports:\n` +
-            `      - "${nextPort}:8080"\n` +
-            `    environment:\n` +
-            `      - ASPNETCORE_ENVIRONMENT=Development\n` +
-            `      - MODULE_NAME=${naming.name}\n` +
-            `      - Cache__RedisConnectionString=redis:6379\n` +
-            `      - EventBus__RabbitMqHost=rabbitmq\n` +
-            `      # SQL Server: .\\Seif → host.docker.internal\\SEIF with SQL Auth\n` +
-            `      - Database__Modules__${naming.name}__ConnectionString=Server=host.docker.internal\\SEIF;Database=${naming.name};User Id=sa;Password=15987412;TrustServerCertificate=True;\n` +
-            `    depends_on:\n` +
-            `      redis:\n` +
-            `        condition: service_started\n` +
-            `      rabbitmq:\n` +
-            `        condition: service_healthy\n` +
-            `    networks:\n` +
-            `      - nexora-network\n`;
-
-      // Insert before the Redis service block
-      const redisMarker = "  # ── Redis";
-      const redisIdx = content.indexOf(redisMarker);
-      if (redisIdx !== -1) {
-            content = content.slice(0, redisIdx) + serviceBlock + "\n" + content.slice(redisIdx);
-      } else {
-            // Fallback: insert before "volumes:" section
-            const volumesIdx = content.indexOf("volumes:");
-            if (volumesIdx !== -1) {
-                  content = content.slice(0, volumesIdx) + serviceBlock + "\n" + content.slice(volumesIdx);
-            }
-      }
-
-      writeFileSync(dockerPath, content, "utf-8");
-}
-
-/**
- * Wire ServiceDiscovery entry in appsettings.json for the API gateway.
- * Returns the port number assigned, or 0 if skipped.
- */
-function wireServiceDiscovery(appsettingsPath: string, moduleName: string): number {
-      const raw = readFile(appsettingsPath);
-      const json = JSON.parse(stripJsonComments(raw));
-
-      if (!json.ServiceDiscovery) json.ServiceDiscovery = {};
-      if (!json.ServiceDiscovery.Services) json.ServiceDiscovery.Services = {};
-
-      // Skip if already configured
-      if (json.ServiceDiscovery.Services[moduleName]) return 0;
-
-      // Determine port: scan existing services for max port
-      let maxPort = 5000;
-      for (const url of Object.values(json.ServiceDiscovery.Services) as string[]) {
-            const m = url.match(/:([\d]+)$/);
-            if (m) {
-                  const port = parseInt(m[1], 10);
-                  if (port > maxPort) maxPort = port;
-            }
-      }
-
-      // Also scan Database.Modules to find the count
-      const moduleCount = json.Database?.Modules ? Object.keys(json.Database.Modules).length : 0;
-      const nextPort = Math.max(maxPort + 1, 5000 + moduleCount + 1);
-
-      json.ServiceDiscovery.Services[moduleName] = `http://localhost:${nextPort}`;
-
-      writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
-      return nextPort;
-}
-
-/**
- * Wire the gateway service section in docker-compose.yml with ServiceDiscovery
- * env var for the new module.
- */
-function wireGatewayDockerEnv(dockerPath: string, naming: NamingContext): void {
-      let content = readFile(dockerPath);
-      const kebab = naming.kebabName.toLowerCase();
-      const envVar = `ServiceDiscovery__Services__${naming.name}=http://${kebab}:8080`;
-
-      // Skip if already wired
-      if (content.includes(envVar)) return;
-
-      // Also add Database__Modules__{Name}__ConnectionString for the gateway
-      const dbEnvVar = `Database__Modules__${naming.name}__ConnectionString=Server=host.docker.internal\\SEIF;Database=${naming.name};User Id=sa;Password=15987412;TrustServerCertificate=True;`;
-
-      // Find the gateway service's environment section
-      // Look for the last ServiceDiscovery__Services__ line in the gateway block
-      const gatewayMarker = "MODULE_NAME=Gateway";
-      const gatewayIdx = content.indexOf(gatewayMarker);
-      if (gatewayIdx === -1) return;
-
-      // Find last ServiceDiscovery env var
-      const gatewayEnd = content.indexOf("depends_on:", gatewayIdx);
-      if (gatewayEnd === -1) return;
-
-      const gatewayEnvSection = content.slice(gatewayIdx, gatewayEnd);
-
-      // Find last line starting with "      - ServiceDiscovery__" or "      - Database__Modules__"
-      const lines = gatewayEnvSection.split("\n");
-      let lastRelevantLineOffset = -1;
-      let cumOffset = gatewayIdx;
-      for (const line of lines) {
-            if (line.includes("ServiceDiscovery__Services__") || line.includes("Database__Modules__")) {
-                  lastRelevantLineOffset = cumOffset + line.length;
-            }
-            cumOffset += line.length + 1; // +1 for newline
-      }
-
-      if (lastRelevantLineOffset === -1) return;
-
-      // Insert the new env vars after the last relevant line
-      const insertions =
-            `\n      - ${envVar}` +
-            (content.includes(dbEnvVar) ? "" : `\n      - ${dbEnvVar}`);
-
-      content = content.slice(0, lastRelevantLineOffset) + insertions + content.slice(lastRelevantLineOffset);
-
-      writeFileSync(dockerPath, content, "utf-8");
-}
-
-/**
- * Wire frontend .env and .env.example with module-specific API URL.
- *
- * Creates .env if missing (with base NEXT_PUBLIC_API_URL).
- * Appends NEXT_PUBLIC_{MODULE}_API_URL= for microservice readiness.
- * Values are left empty so monolith mode uses the fallback automatically.
- */
-function wireFrontendEnv(frontendRoot: string, naming: NamingContext, port?: number): void {
-      const envPath = join(frontendRoot, ".env");
-      const envExamplePath = join(frontendRoot, ".env.example");
-
-      const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
-      const envValue = port ? `http://localhost:${port}/api` : "";
-      const envLine = `${envVarName}=${envValue}`;
-      const commentLine = `# ${naming.name} Module (leave empty to use NEXT_PUBLIC_API_URL as fallback)`;
-
-      // Base .env content if file doesn't exist yet
-      const baseEnvContent = [
-            "# ============================================",
-            "# NEXORA Frontend Environment Variables",
-            "# ============================================",
-            "",
-            "# Base API URL (monolith mode - all modules use this)",
-            "NEXT_PUBLIC_API_URL=https://localhost:5001/api",
-            "",
-            "# ── Module-Specific API URLs (microservice mode) ──",
-            "# Leave empty to use NEXT_PUBLIC_API_URL as fallback",
-            "",
-      ].join("\n");
-
-      // Wire .env
-      if (!existsSync(envPath)) {
-            writeFileSync(envPath, baseEnvContent + `${commentLine}\n${envLine}\n`, "utf-8");
-      } else {
-            let content = readFileSync(envPath, "utf-8");
-            if (!content.includes(envVarName)) {
-                  // Ensure trailing newline before appending
-                  if (!content.endsWith("\n")) content += "\n";
-                  content += `\n${commentLine}\n${envLine}\n`;
-                  writeFileSync(envPath, content, "utf-8");
-            }
-      }
-
-      // Wire .env.example (same logic)
-      if (!existsSync(envExamplePath)) {
-            writeFileSync(envExamplePath, baseEnvContent + `${commentLine}\n${envLine}\n`, "utf-8");
-      } else {
-            let content = readFileSync(envExamplePath, "utf-8");
-            if (!content.includes(envVarName)) {
-                  if (!content.endsWith("\n")) content += "\n";
-                  content += `\n${commentLine}\n${envLine}\n`;
-                  writeFileSync(envExamplePath, content, "utf-8");
-            }
-      }
-
-      // Wire ENV_MAP in api-factory.ts (Next.js requires static string literals)
-      const apiFactoryPath = join(frontendRoot, "src", "core", "services", "api-factory.ts");
-      if (existsSync(apiFactoryPath)) {
-            let content = readFileSync(apiFactoryPath, "utf-8");
-            const mapEntry = `${naming.name.toUpperCase()}: process.env.${envVarName}`;
-            if (!content.includes(mapEntry)) {
-                  const marker = "// ── Add new modules below this line ──";
-                  const markerIdx = content.indexOf(marker);
-                  if (markerIdx !== -1) {
-                        const insertPoint = markerIdx + marker.length;
-                        const newEntry = `\n      ${mapEntry},`;
-                        content = content.slice(0, insertPoint) + newEntry + content.slice(insertPoint);
-                        writeFileSync(apiFactoryPath, content, "utf-8");
-                  }
-            }
-      }
-}
+// All wirer functions are in ./module-wirers.ts

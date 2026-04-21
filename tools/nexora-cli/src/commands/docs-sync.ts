@@ -308,7 +308,7 @@ export function registerDocsCommands(program: Command) {
     .option('--self-contained', 'Inline assets for offline use (skip CDN fonts)')
     .option('--flat', 'Export all files flat (no directory grouping)')
     .action(async (opts) => {
-      const exportScript = path.resolve(CLI_ROOT, 'src/generators/docs-export.ts');
+      const exportScript = path.resolve(CLI_ROOT, 'src/generators/docs-export/index.ts');
       const args: string[] = [];
       if (opts.format)   args.push('--format', opts.format);
       if (opts.scope)    args.push('--scope', opts.scope);

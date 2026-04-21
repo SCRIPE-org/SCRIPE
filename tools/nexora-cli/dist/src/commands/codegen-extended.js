@@ -3,14 +3,10 @@
  * nexora new-dto / new-mapper / new-repository / new-service / new-seeder / new-test / new-controller / new-job / new-integration-test
  */
 import { loadConfig } from "../config/nexora-config.js";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { writeFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
-function ensureDir(filePath) {
-    const dir = join(filePath, "..");
-    if (!existsSync(dir))
-        mkdirSync(dir, { recursive: true });
-}
+import { ensureDir } from "./codegen-utils.js";
 // ── DTO Generator ──
 export async function newDtoCommand(module, entity, opts) {
     const config = loadConfig();

@@ -5,14 +5,10 @@
 
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { writeFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
-
-function ensureDir(filePath: string): void {
-  const dir = join(filePath, "..");
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-}
+import { ensureDir } from "./codegen-utils.js";
 
 // ── DTO Generator ──
 

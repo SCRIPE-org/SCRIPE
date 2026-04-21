@@ -1,17 +1,17 @@
 /**
  * locale-deep-validator.ts
- * ────────────────────────
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
  * Deep locale audit engine for NEXORA.
  *
  * Solves 3 fundamental problems the old validator couldn't handle:
  *
- * 1. STRUCTURAL KEY EXTRACTION — Parses TS object literals recursively to
+ * 1. STRUCTURAL KEY EXTRACTION â€” Parses TS object literals recursively to
  *    build full dot-paths (e.g., "admin.role.assigned"), not just leaf names.
  *
- * 2. USAGE-VS-DEFINITION AUDIT — Scans all source .ts/.tsx files for t("key")
+ * 2. USAGE-VS-DEFINITION AUDIT â€” Scans all source .ts/.tsx files for t("key")
  *    calls and cross-references them against every locale definition.
  *
- * 3. CROSS-MODULE AWARENESS — Understands that the i18n registry merges all
+ * 3. CROSS-MODULE AWARENESS â€” Understands that the i18n registry merges all
  *    modules + core into a single flat namespace, so cross-module key usage
  *    is valid but worth flagging as an informational note.
  */
@@ -47,7 +47,7 @@ export interface ModuleAuditResult {
     name: string;
     /** EN keys missing from AR (dot-path accurate) */
     missingInAr: string[];
-    /** AR keys not present in EN — probably orphaned */
+    /** AR keys not present in EN â€” probably orphaned */
     extraInAr: string[];
     usage: UsageAuditResult;
 }
@@ -65,9 +65,9 @@ export interface GlobalAuditResult {
  * depth and accumulating the current key path prefix.
  *
  * Handles:
- * - Nested objects: `{ admin: { role: { assigned: "..." } } }` → "admin.role.assigned"
- * - Quoted keys: `{ "message-templates": "..." }` → "message-templates"
- * - Unquoted keys: `{ username: "..." }` → "username"
+ * - Nested objects: `{ admin: { role: { assigned: "..." } } }` â†’ "admin.role.assigned"
+ * - Quoted keys: `{ "message-templates": "..." }` â†’ "message-templates"
+ * - Unquoted keys: `{ username: "..." }` â†’ "username"
  * - Mixed nesting depth
  *
  * Does NOT try to handle: computed keys, spread operators, template literals
@@ -75,34 +75,31 @@ export interface GlobalAuditResult {
  */
 export declare function extractDeepKeys(filePath: string): Set<string>;
 /**
- * Scans a directory tree for all `.ts` and `.tsx` files & extracts every
- * `t("key")` or `t('key')` call, returning their keys with location info.
+ * Recursively traverse an object literal string, building dot-path keys.
  *
- * Also captures patterns like:
- *   - t("key", { params })
- *   - t(`template-key`)           (template literals with no interpolation)
- *   - Language()(key) — not captured, not a t() call
+ * @param text   â€” remaining string starting at `{`
+ * @param prefix â€” accumulated dot-path prefix (e.g., "admin.role")
+ * @param out    â€” output set for collecting leaf keys
+ * @returns      â€” number of characters consumed
  */
 export declare function scanUsedKeys(dirs: string[]): Map<string, {
     file: string;
     line: number;
 }[]>;
-/**
- * Walk the modules directory and discover all locale file pairs.
- * Handles both flat modules and nested submodules.
- */
 export declare function discoverModuleLocales(modulesDir: string, filterModule?: string): LocaleModuleRecord[];
 /**
  * Audit a single module's locale parity + usage vs definition.
  *
- * @param mod         — the module locale record
- * @param globalKeyMap  — flat map of all defined keys → module name (for resolving cross-refs)
- * @param allSourceDirs — additional dirs to include in usage scan (e.g., core/ui for core audit)
+ * @param mod         â€” the module locale record
+ * @param globalKeyMap  â€” flat map of all defined keys â†’ module name (for resolving cross-refs)
+ * @param allSourceDirs â€” additional dirs to include in usage scan (e.g., core/ui for core audit)
  */
 export declare function auditModule(mod: LocaleModuleRecord, globalKeyMap: Map<string, string>, allSourceDirs?: string[]): ModuleAuditResult;
 /**
- * Build a global key → module map from all discovered locale records.
- * This enables cross-module reference resolution.
+ * Heuristic: some keys are used in shared components or consumed indirectly.
+ * Skip flagging as "dead" if the top-level namespace looks like it belongs
+ * to a shared/core concern (like `common`, `errors`, `table`, etc.).
+ * This prevents false positives for core locale keys.
  */
 export declare function buildGlobalKeyMap(modules: LocaleModuleRecord[], coreEnPath: string | null, coreArPath: string | null): Map<string, string>;
 export interface DocsLocaleDiff {

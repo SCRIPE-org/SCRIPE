@@ -5,6 +5,7 @@
  * nexora license check, secret-scan, cors check, permissions audit
  * nexora scaffold full, trace
  */
+export { secretScanCommand, corsCheckCommand, permissionsAuditCommand, licenseCheckCommand, ciPipelineCommand } from "./enterprise-security.js";
 export declare function tenantListCommand(opts: {
     json?: boolean;
 }): Promise<void>;
@@ -51,18 +52,7 @@ export declare function reportCommand(opts: {
     format?: string;
     output?: string;
 }): Promise<void>;
-export declare function ciPipelineCommand(opts: {
-    provider?: string;
-}): Promise<void>;
 export declare function upgradeCommand(): Promise<void>;
-export declare function licenseCheckCommand(): Promise<void>;
-export declare function secretScanCommand(): Promise<void>;
-export declare function corsCheckCommand(opts: {
-    url?: string;
-}): Promise<void>;
-export declare function permissionsAuditCommand(opts: {
-    module?: string;
-}): Promise<void>;
 export declare function scaffoldFullCommand(module: string, entity: string, opts: {
     properties?: string;
     dryRun?: boolean;

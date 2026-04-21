@@ -12,13 +12,12 @@
  *   nexora remove-module --last                       # Remove last created module (both)
  */
 import { join } from "path";
-import { existsSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from "fs";
+import { existsSync, rmSync, readFileSync, readdirSync, statSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { createNamingContext, toPascalCase } from "../utils/naming.js";
-import { readFile, stripJsonComments } from "../utils/file-ops.js";
 import { log } from "../utils/logger.js";
-import { solutionFolderGuid, domainProjectGuid, applicationProjectGuid, infrastructureProjectGuid, } from "../utils/guid.js";
 import * as readline from "readline";
+import { unwireSlnFile, unwireApiCsproj, unwireProgramCs, unwireAppsettings, unwireDockerCompose, unwireBackgroundJobs, unwirePermissionSeeder, unwireFrontendEnv, unwireFrontendPermissions, unwireFrontendFeaturePermissions, unwireModuleRegistry, } from "./remove-module-unwire.js";
 /** Core modules that --last should never auto-select */
 const PROTECTED_MODULES = ["Identity"];
 /** Pre-existing frontend modules that --last should never auto-select */
@@ -49,15 +48,15 @@ export async function removeModuleCommand(name, options) {
     }
     const moduleName = toPascalCase(resolvedName);
     const naming = createNamingContext(moduleName);
-    log.header(`NEXORA CLI — Remove Module: ${naming.name}`);
+    log.header(`NEXORA CLI â€” Remove Module: ${naming.name}`);
     if (options.dryRun) {
-        log.info("DRY RUN — no files will be deleted or modified");
+        log.info("DRY RUN â€” no files will be deleted or modified");
         log.blank();
     }
     // Gather what will be removed
     const removals = [];
     const modifications = [];
-    // ─── Backend removals ────────────────────────────────────────
+    // â”€â”€â”€ Backend removals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doBackend) {
         // 1. Module directory
         const moduleDir = join(config.paths.backend.modulesDir, naming.name);
@@ -81,7 +80,7 @@ export async function removeModuleCommand(name, options) {
             }
         }
     }
-    // ─── Frontend removals ───────────────────────────────────────
+    // â”€â”€â”€ Frontend removals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doFrontend) {
         // Frontend module directory
         const frontendModuleDir = join(config.paths.frontend.modulesDir, naming.kebabName);
@@ -96,9 +95,9 @@ export async function removeModuleCommand(name, options) {
     log.blank();
     log.header("Files to DELETE:");
     for (const r of removals) {
-        log.info(`  🗑️  ${r}`);
+        log.info(`  ðŸ—‘ï¸  ${r}`);
     }
-    // ─── Backend modifications ─────────────────────────────────
+    // â”€â”€â”€ Backend modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doBackend) {
         const backendFiles = [
             { label: ".sln", path: config.paths.backend.solutionFile },
@@ -114,7 +113,7 @@ export async function removeModuleCommand(name, options) {
                 modifications.push(f.path);
         }
     }
-    // ─── Frontend modifications ────────────────────────────────
+    // â”€â”€â”€ Frontend modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doFrontend) {
         const frontendFiles = [
             { label: ".env", path: join(config.paths.frontend.root, ".env") },
@@ -131,20 +130,20 @@ export async function removeModuleCommand(name, options) {
     log.header("Files to MODIFY:");
     for (const m of modifications) {
         const label = m.split(/[/\\]/).pop() ?? m;
-        log.info(`  ✏️  ${label}`);
+        log.info(`  âœï¸  ${label}`);
     }
     if (removals.length === 0 && modifications.length === 0) {
-        log.warn(`Module "${naming.name}" not found — nothing to remove.`);
+        log.warn(`Module "${naming.name}" not found â€” nothing to remove.`);
         return;
     }
     if (options.dryRun) {
         log.blank();
-        log.info("DRY RUN complete — no changes made.");
+        log.info("DRY RUN complete â€” no changes made.");
         return;
     }
     // Confirmation
     if (!options.confirm) {
-        const confirmed = await askConfirmation(`⚠️  This will permanently delete the ${naming.name} module. Continue? (y/N) `);
+        const confirmed = await askConfirmation(`âš ï¸  This will permanently delete the ${naming.name} module. Continue? (y/N) `);
         if (!confirmed) {
             log.info("Aborted.");
             return;
@@ -152,7 +151,7 @@ export async function removeModuleCommand(name, options) {
     }
     let deletedCount = 0;
     let modifiedCount = 0;
-    // ─── CAPTURE FEATURES ─────────────────────────────────────
+    // â”€â”€â”€ CAPTURE FEATURES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const features = [];
     if (doBackend) {
         const entitiesDir = join(config.paths.backend.modulesDir, naming.name, `${naming.name}.Domain`, "Entities");
@@ -182,7 +181,7 @@ export async function removeModuleCommand(name, options) {
             catch { /* ignore read errors */ }
         }
     }
-    // ─── DELETE FILES ─────────────────────────────────────────
+    // â”€â”€â”€ DELETE FILES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     // On Windows, files may be locked by VS Code, .NET build, or watchers.
     // We wrap each deletion in try/catch with a retry so the CLI never crashes
     // and always proceeds to unwiring even if deletion partially fails.
@@ -221,11 +220,11 @@ export async function removeModuleCommand(name, options) {
             }
             catch {
                 failedDeletions.push(moduleDir);
-                log.warn(`Could not fully clean ${moduleDir} — delete manually.`);
+                log.warn(`Could not fully clean ${moduleDir} â€” delete manually.`);
             }
         }
     }
-    // ─── BACKEND UNWIRING ─────────────────────────────────────
+    // â”€â”€â”€ BACKEND UNWIRING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doBackend) {
         // Remove from .sln
         try {
@@ -306,7 +305,7 @@ export async function removeModuleCommand(name, options) {
             log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
         }
     }
-    // ─── FRONTEND UNWIRING ────────────────────────────────────
+    // â”€â”€â”€ FRONTEND UNWIRING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (doFrontend) {
         // Remove from .env and .env.example + api-factory.ts
         try {
@@ -354,11 +353,11 @@ export async function removeModuleCommand(name, options) {
     if (failedDeletions.length > 0) {
         log.warn(`${failedDeletions.length} path(s) could not be deleted (locked files). Delete manually:`);
         for (const f of failedDeletions) {
-            log.info(`  → ${f}`);
+            log.info(`  â†’ ${f}`);
         }
     }
 }
-// ─── Helpers ──────────────────────────────────────────────────
+// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 /**
  * Find the most recently created module directory (by birthtime).
  * Excludes protected modules like Identity.
@@ -406,240 +405,5 @@ async function askConfirmation(prompt) {
             resolve(answer.toLowerCase() === "y" || answer.toLowerCase() === "yes");
         });
     });
-}
-function unwireSlnFile(slnPath, moduleName) {
-    if (!existsSync(slnPath))
-        return;
-    let content = readFile(slnPath);
-    const folderGuid = solutionFolderGuid(moduleName);
-    const domainGuid = domainProjectGuid(moduleName);
-    const appGuid = applicationProjectGuid(moduleName);
-    const infraGuid = infrastructureProjectGuid(moduleName);
-    const allGuids = [folderGuid, domainGuid, appGuid, infraGuid];
-    // 1. Remove all Project entries (solution folder + 3 projects)
-    for (const pattern of [
-        // Solution folder entry
-        new RegExp(`\\r?\\n?# ${moduleName} Module\\r?\\n`, "g"),
-        new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}"[^\\n]*\\nEndProject\\r?\\n?`, "g"),
-        // Domain, Application, Infrastructure project entries
-        new RegExp(`Project\\("\\{[^}]+\\}"\\)\\s*=\\s*"${moduleName}\\.[^"]*"[^\\n]*\\nEndProject\\r?\\n?`, "g"),
-    ]) {
-        content = content.replace(pattern, "");
-    }
-    // 2. Remove build configurations for all GUIDs
-    for (const guid of allGuids) {
-        const configPattern = new RegExp(`\\t\\t\\{${guid}\\}[^\\n]*\\r?\\n`, "gi");
-        content = content.replace(configPattern, "");
-    }
-    // 3. Remove NestedProjects entries for all GUIDs
-    for (const guid of allGuids) {
-        const nestPattern = new RegExp(`\\t\\t\\{${guid}\\}\\s*=\\s*\\{[^}]+\\}\\r?\\n`, "gi");
-        content = content.replace(nestPattern, "");
-    }
-    // Clean up empty lines left behind
-    content = content.replace(/\r?\n{3,}/g, "\r\n\r\n");
-    writeFileSync(slnPath, content, "utf-8");
-}
-function unwireApiCsproj(csprojPath, moduleName) {
-    if (!existsSync(csprojPath))
-        return;
-    let content = readFile(csprojPath);
-    // Remove ProjectReference lines for this module
-    const pattern = new RegExp(`\\s*<ProjectReference Include="[^"]*${moduleName}[^"]*\\.csproj"\\s*/>`, "g");
-    content = content.replace(pattern, "");
-    writeFileSync(csprojPath, content, "utf-8");
-}
-function unwireProgramCs(programCsPath, moduleName) {
-    if (!existsSync(programCsPath))
-        return;
-    let content = readFile(programCsPath);
-    // Remove using statement
-    const usingPattern = new RegExp(`using ${moduleName}\\.Infrastructure;\\r?\\n`, "g");
-    content = content.replace(usingPattern, "");
-    // Remove the conditional block
-    // Pattern: if (isMonolith || moduleName.Equals("ModuleName", ...)) { ... }
-    const blockPattern = new RegExp(`\\r?\\nif \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\{[^}]*\\}\\r?\\n`, "g");
-    content = content.replace(blockPattern, "");
-    writeFileSync(programCsPath, content, "utf-8");
-}
-function unwireAppsettings(appsettingsPath, moduleName) {
-    const raw = readFile(appsettingsPath);
-    const json = JSON.parse(stripJsonComments(raw));
-    // Remove Database.Modules.{ModuleName}
-    if (json.Database?.Modules?.[moduleName]) {
-        delete json.Database.Modules[moduleName];
-    }
-    // Remove ServiceDiscovery.Services.{ModuleName}
-    if (json.ServiceDiscovery?.Services?.[moduleName]) {
-        delete json.ServiceDiscovery.Services[moduleName];
-    }
-    writeFileSync(appsettingsPath, JSON.stringify(json, null, 2) + "\n", "utf-8");
-}
-function unwireDockerCompose(dockerPath, naming) {
-    if (!existsSync(dockerPath))
-        return;
-    let content = readFile(dockerPath);
-    const kebab = naming.kebabName.toLowerCase();
-    // Remove the module's service block
-    // Pattern: from "  # ── {Name} Module —" to the end of the block (before next "  # ──" or "  redis:" etc.)
-    const servicePattern = new RegExp(`\\n  # ── ${naming.name} Module[^\\n]*\\n` +
-        `  ${kebab}:\\n` +
-        `[\\s\\S]*?(?=\\n  # ──|\\nvolumes:|\\n\\n  redis:)`, "");
-    content = content.replace(servicePattern, "");
-    // Remove gateway env vars for this module
-    const sdEnvPattern = new RegExp(`\\n      - ServiceDiscovery__Services__${naming.name}=[^\\n]*`, "g");
-    content = content.replace(sdEnvPattern, "");
-    const dbEnvPattern = new RegExp(`\\n      - Database__Modules__${naming.name}__ConnectionString=[^\\n]*`, "g");
-    content = content.replace(dbEnvPattern, "");
-    // Clean up multiple blank lines
-    content = content.replace(/\n{3,}/g, "\n\n");
-    writeFileSync(dockerPath, content, "utf-8");
-}
-function unwireBackgroundJobs(bgConfigPath, naming) {
-    if (!existsSync(bgConfigPath))
-        return;
-    let content = readFile(bgConfigPath);
-    // Remove using statement
-    const usingPattern = new RegExp(`using ${naming.name}\\.Infrastructure\\.BackgroundJobs;\\r?\\n`, "g");
-    content = content.replace(usingPattern, "");
-    // Remove DI registration block
-    const diPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job when module is loaded\\r?\\n` +
-        `\\s*\\{[\\s\\S]*?${naming.name}SoftDeleteCleanupJob[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "g");
-    content = content.replace(diPattern, "");
-    // Remove recurring job block
-    const recurringPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job\\r?\\n` +
-        `\\s*\\{[\\s\\S]*?${naming.kebabName}-soft-delete-cleanup[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "g");
-    content = content.replace(recurringPattern, "");
-    writeFileSync(bgConfigPath, content, "utf-8");
-}
-function unwirePermissionSeeder(seederPath, naming) {
-    if (!existsSync(seederPath))
-        return;
-    let content = readFile(seederPath);
-    // Remove the entire permission block for this module
-    // Match both "═══" (Unicode box-drawing) and "===" comment headers
-    // The module name might appear as singular or plural (e.g. TESTBUG or TESTBUGS)
-    const escapedName = naming.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const blockPattern = new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
-        `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, "");
-    content = content.replace(blockPattern, "");
-    writeFileSync(seederPath, content, "utf-8");
-}
-/**
- * Remove module env var from frontend .env and .env.example + api-factory.ts
- */
-function unwireFrontendEnv(frontendRoot, naming) {
-    const envVarName = `NEXT_PUBLIC_${naming.name.toUpperCase()}_API_URL`;
-    const commentLine = `# ${naming.name} Module`;
-    for (const fileName of [".env", ".env.example"]) {
-        const filePath = join(frontendRoot, fileName);
-        if (!existsSync(filePath))
-            continue;
-        let content = readFileSync(filePath, "utf-8");
-        if (!content.includes(envVarName))
-            continue;
-        // Remove the comment line and the env var line
-        const lines = content.split("\n");
-        const filtered = lines.filter(line => {
-            const trimmed = line.trim();
-            // Remove the env var line
-            if (trimmed.startsWith(envVarName))
-                return false;
-            // Remove the comment line for this module
-            if (trimmed.startsWith(commentLine))
-                return false;
-            return true;
-        });
-        // Clean up double blank lines left behind
-        let result = filtered.join("\n");
-        result = result.replace(/\n{3,}/g, "\n\n");
-        writeFileSync(filePath, result, "utf-8");
-    }
-    // Unwire ENV_MAP in api-factory.ts
-    const apiFactoryPath = join(frontendRoot, "src", "core", "services", "api-factory.ts");
-    if (existsSync(apiFactoryPath)) {
-        let content = readFileSync(apiFactoryPath, "utf-8");
-        const mapEntry = `${naming.name.toUpperCase()}: process.env.${envVarName}`;
-        if (content.includes(mapEntry)) {
-            // Remove the line containing the map entry (with trailing comma and newline)
-            const pattern = new RegExp(`\\n\\s*${naming.name.toUpperCase()}:\\s*process\\.env\\.${envVarName},?\\s*`, "");
-            content = content.replace(pattern, "\n");
-            writeFileSync(apiFactoryPath, content, "utf-8");
-        }
-    }
-}
-/**
- * Remove module permissions from frontend permissions.ts.
- * Removes SYSTEM_PERMISSIONS entries and PAGE_PERMISSIONS route mapping.
- */
-function unwireFrontendPermissions(permissionsPath, naming) {
-    if (!existsSync(permissionsPath))
-        return;
-    let content = readFileSync(permissionsPath, "utf-8");
-    const upperPlural = naming.snakeNamePlural.toUpperCase(); // e.g. "SOFAS"
-    // Check if this module's permissions exist
-    if (!content.includes(`${upperPlural}_VIEW`))
-        return;
-    // Remove SYSTEM_PERMISSIONS block for this module
-    // Pattern: blank line + "  // {Name} Management" + permission lines
-    const permPattern = new RegExp(`\\n\\n\\s*// ${naming.name} Management\\n` +
-        `\\s*${upperPlural}_VIEW:[^\\n]*\\n` +
-        `\\s*${upperPlural}_CREATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_UPDATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_DELETE:[^\\n]*`, "");
-    content = content.replace(permPattern, "");
-    // Remove PAGE_PERMISSIONS route mapping
-    // Pattern: blank line(s) + "  // {Name} Module" + route line
-    const routePattern = new RegExp(`\\n\\n\\s*// ${naming.name} Module\\n` +
-        `\\s*"/${naming.kebabName}":[^\\n]*`, "");
-    content = content.replace(routePattern, "");
-    writeFileSync(permissionsPath, content, "utf-8");
-}
-/**
- * Remove entity permissions from frontend permissions.ts.
- */
-function unwireFrontendFeaturePermissions(permissionsPath, entity) {
-    if (!existsSync(permissionsPath))
-        return;
-    let content = readFileSync(permissionsPath, "utf-8");
-    const upperPlural = entity.snakeNamePlural.toUpperCase();
-    if (!content.includes(`${upperPlural}_VIEW`))
-        return;
-    const permPattern = new RegExp(`\\n\\n\\s*// ${entity.name} Management\\n` +
-        `\\s*${upperPlural}_VIEW:[^\\n]*\\n` +
-        `\\s*${upperPlural}_CREATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_UPDATE:[^\\n]*\\n` +
-        `\\s*${upperPlural}_DELETE:[^\\n]*`, "");
-    content = content.replace(permPattern, "");
-    const routePattern = new RegExp(`\\n\\n\\s*// ${entity.name} Feature\\n` +
-        `\\s*"/.*\\/${entity.kebabNamePlural}":[^\\n]*`, "");
-    content = content.replace(routePattern, "");
-    writeFileSync(permissionsPath, content, "utf-8");
-}
-/**
- * Remove module locale imports from the eager-loading module-registry.ts.
- * Removes the import line and the spread entries from allModulesEn/allModulesAr.
- */
-function unwireModuleRegistry(registryPath, naming) {
-    if (!existsSync(registryPath))
-        return;
-    let content = readFileSync(registryPath, "utf-8");
-    // Derive the camelCase alias used in imports (e.g., "my-module" → "myModule")
-    const alias = naming.kebabName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    // Check if this module is wired
-    if (!content.includes(`${alias}En`))
-        return;
-    // 1. Remove the import line
-    const importPattern = new RegExp(`import \\{ en as ${alias}En, ar as ${alias}Ar \\} from "[^"]*";\\r?\\n`, "");
-    content = content.replace(importPattern, "");
-    // 2. Remove from allModulesEn Object.assign
-    const enPattern = new RegExp(`\\n\\s*${alias}En,`, "");
-    content = content.replace(enPattern, "");
-    // 3. Remove from allModulesAr Object.assign
-    const arPattern = new RegExp(`\\n\\s*${alias}Ar,`, "");
-    content = content.replace(arPattern, "");
-    // Clean up double blank lines
-    content = content.replace(/\n{3,}/g, "\n\n");
-    writeFileSync(registryPath, content, "utf-8");
 }
 //# sourceMappingURL=remove-module.js.map

@@ -16,7 +16,7 @@ export interface BackendModuleOptions {
     cleanerBgService?: boolean;
     /** Explicit first entity name (overrides auto-singularization) */
     entityName?: string;
-    /** Skip first entity creation entirely — bare module skeleton */
+    /** Skip first entity creation entirely â€” bare module skeleton */
     withNoEntity?: boolean;
     /** Whether to include IWebhookEmitter on generated CRUD commands */
     withWebhooks?: boolean;

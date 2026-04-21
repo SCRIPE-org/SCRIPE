@@ -9,6 +9,8 @@ import { restoreCommand } from "../commands/advanced.js";
 import { openBrowser } from "../utils/open-browser.js";
 import chalk from "chalk";
 
+import { loadConfig } from "../config/nexora-config.js";
+
 export function registerBuildDevCommands(program: Command): void {
   // ── Build ──
   const build = program.command("build").description("Build backend, frontend, or CLI");
@@ -16,27 +18,28 @@ export function registerBuildDevCommands(program: Command): void {
     .action(async () => {
       const { execSync } = await import("child_process");
       console.log(chalk.cyan("⚡ Building backend..."));
-      execSync("dotnet build", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Backend" });
+      execSync("dotnet build", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
     });
   build.command("frontend").description("Next.js production build")
     .action(async () => {
       const { execSync } = await import("child_process");
       console.log(chalk.cyan("⚡ Building frontend..."));
-      execSync("pnpm run build", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Frontend" });
+      execSync("pnpm run build", { stdio: "inherit", cwd: loadConfig().paths.frontend.root });
     });
   build.command("all").description("Build everything")
     .action(async () => {
       const { execSync } = await import("child_process");
       console.log(chalk.cyan("⚡ Building backend..."));
-      execSync("dotnet build", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Backend" });
+      execSync("dotnet build", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
       console.log(chalk.cyan("⚡ Building frontend..."));
-      execSync("pnpm run build", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Frontend" });
+      execSync("pnpm run build", { stdio: "inherit", cwd: loadConfig().paths.frontend.root });
     });
   build.command("cli").description("Rebuild CLI from source")
     .action(async () => {
       const { execSync } = await import("child_process");
+      const { join } = await import("path");
       console.log(chalk.cyan("⚡ Building CLI..."));
-      execSync("npm run build", { stdio: "inherit", cwd: process.cwd() + "/tools/nexora-cli" });
+      execSync("npm run build", { stdio: "inherit", cwd: join(loadConfig().rootDir, "tools/nexora-cli") });
     });
 
   // ── Install ──
@@ -45,8 +48,8 @@ export function registerBuildDevCommands(program: Command): void {
     .argument("[target]", "frontend | backend (default: all)")
     .action(async (target) => {
       const { execSync } = await import("child_process");
-      if (!target || target === "frontend") { execSync("pnpm install", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Frontend" }); }
-      if (!target || target === "backend") { execSync("dotnet restore", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Backend" }); }
+      if (!target || target === "frontend") { execSync("pnpm install", { stdio: "inherit", cwd: loadConfig().paths.frontend.root }); }
+      if (!target || target === "backend") { execSync("dotnet restore", { stdio: "inherit", cwd: loadConfig().paths.backend.root }); }
     });
 
   // ── Dev servers ──
@@ -55,13 +58,13 @@ export function registerBuildDevCommands(program: Command): void {
     .option("--no-browser", "Don't auto-open browser")
     .action(async (opts) => {
       const { execSync } = await import("child_process");
-      execSync("pnpm run dev", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Frontend" });
+      execSync("pnpm run dev", { stdio: "inherit", cwd: loadConfig().paths.frontend.root });
       if (opts.browser !== false) openBrowser("http://localhost:3000");
     });
   dev.command("backend").description(".NET dev server")
     .action(async () => {
       const { execSync } = await import("child_process");
-      execSync("dotnet watch run", { stdio: "inherit", cwd: process.cwd() + "/NEXORA-Backend" });
+      execSync("dotnet watch run", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
     });
   dev.command("all").description("Start both concurrently with labeled output")
     .option("--no-browser", "Don't auto-open browser")

@@ -3,10 +3,11 @@
  * nexora new-event / new-spec / new-validator / new-enum / new-middleware / new-hook / new-component / new-page
  */
 import { loadConfig } from "../config/nexora-config.js";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { writeFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
-// ── Event Generator ──
+import { ensureDir, parseSimpleProperties as parseProperties, parseValidationProps } from "./codegen-helpers.js";
+// Ã¢â€â‚¬Ã¢â€â‚¬ Event Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newEventCommand(module, eventName, opts) {
     const config = loadConfig();
     const props = parseProperties(opts.properties);
@@ -55,7 +56,7 @@ public class ${eventName}EventHandler : INotificationHandler<${eventName}Event>
     print.fileAction("CREATE", eventFile);
     print.fileAction("CREATE", handlerFile);
 }
-// ── Specification Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Specification Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newSpecCommand(module, entity, opts) {
     const config = loadConfig();
     const filters = opts.filter?.split(",") ?? ["search"];
@@ -93,7 +94,7 @@ ${filterLogic}
     print.done(`Created ${entity}SearchSpec`);
     print.fileAction("CREATE", specFile);
 }
-// ── Validator Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Validator Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newValidatorCommand(module, command, opts) {
     const config = loadConfig();
     const props = parseValidationProps(opts.properties);
@@ -131,7 +132,7 @@ ${rules}
     print.done(`Created ${command}CommandValidator`);
     print.fileAction("CREATE", validatorFile);
 }
-// ── Enum Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Enum Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newEnumCommand(module, enumName, valuesStr, opts) {
     const config = loadConfig();
     const values = valuesStr.split(",").map((v) => v.trim());
@@ -148,7 +149,7 @@ export async function newEnumCommand(module, enumName, valuesStr, opts) {
     print.done(`Created ${enumName} enum with ${values.length} values`);
     print.fileAction("CREATE", enumFile);
 }
-// ── Middleware Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Middleware Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newMiddlewareCommand(name, opts) {
     const config = loadConfig();
     const middlewareFile = join(config.paths.backend.hostDir, "Middleware", `${name}Middleware.cs`);
@@ -196,10 +197,10 @@ public static class ${name}MiddlewareExtensions
     print.done(`Created ${name}Middleware`);
     print.fileAction("CREATE", middlewareFile);
     if (opts.wire) {
-        print.warn("Auto-wiring to Program.cs — please verify placement manually");
+        print.warn("Auto-wiring to Program.cs Ã¢â‚¬â€ please verify placement manually");
     }
 }
-// ── React Hook Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ React Hook Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newHookCommand(module, hookName, opts) {
     const config = loadConfig();
     // Determine if system submodule or standalone module
@@ -210,6 +211,7 @@ export async function newHookCommand(module, hookName, opts) {
     const content = `"use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
 
 const QUERY_KEY = ["${hookName.replace("use", "").toLowerCase()}"];
 
@@ -247,7 +249,7 @@ export function ${hookName}() {
     print.done(`Created ${hookName}`);
     print.fileAction("CREATE", hookFile);
 }
-// ── React Component Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ React Component Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newComponentCommand(module, componentName, opts) {
     const config = loadConfig();
     const type = opts.type ?? "ui";
@@ -280,7 +282,7 @@ export function ${componentName}({}: ${componentName}Props) {
     print.done(`Created ${componentName} (${type})`);
     print.fileAction("CREATE", compFile);
 }
-// ── Next.js Page Generator ──
+// Ã¢â€â‚¬Ã¢â€â‚¬ Next.js Page Generator Ã¢â€â‚¬Ã¢â€â‚¬
 export async function newPageCommand(route, opts) {
     const config = loadConfig();
     const pageDir = join(config.paths.frontend.root, "src", "app", "(modules)", ...route.split("/"));
@@ -315,37 +317,5 @@ export async function newPageCommand(route, opts) {
         print.warn(`Remember to add "${opts.permission}" to permissions.ts and PAGE_PERMISSIONS`);
     }
 }
-// ── Helpers ──
-function ensureDir(filePath) {
-    const dir = join(filePath, "..");
-    if (!existsSync(dir))
-        mkdirSync(dir, { recursive: true });
-}
-function parseProperties(propsStr) {
-    if (!propsStr)
-        return [];
-    return propsStr.split(",").map((p) => {
-        const [name, type] = p.trim().split(":");
-        return { name: name.trim(), type: (type || "string").trim() };
-    });
-}
-function parseValidationProps(propsStr) {
-    if (!propsStr)
-        return [];
-    return propsStr.split(",").map((p) => {
-        const parts = p.trim().split(":");
-        const name = parts[0];
-        const prop = { name };
-        for (let i = 1; i < parts.length; i++) {
-            const mod = parts[i];
-            if (mod === "required")
-                prop.required = true;
-            else if (mod.startsWith("maxLength("))
-                prop.maxLength = parseInt(mod.match(/\d+/)[0]);
-            else if (mod.startsWith("min("))
-                prop.min = parseInt(mod.match(/\d+/)[0]);
-        }
-        return prop;
-    });
-}
+// Ã¢â€â‚¬Ã¢â€â‚¬ Helpers Ã¢â€â‚¬Ã¢â€â‚¬
 //# sourceMappingURL=codegen.js.map

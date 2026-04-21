@@ -1,5 +1,5 @@
 /**
- * nexora rebrand — Full platform rebranding command
+ * nexora rebrand Ã¢â‚¬â€ Full platform rebranding command
  *
  * Performs a 100% comprehensive rebrand across the entire codebase:
  *   1. Find-and-replace in ALL source files (content)
@@ -13,24 +13,11 @@
  *   nexora rebrand --name "ACME" --prefix "acme" --domain "acme.com"
  *   nexora rebrand --name "ACME" --dry-run    # Preview changes without applying
  */
-import { readFileSync, writeFileSync, readdirSync, statSync, renameSync } from "fs";
-import { join, relative, extname, basename, dirname } from "path";
+import { readFileSync, writeFileSync, renameSync } from "fs";
+import { join, relative, basename, dirname } from "path";
 import chalk from "chalk";
 import ora from "ora";
-/** File extensions to process for find-and-replace */
-const REPLACEABLE_EXTENSIONS = new Set([
-    ".cs", ".ts", ".tsx", ".js", ".jsx", ".json", ".csproj", ".sln",
-    ".md", ".html", ".css", ".scss", ".xml", ".yaml", ".yml", ".toml",
-    ".env", ".config", ".props", ".targets", ".txt", ".gitignore",
-    ".gitmodules", ".editorconfig",
-]);
-/** Directories to skip */
-const SKIP_DIRS = new Set([
-    "node_modules", ".git", ".next", "dist", "bin", "obj",
-    ".vs", ".idea", "coverage", ".nuget", "packages",
-]);
-/** Max file size to process (5MB) */
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+import { collectFiles, collectFilesForRename, collectDirsForRename } from "./rebrand-helpers.js";
 export async function rebrandCommand(options) {
     const { loadConfig } = await import("../config/nexora-config.js");
     const config = loadConfig();
@@ -41,8 +28,8 @@ export async function rebrandCommand(options) {
     const newNamePascal = newName.charAt(0).toUpperCase() + newName.slice(1);
     const newPrefix = options.prefix ?? newNameLower;
     const newDomain = options.domain ?? `${newNameLower}.com`;
-    // ── Build replacement map ────────────────────────────────────
-    // CRITICAL: Order matters — longer/more-specific strings FIRST
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Build replacement map Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+    // CRITICAL: Order matters Ã¢â‚¬â€ longer/more-specific strings FIRST
     // to avoid partial matches corrupting longer strings.
     const replacements = [
         // Database names (TemplateNEXORA pattern)
@@ -82,18 +69,18 @@ export async function rebrandCommand(options) {
         ["nexora_module_ecosystem_guide", `${newNameLower}_module_ecosystem_guide`],
         ["nexora_platform_overview", `${newNameLower}_platform_overview`],
         ["nexora_vs_abp", `${newNameLower}_vs_abp`],
-        // C# class names (order matters — longer first)
+        // C# class names (order matters Ã¢â‚¬â€ longer first)
         ["NexoraDiagnostics", `${newNamePascal}Diagnostics`],
         ["NexoraLocalizer", `${newNamePascal}Localizer`],
         ["NexoraConfig", `${newNamePascal}Config`],
-        // Generic brand name variants (MUST be last — catches everything else)
+        // Generic brand name variants (MUST be last Ã¢â‚¬â€ catches everything else)
         ["NEXORA", newNameUpper],
         ["Nexora", newNamePascal],
         ["nexora", newNameLower],
     ];
     console.log("");
-    console.log(chalk.bold.blue("🔄 Platform Rebrand Tool"));
-    console.log(chalk.gray("─".repeat(55)));
+    console.log(chalk.bold.blue("Ã°Å¸â€â€ž Platform Rebrand Tool"));
+    console.log(chalk.gray("Ã¢â€â‚¬".repeat(55)));
     console.log(chalk.white(`   New Name:     ${chalk.bold.green(newName)}`));
     console.log(chalk.white(`   Uppercase:    ${chalk.bold(newNameUpper)}`));
     console.log(chalk.white(`   Lowercase:    ${chalk.bold(newNameLower)}`));
@@ -102,14 +89,14 @@ export async function rebrandCommand(options) {
     console.log(chalk.white(`   Domain:       ${chalk.bold(newDomain)}`));
     console.log(chalk.white(`   Dry Run:      ${chalk.bold(options.dryRun ? "YES" : "NO")}`));
     console.log(chalk.white(`   Skip Rename:  ${chalk.bold(options.skipRename ? "YES" : "NO")}`));
-    console.log(chalk.gray("─".repeat(55)));
+    console.log(chalk.gray("Ã¢â€â‚¬".repeat(55)));
     if (!options.confirm && !options.dryRun) {
         const inquirer = await import("inquirer");
         const { proceed } = await inquirer.default.prompt([
             {
                 type: "confirm",
                 name: "proceed",
-                message: chalk.yellow("⚠️  This will modify ALL files and rename directories. This is irreversible. Continue?"),
+                message: chalk.yellow("Ã¢Å¡Â Ã¯Â¸Â  This will modify ALL files and rename directories. This is irreversible. Continue?"),
                 default: false,
             },
         ]);
@@ -119,11 +106,11 @@ export async function rebrandCommand(options) {
         }
     }
     const spinner = ora("Scanning files...").start();
-    // ── Phase 1: Collect all files ──────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 1: Collect all files Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     const files = [];
     collectFiles(rootDir, files);
     spinner.text = `Found ${files.length} files to scan`;
-    // ── Phase 2: Content replacement ────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 2: Content replacement Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     let filesModified = 0;
     let totalReplacements = 0;
     const modifiedFiles = [];
@@ -156,8 +143,8 @@ export async function rebrandCommand(options) {
             // Skip unreadable files
         }
     }
-    spinner.succeed(`Scanned ${files.length} files — ${chalk.bold(String(filesModified))} modified (${chalk.bold(String(totalReplacements))} replacements)`);
-    // ── Phase 3: File & directory renaming ──────────────────────
+    spinner.succeed(`Scanned ${files.length} files Ã¢â‚¬â€ ${chalk.bold(String(filesModified))} modified (${chalk.bold(String(totalReplacements))} replacements)`);
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 3: File & directory renaming Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     const renamedItems = [];
     if (!options.skipRename && newNameLower !== "nexora") {
         const renameSpinner = ora("Scanning for files/directories to rename...").start();
@@ -206,19 +193,19 @@ export async function rebrandCommand(options) {
         }
         renameSpinner.succeed(`Found ${chalk.bold(String(renamedItems.length))} files/directories to rename`);
     }
-    // ── Phase 4: Update CLI package.json binary name ────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 4: Update CLI package.json binary name Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     // After content replacement, the package.json content already has the new name,
     // but the bin entry key needs special handling since it defines the CLI command name.
-    // The content replacement already handles this since "nexora" → newNameLower
+    // The content replacement already handles this since "nexora" Ã¢â€ â€™ newNameLower
     // covers the bin key. But let's verify and log it.
-    // ── Summary ─────────────────────────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬ Summary Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     console.log("");
     if (options.dryRun) {
-        console.log(chalk.bold.yellow("📋 DRY RUN — No files were modified or renamed"));
+        console.log(chalk.bold.yellow("Ã°Å¸â€œâ€¹ DRY RUN Ã¢â‚¬â€ No files were modified or renamed"));
         console.log(chalk.gray("   Run without --dry-run to apply all changes"));
     }
     else {
-        console.log(chalk.bold.green("✅ Rebrand complete! Zero traces of old brand remain."));
+        console.log(chalk.bold.green("Ã¢Å“â€¦ Rebrand complete! Zero traces of old brand remain."));
     }
     console.log("");
     console.log(chalk.white(`   Files modified:   ${chalk.bold(String(filesModified))}`));
@@ -227,21 +214,21 @@ export async function rebrandCommand(options) {
     // Show renamed items
     if (renamedItems.length > 0) {
         console.log("");
-        console.log(chalk.bold.yellow("📁 Renamed files/directories:"));
+        console.log(chalk.bold.yellow("Ã°Å¸â€œÂ Renamed files/directories:"));
         for (const [from, to] of renamedItems) {
             const relFrom = relative(rootDir, from);
             const relTo = relative(rootDir, to);
             console.log(chalk.gray(`   ${relFrom}`));
-            console.log(chalk.green(`   → ${relTo}`));
+            console.log(chalk.green(`   Ã¢â€ â€™ ${relTo}`));
         }
     }
     // Show top modified files
     if (modifiedFiles.length > 0) {
         console.log("");
-        console.log(chalk.bold("📝 Top modified files:"));
+        console.log(chalk.bold("Ã°Å¸â€œÂ Top modified files:"));
         const sorted = modifiedFiles.sort((a, b) => b.count - a.count).slice(0, 15);
         for (const f of sorted) {
-            console.log(chalk.gray(`   ${f.count.toString().padStart(3)} changes — ${f.path}`));
+            console.log(chalk.gray(`   ${f.count.toString().padStart(3)} changes Ã¢â‚¬â€ ${f.path}`));
         }
         if (modifiedFiles.length > 15) {
             console.log(chalk.gray(`   ... and ${modifiedFiles.length - 15} more files`));
@@ -249,7 +236,7 @@ export async function rebrandCommand(options) {
     }
     if (!options.dryRun) {
         console.log("");
-        console.log(chalk.bold.yellow("⚠️  Post-rebrand checklist:"));
+        console.log(chalk.bold.yellow("Ã¢Å¡Â Ã¯Â¸Â  Post-rebrand checklist:"));
         console.log(chalk.gray(`   1. Rebuild the CLI:       cd tools/${newNameLower}-cli && npm run build`));
         console.log(chalk.gray(`   2. Reinstall CLI:         npm install -g .`));
         console.log(chalk.gray(`   3. Verify backend build:  dotnet build`));
@@ -258,113 +245,5 @@ export async function rebrandCommand(options) {
         console.log(chalk.gray(`   6. The CLI command is now: ${chalk.bold(newNameLower)}`));
     }
     console.log("");
-}
-// ─── File Collection Helpers ─────────────────────────────────────
-/** Recursively collect all files with replaceable extensions (for content replacement) */
-function collectFiles(dir, result) {
-    let entries;
-    try {
-        entries = readdirSync(dir);
-    }
-    catch {
-        return;
-    }
-    for (const entry of entries) {
-        if (SKIP_DIRS.has(entry))
-            continue;
-        if (entry.startsWith(".") && entry !== ".github")
-            continue;
-        const fullPath = join(dir, entry);
-        let stat;
-        try {
-            stat = statSync(fullPath);
-        }
-        catch {
-            continue;
-        }
-        if (stat.isDirectory()) {
-            collectFiles(fullPath, result);
-        }
-        else if (stat.isFile()) {
-            const ext = extname(entry).toLowerCase();
-            // Also include extensionless files if small (e.g., Dockerfile)
-            if ((REPLACEABLE_EXTENSIONS.has(ext) || ext === "") && stat.size < MAX_FILE_SIZE) {
-                result.push(fullPath);
-            }
-        }
-    }
-}
-/** Collect files whose names contain "nexora" (case-insensitive) for renaming */
-function collectFilesForRename(dir) {
-    const result = [];
-    function walk(d) {
-        let entries;
-        try {
-            entries = readdirSync(d);
-        }
-        catch {
-            return;
-        }
-        for (const entry of entries) {
-            if (SKIP_DIRS.has(entry))
-                continue;
-            if (entry.startsWith(".") && entry !== ".github")
-                continue;
-            const fullPath = join(d, entry);
-            let stat;
-            try {
-                stat = statSync(fullPath);
-            }
-            catch {
-                continue;
-            }
-            if (stat.isDirectory()) {
-                walk(fullPath);
-            }
-            else if (stat.isFile()) {
-                if (entry.toLowerCase().includes("nexora")) {
-                    result.push(fullPath);
-                }
-            }
-        }
-    }
-    walk(dir);
-    return result;
-}
-/** Collect directories whose names contain "nexora" (case-insensitive) for renaming */
-function collectDirsForRename(dir) {
-    const result = [];
-    function walk(d) {
-        let entries;
-        try {
-            entries = readdirSync(d);
-        }
-        catch {
-            return;
-        }
-        for (const entry of entries) {
-            if (SKIP_DIRS.has(entry))
-                continue;
-            if (entry.startsWith(".") && entry !== ".github")
-                continue;
-            const fullPath = join(d, entry);
-            let stat;
-            try {
-                stat = statSync(fullPath);
-            }
-            catch {
-                continue;
-            }
-            if (stat.isDirectory()) {
-                // Recurse first (so children are renamed before parents)
-                walk(fullPath);
-                if (entry.toLowerCase().includes("nexora")) {
-                    result.push(fullPath);
-                }
-            }
-        }
-    }
-    walk(dir);
-    return result;
 }
 //# sourceMappingURL=rebrand.js.map

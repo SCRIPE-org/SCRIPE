@@ -1,16 +1,17 @@
-/**
+﻿/**
  * Frontend Module Generator
  *
  * Creates the frontend module structure with domain, data, and presentation layers.
  */
 
 import { join } from "path";
-import { existsSync, writeFileSync, readFileSync } from "fs";
+import { existsSync } from "fs";
 import { createFile, ensureDir, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, type NamingContext } from "../../utils/naming.js";
 import { log } from "../../utils/logger.js";
 import type { ResolvedConfig } from "../../config/nexora-config.js";
+import { wirePermissionsTs, wireModuleRegistry } from "./module-wirers.js";
 
 export interface FrontendModuleResult {
       filesCreated: string[];
@@ -44,11 +45,11 @@ export async function generateFrontendModule(
 
       log.header(`Frontend Module: ${moduleNaming.kebabName}`);
 
-      // ─── Module Root ────────────────────────────────────────────
+      // â”€â”€â”€ Module Root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       createFrontendFile(moduleDir, "di.ts", "frontend/module/di.ts.hbs", context, templatesDir, result, dryRun);
       createFrontendFile(moduleDir, "index.ts", "frontend/module/index.ts.hbs", context, templatesDir, result, dryRun);
 
-      // ─── Domain Layer ───────────────────────────────────────────
+      // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const domainDir = join(moduleDir, "src", "domain");
       createFrontendFile(
             join(domainDir, "entities"),
@@ -78,7 +79,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // ─── Data Layer ─────────────────────────────────────────────
+      // â”€â”€â”€ Data Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const dataDir = join(moduleDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
@@ -117,7 +118,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // ─── Presentation Layer ─────────────────────────────────────
+      // â”€â”€â”€ Presentation Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const presentationDir = join(moduleDir, "src", "presentation");
       createFrontendFile(
             join(presentationDir, "viewmodels"),
@@ -139,7 +140,7 @@ export async function generateFrontendModule(
       );
       ensureDirLogged(join(presentationDir, "components"), dryRun);
 
-      // ─── Co-located Locales (lazy-loaded EN + AR) ─────────────────
+      // â”€â”€â”€ Co-located Locales (lazy-loaded EN + AR) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const localesDir = join(moduleDir, "locales");
       createFrontendFile(
             localesDir,
@@ -169,7 +170,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // ─── Route Connector ────────────────────────────────────────
+      // â”€â”€â”€ Route Connector â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);
       createFrontendFile(
             routeDir,
@@ -181,7 +182,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // ─── Auto-wire Permissions ───────────────────────────────────
+      // â”€â”€â”€ Auto-wire Permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       if (!dryRun) {
             try {
                   const permissionsPath = join(
@@ -193,14 +194,14 @@ export async function generateFrontendModule(
                         log.modified("permissions.ts (added module permissions)");
                         result.filesModified.push(permissionsPath);
                   } else {
-                        log.warn("permissions.ts not found — skipping permission wiring");
+                        log.warn("permissions.ts not found â€” skipping permission wiring");
                   }
             } catch (e) {
                   log.warn(`Could not modify permissions.ts: ${(e as Error).message}`);
             }
       }
 
-      // ─── Auto-wire Module Locale Registry (eager loading) ─────────
+      // â”€â”€â”€ Auto-wire Module Locale Registry (eager loading) â”€â”€â”€â”€â”€â”€â”€â”€â”€
       if (!dryRun) {
             try {
                   const registryPath = join(
@@ -212,7 +213,7 @@ export async function generateFrontendModule(
                         log.modified("module-registry.ts (added module locale imports)");
                         result.filesModified.push(registryPath);
                   } else {
-                        log.warn("module-registry.ts not found — skipping locale registry wiring");
+                        log.warn("module-registry.ts not found â€” skipping locale registry wiring");
                   }
             } catch (e) {
                   log.warn(`Could not modify module-registry.ts: ${(e as Error).message}`);
@@ -257,94 +258,4 @@ function ensureDirLogged(dir: string, dryRun: boolean): void {
       }
 }
 
-/**
- * Append module permission constants and route mapping to permissions.ts.
- * Adds entries to SYSTEM_PERMISSIONS and PAGE_PERMISSIONS.
- */
-/**
- * Append module locale imports to the eager-loading module-registry.ts.
- * Adds an import line and entries in both allModulesEn and allModulesAr.
- */
-function wireModuleRegistry(registryPath: string, naming: NamingContext): void {
-      let content = readFileSync(registryPath, "utf-8");
-
-      // Derive a camelCase alias from kebab-name (e.g., "my-module" → "myModule")
-      const alias = naming.kebabName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-      const importAlias = `${alias}En`;
-
-      // Check if already wired
-      if (content.includes(importAlias)) return;
-
-      // 1. Add import line before the merged dictionaries section
-      const mergedMarker = "// ─── Merged Dictionaries";
-      const importLine = `import { en as ${alias}En, ar as ${alias}Ar } from "@modules/${naming.kebabName}/locales";\n`;
-
-      const markerIdx = content.indexOf(mergedMarker);
-      if (markerIdx === -1) return;
-
-      content = content.slice(0, markerIdx) + importLine + "\n" + content.slice(markerIdx);
-
-      // 2. Add to allModulesEn Object.assign
-      const enClosing = content.indexOf("\n);", content.indexOf("allModulesEn"));
-      if (enClosing !== -1) {
-            content = content.slice(0, enClosing) + `\n  ${alias}En,` + content.slice(enClosing);
-      }
-
-      // 3. Add to allModulesAr Object.assign
-      const arClosing = content.indexOf("\n);", content.indexOf("allModulesAr"));
-      if (arClosing !== -1) {
-            content = content.slice(0, arClosing) + `\n  ${alias}Ar,` + content.slice(arClosing);
-      }
-
-      writeFileSync(registryPath, content, "utf-8");
-}
-
-/**
- * Append module permission constants and route mapping to permissions.ts.
- * Adds entries to SYSTEM_PERMISSIONS and PAGE_PERMISSIONS.
- */
-function wirePermissionsTs(permissionsPath: string, naming: NamingContext): void {
-      let content = readFileSync(permissionsPath, "utf-8");
-
-      const resource = naming.kebabNamePlural; // e.g. "inventories"
-      const upper = naming.upperSnakeName;     // e.g. "INVENTORY"
-      const upperPlural = naming.snakeNamePlural.toUpperCase(); // e.g. "INVENTORIES"
-
-      // Check if already wired
-      if (content.includes(`${upperPlural}_VIEW`)) {
-            return; // Already exists
-      }
-
-      // 1. Add permission constants to SYSTEM_PERMISSIONS
-      const permBlock = [
-            ``,
-            `  // ${naming.name} Management`,
-            `  ${upperPlural}_VIEW: "${resource}.view",`,
-            `  ${upperPlural}_CREATE: "${resource}.create",`,
-            `  ${upperPlural}_UPDATE: "${resource}.update",`,
-            `  ${upperPlural}_DELETE: "${resource}.delete",`,
-      ].join("\n");
-
-      // Insert before the closing "} as const;" of SYSTEM_PERMISSIONS
-      const closingPattern = "} as const;";
-      const closingIdx = content.indexOf(closingPattern);
-      if (closingIdx === -1) return;
-
-      content = content.slice(0, closingIdx) + permBlock + "\n" + content.slice(closingIdx);
-
-      // 2. Add route to PAGE_PERMISSIONS
-      const routeLine = `  "/${naming.kebabName}": [SYSTEM_PERMISSIONS.${upperPlural}_VIEW],`;
-      const pagePermEnd = content.lastIndexOf("};");
-      if (pagePermEnd === -1) return;
-
-      // Find the last newline before the closing "};" of PAGE_PERMISSIONS
-      const lastNewline = content.lastIndexOf("\n", pagePermEnd);
-      if (lastNewline === -1) return;
-
-      content =
-            content.slice(0, lastNewline) +
-            `\n\n  // ${naming.name} Module\n${routeLine}` +
-            content.slice(lastNewline);
-
-      writeFileSync(permissionsPath, content, "utf-8");
-}
+// All wirer functions are in ./module-wirers.ts

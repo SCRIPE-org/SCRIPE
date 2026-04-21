@@ -1,9 +1,9 @@
 /**
- * nexora locale — Localization sub-commands
+ * nexora locale â€” Localization sub-commands
  *
- * locale stats         — Dashboard: key counts, parity %, health scores per module
- * locale fix-undefined — Scaffold all undefined keys (used in code, not in any locale) into EN files
- * locale export        — Export the full audit JSON to a file
+ * locale stats         â€” Dashboard: key counts, parity %, health scores per module
+ * locale fix-undefined â€” Scaffold all undefined keys (used in code, not in any locale) into EN files
+ * locale export        â€” Export the full audit JSON to a file
  */
 
 import chalk from "chalk";
@@ -12,16 +12,12 @@ import { join, resolve } from "path";
 import { loadConfig } from "../config/nexora-config.js";
 import * as print from "../utils/printer.js";
 import {
-  discoverModuleLocales,
-  extractDeepKeys,
-  buildGlobalKeyMap,
-  auditModule,
-  scanUsedKeys,
-  type LocaleModuleRecord,
-  type ModuleAuditResult,
+  discoverModuleLocales, extractDeepKeys, buildGlobalKeyMap, auditModule, scanUsedKeys,
+  type LocaleModuleRecord, type ModuleAuditResult,
 } from "../utils/locale-deep-validator.js";
+import { buildBar, escapeRegex, findMatchingClose, injectKeyAtNamespace, buildNewNamespaceBlock } from "./locale-commands-helpers.js";
 
-// ── Shared setup ─────────────────────────────────────────────────────────────
+// â”€â”€ Shared setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function setupAudit(filterModule?: string) {
   const config = loadConfig();
@@ -51,13 +47,13 @@ async function setupAudit(filterModule?: string) {
   return { config, modulesDir, coreRecord, moduleRecords, globalKeyMap, results };
 }
 
-// ── locale stats ─────────────────────────────────────────────────────────────
+// â”€â”€ locale stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export async function localeStatsCommand(opts?: {
   module?: string;
   json?: boolean;
 }): Promise<void> {
-  print.header("Locale Health Dashboard", "📊");
+  print.header("Locale Health Dashboard", "ðŸ“Š");
 
   const { results, globalKeyMap, moduleRecords } = await setupAudit(opts?.module);
 
@@ -95,7 +91,7 @@ export async function localeStatsCommand(opts?: {
         },
         modules: results.map((r) => ({
           name: r.name,
-          enKeys: r.missingInAr.length + r.extraInAr.length === 0 ? "✅" : "⚠️",
+          enKeys: r.missingInAr.length + r.extraInAr.length === 0 ? "âœ…" : "âš ï¸",
           missingAr: r.missingInAr.length,
           extraAr: r.extraInAr.length,
           undefinedUsed: new Set(r.usage.undefinedKeys.map((u) => u.key)).size,
@@ -106,43 +102,43 @@ export async function localeStatsCommand(opts?: {
     return;
   }
 
-  // ── Scorecard ──
+  // â”€â”€ Scorecard â”€â”€
   console.log(chalk.bold("  Platform Locale Scorecard"));
-  console.log(chalk.dim("  ────────────────────────────────────────────────────"));
+  console.log(chalk.dim("  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€"));
   console.log(`  ${chalk.bold("Total locale keys:")}     ${chalk.cyan(totalKeys.toLocaleString())}`);
   console.log(`  ${chalk.bold("Modules with locales:")} ${chalk.cyan(totalModules)}`);
   console.log(
     `  ${chalk.bold("Healthy modules:")}      ` +
       (healthyModules === totalModules
-        ? chalk.green(`${healthyModules}/${totalModules} ✅`)
+        ? chalk.green(`${healthyModules}/${totalModules} âœ…`)
         : chalk.yellow(`${healthyModules}/${totalModules}`))
   );
   console.log();
-  console.log(chalk.bold("  Parity (EN↔AR)"));
-  console.log(chalk.dim("  ────────────────────────────────────────────────────"));
+  console.log(chalk.bold("  Parity (ENâ†”AR)"));
+  console.log(chalk.dim("  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€"));
   const parityBar = buildBar(parityPercent);
   console.log(
     `  ${parityBar} ${parityPercent >= 95 ? chalk.green(`${parityPercent}%`) : chalk.yellow(`${parityPercent}%`)}` +
-      (totalMissingAr > 0 ? chalk.red(`  ← ${totalMissingAr} missing`) : "")
+      (totalMissingAr > 0 ? chalk.red(`  â† ${totalMissingAr} missing`) : "")
   );
   console.log();
   console.log(chalk.bold("  Usage Integrity (all t() keys defined)"));
-  console.log(chalk.dim("  ────────────────────────────────────────────────────"));
+  console.log(chalk.dim("  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€"));
   const usageBar = buildBar(usageHealth);
   console.log(
     `  ${usageBar} ${usageHealth >= 95 ? chalk.green(`${usageHealth}%`) : chalk.red(`${usageHealth}%`)}` +
-      (totalUndefined > 0 ? chalk.red(`  ← ${totalUndefined} undefined`) : "")
+      (totalUndefined > 0 ? chalk.red(`  â† ${totalUndefined} undefined`) : "")
   );
   console.log();
 
-  // ── Per-module table ──
+  // â”€â”€ Per-module table â”€â”€
   console.log(chalk.bold("  Module Breakdown"));
   console.log(
     chalk.dim(
       `  ${"Module".padEnd(35)} ${"Missing AR".padEnd(12)} ${"Undefined".padEnd(12)} ${"Dead".padEnd(8)}`
     )
   );
-  console.log(chalk.dim("  " + "─".repeat(70)));
+  console.log(chalk.dim("  " + "â”€".repeat(70)));
 
   for (const r of results.sort((a, b) => {
     // Sort worst first
@@ -152,48 +148,41 @@ export async function localeStatsCommand(opts?: {
   })) {
     const uniqueUndefined = new Set(r.usage.undefinedKeys.map((u) => u.key)).size;
     const isHealthy = r.missingInAr.length === 0 && uniqueUndefined === 0;
-    const icon = isHealthy ? chalk.green("✅") : r.missingInAr.length > 0 ? chalk.red("❌") : chalk.yellow("⚠️ ");
+    const icon = isHealthy ? chalk.green("âœ…") : r.missingInAr.length > 0 ? chalk.red("âŒ") : chalk.yellow("âš ï¸ ");
 
     const name = r.name.slice(0, 33).padEnd(35);
     const missing =
       r.missingInAr.length > 0
         ? chalk.red(String(r.missingInAr.length).padEnd(12))
-        : chalk.dim("—           ");
+        : chalk.dim("â€”           ");
     const undef =
       uniqueUndefined > 0
         ? chalk.red(String(uniqueUndefined).padEnd(12))
-        : chalk.dim("—           ");
+        : chalk.dim("â€”           ");
     const dead =
       r.usage.deadKeys.length > 0
         ? chalk.dim(String(r.usage.deadKeys.length).padEnd(8))
-        : chalk.dim("—       ");
+        : chalk.dim("â€”       ");
 
     console.log(`  ${icon} ${name} ${missing} ${undef} ${dead}`);
   }
 
   console.log();
   if (totalDead > 0) {
-    console.log(chalk.dim(`  ⚠️  ${totalDead} dead keys (defined but never used) — run: nexora validate-locales --unused`));
+    console.log(chalk.dim(`  âš ï¸  ${totalDead} dead keys (defined but never used) â€” run: nexora validate-locales --unused`));
   }
   if (totalMissingAr > 0) {
-    console.log(chalk.dim(`  🔧 ${totalMissingAr} missing AR keys — run: nexora validate-locales --fix`));
+    console.log(chalk.dim(`  ðŸ”§ ${totalMissingAr} missing AR keys â€” run: nexora validate-locales --fix`));
   }
   if (totalUndefined > 0) {
-    console.log(chalk.dim(`  🔧 ${totalUndefined} undefined keys — run: nexora locale fix-undefined`));
+    console.log(chalk.dim(`  ðŸ”§ ${totalUndefined} undefined keys â€” run: nexora locale fix-undefined`));
   }
   if (totalMissingAr === 0 && totalUndefined === 0) {
-    print.done("All locale files are healthy ✨");
+    print.done("All locale files are healthy âœ¨");
   }
 }
 
-function buildBar(percent: number, width = 30): string {
-  const filled = Math.round((percent / 100) * width);
-  const empty = width - filled;
-  const color = percent >= 95 ? chalk.green : percent >= 80 ? chalk.yellow : chalk.red;
-  return color("█".repeat(filled)) + chalk.dim("░".repeat(empty));
-}
-
-// ── locale fix-undefined ──────────────────────────────────────────────────────
+// â”€â”€ locale fix-undefined â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /**
  * Scans all src files for t("key") calls that don't exist in any locale,
@@ -207,7 +196,7 @@ export async function localeFixUndefinedCommand(opts?: {
   module?: string;
   dryRun?: boolean;
 }): Promise<void> {
-  print.header("Fix Undefined Locale Keys", "🔧");
+  print.header("Fix Undefined Locale Keys", "ðŸ”§");
 
   const { moduleRecords, coreRecord, globalKeyMap, results } = await setupAudit(opts?.module);
 
@@ -229,13 +218,13 @@ export async function localeFixUndefinedCommand(opts?: {
         : moduleRecords.find((m) => m.name === result.name);
 
     if (!record?.enPath) {
-      console.log(chalk.yellow(`  ⚠️  ${result.name}: no EN file to write to — skipping ${uniqueUndefined.size} keys`));
+      console.log(chalk.yellow(`  âš ï¸  ${result.name}: no EN file to write to â€” skipping ${uniqueUndefined.size} keys`));
       totalSkipped += uniqueUndefined.size;
       continue;
     }
 
     console.log(`\n  ${chalk.bold(result.name)}`);
-    console.log(chalk.dim(`    ${uniqueUndefined.size} undefined key${uniqueUndefined.size !== 1 ? "s" : ""} → ${record.enPath}`));
+    console.log(chalk.dim(`    ${uniqueUndefined.size} undefined key${uniqueUndefined.size !== 1 ? "s" : ""} â†’ ${record.enPath}`));
 
     if (opts?.dryRun) {
       for (const [key] of uniqueUndefined) {
@@ -249,13 +238,13 @@ export async function localeFixUndefinedCommand(opts?: {
     try {
       enContent = readFileSync(record.enPath, "utf-8");
     } catch {
-      console.log(chalk.red(`    ✗ Cannot read ${record.enPath}`));
+      console.log(chalk.red(`    âœ— Cannot read ${record.enPath}`));
       continue;
     }
 
     // Group undefined keys by their top-level namespace
-    // Keys like "admin.syncSuccess" → namespace "admin"
-    // Keys like "tenant.days" → namespace "tenant"
+    // Keys like "admin.syncSuccess" â†’ namespace "admin"
+    // Keys like "tenant.days" â†’ namespace "tenant"
     const byNamespace = new Map<string, string[]>();
     for (const [key] of uniqueUndefined) {
       const parts = key.split(".");
@@ -265,8 +254,8 @@ export async function localeFixUndefinedCommand(opts?: {
     }
 
     // For each key, try to inject into the correct location.
-    // For keys that have a namespace matching an existing block → inject inside.
-    // For completely new namespaces → append a new block before closing `};`
+    // For keys that have a namespace matching an existing block â†’ inject inside.
+    // For completely new namespaces â†’ append a new block before closing `};`
     let modified = enContent;
     let fixedCount = 0;
 
@@ -291,12 +280,12 @@ export async function localeFixUndefinedCommand(opts?: {
           }
         }
       } else {
-        // New namespace — append a block for all keys in this namespace
+        // New namespace â€” append a block for all keys in this namespace
         const block = buildNewNamespaceBlock(ns, keys);
         // Insert before the closing `};` at the end of the file
         const lastClose = modified.lastIndexOf("};");
         if (lastClose === -1) {
-          console.log(chalk.yellow(`    ⚠️  Could not find closing }; in EN file — skipping namespace "${ns}"`));
+          console.log(chalk.yellow(`    âš ï¸  Could not find closing }; in EN file â€” skipping namespace "${ns}"`));
           totalSkipped += keys.length;
           continue;
         }
@@ -314,7 +303,7 @@ export async function localeFixUndefinedCommand(opts?: {
         print.fileAction("MODIFY", record.enPath, `+${fixedCount} TODO keys scaffolded`);
         totalFixed += fixedCount;
       } catch {
-        console.log(chalk.red(`    ✗ Failed to write ${record.enPath}`));
+        console.log(chalk.red(`    âœ— Failed to write ${record.enPath}`));
       }
     }
   }
@@ -333,17 +322,17 @@ export async function localeFixUndefinedCommand(opts?: {
     console.log(chalk.dim("  2. Run: nexora validate-locales --fix   (to propagate to AR)"));
     console.log(chalk.dim("  3. Hand AR files to your translator"));
   } else if (totalSkipped === 0) {
-    print.success("No undefined keys found — nothing to scaffold");
+    print.success("No undefined keys found â€” nothing to scaffold");
   }
 }
 
-// ── locale export ─────────────────────────────────────────────────────────────
+// â”€â”€ locale export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export async function localeExportCommand(opts?: {
   output?: string;
   module?: string;
 }): Promise<void> {
-  print.header("Exporting Locale Audit", "📤");
+  print.header("Exporting Locale Audit", "ðŸ“¤");
 
   const { results, globalKeyMap } = await setupAudit(opts?.module);
 
@@ -389,80 +378,9 @@ export async function localeExportCommand(opts?: {
   writeFileSync(outputPath, JSON.stringify(report, null, 2), "utf-8");
   print.fileAction("CREATE", outputPath);
   print.done(
-    `Locale audit exported → ${outputPath}` +
+    `Locale audit exported â†’ ${outputPath}` +
       `\n  ${results.length} modules | ${totalMissingAr} missing AR | ${totalUndefined} undefined keys`
   );
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Attempt to inject a key with its value into the correct nested location.
- * Returns null if it can't find the location.
- */
-function injectKeyAtNamespace(content: string, dotPath: string, value: string): string | null {
-  const parts = dotPath.split(".");
-  const leafKey = parts[parts.length - 1];
-
-  // Skip if key already exists
-  const existCheck = new RegExp(`[\"']?${escapeRegex(leafKey)}[\"']?\\s*:`);
-  // Very rough check: if the leaf key name already exists anywhere in the appropriate block, skip
-  if (parts.length === 1 && existCheck.test(content)) return null;
-
-  if (parts.length === 1) {
-    // Flat key — inject before closing `};`
-    const lastClose = content.lastIndexOf("};");
-    if (lastClose === -1) return null;
-    return content.slice(0, lastClose) + `  ${leafKey}: ${value},\n` + content.slice(lastClose);
-  }
-
-  // Nested — find immediate parent block
-  const parentParts = parts.slice(0, -1);
-  const lastParent = parentParts[parentParts.length - 1];
-
-  const blockPattern = new RegExp(`([\"']?${escapeRegex(lastParent)}[\"']?\\s*:\\s*\\{)`, "g");
-  const match = blockPattern.exec(content);
-  if (!match) return null;
-
-  const blockStart = match.index + match[0].length;
-  const blockEnd = findMatchingClose(content, blockStart - 1);
-  if (blockEnd === -1) return null;
-
-  const insertion = `\n    ${leafKey}: ${value},`;
-  return content.slice(0, blockEnd) + insertion + content.slice(blockEnd);
-}
-
-/**
- * Build a new top-level namespace block for keys that have no existing parent.
- */
-function buildNewNamespaceBlock(ns: string, keys: string[]): string {
-  const lines: string[] = ["", `  // [TODO] Scaffolded by nexora locale fix-undefined`, `  ${ns}: {`];
-  for (const key of keys) {
-    const parts = key.split(".");
-    const leaf = parts[parts.length - 1];
-    lines.push(`    ${leaf}: "[TODO] ${key}",`);
-  }
-  lines.push("  },");
-  return lines.join("\n") + "\n";
-}
-
-function findMatchingClose(text: string, openIdx: number): number {
-  let depth = 0;
-  let inString: string | null = null;
-  for (let i = openIdx; i < text.length; i++) {
-    const ch = text[i];
-    if (inString) {
-      if (ch === "\\") { i++; continue; }
-      if (ch === inString) inString = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") { inString = ch; continue; }
-    if (ch === "{") depth++;
-    else if (ch === "}") { depth--; if (depth === 0) return i; }
-  }
-  return -1;
-}
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
