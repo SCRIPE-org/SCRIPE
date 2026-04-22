@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — <%= tenantName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <%- include('partials/navbar') %>
+
+  <section class="account-page">
+    <div class="account-header">
+      <h1 class="page-title">My Account</h1>
+      <p class="page-subtitle">Viewing live subscription data from the NEXORA backend</p>
+    </div>
+
+    <% if (fetchError) { %>
+    <div class="alert-banner alert-banner--error">
+      <span>❌</span> <%= fetchError %>
+    </div>
+    <% } %>
+
+    <!-- User info card -->
+    <% if (user) { %>
+    <div class="info-card">
+      <div class="info-card__icon">👤</div>
+      <div class="info-card__body">
+        <h2 class="info-card__title"><%= user.username || user.email %></h2>
+        <p class="info-card__sub"><%= user.email || '' %></p>
+        <div class="badge badge--active">Authenticated via NEXORA</div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Subscription status -->
+    <div class="section-title">Subscription Status</div>
+
+    <% if (!fetchError && !subscription) { %>
+    <!-- No subscription -->
+    <div class="empty-state">
+      <div class="empty-state__icon">📋</div>
+      <h3>No active subscription</h3>
+      <p>You haven't subscribed to any plan yet. Go back to the pricing page and choose a plan.</p>
+      <a href="/" class="btn btn--primary">Browse Plans →</a>
+    </div>
+
+    <% } else if (subscription) { %>
+    <!-- Active subscription card -->
+    <div class="subscription-card">
+      <div class="subscription-card__header">
+        <div>
+          <div class="subscription-card__plan"><%= subscription.planName %></div>
+          <div class="subscription-card__meta">
+            Billing: <strong><%= subscription.billingCycle || 'N/A' %></strong>
+            &nbsp;·&nbsp;
+            Auto-renew: <strong><%= subscription.isAutoRenew ? 'Yes' : 'No' %></strong>
+          </div>
+        </div>
+        <div class="badge badge--<%= subscription.status === 'Active' ? 'active' : subscription.status === 'Trial' ? 'trial' : 'inactive' %>">
+          <%= subscription.status %>
+        </div>
+      </div>
+
+      <div class="subscription-card__grid">
+        <div class="sub-stat">
+          <span class="sub-stat__label">Started</span>
+          <span class="sub-stat__value"><%= new Date(subscription.startedAt).toLocaleDateString('en-GB') %></span>
+        </div>
+        <% if (subscription.expiresAt) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Expires</span>
+          <span class="sub-stat__value <%= subscription.isExpiringSoon ? 'text-warning' : '' %>">
+            <%= new Date(subscription.expiresAt).toLocaleDateString('en-GB') %>
+            <% if (subscription.isExpiringSoon) { %> ⚠️<% } %>
+          </span>
+        </div>
+        <% } %>
+        <% if (subscription.daysRemaining != null) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Days Remaining</span>
+          <span class="sub-stat__value"><%= subscription.daysRemaining %></span>
+        </div>
+        <% } %>
+        <% if (subscription.trialEndsAt) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Trial Ends</span>
+          <span class="sub-stat__value"><%= new Date(subscription.trialEndsAt).toLocaleDateString('en-GB') %></span>
+        </div>
+        <% } %>
+        <% if (subscription.originalPrice) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Original Price</span>
+          <span class="sub-stat__value">$<%= subscription.originalPrice.toFixed(2) %></span>
+        </div>
+        <% } %>
+        <% if (subscription.discountAmount > 0) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Discount Applied</span>
+          <span class="sub-stat__value text-success">-$<%= subscription.discountAmount.toFixed(2) %></span>
+        </div>
+        <% } %>
+        <% if (subscription.isSelfService) { %>
+        <div class="sub-stat">
+          <span class="sub-stat__label">Type</span>
+          <span class="sub-stat__value">Self-service</span>
+        </div>
+        <% } %>
+      </div>
+
+      <% if (subscription.promotionCode) { %>
+      <div class="sub-promo">
+        🎟️ Promo applied: <code><%= subscription.promotionCode %></code>
+      </div>
+      <% } %>
+
+      <div class="subscription-card__footer">
+        <a href="<%= nexoraApiUrl %>/swagger" target="_blank" class="btn btn--ghost btn--sm">
+          View in NEXORA API →
+        </a>
+        <a href="/dashboard" class="btn btn--ghost btn--sm">Test Dashboard</a>
+      </div>
+    </div>
+    <% } %>
+
+  </section>
+
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Simulator &nbsp;·&nbsp; Test mode &nbsp;·&nbsp; <%= year %></p>
+  </footer>
+</body>
+</html>

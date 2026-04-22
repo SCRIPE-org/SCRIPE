@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — <%= tenantName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <%- include('partials/navbar') %>
+
+  <section class="auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-icon">👤</div>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-subtitle">Join <strong><%= tenantName %></strong> to access subscription plans</p>
+      </div>
+
+      <% if (error) { %>
+      <div class="form-error-banner">
+        <span>⚠️</span> <%= error %>
+      </div>
+      <% } %>
+
+      <form action="/auth/register" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            value="<%= values.username || '' %>"
+            placeholder="your_username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= values.email || '' %>"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Min. 8 characters"
+            autocomplete="new-password"
+            required
+            minlength="8"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full">Create Account →</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="/auth/login">Sign in</a>
+      </div>
+
+      <div class="auth-note">
+        <span>🔐</span>
+        Your account is created on <strong><%= tenantName %></strong>'s NEXORA instance.
+        Registration is handled securely by the NEXORA backend.
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Simulator &nbsp;·&nbsp; Test mode &nbsp;·&nbsp; <%= year %></p>
+  </footer>
+</body>
+</html>

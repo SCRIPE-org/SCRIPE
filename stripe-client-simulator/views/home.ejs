@@ -11,26 +11,30 @@
 </head>
 <body>
 
-  <!-- Navbar -->
-  <nav class="navbar">
-    <div class="navbar-brand">
-      <span class="brand-logo">⚡</span>
-      <span class="brand-name"><%= tenantName %></span>
-      <span class="brand-badge">Powered by NEXORA</span>
-    </div>
-    <div class="navbar-links">
-      <a href="/dashboard" class="nav-link">
-        <span>📊</span> Test Dashboard
-      </a>
-    </div>
-  </nav>
+  <%- include('partials/navbar') %>
 
-  <!-- Config Warning Banner -->
-  <% if (!isConfigured) { %>
+  <% if (locals.fetchError) { %>
+  <div class="alert-banner alert-banner--error">
+    <span>❌</span>
+    <div>
+      <strong>Backend Error:</strong> <%= fetchError %>
+    </div>
+  </div>
+  <% } %>
+
+  <% const connectOk = isConfigured; %>
+  <% if (!connectOk) { %>
   <div class="alert-banner">
     <span>⚠️</span>
-    <strong>Not configured:</strong> Set <code>STRIPE_CONNECT_ACCOUNT_ID</code> in your <code>.env</code> file to enable checkout.
-    Onboard a tenant via NEXORA admin → Stripe Connect first.
+    <strong>Not configured:</strong> Set <code>STRIPE_CONNECT_ACCOUNT_ID</code> in your <code>.env</code> to enable checkout.
+    Onboard a tenant via NEXORA Admin → Stripe Connect first.
+  </div>
+  <% } %>
+
+  <% if (locals.query && locals.query.registered) { %>
+  <div class="alert-banner alert-banner--success">
+    <span>🎉</span>
+    <strong>Welcome!</strong> Your account was created. Choose a plan to get started.
   </div>
   <% } %>
 
@@ -39,73 +43,140 @@
     <div class="hero-content">
       <div class="hero-badge">NEXORA E2E Simulator</div>
       <h1 class="hero-title">
-        Choose the perfect plan for
-        <span class="gradient-text"><%= tenantName %></span>
+        Choose your plan for
+        <span class="gradient-text"><%= tenantInfo ? tenantInfo.name : tenantName %></span>
       </h1>
       <p class="hero-subtitle">
         All payments go through Stripe Connect. The platform keeps
-        <strong><%= commissionRate %>% commission</strong>. Tenant receives the rest automatically.
+        <strong><%= commissionRate %>% commission</strong>. The tenant receives the rest automatically.
       </p>
+      <% if (!user) { %>
+      <div class="hero-cta-row">
+        <a href="/auth/register" class="btn btn--primary">Create Account</a>
+        <a href="/auth/login" class="btn btn--ghost">Sign In</a>
+      </div>
+      <% } %>
     </div>
   </section>
 
   <!-- Plans Grid -->
   <section class="plans-section">
+    <% if (!fetchError && plans.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-state__icon">📋</div>
+      <h3>No plans published yet</h3>
+      <p>Go to NEXORA Admin → Tenant Plans → create and <strong>publish</strong> a plan with <code>IsPublic = true</code>.</p>
+    </div>
+    <% } else { %>
     <div class="plans-grid">
-      <% plans.forEach(plan => { %>
-      <div class="plan-card <%= plan.popular ? 'plan-card--popular' : '' %> plan-card--<%= plan.color %>">
-        <% if (plan.popular) { %>
-        <div class="plan-popular-badge">Most Popular</div>
-        <% } %>
+      <% plans.forEach(plan => {
+        const popularBadge = plan.badgeText;
+        const color = plan.color || '#6366f1';
+        const monthlyPrice = plan.prices?.find(p => p.billingCycle === 'Monthly');
+        const yearlyPrice  = plan.prices?.find(p => p.billingCycle === 'Yearly');
+        const lifetimePrice= plan.prices?.find(p => p.billingCycle === 'Lifetime');
+        const primaryPrice = monthlyPrice || yearlyPrice || lifetimePrice || plan.prices?.[0];
+        const displayAmt   = primaryPrice ? `$${primaryPrice.amount.toFixed(2)}` : 'Contact us';
+        const displayPeriod= primaryPrice
+          ? (primaryPrice.billingCycle === 'Monthly' ? '/month'
+            : primaryPrice.billingCycle === 'Yearly' ? '/year'
+            : 'one-time')
+          : '';
+        const feeCents    = primaryPrice ? Math.round(primaryPrice.amount * commissionRate) : 0;
+        const netAmt      = primaryPrice ? (primaryPrice.amount - feeCents).toFixed(2) : '—';
+      %>
+      <div class="plan-card <%= popularBadge ? 'plan-card--popular' : '' %>">
+        <% if (popularBadge) { %><div class="plan-popular-badge"><%= popularBadge %></div><% } %>
 
         <div class="plan-header">
-          <div class="plan-icon"><%= plan.icon %></div>
-          <h2 class="plan-name"><%= plan.name %></h2>
+          <div class="plan-icon" style="background: <%= color %>22; color: <%= color %>">
+            <%= plan.iconName || '⚡' %>
+          </div>
+          <h2 class="plan-name"><%= plan.displayName || plan.name %></h2>
+          <% if (plan.tagline) { %><p class="plan-tagline"><%= plan.tagline %></p><% } %>
           <div class="plan-price">
-            <span class="plan-price-amount"><%= plan.displayPrice %></span>
-            <span class="plan-price-period"><%= plan.period %></span>
+            <span class="plan-price-amount"><%= displayAmt %></span>
+            <span class="plan-price-period"><%= displayPeriod %></span>
           </div>
         </div>
 
         <!-- Revenue split preview -->
+        <% if (primaryPrice) { %>
         <div class="plan-split">
           <div class="split-row">
             <span class="split-label">Platform fee (<%= commissionRate %>%)</span>
-            <span class="split-value split-value--fee">
-              $<%= (Math.round(plan.price * commissionRate / 100) / 100).toFixed(2) %>
-            </span>
+            <span class="split-value split-value--fee">$<%= feeCents.toFixed(2) %></span>
           </div>
           <div class="split-row">
             <span class="split-label">Tenant receives</span>
-            <span class="split-value split-value--net">
-              $<%= ((plan.price - Math.round(plan.price * commissionRate / 100)) / 100).toFixed(2) %>
-            </span>
+            <span class="split-value split-value--net">$<%= netAmt %></span>
           </div>
         </div>
+        <% } %>
 
+        <!-- Features -->
+        <% if (plan.features && plan.features.length > 0) { %>
         <ul class="plan-features">
           <% plan.features.forEach(f => { %>
           <li class="plan-feature">
-            <span class="feature-check">✓</span>
-            <%= f %>
+            <span class="feature-check" style="color: <%= color %>">✓</span>
+            <span><%= f.displayName || f.key %>: <strong><%= f.value %></strong></span>
           </li>
           <% }) %>
         </ul>
+        <% } %>
 
-        <% if (isConfigured) { %>
+        <!-- Billing cycle selector + CTA -->
+        <% if (connectOk && !plan.isContactSalesOnly) { %>
         <form action="/checkout" method="POST" class="plan-form">
           <input type="hidden" name="planId" value="<%= plan.id %>" />
-          <button type="submit" class="plan-btn plan-btn--<%= plan.color %>">
-            Subscribe to <%= plan.name %>
+
+          <% if ((plan.allowMonthly && monthlyPrice) || (plan.allowYearly && yearlyPrice) || (plan.allowLifetime && lifetimePrice)) { %>
+          <div class="cycle-selector">
+            <% if (plan.allowMonthly && monthlyPrice) { %>
+            <label class="cycle-option">
+              <input type="radio" name="billingCycle" value="Monthly" <%= !plan.allowYearly ? 'checked' : '' %> />
+              <span>Monthly <em>$<%= monthlyPrice.amount.toFixed(2) %></em></span>
+            </label>
+            <% } %>
+            <% if (plan.allowYearly && yearlyPrice) { %>
+            <label class="cycle-option">
+              <input type="radio" name="billingCycle" value="Yearly" checked />
+              <span>Yearly <em>$<%= yearlyPrice.amount.toFixed(2) %></em></span>
+            </label>
+            <% } %>
+            <% if (plan.allowLifetime && lifetimePrice) { %>
+            <label class="cycle-option">
+              <input type="radio" name="billingCycle" value="Lifetime" />
+              <span>Lifetime <em>$<%= lifetimePrice.amount.toFixed(2) %></em></span>
+            </label>
+            <% } %>
+          </div>
+          <% } %>
+
+          <% if (user) { %>
+          <button type="submit" class="plan-btn" style="background: <%= color %>">
+            Subscribe to <%= plan.displayName || plan.name %>
             <span class="btn-arrow">→</span>
           </button>
+          <% } else { %>
+          <a href="/auth/login?returnTo=/" class="plan-btn" style="background: <%= color %>">
+            Sign in to Subscribe <span class="btn-arrow">→</span>
+          </a>
+          <% } %>
         </form>
+
+        <% } else if (plan.isContactSalesOnly) { %>
+        <div class="plan-contact">
+          <span>📧</span> Contact sales for pricing
+        </div>
         <% } else { %>
         <button class="plan-btn plan-btn--disabled" disabled>Configure .env first</button>
         <% } %>
       </div>
       <% }) %>
     </div>
+    <% } %>
   </section>
 
   <!-- Test info -->
@@ -114,10 +185,12 @@
       <h3>🧪 Test Mode Active</h3>
       <p>Use Stripe test card <code>4242 4242 4242 4242</code> with any future expiry and any 3-digit CVC.</p>
       <p>After payment, check the <a href="/dashboard" class="link">Test Dashboard</a> to verify the commission was recorded.</p>
+      <% if (user) { %>
+      <p>Then visit <a href="/account" class="link">My Account</a> to see your subscription status in NEXORA.</p>
+      <% } %>
     </div>
   </section>
 
-  <!-- Footer -->
   <footer class="footer">
     <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only &nbsp;·&nbsp; <%= year %></p>
   </footer>

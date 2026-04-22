@@ -18,7 +18,7 @@ _nexora_tools_temp/
 .studio/
 
 # Environment files  
-.env
+# .env
 .env.local
 .env.*.local
 node_modules/

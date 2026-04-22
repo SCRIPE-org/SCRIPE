@@ -3,11 +3,9 @@
 const express = require("express");
 const router = express.Router();
 
-// GET /cancel
+// GET /cancel — Stripe redirects here if user cancels checkout
 router.get("/", (req, res) => {
-  res.render("cancel", {
-    tenantName: process.env.TENANT_NAME || "Acme Corp",
-  });
+  res.render("cancel");
 });
 
 module.exports = router;

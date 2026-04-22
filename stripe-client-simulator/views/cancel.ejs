@@ -5,24 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Payment Cancelled — <%= tenantName %></title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <%- include('partials/navbar') %>
 
-  <nav class="navbar">
-    <div class="navbar-brand">
-      <span class="brand-logo">⚡</span>
-      <span class="brand-name"><%= tenantName %></span>
-    </div>
-  </nav>
-
-  <section class="result-section">
+  <section class="result-page">
     <div class="result-card result-card--cancel">
-      <div class="result-icon result-icon--cancel">✕</div>
+      <div class="result-icon">🚫</div>
       <h1 class="result-title">Payment Cancelled</h1>
-      <p class="result-subtitle">No charge was made. You can return to the store and try again.</p>
+      <p class="result-subtitle">
+        No charge was made. You can go back and choose a plan whenever you're ready.
+      </p>
       <div class="result-actions">
         <a href="/" class="btn btn--primary">← Back to Plans</a>
       </div>
@@ -30,8 +25,7 @@
   </section>
 
   <footer class="footer">
-    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only</p>
+    <p>NEXORA Stripe Connect E2E Simulator &nbsp;·&nbsp; Test mode &nbsp;·&nbsp; <%= year %></p>
   </footer>
-
 </body>
 </html>

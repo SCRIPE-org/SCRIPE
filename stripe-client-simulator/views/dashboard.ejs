@@ -99,7 +99,7 @@
                   <td>
                     <span class="badge badge--plan"><%= e.data.planName || 'Unknown' %></span>
                   </td>
-                  <td class="tabular">${{ (e.data.grossCents / 100).toFixed(2) }}</td>
+                  <td class="tabular">$<%= (e.data.grossCents / 100).toFixed(2) %></td>
                   <td class="tabular fee-color">−$<%= (e.data.feeCents / 100).toFixed(2) %></td>
                   <td class="tabular net-color">$<%= (e.data.netCents / 100).toFixed(2) %></td>
                   <td class="tabular"><%= e.data.commissionRate ? (parseFloat(e.data.commissionRate) * 100).toFixed(0) + '%' : '—' %></td>

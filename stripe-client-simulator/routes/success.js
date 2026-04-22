@@ -5,9 +5,9 @@ const router = express.Router();
 const Stripe = require("stripe");
 
 // ─────────────────────────────────────────────────────────────────────────────
-// GET /success?session_id=cs_...
-// Retrieves the completed session from Stripe and renders the confirmation page
-// with the exact breakdown: gross paid, platform fee, tenant net.
+// GET /success?session_id=...
+// Stripe redirects here after a successful checkout.
+// We fetch the session from Stripe to display the revenue breakdown.
 // ─────────────────────────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   const { session_id } = req.query;
@@ -16,61 +16,76 @@ router.get("/", async (req, res) => {
     return res.redirect("/");
   }
 
+  let planName = "Unknown Plan";
+  let gross = "$0.00";
+  let fee = "$0.00";
+  let net = "$0.00";
+  let currency = "USD";
+  let sessionId = session_id;
+  let paymentIntentId = "";
+  let connectAccountId = process.env.STRIPE_CONNECT_ACCOUNT_ID || "";
+  let error = null;
+
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
       apiVersion: "2023-10-16",
     });
 
-    // Expand payment_intent so we can read application_fee_amount
     const session = await stripe.checkout.sessions.retrieve(session_id, {
-      expand: ["payment_intent", "payment_intent.charges"],
+      expand: ["payment_intent"],
     });
 
-    const grossCents = session.amount_total || 0;
+    // Pull metadata set during checkout
+    const meta = session.metadata || {};
+    planName = meta.nexoraPlanName || meta.planName || "Unknown Plan";
+    const cycle = meta.nexoraBillingCycle ? ` (${meta.nexoraBillingCycle})` : "";
+    planName = planName + cycle;
 
-    // application_fee_amount lives on the payment intent
-    const feeCents =
-      session.payment_intent?.application_fee_amount ||
-      parseInt(session.metadata?.applicationFeeAmount || "0", 10);
+    currency = (session.currency || "usd").toUpperCase();
 
-    const netCents = grossCents - feeCents;
+    const amountTotal = session.amount_total || 0;
+    const feeAmount = parseInt(meta.applicationFeeAmount || "0", 10);
+    const netAmount = amountTotal - feeAmount;
 
-    const fmt = (cents) =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: session.currency?.toUpperCase() || "USD",
-      }).format(cents / 100);
+    const fmt = (cents) => `$${(cents / 100).toFixed(2)}`;
+    gross = fmt(amountTotal);
+    fee = fmt(feeAmount);
+    net = fmt(netAmount > 0 ? netAmount : 0);
 
-    res.render("success", {
-      sessionId: session.id,
-      paymentIntentId: session.payment_intent?.id || "N/A",
-      planName: session.metadata?.planName || "Subscription",
-      tenantName: process.env.TENANT_NAME || "Acme Corp",
-      gross: fmt(grossCents),
-      fee: fmt(feeCents),
-      net: fmt(netCents),
-      commissionRate:
-        session.metadata?.commissionRate
-          ? `${(parseFloat(session.metadata.commissionRate) * 100).toFixed(0)}%`
-          : `${Math.round(parseFloat(process.env.COMMISSION_RATE || "0.10") * 100)}%`,
-      currency: session.currency?.toUpperCase() || "USD",
-      nexoraApiUrl: process.env.NEXORA_API_URL || "http://localhost:5035",
-      connectAccountId: process.env.STRIPE_CONNECT_ACCOUNT_ID,
+    paymentIntentId =
+      typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : session.payment_intent?.id || "";
+
+    const commissionPct = meta.commissionRate
+      ? `${(parseFloat(meta.commissionRate) * 100).toFixed(0)}%`
+      : `${Math.round(parseFloat(process.env.COMMISSION_RATE || "0.10") * 100)}%`;
+
+    return res.render("success", {
+      planName,
+      gross,
+      fee,
+      net,
+      currency,
+      sessionId,
+      paymentIntentId,
+      connectAccountId,
+      commissionRate: commissionPct,
+      error: null,
     });
   } catch (err) {
-    console.error("[SUCCESS PAGE ERROR]", err.message);
-    res.render("success", {
-      sessionId: session_id,
-      paymentIntentId: "N/A",
-      planName: "Unknown",
-      tenantName: process.env.TENANT_NAME || "Acme Corp",
-      gross: "$0.00",
-      fee: "$0.00",
-      net: "$0.00",
-      commissionRate: "N/A",
+    console.error("[SUCCESS ERROR]", err.message);
+    // Still render success page — payment did complete, just metadata fetch failed
+    return res.render("success", {
+      planName: "Your Plan",
+      gross: "—",
+      fee: "—",
+      net: "—",
       currency: "USD",
-      nexoraApiUrl: process.env.NEXORA_API_URL || "http://localhost:5035",
-      connectAccountId: process.env.STRIPE_CONNECT_ACCOUNT_ID,
+      sessionId,
+      paymentIntentId: "",
+      connectAccountId,
+      commissionRate: `${Math.round(parseFloat(process.env.COMMISSION_RATE || "0.10") * 100)}%`,
       error: err.message,
     });
   }
