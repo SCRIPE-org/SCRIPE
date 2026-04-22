@@ -4,7 +4,7 @@
  *
  * Each function wires a newly generated module into an existing project file:
  * - wireApiCsproj      → adds ProjectReferences to API.csproj
- * - wireProgramCs      → adds using + module registration to Program.cs
+ * - wireProgramCs      → adds using + module registration to ModuleRegistration.cs
  * - wirePermissionSeeder → seeds CRUD permissions in PermissionSeeder.cs
  * - wireCleanupJobRegistration → registers soft-delete job in BackgroundJobsConfiguration.cs
  * - wireAppsettingsDatabase   → adds module DB config to appsettings.json
@@ -51,12 +51,12 @@ export function wireApiCsproj(apiCsprojPath: string, moduleName: string): void {
 // ─── Program.cs ───────────────────────────────────────────────────────────────
 
 /**
- * Add module registration to Program.cs:
+ * Add module registration to ModuleRegistration.cs (extracted from Program.cs):
  * 1. Add "using {Module}.Infrastructure;" import
  * 2. Add a conditional block with mediatR assembly + module services registration
  */
-export function wireProgramCs(programCsPath: string, moduleName: string): void {
-  let content = readFile(programCsPath);
+export function wireProgramCs(moduleRegPath: string, moduleName: string): void {
+  let content = readFile(moduleRegPath);
 
   const usingLine = `using ${moduleName}.Infrastructure;\r\n`;
   if (!content.includes(usingLine.trim())) {
@@ -88,7 +88,7 @@ export function wireProgramCs(programCsPath: string, moduleName: string): void {
     }
   }
 
-  writeFileSync(programCsPath, content, "utf-8");
+  writeFileSync(moduleRegPath, content, "utf-8");
 }
 
 // ─── PermissionSeeder.cs ──────────────────────────────────────────────────────

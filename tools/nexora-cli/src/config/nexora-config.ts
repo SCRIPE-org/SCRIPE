@@ -40,6 +40,7 @@ export interface ResolvedConfig extends NexoraConfig {
                   modulesDir: string;
                   hostDir: string;
                   programCs: string;
+                  moduleRegistrationCs: string;
                   apiCsproj: string;
                   coreDir: string;
             };
@@ -118,6 +119,7 @@ export function loadConfig(): ResolvedConfig {
                         modulesDir: join(backendRoot, config.backend.modulesDir),
                         hostDir: join(backendRoot, config.backend.hostDir),
                         programCs: join(backendRoot, config.backend.hostDir, "Program.cs"),
+                        moduleRegistrationCs: join(backendRoot, config.backend.hostDir, "Extensions", "ModuleRegistration.cs"),
                         apiCsproj: join(backendRoot, config.backend.hostDir, "API.csproj"),
                         coreDir: join(backendRoot, config.backend.coreDir),
                   },

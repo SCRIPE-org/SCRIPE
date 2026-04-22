@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Successful — <%= tenantName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name"><%= tenantName %></span>
+      <span class="brand-badge">Powered by NEXORA</span>
+    </div>
+    <div class="navbar-links">
+      <a href="/dashboard" class="nav-link">📊 Test Dashboard</a>
+    </div>
+  </nav>
+
+  <section class="result-section">
+    <div class="result-card result-card--success">
+
+      <!-- Animated check -->
+      <div class="result-icon result-icon--success">
+        <svg viewBox="0 0 52 52" class="checkmark-svg">
+          <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+      </div>
+
+      <h1 class="result-title">Payment Successful!</h1>
+      <p class="result-subtitle">
+        <strong><%= planName %></strong> subscription activated for <strong><%= tenantName %></strong>
+      </p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert-inline alert-inline--warn">⚠️ <%= error %></div>
+      <% } %>
+
+      <!-- Revenue split breakdown -->
+      <div class="breakdown-card">
+        <h3 class="breakdown-title">💰 Revenue Split Breakdown</h3>
+        <div class="breakdown-rows">
+          <div class="breakdown-row">
+            <span class="breakdown-label">Customer Paid (Gross)</span>
+            <span class="breakdown-value breakdown-value--total"><%= gross %></span>
+          </div>
+          <div class="breakdown-divider"></div>
+          <div class="breakdown-row">
+            <span class="breakdown-label">Platform Commission (<%= commissionRate %>)</span>
+            <span class="breakdown-value breakdown-value--fee">− <%= fee %></span>
+          </div>
+          <div class="breakdown-row">
+            <span class="breakdown-label">Tenant Net Payout</span>
+            <span class="breakdown-value breakdown-value--net"><%= net %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- IDs for verification -->
+      <div class="ids-card">
+        <h3 class="ids-title">🔍 Verification IDs</h3>
+        <div class="id-row">
+          <span class="id-label">Session ID</span>
+          <code class="id-value"><%= sessionId %></code>
+        </div>
+        <div class="id-row">
+          <span class="id-label">Payment Intent ID</span>
+          <code class="id-value"><%= paymentIntentId %></code>
+        </div>
+        <div class="id-row">
+          <span class="id-label">Connect Account</span>
+          <code class="id-value"><%= connectAccountId %></code>
+        </div>
+      </div>
+
+      <!-- DB verification query -->
+      <div class="sql-card">
+        <h3 class="sql-title">🗄️ Verify in NEXORA Database</h3>
+        <p class="sql-desc">Run this query to confirm the commission was recorded:</p>
+        <pre class="sql-block">SELECT Id, TenantId, GrossAmount, CommissionAmount,
+       NetAmount, Status, CreatedAt
+FROM PlatformCommissions
+WHERE StripePaymentIntentId = '<%= paymentIntentId %>'
+ORDER BY CreatedAt DESC;</pre>
+      </div>
+
+      <div class="result-actions">
+        <a href="/" class="btn btn--primary">← Buy Another Plan</a>
+        <a href="/dashboard" class="btn btn--outline">View Dashboard</a>
+        <a href="<%= nexoraApiUrl %>/api/v1/commissions" class="btn btn--ghost" target="_blank" rel="noopener noreferrer">
+          NEXORA API ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only</p>
+  </footer>
+
+</body>
+</html>

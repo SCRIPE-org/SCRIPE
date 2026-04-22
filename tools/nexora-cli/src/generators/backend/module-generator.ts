@@ -1,8 +1,8 @@
-﻿/**
+/**
  * Backend Module Generator
  *
  * Creates the 3-project backend module structure and performs auto-wiring
- * into the solution file, Program.cs, and API.csproj.
+ * into the solution file, ModuleRegistration.cs, and API.csproj.
  */
 
 import { join } from "path";
@@ -292,13 +292,13 @@ export async function generateBackendModule(
                   log.warn(`Could not modify API.csproj: ${(e as Error).message}`);
             }
 
-            // 4c. Add to Program.cs
+            // 4c. Add to ModuleRegistration.cs (extracted from Program.cs)
             try {
-                  wireProgramCs(config.paths.backend.programCs, naming.name);
-                  log.modified("Program.cs (added module registration)");
-                  result.filesModified.push(config.paths.backend.programCs);
+                  wireProgramCs(config.paths.backend.moduleRegistrationCs, naming.name);
+                  log.modified("ModuleRegistration.cs (added module registration)");
+                  result.filesModified.push(config.paths.backend.moduleRegistrationCs);
             } catch (e) {
-                  log.warn(`Could not modify Program.cs: ${(e as Error).message}`);
+                  log.warn(`Could not modify ModuleRegistration.cs: ${(e as Error).message}`);
             }
 
             // 4d. Seed permissions in Identity's PermissionSeeder.cs (only if entity exists)

@@ -35,6 +35,7 @@ export interface ResolvedConfig extends NexoraConfig {
             modulesDir: string;
             hostDir: string;
             programCs: string;
+            moduleRegistrationCs: string;
             apiCsproj: string;
             coreDir: string;
         };

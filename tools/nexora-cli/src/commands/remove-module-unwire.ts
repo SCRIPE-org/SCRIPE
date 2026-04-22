@@ -56,15 +56,15 @@ export function unwireApiCsproj(csprojPath: string, moduleName: string): void {
       writeFileSync(csprojPath, content, "utf-8");
 }
 
-export function unwireProgramCs(programCsPath: string, moduleName: string): void {
-      if (!existsSync(programCsPath)) return;
-      let content = readFile(programCsPath);
+export function unwireProgramCs(moduleRegPath: string, moduleName: string): void {
+      if (!existsSync(moduleRegPath)) return;
+      let content = readFile(moduleRegPath);
       content = content.replace(new RegExp(`using ${moduleName}\\.Infrastructure;\\r?\\n`, "g"), "");
       const blockPattern = new RegExp(
             `\\r?\\nif \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\{[^}]*\\}\\r?\\n`, "g"
       );
       content = content.replace(blockPattern, "");
-      writeFileSync(programCsPath, content, "utf-8");
+      writeFileSync(moduleRegPath, content, "utf-8");
 }
 
 export function unwireAppsettings(appsettingsPath: string, moduleName: string): void {

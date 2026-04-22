@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || "NEXORA Simulator" %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">NEXORA</span>
+      <span class="brand-badge">Simulator</span>
+    </div>
+    <div class="navbar-links">
+      <a href="/" class="nav-link">Storefront</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+    </div>
+  </nav>
+
+  <main>
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only</p>
+    <p class="footer-note">Use Stripe test card: <code>4242 4242 4242 4242</code> · Any future expiry · Any CVC</p>
+  </footer>
+
+  <% if (typeof pageScript !== 'undefined') { %>
+    <script src="/<%= pageScript %>"></script>
+  <% } %>
+</body>
+</html>

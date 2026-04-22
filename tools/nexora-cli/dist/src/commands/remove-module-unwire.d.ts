@@ -8,7 +8,7 @@
 import type { NamingContext } from "../utils/naming.js";
 export declare function unwireSlnFile(slnPath: string, moduleName: string): void;
 export declare function unwireApiCsproj(csprojPath: string, moduleName: string): void;
-export declare function unwireProgramCs(programCsPath: string, moduleName: string): void;
+export declare function unwireProgramCs(moduleRegPath: string, moduleName: string): void;
 export declare function unwireAppsettings(appsettingsPath: string, moduleName: string): void;
 export declare function unwireDockerCompose(dockerPath: string, naming: NamingContext): void;
 export declare function unwireBackgroundJobs(bgConfigPath: string, naming: NamingContext): void;

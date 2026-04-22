@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Dashboard — NEXORA Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">NEXORA</span>
+      <span class="brand-badge">Test Dashboard</span>
+    </div>
+    <div class="navbar-links">
+      <a href="/" class="nav-link">← Storefront</a>
+      <span class="live-indicator">
+        <span class="live-dot"></span> LIVE
+      </span>
+    </div>
+  </nav>
+
+  <div class="dashboard-wrapper">
+
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">💳</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Transactions</div>
+          <div class="kpi-value" id="kpi-count"><%= transactionCount %></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Gross</div>
+          <div class="kpi-value" id="kpi-gross"><%= totalGross %></div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-card--accent">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Platform Commission</div>
+          <div class="kpi-value kpi-value--fee" id="kpi-fee"><%= totalFee %></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏪</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Tenant Net Payout</div>
+          <div class="kpi-value kpi-value--net" id="kpi-net"><%= totalNet %></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <!-- Left: Commission events table -->
+      <div class="dashboard-main">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              💰 Commission Events
+              <span class="panel-badge" id="commission-count"><%= transactionCount %></span>
+            </h2>
+            <button class="btn-sm btn-sm--outline" onclick="clearLog()">Clear</button>
+          </div>
+
+          <% if (commissionEvents.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No commission events yet.</p>
+            <p class="empty-note">Go to the <a href="/" class="link">storefront</a>, buy a plan, and come back here.</p>
+            <p class="empty-note">Make sure <code>stripe listen --forward-to http://localhost:3001/webhook</code> is running.</p>
+          </div>
+          <% } else { %>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Gross</th>
+                  <th>Fee</th>
+                  <th>Net</th>
+                  <th>Rate</th>
+                  <th>Payment Intent</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="commission-table-body">
+                <% commissionEvents.forEach(e => { %>
+                <tr class="table-row--highlight">
+                  <td>
+                    <span class="badge badge--plan"><%= e.data.planName || 'Unknown' %></span>
+                  </td>
+                  <td class="tabular">${{ (e.data.grossCents / 100).toFixed(2) }}</td>
+                  <td class="tabular fee-color">−$<%= (e.data.feeCents / 100).toFixed(2) %></td>
+                  <td class="tabular net-color">$<%= (e.data.netCents / 100).toFixed(2) %></td>
+                  <td class="tabular"><%= e.data.commissionRate ? (parseFloat(e.data.commissionRate) * 100).toFixed(0) + '%' : '—' %></td>
+                  <td>
+                    <code class="id-chip"><%= (e.data.paymentIntentId || 'N/A').substring(0, 20) %>...</code>
+                  </td>
+                  <td class="time-cell"><%= new Date(e.timestamp).toLocaleTimeString() %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- All Events Log -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              📋 All Webhook Events
+              <span class="panel-badge"><%= allEventCount %></span>
+            </h2>
+            <span class="refresh-note">Auto-refreshes every 3s</span>
+          </div>
+          <div class="event-log" id="event-log">
+            <% if (events.length === 0) { %>
+            <div class="event-log-empty">No events received yet. Is the Stripe CLI listener running?</div>
+            <% } %>
+            <% events.forEach(e => { %>
+            <div class="event-entry <%= e.highlight ? 'event-entry--highlight' : '' %>">
+              <div class="event-entry-left">
+                <span class="event-type"><%= e.type %></span>
+                <span class="event-id mono"><%= e.id.substring(0, 24) %>...</span>
+              </div>
+              <div class="event-entry-right">
+                <span class="event-summary"><%= e.summary %></span>
+                <span class="event-time"><%= new Date(e.timestamp).toLocaleTimeString() %></span>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Config + Verification -->
+      <div class="dashboard-sidebar">
+
+        <!-- Configuration status -->
+        <div class="panel">
+          <h2 class="panel-title">⚙️ Configuration</h2>
+          <div class="config-rows">
+            <div class="config-row">
+              <span class="config-label">Connect Account</span>
+              <code class="config-value"><%= connectAccountId.substring(0, 18) %>...</code>
+            </div>
+            <div class="config-row">
+              <span class="config-label">NEXORA API</span>
+              <code class="config-value"><%= nexoraApiUrl %></code>
+            </div>
+            <div class="config-row">
+              <span class="config-label">Last Updated</span>
+              <span class="config-value" id="last-updated"><%= lastUpdated %></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DB Verification -->
+        <div class="panel">
+          <h2 class="panel-title">🗄️ DB Verification</h2>
+          <p class="panel-desc">Run this in your database to verify commissions were recorded by NEXORA:</p>
+          <pre class="sql-mini">SELECT
+  Id,
+  TenantId,
+  GrossAmount,
+  CommissionAmount,
+  NetAmount,
+  Status,
+  CreatedAt
+FROM PlatformCommissions
+ORDER BY CreatedAt DESC
+LIMIT 10;</pre>
+          <p class="panel-desc mt-2">Expected: <code>Status = 'Collected'</code>, amounts match the breakdown above.</p>
+        </div>
+
+        <!-- Stripe CLI instructions -->
+        <div class="panel panel--dark">
+          <h2 class="panel-title">🔌 Stripe CLI Commands</h2>
+          <p class="panel-desc">Run both in separate terminals:</p>
+          <div class="cli-block">
+            <div class="cli-label">Forward to Simulator (this app):</div>
+            <pre class="cli-code">stripe listen \
+  --forward-to \
+  localhost:3001/webhook</pre>
+          </div>
+          <div class="cli-block">
+            <div class="cli-label">Forward Connect events to NEXORA:</div>
+            <pre class="cli-code">stripe listen \
+  --forward-connect-to \
+  localhost:5035/api/v1/\
+stripe-connect-webhooks</pre>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="panel">
+          <h2 class="panel-title">🔗 Quick Links</h2>
+          <div class="quick-links">
+            <a href="<%= nexoraApiUrl %>/api/v1/commissions" target="_blank" class="quick-link">
+              NEXORA Commissions API ↗
+            </a>
+            <a href="<%= nexoraApiUrl %>/api/v1/stripe-connect/accounts" target="_blank" class="quick-link">
+              NEXORA Connect Accounts ↗
+            </a>
+            <a href="https://dashboard.stripe.com/test/payments" target="_blank" class="quick-link">
+              Stripe Test Payments ↗
+            </a>
+            <a href="https://dashboard.stripe.com/test/connect/accounts" target="_blank" class="quick-link">
+              Stripe Connect Accounts ↗
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only</p>
+  </footer>
+
+  <script>
+    // Auto-refresh event log every 3 seconds
+    let refreshTimer = setInterval(async () => {
+      try {
+        const res = await fetch('/dashboard/data');
+        const events = await res.json();
+
+        // Update count badge
+        const countBadge = document.querySelector('#commission-count');
+        const commEvents = events.filter(e => e.type === 'checkout.session.completed');
+        if (countBadge) countBadge.textContent = commEvents.length;
+
+        // Update KPI
+        const kpiCount = document.getElementById('kpi-count');
+        if (kpiCount) kpiCount.textContent = commEvents.length;
+
+        // Update last updated time
+        const lu = document.getElementById('last-updated');
+        if (lu) lu.textContent = new Date().toLocaleTimeString();
+
+      } catch (e) {
+        console.warn('Dashboard refresh failed:', e);
+      }
+    }, 3000);
+
+    function clearLog() {
+      // Note: in-memory store, refresh will repopulate if server still has events
+      document.getElementById('event-log').innerHTML =
+        '<div class="event-log-empty">Log cleared. New events will appear automatically.</div>';
+    }
+  </script>
+
+</body>
+</html>

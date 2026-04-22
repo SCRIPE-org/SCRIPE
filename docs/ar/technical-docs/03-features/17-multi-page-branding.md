@@ -39,12 +39,9 @@ Each page's override layer contains ONLY the tokens that differ from the global 
 
 ```mermaid
 graph TD
-    global["Global Settings
-(50+ tokens)"]
-    override(["Per-Page Overrides
-(pages.forgotPassword.*)"])
-    merged(["Merged Result
-(global + override)"])
+    global["Global Settings (50+ tokens)"]
+    override(["Per-Page Overrides (pages.forgotPassword.*)"])
+    merged(["Merged Result (global + override)"])
     global -->|"Base"| merged
     override -->|"Override"| merged
 ```
@@ -94,14 +91,10 @@ The previewTheme() function checks for the 'pages' key in the theme's ThemeDataJ
 
 ```mermaid
 graph TD
-    apply["Apply Theme
-(from marketplace)"]
-    global2(["Merge 50+ global
-tokens to draft"])
-    pages{{"Check theme.pages
-for overrides"}}
-    merge(["Merge each page's
-overrides to draft"])
+    apply["Apply Theme (from marketplace)"]
+    global2(["Merge 50+ global tokens to draft"])
+    pages{{"Check theme.pages for overrides"}}
+    merge(["Merge each page's overrides to draft"])
     apply --> global2
     global2 --> pages
     pages --> merge

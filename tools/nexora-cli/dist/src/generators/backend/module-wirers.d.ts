@@ -4,7 +4,7 @@
  *
  * Each function wires a newly generated module into an existing project file:
  * - wireApiCsproj      → adds ProjectReferences to API.csproj
- * - wireProgramCs      → adds using + module registration to Program.cs
+ * - wireProgramCs      → adds using + module registration to ModuleRegistration.cs
  * - wirePermissionSeeder → seeds CRUD permissions in PermissionSeeder.cs
  * - wireCleanupJobRegistration → registers soft-delete job in BackgroundJobsConfiguration.cs
  * - wireAppsettingsDatabase   → adds module DB config to appsettings.json
@@ -19,11 +19,11 @@ import type { NamingContext } from "../../utils/naming.js";
  */
 export declare function wireApiCsproj(apiCsprojPath: string, moduleName: string): void;
 /**
- * Add module registration to Program.cs:
+ * Add module registration to ModuleRegistration.cs (extracted from Program.cs):
  * 1. Add "using {Module}.Infrastructure;" import
  * 2. Add a conditional block with mediatR assembly + module services registration
  */
-export declare function wireProgramCs(programCsPath: string, moduleName: string): void;
+export declare function wireProgramCs(moduleRegPath: string, moduleName: string): void;
 /**
  * Append CRUD permissions for the new module to Identity's PermissionSeeder.cs.
  */

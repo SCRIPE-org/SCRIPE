@@ -129,7 +129,7 @@ export async function removeModuleCommand(
             const backendFiles = [
                   { label: ".sln", path: config.paths.backend.solutionFile },
                   { label: "API.csproj", path: config.paths.backend.apiCsproj },
-                  { label: "Program.cs", path: config.paths.backend.programCs },
+                  { label: "ModuleRegistration.cs", path: config.paths.backend.moduleRegistrationCs },
                   { label: "appsettings.json", path: join(config.paths.backend.hostDir, "appsettings.json") },
                   { label: "docker-compose.yml", path: join(config.paths.backend.root, "docker-compose.yml") },
                   { label: "BackgroundJobsConfiguration.cs", path: join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs") },
@@ -278,8 +278,8 @@ export async function removeModuleCommand(
 
             // Remove from Program.cs
             try {
-                  unwireProgramCs(config.paths.backend.programCs, naming.name);
-                  log.modified("Program.cs (removed module registration)");
+                  unwireProgramCs(config.paths.backend.moduleRegistrationCs, naming.name);
+                  log.modified("ModuleRegistration.cs (removed module registration)");
                   modifiedCount++;
             } catch (e) {
                   log.warn(`Could not modify Program.cs: ${(e as Error).message}`);

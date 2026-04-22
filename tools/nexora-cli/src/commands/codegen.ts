@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Code generation commands:
  * nexora new-event / new-spec / new-validator / new-enum / new-middleware / new-hook / new-component / new-page
  */
@@ -222,7 +222,7 @@ public static class ${name}MiddlewareExtensions
       if (opts.dryRun) {
             print.dryRunBanner();
             print.fileAction("CREATE", middlewareFile);
-            if (opts.wire) print.fileAction("MODIFY", join(config.paths.backend.hostDir, "Program.cs"), "add middleware to pipeline");
+            if (opts.wire) print.fileAction("MODIFY", join(config.paths.backend.hostDir, "Extensions", "MiddlewarePipeline.cs"), "add middleware to pipeline");
             return;
       }
 

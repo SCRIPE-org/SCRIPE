@@ -189,7 +189,7 @@ public static class ${name}MiddlewareExtensions
         print.dryRunBanner();
         print.fileAction("CREATE", middlewareFile);
         if (opts.wire)
-            print.fileAction("MODIFY", join(config.paths.backend.hostDir, "Program.cs"), "add middleware to pipeline");
+            print.fileAction("MODIFY", join(config.paths.backend.hostDir, "Extensions", "MiddlewarePipeline.cs"), "add middleware to pipeline");
         return;
     }
     ensureDir(middlewareFile);

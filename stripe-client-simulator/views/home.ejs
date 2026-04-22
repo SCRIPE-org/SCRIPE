@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= tenantName %> — Subscription Plans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name"><%= tenantName %></span>
+      <span class="brand-badge">Powered by NEXORA</span>
+    </div>
+    <div class="navbar-links">
+      <a href="/dashboard" class="nav-link">
+        <span>📊</span> Test Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- Config Warning Banner -->
+  <% if (!isConfigured) { %>
+  <div class="alert-banner">
+    <span>⚠️</span>
+    <strong>Not configured:</strong> Set <code>STRIPE_CONNECT_ACCOUNT_ID</code> in your <code>.env</code> file to enable checkout.
+    Onboard a tenant via NEXORA admin → Stripe Connect first.
+  </div>
+  <% } %>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">NEXORA E2E Simulator</div>
+      <h1 class="hero-title">
+        Choose the perfect plan for
+        <span class="gradient-text"><%= tenantName %></span>
+      </h1>
+      <p class="hero-subtitle">
+        All payments go through Stripe Connect. The platform keeps
+        <strong><%= commissionRate %>% commission</strong>. Tenant receives the rest automatically.
+      </p>
+    </div>
+  </section>
+
+  <!-- Plans Grid -->
+  <section class="plans-section">
+    <div class="plans-grid">
+      <% plans.forEach(plan => { %>
+      <div class="plan-card <%= plan.popular ? 'plan-card--popular' : '' %> plan-card--<%= plan.color %>">
+        <% if (plan.popular) { %>
+        <div class="plan-popular-badge">Most Popular</div>
+        <% } %>
+
+        <div class="plan-header">
+          <div class="plan-icon"><%= plan.icon %></div>
+          <h2 class="plan-name"><%= plan.name %></h2>
+          <div class="plan-price">
+            <span class="plan-price-amount"><%= plan.displayPrice %></span>
+            <span class="plan-price-period"><%= plan.period %></span>
+          </div>
+        </div>
+
+        <!-- Revenue split preview -->
+        <div class="plan-split">
+          <div class="split-row">
+            <span class="split-label">Platform fee (<%= commissionRate %>%)</span>
+            <span class="split-value split-value--fee">
+              $<%= (Math.round(plan.price * commissionRate / 100) / 100).toFixed(2) %>
+            </span>
+          </div>
+          <div class="split-row">
+            <span class="split-label">Tenant receives</span>
+            <span class="split-value split-value--net">
+              $<%= ((plan.price - Math.round(plan.price * commissionRate / 100)) / 100).toFixed(2) %>
+            </span>
+          </div>
+        </div>
+
+        <ul class="plan-features">
+          <% plan.features.forEach(f => { %>
+          <li class="plan-feature">
+            <span class="feature-check">✓</span>
+            <%= f %>
+          </li>
+          <% }) %>
+        </ul>
+
+        <% if (isConfigured) { %>
+        <form action="/checkout" method="POST" class="plan-form">
+          <input type="hidden" name="planId" value="<%= plan.id %>" />
+          <button type="submit" class="plan-btn plan-btn--<%= plan.color %>">
+            Subscribe to <%= plan.name %>
+            <span class="btn-arrow">→</span>
+          </button>
+        </form>
+        <% } else { %>
+        <button class="plan-btn plan-btn--disabled" disabled>Configure .env first</button>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Test info -->
+  <section class="test-info">
+    <div class="test-info-card">
+      <h3>🧪 Test Mode Active</h3>
+      <p>Use Stripe test card <code>4242 4242 4242 4242</code> with any future expiry and any 3-digit CVC.</p>
+      <p>After payment, check the <a href="/dashboard" class="link">Test Dashboard</a> to verify the commission was recorded.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only &nbsp;·&nbsp; <%= year %></p>
+  </footer>
+
+</body>
+</html>

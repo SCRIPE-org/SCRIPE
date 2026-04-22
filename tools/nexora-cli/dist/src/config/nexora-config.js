@@ -61,6 +61,7 @@ export function loadConfig() {
                 modulesDir: join(backendRoot, config.backend.modulesDir),
                 hostDir: join(backendRoot, config.backend.hostDir),
                 programCs: join(backendRoot, config.backend.hostDir, "Program.cs"),
+                moduleRegistrationCs: join(backendRoot, config.backend.hostDir, "Extensions", "ModuleRegistration.cs"),
                 apiCsproj: join(backendRoot, config.backend.hostDir, "API.csproj"),
                 coreDir: join(backendRoot, config.backend.coreDir),
             },

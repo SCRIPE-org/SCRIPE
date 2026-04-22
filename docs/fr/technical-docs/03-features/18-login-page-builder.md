@@ -115,16 +115,11 @@ The builder uses @dnd-kit/core (not react-beautiful-dnd) for drag-and-drop inter
 
 ```mermaid
 graph TD
-    palette2["Component Palette
-(14 types)"]
-    drag(["Drag Start
-(@dnd-kit/core)"])
-    canvas{{"Canvas Drop Zone
-(collision detection)"}}
-    create(["Create Component
-(defaults + auto-ID)"])
-    select["Select Component
-(Properties Panel)"]
+    palette2["Component Palette (14 types)"]
+    drag(["Drag Start (@dnd-kit/core)"])
+    canvas{{"Canvas Drop Zone (collision detection)"}}
+    create(["Create Component (defaults + auto-ID)"])
+    select["Select Component (Properties Panel)"]
     palette2 --> drag
     drag --> canvas
     canvas --> create

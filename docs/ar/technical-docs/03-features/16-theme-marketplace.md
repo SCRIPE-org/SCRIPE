@@ -16,16 +16,11 @@ The Theme Marketplace follows a pipeline architecture: backend seeder populates 
 
 ```mermaid
 graph LR
-    seeder["LoginThemeSeeder
-(40 themes)"]
-    db(["LoginTheme Table
-(ThemeDataJson)"])
-    api{{"Themes API
-(list/detail/apply)"}}
-    gallery(["ThemeGalleryView
-(browse + filter)"])
-    draft["DraftBrandingJson
-(copy-on-apply)"]
+    seeder["LoginThemeSeeder (40 themes)"]
+    db(["LoginTheme Table (ThemeDataJson)"])
+    api{{"Themes API (list/detail/apply)"}}
+    gallery(["ThemeGalleryView (browse + filter)"])
+    draft["DraftBrandingJson (copy-on-apply)"]
     seeder --> db
     db --> api
     api --> gallery
@@ -241,13 +236,10 @@ The previewTheme() function in useStudioViewModel.ts performs a non-destructive 
 ```mermaid
 graph TD
     browse["Browse Gallery"]
-    preview(["previewTheme()
-(non-destructive)"])
+    preview(["previewTheme() (non-destructive)"])
     confirm{{"Confirm Apply"}}
-    snapshot(["Copy ThemeDataJson
-to DraftBrandingJson"])
-    publish["Publish Draft
-(version++)"]
+    snapshot(["Copy ThemeDataJson to DraftBrandingJson"])
+    publish["Publish Draft (version++)"]
     browse --> preview
     preview --> confirm
     confirm --> snapshot
