@@ -8,7 +8,7 @@ Der wahre Wert von NEXORA ist nicht nur Code; es ist Geschwindigkeit. Wir liefer
 
 | Metrik | Wert | Kontext |
 | --- | --- | --- |
-| Total API-Endpunkte | ~119 | Über 18 REST-Controller |
+| Total API-Endpunkte | ~380 | Über 18 REST-Controller |
 | Backend Code-Größe | ~45.000 Zeilen | C# .NET 10, Clean Architecture |
 | Frontend Code-Größe | ~35.000 Zeilen | Next.js 16, TypeScript |
 | Module | 15+ | Identity, HR, Inventory, Finance... |

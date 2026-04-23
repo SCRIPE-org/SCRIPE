@@ -87,7 +87,7 @@ La canalización (pipeline) de la API utiliza un ciclo de vida de peticiones Med
 
 ## Interfaz Interactiva Swagger UI
 
-Explore la documentación en vivo de Swagger/OpenAPI 3.0 para interactuar instantáneamente con más de 119 endpoints preconfigurados. Generamos especificaciones OpenAPI estrictas, lo que permite la generación perfecta de SDKs para plataformas frontend y móviles.
+Explore la documentación en vivo de Swagger/OpenAPI 3.0 para interactuar instantáneamente con más de 380 endpoints preconfigurados. Generamos especificaciones OpenAPI estrictas, lo que permite la generación perfecta de SDKs para plataformas frontend y móviles.
 
 ---
 

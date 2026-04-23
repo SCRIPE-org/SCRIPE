@@ -87,7 +87,7 @@ Le pipeline de l'API utilise un cycle de vie de requête MediatR hautement optim
 
 ## Interface Swagger Interactive
 
-Explorez la documentation Swagger/OpenAPI 3.0 en direct pour interagir instantanément avec plus de 119 points de terminaison préconfigurés. Nous générons des spécifications OpenAPI strictes, permettant une génération de SDK fluide pour les plateformes frontend et mobiles.
+Explorez la documentation Swagger/OpenAPI 3.0 en direct pour interagir instantanément avec plus de 380 points de terminaison préconfigurés. Nous générons des spécifications OpenAPI strictes, permettant une génération de SDK fluide pour les plateformes frontend et mobiles.
 
 ---
 

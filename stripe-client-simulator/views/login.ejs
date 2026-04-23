@@ -11,12 +11,13 @@
 <body>
   <%- include('partials/navbar') %>
 
-  <% if (locals.query && locals.query.reason === 'expired') { %>
+  <% const loginReason = reason || (locals.query && locals.query.reason) || ''; %>
+  <% if (loginReason === 'expired') { %>
   <div class="alert-banner">
     <span>⏰</span> Your session expired. Please sign in again.
   </div>
   <% } %>
-  <% if (locals.query && locals.query.reason === 'checkout') { %>
+  <% if (loginReason === 'checkout') { %>
   <div class="alert-banner alert-banner--info">
     <span>🔐</span> Please sign in to complete your purchase.
   </div>

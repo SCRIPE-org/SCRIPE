@@ -53,7 +53,7 @@ Traditionelle Implementierungen verschlingen massives Kapital im Kampf gegen arc
 
 | Metrik | Wert |
 | --- | --- |
-| API-Endpunkte | ~119 über 18 Controller hinweg |
+| API-Endpunkte | ~380 über 18 Controller hinweg |
 | Sicherheitsschichten | 8 (Transport → Audit Trail) |
 | Datenbank-Anbieter | 4 (SQL Server, Oracle, PostgreSQL, SQLite) |
 | Speicher-Backends (Storage) | 4 (Lokal, Azure Blob, AWS S3, MinIO) |

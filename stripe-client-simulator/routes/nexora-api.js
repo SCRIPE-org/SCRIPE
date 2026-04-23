@@ -10,6 +10,7 @@ const http = require("http");
 const { URL } = require("url");
 
 const API_BASE = process.env.NEXORA_API_URL || "http://localhost:5035";
+const TIMEOUT_MS = 10000; // 10-second timeout
 
 /**
  * Make a JSON request to the NEXORA backend.
@@ -42,10 +43,13 @@ function nexoraRequest(method, path, body = null, jwt = null) {
       headers,
     };
 
+    let settled = false;
     const req = lib.request(options, (res) => {
       let data = "";
       res.on("data", (chunk) => (data += chunk));
       res.on("end", () => {
+        if (settled) return;
+        settled = true;
         try {
           resolve({ status: res.statusCode, data: data ? JSON.parse(data) : null });
         } catch {
@@ -54,10 +58,43 @@ function nexoraRequest(method, path, body = null, jwt = null) {
       });
     });
 
-    req.on("error", reject);
+    // Timeout guard — prevents hanging forever when backend is down
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      req.destroy();
+      reject(new Error(`Request to NEXORA timed out after ${TIMEOUT_MS / 1000}s (${method} ${path})`));
+    }, TIMEOUT_MS);
+
+    req.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+
+    req.on("close", () => clearTimeout(timer));
+
     if (payload) req.write(payload);
     req.end();
   });
+}
+
+/**
+ * Extract a human-readable error message from NEXORA's ErrorResponse.
+ * The backend returns:
+ *   { title, status, errors: { "Field": ["msg1", "msg2"] } }
+ *   or { message: "..." }
+ */
+function extractError(data, fallback = "Request failed") {
+  if (!data) return fallback;
+  // FluentValidation structured errors
+  if (data.errors && typeof data.errors === "object") {
+    const msgs = Object.values(data.errors).flat();
+    if (msgs.length > 0) return msgs.join("; ");
+  }
+  // Simple message fields
+  return data.message || data.title || data.error || fallback;
 }
 
 /** GET /api/v1/public/tenants/{code}/plans  — no auth */
@@ -84,9 +121,14 @@ async function loginUser(username, password) {
   });
 }
 
+/** GET /api/v1/auth/user/me  — requires JWT */
+async function getMe(jwt) {
+  return nexoraRequest("GET", "/api/v1/auth/user/me", null, jwt);
+}
+
 /** GET /api/v1/user-subscriptions/me  — requires JWT */
 async function getMySubscription(jwt) {
   return nexoraRequest("GET", "/api/v1/user-subscriptions/me", null, jwt);
 }
 
-module.exports = { getPublicPlans, registerUser, loginUser, getMySubscription };
+module.exports = { getPublicPlans, registerUser, loginUser, getMe, getMySubscription, extractError };

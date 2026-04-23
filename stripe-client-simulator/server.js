@@ -45,10 +45,12 @@ app.use((req, res, next) => {
   if (sessionCookie) {
     try {
       const session = JSON.parse(Buffer.from(sessionCookie, "base64").toString());
-      res.locals.user = session.user;
-      res.locals.jwt = session.token;
+      // Support both old {token, user} and new {token, refreshToken, user} formats
+      res.locals.user = session.user || null;
+      res.locals.jwt = session.token || null;
     } catch {
-      // Invalid cookie — ignore
+      // Invalid cookie — clear it
+      res.clearCookie("nexora_session");
     }
   }
 
@@ -57,6 +59,8 @@ app.use((req, res, next) => {
   res.locals.tenantCode = process.env.TENANT_CODE || "acme";
   res.locals.nexoraApiUrl = process.env.NEXORA_API_URL || "http://localhost:5035";
   res.locals.year = new Date().getFullYear();
+  // Expose query params to all views (e.g. ?registered=1, ?reason=checkout)
+  res.locals.query = req.query;
 
   next();
 });

@@ -2,15 +2,44 @@
 
 const express = require("express");
 const router = express.Router();
-const { registerUser, loginUser } = require("./nexora-api");
+const { registerUser, loginUser, extractError } = require("./nexora-api");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * After login/register we get only tokens (no user object).
+ * Decode the JWT access token to extract user claims for the session.
+ */
+function buildUserSession(accessToken) {
+  try {
+    // JWT is base64url encoded: header.payload.signature
+    const parts = accessToken.split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString());
+      // .NET maps ClaimTypes.Name and ClaimTypes.NameIdentifier to different keys
+      // depending on the JwtSecurityTokenHandler version:
+      //   Short form:  unique_name / nameid
+      //   Full URI:    http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
+      //                http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier
+      const nameUri = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name";
+      const idUri = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier";
+      return {
+        username: payload.unique_name || payload[nameUri] || payload.name || payload.sub || "User",
+        email: payload.email || "",
+        id: payload.nameid || payload[idUri] || payload.sub || "",
+      };
+    }
+  } catch {
+    // non-fatal
+  }
+  return { username: "User", email: "" };
+}
+
 /** Encode user session into a base64 cookie */
-function setSession(res, token, user) {
-  const payload = Buffer.from(JSON.stringify({ token, user })).toString("base64");
+function setSession(res, token, refreshToken, user) {
+  const payload = Buffer.from(JSON.stringify({ token, refreshToken, user })).toString("base64");
   res.cookie("nexora_session", payload, {
     httpOnly: true,
     maxAge: 8 * 60 * 60 * 1000, // 8 hours
@@ -58,7 +87,7 @@ router.post("/register", async (req, res) => {
   if (!tenantId) {
     return res.render("register", {
       error:
-        "TENANT_ID is not set in .env. Get it from NEXORA Admin → Tenants → click tenant → copy encrypted ID from the URL or API.",
+        "TENANT_ID is not set in .env. Get it: NEXORA Admin → Tenants → click tenant → copy encrypted ID from the URL.",
       values,
     });
   }
@@ -67,26 +96,23 @@ router.post("/register", async (req, res) => {
     const result = await registerUser(username, email, password, tenantId);
 
     if (result.status === 201 || result.status === 200) {
-      // Registration returns a token — log user in immediately
-      const { accessToken, user } = result.data;
-      setSession(res, accessToken, user);
+      // TokenResponse: { accessToken, refreshToken, expiresAt }
+      const { accessToken, refreshToken } = result.data;
+      // Fetch user profile using the new token
+      const user = await buildUserSession(accessToken);
+      setSession(res, accessToken, refreshToken, user);
       return res.redirect("/?registered=1");
     }
 
-    // Handle structured backend errors
-    const errMsg =
-      result.data?.message ||
-      result.data?.errors?.join(", ") ||
-      result.data?.error ||
-      `Registration failed (status ${result.status})`;
-
+    // Handle structured backend errors (FluentValidation + ErrorResponse)
+    const errMsg = extractError(result.data, `Registration failed (HTTP ${result.status})`);
     return res.render("register", { error: errMsg, values });
   } catch (err) {
     console.error("[REGISTER ERROR]", err.message);
-    return res.render("register", {
-      error: "Cannot reach NEXORA backend. Is it running?",
-      values,
-    });
+    const msg = err.message.includes("timed out")
+      ? `NEXORA backend timed out. Is it running at ${process.env.NEXORA_API_URL || "http://localhost:5035"}?`
+      : `Cannot reach NEXORA backend at ${process.env.NEXORA_API_URL || "http://localhost:5035"}. Is it running?`;
+    return res.render("register", { error: msg, values });
   }
 });
 
@@ -96,7 +122,8 @@ router.post("/register", async (req, res) => {
 router.get("/login", (req, res) => {
   if (res.locals.user) return res.redirect("/");
   const returnTo = req.query.returnTo || "/";
-  res.render("login", { error: null, values: {}, returnTo });
+  const reason = req.query.reason || "";
+  res.render("login", { error: null, values: {}, returnTo, reason });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -113,6 +140,7 @@ router.post("/login", async (req, res) => {
       error: "Username and password are required.",
       values,
       returnTo: returnTo || "/",
+      reason: "",
     });
   }
 
@@ -120,24 +148,21 @@ router.post("/login", async (req, res) => {
     const result = await loginUser(username, password);
 
     if (result.status === 200 && result.data?.accessToken) {
-      const { accessToken, user } = result.data;
-      setSession(res, accessToken, user);
+      const { accessToken, refreshToken } = result.data;
+      // Fetch user profile using the new token
+      const user = await buildUserSession(accessToken);
+      setSession(res, accessToken, refreshToken, user);
       return res.redirect(returnTo || "/");
     }
 
-    const errMsg =
-      result.data?.message ||
-      result.data?.error ||
-      "Invalid username or password.";
-
-    return res.render("login", { error: errMsg, values, returnTo: returnTo || "/" });
+    const errMsg = extractError(result.data, "Invalid username or password.");
+    return res.render("login", { error: errMsg, values, returnTo: returnTo || "/", reason: "" });
   } catch (err) {
     console.error("[LOGIN ERROR]", err.message);
-    return res.render("login", {
-      error: "Cannot reach NEXORA backend. Is it running?",
-      values,
-      returnTo: returnTo || "/",
-    });
+    const msg = err.message.includes("timed out")
+      ? `NEXORA backend timed out. Is it running at ${process.env.NEXORA_API_URL || "http://localhost:5035"}?`
+      : `Cannot reach NEXORA backend at ${process.env.NEXORA_API_URL || "http://localhost:5035"}. Is it running?`;
+    return res.render("login", { error: msg, values, returnTo: returnTo || "/", reason: "" });
   }
 });
 
