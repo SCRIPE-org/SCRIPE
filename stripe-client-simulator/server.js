@@ -74,6 +74,7 @@ app.use("/cancel", require("./routes/cancel"));
 app.use("/account", require("./routes/account"));
 app.use("/webhook", require("./routes/webhook"));
 app.use("/dashboard", require("./routes/dashboard"));
+app.use("/api", require("./routes/api"));
 
 // ── Global Error Handler ──────────────────────────────────────────────────────
 app.use((err, req, res, _next) => {

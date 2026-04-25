@@ -71,6 +71,7 @@ router.get("/", async (req, res) => {
       paymentIntentId,
       connectAccountId,
       commissionRate: commissionPct,
+      nexoraUserSubId: meta.nexora_user_sub_id || "",
       error: null,
     });
   } catch (err) {
@@ -86,6 +87,7 @@ router.get("/", async (req, res) => {
       paymentIntentId: "",
       connectAccountId,
       commissionRate: `${Math.round(parseFloat(process.env.COMMISSION_RATE || "0.10") * 100)}%`,
+      nexoraUserSubId: "",
       error: err.message,
     });
   }

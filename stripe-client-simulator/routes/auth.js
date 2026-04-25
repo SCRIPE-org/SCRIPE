@@ -83,17 +83,17 @@ router.post("/register", async (req, res) => {
     });
   }
 
-  const tenantId = process.env.TENANT_ID || "";
-  if (!tenantId) {
+  const tenantCode = process.env.TENANT_CODE || "";
+  if (!tenantCode) {
     return res.render("register", {
       error:
-        "TENANT_ID is not set in .env. Get it: NEXORA Admin → Tenants → click tenant → copy encrypted ID from the URL.",
+        "TENANT_CODE is not set in .env. Get it: NEXORA Admin → Tenants → click tenant → copy the Code field.",
       values,
     });
   }
 
   try {
-    const result = await registerUser(username, email, password, tenantId);
+    const result = await registerUser(username, email, password, tenantCode);
 
     if (result.status === 201 || result.status === 200) {
       // TokenResponse: { accessToken, refreshToken, expiresAt }

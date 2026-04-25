@@ -54,13 +54,27 @@
         <div>
           <div class="subscription-card__plan"><%= subscription.planName %></div>
           <div class="subscription-card__meta">
-            Billing: <strong><%= subscription.billingCycle || 'N/A' %></strong>
+            <% 
+              // Extract billing cycle from notes (format: "Self-service checkout — Monthly")
+              var cycle = subscription.billingCycle;
+              if (!cycle && subscription.notes) {
+                var match = subscription.notes.match(/—\s*(Monthly|Yearly|Lifetime|Free)/i);
+                if (match) cycle = match[1];
+              }
+            %>
+            Billing: <strong><%= cycle || 'N/A' %></strong>
             &nbsp;·&nbsp;
             Auto-renew: <strong><%= subscription.isAutoRenew ? 'Yes' : 'No' %></strong>
           </div>
         </div>
-        <div class="badge badge--<%= subscription.status === 'Active' ? 'active' : subscription.status === 'Trial' ? 'trial' : 'inactive' %>">
-          <%= subscription.status %>
+        <%
+          var badgeClass = subscription.status === 'Active' ? 'active'
+            : subscription.status === 'Trial' ? 'trial'
+            : subscription.status === 'PendingPayment' ? 'pending'
+            : 'inactive';
+        %>
+        <div class="badge badge--<%= badgeClass %>">
+          <%= subscription.status === 'PendingPayment' ? '⏳ Pending Payment' : subscription.status %>
         </div>
       </div>
 

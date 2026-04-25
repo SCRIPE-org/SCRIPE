@@ -69,7 +69,7 @@
     </div>
     <% } else { %>
     <div class="plans-grid">
-      <% plans.forEach(plan => {
+      <% plans.forEach((plan, planIndex) => {
         const popularBadge = plan.badgeText;
         const color = plan.color || '#6366f1';
         const monthlyPrice = plan.prices?.find(p => p.billingCycle === 'Monthly');
@@ -82,10 +82,12 @@
             : primaryPrice.billingCycle === 'Yearly' ? '/year'
             : 'one-time')
           : '';
-        const feeCents    = primaryPrice ? Math.round(primaryPrice.amount * commissionRate) : 0;
-        const netAmt      = primaryPrice ? (primaryPrice.amount - feeCents).toFixed(2) : '—';
+        // Commission rate is already an integer percentage (e.g., 10 for 10%)
+        const commRateFrac = commissionRate / 100;
+        const feeAmt      = primaryPrice ? (primaryPrice.amount * commRateFrac) : 0;
+        const netAmt      = primaryPrice ? (primaryPrice.amount - feeAmt) : 0;
       %>
-      <div class="plan-card <%= popularBadge ? 'plan-card--popular' : '' %>">
+      <div class="plan-card <%= popularBadge ? 'plan-card--popular' : '' %>" data-plan-index="<%= planIndex %>">
         <% if (popularBadge) { %><div class="plan-popular-badge"><%= popularBadge %></div><% } %>
 
         <div class="plan-header">
@@ -95,8 +97,8 @@
           <h2 class="plan-name"><%= plan.displayName || plan.name %></h2>
           <% if (plan.tagline) { %><p class="plan-tagline"><%= plan.tagline %></p><% } %>
           <div class="plan-price">
-            <span class="plan-price-amount"><%= displayAmt %></span>
-            <span class="plan-price-period"><%= displayPeriod %></span>
+            <span class="plan-price-amount" id="price-amount-<%= planIndex %>"><%= displayAmt %></span>
+            <span class="plan-price-period" id="price-period-<%= planIndex %>"><%= displayPeriod %></span>
           </div>
         </div>
 
@@ -105,11 +107,11 @@
         <div class="plan-split">
           <div class="split-row">
             <span class="split-label">Platform fee (<%= commissionRate %>%)</span>
-            <span class="split-value split-value--fee">$<%= feeCents.toFixed(2) %></span>
+            <span class="split-value split-value--fee" id="fee-amount-<%= planIndex %>">$<%= feeAmt.toFixed(2) %></span>
           </div>
           <div class="split-row">
             <span class="split-label">Tenant receives</span>
-            <span class="split-value split-value--net">$<%= netAmt %></span>
+            <span class="split-value split-value--net" id="net-amount-<%= planIndex %>">$<%= netAmt.toFixed(2) %></span>
           </div>
         </div>
         <% } %>
@@ -130,24 +132,46 @@
         <% if (connectOk && !plan.isContactSalesOnly) { %>
         <form action="/checkout" method="POST" class="plan-form">
           <input type="hidden" name="planId" value="<%= plan.id %>" />
+          <input type="hidden" name="planName" value="<%= plan.name %>" />
 
           <% if ((plan.allowMonthly && monthlyPrice) || (plan.allowYearly && yearlyPrice) || (plan.allowLifetime && lifetimePrice)) { %>
+          <%
+            // Compute default cycle: prefer Yearly > Monthly > Lifetime
+            var defaultCycle = (plan.allowYearly && yearlyPrice) ? 'Yearly'
+              : (plan.allowMonthly && monthlyPrice) ? 'Monthly'
+              : 'Lifetime';
+          %>
           <div class="cycle-selector">
             <% if (plan.allowMonthly && monthlyPrice) { %>
             <label class="cycle-option">
-              <input type="radio" name="billingCycle" value="Monthly" <%= !plan.allowYearly ? 'checked' : '' %> />
+              <input type="radio" name="billingCycle" value="Monthly"
+                data-plan-index="<%= planIndex %>"
+                data-amount="<%= monthlyPrice.amount %>"
+                data-period="/month"
+                <%= defaultCycle === 'Monthly' ? 'checked' : '' %>
+                onchange="updatePlanDisplay(this)" />
               <span>Monthly <em>$<%= monthlyPrice.amount.toFixed(2) %></em></span>
             </label>
             <% } %>
             <% if (plan.allowYearly && yearlyPrice) { %>
             <label class="cycle-option">
-              <input type="radio" name="billingCycle" value="Yearly" checked />
+              <input type="radio" name="billingCycle" value="Yearly"
+                data-plan-index="<%= planIndex %>"
+                data-amount="<%= yearlyPrice.amount %>"
+                data-period="/year"
+                <%= defaultCycle === 'Yearly' ? 'checked' : '' %>
+                onchange="updatePlanDisplay(this)" />
               <span>Yearly <em>$<%= yearlyPrice.amount.toFixed(2) %></em></span>
             </label>
             <% } %>
             <% if (plan.allowLifetime && lifetimePrice) { %>
             <label class="cycle-option">
-              <input type="radio" name="billingCycle" value="Lifetime" />
+              <input type="radio" name="billingCycle" value="Lifetime"
+                data-plan-index="<%= planIndex %>"
+                data-amount="<%= lifetimePrice.amount %>"
+                data-period="one-time"
+                <%= defaultCycle === 'Lifetime' ? 'checked' : '' %>
+                onchange="updatePlanDisplay(this)" />
               <span>Lifetime <em>$<%= lifetimePrice.amount.toFixed(2) %></em></span>
             </label>
             <% } %>
@@ -194,6 +218,39 @@
   <footer class="footer">
     <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only &nbsp;·&nbsp; <%= year %></p>
   </footer>
+
+  <!-- Dynamic billing cycle switcher -->
+  <script>
+    var COMMISSION_RATE = <%= commissionRate %> / 100;  // Convert integer percentage (10) to fraction (0.10)
+
+    function updatePlanDisplay(radio) {
+      var idx = radio.getAttribute('data-plan-index');
+      var amount = parseFloat(radio.getAttribute('data-amount'));
+      var period = radio.getAttribute('data-period');
+
+      // Update displayed price
+      var priceEl = document.getElementById('price-amount-' + idx);
+      var periodEl = document.getElementById('price-period-' + idx);
+      if (priceEl) priceEl.textContent = '$' + amount.toFixed(2);
+      if (periodEl) periodEl.textContent = period;
+
+      // amount is already in dollars (e.g. 19.99), COMMISSION_RATE is a fraction (e.g. 0.10)
+      var fee = amount * COMMISSION_RATE;
+      var net = amount - fee;
+      var feeEl = document.getElementById('fee-amount-' + idx);
+      var netEl = document.getElementById('net-amount-' + idx);
+      if (feeEl) feeEl.textContent = '$' + fee.toFixed(2);
+      if (netEl) netEl.textContent = '$' + net.toFixed(2);
+    }
+
+    // Initialize on page load — update display for whichever radio is checked
+    document.addEventListener('DOMContentLoaded', function() {
+      var checked = document.querySelectorAll('input[name="billingCycle"]:checked');
+      checked.forEach(function(radio) {
+        updatePlanDisplay(radio);
+      });
+    });
+  </script>
 
 </body>
 </html>

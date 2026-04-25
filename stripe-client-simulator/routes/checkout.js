@@ -3,7 +3,7 @@
 const express = require("express");
 const router = express.Router();
 const Stripe = require("stripe");
-const { getPublicPlans } = require("./nexora-api");
+const { getPublicPlans, selfSubscribe, extractError } = require("./nexora-api");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /checkout
@@ -11,7 +11,12 @@ const { getPublicPlans } = require("./nexora-api");
 //  - application_fee_amount  → platform commission (kept by NEXORA)
 //  - transfer_data.destination → tenant's Stripe Connect Express account
 //
-// Plan data is resolved from the NEXORA backend (no mocks).
+// Flow:
+//  1. Call NEXORA self-subscribe → get PendingPayment subscription ID
+//  2. Pass that ID as nexora_user_sub_id in Stripe metadata
+//  3. Stripe webhook → NEXORA activates the subscription
+//
+// Plan is matched by STABLE name (not encrypted ID, which changes per request).
 // User must be logged in — their ID is recorded in Stripe metadata
 // so NEXORA webhooks can reconcile the subscription.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -22,8 +27,8 @@ router.post("/", async (req, res) => {
       return res.redirect(`/auth/login?returnTo=/&reason=checkout`);
     }
 
-    const { planId, billingCycle } = req.body;
-    if (!planId) {
+    const { planId, planName, billingCycle } = req.body;
+    if (!planId && !planName) {
       return res.status(400).render("error", {
         title: "Missing Plan",
         message: "No plan was selected. Please choose a plan from the pricing page.",
@@ -61,11 +66,28 @@ router.post("/", async (req, res) => {
     }
 
     const plans = plansResult.data?.plans || [];
-    const plan = plans.find((p) => p.id === planId);
+
+    // Match by stable plan name first (always works across requests),
+    // then fall back to encrypted ID (works within same-request only,
+    // since AES-GCM uses random nonces per encryption).
+    let plan = null;
+    if (planName) {
+      plan = plans.find((p) => p.name === planName);
+    }
+    if (!plan && planId) {
+      plan = plans.find((p) => p.id === planId);
+    }
+
     if (!plan) {
+      console.error(
+        `[CHECKOUT] Plan not found. Submitted planName="${planName || ''}", planId="${planId || ''}". ` +
+        `Available names: ${plans.map(p => p.name).join(', ')}.`
+      );
       return res.status(400).render("error", {
         title: "Plan Not Found",
-        message: `Plan ID "${planId}" not found in NEXORA. It may have been archived.`,
+        message:
+          `Plan "${planName || planId}" not found in NEXORA. It may have been archived or renamed. ` +
+          `Please go back and try again.`,
         backUrl: "/",
       });
     }
@@ -93,11 +115,58 @@ router.post("/", async (req, res) => {
     const applicationFeeAmount = Math.round(amountCents * commissionRate);
     const tenantReceives = amountCents - applicationFeeAmount;
 
+    // ── Pre-create PendingPayment subscription in NEXORA ─────────────────────
+    // CRITICAL: This MUST succeed before redirecting to Stripe Checkout.
+    // Without a valid nexora_user_sub_id in metadata, the webhook cannot
+    // activate the subscription — resulting in an orphaned payment.
+    let nexoraUserSubId = "";
+    try {
+      const subResult = await selfSubscribe(res.locals.jwt, plan.name, cycle);
+      if (subResult.status === 201 || subResult.status === 200) {
+        nexoraUserSubId = subResult.data?.id || "";
+        console.log(
+          `[CHECKOUT] PendingPayment subscription created: ${nexoraUserSubId}`
+        );
+      } else {
+        const errMsg = extractError(subResult.data, "Subscription creation failed");
+        console.error(
+          `[CHECKOUT] Self-subscribe returned ${subResult.status}: ${errMsg}`
+        );
+        return res.status(502).render("error", {
+          title: "Subscription Creation Failed",
+          message:
+            `Could not create your subscription: ${errMsg}. ` +
+            `Please try again. If the problem persists, contact support.`,
+          backUrl: "/",
+        });
+      }
+    } catch (subErr) {
+      console.error(`[CHECKOUT] Self-subscribe call failed: ${subErr.message}`);
+      return res.status(502).render("error", {
+        title: "Subscription Service Unavailable",
+        message:
+          "Could not connect to the subscription service. " +
+          "Please ensure the NEXORA backend is running and try again.",
+        backUrl: "/",
+      });
+    }
+
+    // Final guard: if ID is empty despite 200/201, something went wrong
+    if (!nexoraUserSubId) {
+      console.error("[CHECKOUT] Self-subscribe returned success but no subscription ID");
+      return res.status(502).render("error", {
+        title: "Subscription Error",
+        message: "Subscription was created but no ID was returned. Please try again.",
+        backUrl: "/",
+      });
+    }
+
     console.log(
       `[CHECKOUT] User=${res.locals.user?.username} Plan=${plan.name} Cycle=${cycle} | ` +
         `Gross=${currency.toUpperCase()} ${(amountCents / 100).toFixed(2)} | ` +
         `Fee=${(applicationFeeAmount / 100).toFixed(2)} | ` +
-        `Tenant=${(tenantReceives / 100).toFixed(2)}`
+        `Tenant=${(tenantReceives / 100).toFixed(2)} | ` +
+        `UserSubId=${nexoraUserSubId || "none"}`
     );
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -112,7 +181,8 @@ router.post("/", async (req, res) => {
         name: `${plan.displayName || plan.name} — ${process.env.TENANT_NAME || "Acme Corp"}`,
         metadata: {
           simulator: "nexora-stripe-connect",
-          nexoraPlanId: planId,
+          nexoraPlanId: plan.id,
+          nexoraPlanName: plan.name,
         },
       },
     });
@@ -124,13 +194,14 @@ router.post("/", async (req, res) => {
         application_fee_amount: applicationFeeAmount,
         transfer_data: { destination: connectAccountId },
         metadata: {
-          nexoraPlanId: planId,
+          nexoraPlanId: plan.id,
           nexoraPlanName: plan.name,
           nexoraBillingCycle: cycle,
           nexoraUserId: res.locals.user?.id || "",
           nexoraUsername: res.locals.user?.username || "",
           nexoraTenantCode: tenantCode,
           nexoraConnectAccountId: connectAccountId,
+          nexora_user_sub_id: nexoraUserSubId, // ← Tier 2 correlation key
           commissionRate: commissionRate.toFixed(4),
           applicationFeeAmount: String(applicationFeeAmount),
           nexoraSimulator: "true",
@@ -141,12 +212,13 @@ router.post("/", async (req, res) => {
       success_url: `${process.env.BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.BASE_URL}/cancel`,
       metadata: {
-        nexoraPlanId: planId,
+        nexoraPlanId: plan.id,
         nexoraPlanName: plan.name,
         nexoraBillingCycle: cycle,
         nexoraUserId: res.locals.user?.id || "",
         nexoraUsername: res.locals.user?.username || "",
         nexoraTenantCode: tenantCode,
+        nexora_user_sub_id: nexoraUserSubId, // ← Also on session for dashboard visibility
         commissionRate: commissionRate.toFixed(4),
         applicationFeeAmount: String(applicationFeeAmount),
         tenantReceives: String(tenantReceives),
