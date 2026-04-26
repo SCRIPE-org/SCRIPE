@@ -12,6 +12,8 @@ flowchart TB
         A1["/entitlements/stripe-connect<br/>Create & manage tenant accounts"]
         A2["/entitlements/commissions<br/>Platform-wide commission dashboard"]
         A3["/payouts<br/>Tenant-facing payout history"]
+        A4["/entitlements/platform-stripe<br/>Platform Stripe account mirror"]
+        A5["/my-subscription<br/>Tenant self-service subscription"]
     end
 
     subgraph "Stripe Client Simulator (Test storefront)"
@@ -57,6 +59,7 @@ Before starting, verify all these are running:
 | ✅ 3 | Stripe CLI installed | `stripe --version` |
 | ✅ 4 | Stripe webhook listener active | See Step 2 below |
 | ✅ 5 | Client simulator configured | `.env` filled, `npm run dev` |
+| ✅ 6 | DB seeded (permissions + menus) | `platform_stripe.view` permission exists, "Platform Stripe" menu item visible. If missing: `nexora db seed --reset` |
 
 ---
 
@@ -495,3 +498,171 @@ All: any future expiry · any CVC · any billing zip
 | Commission fee is wrong | Rate mismatch between simulator and NEXORA | Set `COMMISSION_RATE` in `.env` to match NEXORA's configured rate |
 | PayoutsView shows empty | Tenant has no `TenantStripeAccount` record | Complete Step in Part 2 first |
 | "System" tenant appears in selector | Backend filter not applied | Check `GetEligibleTenantsForConnectQueryHandler` — must exclude `ParentTenantId IS NULL` |
+
+---
+
+## PART 16: Platform Stripe Dashboard (System Admin)
+
+> **Page:** `/entitlements/platform-stripe`
+> **Permission required:** `platform_stripe.view`
+> **Who can see it:** System admins with the permission assigned to their role
+
+```mermaid
+flowchart LR
+    A["Login as System Admin"] --> B["Sidebar → Entitlements → Platform Stripe"]
+    B --> C["Dashboard loads live Stripe data"]
+    C --> D["Verify all 6 sections"]
+```
+
+### Prerequisites
+- ✅ `Stripe:SecretKey` is set in `appsettings.json` (a `sk_test_...` or `sk_live_...` key)
+- ✅ Permission `platform_stripe.view` is assigned to your admin's role
+- ✅ Menu item "Platform Stripe" is seeded (re-seed if missing: truncate `MenuItems` + restart)
+
+### Step-by-step:
+
+1. **Login** as a **system admin** (super admin) at `http://localhost:3000/login`
+
+2. **Navigate** → Sidebar → Entitlements → **Platform Stripe**
+   - URL: `http://localhost:3000/entitlements/platform-stripe`
+
+3. **Verify 6 sections load:**
+
+| Section | What to verify |
+|---------|---------------|
+| **Account Info** (hero card) | Shows `acct_...` ID, business name, country, charges/payouts enabled badges |
+| **Balance** | Available + Pending amounts (may be $0.00 in test mode — that's normal) |
+| **Connect Summary** | Total Accounts, Active, Pending Onboarding, Disabled counts. **Commissions Earned** and **Commissions Pending** match DB |
+| **Recent Transactions** | Up to 10 balance transactions with type, amount, fee, net, currency |
+| **Recent Payouts** | Up to 5 payouts with status badges (paid/pending/in_transit) |
+| **Quick Links** | 8 deep-links to Stripe Dashboard (should open `dashboard.stripe.com/test/...` in test mode) |
+
+4. **Verify Connect Summary numbers match DB:**
+   ```sql
+   -- Total accounts
+   SELECT COUNT(*) AS TotalAccounts FROM TenantStripeAccounts WHERE IsDeleted = 0;
+
+   -- Active accounts (charges AND payouts enabled)
+   SELECT COUNT(*) FROM TenantStripeAccounts
+   WHERE ChargesEnabled = 1 AND PayoutsEnabled = 1 AND IsDeleted = 0;
+
+   -- Commissions earned (Collected + PartiallyRefunded)
+   SELECT SUM(CommissionAmount) / 100.0 AS Earned
+   FROM PlatformCommissions
+   WHERE Status IN ('Collected', 'PartiallyRefunded') AND IsDeleted = 0;
+
+   -- Commissions pending
+   SELECT SUM(CommissionAmount) / 100.0 AS Pending
+   FROM PlatformCommissions
+   WHERE Status = 'Pending' AND IsDeleted = 0;
+   ```
+
+5. **Test Quick Links:**
+   - Click each of the 8 links → verify they open the correct Stripe Dashboard section
+   - In test mode, URLs should contain `/test/` path segment
+
+6. **Test error state:**
+   - Temporarily set `Stripe:SecretKey` to an invalid value → restart backend
+   - Reload the dashboard → should show **"Unable to load Stripe data"** error with a **Retry** button
+   - Fix the key → restart → click Retry → data loads
+
+> [!TIP]
+> If the "Platform Stripe" menu item is missing from the sidebar, re-seed the database:
+> ```bash
+> nexora db seed --reset
+> ```
+
+---
+
+## PART 17: My Subscription (Tenant Self-Service)
+
+> **Page:** `/my-subscription`
+> **Permission required:** None (any authenticated admin can view their own subscription)
+> **Who can see it:** Tenant admins viewing their own tenant's subscription
+
+```mermaid
+flowchart LR
+    A["Login as Tenant Admin\nor Impersonate a Tenant"] --> B["Navigate to /my-subscription"]
+    B --> C{Has active subscription?}
+    C -- Yes --> D["Shows subscription details:\nEdition, billing, dates, status"]
+    C -- No --> E["Shows 'No Active Subscription'\nempty state"]
+```
+
+### Prerequisites
+- ✅ A tenant exists with an assigned subscription (use `/entitlements/subscriptions` to assign one)
+- ✅ Either login directly as a tenant admin, OR impersonate a tenant from the system admin
+
+### Step-by-step:
+
+1. **Login as tenant admin** or **impersonate** a tenant:
+   - Direct: Login with tenant admin credentials
+   - Impersonate: System Admin → Tenants → click a tenant → Impersonate
+
+2. **Navigate** to `http://localhost:3000/my-subscription`
+
+3. **Verify subscription card shows:**
+
+| Field | Expected Value | How to verify in DB |
+|-------|---------------|---------------------|
+| **Edition Name** | e.g., "Professional", "Enterprise" | `SELECT e.Name FROM Editions e JOIN TenantSubscriptions s ON s.EditionId = e.Id WHERE s.TenantId = '<your-tenant-id>' AND s.Status IN ('Active', 'Trialing')` |
+| **Status** | Active / Trialing | Badge with color (green = Active, blue = Trialing) |
+| **Type** | Monthly / Yearly / Lifetime / Trial | Pill badge |
+| **Start Date** | Date subscription started | Formatted date |
+| **End Date** | Next renewal date (or "—" for Lifetime) | |
+| **Currency + Amount** | e.g., "$99.00 USD" | `SELECT Currency, TotalAmount FROM TenantSubscriptions WHERE ...` |
+
+4. **Verify conditional sections:**
+
+| Section | When it appears | What to check |
+|---------|----------------|---------------|
+| **Promotion** | Only if `AppliedPromotionName` is not null | Shows promo name + discount percentage |
+| **Stripe** | Only if `StripeSubscriptionId` is not null | Shows Stripe Customer ID and Subscription ID |
+| **Refund** | Only if `RefundType` is not "None" | Shows refund amount, date, reason |
+| **Downgrade Info** | Only if `IsDowngraded = true` | Shows previous edition name and downgrade date |
+| **Grace Period** | Only if `GracePeriodEndsAt` is set | Shows grace period end date with warning |
+
+5. **Test "No Subscription" state:**
+   - Impersonate a tenant that has **no** active subscription
+   - Page should show a clean **"No Active Subscription"** empty state
+   - No error, no crash — just a friendly message
+
+6. **Test Refresh button:**
+   - Click the refresh icon in the page header
+   - Data should reload (you'll see a brief spinner)
+
+7. **DB cross-check query:**
+   ```sql
+   -- Full subscription details for a tenant
+   SELECT
+       s.Id,
+       e.Name AS EditionName,
+       s.Type, s.Status,
+       s.StartDate, s.EndDate, s.TrialEndsAt,
+       s.Currency, s.BaseAmount, s.TotalAmount,
+       s.AppliedPromotionName, s.PromotionDiscount,
+       s.RefundType, s.RefundAmount, s.RefundedAt,
+       s.StripeCustomerId, s.StripeSubscriptionId,
+       s.IsDowngraded, s.DowngradedAt
+   FROM TenantSubscriptions s
+   JOIN Editions e ON s.EditionId = e.Id
+   WHERE s.TenantId = '<YOUR_TENANT_ID>'
+     AND s.Status IN ('Active', 'Trialing')
+     AND s.IsDeleted = 0;
+   ```
+
+> [!IMPORTANT]
+> The `appliedPromotionName` field in the JSON response maps to `AppliedPromotionName` in the DB.
+> If you see the promo section empty despite having a value in the DB, clear browser cache and reload.
+
+---
+
+## Updated Troubleshooting (Parts 16-17)
+
+| Problem | Likely Cause | Fix |
+|---|---|---|
+| Platform Stripe page shows "Unable to load" | `Stripe:SecretKey` not configured or invalid | Set a valid `sk_test_...` key in `appsettings.json` and restart backend |
+| Platform Stripe menu not visible in sidebar | Permission not assigned or menu not seeded | Run `nexora db seed --reset` then re-assign `platform_stripe.view` to your role |
+| "Commissions Pending" shows $0 but has pending commissions | Stale cache | Refresh the page; data fetches fresh on each load (30s stale time) |
+| My Subscription shows "No Active Subscription" | Tenant has no Active/Trialing subscription | Assign an edition via `/entitlements/subscriptions` → Assign |
+| My Subscription shows empty promo section | `AppliedPromotionName` is null in DB | This is correct — promo section only appears when a promotion was applied |
+| Platform Stripe shows $0 balance | Test mode Stripe account has no balance | Make test payments through the simulator first (Part 4) |
