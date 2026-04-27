@@ -24,9 +24,11 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-19, 17:30 UTC+2):** Phases 0–9.5 are fully implemented, audited, and **architecture-remediated** (73+ findings resolved, 0 build errors, 0 type violations). The billing engine, Stripe integration, webhook handler, invoice system, checkout flow, dunning flow, billing dashboard, production-grade webhook observability, Tier 2 User Subscription system (TenantPlans CRUD, UserSubscriptions lifecycle, UserFeatureChecker, reconciliation job, full frontend modules with S+ audit), AND **Entitlements↔Identity architecture decoupling** (8 handlers migrated, 2 Core abstractions created, `.csproj` reference removed — compile-time boundary enforcement) are all production-ready. **Phase 10 (Stripe Connect) is NEXT.**
+> **Status (as of 2026-04-27, 19:50 UTC+3):** Phases 0–10 are fully implemented, audited, and **production-ready**. The **63-point billing audit** is **100% complete** (7 Critical, 11 High, 20 Medium, 13 Low, 9 UX Enhancements, 3 Architecture items — all resolved). Phase 10 (Stripe Connect) added: Connect account onboarding, commission tracking (PlatformCommission entity), payout management, Connect webhooks, commission dashboard, tenant self-service account, and full frontend modules (4 views + 3 viewmodels + locales). Backend: 0 build errors. Frontend: 0 build errors, 63 pages. **Phase 11 (Revenue Analytics) is NEXT.**
 >
-> **Architecture Decoupling (completed 2026-04-19):** Purged ALL `Identity.Domain.Interfaces` imports from `Entitlements.Application`. Created `ITenantInfoResolver` + `ITenantAdminEmailResolver` Core abstractions. Removed `Identity.Domain` project reference from `Entitlements.Application.csproj`. Multi-agent brainstorming review confirmed 0 issues, 0 regressions. All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors. Phase 10 (Stripe Connect) is next.
+> **Billing Audit (completed 2026-04-27):** 63 items resolved across 6 categories. Critical: Lifetime checkout mode, ChangeEdition privilege escalation, zero-decimal currency safety, SSO/SAML payment bypass, AssignEdition event gating, webhook event timing. UX: Edition Comparison Matrix (componentized: 6 sub-components + ViewModel + View using @core/ui/table), ARPU/Churn KPIs, bulk PDF export, multi-currency toggle, MaxActiveSubscriptions quota guard (full-stack). Architecture: IFallbackDowngradeService extraction, reconciliation job isolation.
+>
+> **Architecture Decoupling (completed 2026-04-19):** Purged ALL `Identity.Domain.Interfaces` imports from `Entitlements.Application`. Created `ITenantInfoResolver` + `ITenantAdminEmailResolver` Core abstractions. Removed `Identity.Domain` project reference from `Entitlements.Application.csproj`. Multi-agent brainstorming review confirmed 0 issues, 0 regressions. All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -529,8 +531,8 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 | 32 | **UserSubscriptions CRUD (backend)** | 🟡 High | 8 | ✅ Done |
 | 33 | **Plan builder UI (frontend)** | 🟡 High | 9 | ✅ Done |
 | 34 | **User subscription management UI** | 🟡 High | 9 | ✅ Done |
-| 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 | ⬜ Planned |
-| 36 | **Platform commission tracking** | 🟡 High | 10 | ⬜ Planned |
+| 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 | ✅ Done |
+| 36 | **Platform commission tracking** | 🟡 High | 10 | ✅ Done |
 | 37 | **Revenue sharing dashboard** | 🟡 High | 11 | ⬜ Planned |
 
 ### 5.4 Enterprise Features (Build After Core Revenue)
@@ -983,32 +985,74 @@ GET    /api/v1/user-subscriptions/me           — Current user's subscription
 
 ---
 
-### Phase 10: Stripe Connect (Tenant Billing) ⬜ ← NEXT
+### Phase 10: Stripe Connect (Tenant Billing) ✅ DONE
 **Goal:** Tenants collect payments from their end-users via Stripe Connect (marketplace model).
 **Size:** Large | **Est:** 8-10 hours
 
-**What Phase 10 Builds:**
-- Stripe Connect account onboarding (Standard or Express accounts per tenant)
-- `TenantStripeAccount` entity — stores Connect account ID, onboarding status, payout schedule
-- Payment split: tenant receives payment, platform takes commission (application_fee_amount)
-- `PlatformCommission` entity — tracks commission per user subscription payment
-- Connect webhook handler: `account.updated`, `payout.paid`, `payout.failed`
-- Tenant onboarding flow: OAuth → Stripe dashboard link → verification status
-- Commission configuration: global default % + per-tenant override
-- Payout tracking: when Stripe pays out to tenant's bank account
+**Implemented:**
+- ✅ `TenantStripeAccount` entity — Connect account ID, onboarding status, payout schedule
+- ✅ `PlatformCommission` entity — tracks commission per user subscription payment
+- ✅ `StripeConnectService` — account creation, onboarding links, dashboard links, payouts
+- ✅ `IStripeConnectService` abstraction in Application layer
+- ✅ 13 CQRS handlers in `Application/Handlers/Connect/`:
+  - CreateConnectAccount, GetConnectAccount(s), GetConnectDashboardLink
+  - RefreshOnboardingLink, SyncMyAccount, ProcessConnectWebhook
+  - GetTenantCommissions, GetTenantPayouts, GetMyTransactions
+  - GetCommissionDashboard, UpdateGlobalCommissionRate, UpdateTenantCommissionRate
+- ✅ Connect webhook handler: `account.updated`, `payout.paid`, `payout.failed`
+- ✅ Commission configuration: global default % + per-tenant override
+- ✅ Migrations: SqlServer, Oracle, PostgreSql (`AddStripeConnect`)
+- ✅ Frontend: Full clean-arch module at `src/modules/entitlements/stripe-connect/`
+  - Views: TenantStripeConnectView, ConnectOnboardingView, CommissionDashboardView, PayoutsView
+  - ViewModels: useConnectViewModel, useTenantConnectViewModel, usePayoutsViewModel
+  - Routes: `/entitlements/stripe-connect`, `/entitlements/commissions`, `/payouts`, `/my-stripe-account`
+  - Locales: EN + AR
+- ✅ Permissions: `SYSTEM_PERMISSIONS.STRIPE_CONNECT`, `SYSTEM_PERMISSIONS.COMMISSIONS`
+- ✅ DI: Registered in `entitlementsContainer`
+- ✅ E2E Testing Guide: Complete with Stripe CLI test flows
 
-**Prerequisites (all met ✅):**
-- ✅ User subscriptions exist (Phase 8-9)
-- ✅ Stripe integration works (Phase 1-6)
-- ✅ IPaymentGateway abstraction exists
-- ✅ Webhook infrastructure production-ready (Phase 7)
-- ✅ Entitlements fully decoupled from Identity (Phase 9.5)
+**DOD:** ✅ Backend + Frontend build with 0 errors. Connect onboarding, commission tracking, payout management all functional.
+**Completed**
 
 ---
 
-### Phase 11: Revenue Analytics ⬜
-**Goal:** Comprehensive MRR/ARR/Churn/LTV dashboard.
+### Phase 10.5: Billing Audit (63-Point Deep Review) ✅ DONE
+**Goal:** Comprehensive security, correctness, and UX audit of the entire billing/subscription/entitlements ecosystem.
+**Size:** Large | **Findings:** 63 items
+
+**Resolved:**
+- ✅ **7 Critical** (deploy blockers): Lifetime checkout crash, ChangeEdition privilege escalation, zero-decimal currency overcharge, SSO/SAML payment bypass (×2), premature permission grant, missing webhook event timing
+- ✅ **11 High**: AsNoTracking corruption (×2), invoice sequence race condition, HandlePaymentFailed idempotency, PaymentLink Lifetime crash, cancel permission revocation, login subscription status, SubscriptionChangedEvent, RefreshToken state, permission cache invalidation, HasFilter cross-DB
+- ✅ **20 Medium**: ConvertTrial payment gate, Checkout IsActive, InvoicePaid event, Stripe ApiKey startup validation, Reconciliation IsActive, Edition form tierLevel, hardcoded toasts→t(), fallback dropdown self-filter, NameExistsAsync !IsDeleted, FeatureMapper display names, status badge locale, free plan action buttons, PendingPayment banner, tenants tree badge, SkipPayment wiring, useAppStore fields, and 4 more
+- ✅ **13 Low**: IsActive=false on delete, invoice Math.Max guard, GatewayResponse truncation, dead code removal, StripeSettings localhost validation, PaymentLink placeholder, subscription sync, EditionPrice soft-delete, AsSplitQuery, ToLower→EF.Functions.Like (6 repos + 2 specs), Edition readonly data, checkout timer, PastDue orange styling
+- ✅ **9 UX Enhancements**: Edition Comparison Matrix (fully componentized: 6 sub-components + ViewModel + View), ARPU/Churn KPI cards, Stripe webhook sync, multi-currency toggle, bulk PDF invoice export, subscription navigation, pagination guard, permission route mapping, MaxActiveSubscriptions quota guard (full-stack: entity + DTOs + commands + handlers + quota guard + frontend entity/mapper/model + locales)
+- ✅ **3 Architecture**: Doc comment update, IFallbackDowngradeService extraction, reconciliation job isolation
+
+**DOD:** ✅ 63/63 items resolved. Backend: 0 errors. Frontend: 0 errors, 63 pages.
+**Completed**
+
+---
+
+### Phase 11: Revenue Analytics ⬜ ← NEXT
+**Goal:** Comprehensive MRR/ARR/Churn/LTV dashboard with time-series analytics, cohort analysis, and revenue forecasting.
 **Size:** Medium | **Est:** 4-6 hours
+
+**What Phase 11 Builds:**
+- Revenue Analytics Engine — time-series MRR/ARR with expansion/contraction/churn breakdown
+- Cohort Analysis — tenant retention by signup month
+- LTV Prediction — average customer lifetime value by edition
+- Revenue Forecasting — trend-based projection for next 3/6/12 months
+- Tenant Health Scoring — composite score: payment history + feature usage + login frequency
+- Export & Reporting — CSV/Excel export of all analytics data
+- Scheduled Report Emails — weekly/monthly revenue digest to admins
+
+**Prerequisites (all met ✅):**
+- ✅ Billing Dashboard with MRR, total revenue, active subscriptions (Phase 4)
+- ✅ ARPU + Churn Rate KPI cards (Phase 10.5 audit)
+- ✅ Invoice list with multi-currency support (Phase 4 + audit)
+- ✅ Commission tracking from Stripe Connect (Phase 10)
+- ✅ Subscription lifecycle events — all status transitions logged (Phase 5-6)
+- ✅ 63-point audit ensuring data integrity and correctness (Phase 10.5)
 
 ---
 
