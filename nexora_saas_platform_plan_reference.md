@@ -24,7 +24,7 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-27, 19:50 UTC+3):** Phases 0–10 are fully implemented, audited, and **production-ready**. The **63-point billing audit** is **100% complete** (7 Critical, 11 High, 20 Medium, 13 Low, 9 UX Enhancements, 3 Architecture items — all resolved). Phase 10 (Stripe Connect) added: Connect account onboarding, commission tracking (PlatformCommission entity), payout management, Connect webhooks, commission dashboard, tenant self-service account, and full frontend modules (4 views + 3 viewmodels + locales). Backend: 0 build errors. Frontend: 0 build errors, 63 pages. **Phase 11 (Revenue Analytics) is NEXT.**
+> **Status (as of 2026-04-29, 18:50 UTC+3):** Phases 0–11.5 are fully implemented, audited, and **production-ready**. The **63-point billing audit** is **100% complete** (7 Critical, 11 High, 20 Medium, 13 Low, 9 UX Enhancements, 3 Architecture items — all resolved). Phase 11 (Revenue Analytics) added: AnalyticsSnapshot entity (pre-computed monthly), MRR waterfall movement, cohort retention matrix, LTV prediction by edition, revenue forecast with linear regression + confidence bands, tenant health scoring (composite 0-100), scheduled analytics report emails (Daily/Weekly/Monthly cadence), CSV/Excel/PDF export, and full frontend module (7 tab components + ViewModel + View). Phase 11.5 (Production Blockers Remediation): 29 automated billing tests, migration squash (SquashedBaseline across 3 providers), invoice atomicity (DB-managed identity columns), webhook rate limiting (500 req/min/IP), zero `:any` TypeScript violations. Backend: 0 build errors (50 controllers). Frontend: 0 build errors (78 pages). All 3 DB providers migrated (SQL Server, PostgreSQL, Oracle). **Phase 12 is NEXT.**
 >
 > **Billing Audit (completed 2026-04-27):** 63 items resolved across 6 categories. Critical: Lifetime checkout mode, ChangeEdition privilege escalation, zero-decimal currency safety, SSO/SAML payment bypass, AssignEdition event gating, webhook event timing. UX: Edition Comparison Matrix (componentized: 6 sub-components + ViewModel + View using @core/ui/table), ARPU/Churn KPIs, bulk PDF export, multi-currency toggle, MaxActiveSubscriptions quota guard (full-stack). Architecture: IFallbackDowngradeService extraction, reconciliation job isolation.
 >
@@ -61,7 +61,7 @@ NEXORA-Backend/src/
 NEXORA-Frontend/src/
 ├── app/
 │   ├── (auth)/                    # Login, register pages
-│   ├── (modules)/                 # 44 protected routes
+│   ├── (modules)/                 # 78 protected routes
 │   ├── (docs)/                    # Technical docs (7 languages)
 │   └── (com-docs)/                # Commercial docs
 ├── modules/
@@ -533,7 +533,7 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 | 34 | **User subscription management UI** | 🟡 High | 9 | ✅ Done |
 | 35 | **Stripe Connect for tenant payments** | 🟡 High | 10 | ✅ Done |
 | 36 | **Platform commission tracking** | 🟡 High | 10 | ✅ Done |
-| 37 | **Revenue sharing dashboard** | 🟡 High | 11 | ⬜ Planned |
+| 37 | **Revenue Analytics Engine** | 🟡 High | 11 | ✅ Done |
 
 ### 5.4 Enterprise Features (Build After Core Revenue)
 
@@ -1033,30 +1033,88 @@ GET    /api/v1/user-subscriptions/me           — Current user's subscription
 
 ---
 
-### Phase 11: Revenue Analytics ⬜ ← NEXT
+### Phase 11: Revenue Analytics ✅ DONE
 **Goal:** Comprehensive MRR/ARR/Churn/LTV dashboard with time-series analytics, cohort analysis, and revenue forecasting.
-**Size:** Medium | **Est:** 4-6 hours
+**Size:** Medium | **Completed**
 
-**What Phase 11 Builds:**
-- Revenue Analytics Engine — time-series MRR/ARR with expansion/contraction/churn breakdown
-- Cohort Analysis — tenant retention by signup month
-- LTV Prediction — average customer lifetime value by edition
-- Revenue Forecasting — trend-based projection for next 3/6/12 months
-- Tenant Health Scoring — composite score: payment history + feature usage + login frequency
-- Export & Reporting — CSV/Excel export of all analytics data
-- Scheduled Report Emails — weekly/monthly revenue digest to admins
+**Implemented:**
+- ✅ `AnalyticsSnapshot` entity — pre-computed monthly analytics per tenant (27 fields: MRR movement, subscription counts, revenue, activity signals, health score)
+- ✅ `AnalyticsReportPreference` entity — per-admin scheduled report settings (cadence: Daily/Weekly/Monthly/None)
+- ✅ `IAnalyticsSnapshotRepository` — 7 query methods (GetByTenant, GetPlatformAggregates, GetCohortData, GetLatestSnapshots, Upsert, UpsertBatch)
+- ✅ `IAnalyticsReportPreferenceRepository` — CRUD + GetByCadence + GetDueForSending
+- ✅ `IAnalyticsExportService` — CSV, Excel, PDF generation abstraction
+- ✅ `AnalyticsExportService` — infrastructure implementation
+- ✅ 9 CQRS handlers:
+  - `GetRevenueAnalyticsQueryHandler` — overview KPIs with real-time delta merge
+  - `GetMrrMovementQueryHandler` — MRR waterfall (New, Expansion, Contraction, Churn, Reactivation)
+  - `GetCohortAnalysisQueryHandler` — tenant retention matrix by signup month
+  - `GetLtvByEditionQueryHandler` — LTV = Avg Monthly Revenue × Avg Lifetime (min 10 subs, 3 months threshold)
+  - `GetRevenueForecastQueryHandler` — linear regression with 95% confidence bands + R² score
+  - `GetTenantHealthScoresQueryHandler` — paginated health scores with risk level breakdown
+  - `GetTenantHealthByIdQueryHandler` — single tenant health detail
+  - `ExportAnalyticsCommandHandler` — CSV/Excel/PDF export with optional sections
+  - `GenerateAnalyticsReportCommandHandler` — on-demand full PDF report
+- ✅ 3 background jobs:
+  - `AnalyticsSnapshotJob` — nightly at 3:00 AM UTC, computes monthly snapshots per tenant
+  - `TenantHealthScoreJob` — daily at 4:00 AM UTC, computes composite health scores (0-100)
+  - `AnalyticsReportJob` — daily at 6:00 AM UTC, generates + emails scheduled reports (rate-limited 50/min)
+- ✅ `AnalyticsController` — 10 endpoints with full authorization + rate limiting
+- ✅ Permissions seeded: `analytics.view`, `analytics.view_health`, `analytics.manage_reports`, `analytics.export`
+- ✅ EF configurations + migrations applied for all 3 DB providers (SqlServer, PostgreSql, Oracle)
+- ✅ Frontend: Full clean-arch module at `src/modules/entitlements/analytics/`
+  - Domain: 7 entities, 2 interfaces (IAnalyticsService, IAnalyticsRepository)
+  - Data: services, repositories, mappers, models
+  - Presentation: 1 viewmodel (manages 7 tabs, export, report preferences), 1 view, 8 components
+    - `OverviewTab` — KPI cards with sparkline MRR trend
+    - `RevenueTab` — MRR waterfall stacked area chart with period selector
+    - `RetentionTab` — Cohort retention heatmap grid
+    - `LtvTab` — LTV bar chart by edition
+    - `ForecastTab` — Line chart with confidence band + projected milestones
+    - `HealthTab` — Sortable tenant health table with risk badges (Healthy/Moderate/AtRisk)
+    - `ReportsTab` — Scheduled report configuration (cadence, sections, currency, generate on-demand)
+    - `ExportButton` — CSV/Excel/PDF export dropdown
+- ✅ Route: `/entitlements/analytics`
+- ✅ Locales: EN + AR (132 lines, full parity)
+- ✅ DI: Registered in `entitlementsContainer`
+- ✅ Permissions config: `ANALYTICS_REVENUE_VIEW`, `ANALYTICS_HEALTH_VIEW`, `ANALYTICS_REPORTS_MANAGE`, `ANALYTICS_EXPORT`
 
-**Prerequisites (all met ✅):**
-- ✅ Billing Dashboard with MRR, total revenue, active subscriptions (Phase 4)
-- ✅ ARPU + Churn Rate KPI cards (Phase 10.5 audit)
-- ✅ Invoice list with multi-currency support (Phase 4 + audit)
-- ✅ Commission tracking from Stripe Connect (Phase 10)
-- ✅ Subscription lifecycle events — all status transitions logged (Phase 5-6)
-- ✅ 63-point audit ensuring data integrity and correctness (Phase 10.5)
+**Endpoints (all operational):**
+```
+GET  /api/v1/analytics/overview              — KPIs with date range filter
+GET  /api/v1/analytics/mrr-movement          — MRR waterfall by month
+GET  /api/v1/analytics/cohort                — Cohort retention matrix
+GET  /api/v1/analytics/ltv                   — LTV prediction by edition
+GET  /api/v1/analytics/forecast              — Revenue forecast with confidence bands
+GET  /api/v1/analytics/health                — Paginated tenant health scores
+GET  /api/v1/analytics/health/{tenantId}     — Single tenant health detail
+GET  /api/v1/analytics/report-preference     — Get admin's report preference
+PUT  /api/v1/analytics/report-preference     — Update report preference
+POST /api/v1/analytics/export                — Export analytics (CSV/Excel/PDF)
+POST /api/v1/analytics/generate-report       — Generate on-demand PDF report
+```
+
+**DOD:** ✅ All 7 analytics tabs render. MRR waterfall shows movement. Cohort heatmap visualizes retention. LTV computed per edition. Forecast projects with R² confidence. Health scores paginated with risk levels. Scheduled reports send via email. Export works in 3 formats.
+**Completed**
 
 ---
 
-### Phases 12-13: PayPal + Paymob Gateways ⬜
+### Phase 11.5: Production Blockers Remediation ✅ DONE
+**Goal:** Resolve 5 critical production blockers identified during billing infrastructure deep review.
+**Size:** Medium | **Completed**
+
+**Resolved:**
+- ✅ **B1: Automated Billing Tests** — Scaffolded `Entitlements.Application.Tests` project with 29 passing tests covering `ProcessStripeWebhookCommandHandler` (15 tests) and `SubscriptionStateMachine` (14 tests). Used NSubstitute for deep mocking with fluent entity builders (`SubscriptionBuilder`, `EditionBuilder`).
+- ✅ **B2: TypeScript Type Safety** — Eliminated 9 instances of `: any` across Stripe Connect and Tenant Plans modules. Enforced strict types via `unknown` and interface definitions.
+- ✅ **B3: Migration Squash** — Deleted all legacy migration history and generated `SquashedBaseline` across all 3 providers. Verified zero SQL Server-specific bracket syntax in PostgreSQL/Oracle migrations.
+- ✅ **B4: Invoice Atomicity** — Migrated invoice numbering from `COUNT(*) + 1` to native DB-managed identity sequences (`UseIdentityColumn` / `UseIdentityByDefaultColumn`).
+- ✅ **B5: Webhook Rate Limiting** — Implemented 500 req/min/IP `SlidingWindow` rate limiter on `StripeWebhooksController` to protect HMAC verification.
+
+**DOD:** ✅ Backend: 0 errors. Frontend: 0 errors. 29/29 tests passing. All 3 DB providers migrated with clean SquashedBaseline.
+**Completed**
+
+---
+
+### Phases 12-13: PayPal + Paymob Gateways ⬜ ← NEXT
 **Goal:** Add alternative payment gateways implementing `IPaymentGateway`.
 **Size:** Medium each | **Est:** 3-4 hours each
 
