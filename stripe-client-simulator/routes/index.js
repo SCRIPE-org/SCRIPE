@@ -3,17 +3,19 @@
 const express = require("express");
 const router = express.Router();
 const { getPublicPlans } = require("./nexora-api");
+const { detectAvailableGateways } = require("./gateways");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /  — Pricing page: fetch real plans from NEXORA backend
+//          Detects which payment gateways are configured for checkout
 // ─────────────────────────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   const tenantCode = process.env.TENANT_CODE || "acme";
-  const connectAccountId = process.env.STRIPE_CONNECT_ACCOUNT_ID || "";
-  const isConfigured =
-    !!connectAccountId &&
-    connectAccountId !== "acct_REPLACE_ME" &&
-    connectAccountId.startsWith("acct_");
+
+  // Detect all available gateways from .env
+  const allGateways = detectAvailableGateways();
+  const configuredGateways = allGateways.filter((g) => g.configured);
+  const isConfigured = configuredGateways.length > 0;
 
   let plans = [];
   let fetchError = null;
@@ -41,6 +43,8 @@ router.get("/", async (req, res) => {
     fetchError,
     commissionRate: Math.round(parseFloat(process.env.COMMISSION_RATE || "0.10") * 100),
     isConfigured,
+    allGateways,
+    configuredGateways,
   });
 });
 

@@ -349,3 +349,63 @@ code { font-family: var(--mono); font-size: .85em; background: var(--bg3); borde
 .footer { text-align: center; padding: 1.5rem; color: var(--text2); font-size: .8rem; border-top: 1px solid var(--border); margin-top: 3rem; }
 .footer-note { margin-top: .3rem; font-size: .75rem; }
 
+/* ─── Gateway Selector ───────────────────────────────────────────── */
+.gateway-selector { display: flex; gap: .4rem; flex-wrap: wrap; }
+.gateway-option {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .82rem;
+  color: var(--text2); padding: .45rem .7rem; border-radius: 8px;
+  border: 1px solid var(--border); transition: all .2s; flex: 1; min-width: 80px;
+  justify-content: center; background: transparent;
+}
+.gateway-option:has(input:checked) {
+  border-color: var(--primary); color: var(--text); background: var(--primary-glow);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.gateway-option:hover { border-color: var(--border2); }
+.gateway-option input[type="radio"] { display: none; }
+.gateway-option__icon { font-size: 1rem; }
+.gateway-option__name { font-weight: 600; font-size: .8rem; }
+.gateway-label { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); margin-bottom: .4rem; }
+.gateway-note { font-size: .72rem; color: var(--text2); margin-top: .3rem; opacity: .7; }
+
+/* ─── Gateway Status Bar (Hero) ──────────────────────────────────── */
+.gateway-status-bar { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+.gateway-chip {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .72rem; font-weight: 600; padding: .25rem .7rem;
+  border-radius: 20px; border: 1px solid var(--border);
+}
+.gateway-chip--ok { background: #22c55e10; border-color: #22c55e40; color: #86efac; }
+.gateway-chip--off { background: var(--bg3); color: var(--text3, #505070); }
+.gateway-chip__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.gateway-chip--ok .gateway-chip__dot { background: var(--success); }
+.gateway-chip--off .gateway-chip__dot { background: var(--text3, #505070); }
+
+/* ─── Split Card (Success pages) ─────────────────────────────────── */
+.split-card { background: var(--bg3); border-radius: var(--radius); padding: 1.2rem 1.5rem; margin: 1.2rem 0; text-align: left; }
+.split-card__title { font-size: .92rem; font-weight: 700; margin-bottom: .8rem; }
+.split-card__row { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; padding: .35rem 0; }
+.split-card__label { color: var(--text2); }
+.split-card__value { font-family: var(--mono); font-weight: 600; font-size: .85rem; }
+.split-card__value--gross { color: var(--text); font-size: 1rem; }
+.split-card__divider { border-top: 1px solid var(--border); margin: .6rem 0; }
+
+/* ─── Activation Status (Webhook polling) ────────────────────────── */
+.activation-status {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  padding: 1.5rem; margin: 1rem 0; border-radius: var(--radius);
+  background: var(--bg3); border: 1px solid var(--border);
+}
+.activation-spinner {
+  width: 28px; height: 28px; border: 3px solid var(--border2);
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.activation-status p { font-size: .88rem; color: var(--text2); }
+.activation-detail { font-family: var(--mono); font-size: .78rem !important; }
+
+/* ─── Muted Text ─────────────────────────────────────────────────── */
+:root { --muted: #6060808; }

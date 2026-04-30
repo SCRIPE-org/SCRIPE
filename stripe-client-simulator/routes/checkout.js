@@ -22,6 +22,19 @@ const { getPublicPlans, selfSubscribe, extractError } = require("./nexora-api");
 // ─────────────────────────────────────────────────────────────────────────────
 router.post("/", async (req, res) => {
   try {
+    // ── Gateway routing ──────────────────────────────────────────────────────
+    // If a non-Stripe gateway was selected, forward to the dedicated handler.
+    // This keeps the Stripe flow unchanged and avoids a monolithic checkout.
+    const gateway = (req.body.gateway || "stripe").toLowerCase();
+    if (gateway === "paypal") {
+      const paypalCheckout = require("./checkout-paypal");
+      return paypalCheckout(req, res);
+    }
+    if (gateway === "paymob") {
+      const paymobCheckout = require("./checkout-paymob");
+      return paymobCheckout(req, res);
+    }
+
     // ── Require login ────────────────────────────────────────────────────────
     if (!res.locals.user || !res.locals.jwt) {
       return res.redirect(`/auth/login?returnTo=/&reason=checkout`);

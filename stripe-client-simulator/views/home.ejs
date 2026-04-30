@@ -26,8 +26,8 @@
   <% if (!connectOk) { %>
   <div class="alert-banner">
     <span>⚠️</span>
-    <strong>Not configured:</strong> Set <code>STRIPE_CONNECT_ACCOUNT_ID</code> in your <code>.env</code> to enable checkout.
-    Onboard a tenant via NEXORA Admin → Stripe Connect first.
+    <strong>No gateways configured:</strong> Set at least one payment gateway in your <code>.env</code> to enable checkout.
+    Options: <code>STRIPE_CONNECT_ACCOUNT_ID</code>, <code>PAYPAL_CLIENT_ID</code>, or <code>PAYMOB_API_KEY</code>.
   </div>
   <% } %>
 
@@ -47,9 +47,21 @@
         <span class="gradient-text"><%= tenantInfo ? tenantInfo.name : tenantName %></span>
       </h1>
       <p class="hero-subtitle">
-        All payments go through Stripe Connect. The platform keeps
-        <strong><%= commissionRate %>% commission</strong>. The tenant receives the rest automatically.
+        Multi-gateway checkout with <strong><%= configuredGateways.length %></strong> payment
+        <%= configuredGateways.length === 1 ? 'method' : 'methods' %> available.
+        <% if (configuredGateways.find(g => g.id === 'stripe')) { %>
+        Platform keeps <strong><%= commissionRate %>% commission</strong> via Stripe Connect.
+        <% } %>
       </p>
+      <!-- Gateway Status Bar -->
+      <div class="gateway-status-bar">
+        <% allGateways.forEach(g => { %>
+        <span class="gateway-chip <%= g.configured ? 'gateway-chip--ok' : 'gateway-chip--off' %>">
+          <span class="gateway-chip__dot"></span>
+          <%= g.icon %> <%= g.name %>
+        </span>
+        <% }) %>
+      </div>
       <% if (!user) { %>
       <div class="hero-cta-row">
         <a href="/auth/register" class="btn btn--primary">Create Account</a>
@@ -136,7 +148,6 @@
 
           <% if ((plan.allowMonthly && monthlyPrice) || (plan.allowYearly && yearlyPrice) || (plan.allowLifetime && lifetimePrice)) { %>
           <%
-            // Compute default cycle: prefer Yearly > Monthly > Lifetime
             var defaultCycle = (plan.allowYearly && yearlyPrice) ? 'Yearly'
               : (plan.allowMonthly && monthlyPrice) ? 'Monthly'
               : 'Lifetime';
@@ -178,6 +189,23 @@
           </div>
           <% } %>
 
+          <% if (configuredGateways.length > 1) { %>
+          <!-- Gateway Selector -->
+          <div class="gateway-label">Pay with</div>
+          <div class="gateway-selector">
+            <% configuredGateways.forEach((gw, gwIdx) => { %>
+            <label class="gateway-option">
+              <input type="radio" name="gateway" value="<%= gw.id %>"
+                <%= gwIdx === 0 ? 'checked' : '' %> />
+              <span class="gateway-option__icon"><%= gw.icon %></span>
+              <span class="gateway-option__name"><%= gw.name %></span>
+            </label>
+            <% }) %>
+          </div>
+          <% } else if (configuredGateways.length === 1) { %>
+          <input type="hidden" name="gateway" value="<%= configuredGateways[0].id %>" />
+          <% } %>
+
           <% if (user) { %>
           <button type="submit" class="plan-btn" style="background: <%= color %>">
             Subscribe to <%= plan.displayName || plan.name %>
@@ -206,9 +234,17 @@
   <!-- Test info -->
   <section class="test-info">
     <div class="test-info-card">
-      <h3>🧪 Test Mode Active</h3>
-      <p>Use Stripe test card <code>4242 4242 4242 4242</code> with any future expiry and any 3-digit CVC.</p>
-      <p>After payment, check the <a href="/dashboard" class="link">Test Dashboard</a> to verify the commission was recorded.</p>
+      <h3>🧪 Test Mode Active — Multi-Gateway</h3>
+      <% if (configuredGateways.find(g => g.id === 'stripe')) { %>
+      <p>💳 <strong>Stripe:</strong> Use test card <code>4242 4242 4242 4242</code> with any future expiry and CVC.</p>
+      <% } %>
+      <% if (configuredGateways.find(g => g.id === 'paypal')) { %>
+      <p>🅿️ <strong>PayPal:</strong> Use PayPal sandbox buyer account from <a href="https://developer.paypal.com/dashboard/accounts" class="link" target="_blank">developer.paypal.com</a>.</p>
+      <% } %>
+      <% if (configuredGateways.find(g => g.id === 'paymob')) { %>
+      <p>🏦 <strong>Paymob:</strong> Use Paymob test cards from your <a href="https://accept.paymob.com" class="link" target="_blank">Paymob sandbox dashboard</a>.</p>
+      <% } %>
+      <p>After payment, check the <a href="/dashboard" class="link">Test Dashboard</a> to verify events were processed.</p>
       <% if (user) { %>
       <p>Then visit <a href="/account" class="link">My Account</a> to see your subscription status in NEXORA.</p>
       <% } %>
@@ -216,7 +252,7 @@
   </section>
 
   <footer class="footer">
-    <p>NEXORA Stripe Connect E2E Test Simulator &nbsp;·&nbsp; Test mode only &nbsp;·&nbsp; <%= year %></p>
+    <p>NEXORA Multi-Gateway E2E Simulator &nbsp;·&nbsp; Test mode &nbsp;·&nbsp; <%= year %></p>
   </footer>
 
   <!-- Dynamic billing cycle switcher -->

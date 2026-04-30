@@ -89,19 +89,23 @@ app.use((err, req, res, _next) => {
 // ── Startup ───────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   const connectId = process.env.STRIPE_CONNECT_ACCOUNT_ID || "NOT SET";
-  const keyOk = process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_");
+  const stripeOk = process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && connectId.startsWith("acct_");
+  const paypalOk = !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
+  const paymobOk = !!(process.env.PAYMOB_API_KEY && process.env.PAYMOB_INTEGRATION_ID);
   const tenantCode = process.env.TENANT_CODE || "NOT SET";
   const apiUrl = process.env.NEXORA_API_URL || "http://localhost:5035";
 
   console.log("\n╔══════════════════════════════════════════════════════════╗");
-  console.log("║   NEXORA Stripe Connect E2E Simulator                    ║");
+  console.log("║   NEXORA Multi-Gateway E2E Simulator                     ║");
   console.log("╠══════════════════════════════════════════════════════════╣");
   console.log(`║  🏪  Storefront  →  http://localhost:${PORT}                ║`);
   console.log(`║  📊  Dashboard   →  http://localhost:${PORT}/dashboard      ║`);
   console.log(`║  👤  Account     →  http://localhost:${PORT}/account        ║`);
   console.log("╠══════════════════════════════════════════════════════════╣");
-  console.log(`║  Stripe Key OK:    ${keyOk ? "✅" : "❌ (check .env)"}                            ║`);
-  console.log(`║  Connect Acct:     ${connectId.substring(0, 20).padEnd(20)}             ║`);
+  console.log(`║  💳  Stripe:     ${stripeOk ? "✅ Ready" : "❌ Not configured"}                              ║`);
+  console.log(`║  🅿️   PayPal:     ${paypalOk ? "✅ Ready" : "❌ Not configured"}                              ║`);
+  console.log(`║  🏦  Paymob:     ${paymobOk ? "✅ Ready" : "❌ Not configured"}                              ║`);
+  console.log("╠══════════════════════════════════════════════════════════╣");
   console.log(`║  Tenant Code:      ${tenantCode.padEnd(20)}             ║`);
   console.log(`║  NEXORA API:       ${apiUrl.padEnd(20)}             ║`);
   console.log("╠══════════════════════════════════════════════════════════╣");
@@ -109,3 +113,5 @@ app.listen(PORT, () => {
   console.log("║  👤 Users register/login via NEXORA auth API              ║");
   console.log("╚══════════════════════════════════════════════════════════╝\n");
 });
+
+

@@ -93,4 +93,104 @@ router.get("/", async (req, res) => {
   }
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /success/paypal?token=...&PayerID=...
+// PayPal redirects here after buyer approves the payment.
+// We capture the order and display the result.
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/paypal", async (req, res) => {
+  const orderId = req.query.token || req.query.orderId || "";
+  const payerId = req.query.PayerID || "";
+
+  if (!orderId) {
+    return res.redirect("/");
+  }
+
+  let captureStatus = "UNKNOWN";
+  let captureId = "";
+  let amount = "0.00";
+  let currency = "USD";
+  let planName = "Your Plan";
+  let error = null;
+
+  try {
+    const { getPayPalAccessToken, capturePayPalOrder } = require("./gateways");
+
+    const accessToken = await getPayPalAccessToken();
+    const result = await capturePayPalOrder(accessToken, orderId);
+
+    if (result.status >= 200 && result.status < 300 && result.data) {
+      captureStatus = result.data.status || "COMPLETED";
+
+      // Extract capture details
+      const pu = result.data.purchase_units?.[0];
+      if (pu) {
+        planName = pu.description || "Your Plan";
+        const capture = pu.payments?.captures?.[0];
+        if (capture) {
+          captureId = capture.id || "";
+          amount = capture.amount?.value || "0.00";
+          currency = capture.amount?.currency_code || "USD";
+        } else {
+          amount = pu.amount?.value || "0.00";
+          currency = pu.amount?.currency_code || "USD";
+        }
+      }
+
+      console.log(
+        `[PAYPAL SUCCESS] Order ${orderId} captured: ${captureStatus} ` +
+        `Amount=${amount} ${currency} CaptureId=${captureId}`
+      );
+    } else {
+      error = `PayPal capture returned status ${result.status}`;
+      console.error("[PAYPAL SUCCESS ERROR]", JSON.stringify(result.data));
+    }
+  } catch (err) {
+    error = err.message;
+    console.error("[PAYPAL SUCCESS ERROR]", err.message);
+  }
+
+  res.render("success-paypal", {
+    orderId,
+    payerId,
+    captureStatus,
+    captureId,
+    amount,
+    currency,
+    planName,
+    error,
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /success/paymob?...
+// Paymob redirects here after payment with transaction details in query params.
+// Query params include: id, pending, amount_cents, success, order, etc.
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/paymob", async (req, res) => {
+  const q = req.query;
+  const txnSuccess = q.success === "true";
+  const transactionId = q.id || q.transaction_id || "";
+  const orderId = q.order || q.merchant_order_id || "";
+  const amountCents = parseInt(q.amount_cents || "0", 10);
+  const amount = (amountCents / 100).toFixed(2);
+  const currency = (q.currency || "EGP").toUpperCase();
+  const txnStatus = txnSuccess ? "Completed" : (q.pending === "true" ? "Pending" : "Failed");
+
+  console.log(
+    `[PAYMOB SUCCESS] Transaction ${transactionId}: ${txnStatus} ` +
+    `Amount=${amount} ${currency} Order=${orderId}`
+  );
+
+  res.render("success-paymob", {
+    transactionId,
+    orderId,
+    amount,
+    currency,
+    txnSuccess,
+    txnStatus,
+    error: null,
+  });
+});
+
 module.exports = router;
