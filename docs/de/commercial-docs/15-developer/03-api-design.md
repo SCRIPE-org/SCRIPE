@@ -87,7 +87,7 @@ Die API-Pipeline nutzt einen hochoptimierten MediatR-Request-Lebenszyklus. Jeder
 
 ## Interaktive Swagger-UI
 
-Erkunden Sie die Live-Swagger/OpenAPI 3.0-Dokumentation, um sofort mit über 380 vorkonfigurierten Endpunkten zu interagieren. Wir generieren strenge OpenAPI-Spezifikationen, die eine nahtlose SDK-Generierung für Frontend- und Mobile-Plattformen ermöglichen.
+Erkunden Sie die Live-Swagger/OpenAPI 3.0-Dokumentation, um sofort mit über 400 vorkonfigurierten Endpunkten zu interagieren. Wir generieren strenge OpenAPI-Spezifikationen, die eine nahtlose SDK-Generierung für Frontend- und Mobile-Plattformen ermöglichen.
 
 ---
 

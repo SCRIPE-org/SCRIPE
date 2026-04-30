@@ -8,7 +8,7 @@ La véritable valeur de NEXORA n'est pas seulement le code ; c'est la vitesse. N
 
 | Métrique | Valeur | Contexte |
 | --- | --- | --- |
-| Total des Points de Terminaison API | ~380 | À travers 18 contrôleurs REST |
+| Total des Points de Terminaison API | ~400 | À travers 18 contrôleurs REST |
 | Taille du code Backend | ~45 000 lignes | C# .NET 10, Clean Architecture |
 | Taille du code Frontend | ~35 000 lignes | Next.js 16, TypeScript |
 | Modules | 15+ | Identité, RH, Inventaire, Finance... |

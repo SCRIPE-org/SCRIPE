@@ -53,7 +53,7 @@ Transcendez les goulots d'étranglement de développement traditionnels en tiran
 
 | Métrique | Valeur |
 | --- | --- |
-| Points de terminaison API | ~380 répartis sur 18 contrôleurs |
+| Points de terminaison API | ~400 répartis sur 18 contrôleurs |
 | Couches de Sécurité | 8 (Du transport à la piste d'audit) |
 | Fournisseurs de Base de Données | 4 (SQL Server, Oracle, PostgreSQL, SQLite) |
 | Backends de Stockage | 4 (Local, Azure Blob, AWS S3, MinIO) |

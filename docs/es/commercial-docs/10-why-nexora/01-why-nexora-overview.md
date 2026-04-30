@@ -53,7 +53,7 @@ Trascienda los cuellos de botella del desarrollo tradicional aprovechando una ba
 
 | Métrica | Valor |
 | --- | --- |
-| Endpoints API | ~380 repartidos en 18 controladores |
+| Endpoints API | ~400 repartidos en 18 controladores |
 | Capas de Seguridad | 8 (Desde transporte hasta pista auditoría) |
 | Proveedores Base de Datos | 4 (SQL Server, Oracle, PostgreSQL, SQLite) |
 | Backends de Almacenamiento | 4 (Local, Azure Blob, AWS S3, MinIO) |

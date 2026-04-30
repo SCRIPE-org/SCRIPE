@@ -8,7 +8,7 @@ El verdadero valor de NEXORA no es solo el código; es la velocidad. Proporciona
 
 | Métrica | Valor | Contexto |
 | --- | --- | --- |
-| Endpoints API Totales | ~380 | Repartidos en 18 controladores REST |
+| Endpoints API Totales | ~400 | Repartidos en 18 controladores REST |
 | Tamaño de código Backend | ~45,000 líneas | C# .NET 10, Arquitectura Limpia |
 | Tamaño de código Frontend | ~35,000 líneas | Next.js 16, TypeScript |
 | Módulos | 15+ | Identidad, RRHH, Inventario, Finanzas... |

@@ -53,7 +53,7 @@ Transcend traditional development bottlenecks by leveraging a pristine, producti
 
 | Metric | Value |
 | --- | --- |
-| API Endpoints | ~380 across 18 controllers |
+| API Endpoints | ~400 across 18 controllers |
 | Security Layers | 8 (Transport → Audit Trail) |
 | Database Providers | 4 (SQL Server, Oracle, PostgreSQL, SQLite) |
 | Storage Backends | 4 (Local, Azure Blob, AWS S3, MinIO) |

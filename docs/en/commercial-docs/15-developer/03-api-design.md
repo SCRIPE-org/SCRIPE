@@ -87,7 +87,7 @@ The API pipeline utilizes a highly optimized MediatR request lifecycle. Every en
 
 ## Interactive Swagger UI
 
-Explore the live Swagger/OpenAPI 3.0 documentation to instantly interact with over 380 pre-configured endpoints. We generate strict OpenAPI specifications, enabling seamless SDK generation for frontend and mobile platforms.
+Explore the live Swagger/OpenAPI 3.0 documentation to instantly interact with over 400 pre-configured endpoints. We generate strict OpenAPI specifications, enabling seamless SDK generation for frontend and mobile platforms.
 
 ---
 
