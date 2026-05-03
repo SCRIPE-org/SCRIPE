@@ -1,29 +1,45 @@
-# Consent Management
+# [ZH] Consent Management
 
-[modules.compliance.consent.intro]
+[ZH] Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). NEXORA stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
 
-## [modules.compliance.consent.flowTitle]
+> [!NOTE]
+> **[modules.compliance.consent.infoTitle]**
+> 
+> [modules.compliance.consent.infoContent]
 
-**[modules.compliance.consent.flowTitle]**
+## [ZH] Consent State Flow
+
+[modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["Consent Purpose"])
-    %% purpose: Defines what is being consented to (e.g. Marketing)
-    record(["Consent Record"])
-    %% record: User's current state (Granted/Revoked) per purpose
-    snapshot{{"Consent Snapshot"}}
-    %% snapshot: Immutable point-in-time capture of consent grant/revoke
-    job["Consent Expiry Job"]
-    %% job: Daily job revokes expired consents
-    purpose -->|"templates"| record
-    record -->|"generates on change"| snapshot
-    job -->|"auto-revokes if expired"| record
+    purpose(["[ZH] Consent Purpose"])
+    %% purpose: [ZH] Defines what is being consented to (e.g. Marketing)
+    record(["[ZH] Consent Record"])
+    %% record: [ZH] User's current state (Granted/Revoked) per purpose
+    snapshot{{"[ZH] Consent Snapshot"}}
+    %% snapshot: [ZH] Immutable point-in-time capture of consent grant/revoke
+    job["[ZH] Consent Expiry Job"]
+    %% job: [ZH] Daily job revokes expired consents
+    purpose -->|"[ZH] templates"| record
+    record -->|"[ZH] generates on change"| snapshot
+    job -->|"[ZH] auto-revokes if expired"| record
 ```
 
-## [modules.compliance.consent.immutabilityTitle]
+## [ZH] Consent Purposes
 
-[modules.compliance.consent.immutabilityIntro]
+[ZH] Each consent record is tied to a specific purpose. Common purposes include:
+
+| [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
+| --- | --- | --- |
+| Marketing | [modules.compliance.consent.purposesMarketingDesc] | [modules.compliance.consent.basisConsent] |
+| Analytics | [modules.compliance.consent.purposesAnalyticsDesc] | [modules.compliance.consent.basisConsent] |
+| ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
+| Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
+
+## [ZH] Immutability
+
+[ZH] Consent records are immutable and track integrity.
 
 <!-- ConsentSnapshot.cs -->
 ```csharp
@@ -39,9 +55,41 @@ public class ConsentSnapshot : BaseEntity<Guid>
 }
 ```
 
+## [modules.compliance.consent.entitiesTitle]
+
+[modules.compliance.consent.entitiesIntro]
+
+| [modules.compliance.consent.field] | [modules.compliance.consent.type] | [ZH] Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| --- | --- | --- |
+| Id | Guid | [modules.compliance.consent.fId] |
+| TenantId | Guid | [modules.compliance.consent.fTenantId] |
+| SubjectId | String | [modules.compliance.consent.fSubjectId] |
+| PurposeCode | String | [modules.compliance.consent.fPurposeCode] |
+| State | Enum | [modules.compliance.consent.fState] |
+| IpAddress | String | [modules.compliance.consent.fIpAddress] |
+| UserAgent | String | [modules.compliance.consent.fUserAgent] |
+| PolicyVersion | String | [modules.compliance.consent.fPolicyVersion] |
+
+## [modules.compliance.consent.bestPracticesTitle]
+
+| [modules.compliance.consent.doTitle] | [modules.compliance.consent.dontTitle] |
+| --- | --- |
+| ✅ [modules.compliance.consent.do1] | ❌ [modules.compliance.consent.dont1] |
+| ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
+| ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
+
+## [ZH] API Endpoints
+
+| Method | Endpoint | Description | Auth | Permission |
+|--------|----------|-------------|------|------------|
+| `POST` | `/api/v1/compliance/consent` | [modules.compliance.consent.epRecord] | AdminOnly | `compliance_consent.manage` |
+| `GET` | `/api/v1/compliance/consent` | [modules.compliance.consent.epList] | AdminOnly | `compliance_consent.view` |
+| `GET` | `/api/v1/compliance/consent/analytics` | [modules.compliance.consent.epAnalytics] | AdminOnly | `compliance_consent.view_analytics` |
+
 ---
 
 ## See Also
 
-- [Compliance Module](../../technical-docs/09-modules/compliance)
+- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [后台任务 (Background Jobs)](../../technical-docs/07-infrastructure)
 

@@ -100,16 +100,19 @@ export function renderSection(section: DocSection, t: (k: string | undefined) =>
       let md = resolvedTitle ? `**${resolvedTitle}**\n\n` : '';
       md += `\`\`\`mermaid\ngraph ${s.direction === 'horizontal' ? 'LR' : 'TD'}\n`;
       for (const node of s.nodes) {
-        const nodeLabel = isLocaleKey(node.label) ? t(node.label) : node.label;
+        const labelSrc = node.labelKey || node.label || '';
+        const nodeLabel = isLocaleKey(labelSrc) ? t(labelSrc) : labelSrc;
         md += `    ${node.id}${mermaidShape(nodeLabel, node.type)}\n`;
-        if (node.description) {
-          const desc = isLocaleKey(node.description) ? t(node.description) : node.description;
+        const descSrc = node.descriptionKey || node.description || '';
+        if (descSrc) {
+          const desc = isLocaleKey(descSrc) ? t(descSrc) : descSrc;
           md += `    %% ${node.id}: ${desc}\n`;
         }
       }
       for (const conn of s.connections) {
         const arrow = conn.style === 'dashed' ? '-.->' : '-->';
-        const connLabel = conn.label ? (isLocaleKey(conn.label) ? t(conn.label) : conn.label) : '';
+        const connLabelSrc = conn.labelKey || conn.label || '';
+        const connLabel = connLabelSrc ? (isLocaleKey(connLabelSrc) ? t(connLabelSrc) : connLabelSrc) : '';
         md += `    ${conn.from} ${arrow}${connLabel ? `|"${connLabel}"|` : ''} ${conn.to}\n`;
       }
       return md + '```\n\n';

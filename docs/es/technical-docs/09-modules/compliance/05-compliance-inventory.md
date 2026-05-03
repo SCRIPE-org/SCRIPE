@@ -1,6 +1,22 @@
-# Data Inventory
+# [ES] Data Inventory
 
-[modules.compliance.inventory.intro]
+[ES] The Data Inventory is a structured registry of all personal data categories that the platform processes. Under GDPR Article 30, controllers must maintain Records of Processing Activities (RoPA) — the Data Inventory is NEXORA's implementation of this requirement.
+
+> [!NOTE]
+> **[modules.compliance.inventory.infoTitle]**
+> 
+> [modules.compliance.inventory.infoContent]
+
+## [modules.compliance.inventory.sensitivityTitle]
+
+[modules.compliance.inventory.sensitivityIntro]
+
+| [modules.compliance.inventory.sensLevel] | [modules.compliance.inventory.sensDesc] | [modules.compliance.inventory.sensExamples] |
+| --- | --- | --- |
+| Public | [modules.compliance.inventory.sensPublicDesc] | [modules.compliance.inventory.sensPublicEx] |
+| Internal | [modules.compliance.inventory.sensInternalDesc] | [modules.compliance.inventory.sensInternalEx] |
+| Confidential | [modules.compliance.inventory.sensConfDesc] | [modules.compliance.inventory.sensConfEx] |
+| Restricted | [modules.compliance.inventory.sensRestDesc] | [modules.compliance.inventory.sensRestEx] |
 
 ## [modules.compliance.inventory.structureTitle]
 
@@ -28,9 +44,28 @@ public class DataInventoryItem : AuditableEntity<Guid>
 }
 ```
 
+## [modules.compliance.inventory.entitiesTitle]
+
+| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | [ES] A registry of all personal data categories the platform processes — required for GDPR Article 30 Records of Processing Activities (RoPA). |
+| --- | --- | --- |
+| EntityName | String | [modules.compliance.inventory.fEntityName] |
+| FieldName | String | [modules.compliance.inventory.fFieldName] |
+| Sensitivity | Enum | [modules.compliance.inventory.fSensitivity] |
+| StorageSystem | String | [modules.compliance.inventory.fStorageSystem] |
+| LegalBasis | String | [modules.compliance.inventory.fLegalBasis] |
+| RetentionPolicyId | Guid? | [modules.compliance.inventory.fRetentionId] |
+
+## [ES] API Endpoints
+
+| Method | Endpoint | Description | Auth | Permission |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/compliance/data-inventory` | [modules.compliance.inventory.epList] | AdminOnly | `compliance_data_inventory.view` |
+| `POST` | `/api/v1/compliance/data-inventory` | [modules.compliance.inventory.epCreate] | AdminOnly | `compliance_data_inventory.manage` |
+| `PUT` | `/api/v1/compliance/data-inventory/{id}` | [modules.compliance.inventory.epUpdate] | AdminOnly | `compliance_data_inventory.manage` |
+
 ---
 
 ## See Also
 
-- [Compliance Module](../../technical-docs/09-modules/compliance)
+- [[ES] Compliance Module](../../technical-docs/09-modules/compliance)
 

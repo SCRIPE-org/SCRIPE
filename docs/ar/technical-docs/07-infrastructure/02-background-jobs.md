@@ -8,30 +8,28 @@
 
 عند بدء التشغيل، تقرأ BackgroundJobsConfiguration المزود النشط من appsettings.json وتستدعي GetServices<IAutoRegisteredJob>() لاكتشاف كل وظيفة مسجلة في حاوية الـ DI. لكل وظيفة، تتحقق من وجود تجاوز في appsettings وتحل Enabled وCronExpression ثم تجدول الوظيفة مع واجهة المزود. الوظيفة نفسها لا تحتوي على أي كود خاص بالمزود.
 
-**خط أنابيب الاكتشاف التلقائي**
-
 ```mermaid
 graph TD
-    config(["appsettings.json
+    config(["[AR] appsettings.json
 Provider + Per-Job Overrides"])
-    %% config: Provider: Native | Hangfire | Quartz
+    %% config: [AR] Provider: Native | Hangfire | Quartz
 Jobs: { id: { Enabled, CronExpression } }
-    startup(["BackgroundJobsConfiguration
+    startup(["[AR] BackgroundJobsConfiguration
 AddBackgroundJobsConfiguration()"])
-    %% startup: Reads provider, discovers all jobs, schedules them
-    discovery{{"Auto-Discovery Loop
+    %% startup: [AR] Reads provider, discovers all jobs, schedules them
+    discovery{{"[AR] Auto-Discovery Loop
 GetServices<IAutoRegisteredJob>()"}}
-    %% discovery: Scans DI container for every registered IAutoRegisteredJob
-    schedule(["Schedule Each Job
-If Enabled → Register with provider API"])
-    %% schedule: Uses CronExpression from appsettings override or job default
-    execute["job.ExecuteAsync(ct)
+    %% discovery: [AR] Scans DI container for every registered IAutoRegisteredJob
+    schedule(["[AR] Schedule Each Job
+If Enabled -> Register with provider API"])
+    %% schedule: [AR] Uses CronExpression from appsettings override or job default
+    execute["[AR] job.ExecuteAsync(ct)
 At every cron tick"]
-    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
-    config -->|"drives"| startup
-    startup -->|"triggers"| discovery
-    discovery -->|"for each job"| schedule
-    schedule -->|"on cron tick"| execute
+    %% execute: [AR] Provider-agnostic - job has zero knowledge of which provider runs it
+    config -->|"[AR] drives"| startup
+    startup -->|"[AR] triggers"| discovery
+    discovery -->|"[AR] for each job"| schedule
+    schedule -->|"[AR] on cron tick"| execute
 ```
 
 ## عقد IAutoRegisteredJob
@@ -295,27 +293,25 @@ nexora build backend
 
 فئة الأساس SoftDeleteCleanupJob<TContext> هي الخيار الأكثر تطوراً. تكتشف تلقائياً جميع أنواع كيانات ISoftDeletable في DbContext، وترتبها طوبولوجياً بناءً على علاقات FK (الأبناء قبل الآباء)، وتحذف دفعياً السجلات التي تجاوزت فترة الاحتفاظ.
 
-**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
-
 ```mermaid
 graph TD
-    cron(["Cron Tick (3:00 AM)"])
-    %% cron: Default cron for Soft Delete jobs
-    init(["SoftDeleteCleanupJob<TContext>"])
-    %% init: Instantiated by DI container
-    scan{{"Discover ISoftDeletable"}}
-    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
-    filter{{"Filter Expired Entities"}}
-    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
-    cascade["FK-Aware Cascading"]
-    %% cascade: Handles foreign key constraints in correct deletion order
-    execute(["Hard Delete"])
-    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
-    cron -->|"triggers"| init
-    init -->|"starts"| scan
-    scan -->|"builds query"| filter
-    filter -->|"orders"| cascade
-    cascade -->|"removes"| execute
+    cron["نبضة كرون (3:00 صباحًا)"]
+    %% cron: الكرون الافتراضي لوظائف الحذف الناعم
+    init["SoftDeleteCleanupJob<TContext>"]
+    %% init: مُهيأ بواسطة حاوية DI
+    scan["اكتشاف ISoftDeletable"]
+    %% scan: مسح انعكاسي على DbContext للكيانات التي تنفذ ISoftDeletable
+    filter["تصفية الكيانات منتهية الصلاحية"]
+    %% filter: إيجاد السجلات حيث IsDeleted = true و DeletedAt < DateTime.UtcNow.AddDays(-30)
+    cascade["تتالي واعي بـ FK"]
+    %% cascade: يتعامل مع قيود المفاتيح الأجنبية بترتيب الحذف الصحيح
+    execute["حذف نهائي"]
+    %% execute: تنفيذ SQL أصلي للحذف الجماعي، متجاوزاً تتبع تغييرات EF
+    cron -->|"يُحفّز"| init
+    init -->|"يبدأ"| scan
+    scan -->|"يبني الاستعلام"| filter
+    filter -->|"يُرتب"| cascade
+    cascade -->|"يُزيل"| execute
 ```
 
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->

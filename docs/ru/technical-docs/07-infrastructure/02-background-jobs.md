@@ -8,30 +8,28 @@
 
 При запуске BackgroundJobsConfiguration считывает активный провайдер из appsettings.json и вызывает GetServices<IAutoRegisteredJob>() для обнаружения каждой зарегистрированной задачи из DI-контейнера. Для каждой задачи проверяется переопределение настроек (appsettings), разрешаются Enabled и CronExpression, затем задача планируется с использованием API провайдера. Сама задача не содержит кода, специфичного для провайдера.
 
-**Пайплайн автоматического обнаружения**
-
 ```mermaid
 graph TD
-    config(["appsettings.json
+    config(["[RU] appsettings.json
 Provider + Per-Job Overrides"])
-    %% config: Provider: Native | Hangfire | Quartz
+    %% config: [RU] Provider: Native | Hangfire | Quartz
 Jobs: { id: { Enabled, CronExpression } }
-    startup(["BackgroundJobsConfiguration
+    startup(["[RU] BackgroundJobsConfiguration
 AddBackgroundJobsConfiguration()"])
-    %% startup: Reads provider, discovers all jobs, schedules them
-    discovery{{"Auto-Discovery Loop
+    %% startup: [RU] Reads provider, discovers all jobs, schedules them
+    discovery{{"[RU] Auto-Discovery Loop
 GetServices<IAutoRegisteredJob>()"}}
-    %% discovery: Scans DI container for every registered IAutoRegisteredJob
-    schedule(["Schedule Each Job
-If Enabled → Register with provider API"])
-    %% schedule: Uses CronExpression from appsettings override or job default
-    execute["job.ExecuteAsync(ct)
+    %% discovery: [RU] Scans DI container for every registered IAutoRegisteredJob
+    schedule(["[RU] Schedule Each Job
+If Enabled -> Register with provider API"])
+    %% schedule: [RU] Uses CronExpression from appsettings override or job default
+    execute["[RU] job.ExecuteAsync(ct)
 At every cron tick"]
-    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
-    config -->|"drives"| startup
-    startup -->|"triggers"| discovery
-    discovery -->|"for each job"| schedule
-    schedule -->|"on cron tick"| execute
+    %% execute: [RU] Provider-agnostic - job has zero knowledge of which provider runs it
+    config -->|"[RU] drives"| startup
+    startup -->|"[RU] triggers"| discovery
+    discovery -->|"[RU] for each job"| schedule
+    schedule -->|"[RU] on cron tick"| execute
 ```
 
 ## Контракт IAutoRegisteredJob
@@ -295,27 +293,25 @@ nexora build backend
 
 Базовый класс SoftDeleteCleanupJob<TContext> — это наиболее продвинутый вариант. Он автоматически обнаруживает все типы сущностей ISoftDeletable в DbContext, выполняет топологическую сортировку и пакетное удаление.
 
-**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
-
 ```mermaid
 graph TD
-    cron(["Cron Tick (3:00 AM)"])
-    %% cron: Default cron for Soft Delete jobs
-    init(["SoftDeleteCleanupJob<TContext>"])
-    %% init: Instantiated by DI container
-    scan{{"Discover ISoftDeletable"}}
-    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
-    filter{{"Filter Expired Entities"}}
-    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
-    cascade["FK-Aware Cascading"]
-    %% cascade: Handles foreign key constraints in correct deletion order
-    execute(["Hard Delete"])
-    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
-    cron -->|"triggers"| init
-    init -->|"starts"| scan
-    scan -->|"builds query"| filter
-    filter -->|"orders"| cascade
-    cascade -->|"removes"| execute
+    cron["Тик Cron (3:00)"]
+    %% cron: Cron по умолчанию для задач мягкого удаления
+    init["SoftDeleteCleanupJob<TContext>"]
+    %% init: Создается контейнером DI
+    scan["Обнаружение ISoftDeletable"]
+    %% scan: Рефлексивное сканирование DbContext для сущностей, реализующих ISoftDeletable
+    filter["Фильтрация просроченных сущностей"]
+    %% filter: Поиск записей, где IsDeleted = true И DeletedAt < DateTime.UtcNow.AddDays(-30)
+    cascade["Каскадирование с учетом FK"]
+    %% cascade: Обрабатывает ограничения внешних ключей в правильном порядке удаления
+    execute["Жесткое удаление"]
+    %% execute: Выполнение нативного SQL для массового удаления в обход отслеживания изменений EF
+    cron -->|"запускает"| init
+    init -->|"начинает"| scan
+    scan -->|"строит запрос"| filter
+    filter -->|"упорядочивает"| cascade
+    cascade -->|"удаляет"| execute
 ```
 
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->
@@ -348,7 +344,7 @@ public class ProductsSoftDeleteCleanupJob
 ```
 
 > [!TIP]
-> Команда CLI 'nexora add-bg-service {Module}' генерирует файл задачи и добавляет обе регистрации DI за один шаг.
+> Команда CLI 'nexora add-bg-service {Module}' генерирует файл задачи и добавляет обе регистрации DI за один шаг. Это рекомендуемый способ добавления SoftDeleteCleanupJob.
 
 ## Правила
 

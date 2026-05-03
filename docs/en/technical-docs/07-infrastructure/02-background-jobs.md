@@ -8,8 +8,6 @@ NEXORA's background job system is built on one principle: write once, run on any
 
 At startup, BackgroundJobsConfiguration reads the active provider from appsettings.json and calls GetServices<IAutoRegisteredJob>() to discover every registered job from the DI container. For each job, it checks for a per-job appsettings override, resolves Enabled and CronExpression, then schedules the job with the provider API. The job itself has zero provider-specific code.
 
-**Auto-Discovery Pipeline**
-
 ```mermaid
 graph TD
     config(["appsettings.json
@@ -23,11 +21,11 @@ AddBackgroundJobsConfiguration()"])
 GetServices<IAutoRegisteredJob>()"}}
     %% discovery: Scans DI container for every registered IAutoRegisteredJob
     schedule(["Schedule Each Job
-If Enabled → Register with provider API"])
+If Enabled -> Register with provider API"])
     %% schedule: Uses CronExpression from appsettings override or job default
     execute["job.ExecuteAsync(ct)
 At every cron tick"]
-    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
+    %% execute: Provider-agnostic - job has zero knowledge of which provider runs it
     config -->|"drives"| startup
     startup -->|"triggers"| discovery
     discovery -->|"for each job"| schedule
@@ -295,21 +293,19 @@ nexora build backend
 
 The SoftDeleteCleanupJob<TContext> base class is the most sophisticated option. It automatically discovers all ISoftDeletable entity types in the DbContext, sorts them topologically based on FK relationships (children before parents), and batch-deletes records that have passed the retention period. Override PreCleanupAsync to unlock guardian-protected entities before deletion, or GetCustomCleanupOrder() to specify explicit entity ordering.
 
-**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
-
 ```mermaid
 graph TD
-    cron(["Cron Tick (3:00 AM)"])
+    cron["Cron Tick (3:00 AM)"]
     %% cron: Default cron for Soft Delete jobs
-    init(["SoftDeleteCleanupJob<TContext>"])
+    init["SoftDeleteCleanupJob<TContext>"]
     %% init: Instantiated by DI container
-    scan{{"Discover ISoftDeletable"}}
+    scan["Discover ISoftDeletable"]
     %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
-    filter{{"Filter Expired Entities"}}
+    filter["Filter Expired Entities"]
     %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
     cascade["FK-Aware Cascading"]
     %% cascade: Handles foreign key constraints in correct deletion order
-    execute(["Hard Delete"])
+    execute["Hard Delete"]
     %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
     cron -->|"triggers"| init
     init -->|"starts"| scan

@@ -8,30 +8,28 @@ Le système de tâches en arrière-plan de NEXORA repose sur un principe : écri
 
 Au démarrage, BackgroundJobsConfiguration lit le fournisseur actif depuis appsettings.json et appelle GetServices<IAutoRegisteredJob>() pour découvrir chaque tâche enregistrée depuis le conteneur DI. Pour chaque tâche, il vérifie un remplacement appsettings par tâche, résout Enabled et CronExpression, puis planifie la tâche avec l'API du fournisseur. La tâche elle-même ne contient aucun code spécifique au fournisseur.
 
-**Pipeline d'Auto-Découverte**
-
 ```mermaid
 graph TD
-    config(["appsettings.json
+    config(["[FR] appsettings.json
 Provider + Per-Job Overrides"])
-    %% config: Provider: Native | Hangfire | Quartz
+    %% config: [FR] Provider: Native | Hangfire | Quartz
 Jobs: { id: { Enabled, CronExpression } }
-    startup(["BackgroundJobsConfiguration
+    startup(["[FR] BackgroundJobsConfiguration
 AddBackgroundJobsConfiguration()"])
-    %% startup: Reads provider, discovers all jobs, schedules them
-    discovery{{"Auto-Discovery Loop
+    %% startup: [FR] Reads provider, discovers all jobs, schedules them
+    discovery{{"[FR] Auto-Discovery Loop
 GetServices<IAutoRegisteredJob>()"}}
-    %% discovery: Scans DI container for every registered IAutoRegisteredJob
-    schedule(["Schedule Each Job
-If Enabled → Register with provider API"])
-    %% schedule: Uses CronExpression from appsettings override or job default
-    execute["job.ExecuteAsync(ct)
+    %% discovery: [FR] Scans DI container for every registered IAutoRegisteredJob
+    schedule(["[FR] Schedule Each Job
+If Enabled -> Register with provider API"])
+    %% schedule: [FR] Uses CronExpression from appsettings override or job default
+    execute["[FR] job.ExecuteAsync(ct)
 At every cron tick"]
-    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
-    config -->|"drives"| startup
-    startup -->|"triggers"| discovery
-    discovery -->|"for each job"| schedule
-    schedule -->|"on cron tick"| execute
+    %% execute: [FR] Provider-agnostic - job has zero knowledge of which provider runs it
+    config -->|"[FR] drives"| startup
+    startup -->|"[FR] triggers"| discovery
+    discovery -->|"[FR] for each job"| schedule
+    schedule -->|"[FR] on cron tick"| execute
 ```
 
 ## Contrat IAutoRegisteredJob
@@ -295,27 +293,25 @@ nexora build backend
 
 La classe de base SoftDeleteCleanupJob<TContext> est l'option la plus sophistiquée. Elle découvre automatiquement tous les types d'entités ISoftDeletable dans le DbContext, les trie topologiquement et supprime par lots.
 
-**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
-
 ```mermaid
 graph TD
-    cron(["Cron Tick (3:00 AM)"])
-    %% cron: Default cron for Soft Delete jobs
-    init(["SoftDeleteCleanupJob<TContext>"])
-    %% init: Instantiated by DI container
-    scan{{"Discover ISoftDeletable"}}
-    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
-    filter{{"Filter Expired Entities"}}
-    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
-    cascade["FK-Aware Cascading"]
-    %% cascade: Handles foreign key constraints in correct deletion order
-    execute(["Hard Delete"])
-    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
-    cron -->|"triggers"| init
-    init -->|"starts"| scan
-    scan -->|"builds query"| filter
-    filter -->|"orders"| cascade
-    cascade -->|"removes"| execute
+    cron["Tick Cron (3h00)"]
+    %% cron: Cron par défaut pour les tâches de suppression douce
+    init["SoftDeleteCleanupJob<TContext>"]
+    %% init: Instancié par le conteneur DI
+    scan["Découvrir ISoftDeletable"]
+    %% scan: Scan de réflexion sur DbContext pour les entités implémentant ISoftDeletable
+    filter["Filtrer les entités expirées"]
+    %% filter: Trouver les enregistrements où IsDeleted = true ET DeletedAt < DateTime.UtcNow.AddDays(-30)
+    cascade["Cascade sensible aux FK"]
+    %% cascade: Gère les contraintes de clés étrangères dans l'ordre de suppression correct
+    execute["Suppression définitive"]
+    %% execute: Exécuter SQL natif pour la suppression en masse, en contournant le suivi des modifications EF
+    cron -->|"déclenche"| init
+    init -->|"démarre"| scan
+    scan -->|"construit la requête"| filter
+    filter -->|"ordonne"| cascade
+    cascade -->|"supprime"| execute
 ```
 
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->
@@ -348,7 +344,7 @@ public class ProductsSoftDeleteCleanupJob
 ```
 
 > [!TIP]
-> La commande CLI 'nexora add-bg-service {Module}' génère le fichier de tâche et ajoute les deux enregistrements DI en une seule étape.
+> La commande CLI 'nexora add-bg-service {Module}' génère le fichier de tâche et ajoute les deux enregistrements DI en une seule étape. C'est la méthode recommandée pour ajouter un SoftDeleteCleanupJob.
 
 ## Règles
 

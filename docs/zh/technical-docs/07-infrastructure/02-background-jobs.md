@@ -8,30 +8,28 @@ NEXORA 的后台任务系统建立在一个原则之上：一次编写，在任�
 
 启动时，BackgroundJobsConfiguration 从 appsettings.json 读取活动的提供商，并调用 GetServices<IAutoRegisteredJob>() 来发现 DI 容器中注册的每个任务。对于每个任务，它检查每个任务的 appsettings 覆盖，解析 Enabled 和 CronExpression，然后使用提供商的 API 调度任务。任务本身不包含特定于提供商的代码。
 
-**自动发现管道**
-
 ```mermaid
 graph TD
-    config(["appsettings.json
+    config(["[ZH] appsettings.json
 Provider + Per-Job Overrides"])
-    %% config: Provider: Native | Hangfire | Quartz
+    %% config: [ZH] Provider: Native | Hangfire | Quartz
 Jobs: { id: { Enabled, CronExpression } }
-    startup(["BackgroundJobsConfiguration
+    startup(["[ZH] BackgroundJobsConfiguration
 AddBackgroundJobsConfiguration()"])
-    %% startup: Reads provider, discovers all jobs, schedules them
-    discovery{{"Auto-Discovery Loop
+    %% startup: [ZH] Reads provider, discovers all jobs, schedules them
+    discovery{{"[ZH] Auto-Discovery Loop
 GetServices<IAutoRegisteredJob>()"}}
-    %% discovery: Scans DI container for every registered IAutoRegisteredJob
-    schedule(["Schedule Each Job
-If Enabled → Register with provider API"])
-    %% schedule: Uses CronExpression from appsettings override or job default
-    execute["job.ExecuteAsync(ct)
+    %% discovery: [ZH] Scans DI container for every registered IAutoRegisteredJob
+    schedule(["[ZH] Schedule Each Job
+If Enabled -> Register with provider API"])
+    %% schedule: [ZH] Uses CronExpression from appsettings override or job default
+    execute["[ZH] job.ExecuteAsync(ct)
 At every cron tick"]
-    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
-    config -->|"drives"| startup
-    startup -->|"triggers"| discovery
-    discovery -->|"for each job"| schedule
-    schedule -->|"on cron tick"| execute
+    %% execute: [ZH] Provider-agnostic - job has zero knowledge of which provider runs it
+    config -->|"[ZH] drives"| startup
+    startup -->|"[ZH] triggers"| discovery
+    discovery -->|"[ZH] for each job"| schedule
+    schedule -->|"[ZH] on cron tick"| execute
 ```
 
 ## IAutoRegisteredJob 契约
@@ -295,27 +293,25 @@ nexora build backend
 
 SoftDeleteCleanupJob<TContext> 基类是最高级的选项。它自动发现 DbContext 中所有的 ISoftDeletable 实体类型，对其进行拓扑排序，并进行批处理删除。
 
-**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
-
 ```mermaid
 graph TD
-    cron(["Cron Tick (3:00 AM)"])
-    %% cron: Default cron for Soft Delete jobs
-    init(["SoftDeleteCleanupJob<TContext>"])
-    %% init: Instantiated by DI container
-    scan{{"Discover ISoftDeletable"}}
-    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
-    filter{{"Filter Expired Entities"}}
-    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
-    cascade["FK-Aware Cascading"]
-    %% cascade: Handles foreign key constraints in correct deletion order
-    execute(["Hard Delete"])
-    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
-    cron -->|"triggers"| init
-    init -->|"starts"| scan
-    scan -->|"builds query"| filter
-    filter -->|"orders"| cascade
-    cascade -->|"removes"| execute
+    cron["Cron 滴答 (凌晨 3:00)"]
+    %% cron: 软删除作业的默认 Cron
+    init["SoftDeleteCleanupJob<TContext>"]
+    %% init: 由 DI 容器实例化
+    scan["发现 ISoftDeletable"]
+    %% scan: 对实现 ISoftDeletable 的实体进行 DbContext 反射扫描
+    filter["过滤过期实体"]
+    %% filter: 查找 IsDeleted = true 且 DeletedAt < DateTime.UtcNow.AddDays(-30) 的记录
+    cascade["FK 感知级联"]
+    %% cascade: 以正确的删除顺序处理外键约束
+    execute["硬删除"]
+    %% execute: 执行原生 SQL 进行批量删除，绕过 EF 更改跟踪
+    cron -->|"触发"| init
+    init -->|"开始"| scan
+    scan -->|"构建查询"| filter
+    filter -->|"排序"| cascade
+    cascade -->|"移除"| execute
 ```
 
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->
@@ -348,7 +344,7 @@ public class ProductsSoftDeleteCleanupJob
 ```
 
 > [!TIP]
-> CLI 命令 'nexora add-bg-service {Module}' 会一步生成任务文件并添加这两行 DI 注册。
+> CLI 命令 'nexora add-bg-service {Module}' 可一步生成作业文件并添加两个 DI 注册。这是添加 SoftDeleteCleanupJob 的推荐方法。
 
 ## 规则
 
