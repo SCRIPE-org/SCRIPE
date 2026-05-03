@@ -1,8 +1,57 @@
 # Authentication Deep Dive
 
-JWT lifecycle, BCrypt hashing, account lockout, 2FA TOTP, external OAuth, OTP system, impersonation, and session management.
+Multi-workspace routing, JWT lifecycle, BCrypt hashing, password expiry enforcement, account lockout, 2FA TOTP, external OAuth, OTP system, impersonation, SSO suspension gate, and session management.
 
-This page dives deep into every authentication mechanism in NEXORA  from JWT token issuance and refresh rotation, through BCrypt password hashing and account lockout, to TOTP-based two-factor authentication, external OAuth providers, OTP codes, admin impersonation, and session management.
+This page dives deep into every authentication mechanism in NEXORA — from multi-workspace login routing and JWT token issuance, through BCrypt password hashing, password expiry enforcement, and account lockout, to TOTP-based two-factor authentication, external OAuth providers, OTP codes, admin impersonation, SSO tenant suspension gates, and session management.
+
+## Multi-Workspace Login Routing
+
+When an admin logs in from the platform domain without a pre-resolved tenant, the login handler executes a 3-case routing algorithm: Case A (tenant-scoped login with a provided tenantId), Case A' (explicit platform admin selection via the isPlatformAdmin flag — bypasses workspace discovery entirely), and Case B (workspace discovery — searches all tenants by email, returns a workspace picker if multiple matches are found). The isPlatformAdmin flag was introduced to prevent an infinite loop where selecting 'Platform Administration' from the workspace picker would re-trigger discovery.
+
+**Multi-Workspace Login Routing**
+
+```mermaid
+graph TD
+    login(["POST /auth/login"])
+    route(["Route Decision"])
+    %% route: Inspect tenantId & isPlatformAdmin
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId present → strict isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin=true → TenantId=null lookup
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → search all tenants
+    found0["0 Matches"]
+    %% found0: Invalid credentials
+    found1(["1 Match"])
+    %% found1: Direct auth for that tenant
+    foundN(["N Matches"])
+    %% foundN: Return workspace list
+    picker(["Workspace Picker (Frontend)"])
+    relogin(["Re-login with tenantId"])
+    auth(["Authenticate"])
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> auth
+    caseAp --> auth
+    caseB -->|"no results"| found0
+    caseB -->|"exact one"| found1
+    caseB -->|"multiple"| foundN
+    found1 --> auth
+    foundN --> picker
+    picker --> relogin
+    relogin -.-> caseA
+```
+
+| Flag | Type | Purpose |
+| --- | --- | --- |
+| tenantId | string? | Encrypted tenant ID from workspace selection or domain resolution. Triggers Case A. |
+| isPlatformAdmin | boolean | Set to true when user selects 'Platform Administration' workspace. Triggers Case A' to prevent infinite discovery loop. |
+
+> [!TIP]
+> The isPlatformAdmin flag is set by the frontend when the user explicitly selects 'Platform Administration' from the workspace picker. This flag signals the backend to look up the admin with TenantId = null (platform-level) instead of running workspace discovery again.
 
 ## JWT Token Lifecycle
 
@@ -15,6 +64,8 @@ graph LR
     login(["POST /auth/login"])
     validate{{"Validate Credentials"}}
     %% validate: BCrypt verify + account checks
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     issue(["Issue Token Pair"])
     %% issue: Access (15min) + Refresh (7d)
     use(["API Requests"])
@@ -26,7 +77,8 @@ graph LR
     logout["POST /auth/logout"]
     %% logout: Revoke all tokens
     login --> validate
-    validate -->|"success"| issue
+    validate --> pwExpiry
+    pwExpiry -->|"not expired"| issue
     issue --> use
     use -->|"after 15min"| expire
     expire --> refresh
@@ -72,7 +124,7 @@ graph LR
 
 ## BCrypt Password Hashing
 
-Passwords are hashed using BCrypt with a configurable work factor (default: 12). BCrypt is intentionally slow to resist brute-force attacks  each hash takes ~250ms, making mass password cracking impractical.
+Passwords are hashed using BCrypt with a configurable work factor (default: 12). BCrypt is intentionally slow to resist brute-force attacks — each hash takes ~250ms, making mass password cracking impractical.
 
 <!-- Password Hashing Implementation -->
 ```csharp
@@ -202,6 +254,19 @@ public class TfaService : ITfaService
         => $"{Random.Shared.Next(10000000, 99999999)}"; // 8-digit
 }
 ```
+
+## Password Expiry Enforcement
+
+After credentials are validated and lockout checks pass, the login handler invokes ITenantPasswordValidator.IsPasswordExpiredAsync to check if the admin's password has exceeded the tenant's configured PasswordExpiryDays. If expired, the TokenResponse includes MustChangePassword = true, which forces the frontend to redirect the admin to the change-password page before granting dashboard access. This check uses the admin's PasswordLastChanged field against the tenant's security policy.
+
+| Check | Source | Outcome |
+| --- | --- | --- |
+| PasswordExpiryDays > 0 | TenantSettings | Feature enabled for tenant |
+| PasswordLastChanged + ExpiryDays < Now | Admin entity | Password is expired |
+| MustChangePassword = true | TokenResponse | Frontend forces redirect to change-password |
+
+> [!NOTE]
+> Password expiry is a per-tenant setting configured via TenantSettings.PasswordExpiryDays. A value of 0 disables expiry entirely. When the feature is active, the ITenantPasswordValidator computes (PasswordLastChanged + ExpiryDays) and compares it to DateTime.UtcNow. The admin is never locked out — they receive a valid JWT but with the MustChangePassword flag set, which the frontend enforces as a redirect.
 
 ## External Authentication (OAuth)
 
@@ -347,6 +412,13 @@ NEXORA uses a stateless JWT-based session model. Access tokens are held in clien
 > [!TIP]
 > For maximum security, configure refresh tokens to be sent as HttpOnly, Secure, SameSite=Strict cookies. This prevents XSS attacks from accessing refresh tokens via JavaScript.
 
+## SSO Tenant Suspension Gate
+
+The ExternalLoginCommandHandler now includes a tenant suspension security gate. Before issuing a JWT after SSO/OIDC authentication, the handler checks the admin's tenant status. If the tenant is Suspended or Cancelled, the login is rejected with a localized error — preventing deactivated users from bypassing the standard login checks via SSO. This gate runs after token validation and account linking but before JWT issuance.
+
+> [!CAUTION]
+> Without this gate, SSO users could authenticate via an external IdP (e.g., Google, Azure AD) and receive a valid NEXORA JWT even if their tenant has been suspended or cancelled. This was a critical security gap that has been remediated.
+
 ---
 
 ## See Also
@@ -354,4 +426,5 @@ NEXORA uses a stateless JWT-based session model. Access tokens are held in clien
 - [Security Overview](../../technical-docs/04-security)
 - [Data Protection](../../technical-docs/04-security)
 - [API Security](../../technical-docs/04-security)
+- [Authentication](../../technical-docs/03-features)
 

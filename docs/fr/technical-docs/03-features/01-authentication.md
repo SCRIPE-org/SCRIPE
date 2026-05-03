@@ -11,21 +11,66 @@ NEXORA fournit un système d'authentification sécurisé avec des jetons (tokens
 ```mermaid
 graph TD
     login["POST /auth/login"]
+    route(["Route Decision"])
+    %% route: Check tenantId & isPlatformAdmin flags
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId provided → strict domain isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin = true → direct platform auth
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → workspace discovery
     validate{{"Validate Credentials + BCrypt"}}
     lockout["Check Lockout (5 attempts / 15 min)"]
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     2fa(["2FA Required?"])
     no2fa(["Issue JWT + Refresh Token"])
     yes2fa(["Issue Temporary 2FA Token"])
     verify2fa["POST /auth/verify-2fa"]
     jwt(["Issue Full JWT + Refresh Token"])
-    login --> validate
+    workspace(["Workspace Picker"])
+    %% workspace: Frontend shows workspace list
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> validate
+    caseAp --> validate
+    caseB -->|"1 match"| validate
+    caseB -->|"N matches"| workspace
+    workspace -.->|"re-login with tenantId"| login
     validate --> lockout
-    lockout --> 2fa
+    lockout --> pwExpiry
+    pwExpiry --> 2fa
     2fa -->|"No"| no2fa
     2fa -->|"Yes"| yes2fa
     yes2fa --> verify2fa
     verify2fa --> jwt
 ```
+
+## [features.authentication.workspaceTitle]
+
+[features.authentication.workspaceIntro]
+
+| Case | Condition | Behavior |
+| --- | --- | --- |
+| A — Tenant-Scoped | tenantId is provided | Strict domain isolation. Only the admin within that exact tenant is matched. |
+| A' — Platform Admin | isPlatformAdmin = true | Bypasses workspace discovery. Looks up admin with TenantId = null (platform-level). Prevents workspace picker infinite loop. |
+| B — Discovery | No tenantId, not isPlatformAdmin | Step 1: Check for platform admin (TenantId = null). Step 2: Search all tenants by email. 0 → invalid, 1 → direct login, N → return workspace list. |
+
+> [!NOTE]
+> [features.authentication.workspaceNote]
+
+## [features.authentication.passwordExpiryTitle]
+
+[features.authentication.passwordExpiryIntro]
+
+## [features.authentication.ssoSuspensionTitle]
+
+[features.authentication.ssoSuspensionIntro]
+
+> [!WARNING]
+> [features.authentication.ssoSuspensionWarning]
 
 ## Configuration des Jetons JWT
 
@@ -190,4 +235,5 @@ Les endpoints d'authentification sont protégés par plusieurs politiques de lim
 
 - [Rôles et Permissions (RBAC)](../../technical-docs/03-features)
 - [Système d'Audit](../../technical-docs/03-features)
+- [Authentification en Profondeur](../../technical-docs/04-security)
 

@@ -30,7 +30,7 @@ graph TD
 ## WebhookSubscription Entity
 
 <!-- WebhookSubscription Entity -->
-<!-- highlight lines: 10, 11, 16, 19, 20 -->
+<!-- highlight lines: 10, 11, 16, 17, 20, 21 -->
 ```csharp
 public class WebhookSubscription : AuditableEntity<Guid>
 {
@@ -49,6 +49,7 @@ public class WebhookSubscription : AuditableEntity<Guid>
     public string EventsJson { get; set; } = "[]";       // Subscribed events
 
     public bool IncludeChildren { get; set; } = false;   // Tenant hierarchy events
+    public bool PlatformEventsOnly { get; set; } = false; // System-scoped events only
 
     public int MaxRetries { get; set; } = 5;
     public int MaxConsecutiveFailures { get; set; } = 10; // Auto-disable threshold
@@ -110,10 +111,11 @@ graph LR
 
 When IncludeChildren is enabled on a subscription, the webhook receives events from the subscribing tenant AND all child tenants in the hierarchy. This is perfect for parent companies that need to monitor branch activity.
 
-| IncludeChildren | Events Received | Use Case |
-| --- | --- | --- |
-| false (default) | Only events from own tenant | Single-site integration |
-| true | Events from own tenant + all descendants | Parent company monitoring all branches |
+| IncludeChildren | PlatformEventsOnly | Events Received | Use Case |
+| --- | --- | --- | --- |
+| false (default) | false | Only events from own tenant | Single-site integration |
+| true | false | Events from own tenant + all descendants | Parent company monitoring all branches |
+| false/true | true | Only system-wide platform events (TenantId=null) | System administrators listening to global configuration changes |
 
 ## Circuit Breaker (Auto-Disable)
 
@@ -159,6 +161,7 @@ public class WebhookDeliveryLog : AuditableEntity<Guid>
 {
     public Guid SubscriptionId { get; set; }
     public string EventType { get; set; } = null!;
+    public Guid? EventTenantId { get; set; }     // The tenant context of the event
     public int? StatusCode { get; set; }         // null = connection failed
     public string? ResponseBody { get; set; }    // First 1000 chars
     public string? ErrorMessage { get; set; }
@@ -188,7 +191,7 @@ public class WebhookDeliveryLog : AuditableEntity<Guid>
 |--------|----------|-------------|------|------------|
 | `GET` | `/api/v1/webhooks` | [List subscriptions (tenant-scoped)] | webhooks.view | — |
 | `GET` | `/api/v1/webhooks/{id}` | [Get subscription detail] | webhooks.view | — |
-| `POST` | `/api/v1/webhooks` | [Create subscription (with IncludeChildren, MaxRetries, MaxConsecutiveFailures)] | webhooks.create | — |
+| `POST` | `/api/v1/webhooks` | [Create subscription (with IncludeChildren, PlatformEventsOnly, MaxRetries)] | webhooks.create | — |
 | `PUT` | `/api/v1/webhooks/{id}` | [Update subscription URL, events, settings] | webhooks.edit | — |
 | `DELETE` | `/api/v1/webhooks/{id}` | [Delete subscription] | webhooks.delete | — |
 

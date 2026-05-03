@@ -1,6 +1,6 @@
 # Features
 
-- [Authentication](./01-authentication.md) — Dual auth (Admin + User), JWT tokens, 2FA with backup codes, and tenant-scoped password policy.
+- [Authentication](./01-authentication.md) — Dual auth (Admin + User), multi-workspace routing, JWT tokens, 2FA with backup codes, password expiry enforcement, SSO suspension gate, and tenant-scoped password policy.
 - [Multi-Tenancy](./02-multi-tenancy.md) — Row-level data isolation, hierarchical tenants, per-tenant settings, branding, and scoping architecture.
 - [Roles & Permissions](./03-role-permissions.md) — RBAC system with scope override, field-level restrictions, anti-escalation, and tenant-scoped roles.
 - [User Groups](./04-user-groups.md) — Group-based role and restriction assignment with tenant scoping, member management, and additive merge at login.

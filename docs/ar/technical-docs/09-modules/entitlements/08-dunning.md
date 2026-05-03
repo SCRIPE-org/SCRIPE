@@ -112,7 +112,7 @@ NEXORA includes 4 HTML email templates for the dunning pipeline, all with subdom
 
 ## See Also
 
-- [Billing Engine](../../technical-docs/09-modules/entitlements)
+- [محرك الفوترة](../../technical-docs/09-modules/entitlements)
 - [Invoices & Revenue](../../technical-docs/09-modules/entitlements)
 - [الاشتراكات](../../technical-docs/09-modules/entitlements)
 - [نظام الإشعارات](../../technical-docs/03-features)

@@ -4,6 +4,55 @@ JWT-Lebenszyklus, BCrypt, Account-Lockout, OAuth, OTP und Impersonation.
 
 Tiefer Einblick in alle Authentifizierungsmechanismen von NEXORA.
 
+## [security.authDeep.workspaceRoutingTitle]
+
+[security.authDeep.workspaceRoutingIntro]
+
+**Multi-Workspace Login Routing**
+
+```mermaid
+graph TD
+    login(["POST /auth/login"])
+    route(["Route Decision"])
+    %% route: Inspect tenantId & isPlatformAdmin
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId present → strict isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin=true → TenantId=null lookup
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → search all tenants
+    found0["0 Matches"]
+    %% found0: Invalid credentials
+    found1(["1 Match"])
+    %% found1: Direct auth for that tenant
+    foundN(["N Matches"])
+    %% foundN: Return workspace list
+    picker(["Workspace Picker (Frontend)"])
+    relogin(["Re-login with tenantId"])
+    auth(["Authenticate"])
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> auth
+    caseAp --> auth
+    caseB -->|"no results"| found0
+    caseB -->|"exact one"| found1
+    caseB -->|"multiple"| foundN
+    found1 --> auth
+    foundN --> picker
+    picker --> relogin
+    relogin -.-> caseA
+```
+
+| Flag | Type | Purpose |
+| --- | --- | --- |
+| tenantId | string? | Encrypted tenant ID from workspace selection or domain resolution. Triggers Case A. |
+| isPlatformAdmin | boolean | Set to true when user selects 'Platform Administration' workspace. Triggers Case A' to prevent infinite discovery loop. |
+
+> [!TIP]
+> [security.authDeep.workspaceRoutingTip]
+
 ## JWT Token-Lebenszyklus
 
 Rotierende Refresh-Tokens nach jeder Benutzung.
@@ -15,6 +64,8 @@ graph LR
     login(["POST /auth/login"])
     validate{{"Validate Credentials"}}
     %% validate: BCrypt verify + account checks
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     issue(["Issue Token Pair"])
     %% issue: Access (15min) + Refresh (7d)
     use(["API Requests"])
@@ -26,7 +77,8 @@ graph LR
     logout["POST /auth/logout"]
     %% logout: Revoke all tokens
     login --> validate
-    validate -->|"success"| issue
+    validate --> pwExpiry
+    pwExpiry -->|"not expired"| issue
     issue --> use
     use -->|"after 15min"| expire
     expire --> refresh
@@ -203,6 +255,19 @@ public class TfaService : ITfaService
 }
 ```
 
+## [security.authDeep.passwordExpiryTitle]
+
+[security.authDeep.passwordExpiryIntro]
+
+| Check | Source | Outcome |
+| --- | --- | --- |
+| PasswordExpiryDays > 0 | TenantSettings | Feature enabled for tenant |
+| PasswordLastChanged + ExpiryDays < Now | Admin entity | Password is expired |
+| MustChangePassword = true | TokenResponse | Frontend forces redirect to change-password |
+
+> [!NOTE]
+> [security.authDeep.passwordExpiryNote]
+
 ## Externe Authentifizierung (OAuth)
 
 Integration von Google, Facebook, Apple, Microsoft.
@@ -347,6 +412,13 @@ Zustandsloses JWT-Modell, Refresh-Tokens in der DB.
 > [!TIP]
 > Senden Sie Refresh-Tokens als HttpOnly, Secure, SameSite=Strict Cookies.
 
+## [security.authDeep.ssoSuspensionTitle]
+
+[security.authDeep.ssoSuspensionIntro]
+
+> [!CAUTION]
+> [security.authDeep.ssoSuspensionWarning]
+
 ---
 
 ## See Also
@@ -354,4 +426,5 @@ Zustandsloses JWT-Modell, Refresh-Tokens in der DB.
 - [Sicherheitsübersicht](../../technical-docs/04-security)
 - [Datenschutz (Data Protection)](../../technical-docs/04-security)
 - [API-Sicherheit](../../technical-docs/04-security)
+- [Authentifizierung](../../technical-docs/03-features)
 

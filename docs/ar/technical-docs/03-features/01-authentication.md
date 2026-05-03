@@ -1,8 +1,8 @@
 # المصادقة (Authentication)
 
-مصادقة مزدوجة (إدارة + مستخدم)، رموز JWT، 2FA مع رموز احتياطية، وسياسة كلمة مرور مخصصة للمستأجر.
+مصادقة مزدوجة (إدارة + مستخدم)، توجيه تسجيل الدخول متعدد مساحات العمل، رموز JWT، 2FA مع رموز احتياطية، فرض انتهاء كلمة المرور، بوابة تعليق SSO، وسياسة كلمة مرور مخصصة للمستأجر.
 
-توفر NEXORA نظام مصادقة آمن مع رموز JWT قصيرة العمر، وتدوير رمز التحديث، ومصادقة ثنائية، وتقييد معدل الطلبات.
+توفر NEXORA نظام مصادقة آمن مع رموز JWT قصيرة العمر، وتدوير رمز التحديث، ومصادقة ثنائية، واكتشاف مساحات العمل متعددة المستأجرين، وفرض انتهاء كلمة المرور، وتقييد معدل الطلبات.
 
 ## تدفق المصادقة
 
@@ -11,21 +11,66 @@
 ```mermaid
 graph TD
     login["POST /auth/login"]
+    route(["Route Decision"])
+    %% route: Check tenantId & isPlatformAdmin flags
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId provided → strict domain isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin = true → direct platform auth
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → workspace discovery
     validate{{"Validate Credentials + BCrypt"}}
     lockout["Check Lockout (5 attempts / 15 min)"]
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     2fa(["2FA Required?"])
     no2fa(["Issue JWT + Refresh Token"])
     yes2fa(["Issue Temporary 2FA Token"])
     verify2fa["POST /auth/verify-2fa"]
     jwt(["Issue Full JWT + Refresh Token"])
-    login --> validate
+    workspace(["Workspace Picker"])
+    %% workspace: Frontend shows workspace list
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> validate
+    caseAp --> validate
+    caseB -->|"1 match"| validate
+    caseB -->|"N matches"| workspace
+    workspace -.->|"re-login with tenantId"| login
     validate --> lockout
-    lockout --> 2fa
+    lockout --> pwExpiry
+    pwExpiry --> 2fa
     2fa -->|"No"| no2fa
     2fa -->|"Yes"| yes2fa
     yes2fa --> verify2fa
     verify2fa --> jwt
 ```
+
+## اكتشاف تسجيل الدخول متعدد مساحات العمل
+
+عند تسجيل الدخول من نطاق المنصة بدون مستأجر محدد مسبقاً، ينفذ الخادم خوارزمية توجيه من 3 حالات. الحالة A تستخدم معرّف المستأجر المُقدَّم للعزل الصارم. الحالة A' تُفعَّل عند تعيين علامة isPlatformAdmin — تبحث مباشرة عن المشرف على مستوى المنصة (TenantId = null) وتتجاوز الاكتشاف تماماً لمنع حلقة لا نهائية. الحالة B تُنفّذ اكتشاف مساحات العمل: تبحث أولاً عن مشرف المنصة، ثم تبحث في جميع المستأجرين بالبريد — وتُعيد مُنتقي مساحات العمل إذا وُجدت تطابقات متعددة.
+
+| Case | Condition | Behavior |
+| --- | --- | --- |
+| A — Tenant-Scoped | tenantId is provided | Strict domain isolation. Only the admin within that exact tenant is matched. |
+| A' — Platform Admin | isPlatformAdmin = true | Bypasses workspace discovery. Looks up admin with TenantId = null (platform-level). Prevents workspace picker infinite loop. |
+| B — Discovery | No tenantId, not isPlatformAdmin | Step 1: Check for platform admin (TenantId = null). Step 2: Search all tenants by email. 0 → invalid, 1 → direct login, N → return workspace list. |
+
+> [!NOTE]
+> تم إدخال علامة isPlatformAdmin لحل حلقة حرجة: عند اختيار مشرف المنصة 'إدارة المنصة' من المُنتقي، كان يُعيد تشغيل الاكتشاف (لعدم وجود معرّف مستأجر للمنصة). العلامة الآن تُشير للخادم لتخطي الاكتشاف والمصادقة مباشرة ضد سجل مشرف المنصة.
+
+## فرض انتهاء صلاحية كلمة المرور
+
+أثناء تسجيل الدخول، بعد التحقق من BCrypt وفحوصات القفل، يستدعي المعالج ITenantPasswordValidator للتحقق مما إذا كانت كلمة مرور المشرف قد تجاوزت إعداد PasswordExpiryDays للمستأجر. إذا انتهت الصلاحية، تتضمن الاستجابة MustChangePassword = true، مما يُجبر الواجهة الأمامية على إعادة التوجيه إلى صفحة تغيير كلمة المرور. يحصل المشرف على رمز JWT صالح لكن لا يمكنه الوصول للوحة التحكم حتى تحديث كلمة المرور.
+
+## بوابة تعليق SSO للمستأجر
+
+يتضمن معالج المصادقة الخارجية بوابة أمان لتعليق المستأجر. بعد التحقق من رمز SSO وربط الحساب، يتحقق المعالج من حالة مستأجر المشرف. إذا كان المستأجر مُعلَّقاً أو مُلغى، يُرفض تسجيل الدخول برسالة خطأ مُترجمة — مما يمنع المستخدمين المُعطَّلين من تجاوز فحوصات تسجيل الدخول القياسية عبر موفري SSO مثل Google أو Azure AD.
+
+> [!WARNING]
+> بدون هذه البوابة، كان بإمكان مستخدمي SSO المصادقة عبر موفر هوية خارجي والحصول على رمز JWT صالح من NEXORA حتى لو كان مستأجرهم مُعلَّقاً. جميع مسارات تسجيل الدخول عبر SSO تفرض الآن نفس فحوصات حالة المستأجر كتسجيل الدخول القياسي بكلمة المرور.
 
 ## تكوين رموز JWT
 
@@ -190,4 +235,5 @@ admin.LastTwoFactorCodeUsedAt = DateTime.UtcNow;
 
 - [الأدوار والصلاحيات (RBAC)](../../technical-docs/03-features)
 - [نظام التدقيق (Audit System)](../../technical-docs/03-features)
+- [التعمق في المصادقة](../../technical-docs/04-security)
 

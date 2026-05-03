@@ -1,7 +1,7 @@
 # Security
 
 - [Security Overview](./01-overview.md) — 5-layer defense strategy, security features, CORS configuration, rate limiting, and password policies.
-- [Authentication Deep Dive](./02-authentication-deep.md) — JWT lifecycle, BCrypt hashing, account lockout, 2FA TOTP, external OAuth, OTP system, impersonation, and session management.
+- [Authentication Deep Dive](./02-authentication-deep.md) — Multi-workspace routing, JWT lifecycle, BCrypt hashing, password expiry enforcement, account lockout, 2FA TOTP, external OAuth, OTP system, impersonation, SSO suspension gate, and session management.
 - [Data Protection](./03-data-protection.md) — Tenant isolation, data encryption at rest and in transit, restricted fields, ID encryption, and GDPR compliance.
 - [API Security](./04-api-security.md) — Rate limiting, CORS configuration, input validation, CSRF protection, security headers, and replay attack prevention.
 - [Middleware Pipeline](./05-middleware-pipeline.md) — 11 middleware components in execution order  from exception handling through tenant context to field projection.

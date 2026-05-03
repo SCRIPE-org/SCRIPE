@@ -1,12 +1,12 @@
-# Billing Engine
+# محرك الفوترة
 
-Stripe-powered payment processing with self-service checkout, payment links, customer portal, and webhook-driven state synchronization.
+معالجة المدفوعات متعددة البوابات مع دعم Stripe وPayPal وPaymob مع الدفع الذاتي وروابط الدفع وبوابة العملاء ومزامنة الحالة عبر Webhooks.
 
-The Billing Engine integrates Stripe into NEXORA's subscription lifecycle. It provides three subscription modes: Self-Service (tenant picks a plan and pays via Stripe Checkout), Contact Sales (admin generates a payment link for enterprise deals), and Manual Assignment (admin assigns a plan and skips payment for partners or internal tenants). All payment events are synchronized via Stripe webhooks.
+يدير محرك الفوترة دورة حياة الاشتراكات في NEXORA من خلال بنية دفع مستقلة عن المزود. يدعم ثلاث بوابات دفع (Stripe وPayPal وPaymob) وثلاثة أنماط اشتراك: الخدمة الذاتية (المستأجر يختار خطة ويدفع عبر البوابة المحددة)، والتواصل مع المبيعات (المدير ينشئ رابط دفع للصفقات المؤسسية)، والتعيين اليدوي (المدير يعين خطة بدون دفع). تتم مزامنة جميع أحداث الدفع عبر Webhooks الخاصة بكل بوابة.
 
-## IPaymentGateway Abstraction
+## تجريد IPaymentGateway
 
-The payment system is built on an IPaymentGateway interface in Core.Application. This abstraction allows swapping payment providers (Stripe → PayPal → Paymob) without touching business logic. Only the Stripe implementation is currently active.
+نظام الدفع مبني على واجهة IPaymentGateway في Core.Application مع IPaymentGatewayResolver الذي يختار المزود المناسب ديناميكياً لكل مستأجر. ثلاثة تطبيقات نشطة: StripePaymentGateway (عالمي، متكرر، بوابة فوترة)، PayPalPaymentGateway (دولي، يعتمد على OAuth2)، وPaymobPaymentGateway (منطقة الشرق الأوسط وشمال أفريقيا، ترميز البطاقات). تُسجل البوابات كخدمات DI مفتاحية وتُحل في وقت التشغيل.
 
 <!-- Core.Application/Abstractions/Payment/IPaymentGateway.cs -->
 ```csharp
@@ -19,13 +19,13 @@ public interface IPaymentGateway
 }
 ```
 
-## Three Subscription Modes
+## ثلاثة أنماط اشتراك
 
-Every tenant onboarding follows one of three paths. The mode is chosen by whether the edition has IsSelfServiceEnabled or IsContactSalesOnly set.
+كل عملية تهيئة مستأجر تتبع أحد المسارات الثلاثة. يتم اختيار النمط بناءً على ما إذا كان الإصدار يحتوي على IsSelfServiceEnabled أو IsContactSalesOnly.
 
-### Self-Service (Automated)
+### الخدمة الذاتية (آلي)
 
-The tenant selects an edition and billing cycle in the admin panel. NEXORA creates a Stripe Checkout Session, sets TenantSubscription to PendingPayment, and redirects the tenant to Stripe's hosted checkout page. On successful payment, the checkout.session.completed webhook fires and NEXORA activates the subscription automatically.
+يختار المستأجر إصداراً ودورة فوترة في لوحة الإدارة. يحدد NEXORA بوابة الدفع المناسبة (عبر تجاوز المستأجر أو الافتراضي العام)، وينشئ جلسة دفع، ويعين حالة الاشتراك إلى PendingPayment، ويعيد توجيه المستأجر إلى صفحة الدفع المستضافة. عند نجاح الدفع، يُفعّل NEXORA الاشتراك تلقائياً عبر Webhook.
 
 ```mermaid
 graph TD
@@ -46,9 +46,9 @@ graph TD
     G --> H
 ```
 
-### Contact Sales (Admin-Assisted)
+### التواصل مع المبيعات (بمساعدة المدير)
 
-For enterprise or custom-priced deals, the admin creates a subscription with a payment link. NEXORA calls Stripe to create a Payment Link, returns the URL to the admin, who sends it to the client. The same webhook flow activates the subscription once the client pays.
+للصفقات المؤسسية أو المخصصة السعر، ينشئ المدير اشتراكاً مع رابط دفع عبر البوابة المحددة. ينشئ NEXORA رابط دفع قابل لإعادة الاستخدام يرسله المدير للعميل. نفس تدفق Webhook يُفعّل الاشتراك بمجرد الدفع.
 
 ```mermaid
 graph TD
@@ -65,9 +65,9 @@ graph TD
     E --> F
 ```
 
-### Manual Assignment (Skip Payment)
+### التعيين اليدوي (تخطي الدفع)
 
-For partners, internal accounts, or free trials, the admin assigns an edition directly. No Stripe interaction occurs — the subscription is set to Active immediately. Use this for Free editions, internal tenants, or manually negotiated deals.
+للشركاء أو الحسابات الداخلية أو الفترات التجريبية المجانية، يعين المدير الإصدار مباشرة. لا يحدث أي تفاعل مع البوابة — يتم تعيين الاشتراك كـ Active فوراً. استخدم هذا للإصدارات المجانية أو المستأجرين الداخليين أو الصفقات المتفاوض عليها يدوياً.
 
 ```http
 POST /api/v1/subscriptions/assign
@@ -82,9 +82,9 @@ Authorization: Bearer <admin-jwt>
 }
 ```
 
-## Stripe Webhook Handler
+## معالجات Webhook
 
-The StripeWebhooksController at POST /api/stripe-webhooks receives all Stripe events. It verifies the HMAC-SHA256 signature using the webhook secret, then dispatches to ProcessStripeWebhookCommandHandler which handles 7 event types:
+لكل بوابة نقطة نهاية Webhook خاصة بها مع تحقق توقيع خاص بالمزود. Stripe يستخدم HMAC-SHA256 في POST /api/stripe-webhooks، PayPal يستخدم تحقق توقيع الإرسال في POST /api/paypal-webhooks، وPaymob يستخدم HMAC-SHA512 في POST /api/paymob-webhooks. جميع المعالجات ترسل إلى أوامر MediatR للمعالجة.
 
 | Event Type | Handler Action |
 | --- | --- |
@@ -97,15 +97,15 @@ The StripeWebhooksController at POST /api/stripe-webhooks receives all Stripe ev
 | payment_intent.succeeded | Record successful payment intent |
 
 > [!TIP]
-> All webhook handlers are idempotent — processing the same event twice has no side effects. The StripeInvoiceId and StripeSessionId fields are checked before creating new records. This protects against Stripe's at-least-once delivery guarantee.
+> جميع معالجات Webhook متكررة آمنة — معالجة نفس الحدث مرتين ليس لها آثار جانبية. يتم فحص معرفات معاملات البوابة قبل إنشاء سجلات جديدة. هذا يحمي من ضمان التسليم مرة واحدة على الأقل من جميع المزودين.
 
-## Idempotency
+## العمليات المتكررة الآمنة
 
-All webhook handlers are idempotent — processing the same event twice has no side effects. The StripeInvoiceId and StripeSessionId fields are checked before creating new records. This protects against Stripe's at-least-once delivery guarantee.
+جميع معالجات Webhook متكررة آمنة — معالجة نفس الحدث مرتين ليس لها آثار جانبية. يتم فحص معرفات معاملات البوابة قبل إنشاء سجلات جديدة. هذا يحمي من ضمان التسليم مرة واحدة على الأقل من جميع المزودين.
 
-## Configuration
+## التكوين
 
-Stripe is configured in appsettings.json under the Stripe section. Use test keys for development and production keys for live deployments.
+كل بوابة مُكوّنة في appsettings.json تحت قسمها الخاص (Stripe وPayPal وPaymob). قسم PaymentGateways يتحكم في البوابات المُفعّلة والافتراضي العام وما إذا كان يمكن للمستأجرين تجاوز اختيار البوابة. استخدم مفاتيح Sandbox/Test للتطوير.
 
 <!-- appsettings.json -->
 ```json
@@ -120,34 +120,34 @@ Stripe is configured in appsettings.json under the Stripe section. Use test keys
 }
 ```
 
-## Stripe Customer Portal
+## بوابة الفوترة (Stripe فقط)
 
-Once a tenant has an active subscription, they can manage billing via Stripe's hosted Customer Portal. NEXORA creates a portal session and redirects the tenant to Stripe's page where they can update their card, view invoice history, download invoices as PDF, and cancel their subscription.
+بمجرد أن يكون لدى المستأجر اشتراك Stripe نشط، يمكنه إدارة الفوترة عبر بوابة عملاء Stripe المستضافة. هذه الميزة حصرية لـ Stripe — اشتراكات PayPal وPaymob تعرض إرشادات إدارة خاصة بالبوابة بدلاً من ذلك. واجهة المستخدم تخفي زر البوابة تلقائياً للبوابات غير Stripe.
 
-## Edition Self-Service Fields
+## حقول الخدمة الذاتية للإصدار
 
-Two fields on the Edition entity control which payment mode is available: IsSelfServiceEnabled (tenant can check out without contacting sales) and IsContactSalesOnly (the Checkout button shows 'Contact Sales' and triggers the payment link flow instead).
+حقلان في كيان الإصدار يتحكمان في نمط الدفع المتاح: IsSelfServiceEnabled (المستأجر يمكنه الدفع بدون الاتصال بالمبيعات) وIsContactSalesOnly (زر الدفع يعرض 'تواصل مع المبيعات' ويُفعّل تدفق رابط الدفع بدلاً من ذلك).
 
 | Field | Type | Effect |
 | --- | --- | --- |
 | IsSelfServiceEnabled | bool | true = tenant can self-checkout. false = must contact sales. |
 | IsContactSalesOnly | bool | true = checkout button triggers payment link flow, not checkout session. |
 
-## Zero-Decimal Currency Handling
+## معالجة العملات ذات الصفر العشري
 
-NEXORA includes a CurrencyHelper that correctly converts amounts for Stripe's zero-decimal currencies (JPY, KWD, BHD, etc.). Regular currencies (USD, EUR, SAR, etc.) are multiplied by 100 to convert to cents. Zero-decimal currencies are passed as-is.
+يتضمن NEXORA أداة CurrencyHelper التي تحول المبالغ بشكل صحيح للعملات ذات الصفر العشري (JPY وKWD وBHD وغيرها). العملات العادية (USD وEUR وSAR وغيرها) تُضرب في 100 للتحويل إلى أصغر وحدة. العملات ذات الصفر العشري تُمرر كما هي. ينطبق هذا عبر جميع البوابات.
 
-## API Endpoints
+## نقاط النهاية API
 
-The BillingController exposes 5 endpoints under /api/v1/billing:
+يوفر BillingController خمس نقاط نهاية تحت /api/v1/billing، بالإضافة إلى إدارة البوابات في /api/v1/payment-gateways:
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | Create Stripe Checkout Session (self-service payment) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | Generate Stripe Payment Link (Contact Sales flow) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | Create Stripe Customer Portal session (billing self-management) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | Cancel Stripe subscription (immediate or at period end) | JWT | `billing.manage` |
-| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | JWT | `billing.view` |
+| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | إنشاء جلسة دفع عبر بوابة الدفع المحددة (يدعم معامل GatewayOverride) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | إنشاء رابط دفع عبر البوابة المحددة (تدفق التواصل مع المبيعات) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | إنشاء جلسة بوابة عملاء Stripe (Stripe فقط، يُرجع خطأ للبوابات الأخرى) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | إلغاء اشتراك البوابة (يحدد البوابة الصحيحة من حقل PaymentGateway في الاشتراك) | JWT | `billing.manage` |
+| `GET` | `/api/v1/billing/dashboard` | لوحة الإيرادات (MRR وARR والتسرب والاتجاهات — مجمعة عبر جميع البوابات) | JWT | `billing.view` |
 | `POST` | `/api/stripe-webhooks` | [Stripe webhook receiver — no auth, HMAC-verified] | HMAC | — |
 
 ---

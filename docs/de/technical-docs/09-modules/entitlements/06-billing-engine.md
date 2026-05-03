@@ -1,12 +1,12 @@
 # Billing Engine
 
-Stripe-powered payment processing with self-service checkout, payment links, customer portal, and webhook-driven state synchronization.
+Multi-gateway payment processing supporting Stripe, PayPal, and Paymob with self-service checkout, payment links, customer portal, and webhook-driven state synchronization.
 
-The Billing Engine integrates Stripe into NEXORA's subscription lifecycle. It provides three subscription modes: Self-Service (tenant picks a plan and pays via Stripe Checkout), Contact Sales (admin generates a payment link for enterprise deals), and Manual Assignment (admin assigns a plan and skips payment for partners or internal tenants). All payment events are synchronized via Stripe webhooks.
+The Billing Engine powers NEXORA's subscription lifecycle with a provider-agnostic payment architecture. It supports three payment gateways (Stripe, PayPal, Paymob) and three subscription modes: Self-Service (tenant picks a plan and pays via the configured gateway), Contact Sales (admin generates a payment link for enterprise deals), and Manual Assignment (admin assigns a plan without payment). All payment events are synchronized via gateway-specific webhooks.
 
 ## IPaymentGateway Abstraction
 
-The payment system is built on an IPaymentGateway interface in Core.Application. This abstraction allows swapping payment providers (Stripe → PayPal → Paymob) without touching business logic. Only the Stripe implementation is currently active.
+The payment system is built on an IPaymentGateway interface in Core.Application with an IPaymentGatewayResolver that dynamically selects the correct provider per tenant. Three implementations are active: StripePaymentGateway (global, recurring, billing portal), PayPalPaymentGateway (international, OAuth2-based), and PaymobPaymentGateway (MENA region, card tokenization). Gateways are registered as Keyed DI services and resolved at runtime.
 
 <!-- Core.Application/Abstractions/Payment/IPaymentGateway.cs -->
 ```csharp
@@ -25,7 +25,7 @@ Every tenant onboarding follows one of three paths. The mode is chosen by whethe
 
 ### Self-Service (Automated)
 
-The tenant selects an edition and billing cycle in the admin panel. NEXORA creates a Stripe Checkout Session, sets TenantSubscription to PendingPayment, and redirects the tenant to Stripe's hosted checkout page. On successful payment, the checkout.session.completed webhook fires and NEXORA activates the subscription automatically.
+The tenant selects an edition and billing cycle in the admin panel. NEXORA resolves the correct payment gateway (via tenant override or global default), creates a checkout session, sets TenantSubscription to PendingPayment, and redirects the tenant to the gateway's hosted checkout page. On successful payment, the gateway webhook fires and NEXORA activates the subscription automatically.
 
 ```mermaid
 graph TD
@@ -48,7 +48,7 @@ graph TD
 
 ### Contact Sales (Admin-Assisted)
 
-For enterprise or custom-priced deals, the admin creates a subscription with a payment link. NEXORA calls Stripe to create a Payment Link, returns the URL to the admin, who sends it to the client. The same webhook flow activates the subscription once the client pays.
+For enterprise or custom-priced deals, the admin creates a subscription with a payment link via the resolved gateway. NEXORA generates a reusable payment link URL, which the admin sends to the client. The same webhook flow activates the subscription once the client pays.
 
 ```mermaid
 graph TD
@@ -67,7 +67,7 @@ graph TD
 
 ### Manual Assignment (Skip Payment)
 
-For partners, internal accounts, or free trials, the admin assigns an edition directly. No Stripe interaction occurs — the subscription is set to Active immediately. Use this for Free editions, internal tenants, or manually negotiated deals.
+For partners, internal accounts, or free trials, the admin assigns an edition directly. No gateway interaction occurs — the subscription is set to Active immediately. Use this for Free editions, internal tenants, or manually negotiated deals.
 
 ```http
 POST /api/v1/subscriptions/assign
@@ -82,9 +82,9 @@ Authorization: Bearer <admin-jwt>
 }
 ```
 
-## Stripe Webhook Handler
+## Webhook Handlers
 
-The StripeWebhooksController at POST /api/stripe-webhooks receives all Stripe events. It verifies the HMAC-SHA256 signature using the webhook secret, then dispatches to ProcessStripeWebhookCommandHandler which handles 7 event types:
+Each gateway has its own webhook endpoint with provider-specific signature verification. Stripe uses HMAC-SHA256 at POST /api/stripe-webhooks, PayPal uses transmission signature verification at POST /api/paypal-webhooks, and Paymob uses HMAC-SHA512 at POST /api/paymob-webhooks. All handlers dispatch to MediatR commands for processing.
 
 | Event Type | Handler Action |
 | --- | --- |
@@ -97,15 +97,15 @@ The StripeWebhooksController at POST /api/stripe-webhooks receives all Stripe ev
 | payment_intent.succeeded | Record successful payment intent |
 
 > [!TIP]
-> All webhook handlers are idempotent — processing the same event twice has no side effects. The StripeInvoiceId and StripeSessionId fields are checked before creating new records. This protects against Stripe's at-least-once delivery guarantee.
+> All webhook handlers are idempotent — processing the same event twice has no side effects. Gateway transaction IDs are checked before creating new records. This protects against at-least-once delivery guarantees from all providers.
 
 ## Idempotency
 
-All webhook handlers are idempotent — processing the same event twice has no side effects. The StripeInvoiceId and StripeSessionId fields are checked before creating new records. This protects against Stripe's at-least-once delivery guarantee.
+All webhook handlers are idempotent — processing the same event twice has no side effects. Gateway transaction IDs are checked before creating new records. This protects against at-least-once delivery guarantees from all providers.
 
 ## Configuration
 
-Stripe is configured in appsettings.json under the Stripe section. Use test keys for development and production keys for live deployments.
+Each gateway is configured in appsettings.json under its own section (Stripe, PayPal, Paymob). The PaymentGateways section controls which gateways are enabled, which is the global default, and whether tenants can override the gateway selection. Use sandbox/test keys for development.
 
 <!-- appsettings.json -->
 ```json
@@ -120,9 +120,9 @@ Stripe is configured in appsettings.json under the Stripe section. Use test keys
 }
 ```
 
-## Stripe Customer Portal
+## Billing Portal (Stripe Only)
 
-Once a tenant has an active subscription, they can manage billing via Stripe's hosted Customer Portal. NEXORA creates a portal session and redirects the tenant to Stripe's page where they can update their card, view invoice history, download invoices as PDF, and cancel their subscription.
+Once a tenant has an active Stripe subscription, they can manage billing via Stripe's hosted Customer Portal. This feature is Stripe-exclusive — PayPal and Paymob subscriptions show gateway-specific management guidance instead. The UI automatically hides the portal button for non-Stripe gateways.
 
 ## Edition Self-Service Fields
 
@@ -135,19 +135,19 @@ Two fields on the Edition entity control which payment mode is available: IsSelf
 
 ## Zero-Decimal Currency Handling
 
-NEXORA includes a CurrencyHelper that correctly converts amounts for Stripe's zero-decimal currencies (JPY, KWD, BHD, etc.). Regular currencies (USD, EUR, SAR, etc.) are multiplied by 100 to convert to cents. Zero-decimal currencies are passed as-is.
+NEXORA includes a CurrencyHelper that correctly converts amounts for zero-decimal currencies (JPY, KWD, BHD, etc.). Regular currencies (USD, EUR, SAR, etc.) are multiplied by 100 to convert to smallest units. Zero-decimal currencies are passed as-is. This applies across all gateways.
 
 ## API Endpoints
 
-The BillingController exposes 5 endpoints under /api/v1/billing:
+The BillingController exposes 5 endpoints under /api/v1/billing, plus gateway management at /api/v1/payment-gateways:
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | Create Stripe Checkout Session (self-service payment) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | Generate Stripe Payment Link (Contact Sales flow) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | Create Stripe Customer Portal session (billing self-management) | JWT | `billing.manage` |
-| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | Cancel Stripe subscription (immediate or at period end) | JWT | `billing.manage` |
-| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends) | JWT | `billing.view` |
+| `POST` | `/api/v1/billing/tenants/{id}/checkout-session` | Create checkout session via the resolved payment gateway (supports GatewayOverride parameter) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/payment-link` | Generate payment link via the resolved gateway (Contact Sales flow) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/portal-session` | Create Stripe Customer Portal session (Stripe-only, returns error for other gateways) | JWT | `billing.manage` |
+| `POST` | `/api/v1/billing/tenants/{id}/cancel-stripe` | Cancel gateway subscription (resolves the correct gateway from the subscription's PaymentGateway field) | JWT | `billing.manage` |
+| `GET` | `/api/v1/billing/dashboard` | Get revenue dashboard (MRR, ARR, churn, trends — aggregated across all gateways) | JWT | `billing.view` |
 | `POST` | `/api/stripe-webhooks` | [Stripe webhook receiver — no auth, HMAC-verified] | HMAC | — |
 
 ---

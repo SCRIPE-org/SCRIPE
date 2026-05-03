@@ -133,7 +133,7 @@ Invoice endpoints are exposed through the InvoicesController and the BillingCont
 
 ## See Also
 
-- [Billing Engine](../../technical-docs/09-modules/entitlements)
+- [محرك الفوترة](../../technical-docs/09-modules/entitlements)
 - [Dunning System](../../technical-docs/09-modules/entitlements)
 - [الاشتراكات](../../technical-docs/09-modules/entitlements)
 

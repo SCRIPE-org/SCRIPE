@@ -2,6 +2,7 @@
  * remove-bg-service Command
  *
  * Removes the soft-delete cleanup background service from an existing module.
+ * Cleans up both the job file and the IAutoRegisteredJob DI registrations.
  *
  * Usage:
  *   nexora remove-bg-service Products
@@ -39,10 +40,9 @@ export async function removeBgServiceCommand(moduleName, options) {
     if (!dryRun && !options.confirm) {
         log.warn(`This will remove the background service from "${naming.name}".`);
         log.info("Files that will be deleted:");
-        log.info(`  - ${bgJobsDir}/`);
+        log.info(`  - ${jobFilePath}`);
         log.info("Files that will be modified:");
         log.info("  - DependencyInjection.cs");
-        log.info("  - BackgroundJobsConfiguration.cs");
         log.blank();
         const confirmed = await askConfirmation(`Remove background service from "${naming.name}"? (y/N) `);
         if (!confirmed) {
@@ -52,18 +52,24 @@ export async function removeBgServiceCommand(moduleName, options) {
     }
     let deletedCount = 0;
     let modifiedCount = 0;
-    // ─── 1. Delete BackgroundJobs directory ─────────────────────
+    // ─── 1. Delete the job file ──────────────────────────────
     if (dryRun) {
-        log.dryRun(`DELETE ${bgJobsDir}/`);
+        log.dryRun(`DELETE ${jobFilePath}`);
     }
     else {
         try {
-            rmSync(bgJobsDir, { recursive: true, force: true });
-            log.success(`Deleted ${bgJobsDir}/`);
+            rmSync(jobFilePath, { force: true });
+            log.success(`Deleted ${jobFilePath}`);
             deletedCount++;
+            // If BackgroundJobs/ directory is now empty, remove it too
+            const { readdirSync } = await import("fs");
+            if (existsSync(bgJobsDir) && readdirSync(bgJobsDir).length === 0) {
+                rmSync(bgJobsDir, { recursive: true, force: true });
+                log.success(`Deleted empty directory ${bgJobsDir}/`);
+            }
         }
         catch (e) {
-            log.warn(`Could not delete BackgroundJobs directory: ${e.message}`);
+            log.warn(`Could not delete job file: ${e.message}`);
         }
     }
     // ─── 2. Unwire from DependencyInjection.cs ──────────────────
@@ -75,28 +81,11 @@ export async function removeBgServiceCommand(moduleName, options) {
         else {
             try {
                 unwireDependencyInjection(diPath, naming);
-                log.modified("DependencyInjection.cs (removed bg service registration)");
+                log.modified("DependencyInjection.cs (removed bg service + IAutoRegisteredJob registration)");
                 modifiedCount++;
             }
             catch (e) {
                 log.warn(`Could not modify DependencyInjection.cs: ${e.message}`);
-            }
-        }
-    }
-    // ─── 3. Unwire from BackgroundJobsConfiguration.cs ───────────
-    const bgConfigPath = join(config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs");
-    if (existsSync(bgConfigPath)) {
-        if (dryRun) {
-            log.dryRun(`MODIFY ${bgConfigPath}`);
-        }
-        else {
-            try {
-                unwireBackgroundJobsConfig(bgConfigPath, naming);
-                log.modified("BackgroundJobsConfiguration.cs (removed cleanup job)");
-                modifiedCount++;
-            }
-            catch (e) {
-                log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${e.message}`);
             }
         }
     }
@@ -106,9 +95,12 @@ export async function removeBgServiceCommand(moduleName, options) {
     }
     else {
         log.summary(`Background service removed from "${naming.name}"!`, [
-            { label: "Directories deleted", value: deletedCount },
+            { label: "Files deleted", value: deletedCount },
             { label: "Files modified", value: modifiedCount },
         ]);
+        log.info("");
+        log.info("No BackgroundJobsConfiguration.cs changes needed —");
+        log.info("auto-discovery will automatically stop scheduling this job.");
     }
 }
 // ─── Helpers ──────────────────────────────────────────────────
@@ -127,50 +119,27 @@ function askConfirmation(prompt) {
  * Removes:
  * 1. using {Module}.Infrastructure.BackgroundJobs;
  * 2. services.AddScoped<{Module}SoftDeleteCleanupJob>(); + its comment
+ * 3. services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<{Module}SoftDeleteCleanupJob>());
  */
 function unwireDependencyInjection(diPath, naming) {
     let content = readFile(diPath);
     const jobType = `${naming.name}SoftDeleteCleanupJob`;
-    // Remove using statement
+    // Remove using statement (only if no other BackgroundJobs references remain)
     const usingPattern = new RegExp(`\\r?\\nusing ${naming.name}\\.Infrastructure\\.BackgroundJobs;`, "");
-    content = content.replace(usingPattern, "");
-    // Remove the AddScoped line and its comment
-    // Pattern: comment line + services.AddScoped<...>(); line
-    const scopedPattern = new RegExp(`\\r?\\n\\s*// Register soft-delete cleanup background job\\r?\\n` +
-        `\\s*services\\.AddScoped<${jobType}>\\(\\);\\r?\\n?`, "");
-    content = content.replace(scopedPattern, "\r\n");
+    // Remove the registration block: comment + AddScoped<Job>() + AddScoped<IAutoRegisteredJob>(...)
+    // Pattern handles both single-line and multi-line IAutoRegisteredJob registration
+    const registrationPattern = new RegExp(`\\r?\\n\\s*// Register soft-delete cleanup background job[^\\r\\n]*\\r?\\n` +
+        `\\s*services\\.AddScoped<${jobType}>\\(\\);\\r?\\n` +
+        `(?:\\s*services\\.AddScoped<IAutoRegisteredJob>\\(sp =>\\r?\\n` +
+        `\\s*sp\\.GetRequiredService<${jobType}>\\(\\)\\);\\r?\\n)?`, "");
+    content = content.replace(registrationPattern, "\r\n");
+    // Check if any other BackgroundJobs references remain before removing the using
+    const otherBgJobsRefs = content.match(new RegExp(`${naming.name}\\.Infrastructure\\.BackgroundJobs`, "g"));
+    if (!otherBgJobsRefs || otherBgJobsRefs.length === 0) {
+        content = content.replace(usingPattern, "");
+    }
     // Clean up any resulting double blank lines
     content = content.replace(/(\r?\n){3,}/g, "\r\n\r\n");
     writeFileSync(diPath, content, "utf-8");
-}
-/**
- * Remove the cleanup job wiring from BackgroundJobsConfiguration.cs
- *
- * Removes:
- * 1. DI registration block (services.AddScoped<...>)
- * 2. Recurring job scheduling block (RecurringJob.AddOrUpdate<...>)
- */
-function unwireBackgroundJobsConfig(bgConfigPath, naming) {
-    let content = readFile(bgConfigPath);
-    const jobType = `${naming.name}.Infrastructure.BackgroundJobs.${naming.name}SoftDeleteCleanupJob`;
-    if (!content.includes(jobType))
-        return;
-    // Remove the DI registration block
-    // Pattern: "// Register {Module} cleanup job when module is loaded" ... closing "}"
-    const diBlockPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job when module is loaded\\r?\\n` +
-        `[\\s\\S]*?services\\.AddScoped<${escapeRegex(jobType)}>\\(\\);[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "");
-    content = content.replace(diBlockPattern, "\r\n");
-    // Remove the recurring job scheduling block
-    // Pattern: "// Register {Module} cleanup job" ... closing "}"
-    const scheduleBlockPattern = new RegExp(`\\r?\\n\\s*// Register ${naming.name} cleanup job\\r?\\n` +
-        `[\\s\\S]*?RecurringJob\\.AddOrUpdate<${escapeRegex(jobType)}>[\\s\\S]*?\\}\\r?\\n\\s*\\}\\r?\\n`, "");
-    content = content.replace(scheduleBlockPattern, "\r\n");
-    // Clean up double blank lines
-    content = content.replace(/(\r?\n){3,}/g, "\r\n\r\n");
-    writeFileSync(bgConfigPath, content, "utf-8");
-}
-/** Escape special regex characters in a string */
-function escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 //# sourceMappingURL=remove-bg-service.js.map

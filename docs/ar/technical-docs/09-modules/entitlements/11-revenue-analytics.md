@@ -161,7 +161,7 @@ graph LR
 
 ## See Also
 
-- [Billing Engine](../../technical-docs/09-modules/entitlements)
+- [محرك الفوترة](../../technical-docs/09-modules/entitlements)
 - [الاشتراكات](../../technical-docs/09-modules/entitlements)
 - [نظرة عامة على الاستحقاقات](../../technical-docs/09-modules/entitlements)
 - [مركز لوحة التحكم (Hub-and-Spoke)](../../technical-docs/03-features)

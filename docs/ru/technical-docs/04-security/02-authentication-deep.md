@@ -4,6 +4,55 @@
 
 Подробный обзор всех механизмов аутентификации NEXORA.
 
+## [security.authDeep.workspaceRoutingTitle]
+
+[security.authDeep.workspaceRoutingIntro]
+
+**Multi-Workspace Login Routing**
+
+```mermaid
+graph TD
+    login(["POST /auth/login"])
+    route(["Route Decision"])
+    %% route: Inspect tenantId & isPlatformAdmin
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId present → strict isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin=true → TenantId=null lookup
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → search all tenants
+    found0["0 Matches"]
+    %% found0: Invalid credentials
+    found1(["1 Match"])
+    %% found1: Direct auth for that tenant
+    foundN(["N Matches"])
+    %% foundN: Return workspace list
+    picker(["Workspace Picker (Frontend)"])
+    relogin(["Re-login with tenantId"])
+    auth(["Authenticate"])
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> auth
+    caseAp --> auth
+    caseB -->|"no results"| found0
+    caseB -->|"exact one"| found1
+    caseB -->|"multiple"| foundN
+    found1 --> auth
+    foundN --> picker
+    picker --> relogin
+    relogin -.-> caseA
+```
+
+| Flag | Type | Purpose |
+| --- | --- | --- |
+| tenantId | string? | Encrypted tenant ID from workspace selection or domain resolution. Triggers Case A. |
+| isPlatformAdmin | boolean | Set to true when user selects 'Platform Administration' workspace. Triggers Case A' to prevent infinite discovery loop. |
+
+> [!TIP]
+> [security.authDeep.workspaceRoutingTip]
+
 ## Жизненный цикл токенов JWT
 
 Refresh-токены одноразовые и ротируются (обновляются) при каждом использовании для предотвращения кражи.
@@ -15,6 +64,8 @@ graph LR
     login(["POST /auth/login"])
     validate{{"Validate Credentials"}}
     %% validate: BCrypt verify + account checks
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     issue(["Issue Token Pair"])
     %% issue: Access (15min) + Refresh (7d)
     use(["API Requests"])
@@ -26,7 +77,8 @@ graph LR
     logout["POST /auth/logout"]
     %% logout: Revoke all tokens
     login --> validate
-    validate -->|"success"| issue
+    validate --> pwExpiry
+    pwExpiry -->|"not expired"| issue
     issue --> use
     use -->|"after 15min"| expire
     expire --> refresh
@@ -203,6 +255,19 @@ public class TfaService : ITfaService
 }
 ```
 
+## [security.authDeep.passwordExpiryTitle]
+
+[security.authDeep.passwordExpiryIntro]
+
+| Check | Source | Outcome |
+| --- | --- | --- |
+| PasswordExpiryDays > 0 | TenantSettings | Feature enabled for tenant |
+| PasswordLastChanged + ExpiryDays < Now | Admin entity | Password is expired |
+| MustChangePassword = true | TokenResponse | Frontend forces redirect to change-password |
+
+> [!NOTE]
+> [security.authDeep.passwordExpiryNote]
+
 ## Внешняя аутентификация (OAuth)
 
 Интеграция с Google, Facebook, Apple и Microsoft с серверной валидацией токенов.
@@ -347,6 +412,13 @@ Stateless (без сохранения состояния) архитектур�
 > [!TIP]
 > Для максимальной безопасности настройте отправку refresh-токенов как HttpOnly, Secure, SameSite=Strict cookies.
 
+## [security.authDeep.ssoSuspensionTitle]
+
+[security.authDeep.ssoSuspensionIntro]
+
+> [!CAUTION]
+> [security.authDeep.ssoSuspensionWarning]
+
 ---
 
 ## See Also
@@ -354,4 +426,5 @@ Stateless (без сохранения состояния) архитектур�
 - [Обзор безопасности](../../technical-docs/04-security)
 - [Защита данных](../../technical-docs/04-security)
 - [Безопасность API](../../technical-docs/04-security)
+- [Аутентификация](../../technical-docs/03-features)
 

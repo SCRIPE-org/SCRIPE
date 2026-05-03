@@ -1,8 +1,57 @@
 # التعمق في المصادقة
 
-دورة حياة JWT، تشفير BCrypt، أقفال الحسابات، 2FA، وجلسات المستخدمين.
+توجيه تسجيل الدخول متعدد مساحات العمل، دورة حياة JWT، تشفير BCrypt، فرض انتهاء كلمة المرور، أقفال الحسابات، 2FA، تعليق SSO، وجلسات المستخدمين.
 
-تستكشف هذه الصفحة آليات المصادقة وإدارة الجلسات في NEXORA بعمق.
+تستكشف هذه الصفحة آليات المصادقة في NEXORA بعمق — من توجيه تسجيل الدخول متعدد مساحات العمل وإصدار رموز JWT، مروراً بتشفير BCrypt وفرض انتهاء كلمة المرور وأقفال الحسابات، إلى المصادقة الثنائية TOTP والمصادقة الخارجية وبوابة تعليق SSO وإدارة الجلسات.
+
+## توجيه تسجيل الدخول متعدد مساحات العمل
+
+عند تسجيل الدخول من نطاق المنصة بدون مستأجر محدد مسبقاً، ينفذ معالج تسجيل الدخول خوارزمية توجيه من 3 حالات: الحالة A (تسجيل دخول مُقيَّد بمعرّف المستأجر)، الحالة A' (اختيار صريح لإدارة المنصة عبر علامة isPlatformAdmin — يتجاوز اكتشاف مساحات العمل تماماً)، والحالة B (اكتشاف مساحات العمل — البحث في جميع المستأجرين بالبريد الإلكتروني وعرض مُنتقي مساحات العمل عند تعدد النتائج). تم إدخال علامة isPlatformAdmin لمنع حلقة لا نهائية عند اختيار 'إدارة المنصة' من المُنتقي.
+
+**Multi-Workspace Login Routing**
+
+```mermaid
+graph TD
+    login(["POST /auth/login"])
+    route(["Route Decision"])
+    %% route: Inspect tenantId & isPlatformAdmin
+    caseA(["Case A: Tenant-Scoped"])
+    %% caseA: tenantId present → strict isolation
+    caseAp(["Case A': Platform Admin"])
+    %% caseAp: isPlatformAdmin=true → TenantId=null lookup
+    caseB{{"Case B: Discovery"}}
+    %% caseB: No tenantId → search all tenants
+    found0["0 Matches"]
+    %% found0: Invalid credentials
+    found1(["1 Match"])
+    %% found1: Direct auth for that tenant
+    foundN(["N Matches"])
+    %% foundN: Return workspace list
+    picker(["Workspace Picker (Frontend)"])
+    relogin(["Re-login with tenantId"])
+    auth(["Authenticate"])
+    login --> route
+    route -->|"has tenantId"| caseA
+    route -->|"isPlatformAdmin"| caseAp
+    route -->|"neither"| caseB
+    caseA --> auth
+    caseAp --> auth
+    caseB -->|"no results"| found0
+    caseB -->|"exact one"| found1
+    caseB -->|"multiple"| foundN
+    found1 --> auth
+    foundN --> picker
+    picker --> relogin
+    relogin -.-> caseA
+```
+
+| Flag | Type | Purpose |
+| --- | --- | --- |
+| tenantId | string? | Encrypted tenant ID from workspace selection or domain resolution. Triggers Case A. |
+| isPlatformAdmin | boolean | Set to true when user selects 'Platform Administration' workspace. Triggers Case A' to prevent infinite discovery loop. |
+
+> [!TIP]
+> يتم تعيين علامة isPlatformAdmin من الواجهة الأمامية عندما يختار المستخدم 'إدارة المنصة' صراحةً. تُشير هذه العلامة للخادم للبحث عن المشرف بمعرّف مستأجر فارغ (TenantId = null) بدلاً من إعادة تشغيل الاكتشاف.
 
 ## دورة حياة رمز JWT
 
@@ -15,6 +64,8 @@ graph LR
     login(["POST /auth/login"])
     validate{{"Validate Credentials"}}
     %% validate: BCrypt verify + account checks
+    pwExpiry{{"Password Expiry Check"}}
+    %% pwExpiry: ITenantPasswordValidator → MustChangePassword
     issue(["Issue Token Pair"])
     %% issue: Access (15min) + Refresh (7d)
     use(["API Requests"])
@@ -26,7 +77,8 @@ graph LR
     logout["POST /auth/logout"]
     %% logout: Revoke all tokens
     login --> validate
-    validate -->|"success"| issue
+    validate --> pwExpiry
+    pwExpiry -->|"not expired"| issue
     issue --> use
     use -->|"after 15min"| expire
     expire --> refresh
@@ -203,6 +255,19 @@ public class TfaService : ITfaService
 }
 ```
 
+## فرض انتهاء صلاحية كلمة المرور
+
+بعد التحقق من بيانات الاعتماد وفحص قفل الحساب، يستدعي معالج تسجيل الدخول ITenantPasswordValidator.IsPasswordExpiredAsync للتحقق مما إذا كانت كلمة مرور المشرف قد تجاوزت أيام انتهاء الصلاحية المُعَدَّة للمستأجر (PasswordExpiryDays). إذا انتهت الصلاحية، يتضمن الاستجابة MustChangePassword = true، مما يُجبر الواجهة الأمامية على إعادة التوجيه إلى صفحة تغيير كلمة المرور.
+
+| Check | Source | Outcome |
+| --- | --- | --- |
+| PasswordExpiryDays > 0 | TenantSettings | Feature enabled for tenant |
+| PasswordLastChanged + ExpiryDays < Now | Admin entity | Password is expired |
+| MustChangePassword = true | TokenResponse | Frontend forces redirect to change-password |
+
+> [!NOTE]
+> انتهاء صلاحية كلمة المرور هو إعداد لكل مستأجر عبر TenantSettings.PasswordExpiryDays. القيمة 0 تُعطّل الميزة. لا يتم قفل حساب المشرف — يحصل على رمز JWT صالح لكن مع علامة MustChangePassword التي تفرضها الواجهة الأمامية كإعادة توجيه.
+
 ## المصادقة الخارجية (OAuth)
 
 تكامل مع Google, Facebook, Apple, Microsoft.
@@ -347,6 +412,13 @@ NEXORA تستخدم جلسات عديمة الحالة (Stateless JWT).
 > [!TIP]
 > للأمان الأقصى، يتم تعيين الـ Cookies لتكون HttpOnly.
 
+## بوابة تعليق SSO للمستأجر
+
+يتضمن معالج المصادقة الخارجية (ExternalLoginCommandHandler) الآن بوابة أمان لتعليق المستأجر. قبل إصدار رمز JWT بعد مصادقة SSO/OIDC، يتحقق المعالج من حالة مستأجر المشرف. إذا كان المستأجر مُعلَّقاً أو مُلغى، يُرفض تسجيل الدخول برسالة خطأ مُترجمة — مما يمنع المستخدمين المُعطَّلين من تجاوز فحوصات تسجيل الدخول القياسية عبر SSO.
+
+> [!CAUTION]
+> بدون هذه البوابة، كان بإمكان مستخدمي SSO المصادقة عبر موفر هوية خارجي والحصول على رمز JWT صالح من NEXORA حتى لو كان مستأجرهم مُعلَّقاً أو مُلغى. تم معالجة هذه الثغرة الأمنية الحرجة.
+
 ---
 
 ## See Also
@@ -354,4 +426,5 @@ NEXORA تستخدم جلسات عديمة الحالة (Stateless JWT).
 - [نظرة عامة على الأمان](../../technical-docs/04-security)
 - [حماية البيانات](../../technical-docs/04-security)
 - [أمان الـ API](../../technical-docs/04-security)
+- [المصادقة (Authentication)](../../technical-docs/03-features)
 

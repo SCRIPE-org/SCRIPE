@@ -191,6 +191,41 @@ Each file exports a named constant matching the language code: `export const ar 
 
 ---
 
+## Documentation Location — MANDATORY RULE
+
+**ALL technical documentation lives in the frontend docs portal. NEVER create `.md` files in `docs/` or the project root for developer/architecture docs.**
+
+### Where docs live
+
+| Purpose | Location |
+|---|---|
+| Page structure (sections, flowcharts, code, tables) | `NEXORA-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts` |
+| English text (locale keys) | `NEXORA-Frontend/src/modules/docs/src/locales/pages/{category}/en.ts` |
+| Arabic translation | `NEXORA-Frontend/src/modules/docs/src/locales/pages/{category}/ar.ts` |
+| Other languages (fr, ru, zh, es, de) | Same folder, same pattern |
+| Commercial docs | `src/modules/docs/src/data/content/commercial/` and `locales/comm-pages/` |
+
+### Existing doc categories (technical)
+`get-started` · `architecture` · `features` · `modules` · `security` · `frontend` · `infrastructure` · `tutorials` · `api-reference`
+
+### When to add to `infrastructure/` vs a new category
+- **Background jobs, caching, file storage, health checks, observability** → `infrastructure/`
+- **New feature docs** → `features/` or create a new category (new `.ts` content file + locale files for all 7 languages + register in `registry.ts` + add to `pages/index.ts`)
+
+### Adding or updating a doc page — checklist
+1. **Update/create** the content file in `data/content/{category}/{page}.ts`
+2. **Update** `locales/pages/{category}/en.ts` with all new locale keys
+3. **Update** all other 6 language files (`ar`, `fr`, `ru`, `zh`, `es`, `de`) with translations
+4. If **new page**: import in `data/content/registry.ts` and export in `locales/pages/index.ts`
+5. **Build**: `nexora build frontend` → 0 errors
+
+### CLI sync
+The CLI (`nexora docs sync`, if available) can regenerate locale stubs for new pages. Until then, do it manually following the steps above.
+
+> ⚠️ **NEVER** create `docs/MY_FEATURE.md` or `README_FEATURE.md` in the project root or `docs/` folder for platform documentation. Those files are invisible to users of the platform. The docs portal is the single source of truth.
+
+---
+
 ## Route Structure
 
 ```

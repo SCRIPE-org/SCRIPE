@@ -43,8 +43,8 @@ src/Modules/{Module}/
 | Folder | Contains |
 |---|---|
 | `Persistence/` | DbContext, EF entity configurations, repository implementations |
-| `BackgroundJobs/` | Hangfire recurring jobs |
-| `DependencyInjection.cs` | DbContext + repository DI registration |
+| `BackgroundJobs/` | IAutoRegisteredJob implementations (auto-discovered by all providers) |
+| `DependencyInjection.cs` | DbContext + repository + job DI registration |
 | `Migrations/` | EF Core migrations (SqlServer, Oracle, PostgreSql subfolders) |
 
 ---
@@ -159,6 +159,102 @@ Permissions are seeded in `DatabaseSeeder.cs` or `PermissionSeeder.cs` with `Req
 
 ---
 
+## Background Jobs Architecture (IAutoRegisteredJob Pattern)
+
+### Contract
+ALL recurring background jobs MUST implement `IAutoRegisteredJob`:
+```csharp
+public interface IAutoRegisteredJob
+{
+    string JobId { get; }              // Convention: "{module}-{purpose}"
+    string CronExpression { get; }     // 5-field standard CRON
+    bool Enabled => true;              // Default: enabled
+    Task ExecuteAsync(CancellationToken ct = default);
+}
+```
+
+### Auto-Discovery (Zero Manual Registration)
+Jobs are discovered at runtime from the DI container — NO manual registration in `BackgroundJobsConfiguration.cs`:
+- **Native**: `NativeRecurringJobService` scans `GetServices<IAutoRegisteredJob>()`
+- **Hangfire**: `RegisterRecurringJobs()` scans and calls `RecurringJob.AddOrUpdate<T>()`
+- **Quartz**: Scans and schedules via `QuartzRecurringJobAdapter`
+
+### File Placement
+- Jobs MUST live in `{Module}.Infrastructure/BackgroundJobs/`
+- ONE class per file (e.g., `MyCleanupJob.cs`)
+- **NEVER place jobs in `Services/`** or at infrastructure root
+
+### DI Registration (CRITICAL — two lines required)
+Every job MUST have BOTH registrations in the module's `DependencyInjection.cs`:
+```csharp
+// 1. Register the concrete type
+services.AddScoped<MyJob>();
+// 2. Register the IAutoRegisteredJob factory delegate (enables auto-discovery)
+services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<MyJob>());
+```
+
+**Without line 2, the job will NEVER be discovered by any provider!**
+
+### Base Classes
+| Class | Use When |
+|---|---|
+| `IAutoRegisteredJob` | Lightweight jobs — implement directly |
+| `RecurringJobBase` | Jobs needing structured logging, timing, and error handling |
+| `SoftDeleteCleanupJob<TContext>` | Module soft-delete cleanup (auto-discovers ISoftDeletable entities) |
+
+### Provider Agnosticism Rules
+- **NEVER import Hangfire/Quartz namespaces in job classes**
+- **NEVER use `[AutomaticRetry]` on jobs** — global retry is configured in `BackgroundJobsConfiguration.cs`
+- **NEVER hardcode `RecurringJob.AddOrUpdate<T>()`** in module code
+- All provider switching is via `appsettings.json`: `"BackgroundJobs": { "Provider": "Native|Hangfire|Quartz" }`
+
+### Per-Job Configuration (appsettings.json)
+```json
+{
+  "BackgroundJobs": {
+    "Jobs": {
+      "my-module-my-job": {
+        "Enabled": true,
+        "CronExpression": "0 3 * * *"
+      }
+    }
+  }
+}
+```
+If no override exists, the job's default `CronExpression` and `Enabled` values are used.
+
+### Adding a New Background Job (Step-by-Step)
+
+1. Create `{Module}.Infrastructure/BackgroundJobs/MyJob.cs`:
+   ```csharp
+   public class MyJob(IMyRepository repo, ILogger<MyJob> logger) : IAutoRegisteredJob
+   {
+       public string JobId => "my-module-my-job";
+       public string CronExpression => "0 3 * * *";
+
+       public async Task ExecuteAsync(CancellationToken ct = default)
+       {
+           // Job logic here
+       }
+   }
+   ```
+2. Register in `DependencyInjection.cs` (BOTH lines):
+   ```csharp
+   services.AddScoped<MyJob>();
+   services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<MyJob>());
+   ```
+3. (Optional) Add per-job override in `appsettings.json`
+4. Build: `nexora build backend` — MUST be 0 errors
+5. **Done.** No other wiring needed — auto-discovery handles the rest.
+
+### Using the CLI
+```bash
+nexora add-bg-service <Module>          # Adds SoftDeleteCleanupJob + wires DI
+nexora remove-bg-service <Module>       # Removes job + unwires DI
+```
+
+---
+
 ## Key Rules
 
 - **NEVER skip building after changes:** Always run `nexora build backend` or `dotnet build`
@@ -167,4 +263,5 @@ Permissions are seeded in `DatabaseSeeder.cs` or `PermissionSeeder.cs` with `Req
 - **ALWAYS use CQRS** — no service-layer shortcuts for data access
 - **ALWAYS create DTOs** — never return domain entities from API
 - **ALWAYS use `IUnitOfWork.SaveChangesAsync()`** for writes
+- **ALWAYS register IAutoRegisteredJob factory delegates** for background jobs
 - **Use the CLI** for new modules (`nexora new-module`) and features (`nexora new-feature`) — don't scaffold manually

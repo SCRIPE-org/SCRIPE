@@ -2,6 +2,7 @@
  * remove-bg-service Command
  *
  * Removes the soft-delete cleanup background service from an existing module.
+ * Cleans up both the job file and the IAutoRegisteredJob DI registrations.
  *
  * Usage:
  *   nexora remove-bg-service Products

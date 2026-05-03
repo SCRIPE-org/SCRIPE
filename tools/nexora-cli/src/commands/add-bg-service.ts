@@ -2,6 +2,7 @@
  * add-bg-service Command
  *
  * Adds a soft-delete cleanup background service to an existing module.
+ * Uses the IAutoRegisteredJob pattern — jobs are auto-discovered by all providers.
  *
  * Usage:
  *   nexora add-bg-service Products
@@ -9,7 +10,7 @@
  */
 
 import { join } from "path";
-import { existsSync, writeFileSync, readFileSync, mkdirSync } from "fs";
+import { existsSync, writeFileSync, mkdirSync } from "fs";
 import { loadConfig } from "../config/nexora-config.js";
 import { createNamingContext, type NamingContext } from "../utils/naming.js";
 import { readFile, createFile, normalizeEndings } from "../utils/file-ops.js";
@@ -80,7 +81,7 @@ export async function addBgServiceCommand(
             createdCount++;
       }
 
-      // ─── 2. Wire into DependencyInjection.cs ────────────────────
+      // ─── 2. Wire into DependencyInjection.cs (IAutoRegisteredJob pattern) ────
       const diPath = join(infraDir, "DependencyInjection.cs");
       if (existsSync(diPath)) {
             if (dryRun) {
@@ -88,7 +89,7 @@ export async function addBgServiceCommand(
             } else {
                   try {
                         wireDependencyInjection(diPath, naming);
-                        log.modified("DependencyInjection.cs (added bg service registration)");
+                        log.modified("DependencyInjection.cs (added bg service + IAutoRegisteredJob registration)");
                         modifiedCount++;
                   } catch (e) {
                         log.warn(`Could not modify DependencyInjection.cs: ${(e as Error).message}`);
@@ -96,26 +97,6 @@ export async function addBgServiceCommand(
             }
       } else {
             log.warn("DependencyInjection.cs not found — skipping DI wiring");
-      }
-
-      // ─── 3. Wire into BackgroundJobsConfiguration.cs ─────────────
-      const bgConfigPath = join(
-            config.paths.backend.hostDir, "Extensions", "BackgroundJobsConfiguration.cs"
-      );
-      if (existsSync(bgConfigPath)) {
-            if (dryRun) {
-                  log.dryRun(`MODIFY ${bgConfigPath}`);
-            } else {
-                  try {
-                        wireBackgroundJobsConfig(bgConfigPath, naming);
-                        log.modified("BackgroundJobsConfiguration.cs (added cleanup job)");
-                        modifiedCount++;
-                  } catch (e) {
-                        log.warn(`Could not modify BackgroundJobsConfiguration.cs: ${(e as Error).message}`);
-                  }
-            }
-      } else {
-            log.warn("BackgroundJobsConfiguration.cs not found — skipping");
       }
 
       // ─── Summary ─────────────────────────────────────────────
@@ -126,6 +107,19 @@ export async function addBgServiceCommand(
                   { label: "Files created", value: createdCount },
                   { label: "Files modified", value: modifiedCount },
             ]);
+            log.info("");
+            log.info("The job is auto-discovered by all providers (Native/Hangfire/Quartz).");
+            log.info("No manual registration in BackgroundJobsConfiguration.cs needed.");
+            log.info("");
+            log.info("Optional: Add per-job settings in appsettings.json:");
+            log.info(`  "BackgroundJobs": {`);
+            log.info(`    "Jobs": {`);
+            log.info(`      "${naming.kebabName}-soft-delete-cleanup": {`);
+            log.info(`        "Enabled": true,`);
+            log.info(`        "CronExpression": "0 3 * * *"`);
+            log.info(`      }`);
+            log.info(`    }`);
+            log.info(`  }`);
       }
 }
 
@@ -135,34 +129,43 @@ export async function addBgServiceCommand(
  * Wire the bg service into the module's DependencyInjection.cs
  *
  * Adds:
- * 1. using {Module}.Infrastructure.BackgroundJobs;
- * 2. services.AddScoped<{Module}SoftDeleteCleanupJob>();
+ * 1. using Core.Infrastructure.BackgroundJobs;
+ * 2. using {Module}.Infrastructure.BackgroundJobs;
+ * 3. services.AddScoped<{Module}SoftDeleteCleanupJob>();
+ * 4. services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<{Module}SoftDeleteCleanupJob>());
  */
 function wireDependencyInjection(diPath: string, naming: NamingContext): void {
       let content = readFile(diPath);
       const jobType = `${naming.name}SoftDeleteCleanupJob`;
-      const usingLine = `using ${naming.name}.Infrastructure.BackgroundJobs;`;
+      const moduleUsing = `using ${naming.name}.Infrastructure.BackgroundJobs;`;
+      const coreUsing = `using Core.Infrastructure.BackgroundJobs;`;
 
       // Skip if already wired
       if (content.includes(jobType)) return;
 
-      // 1. Add using statement
-      if (!content.includes(usingLine)) {
-            // Insert after the last "using" line before "namespace"
-            const namespaceIdx = content.indexOf("namespace ");
-            if (namespaceIdx !== -1) {
-                  const beforeNamespace = content.slice(0, namespaceIdx);
-                  const lastUsing = beforeNamespace.lastIndexOf("using ");
-                  if (lastUsing !== -1) {
-                        const endOfLine = content.indexOf("\n", lastUsing);
-                        if (endOfLine !== -1) {
-                              content = content.slice(0, endOfLine + 1) + usingLine + "\r\n" + content.slice(endOfLine + 1);
+      // 1. Add using statements
+      const namespaceIdx = content.indexOf("namespace ");
+      if (namespaceIdx !== -1) {
+            const beforeNamespace = content.slice(0, namespaceIdx);
+            const lastUsing = beforeNamespace.lastIndexOf("using ");
+            if (lastUsing !== -1) {
+                  const endOfLine = content.indexOf("\n", lastUsing);
+                  if (endOfLine !== -1) {
+                        let usingsToAdd = "";
+                        if (!content.includes(coreUsing)) {
+                              usingsToAdd += coreUsing + "\r\n";
+                        }
+                        if (!content.includes(moduleUsing)) {
+                              usingsToAdd += moduleUsing + "\r\n";
+                        }
+                        if (usingsToAdd) {
+                              content = content.slice(0, endOfLine + 1) + usingsToAdd + content.slice(endOfLine + 1);
                         }
                   }
             }
       }
 
-      // 2. Add services.AddScoped<{Module}SoftDeleteCleanupJob>() registration
+      // 2. Add services.AddScoped<Job>() + services.AddScoped<IAutoRegisteredJob>() registration
       //    Insert before "// Register module in the Module Registry" or before "return services;"
       const registryMarker = "// Register module in the Module Registry";
       const returnMarker = "return services;";
@@ -176,84 +179,14 @@ function wireDependencyInjection(diPath: string, naming: NamingContext): void {
             const lineStart = content.lastIndexOf("\n", insertIdx) + 1;
             const indent = content.slice(lineStart, insertIdx).replace(/\S.*/g, "");
 
-            const scopedLine =
-                  `${indent}// Register soft-delete cleanup background job\r\n` +
-                  `${indent}services.AddScoped<${jobType}>();\r\n\r\n`;
+            const registrationBlock =
+                  `${indent}// Register soft-delete cleanup background job (IAutoRegisteredJob — auto-discovered by all providers)\r\n` +
+                  `${indent}services.AddScoped<${jobType}>();\r\n` +
+                  `${indent}services.AddScoped<IAutoRegisteredJob>(sp =>\r\n` +
+                  `${indent}    sp.GetRequiredService<${jobType}>());\r\n\r\n`;
 
-            content = content.slice(0, insertIdx) + scopedLine + content.slice(insertIdx);
+            content = content.slice(0, insertIdx) + registrationBlock + content.slice(insertIdx);
       }
 
       writeFileSync(diPath, content, "utf-8");
-}
-
-/**
- * Wire the cleanup job into BackgroundJobsConfiguration.cs
- *
- * Adds:
- * 1. DI registration in AddBackgroundJobsConfiguration()
- * 2. Recurring job scheduling in RegisterRecurringJobs()
- * 3. Using statement for the module's BackgroundJobs namespace
- */
-function wireBackgroundJobsConfig(bgConfigPath: string, naming: NamingContext): void {
-      let content = readFile(bgConfigPath);
-      const jobType = `${naming.name}.Infrastructure.BackgroundJobs.${naming.name}SoftDeleteCleanupJob`;
-
-      // Skip if already wired
-      if (content.includes(jobType)) return;
-
-      // 1. Add DI registration: services.AddScoped<ModuleSoftDeleteCleanupJob>()
-      //    Insert before "} // Close if (settings.UseHangfire)"
-      const closeHangfireMarker = "} // Close if (settings.UseHangfire)";
-      const closeIdx = content.indexOf(closeHangfireMarker);
-      if (closeIdx !== -1) {
-            const diBlock =
-                  `\r\n            // Register ${naming.name} cleanup job when module is loaded\r\n` +
-                  `            {\r\n` +
-                  `                var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
-                  `                    || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
-                  `                if (${naming.camelName}Loaded)\r\n` +
-                  `                {\r\n` +
-                  `                    services.AddScoped<${jobType}>();\r\n` +
-                  `                }\r\n` +
-                  `            }\r\n`;
-
-            content = content.slice(0, closeIdx) + diBlock + "        " + content.slice(closeIdx);
-      }
-
-      // 2. Add recurring job scheduling in RegisterRecurringJobs
-      const registerMethodMarker = "public static void RegisterRecurringJobs(";
-      const registerIdx = content.indexOf(registerMethodMarker);
-      if (registerIdx !== -1) {
-            const scheduleBlock =
-                  `\r\n        // Register ${naming.name} cleanup job\r\n` +
-                  `        {\r\n` +
-                  `            var ${naming.camelName}Loaded = string.IsNullOrEmpty(moduleName)\r\n` +
-                  `                || moduleName.Equals("${naming.name}", StringComparison.OrdinalIgnoreCase);\r\n` +
-                  `            if (${naming.camelName}Loaded)\r\n` +
-                  `            {\r\n` +
-                  `                RecurringJob.AddOrUpdate<${jobType}>(\r\n` +
-                  `                    "${naming.kebabName}-soft-delete-cleanup",\r\n` +
-                  `                    job => job.ExecuteAsync(CancellationToken.None),\r\n` +
-                  `                    cleanupOptions.CronExpression,\r\n` +
-                  `                    new RecurringJobOptions\r\n` +
-                  `                    {\r\n` +
-                  `                        TimeZone = TimeZoneInfo.Local,\r\n` +
-                  `                        MisfireHandling = MisfireHandlingMode.Relaxed,\r\n` +
-                  `                    }\r\n` +
-                  `                );\r\n` +
-                  `            }\r\n` +
-                  `        }\r\n`;
-
-            // Find the closing brace of RegisterRecurringJobs
-            const nextMethodMarker = "public static IApplicationBuilder UseBackgroundJobsConfiguration(";
-            const nextMethodIdx = content.indexOf(nextMethodMarker, registerIdx);
-            if (nextMethodIdx !== -1) {
-                  const methodCloseIdx = content.lastIndexOf("    }", nextMethodIdx);
-                  if (methodCloseIdx !== -1 && methodCloseIdx > registerIdx) {
-                        content = content.slice(0, methodCloseIdx) + scheduleBlock + content.slice(methodCloseIdx);
-                  }
-            }
-      }
-
-      writeFileSync(bgConfigPath, content, "utf-8");
 }
