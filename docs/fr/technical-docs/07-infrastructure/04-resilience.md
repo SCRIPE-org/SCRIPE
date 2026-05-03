@@ -133,6 +133,6 @@ builder.AddTimeout(TimeSpan.FromSeconds(
 ## See Also
 
 - [Architecture du Backend](../../technical-docs/02-architecture)
-- [Tches en Arrière-plan (Background Jobs)](../../technical-docs/07-infrastructure)
+- [Tâches en Arrière-plan (Background Jobs)](../../technical-docs/07-infrastructure)
 - [Sécurité de l'API](../../technical-docs/04-security)
 

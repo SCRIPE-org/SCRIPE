@@ -1,170 +1,344 @@
 # Trabajos en Segundo Plano (Background Jobs)
 
-Motor de procesamiento Hangfire: limpieza, procesadores de Outbox y el propio panel de supervisión.
+Trabajos recurrentes autodescubiertos, independientes del proveedor (Native, Hangfire, Quartz.NET) — 24 trabajos en 4 módulos sin cableado manual.
 
-Asegura la operatividad asincrónica evitando penalizar los tiempos de la API principal.
+El sistema de trabajos en segundo plano de NEXORA se basa en un principio: escribir una vez, ejecutar en cualquier proveedor. Cada trabajo implementa IAutoRegisteredJob y se descubre automáticamente al inicio. Cambiar entre Native, Hangfire o Quartz es solo un cambio de configuración en appsettings.json — cero cambios de código.
 
-## Arquitectura de Hangfire
+## Visión General de la Arquitectura
 
-**Background Job Processing Pipeline**
+Al inicio, BackgroundJobsConfiguration lee el proveedor activo de appsettings.json y llama a GetServices<IAutoRegisteredJob>() para descubrir cada trabajo registrado en el contenedor DI. Para cada trabajo, verifica si hay anulaciones de appsettings por trabajo, analiza Enabled y CronExpression, y luego programa el trabajo utilizando la API del proveedor. Los trabajos en sí no contienen código específico del proveedor.
+
+**El Pipeline de Autodescubrimiento**
 
 ```mermaid
 graph TD
-    trigger(["Job Trigger"])
-    %% trigger: Recurring, Enqueued, Scheduled, or Continuation
-    hangfire(["Hangfire Server"])
-    %% hangfire: Worker threads process jobs
-    storage{{"Job Storage"}}
-    %% storage: SQL Server / Memory
-    dashboard(["Hangfire Dashboard"])
-    %% dashboard: /hangfire (admin-only)
-    retry["Retry Policy"]
-    %% retry: Auto-retry on failure
-    trigger --> hangfire
-    hangfire -->|"persists state"| storage
-    storage -->|"visualizes"| dashboard
-    hangfire -->|"on failure"| retry
+    config(["appsettings.json
+Provider + Per-Job Overrides"])
+    %% config: Provider: Native | Hangfire | Quartz
+Jobs: { id: { Enabled, CronExpression } }
+    startup(["BackgroundJobsConfiguration
+AddBackgroundJobsConfiguration()"])
+    %% startup: Reads provider, discovers all jobs, schedules them
+    discovery{{"Auto-Discovery Loop
+GetServices<IAutoRegisteredJob>()"}}
+    %% discovery: Scans DI container for every registered IAutoRegisteredJob
+    schedule(["Schedule Each Job
+If Enabled → Register with provider API"])
+    %% schedule: Uses CronExpression from appsettings override or job default
+    execute["job.ExecuteAsync(ct)
+At every cron tick"]
+    %% execute: Provider-agnostic — job has zero knowledge of which provider runs it
+    config -->|"drives"| startup
+    startup -->|"triggers"| discovery
+    discovery -->|"for each job"| schedule
+    schedule -->|"on cron tick"| execute
 ```
 
-## Trabajos Recurrentes Cron
+## El Contrato IAutoRegisteredJob
 
-| Job | Schedule | Description |
-| --- | --- | --- |
-| SoftDeleteCleanupJob | Daily at 2:00 AM | Permanently deletes soft-deleted entities older than retention period |
-| OutboxProcessorJob | Every 30 seconds | Processes pending domain events from Outbox table |
-| OutboxCleanupJob | Daily at 3:00 AM | Removes processed outbox messages older than 7 days |
-| TokenCleanupJob | Every 6 hours | Removes expired refresh tokens and 2FA session tokens |
-| AuditLogArchiveJob | Weekly on Sunday | Archives old audit logs to compressed storage |
-| TenantQuotaCheckJob | Every hour | Checks tenant storage/user quotas and sends warnings |
+Cada trabajo recurrente en segundo plano en NEXORA implementa una única interfaz: IAutoRegisteredJob. Ese es todo el contrato — tres propiedades y un método. La interfaz excluye intencionalmente cualquier concepto específico del proveedor (sin atributos de Hangfire, sin anotaciones de Quartz). El trabajo no sabe qué proveedor lo está ejecutando.
 
-<!-- Recurring Job Registration — Program.cs -->
+<!-- IAutoRegisteredJob.cs — The Only Interface You Need -->
+<!-- highlight lines: 5, 6, 14, 20, 25 -->
 ```csharp
-// In BackgroundJobsConfiguration.RegisterRecurringJobs()
-RecurringJob.AddOrUpdate<ISoftDeleteCleanupJob>(
-    "identity-soft-delete-cleanup",
-    x => x.ExecuteAsync(CancellationToken.None),
-    Cron.Daily(2, 0),             // 2:00 AM
-    new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc }
-);
-
-RecurringJob.AddOrUpdate<IOutboxProcessor>(
-    "outbox-processor",
-    x => x.ProcessAsync(CancellationToken.None),
-    "*/30 * * * * *",              // Every 30 seconds
-    new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc }
-);
-
-RecurringJob.AddOrUpdate<IOutboxCleanupJob>(
-    "outbox-cleanup",
-    x => x.ExecuteAsync(CancellationToken.None),
-    Cron.Daily(3, 0)               // 3:00 AM
-);
-```
-
-## Trabajo de Limpieza de Soft-Delete
-
-Busca registros viejos pasados de su ventana de retención y lanza los verdaderos DELETE respetando llaves foráneas.
-
-<!-- SoftDeleteCleanupJob — Deletion Order -->
-<!-- highlight lines: 10, 11, 19, 32, 33 -->
-```csharp
-/// <summary>
-/// Permanently deletes soft-deleted entities older than retention period.
-/// CRITICAL: Must delete in correct order to respect foreign key constraints.
-/// The tenant hierarchy (ParentTenantId → self-referencing FK) requires
-/// children to be deleted before parents.
-/// </summary>
-public class SoftDeleteCleanupJob : ISoftDeleteCleanupJob
+public interface IAutoRegisteredJob
 {
-    // Deletion order: child entities first, then parents
-    private static readonly Type[] DeletionOrder = new[]
-    {
-        typeof(AuditLog),          // No FK dependencies
-        typeof(RolePermission),     // FK → Role, Permission
-        typeof(AdminRole),          // FK → Admin, Role
-        typeof(Admin),              // FK → Tenant
-        typeof(User),               // FK → Tenant
-        typeof(Role),               // FK → Tenant
-        typeof(Permission),         // Can be independent
-        typeof(Tenant),             // Self-referencing FK (children first!)
-    };
+    // Unique job identifier — kebab-case: "{module}-{purpose}"
+    // Examples: "identity-soft-delete-cleanup", "compliance-dsr-execution"
+    string JobId { get; }
 
-    public async Task ExecuteAsync(CancellationToken ct)
-    {
-        var cutoffDate = DateTime.UtcNow.AddDays(-_retentionDays);
+    // Standard 5-field CRON expression
+    // Can be overridden per-job in appsettings.json at runtime
+    string CronExpression { get; }
 
-        foreach (var entityType in DeletionOrder)
+    // Default true — can be disabled in appsettings.json
+    bool Enabled => true;
+
+    // MUST be idempotent — safe to call multiple times
+    // Provider calls this on every cron tick
+    Task ExecuteAsync(CancellationToken ct = default);
+}
+```
+
+## Registro DI — El Patrón Crítico de Dos Líneas
+
+Cada trabajo requiere exactamente dos líneas de registro DI en el DependencyInjection.cs de su módulo. Omitir la segunda línea hace que el trabajo sea completamente invisible para todos los proveedores — nunca será descubierto ni programado, y no habrá error ni advertencia.
+
+<!-- DependencyInjection.cs — Critical Two-Line Pattern -->
+<!-- highlight lines: 2, 5 -->
+```csharp
+// Line 1: Concrete type (enables constructor injection)
+services.AddScoped<MyJob>();
+
+// Line 2: Factory delegate (enables auto-discovery) — NEVER SKIP THIS
+services.AddScoped<IAutoRegisteredJob>(sp =>
+    sp.GetRequiredService<MyJob>());
+
+// WHY TWO LINES?
+// GetServices<IAutoRegisteredJob>() scans for everything registered AS IAutoRegisteredJob.
+// Without line 2, the scan returns nothing for MyJob — it is invisible to all providers.
+```
+
+> [!CAUTION]
+> **NUNCA Omitas la Línea 2**
+> 
+> El delegado de fábrica de IAutoRegisteredJob (Línea 2) es la clave que hace que funcione el autodescubrimiento. GetServices<IAutoRegisteredJob>() solo devuelve trabajos registrados como IAutoRegisteredJob. Los trabajos registrados solo por su tipo concreto son invisibles para los tres proveedores.
+
+## Jerarquía de Clases — Elige tu Clase Base
+
+Tienes tres opciones dependiendo de la estructura que necesites. Los trabajos ligeros implementan IAutoRegisteredJob directamente. Los trabajos que necesitan registros estructurados de tiempo heredan RecurringJobBase. Los trabajos de limpieza para entidades eliminadas lógicamente heredan SoftDeleteCleanupJob<TContext>.
+
+| Clase | Cuándo usar | Qué obtienes |
+| --- | --- | --- |
+| IAutoRegisteredJob (interface) | El trabajo es simple y no necesita estructura | Solo el contrato — control total, nada extra |
+| RecurringJobBase (abstract) | Necesitas registros estructurados de tiempo y errores | Registros automáticos de inicio/completado/error con tiempo |
+| SoftDeleteCleanupJob<TContext> (abstract) | El módulo necesita limpieza permanente de eliminación lógica | Descubrimiento automático de entidades, eliminación ordenada FK, lotes |
+
+<!-- RecurringJobBase.cs — Timing + Structured Logging -->
+```csharp
+public abstract class RecurringJobBase : IAutoRegisteredJob
+{
+    protected ILogger Logger { get; }
+
+    public abstract string JobId { get; }
+    public abstract string CronExpression { get; }
+
+    public async Task ExecuteAsync(CancellationToken ct = default)
+    {
+        var sw = Stopwatch.StartNew();
+        Logger.LogInformation("[{JobId}] Starting", JobId);
+        try
         {
-            // For Tenant: delete children before parents (deepest level first)
-            if (entityType == typeof(Tenant))
-            {
-                await DeleteTenantsHierarchically(cutoffDate, ct);
-                continue;
-            }
-
-            await _context.Set(entityType)
-                .Where(e => e.IsDeleted && e.DeletedAt < cutoffDate)
-                .ExecuteDeleteAsync(ct);
+            await ExecuteJobAsync(ct);
+            Logger.LogInformation("[{JobId}] Completed in {Elapsed}ms", JobId, sw.ElapsedMilliseconds);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[{JobId}] Failed after {Elapsed}ms", JobId, sw.ElapsedMilliseconds);
+            throw; // Let the provider handle retry
         }
     }
+
+    protected abstract Task ExecuteJobAsync(CancellationToken ct);
 }
 ```
 
-## Dashboard Hangfire
+## Comparación de Proveedores
 
-Panel nativo de monitoreo de trabajos. Accesible únicamente en NEXORA bajo tokens SuperAdmin.
+Los tres proveedores usan exactamente la misma interfaz IAutoRegisteredJob. La única diferencia es cómo programan y persisten los trabajos. Configure el proveedor en appsettings.json — el cambio requiere cero cambios de código.
 
-<!-- Dashboard Authorization Filter -->
-```csharp
-// Only authenticated admins can access /hangfire dashboard
-public class HangfireDashboardAuthorizationFilter : IDashboardAuthorizationFilter
-{
-    public bool Authorize(DashboardContext context)
-    {
-        var httpContext = context.GetHttpContext();
-        var user = httpContext.User;
+| Característica | Nativo | Hangfire | Quartz |
+| --- | --- | --- | --- |
+| Persistencia de Trabajos | Solo memoria — perdido en reinicio | Guardado en SQL — sobrevive reinicios | Memoria (almacenamiento en base de datos opcional) |
+| Dashboard | Ninguno | /hangfire (Solo SuperAdministrador) | Ninguno (Quartz.UI por separado) |
+| Reintentos Automáticos | No | Sí (conteo de reintentos configurable) | Sí (vía políticas misfire) |
+| Mejor Para | Desarrollo local, pruebas unitarias | Producción con SQL Server | Producción con Oracle o PostgreSQL |
 
-        return user.Identity?.IsAuthenticated == true
-            && user.IsInRole("SuperAdmin");
-    }
-}
-
-// Registration:
-app.MapHangfireDashboard("/hangfire", new DashboardOptions
-{
-    Authorization = new[] { new HangfireDashboardAuthorizationFilter() },
-    IsReadOnlyFunc = _ => false,
-    DashboardTitle = "NEXORA Background Jobs",
-});
-```
-
-## Configuración
-
-<!-- appsettings.json — Hangfire Configuration -->
+<!-- appsettings.json — Switching Providers (no code change needed) -->
 ```json
 {
-  "Hangfire": {
-    "WorkerCount": 5,
-    "ServerName": "nexora-identity",
-    "Storage": "SqlServer",
-    "Queues": ["critical", "default", "low"],
-    "HeartbeatInterval": "00:00:30",
-    "JobExpirationTimeout": "7.00:00:00"
-  },
-  "SoftDeleteCleanup": {
-    "RetentionDays": 30,
-    "BatchSize": 100
-  },
-  "OutboxProcessor": {
-    "BatchSize": 50,
-    "MaxRetries": 3,
-    "RetryDelaySeconds": 60
+  "BackgroundJobs": {
+    "Provider": "Hangfire",          // "Native" | "Hangfire" | "Quartz"
+    "PollingIntervalSeconds": 60,    // Native only
+    "Jobs": {
+      "identity-soft-delete-cleanup": {
+        "Enabled": true,
+        "CronExpression": "0 3 * * *"  // Override default cron
+      },
+      "analytics-report": {
+        "Enabled": false               // Disable a job in this environment
+      },
+      "compliance-dsr-execution": {
+        "CronExpression": "*/2 * * * *"  // Override cron only
+      }
+    }
   }
 }
 ```
 
+## Inventario Completo de Trabajos — Todos los 24
+
+Los 24 trabajos recurrentes en segundo plano en los cuatro módulos. Cada trabajo implementa IAutoRegisteredJob. Los Cron predeterminados se pueden anular por entorno en appsettings.json.
+
+### Módulo Core (1 Trabajo)
+
+| Job Class | JobId | Default Cron | Propósito |
+| --- | --- | --- | --- |
+| OutboxCleanupJob | core-outbox-cleanup | 0 5 * * * | Elimina mensajes outbox procesados de más de 7 días |
+
+### Módulo Identity (4 Trabajos)
+
+| Job Class | JobId | Default Cron | Propósito |
+| --- | --- | --- | --- |
+| IdentitySoftDeleteCleanupJob | identity-soft-delete-cleanup | 0 3 * * * | Elimina permanentemente entidades Identity eliminadas lógicamente |
+| EmailProcessingJob | core-email-processing | * * * * * | Consulta y envía correos electrónicos retrasados a través de EmailJobProcessor |
+| WebhookRetryJob | webhook-retry | * * * * * | Procesa la cola de reintentos de webhooks guardados en lotes de 50 |
+| WebhookLogCleanupJob | webhook-log-cleanup | 0 4 * * * | Elimina registros de entrega de webhooks de más de 90 días |
+
+> [!NOTE]
+> EmailProcessingJob y WebhookRetryJob/WebhookLogCleanupJob son trabajos de infraestructura subyacente registrados en DI del módulo Identity porque dependen de los servicios de Identity.
+
+### Módulo Entitlements (12 Trabajos)
+
+| Job Class | JobId | Default Cron | Propósito |
+| --- | --- | --- | --- |
+| EntitlementsSoftDeleteCleanupJob | entitlements-soft-delete-cleanup | 0 3 * * * | Elimina permanentemente entidades Entitlements eliminadas lógicamente |
+| SubscriptionReconciliationJob | subscription-reconciliation | 0 2 * * * | Expira pruebas, renueva suscripciones activas de usuarios |
+| TrialNotificationJob | trial-notification | 0 9 * * * | Envía recordatorios de fin de prueba a 7, 3 o 1 días de la expiración |
+| DunningNotificationJob | dunning-notification | 0 10 * * * | Envía notificaciones de pago fallido cada vez más urgentes |
+| EditionRolloutJob | edition-rollout | 0 1 * * * | Aplica subidas y bajadas de categoría programadas |
+| UserSubscriptionReconciliationJob | user-subscription-reconciliation | 0 3 * * * | Conciliación de suscripciones a nivel de usuario Nivel 2 |
+| AnalyticsSnapshotJob | analytics-snapshot | 0 0 * * * | Agregación de instantáneas diarias de Ingresos/MRR/ARR |
+| TenantHealthScoreJob | tenant-health-score | 0 6 * * * | Recalcula puntajes de salud para todos los inquilinos activos |
+| AnalyticsReportJob | analytics-report | 0 7 * * 1 | Generación de informes de análisis semanales |
+| CommissionInvoicingJob | commission-invoicing | 0 2 1 * * | Generación consolidada de facturas de comisiones mensuales |
+| CommissionAutoChargeJob | commission-auto-charge | 0 6 * * * | Reintentos de autodescargas fallidas de comisiones |
+| PaymobRecurringBillingJob | paymob-recurring-billing | 0 4 * * * | Cargos recurrentes guardados en tarjetas de crédito Paymob |
+
+### Módulo Compliance (7 Trabajos)
+
+| Job Class | JobId | Default Cron | Propósito |
+| --- | --- | --- | --- |
+| ComplianceSoftDeleteCleanupJob | compliance-soft-delete-cleanup | 0 3 * * * | Elimina permanentemente entidades Compliance eliminadas lógicamente |
+| DsrExecutionJob | compliance-dsr-execution | */5 * * * * | Ejecuta solicitudes DSR pendientes cada 5 minutos |
+| DsrEscalationJob | compliance-dsr-escalation | 0 8 * * * | Advierte sobre plazos SLA de DSR próximos |
+| DsrExportCleanupJob | compliance-dsr-export-cleanup | 0 4 * * * | Elimina exportaciones DSR expiradas |
+| RetentionEnforcementJob | compliance-retention-enforcement | 0 1 * * 0 | Aplica políticas de retención de datos |
+| ConsentExpiryJob | compliance-consent-expiry | 0 0 * * * | Invalida el consentimiento de usuario expirado |
+| ReportGenerationJob | compliance-report-generation | */2 * * * * | Consulta y genera informes de cumplimiento pendientes cada 2 minutos |
+
+## Creación de un Nuevo Trabajo
+
+Siga estos cuatro pasos exactamente. Los únicos archivos requeridos son la clase del trabajo en sí y las dos líneas de registro DI. Todo lo demás se conecta automáticamente.
+
+### Step 1: Paso 1 — Crear la Clase del Trabajo
+
+Cree un nuevo archivo en {Module}.Infrastructure/BackgroundJobs/. Utilice la convención kebab-case de JobId: '{module}-{purpose}'. Haga que ExecuteAsync sea idempotente.
+
+<!-- ProductExpiryJob.cs -->
+```csharp
+// {Module}.Infrastructure/BackgroundJobs/ProductExpiryJob.cs
+public class ProductExpiryJob : IAutoRegisteredJob
+{
+    private readonly IProductRepository _repo;
+    private readonly IUnitOfWork _uow;
+    private readonly ILogger<ProductExpiryJob> _logger;
+
+    public ProductExpiryJob(
+        IProductRepository repo,
+        IUnitOfWork uow,
+        ILogger<ProductExpiryJob> logger)
+    {
+        _repo = repo;
+        _uow = uow;
+        _logger = logger;
+    }
+
+    // Convention: "{module}-{purpose}" in kebab-case
+    public string JobId => "products-expiry-check";
+    public string CronExpression => "0 6 * * *"; // Daily at 6 AM
+
+    public async Task ExecuteAsync(CancellationToken ct = default)
+    {
+        var expired = await _repo.GetExpiredProductsAsync(ct);
+        foreach (var product in expired)
+            product.MarkExpired();
+        await _uow.SaveChangesAsync(ct);
+        _logger.LogInformation("[{JobId}] Marked {Count} expired", JobId, expired.Count);
+    }
+}
+```
+
+### Step 2: Paso 2 — Registrar DI de Dos Líneas
+
+En el DependencyInjection.cs del módulo, agregue las dos líneas exactas de registro. La línea 1 habilita la inyección en el constructor. La línea 2 habilita el autodescubrimiento. NUNCA omita la línea 2.
+
+<!-- DependencyInjection.cs -->
+```csharp
+// Products.Infrastructure/DependencyInjection.cs
+// BOTH lines are mandatory — never skip line 2
+services.AddScoped<ProductExpiryJob>();
+services.AddScoped<IAutoRegisteredJob>(sp =>
+    sp.GetRequiredService<ProductExpiryJob>());
+```
+
+### Step 3: Paso 3 — Agregar anulación appsettings (Opcional)
+
+Para horarios específicos del entorno o para deshabilitar el trabajo, agregue una anulación en BackgroundJobs.Jobs utilizando el JobId como clave.
+
+<!-- appsettings.json (optional override) -->
+```json
+{
+  "BackgroundJobs": {
+    "Jobs": {
+      "products-expiry-check": {
+        "Enabled": true,
+        "CronExpression": "0 6 * * *"
+      }
+    }
+  }
+}
+```
+
+### Step 4: Paso 4 — Compilar y Verificar
+
+Ejecute nexora build backend. Cero errores significa que el trabajo está listo. El autodescubrimiento maneja todo lo demás — no es necesario ningún registro manual en ningún lugar.
+
+<!-- Terminal -->
+```bash
+nexora build backend
+# Must output: Build succeeded. 0 Error(s)
+# Auto-discovery handles the rest — no other wiring needed
+```
+
+## SoftDeleteCleanupJob — Eliminación Automática Ordenada por FK
+
+La clase base SoftDeleteCleanupJob<TContext> es la opción más avanzada. Descubre automáticamente todos los tipos de entidades ISoftDeletable en el DbContext, los clasifica topológicamente y los elimina en lotes.
+
+<!-- CLI — One Command to Add SoftDeleteCleanupJob -->
+```bash
+# Add soft-delete cleanup job to a module
+nexora add-bg-service Products
+
+# This generates:
+# 1. Products.Infrastructure/BackgroundJobs/ProductsSoftDeleteCleanupJob.cs
+# 2. Registers BOTH DI lines in Products.Infrastructure/DependencyInjection.cs
+```
+
+<!-- ProductsSoftDeleteCleanupJob.cs — Auto-Generated -->
+<!-- highlight lines: 3, 4 -->
+```csharp
+// Minimum implementation — inherits FK-aware deletion logic
+// Auto-discovers all ISoftDeletable entities in ProductsDbContext
+public class ProductsSoftDeleteCleanupJob
+    : SoftDeleteCleanupJob<ProductsDbContext>
+{
+    public ProductsSoftDeleteCleanupJob(
+        ProductsDbContext context,
+        IOptions<SoftDeleteCleanupOptions> options,
+        ILogger<ProductsSoftDeleteCleanupJob> logger)
+        : base(context, options, logger) { }
+
+    public override string JobId => "products-soft-delete-cleanup";
+    // CronExpression defaults to "0 3 * * *" from base class
+}
+```
+
+> [!TIP]
+> El comando CLI 'nexora add-bg-service {Module}' genera el archivo de trabajo y agrega los dos registros de DI en un solo paso.
+
+## Las Reglas Inquebrantables
+
+| ✅ DEBE HACER | ❌ NUNCA |
+| --- | --- |
+| ✅ Una clase por archivo en la carpeta BackgroundJobs/ | ❌ Nunca importe namespaces de Hangfire o Quartz en trabajos |
+| ✅ Registre DOS líneas en DI (tipo concreto + delegado de fábrica) | ❌ Nunca use [AutomaticRetry] — los reintentos globales se configuran centralmente |
+| ✅ Use CRON de 5 campos (NO use el formato Quartz de 6 campos) | ❌ Nunca llame a RecurringJob.AddOrUpdate<T>() en el código del módulo |
+| ✅ Haga ExecuteAsync idempotente | ❌ Nunca ponga trabajos en Services/ ni en ninguna otra carpeta |
+| ✅ Compile después de cada cambio — nexora build backend | ❌ Nunca registre como Singleton — use siempre AddScoped |
+
 > [!WARNING]
-> Los trabajos (Jobs) de fondo se levantan sin la firma de ningún inquilino, la lógica del código del Job asume un cambio artificial de inquilino al correr la acción.
+> Los trabajos en segundo plano se ejecutan FUERA del contexto HTTP — no hay contexto de inquilino disponible. Los trabajos que manipulan datos específicos del inquilino DEBEN usar IServiceScopeFactory para crear un alcance (scope) de inquilino explícito.
 
 ---
 
@@ -173,4 +347,5 @@ app.MapHangfireDashboard("/hangfire", new DashboardOptions
 - [Eventos de Dominio (Domain Events)](../../technical-docs/02-architecture)
 - [Auditoría y Cumplimiento](../../technical-docs/04-security)
 - [Patrones de Resiliencia](../../technical-docs/07-infrastructure)
+- [Migraciones de Bases de Datos](../../technical-docs/07-infrastructure)
 

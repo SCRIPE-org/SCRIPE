@@ -1,6 +1,6 @@
 # Infrastruktur
 
-- [Hintergrundjobs (Background Jobs)](./01-background-jobs.md) — Hangfire-gesteuerte Jobs: Bereinigung, Token, Outbox und Dashboard.
+- [Hintergrundjobs (Background Jobs)](./01-background-jobs.md) — Automatisch erkannte, anbieterunabhängige (Native, Hangfire, Quartz.NET) wiederkehrende Jobs — 24 Jobs in 4 Modulen ohne manuelle Verkabelung.
 - [Dateispeicher (File Storage)](./02-file-storage.md) — Strategie-Muster für lokale Speicherung, Azure, S3 und MinIO.
 - [Resilienz-Muster (Resilience)](./03-resilience.md) — Polly-Richtlinien: Retry, Circuit Breaker und Timeouts.
 - [Gateway & Deployment](./04-gateway-deployment.md) — YARP-Proxy, Modulsystem, IIS und Kestrel.

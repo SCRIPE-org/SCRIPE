@@ -1,6 +1,6 @@
 # 基础设施
 
-- [后台任务 (Background Jobs)](./01-background-jobs.md) — 基于 Hangfire 的延时处理：垃圾清理、消息队列与后台监控面板。
+- [后台任务 (Background Jobs)](./01-background-jobs.md) — 自动发现、与提供商无关的 (Native, Hangfire, Quartz.NET) 循环任务 — 在 4 个模块中包含 24 个任务，无需手动配置。
 - [文件存储系统 (File Storage)](./02-file-storage.md) — 策略模式适配器：支持本地盘、AWS S3、阿里云/Azure 对象存储的无缝切换。
 - [弹性与熔断 (Resilience)](./03-resilience.md) — Polly 策略体系对内外部 HTTP 请求的保护机制。
 - [网关与部署 (Gateway & Deployment)](./04-gateway-deployment.md) — YARP 反向代理、模块分离技术、IIS 部署以及 Linux Kestrel 启动指南。

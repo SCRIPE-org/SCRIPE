@@ -1,6 +1,6 @@
 # Инфраструктура
 
-- [Фоновые задачи (Background Jobs)](./01-background-jobs.md) — Обработка задач через Hangfire: очистка БД, процессор Outbox и панель управления.
+- [Фоновые задачи (Background Jobs)](./01-background-jobs.md) — Автоматически обнаруживаемые, независимые от провайдера (Native, Hangfire, Quartz.NET) повторяющиеся задачи — 24 задачи в 4 модулях, без ручного связывания.
 - [Файловое хранилище (File Storage)](./02-file-storage.md) — Паттерн Strategy для поддержки Local, Azure Blob, AWS S3 и MinIO.
 - [Паттерны отказоустойчивости (Resilience)](./03-resilience.md) — Политики Polly: повторные попытки (retry), автоматическое отключение (circuit breaker) и таймауты.
 - [Шлюз и развертывание (Gateway & Deployment)](./04-gateway-deployment.md) — Обратный прокси YARP, модульная система, развертывание в IIS и конфигурация Kestrel.

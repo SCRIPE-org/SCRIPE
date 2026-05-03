@@ -1,6 +1,6 @@
 # Infrastructure
 
-- [Background Jobs](./01-background-jobs.md) — Background job processing (Native, Hangfire, Quartz.NET)  recurring cleanup, outbox processor, token cleanup, and dashboard.
+- [Background Jobs](./01-background-jobs.md) — Provider-agnostic auto-discovered recurring jobs (Native, Hangfire, Quartz.NET) — 24 jobs across 4 modules, zero manual wiring.
 - [File Storage](./02-file-storage.md) — Strategy pattern with 4 providers (Local, Azure Blob, AWS S3, MinIO) with tenant-scoped directories.
 - [Resilience Patterns](./03-resilience.md) — Polly-based retry, circuit breaker, and timeout policies for HTTP clients and external services.
 - [Gateway & Deployment](./04-gateway-deployment.md) — YARP reverse proxy gateway, module system, IIS deployment, and Kestrel configuration.

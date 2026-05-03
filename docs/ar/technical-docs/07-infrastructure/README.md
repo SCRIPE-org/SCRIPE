@@ -1,6 +1,6 @@
 # البنية التحتية
 
-- [وظائف الخلفية (Background Jobs)](./01-background-jobs.md) — مهام خلفية بمسارات متعددة (Native, Hangfire, Quartz.NET) لعمليات التنظيف والمعالجة.
+- [وظائف الخلفية (Background Jobs)](./01-background-jobs.md) — وظائف متكررة مستقلة عن المزود (Native, Hangfire, Quartz.NET) — 24 وظيفة عبر 4 وحدات، بدون تسجيل يدوي.
 - [تخزين الملفات](./02-file-storage.md) — أنماط من مزودي الخدمة كـ S3 و Azure Blob والمحلي مع تحديد للمستأجر.
 - [أنماط المرونة (Resilience Patterns)](./03-resilience.md) — إعادة المحاولة المدمجة وقواطع الدوائر لضمان عمل واجهة التطبيق باستمرار.
 - [البوابة والنشر (Gateway & Deployment)](./04-gateway-deployment.md) — البوابة العكسية لـ YARP وتحديثات الوحدات للنشر على الخوادم.

@@ -1,6 +1,6 @@
 # Infrastructure
 
-- [Tches en Arrière-plan (Background Jobs)](./01-background-jobs.md) — Traitement asynchrone via Hangfire : nettoyage régulier, processeur d'Outbox, et tableau de bord.
+- [Tâches en Arrière-plan (Background Jobs)](./01-background-jobs.md) — Tâches récurrentes auto-découvertes et agnostiques du fournisseur (Native, Hangfire, Quartz.NET) — 24 tâches à travers 4 modules, aucun câblage manuel.
 - [Stockage de Fichiers (File Storage)](./02-file-storage.md) — Modèle de stratégie prenant en charge Local, Azure Blob, AWS S3 et MinIO.
 - [Modèles de Résilience](./03-resilience.md) — Politiques Polly pour les nouvelles tentatives (retries), les disjoncteurs (circuit breakers) et les délais d'attente (timeouts).
 - [Passerelle et Déploiement (Gateway & Deployment)](./04-gateway-deployment.md) — Passerelle inverse YARP, système de modules paramétrable et mise en production sous IIS ou Kestrel.

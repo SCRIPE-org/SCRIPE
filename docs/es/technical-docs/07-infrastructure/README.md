@@ -1,6 +1,6 @@
 # Infraestructura
 
-- [Trabajos en Segundo Plano (Background Jobs)](./01-background-jobs.md) — Motor de procesamiento Hangfire: limpieza, procesadores de Outbox y el propio panel de supervisión.
+- [Trabajos en Segundo Plano (Background Jobs)](./01-background-jobs.md) — Trabajos recurrentes autodescubiertos, independientes del proveedor (Native, Hangfire, Quartz.NET) — 24 trabajos en 4 módulos sin cableado manual.
 - [Almacenamiento de Archivos (Storage)](./02-file-storage.md) — Patrón de Estrategia para rotar entre Azure, S3 de Amazon, MinIO, o un FileSystem Local.
 - [Patrones de Resiliencia](./03-resilience.md) — Estrategias de supervivencia de Polly contra fallas transitivas de la red y APIs de terceros caídas.
 - [Gateway y Despliegue (Deployment)](./04-gateway-deployment.md) — Proxy inverso YARP de alto nivel, sistema adaptativo de módulos y puestas a producción en IIS o Kestrel.
