@@ -366,7 +366,14 @@ NEXT_PUBLIC_ENTITLEMENTS_API_URL=              # Module-specific (optional)
 - Multi-provider support: Native, Hangfire, Quartz.NET
 - Configured via `appsettings.json`: `BackgroundJobs.Provider`
 - Soft-delete cleanup jobs run daily at 3 AM
-- Job registration in `BackgroundJobsConfiguration.cs`
+- Job registration is fully automatic via the `IAutoRegisteredJob` interface pattern in `BackgroundJobsConfiguration.cs`. Never manually register jobs; just implement the interface and register the factory delegate in DI.
+
+### Documentation Workflow (MANDATORY)
+- **ALL technical documentation lives in the frontend docs portal.**
+- **NEVER** create `.md` files in `docs/` or the project root for developer/architecture docs.
+- **Location:** `NEXORA-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts`
+- **Translations:** Must be provided for all 7 languages in `locales/pages/{category}/{lang}.ts`.
+- **Generation:** Use the `nexora docs sync` CLI command to automatically generate the markdown files.
 
 ### Security Features
 - CSRF protection: Double-submit cookie pattern
