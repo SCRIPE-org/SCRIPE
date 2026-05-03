@@ -367,13 +367,15 @@ NEXT_PUBLIC_ENTITLEMENTS_API_URL=              # Module-specific (optional)
 - Configured via `appsettings.json`: `BackgroundJobs.Provider`
 - Soft-delete cleanup jobs run daily at 3 AM
 - Job registration is fully automatic via the `IAutoRegisteredJob` interface pattern in `BackgroundJobsConfiguration.cs`. Never manually register jobs; just implement the interface and register the factory delegate in DI.
+- **New Rule:** When creating a new background job, it MUST follow the `IAutoRegisteredJob` lifecycle pattern and auto-discovery. Do NOT manually register jobs. Use `nexora add-bg-service <Module>` CLI command where applicable.
 
 ### Documentation Workflow (MANDATORY)
 - **ALL technical documentation lives in the frontend docs portal.**
 - **NEVER** create `.md` files in `docs/` or the project root for developer/architecture docs.
 - **Location:** `NEXORA-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts`
 - **Translations:** Must be provided for all 7 languages in `locales/pages/{category}/{lang}.ts`.
-- **Generation:** Use the `nexora docs sync` CLI command to automatically generate the markdown files.
+- **Generation:** Use the `nexora docs sync` CLI command to automatically sync and generate the markdown files. **This is the ONLY way documentation should be updated.**
+- **New Rule:** When you need to update docs, DO NOT edit markdown files directly. Instead, update the TypeScript source files and run `nexora docs sync`.
 
 ### Security Features
 - CSRF protection: Double-submit cookie pattern

@@ -295,6 +295,29 @@ nexora build backend
 
 The SoftDeleteCleanupJob<TContext> base class is the most sophisticated option. It automatically discovers all ISoftDeletable entity types in the DbContext, sorts them topologically based on FK relationships (children before parents), and batch-deletes records that have passed the retention period. Override PreCleanupAsync to unlock guardian-protected entities before deletion, or GetCustomCleanupOrder() to specify explicit entity ordering.
 
+**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
+
+```mermaid
+graph TD
+    cron(["Cron Tick (3:00 AM)"])
+    %% cron: Default cron for Soft Delete jobs
+    init(["SoftDeleteCleanupJob<TContext>"])
+    %% init: Instantiated by DI container
+    scan{{"Discover ISoftDeletable"}}
+    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
+    filter{{"Filter Expired Entities"}}
+    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
+    cascade["FK-Aware Cascading"]
+    %% cascade: Handles foreign key constraints in correct deletion order
+    execute(["Hard Delete"])
+    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
+    cron -->|"triggers"| init
+    init -->|"starts"| scan
+    scan -->|"builds query"| filter
+    filter -->|"orders"| cascade
+    cascade -->|"removes"| execute
+```
+
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->
 ```bash
 # Add soft-delete cleanup job to a module

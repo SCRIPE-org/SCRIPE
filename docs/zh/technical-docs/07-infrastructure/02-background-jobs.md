@@ -295,6 +295,29 @@ nexora build backend
 
 SoftDeleteCleanupJob<TContext> 基类是最高级的选项。它自动发现 DbContext 中所有的 ISoftDeletable 实体类型，对其进行拓扑排序，并进行批处理删除。
 
+**[infrastructure.backgroundJobs.softDeleteFlowTitle]**
+
+```mermaid
+graph TD
+    cron(["Cron Tick (3:00 AM)"])
+    %% cron: Default cron for Soft Delete jobs
+    init(["SoftDeleteCleanupJob<TContext>"])
+    %% init: Instantiated by DI container
+    scan{{"Discover ISoftDeletable"}}
+    %% scan: Reflection scan on DbContext for entities implementing ISoftDeletable
+    filter{{"Filter Expired Entities"}}
+    %% filter: Find records where IsDeleted = true AND DeletedAt < DateTime.UtcNow.AddDays(-30)
+    cascade["FK-Aware Cascading"]
+    %% cascade: Handles foreign key constraints in correct deletion order
+    execute(["Hard Delete"])
+    %% execute: Execute native SQL for bulk deletion, bypassing EF change tracking
+    cron -->|"triggers"| init
+    init -->|"starts"| scan
+    scan -->|"builds query"| filter
+    filter -->|"orders"| cascade
+    cascade -->|"removes"| execute
+```
+
 <!-- CLI — One Command to Add SoftDeleteCleanupJob -->
 ```bash
 # Add soft-delete cleanup job to a module
