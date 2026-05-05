@@ -88,7 +88,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
             join(appDir, "DTOs", `Create${entity.name}Request.cs`),
             join(appDir, "DTOs", `Update${entity.name}Request.cs`),
             // Mapping
-            join(appDir, "Mapping", `${entity.name}MappingProfile.cs`),
+            join(appDir, "Mapping", `${entity.name}MappingRule.cs`),
             // Repository
             join(infraDir, "Persistence", "Repositories", `${entity.name}Repository.cs`),
             // Entity Configuration

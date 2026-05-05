@@ -30,7 +30,7 @@ NEXORA هي منصة ERP معيارية بمستوى المؤسسات مبنية
 
 ### ما هي حزمة التكنولوجيا (Tech Stack) التي تستخدمها NEXORA؟
 
-الواجهة الخلفية (Backend) مبنية على ASP.NET Core (.NET 9) مع Entity Framework Core، و MediatR (لنمط CQRS)، و FluentValidation. تستخدم الواجهة الأمامية (Frontend) Next.js 15 مع TypeScript، و TanStack Query، و Zustand، ونظام تصميم مخصص مبني على Radix UI. يتم تشغيل ميزات الوقت الفعلي (Real-time) بواسطة SignalR WebSockets، وتدعم المنصة النشر عبر حاويات Docker.
+الواجهة الخلفية (Backend) مبنية على ASP.NET Core (.NET 9) مع Entity Framework Core، و NEXORA mediator (لنمط CQRS)، و FluentValidation. تستخدم الواجهة الأمامية (Frontend) Next.js 15 مع TypeScript، و TanStack Query، و Zustand، ونظام تصميم مخصص مبني على Radix UI. يتم تشغيل ميزات الوقت الفعلي (Real-time) بواسطة SignalR WebSockets، وتدعم المنصة النشر عبر حاويات Docker.
 
 ### هل يمكن أن تتوسع NEXORA من البنية الأحادية إلى الخدمات المصغرة؟
 

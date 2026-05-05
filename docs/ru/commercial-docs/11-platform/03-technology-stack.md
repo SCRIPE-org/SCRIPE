@@ -11,7 +11,7 @@
 | .NET | 10 (LTS) | Runtime и Фреймворк | Enterprise-уровень, кроссплатформенность, высокая производительность |
 | ASP.NET Core | 10 | Web API фреймворк | Проверено в боях, поддержка OpenAPI, middleware пайплайн |
 | EF Core | 10 | ORM и доступ к данным | Поддержка мульти-провайдеров, миграции, LINQ-запросы |
-| MediatR | 12+ | CQRS медиатор | Чистое разделение обработчиков (handlers), pipeline behaviors |
+| NEXORA mediator | 12+ | CQRS медиатор | Чистое разделение обработчиков (handlers), pipeline behaviors |
 | FluentValidation | 11+ | Валидация запросов | Строгая типизация, тестируемые правила валидации |
 | SignalR | 10 | Real-time WebSockets | Авто-реконнект, hub-per-feature, управление группами |
 | Native / Hangfire / Quartz.NET | 1.8+ | Обработка фоновых задач (Background jobs) | Дашборд, retry, задачи по расписанию, персистентность |

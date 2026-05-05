@@ -6,7 +6,7 @@ NEXORA est dotée d'une suite permettant une piste d'audit juridique inaltérabl
 
 ## Architecture d'Audit
 
-Combine l'AuditableEntityInterceptor d'EF Core, l'AuditBehavior de MediatR et le RequestLoggingMiddleware.
+Combine l'AuditableEntityInterceptor d'EF Core, l'AuditBehavior de NEXORA mediator et le RequestLoggingMiddleware.
 
 **Audit Log Pipeline**
 
@@ -17,7 +17,7 @@ graph LR
     %% logging: Logs method, path, duration, user
     interceptor{{"AuditableEntityInterceptor"}}
     %% interceptor: Captures entity changes (before/after)
-    behavior(["AuditBehavior (MediatR)"])
+    behavior(["AuditBehavior (NEXORA mediator)"])
     %% behavior: Business-level audit events
     service(["IAuditService"])
     db(["AuditLog Table"])

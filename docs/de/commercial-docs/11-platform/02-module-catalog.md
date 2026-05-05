@@ -6,7 +6,7 @@ NEXORA wird mit einer massiven Bibliothek an Enterprise-tauglichen, vorgetestete
 
 ## Das Kern-Fundament (Core Foundation)
 
-Die Foundation-Schicht bietet das absolut Nicht-Verhandelbare: den Identity Provider, Multi-Tenant-Auflösungsstrategien, EF Core-Context-Abstraktionen und den zentralisierten MediatR-Dispatcher. Sie ist das felsenfeste Fundament, auf dem Ihre gesamte Anwendung skaliert.
+Die Foundation-Schicht bietet das absolut Nicht-Verhandelbare: den Identity Provider, Multi-Tenant-Auflösungsstrategien, EF Core-Context-Abstraktionen und den zentralisierten NEXORA mediator-Dispatcher. Sie ist das felsenfeste Fundament, auf dem Ihre gesamte Anwendung skaliert.
 
 | Modul | Beschreibung | Kernfunktionen |
 | --- | --- | --- |

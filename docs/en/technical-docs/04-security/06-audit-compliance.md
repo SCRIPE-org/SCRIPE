@@ -6,7 +6,7 @@ NEXORA provides a comprehensive audit system that tracks every data modification
 
 ## Audit Architecture
 
-The audit system consists of three layers: the AuditableEntityInterceptor captures entity changes during SaveChanges, the AuditBehavior in the MediatR pipeline logs command execution, and the RequestLoggingMiddleware records HTTP request metadata.
+The audit system consists of three layers: the AuditableEntityInterceptor captures entity changes during SaveChanges, the AuditBehavior in the NEXORA mediator pipeline logs command execution, and the RequestLoggingMiddleware records HTTP request metadata.
 
 **Audit Log Pipeline**
 
@@ -17,7 +17,7 @@ graph LR
     %% logging: Logs method, path, duration, user
     interceptor{{"AuditableEntityInterceptor"}}
     %% interceptor: Captures entity changes (before/after)
-    behavior(["AuditBehavior (MediatR)"])
+    behavior(["AuditBehavior (NEXORA mediator)"])
     %% behavior: Business-level audit events
     service(["IAuditService"])
     db(["AuditLog Table"])

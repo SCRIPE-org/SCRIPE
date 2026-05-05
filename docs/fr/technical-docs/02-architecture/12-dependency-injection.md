@@ -6,7 +6,7 @@ NEXORA utilise le conteneur DI natif de .NET avec un modèle d'enregistrement st
 
 ## Architecture d'Enregistrement DI
 
-Program.cs suit un ordre en 4 phases : (1) Infrastructure, (2) CORS, (3) Modules, (4) Couche Application (MediatR).
+Program.cs suit un ordre en 4 phases : (1) Infrastructure, (2) CORS, (3) Modules, (4) Couche Application (NEXORA mediator).
 
 **Dependency Injection Registration Flow**
 
@@ -17,7 +17,7 @@ graph TD
     core-infra(["AddCoreInfrastructure()"])
     %% core-infra: Core services: cache, blob, audit, etc.
     core-app(["AddCoreApplication()"])
-    %% core-app: MediatR, behaviors, validators
+    %% core-app: NEXORA mediator, behaviors, validators
     identity(["AddIdentityModule()"])
     %% identity: Repositories, services, DbContext
     cors["AddCorsConfiguration()"]
@@ -54,23 +54,23 @@ builder.Services.AddRateLimitingConfiguration();
 builder.Services.AddCoreInfrastructure(builder.Configuration);
 
 // ─── Module Registration (conditional) ──────────────────
-var mediatRAssemblies = new List<Assembly>();
+var mediatorAssemblies = new List<Type>();
 
 if (isMonolith || moduleName == "Identity")
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection).Assembly);
+    mediatorAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 
 // Future modules follow same pattern:
 // if (isMonolith || moduleName == "Inventory")
 // {
-//     mediatRAssemblies.Add(typeof(Inventory.Application.DependencyInjection).Assembly);
+//     mediatorAssemblies.Add(typeof(Inventory.Application.DependencyInjection));
 //     builder.Services.AddInventoryModule(builder.Configuration);
 // }
 
 // ─── Application Layer (needs all module assemblies) ────
-builder.Services.AddCoreApplication(mediatRAssemblies);
+builder.Services.AddCoreApplication(mediatorAssemblies.ToArray());
 ```
 
 > [!NOTE]
@@ -310,7 +310,7 @@ public static class GatewayConfiguration
 5. Use IServiceScopeFactory in Singleton services that need Scoped dependencies
 6. Keep DependencyInjection.cs in each module as the single registration point
 7. Use MODULE_NAME environment variable to control which modules are loaded
-8. Register MediatR assemblies from each active module for handler discovery
+8. Register NEXORA mediator assemblies from each active module for handler discovery
 9. Use [BelongsToModule] on every controller for microservice compatibility
 10. Test DI registration at startup to catch missing dependencies early
 

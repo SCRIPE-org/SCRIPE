@@ -145,7 +145,7 @@ export async function generateBackendModule(
             templateContext, templatesDir, result, dryRun
       );
 
-      // Commands, Queries, DTOs, MappingProfile (skipped if --with-no-entity)
+      // Commands, Queries, DTOs, and mapping rule (skipped if --with-no-entity)
       if (!withNoEntity && entityNaming) {
             // Commands (NEXORA)
             const commandsDir = join(appDir, "Commands");
@@ -167,11 +167,11 @@ export async function generateBackendModule(
             await createProjectFile(dtosDir, `Create${entityNaming.name}Request.cs`, "backend/module/CreateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
             await createProjectFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/module/UpdateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
 
-            // AutoMapper Profile
+            // Explicit mapping rule
             await createProjectFile(
                   join(appDir, "Mapping"),
-                  `${entityNaming.name}MappingProfile.cs`,
-                  "backend/module/EntityMappingProfile.cs.hbs",
+                  `${entityNaming.name}MappingRule.cs`,
+                  "backend/module/EntityMappingRule.cs.hbs",
                   templateContext, templatesDir, result, dryRun
             );
       }

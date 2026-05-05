@@ -1,35 +1,41 @@
 # Pipeline CQRS
 
-Comportements de la pipeline MediatR — ValidationBehavior, LoggingBehavior, CachingBehavior, et le modèle Result.
+Comportements de la pipeline du médiateur NEXORA : LoggingBehavior, ValidationBehavior, FeatureCheckBehavior, WebhookDispatchBehavior, CachingBehavior, modèle Result et catalogue complet commandes/requêtes.
 
-Chaque commande et requête dans NEXORA passe par un pipeline MediatR avec 3 comportements : Validation, Journalisation et Mise en cache.
+Chaque commande et requête dans NEXORA passe par une pipeline configurable du médiateur NEXORA avec 5 comportements intégrés : LoggingBehavior, ValidationBehavior, FeatureCheckBehavior, WebhookDispatchBehavior et CachingBehavior. L'ordre est géré depuis appsettings ou les variables d'environnement et validé au démarrage.
 
 ## Vue d'ensemble du Pipeline
 
-Le pipeline s'exécute dans l'ordre d'enregistrement. Chaque comportement peut court-circuiter le pipeline en cas d'erreur ou si le résultat est en cache.
+L'ordre par défaut est Logging -> Validation -> FeatureCheck -> WebhookDispatch -> Caching -> Handler. La validation et les contrôles de fonctionnalités précèdent volontairement la lecture du cache, tandis que l'invalidation du cache s'exécute avant l'envoi des webhooks après les mutations réussies.
 
-**MediatR Pipeline — Request Lifecycle**
+**NEXORA Mediator Pipeline — Request Lifecycle**
 
 ```mermaid
 graph LR
     controller["Controller"]
     %% controller: API endpoint entry
-    mediator(["IMediator.Send()"])
-    validation{{"ValidationBehavior"}}
-    %% validation: FluentValidation rules
+    mediator(["ISender.Send()"])
     logging(["LoggingBehavior"])
     %% logging: Structured request logging
+    validation{{"ValidationBehavior"}}
+    %% validation: FluentValidation rules
+    feature{{"FeatureCheckBehavior"}}
+    %% feature: Edition feature gates
+    webhook(["WebhookDispatchBehavior"])
+    %% webhook: Post-handler webhook dispatch
     caching(["CachingBehavior"])
-    %% caching: Cache hit/miss check
+    %% caching: Cache hit/miss and post-handler invalidation
     handler(["Command/Query Handler"])
     %% handler: Business logic
     result(["Result<T>"])
     %% result: Success or error
     controller --> mediator
-    mediator -->|"1st behavior"| validation
-    validation -->|"if valid"| logging
-    logging -->|"2nd behavior"| caching
-    caching -->|"cache miss"| handler
+    mediator -->|"1st behavior"| logging
+    logging -->|"2nd behavior"| validation
+    validation -->|"if valid"| feature
+    feature -->|"if enabled"| webhook
+    webhook -->|"pre-handler pass"| caching
+    caching -->|"cache miss / mutation"| handler
     handler --> result
 ```
 
@@ -100,19 +106,19 @@ public async Task<IActionResult> GetAdmin(string id)
 
 ## ValidationBehavior
 
-Collecte tous les validateurs FluentValidation et lève une exception formatée si la validation échoue avant même d'atteindre le gestionnaire métier.
+ValidationBehavior s'exécute juste après le logging. Il collecte tous les validateurs IValidator<TRequest>, renvoie des échecs Result structurés pour les requêtes invalides et les empêche d'atteindre les handlers ou le cache.
 
 <!-- Core.Application/Behaviors/ValidationBehavior.cs -->
 <!-- highlight lines: 20, 21, 25, 26, 27, 28, 29, 32, 33, 34, 35, 38 -->
 ```csharp
 /// <summary>
-/// MediatR pipeline behavior that runs FluentValidation validators
+/// NEXORA mediator pipeline behavior that runs FluentValidation validators
 /// BEFORE the request handler executes.
 /// If validation fails, returns Result.Failure without hitting the handler.
 /// </summary>
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -228,19 +234,19 @@ public class CreateTenantCommandValidator
 
 ## LoggingBehavior
 
-Journalise chaque requête MediatR avec l'ID utilisateur, l'ID locataire et le temps d'exécution.
+Journalise chaque requête NEXORA mediator avec l'ID utilisateur, l'ID locataire et le temps d'exécution.
 
 <!-- Core.Application/Behaviors/LoggingBehavior.cs -->
 <!-- highlight lines: 28, 29, 30, 31, 32 -->
 ```csharp
 /// <summary>
-/// Pipeline behavior that logs every MediatR request with timing.
+/// Pipeline behavior that logs every NEXORA mediator request with timing.
 /// Logs: request type, user ID, tenant ID, execution time, and outcome.
 /// Warns if execution exceeds 500ms threshold.
 /// </summary>
 public class LoggingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     public async Task<TResponse> Handle(
         TRequest request,
@@ -293,7 +299,7 @@ Intercepte les requêtes implémentant ICacheable et vérifie le cache avant d'e
 /// </summary>
 public class CachingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     private readonly ICacheService _cache;
 
@@ -365,38 +371,35 @@ Le tableau suivant répertorie chaque commande, requête et validateur enregistr
 
 ## Enregistrement du Pipeline
 
-Les comportements sont enregistrés dans AddCoreApplication() dans leur ordre strict d'exécution.
+AddCoreApplication() enregistre les comportements de pipeline depuis les options Mediator. Le scan des handlers, la validation de couverture, la politique d'échec des notifications et l'ordre de pipeline sont contrôlés par configuration.
 
 <!-- Core.Application/DependencyInjection.cs -->
-<!-- highlight lines: 11, 12, 13, 14, 15, 16, 20 -->
+<!-- highlight lines: 4, 5, 8, 9, 12, 15, 16 -->
 ```csharp
 public static IServiceCollection AddCoreApplication(
     this IServiceCollection services,
-    IEnumerable<Assembly> moduleAssemblies)
+    IConfiguration? configuration = null,
+    params Type[] handlerAssemblyMarkerTypes)
 {
-    // 1. Register all MediatR handlers from module assemblies
-    services.AddMediatR(cfg =>
-    {
-        cfg.RegisterServicesFromAssemblies(moduleAssemblies.ToArray());
+    var mediatorOptions = configuration?
+        .GetSection(MediatorOptions.SectionName)
+        .Get<MediatorOptions>() ?? new MediatorOptions();
 
-        // 2. Register pipeline behaviors (order matters!)
-        cfg.AddBehavior(typeof(IPipelineBehavior<,>),
-            typeof(ValidationBehavior<,>));   // 1st: Validate input
-        cfg.AddBehavior(typeof(IPipelineBehavior<,>),
-            typeof(LoggingBehavior<,>));       // 2nd: Log request
-        cfg.AddBehavior(typeof(IPipelineBehavior<,>),
-            typeof(CachingBehavior<,>));       // 3rd: Check cache
-    });
+    services.AddNexoraMediator(
+        validateRequestCoverage: mediatorOptions.ValidateRequestHandlerCoverage,
+        assemblyMarkerTypes: handlerAssemblyMarkerTypes);
 
-    // 3. Register all FluentValidation validators
-    services.AddValidatorsFromAssemblies(moduleAssemblies);
+    RegisterConfiguredPipelineBehaviors(services, mediatorOptions);
+
+    foreach (var markerType in handlerAssemblyMarkerTypes)
+        services.AddValidatorsFromAssemblyContaining(markerType);
 
     return services;
 }
 ```
 
 > [!TIP]
-> L'ordre d'enregistrement détermine l'ordre d'exécution. La validation DOIT être en premier.
+> La validation de sécurité par défaut rejette les ordres où Caching s'exécute avant Validation ou FeatureCheck. Ne désactivez Mediator__EnforceSecurityPipelineOrder que si vous maîtrisez entièrement le risque.
 
 ---
 

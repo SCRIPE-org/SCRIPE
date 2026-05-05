@@ -41,7 +41,7 @@
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["MediatR Pipeline"])
+    pipe(["NEXORA Mediator Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])
@@ -75,7 +75,7 @@ graph LR
 | 功能发布 | 大规模部署会危及所有租户 | 灰度发布 (Canary) 和计划发布策略 |
 
 > [!TIP]
-> 权益模块已完全集成到 MediatR 管道中。实现了 IRequireFeature 的命令将被自动进行门控检查 —— 您的业务逻辑将保持纯粹和聚焦。
+> 权益模块已完全集成到 NEXORA mediator 管道中。实现了 IRequireFeature 的命令将被自动进行门控检查 —— 您的业务逻辑将保持纯粹和聚焦。
 
 ---
 

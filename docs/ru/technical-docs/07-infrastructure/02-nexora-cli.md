@@ -47,7 +47,7 @@ src/modules/{kebab-name}/
 
 ### Генерация функции: new-feature
 
-Создает полноценный CRUD-цикл (26 файлов: контроллеры, MediatR, UI, схемы Zod).
+Создает полноценный CRUD-цикл (26 файлов: контроллеры, NEXORA mediator, UI, схемы Zod).
 
 <!-- New Feature Command -->
 ```bash
@@ -125,9 +125,9 @@ $ nexora remove-bg-service Products
 | Backend Templates (46 Files) | Purpose |
 | --- | --- |
 | [Entity.cs.hbs] | Domain Object Base Class |
-| [EntityCommands.cs.hbs] | MediatR Create/Update/Delete Records |
+| [EntityCommands.cs.hbs] | NEXORA mediator Create/Update/Delete Records |
 | [CreateEntityCommandHandler.cs.hbs] | Create specific handler |
-| [EntityQueries.cs.hbs] | MediatR Query Records |
+| [EntityQueries.cs.hbs] | NEXORA mediator Query Records |
 | [GetEntitiesQueryHandler.cs.hbs] | List Handler |
 | [EntityController.cs.hbs] | REST API Controller |
 | [DbContext.cs.hbs] | Full Database EF Core Context |

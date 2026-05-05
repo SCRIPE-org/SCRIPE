@@ -76,22 +76,47 @@ ${propLines}
 // ── Mapper Generator ──
 export async function newMapperCommand(module, entity, opts) {
     const config = loadConfig();
-    const file = join(config.paths.backend.modulesDir, module, `${module}.Application`, "Mapping", `${entity}Profile.cs`);
-    const content = `using AutoMapper;
-using ${module}.Application.DTOs.${entity};
-using ${module}.Domain.Entities;
+    const file = join(config.paths.backend.modulesDir, module, `${module}.Application`, "Mapping", `${entity}MappingRule.cs`);
+    const content = `using Core.Application.Mapping;
+using ${module}.Application.DTOs;
 
 namespace ${module}.Application.Mapping;
 
-public class ${entity}Profile : Profile
+using Entity = ${module}.Domain.Entities.${entity};
+
+public sealed class ${entity}MappingRule : IObjectMappingRule
 {
-    public ${entity}Profile()
+    private readonly EncryptedIdMapper _ids;
+
+    public ${entity}MappingRule(EncryptedIdMapper ids)
     {
-        CreateMap<${module}.Domain.Entities.${entity}, ${entity}Response>();
-        CreateMap<${module}.Domain.Entities.${entity}, ${entity}ListResponse>();
-        CreateMap<Create${entity}Request, ${module}.Domain.Entities.${entity}>();
-        CreateMap<Update${entity}Request, ${module}.Domain.Entities.${entity}>()
-            .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
+        _ids = ids;
+    }
+
+    public bool CanMap(Type sourceType, Type destinationType) =>
+        sourceType == typeof(Entity) && (
+            destinationType == typeof(${entity}Response) ||
+            destinationType == typeof(${entity}ListResponse));
+
+    public object? Map(object? source, Type destinationType, IMapper mapper)
+    {
+        if (source is not Entity entity)
+        {
+            return null;
+        }
+
+        if (destinationType == typeof(${entity}Response))
+        {
+            throw new NotImplementedException("Complete ${entity}Response mapping with the DTO constructor fields.");
+        }
+
+        if (destinationType == typeof(${entity}ListResponse))
+        {
+            throw new NotImplementedException("Complete ${entity}ListResponse mapping with the DTO constructor fields.");
+        }
+
+        throw new InvalidOperationException(
+            $"No ${entity} mapping from '{source.GetType().FullName}' to '{destinationType.FullName}'.");
     }
 }
 `;
@@ -102,7 +127,7 @@ public class ${entity}Profile : Profile
     }
     ensureDir(file);
     writeFileSync(file, content, "utf-8");
-    print.done(`Created ${entity}Profile mapper`);
+    print.done(`Created ${entity}MappingRule mapper`);
     print.fileAction("CREATE", file);
 }
 // ── Repository Generator ──
@@ -303,7 +328,7 @@ export async function newControllerCommand(module, entity, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.root, "src", "Host", "API", "Controllers", module, `${entity}sController.cs`);
     const entityPlural = entity.endsWith("s") ? entity : `${entity}s`;
-    const content = `using MediatR;
+    const content = `using Core.Application.Messaging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

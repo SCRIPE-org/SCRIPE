@@ -1,6 +1,8 @@
-# [DE] Data Inventory
+# Dateninventar
 
-[DE] The Data Inventory is a structured registry of all personal data categories that the platform processes. Under GDPR Article 30, controllers must maintain Records of Processing Activities (RoPA) — the Data Inventory is NEXORA's implementation of this requirement.
+Ein Register aller verarbeiteten personenbezogenen Datenkategorien — erforderlich für GDPR Artikel 30 (RoPA).
+
+Das Dateninventar ist ein strukturiertes Register. Gemäß Artikel 30 DSGVO müssen Verantwortliche ein Verzeichnis von Verarbeitungstätigkeiten (RoPA) führen.
 
 > [!NOTE]
 > **[modules.compliance.inventory.infoTitle]**
@@ -46,7 +48,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## [modules.compliance.inventory.entitiesTitle]
 
-| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | [DE] A registry of all personal data categories the platform processes — required for GDPR Article 30 Records of Processing Activities (RoPA). |
+| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | Ein Register aller verarbeiteten personenbezogenen Datenkategorien — erforderlich für GDPR Artikel 30 (RoPA). |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.inventory.fEntityName] |
 | FieldName | String | [modules.compliance.inventory.fFieldName] |
@@ -55,7 +57,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 | LegalBasis | String | [modules.compliance.inventory.fLegalBasis] |
 | RetentionPolicyId | Guid? | [modules.compliance.inventory.fRetentionId] |
 
-## [DE] API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -67,5 +69,5 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## See Also
 
-- [[DE] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance-Modul](../../technical-docs/09-modules/compliance)
 

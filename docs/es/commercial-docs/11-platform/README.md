@@ -1,6 +1,6 @@
 # Visión general de la Plataforma
 
-- [Arquitectura de la Plataforma](./01-platform-architecture.md) — Explore la perfección estructural de la Arquitectura Limpia de NEXORA, las canalizaciones MediatR y los límites de módulos impenetrables diseñados para la escala empresarial masiva.
+- [Arquitectura de la Plataforma](./01-platform-architecture.md) — Explore la perfección estructural de la Arquitectura Limpia de NEXORA, las canalizaciones NEXORA mediator y los límites de módulos impenetrables diseñados para la escala empresarial masiva.
 - [Catálogo de Módulos Empresariales](./02-module-catalog.md) — Un directorio completo de los Contextos Delimitados (Bounded Contexts) empresariales preconstruidos y listos para producción incluidos dentro de la plataforma NEXORA.
 - [El Stack Tecnológico Empresarial](./03-technology-stack.md) — Un desglose totalmente transparente de los frameworks, bibliotecas y paquetes de código abierto exactos que ejecutan el motor principal de NEXORA.
 - [Arquitecturas de Despliegue](./04-deployment-modes.md) — Tres topologías de despliegue desde una sola base de código: Monolito, Puerta de Enlace (Gateway) Distribuida y Microservicios Independientes.

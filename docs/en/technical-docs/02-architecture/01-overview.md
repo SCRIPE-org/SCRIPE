@@ -22,13 +22,13 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | MediatR, FluentValidation, AutoMapper | → Domain only |
+| Application | Use cases, orchestration, validation | NEXORA mediator, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
 ## Backend Architecture
 
-The backend follows a request pipeline architecture where every HTTP request flows through middleware, controllers, MediatR behaviors, and finally the CQRS handler. This ensures consistent validation, auditing, and error handling.
+The backend follows a request pipeline architecture where every HTTP request flows through middleware, controllers, NEXORA mediator behaviors, and finally the CQRS handler. This ensures consistent validation, auditing, and error handling.
 
 **Backend Request Pipeline**
 
@@ -37,7 +37,7 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["MediatR Send"])
+    mediatr(["NEXORA mediator Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])

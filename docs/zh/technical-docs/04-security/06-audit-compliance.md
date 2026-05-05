@@ -6,7 +6,7 @@
 
 ## 审计架构
 
-涉及 EF Core 拦截器机制、MediatR 行为拦截以及请求日志跟踪。
+涉及 EF Core 拦截器机制、NEXORA mediator 行为拦截以及请求日志跟踪。
 
 **Audit Log Pipeline**
 
@@ -17,7 +17,7 @@ graph LR
     %% logging: Logs method, path, duration, user
     interceptor{{"AuditableEntityInterceptor"}}
     %% interceptor: Captures entity changes (before/after)
-    behavior(["AuditBehavior (MediatR)"])
+    behavior(["AuditBehavior (NEXORA mediator)"])
     %% behavior: Business-level audit events
     service(["IAuditService"])
     db(["AuditLog Table"])

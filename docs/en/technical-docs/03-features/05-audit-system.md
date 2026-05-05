@@ -2,7 +2,7 @@
 
 4-source pipeline, 35+ event types, 7 Guardian events, real-time SignalR, and CSV/PDF export.
 
-NEXORA captures every significant action in the audit log through a 4-source pipeline: MediatR behaviors (CQRS commands), EF Core interceptors (entity changes), middleware (HTTP requests), and explicit service calls (security events). All events are broadcasted in real-time via SignalR to tenant-scoped groups.
+NEXORA captures every significant action in the audit log through a 4-source pipeline: NEXORA mediator behaviors (CQRS commands), EF Core interceptors (entity changes), middleware (HTTP requests), and explicit service calls (security events). All events are broadcasted in real-time via SignalR to tenant-scoped groups.
 
 ## Audit Architecture
 
@@ -10,7 +10,7 @@ NEXORA captures every significant action in the audit log through a 4-source pip
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

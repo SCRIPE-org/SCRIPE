@@ -1,6 +1,8 @@
-# [DE] Data Retention Policies
+# Datenaufbewahrungsrichtlinien
 
-[DE] Data Retention Policies define how long specific categories of data must be kept and what happens when the retention period expires. NEXORA enforces these policies automatically via background jobs, removing the manual overhead of managing data lifecycles.
+Definieren Sie Aufbewahrungsfristen und automatische Ablaufaktionen (Löschen oder Anonymisieren) für DSGVO-Artikel 5(1)(e).
+
+Aufbewahrungsrichtlinien definieren, wie lange Daten aufbewahrt werden müssen. NEXORA setzt diese automatisch durch.
 
 > [!WARNING]
 > **[modules.compliance.retention.warningTitle]**
@@ -13,22 +15,22 @@
 
 ```mermaid
 graph TD
-    policy(["[DE] Retention Policy"])
-    %% policy: [DE] Defines entity type, age limit, and destruction strategy
-    enforcement(["[DE] Retention Enforcement Job"])
-    %% enforcement: [DE] Weekly job to evaluate policies
-    execution{{"[DE] Retention Execution"}}
-    %% execution: [DE] Audit trail of the destruction action
-    action(["[DE] Data Destruction"])
-    %% action: [DE] Hard deletion or Anonymization via ISuspendableModule
-    policy -->|"[DE] scanned by"| enforcement
-    enforcement -->|"[DE] triggers"| action
-    action -->|"[DE] logs"| execution
+    policy(["Aufbewahrungsrichtlinie"])
+    %% policy: Definiert Entitätstyp, Altersgrenze und Zerstörungsstrategie
+    enforcement(["Aufbewahrungs-Durchsetzungs-Job"])
+    %% enforcement: Wöchentlicher Job zur Auswertung der Richtlinien
+    execution{{"Aufbewahrungsausführung"}}
+    %% execution: Audit-Trail der Zerstörungsaktion
+    action(["Datenzerstörung"])
+    %% action: Endgültige Löschung oder Anonymisierung
+    policy -->|"gescannt von"| enforcement
+    enforcement -->|"löst aus"| action
+    action -->|"protokolliert"| execution
 ```
 
-## [DE] Expiry Actions
+## Ablaufaktionen
 
-[DE] When a retention period expires, NEXORA applies one of two actions:
+Bei Ablauf wendet NEXORA eine von zwei Aktionen an:
 
 | [modules.compliance.retention.actionType] | [modules.compliance.retention.actionDesc] | [modules.compliance.retention.actionUseCases] |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 [modules.compliance.retention.entitiesIntro]
 
-| [modules.compliance.retention.field] | [modules.compliance.retention.type] | [DE] Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance. |
+| [modules.compliance.retention.field] | [modules.compliance.retention.type] | Definieren Sie Aufbewahrungsfristen und automatische Ablaufaktionen (Löschen oder Anonymisieren) für DSGVO-Artikel 5(1)(e). |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.retention.fEntityName] |
 | RetentionDays | Int32 | [modules.compliance.retention.fRetentionDays] |
@@ -86,7 +88,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 | IsActive | Boolean | [modules.compliance.retention.fIsActive] |
 | LastExecutedAt | DateTime? | [modules.compliance.retention.fLastExecutedAt] |
 
-## [DE] API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -98,6 +100,6 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 ## See Also
 
-- [[DE] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance-Modul](../../technical-docs/09-modules/compliance)
 - [Hintergrundjobs (Background Jobs)](../../technical-docs/07-infrastructure)
 

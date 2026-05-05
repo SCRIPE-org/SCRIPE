@@ -41,7 +41,7 @@ Every API command that implements IRequireFeature is intercepted by the FeatureC
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["MediatR Pipeline"])
+    pipe(["NEXORA Mediator Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])
@@ -75,7 +75,7 @@ When the system resolves a feature value for a tenant, it checks sources in stri
 | Feature rollouts | Big-bang deployments risking all tenants | Canary and scheduled rollout strategies |
 
 > [!TIP]
-> The Entitlements module is fully integrated into the MediatR pipeline. Commands implementing IRequireFeature are automatically gated — your business logic stays clean and focused.
+> The Entitlements module is fully integrated into the NEXORA mediator pipeline. Commands implementing IRequireFeature are automatically gated — your business logic stays clean and focused.
 
 ---
 

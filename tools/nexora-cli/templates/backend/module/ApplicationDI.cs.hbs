@@ -1,4 +1,5 @@
 using System.Reflection;
+using Core.Application.Mapping;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace {{module.name}}.Application;
@@ -9,14 +10,15 @@ namespace {{module.name}}.Application;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Add {{module.name}} Application services (for MediatR assembly scanning)
+    /// Add {{module.name}} Application services.
     /// </summary>
     public static IServiceCollection Add{{module.name}}Application(
         this IServiceCollection services{{#if withWebhooks}},
         Core.Application.Abstractions.IWebhookEventRegistry? webhookRegistry = null{{/if}})
     {
-        // AutoMapper profiles (v16+ API requires configuration delegate)
-        services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
+{{#unless withNoEntity}}
+        services.AddScoped<IObjectMappingRule, Mapping.{{entity.name}}MappingRule>();
+{{/unless}}
 {{#if withWebhooks}}
 
         // Webhook event catalog — delegates to dedicated file (SRP)
@@ -28,7 +30,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Get assembly for MediatR registration
+    /// Get assembly for NEXORA mediator registration
     /// </summary>
     public static Assembly GetAssembly() => typeof(DependencyInjection).Assembly;
 }

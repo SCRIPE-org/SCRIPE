@@ -1,34 +1,36 @@
-# [ES] Consent Management
+# Gestión de Consentimiento
 
-[ES] Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). NEXORA stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
+Registrar, rastrear y auditar los consentimientos de los usuarios para cumplir con el Artículo 6 de GDPR y CCPA.
+
+La Gestión de Consentimiento registra cada vez que un usuario otorga o revoca su consentimiento. NEXORA almacena toda la pista de auditoría.
 
 > [!NOTE]
 > **[modules.compliance.consent.infoTitle]**
 > 
 > [modules.compliance.consent.infoContent]
 
-## [ES] Consent State Flow
+## Flujo de Estado de Consentimiento
 
 [modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["[ES] Consent Purpose"])
-    %% purpose: [ES] Defines what is being consented to (e.g. Marketing)
-    record(["[ES] Consent Record"])
-    %% record: [ES] User's current state (Granted/Revoked) per purpose
-    snapshot{{"[ES] Consent Snapshot"}}
-    %% snapshot: [ES] Immutable point-in-time capture of consent grant/revoke
-    job["[ES] Consent Expiry Job"]
-    %% job: [ES] Daily job revokes expired consents
-    purpose -->|"[ES] templates"| record
-    record -->|"[ES] generates on change"| snapshot
-    job -->|"[ES] auto-revokes if expired"| record
+    purpose(["Propósito del Consentimiento"])
+    %% purpose: Define a qué se está consintiendo (ej. Marketing)
+    record(["Registro de Consentimiento"])
+    %% record: Estado actual (Otorgado/Revocado) por propósito
+    snapshot{{"Captura de Consentimiento"}}
+    %% snapshot: Captura inmutable del otorgamiento/revocación
+    job["Tarea de Expiración"]
+    %% job: Tarea diaria que revoca consentimientos expirados
+    purpose -->|"plantillas"| record
+    record -->|"genera al cambiar"| snapshot
+    job -->|"auto-revoca si expiró"| record
 ```
 
-## [ES] Consent Purposes
+## Propósitos del Consentimiento
 
-[ES] Each consent record is tied to a specific purpose. Common purposes include:
+Cada registro de consentimiento está vinculado a un propósito específico:
 
 | [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
 | --- | --- | --- |
@@ -37,9 +39,9 @@ graph TD
 | ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
 | Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
 
-## [ES] Immutability
+## Inmutabilidad
 
-[ES] Consent records are immutable and track integrity.
+Los registros de consentimiento son inmutables.
 
 <!-- ConsentSnapshot.cs -->
 ```csharp
@@ -59,7 +61,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 [modules.compliance.consent.entitiesIntro]
 
-| [modules.compliance.consent.field] | [modules.compliance.consent.type] | [ES] Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| [modules.compliance.consent.field] | [modules.compliance.consent.type] | Registrar, rastrear y auditar los consentimientos de los usuarios para cumplir con el Artículo 6 de GDPR y CCPA. |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.consent.fId] |
 | TenantId | Guid | [modules.compliance.consent.fTenantId] |
@@ -78,7 +80,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 | ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
 | ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
 
-## [ES] API Endpoints
+## Endpoints API
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -90,6 +92,6 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 ## See Also
 
-- [[ES] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Módulo de Cumplimiento](../../technical-docs/09-modules/compliance)
 - [Trabajos en Segundo Plano (Background Jobs)](../../technical-docs/07-infrastructure)
 

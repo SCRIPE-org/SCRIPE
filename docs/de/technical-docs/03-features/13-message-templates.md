@@ -36,7 +36,7 @@ Hello {{ admin.name }},
 
 <!-- Conditional content -->
 {{ if admin.is_protected }}
-š ï¸ You are the super admin for {{ tenant.name }}.
+ ï¸ You are the super admin for {{ tenant.name }}.
 {{ end }}
 
 <!-- Loops -->

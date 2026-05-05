@@ -38,7 +38,7 @@ graph TD
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/emails/send` | [Send manual email †’ queued] | JWT | `emails.create` |
+| `POST` | `/emails/send` | [Send manual email  queued] | JWT | `emails.create` |
 | `POST` | `/emails/send-bulk` | [Send to multiple recipients] | JWT | `emails.create` |
 | `GET` | `/emails/search-recipients` | [Autocomplete for admin/user selection] | JWT | `emails.view` |
 | `GET` | `/emails/sent` | [Paginated sent history (filter: status, date range, search)] | JWT | `emails.view` |

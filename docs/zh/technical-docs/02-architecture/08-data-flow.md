@@ -46,7 +46,7 @@ graph LR
 
 ## 后端请求管道
 
-每个后端请求在到达处理程序之前，都会经过 10 个中间件组件和 3 个 MediatR 管道行为。这确保了一致的日志记录、身份验证、授权、验证和审计。
+每个后端请求在到达处理程序之前，都会经过 10 个中间件组件和 3 个 NEXORA mediator 管道行为。这确保了一致的日志记录、身份验证、授权、验证和审计。
 
 **Backend Request Lifecycle**
 
@@ -58,7 +58,7 @@ graph TD
     reqlog(["Request Logger"])
     auth2(["JWT Authentication"])
     authz2(["Authorization"])
-    ctrl(["Controller → MediatR.Send()"])
+    ctrl(["Controller → NEXORA mediator.Send()"])
     val{{"ValidationBehavior"}}
     audit(["AuditBehavior"])
     handler2(["Handler → Repository → DbContext"])

@@ -1,34 +1,36 @@
-# [RU] Consent Management
+# Управление согласием
 
-[RU] Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). NEXORA stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
+Запись, отслеживание и аудит предоставления и отзыва согласия пользователя для соблюдения статьи 6 GDPR и CCPA.
+
+Управление согласием записывает каждый раз, когда пользователь предоставляет или отзывает согласие для определенной цели (например, маркетинговые электронные письма). NEXORA хранит полный журнал аудита, включая метку времени, IP, user-agent и точную показанную версию согласия.
 
 > [!NOTE]
 > **[modules.compliance.consent.infoTitle]**
 > 
 > [modules.compliance.consent.infoContent]
 
-## [RU] Consent State Flow
+## Поток состояния согласия
 
 [modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["[RU] Consent Purpose"])
-    %% purpose: [RU] Defines what is being consented to (e.g. Marketing)
-    record(["[RU] Consent Record"])
-    %% record: [RU] User's current state (Granted/Revoked) per purpose
-    snapshot{{"[RU] Consent Snapshot"}}
-    %% snapshot: [RU] Immutable point-in-time capture of consent grant/revoke
-    job["[RU] Consent Expiry Job"]
-    %% job: [RU] Daily job revokes expired consents
-    purpose -->|"[RU] templates"| record
-    record -->|"[RU] generates on change"| snapshot
-    job -->|"[RU] auto-revokes if expired"| record
+    purpose(["Цель согласия"])
+    %% purpose: Определяет, на что дается согласие (например, Маркетинг)
+    record(["Запись согласия"])
+    %% record: Текущее состояние пользователя (предоставлено/отозвано) по цели
+    snapshot{{"Снимок согласия"}}
+    %% snapshot: Неизменяемая фиксация согласия/отзыва в момент времени
+    job["Задание на истечение срока"]
+    %% job: Ежедневное задание отзывает просроченные согласия
+    purpose -->|"шаблоны"| record
+    record -->|"генерирует при изменении"| snapshot
+    job -->|"авто-отзыв при истечении"| record
 ```
 
-## [RU] Consent Purposes
+## Цели согласия
 
-[RU] Each consent record is tied to a specific purpose. Common purposes include:
+Каждая запись согласия привязана к определенной цели. Общие цели включают:
 
 | [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
 | --- | --- | --- |
@@ -37,9 +39,9 @@ graph TD
 | ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
 | Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
 
-## [RU] Immutability
+## Неизменяемость
 
-[RU] Consent records are immutable and track integrity.
+Записи согласия неизменяемы и отслеживают целостность.
 
 <!-- ConsentSnapshot.cs -->
 ```csharp
@@ -59,7 +61,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 [modules.compliance.consent.entitiesIntro]
 
-| [modules.compliance.consent.field] | [modules.compliance.consent.type] | [RU] Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| [modules.compliance.consent.field] | [modules.compliance.consent.type] | Запись, отслеживание и аудит предоставления и отзыва согласия пользователя для соблюдения статьи 6 GDPR и CCPA. |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.consent.fId] |
 | TenantId | Guid | [modules.compliance.consent.fTenantId] |
@@ -78,7 +80,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 | ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
 | ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
 
-## [RU] API Endpoints
+## API Endpoint
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -90,6 +92,6 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 ## See Also
 
-- [[RU] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Модуль соответствия (Compliance)](../../technical-docs/09-modules/compliance)
 - [Фоновые задачи (Background Jobs)](../../technical-docs/07-infrastructure)
 

@@ -1,15 +1,17 @@
-# [FR] Data Subject Requests (DSR)
+# Demandes des sujets de données (DSR)
 
-[FR] Data Subject Requests (DSRs) are formal requests from individuals exercising their rights under data protection laws. The Compliance module provides a complete DSR workflow: submission, assignment, processing, and closure — with full audit trail and SLA tracking.
+Gérer les demandes de droits RGPD/CCPA (export, effacement, rectification, restriction) avec suivi du cycle de vie.
+
+Les DSR sont des demandes formelles des individus exerçant leurs droits. Le module fournit un flux de travail DSR complet : soumission, assignation, traitement et clôture.
 
 > [!NOTE]
 > **[modules.compliance.dsr.infoTitle]**
 > 
 > [modules.compliance.dsr.infoContent]
 
-## [FR] Request Types
+## Types de demandes
 
-[FR] The system supports four DSR types as defined by GDPR Article 17 and CCPA:
+Le système prend en charge quatre types de DSR définis par l'Article 17 du RGPD et le CCPA :
 
 | [modules.compliance.dsr.typesType] | [modules.compliance.dsr.typesDesc] | [modules.compliance.dsr.typesGdpr] |
 | --- | --- | --- |
@@ -19,30 +21,30 @@
 | Rectification | [modules.compliance.dsr.typesRectificationDesc] | Article 16 |
 | Restriction | [modules.compliance.dsr.typesRestrictionDesc] | Article 18 |
 
-## [FR] Request Lifecycle
+## Cycle de vie de la demande
 
-[FR] DSRs move through a defined set of statuses from submission to closure:
+Les DSR passent par un ensemble défini de statuts :
 
 ```mermaid
 graph TD
-    create(["[FR] Submit Request"])
-    %% create: [FR] Subject requests Export, Erasure, or Rectification
-    pending(["[FR] Status: Pending"])
-    %% pending: [FR] Request is logged, SLA deadline calculated
-    processing{{"[FR] Status: Processing"}}
-    %% processing: [FR] DsrExecutionJob begins processing modules via ISuspendableModule
-    approval["[FR] Wait For Admin"]
-    %% approval: [FR] Nuclear actions (Erasure) require manual admin confirmation
-    completed(["[FR] Status: Completed"])
-    %% completed: [FR] Export generated or data erased; SLA fulfilled
-    rejected["[FR] Status: Rejected"]
-    %% rejected: [FR] Request denied by admin with resolution notes
-    create -->|"[FR] initiates"| pending
-    pending -->|"[FR] background job picks up"| processing
-    processing -->|"[FR] if auto-processed (Export)"| completed
-    processing -->|"[FR] if nuclear (Erasure)"| approval
-    approval -->|"[FR] admin confirms"| completed
-    approval -->|"[FR] admin rejects"| rejected
+    create(["Soumettre la demande"])
+    %% create: Demande d'Export, d'Effacement ou de Rectification
+    pending(["Statut : En attente"])
+    %% pending: Demande enregistrée, délai SLA calculé
+    processing{{"Statut : En cours"}}
+    %% processing: DsrExecutionJob commence le traitement via ISuspendableModule
+    approval["Attente de l'Admin"]
+    %% approval: L'effacement nécessite une confirmation manuelle de l'administrateur
+    completed(["Statut : Terminé"])
+    %% completed: Export généré ou données effacées ; SLA respecté
+    rejected["Statut : Rejeté"]
+    %% rejected: Demande refusée par l'administrateur avec notes de résolution
+    create -->|"initie"| pending
+    pending -->|"la tâche en arrière-plan prend le relais"| processing
+    processing -->|"si auto-traité (Export)"| completed
+    processing -->|"si radical (Effacement)"| approval
+    approval -->|"admin confirme"| completed
+    approval -->|"admin rejette"| rejected
 ```
 
 ## [modules.compliance.dsr.slaTitle]
@@ -54,11 +56,11 @@ graph TD
 > 
 > [modules.compliance.dsr.slaWarningContent]
 
-## [FR] Entities
+## Entités
 
 [modules.compliance.dsr.entitiesIntro]
 
-| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | [FR] Manage GDPR/CCPA rights requests — export, erasure, rectification, and restriction — with full lifecycle tracking. |
+| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | Gérer les demandes de droits RGPD/CCPA (export, effacement, rectification, restriction) avec suivi du cycle de vie. |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.dsr.fId] |
 | TenantId | Guid | [modules.compliance.dsr.fTenantId] |
@@ -77,7 +79,7 @@ graph TD
 <!-- SubmitDsrCommandHandler.cs -->
 <!-- highlight lines: 9, 13, 20 -->
 ```csharp
-public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<Guid>>
+public class SubmitDsrCommandHandler : ICommandHandler<SubmitDsrCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(SubmitDsrCommand request, CancellationToken ct)
     {
@@ -116,7 +118,7 @@ public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<
 > 
 > [modules.compliance.dsr.webhooksSuccessContent]
 
-## [FR] API Endpoints
+## Endpoints API
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -153,6 +155,6 @@ POST /api/v1/compliance/dsr
 
 ## See Also
 
-- [[FR] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Module de conformité](../../technical-docs/09-modules/compliance)
 - [Tâches en Arrière-plan (Background Jobs)](../../technical-docs/07-infrastructure)
 

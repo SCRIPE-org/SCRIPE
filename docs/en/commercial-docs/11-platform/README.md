@@ -1,6 +1,6 @@
 # Platform Overview
 
-- [Platform Architecture](./01-platform-architecture.md) — Explore the structural perfection of NEXORA's Clean Architecture, MediatR pipelines, and impenetrable module boundaries designed for massive enterprise scale.
+- [Platform Architecture](./01-platform-architecture.md) — Explore the structural perfection of NEXORA's Clean Architecture, NEXORA mediator pipelines, and impenetrable module boundaries designed for massive enterprise scale.
 - [Enterprise Module Catalog](./02-module-catalog.md) — A comprehensive directory of the pre-built, production-ready enterprise bounded contexts included within the NEXORA platform.
 - [The Enterprise Technology Stack](./03-technology-stack.md) — A fully transparent breakdown of the exact frameworks, libraries, and open-source packages that run the NEXORA core engine.
 - [Deployment Architectures](./04-deployment-modes.md) — Three deployment topologies from a single codebase: Monolith, Distributed Gateway, and Independent Microservices.

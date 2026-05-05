@@ -19,6 +19,10 @@ export declare function wireDbContext(infraDir: string, module: NamingContext, e
  */
 export declare function wireDI(infraDir: string, module: NamingContext, entity: NamingContext): void;
 /**
+ * Add explicit mapper rule registration to the existing module Application DI.
+ */
+export declare function wireApplicationMappingRule(appDir: string, _module: NamingContext, entity: NamingContext): void;
+/**
  * Append CRUD permissions for the new entity to Identity's PermissionSeeder.cs.
  */
 export declare function wirePermissionSeeder(seederPath: string, naming: NamingContext, moduleName: string): void;

@@ -215,7 +215,7 @@ public class ReplayProtectionMiddleware
 
 ## Input Validation
 
-All incoming requests are validated through FluentValidation at the MediatR pipeline level. The ValidationBehavior runs before the command handler and returns structured validation errors with field-level messages.
+All incoming requests are validated through FluentValidation at the NEXORA mediator pipeline level. The ValidationBehavior runs before the command handler and returns structured validation errors with field-level messages.
 
 | Attack Vector | Protection | Implementation |
 | --- | --- | --- |

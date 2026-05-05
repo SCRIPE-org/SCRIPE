@@ -2,7 +2,7 @@
 
 تتبع موزع عبر OpenTelemetry ومقاييس Prometheus وتسجيل مركزي عبر Grafana Loki وتصور التتبع عبر Jaeger مع قواعد تنبيه جاهزة.
 
-تُنفذ NEXORA مكدس مراقبة كامل مبني على معايير مفتوحة: OpenTelemetry للتتبع الموزع وPrometheus لجمع المقاييس وGrafana Loki للتسجيل المركزي وJaeger لتصور التتبع. يتم تتبع كل معالج MediatR تلقائيًا. المكدس بالكامل اختياري — في بيئة التطوير يمكنك التشغيل مع إخراج وحدة التحكم فقط وبدون تبعيات خارجية.
+تُنفذ NEXORA مكدس مراقبة كامل مبني على معايير مفتوحة: OpenTelemetry للتتبع الموزع وPrometheus لجمع المقاييس وGrafana Loki للتسجيل المركزي وJaeger لتصور التتبع. يتم تتبع كل معالج NEXORA mediator تلقائيًا. المكدس بالكامل اختياري — في بيئة التطوير يمكنك التشغيل مع إخراج وحدة التحكم فقط وبدون تبعيات خارجية.
 
 ## بنية مكدس المراقبة
 
@@ -32,10 +32,10 @@ graph TD
 
 ينشئ TracingBehavior نطاقًا لكل معالج أوامر واستعلامات مع اكتشاف تلقائي لاسم الوحدة ونوع الطلب وقياسات المدة. يتم تسجيل الأخطاء تلقائيًا مع تفاصيل الاستثناء. تتدفق التتبعات إلى Jaeger عبر بروتوكول OTLP gRPC عبر المنفذ 4317.
 
-<!-- TracingBehavior.cs — MediatR Pipeline Tracing -->
+<!-- TracingBehavior.cs — NEXORA Mediator Pipeline Tracing -->
 ```csharp
 /// <summary>
-/// Creates an OpenTelemetry span for every MediatR handler.
+/// Creates an OpenTelemetry span for every NEXORA request handler.
 /// Auto-detects the module from the handler's namespace.
 /// Pipeline order: Exception → Validation → Auth → FeatureCheck →
 ///                 Cache → TRACING → Audit → Handler
@@ -43,7 +43,7 @@ graph TD
 public class TracingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
 {
-    private static readonly ActivitySource Source = new("NEXORA.MediatR");
+    private static readonly ActivitySource Source = new("NEXORA.Mediator");
 
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next,
@@ -55,7 +55,7 @@ public class TracingBehavior<TRequest, TResponse>
         var module = DetectModule(typeof(TRequest).Namespace);
 
         using var activity = Source.StartActivity(
-            $"MediatR {kind}: {requestName}",
+            $"NEXORA mediator {kind}: {requestName}",
             ActivityKind.Internal);
 
         activity?.SetTag("mediatr.request_type", requestName);

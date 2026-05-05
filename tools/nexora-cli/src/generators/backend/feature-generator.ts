@@ -6,7 +6,7 @@ import { createNamingContext } from "../../utils/naming.js";
 import { log } from "../../utils/logger.js";
 import type { ResolvedConfig } from "../../config/nexora-config.js";
 import type { ParsedProperty } from "../../parsers/property-parser.js";
-import { wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry } from "./feature-wirers.js";
+import { wireApplicationMappingRule, wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry } from "./feature-wirers.js";
 
 export interface BackendFeatureResult {
       filesCreated: string[];
@@ -134,11 +134,11 @@ export async function generateBackendFeature(
       await createFeatureFile(dtosDir, `Create${entityNaming.name}Request.cs`, "backend/feature/FeatureCreateRequest.cs.hbs", context, templatesDir, result, dryRun);
       await createFeatureFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/feature/FeatureUpdateRequest.cs.hbs", context, templatesDir, result, dryRun);
 
-      // Mapping Profile
+      // Explicit mapping rule
       await createFeatureFile(
             join(appDir, "Mapping"),
-            `${entityNaming.name}MappingProfile.cs`,
-            "backend/feature/FeatureMappingProfile.cs.hbs",
+            `${entityNaming.name}MappingRule.cs`,
+            "backend/feature/FeatureMappingRule.cs.hbs",
             context, templatesDir, result, dryRun
       );
 
@@ -191,6 +191,15 @@ export async function generateBackendFeature(
                   result.filesModified.push(join(infraDir, "DependencyInjection.cs"));
             } catch (e) {
                   log.warn(`Could not modify DI: ${(e as Error).message}`);
+            }
+
+            // 2b. Wire Application DI: add mapping rule registration
+            try {
+                  wireApplicationMappingRule(appDir, moduleNaming, entityNaming);
+                  log.modified(`Application/DependencyInjection.cs (added ${entityNaming.name}MappingRule)`);
+                  result.filesModified.push(join(appDir, "DependencyInjection.cs"));
+            } catch (e) {
+                  log.warn(`Could not modify Application DI: ${(e as Error).message}`);
             }
 
             // 3. Seed permissions in Identity's PermissionSeeder.cs

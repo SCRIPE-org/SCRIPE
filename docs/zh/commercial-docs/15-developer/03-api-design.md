@@ -75,9 +75,9 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 ## 强大的请求管道
 
-API 管道利用了高度优化的 MediatR 请求生命周期。每个端点在执行任何业务逻辑之前，都会自动继承验证、性能跟踪、缓存和审计日志记录功能。
+API 管道利用了高度优化的 NEXORA mediator 请求生命周期。每个端点在执行任何业务逻辑之前，都会自动继承验证、性能跟踪、缓存和审计日志记录功能。
 
-1. Request received → Controller forwards to MediatR
+1. Request received → Controller forwards to NEXORA mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

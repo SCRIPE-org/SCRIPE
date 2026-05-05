@@ -61,7 +61,7 @@ export function registerCodegenCommands(program: Command): void {
     .option("--dry-run", "Preview files")
     .action((m, e, o) => newDtoCommand(m, e, o));
 
-  program.command("new-mapper").description("Generate AutoMapper profile for an entity")
+  program.command("new-mapper").description("Generate explicit mapper rule for an entity")
     .argument("<module>", "Module name").argument("<entity>", "Entity name")
     .option("--dry-run", "Preview files")
     .action((m, e, o) => newMapperCommand(m, e, o));

@@ -8,7 +8,7 @@ NEXORA — это готовая к продакшену Enterprise-платфо
 
 Изолированные модули с четкими границами: разрабатывайте, тестируйте и развертывайте независимо. Один бинарник, гибкое развертывание.
 
-### zap CQRS + MediatR
+### zap CQRS + NEXORA mediator
 
 Разделение команд и запросов с 4-этапным пайплайном: валидация, проверка функций (feature gating), кэширование и мониторинг производительности.
 
@@ -45,7 +45,7 @@ graph TD
     host["Host Layer — Program.cs"]
     middleware{{"10 Middleware Pipeline"}}
     controllers["18 REST Controllers"]
-    cqrs(["MediatR CQRS + 3 Behaviors"])
+    cqrs(["NEXORA mediator CQRS + 3 Behaviors"])
     domain(["Domain Layer — 15 Entities"])
     infra["Infrastructure — Multi-DB + Cache"]
     client --> gateway
@@ -79,7 +79,7 @@ var isGateway = moduleName.Equals("Gateway", StringComparison.OrdinalIgnoreCase)
 // Gate each module behind a simple check:
 if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCase))
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 ```
@@ -90,7 +90,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 | --- | --- | --- | --- |
 | Backend Framework | .NET | 10 | Core runtime and SDK |
 | API Style | ASP.NET Core Web API | 10 | REST controllers with Swagger |
-| CQRS | MediatR | 12+ | Command/Query separation |
+| CQRS | NEXORA mediator | 12+ | Command/Query separation |
 | Validation | FluentValidation | 11+ | Request validation pipeline |
 | ORM | Entity Framework Core | 10 | Multi-database O/R mapping |
 | Caching | IMemoryCache + Redis | — | L1/L2 cache layers |
@@ -104,7 +104,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 
 ## Порядок регистрации сервисов
 
-Порядок регистрации сервисов в Program.cs имеет важное архитектурное значение. Изменение порядка может вызвать ошибки во время выполнения. Базовая инфраструктура должна регистрироваться до модулей, а MediatR требует предварительного сбора сборок модулей.
+Порядок регистрации сервисов в Program.cs имеет важное архитектурное значение. Изменение порядка может вызвать ошибки во время выполнения. Базовая инфраструктура должна регистрироваться до модулей, а NEXORA mediator требует предварительного сбора сборок модулей.
 
 | Order | Registration | Size | Purpose |
 | --- | --- | --- | --- |
@@ -116,14 +116,14 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 | 6 | AddCoreInfrastructure | 11KB | ICurrentUser, Audit, Cache, DI container |
 | 7 | AddBlobStorage | 2KB | Local / Azure / S3 / MinIO storage |
 | 8 | AddIdentityModule | Module | Identity-specific services |
-| 9 | AddCoreApplication | 2KB | MediatR + Behaviors + Domain Events |
+| 9 | AddCoreApplication | 2KB | NEXORA mediator + Behaviors + Domain Events |
 | 10 | AddHealthCheckConfiguration | 2KB | Health endpoints |
 | 11 | AddBackgroundJobsConfiguration | 9KB | Hangfire + recurring jobs |
 | 12 | AddSignalRConfiguration | 2KB | Real-time WebSocket hubs |
 | 13 | AddGatewayConfiguration | 4KB | YARP reverse proxy (Gateway mode only) |
 
 > [!WARNING]
-> НЕ меняйте порядок регистрации сервисов в Program.cs. AddCoreInfrastructure должен идти перед модулями (они зависят от ICurrentUser), а AddCoreApplication — после модулей (MediatR нужны их сборки).
+> НЕ меняйте порядок регистрации сервисов в Program.cs. AddCoreInfrastructure должен идти перед модулями (они зависят от ICurrentUser), а AddCoreApplication — после модулей (NEXORA mediator нужны их сборки).
 
 ## Профили окружения
 

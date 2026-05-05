@@ -1,6 +1,8 @@
-# [ZH] Data Retention Policies
+# 数据保留政策
 
-[ZH] Data Retention Policies define how long specific categories of data must be kept and what happens when the retention period expires. NEXORA enforces these policies automatically via background jobs, removing the manual overhead of managing data lifecycles.
+定义数据保留期和自动过期操作（删除或匿名化），以遵守GDPR第5(1)(e)条。
+
+数据保留政策定义必须将特定类别的数据保留多长时间，以及保留期满后会发生什么。NEXORA通过后台作业自动执行这些政策，消除了管理数据生命周期的手动开销。
 
 > [!WARNING]
 > **[modules.compliance.retention.warningTitle]**
@@ -13,22 +15,22 @@
 
 ```mermaid
 graph TD
-    policy(["[ZH] Retention Policy"])
-    %% policy: [ZH] Defines entity type, age limit, and destruction strategy
-    enforcement(["[ZH] Retention Enforcement Job"])
-    %% enforcement: [ZH] Weekly job to evaluate policies
-    execution{{"[ZH] Retention Execution"}}
-    %% execution: [ZH] Audit trail of the destruction action
-    action(["[ZH] Data Destruction"])
-    %% action: [ZH] Hard deletion or Anonymization via ISuspendableModule
-    policy -->|"[ZH] scanned by"| enforcement
-    enforcement -->|"[ZH] triggers"| action
-    action -->|"[ZH] logs"| execution
+    policy(["保留政策"])
+    %% policy: 定义实体类型、寿命限制和销毁策略
+    enforcement(["保留执行作业"])
+    %% enforcement: 每周作业以评估政策
+    execution{{"保留执行"}}
+    %% execution: 销毁操作的审计跟踪
+    action(["数据销毁"])
+    %% action: 通过ISuspendableModule硬删除或匿名化
+    policy -->|"扫描者"| enforcement
+    enforcement -->|"触发"| action
+    action -->|"记录"| execution
 ```
 
-## [ZH] Expiry Actions
+## 过期操作
 
-[ZH] When a retention period expires, NEXORA applies one of two actions:
+当保留期满时，NEXORA应用两种操作之一：
 
 | [modules.compliance.retention.actionType] | [modules.compliance.retention.actionDesc] | [modules.compliance.retention.actionUseCases] |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 [modules.compliance.retention.entitiesIntro]
 
-| [modules.compliance.retention.field] | [modules.compliance.retention.type] | [ZH] Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance. |
+| [modules.compliance.retention.field] | [modules.compliance.retention.type] | 定义数据保留期和自动过期操作（删除或匿名化），以遵守GDPR第5(1)(e)条。 |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.retention.fEntityName] |
 | RetentionDays | Int32 | [modules.compliance.retention.fRetentionDays] |
@@ -86,7 +88,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 | IsActive | Boolean | [modules.compliance.retention.fIsActive] |
 | LastExecutedAt | DateTime? | [modules.compliance.retention.fLastExecutedAt] |
 
-## [ZH] API Endpoints
+## API端点
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -98,6 +100,6 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 ## See Also
 
-- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [合规模块](../../technical-docs/09-modules/compliance)
 - [后台任务 (Background Jobs)](../../technical-docs/07-infrastructure)
 

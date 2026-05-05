@@ -1,15 +1,17 @@
-# [ZH] Data Subject Requests (DSR)
+# 数据主体请求 (DSR)
 
-[ZH] Data Subject Requests (DSRs) are formal requests from individuals exercising their rights under data protection laws. The Compliance module provides a complete DSR workflow: submission, assignment, processing, and closure — with full audit trail and SLA tracking.
+管理GDPR/CCPA权利请求——导出、删除、纠正和限制——并提供完整的生命周期跟踪。
+
+数据主体请求（DSR）是个人行使数据保护法规定权利的正式请求。合规模块提供完整的DSR工作流：提交、分配、处理和关闭——带有完整的审计跟踪和SLA跟踪。
 
 > [!NOTE]
 > **[modules.compliance.dsr.infoTitle]**
 > 
 > [modules.compliance.dsr.infoContent]
 
-## [ZH] Request Types
+## 请求类型
 
-[ZH] The system supports four DSR types as defined by GDPR Article 17 and CCPA:
+系统支持GDPR第17条和CCPA定义的四种DSR类型：
 
 | [modules.compliance.dsr.typesType] | [modules.compliance.dsr.typesDesc] | [modules.compliance.dsr.typesGdpr] |
 | --- | --- | --- |
@@ -19,30 +21,30 @@
 | Rectification | [modules.compliance.dsr.typesRectificationDesc] | Article 16 |
 | Restriction | [modules.compliance.dsr.typesRestrictionDesc] | Article 18 |
 
-## [ZH] Request Lifecycle
+## 请求生命周期
 
-[ZH] DSRs move through a defined set of statuses from submission to closure:
+DSR从提交到关闭经历一组定义的状态：
 
 ```mermaid
 graph TD
-    create(["[ZH] Submit Request"])
-    %% create: [ZH] Subject requests Export, Erasure, or Rectification
-    pending(["[ZH] Status: Pending"])
-    %% pending: [ZH] Request is logged, SLA deadline calculated
-    processing{{"[ZH] Status: Processing"}}
-    %% processing: [ZH] DsrExecutionJob begins processing modules via ISuspendableModule
-    approval["[ZH] Wait For Admin"]
-    %% approval: [ZH] Nuclear actions (Erasure) require manual admin confirmation
-    completed(["[ZH] Status: Completed"])
-    %% completed: [ZH] Export generated or data erased; SLA fulfilled
-    rejected["[ZH] Status: Rejected"]
-    %% rejected: [ZH] Request denied by admin with resolution notes
-    create -->|"[ZH] initiates"| pending
-    pending -->|"[ZH] background job picks up"| processing
-    processing -->|"[ZH] if auto-processed (Export)"| completed
-    processing -->|"[ZH] if nuclear (Erasure)"| approval
-    approval -->|"[ZH] admin confirms"| completed
-    approval -->|"[ZH] admin rejects"| rejected
+    create(["提交请求"])
+    %% create: 主体请求导出、删除或纠正
+    pending(["状态：待处理"])
+    %% pending: 记录请求，计算SLA截止日期
+    processing{{"状态：处理中"}}
+    %% processing: DsrExecutionJob通过ISuspendableModule开始处理模块
+    approval["等待管理员"]
+    %% approval: 核心操作（删除）需要管理员手动确认
+    completed(["状态：已完成"])
+    %% completed: 已生成导出或数据已删除；SLA已满足
+    rejected["状态：已拒绝"]
+    %% rejected: 管理员拒绝请求并附带解决说明
+    create -->|"发起"| pending
+    pending -->|"后台作业接管"| processing
+    processing -->|"如果是自动处理（导出）"| completed
+    processing -->|"如果是核心操作（删除）"| approval
+    approval -->|"管理员确认"| completed
+    approval -->|"管理员拒绝"| rejected
 ```
 
 ## [modules.compliance.dsr.slaTitle]
@@ -54,11 +56,11 @@ graph TD
 > 
 > [modules.compliance.dsr.slaWarningContent]
 
-## [ZH] Entities
+## 实体
 
 [modules.compliance.dsr.entitiesIntro]
 
-| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | [ZH] Manage GDPR/CCPA rights requests — export, erasure, rectification, and restriction — with full lifecycle tracking. |
+| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | 管理GDPR/CCPA权利请求——导出、删除、纠正和限制——并提供完整的生命周期跟踪。 |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.dsr.fId] |
 | TenantId | Guid | [modules.compliance.dsr.fTenantId] |
@@ -77,7 +79,7 @@ graph TD
 <!-- SubmitDsrCommandHandler.cs -->
 <!-- highlight lines: 9, 13, 20 -->
 ```csharp
-public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<Guid>>
+public class SubmitDsrCommandHandler : ICommandHandler<SubmitDsrCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(SubmitDsrCommand request, CancellationToken ct)
     {
@@ -116,7 +118,7 @@ public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<
 > 
 > [modules.compliance.dsr.webhooksSuccessContent]
 
-## [ZH] API Endpoints
+## API端点
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -153,6 +155,6 @@ POST /api/v1/compliance/dsr
 
 ## See Also
 
-- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [合规模块](../../technical-docs/09-modules/compliance)
 - [后台任务 (Background Jobs)](../../technical-docs/07-infrastructure)
 

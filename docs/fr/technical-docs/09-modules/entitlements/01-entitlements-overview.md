@@ -32,7 +32,7 @@ graph TD
     cache["FeatureCache"]
     %% cache: In-memory resolved values
     pipe["FeatureCheckBehavior"]
-    %% pipe: MediatR pipeline gate
+    %% pipe: NEXORA mediator pipeline gate
     feat -->|"bundled into"| ed
     ed -->|"linked via"| sub
     sub -->|"resolved into"| cache
@@ -79,12 +79,12 @@ Resolution Order:
 
 ## Intégration au Pipeline
 
-NEXORA intègre les droits directement dans le pipeline CQRS de MediatR via FeatureCheckBehavior. Les commandes et requêtes (queries) qui implémentent IRequireFeature sont automatiquement contrôlées — si la valeur résolue de la fonctionnalité pour le locataire est désactivée, la requête est rejetée avant d'atteindre le gestionnaire (handler).
+NEXORA intègre les droits directement dans le pipeline CQRS de NEXORA mediator via FeatureCheckBehavior. Les commandes et requêtes (queries) qui implémentent IRequireFeature sont automatiquement contrôlées — si la valeur résolue de la fonctionnalité pour le locataire est désactivée, la requête est rejetée avant d'atteindre le gestionnaire (handler).
 
 <!-- IRequireFeature Interface -->
 ```csharp
 // Mark a command to require a feature
-public class CreateChatRoomCommand : IRequest<Result<Guid>>, IRequireFeature
+public class CreateChatRoomCommand : ICommand<Guid>, IRequireFeature
 {
     public string RequiredFeatureName => "Chat.Enabled";
     
@@ -138,7 +138,7 @@ public class FeatureCheckBehavior<TRequest, TResponse>
 
 ## Carte des Commandes et Requêtes CQRS
 
-Le module des Droits enregistre 31 gestionnaires (handlers) MediatR couvrant les quatre domaines. Chaque commande possède un validateur FluentValidation correspondant pour la validation des entrées.
+Le module des Droits enregistre 31 gestionnaires (handlers) NEXORA mediator couvrant les quatre domaines. Chaque commande possède un validateur FluentValidation correspondant pour la validation des entrées.
 
 | Domain | Commands | Queries |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ public static class DependencyInjection
         services.AddScoped<IOverflowPolicyExecutor, OverflowPolicyExecutor>();
         services.AddScoped<IQuotaCounterProvisioner, QuotaCounterProvisioner>();
         
-        // MediatR pipeline behavior
+        // NEXORA mediator pipeline behavior
         services.AddTransient(typeof(IPipelineBehavior<,>), 
             typeof(FeatureCheckBehavior<,>));
         
@@ -225,7 +225,7 @@ Entitlements/
 │   │   ├── Subscriptions/ # GetSubscriptions, GetById, GetDowngradeImpact
 │   │   └── Overrides/    # GetOverrides, GetResolvedFeatures
 │   ├── DTOs/             # Request/Response DTOs
-│   ├── Mapping/          # AutoMapper profiles
+│   ├── Mapping/          # explicit DTO mapping rules
 │   ├── Services/
 │   │   └── EditionConstraintValidator.cs
 │   └── Abstractions/

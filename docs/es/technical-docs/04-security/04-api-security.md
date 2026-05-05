@@ -215,7 +215,7 @@ public class ReplayProtectionMiddleware
 
 ## Validación de Entradas (Input Validation)
 
-Se realiza a través del marco de validación FluentValidation en un paso que intercepta (Behavior) MediatR.
+Se realiza a través del marco de validación FluentValidation en un paso que intercepta (Behavior) NEXORA mediator.
 
 | Attack Vector | Protection | Implementation |
 | --- | --- | --- |

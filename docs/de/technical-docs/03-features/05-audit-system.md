@@ -2,7 +2,7 @@
 
 4-Quellen-Pipeline, 35+ Ereignistypen, 7 Guardian-Ereignisse, Echtzeit-SignalR und CSV/PDF-Export.
 
-NEXORA erfasst jede wichtige Aktion im Audit-Log durch MediatR, EF Core, Middleware und Services.
+NEXORA erfasst jede wichtige Aktion im Audit-Log durch NEXORA mediator, EF Core, Middleware und Services.
 
 ## Audit-Architektur
 
@@ -10,7 +10,7 @@ NEXORA erfasst jede wichtige Aktion im Audit-Log durch MediatR, EF Core, Middlew
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

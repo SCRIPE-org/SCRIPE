@@ -4,6 +4,17 @@ Transparent, predictable, and scalable licensing structures designed for technic
 
 Unlike SaaS models that penalize your growth with per-seat billing, NEXORA provides absolute fiscal predictability. You are purchasing perpetual rights to the core architectural intellectual property, allowing you to build and scale infinitely.
 
+## Runtime Ownership and License Independence
+
+NEXORA backend request dispatch and DTO projection are implemented by NEXORA-owned code. Production builds do not depend on Lucky Penny license keys or runtime license enforcement for mediator or mapping paths.
+
+| Area | NEXORA-owned replacement | Production effect |
+| --- | --- | --- |
+| Request dispatch | NexoraMediator with cached delegates and ordered behaviors | No third-party mediator license key or package-policy risk |
+| DTO mapping | Explicit mapping rules plus EncryptedIdMapper | Auditable response shapes and preserved encrypted IDs |
+| CLI scaffolding | Templates emit NEXORA mediator namespaces and mapping rules | New modules do not reintroduce removed packages |
+| Operations | No phone-home checks on these core paths | Safer offline, air-gapped, and enterprise deployments |
+
 ## Strategic Deployment Tiers
 
 Choose the exact tier that aligns with your current runway and projected enterprise scale.
@@ -81,7 +92,7 @@ Customize feature values for individual tenants regardless of their plan. Perfec
 Create edition versions with feature snapshots and deploy via immediate, canary, or scheduled rollout strategies without interrupting existing tenants.
 
 > [!TIP]
-> The Entitlements module integrates directly into the MediatR pipeline — commands implementing IRequireFeature are automatically gated by the tenant's resolved feature values. No custom middleware needed.
+> The Entitlements module integrates directly into the NEXORA mediator pipeline — commands implementing IRequireFeature are automatically gated by the tenant's resolved feature values. No custom middleware needed.
 
 > [!TIP]
 > Executive Action: If you aren't sure which tier fits your 3-year roadmap, contact our sales engineering team for a customized architectural risk assessment.

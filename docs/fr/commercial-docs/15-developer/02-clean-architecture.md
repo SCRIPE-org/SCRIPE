@@ -15,7 +15,7 @@ Transformez des dépendances chaotiques en une clarté organisationnelle profond
 
 ## Opérations CQRS Hautes Performances
 
-Démolissez les goulots d'étranglement transactionnels. En séparant les responsabilités de Commande (Écriture) et de Requête (Lecture) via le pipeline MediatR, NEXORA vous permet de mettre à l'échelle, de mettre en cache et d'optimiser indépendamment les flux d'ingestion de données agressifs sans impacter la latence de lecture sous la seconde.
+Démolissez les goulots d'étranglement transactionnels. En séparant les responsabilités de Commande (Écriture) et de Requête (Lecture) via le pipeline NEXORA mediator, NEXORA vous permet de mettre à l'échelle, de mettre en cache et d'optimiser indépendamment les flux d'ingestion de données agressifs sans impacter la latence de lecture sous la seconde.
 
 | Composant | Objectif | Exemple |
 | --- | --- | --- |

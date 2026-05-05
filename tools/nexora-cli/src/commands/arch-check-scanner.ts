@@ -199,6 +199,23 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   if (!existsSync(application))    violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-001: Application Project", message: `Missing ${moduleName}.Application project`, fix: "Create Application project with Commands/, Queries/, DTOs/" });
   if (!existsSync(infrastructure)) violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-001: Infrastructure Project", message: `Missing ${moduleName}.Infrastructure project`, fix: "Create Infrastructure project with Persistence/, Migrations/" });
 
+  // BE-000: NEXORA-owned mediator and mapper only
+  const backendFiles = [...findFiles(modDir, ".cs"), ...findFiles(modDir, ".csproj")];
+  for (const file of backendFiles) {
+    const content = readFileSync(file, "utf-8");
+    if (/\busing\s+(MediatR|AutoMapper)\s*;/.test(content) || /PackageReference\s+Include="(?:MediatR|MediatR\.Contracts|AutoMapper|AutoMapper\.Extensions[^"]*)"/.test(content)) {
+      violations.push({
+        id: vid(),
+        severity: "critical",
+        module: moduleName,
+        rule: "BE-000: Owned CQRS/Mapping",
+        message: `${basename(file)} references removed external mediator/mapper packages`,
+        file,
+        fix: "Use Core.Application.Messaging and Core.Application.Mapping instead of MediatR or AutoMapper",
+      });
+    }
+  }
+
   if (depth === "quick") return violations;
 
   // BE-002: Entity inheritance
@@ -235,8 +252,8 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
     for (const file of findFiles(commandsDir, ".cs")) {
       if (file.includes("Handler") || file.includes("Validator")) continue;
       const content = readFileSync(file, "utf-8");
-      if (content.includes("record ") && content.includes("Command") && !content.includes("ICommand") && !content.includes("IRequest<")) {
-        violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-004: ICommand", message: `Command in ${file} doesn't implement ICommand<T> or IRequest<Result<T>>`, file, fix: "Command record should implement ICommand<T> or IRequest<Result<T>>" });
+      if (content.includes("record ") && content.includes("Command") && !content.includes("ICommand")) {
+        violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-004: ICommand", message: `Command in ${file} doesn't implement ICommand<T>`, file, fix: "Command record should implement ICommand<T> or ICommand" });
       }
     }
   }
@@ -247,8 +264,8 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
     for (const file of findFiles(queriesDir, ".cs")) {
       if (file.includes("Handler")) continue;
       const content = readFileSync(file, "utf-8");
-      if (content.includes("record ") && content.includes("Query") && !content.includes("IQuery") && !content.includes("IRequest<")) {
-        violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-005: IQuery", message: `Query in ${file} doesn't implement IQuery<T> or IRequest<Result<T>>`, file, fix: "Query record should implement IQuery<T> or IRequest<Result<T>>" });
+      if (content.includes("record ") && content.includes("Query") && !content.includes("IQuery")) {
+        violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-005: IQuery", message: `Query in ${file} doesn't implement IQuery<T>`, file, fix: "Query record should implement IQuery<T>" });
       }
     }
   }
@@ -297,7 +314,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
     for (const file of findFiles(controllersDir, ".cs")) {
       const content = readFileSync(file, "utf-8");
       if (/\breadonly\s+I\w*Repository\b/.test(content)) {
-        violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} directly injects a repository — should use ISender/MediatR`, file, fix: "Remove repository injection; dispatch commands/queries via ISender" });
+        violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} directly injects a repository — should use ISender/NEXORA mediator`, file, fix: "Remove repository injection; dispatch commands/queries via ISender" });
       }
       if (!allowedPatterns.some(p => p.test(content))) {
         for (const pattern of businessLogicPatterns) {
@@ -314,7 +331,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   if (existsSync(commandsDir)) {
     for (const file of findFiles(commandsDir, ".cs").filter(f => f.includes("Handler"))) {
       const content = readFileSync(file, "utf-8");
-      if (!content.includes("IRequestHandler") && !content.includes("ICommandHandler")) continue;
+      if (!content.includes("ICommandHandler")) continue;
       const hasUoW = /I\w*UnitOfWork/i.test(content);
       const hasSave = content.includes("SaveChangesAsync") || content.includes("CommitTransactionAsync") || content.includes("BeginTransactionAsync");
       const hasBulk = /\.Bulk\w+Async/.test(content);

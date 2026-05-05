@@ -30,7 +30,7 @@ NEXORA 在设计上是与行业无关的。其模块化架构允许您为医疗�
 
 ### NEXORA 使用什么技术栈？
 
-后端构建在 ASP.NET Core (.NET 9) 之上，搭配 Entity Framework Core、MediatR (用于 CQRS) 和 FluentValidation。前端使用 Next.js 15，结合 TypeScript、TanStack Query、Zustand 以及基于 Radix UI 构建的定制设计系统。实时功能由 SignalR WebSockets 提供支持，平台支持使用 Docker 容器化进行部署。
+后端构建在 ASP.NET Core (.NET 9) 之上，搭配 Entity Framework Core、NEXORA mediator (用于 CQRS) 和 FluentValidation。前端使用 Next.js 15，结合 TypeScript、TanStack Query、Zustand 以及基于 Radix UI 构建的定制设计系统。实时功能由 SignalR WebSockets 提供支持，平台支持使用 Docker 容器化进行部署。
 
 ### NEXORA 能从单体架构扩展到微服务吗？
 

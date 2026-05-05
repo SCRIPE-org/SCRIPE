@@ -1,6 +1,8 @@
-# [RU] Data Inventory
+# Инвентаризация данных
 
-[RU] The Data Inventory is a structured registry of all personal data categories that the platform processes. Under GDPR Article 30, controllers must maintain Records of Processing Activities (RoPA) — the Data Inventory is NEXORA's implementation of this requirement.
+Реестр всех категорий персональных данных, обрабатываемых платформой — требуется для записей о деятельности по обработке (RoPA) согласно статье 30 GDPR.
+
+Инвентаризация данных — это структурированный реестр всех категорий персональных данных. Согласно статье 30 GDPR контролеры должны вести записи о деятельности по обработке (RoPA) — инвентаризация данных NEXORA является реализацией этого требования.
 
 > [!NOTE]
 > **[modules.compliance.inventory.infoTitle]**
@@ -46,7 +48,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## [modules.compliance.inventory.entitiesTitle]
 
-| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | [RU] A registry of all personal data categories the platform processes — required for GDPR Article 30 Records of Processing Activities (RoPA). |
+| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | Реестр всех категорий персональных данных, обрабатываемых платформой — требуется для записей о деятельности по обработке (RoPA) согласно статье 30 GDPR. |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.inventory.fEntityName] |
 | FieldName | String | [modules.compliance.inventory.fFieldName] |
@@ -55,7 +57,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 | LegalBasis | String | [modules.compliance.inventory.fLegalBasis] |
 | RetentionPolicyId | Guid? | [modules.compliance.inventory.fRetentionId] |
 
-## [RU] API Endpoints
+## API Endpoint
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -67,5 +69,5 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## See Also
 
-- [[RU] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Модуль соответствия (Compliance)](../../technical-docs/09-modules/compliance)
 

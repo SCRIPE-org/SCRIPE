@@ -15,7 +15,7 @@ Verwandeln Sie chaotische Abhängigkeiten in tiefgreifende organisatorische Klar
 
 ## Leistungsstarke CQRS-Operationen
 
-Zerstören Sie transaktionale Engpässe. Durch die Trennung von Befehls- (Schreiben) und Abfrage- (Lesen) Verantwortlichkeiten über die MediatR-Pipeline ermöglicht Ihnen NEXORA, aggressive Datenaufnahme-Ströme unabhängig zu skalieren, zu cachen und zu optimieren, ohne die Leselatenz (Sub-Sekunden-Bereich) zu beeinträchtigen.
+Zerstören Sie transaktionale Engpässe. Durch die Trennung von Befehls- (Schreiben) und Abfrage- (Lesen) Verantwortlichkeiten über die NEXORA mediator-Pipeline ermöglicht Ihnen NEXORA, aggressive Datenaufnahme-Ströme unabhängig zu skalieren, zu cachen und zu optimieren, ohne die Leselatenz (Sub-Sekunden-Bereich) zu beeinträchtigen.
 
 | Komponente | Zweck | Beispiel |
 | --- | --- | --- |

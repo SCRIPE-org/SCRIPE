@@ -1,6 +1,8 @@
-# [ZH] Data Inventory
+# 数据清单
 
-[ZH] The Data Inventory is a structured registry of all personal data categories that the platform processes. Under GDPR Article 30, controllers must maintain Records of Processing Activities (RoPA) — the Data Inventory is NEXORA's implementation of this requirement.
+平台处理的所有个人数据类别的注册表——GDPR第30条处理活动记录 (RoPA) 要求。
+
+数据清单是平台处理的所有个人数据类别的结构化注册表。根据GDPR第30条，控制者必须维护处理活动记录（RoPA）——数据清单即是NEXORA对此要求的实现。
 
 > [!NOTE]
 > **[modules.compliance.inventory.infoTitle]**
@@ -46,7 +48,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## [modules.compliance.inventory.entitiesTitle]
 
-| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | [ZH] A registry of all personal data categories the platform processes — required for GDPR Article 30 Records of Processing Activities (RoPA). |
+| [modules.compliance.inventory.field] | [modules.compliance.inventory.type] | 平台处理的所有个人数据类别的注册表——GDPR第30条处理活动记录 (RoPA) 要求。 |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.inventory.fEntityName] |
 | FieldName | String | [modules.compliance.inventory.fFieldName] |
@@ -55,7 +57,7 @@ public class DataInventoryItem : AuditableEntity<Guid>
 | LegalBasis | String | [modules.compliance.inventory.fLegalBasis] |
 | RetentionPolicyId | Guid? | [modules.compliance.inventory.fRetentionId] |
 
-## [ZH] API Endpoints
+## API端点
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -67,5 +69,5 @@ public class DataInventoryItem : AuditableEntity<Guid>
 
 ## See Also
 
-- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [合规模块](../../technical-docs/09-modules/compliance)
 

@@ -103,7 +103,7 @@ public class ComplianceDbContext : DbContext
 
 ### CQRS Commands & Queries
 
-The Compliance module uses the standard MediatR CQRS pattern. Commands handle write operations and Queries handle read operations, each with dedicated FluentValidation validators.
+The Compliance module uses the standard NEXORA mediator CQRS pattern. Commands handle write operations and Queries handle read operations, each with dedicated FluentValidation validators.
 
 | Type | Handler | Description |
 | --- | --- | --- |

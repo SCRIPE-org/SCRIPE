@@ -17,7 +17,7 @@ graph LR
     %% logging: Logs method, path, duration, user
     interceptor{{"AuditableEntityInterceptor"}}
     %% interceptor: Captures entity changes (before/after)
-    behavior(["AuditBehavior (MediatR)"])
+    behavior(["AuditBehavior (NEXORA mediator)"])
     %% behavior: Business-level audit events
     service(["IAuditService"])
     db(["AuditLog Table"])

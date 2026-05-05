@@ -11,7 +11,7 @@ We don't reinvent the wheel. NEXORA acts as the ultimate architectural glue, sea
 | .NET | 10 (LTS) | Runtime & Framework | Enterprise-grade, cross-platform, high performance |
 | ASP.NET Core | 10 | Web API framework | Battle-tested, OpenAPI support, middleware pipeline |
 | EF Core | 10 | ORM & data access | Multi-provider support, migrations, LINQ queries |
-| MediatR | 12+ | CQRS mediator | Clean handler separation, pipeline behaviors |
+| NEXORA mediator | 12+ | CQRS mediator | Clean handler separation, pipeline behaviors |
 | FluentValidation | 11+ | Request validation | Strongly-typed, testable validation rules |
 | SignalR | 10 | Real-time WebSockets | Auto-reconnect, hub-per-feature, group management |
 | Native / Hangfire / Quartz.NET | 1.8+ | Background job processing | Dashboard, retry, scheduled jobs, persistence |

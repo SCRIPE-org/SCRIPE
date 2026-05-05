@@ -1,6 +1,8 @@
-# [RU] Compliance Reports
+# Отчеты о соответствии
 
-[RU] Compliance Reports are asynchronously generated documents that provide audit-ready summaries of your compliance posture. Reports are generated in the background and stored for download once ready, supporting regulatory inspections, internal audits, and executive reporting.
+Асинхронная генерация готовых к аудиту отчетов (обзор GDPR, сводка DSR, аудит согласия, анализ хранения, экспорт инвентаризации).
+
+Отчеты о соответствии — это асинхронно создаваемые документы, которые предоставляют сводки о вашем состоянии соответствия. Отчеты генерируются в фоновом режиме и сохраняются для скачивания.
 
 > [!TIP]
 > **[modules.compliance.reports.infoTitle]**
@@ -19,9 +21,9 @@
 | Retention Log | [modules.compliance.reports.retentionLogDesc] | [modules.compliance.reports.retentionAudience] |
 | Data Inventory | [modules.compliance.reports.inventoryDesc] | [modules.compliance.reports.inventoryAudience] |
 
-## [RU] Asynchronous Generation
+## Асинхронная генерация
 
-[RU] Reports are generated asynchronously to avoid blocking HTTP requests for large datasets. When you request a report, the system immediately creates a ComplianceReport record with IsReady=false and queues the generation job. Poll the reports list to check when IsReady becomes true.
+Отчеты генерируются асинхронно, чтобы не блокировать HTTP-запросы для больших наборов данных. Система создает запись ComplianceReport с IsReady=false и ставит задание в очередь. Опрашивайте список отчетов, чтобы узнать готовность.
 
 > [!NOTE]
 > **[modules.compliance.reports.formatsTitle]**
@@ -45,7 +47,7 @@ graph LR
 
 <!-- GenerateReportCommand.cs -->
 ```csharp
-public class GenerateReportCommandHandler : IRequestHandler<GenerateReportCommand, Result<Guid>>
+public class GenerateReportCommandHandler : ICommandHandler<GenerateReportCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(GenerateReportCommand request, CancellationToken ct)
     {
@@ -69,7 +71,7 @@ public class GenerateReportCommandHandler : IRequestHandler<GenerateReportComman
 }
 ```
 
-## [RU] API Endpoints
+## API Endpoint
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -82,5 +84,5 @@ public class GenerateReportCommandHandler : IRequestHandler<GenerateReportComman
 
 ## See Also
 
-- [[RU] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Модуль соответствия (Compliance)](../../technical-docs/09-modules/compliance)
 

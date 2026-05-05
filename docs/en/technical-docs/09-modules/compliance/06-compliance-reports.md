@@ -47,7 +47,7 @@ graph LR
 
 <!-- GenerateReportCommand.cs -->
 ```csharp
-public class GenerateReportCommandHandler : IRequestHandler<GenerateReportCommand, Result<Guid>>
+public class GenerateReportCommandHandler : ICommandHandler<GenerateReportCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(GenerateReportCommand request, CancellationToken ct)
     {

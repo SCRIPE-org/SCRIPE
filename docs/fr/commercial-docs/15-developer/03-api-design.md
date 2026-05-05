@@ -75,9 +75,9 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 ## Pipeline de Requêtes Robuste
 
-Le pipeline de l'API utilise un cycle de vie de requête MediatR hautement optimisé. Chaque point de terminaison (endpoint) hérite automatiquement de la validation, du suivi des performances, de la mise en cache et de la journalisation d'audit avant même qu'une seule ligne de logique métier ne s'exécute.
+Le pipeline de l'API utilise un cycle de vie de requête NEXORA mediator hautement optimisé. Chaque point de terminaison (endpoint) hérite automatiquement de la validation, du suivi des performances, de la mise en cache et de la journalisation d'audit avant même qu'une seule ligne de logique métier ne s'exécute.
 
-1. Request received → Controller forwards to MediatR
+1. Request received → Controller forwards to NEXORA mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

@@ -1,15 +1,17 @@
-# [DE] Compliance Module
+# Compliance-Modul
 
-[DE] The Compliance module is NEXORA's built-in regulatory compliance engine. It helps platform operators and their tenants stay compliant with major data protection laws (GDPR, CCPA, PDPA) through automated tools for managing data subject requests, consent records, retention policies, and generating audit-ready compliance reports.
+GDPR, CCPA und PDPA Compliance-Automatisierung — Richtlinien, DSR-Verarbeitung, Einwilligungsmanagement, Datenaufbewahrung, Inventar und Berichtserstellung.
+
+Das Compliance-Modul ist die integrierte Regulierungs-Engine von NEXORA. Es hilft Betreibern und deren Mandanten, Datenschutzgesetze (GDPR, CCPA, PDPA) durch automatisierte Werkzeuge einzuhalten.
 
 > [!NOTE]
-> **[DE] Compliance Notice**
+> **Compliance-Hinweis**
 > 
-> [DE] The Compliance module is critical for maintaining regulatory adherence and avoiding fines. Ensure all features are correctly mapped to data processing policies.
+> Das Modul ist entscheidend für die Einhaltung gesetzlicher Vorschriften und die Vermeidung von Strafen. Stellen Sie sicher, dass alle Funktionen korrekt den Datenverarbeitungsrichtlinien zugeordnet sind.
 
-## [DE] What is the Compliance Module?
+## Was ist das Compliance-Modul?
 
-[DE] The Compliance module provides six interconnected sub-systems that cover the full compliance lifecycle. Instead of building compliance tooling from scratch, NEXORA tenants get a production-ready system that tracks, automates, and reports on their data protection obligations.
+Das Modul bietet sechs miteinander verbundene Subsysteme, die den gesamten Compliance-Lebenszyklus abdecken. Mandanten erhalten ein produktionsbereites System.
 
 ### FileText [modules.compliance.overview.featureDsr]
 
@@ -35,33 +37,33 @@
 
 [modules.compliance.overview.featureWebhooksDesc]
 
-## [DE] Six Sub-Systems
+## Sechs Subsysteme
 
-[DE] Each sub-system handles a specific compliance domain:
+Jedes Subsystem behandelt eine bestimmte Compliance-Domäne:
 
 ```mermaid
 graph TD
-    dsr["[DE] Data Subject Requests (DSR) — Manages rights requests from data subjects (export, erasure, rectification, restriction)."]
-    %% dsr: [DE] Handles Subject Requests (Export, Erasure, Rectification)
-    consent["[DE] Consent Management — Records, tracks, and audits user consent grants and withdrawals."]
-    %% consent: [DE] Immutable tracking of consent states & snapshots
-    retention["[DE] Data Retention Policies — Defines how long data is kept and what happens when it expires (delete or anonymize)."]
-    %% retention: [DE] Enforces data destruction policies based on age
-    inventory["[DE] Data Inventory — A registry of all personal data categories the platform processes."]
-    %% inventory: [DE] Maps sensitive PII locations across modules
-    reports["[DE] Compliance Reports — Generates async audit-ready reports (GDPR Overview, DSR Summary, Consent Audit, etc.)."]
-    %% reports: [DE] Generates RoPA and DPIA compliance reports
-    identity["[DE] Identity Module"]
-    %% identity: [DE] Provides User/Admin context & Auth
-    entitlements["[DE] Entitlements Module"]
-    %% entitlements: [DE] Feature-gates compliance capabilities
-    identity -->|"[DE] initiates requests"| dsr
-    identity -->|"[DE] grants/revokes"| consent
-    entitlements -->|"[DE] gates policies"| retention
-    inventory -->|"[DE] guides erasure"| dsr
-    inventory -->|"[DE] targets data"| retention
-    dsr -->|"[DE] audit trails"| reports
-    consent -->|"[DE] audit trails"| reports
+    dsr["Betroffenenanfragen (DSR) — Verwaltet Anfragen zu Rechten der Betroffenen (Export, Löschung, Berichtigung, Einschränkung)."]
+    %% dsr: Verarbeitet Betroffenenanfragen (Export, Löschung, Berichtigung)
+    consent["Einwilligungsmanagement — Protokolliert, verfolgt und prüft die Erteilung und den Widerruf von Benutzereinwilligungen."]
+    %% consent: Unveränderliche Verfolgung von Einwilligungsstatus und Snapshots
+    retention["Datenaufbewahrungsrichtlinien — Definiert, wie lange Daten aufbewahrt werden und was bei Ablauf geschieht (Löschen oder Anonymisieren)."]
+    %% retention: Setzt Datenlöschrichtlinien basierend auf dem Alter durch
+    inventory["Dateninventar — Ein Register aller personenbezogenen Datenkategorien, die die Plattform verarbeitet."]
+    %% inventory: Ordnet sensible PII-Standorte modulübergreदाताओं zu
+    reports["Compliance-Berichte — Generiert asynchrone, revisionssichere Berichte (GDPR-Übersicht, DSR-Zusammenfassung usw.)."]
+    %% reports: Generiert RoPA- und DPIA-Compliance-Berichte
+    identity["Identitätsmodul"]
+    %% identity: Bietet Benutzer-/Admin-Kontext und Authentifizierung
+    entitlements["Berechtigungsmodul"]
+    %% entitlements: Steuert Compliance-Funktionen über Feature-Gates
+    identity -->|"initiiert Anfragen"| dsr
+    identity -->|"gewährt/widerruft"| consent
+    entitlements -->|"steuert Richtlinien"| retention
+    inventory -->|"leitet Löschung an"| dsr
+    inventory -->|"zielt auf Daten"| retention
+    dsr -->|"Audit-Trails"| reports
+    consent -->|"Audit-Trails"| reports
 ```
 
 ## [modules.compliance.overview.regulationsTitle]
@@ -76,9 +78,9 @@ graph TD
 | POPIA | [modules.compliance.overview.regPopiaRegion] | 30 days | R10M / imprisonment |
 | PDPA | [modules.compliance.overview.regPdpaRegion] | 30 days | SGD 1M |
 
-## [DE] Backend Architecture
+## Backend-Architektur
 
-[DE] The Compliance backend follows the standard NEXORA 3-project module layout (Domain / Application / Infrastructure) with a dedicated ComplianceDbContext and ComplianceController.
+Folgt dem NEXORA-Standardlayout für 3-Projekt-Module (Domain / Application / Infrastructure) mit ComplianceDbContext.
 
 <!-- ComplianceDbContext.cs -->
 <!-- highlight lines: 3, 6, 9, 11 -->
@@ -113,11 +115,11 @@ public class ComplianceDbContext : DbContext
 | Query | GetConsentAnalyticsQuery | [modules.compliance.overview.cqrsConsentAnalytics] |
 | Query | GetComplianceDashboardQuery | [modules.compliance.overview.cqrsDashboard] |
 
-## [DE] Frontend Architecture
+## Frontend-Architektur
 
-[DE] The frontend is organized as six independent sub-modules under src/modules/compliance/, each with its own domain, data, and presentation layers following the View/ViewModel pattern.
+Organisiert in sechs unabhängigen Submodulen unter src/modules/compliance/, die dem View/ViewModel-Muster folgen.
 
-| [DE] Component | [DE] Responsibility |
+| Komponente | Verantwortung |
 | --- | --- |
 | modules.compliance.overview.tr1_1 | modules.compliance.overview.tr1_2 |
 | modules.compliance.overview.tr2_1 | modules.compliance.overview.tr2_2 |
@@ -141,9 +143,9 @@ src/modules/compliance/
     └── src/{domain,data,presentation}/
 ```
 
-## [DE] API Endpoints Overview
+## API Endpoints Übersicht
 
-[DE] All endpoints are under /api/v1/compliances/ and require authentication with the compliance.view permission.
+Alle Endpoints befinden sich unter /api/v1/compliances/ und erfordern eine Authentifizierung mit compliance.view.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -243,8 +245,8 @@ POST /api/v1/compliance/reports/generate
 
 ## See Also
 
-- [[DE] Data Subject Requests (DSR)](../../technical-docs/09-modules/compliance)
-- [[DE] Consent Management](../../technical-docs/09-modules/compliance)
-- [[DE] Data Retention Policies](../../technical-docs/09-modules/compliance)
+- [Betroffenenanfragen (DSR)](../../technical-docs/09-modules/compliance)
+- [Einwilligungsmanagement](../../technical-docs/09-modules/compliance)
+- [Datenaufbewahrungsrichtlinien](../../technical-docs/09-modules/compliance)
 - [Hintergrundjobs (Background Jobs)](../../technical-docs/07-infrastructure)
 

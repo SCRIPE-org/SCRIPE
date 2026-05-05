@@ -75,9 +75,9 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 ## Надежный пайплайн запросов
 
-Пайплайн API использует высокооптимизированный жизненный цикл запросов MediatR. Каждый эндпоинт автоматически наследует валидацию, отслеживание производительности, кэширование и аудит-логирование еще до выполнения первой строки бизнес-логики.
+Пайплайн API использует высокооптимизированный жизненный цикл запросов NEXORA mediator. Каждый эндпоинт автоматически наследует валидацию, отслеживание производительности, кэширование и аудит-логирование еще до выполнения первой строки бизнес-логики.
 
-1. Request received → Controller forwards to MediatR
+1. Request received → Controller forwards to NEXORA mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

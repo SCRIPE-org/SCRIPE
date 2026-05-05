@@ -1,8 +1,8 @@
 # نظرة عامة على البنية
 
-طبقات البنية النظيفة (Clean Architecture)، مسار الواجهة الخلفية، التدفق في الواجهة الأمامية، وقواعد حدود الوحدات.
+طبقات Clean Architecture ومسار الخلفية وتدفق SOLID في الواجهة وقواعد حدود الوحدات.
 
-تتبع NEXORA بنية نظيفة صارمة تتكون من أربع طبقات: العرض (Presentation)، التطبيق (Application)، النطاق (Domain)، والبنية التحتية (Infrastructure). تضمن قاعدة التبعية ألا تعتمد الطبقات الداخلية أبداً على الطبقات الخارجية. تُطبق هذه البنية باستمرار على كل من الواجهة الخلفية (.NET) والواجهة الأمامية (Next.js).
+تتبع NEXORA بنية Clean Architecture صارمة بأربع طبقات: العرض، التطبيق، المجال، والبنية التحتية. تضمن قاعدة الاعتماد ألا تعتمد الطبقات الداخلية على الطبقات الخارجية، ويطبق ذلك في الخلفية والواجهة.
 
 ## طبقات البنية النظيفة
 
@@ -22,13 +22,13 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | MediatR, FluentValidation, AutoMapper | → Domain only |
+| Application | Use cases, orchestration, validation | NEXORA mediator, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
 ## بنية الواجهة الخلفية
 
-تتبع الواجهة الخلفية بنية مسار الطلبات حيث يتدفق كل طلب HTTP عبر البرمجيات الوسيطة (Middleware)، وحدات التحكم (Controllers)، سلوكيات MediatR، وأخيراً معالج CQRS. يضمن هذا التحقق المتسق والتدقيق والتعامل مع الأخطاء.
+تتبع الواجهة الخلفية بنية مسار الطلبات حيث يتدفق كل طلب HTTP عبر البرمجيات الوسيطة (Middleware)، وحدات التحكم (Controllers)، سلوكيات NEXORA mediator، وأخيراً معالج CQRS. يضمن هذا التحقق المتسق والتدقيق والتعامل مع الأخطاء.
 
 **Backend Request Pipeline**
 
@@ -37,7 +37,7 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["MediatR Send"])
+    mediatr(["NEXORA mediator Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])

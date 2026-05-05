@@ -1,8 +1,8 @@
 # Обзор архитектуры
 
-Слои чистой архитектуры (Clean Architecture), пайплайн бэкенда, поток SOLID во фронтенде и правила границ модулей.
+Слои Clean Architecture, backend-конвейер, frontend SOLID-поток и правила границ модулей.
 
-NEXORA следует строгой «Чистой архитектуре» с четырьмя слоями: Presentation (Представление), Application (Приложение), Domain (Доменная модель) и Infrastructure (Инфраструктура). Правило зависимостей гарантирует, что внутренние слои никогда не зависят от внешних. Эта архитектура последовательно применяется как в бэкенде (.NET), так и во фронтенде (Next.js).
+NEXORA следует строгой Clean Architecture с четырьмя слоями: Presentation, Application, Domain и Infrastructure. Правило зависимостей гарантирует, что внутренние слои не зависят от внешних. Этот подход применяется и в backend, и во frontend.
 
 ## Слои чистой архитектуры
 
@@ -22,13 +22,13 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | MediatR, FluentValidation, AutoMapper | → Domain only |
+| Application | Use cases, orchestration, validation | NEXORA mediator, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
 ## Архитектура бэкенда
 
-Бэкенд следует архитектуре конвейера запросов (pipeline), где каждый HTTP-запрос проходит через middleware, контроллеры, поведения (behaviors) MediatR и, наконец, обработчик CQRS. Это обеспечивает согласованную валидацию, аудит и обработку ошибок.
+Бэкенд следует архитектуре конвейера запросов (pipeline), где каждый HTTP-запрос проходит через middleware, контроллеры, поведения (behaviors) NEXORA mediator и, наконец, обработчик CQRS. Это обеспечивает согласованную валидацию, аудит и обработку ошибок.
 
 **Backend Request Pipeline**
 
@@ -37,7 +37,7 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["MediatR Send"])
+    mediatr(["NEXORA mediator Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])

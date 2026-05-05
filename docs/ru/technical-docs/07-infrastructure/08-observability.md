@@ -32,10 +32,10 @@ graph TD
 
 TracingBehavior создает span OpenTelemetry для каждого обработчика команд и запросов с автоматическим обнаружением модуля, типа запроса и измерениями длительности.
 
-<!-- TracingBehavior.cs — MediatR Pipeline Tracing -->
+<!-- TracingBehavior.cs — NEXORA Mediator Pipeline Tracing -->
 ```csharp
 /// <summary>
-/// Creates an OpenTelemetry span for every MediatR handler.
+/// Creates an OpenTelemetry span for every NEXORA request handler.
 /// Auto-detects the module from the handler's namespace.
 /// Pipeline order: Exception → Validation → Auth → FeatureCheck →
 ///                 Cache → TRACING → Audit → Handler
@@ -43,7 +43,7 @@ TracingBehavior создает span OpenTelemetry для каждого обра
 public class TracingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
 {
-    private static readonly ActivitySource Source = new("NEXORA.MediatR");
+    private static readonly ActivitySource Source = new("NEXORA.Mediator");
 
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next,
@@ -55,7 +55,7 @@ public class TracingBehavior<TRequest, TResponse>
         var module = DetectModule(typeof(TRequest).Namespace);
 
         using var activity = Source.StartActivity(
-            $"MediatR {kind}: {requestName}",
+            $"NEXORA mediator {kind}: {requestName}",
             ActivityKind.Internal);
 
         activity?.SetTag("mediatr.request_type", requestName);

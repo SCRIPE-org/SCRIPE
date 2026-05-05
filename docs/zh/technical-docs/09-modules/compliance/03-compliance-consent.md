@@ -1,34 +1,36 @@
-# [ZH] Consent Management
+# 同意管理
 
-[ZH] Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). NEXORA stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
+记录、跟踪和审计用户同意的授予和撤销，以遵守GDPR第6条和CCPA。
+
+同意管理记录用户每次为特定目的（例如营销电子邮件、分析跟踪）授予或撤销同意的操作。NEXORA存储完整的同意审计跟踪，包括时间戳、IP地址、用户代理和显示的确切同意版本。
 
 > [!NOTE]
 > **[modules.compliance.consent.infoTitle]**
 > 
 > [modules.compliance.consent.infoContent]
 
-## [ZH] Consent State Flow
+## 同意状态流
 
 [modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["[ZH] Consent Purpose"])
-    %% purpose: [ZH] Defines what is being consented to (e.g. Marketing)
-    record(["[ZH] Consent Record"])
-    %% record: [ZH] User's current state (Granted/Revoked) per purpose
-    snapshot{{"[ZH] Consent Snapshot"}}
-    %% snapshot: [ZH] Immutable point-in-time capture of consent grant/revoke
-    job["[ZH] Consent Expiry Job"]
-    %% job: [ZH] Daily job revokes expired consents
-    purpose -->|"[ZH] templates"| record
-    record -->|"[ZH] generates on change"| snapshot
-    job -->|"[ZH] auto-revokes if expired"| record
+    purpose(["同意目的"])
+    %% purpose: 定义正在同意的内容（例如营销）
+    record(["同意记录"])
+    %% record: 用户的当前状态（授予/撤销）按目的
+    snapshot{{"同意快照"}}
+    %% snapshot: 不可变的单点同意授予/撤销捕获
+    job["同意过期作业"]
+    %% job: 每日作业撤销过期同意
+    purpose -->|"模板"| record
+    record -->|"更改时生成"| snapshot
+    job -->|"过期则自动撤销"| record
 ```
 
-## [ZH] Consent Purposes
+## 同意目的
 
-[ZH] Each consent record is tied to a specific purpose. Common purposes include:
+每项同意记录都与特定目的绑定。常见目的包括：
 
 | [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
 | --- | --- | --- |
@@ -37,9 +39,9 @@ graph TD
 | ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
 | Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
 
-## [ZH] Immutability
+## 不可变性
 
-[ZH] Consent records are immutable and track integrity.
+同意记录是不可变的且可跟踪完整性。
 
 <!-- ConsentSnapshot.cs -->
 ```csharp
@@ -59,7 +61,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 [modules.compliance.consent.entitiesIntro]
 
-| [modules.compliance.consent.field] | [modules.compliance.consent.type] | [ZH] Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| [modules.compliance.consent.field] | [modules.compliance.consent.type] | 记录、跟踪和审计用户同意的授予和撤销，以遵守GDPR第6条和CCPA。 |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.consent.fId] |
 | TenantId | Guid | [modules.compliance.consent.fTenantId] |
@@ -78,7 +80,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 | ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
 | ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
 
-## [ZH] API Endpoints
+## API端点
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -90,6 +92,6 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 ## See Also
 
-- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [合规模块](../../technical-docs/09-modules/compliance)
 - [后台任务 (Background Jobs)](../../technical-docs/07-infrastructure)
 

@@ -5,9 +5,9 @@
 وحدة الامتثال هي محرك الامتثال التنظيمي المدمج في NEXORA. تساعد مشغلي المنصة ومستأجريهم على الالتزام بأبرز قوانين حماية البيانات (GDPR وCCPA وPDPA) من خلال أدوات مؤتمتة لإدارة طلبات الموضوعات وسجلات الموافقة وسياسات الاحتفاظ وإنشاء تقارير جاهزة للتدقيق.
 
 > [!NOTE]
-> **[AR] Compliance Notice**
+> **ملاحظة الامتثال**
 > 
-> [AR] The Compliance module is critical for maintaining regulatory adherence and avoiding fines. Ensure all features are correctly mapped to data processing policies.
+> تعتبر وحدة الامتثال حاسمة للحفاظ على الالتزام التنظيمي وتجنب الغرامات. تأكد من ربط جميع الميزات بشكل صحيح بسياسات معالجة البيانات.
 
 ## ما هي وحدة الامتثال؟
 
@@ -44,26 +44,26 @@
 ```mermaid
 graph TD
     dsr["طلبات موضوع البيانات (DSR) — تدير طلبات الحقوق من أصحاب البيانات (تصدير، حذف، تصحيح، تقييد)."]
-    %% dsr: [AR] Handles Subject Requests (Export, Erasure, Rectification)
+    %% dsr: يتعامل مع طلبات الموضوع (التصدير، الحذف، التصحيح)
     consent["إدارة الموافقة — تسجل وتتتبع وتدقق منح الموافقة وسحبها من المستخدمين."]
-    %% consent: [AR] Immutable tracking of consent states & snapshots
+    %% consent: تتبع غير قابل للتغيير لحالات الموافقة واللقطات
     retention["سياسات الاحتفاظ بالبيانات — تحدد المدة التي يتم فيها الاحتفاظ بالبيانات وما يحدث عند انتهائها (حذف أو إخفاء هوية)."]
-    %% retention: [AR] Enforces data destruction policies based on age
+    %% retention: يفرض سياسات إتلاف البيانات بناءً على العمر
     inventory["جرد البيانات — سجل لجميع فئات البيانات الشخصية التي تعالجها المنصة."]
-    %% inventory: [AR] Maps sensitive PII locations across modules
+    %% inventory: يعين مواقع معلومات تحديد الهوية الشخصية الحساسة عبر الوحدات
     reports["تقارير الامتثال — تنشئ تقارير غير متزامنة جاهزة للتدقيق (نظرة عامة على GDPR، ملخص DSR، تدقيق الموافقة، إلخ)."]
-    %% reports: [AR] Generates RoPA and DPIA compliance reports
-    identity["[AR] Identity Module"]
-    %% identity: [AR] Provides User/Admin context & Auth
-    entitlements["[AR] Entitlements Module"]
-    %% entitlements: [AR] Feature-gates compliance capabilities
-    identity -->|"[AR] initiates requests"| dsr
-    identity -->|"[AR] grants/revokes"| consent
-    entitlements -->|"[AR] gates policies"| retention
-    inventory -->|"[AR] guides erasure"| dsr
-    inventory -->|"[AR] targets data"| retention
-    dsr -->|"[AR] audit trails"| reports
-    consent -->|"[AR] audit trails"| reports
+    %% reports: يولد تقارير امتثال سجلات أنشطة المعالجة وتقييم تأثير حماية البيانات
+    identity["وحدة الهوية"]
+    %% identity: يوفر سياق المستخدم/المسؤول والمصادقة
+    entitlements["وحدة الاستحقاقات"]
+    %% entitlements: يتحكم في قدرات الامتثال عبر الميزات
+    identity -->|"يبدأ الطلبات"| dsr
+    identity -->|"يمنح/يلغي"| consent
+    entitlements -->|"يتحكم في السياسات"| retention
+    inventory -->|"يوجه الحذف"| dsr
+    inventory -->|"يستهدف البيانات"| retention
+    dsr -->|"مسارات التدقيق"| reports
+    consent -->|"مسارات التدقيق"| reports
 ```
 
 ## [modules.compliance.overview.regulationsTitle]
@@ -119,7 +119,7 @@ public class ComplianceDbContext : DbContext
 
 تُنظَّم الواجهة الأمامية كستة وحدات فرعية مستقلة ضمن src/modules/compliance/، كل منها مع طبقاتها الخاصة للنطاق والبيانات والعرض.
 
-| [AR] Component | [AR] Responsibility |
+| المكون | المسؤولية |
 | --- | --- |
 | modules.compliance.overview.tr1_1 | modules.compliance.overview.tr1_2 |
 | modules.compliance.overview.tr2_1 | modules.compliance.overview.tr2_2 |

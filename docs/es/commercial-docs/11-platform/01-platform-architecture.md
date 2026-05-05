@@ -1,6 +1,6 @@
 # Arquitectura de la Plataforma
 
-Explore la perfección estructural de la Arquitectura Limpia de NEXORA, las canalizaciones MediatR y los límites de módulos impenetrables diseñados para la escala empresarial masiva.
+Explore la perfección estructural de la Arquitectura Limpia de NEXORA, las canalizaciones NEXORA mediator y los límites de módulos impenetrables diseñados para la escala empresarial masiva.
 
 Experimente la convergencia entre una escalabilidad horizontal masiva y una organización de código prístina. La arquitectura de NEXORA es una base de ingeniería meticulosa construida para soportar décadas de evolución empresarial.
 
@@ -18,7 +18,7 @@ Comience con una simplicidad operativa radical y evolucione dinámicamente hacia
 │  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Application Layer                        │
-│  MediatR Commands/Queries · FluentValidation · AutoMapper  │
+│  NEXORA mediator commands/queries · FluentValidation · explicit DTO mapping  │
 ├─────────────────────────────────────────────────────────────┤
 │                       Domain Layer                          │
 │  Entities · Value Objects · Domain Events · Specifications  │
@@ -62,7 +62,7 @@ La contaminación del espacio de nombres entre módulos es físicamente imposibl
 
 ## Canalizaciones de Eventos CQRS Probadas en Batalla
 
-Demuela los cuellos de botella de la base de datos dividiendo definitivamente las responsabilidades operativas de lectura y escritura. La canalización de peticiones MediatR actúa como un sistema nervioso central de alta velocidad, interceptando, validando, autenticando y registrando criptográficamente de manera agresiva cada acción atómica antes de su ejecución.
+Demuela los cuellos de botella de la base de datos dividiendo definitivamente las responsabilidades operativas de lectura y escritura. La canalización de peticiones NEXORA mediator actúa como un sistema nervioso central de alta velocidad, interceptando, validando, autenticando y registrando criptográficamente de manera agresiva cada acción atómica antes de su ejecución.
 
 **Canalización de Peticiones**
 

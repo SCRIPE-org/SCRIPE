@@ -25,15 +25,15 @@ builder.Services.AddRateLimitingConfiguration();
 builder.Services.AddCoreInfrastructure(builder.Configuration);
 
 // ─── 3. Module Registration (guarded by mode) ───────────
-var mediatRAssemblies = new List<Assembly>();
+var handlerAssemblies = new List<Assembly>();
 if (isMonolith || moduleName == "Identity")
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 
 // ─── 4. Application Layer (needs module assemblies) ─────
-builder.Services.AddCoreApplication(mediatRAssemblies);
+builder.Services.AddCoreApplication(handlerAssemblies);
 
 // ─── 5. Build & Configure Pipeline ─────────────────────
 var app = builder.Build();
@@ -161,7 +161,7 @@ public static class DependencyInjection
 | HealthController | /health | Liveness + Readiness | No |
 
 > [!TIP]
-> Todos los controladores heredan de un ApiController base que proporciona un mapeo de respuesta estandarizado Result<T>. Los controladores deben ser ligeros: solo validan el modelo de solicitud y delegan el trabajo a MediatR.
+> Todos los controladores heredan de un ApiController base que proporciona un mapeo de respuesta estandarizado Result<T>. Los controladores deben ser ligeros: solo validan el modelo de solicitud y delegan el trabajo a NEXORA mediator.
 
 ---
 

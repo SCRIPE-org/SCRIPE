@@ -22,14 +22,14 @@ export async function newEventCommand(
       const eventFile = join(config.paths.backend.modulesDir, module, `${module}.Domain`, "Events", `${eventName}Event.cs`);
       const handlerFile = join(config.paths.backend.modulesDir, module, `${module}.Application`, "EventHandlers", `${eventName}EventHandler.cs`);
 
-      const eventContent = `using MediatR;
+      const eventContent = `using Core.Application.Messaging;
 
 namespace ${module}.Domain.Events;
 
 public record ${eventName}Event(${props.map((p) => `${p.type} ${p.name}`).join(", ")}) : INotification;
 `;
 
-      const handlerContent = `using MediatR;
+      const handlerContent = `using Core.Application.Messaging;
 using Microsoft.Extensions.Logging;
 using ${module}.Domain.Events;
 

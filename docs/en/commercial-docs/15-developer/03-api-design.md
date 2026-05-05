@@ -75,9 +75,9 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 ## Robust Request Pipeline
 
-The API pipeline utilizes a highly optimized MediatR request lifecycle. Every endpoint automatically inherits validation, performance tracking, caching, and audit logging before a single line of business logic executes.
+The API pipeline utilizes a highly optimized NEXORA mediator request lifecycle. Every endpoint automatically inherits validation, performance tracking, caching, and audit logging before a single line of business logic executes.
 
-1. Request received → Controller forwards to MediatR
+1. Request received → Controller forwards to NEXORA mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

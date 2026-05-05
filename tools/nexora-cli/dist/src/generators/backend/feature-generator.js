@@ -4,7 +4,7 @@ import { createFile, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext } from "../../utils/naming.js";
 import { log } from "../../utils/logger.js";
-import { wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry } from "./feature-wirers.js";
+import { wireApplicationMappingRule, wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry } from "./feature-wirers.js";
 /**
  * Generate a complete CRUD feature (entity) within an existing backend module.
  */
@@ -75,8 +75,8 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     await createFeatureFile(dtosDir, `${entityNaming.name}Response.cs`, "backend/feature/FeatureResponse.cs.hbs", context, templatesDir, result, dryRun);
     await createFeatureFile(dtosDir, `Create${entityNaming.name}Request.cs`, "backend/feature/FeatureCreateRequest.cs.hbs", context, templatesDir, result, dryRun);
     await createFeatureFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/feature/FeatureUpdateRequest.cs.hbs", context, templatesDir, result, dryRun);
-    // Mapping Profile
-    await createFeatureFile(join(appDir, "Mapping"), `${entityNaming.name}MappingProfile.cs`, "backend/feature/FeatureMappingProfile.cs.hbs", context, templatesDir, result, dryRun);
+    // Explicit mapping rule
+    await createFeatureFile(join(appDir, "Mapping"), `${entityNaming.name}MappingRule.cs`, "backend/feature/FeatureMappingRule.cs.hbs", context, templatesDir, result, dryRun);
     // â”€â”€â”€ Infrastructure Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const infraDir = join(moduleDir, `${moduleNaming.name}.Infrastructure`);
     // Entity Configuration
@@ -107,6 +107,15 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         }
         catch (e) {
             log.warn(`Could not modify DI: ${e.message}`);
+        }
+        // 2b. Wire Application DI: add mapping rule registration
+        try {
+            wireApplicationMappingRule(appDir, moduleNaming, entityNaming);
+            log.modified(`Application/DependencyInjection.cs (added ${entityNaming.name}MappingRule)`);
+            result.filesModified.push(join(appDir, "DependencyInjection.cs"));
+        }
+        catch (e) {
+            log.warn(`Could not modify Application DI: ${e.message}`);
         }
         // 3. Seed permissions in Identity's PermissionSeeder.cs
         try {

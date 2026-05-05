@@ -32,7 +32,7 @@ graph TD
     cache["FeatureCache"]
     %% cache: In-memory resolved values
     pipe["FeatureCheckBehavior"]
-    %% pipe: MediatR pipeline gate
+    %% pipe: NEXORA mediator pipeline gate
     feat -->|"bundled into"| ed
     ed -->|"linked via"| sub
     sub -->|"resolved into"| cache
@@ -79,12 +79,12 @@ Resolution Order:
 
 ## Pipeline Integration
 
-NEXORA integrates entitlements directly into the MediatR CQRS pipeline via FeatureCheckBehavior. Commands and queries that implement IRequireFeature are automatically gated — if the tenant's resolved feature value is disabled, the request is rejected before reaching the handler.
+NEXORA integrates entitlements directly into the NEXORA mediator CQRS pipeline via FeatureCheckBehavior. Commands and queries that implement IRequireFeature are automatically gated — if the tenant's resolved feature value is disabled, the request is rejected before reaching the handler.
 
 <!-- IRequireFeature Interface -->
 ```csharp
 // Mark a command to require a feature
-public class CreateChatRoomCommand : IRequest<Result<Guid>>, IRequireFeature
+public class CreateChatRoomCommand : ICommand<Guid>, IRequireFeature
 {
     public string RequiredFeatureName => "Chat.Enabled";
     
@@ -138,7 +138,7 @@ public class FeatureCheckBehavior<TRequest, TResponse>
 
 ## CQRS Command & Query Map
 
-The Entitlements module registers 31 MediatR handlers spanning the four domains. Each command has a corresponding FluentValidation validator for input validation.
+The Entitlements module registers 31 NEXORA request handlers spanning the four domains. Each command has a corresponding FluentValidation validator for input validation.
 
 | Domain | Commands | Queries |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ public static class DependencyInjection
         services.AddScoped<IOverflowPolicyExecutor, OverflowPolicyExecutor>();
         services.AddScoped<IQuotaCounterProvisioner, QuotaCounterProvisioner>();
         
-        // MediatR pipeline behavior
+        // NEXORA mediator pipeline behavior
         services.AddTransient(typeof(IPipelineBehavior<,>), 
             typeof(FeatureCheckBehavior<,>));
         
@@ -225,7 +225,7 @@ Entitlements/
 │   │   ├── Subscriptions/ # GetSubscriptions, GetById, GetDowngradeImpact
 │   │   └── Overrides/    # GetOverrides, GetResolvedFeatures
 │   ├── DTOs/             # Request/Response DTOs
-│   ├── Mapping/          # AutoMapper profiles
+│   ├── Mapping/          # explicit DTO mapping rules
 │   ├── Services/
 │   │   └── EditionConstraintValidator.cs
 │   └── Abstractions/

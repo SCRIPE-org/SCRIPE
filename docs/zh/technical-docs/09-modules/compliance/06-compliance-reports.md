@@ -1,6 +1,8 @@
-# [ZH] Compliance Reports
+# 合规报告
 
-[ZH] Compliance Reports are asynchronously generated documents that provide audit-ready summaries of your compliance posture. Reports are generated in the background and stored for download once ready, supporting regulatory inspections, internal audits, and executive reporting.
+生成异步的支持审计的合规报告（GDPR概览、DSR摘要、同意审计、保留分析、数据清单导出）。
+
+合规报告是异步生成的文档，可提供合规状态的审计就绪摘要。报告在后台生成，准备好后即存储供下载，支持监管检查、内部审计和高管汇报。
 
 > [!TIP]
 > **[modules.compliance.reports.infoTitle]**
@@ -19,9 +21,9 @@
 | Retention Log | [modules.compliance.reports.retentionLogDesc] | [modules.compliance.reports.retentionAudience] |
 | Data Inventory | [modules.compliance.reports.inventoryDesc] | [modules.compliance.reports.inventoryAudience] |
 
-## [ZH] Asynchronous Generation
+## 异步生成
 
-[ZH] Reports are generated asynchronously to avoid blocking HTTP requests for large datasets. When you request a report, the system immediately creates a ComplianceReport record with IsReady=false and queues the generation job. Poll the reports list to check when IsReady becomes true.
+报告是异步生成的，以避免阻塞大型数据集的HTTP请求。当您请求一份报告时，系统立即创建IsReady=false的ComplianceReport记录并对生成作业进行排队。轮询报告列表以检查IsReady何时变为true。
 
 > [!NOTE]
 > **[modules.compliance.reports.formatsTitle]**
@@ -45,7 +47,7 @@ graph LR
 
 <!-- GenerateReportCommand.cs -->
 ```csharp
-public class GenerateReportCommandHandler : IRequestHandler<GenerateReportCommand, Result<Guid>>
+public class GenerateReportCommandHandler : ICommandHandler<GenerateReportCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(GenerateReportCommand request, CancellationToken ct)
     {
@@ -69,7 +71,7 @@ public class GenerateReportCommandHandler : IRequestHandler<GenerateReportComman
 }
 ```
 
-## [ZH] API Endpoints
+## API端点
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -82,5 +84,5 @@ public class GenerateReportCommandHandler : IRequestHandler<GenerateReportComman
 
 ## See Also
 
-- [[ZH] Compliance Module](../../technical-docs/09-modules/compliance)
+- [合规模块](../../technical-docs/09-modules/compliance)
 

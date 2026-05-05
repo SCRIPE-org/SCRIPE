@@ -1,6 +1,6 @@
 # Platform Architecture
 
-Explore the structural perfection of NEXORA's Clean Architecture, MediatR pipelines, and impenetrable module boundaries designed for massive enterprise scale.
+Explore the structural perfection of NEXORA's Clean Architecture, NEXORA mediator pipelines, and impenetrable module boundaries designed for massive enterprise scale.
 
 Experience the convergence of massive horizontal scalability and pristine code organization. NEXORA's architecture is a meticulously engineered foundation built to withstand decades of enterprise evolution.
 
@@ -18,7 +18,7 @@ Start with radical operational simplicity and dynamically evolve into profound m
 │  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Application Layer                        │
-│  MediatR Commands/Queries · FluentValidation · AutoMapper  │
+│  NEXORA mediator commands/queries · FluentValidation · explicit DTO mapping  │
 ├─────────────────────────────────────────────────────────────┤
 │                       Domain Layer                          │
 │  Entities · Value Objects · Domain Events · Specifications  │
@@ -62,7 +62,7 @@ Cross-module namespace pollution is physically impossible. NEXORA enforces defin
 
 ## Battle-Tested CQRS Event Pipelines
 
-Demolish database deadlocks by definitively splitting read and write operational responsibilities. The MediatR request pipeline acts as a high-speed central nervous system, aggressively intercepting, validating, authenticating, and cryptographically logging every atomic action before execution.
+Demolish database deadlocks by definitively splitting read and write operational responsibilities. The NEXORA mediator request pipeline acts as a high-speed central nervous system, aggressively intercepting, validating, authenticating, and cryptographically logging every atomic action before execution.
 
 **Request Pipeline**
 

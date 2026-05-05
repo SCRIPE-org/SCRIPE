@@ -1,8 +1,8 @@
 # Patrón CQRS
 
-Separación de Responsabilidad de Comandos y Consultas con pipeline de MediatR, comportamientos (behaviors), validación y caché.
+Separación de Responsabilidad de Comandos y Consultas con pipeline de NEXORA mediator, comportamientos (behaviors), validación y caché.
 
-NEXORA usa el patrón CQRS (Command Query Responsibility Segregation) para separar las operaciones de lectura y escritura. Los comandos mutan el estado y pasan por comportamientos de validación y auditoría. Las consultas leen el estado y pueden aprovechar la caché. MediatR actúa como el mediador entre los controladores y los manejadores.
+NEXORA usa el patrón CQRS (Command Query Responsibility Segregation) para separar las operaciones de lectura y escritura. Los comandos mutan el estado y pasan por comportamientos de validación y auditoría. Las consultas leen el estado y pueden aprovechar la caché. NEXORA mediator actúa como el mediador entre los controladores y los manejadores.
 
 ## ¿Qué es CQRS?
 
@@ -16,22 +16,26 @@ CQRS separa tu aplicación en dos lados: Comandos (escrituras) y Consultas (lect
 | ➖ Invalidate related caches on success | ➖ Can leverage caching |
 | ➖ Named: CreateXxxCommand, UpdateXxxCommand | ➖ Named: GetXxxQuery, ListXxxQuery |
 
-## Pipeline de MediatR
+## Pipeline de NEXORA mediator
 
-**MediatR Pipeline (3 Behaviors)**
+**NEXORA Mediator Pipeline (5 Behaviors)**
 
 ```mermaid
 graph TD
-    send(["mediator.Send(command)"])
-    validation{{"1. ValidationBehavior — FluentValidation"}}
-    audit(["2. AuditBehavior — Log to AuditLog table"])
-    perf["3. PerformanceBehavior — Log slow queries"]
+    send(["ISender.Send(command)"])
+    logging(["1. LoggingBehavior"])
+    validation{{"2. ValidationBehavior"}}
+    feature{{"3. FeatureCheckBehavior"}}
+    webhook(["4. WebhookDispatchBehavior"])
+    cache(["5. CachingBehavior"])
     handler(["CommandHandler.Handle()"])
     result(["Result<T>"])
-    send --> validation
-    validation -->|"Valid ✓"| audit
-    audit --> perf
-    perf --> handler
+    send --> logging
+    logging --> validation
+    validation -->|"Valid"| feature
+    feature -->|"Allowed"| webhook
+    webhook --> cache
+    cache -->|"Cache miss / mutation"| handler
     handler --> result
 ```
 
@@ -42,7 +46,7 @@ graph TD
 ```csharp
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -78,7 +82,7 @@ public record CreateAdminCommand(
     string Email,
     string Password,
     Guid? TenantId
-) : IRequest<Result<AdminResponse>>;
+) : ICommand<AdminResponse>;
 ```
 
 #### Validator
@@ -111,11 +115,11 @@ public class CreateAdminCommandValidator
 
 ```csharp
 public class CreateAdminCommandHandler
-    : IRequestHandler<CreateAdminCommand, Result<AdminResponse>>
+    : ICommandHandler<CreateAdminCommand, AdminResponse>
 {
     private readonly IAdminRepository _repo;
     private readonly IPasswordHasher _hasher;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
 
     public async Task<Result<AdminResponse>> Handle(
         CreateAdminCommand request, CancellationToken ct)
@@ -148,14 +152,14 @@ public class CreateAdminCommandHandler
 <!-- highlight lines: 15, 16, 17, 24 -->
 ```csharp
 // Query
-public record GetAdminByIdQuery(Guid Id) : IRequest<Result<AdminDetailResponse>>;
+public record GetAdminByIdQuery(Guid Id) : IQuery<AdminDetailResponse>;
 
 // Handler
 public class GetAdminByIdQueryHandler
-    : IRequestHandler<GetAdminByIdQuery, Result<AdminDetailResponse>>
+    : IQueryHandler<GetAdminByIdQuery, AdminDetailResponse>
 {
     private readonly IAdminRepository _repo;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
     private readonly ICacheService _cache;
 
     public async Task<Result<AdminDetailResponse>> Handle(

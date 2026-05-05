@@ -215,7 +215,7 @@ public class ReplayProtectionMiddleware
 
 ## Валидация входных данных
 
-FluentValidation в пайплайне MediatR отклоняет вредоносные или некорректные payload-ы до выполнения логики.
+FluentValidation в пайплайне NEXORA mediator отклоняет вредоносные или некорректные payload-ы до выполнения логики.
 
 | Attack Vector | Protection | Implementation |
 | --- | --- | --- |

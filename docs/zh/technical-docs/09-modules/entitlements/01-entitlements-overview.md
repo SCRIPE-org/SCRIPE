@@ -32,7 +32,7 @@ graph TD
     cache["FeatureCache"]
     %% cache: In-memory resolved values
     pipe["FeatureCheckBehavior"]
-    %% pipe: MediatR pipeline gate
+    %% pipe: NEXORA mediator pipeline gate
     feat -->|"bundled into"| ed
     ed -->|"linked via"| sub
     sub -->|"resolved into"| cache
@@ -79,12 +79,12 @@ Resolution Order:
 
 ## 管道集成 (Pipeline Integration)
 
-NEXORA 通过 FeatureCheckBehavior 将权益直接集成到 MediatR CQRS 管道中。实现 IRequireFeature 的命令和查询会自动受到门控保护 —— 如果解析出的租户功能值为禁用状态，请求将在到达处理程序之前被拒绝。
+NEXORA 通过 FeatureCheckBehavior 将权益直接集成到 NEXORA mediator CQRS 管道中。实现 IRequireFeature 的命令和查询会自动受到门控保护 —— 如果解析出的租户功能值为禁用状态，请求将在到达处理程序之前被拒绝。
 
 <!-- IRequireFeature Interface -->
 ```csharp
 // Mark a command to require a feature
-public class CreateChatRoomCommand : IRequest<Result<Guid>>, IRequireFeature
+public class CreateChatRoomCommand : ICommand<Guid>, IRequireFeature
 {
     public string RequiredFeatureName => "Chat.Enabled";
     
@@ -138,7 +138,7 @@ public class FeatureCheckBehavior<TRequest, TResponse>
 
 ## CQRS 命令与查询映射
 
-权益模块注册了跨越四个领域的 31 个 MediatR 处理程序。每个命令都有一个对应的 FluentValidation 验证器用于输入验证。
+权益模块注册了跨越四个领域的 31 个 NEXORA mediator 处理程序。每个命令都有一个对应的 FluentValidation 验证器用于输入验证。
 
 | Domain | Commands | Queries |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ public static class DependencyInjection
         services.AddScoped<IOverflowPolicyExecutor, OverflowPolicyExecutor>();
         services.AddScoped<IQuotaCounterProvisioner, QuotaCounterProvisioner>();
         
-        // MediatR pipeline behavior
+        // NEXORA mediator pipeline behavior
         services.AddTransient(typeof(IPipelineBehavior<,>), 
             typeof(FeatureCheckBehavior<,>));
         
@@ -225,7 +225,7 @@ Entitlements/
 │   │   ├── Subscriptions/ # GetSubscriptions, GetById, GetDowngradeImpact
 │   │   └── Overrides/    # GetOverrides, GetResolvedFeatures
 │   ├── DTOs/             # Request/Response DTOs
-│   ├── Mapping/          # AutoMapper profiles
+│   ├── Mapping/          # explicit DTO mapping rules
 │   ├── Services/
 │   │   └── EditionConstraintValidator.cs
 │   └── Abstractions/

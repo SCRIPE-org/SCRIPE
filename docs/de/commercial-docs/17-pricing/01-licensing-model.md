@@ -4,6 +4,17 @@ Transparente, vorhersehbare und skalierbare Lizenzstrukturen, entwickelt für te
 
 Im Gegensatz zu SaaS-Modellen, die Ihr Wachstum mit nutzungsabhängigen Rechnungen (per-seat) bestrafen, bietet NEXORA absolute finanzielle Vorhersehbarkeit. Sie erwerben dauerhafte Rechte am architektonischen Kern-IP, sodass Sie unendlich aufbauen und skalieren können.
 
+## Runtime-Eigentum und Lizenzunabhängigkeit
+
+Backend-Request-Dispatching und DTO-Projektion werden durch NEXORA-eigenen Code umgesetzt. Produktions-Builds benötigen für Mediator- oder Mapping-Pfade keine Lucky-Penny-Lizenzschlüssel und keine Runtime-Lizenzprüfung.
+
+| Bereich | NEXORA-eigener Ersatz | Produktionseffekt |
+| --- | --- | --- |
+| Request-Dispatching | NexoraMediator mit gecachten Delegates und geordneten Behaviors | Kein Drittanbieter-Mediator-Lizenzschlüssel und kein Paketpolitik-Risiko |
+| DTO-Mapping | Explizite Mapping-Regeln plus EncryptedIdMapper | Auditierbare Antwortformen und erhaltene verschlüsselte IDs |
+| CLI-Scaffolding | Templates erzeugen NEXORA-Mediator-Namespaces und Mapping-Regeln | Neue Module führen entfernte Pakete nicht wieder ein |
+| Betrieb | Keine Phone-Home-Prüfungen auf diesen Kernpfaden | Sicherere Offline-, Air-Gap- und Enterprise-Deployments |
+
 ## Strategische Deployment-Stufen
 
 Wählen Sie genau die Stufe, die zu Ihrem aktuellen Runway und der prognostizierten Enterprise-Skalierung passt.
@@ -81,7 +92,7 @@ Passen Sie Funktionswerte für einzelne Mandanten unabhängig von ihrem Plan an.
 Erstellen Sie Editionsversionen mit Funktions-Snapshots und stellen Sie sie über sofortige, Canary- oder geplante Rollout-Strategien bereit, ohne bestehende Mandanten zu stören.
 
 > [!TIP]
-> Das Berechtigungsmodul integriert sich direkt in die MediatR-Pipeline — Befehle, die IRequireFeature implementieren, werden automatisch durch die aufgelösten Funktionswerte des Mandanten überwacht. Keine benutzerdefinierte Middleware erforderlich.
+> Das Berechtigungsmodul integriert sich direkt in die NEXORA mediator-Pipeline — Befehle, die IRequireFeature implementieren, werden automatisch durch die aufgelösten Funktionswerte des Mandanten überwacht. Keine benutzerdefinierte Middleware erforderlich.
 
 > [!TIP]
 > Executive Action: Wenn Sie nicht sicher sind, welche Stufe zu Ihrer 3-Jahres-Roadmap passt, kontaktieren Sie unser Sales-Engineering-Team für eine maßgeschneiderte architektonische Risikobewertung.

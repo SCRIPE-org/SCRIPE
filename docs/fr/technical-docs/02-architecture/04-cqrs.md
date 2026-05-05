@@ -1,8 +1,8 @@
 # Modèle CQRS
 
-Séparation des Responsabilités de Commande et de Requête avec pipeline MediatR, comportements, validation et mise en cache.
+Séparation des Responsabilités de Commande et de Requête avec pipeline NEXORA mediator, comportements, validation et mise en cache.
 
-NEXORA utilise le modèle CQRS (Command Query Responsibility Segregation) pour séparer les opérations de lecture et d'écriture. Les commandes mutent l'état et passent par des comportements de validation et d'audit. Les requêtes (Queries) lisent l'état et peuvent tirer parti de la mise en cache. MediatR agit comme médiateur entre les contrôleurs et les gestionnaires.
+NEXORA utilise le modèle CQRS (Command Query Responsibility Segregation) pour séparer les opérations de lecture et d'écriture. Les commandes mutent l'état et passent par des comportements de validation et d'audit. Les requêtes (Queries) lisent l'état et peuvent tirer parti de la mise en cache. NEXORA mediator agit comme médiateur entre les contrôleurs et les gestionnaires.
 
 ## Qu'est-ce que CQRS ?
 
@@ -16,22 +16,26 @@ CQRS sépare votre application en deux côtés : Commandes (écritures) et Requ�
 | ➖ Invalidate related caches on success | ➖ Can leverage caching |
 | ➖ Named: CreateXxxCommand, UpdateXxxCommand | ➖ Named: GetXxxQuery, ListXxxQuery |
 
-## Pipeline MediatR
+## Pipeline NEXORA mediator
 
-**MediatR Pipeline (3 Behaviors)**
+**NEXORA Mediator Pipeline (5 Behaviors)**
 
 ```mermaid
 graph TD
-    send(["mediator.Send(command)"])
-    validation{{"1. ValidationBehavior — FluentValidation"}}
-    audit(["2. AuditBehavior — Log to AuditLog table"])
-    perf["3. PerformanceBehavior — Log slow queries"]
+    send(["ISender.Send(command)"])
+    logging(["1. LoggingBehavior"])
+    validation{{"2. ValidationBehavior"}}
+    feature{{"3. FeatureCheckBehavior"}}
+    webhook(["4. WebhookDispatchBehavior"])
+    cache(["5. CachingBehavior"])
     handler(["CommandHandler.Handle()"])
     result(["Result<T>"])
-    send --> validation
-    validation -->|"Valid ✓"| audit
-    audit --> perf
-    perf --> handler
+    send --> logging
+    logging --> validation
+    validation -->|"Valid"| feature
+    feature -->|"Allowed"| webhook
+    webhook --> cache
+    cache -->|"Cache miss / mutation"| handler
     handler --> result
 ```
 
@@ -42,7 +46,7 @@ graph TD
 ```csharp
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -78,7 +82,7 @@ public record CreateAdminCommand(
     string Email,
     string Password,
     Guid? TenantId
-) : IRequest<Result<AdminResponse>>;
+) : ICommand<AdminResponse>;
 ```
 
 #### Validator
@@ -111,11 +115,11 @@ public class CreateAdminCommandValidator
 
 ```csharp
 public class CreateAdminCommandHandler
-    : IRequestHandler<CreateAdminCommand, Result<AdminResponse>>
+    : ICommandHandler<CreateAdminCommand, AdminResponse>
 {
     private readonly IAdminRepository _repo;
     private readonly IPasswordHasher _hasher;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
 
     public async Task<Result<AdminResponse>> Handle(
         CreateAdminCommand request, CancellationToken ct)
@@ -148,14 +152,14 @@ public class CreateAdminCommandHandler
 <!-- highlight lines: 15, 16, 17, 24 -->
 ```csharp
 // Query
-public record GetAdminByIdQuery(Guid Id) : IRequest<Result<AdminDetailResponse>>;
+public record GetAdminByIdQuery(Guid Id) : IQuery<AdminDetailResponse>;
 
 // Handler
 public class GetAdminByIdQueryHandler
-    : IRequestHandler<GetAdminByIdQuery, Result<AdminDetailResponse>>
+    : IQueryHandler<GetAdminByIdQuery, AdminDetailResponse>
 {
     private readonly IAdminRepository _repo;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
     private readonly ICacheService _cache;
 
     public async Task<Result<AdminDetailResponse>> Handle(

@@ -41,7 +41,7 @@ Jeder API-Befehl, der IRequireFeature implementiert, wird von der FeatureCheckBe
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["MediatR Pipeline"])
+    pipe(["NEXORA Mediator Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])
@@ -75,7 +75,7 @@ Wenn das System einen Funktionswert für einen Mandanten auflöst, prüft es die
 | Funktions-Rollouts | Big-Bang-Deployments, die alle Mandanten gefährden | Canary- und geplante Rollout-Strategien |
 
 > [!TIP]
-> Das Berechtigungsmodul ist vollständig in die MediatR-Pipeline integriert. Befehle, die IRequireFeature implementieren, werden automatisch überwacht — Ihre Geschäftslogik bleibt sauber und fokussiert.
+> Das Berechtigungsmodul ist vollständig in die NEXORA mediator-Pipeline integriert. Befehle, die IRequireFeature implementieren, werden automatisch überwacht — Ihre Geschäftslogik bleibt sauber und fokussiert.
 
 ---
 

@@ -1,15 +1,17 @@
-# [RU] Compliance Module
+# Модуль соответствия (Compliance)
 
-[RU] The Compliance module is NEXORA's built-in regulatory compliance engine. It helps platform operators and their tenants stay compliant with major data protection laws (GDPR, CCPA, PDPA) through automated tools for managing data subject requests, consent records, retention policies, and generating audit-ready compliance reports.
+Автоматизация соответствия GDPR, CCPA и PDPA — профили регламентов, обработка запросов субъектов данных (DSR), управление согласием, хранение данных, инвентаризация и генерация отчетов.
+
+Модуль Compliance — это встроенная система соблюдения нормативных требований NEXORA. Она помогает операторам платформы и их арендаторам соблюдать основные законы о защите данных (GDPR, CCPA, PDPA) с помощью автоматизированных инструментов для управления запросами субъектов данных, записями согласий, политиками хранения и создания отчетов, готовых к аудиту.
 
 > [!NOTE]
-> **[RU] Compliance Notice**
+> **Уведомление о соответствии**
 > 
-> [RU] The Compliance module is critical for maintaining regulatory adherence and avoiding fines. Ensure all features are correctly mapped to data processing policies.
+> Модуль Compliance критически важен для соблюдения нормативных требований и избежания штрафов. Убедитесь, что все функции правильно сопоставлены с политиками обработки данных.
 
-## [RU] What is the Compliance Module?
+## Что такое модуль Compliance?
 
-[RU] The Compliance module provides six interconnected sub-systems that cover the full compliance lifecycle. Instead of building compliance tooling from scratch, NEXORA tenants get a production-ready system that tracks, automates, and reports on their data protection obligations.
+Модуль Compliance предоставляет шесть взаимосвязанных подсистем, охватывающих весь жизненный цикл соблюдения требований. Вместо создания инструментов с нуля арендаторы NEXORA получают готовую систему, которая отслеживает, автоматизирует и отчитывается по их обязательствам по защите данных.
 
 ### FileText [modules.compliance.overview.featureDsr]
 
@@ -35,33 +37,33 @@
 
 [modules.compliance.overview.featureWebhooksDesc]
 
-## [RU] Six Sub-Systems
+## Шесть подсистем
 
-[RU] Each sub-system handles a specific compliance domain:
+Каждая подсистема обрабатывает определенную область соответствия:
 
 ```mermaid
 graph TD
-    dsr["[RU] Data Subject Requests (DSR) — Manages rights requests from data subjects (export, erasure, rectification, restriction)."]
-    %% dsr: [RU] Handles Subject Requests (Export, Erasure, Rectification)
-    consent["[RU] Consent Management — Records, tracks, and audits user consent grants and withdrawals."]
-    %% consent: [RU] Immutable tracking of consent states & snapshots
-    retention["[RU] Data Retention Policies — Defines how long data is kept and what happens when it expires (delete or anonymize)."]
-    %% retention: [RU] Enforces data destruction policies based on age
-    inventory["[RU] Data Inventory — A registry of all personal data categories the platform processes."]
-    %% inventory: [RU] Maps sensitive PII locations across modules
-    reports["[RU] Compliance Reports — Generates async audit-ready reports (GDPR Overview, DSR Summary, Consent Audit, etc.)."]
-    %% reports: [RU] Generates RoPA and DPIA compliance reports
-    identity["[RU] Identity Module"]
-    %% identity: [RU] Provides User/Admin context & Auth
-    entitlements["[RU] Entitlements Module"]
-    %% entitlements: [RU] Feature-gates compliance capabilities
-    identity -->|"[RU] initiates requests"| dsr
-    identity -->|"[RU] grants/revokes"| consent
-    entitlements -->|"[RU] gates policies"| retention
-    inventory -->|"[RU] guides erasure"| dsr
-    inventory -->|"[RU] targets data"| retention
-    dsr -->|"[RU] audit trails"| reports
-    consent -->|"[RU] audit trails"| reports
+    dsr["Запросы субъектов данных (DSR) — Управляет запросами на реализацию прав от субъектов данных (экспорт, удаление, исправление, ограничение)."]
+    %% dsr: Обрабатывает запросы субъектов (экспорт, удаление, исправление)
+    consent["Управление согласием — Записывает, отслеживает и проверяет предоставление и отзыв согласия пользователя."]
+    %% consent: Неизменяемое отслеживание состояний согласия и снимков
+    retention["Политики хранения данных — Определяет, как долго хранятся данные и что происходит по истечении срока (удаление или анонимизация)."]
+    %% retention: Обеспечивает политики уничтожения данных на основе возраста
+    inventory["Инвентаризация данных — Реестр всех категорий персональных данных, обрабатываемых платформой."]
+    %% inventory: Сопоставляет места хранения конфиденциальных персональных данных
+    reports["Отчеты о соответствии — Генерирует готовые к аудиту отчеты в асинхронном режиме (обзор GDPR, сводка DSR, аудит согласия и т.д.)."]
+    %% reports: Создает отчеты о соответствии RoPA и DPIA
+    identity["Модуль идентификации"]
+    %% identity: Обеспечивает контекст Пользователь/Админ и авторизацию
+    entitlements["Модуль прав доступа"]
+    %% entitlements: Ограничивает возможности соответствия через функции
+    identity -->|"инициирует запросы"| dsr
+    identity -->|"предоставляет/отзывает"| consent
+    entitlements -->|"контролирует политики"| retention
+    inventory -->|"направляет удаление"| dsr
+    inventory -->|"целевые данные"| retention
+    dsr -->|"журналы аудита"| reports
+    consent -->|"журналы аудита"| reports
 ```
 
 ## [modules.compliance.overview.regulationsTitle]
@@ -76,9 +78,9 @@ graph TD
 | POPIA | [modules.compliance.overview.regPopiaRegion] | 30 days | R10M / imprisonment |
 | PDPA | [modules.compliance.overview.regPdpaRegion] | 30 days | SGD 1M |
 
-## [RU] Backend Architecture
+## Архитектура бэкенда
 
-[RU] The Compliance backend follows the standard NEXORA 3-project module layout (Domain / Application / Infrastructure) with a dedicated ComplianceDbContext and ComplianceController.
+Бэкенд Compliance следует стандартной 3-проектной структуре модуля NEXORA (Domain / Application / Infrastructure) с выделенными ComplianceDbContext и ComplianceController.
 
 <!-- ComplianceDbContext.cs -->
 <!-- highlight lines: 3, 6, 9, 11 -->
@@ -113,11 +115,11 @@ public class ComplianceDbContext : DbContext
 | Query | GetConsentAnalyticsQuery | [modules.compliance.overview.cqrsConsentAnalytics] |
 | Query | GetComplianceDashboardQuery | [modules.compliance.overview.cqrsDashboard] |
 
-## [RU] Frontend Architecture
+## Архитектура фронтенда
 
-[RU] The frontend is organized as six independent sub-modules under src/modules/compliance/, each with its own domain, data, and presentation layers following the View/ViewModel pattern.
+Фронтенд организован в виде шести независимых подмодулей в src/modules/compliance/, каждый со своими уровнями Domain, Data и Presentation в соответствии с паттерном View/ViewModel.
 
-| [RU] Component | [RU] Responsibility |
+| Компонент | Ответственность |
 | --- | --- |
 | modules.compliance.overview.tr1_1 | modules.compliance.overview.tr1_2 |
 | modules.compliance.overview.tr2_1 | modules.compliance.overview.tr2_2 |
@@ -141,9 +143,9 @@ src/modules/compliance/
     └── src/{domain,data,presentation}/
 ```
 
-## [RU] API Endpoints Overview
+## Обзор API Endpoint
 
-[RU] All endpoints are under /api/v1/compliances/ and require authentication with the compliance.view permission.
+Все эндпоинты находятся в /api/v1/compliances/ и требуют аутентификации с разрешением compliance.view.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -243,8 +245,8 @@ POST /api/v1/compliance/reports/generate
 
 ## See Also
 
-- [[RU] Data Subject Requests (DSR)](../../technical-docs/09-modules/compliance)
-- [[RU] Consent Management](../../technical-docs/09-modules/compliance)
-- [[RU] Data Retention Policies](../../technical-docs/09-modules/compliance)
+- [Запросы субъектов данных (DSR)](../../technical-docs/09-modules/compliance)
+- [Управление согласием](../../technical-docs/09-modules/compliance)
+- [Политики хранения данных](../../technical-docs/09-modules/compliance)
 - [Фоновые задачи (Background Jobs)](../../technical-docs/07-infrastructure)
 

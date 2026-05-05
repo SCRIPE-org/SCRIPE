@@ -6,7 +6,7 @@ NEXORA est livré avec une bibliothèque massive de contextes délimités testé
 
 ## Le Cœur de Fondation
 
-La couche Fondation fournit les éléments absolument non négociables : le fournisseur d'identité, les stratégies de résolution multi-tenant, les abstractions de contexte EF Core et le répartiteur centralisé MediatR. C'est le socle solide sur lequel repose l'ensemble de votre application.
+La couche Fondation fournit les éléments absolument non négociables : le fournisseur d'identité, les stratégies de résolution multi-tenant, les abstractions de contexte EF Core et le répartiteur centralisé NEXORA mediator. C'est le socle solide sur lequel repose l'ensemble de votre application.
 
 | Module | Description | Capacités Clés |
 | --- | --- | --- |

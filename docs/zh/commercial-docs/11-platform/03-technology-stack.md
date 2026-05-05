@@ -11,7 +11,7 @@
 | .NET | 10 (LTS) | 运行时与框架 | 企业级，跨平台，极高性能 |
 | ASP.NET Core | 10 | Web API 框架 | 经过实战检验，原生支持 OpenAPI，强大的中间件管道 |
 | EF Core | 10 | ORM 与数据访问 | 多数据库提供商支持，优雅的迁移机制，LINQ 查询 |
-| MediatR | 12+ | CQRS 中介者 | 干净的处理程序 (Handler) 分离，支持管道行为 |
+| NEXORA mediator | 12+ | CQRS 中介者 | 干净的处理程序 (Handler) 分离，支持管道行为 |
 | FluentValidation | 11+ | 请求验证 | 强类型，可轻松测试的验证规则 |
 | SignalR | 10 | 实时 WebSockets | 自动重连，按功能划分 Hub，细粒度的组管理 |
 | Native / Hangfire / Quartz.NET | 1.8+ | 后台任务处理 | 内置仪表板，支持重试，定时任务，状态持久化 |

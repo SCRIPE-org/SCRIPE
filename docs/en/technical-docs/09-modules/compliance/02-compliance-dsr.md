@@ -79,7 +79,7 @@ graph TD
 <!-- SubmitDsrCommandHandler.cs -->
 <!-- highlight lines: 9, 13, 20 -->
 ```csharp
-public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<Guid>>
+public class SubmitDsrCommandHandler : ICommandHandler<SubmitDsrCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(SubmitDsrCommand request, CancellationToken ct)
     {

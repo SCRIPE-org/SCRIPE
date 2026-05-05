@@ -1,8 +1,8 @@
 # Vue d'ensemble de l'Architecture
 
-Couches de la Clean Architecture, pipeline du backend, flux SOLID du frontend et règles de limites des modules.
+Couches Clean Architecture, pipeline backend, flux SOLID frontend et règles de limites de modules.
 
-NEXORA suit une Clean Architecture stricte avec quatre couches : Présentation, Application, Domaine et Infrastructure. La règle de dépendance garantit que les couches internes ne dépendent jamais des couches externes. Cette architecture est appliquée de manière cohérente à la fois sur le backend (.NET) et le frontend (Next.js).
+NEXORA suit une Clean Architecture stricte avec quatre couches : Présentation, Application, Domaine et Infrastructure. La règle de dépendance garantit que les couches internes ne dépendent jamais des couches externes. Cette architecture s'applique au backend et au frontend.
 
 ## Couches de la Clean Architecture
 
@@ -22,13 +22,13 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | MediatR, FluentValidation, AutoMapper | → Domain only |
+| Application | Use cases, orchestration, validation | NEXORA mediator, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
 ## Architecture du Backend
 
-Le backend suit une architecture de pipeline de requêtes où chaque requête HTTP passe par des middlewares, des contrôleurs, des comportements (behaviors) MediatR, puis le gestionnaire CQRS. Cela garantit une validation, un audit et une gestion des erreurs cohérents.
+Le backend suit une architecture de pipeline de requêtes où chaque requête HTTP passe par des middlewares, des contrôleurs, des comportements (behaviors) NEXORA mediator, puis le gestionnaire CQRS. Cela garantit une validation, un audit et une gestion des erreurs cohérents.
 
 **Backend Request Pipeline**
 
@@ -37,7 +37,7 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["MediatR Send"])
+    mediatr(["NEXORA mediator Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])

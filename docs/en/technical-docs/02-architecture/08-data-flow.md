@@ -46,7 +46,7 @@ graph LR
 
 ## Backend Request Pipeline
 
-Every backend request passes through 10 middleware components and 4 MediatR pipeline behaviors before reaching the handler. This ensures consistent logging, authentication, authorization, validation, feature gating, and auditing.
+Every backend request passes through 10 middleware components and 4 NEXORA mediator pipeline behaviors before reaching the handler. This ensures consistent logging, authentication, authorization, validation, feature gating, and auditing.
 
 **Backend Request Lifecycle**
 
@@ -58,7 +58,7 @@ graph TD
     reqlog(["Request Logger"])
     auth2(["JWT Authentication"])
     authz2(["Authorization"])
-    ctrl(["Controller → MediatR.Send()"])
+    ctrl(["Controller → NEXORA mediator.Send()"])
     val{{"ValidationBehavior"}}
     audit(["AuditBehavior"])
     handler2(["Handler → Repository → DbContext"])

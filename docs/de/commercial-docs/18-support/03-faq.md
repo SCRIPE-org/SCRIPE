@@ -30,7 +30,7 @@ Sie können NEXORA lokal in unter 15 Minuten ausführen. Klonen Sie das Reposito
 
 ### Welchen Technologie-Stack verwendet NEXORA?
 
-Das Backend basiert auf ASP.NET Core (.NET 9) mit Entity Framework Core, MediatR (CQRS) und FluentValidation. Das Frontend nutzt Next.js 15 mit TypeScript, TanStack Query, Zustand und einem benutzerdefinierten Designsystem auf Basis von Radix UI. Echtzeitfunktionen werden von SignalR WebSockets betrieben, und die Plattform unterstützt die Docker-Containerisierung für Deployments.
+Das Backend basiert auf ASP.NET Core (.NET 9) mit Entity Framework Core, NEXORA mediator (CQRS) und FluentValidation. Das Frontend nutzt Next.js 15 mit TypeScript, TanStack Query, Zustand und einem benutzerdefinierten Designsystem auf Basis von Radix UI. Echtzeitfunktionen werden von SignalR WebSockets betrieben, und die Plattform unterstützt die Docker-Containerisierung für Deployments.
 
 ### Kann NEXORA vom Monolithen zu Microservices skalieren?
 

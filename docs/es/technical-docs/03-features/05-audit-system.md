@@ -2,7 +2,7 @@
 
 Pipeline de 4 fuentes, más de 35 tipos de eventos, 7 eventos Guardian, SignalR en tiempo real y exportación en CSV/PDF.
 
-NEXORA captura cada acción significativa en el registro de auditoría a través de 4 fuentes: comportamientos de MediatR, interceptores de EF Core, middleware y llamadas directas de servicios.
+NEXORA captura cada acción significativa en el registro de auditoría a través de 4 fuentes: comportamientos de NEXORA mediator, interceptores de EF Core, middleware y llamadas directas de servicios.
 
 ## Arquitectura de Auditoría
 
@@ -10,7 +10,7 @@ NEXORA captura cada acción significativa en el registro de auditoría a través
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

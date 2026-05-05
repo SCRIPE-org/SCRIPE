@@ -2,7 +2,7 @@
 
 Пайплайн из 4 источников, 35+ типов событий, события-защитники (Guardian), SignalR в реальном времени и экспорт в CSV/PDF.
 
-NEXORA фиксирует все значимые действия в журнале аудита через MediatR, перехватчики EF Core, middleware и прямые вызовы сервисов.
+NEXORA фиксирует все значимые действия в журнале аудита через NEXORA mediator, перехватчики EF Core, middleware и прямые вызовы сервисов.
 
 ## Архитектура аудита
 
@@ -10,7 +10,7 @@ NEXORA фиксирует все значимые действия в журна
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

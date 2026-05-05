@@ -9,23 +9,23 @@
 > 
 > [modules.compliance.consent.infoContent]
 
-## [AR] Consent State Flow
+## مسار حالة الموافقة
 
 [modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["[AR] Consent Purpose"])
-    %% purpose: [AR] Defines what is being consented to (e.g. Marketing)
-    record(["[AR] Consent Record"])
-    %% record: [AR] User's current state (Granted/Revoked) per purpose
-    snapshot{{"[AR] Consent Snapshot"}}
-    %% snapshot: [AR] Immutable point-in-time capture of consent grant/revoke
-    job["[AR] Consent Expiry Job"]
-    %% job: [AR] Daily job revokes expired consents
-    purpose -->|"[AR] templates"| record
-    record -->|"[AR] generates on change"| snapshot
-    job -->|"[AR] auto-revokes if expired"| record
+    purpose(["غرض الموافقة"])
+    %% purpose: يحدد ما يتم الموافقة عليه (مثل التسويق)
+    record(["سجل الموافقة"])
+    %% record: حالة المستخدم الحالية (ممنوح/مسحوب) لكل غرض
+    snapshot{{"لقطة الموافقة"}}
+    %% snapshot: التقاط غير قابل للتغيير لمنح/سحب الموافقة في نقطة زمنية
+    job["مهمة انتهاء صلاحية الموافقة"]
+    %% job: مهمة يومية تسحب الموافقات منتهية الصلاحية
+    purpose -->|"القوالب"| record
+    record -->|"تولد عند التغيير"| snapshot
+    job -->|"سحب تلقائي في حالة انتهاء الصلاحية"| record
 ```
 
 ## أغراض الموافقة
@@ -39,9 +39,9 @@ graph TD
 | ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
 | Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
 
-## [AR] Immutability
+## ثبات
 
-[AR] Consent records are immutable and track integrity.
+سجلات الموافقة غير قابلة للتغيير وتتتبع السلامة.
 
 <!-- ConsentSnapshot.cs -->
 ```csharp

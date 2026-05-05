@@ -11,7 +11,7 @@
 | .NET | 10 (LTS) | وقت التشغيل (Runtime) وإطار العمل | مستوى مؤسسي، متعدد المنصات، أداء عالٍ |
 | ASP.NET Core | 10 | إطار عمل Web API | مُختبر، دعم OpenAPI، مسار البرمجيات الوسيطة (Middleware) |
 | EF Core | 10 | نظام ORM والوصول للبيانات | دعم مزودين متعددين، عمليات الترحيل، استعلامات LINQ |
-| MediatR | 12+ | وسيط نمط CQRS | فصل نظيف للمعالجات (Handlers)، سلوكيات المسار |
+| NEXORA mediator | 12+ | وسيط نمط CQRS | فصل نظيف للمعالجات (Handlers)، سلوكيات المسار |
 | FluentValidation | 11+ | التحقق من صحة الطلب (Request validation) | أنواع قوية (Strongly-typed)، قواعد تحقق قابلة للاختبار |
 | SignalR | 10 | WebSockets بالوقت الفعلي | إعادة اتصال تلقائي، مركز (Hub) لكل ميزة، إدارة المجموعات |
 | Native / Hangfire / Quartz.NET | 1.8+ | معالجة وظائف الخلفية (Background jobs) | لوحة معلومات، إعادة محاولة، وظائف مجدولة، حفظ الحالة (Persistence) |

@@ -1,6 +1,8 @@
-# [ES] Data Retention Policies
+# Políticas de Retención de Datos
 
-[ES] Data Retention Policies define how long specific categories of data must be kept and what happens when the retention period expires. NEXORA enforces these policies automatically via background jobs, removing the manual overhead of managing data lifecycles.
+Definir periodos de retención de datos y acciones automatizadas de expiración para el cumplimiento del Artículo 5(1)(e) del GDPR.
+
+Las Políticas de Retención de Datos definen cuánto tiempo se deben conservar las categorías de datos. NEXORA hace cumplir estas políticas automáticamente a través de trabajos en segundo plano.
 
 > [!WARNING]
 > **[modules.compliance.retention.warningTitle]**
@@ -13,22 +15,22 @@
 
 ```mermaid
 graph TD
-    policy(["[ES] Retention Policy"])
-    %% policy: [ES] Defines entity type, age limit, and destruction strategy
-    enforcement(["[ES] Retention Enforcement Job"])
-    %% enforcement: [ES] Weekly job to evaluate policies
-    execution{{"[ES] Retention Execution"}}
-    %% execution: [ES] Audit trail of the destruction action
-    action(["[ES] Data Destruction"])
-    %% action: [ES] Hard deletion or Anonymization via ISuspendableModule
-    policy -->|"[ES] scanned by"| enforcement
-    enforcement -->|"[ES] triggers"| action
-    action -->|"[ES] logs"| execution
+    policy(["Política de Retención"])
+    %% policy: Define el tipo de entidad, límite de edad y estrategia
+    enforcement(["Tarea de Aplicación de Retención"])
+    %% enforcement: Tarea semanal para evaluar políticas
+    execution{{"Ejecución de Retención"}}
+    %% execution: Pista de auditoría de la acción de destrucción
+    action(["Destrucción de Datos"])
+    %% action: Eliminación forzada o Anonimización
+    policy -->|"escaneado por"| enforcement
+    enforcement -->|"desencadena"| action
+    action -->|"registra"| execution
 ```
 
-## [ES] Expiry Actions
+## Acciones de Expiración
 
-[ES] When a retention period expires, NEXORA applies one of two actions:
+Al expirar, NEXORA aplica una de dos acciones:
 
 | [modules.compliance.retention.actionType] | [modules.compliance.retention.actionDesc] | [modules.compliance.retention.actionUseCases] |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 [modules.compliance.retention.entitiesIntro]
 
-| [modules.compliance.retention.field] | [modules.compliance.retention.type] | [ES] Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance. |
+| [modules.compliance.retention.field] | [modules.compliance.retention.type] | Definir periodos de retención de datos y acciones automatizadas de expiración para el cumplimiento del Artículo 5(1)(e) del GDPR. |
 | --- | --- | --- |
 | EntityName | String | [modules.compliance.retention.fEntityName] |
 | RetentionDays | Int32 | [modules.compliance.retention.fRetentionDays] |
@@ -86,7 +88,7 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 | IsActive | Boolean | [modules.compliance.retention.fIsActive] |
 | LastExecutedAt | DateTime? | [modules.compliance.retention.fLastExecutedAt] |
 
-## [ES] API Endpoints
+## Endpoints API
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -98,6 +100,6 @@ public class RetentionEnforcementJob : IAutoRegisteredJob
 
 ## See Also
 
-- [[ES] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Módulo de Cumplimiento](../../technical-docs/09-modules/compliance)
 - [Trabajos en Segundo Plano (Background Jobs)](../../technical-docs/07-infrastructure)
 

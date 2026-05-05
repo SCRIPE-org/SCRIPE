@@ -6,7 +6,7 @@ NEXORA ships with a massive library of enterprise-grade, pre-tested bounded cont
 
 ## The Core Foundation
 
-The Foundation layer provides the absolute non-negotiables: the Identity Provider, multi-tenant resolution strategies, EF Core context abstractions, and the centralized MediatR dispatcher. It is the rock-solid bedrock upon which your entire application scales.
+The Foundation layer provides the absolute non-negotiables: the Identity Provider, multi-tenant resolution strategies, EF Core context abstractions, and the centralized NEXORA mediator dispatcher. It is the rock-solid bedrock upon which your entire application scales.
 
 | Module | Description | Key Capabilities |
 | --- | --- | --- |

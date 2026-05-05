@@ -8,7 +8,7 @@ NEXORA 是一个基于模块化单体 (Modular Monolith) 架构构建的生产�
 
 边界清晰的隔离模块：独立开发、测试和部署。相同的二进制文件，灵活的部署方式。
 
-### zap CQRS + MediatR
+### zap CQRS + NEXORA mediator
 
 具有 4 个行为管道的命令/查询分离：验证、功能控制 (feature gating)、缓存和性能监控。
 
@@ -45,7 +45,7 @@ graph TD
     host["Host Layer — Program.cs"]
     middleware{{"10 Middleware Pipeline"}}
     controllers["18 REST Controllers"]
-    cqrs(["MediatR CQRS + 3 Behaviors"])
+    cqrs(["NEXORA mediator CQRS + 3 Behaviors"])
     domain(["Domain Layer — 15 Entities"])
     infra["Infrastructure — Multi-DB + Cache"]
     client --> gateway
@@ -79,7 +79,7 @@ var isGateway = moduleName.Equals("Gateway", StringComparison.OrdinalIgnoreCase)
 // Gate each module behind a simple check:
 if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCase))
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 ```
@@ -90,7 +90,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 | --- | --- | --- | --- |
 | Backend Framework | .NET | 10 | Core runtime and SDK |
 | API Style | ASP.NET Core Web API | 10 | REST controllers with Swagger |
-| CQRS | MediatR | 12+ | Command/Query separation |
+| CQRS | NEXORA mediator | 12+ | Command/Query separation |
 | Validation | FluentValidation | 11+ | Request validation pipeline |
 | ORM | Entity Framework Core | 10 | Multi-database O/R mapping |
 | Caching | IMemoryCache + Redis | — | L1/L2 cache layers |
@@ -104,7 +104,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 
 ## 服务注册顺序
 
-Program.cs 中的服务注册顺序在架构上具有重要意义。改变顺序会导致运行时失败。核心基础设施必须在模块之前注册，并且 MediatR 需要首先收集模块程序集标记。
+Program.cs 中的服务注册顺序在架构上具有重要意义。改变顺序会导致运行时失败。核心基础设施必须在模块之前注册，并且 NEXORA mediator 需要首先收集模块程序集标记。
 
 | Order | Registration | Size | Purpose |
 | --- | --- | --- | --- |
@@ -116,14 +116,14 @@ Program.cs 中的服务注册顺序在架构上具有重要意义。改变顺序
 | 6 | AddCoreInfrastructure | 11KB | ICurrentUser, Audit, Cache, DI container |
 | 7 | AddBlobStorage | 2KB | Local / Azure / S3 / MinIO storage |
 | 8 | AddIdentityModule | Module | Identity-specific services |
-| 9 | AddCoreApplication | 2KB | MediatR + Behaviors + Domain Events |
+| 9 | AddCoreApplication | 2KB | NEXORA mediator + Behaviors + Domain Events |
 | 10 | AddHealthCheckConfiguration | 2KB | Health endpoints |
 | 11 | AddBackgroundJobsConfiguration | 9KB | Hangfire + recurring jobs |
 | 12 | AddSignalRConfiguration | 2KB | Real-time WebSocket hubs |
 | 13 | AddGatewayConfiguration | 4KB | YARP reverse proxy (Gateway mode only) |
 
 > [!WARNING]
-> 请勿重新排列 Program.cs 中的服务注册顺序。AddCoreInfrastructure 必须在模块之前（模块依赖 ICurrentUser），AddCoreApplication 必须在模块之后（MediatR 需要其程序集）。
+> 请勿重新排列 Program.cs 中的服务注册顺序。AddCoreInfrastructure 必须在模块之前（模块依赖 ICurrentUser），AddCoreApplication 必须在模块之后（NEXORA mediator 需要其程序集）。
 
 ## 环境变量配置
 

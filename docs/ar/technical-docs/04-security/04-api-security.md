@@ -215,7 +215,7 @@ public class ReplayProtectionMiddleware
 
 ## التحقق من المدخلات
 
-يُعالج من خلال FluentValidation المدمج في مسار MediatR.
+يُعالج من خلال FluentValidation المدمج في مسار NEXORA mediator.
 
 | Attack Vector | Protection | Implementation |
 | --- | --- | --- |

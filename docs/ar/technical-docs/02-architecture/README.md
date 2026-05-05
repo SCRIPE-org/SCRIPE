@@ -1,16 +1,16 @@
 # البنية التقنية
 
-- [نظرة عامة على البنية](./01-overview.md) — طبقات البنية النظيفة (Clean Architecture)، مسار الواجهة الخلفية، التدفق في الواجهة الأمامية، وقواعد حدود الوحدات.
+- [نظرة عامة على البنية](./01-overview.md) — طبقات Clean Architecture ومسار الخلفية وتدفق SOLID في الواجهة وقواعد حدود الوحدات.
 - [بنية الواجهة الخلفية](./02-backend.md) — تشريح Program.cs، مسار البرمجيات الوسيطة، خريطة خدمات حقن التبعيات (DI)، نمط تسجيل الوحدات، وقائمة وحدات التحكم.
 - [بنية الواجهة الأمامية](./03-frontend.md) — نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Next.js.
-- [نمط CQRS](./04-cqrs.md) — فصل مسؤولية الأوامر والاستعلامات عبر مسار MediatR، السلوكيات، التحقق، والتخزين المؤقت (Caching).
+- [نمط CQRS](./04-cqrs.md) — فصل مسؤولية الأوامر والاستعلامات عبر مسار NEXORA mediator، السلوكيات، التحقق، والتخزين المؤقت (Caching).
 - [نظام الوحدات](./05-modules.md) — قواعد عزل الوحدات، قوالب الواجهة الخلفية/الأمامية، سجل الوحدات، والتواصل بين الوحدات.
 - [مبدأ SOLID: الـ View والـ ViewModel](./06-solid-pattern.md) — سيناريوهات أنواع الصفحات: قوائم CRUD، لوحات التحكم، الملفات الشخصية، الإعدادات، النماذج المتعددة الخطوات، وبناة التقارير.
 - [إدارة الحالة (State Management)](./07-state-management.md) — TanStack Query لحالة الخادم، Zustand لحالة واجهة المستخدم العامة، و LanguageProvider للترجمة.
 - [تدفق البيانات](./08-data-flow.md) — مخططات تدفق البيانات من البداية للنهاية: الاستعلام، التعديل (Mutation)، مسار الواجهة الخلفية، معالجة الأخطاء، واستراتيجية التخزين المؤقت.
 - [نموذج النطاق (Domain Model)](./09-domain-model.md) — التسلسل الهرمي للكيانات، AuditableEntity، ITenantAwareEntity، دورة حياة الحذف المؤقت، والمستودعات.
 - [أحداث النطاق (Domain Events)](./10-domain-events.md) — واجهة IDomainEvent، نمط Outbox، OutboxInterceptor، OutboxProcessor، والتسليم الموثوق.
-- [مسار CQRS](./11-cqrs-pipeline.md) — سلوكيات مسار MediatR — ValidationBehavior، LoggingBehavior، CachingBehavior، FeatureCheckBehavior، ونمط الـ Result.
+- [مسار CQRS](./11-cqrs-pipeline.md) — سلوكيات مسار وسيط NEXORA: LoggingBehavior و ValidationBehavior و FeatureCheckBehavior و WebhookDispatchBehavior و CachingBehavior ونمط Result وخريطة الأوامر والاستعلامات.
 - [حقن التبعيات (Dependency Injection)](./12-dependency-injection.md) — تدفق تسجيل Program.cs، نمط DI للوحدة، اكتشاف الخدمة، خرائط الخدمة الأساسية، وقواعد فترة الحياة.
 
 ---

@@ -2,7 +2,7 @@
 
 4 源管道、35+ 种事件类型、7 种守护事件、实时 SignalR 广播以及 CSV/PDF 导出。
 
-NEXORA 通过 MediatR 行为、EF Core 拦截器、中间件和安全服务显式调用来记录所有重大操作。
+NEXORA 通过 NEXORA mediator 行为、EF Core 拦截器、中间件和安全服务显式调用来记录所有重大操作。
 
 ## 审计架构
 
@@ -10,7 +10,7 @@ NEXORA 通过 MediatR 行为、EF Core 拦截器、中间件和安全服务显�
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

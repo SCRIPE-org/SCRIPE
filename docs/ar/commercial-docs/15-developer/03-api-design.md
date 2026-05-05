@@ -75,9 +75,9 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 ## مسار طلبات قوي
 
-تستخدم دورة حياة طلبات واجهة برمجة التطبيقات مكتبة MediatR المحسنة بالكامل. ترث كل نقطة نهاية (Endpoint) تلقائياً عمليات التحقق من الصحة، وتتبع الأداء، والتخزين المؤقت، وتسجيل التدقيق قبل تنفيذ سطر واحد من منطق الأعمال.
+تستخدم دورة حياة طلبات واجهة برمجة التطبيقات مكتبة NEXORA mediator المحسنة بالكامل. ترث كل نقطة نهاية (Endpoint) تلقائياً عمليات التحقق من الصحة، وتتبع الأداء، والتخزين المؤقت، وتسجيل التدقيق قبل تنفيذ سطر واحد من منطق الأعمال.
 
-1. Request received → Controller forwards to MediatR
+1. Request received → Controller forwards to NEXORA mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

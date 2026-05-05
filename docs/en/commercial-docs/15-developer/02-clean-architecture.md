@@ -15,7 +15,7 @@ Transform chaotic dependencies into profound organizational clarity. NEXORA's Cl
 
 ## High-Performance CQRS Operations
 
-Demolish transactional bottlenecks. By segregating Command (Write) and Query (Read) responsibilities through the MediatR pipeline, NEXORA allows you to independently scale, cache, and optimize aggressive data ingestion flows without impacting sub-second read latency.
+Demolish transactional bottlenecks. By segregating Command (Write) and Query (Read) responsibilities through the NEXORA mediator pipeline, NEXORA allows you to independently scale, cache, and optimize aggressive data ingestion flows without impacting sub-second read latency.
 
 | Component | Purpose | Example |
 | --- | --- | --- |

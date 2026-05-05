@@ -6,7 +6,7 @@ Ein lückenloses Protokoll jeder Datenänderung und API-Anfrage.
 
 ## Audit-Architektur
 
-Drei Schichten: Interceptors, MediatR-Behavior, Middleware.
+Drei Schichten: Interceptors, NEXORA mediator-Behavior, Middleware.
 
 **Audit Log Pipeline**
 
@@ -17,7 +17,7 @@ graph LR
     %% logging: Logs method, path, duration, user
     interceptor{{"AuditableEntityInterceptor"}}
     %% interceptor: Captures entity changes (before/after)
-    behavior(["AuditBehavior (MediatR)"])
+    behavior(["AuditBehavior (NEXORA mediator)"])
     %% behavior: Business-level audit events
     service(["IAuditService"])
     db(["AuditLog Table"])

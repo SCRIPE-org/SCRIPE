@@ -46,7 +46,7 @@ graph LR
 
 ## مسار طلبات الواجهة الخلفية
 
-يمر كل طلب واجهة خلفية عبر 10 مكونات وسيطة (Middleware) و 4 سلوكيات لـ MediatR قبل الوصول إلى المعالج. يضمن هذا التسجيل الموحد والمصادقة والتفويض والتحقق وبوابة الميزات.
+يمر كل طلب واجهة خلفية عبر المكونات الوسيطة ثم سلوكيات وسيط NEXORA قبل الوصول إلى المعالج. يضمن هذا التسجيل الموحد والمصادقة والتفويض والتحقق وبوابة الميزات وإرسال Webhook بعد النجاح.
 
 **Backend Request Lifecycle**
 
@@ -58,7 +58,7 @@ graph TD
     reqlog(["Request Logger"])
     auth2(["JWT Authentication"])
     authz2(["Authorization"])
-    ctrl(["Controller → MediatR.Send()"])
+    ctrl(["Controller → NEXORA mediator.Send()"])
     val{{"ValidationBehavior"}}
     audit(["AuditBehavior"])
     handler2(["Handler → Repository → DbContext"])

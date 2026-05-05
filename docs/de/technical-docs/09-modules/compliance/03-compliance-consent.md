@@ -1,34 +1,36 @@
-# [DE] Consent Management
+# Einwilligungsmanagement
 
-[DE] Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). NEXORA stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
+Einwilligungen aufzeichnen, verfolgen und prüfen für GDPR-Artikel 6 und CCPA.
+
+Das Einwilligungsmanagement protokolliert jedes Mal, wenn ein Benutzer eine Einwilligung erteilt oder widerruft. NEXORA speichert den vollständigen Audit-Trail.
 
 > [!NOTE]
 > **[modules.compliance.consent.infoTitle]**
 > 
 > [modules.compliance.consent.infoContent]
 
-## [DE] Consent State Flow
+## Einwilligungs-Status-Flow
 
 [modules.compliance.consent.flowIntro]
 
 ```mermaid
 graph TD
-    purpose(["[DE] Consent Purpose"])
-    %% purpose: [DE] Defines what is being consented to (e.g. Marketing)
-    record(["[DE] Consent Record"])
-    %% record: [DE] User's current state (Granted/Revoked) per purpose
-    snapshot{{"[DE] Consent Snapshot"}}
-    %% snapshot: [DE] Immutable point-in-time capture of consent grant/revoke
-    job["[DE] Consent Expiry Job"]
-    %% job: [DE] Daily job revokes expired consents
-    purpose -->|"[DE] templates"| record
-    record -->|"[DE] generates on change"| snapshot
-    job -->|"[DE] auto-revokes if expired"| record
+    purpose(["Zweck der Einwilligung"])
+    %% purpose: Definiert, worin eingewilligt wird (z. B. Marketing)
+    record(["Einwilligungsdatensatz"])
+    %% record: Aktueller Status des Benutzers (Erteilt/Widerrufen) pro Zweck
+    snapshot{{"Einwilligungs-Snapshot"}}
+    %% snapshot: Unveränderliche Momentaufnahme der Erteilung/Widerrufung
+    job["Ablauf-Job für Einwilligung"]
+    %% job: Täglicher Job widerruft abgelaufene Einwilligungen
+    purpose -->|"Vorlagen"| record
+    record -->|"generiert bei Änderung"| snapshot
+    job -->|"automatischer Widerruf bei Ablauf"| record
 ```
 
-## [DE] Consent Purposes
+## Zwecke der Einwilligung
 
-[DE] Each consent record is tied to a specific purpose. Common purposes include:
+Jeder Einwilligungsdatensatz ist an einen bestimmten Zweck gebunden:
 
 | [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
 | --- | --- | --- |
@@ -37,9 +39,9 @@ graph TD
 | ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
 | Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
 
-## [DE] Immutability
+## Unveränderlichkeit
 
-[DE] Consent records are immutable and track integrity.
+Einwilligungsdatensätze sind unveränderlich.
 
 <!-- ConsentSnapshot.cs -->
 ```csharp
@@ -59,7 +61,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 [modules.compliance.consent.entitiesIntro]
 
-| [modules.compliance.consent.field] | [modules.compliance.consent.type] | [DE] Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| [modules.compliance.consent.field] | [modules.compliance.consent.type] | Einwilligungen aufzeichnen, verfolgen und prüfen für GDPR-Artikel 6 und CCPA. |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.consent.fId] |
 | TenantId | Guid | [modules.compliance.consent.fTenantId] |
@@ -78,7 +80,7 @@ public class ConsentSnapshot : BaseEntity<Guid>
 | ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
 | ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
 
-## [DE] API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -90,6 +92,6 @@ public class ConsentSnapshot : BaseEntity<Guid>
 
 ## See Also
 
-- [[DE] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance-Modul](../../technical-docs/09-modules/compliance)
 - [Hintergrundjobs (Background Jobs)](../../technical-docs/07-infrastructure)
 

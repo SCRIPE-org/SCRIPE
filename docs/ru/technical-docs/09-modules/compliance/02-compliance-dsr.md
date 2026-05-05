@@ -1,15 +1,17 @@
-# [RU] Data Subject Requests (DSR)
+# Запросы субъектов данных (DSR)
 
-[RU] Data Subject Requests (DSRs) are formal requests from individuals exercising their rights under data protection laws. The Compliance module provides a complete DSR workflow: submission, assignment, processing, and closure — with full audit trail and SLA tracking.
+Управление запросами прав GDPR/CCPA — экспорт, удаление, исправление и ограничение — с полным отслеживанием жизненного цикла.
+
+Запросы субъектов данных (DSR) — это официальные запросы от лиц, реализующих свои права в соответствии с законами о защите данных. Модуль предоставляет полный рабочий процесс DSR: отправка, назначение, обработка и закрытие — с полным журналом аудита и отслеживанием SLA.
 
 > [!NOTE]
 > **[modules.compliance.dsr.infoTitle]**
 > 
 > [modules.compliance.dsr.infoContent]
 
-## [RU] Request Types
+## Типы запросов
 
-[RU] The system supports four DSR types as defined by GDPR Article 17 and CCPA:
+Система поддерживает четыре типа DSR, как определено в статье 17 GDPR и CCPA:
 
 | [modules.compliance.dsr.typesType] | [modules.compliance.dsr.typesDesc] | [modules.compliance.dsr.typesGdpr] |
 | --- | --- | --- |
@@ -19,30 +21,30 @@
 | Rectification | [modules.compliance.dsr.typesRectificationDesc] | Article 16 |
 | Restriction | [modules.compliance.dsr.typesRestrictionDesc] | Article 18 |
 
-## [RU] Request Lifecycle
+## Жизненный цикл запроса
 
-[RU] DSRs move through a defined set of statuses from submission to closure:
+DSR проходят через определенный набор статусов от отправки до закрытия:
 
 ```mermaid
 graph TD
-    create(["[RU] Submit Request"])
-    %% create: [RU] Subject requests Export, Erasure, or Rectification
-    pending(["[RU] Status: Pending"])
-    %% pending: [RU] Request is logged, SLA deadline calculated
-    processing{{"[RU] Status: Processing"}}
-    %% processing: [RU] DsrExecutionJob begins processing modules via ISuspendableModule
-    approval["[RU] Wait For Admin"]
-    %% approval: [RU] Nuclear actions (Erasure) require manual admin confirmation
-    completed(["[RU] Status: Completed"])
-    %% completed: [RU] Export generated or data erased; SLA fulfilled
-    rejected["[RU] Status: Rejected"]
-    %% rejected: [RU] Request denied by admin with resolution notes
-    create -->|"[RU] initiates"| pending
-    pending -->|"[RU] background job picks up"| processing
-    processing -->|"[RU] if auto-processed (Export)"| completed
-    processing -->|"[RU] if nuclear (Erasure)"| approval
-    approval -->|"[RU] admin confirms"| completed
-    approval -->|"[RU] admin rejects"| rejected
+    create(["Отправить запрос"])
+    %% create: Субъект запрашивает экспорт, удаление или исправление
+    pending(["Статус: В ожидании"])
+    %% pending: Запрос зарегистрирован, срок SLA рассчитан
+    processing{{"Статус: В процессе"}}
+    %% processing: DsrExecutionJob начинает обработку модулей через ISuspendableModule
+    approval["Ожидание администратора"]
+    %% approval: Радикальные действия (удаление) требуют ручного подтверждения
+    completed(["Статус: Завершено"])
+    %% completed: Экспорт сгенерирован или данные удалены; SLA выполнено
+    rejected["Статус: Отклонено"]
+    %% rejected: Запрос отклонен администратором с примечаниями
+    create -->|"инициирует"| pending
+    pending -->|"фоновое задание берет в работу"| processing
+    processing -->|"если авто-обработка (экспорт)"| completed
+    processing -->|"если радикальное (удаление)"| approval
+    approval -->|"админ подтверждает"| completed
+    approval -->|"админ отклоняет"| rejected
 ```
 
 ## [modules.compliance.dsr.slaTitle]
@@ -54,11 +56,11 @@ graph TD
 > 
 > [modules.compliance.dsr.slaWarningContent]
 
-## [RU] Entities
+## Сущности
 
 [modules.compliance.dsr.entitiesIntro]
 
-| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | [RU] Manage GDPR/CCPA rights requests — export, erasure, rectification, and restriction — with full lifecycle tracking. |
+| [modules.compliance.dsr.field] | [modules.compliance.dsr.type] | Управление запросами прав GDPR/CCPA — экспорт, удаление, исправление и ограничение — с полным отслеживанием жизненного цикла. |
 | --- | --- | --- |
 | Id | Guid | [modules.compliance.dsr.fId] |
 | TenantId | Guid | [modules.compliance.dsr.fTenantId] |
@@ -77,7 +79,7 @@ graph TD
 <!-- SubmitDsrCommandHandler.cs -->
 <!-- highlight lines: 9, 13, 20 -->
 ```csharp
-public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<Guid>>
+public class SubmitDsrCommandHandler : ICommandHandler<SubmitDsrCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(SubmitDsrCommand request, CancellationToken ct)
     {
@@ -116,7 +118,7 @@ public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<
 > 
 > [modules.compliance.dsr.webhooksSuccessContent]
 
-## [RU] API Endpoints
+## API Endpoint
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -153,6 +155,6 @@ POST /api/v1/compliance/dsr
 
 ## See Also
 
-- [[RU] Compliance Module](../../technical-docs/09-modules/compliance)
+- [Модуль соответствия (Compliance)](../../technical-docs/09-modules/compliance)
 - [Фоновые задачи (Background Jobs)](../../technical-docs/07-infrastructure)
 

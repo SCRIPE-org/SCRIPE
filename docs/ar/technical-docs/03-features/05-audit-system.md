@@ -2,7 +2,7 @@
 
 مسار بـ 4 مصادر، 35+ نوع حدث، بث لحظي عبر SignalR، وتصدير CSV/PDF.
 
-تلتقط NEXORA كل إجراء مهم في سجل التدقيق من خلال مسار بـ 4 مصادر (MediatR، Interceptors، Middleware، وخدمات مباشرة). يتم بث الأحداث لحظياً عبر SignalR.
+تلتقط NEXORA كل إجراء مهم في سجل التدقيق من خلال مسار بـ 4 مصادر (NEXORA mediator، Interceptors، Middleware، وخدمات مباشرة). يتم بث الأحداث لحظياً عبر SignalR.
 
 ## بنية التدقيق
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 graph TD
-    source1(["MediatR AuditBehavior (CQRS commands)"])
+    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

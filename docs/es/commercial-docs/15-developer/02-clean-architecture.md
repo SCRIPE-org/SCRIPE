@@ -15,7 +15,7 @@ Transforme el caos de dependencias en una profunda claridad organizativa. La imp
 
 ## Operaciones CQRS de Alto Rendimiento
 
-Demuela los cuellos de botella transaccionales. Al segregar las responsabilidades de Comando (Escritura) y Consulta (Lectura) a través de la canalización de MediatR, NEXORA le permite escalar, almacenar en caché y optimizar de forma independiente los flujos agresivos de ingestión de datos sin afectar la latencia de lectura por debajo de un segundo.
+Demuela los cuellos de botella transaccionales. Al segregar las responsabilidades de Comando (Escritura) y Consulta (Lectura) a través de la canalización de NEXORA mediator, NEXORA le permite escalar, almacenar en caché y optimizar de forma independiente los flujos agresivos de ingestión de datos sin afectar la latencia de lectura por debajo de un segundo.
 
 | Componente | Propósito | Ejemplo |
 | --- | --- | --- |

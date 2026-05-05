@@ -188,7 +188,7 @@ Each TenantSubscription has a ConcurrencyStamp (Guid) marked with [ConcurrencyCh
 
 ## Input Validation (G1)
 
-All 8 subscription commands have dedicated FluentValidation validators in SubscriptionCommandValidators.cs. Validators inject ILocalizer for localized error messages (EN + AR). Business rules include: cannot renew as Trial, cannot convert to Trial, positive refund amounts, string length limits, and required field checks. Validation runs in the MediatR pipeline before the handler executes.
+All 8 subscription commands have dedicated FluentValidation validators in SubscriptionCommandValidators.cs. Validators inject ILocalizer for localized error messages (EN + AR). Business rules include: cannot renew as Trial, cannot convert to Trial, positive refund amounts, string length limits, and required field checks. Validation runs in the NEXORA mediator pipeline before the handler executes.
 
 ## Cross-Module Integration (H1)
 

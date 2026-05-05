@@ -25,15 +25,15 @@ builder.Services.AddRateLimitingConfiguration();
 builder.Services.AddCoreInfrastructure(builder.Configuration);
 
 // ─── 3. Module Registration (guarded by mode) ───────────
-var mediatRAssemblies = new List<Assembly>();
+var handlerAssemblies = new List<Assembly>();
 if (isMonolith || moduleName == "Identity")
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 
 // ─── 4. Application Layer (needs module assemblies) ─────
-builder.Services.AddCoreApplication(mediatRAssemblies);
+builder.Services.AddCoreApplication(handlerAssemblies);
 
 // ─── 5. Build & Configure Pipeline ─────────────────────
 var app = builder.Build();
@@ -161,7 +161,7 @@ public static class DependencyInjection
 | HealthController | /health | Liveness + Readiness | No |
 
 > [!TIP]
-> 所有控制器都继承自一个基础 ApiController，该控制器提供标准化的 Result<T> 响应映射。控制器应保持轻量 —— 它们仅验证请求模型并委派给 MediatR 处理。
+> 所有控制器都继承自一个基础 ApiController，该控制器提供标准化的 Result<T> 响应映射。控制器应保持轻量 —— 它们仅验证请求模型并委派给 NEXORA mediator 处理。
 
 ---
 

@@ -25,15 +25,15 @@ builder.Services.AddRateLimitingConfiguration();
 builder.Services.AddCoreInfrastructure(builder.Configuration);
 
 // ─── 3. Module Registration (guarded by mode) ───────────
-var mediatRAssemblies = new List<Assembly>();
+var handlerAssemblies = new List<Assembly>();
 if (isMonolith || moduleName == "Identity")
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 
 // ─── 4. Application Layer (needs module assemblies) ─────
-builder.Services.AddCoreApplication(mediatRAssemblies);
+builder.Services.AddCoreApplication(handlerAssemblies);
 
 // ─── 5. Build & Configure Pipeline ─────────────────────
 var app = builder.Build();
@@ -161,7 +161,7 @@ public static class DependencyInjection
 | HealthController | /health | Liveness + Readiness | No |
 
 > [!TIP]
-> Tous les contrôleurs héritent d'un ApiController de base qui fournit un formatage de réponse standardisé Result<T>. Les contrôleurs doivent rester fins : ils ne font que valider le modèle de la requête et délèguent à MediatR.
+> Tous les contrôleurs héritent d'un ApiController de base qui fournit un formatage de réponse standardisé Result<T>. Les contrôleurs doivent rester fins : ils ne font que valider le modèle de la requête et délèguent à NEXORA mediator.
 
 ---
 

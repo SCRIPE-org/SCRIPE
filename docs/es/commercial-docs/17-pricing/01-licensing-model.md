@@ -4,6 +4,17 @@ Estructuras de licencias transparentes, predecibles y escalables diseñadas tant
 
 A diferencia de los modelos SaaS que penalizan su crecimiento con facturación por puesto (per-seat), NEXORA proporciona previsibilidad fiscal absoluta. Está adquiriendo derechos perpetuos sobre la propiedad intelectual de la arquitectura central, lo que le permite construir y escalar infinitamente.
 
+## Propiedad de runtime e independencia de licencia
+
+El despacho de solicitudes del backend y la proyección de DTO están implementados con código propio de NEXORA. Las compilaciones de producción no dependen de claves Lucky Penny ni de validación de licencia en runtime para los caminos de mediador o mapeo.
+
+| Área | Reemplazo propiedad de NEXORA | Efecto en producción |
+| --- | --- | --- |
+| Despacho de solicitudes | NexoraMediator con delegados cacheados y comportamientos ordenados | Sin riesgo de clave de licencia de mediador externo ni de política del paquete |
+| Mapeo DTO | Reglas explícitas de mapeo más EncryptedIdMapper | Formas de respuesta auditables e IDs cifrados preservados |
+| Scaffolding CLI | Las plantillas emiten namespaces del mediador NEXORA y reglas de mapeo | Los módulos nuevos no reintroducen los paquetes eliminados |
+| Operaciones | Sin verificaciones phone-home en estos caminos centrales | Despliegues offline, aislados y empresariales más seguros |
+
 ## Niveles Estratégicos de Despliegue
 
 Elija el nivel exacto que se alinee con su pista de despegue actual y la escala empresarial proyectada.
@@ -81,7 +92,7 @@ Personalice los valores de las funciones para inquilinos individuales independie
 Cree versiones de edición con instantáneas de funciones e impleméntelas mediante estrategias de implementación inmediata, canary o programada sin interrumpir a los inquilinos existentes.
 
 > [!TIP]
-> El módulo de Derechos se integra directamente en la pipeline de MediatR: los comandos que implementan IRequireFeature son controlados automáticamente por los valores de las funciones resueltas del inquilino. No se necesita middleware personalizado.
+> El módulo de Derechos se integra directamente en la pipeline de NEXORA mediator: los comandos que implementan IRequireFeature son controlados automáticamente por los valores de las funciones resueltas del inquilino. No se necesita middleware personalizado.
 
 > [!TIP]
 > Acción Ejecutiva: Si no está seguro de qué nivel se ajusta a su hoja de ruta de 3 años, comuníquese con nuestro equipo de ingeniería de ventas para una evaluación personalizada de riesgos arquitectónicos.

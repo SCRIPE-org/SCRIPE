@@ -8,7 +8,7 @@ NEXORA ist eine produktionsbereite Enterprise-Plattform, die mit einer modularen
 
 Isolierte Module mit klaren Grenzen – unabhängig entwickeln, testen und bereitstellen. Gleiche Binärdatei, flexibles Deployment.
 
-### zap CQRS + MediatR
+### zap CQRS + NEXORA mediator
 
 Trennung von Befehlen und Abfragen mit einer 4-stufigen Pipeline: Validierung, Feature-Gating, Caching und Leistungsüberwachung.
 
@@ -45,7 +45,7 @@ graph TD
     host["Host Layer — Program.cs"]
     middleware{{"10 Middleware Pipeline"}}
     controllers["18 REST Controllers"]
-    cqrs(["MediatR CQRS + 3 Behaviors"])
+    cqrs(["NEXORA mediator CQRS + 3 Behaviors"])
     domain(["Domain Layer — 15 Entities"])
     infra["Infrastructure — Multi-DB + Cache"]
     client --> gateway
@@ -79,7 +79,7 @@ var isGateway = moduleName.Equals("Gateway", StringComparison.OrdinalIgnoreCase)
 // Gate each module behind a simple check:
 if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCase))
 {
-    mediatRAssemblies.Add(typeof(Identity.Application.DependencyInjection));
+    handlerAssemblies.Add(typeof(Identity.Application.DependencyInjection));
     builder.Services.AddIdentityModule(builder.Configuration);
 }
 ```
@@ -90,7 +90,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 | --- | --- | --- | --- |
 | Backend Framework | .NET | 10 | Core runtime and SDK |
 | API Style | ASP.NET Core Web API | 10 | REST controllers with Swagger |
-| CQRS | MediatR | 12+ | Command/Query separation |
+| CQRS | NEXORA mediator | 12+ | Command/Query separation |
 | Validation | FluentValidation | 11+ | Request validation pipeline |
 | ORM | Entity Framework Core | 10 | Multi-database O/R mapping |
 | Caching | IMemoryCache + Redis | — | L1/L2 cache layers |
@@ -104,7 +104,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 
 ## Reihenfolge der Service-Registrierung
 
-Die Reihenfolge der Service-Registrierung in der Program.cs ist architektonisch von Bedeutung. Eine Änderung der Reihenfolge kann zu Laufzeitfehlern führen. Die Kerninfrastruktur muss vor den Modulen registriert werden, und MediatR benötigt zuerst die Assembly-Marker der Module.
+Die Reihenfolge der Service-Registrierung in der Program.cs ist architektonisch von Bedeutung. Eine Änderung der Reihenfolge kann zu Laufzeitfehlern führen. Die Kerninfrastruktur muss vor den Modulen registriert werden, und NEXORA mediator benötigt zuerst die Assembly-Marker der Module.
 
 | Order | Registration | Size | Purpose |
 | --- | --- | --- | --- |
@@ -116,14 +116,14 @@ Die Reihenfolge der Service-Registrierung in der Program.cs ist architektonisch 
 | 6 | AddCoreInfrastructure | 11KB | ICurrentUser, Audit, Cache, DI container |
 | 7 | AddBlobStorage | 2KB | Local / Azure / S3 / MinIO storage |
 | 8 | AddIdentityModule | Module | Identity-specific services |
-| 9 | AddCoreApplication | 2KB | MediatR + Behaviors + Domain Events |
+| 9 | AddCoreApplication | 2KB | NEXORA mediator + Behaviors + Domain Events |
 | 10 | AddHealthCheckConfiguration | 2KB | Health endpoints |
 | 11 | AddBackgroundJobsConfiguration | 9KB | Hangfire + recurring jobs |
 | 12 | AddSignalRConfiguration | 2KB | Real-time WebSocket hubs |
 | 13 | AddGatewayConfiguration | 4KB | YARP reverse proxy (Gateway mode only) |
 
 > [!WARNING]
-> Ändern Sie NICHT die Reihenfolge der Service-Registrierungen in der Program.cs. AddCoreInfrastructure muss vor den Modulen stehen (sie hängen von ICurrentUser ab) und AddCoreApplication muss nach den Modulen stehen (MediatR benötigt deren Assemblies).
+> Ändern Sie NICHT die Reihenfolge der Service-Registrierungen in der Program.cs. AddCoreInfrastructure muss vor den Modulen stehen (sie hängen von ICurrentUser ab) und AddCoreApplication muss nach den Modulen stehen (NEXORA mediator benötigt deren Assemblies).
 
 ## Umgebungsprofile
 

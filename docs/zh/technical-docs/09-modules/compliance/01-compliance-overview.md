@@ -1,15 +1,17 @@
-# [ZH] Compliance Module
+# 合规模块
 
-[ZH] The Compliance module is NEXORA's built-in regulatory compliance engine. It helps platform operators and their tenants stay compliant with major data protection laws (GDPR, CCPA, PDPA) through automated tools for managing data subject requests, consent records, retention policies, and generating audit-ready compliance reports.
+GDPR、CCPA和PDPA合规自动化——法规、DSR处理、同意管理、数据保留、清单和报告生成。
+
+合规模块是NEXORA内置的监管合规引擎。它通过提供自动化工具管理数据主体请求、同意记录、保留政策并生成支持审计的合规报告，帮助平台运营商及其租户遵守主要的数据保护法（GDPR、CCPA、PDPA）。
 
 > [!NOTE]
-> **[ZH] Compliance Notice**
+> **合规注意事项**
 > 
-> [ZH] The Compliance module is critical for maintaining regulatory adherence and avoiding fines. Ensure all features are correctly mapped to data processing policies.
+> 合规模块对于维持监管遵循和避免罚款至关重要。请确保所有功能都正确映射到数据处理政策。
 
-## [ZH] What is the Compliance Module?
+## 什么是合规模块？
 
-[ZH] The Compliance module provides six interconnected sub-systems that cover the full compliance lifecycle. Instead of building compliance tooling from scratch, NEXORA tenants get a production-ready system that tracks, automates, and reports on their data protection obligations.
+合规模块提供了涵盖完整合规生命周期的六个相互关联的子系统。NEXORA租户无需从头开始构建合规工具，即可获得一个支持生产环境的系统，用于跟踪、自动化和报告其数据保护义务。
 
 ### FileText [modules.compliance.overview.featureDsr]
 
@@ -35,33 +37,33 @@
 
 [modules.compliance.overview.featureWebhooksDesc]
 
-## [ZH] Six Sub-Systems
+## 六个子系统
 
-[ZH] Each sub-system handles a specific compliance domain:
+每个子系统负责特定的合规领域：
 
 ```mermaid
 graph TD
-    dsr["[ZH] Data Subject Requests (DSR) — Manages rights requests from data subjects (export, erasure, rectification, restriction)."]
-    %% dsr: [ZH] Handles Subject Requests (Export, Erasure, Rectification)
-    consent["[ZH] Consent Management — Records, tracks, and audits user consent grants and withdrawals."]
-    %% consent: [ZH] Immutable tracking of consent states & snapshots
-    retention["[ZH] Data Retention Policies — Defines how long data is kept and what happens when it expires (delete or anonymize)."]
-    %% retention: [ZH] Enforces data destruction policies based on age
-    inventory["[ZH] Data Inventory — A registry of all personal data categories the platform processes."]
-    %% inventory: [ZH] Maps sensitive PII locations across modules
-    reports["[ZH] Compliance Reports — Generates async audit-ready reports (GDPR Overview, DSR Summary, Consent Audit, etc.)."]
-    %% reports: [ZH] Generates RoPA and DPIA compliance reports
-    identity["[ZH] Identity Module"]
-    %% identity: [ZH] Provides User/Admin context & Auth
-    entitlements["[ZH] Entitlements Module"]
-    %% entitlements: [ZH] Feature-gates compliance capabilities
-    identity -->|"[ZH] initiates requests"| dsr
-    identity -->|"[ZH] grants/revokes"| consent
-    entitlements -->|"[ZH] gates policies"| retention
-    inventory -->|"[ZH] guides erasure"| dsr
-    inventory -->|"[ZH] targets data"| retention
-    dsr -->|"[ZH] audit trails"| reports
-    consent -->|"[ZH] audit trails"| reports
+    dsr["数据主体请求 (DSR) — 管理数据主体的权利请求（导出、删除、纠正、限制）。"]
+    %% dsr: 处理主体请求（导出、删除、纠正）
+    consent["同意管理 — 记录、跟踪并审计用户同意的授予和撤销。"]
+    %% consent: 对同意状态和快照的不可变跟踪
+    retention["数据保留政策 — 定义数据的保留时间以及过期后的处理方式（删除或匿名化）。"]
+    %% retention: 根据时长执行数据销毁政策
+    inventory["数据清单 — 平台处理的所有个人数据类别的注册表。"]
+    %% inventory: 映射跨模块的敏感个人可识别信息位置
+    reports["合规报告 — 生成异步的审计就绪报告（GDPR概览、DSR摘要、同意审计等）。"]
+    %% reports: 生成RoPA和DPIA合规报告
+    identity["身份模块"]
+    %% identity: 提供用户/管理员上下文和授权
+    entitlements["权益模块"]
+    %% entitlements: 使用功能门控控制合规能力
+    identity -->|"发起请求"| dsr
+    identity -->|"授予/撤销"| consent
+    entitlements -->|"门控政策"| retention
+    inventory -->|"引导删除"| dsr
+    inventory -->|"目标数据"| retention
+    dsr -->|"审计跟踪"| reports
+    consent -->|"审计跟踪"| reports
 ```
 
 ## [modules.compliance.overview.regulationsTitle]
@@ -76,9 +78,9 @@ graph TD
 | POPIA | [modules.compliance.overview.regPopiaRegion] | 30 days | R10M / imprisonment |
 | PDPA | [modules.compliance.overview.regPdpaRegion] | 30 days | SGD 1M |
 
-## [ZH] Backend Architecture
+## 后端架构
 
-[ZH] The Compliance backend follows the standard NEXORA 3-project module layout (Domain / Application / Infrastructure) with a dedicated ComplianceDbContext and ComplianceController.
+合规后端遵循标准的NEXORA 3项目模块布局（领域 / 应用 / 基础设施），并拥有专用的ComplianceDbContext和ComplianceController。
 
 <!-- ComplianceDbContext.cs -->
 <!-- highlight lines: 3, 6, 9, 11 -->
@@ -113,11 +115,11 @@ public class ComplianceDbContext : DbContext
 | Query | GetConsentAnalyticsQuery | [modules.compliance.overview.cqrsConsentAnalytics] |
 | Query | GetComplianceDashboardQuery | [modules.compliance.overview.cqrsDashboard] |
 
-## [ZH] Frontend Architecture
+## 前端架构
 
-[ZH] The frontend is organized as six independent sub-modules under src/modules/compliance/, each with its own domain, data, and presentation layers following the View/ViewModel pattern.
+前端被组织为src/modules/compliance/下的六个独立子模块，每个子模块都遵循View/ViewModel模式拥有自己的领域、数据和展示层。
 
-| [ZH] Component | [ZH] Responsibility |
+| 组件 | 责任 |
 | --- | --- |
 | modules.compliance.overview.tr1_1 | modules.compliance.overview.tr1_2 |
 | modules.compliance.overview.tr2_1 | modules.compliance.overview.tr2_2 |
@@ -141,9 +143,9 @@ src/modules/compliance/
     └── src/{domain,data,presentation}/
 ```
 
-## [ZH] API Endpoints Overview
+## API端点概览
 
-[ZH] All endpoints are under /api/v1/compliances/ and require authentication with the compliance.view permission.
+所有端点都在/api/v1/compliances/下，需要拥有compliance.view权限的身份验证。
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
@@ -243,8 +245,8 @@ POST /api/v1/compliance/reports/generate
 
 ## See Also
 
-- [[ZH] Data Subject Requests (DSR)](../../technical-docs/09-modules/compliance)
-- [[ZH] Consent Management](../../technical-docs/09-modules/compliance)
-- [[ZH] Data Retention Policies](../../technical-docs/09-modules/compliance)
+- [数据主体请求 (DSR)](../../technical-docs/09-modules/compliance)
+- [同意管理](../../technical-docs/09-modules/compliance)
+- [数据保留政策](../../technical-docs/09-modules/compliance)
 - [后台任务 (Background Jobs)](../../technical-docs/07-infrastructure)
 

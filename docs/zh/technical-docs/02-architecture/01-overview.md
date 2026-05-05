@@ -2,7 +2,7 @@
 
 整洁架构分层、后端管道、前端 SOLID 流程和模块边界规则。
 
-NEXORA 遵循严格的整洁架构 (Clean Architecture)，分为四层：表现层 (Presentation)、应用层 (Application)、领域层 (Domain) 和基础设施层 (Infrastructure)。依赖规则确保内层永远不依赖于外层。这种架构在后端 (.NET) 和前端 (Next.js) 中都得到了一致的应用。
+NEXORA 遵循严格的 Clean Architecture，包含 Presentation、Application、Domain 和 Infrastructure 四层。依赖规则确保内部层永远不依赖外部层，并在后端与前端一致应用。
 
 ## 整洁架构分层
 
@@ -22,13 +22,13 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | MediatR, FluentValidation, AutoMapper | → Domain only |
+| Application | Use cases, orchestration, validation | NEXORA mediator, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
 ## 后端架构
 
-后端遵循请求管道 (Request Pipeline) 架构，每个 HTTP 请求流经中间件、控制器、MediatR 行为管道，最后到达 CQRS 处理程序。这确保了验证、审计和错误处理的一致性。
+后端遵循请求管道 (Request Pipeline) 架构，每个 HTTP 请求流经中间件、控制器、NEXORA mediator 行为管道，最后到达 CQRS 处理程序。这确保了验证、审计和错误处理的一致性。
 
 **Backend Request Pipeline**
 
@@ -37,7 +37,7 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["MediatR Send"])
+    mediatr(["NEXORA mediator Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])

@@ -147,7 +147,7 @@ Al clonar un rol, el nuevo rol solo recibe los permisos que el administrador que
 graph TD
     admin(["Admin (has 40 permissions)"])
     source(["Source Role (has 60 permissions)"])
-    intersect{{"Intersection: 40 ˆ© 60 = 35"}}
+    intersect{{"Intersection: 40 © 60 = 35"}}
     clone(["Cloned Role (gets 35 permissions)"])
     admin --> intersect
     source --> intersect

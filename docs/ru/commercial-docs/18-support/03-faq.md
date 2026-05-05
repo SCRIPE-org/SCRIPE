@@ -30,7 +30,7 @@ NEXORA изначально агностична к отрасли. Ее мод�
 
 ### Какой технологический стек использует NEXORA?
 
-Бэкенд построен на ASP.NET Core (.NET 9) с Entity Framework Core, MediatR (CQRS) и FluentValidation. Фронтенд использует Next.js 15 с TypeScript, TanStack Query, Zustand и кастомной дизайн-системой, построенной на Radix UI. Функции реального времени обеспечиваются через SignalR WebSockets, а платформа поддерживает контейнеризацию Docker для развертывания.
+Бэкенд построен на ASP.NET Core (.NET 9) с Entity Framework Core, NEXORA mediator (CQRS) и FluentValidation. Фронтенд использует Next.js 15 с TypeScript, TanStack Query, Zustand и кастомной дизайн-системой, построенной на Radix UI. Функции реального времени обеспечиваются через SignalR WebSockets, а платформа поддерживает контейнеризацию Docker для развертывания.
 
 ### Может ли NEXORA масштабироваться от монолита до микросервисов?
 

@@ -1,0 +1,56 @@
+using Core.Application.Mapping;
+using {{module.name}}.Application.DTOs;
+
+namespace {{module.name}}.Application.Mapping;
+
+using Entity = {{module.name}}.Domain.Entities.{{entity.name}};
+
+/// <summary>
+/// Explicit mapping rule for {{entity.name}} entity DTOs.
+/// </summary>
+public sealed class {{entity.name}}MappingRule : IObjectMappingRule
+{
+    private readonly EncryptedIdMapper _ids;
+
+    public {{entity.name}}MappingRule(EncryptedIdMapper ids)
+    {
+        _ids = ids;
+    }
+
+    public bool CanMap(Type sourceType, Type destinationType) =>
+        sourceType == typeof(Entity) && (
+            destinationType == typeof({{entity.name}}Response) ||
+            destinationType == typeof({{entity.name}}ListResponse));
+
+    public object? Map(object? source, Type destinationType, IMapper mapper)
+    {
+        if (source is not Entity entity)
+        {
+            return null;
+        }
+
+        if (destinationType == typeof({{entity.name}}Response))
+        {
+            return new {{entity.name}}Response(
+                _ids.Encrypt(entity.Id),
+                entity.Name,
+                entity.Description,
+                entity.IsActive,
+                entity.CreatedAt,
+                entity.ModifiedAt);
+        }
+
+        if (destinationType == typeof({{entity.name}}ListResponse))
+        {
+            return new {{entity.name}}ListResponse(
+                _ids.Encrypt(entity.Id),
+                entity.Name,
+                entity.Description,
+                entity.IsActive,
+                entity.CreatedAt);
+        }
+
+        throw new InvalidOperationException(
+            $"No {{entity.name}} mapping from '{source.GetType().FullName}' to '{destinationType.FullName}'.");
+    }
+}

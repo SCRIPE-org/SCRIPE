@@ -214,7 +214,7 @@ To gate any CQRS command behind a feature check, simply implement the IRequireFe
 <!-- Using IRequireFeature -->
 ```csharp
 // Step 1: Mark your command
-public class SendBulkEmailCommand : IRequest<Result>, IRequireFeature
+public class SendBulkEmailCommand : ICommand, IRequireFeature
 {
     public string RequiredFeatureName => "BulkEmail.Enabled";
     
@@ -228,7 +228,7 @@ public class SendBulkEmailCommand : IRequest<Result>, IRequireFeature
 // If "BulkEmail.Enabled" is true → command proceeds normally
 
 // For numeric features with quotas:
-public class CreateProjectCommand : IRequest<Result<Guid>>, IRequireFeature
+public class CreateProjectCommand : ICommand<Guid>, IRequireFeature
 {
     public string RequiredFeatureName => "MaxProjects";
     

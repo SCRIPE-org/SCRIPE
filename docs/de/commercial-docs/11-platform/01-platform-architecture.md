@@ -1,6 +1,6 @@
 # Plattform-Architektur
 
-Erkunden Sie die strukturelle Perfektion von NEXORAs Clean Architecture, MediatR-Pipelines und undurchdringlichen Modulgrenzen, entwickelt für massive Enterprise-Skalierung.
+Erkunden Sie die strukturelle Perfektion von NEXORAs Clean Architecture, NEXORA mediator-Pipelines und undurchdringlichen Modulgrenzen, entwickelt für massive Enterprise-Skalierung.
 
 Erleben Sie die Konvergenz von massiver horizontaler Skalierbarkeit und makelloser Code-Organisation. Die Architektur von NEXORA ist ein akribisch konstruiertes Fundament, das gebaut wurde, um Jahrzehnten der Unternehmensentwicklung standzuhalten.
 
@@ -18,7 +18,7 @@ Beginnen Sie mit radikaler operativer Einfachheit und entwickeln Sie sich dynami
 │  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Application Layer                        │
-│  MediatR Commands/Queries · FluentValidation · AutoMapper  │
+│  NEXORA mediator commands/queries · FluentValidation · explicit DTO mapping  │
 ├─────────────────────────────────────────────────────────────┤
 │                       Domain Layer                          │
 │  Entities · Value Objects · Domain Events · Specifications  │
@@ -62,7 +62,7 @@ Modulübergreifende Namespace-Verschmutzung ist physisch unmöglich. NEXORA erzw
 
 ## Praxiserprobte CQRS-Event-Pipelines
 
-Zerstören Sie Datenbank-Deadlocks durch die definitive Aufteilung von Lese- und Schreibverantwortlichkeiten. Die MediatR Request-Pipeline agiert als zentrales Hochgeschwindigkeits-Nervensystem, das jede atomare Aktion vor der Ausführung aggressiv abfängt, validiert, authentifiziert und kryptographisch protokolliert.
+Zerstören Sie Datenbank-Deadlocks durch die definitive Aufteilung von Lese- und Schreibverantwortlichkeiten. Die NEXORA mediator request-Pipeline agiert als zentrales Hochgeschwindigkeits-Nervensystem, das jede atomare Aktion vor der Ausführung aggressiv abfängt, validiert, authentifiziert und kryptographisch protokolliert.
 
 **Request-Pipeline**
 

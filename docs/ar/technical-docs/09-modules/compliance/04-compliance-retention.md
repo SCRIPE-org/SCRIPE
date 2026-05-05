@@ -15,17 +15,17 @@
 
 ```mermaid
 graph TD
-    policy(["[AR] Retention Policy"])
-    %% policy: [AR] Defines entity type, age limit, and destruction strategy
-    enforcement(["[AR] Retention Enforcement Job"])
-    %% enforcement: [AR] Weekly job to evaluate policies
-    execution{{"[AR] Retention Execution"}}
-    %% execution: [AR] Audit trail of the destruction action
-    action(["[AR] Data Destruction"])
-    %% action: [AR] Hard deletion or Anonymization via ISuspendableModule
-    policy -->|"[AR] scanned by"| enforcement
-    enforcement -->|"[AR] triggers"| action
-    action -->|"[AR] logs"| execution
+    policy(["سياسة الاحتفاظ"])
+    %% policy: تحدد نوع الكيان، والحد العمري، واستراتيجية الإتلاف
+    enforcement(["مهمة تنفيذ الاحتفاظ"])
+    %% enforcement: مهمة أسبوعية لتقييم السياسات
+    execution{{"تنفيذ الاحتفاظ"}}
+    %% execution: مسار تدقيق لإجراء الإتلاف
+    action(["إتلاف البيانات"])
+    %% action: حذف نهائي أو إخفاء الهوية عبر الوحدة القابلة للتعليق
+    policy -->|"فُحصت بواسطة"| enforcement
+    enforcement -->|"يثير"| action
+    action -->|"سجلات"| execution
 ```
 
 ## إجراءات انتهاء الصلاحية

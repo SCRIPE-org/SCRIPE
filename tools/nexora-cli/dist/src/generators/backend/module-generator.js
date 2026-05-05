@@ -84,7 +84,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     }
     // Module-Specific Unit of Work Interface (Abstractions)
     await createProjectFile(join(appDir, "Abstractions"), `I${naming.name}UnitOfWork.cs`, "backend/module/IModuleUnitOfWork.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Commands, Queries, DTOs, MappingProfile (skipped if --with-no-entity)
+    // Commands, Queries, DTOs, and mapping rule (skipped if --with-no-entity)
     if (!withNoEntity && entityNaming) {
         // Commands (NEXORA)
         const commandsDir = join(appDir, "Commands");
@@ -103,8 +103,8 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         await createProjectFile(dtosDir, `${entityNaming.name}Response.cs`, "backend/module/EntityResponse.cs.hbs", templateContext, templatesDir, result, dryRun);
         await createProjectFile(dtosDir, `Create${entityNaming.name}Request.cs`, "backend/module/CreateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
         await createProjectFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/module/UpdateEntityRequest.cs.hbs", templateContext, templatesDir, result, dryRun);
-        // AutoMapper Profile
-        await createProjectFile(join(appDir, "Mapping"), `${entityNaming.name}MappingProfile.cs`, "backend/module/EntityMappingProfile.cs.hbs", templateContext, templatesDir, result, dryRun);
+        // Explicit mapping rule
+        await createProjectFile(join(appDir, "Mapping"), `${entityNaming.name}MappingRule.cs`, "backend/module/EntityMappingRule.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
     // Resources (locale files)
     const resourcesDir = join(appDir, "Resources");

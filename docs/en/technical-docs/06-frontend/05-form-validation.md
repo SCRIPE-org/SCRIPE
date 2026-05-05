@@ -2,7 +2,7 @@
 
 Zod schemas, React Hook Form integration, FluentValidation server-side, and error handling patterns.
 
-Form validation in NEXORA follows a dual-layer approach: client-side validation with Zod schemas and React Hook Form provides instant feedback, while server-side FluentValidation in the MediatR pipeline ensures data integrity.
+Form validation in NEXORA follows a dual-layer approach: client-side validation with Zod schemas and React Hook Form provides instant feedback, while server-side FluentValidation in the NEXORA mediator pipeline ensures data integrity.
 
 ## Validation Architecture
 
@@ -18,7 +18,7 @@ graph TD
     backend{{"Backend Validation"}}
     fluent["FluentValidation"]
     %% fluent: Server-side validators
-    pipeline["ValidationBehavior (MediatR)"]
+    pipeline["ValidationBehavior (NEXORA mediator)"]
     frontend --> zod
     zod -->|"zodResolver"| rhf
     rhf -->|"API call"| backend

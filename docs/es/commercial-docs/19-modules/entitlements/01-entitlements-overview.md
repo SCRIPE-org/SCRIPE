@@ -41,7 +41,7 @@ Cada comando de API que implementa IRequireFeature es interceptado por la pipeli
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["MediatR Pipeline"])
+    pipe(["NEXORA Mediator Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])
@@ -75,7 +75,7 @@ Cuando el sistema resuelve un valor de función para un inquilino, verifica las 
 | Lanzamiento de funciones | Implementaciones masivas que ponen en riesgo a todos los inquilinos | Estrategias de implementación canary y programadas |
 
 > [!TIP]
-> El módulo de Derechos está completamente integrado en la pipeline de MediatR. Los comandos que implementan IRequireFeature se controlan automáticamente: su lógica de negocio se mantiene limpia y enfocada.
+> El módulo de Derechos está completamente integrado en la pipeline de NEXORA mediator. Los comandos que implementan IRequireFeature se controlan automáticamente: su lógica de negocio se mantiene limpia y enfocada.
 
 ---
 

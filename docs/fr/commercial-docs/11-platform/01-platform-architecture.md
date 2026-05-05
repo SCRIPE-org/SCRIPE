@@ -1,6 +1,6 @@
 # Architecture de la Plateforme
 
-Explorez la perfection structurelle de la Clean Architecture de NEXORA, des pipelines MediatR et des frontières de modules impénétrables conçues pour une échelle d'entreprise massive.
+Explorez la perfection structurelle de la Clean Architecture de NEXORA, des pipelines NEXORA mediator et des frontières de modules impénétrables conçues pour une échelle d'entreprise massive.
 
 Expérimentez la convergence entre une scalabilité horizontale massive et une organisation de code immaculée. L'architecture de NEXORA est une fondation méticuleusement conçue pour résister à des décennies d'évolution d'entreprise.
 
@@ -18,7 +18,7 @@ Commencez par une simplicité opérationnelle radicale et évoluez dynamiquement
 │  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Application Layer                        │
-│  MediatR Commands/Queries · FluentValidation · AutoMapper  │
+│  NEXORA mediator commands/queries · FluentValidation · explicit DTO mapping  │
 ├─────────────────────────────────────────────────────────────┤
 │                       Domain Layer                          │
 │  Entities · Value Objects · Domain Events · Specifications  │
@@ -62,7 +62,7 @@ La pollution de l'espace de noms entre les modules est physiquement impossible. 
 
 ## Pipelines d'Événements CQRS Éprouvés
 
-Détruisez les blocages de bases de données (deadlocks) en séparant définitivement les responsabilités opérationnelles de Commande (Écriture) et de Requête (Lecture). Le pipeline de requêtes MediatR agit comme un système nerveux central à grande vitesse, interceptant, validant, authentifiant et consignant de manière cryptographique et agressive chaque action atomique avant son exécution.
+Détruisez les blocages de bases de données (deadlocks) en séparant définitivement les responsabilités opérationnelles de Commande (Écriture) et de Requête (Lecture). Le pipeline de requêtes NEXORA mediator agit comme un système nerveux central à grande vitesse, interceptant, validant, authentifiant et consignant de manière cryptographique et agressive chaque action atomique avant son exécution.
 
 **Pipeline de Requête**
 

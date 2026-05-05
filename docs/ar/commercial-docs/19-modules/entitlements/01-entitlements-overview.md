@@ -41,7 +41,7 @@
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["MediatR Pipeline"])
+    pipe(["NEXORA Mediator Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])
@@ -75,7 +75,7 @@ graph LR
 | طرح الميزات الجديدة | نشر واسع النطاق يعرض جميع المستأجرين للخطر | استراتيجيات نشر تدريجية (Canary) ومجدولة |
 
 > [!TIP]
-> وحدة الصلاحيات مدمجة بالكامل في خط أنابيب MediatR. يتم التحكم تلقائيًا في الأوامر التي تنفذ IRequireFeature — لتظل منطق أعمالك نظيفة ومركزة.
+> وحدة الصلاحيات مدمجة بالكامل في خط أنابيب NEXORA mediator. يتم التحكم تلقائيًا في الأوامر التي تنفذ IRequireFeature — لتظل منطق أعمالك نظيفة ومركزة.
 
 ---
 

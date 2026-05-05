@@ -34,11 +34,11 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
 {{#if withWebhooks}}
-        // Register Application services (resolvers, AutoMapper profiles, webhook events)
+        // Register Application services (mapping rules, webhook events)
         var webhookRegistry = services.BuildServiceProvider().GetService<Core.Application.Abstractions.IWebhookEventRegistry>();
         services.Add{{module.name}}Application(webhookRegistry);
 {{else}}
-        // Register Application services (resolvers, AutoMapper profiles)
+        // Register Application services (mapping rules)
         services.Add{{module.name}}Application();
 {{/if}}
 

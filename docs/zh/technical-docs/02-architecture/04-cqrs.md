@@ -1,8 +1,8 @@
 # CQRS 模式
 
-通过 MediatR 管道、行为 (Behaviors)、验证和缓存实现命令查询职责分离。
+通过 NEXORA mediator 管道、行为 (Behaviors)、验证和缓存实现命令查询职责分离。
 
-NEXORA 使用 CQRS (命令查询职责分离) 模式将读写操作分开。命令 (Commands) 改变状态并经过验证和审计行为。查询 (Queries) 读取状态并可以利用缓存。MediatR 充当控制器和处理程序之间的中介。
+NEXORA 使用 CQRS (命令查询职责分离) 模式将读写操作分开。命令 (Commands) 改变状态并经过验证和审计行为。查询 (Queries) 读取状态并可以利用缓存。NEXORA mediator 充当控制器和处理程序之间的中介。
 
 ## 什么是 CQRS？
 
@@ -16,22 +16,26 @@ CQRS 将您的应用程序分为两端：命令（写入）和查询（读取）
 | ➖ Invalidate related caches on success | ➖ Can leverage caching |
 | ➖ Named: CreateXxxCommand, UpdateXxxCommand | ➖ Named: GetXxxQuery, ListXxxQuery |
 
-## MediatR 管道
+## NEXORA mediator 管道
 
-**MediatR Pipeline (3 Behaviors)**
+**NEXORA Mediator Pipeline (5 Behaviors)**
 
 ```mermaid
 graph TD
-    send(["mediator.Send(command)"])
-    validation{{"1. ValidationBehavior — FluentValidation"}}
-    audit(["2. AuditBehavior — Log to AuditLog table"])
-    perf["3. PerformanceBehavior — Log slow queries"]
+    send(["ISender.Send(command)"])
+    logging(["1. LoggingBehavior"])
+    validation{{"2. ValidationBehavior"}}
+    feature{{"3. FeatureCheckBehavior"}}
+    webhook(["4. WebhookDispatchBehavior"])
+    cache(["5. CachingBehavior"])
     handler(["CommandHandler.Handle()"])
     result(["Result<T>"])
-    send --> validation
-    validation -->|"Valid ✓"| audit
-    audit --> perf
-    perf --> handler
+    send --> logging
+    logging --> validation
+    validation -->|"Valid"| feature
+    feature -->|"Allowed"| webhook
+    webhook --> cache
+    cache -->|"Cache miss / mutation"| handler
     handler --> result
 ```
 
@@ -42,7 +46,7 @@ graph TD
 ```csharp
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    where TRequest : Core.Application.Messaging.IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -78,7 +82,7 @@ public record CreateAdminCommand(
     string Email,
     string Password,
     Guid? TenantId
-) : IRequest<Result<AdminResponse>>;
+) : ICommand<AdminResponse>;
 ```
 
 #### Validator
@@ -111,11 +115,11 @@ public class CreateAdminCommandValidator
 
 ```csharp
 public class CreateAdminCommandHandler
-    : IRequestHandler<CreateAdminCommand, Result<AdminResponse>>
+    : ICommandHandler<CreateAdminCommand, AdminResponse>
 {
     private readonly IAdminRepository _repo;
     private readonly IPasswordHasher _hasher;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
 
     public async Task<Result<AdminResponse>> Handle(
         CreateAdminCommand request, CancellationToken ct)
@@ -148,14 +152,14 @@ public class CreateAdminCommandHandler
 <!-- highlight lines: 15, 16, 17, 24 -->
 ```csharp
 // Query
-public record GetAdminByIdQuery(Guid Id) : IRequest<Result<AdminDetailResponse>>;
+public record GetAdminByIdQuery(Guid Id) : IQuery<AdminDetailResponse>;
 
 // Handler
 public class GetAdminByIdQueryHandler
-    : IRequestHandler<GetAdminByIdQuery, Result<AdminDetailResponse>>
+    : IQueryHandler<GetAdminByIdQuery, AdminDetailResponse>
 {
     private readonly IAdminRepository _repo;
-    private readonly IMapper _mapper;
+    private readonly Core.Application.Mapping.IMapper _mapper;
     private readonly ICacheService _cache;
 
     public async Task<Result<AdminDetailResponse>> Handle(

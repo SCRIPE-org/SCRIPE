@@ -215,7 +215,7 @@ public class ReplayProtectionMiddleware
 
 ## 输入验证 (Input Validation)
 
-集成 FluentValidation 在 MediatR 管道层进行数据清洗拦截。
+集成 FluentValidation 在 NEXORA mediator 管道层进行数据清洗拦截。
 
 | Attack Vector | Protection | Implementation |
 | --- | --- | --- |

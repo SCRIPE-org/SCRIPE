@@ -28,4 +28,4 @@
 - [Módulos](./commercial-docs/19-modules/README.md)
 
 ---
-*Generated: 2026-05-03T21:58:20.203Z*
+*Generated: 2026-05-05T18:32:00.961Z*

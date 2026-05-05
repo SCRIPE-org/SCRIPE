@@ -11,7 +11,7 @@ No reinventamos la rueda. NEXORA actúa como el pegamento arquitectónico defini
 | .NET | 10 (LTS) | Entorno de ejecución (Runtime) y Framework | Grado empresarial, multiplataforma, alto rendimiento |
 | ASP.NET Core | 10 | Framework Web API | Probado en batalla, soporte OpenAPI, canalización middleware |
 | EF Core | 10 | ORM y acceso a datos | Soporte multiproveedor, migraciones, consultas LINQ |
-| MediatR | 12+ | Mediador CQRS | Separación limpia de manejadores, comportamientos de pipeline |
+| NEXORA mediator | 12+ | Mediador CQRS | Separación limpia de manejadores, comportamientos de pipeline |
 | FluentValidation | 11+ | Validación de peticiones | Fuertemente tipado, reglas de validación testeables |
 | SignalR | 10 | WebSockets en tiempo real | Reconexión automática, hub-por-función, gestión de grupos |
 | Native / Hangfire / Quartz.NET | 1.8+ | Procesamiento de trabajos en segundo plano | Panel de control, reintentos, tareas programadas, persistencia |

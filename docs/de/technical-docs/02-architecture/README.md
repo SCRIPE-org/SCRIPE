@@ -1,16 +1,16 @@
 # Architektur
 
-- [Architektur-Übersicht](./01-overview.md) — Clean Architecture-Schichten, Backend-Pipeline, Frontend-SOLID-Ablauf und Regeln für Modulgrenzen.
+- [Architektur-Übersicht](./01-overview.md) — Clean-Architecture-Schichten, Backend-Pipeline, Frontend-SOLID-Fluss und Modulgrenzen.
 - [Backend-Architektur](./02-backend.md) — Anatomie der Program.cs, Middleware-Pipeline, DI-Service-Map, Modulregistrierungsmuster und Controller-Katalog.
 - [Frontend-Architektur](./03-frontend.md) — SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Next.js-Integration.
-- [CQRS-Muster](./04-cqrs.md) — Trennung von Befehlen und Abfragen (CQRS) mit MediatR-Pipeline, Behaviors, Validierung und Caching.
+- [CQRS-Muster](./04-cqrs.md) — Trennung von Befehlen und Abfragen (CQRS) mit NEXORA mediator-Pipeline, Behaviors, Validierung und Caching.
 - [Modul-System](./05-modules.md) — Regeln zur Modulisolierung, Backend-/Frontend-Templates, Modul-Registry und modulübergreifende Kommunikation.
 - [SOLID View/ViewModel](./06-solid-pattern.md) — Seitentyp-Szenarien: CRUD-Listen, Dashboards, Profile, Einstellungen, Wizards und Berichts-Generatoren.
 - [State Management](./07-state-management.md) — TanStack Query für Server-State, Zustand für globalen UI-State und LanguageProvider für Lokalisierung.
 - [Datenfluss](./08-data-flow.md) — End-to-End Datenflussdiagramme: Abfrage, Mutation, Backend-Pipeline, Fehlerbehandlung und Caching-Strategie.
 - [Domain Model](./09-domain-model.md) — Entitätsvererbungshierarchie, AuditableEntity, ITenantAwareEntity, Soft-Delete-Lebenszyklus, Repository-Abstraktionen und globale Abfragefilter.
 - [Domain Events](./10-domain-events.md) — IDomainEvent-Schnittstelle, Outbox-Pattern, OutboxInterceptor, OutboxProcessor und zuverlässige Ereignisübermittlung.
-- [CQRS-Pipeline](./11-cqrs-pipeline.md) — MediatR-Pipeline-Behaviors — ValidationBehavior, LoggingBehavior, CachingBehavior, Result-Pattern und vollständiger Command/Query-Katalog.
+- [CQRS-Pipeline](./11-cqrs-pipeline.md) — NEXORA-Mediator-Pipeline-Behaviors: LoggingBehavior, ValidationBehavior, FeatureCheckBehavior, WebhookDispatchBehavior, CachingBehavior, Result-Pattern und vollständiger Command/Query-Katalog.
 - [Dependency Injection (DI)](./12-dependency-injection.md) — Program.cs Registrierungsablauf, Modul-DI-Muster, Service Discovery, Core + Identity Service Maps, Lebenszyklus-Regeln und YARP Gateway.
 
 ---

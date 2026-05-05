@@ -84,6 +84,39 @@ export function wireDI(infraDir: string, module: NamingContext, entity: NamingCo
   writeFileSync(diPath, content, "utf-8");
 }
 
+/**
+ * Add explicit mapper rule registration to the existing module Application DI.
+ */
+export function wireApplicationMappingRule(appDir: string, _module: NamingContext, entity: NamingContext): void {
+  const diPath = join(appDir, "DependencyInjection.cs");
+  let content = readFile(diPath);
+
+  const registration = `        services.AddScoped<IObjectMappingRule, Mapping.${entity.name}MappingRule>();`;
+  if (content.includes(`${entity.name}MappingRule`)) return;
+
+  const mappingUsing = "using Core.Application.Mapping;";
+  if (!content.includes(mappingUsing)) {
+    content = mappingUsing + "\r\n" + content;
+  }
+
+  const existingMappingPattern = /services\.AddScoped<IObjectMappingRule,\s*Mapping\.\w+MappingRule>\(\);/g;
+  let lastMappingMatch: RegExpExecArray | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = existingMappingPattern.exec(content)) !== null) lastMappingMatch = match;
+
+  if (lastMappingMatch) {
+    const insertAt = lastMappingMatch.index + lastMappingMatch[0].length;
+    content = content.slice(0, insertAt) + "\r\n" + registration + content.slice(insertAt);
+  } else {
+    const returnIdx = content.indexOf("return services;");
+    if (returnIdx !== -1) {
+      content = content.slice(0, returnIdx) + registration + "\r\n\r\n        " + content.slice(returnIdx);
+    }
+  }
+
+  writeFileSync(diPath, content, "utf-8");
+}
+
 // ─── PermissionSeeder.cs ──────────────────────────────────────────────────────
 
 /**
@@ -204,7 +237,7 @@ export function wireWebhookRegistry(infraDiPath: string, module: NamingContext):
   const simpleCall = `services.Add${module.name}Application();`;
   if (content.includes(simpleCall)) {
     const replacement =
-      `// Register Application services (resolvers, AutoMapper profiles, webhook events)\r\n` +
+      `// Register Application services (mapping rules, webhook events)\r\n` +
       `        var webhookRegistry = services.BuildServiceProvider().GetService<Core.Application.Abstractions.IWebhookEventRegistry>();\r\n` +
       `        services.Add${module.name}Application(webhookRegistry);`;
     content = content.replace(simpleCall, replacement);

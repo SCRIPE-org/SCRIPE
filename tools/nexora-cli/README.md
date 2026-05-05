@@ -754,18 +754,18 @@ The CLI uses **66 Handlebars templates** to generate code:
 | `Entity.cs.hbs` | Domain entity class |
 | `IEntityRepository.cs.hbs` | Repository interface |
 | `EntitySearchSpec.cs.hbs` | Search specification (Name + Description) |
-| `EntityCommands.cs.hbs` | MediatR command records |
+| `EntityCommands.cs.hbs` | NEXORA command records |
 | `CreateEntityCommandHandler.cs.hbs` | Create handler |
 | `UpdateEntityCommandHandler.cs.hbs` | Update handler |
 | `DeleteEntityCommandHandler.cs.hbs` | Delete handler |
-| `EntityQueries.cs.hbs` | MediatR query records |
+| `EntityQueries.cs.hbs` | NEXORA query records |
 | `GetEntitiesQueryHandler.cs.hbs` | List query handler |
 | `GetEntityByIdQueryHandler.cs.hbs` | Detail query handler |
 | `EntityResponse.cs.hbs` | Detail DTO |
 | `EntityListResponse.cs.hbs` | List DTO |
 | `CreateEntityRequest.cs.hbs` | Create request DTO |
 | `UpdateEntityRequest.cs.hbs` | Update request DTO |
-| `EntityMappingProfile.cs.hbs` | AutoMapper profile |
+| `EntityMappingRule.cs.hbs` | NEXORA explicit mapping rule |
 | `EntityRepository.cs.hbs` | Repository implementation |
 | `EntityController.cs.hbs` | REST API controller in `Controllers/{Module}/` (with `[EnableRateLimiting("per-user")]`) |
 | `DbContext.cs.hbs` | Module DbContext |
@@ -799,7 +799,7 @@ The CLI uses **66 Handlebars templates** to generate code:
 | `FeatureListResponse.cs.hbs` | List DTO |
 | `FeatureCreateRequest.cs.hbs` | Create request DTO |
 | `FeatureUpdateRequest.cs.hbs` | Update request DTO |
-| `FeatureMappingProfile.cs.hbs` | AutoMapper profile |
+| `FeatureMappingRule.cs.hbs` | NEXORA explicit mapping rule |
 | `FeatureRepository.cs.hbs` | Repository implementation |
 | `FeatureEntityConfig.cs.hbs` | EF entity configuration |
 | `FeatureController.cs.hbs` | REST controller in `Controllers/{Module}/` (with `[EnableRateLimiting("per-user")]`) |
@@ -1005,13 +1005,13 @@ nexora new-dto Identity Tenant --dry-run       # Preview only
 
 ### `new-mapper`
 
-Generate an AutoMapper profile that maps between entity and DTOs.
+Generate an NEXORA explicit mapping rule that maps between entity and DTOs.
 
 ```bash
 nexora new-mapper <module> <entity> [--dry-run]
 ```
 
-**Generated file:** `{Module}.Application/Mapping/{Entity}MappingProfile.cs`
+**Generated file:** `{Module}.Application/Mapping/{Entity}MappingRule.cs`
 
 Maps: `{Entity}` ↔ `{Entity}Response`, `{Entity}ListResponse`, `Create{Entity}Request`, `Update{Entity}Request`
 
@@ -1899,7 +1899,7 @@ nexora new-page <route> --permission "reports.view"
 
 ```bash
 nexora new-dto <Module> <Entity>                  # Request/Response DTOs
-nexora new-mapper <Module> <Entity>               # AutoMapper profile
+nexora new-mapper <Module> <Entity>               # NEXORA explicit mapping rule
 nexora new-repository <Module> <Entity>           # Repository + interface
 nexora new-service <Module> <Name>                # Application service
 nexora new-seeder <Module> <Name>                 # Database seeder

@@ -27,24 +27,24 @@
 
 ```mermaid
 graph TD
-    create(["[AR] Submit Request"])
-    %% create: [AR] Subject requests Export, Erasure, or Rectification
-    pending(["[AR] Status: Pending"])
-    %% pending: [AR] Request is logged, SLA deadline calculated
-    processing{{"[AR] Status: Processing"}}
-    %% processing: [AR] DsrExecutionJob begins processing modules via ISuspendableModule
-    approval["[AR] Wait For Admin"]
-    %% approval: [AR] Nuclear actions (Erasure) require manual admin confirmation
-    completed(["[AR] Status: Completed"])
-    %% completed: [AR] Export generated or data erased; SLA fulfilled
-    rejected["[AR] Status: Rejected"]
-    %% rejected: [AR] Request denied by admin with resolution notes
-    create -->|"[AR] initiates"| pending
-    pending -->|"[AR] background job picks up"| processing
-    processing -->|"[AR] if auto-processed (Export)"| completed
-    processing -->|"[AR] if nuclear (Erasure)"| approval
-    approval -->|"[AR] admin confirms"| completed
-    approval -->|"[AR] admin rejects"| rejected
+    create(["تقديم الطلب"])
+    %% create: يطلب الموضوع التصدير أو الحذف أو التصحيح
+    pending(["الحالة: معلق"])
+    %% pending: يتم تسجيل الطلب، ويتم حساب الموعد النهائي لاتفاقية مستوى الخدمة
+    processing{{"الحالة: قيد المعالجة"}}
+    %% processing: تبدأ مهمة تنفيذ طلب موضوع البيانات بمعالجة الوحدات عبر الوحدة القابلة للتعليق
+    approval["في انتظار المسؤول"]
+    %% approval: تتطلب الإجراءات الجذرية (الحذف) تأكيدًا يدويًا من المسؤول
+    completed(["الحالة: مكتمل"])
+    %% completed: تم إنشاء التصدير أو مسح البيانات؛ تم استيفاء اتفاقية مستوى الخدمة
+    rejected["الحالة: مرفوض"]
+    %% rejected: تم رفض الطلب من قبل المسؤول مع ملاحظات الحل
+    create -->|"يبدأ"| pending
+    pending -->|"تلتقط مهمة الخلفية"| processing
+    processing -->|"إذا تمت المعالجة تلقائيًا (تصدير)"| completed
+    processing -->|"إذا كان جذريًا (حذف)"| approval
+    approval -->|"يؤكد المسؤول"| completed
+    approval -->|"يرفض المسؤول"| rejected
 ```
 
 ## [modules.compliance.dsr.slaTitle]
@@ -56,7 +56,7 @@ graph TD
 > 
 > [modules.compliance.dsr.slaWarningContent]
 
-## [AR] Entities
+## الكيانات
 
 [modules.compliance.dsr.entitiesIntro]
 
@@ -79,7 +79,7 @@ graph TD
 <!-- SubmitDsrCommandHandler.cs -->
 <!-- highlight lines: 9, 13, 20 -->
 ```csharp
-public class SubmitDsrCommandHandler : IRequestHandler<SubmitDsrCommand, Result<Guid>>
+public class SubmitDsrCommandHandler : ICommandHandler<SubmitDsrCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(SubmitDsrCommand request, CancellationToken ct)
     {

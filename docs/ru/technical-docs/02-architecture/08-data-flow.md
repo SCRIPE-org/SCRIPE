@@ -46,7 +46,7 @@ graph LR
 
 ## Конвейер запросов бэкенда
 
-Каждый запрос к бэкенду проходит через 10 компонентов middleware и 3 поведения (behaviors) конвейера MediatR, прежде чем достигнет обработчика. Это гарантирует согласованный аудит, аутентификацию, авторизацию и валидацию.
+Каждый backend-запрос проходит через middleware и behaviors медиатора NEXORA перед обработчиком. Это гарантирует согласованные аудит, аутентификацию, авторизацию, валидацию, feature-gating и Webhook-dispatch после успеха.
 
 **Backend Request Lifecycle**
 
@@ -58,7 +58,7 @@ graph TD
     reqlog(["Request Logger"])
     auth2(["JWT Authentication"])
     authz2(["Authorization"])
-    ctrl(["Controller → MediatR.Send()"])
+    ctrl(["Controller → NEXORA mediator.Send()"])
     val{{"ValidationBehavior"}}
     audit(["AuditBehavior"])
     handler2(["Handler → Repository → DbContext"])

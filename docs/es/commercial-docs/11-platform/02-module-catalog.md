@@ -6,7 +6,7 @@ NEXORA se envía con una biblioteca masiva de Contextos Delimitados preprobados 
 
 ## La Fundación Central (Core)
 
-La capa Fundacional proporciona lo absoluto no negociable: el Proveedor de Identidad, estrategias de resolución de múltiples inquilinos, abstracciones de contexto de EF Core y el despachador MediatR centralizado. Es el lecho de roca sólido sobre el cual escala toda su aplicación.
+La capa Fundacional proporciona lo absoluto no negociable: el Proveedor de Identidad, estrategias de resolución de múltiples inquilinos, abstracciones de contexto de EF Core y el despachador NEXORA mediator centralizado. Es el lecho de roca sólido sobre el cual escala toda su aplicación.
 
 | Módulo | Descripción | Capacidades Clave |
 | --- | --- | --- |

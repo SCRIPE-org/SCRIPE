@@ -6,28 +6,24 @@
 
 ## Интерфейс IDomainEvent
 
-Все события домена реализуют этот интерфейс, наследующий INotification от MediatR. Это обеспечивает Pub/Sub в рамках одного процесса.
+Все события домена реализуют этот интерфейс, наследующий INotification от NEXORA mediator. Это обеспечивает Pub/Sub в рамках одного процесса.
 
 <!-- Core.Domain/Events/IDomainEvent.cs -->
 ```csharp
-using MediatR;
-
 /// <summary>
-/// Marker interface for domain events.
-/// Domain events represent something meaningful that happened in the domain.
-/// Inherits from MediatR.INotification for in-process pub/sub.
+/// Marker interface for domain events. Enables event-driven architecture.
+/// Domain events stay domain-pure; the Application layer wraps them for dispatch.
 /// </summary>
-public interface IDomainEvent : INotification
+public interface IDomainEvent
 {
-    /// <summary>
-    /// Unique identifier for this event instance.
-    /// </summary>
-    Guid EventId => Guid.NewGuid();
+    DateTime OccurredOn { get; }
+    Guid EventId { get; }
+}
 
-    /// <summary>
-    /// When this event occurred.
-    /// </summary>
-    DateTime OccurredAt => DateTime.UtcNow;
+public abstract record DomainEvent : IDomainEvent
+{
+    public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    public Guid EventId { get; } = Guid.NewGuid();
 }
 ```
 
@@ -46,7 +42,7 @@ graph LR
     %% outbox: Persisted in same transaction
     processor(["OutboxProcessor"])
     %% processor: Background job, polls every 5s
-    mediator(["MediatR Publish"])
+    mediator(["NEXORA mediator Publish"])
     handler(["IDomainEventHandler<T>"])
     %% handler: One or more handlers
     entity -->|"SaveChanges"| interceptor
@@ -64,37 +60,44 @@ graph LR
 ```csharp
 /// <summary>
 /// Abstraction for publishing domain events.
-/// Default implementation uses MediatR for in-process pub/sub.
+/// Default implementation uses NEXORA mediator for in-process pub/sub.
 /// </summary>
 public interface IDomainEventPublisher
 {
-    Task PublishAsync(IDomainEvent domainEvent, CancellationToken ct = default);
-    Task PublishManyAsync(IEnumerable<IDomainEvent> events, CancellationToken ct = default);
+    Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken ct = default)
+        where TEvent : IDomainEvent;
+    Task PublishAllAsync(IEnumerable<IDomainEvent> events, CancellationToken ct = default);
 }
 ```
 
-#### MediatR Implementation
+#### NEXORA mediator Implementation
 
-<!-- MediatRDomainEventPublisher.cs -->
+<!-- NexoraDomainEventPublisher.cs -->
 ```csharp
-public class MediatRDomainEventPublisher : IDomainEventPublisher
+public class NexoraDomainEventPublisher : IDomainEventPublisher
 {
-    private readonly IMediator _mediator;
+    private readonly IPublisher _publisher;
 
-    public MediatRDomainEventPublisher(IMediator mediator)
-        => _mediator = mediator;
+    public NexoraDomainEventPublisher(IPublisher publisher)
+        => _publisher = publisher;
 
-    public async Task PublishAsync(IDomainEvent domainEvent, CancellationToken ct)
+    public async Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken ct)
+        where TEvent : IDomainEvent
     {
-        // Wrap in DomainEventNotification for MediatR
-        var notification = new DomainEventNotification(domainEvent);
-        await _mediator.Publish(notification, ct);
+        var notification = new DomainEventNotification<TEvent>(domainEvent);
+        await _publisher.Publish(notification, ct);
     }
 
-    public async Task PublishManyAsync(IEnumerable<IDomainEvent> events, CancellationToken ct)
+    public async Task PublishAllAsync(IEnumerable<IDomainEvent> events, CancellationToken ct)
     {
-        foreach (var evt in events)
-            await PublishAsync(evt, ct);
+        foreach (var domainEvent in events)
+        {
+            var notificationType = typeof(DomainEventNotification<>)
+                .MakeGenericType(domainEvent.GetType());
+            var notification = Activator.CreateInstance(notificationType, domainEvent);
+            if (notification != null)
+                await _publisher.Publish(notification, ct);
+        }
     }
 }
 ```
@@ -108,11 +111,9 @@ public class MediatRDomainEventPublisher : IDomainEventPublisher
 /// Multiple handlers can subscribe to the same event type.
 /// </summary>
 public interface IDomainEventHandler<TEvent> :
-    INotificationHandler<DomainEventNotification>
+    INotificationHandler<DomainEventNotification<TEvent>>
     where TEvent : IDomainEvent
-{
-    Task Handle(TEvent domainEvent, CancellationToken ct);
-}
+{ }
 ```
 
 ## Паттерн Outbox
@@ -202,7 +203,7 @@ public class OutboxInterceptor : SaveChangesInterceptor
 ```csharp
 /// <summary>
 /// Background service that polls the Outbox table for unprocessed messages
-/// and publishes them via MediatR. Runs every 5 seconds.
+/// and publishes them via NEXORA mediator. Runs every 5 seconds.
 /// </summary>
 public class OutboxProcessor : BackgroundService
 {
@@ -230,7 +231,7 @@ public class OutboxProcessor : BackgroundService
                     var domainEvent = (IDomainEvent)JsonSerializer
                         .Deserialize(message.Content, type)!;
 
-                    // 3. Publish via MediatR
+                    // 3. Publish via NEXORA mediator
                     await publisher.PublishAsync(domainEvent, ct);
 
                     // 4. Mark as processed
@@ -287,7 +288,7 @@ public class OutboxCleanupJob : RecurringJobBase
 | OutboxProcessor | Outbox/OutboxProcessor.cs | Background service — polls and publishes events |
 | OutboxCleanupJob | Outbox/OutboxCleanupJob.cs | Hangfire recurring job — cleans processed messages |
 | IDomainEventPublisher | Events/IDomainEventPublisher.cs | Abstraction for publishing domain events |
-| MediatRDomainEventPublisher | Events/MediatRDomainEventPublisher.cs | In-process pub/sub via MediatR |
+| NexoraDomainEventPublisher | Events/NexoraDomainEventPublisher.cs | In-process pub/sub via NEXORA mediator |
 | DomainEventNotification | Events/DomainEventNotification.cs | Wrapper to bridge IDomainEvent → INotification |
 
 ## Создание пользовательских событий домена
@@ -315,7 +316,7 @@ public record AdminCreatedEvent(
 <!-- CreateAdminCommandHandler.cs -->
 ```csharp
 // 2. Raise the event from entity/command handler
-public class CreateAdminCommandHandler : IRequestHandler<CreateAdminCommand, Result<Guid>>
+public class CreateAdminCommandHandler : ICommandHandler<CreateAdminCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(CreateAdminCommand command, CancellationToken ct)
     {
