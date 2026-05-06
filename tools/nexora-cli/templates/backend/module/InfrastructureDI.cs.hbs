@@ -10,6 +10,7 @@ using {{module.name}}.Application.Abstractions;
 using {{module.name}}.Domain.Interfaces;
 {{/unless}}
 using {{module.name}}.Infrastructure.BackgroundJobs;
+using {{module.name}}.Infrastructure.Providers;
 using {{module.name}}.Infrastructure.Persistence;
 {{#unless withNoEntity}}
 using {{module.name}}.Infrastructure.Persistence.Repositories;
@@ -68,6 +69,12 @@ public static class DependencyInjection
 
         // Register module seeder for CLI seed command (nexora db seed)
         services.AddSingleton<IModuleSeeder, {{module.name}}ModuleSeeder>();
+
+        // Register permission + menu providers (auto-discovered by DatabaseSeeder at startup)
+        // The DatabaseSeeder calls GetServices<IModulePermissionProvider>() and
+        // GetServices<IModuleMenuProvider>() — no manual edits to PermissionSeeder.cs needed.
+        services.AddSingleton<IModulePermissionProvider, {{module.name}}PermissionProvider>();
+        services.AddSingleton<IModuleMenuProvider, {{module.name}}MenuProvider>();
 
         return services;
     }

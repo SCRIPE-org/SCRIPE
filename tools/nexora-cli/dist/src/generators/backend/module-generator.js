@@ -11,7 +11,7 @@ import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, toSingular, toPascalCase } from "../../utils/naming.js";
 import { addModuleToSln } from "./sln-modifier.js";
 import { log } from "../../utils/logger.js";
-import { wireApiCsproj, wireProgramCs, wirePermissionSeeder, wireCleanupJobRegistration, wireAppsettingsDatabase, wireDockerCompose, wireServiceDiscovery, wireGatewayDockerEnv, wireFrontendEnv, } from "./module-wirers.js";
+import { wireApiCsproj, wireProgramCs, wireCleanupJobRegistration, wireAppsettingsDatabase, wireDockerCompose, wireServiceDiscovery, wireGatewayDockerEnv, wireFrontendEnv, } from "./module-wirers.js";
 /**
  * Generate the complete backend module (3-project structure + auto-wiring).
  */
@@ -132,6 +132,12 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     }
     // â”€â”€â”€ 3c. Module Seeder (CLI seed support) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     await createProjectFile(join(infraDir, "Persistence"), `${naming.name}ModuleSeeder.cs`, "backend/module/ModuleSeeder.cs.hbs", templateContext, templatesDir, result, dryRun);
+    // --- 3d. Providers (PermissionProvider + MenuProvider) ---
+    // Auto-discovered by DatabaseSeeder via IModulePermissionProvider / IModuleMenuProvider DI.
+    // No edits to PermissionSeeder.cs required for new modules.
+    const providersDir = join(infraDir, "Providers");
+    await createProjectFile(providersDir, `${naming.name}PermissionProvider.cs`, "backend/module/PermissionProvider.cs.hbs", templateContext, templatesDir, result, dryRun);
+    await createProjectFile(providersDir, `${naming.name}MenuProvider.cs`, "backend/module/MenuProvider.cs.hbs", templateContext, templatesDir, result, dryRun);
     // â”€â”€â”€ 4. Create Controller in Host (skipped if --with-no-entity) â”€â”€â”€â”€â”€
     if (!withNoEntity && entityNaming) {
         const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
@@ -168,23 +174,9 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         catch (e) {
             log.warn(`Could not modify ModuleRegistration.cs: ${e.message}`);
         }
-        // 4d. Seed permissions in Identity's PermissionSeeder.cs (only if entity exists)
-        if (!withNoEntity && entityNaming) {
-            try {
-                const seederPath = join(config.paths.backend.modulesDir, "Identity", "Identity.Infrastructure", "Persistence", "Seeding", "PermissionSeeder.cs");
-                if (existsSync(seederPath)) {
-                    wirePermissionSeeder(seederPath, entityNaming, naming.name);
-                    log.modified("PermissionSeeder.cs (added module permissions)");
-                    result.filesModified.push(seederPath);
-                }
-                else {
-                    log.warn("PermissionSeeder.cs not found â€” skipping permission seeding");
-                }
-            }
-            catch (e) {
-                log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
-            }
-        }
+        // 4d. Providers generated in Providers/ + registered in InfrastructureDI.
+        //     DatabaseSeeder auto-discovers via IModulePermissionProvider / IModuleMenuProvider.
+        log.info(`Providers: ${naming.name}PermissionProvider + ${naming.name}MenuProvider (auto-discovered via DI)`);
         // 4e. Wire cleanup job into BackgroundJobsConfiguration.cs
         if (cleanerBgService) {
             try {
