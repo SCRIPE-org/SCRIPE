@@ -45,8 +45,9 @@ export async function askConfirmation(prompt: string): Promise<boolean> {
 export function unwireDbSet(dbContextPath: string, entity: NamingContext): void {
   if (!existsSync(dbContextPath)) return;
   let content = readFile(dbContextPath);
+  // Matches both arrow property (=> Set<T>()) and auto-property ({ get; set; }) forms
   content = content.replace(
-    new RegExp(`\\s*public DbSet<${entity.name}> ${entity.namePlural} \\{ get; set; \\}[^\\n]*\\n`, "g"), ""
+    new RegExp(`[ \\t]*public DbSet<${entity.name}> ${entity.namePlural}[^\\n]*\\r?\\n`, "g"), ""
   );
   writeFileSync(dbContextPath, content, "utf-8");
 }

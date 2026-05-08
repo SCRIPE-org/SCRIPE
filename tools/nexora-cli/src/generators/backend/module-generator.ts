@@ -229,12 +229,19 @@ export async function generateBackendModule(
             dryRun
       );
 
-      // Repository Implementation (skipped if --with-no-entity)
+      // Repository Implementation + Entity Configuration (skipped if --with-no-entity)
       if (!withNoEntity && entityNaming) {
             await createProjectFile(
                   join(infraDir, "Persistence", "Repositories"),
                   `${entityNaming.name}Repository.cs`,
                   "backend/module/EntityRepository.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
+
+            await createProjectFile(
+                  join(infraDir, "Persistence", "Configurations"),
+                  `${entityNaming.name}Configuration.cs`,
+                  "backend/module/EntityConfig.cs.hbs",
                   templateContext, templatesDir, result, dryRun
             );
       }

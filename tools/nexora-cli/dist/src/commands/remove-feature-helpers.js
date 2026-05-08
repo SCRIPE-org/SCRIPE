@@ -39,7 +39,8 @@ export function unwireDbSet(dbContextPath, entity) {
     if (!existsSync(dbContextPath))
         return;
     let content = readFile(dbContextPath);
-    content = content.replace(new RegExp(`\\s*public DbSet<${entity.name}> ${entity.namePlural} \\{ get; set; \\}[^\\n]*\\n`, "g"), "");
+    // Matches both arrow property (=> Set<T>()) and auto-property ({ get; set; }) forms
+    content = content.replace(new RegExp(`[ \\t]*public DbSet<${entity.name}> ${entity.namePlural}[^\\n]*\\r?\\n`, "g"), "");
     writeFileSync(dbContextPath, content, "utf-8");
 }
 export function unwireDI(diPath, entity) {

@@ -119,7 +119,7 @@ export async function removeFeatureCommand(
                   // Repository
                   join(infraDir, "Persistence", "Repositories", `${entity.name}Repository.cs`),
                   // Entity Configuration
-                  join(infraDir, "Persistence", "Configuration", `${entity.name}Configuration.cs`),
+                  join(infraDir, "Persistence", "Configurations", `${entity.name}Configuration.cs`),
                   // Controller
                   join(controllersDir, `${entity.namePlural}Controller.cs`),
             ].filter(f => existsSync(f));

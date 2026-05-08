@@ -122,9 +122,10 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     // Design-time factory for EF Core migration tools (add-migration, update-database)
     // Without this, migrations fail with "Cannot resolve scoped service from root provider"
     await createProjectFile(infraDir, `${naming.name}DbContextFactory.cs`, "backend/module/DbContextFactory.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // Repository Implementation (skipped if --with-no-entity)
+    // Repository Implementation + Entity Configuration (skipped if --with-no-entity)
     if (!withNoEntity && entityNaming) {
         await createProjectFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/module/EntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
+        await createProjectFile(join(infraDir, "Persistence", "Configurations"), `${entityNaming.name}Configuration.cs`, "backend/module/EntityConfig.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
     // â”€â”€â”€ 3b. Background Jobs (Soft-Delete Cleanup) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (cleanerBgService) {
