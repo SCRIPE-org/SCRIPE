@@ -51,6 +51,9 @@ public static class DependencyInjection
             PostgreSql{{module.name}}DbContext
         >(configuration, "{{module.name}}");
 
+        // Register {{module.name}} context in the outbox processing registry
+        services.AddOutboxProcessing<{{module.name}}DbContext>();
+
         // Register UnitOfWork for {{module.name}} context
         services.AddScoped<I{{module.name}}UnitOfWork, {{module.name}}UnitOfWork>();
 
