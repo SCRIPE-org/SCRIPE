@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-03-features-17-multi-page-branding">1. Multi-Page Branding</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-03-features-17-multi-page-branding"><h1 id="multi-page-branding">Multi-Page Branding</h1>
+<p>Independent visual customization for Login, Forgot Password, and Reset Password pages — shared design tokens with per-page overrides, isolated preview, and theme integration.</p>
+<p>Multi-Page Branding extends NEXORA&#39;s Login Customizer Studio to support independent visual configurations for all three authentication pages: Login, Forgot Password, and Reset Password. Instead of forcing a single visual identity across all auth flows, Multi-Page Branding allows tenants to present context-appropriate messaging, layouts, and visual treatments for each page. A shared global design provides consistency, while per-page overrides enable targeted differentiation — all managed through the same zero-code studio interface.</p>
+<h2 id="supported-authentication-pages">Supported Authentication Pages</h2>
+<p>NEXORA&#39;s authentication system exposes three distinct pages, each serving a different user intent. Multi-Page Branding allows independent customization of all three while maintaining visual consistency through shared design tokens.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Purpose</th>
+<th>Key Messages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login</td>
+<td>Primary authentication entry</td>
+<td>First impression, strong brand statement</td>
+</tr>
+<tr>
+<td>Forgot Password</td>
+<td>Password recovery</td>
+<td>Reassuring messaging, trust-building visuals</td>
+</tr>
+<tr>
+<td>Reset Password</td>
+<td>New password creation</td>
+<td>Action-oriented, minimal distractions</td>
+</tr>
+</tbody></table>
+<p>Login Page — The primary authentication entry point. Users enter their credentials (email + password) to access the platform. This page receives the most visual attention as it creates the first impression of the tenant&#39;s brand.</p>
+<p>Forgot Password Page — The password recovery entry point. Users enter their email to receive a reset link. This page benefits from reassuring messaging (&#39;We&#39;ll help you get back in&#39;) and softer visual treatments that convey trust and care.</p>
+<p>Reset Password Page — The password change confirmation page. Users set a new password using the link from their email. This page benefits from action-oriented messaging (&#39;Create your new password&#39;) and clear, focused layouts that minimize distraction.</p>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>Each page can independently configure: layout, headline, subtitle, background, overlay, and any design token. Tokens not explicitly overridden inherit from the global configuration — enabling 'configure once, override selectively' workflow.</p></blockquote><h2 id="state-isolation-model">State Isolation Model</h2>
+<p>Multi-Page Branding uses a layered state model. The global StudioDraft contains the base configuration for all pages. Each page has an optional override object (pageOverrides.login, pageOverrides.forgotPassword, pageOverrides.resetPassword) that stores only the tokens that differ from the global. This minimizes storage and simplifies diff tracking.</p>
+<h3 id="global-layer-shared-tokens">Global Layer (Shared Tokens)</h3>
+<p>The global layer contains all 50+ design tokens: colors, typography, spacing, overlay, dark mode, and branding panel settings. These tokens apply to ALL auth pages by default. The global layer is always defined — it is never empty.</p>
+<h3 id="page-override-layer-per-page-tokens">Page Override Layer (Per-Page Tokens)</h3>
+<p>Each page&#39;s override layer contains ONLY the tokens that differ from the global configuration. For example, if the Forgot Password page has a different headline and subtitle but shares all colors and typography, only panelHeadline and panelSubtitle are stored in the override. Empty fields inherit from the global layer.</p>
+<p><strong>Settings Resolution Chain</strong></p>
+<div class="mermaid">graph TD
+    global["Global Settings (50+ tokens)"]
+    override(["Per-Page Overrides (pages.forgotPassword.*)"])
+    merged(["Merged Result (global + override)"])
+    global -->|"Base"| merged
+    override -->|"Override"| merged</div><h3 id="runtime-merge-strategy">Runtime Merge Strategy</h3>
+<p>When the studio switches to a specific page tab, the effective configuration is computed as: effectiveConfig = { ...globalDraft, ...pageOverrides[currentPage] }. This spread-merge ensures that page-specific overrides take precedence while all unspecified tokens fall through to the global values. The merge is performed in the previewTheme() function and in the CSS token emission pipeline.</p>
+<blockquote class="callout-warning"><p><strong>WARNING</strong></p><p>The merge is a shallow spread — nested objects (like darkColors or overlay) are replaced entirely, not deep-merged. This is intentional: if a page overrides the overlay, it should control the complete overlay configuration, not inherit partial values from the global.</p></blockquote><h2 id="studio-integration-page-tabs">Studio Integration — Page Tabs</h2>
+<p>The Customizer Studio sidebar includes a page tab strip (AuthPageTabs component) that allows switching between Login, Forgot Password, and Reset Password. When the active tab changes, the studio loads the corresponding page override (if any) and merges it with the global draft for preview. The preview iframe navigates to the selected auth page route.</p>
+<h3 id="authpagetabs-component">AuthPageTabs Component</h3>
+<p>The AuthPageTabs component renders a horizontal tab bar with 3 tabs (Login, Forgot Password, Reset Password). Each tab displays the page name and an optional &#39;Customized&#39; badge if per-page overrides exist. Clicking a tab updates the activePage state in the studio, triggers a preview refresh, and loads the page-specific sidebar panel settings.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Key</th>
+<th>Default Active</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login</td>
+<td>login</td>
+<td>✅ Yes (default)</td>
+</tr>
+<tr>
+<td>Forgot Password</td>
+<td>forgotPassword</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Reset Password</td>
+<td>resetPassword</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<h3 id="tab-switching-flow">Tab Switching Flow</h3>
+<p>When a user switches tabs: 1. The activePage state is updated to &#39;login&#39;, &#39;forgotPassword&#39;, or &#39;resetPassword&#39;. 2. The sidebar panels reload with merged values (global + page override). 3. The preview iframe receives an updated postMessage with the merged CSS variables. 4. The iframe URL changes to the corresponding auth route (e.g., /login-preview, /forgot-password-preview, /reset-password-preview). 5. Any changes made in the sidebar are saved to the page override, not the global draft.</p>
+<h3 id="per-page-editing">Per-Page Editing</h3>
+<p>When a user modifies a setting while a non-login page is active (e.g., Forgot Password), the change is saved to pageOverrides.forgotPassword — not to the global draft. The studio tracks which page is active and routes edits accordingly. This ensures that changing the forgot-password headline does not affect the login page&#39;s headline.</p>
+<h3 id="reset-to-global">Reset to Global</h3>
+<p>Each page tab includes a &#39;Reset to Global&#39; action that removes all per-page overrides for that page, reverting it to the global configuration. This is useful when a tenant wants to undo page-specific customizations and restore visual consistency across all auth pages.</p>
+<h2 id="theme-marketplace-integration">Theme Marketplace Integration</h2>
+<p>When a marketplace theme includes per-page overrides (pages.forgotPassword, pages.resetPassword), the previewTheme() function in useStudioViewModel.ts automatically imports those overrides into the studio&#39;s pageOverrides state. This means applying a theme with per-page branding instantly populates all three auth pages with the theme&#39;s intended visual treatment.</p>
+<h3 id="page-override-import">Page Override Import</h3>
+<p>The previewTheme() function checks for the &#39;pages&#39; key in the theme&#39;s ThemeDataJson. If found, it extracts the forgotPassword and resetPassword objects and stores them as pageOverrides. If the theme does not include page overrides, the existing pageOverrides are preserved (or cleared, depending on the apply mode).</p>
+<p><strong>Theme Import with Per-Page Merge</strong></p>
+<div class="mermaid">graph TD
+    apply["Apply Theme (from marketplace)"]
+    global2(["Merge 50+ global tokens to draft"])
+    pages{{"Check theme.pages for overrides"}}
+    merge(["Merge each page's overrides to draft"])
+    apply --> global2
+    global2 --> pages
+    pages --> merge</div><h3 id="backward-compatibility">Backward Compatibility</h3>
+<p>Themes without a &#39;pages&#39; block are fully backward-compatible. The absence of page overrides means all three auth pages use the global design — the same behavior as themes created before the Multi-Page Branding feature. No migration is required for existing themes.</p>
+<h2 id="data-serialization-amp-persistence">Data Serialization &amp; Persistence</h2>
+<p>Per-page overrides are stored in the tenant&#39;s DraftBrandingJson alongside the global configuration. The JSON structure contains a top-level &#39;pageOverrides&#39; object with &#39;login&#39;, &#39;forgotPassword&#39;, and &#39;resetPassword&#39; keys. Each key maps to a flat token object. On publish, the entire structure (global + pageOverrides) is promoted to LiveBrandingJson.</p>
+<h3 id="stored-json-schema">Stored JSON Schema</h3>
+<p>The DraftBrandingJson stores: { selectedLayout, primaryColor, ...(all global tokens), pageOverrides: { login: { panelHeadline, panelSubtitle, ... }, forgotPassword: { selectedLayout, panelHeadline, overlayColor, ... }, resetPassword: { selectedLayout, panelHeadline, ... } } }. Only non-null override tokens are persisted — empty pages are not stored to save space.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;2.0&quot;,
+  &quot;selectedLayout&quot;: &quot;split-right&quot;,
+  &quot;primaryColor&quot;: &quot;#1e40af&quot;,
+  &quot;fontFamily&quot;: &quot;Inter&quot;,
+  &quot;pageOverrides&quot;: {
+    &quot;login&quot;: {
+      &quot;panelHeadline&quot;: &quot;Welcome Back&quot;,
+      &quot;panelSubtitle&quot;: &quot;Sign in to continue&quot;
+    },
+    &quot;forgotPassword&quot;: {
+      &quot;selectedLayout&quot;: &quot;centered&quot;,
+      &quot;panelHeadline&quot;: &quot;Password Recovery&quot;,
+      &quot;panelSubtitle&quot;: &quot;We&#39;ll help you get back in&quot;,
+      &quot;overlayColor&quot;: &quot;rgba(30, 64, 175, 0.3)&quot;
+    },
+    &quot;resetPassword&quot;: {
+      &quot;panelHeadline&quot;: &quot;Create New Password&quot;,
+      &quot;panelSubtitle&quot;: &quot;Choose a strong password&quot;
+    }
+  }
+}
+</code></pre>
+<h2 id="sandboxed-preview-architecture">Sandboxed Preview Architecture</h2>
+<p>Each auth page is previewed in the same sandboxed iframe used by the Login Customizer Studio. When the user switches to a different page tab, the preview URL changes to the corresponding auth route, and new CSS variables (merged from global + page override) are injected via postMessage. The preview supports desktop, tablet, and mobile breakpoints for all three pages.</p>
+<h3 id="preview-isolation">Preview Isolation</h3>
+<p>The preview iframe runs in a completely isolated context — separate from the admin panel&#39;s authentication state. This prevents the preview from triggering real login/logout actions. The preview pages are purpose-built components that render the auth UI with injected CSS variables but no authentication logic.</p>
+<h2 id="conflict-prevention-amp-consistency">Conflict Prevention &amp; Consistency</h2>
+<p>Multi-Page Branding includes safeguards to prevent visual inconsistency. When the global design changes (e.g., a new font family), all pages that inherit from the global automatically update — only explicitly overridden tokens remain unchanged. The studio displays a &#39;Customized&#39; badge on page tabs that have overrides, making it clear which pages have independent configurations.</p>
+<blockquote class="callout-warning"><p><strong>WARNING</strong></p><p>When a global token is changed (e.g., primaryColor), pages with overrides that include the same token will NOT update — the override takes precedence. This is intentional. To propagate a global change to overridden pages, use the 'Reset to Global' action on those pages first.</p></blockquote><h2 id="source-file-reference">Source File Reference</h2>
+<p>Studio: useStudioViewModel.ts (page state, merge logic, previewTheme())</p>
+<p>Components: AuthPageTabs.tsx (tab strip), StylePanel.tsx (sidebar with per-page routing)</p>
+<p>Types: StudioDraft.ts (pageOverrides interface), ThemeTypes.ts (page override type definitions)</p>
+<p>Backend: LoginThemeSeeder.cs (PageOverrideDesign records, BuildFullThemeJson pages serialization)</p>
+<hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/03-features">Theme Marketplace</a></li>
+<li><a href="../../technical-docs/03-features">Login Customizer Studio</a></li>
+<li><a href="../../technical-docs/03-features">Login Page Builder</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

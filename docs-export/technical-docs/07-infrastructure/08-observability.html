@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-07-infrastructure-08-observability">1. Observability & Monitoring</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-07-infrastructure-08-observability"><h1 id="observability-amp-monitoring">Observability &amp; Monitoring</h1>
+<p>OpenTelemetry distributed tracing, Prometheus metrics, Grafana Loki centralized logging, and Jaeger trace visualization with pre-built alert rules.</p>
+<p>NEXORA implements a complete observability stack built on open standards: OpenTelemetry for distributed tracing, Prometheus for metrics collection, Grafana Loki for centralized logging, and Jaeger for trace visualization. Every NEXORA request handler is automatically traced, every HTTP request generates metrics, and every log entry is enriched with CorrelationId, TenantId, and ModuleTag. The entire stack is opt-in — in development you can run with console-only output and zero external dependencies.</p>
+<h2 id="observability-stack-architecture">Observability Stack Architecture</h2>
+<p><strong>NEXORA Observability Stack</strong></p>
+<div class="mermaid">graph TD
+    app(["NEXORA Backend"])
+    %% app: OpenTelemetry SDK
+    metrics(["Prometheus"])
+    %% metrics: Scrapes /metrics
+    traces(["Jaeger"])
+    %% traces: OTLP gRPC :4317
+    logs{{"Loki"}}
+    %% logs: Serilog push API
+    grafana["Grafana"]
+    %% grafana: Unified dashboards
+    app --> metrics
+    app --> traces
+    app --> logs
+    metrics --> grafana
+    traces --> grafana
+    logs --> grafana</div><h2 id="distributed-tracing-opentelemetry">Distributed Tracing (OpenTelemetry)</h2>
+<p>The TracingBehavior NEXORA mediator pipeline creates an OpenTelemetry span for every command and query handler. Spans include auto-detected module names, request types, and duration measurements. Errors are automatically recorded with exception details. Traces flow to Jaeger via OTLP gRPC protocol (:4317) for visualization and analysis.</p>
+<pre><code class="language-csharp">/// &lt;summary&gt;
+/// Creates an OpenTelemetry span for every NEXORA request handler.
+/// Auto-detects the module from the handler&#39;s namespace.
+/// Pipeline order: Exception → Validation → Auth → FeatureCheck →
+///                 Cache → TRACING → Audit → Handler
+/// &lt;/summary&gt;
+public class TracingBehavior&lt;TRequest, TResponse&gt;
+    : IPipelineBehavior&lt;TRequest, TResponse&gt;
+{
+    private static readonly ActivitySource Source = new(&quot;NEXORA.Mediator&quot;);
+
+    public async Task&lt;TResponse&gt; Handle(
+        TRequest request, RequestHandlerDelegate&lt;TResponse&gt; next,
+        CancellationToken ct)
+    {
+        var requestName = typeof(TRequest).Name;
+        var kind = requestName.EndsWith(&quot;Query&quot;)
+            ? &quot;Query&quot; : &quot;Command&quot;;
+        var module = DetectModule(typeof(TRequest).Namespace);
+
+        using var activity = Source.StartActivity(
+            $&quot;NEXORA mediator {kind}: {requestName}&quot;,
+            ActivityKind.Internal);
+
+        activity?.SetTag(&quot;mediatr.request_type&quot;, requestName);
+        activity?.SetTag(&quot;mediatr.kind&quot;, kind);
+        activity?.SetTag(&quot;mediatr.module&quot;, module);
+
+        try
+        {
+            var response = await next();
+            activity?.SetStatus(ActivityStatusCode.Ok);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+            activity?.RecordException(ex);
+            throw;
+        }
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Span Tag</th>
+<th>Example Value</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>mediatr.request_type</td>
+<td>GetAdminsQuery</td>
+<td>Identify the handler being executed</td>
+</tr>
+<tr>
+<td>mediatr.kind</td>
+<td>Query / Command</td>
+<td>Distinguish read vs write operations</td>
+</tr>
+<tr>
+<td>mediatr.module</td>
+<td>Identity / Entitlements</td>
+<td>Filter traces by module in Jaeger UI</td>
+</tr>
+<tr>
+<td>mediatr.duration_ms</td>
+<td>45</td>
+<td>Performance profiling and SLA monitoring</td>
+</tr>
+<tr>
+<td>otel.status_code</td>
+<td>OK / ERROR</td>
+<td>Error attribution and alert triggering</td>
+</tr>
+</tbody></table>
+<h2 id="prometheus-metrics">Prometheus Metrics</h2>
+<p>The /metrics endpoint exposes OpenTelemetry metrics in Prometheus text format. Prometheus scrapes this endpoint at 15-second intervals, collecting HTTP request durations (histogram), active requests (gauge), GC collections, CPU time, and working set memory. In monolith mode, a single scrape target is needed. In microservice mode, configure one scrape job per module service.</p>
+<pre><code class="language-yaml">global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Load alert rules
+rule_files:
+  - /etc/prometheus/alerts/*.yml
+
+scrape_configs:
+  # ── Monolith Mode (single target) ──
+  - job_name: &#39;nexora-backend&#39;
+    static_configs:
+      - targets: [&#39;host.docker.internal:5001&#39;]
+    metrics_path: &#39;/metrics&#39;
+    scrape_interval: 15s
+
+  # ── Microservice Mode (one target per module) ──
+  # Uncomment and configure per deployed module:
+  # - job_name: &#39;nexora-identity&#39;
+  #   static_configs:
+  #     - targets: [&#39;identity-service:5001&#39;]
+  # - job_name: &#39;nexora-entitlements&#39;
+  #   static_configs:
+  #     - targets: [&#39;entitlements-service:5004&#39;]
+  # - job_name: &#39;nexora-gateway&#39;
+  #   static_configs:
+  #     - targets: [&#39;gateway-service:5010&#39;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>http_server_request_duration_seconds</td>
+<td>Histogram</td>
+<td>HTTP request duration broken down by method, path, and status code</td>
+</tr>
+<tr>
+<td>http_server_active_requests</td>
+<td>Gauge</td>
+<td>Number of HTTP requests currently being processed</td>
+</tr>
+<tr>
+<td>dotnet_gc_collections_total</td>
+<td>Counter</td>
+<td>GC collection count by generation (0, 1, 2)</td>
+</tr>
+<tr>
+<td>process_cpu_seconds_total</td>
+<td>Counter</td>
+<td>Total CPU time consumed by the process</td>
+</tr>
+<tr>
+<td>process_working_set_bytes</td>
+<td>Gauge</td>
+<td>Current working set memory in bytes</td>
+</tr>
+</tbody></table>
+<h2 id="centralized-logging-serilog-loki">Centralized Logging (Serilog + Loki)</h2>
+<p>Serilog enriches every log entry with machine name, environment, correlation ID, tenant ID, and module tag. When Loki is configured (Loki:Url is set), logs are pushed in real-time via the GrafanaLoki sink. When Loki:Url is empty, logging falls back to console only — this is the default in Development. The &#39;Application&#39; label is always set to &#39;NEXORA&#39; to distinguish from other services in a shared Loki instance.</p>
+<pre><code class="language-csharp">builder.Host.UseSerilog((context, loggerConfig) =&gt;
+{
+    loggerConfig
+        .ReadFrom.Configuration(context.Configuration)
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty(&quot;Application&quot;, &quot;NEXORA&quot;);
+
+    // Loki sink — opt-in via configuration
+    // Leave Loki:Url empty in dev to disable (logs go to console only)
+    // Set Loki:Url in staging/production to enable centralized logging
+    var lokiUrl = context.Configuration[&quot;Loki:Url&quot;];
+    if (!string.IsNullOrEmpty(lokiUrl))
+    {
+        loggerConfig.WriteTo.GrafanaLoki(lokiUrl,
+            labels: [
+                new LokiLabel { Key = &quot;app&quot;, Value = &quot;nexora&quot; },
+                new LokiLabel { Key = &quot;environment&quot;,
+                    Value = context.HostingEnvironment.EnvironmentName },
+            ],
+            propertiesAsLabels: [
+                &quot;Application&quot;, &quot;CorrelationId&quot;,
+                &quot;TenantId&quot;, &quot;ModuleTag&quot;
+            ]);
+    }
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Enrichment</th>
+<th>Source</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MachineName</td>
+<td>System.Environment</td>
+<td>Identify which server/container/pod emitted the log</td>
+</tr>
+<tr>
+<td>EnvironmentName</td>
+<td>ASPNETCORE_ENVIRONMENT</td>
+<td>Distinguish Development/Staging/Production logs</td>
+</tr>
+<tr>
+<td>CorrelationId</td>
+<td>X-Correlation-ID header</td>
+<td>Trace a single request across ALL log entries and services</td>
+</tr>
+<tr>
+<td>TenantId</td>
+<td>JWT claims (auto-extracted)</td>
+<td>Filter logs by tenant in multi-tenant deployment</td>
+</tr>
+<tr>
+<td>ModuleTag</td>
+<td>Auto-detected from endpoint/namespace</td>
+<td>Filter logs by module (Identity, Entitlements, Products, etc.)</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Static enrichment</td>
+<td>Fixed label &#39;NEXORA&#39; — distinguish from other apps in shared Loki</td>
+</tr>
+</tbody></table>
+<h2 id="alert-rules">Alert Rules</h2>
+<p>Pre-configured Prometheus alert rules detect critical and warning conditions. Critical alerts fire immediately for high error rates, database outages, and extreme latency. Warning alerts track P95 degradation, auth anomalies, memory pressure, CPU spikes, and disk space. Alert rules are stored in infrastructure/monitoring/prometheus/alerts/ and auto-loaded by Prometheus.</p>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Severity</th>
+<th>Condition</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HighErrorRate</td>
+<td>Critical</td>
+<td>&gt;5% of requests return 5xx for 5 minutes</td>
+<td>Page on-call engineer immediately</td>
+</tr>
+<tr>
+<td>DatabaseDown</td>
+<td>Critical</td>
+<td>Health check fails for 1 minute</td>
+<td>Auto-failover if configured, otherwise escalate</td>
+</tr>
+<tr>
+<td>HighP99Latency</td>
+<td>Critical</td>
+<td>P99 response time &gt;5s for 10 minutes</td>
+<td>Scale up pods or investigate slow queries</td>
+</tr>
+<tr>
+<td>ServiceDown</td>
+<td>Critical</td>
+<td>No metrics received for 2 minutes</td>
+<td>Restart container, check deployment</td>
+</tr>
+<tr>
+<td>HighP95Latency</td>
+<td>Warning</td>
+<td>P95 response time &gt;2s for 5 minutes</td>
+<td>Monitor trend, investigate if persists</td>
+</tr>
+<tr>
+<td>AuthSpikeAnomaly</td>
+<td>Warning</td>
+<td>&gt;50 auth failures in 5 minutes</td>
+<td>Check for brute force attack, verify IP blocking</td>
+</tr>
+<tr>
+<td>HighMemoryUsage</td>
+<td>Warning</td>
+<td>&gt;85% memory utilization for 10 minutes</td>
+<td>Investigate memory leak, check GC metrics</td>
+</tr>
+<tr>
+<td>HighCPUUsage</td>
+<td>Warning</td>
+<td>&gt;90% CPU usage for 5 minutes</td>
+<td>Scale horizontally, profile hot paths</td>
+</tr>
+<tr>
+<td>DiskSpaceLow</td>
+<td>Warning</td>
+<td>&lt;10% free disk space</td>
+<td>Clean old logs/snapshots, extend volume</td>
+</tr>
+</tbody></table>
+<h2 id="docker-monitoring-stack">Docker Monitoring Stack</h2>
+<p>A pre-built Docker Compose file (infrastructure/monitoring/docker-compose.monitoring.yml) launches the complete monitoring stack: Prometheus v3.2.1, Grafana v11.5.2, Loki v3.4.2, and Jaeger v2.4.0. All datasources, dashboards, and alert rules are auto-provisioned via Grafana&#39;s provisioning system. Grafana runs on port 3001 to avoid conflicts with the Next.js dev server on 3000.</p>
+<pre><code class="language-bash"># Start the full monitoring stack (from NEXORA root directory)
+docker compose -f infrastructure/monitoring/docker-compose.monitoring.yml up -d
+
+# ═══════════════════════════════════════════════════════════
+# Access Points:
+# ═══════════════════════════════════════════════════════════
+# Grafana:    http://localhost:3001  (admin / nexora-admin)
+# Prometheus: http://localhost:9090  (metrics store + alerts)
+# Jaeger:     http://localhost:16686 (distributed tracing UI)
+# Loki:       http://localhost:3100  (log aggregation API only)
+#
+# Your app exposes:
+#   /metrics  → Prometheus scrapes this every 15s
+#   OTLP :4317 → Jaeger receives traces via gRPC
+#   Serilog   → Pushes logs to Loki (when Loki:Url is set)
+# ═══════════════════════════════════════════════════════════
+
+# Verify everything is running
+docker ps --filter name=nexora- --format &quot;table {{.Names}}\t{{.Status}}\t{{.Ports}}&quot;
+
+# View Prometheus targets (should show &quot;UP&quot;)
+curl http://localhost:9090/api/v1/targets | jq &#39;.data.activeTargets[].health&#39;
+
+# Stop the monitoring stack
+docker compose -f infrastructure/monitoring/docker-compose.monitoring.yml down
+</code></pre>
+<h2 id="observability-configuration">Observability Configuration</h2>
+<pre><code class="language-json">{
+  &quot;Observability&quot;: {
+    &quot;ExporterType&quot;: &quot;Console&quot;,
+    &quot;ServiceName&quot;: &quot;NEXORA-Dev&quot;,
+    &quot;OtlpEndpoint&quot;: &quot;http://localhost:4317&quot;,
+    &quot;TraceSampleRatio&quot;: 1.0,
+    &quot;EnablePrometheus&quot;: true,
+    &quot;Enabled&quot;: true
+  },
+  &quot;Loki&quot;: {
+    &quot;Url&quot;: &quot;&quot;
+  }
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;Observability&quot;: {
+    &quot;ExporterType&quot;: &quot;Otlp&quot;,
+    &quot;ServiceName&quot;: &quot;NEXORA-Production&quot;,
+    &quot;OtlpEndpoint&quot;: &quot;http://jaeger:4317&quot;,
+    &quot;TraceSampleRatio&quot;: 0.1,
+    &quot;EnablePrometheus&quot;: true,
+    &quot;Enabled&quot;: true
+  },
+  &quot;Loki&quot;: {
+    &quot;Url&quot;: &quot;http://loki:3100&quot;
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>ExporterType</th>
+<th>TraceSampleRatio</th>
+<th>Loki:Url</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Development</td>
+<td>Console</td>
+<td>1.0 (100%)</td>
+<td>Empty (disabled)</td>
+<td>All traces to console, no external deps needed</td>
+</tr>
+<tr>
+<td>Docker Compose (local)</td>
+<td>Otlp</td>
+<td>1.0 (100%)</td>
+<td><a href="http://loki:3100">http://loki:3100</a></td>
+<td>Full stack via monitoring compose, 100% sampling</td>
+</tr>
+<tr>
+<td>Staging</td>
+<td>Otlp</td>
+<td>0.5 (50%)</td>
+<td><a href="http://loki:3100">http://loki:3100</a></td>
+<td>Half traces sampled, validates production config</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>Otlp</td>
+<td>0.1 (10%)</td>
+<td><a href="http://loki:3100">http://loki:3100</a></td>
+<td>10% sampling to reduce overhead, all logs still pushed</td>
+</tr>
+<tr>
+<td>IIS (Windows)</td>
+<td>Otlp</td>
+<td>0.1 (10%)</td>
+<td><a href="http://loki-server:3100">http://loki-server:3100</a></td>
+<td>Point to your Grafana stack server hostname</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-warning"><p><strong>WARNING</strong></p><p>In production: set TraceSampleRatio to 0.1 (10% sampling) to reduce performance overhead, change the default Grafana password (admin/nexora-admin), restrict /metrics endpoint access via reverse proxy IP whitelist, never expose monitoring ports (9090, 3001, 16686) to the public internet, and configure Prometheus storage retention (default: 30 days, 10GB).</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/07-infrastructure">Health Checks &amp; K8s Probes</a></li>
+<li><a href="../../technical-docs/07-infrastructure">Resilience Patterns</a></li>
+<li><a href="../../technical-docs/07-infrastructure">Enterprise Audit Trail</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

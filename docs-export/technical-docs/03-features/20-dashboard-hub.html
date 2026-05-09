@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-03-features-20-dashboard-hub">1. Dashboard Hub (Hub-and-Spoke)</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-03-features-20-dashboard-hub"><h1 id="dashboard-hub-hub-and-spoke">Dashboard Hub (Hub-and-Spoke)</h1>
+<p>Modular tabbed dashboard with domain-segregated sub-modules (Audit, Security, Analytics), 6-layer clean architecture per module, ISP-compliant interfaces, lazy loading, and permission-gated tab visibility.</p>
+<p>The Dashboard Hub is NEXORA&#39;s central operational command center — a tabbed interface that aggregates four domain-specific views (Overview, Audit, Security, Analytics) into a unified hub. Each domain module follows a strict 6-layer clean architecture (Models → Entities → Interfaces → Services → Repositories → Mappers) with dedicated DI registration. Sub-views are lazy-loaded via React.lazy and permission-gated to ensure users only see tabs they are authorized to access.</p>
+<h2 id="hub-and-spoke-architecture">Hub-and-Spoke Architecture</h2>
+<p>The Dashboard Hub uses a Hub-and-Spoke pattern where the main DashboardView serves as the central hub rendering a tab strip, and each tab lazy-loads an independent domain-specific view (spoke). The Overview tab is inlined for instant rendering. Audit, Security, and Analytics tabs are loaded on-demand via React.lazy with Suspense fallbacks, keeping the initial bundle lean.</p>
+<p><strong>Hub-and-Spoke Dashboard Architecture</strong></p>
+<div class="mermaid">graph LR
+    hub(["DashboardView (Tabbed Hub)"])
+    overview["Overview Tab"]
+    audit(["Audit Tab"])
+    security{{"Security Tab"}}
+    analytics(["Analytics Tab"])
+    hub -->|"Inline"| overview
+    hub -->|"Lazy-load"| audit
+    hub -->|"Lazy-load"| security
+    hub -->|"Lazy-load"| analytics</div><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Module</th>
+<th>Load Strategy</th>
+<th>Permission Gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td>dashboard</td>
+<td>Inline (always loaded)</td>
+<td>None (default tab)</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>audit</td>
+<td>React.lazy + Suspense</td>
+<td>audit_logs.view</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>security</td>
+<td>React.lazy + Suspense</td>
+<td>security.view</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>analytics</td>
+<td>React.lazy + Suspense</td>
+<td>None (visible to all)</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Sub-views are lazy-loaded only when their tab is first activated. This reduces the initial dashboard bundle by ~60% compared to eager-loading all four views.</p></blockquote><h2 id="domain-segregation-interface-segregation-principle">Domain Segregation (Interface Segregation Principle)</h2>
+<p>Previously, all dashboard data flowed through a single DashboardRepository (God Interface) with 8+ methods spanning audit, security, and analytics concerns. The refactored architecture extracts each domain into an independent module with its own repository interface, eliminating monolithic coupling and adhering to the Interface Segregation Principle (ISP).</p>
+<p><strong>Before vs After — Interface Segregation</strong></p>
+<div class="mermaid">graph TD
+    before{{"Before: DashboardRepository (God Interface — 8 methods)"}}
+    after_dash(["After: DashboardRepository (4 overview methods)"])
+    after_audit(["After: AuditRepository (5 audit methods)"])
+    after_sec(["After: SecurityRepository (4 security methods)"])
+    after_analytics(["After: AnalyticsRepository (3 analytics methods)"])
+    before -->|"Slimmed"| after_dash
+    before -->|"Extracted"| after_audit
+    before -->|"Extracted"| after_sec
+    before -->|"Extracted"| after_analytics</div><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Entities</th>
+<th>Interface</th>
+<th>Repository</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Audit</td>
+<td>AuditLogEntry, AuditLogDetail, AuditLogPage, AuditFilterParams, AuditAnalyticsSummary, TopAuditUser, ComplianceReport</td>
+<td>IAuditRepository</td>
+<td>AuditRepository</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>SecurityEvent, BlockedIP, LoginActivityPoint, SecurityChange</td>
+<td>ISecurityRepository</td>
+<td>SecurityRepository</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>AnalyticsSummary, DistributionData, ComparisonDataPoint</td>
+<td>IAnalyticsRepository</td>
+<td>AnalyticsRepository</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>DashboardSummary, DashboardKPIs (overview only)</td>
+<td>IDashboardRepository</td>
+<td>DashboardRepository</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>Backward-compatible type aliases are maintained in DashboardEntities.ts for legacy components that have not yet migrated to the new domain-specific imports. These aliases are marked @deprecated to guide future cleanup.</p></blockquote><h2 id="6-layer-clean-architecture">6-Layer Clean Architecture</h2>
+<p>Each extracted module (Audit, Security, Analytics) implements the full NEXORA frontend clean architecture stack. The 6 layers ensure strict separation of concerns: Models hold raw API response shapes, Entities are rich domain objects with computed properties, Interfaces define contracts, Services handle HTTP calls via IApiService, Repositories orchestrate services and mappers to return domain entities, and Mappers perform DTO-to-entity conversion with null coalescing.</p>
+<pre><code class="language-text">modules/system/{audit|security|analytics}/
+├── src/
+│   ├── domain/
+│   │   ├── entities/     # Rich domain entity classes (getters + computed)
+│   │   └── interfaces/   # IService + IRepository contracts
+│   ├── data/
+│   │   ├── models/       # Raw DTO types (match backend responses)
+│   │   ├── mappers/      # DTO ↔ Entity static converters
+│   │   ├── services/     # HTTP API calls (via IApiService)
+│   │   └── repositories/ # Wraps service → returns domain entities
+│   └── presentation/
+│       ├── viewmodels/   # React hooks (TanStack Query + repository)
+│       ├── views/        # Full-page view components
+│       └── components/   # Reusable UI components
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Audit Module</th>
+<th>Security Module</th>
+<th>Analytics Module</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Models</td>
+<td>AuditModels.ts</td>
+<td>SecurityModels.ts</td>
+<td>AnalyticsModels.ts</td>
+</tr>
+<tr>
+<td>Entities</td>
+<td>AuditEntities.ts</td>
+<td>SecurityEntities.ts</td>
+<td>AnalyticsEntities.ts</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td>IAuditRepository.ts, IAuditService.ts</td>
+<td>ISecurityRepository.ts, ISecurityService.ts</td>
+<td>IAnalyticsRepository.ts, IAnalyticsService.ts</td>
+</tr>
+<tr>
+<td>Mapper</td>
+<td>AuditMapper.ts</td>
+<td>SecurityMapper.ts</td>
+<td>AnalyticsMapper.ts</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>AuditService.ts</td>
+<td>SecurityService.ts</td>
+<td>AnalyticsService.ts</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>AuditRepository.ts</td>
+<td>SecurityRepository.ts</td>
+<td>AnalyticsRepository.ts</td>
+</tr>
+</tbody></table>
+<h2 id="di-container-wiring">DI Container Wiring</h2>
+<p>All three new modules are registered in the SystemContainer (modules/system/di.ts). Each module wire follows the pattern: Service (takes IApiService) → Repository (takes Service) → SystemContainer interface declaration → lazy getter export. ViewModels consume repositories exclusively through the DI container — never instantiating services directly.</p>
+<pre><code class="language-typescript">export interface SystemContainer {
+  // ... existing repositories ...
+  auditRepository: IAuditRepository;
+  securityRepository: ISecurityRepository;
+  analyticsRepository: IAnalyticsRepository;
+}
+
+function getSystemContainer(): SystemContainer {
+  const apiService = getModuleApiService(&quot;IDENTITY&quot;);
+  const auditService = new AuditService(apiService);
+  const securityService = new SecurityService(apiService);
+  const analyticsService = new AnalyticsService(apiService);
+
+  return {
+    auditRepository: new AuditRepository(auditService),
+    securityRepository: new SecurityRepository(securityService),
+    analyticsRepository: new AnalyticsRepository(analyticsService),
+  };
+}
+
+// Lazy getters
+export const systemContainer = {
+  get auditRepository() { return getSystemContainer().auditRepository; },
+  get securityRepository() { return getSystemContainer().securityRepository; },
+  get analyticsRepository() { return getSystemContainer().analyticsRepository; },
+};
+</code></pre>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Lazy getters in the systemContainer accessor ensure that services and repositories are only instantiated when first accessed, preventing unnecessary network overhead for tabs that are never opened.</p></blockquote><h2 id="viewmodel-decoupling">ViewModel Decoupling</h2>
+<p>Each ViewModel hook now imports its dedicated repository from the DI container instead of sharing a single dashboard repository. This eliminates cross-domain coupling: useAuditViewModel consumes only auditRepository, useSecurityDashboardViewModel consumes only securityRepository, and useTenantAnalyticsViewModel consumes only analyticsRepository. The slimmed useDashboardViewModel retains only 4 methods for the Overview tab.</p>
+<table>
+<thead>
+<tr>
+<th>ViewModel</th>
+<th>Before (God Interface)</th>
+<th>After (Dedicated Repository)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>useAuditViewModel</td>
+<td>dashboardRepository.getAuditLogs()</td>
+<td>auditRepository.getLogs()</td>
+</tr>
+<tr>
+<td>useSecurityDashboardViewModel</td>
+<td>dashboardRepository.getSecurityEvents()</td>
+<td>securityRepository.getSecurityEvents()</td>
+</tr>
+<tr>
+<td>useTenantAnalyticsViewModel</td>
+<td>dashboardRepository.getSummary()</td>
+<td>analyticsRepository.getSummary()</td>
+</tr>
+<tr>
+<td>useDashboardViewModel</td>
+<td>8 methods (overview + audit + security)</td>
+<td>4 methods (overview only)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-typescript">&quot;use client&quot;;
+import { systemContainer } from &quot;@modules/system/di&quot;;
+import { useQuery } from &quot;@tanstack/react-query&quot;;
+
+export function useAuditViewModel(tenantId: string) {
+  const { auditRepository } = systemContainer;
+
+  const logsQuery = useQuery({
+    queryKey: [&quot;audit-logs&quot;, tenantId, page, pageSize],
+    queryFn: () =&gt; auditRepository.getLogs(tenantId, params),
+  });
+
+  // ... domain-specific audit logic
+}
+</code></pre>
+<h2 id="tabbed-hub-implementation">Tabbed Hub Implementation</h2>
+<p>The DashboardView component serves as the hub, rendering a TabsList with 4 TabsTrigger elements (Overview, Audit, Security, Analytics). Audit and Security tabs are conditionally rendered based on the current admin&#39;s permissions using the usePermission hook. Each tab&#39;s content is wrapped in a Suspense boundary with a Skeleton fallback that matches the expected layout, preventing layout shifts during lazy loading.</p>
+<pre><code class="language-typescript">const AuditView = lazy(() =&gt; import(&quot;../../audit/.../AuditView&quot;));
+const SecurityView = lazy(() =&gt; import(&quot;../../security/.../SecurityDashboardView&quot;));
+const AnalyticsView = lazy(() =&gt; import(&quot;../../analytics/.../TenantAnalyticsView&quot;));
+
+function DashboardView() {
+  const [activeTab, setActiveTab] = useState(&quot;overview&quot;);
+  const canViewAudit = usePermission(&quot;audit_logs.view&quot;);
+  const canViewSecurity = usePermission(&quot;security.view&quot;);
+
+  return (
+    &lt;Tabs value={activeTab} onValueChange={setActiveTab}&gt;
+      &lt;TabsList&gt;
+        &lt;TabsTrigger value=&quot;overview&quot;&gt;{t(&quot;dashboard.tabs.overview&quot;)}&lt;/TabsTrigger&gt;
+        {canViewAudit &amp;&amp; &lt;TabsTrigger value=&quot;audit&quot;&gt;{t(&quot;dashboard.tabs.audit&quot;)}&lt;/TabsTrigger&gt;}
+        {canViewSecurity &amp;&amp; &lt;TabsTrigger value=&quot;security&quot;&gt;{t(&quot;dashboard.tabs.security&quot;)}&lt;/TabsTrigger&gt;}
+        &lt;TabsTrigger value=&quot;analytics&quot;&gt;{t(&quot;dashboard.tabs.analytics&quot;)}&lt;/TabsTrigger&gt;
+      &lt;/TabsList&gt;
+
+      &lt;TabsContent value=&quot;overview&quot;&gt;&lt;OverviewContent /&gt;&lt;/TabsContent&gt;
+      &lt;TabsContent value=&quot;audit&quot;&gt;&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;&lt;AuditView /&gt;&lt;/Suspense&gt;&lt;/TabsContent&gt;
+      &lt;TabsContent value=&quot;security&quot;&gt;&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;&lt;SecurityView /&gt;&lt;/Suspense&gt;&lt;/TabsContent&gt;
+      &lt;TabsContent value=&quot;analytics&quot;&gt;&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;&lt;AnalyticsView /&gt;&lt;/Suspense&gt;&lt;/TabsContent&gt;
+    &lt;/Tabs&gt;
+  );
+}
+</code></pre>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>Tab visibility is permission-gated on the frontend for UX purposes (hide tabs the user cannot access). Backend endpoints enforce the actual security boundary — frontend checks are supplementary, not authoritative.</p></blockquote><h2 id="tenant-aware-caching">Tenant-Aware Caching</h2>
+<p>All TanStack Query keys across the hub include the current tenantId as a partition key. This ensures that when a SuperAdmin uses the &#39;Enter Tenant World&#39; drill-down, switching tenants automatically invalidates and re-fetches all dashboard data for the new tenant context. Without tenant-partitioned keys, stale data from a previously viewed tenant could persist in the cache.</p>
+<pre><code class="language-typescript">// CORRECT — query keys include tenantId for cache isolation
+queryKey: [&quot;audit-logs&quot;, tenantId, page, pageSize, filters]
+queryKey: [&quot;security-events&quot;, tenantId, severity]
+queryKey: [&quot;analytics-summary&quot;, tenantId, dateRange]
+
+// WRONG — missing tenantId causes cross-tenant cache pollution
+queryKey: [&quot;audit-logs&quot;, page, pageSize]
+</code></pre>
+<h2 id="backward-compatibility">Backward Compatibility</h2>
+<p>To prevent build breaks during the migration, DashboardEntities.ts retains deprecated type aliases that re-export types from the new domain-specific modules. Components that still import from the dashboard module&#39;s entities file will continue to work, but will receive TypeScript deprecation warnings guiding developers toward the canonical import paths.</p>
+<pre><code class="language-typescript">// Backward-compatible aliases for legacy components
+/** @deprecated Use AuditLogPage from audit/domain/entities */
+export type AuditLogPage = import(&quot;../../audit/...&quot;).AuditLogPage;
+
+/** @deprecated Use BlockedIP from security/domain/entities */
+export type BlockedIPSummary = import(&quot;../../security/...&quot;).BlockedIP;
+
+/** @deprecated Use ComparisonDataPoint from analytics/domain/entities */
+export type LoginActivityPoint = import(&quot;../../analytics/...&quot;).ComparisonDataPoint;
+</code></pre>
+<blockquote class="callout-warning"><p><strong>WARNING</strong></p><p>Deprecated aliases should be removed in a future cleanup pass once all consuming components have been migrated to import from their respective domain module (audit/security/analytics).</p></blockquote><h2 id="source-file-reference">Source File Reference</h2>
+<p>The refactored Dashboard Hub spans 4 modules (dashboard, audit, security, analytics), each with its own complete 6-layer stack. The DI container (di.ts) is the single integration point where all modules are wired together.</p>
+<pre><code class="language-text">Hub:
+  modules/system/dashboard/src/presentation/views/DashboardView.tsx
+
+Audit Module:
+  modules/system/audit/src/domain/entities/AuditEntities.ts
+  modules/system/audit/src/domain/interfaces/IAuditRepository.ts
+  modules/system/audit/src/data/services/AuditService.ts
+  modules/system/audit/src/data/repositories/AuditRepository.ts
+  modules/system/audit/src/data/mappers/AuditMapper.ts
+  modules/system/audit/src/data/models/AuditModels.ts
+
+Security Module:
+  modules/system/security/src/domain/entities/SecurityEntities.ts
+  modules/system/security/src/domain/interfaces/ISecurityRepository.ts
+  modules/system/security/src/data/services/SecurityService.ts
+  modules/system/security/src/data/repositories/SecurityRepository.ts
+
+Analytics Module:
+  modules/system/analytics/src/domain/entities/AnalyticsEntities.ts
+  modules/system/analytics/src/domain/interfaces/IAnalyticsRepository.ts
+  modules/system/analytics/src/data/services/AnalyticsService.ts
+  modules/system/analytics/src/data/repositories/AnalyticsRepository.ts
+
+DI Container:
+  modules/system/di.ts
+
+Locales:
+  modules/system/dashboard/locales/dashboard.en.ts
+  modules/system/dashboard/locales/dashboard.ar.ts
+</code></pre>
+<hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/03-features">Dashboard Builder</a></li>
+<li><a href="../../technical-docs/03-features">Audit System</a></li>
+<li><a href="../../technical-docs/07-infrastructure">Enterprise Audit Trail</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part II — Commercial Documentation</li><li><a href="#chapter-commercial-docs-12-enterprise-09-page-builder">1. No-Code Page Builder & Complete Customization Platform</a><span class="cat">commercial-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-commercial-docs-12-enterprise-09-page-builder"><h1 id="no-code-page-builder-amp-complete-customization-platform">No-Code Page Builder &amp; Complete Customization Platform</h1>
+<p>A comprehensive visual design platform — drag-and-drop login page builder with 14 component types, 3 canvas modes, multi-page branding, dashboard theming, bundle marketplace, and enterprise safety workflows — enabling complete tenant-level platform customization without writing a single line of code.</p>
+<p>NEXORA doesn&#39;t just let you pick colors — it gives your tenants a complete visual design platform. The No-Code Page Builder combines a drag-and-drop login page builder, multi-page branding for all authentication flows, dashboard theming with 8 layouts and 12 color schemes, and a bundle marketplace for saving and sharing complete configurations. Tenant administrators gain the power of a professional design team through an intuitive visual interface, while your engineering team focuses on delivering business value instead of implementing custom branding requests.</p>
+<h2 id="the-login-page-builder">The Login Page Builder</h2>
+<p>The Login Page Builder is a fully visual drag-and-drop canvas — like Figma or Wix, but purpose-built for enterprise login pages. Tenant administrators place pre-built components (logos, headings, forms, social login buttons, images) onto a responsive canvas, configure properties through a visual panel, and preview results in real-time. Three design modes (Freeform, Grid, Builder) accommodate every skill level — from pixel-perfect creative control to structured one-click assembly.</p>
+<h2 id="3-design-modes-for-every-user">3 Design Modes for Every User</h2>
+<p>The builder adapts to every skill level with three distinct canvas modes. Each mode provides a different balance between creative freedom and structural consistency.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Freeform</td>
+<td>Absolute positioning with pixel-level control. Desktop publishing for login pages.</td>
+</tr>
+<tr>
+<td>Grid (Recommended)</td>
+<td>12-column CSS grid. Responsive across desktop, tablet, and mobile.</td>
+</tr>
+<tr>
+<td>Builder</td>
+<td>Structured block-based assembly. Fastest path to polished login page.</td>
+</tr>
+</tbody></table>
+<h2 id="14-pre-built-component-types">14 Pre-Built Component Types</h2>
+<p>The component palette provides everything needed to build professional login experiences. Each component is fully configurable through the visual Properties Panel — no CSS or HTML required.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Logo</td>
+<td>Tenant logo with sizing, alignment, and link target. Supports SVG, PNG, WebP.</td>
+</tr>
+<tr>
+<td>Heading</td>
+<td>Display text with configurable size, weight, color. Dynamic tenant name variables.</td>
+</tr>
+<tr>
+<td>Login Form</td>
+<td>Email/password inputs, submit, remember-me, forgot-password link.</td>
+</tr>
+<tr>
+<td>Social Login</td>
+<td>OAuth buttons for Google, Microsoft, Apple, GitHub.</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Hero graphics, illustrations, decorative elements with sizing and crop.</td>
+</tr>
+<tr>
+<td>Button</td>
+<td>4 variants (primary, secondary, outline, ghost) with icon support.</td>
+</tr>
+<tr>
+<td>Card Container</td>
+<td>Grouped layout region with background, border, and shadow.</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>Configurable links, copyright, alignment. Pre-populated Terms/Privacy.</td>
+</tr>
+<tr>
+<td>+ 6 More</td>
+<td>Text paragraphs, dividers, spacers, badges, icons, terms links.</td>
+</tr>
+</tbody></table>
+<h2 id="multi-page-branding-complete-auth-experience">Multi-Page Branding — Complete Auth Experience</h2>
+<p>The customization platform extends beyond the login page. Multi-Page Branding provides independent visual configurations for Login, Forgot Password, and Reset Password — the three authentication pages that form a tenant&#39;s complete auth experience. Each page can have its own layout, headline, subtitle, overlay, and design tokens while sharing a consistent color and typography foundation. The Customizer Studio&#39;s page tab strip enables instant switching between pages with live preview for each.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Purpose</th>
+<th>Key Capability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login</td>
+<td>Primary brand statement</td>
+<td>Full visual control — layout, colors, typography, overlay</td>
+</tr>
+<tr>
+<td>Forgot Password</td>
+<td>Trust-building</td>
+<td>Independent headline/subtitle for reassuring messaging</td>
+</tr>
+<tr>
+<td>Reset Password</td>
+<td>Action-oriented</td>
+<td>Clear focused messaging with minimal distractions</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>No competitor (Auth0, Okta, Keycloak) offers per-page branding for authentication flows. Most connect all auth pages to a single theme with no page-level customization. NEXORA's multi-page branding enables context-appropriate user experiences across the entire authentication journey.</p></blockquote><h2 id="dashboard-theming-platform-wide-visual-control">Dashboard Theming — Platform-Wide Visual Control</h2>
+<p>Branding doesn&#39;t stop at the login page. The Dashboard Theming panel extends visual customization to the admin dashboard itself. Tenants configure layout templates, color themes, theme modes, and sidebar preferences — all through the same zero-code studio interface with the same draft/publish safety workflow.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layout Templates</td>
+<td>8 templates: Default, Navigation, Classic, Compact, Elegant, Floating, Modern, Minimal</td>
+</tr>
+<tr>
+<td>Color Themes</td>
+<td>12 palettes: Default, Zinc, Slate, Stone, Neutral, Red, Rose, Orange, Green, Blue, Violet, Yellow</td>
+</tr>
+<tr>
+<td>Theme Mode</td>
+<td>Light, Dark, or System (respects OS preference)</td>
+</tr>
+<tr>
+<td>Sidebar</td>
+<td>Default state: expanded or collapsed</td>
+</tr>
+</tbody></table>
+<h2 id="bundle-marketplace-one-click-complete-setup">Bundle Marketplace — One-Click Complete Setup</h2>
+<p>Save your entire visual configuration — login theme, builder layout, per-page overrides, dashboard settings, and accessibility profiles — as a named bundle. Browse bundles in the Theme Gallery&#39;s dedicated Bundle tab. Apply a complete design system with a single click. Bundle types include Login-only, Dashboard-only, and Complete (everything).</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Save as Bundle</td>
+<td>Capture current studio state as reusable, shareable configuration</td>
+</tr>
+<tr>
+<td>Browse &amp; Apply</td>
+<td>Filter by type, search, paginate. One-click apply.</td>
+</tr>
+<tr>
+<td>Complete Bundles</td>
+<td>Login + builder + dashboard + accessibility in one click</td>
+</tr>
+</tbody></table>
+<h2 id="enterprise-grade-safety-amp-governance">Enterprise-Grade Safety &amp; Governance</h2>
+<p>Every customization operation is protected by NEXORA&#39;s enterprise safety framework. Draft/Publish separation ensures production is never affected until explicit deployment. Optimistic concurrency prevents concurrent edit conflicts. Safe Mode provides emergency bypass for corrupted configurations. Full audit trails track who changed what, when, with before/after snapshots. Permission-based access control ensures only authorized administrators can modify branding.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Draft → Preview → Publish</td>
+<td>All changes in draft until explicitly published. Preview in sandbox.</td>
+</tr>
+<tr>
+<td>Optimistic Concurrency</td>
+<td>Concurrent edits detected and rejected (409 Conflict).</td>
+</tr>
+<tr>
+<td>Emergency Safe Mode</td>
+<td>One-click restore to platform defaults. Guaranteed working login.</td>
+</tr>
+<tr>
+<td>Complete Audit Trail</td>
+<td>Who, what, when, before/after. SOX/HIPAA/ISO 27001 compliance.</td>
+</tr>
+</tbody></table>
+<h2 id="platform-customization-roi">Platform Customization ROI</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Without NEXORA</th>
+<th>With NEXORA Page Builder</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Custom login page per tenant</td>
+<td>1-2 weeks developer time ($5K–$10K)</td>
+<td>15 minutes — tenant admin self-service</td>
+</tr>
+<tr>
+<td>Multi-page auth branding</td>
+<td>Not available (all pages identical)</td>
+<td>Independent branding for login/forgot/reset</td>
+</tr>
+<tr>
+<td>Dashboard visual defaults</td>
+<td>Config file changes (deployment required)</td>
+<td>Visual studio with live preview</td>
+</tr>
+<tr>
+<td>Complete platform rebrand</td>
+<td>4-8 weeks engineering project</td>
+<td>1 click — apply a Complete bundle</td>
+</tr>
+<tr>
+<td>Responsive login layouts</td>
+<td>Custom CSS + media queries</td>
+<td>12-column grid with automatic breakpoints</td>
+</tr>
+<tr>
+<td>Brand configuration backup</td>
+<td>Manual database exports</td>
+<td>Save as Bundle — instant snapshot + share</td>
+</tr>
+</tbody></table>
+<h2 id="complete-customization-competitive-analysis">Complete Customization Competitive Analysis</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Auth0</th>
+<th>Keycloak</th>
+<th>NEXORA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Visual page builder</td>
+<td>No (code required)</td>
+<td>No (FreeMarker templates)</td>
+<td>Yes (14 components, 3 modes)</td>
+</tr>
+<tr>
+<td>Multi-page branding</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (Login + Forgot + Reset)</td>
+</tr>
+<tr>
+<td>Dashboard theming</td>
+<td>No</td>
+<td>Limited (theme.properties)</td>
+<td>Yes (8 layouts, 12 colors)</td>
+</tr>
+<tr>
+<td>Theme marketplace</td>
+<td>No</td>
+<td>Community themes (unsupported)</td>
+<td>40 premium packages (5 tiers)</td>
+</tr>
+<tr>
+<td>Configuration bundles</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (save/share/apply bundles)</td>
+</tr>
+<tr>
+<td>WCAG AA compliance</td>
+<td>Basic</td>
+<td>Manual</td>
+<td>32 settings, 6 profiles, auto-fix audit</td>
+</tr>
+<tr>
+<td>12-column responsive grid</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (desktop/tablet/mobile breakpoints)</td>
+</tr>
+<tr>
+<td>Draft/Publish safety</td>
+<td>No (live-edit)</td>
+<td>No (direct deploy)</td>
+<td>Yes (concurrency + rollback + safe mode)</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>The complete customization platform — Page Builder + Theme Marketplace + Multi-Page Branding + Dashboard Theming + Bundle Marketplace — positions NEXORA as the only enterprise IAM platform where tenant administrators can fully design, preview, and deploy their complete visual identity without touching a single line of code. This eliminates the customization bottleneck that plagues every competing platform.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../commercial-docs/12-enterprise">Login Page Customizer</a></li>
+<li><a href="../../commercial-docs/12-enterprise">Premium Theme Marketplace</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

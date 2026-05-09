@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-09-modules-entitlements-11-revenue-analytics">1. Revenue Analytics Engine</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-09-modules-entitlements-11-revenue-analytics"><h1 id="revenue-analytics-engine">Revenue Analytics Engine</h1>
+<p>BI-grade revenue intelligence with 7-tab dashboard, real-time KPIs, cohort analysis, LTV modeling, revenue forecasting, tenant health scoring, and automated PDF report delivery.</p>
+<p>The Revenue Analytics Engine provides comprehensive financial intelligence for your SaaS platform. It aggregates subscription data from all tenants into actionable KPIs, trend visualizations, and predictive models. Nightly background jobs snapshot all metrics, compute tenant health scores, and generate scheduled reports — delivering a complete BI-grade analytics suite without external tools.</p>
+<h2 id="kpi-overview">KPI Overview</h2>
+<p>Eight core KPIs are calculated in real-time from subscription and payment data. Each KPI supports date range filtering, period-over-period comparison, and drill-down by edition or tenant.</p>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Formula</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MRR</td>
+<td>Sum of active monthly-normalized revenue</td>
+<td>Monthly Recurring Revenue</td>
+</tr>
+<tr>
+<td>ARR</td>
+<td>MRR × 12</td>
+<td>Annual Recurring Revenue</td>
+</tr>
+<tr>
+<td>NRR</td>
+<td>(Start MRR + Expansion − Contraction − Churn) / Start MRR × 100</td>
+<td>Net Revenue Retention %</td>
+</tr>
+<tr>
+<td>ARPU</td>
+<td>MRR / Active Subscriptions</td>
+<td>Average Revenue Per User</td>
+</tr>
+<tr>
+<td>Churn Rate</td>
+<td>Cancelled Subs / Total Subs × 100</td>
+<td>Monthly subscription churn %</td>
+</tr>
+<tr>
+<td>Trial→Paid</td>
+<td>Converted Trials / Total Trials × 100</td>
+<td>Trial conversion rate</td>
+</tr>
+<tr>
+<td>Active Subs</td>
+<td>Count of Status=Active</td>
+<td>Total active subscriptions</td>
+</tr>
+<tr>
+<td>New Subs</td>
+<td>Count of subs created in period</td>
+<td>New subscriptions this period</td>
+</tr>
+</tbody></table>
+<h2 id="7-tab-dashboard">7-Tab Dashboard</h2>
+<p>The analytics dashboard is organized into 7 lazy-loaded tabs, each focusing on a specific analytical dimension. Tabs are rendered via React.lazy with Suspense fallbacks for optimal bundle splitting.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Key Visualizations</th>
+<th>Data Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td>KPI cards, MRR sparkline, period selector</td>
+<td>AnalyticsSummary API</td>
+</tr>
+<tr>
+<td>MRR Waterfall</td>
+<td>Stacked bar chart: New, Expansion, Contraction, Churn, Reactivation</td>
+<td>MRR Movements API</td>
+</tr>
+<tr>
+<td>Cohort Retention</td>
+<td>Heatmap grid showing retention % by monthly cohort</td>
+<td>Cohort API</td>
+</tr>
+<tr>
+<td>LTV by Edition</td>
+<td>Bar chart comparing lifetime value per edition tier</td>
+<td>LTV API</td>
+</tr>
+<tr>
+<td>Revenue Forecast</td>
+<td>Line chart with 6-month linear regression + confidence bands</td>
+<td>Forecast API</td>
+</tr>
+<tr>
+<td>Health Scores</td>
+<td>Sortable table with risk badges (Healthy/At-Risk/Critical)</td>
+<td>Health Scores API</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td>List of generated/scheduled reports with download links</td>
+<td>Reports API</td>
+</tr>
+</tbody></table>
+<h2 id="analyticssnapshot-entity">AnalyticsSnapshot Entity</h2>
+<p>The AnalyticsSnapshot entity stores daily metric snapshots. Each night, the AnalyticsSnapshotJob creates one aggregate row (TenantId = null) and one row per active tenant. This enables historical trend analysis without querying live subscription tables.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SnapshotDate</td>
+<td>DateTime</td>
+<td>UTC date of the snapshot</td>
+</tr>
+<tr>
+<td>TenantId</td>
+<td>Guid?</td>
+<td>Null = aggregate row, non-null = tenant-specific</td>
+</tr>
+<tr>
+<td>Mrr</td>
+<td>decimal(18,2)</td>
+<td>Monthly Recurring Revenue at snapshot time</td>
+</tr>
+<tr>
+<td>Arr</td>
+<td>decimal(18,2)</td>
+<td>Annual Recurring Revenue (MRR × 12)</td>
+</tr>
+<tr>
+<td>ActiveSubscriptions</td>
+<td>int</td>
+<td>Count of active subscriptions</td>
+</tr>
+<tr>
+<td>NewSubscriptions</td>
+<td>int</td>
+<td>New subscriptions in the period</td>
+</tr>
+<tr>
+<td>ChurnedSubscriptions</td>
+<td>int</td>
+<td>Cancelled subscriptions in the period</td>
+</tr>
+<tr>
+<td>TrialSubscriptions</td>
+<td>int</td>
+<td>Active trial subscriptions</td>
+</tr>
+<tr>
+<td>ConvertedTrials</td>
+<td>int</td>
+<td>Trials that converted to paid</td>
+</tr>
+<tr>
+<td>TotalRevenue</td>
+<td>decimal(18,2)</td>
+<td>Cumulative revenue collected</td>
+</tr>
+</tbody></table>
+<h2 id="tenant-health-scoring">Tenant Health Scoring</h2>
+<p>The TenantHealthScoreJob computes a composite health score (0–100) for each active tenant using a weighted formula that combines payment reliability, platform activity, and subscription growth signals.</p>
+<pre><code class="language-text">Health Score = (Payment × 0.40) + (Activity × 0.30) + (Growth × 0.30)
+
+Payment Score (0-100):
+  - 100 if no failed payments
+  - Deduct 25 per failed payment in last 30 days
+  - Minimum 0
+
+Activity Score (0-100):
+  - Based on admin login frequency in last 30 days
+  - 100 = daily, 75 = weekly, 50 = biweekly, 25 = monthly, 0 = inactive
+
+Growth Score (0-100):
+  - 100 if user count grew &gt; 20%
+  - 75 if grew 10-20%
+  - 50 if stable (±10%)
+  - 25 if declined 10-20%
+  - 0 if declined &gt; 20%
+
+Risk Classification:
+  ≥ 70 → Healthy (green)
+  40-69 → At-Risk (amber)
+  &lt; 40 → Critical (red)
+</code></pre>
+<h2 id="background-jobs-pipeline">Background Jobs Pipeline</h2>
+<p>Three background jobs run in strict sequence every night. They are fully provider-agnostic — configurable to run under Native, Hangfire, or Quartz via appsettings.json. Each job implements IAutoRegisteredJob for unified management.</p>
+<div class="mermaid">graph LR
+    snap(["AnalyticsSnapshotJob
+3:00 AM UTC"])
+    health(["TenantHealthScoreJob
+4:00 AM UTC"])
+    report(["AnalyticsReportJob
+6:00 AM UTC"])
+    snap -->|"Snapshots ready"| health
+    health -->|"Scores updated"| report</div><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Schedule</th>
+<th>Purpose</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AnalyticsSnapshotJob</td>
+<td>Daily 3:00 AM</td>
+<td>Captures MRR/ARR/churn/trial metrics per tenant + aggregate</td>
+<td>Native / Hangfire / Quartz</td>
+</tr>
+<tr>
+<td>TenantHealthScoreJob</td>
+<td>Daily 4:00 AM</td>
+<td>Computes weighted health score for every active tenant</td>
+<td>Native / Hangfire / Quartz</td>
+</tr>
+<tr>
+<td>AnalyticsReportJob</td>
+<td>Daily 6:00 AM</td>
+<td>Generates and emails scheduled PDF reports</td>
+<td>Native / Hangfire / Quartz</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>All three jobs are configurable via appsettings.json under BackgroundJobs:Jobs. You can override the CRON schedule, enable/disable individual jobs, or switch providers (Native/Hangfire/Quartz) without code changes.</p></blockquote><h2 id="api-endpoints">API Endpoints</h2>
+<p>The AnalyticsController exposes 12 endpoints under /api/v1/analytics. All endpoints require SuperAdmin role and the corresponding analytics permission.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/summary</code></td>
+<td>Get analytics summary (KPI cards + period comparison)</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/mrr-movements</code></td>
+<td>Get MRR waterfall movements (new/expansion/contraction/churn/reactivation)</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/cohort-retention</code></td>
+<td>Get cohort retention heatmap data by monthly cohorts</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/ltv-by-edition</code></td>
+<td>Get lifetime value breakdown by edition tier</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/forecast</code></td>
+<td>Get 6-month revenue forecast with linear regression + confidence bands</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/health-scores</code></td>
+<td>Get tenant health scores with risk classification</td>
+<td>JWT</td>
+<td><code>analytics.view_health</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/snapshots</code></td>
+<td>Get historical daily snapshots for trend charts</td>
+<td>JWT</td>
+<td><code>analytics.view</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/export/{format}</code></td>
+<td>Export analytics data in specified format (csv/excel/pdf)</td>
+<td>JWT</td>
+<td><code>analytics.export</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/analytics/reports</code></td>
+<td>List all scheduled reports</td>
+<td>JWT</td>
+<td><code>analytics.manage_reports</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/analytics/reports</code></td>
+<td>Create a new scheduled report configuration</td>
+<td>JWT</td>
+<td><code>analytics.manage_reports</code></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/v1/analytics/reports/{id}</code></td>
+<td>Update scheduled report settings</td>
+<td>JWT</td>
+<td><code>analytics.manage_reports</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/v1/analytics/reports/{id}</code></td>
+<td>Delete a scheduled report</td>
+<td>JWT</td>
+<td><code>analytics.manage_reports</code></td>
+</tr>
+</tbody></table>
+<h2 id="export-system">Export System</h2>
+<p>Analytics data can be exported in three formats. Each export includes the current KPI summary, MRR trends, and subscription breakdown. PDF exports include branded headers and charts.</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Extension</th>
+<th>Features</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSV</td>
+<td>.csv</td>
+<td>Comma-separated values for spreadsheet import</td>
+</tr>
+<tr>
+<td>Excel</td>
+<td>.xlsx</td>
+<td>Multi-sheet workbook with charts and formatting</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>.pdf</td>
+<td>Branded report with KPI cards, charts, and tables</td>
+</tr>
+</tbody></table>
+<h2 id="scheduled-reports">Scheduled Reports</h2>
+<p>Administrators can configure automated report delivery. Reports are generated by the AnalyticsReportJob at 6:00 AM UTC and emailed to the configured recipients in the chosen format.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ReportName</td>
+<td>string(200)</td>
+<td>User-defined report name</td>
+</tr>
+<tr>
+<td>Cadence</td>
+<td>ReportCadence</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>ExportFormat</td>
+<td>CSV</td>
+</tr>
+<tr>
+<td>Recipients</td>
+<td>string[]</td>
+<td>Email addresses for delivery</td>
+</tr>
+<tr>
+<td>IncludeSections</td>
+<td>string[]</td>
+<td>Which KPI sections to include</td>
+</tr>
+<tr>
+<td>IsActive</td>
+<td>bool</td>
+<td>Whether the scheduled report is enabled</td>
+</tr>
+</tbody></table>
+<h2 id="permissions">Permissions</h2>
+<p>Revenue Analytics uses four granular permissions that can be assigned to roles via the standard RBAC system.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>analytics.view</td>
+<td>View analytics dashboard and KPI data</td>
+</tr>
+<tr>
+<td>analytics.view_health</td>
+<td>View tenant health scores</td>
+</tr>
+<tr>
+<td>analytics.export</td>
+<td>Export analytics data (CSV/Excel/PDF)</td>
+</tr>
+<tr>
+<td>analytics.manage_reports</td>
+<td>Create, edit, delete scheduled reports</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/09-modules/entitlements">Billing Engine</a></li>
+<li><a href="../../technical-docs/09-modules/entitlements">Subscriptions</a></li>
+<li><a href="../../technical-docs/09-modules/entitlements">Entitlements Overview</a></li>
+<li><a href="../../technical-docs/03-features">Dashboard Hub (Hub-and-Spoke)</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

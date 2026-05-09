@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part II — Commercial Documentation</li><li><a href="#chapter-commercial-docs-17-pricing-04-enterprise-addons">1. Enterprise Ecosystem Capabilities</a><span class="cat">commercial-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-commercial-docs-17-pricing-04-enterprise-addons"><h1 id="enterprise-ecosystem-capabilities">Enterprise Ecosystem Capabilities</h1>
+<p>Premium feature modules, dedicated Service Level Agreements (SLAs), and white-glove migration assistance.</p>
+<p>While NEXORA is phenomenally powerful out-of-the-box, major organizations often require white-glove services. Our Enterprise Tier provides dedicated engineering hours, exotic database support, and specialized business modules.</p>
+<h2 id="dedicated-custom-engineering">Dedicated Custom Engineering</h2>
+<p>Have highly specific regulatory demands? The NEXORA engineering team can act as an extension of your own, rapidly delivering tailor-made modules built directly into your tenant hierarchy.</p>
+<h3 id="building-bespoke-module-engineering">building Bespoke Module Engineering</h3>
+<p>We build, document, and test highly specific bounded contexts tailored exactly to your unique workflows.</p>
+<h3 id="zap-priority-roadmap-access">zap Priority Roadmap Access</h3>
+<p>Jump the queue. Submit critical feature requests that are integrated directly into our core repository by our lead engineers.</p>
+<h3 id="users-architectural-incubation">users Architectural Incubation</h3>
+<p>Embed our senior architects within your organization workflows to ensure maximum adoption velocity.</p>
+<h3 id="shield-penetration-testing-assistance">shield Penetration Testing Assistance</h3>
+<p>We engage directly with your third-party security auditors to immediately patch or prove false-positives during technical audits.</p>
+<h2 id="white-glove-migration-services">White-Glove Migration Services</h2>
+<p>Transitioning off a monolithic legacy system is the highest-risk phase of modernization. Our team provides battle-tested ETLA (Extract, Transform, Load, Audit) scripts and manual mapping assistance.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Description</th>
+<th>Deliverable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Legacy migration</td>
+<td>Migrate from existing system to NEXORA</td>
+<td>Data migration scripts, parallel run plan</td>
+</tr>
+<tr>
+<td>Architecture review</td>
+<td>Assess current system, design migration</td>
+<td>Architecture document, risk analysis</td>
+</tr>
+<tr>
+<td>Performance tuning</td>
+<td>Optimize for your specific workload</td>
+<td>Benchmarks, configuration recommendations</td>
+</tr>
+<tr>
+<td>Security hardening</td>
+<td>Additional security measures beyond defaults</td>
+<td>Security report, implementation</td>
+</tr>
+<tr>
+<td>Custom integrations</td>
+<td>Connect to your existing systems</td>
+<td>Integration adapters, documentation</td>
+</tr>
+<tr>
+<td>Data cleansing</td>
+<td>Clean and normalize legacy data before migration</td>
+<td>Data quality report, transformation scripts</td>
+</tr>
+</tbody></table>
+<h2 id="legacy-system-integrations">Legacy System Integrations</h2>
+<p>Need to synchronize data with Salesforce, SAP, or a legacy AS400 mainframe? We provide drop-in, highly resilient integration adapters using Apache Kafka or Azure Service Bus to bridge the gap seamlessly.</p>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Type</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SAP ERP</td>
+<td>Bidirectional sync</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Salesforce CRM</td>
+<td>API integration</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>LDAP / Active Directory</td>
+<td>SSO + user sync</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Custom ERP</td>
+<td>Data migration adapter</td>
+<td>High</td>
+</tr>
+<tr>
+<td>BI Tools (Power BI, Tableau)</td>
+<td>Read-only connector</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Payment gateways</td>
+<td>Transaction processing</td>
+<td>Medium</td>
+</tr>
+</tbody></table>
+<h2 id="integration-roadmap">Integration Roadmap</h2>
+<h3 id="step-1-1-architectural-discovery">Step 1: 1. Architectural Discovery</h3>
+<p>Determine the exact architectural boundaries and data compliance requirements of the bespoke integration.</p>
+<h3 id="step-2-2-sla-finalization">Step 2: 2. SLA Finalization</h3>
+<p>Establish clear Service Level Agreements and expected delivery cadence.</p>
+<h3 id="step-3-3-domain-modeling">Step 3: 3. Domain Modeling</h3>
+<p>Collaboratively refine the domain model and bounded context definitions.</p>
+<h3 id="step-4-4-agile-implementation">Step 4: 4. Agile Implementation</h3>
+<p>Parallel execution alongside your internal teams to accelerate time-to-market.</p>
+<h3 id="step-5-5-phased-cutover-protocol">Step 5: 5. Phased Cutover Protocol</h3>
+<p>Rigorous User Acceptance Testing and production phased rollouts.</p>
+<h2 id="transparent-add-on-pricing">Transparent Add-On Pricing</h2>
+<p>Enterprise add-ons are scoped individually to guarantee maximum ROI. Contact our architecture team for a comprehensive technical discovery session.</p>
+<table>
+<thead>
+<tr>
+<th>Addon</th>
+<th>Pricing Model</th>
+<th>Typical Range</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Custom module</td>
+<td>Fixed price</td>
+<td>Based on complexity assessment</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Time &amp; materials</td>
+<td>Scoped during discovery phase</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Per connector</td>
+<td>Depends on system complexity</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>Per session / package</td>
+<td>Flexible scheduling</td>
+</tr>
+<tr>
+<td>Security audit</td>
+<td>Fixed price</td>
+<td>Annual or one-time</td>
+</tr>
+</tbody></table>
+<h2 id="entitlements-amp-plan-management">Entitlements &amp; Plan Management</h2>
+<p>Transform your platform into a true SaaS powerhouse with NEXORA&#39;s built-in Entitlements module. Define editions (plans), manage subscription lifecycles, and customize per-tenant feature access — all enforced automatically at the CQRS pipeline level.</p>
+<h3 id="layers-reseller-edition-scoping">layers Reseller Edition Scoping</h3>
+<p>Reseller tenants can create their own retail editions for their child tenants, enabling white-label plan management with complete isolation from other resellers.</p>
+<h3 id="git-branch-versioned-edition-rollouts">git-branch Versioned Edition Rollouts</h3>
+<p>Create edition versions with feature snapshots and deploy changes via immediate, canary, or scheduled rollout strategies — without disrupting existing subscribed tenants.</p>
+<h3 id="sliders-granular-per-tenant-overrides">sliders Granular Per-Tenant Overrides</h3>
+<p>Customize feature values for individual tenants regardless of their subscribed plan. Perfect for custom enterprise deals, promotional offers, and beta testing.</p>
+<h3 id="bar-chart-automatic-quota-enforcement">bar-chart Automatic Quota Enforcement</h3>
+<p>Numeric features with QuotaCounter entities are automatically enforced via the FeatureCheckBehavior pipeline. No manual checks needed — commands are rejected when quotas are exceeded.</p>
+<h3 id="eye-context-aware-admin-scoping">eye Context-Aware Admin Scoping</h3>
+<p>Features, editions, and permissions pages automatically adapt to the admin&#39;s context. System admins see the full catalog with CRUD; tenant admins see only their effective data; drill-down sessions scope to the drilled-down tenant — all driven by the backend, not client-side filtering.</p>
+<h3 id="refresh-cw-complete-subscription-lifecycle">refresh-cw Complete Subscription Lifecycle</h3>
+<p>From assignment to renewal, suspension, resume, downgrade, and cancellation — the entire subscription lifecycle is managed with enterprise-grade audit trails. Every billing cycle produces an immutable database row (Stripe-pattern), ensuring forensic-level revenue tracking and compliance.</p>
+<h3 id="file-text-immutable-revenue-audit-trail">file-text Immutable Revenue Audit Trail</h3>
+<p>Renewals create NEW subscription rows instead of overwriting existing records. Each cycle preserves locked-in pricing, making MRR trends, churn analysis, and financial audits precise down to the individual billing period.</p>
+<h3 id="clock-intelligent-promotion-expiry">clock Intelligent Promotion Expiry</h3>
+<p>Time-bound promotions are automatically tracked via PromotionExpiresAt. On renewal, expired promotions are stripped — new pricing takes effect seamlessly without admin intervention.</p>
+<h3 id="shield-race-condition-protection">shield Race-Condition Protection</h3>
+<p>Optimistic concurrency stamps on every subscription prevent mid-air collisions between parallel operations (e.g., concurrent renewal + cancellation). Enterprise-grade data integrity without performance penalties.</p>
+<h3 id="check-circle-pipeline-level-input-validation">check-circle Pipeline-Level Input Validation</h3>
+<p>All 8 subscription commands are guarded by FluentValidation validators with fully localized error messages in English and Arabic. Invalid requests are rejected before business logic executes.</p>
+<h3 id="link-cross-module-admin-integration">link Cross-Module Admin Integration</h3>
+<p>Subscription lifecycle events automatically cascade to Identity management. When a subscription is suspended, all tenant admins are deactivated securely. On resume, only subscription-suspended admins are reactivated — manually-deactivated admins remain off.</p>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Required an add-on not listed here? Our enterprise solutions team is available to rapidly prototype specialized integrations.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../commercial-docs/17-pricing">Enterprise SLAs &amp; Support</a></li>
+<li><a href="../../commercial-docs/17-pricing">Commercial Licensing &amp; ROI</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

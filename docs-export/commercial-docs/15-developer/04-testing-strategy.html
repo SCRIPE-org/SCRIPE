@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part II — Commercial Documentation</li><li><a href="#chapter-commercial-docs-15-developer-04-testing-strategy">1. Automated Resiliency & Testing</a><span class="cat">commercial-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-commercial-docs-15-developer-04-testing-strategy"><h1 id="automated-resiliency-amp-testing">Automated Resiliency &amp; Testing</h1>
+<p>A profound analysis of the NEXORA testing pyramid: Blazing-fast CQRS unit assertions, ephemeral Docker database integrations, and relentless Playwright UI automation.</p>
+<p>A cascading enterprise bug costs hundreds of thousands of dollars in systemic downtime. NEXORA enforces a ruthless, mathematically airtight testing strategy. From isolated Clean Architecture logic tests to destructive headless browser automation, every single byte of code is aggressively scrutinized and certified prior to merging.</p>
+<h2 id="the-stratified-code-certification-pyramid">The Stratified Code Certification Pyramid</h2>
+<h3 id="step-1-end-to-end-simulation">Step 1: End-To-End Simulation</h3>
+<p>Full Journey Validation (UI to DB)</p>
+<h3 id="step-2-ephemeral-integration">Step 2: Ephemeral Integration</h3>
+<p>API Endpoints &amp; Physical SQL</p>
+<h3 id="step-3-pure-business-logic">Step 3: Pure Business Logic</h3>
+<p>Domain + Application Layers</p>
+<h3 id="step-4-static-code-analysis">Step 4: Static Code Analysis</h3>
+<p>Syntax, Rules &amp; Types</p>
+<h2 id="blazing-fast-isolated-unit-execution">Blazing-Fast Isolated Unit Execution</h2>
+<p>By rigorously adhering to Clean Architecture principles, NEXORA&#39;s business logic remains physically insulated from HTTP contexts and SQL schemas. Your engineering team can instantaneously execute thousands of xUnit testing suites against core Handlers and Domain Entities in mere milliseconds, maximizing developer velocity and deployment confidence.</p>
+<pre><code class="language-csharp">[Fact]
+public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAndTriggersAudit()
+{
+    // Arrange
+    var command = new AuthenticateTenantCommand(&quot;admin@enterprise.com&quot;, &quot;S3cureP@ssword!&quot;);
+    var handler = new AuthenticateTenantCommandHandler(
+        _mockTenantRepository.Object, 
+        _mockTokenGenerator.Object,
+        _mockAuditLogger.Object
+    );
+
+    // Act
+    var result = await handler.Handle(command, CancellationToken.None);
+
+    // Assert
+    result.IsSuccess.Should().BeTrue();
+    result.Value.AccessToken.Should().NotBeNullOrWhiteSpace();
+    
+    // Mathematically certify that the Audit Trail was instantly invoked
+    _mockAuditLogger.Verify(a =&gt; a.LogSecurityEventAsync(
+        It.Is&lt;SecurityEvent&gt;(e =&gt; e.Type == SecurityEventType.TenantLoginSuccess)
+    ), Times.Once);
+}
+</code></pre>
+<h2 id="ephemeral-infrastructure-testing">Ephemeral Infrastructure Testing</h2>
+<p>Mocking the database extensively leads to dangerous false positives. NEXORA deploys Testcontainers to dynamically provision, execute, and destroy real physical instances of PostgreSQL and Redis specifically for each test suite. This ensures your EF Core schemas are tested against veritable infrastructure rather than fragile in-memory mocks.</p>
+<ul>
+<li>WebApplicationFactory for realistic HTTP pipeline testing</li>
+<li>TestContainers for disposable database instances</li>
+<li>Automatic test data seeding and cleanup</li>
+<li>Parallel test execution with isolated databases</li>
+<li>Authentication simulation with test JWT tokens</li>
+</ul>
+<h2 id="relentless-end-to-end-browser-automation">Relentless End-To-End Browser Automation</h2>
+<p>User Acceptance Testing must not rely on human error. We integrate Playwright to spin up headless Chromium execution clusters. These clusters simulate massive, highly-complex user interactions—executing complete multi-tenant onboarding flows, validating React component state, and ensuring the UI remains perfectly resilient under aggressive chaotic conditions before manual QA ever touches it.</p>
+<h2 id="mathematical-testing-certitude">Mathematical Testing Certitude</h2>
+<table>
+<thead>
+<tr>
+<th>Test Type</th>
+<th>Framework</th>
+<th>Coverage Target</th>
+<th>Run Frequency</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit (Backend)</td>
+<td>xUnit + FluentAssertions</td>
+<td>Domain + Application layers</td>
+<td>Every commit</td>
+</tr>
+<tr>
+<td>Unit (Frontend)</td>
+<td>Vitest + Testing Library</td>
+<td>ViewModels + utilities</td>
+<td>Every commit</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>WebApplicationFactory</td>
+<td>API endpoints + database</td>
+<td>PR merges</td>
+</tr>
+<tr>
+<td>E2E</td>
+<td>Playwright</td>
+<td>Critical user flows</td>
+<td>Nightly / pre-release</td>
+</tr>
+<tr>
+<td>Static Analysis</td>
+<td>ESLint + TypeScript + Roslyn</td>
+<td>100% of codebase</td>
+<td>Every save</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>k6 / Artillery</td>
+<td>Load testing endpoints</td>
+<td>Pre-release</td>
+</tr>
+</tbody></table>
+<h2 id="continuous-security-amp-integrity-pipelines">Continuous Security &amp; Integrity Pipelines</h2>
+<p>Testing without absolute automation is a liability. The included repository natively ships with a massively parallelized GitHub Actions / GitLab CI pipeline. It actively barricades the <code>main</code> branch, physically rejecting any code that violates domain boundaries, fails mathematical assertions, or triggers regression.</p>
+<h3 id="step-1-1-sterile-environment-initialization">Step 1: 1. Sterile Environment Initialization</h3>
+<p>Absolute execution environment isolation. Upon every Pull Request, the CI pipeline deterministically restores compiler toolchains inside a hermetically sealed, sterile Linux container—ensuring &quot;works on my machine&quot; excuses are mathematically eradicated.</p>
+<h3 id="step-2-2-pure-logic-validation">Step 2: 2. Pure Logic Validation</h3>
+<p>Execute the blistering-fast xUnit suite using intelligently mocked repositories. This guarantees pure Application-layer CQRS business logic is scrutinized and certified in milliseconds without establishing a physical database connection.</p>
+<h3 id="step-3-3-ephemeral-integration-telemetry">Step 3: 3. Ephemeral Integration Telemetry</h3>
+<p>Inject ephemeral Docker databases using Testcontainers. This guarantees that EF Core LINQ projections, global query filters, and physical database migrations execute flawlessly against real SQL engines before they self-destruct.</p>
+<h3 id="step-4-4-automated-cross-browser-automation">Step 4: 4. Automated Cross-Browser Automation</h3>
+<p>Trigger massive Playwright browser clusters. Headless Chromium workers relentlessly abuse the compiled Next.js UI, aggressively interacting with every React component to definitively certify the end-to-end user journey.</p>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Architectural Directive: Do not aim for vanity metrics. Enforce an absolute 100% coverage baseline for core Domain Entities and CQRS Handlers, utilizing Playwright UI clusters to cover the Presentation surface.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../commercial-docs/15-developer">Clean Architecture</a></li>
+<li><a href="../../commercial-docs/16-integration">CI/CD &amp; DevOps Automation</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

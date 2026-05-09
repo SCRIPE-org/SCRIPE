@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-03-features-15-login-customizer">1. Login Customizer Studio</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-03-features-15-login-customizer"><h1 id="login-customizer-studio">Login Customizer Studio</h1>
+<p>Visual login page customization with 22 layouts, design tokens, overlay/blur controls, light/dark themes, WCAG AA accessibility suite, and a sandboxed live preview — all with zero code.</p>
+<p>NEXORA&#39;s Login Customizer Studio is a powerful visual editor that allows tenant administrators to fully customize the login page experience without writing any code. The studio provides a split-pane interface with configuration panels on the left and a sandboxed iframe preview on the right, enabling real-time visual feedback as changes are made. The studio includes 8 configuration tabs: Appearance, Colors, Typography, Background, Overlay, Branding Panel, Accessibility, and Advanced. All modifications are draft-based, requiring explicit publish before going live.</p>
+<h2 id="studio-overview">Studio Overview</h2>
+<p>The Customizer Studio uses a split-pane architecture: the left panel contains 8 tabbed configuration sections (Appearance, Colors, Typography, Background, Overlay, Branding Panel, Accessibility, Advanced) while the right panel provides a sandboxed iframe that renders the login page with live CSS variable injection via postMessage. Device toggles allow previewing across desktop, tablet, and mobile breakpoints.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Description</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Configuration Panels</td>
+<td>Tabbed sidebar with Appearance, Colors, Typography, Overlay controls</td>
+<td>React + Zustand</td>
+</tr>
+<tr>
+<td>Live Preview</td>
+<td>Sandboxed iframe with real-time CSS variable injection</td>
+<td>iframe + postMessage</td>
+</tr>
+<tr>
+<td>Device Toggles</td>
+<td>Desktop / Tablet / Mobile responsive preview</td>
+<td>CSS resize</td>
+</tr>
+<tr>
+<td>Draft System</td>
+<td>All changes are draft until explicit publish</td>
+<td>API + optimistic concurrency</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>All studio changes operate in draft mode. The live login page is never affected until you explicitly click Publish. You can safely experiment with any combination of settings.</p></blockquote><h2 id="22-login-layouts">22 Login Layouts</h2>
+<p>NEXORA ships with 22 production-ready login layouts organized into four tiers: T1 Split layouts (6) feature a dedicated branding panel alongside the login form, T2 Full-page layouts (8) use the entire viewport for immersive login experiences, T3 Centered layouts (4) use compact, card-based designs, and T4 Special layouts (4) provide cinematic and artistic treatments. Each layout supports independent background, overlay, and accessibility controls.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layout</th>
+<th>Type</th>
+<th>Overlay</th>
+<th>Branding Panel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>split-right</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>2</td>
+<td>split-left</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>3</td>
+<td>centered</td>
+<td>Full-page</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>4</td>
+<td>branded-full</td>
+<td>Full-page</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>5</td>
+<td>overlay</td>
+<td>Full-page</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>6</td>
+<td>simple</td>
+<td>Full-page</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>7</td>
+<td>magazine</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>compact-sidebar</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>9</td>
+<td>floating-card</td>
+<td>Full-page</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>10</td>
+<td>immersive</td>
+<td>Full-page</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>11</td>
+<td>glass-morphism</td>
+<td>Full-page</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>12</td>
+<td>corner-card</td>
+<td>Full-page</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>13</td>
+<td>vertical-split</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>14</td>
+<td>diagonal-split</td>
+<td>Split</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>Split layouts render the LoginBranding component with independent overlay/blur controls on the branding panel. Full-page layouts apply background and overlay to the entire wrapper. Centered and Special layouts each have their own rendering strategies. Switching layouts preserves all configuration — only the rendering structure changes.</p></blockquote><h2 id="design-tokens-pipeline">Design Tokens Pipeline</h2>
+<p>The customization system is built on a comprehensive design token pipeline. Tenant settings stored as JSON are transformed into semantic design tokens, which are then emitted as CSS custom properties and injected into the live DOM. This architecture ensures consistent, type-safe styling across all 22 layouts, including 23+ accessibility-specific CSS rules.</p>
+<p><strong>Token Pipeline</strong></p>
+<div class="mermaid">graph LR
+    store["Tenant Settings (JSON)"]
+    tokens(["Design Tokens (24)"])
+    css{{"CSS Variables"}}
+    dom(["Live DOM"])
+    store --> tokens
+    tokens --> css
+    css --> dom</div><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>CSS Variable</th>
+<th>Default</th>
+<th>Controlled By</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>color.primary</td>
+<td>--login-primary</td>
+<td>hsl(var(--primary))</td>
+<td>Color picker</td>
+</tr>
+<tr>
+<td>color.background</td>
+<td>--login-bg</td>
+<td>hsl(var(--background))</td>
+<td>Background tab</td>
+</tr>
+<tr>
+<td>color.surface</td>
+<td>--login-surface</td>
+<td>hsl(var(--card))</td>
+<td>Appearance tab</td>
+</tr>
+<tr>
+<td>overlay.opacity</td>
+<td>--login-overlay-opacity</td>
+<td>0.5</td>
+<td>Overlay slider</td>
+</tr>
+<tr>
+<td>overlay.color</td>
+<td>--login-overlay-color</td>
+<td>#000000</td>
+<td>Overlay color picker</td>
+</tr>
+<tr>
+<td>overlay.blur</td>
+<td>--login-overlay-blur</td>
+<td>0px</td>
+<td>Overlay blur slider</td>
+</tr>
+<tr>
+<td>spacing.formWidth</td>
+<td>--login-form-width</td>
+<td>420px</td>
+<td>Spacing controls</td>
+</tr>
+<tr>
+<td>spacing.cardPadding</td>
+<td>--login-card-padding</td>
+<td>32px</td>
+<td>Spacing controls</td>
+</tr>
+<tr>
+<td>radius.card</td>
+<td>--login-radius-card</td>
+<td>16px</td>
+<td>Radius slider</td>
+</tr>
+<tr>
+<td>bg.gradient</td>
+<td>--login-bg-gradient</td>
+<td>none</td>
+<td>Background tab</td>
+</tr>
+<tr>
+<td>bg.image</td>
+<td>--login-bg-image</td>
+<td>none</td>
+<td>Background upload</td>
+</tr>
+</tbody></table>
+<h2 id="background-amp-overlay-controls">Background &amp; Overlay Controls</h2>
+<p>Background and overlay controls adapt based on the selected layout type. Full-page layouts apply backgrounds and overlays to the wrapper container, while Split layouts scope backgrounds to the branding panel with independent form-section overlays. Overlay controls include color, opacity (0–100%), and blur (0–20px).</p>
+<table>
+<thead>
+<tr>
+<th>Layout Type</th>
+<th>Background Image</th>
+<th>Overlay Support</th>
+<th>Branding Panel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full-page (centered, branded-full, overlay, etc.)</td>
+<td>On wrapper div</td>
+<td>✅ Where applicable</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Split (split-right, magazine, etc.)</td>
+<td>On branding panel only</td>
+<td>✅ On form + branding sections</td>
+<td>✅ Independent controls</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-warning"><p><strong>WARNING</strong></p><p>For split layouts, the overlay is scoped to the form section and branding panel independently. CSS variables with a value of 0 (e.g., opacity) are correctly emitted — the system uses != null checks rather than truthiness checks to prevent dropping valid zero values.</p></blockquote><h2 id="lightdark-theme-architecture">Light/Dark Theme Architecture</h2>
+<p>The Login Customizer supports independent light and dark mode configurations. When dark mode is enabled, a separate set of CSS variables is emitted for the dark panel (--login-dark-*), controlling form background, text color, input styling, and overlay. The dark mode toggle in the Appearance panel allows complete control over the dark theme without affecting the light configuration.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Light Mode</th>
+<th>Dark Mode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Color scheme</td>
+<td>Default palette</td>
+<td>Dark panel overrides</td>
+</tr>
+<tr>
+<td>Form background</td>
+<td>Light surface</td>
+<td>Dark surface (--login-dark-form-bg)</td>
+</tr>
+<tr>
+<td>Text color</td>
+<td>Dark text</td>
+<td>Light text (--login-dark-text)</td>
+</tr>
+<tr>
+<td>Input styling</td>
+<td>Standard borders</td>
+<td>Dark input backgrounds</td>
+</tr>
+<tr>
+<td>Overlay vars</td>
+<td>Standard panel overlay</td>
+<td>Separate dark panel overlay vars</td>
+</tr>
+</tbody></table>
+<h2 id="branding-panel">Branding Panel</h2>
+<p>The Branding Panel (visible in split layouts) provides dedicated controls for the branding side of the login page. It supports custom logo, company name, headline text, subtitle, and independent background/overlay controls. The branding panel overlay uses its own set of CSS variables (--login-panel-overlay-*) for granular control separate from the form section.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>CSS Variable</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Logo URL</td>
+<td>--login-branding-logo</td>
+<td>Tenant logo displayed in branding panel</td>
+</tr>
+<tr>
+<td>Company Name</td>
+<td>--login-branding-name</td>
+<td>Company name text</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>--login-branding-headline</td>
+<td>Login page headline text</td>
+</tr>
+<tr>
+<td>Subtitle</td>
+<td>--login-branding-subtitle</td>
+<td>Login page subtitle text</td>
+</tr>
+<tr>
+<td>Background</td>
+<td>Inherited from bg tokens</td>
+<td>Background image/gradient/color</td>
+</tr>
+<tr>
+<td>Overlay</td>
+<td>--login-panel-overlay-*</td>
+<td>Independent overlay on branding panel</td>
+</tr>
+</tbody></table>
+<h2 id="draft-publish-rollback">Draft / Publish / Rollback</h2>
+<p>The studio implements a safe Draft → Preview → Publish workflow using optimistic concurrency control. All changes are saved as drafts (DraftBrandingJson) until the admin explicitly publishes. Publishing increments the SettingsVersion counter — concurrent publishes from other admins are rejected with a 409 Conflict. Any previously published version can be rolled back from the audit log snapshots.</p>
+<p><strong>Publish Workflow</strong></p>
+<div class="mermaid">graph TD
+    edit["Edit in Studio (Draft)"]
+    preview(["Live Preview (iframe)"])
+    save{{"Save Draft (API)"}}
+    publish(["Publish (version++)"])
+    rollback["Rollback (any snapshot)"]
+    edit --> preview
+    preview --> save
+    save --> publish
+    publish -->|"If needed"| rollback</div><blockquote class="callout-note"><p><strong>NOTE</strong></p><p>Optimistic concurrency prevents data loss from concurrent editing. If another admin publishes while you're editing, your publish will be rejected (409), and you'll need to refresh and merge your changes.</p></blockquote><h2 id="safe-mode">Safe Mode</h2>
+<p>Safe Mode is an emergency fallback that bypasses all tenant branding and restores platform defaults for the login page. When IsSafeMode is set to true on TenantSettings, the login page renders with the default NEXORA theme regardless of any customization. This ensures a guaranteed working login experience even if branding configuration becomes corrupted.</p>
+<h2 id="access-control">Access Control</h2>
+<p>Login customization follows NEXORA&#39;s role-based access control model. Opening the Customizer Studio requires the branding.manage permission. System Admins and Tenant Admins with the appropriate permission can edit and publish. Regular admins can only toggle personal preferences like dark/light mode. Safe mode activation is restricted to System Admins only.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>System Admin</th>
+<th>Tenant Admin (perm)</th>
+<th>Regular Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Open Customizer Studio</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Edit login branding</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Publish changes</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Rollback settings</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Activate safe mode</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Toggle dark/light</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<h2 id="module-architecture">Module Architecture</h2>
+<p>The Login Customizer follows NEXORA&#39;s standard modular clean architecture with domain, data, and presentation layers. The presentation layer contains the StylePanel component (configuration UI), LoginPreviewShell (iframe management), the AccessibilityPanel (WCAG settings and profiles), and the useLoginBrandingTokens hook (token-to-CSS pipeline). Components are extracted to module-level to prevent React re-render focus loss issues.</p>
+<pre><code class="language-text">src/modules/system/customization/
+├── src/
+│   ├── data/              # API services, repositories
+│   ├── domain/            # Entities, types, interfaces
+│   └── presentation/
+│       ├── components/
+│       │   ├── StylePanel.tsx        # Main config panels
+│       │   ├── LoginPreviewShell.tsx  # Live preview iframe
+│       │   └── ...
+│       ├── hooks/
+│       │   ├── useLoginBrandingTokens.ts  # Token → CSS pipeline
+│       │   └── ...
+│       └── views/
+│           └── CustomizerView.tsx    # Studio layout
+</code></pre>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>The BgControls and PresetDots components are intentionally defined at module level (not inline) to prevent React from unmounting/remounting input fields during re-renders, which would cause focus loss on every keystroke.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/03-features">Multi-Tenancy</a></li>
+<li><a href="../../technical-docs/03-features">Authentication</a></li>
+<li><a href="../../technical-docs/03-features">Theme Marketplace</a></li>
+<li><a href="../../technical-docs/03-features">Multi-Page Branding</a></li>
+<li><a href="../../technical-docs/03-features">Login Page Builder</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

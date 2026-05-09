@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-06-frontend-02-crud-system">1. CRUD System</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-06-frontend-02-crud-system"><h1 id="crud-system">CRUD System</h1>
+<p>useCrudViewModel hook, GenericCrudView, DataTable, column helpers, form system, and dialog management.</p>
+<p>The CRUD System provides a complete, reusable solution for building list/detail/form pages. At its core is the useCrudViewModel hook that manages pagination, search, sorting, selection, and CRUD mutations. GenericCrudView orchestrates the DataTable, form dialogs, and confirm dialogs.</p>
+<h2 id="architecture-overview">Architecture Overview</h2>
+<p><strong>CRUD System Architecture</strong></p>
+<div class="mermaid">graph TD
+    view(["GenericCrudView"])
+    %% view: Orchestrates table, dialogs, pagination
+    datatable(["DataTable"])
+    %% datatable: Flexible table with sorting, search, selection
+    formDialog(["FormDialog"])
+    %% formDialog: Create/Edit form in a dialog
+    confirm["ConfirmDialog"]
+    %% confirm: Delete/bulk action confirmation
+    viewModel{{"useCrudViewModel"}}
+    %% viewModel: Hook: all CRUD state & mutations
+    repo["ICrudRepository"]
+    %% repo: Data access abstraction
+    view --> datatable
+    view --> formDialog
+    view --> confirm
+    view -->|"uses"| viewModel
+    viewModel -->|"calls"| repo</div><h2 id="usecrudviewmodel-hook">useCrudViewModel Hook</h2>
+<p>useCrudViewModel is a generic hook that encapsulates all CRUD-related state and operations. It accepts a configuration object defining data fetching, mutations, and UI options, and returns a comprehensive interface for building CRUD pages.</p>
+<pre><code class="language-typescript">interface CrudViewModelConfig&lt;T, TCreate, TUpdate&gt; {
+  // Data fetching
+  queryKey: string;
+  fetchFn: (params: PaginationParams) =&gt; Promise&lt;PaginatedResult&lt;T&gt;&gt;;
+  
+  // Mutations (optional)
+  createFn?: (data: TCreate) =&gt; Promise&lt;T&gt;;
+  updateFn?: (id: string, data: TUpdate) =&gt; Promise&lt;T&gt;;
+  deleteFn?: (id: string) =&gt; Promise&lt;void&gt;;
+  
+  // Bulk operations (optional)
+  bulkDeleteFn?: (ids: string[]) =&gt; Promise&lt;void&gt;;
+  bulkDeleteAllFn?: (filter: FilterParams, excludeIds: string[]) =&gt; Promise&lt;void&gt;;
+  bulkActionFn?: (ids: string[], action: string) =&gt; Promise&lt;void&gt;;
+  
+  // Configuration
+  defaultPageSize?: number;           // Default: 10
+  searchDebounceMs?: number;          // Default: 300
+  enableSelection?: boolean;          // Default: false
+  enableBulkActions?: boolean;        // Default: false
+  enableGlobalFilter?: boolean;       // Default: true
+  staleTime?: number;                 // Default: 5 min
+  
+  // Form configuration
+  formSchema?: ZodSchema;             // For validation
+  defaultFormValues?: Partial&lt;TCreate&gt;;
+  
+  // Callbacks
+  onCreateSuccess?: (item: T) =&gt; void;
+  onUpdateSuccess?: (item: T) =&gt; void;
+  onDeleteSuccess?: () =&gt; void;
+  onError?: (error: Error) =&gt; void;
+}
+</code></pre>
+<pre><code class="language-typescript">interface CrudViewModelReturn&lt;T&gt; {
+  // Data
+  items: T[];
+  totalCount: number;
+  isLoading: boolean;
+  error: Error | null;
+  
+  // Pagination
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  setPage: (page: number) =&gt; void;
+  setPageSize: (size: number) =&gt; void;
+  
+  // Search
+  search: string;
+  setSearch: (search: string) =&gt; void;
+  debouncedSearch: string;
+  
+  // Sorting
+  sortBy: string;
+  sortDirection: &#39;asc&#39; | &#39;desc&#39;;
+  setSorting: (field: string, direction: &#39;asc&#39; | &#39;desc&#39;) =&gt; void;
+  
+  // Selection
+  selectedIds: Set&lt;string&gt;;
+  selectAll: boolean;
+  toggleSelect: (id: string) =&gt; void;
+  toggleSelectAll: () =&gt; void;
+  clearSelection: () =&gt; void;
+  
+  // CRUD operations
+  create: UseMutationResult&lt;T, Error, TCreate&gt;;
+  update: UseMutationResult&lt;T, Error, { id: string; data: TUpdate }&gt;;
+  remove: UseMutationResult&lt;void, Error, string&gt;;
+  
+  // Dialog state
+  isCreateDialogOpen: boolean;
+  isEditDialogOpen: boolean;
+  isDeleteDialogOpen: boolean;
+  editingItem: T | null;
+  deletingItem: T | null;
+  openCreateDialog: () =&gt; void;
+  openEditDialog: (item: T) =&gt; void;
+  openDeleteDialog: (item: T) =&gt; void;
+  closeDialogs: () =&gt; void;
+  
+  // Bulk
+  bulkDelete: () =&gt; void;
+  bulkAction: (action: string) =&gt; void;
+}
+</code></pre>
+<h2 id="genericcrudview-component">GenericCrudView Component</h2>
+<p>GenericCrudView is a pre-built component that orchestrates the DataTable, FormDialog, and ConfirmDialog. It accepts a crud ViewModel instance and column definitions, handling the entire CRUD UI with minimal code.</p>
+<pre><code class="language-tsx">&lt;GenericCrudView
+  crud={vm.table}
+  columns={vm.columns}
+  title={t(&quot;admins.title&quot;)}
+  
+  // Optional customization
+  createButtonLabel={t(&quot;admins.create&quot;)}
+  searchPlaceholder={t(&quot;admins.searchPlaceholder&quot;)}
+  emptyMessage={t(&quot;admins.noData&quot;)}
+  
+  // Form configuration
+  createForm={&lt;AdminForm mode=&quot;create&quot; /&gt;}
+  editForm={&lt;AdminForm mode=&quot;edit&quot; item={vm.table.editingItem} /&gt;}
+  
+  // Slot components
+  headerSlot={&lt;FilterSection {...vm.filters} /&gt;}
+  beforeTableSlot={&lt;StatisticsSection {...vm.statistics} /&gt;}
+/&gt;
+</code></pre>
+<h2 id="column-system">Column System</h2>
+<pre><code class="language-typescript">const column = createColumnHelper&lt;Admin&gt;();
+
+// Built-in column types:
+column.index(&quot;No&quot;);                        // Auto-incrementing row number
+column.text(&quot;firstName&quot;, t(&quot;name&quot;));       // Simple text rendering
+column.date(&quot;createdAt&quot;, t(&quot;date&quot;));       // Formatted date (locale-aware)
+column.date(&quot;createdAt&quot;, t(&quot;date&quot;), {      // With custom format
+  locale: &quot;en-GB&quot;,
+  format: &quot;dd/MM/yyyy HH:mm&quot;
+});
+
+column.status(&quot;isActive&quot;, t(&quot;status&quot;), {   // Status badge with colors
+  true:  { label: t(&quot;active&quot;),   color: &quot;success&quot; },
+  false: { label: t(&quot;inactive&quot;), color: &quot;danger&quot; },
+});
+
+column.switch(&quot;isBlocked&quot;, t(&quot;block&quot;), {    // Toggle switch
+  getChecked: (row) =&gt; row.isBlocked,
+  onChange: (row, checked) =&gt; vm.toggleBlock(row.id, checked),
+  isLoading: vm.isBlockLoading,
+});
+
+column.link(&quot;email&quot;, t(&quot;email&quot;), {          // Clickable link
+  type: &quot;email&quot;,                            // &quot;email&quot; | &quot;phone&quot; | &quot;url&quot;
+});
+
+column.image(&quot;avatarUrl&quot;, t(&quot;avatar&quot;), {    // Image thumbnail
+  width: 40, height: 40,
+  fallback: &quot;/default-avatar.png&quot;,
+});
+
+column.custom(&quot;actions&quot;, t(&quot;actions&quot;), (row) =&gt; (  // Fully custom
+  &lt;ActionButtons
+    onEdit={() =&gt; vm.table.openEditDialog(row)}
+    onDelete={() =&gt; vm.table.openDeleteDialog(row)}
+  /&gt;
+));
+</code></pre>
+<h2 id="datatable-features">DataTable Features</h2>
+<h3 id="global-search">🔍 Global Search</h3>
+<p>Debounced search across all text columns with configurable delay.</p>
+<h3 id="column-sorting">🔄 Column Sorting</h3>
+<p>Click column headers to sort. Supports multi-directional sorting (asc/desc).</p>
+<h3 id="pagination">📄 Pagination</h3>
+<p>Server-side pagination with configurable page sizes (10/25/50/100).</p>
+<h3 id="row-selection">☑️ Row Selection</h3>
+<p>Checkbox selection with select-all, bulk actions, and exclusion mode.</p>
+<h3 id="responsive-layout">📱 Responsive Layout</h3>
+<p>Responsive design with horizontal scrolling on mobile and priority columns.</p>
+<h3 id="rtl-support">🌐 RTL Support</h3>
+<p>Full RTL layout support with automatic direction switching based on language.</p>
+<h2 id="form-system">Form System</h2>
+<p>The form system integrates GenericForm (Zod schema-driven) with FormDialog for create/edit operations, and ConfirmDialog for destructive actions. Forms support field validation, loading states, and error display.</p>
+<pre><code class="language-tsx">// GenericForm provides schema-driven form rendering
+&lt;GenericForm
+  schema={adminSchema}
+  defaultValues={editingAdmin}
+  onSubmit={(data) =&gt; crud.update.mutate({ id: admin.id, data })}
+  isLoading={crud.update.isPending}
+  fields={[
+    { name: &quot;firstName&quot;, label: t(&quot;firstName&quot;), type: &quot;text&quot; },
+    { name: &quot;email&quot;, label: t(&quot;email&quot;), type: &quot;email&quot; },
+    { name: &quot;roleId&quot;, label: t(&quot;role&quot;), type: &quot;select&quot;,
+      options: roles.map(r =&gt; ({ value: r.id, label: r.name })) },
+    { name: &quot;isActive&quot;, label: t(&quot;active&quot;), type: &quot;switch&quot; },
+  ]}
+/&gt;
+
+// FormDialog wraps GenericForm in a dialog
+&lt;FormDialog
+  open={crud.isEditDialogOpen}
+  onClose={crud.closeDialogs}
+  title={t(&quot;admins.editTitle&quot;)}
+&gt;
+  &lt;GenericForm ... /&gt;
+&lt;/FormDialog&gt;
+
+// ConfirmDialog for destructive actions
+&lt;ConfirmDialog
+  open={crud.isDeleteDialogOpen}
+  onConfirm={() =&gt; crud.remove.mutate(crud.deletingItem?.id)}
+  onCancel={crud.closeDialogs}
+  title={t(&quot;admins.deleteTitle&quot;)}
+  message={t(&quot;admins.deleteMessage&quot;, { name: crud.deletingItem?.firstName })}
+  variant=&quot;danger&quot;
+  isLoading={crud.remove.isPending}
+/&gt;
+</code></pre>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>The CRUD system is designed for extension, not modification. Wrap GenericCrudView with custom sections (statistics, filters) instead of modifying its internals.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/06-frontend">State Management</a></li>
+<li><a href="../../technical-docs/02-architecture">Frontend Architecture</a></li>
+<li><a href="../../technical-docs/06-frontend">Localization (i18n)</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

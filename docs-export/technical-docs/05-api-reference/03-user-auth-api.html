@@ -1,0 +1,620 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Documentation</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--page-bg:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#0ea5e9;--primary:#0f172a;--code-bg:#f1f5f9;--border:#e2e8f0;--card-bg:#f8fafc;--pre-bg:#1e293b;--shadow:0 0 40px rgba(0,0,0,0.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}}
+[data-theme="dark"]{--bg:#0d1117;--page-bg:#161b22;--fg:#e6edf3;--muted:#8b949e;--code-bg:#0d1117;--border:#30363d;--card-bg:#161b22;--pre-bg:#0d1117;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px;transition:background .3s,color .3s}
+.container{max-width:880px;margin:0 auto;padding:48px 40px;background:var(--page-bg);min-height:100vh;box-shadow:var(--shadow);transition:background .3s}
+h1{font-size:1.9em;font-weight:800;margin:2em 0 .5em;color:var(--primary);border-bottom:3px solid #0ea5e940;padding-bottom:10px;letter-spacing:-.02em}
+h2{font-size:1.45em;font-weight:700;margin:1.6em 0 .5em;color:var(--primary);letter-spacing:-.01em;position:relative}
+h3{font-size:1.15em;font-weight:600;margin:1.3em 0 .4em;color:var(--fg);position:relative}
+h4{font-size:1em;font-weight:600;margin:1em 0 .3em;color:var(--muted)}
+h2 .anchor-link,h3 .anchor-link{opacity:0;font-size:.7em;margin-left:.4em;color:var(--accent);text-decoration:none;border:none;transition:opacity .2s;cursor:pointer;vertical-align:middle}
+h2:hover .anchor-link,h3:hover .anchor-link{opacity:.7}
+p{margin:.75em 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #0ea5e940;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+code{background:var(--code-bg);padding:2px 7px;border-radius:5px;font-size:.85em;font-family:'Fira Code',monospace;border:1px solid var(--border)}
+pre{background:var(--pre-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:1.2em 0;font-size:.85em;line-height:1.6;color:#e2e8f0;position:relative}
+pre code{background:none;padding:0;border:none;font-size:1em;color:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:6px;padding:4px 10px;font-size:.72em;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+pre:hover .copy-btn{opacity:1}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in{color:#c678dd}
+.hljs-string,.hljs-attr{color:#98c379}
+.hljs-number,.hljs-literal{color:#d19a66}
+.hljs-comment{color:#5c6370;font-style:italic}
+.hljs-function .hljs-title,.hljs-title.function_{color:#61afef}
+.hljs-type,.hljs-class .hljs-title{color:#e5c07b}
+table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.9em;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+th{background:var(--primary);font-weight:600;color:#fff;text-transform:uppercase;font-size:.75em;letter-spacing:.06em}
+th,td{border:1px solid var(--border);padding:10px 16px;text-align:left}
+tr:nth-child(even){background:var(--card-bg)}
+blockquote{border-left:4px solid var(--accent);padding:14px 20px;margin:1.2em 0;background:#0ea5e90a;border-radius:0 8px 8px 0;color:var(--fg);font-style:normal}
+blockquote p:first-child strong{color:var(--accent);font-weight:700;font-style:normal}
+.callout-note{border-left-color:#3b82f6;background:#3b82f60a}
+.callout-tip{border-left-color:#10b981;background:#10b9810a}
+.callout-important{border-left-color:#8b5cf6;background:#8b5cf60a}
+.callout-warning{border-left-color:#f59e0b;background:#f59e0b0a}
+.callout-caution{border-left-color:#ef4444;background:#ef44440a}
+hr{border:none;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:2.5em 0}
+ul,ol{margin:.6em 0;padding-left:1.6em}
+li{margin:.35em 0}
+li::marker{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+.mermaid{background:var(--page-bg);border:1px solid var(--border);border-radius:10px;padding:24px;margin:1.2em 0;text-align:center;overflow-x:auto}
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;page-break-after:always;background:linear-gradient(160deg,#0f172a08 0%,var(--page-bg) 40%,#0ea5e906 100%);border-bottom:4px solid #0ea5e9}
+.cover .logo{width:120px;margin-bottom:40px;filter:drop-shadow(0 8px 24px #0ea5e930)}
+.cover h1{font-size:3.6em;border:none;color:var(--primary);margin:0 0 .15em;letter-spacing:-.04em}
+.cover .subtitle{font-size:1.4em;color:var(--muted);margin-bottom:2em;font-weight:500}
+.cover .meta{font-size:.95em;color:var(--muted);line-height:2.2}
+.cover .badge{display:inline-block;background:var(--accent);color:white;padding:6px 20px;border-radius:20px;font-size:.8em;font-weight:600;margin-top:28px}
+.toc{page-break-after:always;padding:60px 0}
+.toc h2{color:var(--primary);font-size:1.6em;margin-bottom:1em;border-bottom:2px solid #0ea5e940;padding-bottom:8px}
+.toc ul{list-style:none;padding:0}
+.toc li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.toc li:hover{background:#0ea5e906;padding-left:8px;border-radius:6px}
+.toc a{color:var(--fg);font-weight:500;text-decoration:none;border:none}
+.toc a:hover{color:var(--accent)}
+.toc .cat{font-size:.78em;color:var(--muted);font-family:'Fira Code',monospace}
+.toc .part-header{font-weight:700;font-size:1.1em;color:var(--accent);margin-top:20px;padding-bottom:6px;border-bottom:2px solid #0ea5e930}
+.chapter-sep{page-break-before:always;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 24px;text-align:center}
+.chapter-sep h2{color:var(--primary);font-size:1.8em;font-weight:800;letter-spacing:-.02em}
+.chapter-sep .line{width:60px;height:4px;background:linear-gradient(to right,#0ea5e9,#0f172a);margin:12px auto;border-radius:2px}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:16px;border-bottom:1px solid var(--border);font-size:.7em;color:var(--muted);font-weight:500}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,#0ea5e9,#0f172a);z-index:9999;transition:width .1s}
+#back-to-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+#back-to-top.visible{opacity:1}
+#theme-toggle{position:fixed;bottom:32px;right:88px;width:44px;height:44px;border-radius:50%;background:var(--card-bg);color:var(--fg);border:1px solid var(--border);font-size:18px;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;transition:all .3s}
+#theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){.container{padding:20px 16px}h1{font-size:1.5em}.cover h1{font-size:2.4em}table{font-size:.8em}th,td{padding:6px 8px}#back-to-top,#theme-toggle{width:38px;height:38px;font-size:16px}}
+@media print{body{font-size:11pt;background:#fff;color:#1e293b}.container{box-shadow:none;padding:0;background:#fff}@page{margin:.9in .8in}#progress-bar,#back-to-top,#theme-toggle{display:none!important}.cover{min-height:auto;padding-top:200px}th{background:#0f172a;color:#fff}tr:nth-child(even){background:#f8fafc}}
+</style></head><body><div id="progress-bar"></div><div class="container"><div class="toc"><h2>Table of Contents</h2><ul><li class="part-header">Part I — Technical Documentation</li><li><a href="#chapter-technical-docs-05-api-reference-03-user-auth-api">1. User Authentication API</a><span class="cat">technical-docs</span></li></ul></div><div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div><div id="chapter-technical-docs-05-api-reference-03-user-auth-api"><h1 id="user-authentication-api">User Authentication API</h1>
+<p>User registration, email/phone verification, login, external OAuth, password reset, 2FA, and profile management.</p>
+<p>The User Authentication API handles self-service authentication for end-users. Unlike the Admin Auth API, it includes registration, email/phone verification, external OAuth login, and password reset flows.</p>
+<h2 id="base-configuration">Base Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Base URL</td>
+<td>/api/v1/user-auth</td>
+</tr>
+<tr>
+<td>Auth Required</td>
+<td>Partial (Login, Register, Verify are public)</td>
+</tr>
+<tr>
+<td>Rate Limit</td>
+<td>auth policy (10 req / 5 min)</td>
+</tr>
+<tr>
+<td>Total Endpoints</td>
+<td>19</td>
+</tr>
+</tbody></table>
+<h2 id="registration">Registration</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/register</code></td>
+<td>Register a new user account with email, password, and tenant. Sends verification email.</td>
+<td>None</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h4 id="request">Request</h4>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;SecureP@ss1!&quot;,
+  &quot;confirmPassword&quot;: &quot;SecureP@ss1!&quot;,
+  &quot;firstName&quot;: &quot;Alice&quot;,
+  &quot;lastName&quot;: &quot;Johnson&quot;,
+  &quot;phoneNumber&quot;: &quot;+1234567890&quot;,
+  &quot;tenantId&quot;: &quot;f8e7d6c5-b4a3-2190-fedc-ba0987654321&quot;
+}
+</code></pre>
+<h4 id="response-201">Response (201)</h4>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;new-user-uuid&quot;,
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;message&quot;: &quot;Registration successful. Please verify your email.&quot;,
+  &quot;requiresEmailVerification&quot;: true
+}
+</code></pre>
+<h2 id="login">Login</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/login</code></td>
+<td>Authenticate user with email and password. Returns JWT access + refresh tokens.</td>
+<td>None</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<pre><code class="language-json">// Request
+{ &quot;email&quot;: &quot;user@example.com&quot;, &quot;password&quot;: &quot;SecureP@ss1!&quot; }
+
+// Response (200)
+{
+  &quot;accessToken&quot;: &quot;eyJhbGciOiJIUzI1NiJ9...&quot;,
+  &quot;refreshToken&quot;: &quot;cmVmcmVzaC10b2tlbg...&quot;,
+  &quot;expiresIn&quot;: 900,
+  &quot;requiresTwoFactor&quot;: false,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;user-uuid&quot;,
+    &quot;email&quot;: &quot;user@example.com&quot;,
+    &quot;firstName&quot;: &quot;Alice&quot;,
+    &quot;role&quot;: &quot;User&quot;,
+    &quot;tenantId&quot;: &quot;tenant-uuid&quot;,
+    &quot;emailVerified&quot;: true,
+    &quot;phoneVerified&quot;: false
+  }
+}
+</code></pre>
+<h2 id="external-authentication">External Authentication</h2>
+<p>NEXORA supports OAuth authentication via Google, Facebook, Apple, or Microsoft. The client obtains a provider token and sends it to the external-login endpoint. NEXORA validates the token, creates or links the account, and returns JWT tokens.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/external-login</code></td>
+<td>Authenticate via Google, Facebook, Apple, or Microsoft OAuth. Creates or links account.</td>
+<td>None</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h4 id="google-login">Google Login</h4>
+<pre><code class="language-json">// Request
+{
+  &quot;provider&quot;: &quot;google&quot;,
+  &quot;token&quot;: &quot;ya29.a0AfH6SMC...&quot;,
+  &quot;tenantId&quot;: &quot;tenant-uuid&quot;
+}
+
+// Response (200) — New or existing user
+{
+  &quot;accessToken&quot;: &quot;eyJhbGciOiJIUzI1NiJ9...&quot;,
+  &quot;refreshToken&quot;: &quot;cmVmcmVzaC10b2tlbg...&quot;,
+  &quot;expiresIn&quot;: 900,
+  &quot;isNewUser&quot;: true,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;user-uuid&quot;,
+    &quot;email&quot;: &quot;alice@gmail.com&quot;,
+    &quot;firstName&quot;: &quot;Alice&quot;,
+    &quot;lastName&quot;: &quot;Johnson&quot;,
+    &quot;avatarUrl&quot;: &quot;https://lh3.googleusercontent.com/...&quot;,
+    &quot;provider&quot;: &quot;google&quot;
+  }
+}
+</code></pre>
+<h4 id="facebook-login">Facebook Login</h4>
+<pre><code class="language-json">{
+  &quot;provider&quot;: &quot;facebook&quot;,
+  &quot;token&quot;: &quot;EAAGm0PX4ZCps...&quot;,
+  &quot;tenantId&quot;: &quot;tenant-uuid&quot;
+}
+</code></pre>
+<h4 id="apple-login">Apple Login</h4>
+<pre><code class="language-json">{
+  &quot;provider&quot;: &quot;apple&quot;,
+  &quot;token&quot;: &quot;eyJraWQiOiI4NkQ4OT...&quot;,
+  &quot;tenantId&quot;: &quot;tenant-uuid&quot;
+}
+</code></pre>
+<h2 id="email-amp-phone-verification">Email &amp; Phone Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/verify-email</code></td>
+<td>Verify email address using a 6-digit OTP code sent to the user&#39;s email.</td>
+<td>None (uses OTP)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/verify-phone</code></td>
+<td>Verify phone number using a 6-digit OTP code sent via SMS.</td>
+<td>None (uses OTP)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/send-verification</code></td>
+<td>Send (or resend) a verification code to email or phone. Rate limited to 5/hour.</td>
+<td>None</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h4 id="verify-email">Verify Email</h4>
+<pre><code class="language-json">// Request
+{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;code&quot;: &quot;123456&quot;
+}
+
+// Response (200)
+{
+  &quot;message&quot;: &quot;Email verified successfully&quot;,
+  &quot;emailVerified&quot;: true
+}
+</code></pre>
+<h4 id="send-verification">Send Verification</h4>
+<pre><code class="language-json">// Request
+{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;type&quot;: &quot;email&quot;  // &quot;email&quot; | &quot;phone&quot;
+}
+
+// Response (200)
+{
+  &quot;message&quot;: &quot;Verification code sent&quot;,
+  &quot;expiresIn&quot;: 900
+}
+
+// Rate limited: max 5 requests per hour per email/phone
+</code></pre>
+<h2 id="password-reset">Password Reset</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/forgot-password</code></td>
+<td>Request a password reset code. Always returns success to prevent email enumeration.</td>
+<td>None</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/reset-password</code></td>
+<td>Reset password using the 6-digit code from forgot-password.</td>
+<td>None (uses OTP)</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h4 id="forgot-password">Forgot Password</h4>
+<pre><code class="language-json">// Request
+{ &quot;email&quot;: &quot;user@example.com&quot; }
+
+// Response (200) — Always returns success (prevent email enumeration)
+{ &quot;message&quot;: &quot;If an account exists, a reset code has been sent&quot; }
+</code></pre>
+<h4 id="reset-password">Reset Password</h4>
+<pre><code class="language-json">// Request
+{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;code&quot;: &quot;123456&quot;,
+  &quot;newPassword&quot;: &quot;NewSecureP@ss2!&quot;,
+  &quot;confirmPassword&quot;: &quot;NewSecureP@ss2!&quot;
+}
+
+// Response (200)
+{ &quot;message&quot;: &quot;Password reset successfully&quot; }
+</code></pre>
+<h2 id="token-management">Token Management</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/refresh</code></td>
+<td>Exchange a valid refresh token for a new token pair. Single-use rotation.</td>
+<td>None (uses refresh token)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/logout</code></td>
+<td>Revoke all refresh tokens and end the session.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="user-two-factor-authentication">User Two-Factor Authentication</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/2fa/enable</code></td>
+<td>Generate TOTP secret and QR code for authenticator app setup.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/2fa/confirm</code></td>
+<td>Confirm 2FA by verifying the first TOTP code. Returns 10 backup codes.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/2fa/verify</code></td>
+<td>Complete login by verifying the TOTP code with the 2FA session token.</td>
+<td>2FA Session Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/2fa/disable</code></td>
+<td>Disable 2FA for the current user. Requires valid bearer token.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/user-auth/2fa/backup-codes</code></td>
+<td>Regenerate backup codes. All previous codes are invalidated.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="user-profile">User Profile</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/user-auth/me</code></td>
+<td>Get the authenticated user&#39;s profile, including tenant and verification status.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/v1/user-auth/profile</code></td>
+<td>Update user name and phone number.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/v1/user-auth/change-password</code></td>
+<td>Change password. Requires current password verification.</td>
+<td>Bearer Token</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="endpoint-summary">Endpoint Summary</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Endpoint</th>
+<th>Method</th>
+<th>Auth</th>
+<th>Rate Limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>/user-auth/register</td>
+<td>POST</td>
+<td>None</td>
+<td>global</td>
+</tr>
+<tr>
+<td>2</td>
+<td>/user-auth/login</td>
+<td>POST</td>
+<td>None</td>
+<td>auth</td>
+</tr>
+<tr>
+<td>3</td>
+<td>/user-auth/external-login</td>
+<td>POST</td>
+<td>None</td>
+<td>auth</td>
+</tr>
+<tr>
+<td>4</td>
+<td>/user-auth/refresh</td>
+<td>POST</td>
+<td>Refresh Token</td>
+<td>auth</td>
+</tr>
+<tr>
+<td>5</td>
+<td>/user-auth/logout</td>
+<td>POST</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>6</td>
+<td>/user-auth/verify-email</td>
+<td>POST</td>
+<td>None</td>
+<td>otp</td>
+</tr>
+<tr>
+<td>7</td>
+<td>/user-auth/verify-phone</td>
+<td>POST</td>
+<td>None</td>
+<td>otp</td>
+</tr>
+<tr>
+<td>8</td>
+<td>/user-auth/send-verification</td>
+<td>POST</td>
+<td>None</td>
+<td>otp</td>
+</tr>
+<tr>
+<td>9</td>
+<td>/user-auth/forgot-password</td>
+<td>POST</td>
+<td>None</td>
+<td>otp</td>
+</tr>
+<tr>
+<td>10</td>
+<td>/user-auth/reset-password</td>
+<td>POST</td>
+<td>None</td>
+<td>otp</td>
+</tr>
+<tr>
+<td>11</td>
+<td>/user-auth/2fa/enable</td>
+<td>POST</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>12</td>
+<td>/user-auth/2fa/confirm</td>
+<td>POST</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>13</td>
+<td>/user-auth/2fa/verify</td>
+<td>POST</td>
+<td>2FA Session</td>
+<td>auth</td>
+</tr>
+<tr>
+<td>14</td>
+<td>/user-auth/2fa/disable</td>
+<td>POST</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>15</td>
+<td>/user-auth/2fa/backup-codes</td>
+<td>POST</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>16</td>
+<td>/user-auth/me</td>
+<td>GET</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>17</td>
+<td>/user-auth/profile</td>
+<td>PUT</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>18</td>
+<td>/user-auth/change-password</td>
+<td>PUT</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+<tr>
+<td>19</td>
+<td>/user-auth/sessions</td>
+<td>GET</td>
+<td>Bearer</td>
+<td>global</td>
+</tr>
+</tbody></table>
+<blockquote class="callout-note"><p><strong>NOTE</strong></p><p>The User Auth API (/user-auth) is separate from the Admin Auth API (/auth). Users authenticate at /user-auth/login, admins at /auth/login. Both issue JWT tokens in the same format but have different permission scopes and 2FA flows.</p></blockquote><hr>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="../../technical-docs/05-api-reference">Authentication API (Admin)</a></li>
+<li><a href="../../technical-docs/04-security">Authentication Deep Dive</a></li>
+<li><a href="../../technical-docs/05-api-reference">Admin Management API</a></li>
+</ul>
+</div></div><button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button><button id="back-to-top" title="Back to top">&#8593;</button><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof mermaid!=='undefined'){
+    var isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    mermaid.initialize({startOnLoad:false,theme:isDark?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.mermaid'}).catch(function(){});
+  }
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var pb=document.getElementById('progress-bar');var btn=document.getElementById('back-to-top');var toggle=document.getElementById('theme-toggle');
+  if(pb&&btn){window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;var p=h>0?(window.scrollY/h)*100:0;pb.style.width=p+'%';if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}});btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+  if(toggle){var saved=localStorage.getItem('nexora-docs-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);updateIcon(saved==='dark');}
+  toggle.addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme');var isDark=current==='dark'||(current!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);localStorage.setItem('nexora-docs-theme',next);updateIcon(next==='dark');});}
+  function updateIcon(dark){if(toggle)toggle.textContent=dark?'☀':'☽';}
+  var initDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);updateIcon(initDark);
+  document.querySelectorAll('pre').forEach(function(pre){var b=document.createElement('button');b.className='copy-btn';b.textContent='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');var text=(code?code.textContent:pre.textContent)||'';function onSuccess(){b.textContent='Copied!';b.classList.add('copied');setTimeout(function(){b.textContent='Copy';b.classList.remove('copied')},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onSuccess).catch(fb);}else{fb();}function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onSuccess();}catch(e){}document.body.removeChild(ta);}});pre.appendChild(b);});
+  document.querySelectorAll('h2[id],h3[id]').forEach(function(h){var a=document.createElement('a');a.className='anchor-link';a.href='#'+h.id;a.textContent='§';a.title='Link to this section';h.appendChild(a);});
+});
+</script></body></html>

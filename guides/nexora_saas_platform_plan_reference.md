@@ -24,7 +24,7 @@
 ## Part 1: Ground Truth — What Actually Exists in Code {#part-1-ground-truth}
 
 > [!NOTE]
-> **Status (as of 2026-04-29, 18:50 UTC+3):** Phases 0–11.5 are fully implemented, audited, and **production-ready**. The **63-point billing audit** is **100% complete** (7 Critical, 11 High, 20 Medium, 13 Low, 9 UX Enhancements, 3 Architecture items — all resolved). Phase 11 (Revenue Analytics) added: AnalyticsSnapshot entity (pre-computed monthly), MRR waterfall movement, cohort retention matrix, LTV prediction by edition, revenue forecast with linear regression + confidence bands, tenant health scoring (composite 0-100), scheduled analytics report emails (Daily/Weekly/Monthly cadence), CSV/Excel/PDF export, and full frontend module (7 tab components + ViewModel + View). Phase 11.5 (Production Blockers Remediation): 29 automated billing tests, migration squash (SquashedBaseline across 3 providers), invoice atomicity (DB-managed identity columns), webhook rate limiting (500 req/min/IP), zero `:any` TypeScript violations. Backend: 0 build errors (50 controllers). Frontend: 0 build errors (78 pages). All 3 DB providers migrated (SQL Server, PostgreSQL, Oracle). **Phase 12 is NEXT.**
+> **Status (as of 2026-05-01, 01:42 UTC+3):** Phases 0–13 are fully implemented, audited, and **production-ready** (including PayPal and Paymob multi-gateway support). The **63-point billing audit** is **100% complete** (7 Critical, 11 High, 20 Medium, 13 Low, 9 UX Enhancements, 3 Architecture items — all resolved). Phase 12-13 (PayPal + Paymob Gateways) added: PayPalPaymentGateway (586 lines, native Subscriptions API for recurring), PaymobPaymentGateway (393 lines, HMAC-SHA512, tokenized recurring via PaymobRecurringBillingJob), PaymentGatewaySettingsController, PaymentGatewayResolver, webhook controllers + handlers for both gateways, frontend PaymentGatewaySettingsView (12KB), and GatewaySelectionStep for user checkout. Phase 11.5 (Production Blockers Remediation): 29 automated billing tests, migration squash (SquashedBaseline across 3 providers), invoice atomicity (DB-managed identity columns), webhook rate limiting (500 req/min/IP), zero `:any` TypeScript violations across all entitlements modules (verified via grep sweep). Backend: 0 build errors (50+ controllers). Frontend: 0 build errors (78+ pages). All 3 DB providers migrated (SQL Server, PostgreSQL, Oracle). Entitlements module: 47 entities. **Phase 14 is NEXT.**
 >
 > **Billing Audit (completed 2026-04-27):** 63 items resolved across 6 categories. Critical: Lifetime checkout mode, ChangeEdition privilege escalation, zero-decimal currency safety, SSO/SAML payment bypass, AssignEdition event gating, webhook event timing. UX: Edition Comparison Matrix (componentized: 6 sub-components + ViewModel + View using @core/ui/table), ARPU/Churn KPIs, bulk PDF export, multi-currency toggle, MaxActiveSubscriptions quota guard (full-stack). Architecture: IFallbackDowngradeService extraction, reconciliation job isolation.
 >
@@ -49,7 +49,7 @@ NEXORA-Backend/src/
 │   │   ├── Identity.Domain/       # Admin, User, Role, Tenant, SSO, OAuth, etc.
 │   │   ├── Identity.Application/  # CQRS commands/queries + 49 permissions
 │   │   └── Identity.Infrastructure/
-│   └── Entitlements/              # 19 entities, subscription engine
+│   └── Entitlements/              # 47 entities, subscription engine
 │       ├── Entitlements.Domain/   # Edition, Feature, TenantSubscription, etc.
 │       ├── Entitlements.Application/
 │       └── Entitlements.Infrastructure/
@@ -539,9 +539,9 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 
 | # | Feature | Priority | Phase |
 |---|---|---|---|
-| 38 | **GDPR consent management** | 🟢 Future | 14 |
-| 39 | **Data subject request workflow** | 🟢 Future | 14 |
-| 40 | **Data retention policies** | 🟢 Future | 14 |
+| 38 | **GDPR consent management** | ✅ Done | 14 |
+| 39 | **Data subject request workflow** | ✅ Done | 14 |
+| 40 | **Data retention policies** | ✅ Done | 14 |
 | 41 | **Field-level PII encryption** | 🟢 Future | 15 |
 | 42 | **Key rotation automation** | 🟢 Future | 15 |
 | 43 | **IP allowlisting** | 🟢 Future | 16 |
@@ -1114,21 +1114,68 @@ POST /api/v1/analytics/generate-report       — Generate on-demand PDF report
 
 ---
 
-### Phases 12-13: PayPal + Paymob Gateways ⬜ ← NEXT
+### Phases 12-13: PayPal + Paymob Gateways ✅ DONE
 **Goal:** Add alternative payment gateways implementing `IPaymentGateway`.
-**Size:** Medium each | **Est:** 3-4 hours each
+**Size:** Medium each | **Completed**
+
+**Implemented:**
+- ✅ **PayPal Gateway (Phase 12):**
+  - `PayPalPaymentGateway.cs` (586 lines) — full `IPaymentGateway` implementation
+  - `PayPalHttpClient.cs` + `PayPalSettings.cs` — OAuth2 token management, REST API v2
+  - `PayPalWebhooksController.cs` — anonymous POST endpoint with PayPal signature verification
+  - `ProcessPayPalWebhookCommandHandler.cs` — handles BILLING.SUBSCRIPTION.*, PAYMENT.CAPTURE.*, CHECKOUT.ORDER.* events
+  - `GatewayPriceMapping` cache — prevents PayPal API rate-limit exhaustion on price lookups
+  - Recurring billing: Native PayPal Subscriptions API (platform-side job NOT needed — PayPal manages billing cycle natively)
+- ✅ **Paymob Gateway (Phase 13):**
+  - `PaymobPaymentGateway.cs` (393 lines) — full `IPaymentGateway` implementation
+  - `PaymobHttpClient.cs` + `PaymobSettings.cs` — authentication token management
+  - `PaymobWebhooksController.cs` — HMAC-SHA512 webhook signature verification
+  - `ProcessPaymobWebhookCommandHandler.cs` — handles transaction callbacks
+  - `PaymobRecurringBillingJob.cs` (11,559 bytes) — platform-managed tokenized recurring charges (Paymob does not natively support recurring)
+- ✅ **Shared Infrastructure:**
+  - `PaymentGatewaySettingsController.cs` — Admin-only gateway configuration + toggle + test-connection endpoints
+  - `PaymentGatewayResolver.cs` — runtime gateway resolution based on configuration
+  - Gateway toggle: config-driven via `appsettings.json` (DB-persistence planned as future enhancement)
+  - Stripe remains the backbone gateway and cannot be disabled
+- ✅ **Frontend:**
+  - Full clean-arch module at `src/modules/entitlements/payment-gateways/`
+  - `PaymentGatewaySettingsView.tsx` (12KB) — gateway configuration, toggle, test connection
+  - `GatewaySelectionStep.tsx` — typed `GatewayOption` interface for checkout flow
+  - `usePaymentGatewaysViewModel.ts` — TanStack Query mutations with fully typed callbacks
+  - Route: `/payment-gateways`
+  - Permissions: `payment_gateways.manage`
+- ✅ **Type Safety Remediation (2026-05-01):**
+  - Eliminated all 18+ `: any` and `as any` violations across commission-ledger, tenant-plans, payment-gateways, and user-subscriptions modules
+  - Created `CommissionListParams` interface, `GatewayOption` interface, typed mutation callbacks
+  - Final grep: 0 non-comment `: any` / `as any` in entire entitlements module
+
+**DOD:** ✅ Backend + Frontend build with 0 errors. PayPal + Paymob gateways functional. Zero type-safety violations.
+**Completed**
 
 ---
 
-### Phase 14: Compliance Foundation ⬜
+### Phase 14: Compliance Foundation ✅ DONE
 **Goal:** GDPR consent, DSR workflow, retention policies.
-**Size:** Large | **Est:** 8-10 hours
+**Size:** Large | **Completed**
+
+**Implemented:**
+- ✅ Compliance.Domain entities: ConsentRecord, ConsentSnapshot, ConsentPurpose, DataSubjectRequest, DsrModuleExecution, RetentionPolicy, DataInventoryItem, etc.
+- ✅ Compliance.Infrastructure background jobs: ConsentExpiryJob, DsrExecutionJob, DsrEscalationJob, DsrExportCleanupJob, RetentionEnforcementJob, ComplianceSoftDeleteCleanupJob
+- ✅ Compliance.Application commands for DSR submission, review, cancellation, and erasure confirmation.
+- ✅ Compliance.Application commands for Consent and Retention policies.
+- ✅ Host.API controllers: ComplianceConsent, ComplianceDashboard, ComplianceDataInventory, ComplianceDsr, ComplianceRegulations, ComplianceReports, ComplianceRetention
+- ✅ Frontend: Clean architecture module src/modules/compliance/ including dashboard, consent, data inventory, dsr, regulations, reports, and retention UI.
+- ✅ Frontend: 100% Type-safe implementation with proper TS interfaces.
+- ✅ Build: Backend and frontend build with 0 errors.
+
+**DOD:** ✅ GDPR consent, DSR workflow (submission, tracking, and erasure), and data retention policies fully functional.
+**Completed**
 
 ---
 
-### Phases 15-22: Enterprise & Ecosystem ⬜
+### Phases 15-22: Enterprise & Ecosystem ⬜ ← NEXT
 PII encryption, security hardening, plugins, marketplace, workflows, reports, GraphQL, integrations.
-**Detailed planning happens after Phase 14.**
+**Detailed planning begins now that Phase 14 is complete.**
 
 ---
 
