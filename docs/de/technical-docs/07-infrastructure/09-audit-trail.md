@@ -14,7 +14,7 @@ graph LR
     middleware(["AuditMiddleware"])
     %% middleware: HTTP request capture
     behavior(["AuditBehavior"])
-    %% behavior: NEXORA mediator pipeline
+    %% behavior: AstraFlow mediator pipeline
     service{{"AuditService"}}
     %% service: Module auto-detect
     db(["AuditLogs Table"])

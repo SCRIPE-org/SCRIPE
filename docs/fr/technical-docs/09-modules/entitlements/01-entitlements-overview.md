@@ -32,7 +32,7 @@ graph TD
     cache["FeatureCache"]
     %% cache: In-memory resolved values
     pipe["FeatureCheckBehavior"]
-    %% pipe: NEXORA mediator pipeline gate
+    %% pipe: AstraFlow mediator pipeline gate
     feat -->|"bundled into"| ed
     ed -->|"linked via"| sub
     sub -->|"resolved into"| cache
@@ -171,7 +171,7 @@ public static class DependencyInjection
         services.AddScoped<IOverflowPolicyExecutor, OverflowPolicyExecutor>();
         services.AddScoped<IQuotaCounterProvisioner, QuotaCounterProvisioner>();
         
-        // NEXORA mediator pipeline behavior
+        // AstraFlow mediator pipeline behavior
         services.AddTransient(typeof(IPipelineBehavior<,>), 
             typeof(FeatureCheckBehavior<,>));
         

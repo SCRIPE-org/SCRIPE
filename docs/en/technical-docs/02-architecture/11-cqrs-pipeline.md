@@ -8,7 +8,7 @@ Every command and query in NEXORA flows through a configurable NEXORA mediator p
 
 The default NEXORA mediator order is Logging -> Validation -> FeatureCheck -> WebhookDispatch -> Caching -> Handler. Validation and feature checks intentionally run before cache lookup, while cache invalidation unwinds before webhook dispatch after successful mutations.
 
-**NEXORA Mediator Pipeline — Request Lifecycle**
+**AstraFlow mediator Pipeline — Request Lifecycle**
 
 ```mermaid
 graph LR
@@ -94,7 +94,7 @@ public record AppError(
 [HttpGet("{id}")]
 public async Task<IActionResult> GetAdmin(string id)
 {
-    var result = await _mediator.Send(new GetAdminByIdQuery(id));
+    var result = await _sender.Send(new GetAdminByIdQuery(id));
 
     return result.IsSuccess
         ? Ok(result.Value)         // 200 with data
@@ -112,13 +112,13 @@ The ValidationBehavior runs immediately after logging. It collects all IValidato
 <!-- highlight lines: 20, 21, 25, 26, 27, 28, 29, 32, 33, 34, 35, 38 -->
 ```csharp
 /// <summary>
-/// NEXORA mediator pipeline behavior that runs FluentValidation validators
+/// AstraFlow mediator pipeline behavior that runs FluentValidation validators
 /// BEFORE the request handler executes.
 /// If validation fails, returns Result.Failure without hitting the handler.
 /// </summary>
 public class ValidationBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : Core.Application.Messaging.IRequest<TResponse>
+    where TRequest : AstraFlow.Mediator.IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -240,13 +240,13 @@ The LoggingBehavior logs every NEXORA mediator request with the user ID, tenant 
 <!-- highlight lines: 28, 29, 30, 31, 32 -->
 ```csharp
 /// <summary>
-/// Pipeline behavior that logs every NEXORA mediator request with timing.
+/// Pipeline behavior that logs every AstraFlow mediator request with timing.
 /// Logs: request type, user ID, tenant ID, execution time, and outcome.
 /// Warns if execution exceeds 500ms threshold.
 /// </summary>
 public class LoggingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : Core.Application.Messaging.IRequest<TResponse>
+    where TRequest : AstraFlow.Mediator.IRequest<TResponse>
 {
     public async Task<TResponse> Handle(
         TRequest request,
@@ -299,7 +299,7 @@ The CachingBehavior intercepts queries that implement the ICacheable interface. 
 /// </summary>
 public class CachingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : Core.Application.Messaging.IRequest<TResponse>
+    where TRequest : AstraFlow.Mediator.IRequest<TResponse>
 {
     private readonly ICacheService _cache;
 

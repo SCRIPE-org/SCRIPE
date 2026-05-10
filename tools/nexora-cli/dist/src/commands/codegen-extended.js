@@ -77,26 +77,32 @@ ${propLines}
 export async function newMapperCommand(module, entity, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.modulesDir, module, `${module}.Application`, "Mapping", `${entity}MappingRule.cs`);
-    const content = `using Core.Application.Mapping;
+    const content = `using AstraFlow.Mapper;
 using ${module}.Application.DTOs;
 
 namespace ${module}.Application.Mapping;
 
 using Entity = ${module}.Domain.Entities.${entity};
 
-public sealed class ${entity}MappingRule : IObjectMappingRule
+public sealed class ${entity}MappingRule : IDeclaredObjectMappingRule
 {
-    private readonly EncryptedIdMapper _ids;
+    private static readonly ObjectMappingPair[] MappingPairs =
+    [
+        ObjectMappingPair.Create<Entity, ${entity}Response>(),
+        ObjectMappingPair.Create<Entity, ${entity}ListResponse>()
+    ];
 
-    public ${entity}MappingRule(EncryptedIdMapper ids)
+    private readonly SecureIdMapper _ids;
+
+    public ${entity}MappingRule(SecureIdMapper ids)
     {
         _ids = ids;
     }
 
+    public IReadOnlyCollection<ObjectMappingPair> DeclaredMappings => MappingPairs;
+
     public bool CanMap(Type sourceType, Type destinationType) =>
-        sourceType == typeof(Entity) && (
-            destinationType == typeof(${entity}Response) ||
-            destinationType == typeof(${entity}ListResponse));
+        MappingPairs.Any(pair => pair.SourceType == sourceType && pair.DestinationType == destinationType);
 
     public object? Map(object? source, Type destinationType, IMapper mapper)
     {
@@ -328,7 +334,8 @@ export async function newControllerCommand(module, entity, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.root, "src", "Host", "API", "Controllers", module, `${entity}sController.cs`);
     const entityPlural = entity.endsWith("s") ? entity : `${entity}s`;
-    const content = `using Core.Application.Messaging;
+    const content = `using AstraFlow.Mediator;
+using Core.Application.Cqrs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

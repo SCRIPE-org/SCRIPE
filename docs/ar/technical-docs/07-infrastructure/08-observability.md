@@ -32,7 +32,7 @@ graph TD
 
 ينشئ TracingBehavior نطاقًا لكل معالج أوامر واستعلامات مع اكتشاف تلقائي لاسم الوحدة ونوع الطلب وقياسات المدة. يتم تسجيل الأخطاء تلقائيًا مع تفاصيل الاستثناء. تتدفق التتبعات إلى Jaeger عبر بروتوكول OTLP gRPC عبر المنفذ 4317.
 
-<!-- TracingBehavior.cs — NEXORA Mediator Pipeline Tracing -->
+<!-- TracingBehavior.cs — AstraFlow mediator Pipeline Tracing -->
 ```csharp
 /// <summary>
 /// Creates an OpenTelemetry span for every NEXORA request handler.
@@ -55,7 +55,7 @@ public class TracingBehavior<TRequest, TResponse>
         var module = DetectModule(typeof(TRequest).Namespace);
 
         using var activity = Source.StartActivity(
-            $"NEXORA mediator {kind}: {requestName}",
+            $"AstraFlow mediator {kind}: {requestName}",
             ActivityKind.Internal);
 
         activity?.SetTag("mediatr.request_type", requestName);

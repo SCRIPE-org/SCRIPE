@@ -32,7 +32,7 @@ graph TD
 
 The TracingBehavior NEXORA mediator pipeline creates an OpenTelemetry span for every command and query handler. Spans include auto-detected module names, request types, and duration measurements. Errors are automatically recorded with exception details. Traces flow to Jaeger via OTLP gRPC protocol (:4317) for visualization and analysis.
 
-<!-- TracingBehavior.cs — NEXORA Mediator Pipeline Tracing -->
+<!-- TracingBehavior.cs — AstraFlow mediator Pipeline Tracing -->
 ```csharp
 /// <summary>
 /// Creates an OpenTelemetry span for every NEXORA request handler.
@@ -55,7 +55,7 @@ public class TracingBehavior<TRequest, TResponse>
         var module = DetectModule(typeof(TRequest).Namespace);
 
         using var activity = Source.StartActivity(
-            $"NEXORA mediator {kind}: {requestName}",
+            $"AstraFlow mediator {kind}: {requestName}",
             ActivityKind.Internal);
 
         activity?.SetTag("mediatr.request_type", requestName);

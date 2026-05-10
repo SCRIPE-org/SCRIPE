@@ -125,9 +125,9 @@ Mediante -p se declara un objeto a lo largo del stack de la aplicación.
 | Backend Templates (46 Files) | Purpose |
 | --- | --- |
 | [Entity.cs.hbs] | Domain Object Base Class |
-| [EntityCommands.cs.hbs] | NEXORA mediator Create/Update/Delete Records |
+| [EntityCommands.cs.hbs] | AstraFlow mediator Create/Update/Delete Records |
 | [CreateEntityCommandHandler.cs.hbs] | Create specific handler |
-| [EntityQueries.cs.hbs] | NEXORA mediator Query Records |
+| [EntityQueries.cs.hbs] | AstraFlow mediator Query Records |
 | [GetEntitiesQueryHandler.cs.hbs] | List Handler |
 | [EntityController.cs.hbs] | REST API Controller |
 | [DbContext.cs.hbs] | Full Database EF Core Context |

@@ -94,7 +94,7 @@ export function wireApplicationMappingRule(appDir: string, _module: NamingContex
   const registration = `        services.AddScoped<IObjectMappingRule, Mapping.${entity.name}MappingRule>();`;
   if (content.includes(`${entity.name}MappingRule`)) return;
 
-  const mappingUsing = "using Core.Application.Mapping;";
+  const mappingUsing = "using AstraFlow.Mapper;";
   if (!content.includes(mappingUsing)) {
     content = mappingUsing + "\r\n" + content;
   }

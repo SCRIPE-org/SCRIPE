@@ -1,7 +1,8 @@
 using Asp.Versioning;
 using Core.Application.Common;
 using Core.Application.Authorization;
-using Core.Application.Messaging;
+using AstraFlow.Mediator;
+using Core.Application.Cqrs;
 using Core.Infrastructure.Architecture;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,9 +24,9 @@ namespace API.Controllers;
 [EnableRateLimiting("per-user")]
 public class {{entity.namePlural}}Controller : ControllerBase
 {
-private readonly IMediator _mediator;
+private readonly ISender _mediator;
 
-public {{entity.namePlural}}Controller(IMediator mediator)
+public {{entity.namePlural}}Controller(ISender mediator)
 {
 _mediator = mediator;
 }

@@ -42,7 +42,7 @@ graph LR
     %% outbox: Persisted in same transaction
     processor(["OutboxProcessor"])
     %% processor: Background job, polls every 5s
-    mediator(["NEXORA mediator Publish"])
+    mediator(["AstraFlow mediator Publish"])
     handler(["IDomainEventHandler<T>"])
     %% handler: One or more handlers
     entity -->|"SaveChanges"| interceptor
@@ -60,7 +60,7 @@ graph LR
 ```csharp
 /// <summary>
 /// Abstraction for publishing domain events.
-/// Default implementation uses NEXORA mediator for in-process pub/sub.
+/// Default implementation uses AstraFlow mediator for in-process pub/sub.
 /// </summary>
 public interface IDomainEventPublisher
 {
@@ -70,7 +70,7 @@ public interface IDomainEventPublisher
 }
 ```
 
-#### NEXORA mediator Implementation
+#### AstraFlow mediator Implementation
 
 <!-- NexoraDomainEventPublisher.cs -->
 ```csharp
@@ -203,7 +203,7 @@ public class OutboxInterceptor : SaveChangesInterceptor
 ```csharp
 /// <summary>
 /// Background service that polls the Outbox table for unprocessed messages
-/// and publishes them via NEXORA mediator. Runs every 5 seconds.
+/// and publishes them via AstraFlow mediator. Runs every 5 seconds.
 /// </summary>
 public class OutboxProcessor : BackgroundService
 {
@@ -231,7 +231,7 @@ public class OutboxProcessor : BackgroundService
                     var domainEvent = (IDomainEvent)JsonSerializer
                         .Deserialize(message.Content, type)!;
 
-                    // 3. Publish via NEXORA mediator
+                    // 3. Publish via AstraFlow mediator
                     await publisher.PublishAsync(domainEvent, ct);
 
                     // 4. Mark as processed
@@ -288,7 +288,7 @@ public class OutboxCleanupJob : RecurringJobBase
 | OutboxProcessor | Outbox/OutboxProcessor.cs | Background service — polls and publishes events |
 | OutboxCleanupJob | Outbox/OutboxCleanupJob.cs | Hangfire recurring job — cleans processed messages |
 | IDomainEventPublisher | Events/IDomainEventPublisher.cs | Abstraction for publishing domain events |
-| NexoraDomainEventPublisher | Events/NexoraDomainEventPublisher.cs | In-process pub/sub via NEXORA mediator |
+| NexoraDomainEventPublisher | Events/NexoraDomainEventPublisher.cs | In-process pub/sub via AstraFlow mediator |
 | DomainEventNotification | Events/DomainEventNotification.cs | Wrapper to bridge IDomainEvent → INotification |
 
 ## 创建自定义领域事件

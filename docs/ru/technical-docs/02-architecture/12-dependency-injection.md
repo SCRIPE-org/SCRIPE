@@ -17,7 +17,7 @@ graph TD
     core-infra(["AddCoreInfrastructure()"])
     %% core-infra: Core services: cache, blob, audit, etc.
     core-app(["AddCoreApplication()"])
-    %% core-app: NEXORA mediator, behaviors, validators
+    %% core-app: AstraFlow mediator, behaviors, validators
     identity(["AddIdentityModule()"])
     %% identity: Repositories, services, DbContext
     cors["AddCorsConfiguration()"]
@@ -310,7 +310,7 @@ public static class GatewayConfiguration
 5. Use IServiceScopeFactory in Singleton services that need Scoped dependencies
 6. Keep DependencyInjection.cs in each module as the single registration point
 7. Use MODULE_NAME environment variable to control which modules are loaded
-8. Register NEXORA mediator assemblies from each active module for handler discovery
+8. Register AstraFlow mediator assemblies from each active module for handler discovery
 9. Use [BelongsToModule] on every controller for microservice compatibility
 10. Test DI registration at startup to catch missing dependencies early
 

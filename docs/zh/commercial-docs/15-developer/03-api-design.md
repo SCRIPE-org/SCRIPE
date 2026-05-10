@@ -77,7 +77,7 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 API 管道利用了高度优化的 NEXORA mediator 请求生命周期。每个端点在执行任何业务逻辑之前，都会自动继承验证、性能跟踪、缓存和审计日志记录功能。
 
-1. Request received → Controller forwards to NEXORA mediator
+1. Request received → Controller forwards to AstraFlow mediator
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

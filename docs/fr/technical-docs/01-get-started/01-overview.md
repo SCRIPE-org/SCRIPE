@@ -45,7 +45,7 @@ graph TD
     host["Host Layer — Program.cs"]
     middleware{{"10 Middleware Pipeline"}}
     controllers["18 REST Controllers"]
-    cqrs(["NEXORA mediator CQRS + 3 Behaviors"])
+    cqrs(["AstraFlow mediator CQRS + 3 Behaviors"])
     domain(["Domain Layer — 15 Entities"])
     infra["Infrastructure — Multi-DB + Cache"]
     client --> gateway
@@ -90,7 +90,7 @@ if (isMonolith || moduleName.Equals("Identity", StringComparison.OrdinalIgnoreCa
 | --- | --- | --- | --- |
 | Backend Framework | .NET | 10 | Core runtime and SDK |
 | API Style | ASP.NET Core Web API | 10 | REST controllers with Swagger |
-| CQRS | NEXORA mediator | 12+ | Command/Query separation |
+| CQRS | AstraFlow mediator | 12+ | Command/Query separation |
 | Validation | FluentValidation | 11+ | Request validation pipeline |
 | ORM | Entity Framework Core | 10 | Multi-database O/R mapping |
 | Caching | IMemoryCache + Redis | — | L1/L2 cache layers |
@@ -116,7 +116,7 @@ L'ordre d'enregistrement des services dans Program.cs a une importance architect
 | 6 | AddCoreInfrastructure | 11KB | ICurrentUser, Audit, Cache, DI container |
 | 7 | AddBlobStorage | 2KB | Local / Azure / S3 / MinIO storage |
 | 8 | AddIdentityModule | Module | Identity-specific services |
-| 9 | AddCoreApplication | 2KB | NEXORA mediator + Behaviors + Domain Events |
+| 9 | AddCoreApplication | 2KB | AstraFlow mediator + Behaviors + Domain Events |
 | 10 | AddHealthCheckConfiguration | 2KB | Health endpoints |
 | 11 | AddBackgroundJobsConfiguration | 9KB | Hangfire + recurring jobs |
 | 12 | AddSignalRConfiguration | 2KB | Real-time WebSocket hubs |

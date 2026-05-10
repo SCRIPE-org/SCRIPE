@@ -10,7 +10,7 @@ NEXORA captura cada acción significativa en el registro de auditoría a través
 
 ```mermaid
 graph TD
-    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
+    source1(["AstraFlow mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

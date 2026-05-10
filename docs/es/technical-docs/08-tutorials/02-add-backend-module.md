@@ -8,7 +8,7 @@ Cubrimos cómo exponer datos de C# fuertemente seguros y auditados en una API li
 
 - .NET 8 SDK installed
 - Oracle or SQL Server database configured
-- Understanding of CQRS, NEXORA mediator, and Clean Architecture
+- Understanding of CQRS, AstraFlow mediator, and Clean Architecture
 
 ## Guía Paso a Paso
 
@@ -148,7 +148,7 @@ public class CreateProductHandler
     : ICommandHandler<CreateProductCommand, ProductDto>
 {
     private readonly IProductRepository _repo;
-    private readonly Core.Application.Mapping.IMapper _mapper;
+    private readonly AstraFlow.Mapper.IMapper _mapper;
     private readonly IDataScopeService _scope;
 
     public async Task<Result<ProductDto>> Handle(

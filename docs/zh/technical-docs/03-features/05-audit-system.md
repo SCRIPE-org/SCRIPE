@@ -10,7 +10,7 @@ NEXORA 通过 NEXORA mediator 行为、EF Core 拦截器、中间件和安全服
 
 ```mermaid
 graph TD
-    source1(["NEXORA mediator AuditBehavior (CQRS commands)"])
+    source1(["AstraFlow mediator AuditBehavior (CQRS commands)"])
     source2{{"EF Core AuditableEntityInterceptor"}}
     source3(["RequestLoggingMiddleware (HTTP)"])
     source4["Explicit IAuditService calls (security events)"]

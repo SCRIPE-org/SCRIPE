@@ -172,9 +172,9 @@ export function scanBackendModule(modulesDir, moduleName, depth, nexoraRoot) {
                 severity: "critical",
                 module: moduleName,
                 rule: "BE-000: Owned CQRS/Mapping",
-                message: `${basename(file)} references removed external mediator/mapper packages`,
+                message: `${basename(file)} references retired mediator/mapper packages`,
                 file,
-                fix: "Use Core.Application.Messaging and Core.Application.Mapping instead of MediatR or AutoMapper",
+                fix: "Use AstraFlow.Mediator and AstraFlow.Mapper.",
             });
         }
     }

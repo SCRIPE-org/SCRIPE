@@ -1,4 +1,4 @@
-using Core.Application.Mapping;
+using AstraFlow.Mapper;
 using {{module.name}}.Application.DTOs;
 
 namespace {{module.name}}.Application.Mapping;
@@ -8,19 +8,25 @@ using Entity = {{module.name}}.Domain.Entities.{{entity.name}};
 /// <summary>
 /// Explicit mapping rule for {{entity.name}} entity DTOs.
 /// </summary>
-public sealed class {{entity.name}}MappingRule : IObjectMappingRule
+public sealed class {{entity.name}}MappingRule : IDeclaredObjectMappingRule
 {
-    private readonly EncryptedIdMapper _ids;
+    private static readonly ObjectMappingPair[] MappingPairs =
+    [
+        ObjectMappingPair.Create<Entity, {{entity.name}}Response>(),
+        ObjectMappingPair.Create<Entity, {{entity.name}}ListResponse>()
+    ];
 
-    public {{entity.name}}MappingRule(EncryptedIdMapper ids)
+    private readonly SecureIdMapper _ids;
+
+    public {{entity.name}}MappingRule(SecureIdMapper ids)
     {
         _ids = ids;
     }
 
+    public IReadOnlyCollection<ObjectMappingPair> DeclaredMappings => MappingPairs;
+
     public bool CanMap(Type sourceType, Type destinationType) =>
-        sourceType == typeof(Entity) && (
-            destinationType == typeof({{entity.name}}Response) ||
-            destinationType == typeof({{entity.name}}ListResponse));
+        MappingPairs.Any(pair => pair.SourceType == sourceType && pair.DestinationType == destinationType);
 
     public object? Map(object? source, Type destinationType, IMapper mapper)
     {
