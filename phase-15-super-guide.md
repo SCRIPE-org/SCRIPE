@@ -196,54 +196,153 @@ API/Controllers/Plugins/
 
 ---
 
-### Phase 15D — Frontend Module
+### Phase 15D — Frontend Module (Sub-Module Architecture)
+
+The plugins frontend follows the same sub-module pattern as the Compliance module. Each page is a fully isolated sub-module with its own `locales/`, `domain/`, `data/`, and `presentation/` layers. All four sub-modules are wired into the parent `di.ts`.
 
 ```
 src/modules/plugins/
-  index.ts                              — public API (all exports)
-  di.ts                                 — DI container (PluginService → PluginRepository)
+  index.ts                              — public API (re-exports from all sub-modules)
+  di.ts                                 — parent DI container (wires all 3 sub-repositories)
+  locales/
+    plugins.en.ts                       — shared en keys: tier badges, status, action labels, health
+    plugins.ar.ts                       — Arabic translations of shared keys
+    index.ts                            — re-exports { en, ar }
 
-  src/domain/
-    entities/
-      PluginCatalogItem.ts              — catalog item entity class
-      PluginInstallation.ts             — installation entity class
-      PluginDefinition.ts               — full definition entity (isTier1/isTier2/isPublished)
-      PluginManifest.ts                 — nexora-plugin.json TypeScript types + parsePluginManifest()
-    interfaces/
-      IPluginRepository.ts              — repository contract (includes getLogs)
-      IPluginService.ts                 — service contract
+  src/domain/entities/                  — cross-cutting (shared across sub-modules)
+    PluginDefinition.ts                 — PluginDefinitionModel interface + rich entity class
+    PluginManifest.ts                   — nexora-plugin.json TypeScript types + parsePluginManifest()
 
-  src/data/
-    models/
-      PluginModels.ts                   — API DTOs + PluginExecutionLogModel + PagedResult<T>
-    mappers/
-      PluginMapper.ts                   — toCatalogEntity, toInstallationEntity
-    repositories/
-      PluginRepository.ts               — implements IPluginRepository
-    services/
-      PluginService.ts                  — implements IPluginService (Axios via IApiService)
+  catalog/                              — SUB-MODULE: Plugin Catalog
+    index.ts                            — exports PluginCatalogView, PluginCard, PluginInstallDialog,
+                                          useCatalogViewModel, PluginCatalogItem, ICatalogRepository
+    locales/
+      catalog.en.ts                     — catalog-specific strings (empty state, dialog, consent)
+      catalog.ar.ts                     — Arabic translations
+      index.ts
+    src/
+      domain/
+        entities/PluginCatalogItem.ts   — entity wrapping PluginCatalogItemModel
+        interfaces/
+          ICatalogService.ts            — getCatalog(tenantId), install(request)
+          ICatalogRepository.ts         — getCatalog(tenantId), install(request) → entities
+      data/
+        models/CatalogModels.ts         — PluginCatalogItemModel, InstallPluginRequest
+        mappers/CatalogMapper.ts        — model → PluginCatalogItem entity
+        services/CatalogService.ts      — implements ICatalogService via IApiService
+        repositories/CatalogRepository.ts — implements ICatalogRepository (maps via CatalogMapper)
+      presentation/
+        viewmodels/useCatalogViewModel.ts — TanStack Query + useMutation for install
+        views/PluginCatalogView.tsx      — grid of PluginCard tiles
+        components/
+          PluginCard.tsx                — card: color swatch, tier badge, nameAr when ar, install btn
+          PluginInstallDialog.tsx       — consent dialog: Tier 2 permission checklist + checkbox,
+                                          Tier 1 warning-only variant
 
-  src/presentation/
-    viewmodels/
-      usePluginCatalogViewModel.ts      — catalog query + install mutation
-      useInstalledPluginsViewModel.ts   — installations + activate/deactivate/uninstall
-      usePluginSettingsViewModel.ts     — single installation by ID
-      usePluginLogsViewModel.ts         — paged execution logs
-    views/
-      PluginCatalogView.tsx             — grid of PluginCard + PluginInstallDialog
-      InstalledPluginsView.tsx          — list with PluginHealthBadge + nav to logs/settings
-      PluginSettingsView.tsx            — renders PluginFrame for Tier 2 settings UI
-      PluginLogsView.tsx                — paginated execution log table
-    components/
-      PluginCard.tsx                    — card with color, tier badge, install button
-      PluginInstallDialog.tsx           — consent dialog (Tier 2 permission checklist)
-      PluginHealthBadge.tsx             — checkmark/x with tooltip showing last-checked time
+  installed/                            — SUB-MODULE: Installed Plugins
+    index.ts
+    locales/
+      installed.en.ts                   — installed-specific strings (empty state, actions, toasts)
+      installed.ar.ts
+      index.ts
+    src/
+      domain/
+        entities/PluginInstallation.ts  — entity wrapping PluginInstallationModel
+        interfaces/
+          IInstalledService.ts          — getInstalled, uninstall, activate, deactivate, upgrade
+          IInstalledRepository.ts       — same, returns entities
+      data/
+        models/InstalledModels.ts       — PluginInstallationModel, InstallationStatus (1–5)
+        mappers/InstalledMapper.ts      — model → PluginInstallation entity
+        services/InstalledService.ts    — implements IInstalledService via IApiService
+        repositories/InstalledRepository.ts — implements IInstalledRepository
+      presentation/
+        viewmodels/useInstalledViewModel.ts — TanStack Query + mutations (activate/deactivate/uninstall/upgrade)
+        views/InstalledPluginsView.tsx  — list of InstalledPluginRow components
+        components/
+          InstalledPluginRow.tsx        — row: pluginNameAr when ar, status badge, action buttons
+          PluginStatusBadge.tsx         — color-coded badge: Active/Disabled/Installing/Failed
+          PluginHealthBadge.tsx         — green check / red x with last-checked tooltip
+
+  logs/                                 — SUB-MODULE: Execution Logs
+    index.ts
+    locales/
+      logs.en.ts                        — logs-specific strings (empty, error, pagination, badges)
+      logs.ar.ts
+      index.ts
+    src/
+      domain/
+        entities/PluginExecutionLog.ts  — rich entity: isSuccess, formattedDuration, formattedDate
+        interfaces/
+          ILogsService.ts               — getLogs(installationId, page, pageSize)
+          ILogsRepository.ts            — same, returns PagedResult<PluginExecutionLog>
+      data/
+        models/LogsModels.ts            — PluginExecutionLogModel, PagedResult<T>
+        services/LogsService.ts         — implements ILogsService via IApiService
+        repositories/LogsRepository.ts — maps PagedResult<LogModel> → PagedResult<PluginExecutionLog>
+      presentation/
+        viewmodels/useLogsViewModel.ts  — TanStack Query with page state
+        views/PluginLogsView.tsx        — table + pagination
+        components/
+          LogRow.tsx                    — table row: OK/FAIL badge, status code, duration, timestamp
+          LogsPagination.tsx            — prev/next with "Page X of Y" label
+
+  settings/                             — SUB-MODULE: Plugin Settings
+    index.ts
+    locales/
+      settings.en.ts                    — settings-specific strings (error, no UI, save success/error)
+      settings.ar.ts
+      index.ts
+    src/
+      presentation/
+        viewmodels/useSettingsViewModel.ts — uses installedRepository from parent DI to fetch installation
+        views/PluginSettingsView.tsx    — renders PluginFrame (Tier 2) or "no settings UI" empty state
 
 src/app/(modules)/(plugins)/plugins/
   catalog/page.tsx                      → /plugins/catalog
   installed/page.tsx                    → /plugins/installed
   [installationId]/settings/page.tsx   → /plugins/{id}/settings
   [installationId]/logs/page.tsx       → /plugins/{id}/logs
+```
+
+**DI Container (`di.ts`) — wires all sub-modules:**
+```typescript
+// Creates services typed as interfaces, then wraps in repositories
+// Exposes pluginsContainer: PluginsContainer (lazy singleton)
+export interface PluginsContainer {
+  catalogRepository: ICatalogRepository;
+  installedRepository: IInstalledRepository;
+  logsRepository: ILogsRepository;
+}
+```
+
+**module-registry.ts — locale registration (5 merges):**
+```typescript
+import { en as pluginsSharedEn,   ar as pluginsSharedAr   } from "@modules/plugins/locales";
+import { en as pluginsCatalogEn,  ar as pluginsCatalogAr  } from "@modules/plugins/catalog/locales";
+import { en as pluginsInstalledEn,ar as pluginsInstalledAr} from "@modules/plugins/installed/locales";
+import { en as pluginsLogsEn,     ar as pluginsLogsAr     } from "@modules/plugins/logs/locales";
+import { en as pluginsSettingsEn, ar as pluginsSettingsAr } from "@modules/plugins/settings/locales";
+// All 5 merged via deepMerge into allModulesEn / allModulesAr
+```
+
+**API Endpoints (`src/core/config/api-endpoints.ts`):**
+```typescript
+PLUGINS: {
+  CATALOG:        `${V1}/plugins/catalog`,
+  CATALOG_BY_ID:  (id) => `${V1}/plugins/catalog/${id}`,
+  INSTALLED:      `${V1}/plugins/installed`,
+  INSTALL:        `${V1}/plugins/install`,
+  UNINSTALL:      (id) => `${V1}/plugins/installed/${id}`,
+  ACTIVATE:       (id) => `${V1}/plugins/installed/${id}/activate`,
+  DEACTIVATE:     (id) => `${V1}/plugins/installed/${id}/deactivate`,
+  UPGRADE:        (id) => `${V1}/plugins/installed/${id}/upgrade`,
+  LOGS:           (id) => `${V1}/plugins/installed/${id}/logs`,
+  SETTINGS:       (id) => `${V1}/plugins/installed/${id}/settings`,
+  DEFINITIONS:    `${V1}/plugins/definitions`,
+  DATA_STORE:     (id, ns)      => `${V1}/plugin-api/v1/data/${id}/${ns}`,
+  DATA_STORE_KEY: (id, ns, key) => `${V1}/plugin-api/v1/data/${id}/${ns}/${key}`,
+}
 ```
 
 ---
@@ -400,14 +499,78 @@ done
 
 ### Frontend — Page Walkthrough
 
-| URL | What to verify |
-|-----|---------------|
-| `/plugins/catalog` | Grid of plugin cards; Tier 1/2 badge; install button disabled if installed |
-| `/plugins/catalog` (click Install on Tier 2) | Dialog opens with permission list + consent checkbox; Install disabled until checked |
-| `/plugins/catalog` (click Install on Tier 1) | Dialog opens with Tier 1 warning; no checkbox required |
-| `/plugins/installed` | List with PluginHealthBadge (green/red); settings and logs icon buttons |
-| `/plugins/<id>/settings` | PluginFrame iframe or "no settings UI" empty state |
-| `/plugins/<id>/logs` | Paginated log table with OK/FAIL badges, status codes, duration, timestamp |
+#### Catalog sub-module (`/plugins/catalog`)
+
+| Scenario | What to verify |
+|----------|---------------|
+| Initial load | Loading skeleton → grid of `PluginCard` tiles (one per published definition) |
+| Tier badge | Tier 1 card shows "Tier 1" label; Tier 2 shows "Tier 2" |
+| Color swatch | Cards with `colorHue` + `colorChroma` render a background color strip |
+| Already installed | Install button is disabled and shows "Installed" label |
+| **Install Tier 2** | Click Install → `PluginInstallDialog` opens; shows 4 permission lines from locale keys; Install button disabled until consent checkbox is ticked |
+| **Install Tier 1** | Click Install → dialog shows Tier 1 warning only; no checkbox; Install immediately enabled |
+| Arabic language | Switch language to AR → plugin name renders `nameAr` instead of `name`; dialog text is Arabic |
+| Install success | After confirm → toast shows success; card button changes to "Installed" |
+| Empty catalog | If API returns `[]` → "No plugins available" empty state (localized) |
+| API error | If API fails → error message rendered (localized), no crash |
+
+#### Installed sub-module (`/plugins/installed`)
+
+| Scenario | What to verify |
+|----------|---------------|
+| Initial load | Loading skeleton → list of `InstalledPluginRow` items |
+| Name localization | Arabic language → rows show `pluginNameAr` |
+| `PluginStatusBadge` | Active = green, Disabled = gray, Installing = amber, Uninstalling = amber, Failed = red |
+| `PluginHealthBadge` | Passing = green checkmark with "Healthy" tooltip + last-checked time; failing = red x + "Unhealthy" |
+| Activate | Click Activate → mutation fires → row status badge updates to Active; success toast |
+| Deactivate | Click Deactivate → status → Disabled; success toast |
+| Uninstall | Click Uninstall → confirmation → DELETE → row removed from list; success toast |
+| Navigate to Logs | Click logs icon → navigates to `/plugins/<installationId>/logs` |
+| Navigate to Settings | Click settings icon → navigates to `/plugins/<installationId>/settings` |
+| Empty list | API returns `[]` → "No plugins installed" empty state (localized) |
+| API error | Error message rendered (localized) |
+
+#### Logs sub-module (`/plugins/<installationId>/logs`)
+
+| Scenario | What to verify |
+|----------|---------------|
+| Initial load | Spinner → table of `LogRow` entries |
+| OK badge | `isSuccess: true` → green "OK" badge |
+| FAIL badge | `isSuccess: false` → red "FAIL" badge + `errorMessage` shown |
+| Duration | `durationMs` rendered in ms (e.g. "142ms") |
+| Timestamp | Rendered in locale-aware format |
+| Pagination | "Page 1 of N", Prev disabled on first page, Next disabled on last |
+| Next page | Click Next → `LogsPagination` increments page → new query fires → table updates |
+| Empty logs | `items: []` → "No logs found" empty state (localized) |
+| Arabic language | Pagination label, badges, and empty state all in Arabic |
+
+#### Settings sub-module (`/plugins/<installationId>/settings`)
+
+| Scenario | What to verify |
+|----------|---------------|
+| Tier 2 with `frontendUrl` | `PluginFrame` iframe renders at the plugin's `frontendUrl` |
+| Tier 2 missing `frontendUrl` | "No settings UI available" empty state (localized) |
+| Tier 1 | "No settings UI available" — Tier 1 plugins don't use iframe settings |
+| Loading state | Skeleton shown while `useSettingsViewModel` fetches installation |
+| Error | "Error loading settings" message (localized) |
+
+#### Localization — full RTL/LTR check
+
+1. Switch to Arabic (AR)
+2. Visit each plugin page — verify:
+   - Page direction is `rtl`
+   - All labels, buttons, empty states, toasts are in Arabic
+   - `pluginNameAr` / `nameAr` / `descriptionAr` render instead of English fields
+   - `PluginInstallDialog` permission list is in Arabic
+   - Pagination labels are in Arabic
+
+#### TypeScript type-check (CI gate)
+
+```bash
+cd NEXORA-Frontend
+npx tsc --noEmit
+# Must exit 0 — any error means an architecture violation
+```
 
 ### Frontend — PluginFrame postMessage Test
 

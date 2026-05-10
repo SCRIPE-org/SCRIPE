@@ -23,7 +23,9 @@
       "Bash(dotnet package *)",
       "Bash(dotnet restore *)",
       "Bash(npx tsc *)",
-      "Bash(xargs sed *)"
+      "Bash(xargs sed *)",
+      "Bash(nexora db *)",
+      "Bash(dotnet ef *)"
     ]
   }
 }
