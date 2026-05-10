@@ -1,7 +1,29 @@
 {
   "permissions": {
     "allow": [
-      "Bash(xargs grep *)"
+      "Bash(xargs grep *)",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Domain\\\\Entities\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Domain\\\\Enums\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Domain\\\\Events\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Domain\\\\Interfaces\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Domain\\\\Specifications\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Application\\\\Commands\\\\InstallPlugin\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Application\\\\Commands\\\\UninstallPlugin\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Application\\\\Commands\\\\ActivatePlugin\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Application\\\\Commands\\\\DeactivatePlugin\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Application\\\\Commands\\\\UpgradePlugin\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Infrastructure\\\\Persistence\\\\EntityConfigurations\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Infrastructure\\\\Persistence\\\\Repositories\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Infrastructure\\\\PluginHost\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Infrastructure\\\\BackgroundJobs\")",
+      "Bash(mkdir -p \"E:\\\\Projects\\\\NEXORA\\\\NEXORA-Backend\\\\src\\\\Modules\\\\Plugins\\\\Plugins.Infrastructure\\\\Providers\")",
+      "Bash(dotnet build *)",
+      "Bash(pnpm tsc *)",
+      "Bash(dotnet list *)",
+      "Bash(dotnet package *)",
+      "Bash(dotnet restore *)",
+      "Bash(npx tsc *)",
+      "Bash(xargs sed *)"
     ]
   }
 }
