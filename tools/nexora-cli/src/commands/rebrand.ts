@@ -1,4 +1,4 @@
-﻿/**
+/**
  * nexora rebrand Ã¢â‚¬â€ Full platform rebranding command
  *
  * Performs a 100% comprehensive rebrand across the entire codebase:
@@ -99,14 +99,15 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
             ["NexoraConfig", `${newNamePascal}Config`],
 
             // Generic brand name variants (MUST be last Ã¢â‚¬â€ catches everything else)
+            // Generic brand name variants (MUST be last — catches everything else)
             ["NEXORA", newNameUpper],
             ["Nexora", newNamePascal],
             ["nexora", newNameLower],
       ];
 
       console.log("");
-      console.log(chalk.bold.blue("Ã°Å¸â€â€ž Platform Rebrand Tool"));
-      console.log(chalk.gray("Ã¢â€â‚¬".repeat(55)));
+      console.log(chalk.bold.blue("🔄 Platform Rebrand Tool"));
+      console.log(chalk.gray("─".repeat(55)));
       console.log(chalk.white(`   New Name:     ${chalk.bold.green(newName)}`));
       console.log(chalk.white(`   Uppercase:    ${chalk.bold(newNameUpper)}`));
       console.log(chalk.white(`   Lowercase:    ${chalk.bold(newNameLower)}`));
@@ -115,7 +116,7 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
       console.log(chalk.white(`   Domain:       ${chalk.bold(newDomain)}`));
       console.log(chalk.white(`   Dry Run:      ${chalk.bold(options.dryRun ? "YES" : "NO")}`));
       console.log(chalk.white(`   Skip Rename:  ${chalk.bold(options.skipRename ? "YES" : "NO")}`));
-      console.log(chalk.gray("Ã¢â€â‚¬".repeat(55)));
+      console.log(chalk.gray("─".repeat(55)));
 
       if (!options.confirm && !options.dryRun) {
             const inquirer = await import("inquirer");
@@ -124,7 +125,7 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
                         type: "confirm",
                         name: "proceed",
                         message: chalk.yellow(
-                              "Ã¢Å¡Â Ã¯Â¸Â  This will modify ALL files and rename directories. This is irreversible. Continue?"
+                              "⚠️   This will modify ALL files and rename directories. This is irreversible. Continue?"
                         ),
                         default: false,
                   },
@@ -137,12 +138,12 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
 
       const spinner = ora("Scanning files...").start();
 
-      // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 1: Collect all files Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+      // ── Phase 1: Collect all files ──────────────────────────────────
       const files: string[] = [];
       collectFiles(rootDir, files);
       spinner.text = `Found ${files.length} files to scan`;
 
-      // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 2: Content replacement Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+      // ── Phase 2: Content replacement ────────────────────────────────
       let filesModified = 0;
       let totalReplacements = 0;
       const modifiedFiles: { path: string; count: number }[] = [];
@@ -179,10 +180,10 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
       }
 
       spinner.succeed(
-            `Scanned ${files.length} files Ã¢â‚¬â€ ${chalk.bold(String(filesModified))} modified (${chalk.bold(String(totalReplacements))} replacements)`
+            `Scanned ${files.length} files — ${chalk.bold(String(filesModified))} modified (${chalk.bold(String(totalReplacements))} replacements)`
       );
 
-      // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 3: File & directory renaming Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+      // ── Phase 3: File & directory renaming ──────────────────────
       const renamedItems: [string, string][] = [];
 
       if (!options.skipRename && newNameLower !== "nexora") {
@@ -235,19 +236,19 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
             renameSpinner.succeed(`Found ${chalk.bold(String(renamedItems.length))} files/directories to rename`);
       }
 
-      // Ã¢â€â‚¬Ã¢â€â‚¬ Phase 4: Update CLI package.json binary name Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+      // ── Phase 4: Update CLI package.json binary name ──────────────────
       // After content replacement, the package.json content already has the new name,
       // but the bin entry key needs special handling since it defines the CLI command name.
-      // The content replacement already handles this since "nexora" Ã¢â€ â€™ newNameLower
+      // The content replacement already handles this since "nexora" → newNameLower
       // covers the bin key. But let's verify and log it.
 
-      // Ã¢â€â‚¬Ã¢â€â‚¬ Summary Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+      // ── Summary ─────────────────────────────────────────────────
       console.log("");
       if (options.dryRun) {
-            console.log(chalk.bold.yellow("Ã°Å¸â€œâ€¹ DRY RUN Ã¢â‚¬â€ No files were modified or renamed"));
+            console.log(chalk.bold.yellow("📋 DRY RUN — No files were modified or renamed"));
             console.log(chalk.gray("   Run without --dry-run to apply all changes"));
       } else {
-            console.log(chalk.bold.green("Ã¢Å“â€¦ Rebrand complete! Zero traces of old brand remain."));
+            console.log(chalk.bold.green("✅ Rebrand complete! Zero traces of old brand remain."));
       }
 
       console.log("");
@@ -258,22 +259,22 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
       // Show renamed items
       if (renamedItems.length > 0) {
             console.log("");
-            console.log(chalk.bold.yellow("Ã°Å¸â€œÂ Renamed files/directories:"));
+            console.log(chalk.bold.yellow("📌 Renamed files/directories:"));
             for (const [from, to] of renamedItems) {
                   const relFrom = relative(rootDir, from);
                   const relTo = relative(rootDir, to);
                   console.log(chalk.gray(`   ${relFrom}`));
-                  console.log(chalk.green(`   Ã¢â€ â€™ ${relTo}`));
+                  console.log(chalk.green(`   → ${relTo}`));
             }
       }
 
       // Show top modified files
       if (modifiedFiles.length > 0) {
             console.log("");
-            console.log(chalk.bold("Ã°Å¸â€œÂ Top modified files:"));
+            console.log(chalk.bold("📌 Top modified files:"));
             const sorted = modifiedFiles.sort((a, b) => b.count - a.count).slice(0, 15);
             for (const f of sorted) {
-                  console.log(chalk.gray(`   ${f.count.toString().padStart(3)} changes Ã¢â‚¬â€ ${f.path}`));
+                  console.log(chalk.gray(`   ${f.count.toString().padStart(3)} changes — ${f.path}`));
             }
             if (modifiedFiles.length > 15) {
                   console.log(chalk.gray(`   ... and ${modifiedFiles.length - 15} more files`));
@@ -282,7 +283,7 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
 
       if (!options.dryRun) {
             console.log("");
-            console.log(chalk.bold.yellow("Ã¢Å¡Â Ã¯Â¸Â  Post-rebrand checklist:"));
+            console.log(chalk.bold.yellow("⚠️  Post-rebrand checklist:"));
             console.log(chalk.gray(`   1. Rebuild the CLI:       cd tools/${newNameLower}-cli && npm run build`));
             console.log(chalk.gray(`   2. Reinstall CLI:         npm install -g .`));
             console.log(chalk.gray(`   3. Verify backend build:  dotnet build`));
