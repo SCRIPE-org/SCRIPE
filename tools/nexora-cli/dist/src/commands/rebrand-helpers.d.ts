@@ -6,6 +6,8 @@
 export declare const REPLACEABLE_EXTENSIONS: Set<string>;
 /** Directories to skip */
 export declare const SKIP_DIRS: Set<string>;
+/** Files to skip explicitly (like lockfiles) */
+export declare const SKIP_FILES: Set<string>;
 /** Max file size to process (5MB) */
 export declare const MAX_FILE_SIZE: number;
 /** Recursively collect all files with replaceable extensions */
