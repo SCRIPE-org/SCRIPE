@@ -11,7 +11,7 @@ namespace {{module.name}}.Application.Queries;
       /// Handler for Get{{entity.namePlural}}Query
       /// </summary>
 public sealed class Get{{entity.namePlural}}QueryHandler
-: IQueryHandler<Get{{entity.namePlural}}Query, PagedResult<{{entity.name}}ListResponse>>
+: IRequestHandler<Get{{entity.namePlural}}Query, Result<PagedResult<{{entity.name}}ListResponse>>>
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IMapper _mapper;

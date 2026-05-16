@@ -13,7 +13,7 @@ namespace {{module.name}}.Application.Commands;
 /// <summary>
       /// Handler for Create{{entity.name}}Command
       /// </summary>
-public sealed class Create{{entity.name}}CommandHandler : ICommandHandler<Create{{entity.name}}Command, string>
+public sealed class Create{{entity.name}}CommandHandler : IRequestHandler<Create{{entity.name}}Command, Result<string>>
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;

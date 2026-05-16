@@ -16,7 +16,7 @@ public sealed record Create{{entity.name}}Command(
 string Name,
 string? Description
 {{#if cacheable}}
-) : ICommand<string>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : IRequest<Result<string>>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -24,7 +24,7 @@ string? Description
     {{/if}}
 }
 {{else}}
-) : ICommand<string>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : IRequest<Result<string>>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.created";
@@ -43,7 +43,7 @@ string Name,
 string? Description,
 bool IsActive
 {{#if cacheable}}
-) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : IRequest<Result>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -51,7 +51,7 @@ bool IsActive
     {{/if}}
 }
 {{else}}
-) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : IRequest<Result>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.updated";
@@ -65,7 +65,7 @@ bool IsActive
 /// Delete a {{entity.camelName}} (soft delete)
 /// </summary>
 {{#if cacheable}}
-public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -73,7 +73,7 @@ public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvali
     {{/if}}
 }
 {{else}}
-public sealed record Delete{{entity.name}}Command(string Id) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.deleted";

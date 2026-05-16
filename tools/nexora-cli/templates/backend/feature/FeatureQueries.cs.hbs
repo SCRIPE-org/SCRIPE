@@ -15,17 +15,17 @@ public sealed record Get{{entity.namePlural}}Query(
 int Page = 1,
 int PageSize = 20,
 string? Search = null
-) : IQuery<PagedResult<{{entity.name}}ListResponse>>;
+) : IRequest<Result<PagedResult<{{entity.name}}ListResponse>>>;
 
       /// <summary>
             /// Get {{entity.camelName}} by ID{{#if cacheable}} — cached for 10 minutes{{/if}}
             /// </summary>
       {{#if cacheable}}
-      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>, ICacheable
+      public sealed record Get{{entity.name}}ByIdQuery(string Id) : IRequest<Result<{{entity.name}}Response>>, ICacheable
             {
             public string CacheKey => $"{{entity.namePlural}}:{Id}";
             public TimeSpan? Expiration => TimeSpan.FromMinutes(10);
             }
             {{else}}
-            public sealed record Get{{entity.name}}ByIdQuery(string Id) : IQuery<{{entity.name}}Response>;
+            public sealed record Get{{entity.name}}ByIdQuery(string Id) : IRequest<Result<{{entity.name}}Response>>;
                   {{/if}}

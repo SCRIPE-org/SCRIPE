@@ -12,7 +12,7 @@ namespace {{module.name}}.Application.Commands;
 /// <summary>
       /// Handler for Update{{entity.name}}Command
       /// </summary>
-public sealed class Update{{entity.name}}CommandHandler : ICommandHandler<Update{{entity.name}}Command>
+public sealed class Update{{entity.name}}CommandHandler : IRequestHandler<Update{{entity.name}}Command>
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;
@@ -20,8 +20,7 @@ public sealed class Update{{entity.name}}CommandHandler : ICommandHandler<Update
       private readonly ILocalizer _l;
 
       public Update{{entity.name}}CommandHandler(
-      I{{entity.name}}Repository repository,
-      IIdEncryptionService idEncryption,
+      I{{entity.name}}Repository repository, Result<IIdEncryptionService idEncryption,
       I{{module.name}}UnitOfWork unitOfWork,
       ILocalizer localizer
       )
@@ -32,7 +31,7 @@ public sealed class Update{{entity.name}}CommandHandler : ICommandHandler<Update
       _l = localizer;
       }
 
-      public async Task<Result> Handle(Update{{entity.name}}Command request, CancellationToken ct)
+      public async Task<Result>> Handle(Update{{entity.name}}Command request, CancellationToken ct)
             {
             var id = _idEncryption.Decrypt(request.Id);
             if (id == Guid.Empty)

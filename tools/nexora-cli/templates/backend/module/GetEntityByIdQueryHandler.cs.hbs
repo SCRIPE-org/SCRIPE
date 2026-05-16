@@ -13,7 +13,7 @@ namespace {{module.name}}.Application.Queries;
       /// Handler for Get{{entity.name}}ByIdQuery
       /// </summary>
 public sealed class Get{{entity.name}}ByIdQueryHandler
-: IQueryHandler<Get{{entity.name}}ByIdQuery, {{entity.name}}Response>
+: IRequestHandler<Get{{entity.name}}ByIdQuery, Result<{{entity.name}}Response>>
       {
       private readonly I{{entity.name}}Repository _repository;
       private readonly IIdEncryptionService _idEncryption;
