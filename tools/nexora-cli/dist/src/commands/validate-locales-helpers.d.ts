@@ -1,5 +1,5 @@
 /**
- * Locale Validator Helpers — rendering, fixing, dry-run preview, report building.
+ * Locale Validator Helpers rendering, fixing, dry-run preview, report building.
  * Extracted from validate-locales.ts to keep the command entry point thin.
  */
 import type { LocaleModuleRecord, ModuleAuditResult } from "../utils/locale-deep-validator.js";

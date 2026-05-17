@@ -1,5 +1,5 @@
 /**
- * nexora lint / nexora format — Code quality commands
+ * nexora lint / nexora format Code quality commands
  */
 export declare function lintCommand(target?: "frontend" | "backend", opts?: {
     fix?: boolean;

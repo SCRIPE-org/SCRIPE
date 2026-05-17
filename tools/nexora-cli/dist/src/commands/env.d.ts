@@ -1,5 +1,5 @@
 /**
- * nexora env init / nexora env validate — Environment management
+ * nexora env init / nexora env validate Environment management
  */
 export declare function envInitCommand(opts?: {
     force?: boolean;

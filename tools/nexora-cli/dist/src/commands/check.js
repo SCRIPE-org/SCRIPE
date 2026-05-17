@@ -1,5 +1,5 @@
 /**
- * nexora check — Pre-push quality gate
+ * nexora check Pre-push quality gate
  * Runs lint, format, build, test, and locale validation in sequence.
  */
 import chalk from "chalk";
@@ -10,7 +10,7 @@ export async function checkCommand(opts) {
     const config = loadConfig();
     const start = Date.now();
     const results = [];
-    print.header("Quality Gate", "🛡️");
+    print.header("Quality Gate", "");
     // Step 1: Lint
     {
         console.log(chalk.dim("  [1/5] Linting..."));
@@ -52,17 +52,17 @@ export async function checkCommand(opts) {
         printStep("Tests", ok);
     }
     else {
-        console.log(chalk.dim("  [4/5] Tests — skipped (--quick)"));
+        console.log(chalk.dim(" [4/5] Tests skipped (--quick)"));
         results.push({ name: "Tests", ok: true, duration: 0 });
     }
-    // Step 5: Locale validation — real deep check (parity + undefined keys)
+    // ── Step 5: Locale validation  real deep check (parity + undefined keys) ──
     {
         console.log(chalk.dim("  [5/5] Validating locales..."));
         const s = Date.now();
         try {
             const { validateLocalesCommand } = await import("./validate-locales.js");
             // Run without --deep or --unused (fast mode for CI gate)
-            // Exit code 1 is caught → locale step fails
+            // ── Exit code 1 is caught  locale step fails ──
             let localeOk = true;
             const oldExit = process.exit.bind(process);
             // Temporarily intercept process.exit to capture failure
@@ -103,7 +103,7 @@ export async function checkCommand(opts) {
     }
 }
 function printStep(name, ok) {
-    const icon = ok ? chalk.green("  ✓") : chalk.red("  ✗");
+    const icon = ok ? chalk.green(" ") : chalk.red(" ");
     console.log(`${icon} ${name}`);
 }
 //# sourceMappingURL=check.js.map

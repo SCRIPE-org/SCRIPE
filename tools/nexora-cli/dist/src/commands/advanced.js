@@ -13,19 +13,19 @@ export { localeAddCommand, localeSyncCommand } from "./advanced-locale.js";
 export async function storybookCommand(opts) {
     const config = loadConfig();
     if (opts?.build) {
-        print.header("Building Storybook", "📚");
+        print.header("Building Storybook", "");
         run("pnpm build-storybook", { cwd: config.paths.frontend.root, stdio: "inherit" });
     }
     else {
         const port = opts?.port ?? "6006";
-        print.header("Starting Storybook", "📚");
+        print.header("Starting Storybook", "");
         run(`pnpm storybook --port ${port}`, { cwd: config.paths.frontend.root, stdio: "inherit" });
     }
 }
 // ── E2E Tests ──
 export async function e2eCommand(suite, opts) {
     const config = loadConfig();
-    print.header("E2E Tests", "🧪");
+    print.header("E2E Tests", "");
     const args = [];
     if (suite)
         args.push(suite);
@@ -42,7 +42,7 @@ export async function e2eCommand(suite, opts) {
 // ── Restore ──
 export async function restoreCommand(target, opts) {
     const config = loadConfig();
-    print.header("Restoring Dependencies", "📥");
+    print.header("Restoring Dependencies", "");
     if (!target || target === "backend") {
         console.log(chalk.green("  [Backend] ") + chalk.dim("dotnet restore"));
         run(`dotnet restore "${config.paths.backend.solutionFile}"`, { cwd: config.paths.backend.root, stdio: "inherit" });
@@ -60,7 +60,7 @@ export async function restoreCommand(target, opts) {
 // ── Deps ──
 export async function depsCommand(target, opts) {
     const config = loadConfig();
-    print.header("Dependencies", "📦");
+    print.header("Dependencies", "");
     if (!target || target === "frontend") {
         console.log(chalk.blue("  [Frontend]"));
         const treeFlag = opts?.tree ? "" : " --depth=0";
@@ -79,7 +79,7 @@ export async function depsCommand(target, opts) {
 // ── Analyze ──
 export async function analyzeCommand(target, opts) {
     const config = loadConfig();
-    print.header("Analysis", "🔬");
+    print.header("Analysis", "");
     if ((!target || target === "frontend") && !opts?.deps) {
         console.log(chalk.blue("  [Frontend] ") + chalk.dim("Next.js bundle analyzer"));
         run("pnpm run build", { cwd: config.paths.frontend.root, stdio: "inherit", env: { ANALYZE: "true" } });
@@ -105,10 +105,10 @@ export async function releaseCommand(type, opts) {
             : `${major}.${minor}.${patch + 1}`;
     // Generate changelog
     const changelog = tryRun('git log --oneline -20 --format="%h %s"', { cwd: config.rootDir });
-    const changelogContent = `## v${newVersion} — ${new Date().toISOString().substring(0, 10)}\n\n${changelog.output.split("\n").map((l) => `- ${l}`).join("\n")}\n\n`;
+    const changelogContent = `## v${newVersion} ${new Date().toISOString().substring(0, 10)}\n\n${changelog.output.split("\n").map((l) => `- ${l}`).join("\n")}\n\n`;
     if (opts?.dryRun) {
         print.dryRunBanner();
-        console.log(`  Version bump: ${chalk.dim(currentVersion)} → ${chalk.bold(newVersion)}`);
+        console.log(` Version bump: ${chalk.dim(currentVersion)} ${chalk.bold(newVersion)}`);
         console.log(`  Files to update:`);
         print.fileAction("MODIFY", configPath, "version");
         print.fileAction("MODIFY", cliPkgPath, "version");
@@ -126,16 +126,16 @@ export async function releaseCommand(type, opts) {
         print.done("Changelog updated");
         return;
     }
-    print.header("Release", "🚀");
+    print.header("Release", "");
     // Update versions
     cliPkg.version = newVersion;
     writeFileSync(cliPkgPath, JSON.stringify(cliPkg, null, 2) + "\n", "utf-8");
-    console.log(`  ${chalk.dim("Updated")} nexora-cli/package.json → ${newVersion}`);
+    console.log(` ${chalk.dim("Updated")} nexora-cli/package.json ${newVersion}`);
     if (existsSync(fePkgPath)) {
         const fePkg = JSON.parse(readFileSync(fePkgPath, "utf-8"));
         fePkg.version = newVersion;
         writeFileSync(fePkgPath, JSON.stringify(fePkg, null, 2) + "\n", "utf-8");
-        console.log(`  ${chalk.dim("Updated")} frontend/package.json → ${newVersion}`);
+        console.log(` ${chalk.dim("Updated")} frontend/package.json ${newVersion}`);
     }
     // Update changelog
     const clPath = join(config.rootDir, "CHANGELOG.md");
@@ -180,7 +180,7 @@ export async function healthCommand(url, opts) {
         }
     };
     if (opts?.watch) {
-        print.header("Health Watch", "❤️");
+        print.header("Health Watch", "");
         console.log(chalk.dim("  Polling every 5s. Press Ctrl+C to stop.\n"));
         while (true) {
             await check();
@@ -188,7 +188,7 @@ export async function healthCommand(url, opts) {
         }
     }
     else {
-        print.header("Health Check", "❤️");
+        print.header("Health Check", "");
         const ok = await check();
         if (!ok)
             process.exit(1);

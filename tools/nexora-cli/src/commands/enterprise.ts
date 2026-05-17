@@ -14,14 +14,14 @@ import { execSync } from "child_process";
 import * as print from "../utils/printer.js";
 export { secretScanCommand, corsCheckCommand, permissionsAuditCommand, licenseCheckCommand, ciPipelineCommand } from "./enterprise-security.js";
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ──────────────────────────────────────
 // Category 5: Multi-Tenancy & Enterprise
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ──────────────────────────────────────
 
 export async function tenantListCommand(
   opts: { json?: boolean }
 ): Promise<void> {
-  console.log(chalk.bold("\nðŸ¢ Tenant Registry\n"));
+ console.log(chalk.bold("\n Tenant Registry\n"));
   console.log(chalk.dim("  Tenant data is managed through the application API."));
   console.log(chalk.dim("  Use GET /api/tenants to list tenants programmatically.\n"));
   print.warn("CLI tenant operations require a running backend with database access");
@@ -31,17 +31,17 @@ export async function tenantCloneCommand(
   id: string,
   opts: { target?: string }
 ): Promise<void> {
-  console.log(chalk.bold("\nðŸ”„ Tenant Clone\n"));
+ console.log(chalk.bold("\n Tenant Clone\n"));
   console.log(`  Tenant ID: ${chalk.cyan(id)}`);
   console.log(`  Target:    ${chalk.cyan(opts.target || "dev")}`);
-  print.warn("Tenant cloning requires direct database access â€” execute through application API");
+ print.warn("Tenant cloning requires direct database access execute through application API");
 }
 
 export async function tenantExportCommand(
   id: string,
   opts: { format?: string; output?: string }
 ): Promise<void> {
-  console.log(chalk.bold("\nðŸ“¤ Tenant Data Export\n"));
+ console.log(chalk.bold("\n Tenant Data Export\n"));
   console.log(`  Tenant ID: ${chalk.cyan(id)}`);
   console.log(`  Format:    ${chalk.cyan(opts.format || "json")}`);
   print.warn("Tenant export executes through the application API for data isolation safety");
@@ -51,7 +51,7 @@ export async function cacheFlushCommand(
   opts: { tenant?: string; prefix?: string; all?: boolean }
 ): Promise<void> {
   const config = loadConfig();
-  console.log(chalk.bold("\nðŸ—‘ï¸  Cache Flush\n"));
+ console.log(chalk.bold("\n Cache Flush\n"));
 
   if (opts.all) {
     console.log(chalk.red("  Flushing ALL cache keys..."));
@@ -70,13 +70,13 @@ export async function cacheFlushCommand(
     }
     print.done("Cache flushed successfully");
   } catch {
-    print.warn("Redis CLI not available â€” flush via application API: DELETE /api/cache");
+ print.warn("Redis CLI not available flush via application API: DELETE /api/cache");
   }
 }
 
 export async function cacheStatsCommand(): Promise<void> {
   const config = loadConfig();
-  console.log(chalk.bold("\nðŸ“Š Cache Statistics\n"));
+ console.log(chalk.bold("\n Cache Statistics\n"));
 
   const redis = (config as any).redis?.connectionString || "localhost:6379";
   try {
@@ -87,7 +87,7 @@ export async function cacheStatsCommand(): Promise<void> {
       console.log(`  ${chalk.cyan(key.trim())}: ${value.trim()}`);
     }
   } catch {
-    print.warn("Redis CLI not available â€” ensure redis-cli is installed and Redis is running");
+ print.warn("Redis CLI not available ensure redis-cli is installed and Redis is running");
   }
   console.log();
 }
@@ -96,7 +96,7 @@ export async function webhookTestCommand(
   eventType: string,
   opts: { url?: string }
 ): Promise<void> {
-  console.log(chalk.bold("\nðŸ”” Webhook Test\n"));
+ console.log(chalk.bold("\n Webhook Test\n"));
   console.log(`  Event: ${chalk.cyan(eventType)}`);
   console.log(`  URL:   ${chalk.cyan(opts.url || "(configured webhooks)")}`);
 
@@ -114,7 +114,7 @@ export async function webhookTestCommand(
       execSync(`curl -X POST -H "Content-Type: application/json" -d '${payload}' "${opts.url}"`, { encoding: "utf-8" });
       print.done("Webhook dispatched successfully");
     } catch {
-      print.error("Webhook dispatch failed â€” verify URL is reachable");
+ print.error("Webhook dispatch failed verify URL is reachable");
     }
   } else {
     print.warn("Specify --url to send a test webhook: nexora webhook test UserCreated --url http://...");
@@ -125,27 +125,27 @@ export async function featureToggleCommand(
   feature: string,
   opts: { tenant?: string; value?: string; enable?: boolean; disable?: boolean }
 ): Promise<void> {
-  console.log(chalk.bold("\nâš¡ Feature Toggle\n"));
+ console.log(chalk.bold("\n Feature Toggle\n"));
   console.log(`  Feature: ${chalk.cyan(feature)}`);
   if (opts.tenant) console.log(`  Tenant:  ${chalk.cyan(opts.tenant)}`);
 
   const newValue = opts.enable ? "true" : opts.disable ? "false" : opts.value || "toggle";
   console.log(`  Value:   ${chalk.yellow(newValue)}`);
 
-  print.warn("Feature toggles execute through the application API â€” PATCH /api/features/:name");
+ print.warn("Feature toggles execute through the application API PATCH /api/features/:name");
 }
 
 export async function featureListCommand(
   opts: { tenant?: string; json?: boolean }
 ): Promise<void> {
-  console.log(chalk.bold("\nðŸ“‹ Feature Registry\n"));
+ console.log(chalk.bold("\n Feature Registry\n"));
   if (opts.tenant) console.log(`  Tenant: ${chalk.cyan(opts.tenant)}`);
-  print.warn("Feature listing requires a running backend â€” GET /api/features");
+ print.warn("Feature listing requires a running backend GET /api/features");
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ──────────────────────────────────────
 // Category 4: Quality & DevOps
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ──────────────────────────────────────
 
 export async function benchmarkCommand(
   url: string,
@@ -153,7 +153,7 @@ export async function benchmarkCommand(
 ): Promise<void> {
   const rps = opts.rps || "50";
   const duration = opts.duration || "10s";
-  console.log(chalk.bold("\nðŸš€ HTTP Benchmark\n"));
+ console.log(chalk.bold("\n HTTP Benchmark\n"));
   console.log(`  URL:      ${chalk.cyan(url)}`);
   console.log(`  RPS:      ${chalk.yellow(rps)}`);
   console.log(`  Duration: ${chalk.yellow(duration)}`);
@@ -182,7 +182,7 @@ export async function changelogCommand(
   const since = opts.since || "HEAD~50";
   const output = opts.output || join(config.rootDir, "CHANGELOG.md");
 
-  console.log(chalk.bold("\nðŸ“ Generating Changelog\n"));
+ console.log(chalk.bold("\n Generating Changelog\n"));
 
   try {
     const log = execSync(
@@ -204,7 +204,7 @@ export async function changelogCommand(
     }
 
     let md = `# Changelog\n\n_Generated: ${new Date().toISOString().split("T")[0]}_\n\n`;
-    const labels: Record<string, string> = { feat: "âœ¨ Features", fix: "ðŸ› Bug Fixes", refactor: "â™»ï¸ Refactoring", docs: "ðŸ“š Documentation", chore: "ðŸ”§ Chores", other: "ðŸ“‹ Other" };
+ const labels: Record<string, string> = { feat: " Features", fix: " Bug Fixes", refactor: " Refactoring", docs: " Documentation", chore: " Chores", other: " Other" };
     for (const [key, label] of Object.entries(labels)) {
       if (categories[key]?.length) {
         md += `## ${label}\n\n${categories[key].map(l => `- ${l}`).join("\n")}\n\n`;
@@ -224,7 +224,7 @@ export async function publishCommand(
   const config = loadConfig();
   const target = opts.target || "docker";
 
-  console.log(chalk.bold("\nðŸ“¦ Publish Build\n"));
+ console.log(chalk.bold("\n Publish Build\n"));
   console.log(`  Target: ${chalk.cyan(target)}`);
 
   try {
@@ -234,7 +234,7 @@ export async function publishCommand(
       print.done("Docker images built and ready for push");
     } else if (target === "zip") {
       execSync("nexora build all", { cwd: config.rootDir, stdio: "inherit" });
-      print.done("Build complete â€” create deployment zip from outputs");
+ print.done("Build complete create deployment zip from outputs");
     } else {
       print.error(`Unknown target: ${target}. Supported: docker, zip, azure`);
     }
@@ -245,7 +245,7 @@ export async function publishCommand(
 
 export async function initContributorCommand(): Promise<void> {
   const config = loadConfig();
-  console.log(chalk.bold("\nðŸš€ Setting up Contributor Environment\n"));
+ console.log(chalk.bold("\n Setting up Contributor Environment\n"));
 
   const steps = [
     { name: "Copy .env", cmd: "nexora env init" },
@@ -255,12 +255,12 @@ export async function initContributorCommand(): Promise<void> {
   ];
 
   for (const step of steps) {
-    console.log(`  ${chalk.yellow("â–¶")} ${step.name}...`);
+ console.log(` ${chalk.yellow("")} ${step.name}...`);
     try {
       execSync(step.cmd, { cwd: config.rootDir, encoding: "utf-8", stdio: "pipe" });
-      console.log(`  ${chalk.green("âœ“")} ${step.name} complete`);
+ console.log(` ${chalk.green("")} ${step.name} complete`);
     } catch {
-      console.log(`  ${chalk.red("âœ—")} ${step.name} failed â€” run manually: ${step.cmd}`);
+ console.log(` ${chalk.red("")} ${step.name} failed run manually: ${step.cmd}`);
     }
   }
 
@@ -274,7 +274,7 @@ export async function reportCommand(
   const config = loadConfig();
   const format = opts.format || "text";
 
-  console.log(chalk.bold("\nðŸ“Š Platform Health Report\n"));
+ console.log(chalk.bold("\n Platform Health Report\n"));
 
   // Gather data
   const modulesDir = config.paths.backend.modulesDir;
@@ -289,9 +289,9 @@ export async function reportCommand(
   // Check health
   try {
     execSync(`curl -s http://localhost:${(config as any).backendPort || 5001}/health`, { encoding: "utf-8" });
-    console.log(`  Backend Health: ${chalk.green("âœ“ Healthy")}`);
+ console.log(` Backend Health: ${chalk.green(" Healthy")}`);
   } catch {
-    console.log(`  Backend Health: ${chalk.red("âœ— Not reachable")}`);
+ console.log(` Backend Health: ${chalk.red(" Not reachable")}`);
   }
 
   print.done("Report generated");
@@ -301,7 +301,7 @@ export async function reportCommand(
 
 export async function upgradeCommand(): Promise<void> {
   const config = loadConfig();
-  console.log(chalk.bold("\nðŸ”„ NEXORA CLI Upgrade\n"));
+ console.log(chalk.bold("\n NEXORA CLI Upgrade\n"));
 
   try {
     execSync("nexora build cli", { cwd: config.rootDir, stdio: "inherit" });
@@ -311,15 +311,15 @@ export async function upgradeCommand(): Promise<void> {
   }
 }
 
-// ═══════════════════════════════════════════════════════
+// ──────────────────────────────────────
 // DX: Full Scaffold (mega-generator)
-// ═══════════════════════════════════════════════════════
+// ──────────────────────────────────────
 
 export async function scaffoldFullCommand(
   module: string, entity: string,
   opts: { properties?: string; dryRun?: boolean }
 ): Promise<void> {
-  console.log(chalk.bold(`\n🚀 Full Scaffold: ${module}.${entity}\n`));
+ console.log(chalk.bold(`\n Full Scaffold: ${module}.${entity}\n`));
   console.log(chalk.dim("  This generates: entity + DTOs + mapper + repository + controller + tests\n"));
 
   const { newDtoCommand, newMapperCommand, newRepositoryCommand, newTestCommand, newControllerCommand } =
@@ -334,7 +334,7 @@ export async function scaffoldFullCommand(
   ];
 
   for (const step of steps) {
-    console.log(`  ${chalk.yellow("▶")} Generating ${step.name}...`);
+ console.log(` ${chalk.yellow("")} Generating ${step.name}...`);
     await step.fn();
   }
 
@@ -350,8 +350,8 @@ export async function scaffoldFullCommand(
 
 export async function traceCommand(opts: { port?: string }): Promise<void> {
   const port = opts.port || "5001";
-  console.log(chalk.bold("\n🔬 OpenTelemetry Trace Viewer\n"));
+ console.log(chalk.bold("\n OpenTelemetry Trace Viewer\n"));
   console.log(`  Listening on port: ${chalk.cyan(port)}`);
-  print.warn("Full trace viewer requires Jaeger or Zipkin — configure in appsettings.json");
+ print.warn("Full trace viewer requires Jaeger or Zipkin configure in appsettings.json");
   console.log(chalk.dim("  Quick alternative: check application logs with nexora logs backend"));
 }

@@ -10,7 +10,7 @@ import { exportHTML } from "./html-renderer.js";
 import fs from "fs";
 
 async function processLanguage(cfg: any) {
-  console.log(`\n📚 NEXORA Docs Export — ${cfg.format.toUpperCase()} · ${cfg.scope} · ${cfg.lang}\n`);
+ console.log(`\n NEXORA Docs Export -- ${cfg.format.toUpperCase()} ${cfg.scope} ${cfg.lang}\n`);
   const files = collectFiles(cfg);
   if (files.length === 0) { console.log(`⚠️  No files found for ${cfg.lang}.`); return false; }
   console.log(`Found ${files.length} files (scope: ${cfg.scope})`);

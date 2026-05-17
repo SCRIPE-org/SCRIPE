@@ -23,7 +23,7 @@ export function registerEnterpriseCommands(program: Command): void {
     .option("--dry-run", "Preview what --fix would add without making changes")
     .action((opts) => validateLocalesCommand(opts));
 
-  const locale = program.command("locale").description("Localization management — add languages, sync keys, audit health");
+ const locale = program.command("locale").description("Localization management -- add languages, sync keys, audit health");
   locale.command("add").description("Scaffold a new language across all module locale files")
     .argument("<lang>", "Language code (e.g., fr, de, es, zh)")
     .option("--docs", "Also create docs 7-language locale files")

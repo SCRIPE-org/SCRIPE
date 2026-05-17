@@ -1,17 +1,17 @@
 /**
- * nexora validate-locales â€” Deep locale health checker + auto-fixer
+ * nexora validate-locales Deep locale health checker + auto-fixer
  *
  * Replaces the old flat regex-based parity checker with a fully accurate deep audit.
  *
  * NEW capabilities:
- *  âœ… Full dot-path key extraction (admin.role.assigned, not just "role" or "assigned")
- *  âœ… Usage audit â€” finds t() keys used in code that don't exist in ANY locale
- *  âœ… Cross-module reference tracking (informational)
- *  âœ… Dead key detection (defined in locale, never used)
- *  âœ… Core locale (en.ts â†” ar.ts) validation
- *  âœ… --fix actually writes missing keys to AR files
- *  âœ… --deep enables full usage/definition cross-reference
- *  âœ… --report outputs machine-readable JSON
+ * Full dot-path key extraction (admin.role.assigned, not just "role" or "assigned")
+ * Usage audit finds t() keys used in code that don't exist in ANY locale
+ * Cross-module reference tracking (informational)
+ * Dead key detection (defined in locale, never used)
+ * Core locale (en.ts ar.ts) validation
+ * --fix actually writes missing keys to AR files
+ * --deep enables full usage/definition cross-reference
+ * --report outputs machine-readable JSON
  */
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
@@ -20,23 +20,23 @@ import { join } from "path";
 import * as print from "../utils/printer.js";
 import { discoverModuleLocales, extractDeepKeys, buildGlobalKeyMap, auditModule, validateDocsLocales, } from "../utils/locale-deep-validator.js";
 import { renderResults, applyFixes, renderWhatWouldFix, buildReport } from "./validate-locales-helpers.js";
-// â”€â”€ Command Entry Point â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Command Entry Point ──
 export async function validateLocalesCommand(opts) {
     const config = loadConfig();
     const start = Date.now();
-    print.header("Locale Deep Audit", "ðŸŒ");
+    print.header("Locale Deep Audit", "");
     const modulesDir = join(config.paths.frontend.root, "src", "modules");
     const coreLocalesDir = join(config.paths.frontend.root, "src", "core", "locales");
     const coreEnPath = join(coreLocalesDir, "en.ts");
     const coreArPath = join(coreLocalesDir, "ar.ts");
     const coreUiDir = join(config.paths.frontend.root, "src", "core");
-    // â”€â”€ 1. Discover all module locales â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 1. Discover all module locales ──
     const moduleRecords = discoverModuleLocales(modulesDir, opts?.module);
     if (moduleRecords.length === 0 && opts?.module) {
         print.error(`No locales found for module filter: "${opts.module}"`);
         process.exit(1);
     }
-    // â”€â”€ 2. Build core locale record â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 2. Build core locale record ──
     const coreRecord = {
         name: "core",
         enPath: existsSync(coreEnPath) ? coreEnPath : null,
@@ -45,12 +45,12 @@ export async function validateLocalesCommand(opts) {
         arKeys: extractDeepKeys(coreArPath),
         srcDirs: [coreUiDir],
     };
-    // â”€â”€ 3. Build global key map (all modules + core) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 3. Build global key map (all modules + core) ──
     const globalKeyMap = buildGlobalKeyMap(moduleRecords, coreRecord.enPath, coreRecord.arPath);
     console.log(chalk.dim(`  Discovered ${moduleRecords.length} module locale pairs ` +
         `| ${globalKeyMap.size} total keys in global registry`));
     console.log();
-    // â”€â”€ 4. Run parity audit on all modules â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 4. Run parity audit on all modules ──
     const results = [];
     // Core parity (always run unless filtering a specific module)
     if (!opts?.module) {
@@ -60,7 +60,7 @@ export async function validateLocalesCommand(opts) {
     for (const mod of moduleRecords) {
         results.push(auditModule(mod, globalKeyMap, []));
     }
-    // â”€â”€ 5. Docs locales (optional) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 5. Docs locales (optional) ──
     if (opts?.docs) {
         const docsLocalesDir = join(modulesDir, "docs", "src", "locales");
         if (existsSync(docsLocalesDir)) {
@@ -75,28 +75,28 @@ export async function validateLocalesCommand(opts) {
             }
         }
     }
-    // â”€â”€ 6. Render output â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 6. Render output ──
     const showDeep = opts?.deep || opts?.missing || opts?.unused;
     const hasProblem = renderResults(results, { showDeep, showUnused: opts?.unused });
-    // â”€â”€ 7. JSON report â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 7. JSON report ──
     if (opts?.report) {
         const report = buildReport(results);
         console.log("\n" + JSON.stringify(report, null, 2));
         return;
     }
-    // â”€â”€ 8. Dry-run banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 8. Dry-run banner ──
     if (opts?.dryRun) {
         print.dryRunBanner();
         renderWhatWouldFix(results, moduleRecords, coreRecord);
         return;
     }
-    // â”€â”€ 9. Fix mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 9. Fix mode ──
     if (opts?.fix) {
         applyFixes(results, moduleRecords, coreRecord);
     }
-    // â”€â”€ 10. Final verdict â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 10. Final verdict ──
     if (!hasProblem) {
-        print.done("All locale files are healthy âœ¨", Date.now() - start);
+        print.done("All locale files are healthy", Date.now() - start);
     }
     else {
         if (!opts?.fix) {

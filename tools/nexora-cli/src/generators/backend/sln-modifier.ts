@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SLN File Modifier
  *
  * Programmatically adds new projects and solution folders to the

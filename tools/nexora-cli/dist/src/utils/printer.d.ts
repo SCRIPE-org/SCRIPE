@@ -1,6 +1,6 @@
 /**
  * Shared CLI Printer Utility
- * Rich formatted output — tables, trees, status badges, sections.
+ * Rich formatted output -- tables, trees, status badges, sections.
  */
 /**
  * Print a section header

@@ -126,7 +126,7 @@ function buildCoverHTML(fileCount: number, cfg: ExportConfig): string {
   const logoTag = logo64 && !cfg.noLogo ? `<img class="logo" src="data:image/png;base64,${logo64}" alt="NEXORA" />` : "";
   const scopeLabel = cfg.scope === "tech" ? "Technical Documentation" : cfg.scope === "comm" ? "Commercial Documentation" : "Complete Reference";
   const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-  return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages · ${cfg.lang.toUpperCase()} · Generated ${date}</p><span class="badge">v3.0</span></div>`;
+ return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages ${cfg.lang.toUpperCase()} Generated ${date}</p><span class="badge">v3.0</span></div>`;
 }
 
 // ── TOC Builder ──────────────────────────────────────────────────
@@ -136,11 +136,11 @@ function buildTocHTML(files: DocFile[], cfg: ExportConfig): string {
     const { tech, comm } = splitByScope(files);
     let idx = 1;
     if (tech.length > 0) {
-      html += `<li class="part-header">Part I — Technical Documentation</li>`;
+ html += `<li class="part-header">Part I -- Technical Documentation</li>`;
       for (const f of tech) { html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
     }
     if (comm.length > 0) {
-      html += `<li class="part-header">Part II — Commercial Documentation</li>`;
+ html += `<li class="part-header">Part II -- Commercial Documentation</li>`;
       for (const f of comm) { html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`; idx++; }
     }
   } else {
@@ -212,10 +212,10 @@ export function buildFullHTML(files: DocFile[], cfg: ExportConfig): string {
   let idx = 1;
   let prevComm: boolean | null = null;
   for (const f of ordered) {
-    if (cfg.scope === "both" && prevComm === null) body += `<div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div>`;
-    if (cfg.scope === "both" && prevComm !== null && f.isCommercial !== prevComm && f.isCommercial) body += `<div class="chapter-sep"><div class="line"></div><h2>Part II — Commercial</h2><div class="line"></div></div>`;
+ if (cfg.scope === "both" && prevComm === null) body += `<div class="chapter-sep"><div class="line"></div><h2>Part I -- Technical</h2><div class="line"></div></div>`;
+ if (cfg.scope === "both" && prevComm !== null && f.isCommercial !== prevComm && f.isCommercial) body += `<div class="chapter-sep"><div class="line"></div><h2>Part II -- Commercial</h2><div class="line"></div></div>`;
     prevComm = f.isCommercial;
-    if (!cfg.noHeader && cfg.book) body += `<div class="page-header"><span>NEXORA · ${f.category}</span><span>Ch ${idx}</span></div>`;
+ if (!cfg.noHeader && cfg.book) body += `<div class="page-header"><span>NEXORA ${f.category}</span><span>Ch ${idx}</span></div>`;
     body += `<div id="chapter-${slugify(f.relPath)}">${mdToHtml(f.content, cfg, ordered)}</div>`;
     if (cfg.book) body += `<hr />`;
     idx++;
@@ -250,13 +250,13 @@ document.addEventListener('DOMContentLoaded',function(){
 function buildIndexPage(title: string, breadcrumbs: { label: string; href: string }[], sections: { label: string; href: string; count: number; description?: string }[], cfg: ExportConfig, isLeaf = false): string {
   const css = getCSS(cfg);
   const logo = getLogoBase64(cfg.root);
-  const bc = breadcrumbs.map(b => `<a href="${b.href}" style="color:var(--accent);text-decoration:none">${b.label}</a>`).join(` <span style="color:var(--muted)">›</span> `);
+ const bc = breadcrumbs.map(b => `<a href="${b.href}" style="color:var(--accent);text-decoration:none">${b.label}</a>`).join(` <span style="color:var(--muted)"></span> `);
   const logoImg = logo ? `<img src="data:image/png;base64,${logo}" style="height:36px;margin-right:12px;vertical-align:middle" />` : "";
   const cards = sections.map(s => {
-    const meta = isLeaf ? `Chapter ${s.count}` : `${s.count} page${s.count !== 1 ? "s" : ""}${s.description ? ` · ${s.description}` : ""}`;
+ const meta = isLeaf ? `Chapter ${s.count}` : `${s.count} page${s.count !== 1 ? "s" : ""}${s.description ? ` ${s.description}` : ""}`;
     return `<a href="${s.href}" class="index-card"><div class="card-title">${s.label}</div><div class="card-meta">${meta}</div></a>`;
   }).join("\n");
-  return `<!DOCTYPE html><html lang="${cfg.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — NEXORA</title>
+ return `<!DOCTYPE html><html lang="${cfg.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} -- NEXORA</title>
 <style>${css}
 .index-header{text-align:center;padding:60px 20px 40px}
 .index-header h1{font-size:2rem;margin:12px 0 4px;color:var(--fg)}
@@ -268,7 +268,7 @@ function buildIndexPage(title: string, breadcrumbs: { label: string; href: strin
 .card-title{font-size:1.1em;font-weight:600;color:var(--fg);margin-bottom:6px}
 .card-meta{font-size:.82em;color:var(--muted)}
 </style></head><body>
-<div class="index-header">${logoImg}<h1>${title}</h1><div class="subtitle">NEXORA Documentation Export · ${cfg.lang.toUpperCase()}</div></div>
+<div class="index-header">${logoImg}<h1>${title}</h1><div class="subtitle">NEXORA Documentation Export ${cfg.lang.toUpperCase()}</div></div>
 ${breadcrumbs.length > 0 ? `<div class="breadcrumb">${bc}</div>` : ""}
 <div class="index-grid">${cards}</div>
 <button id="theme-toggle" title="Toggle dark/light mode">&#9789;</button>
@@ -323,7 +323,7 @@ export function exportHTML(files: DocFile[], cfg: ExportConfig): void {
   }
   for (const [scopeDir, info] of scopeDirs) {
     const scopeSubDirs = [...grouped.keys()].filter(d => d.startsWith(scopeDir + "/")).sort();
-    const sections = scopeSubDirs.map(d => ({ label: d.split("/").slice(1).map(prettifyFolder).join(" › "), href: d.replace(scopeDir + "/", "") + "/index.html", count: grouped.get(d)?.length || 0 }));
+ const sections = scopeSubDirs.map(d => ({ label: d.split("/").slice(1).map(prettifyFolder).join(" "), href: d.replace(scopeDir + "/", "") + "/index.html", count: grouped.get(d)?.length || 0 }));
     fs.mkdirSync(path.join(cfg.outDir, scopeDir), { recursive: true });
     fs.writeFileSync(path.join(cfg.outDir, scopeDir, "index.html"), buildIndexPage(info.label, [{ label: "Home", href: "../index.html" }], sections, cfg), "utf-8");
   }

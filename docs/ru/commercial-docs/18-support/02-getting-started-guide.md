@@ -78,7 +78,7 @@ NEXORA/
 | Поле | Значение |
 | --- | --- |
 | Admin Email | admin@nexora.io |
-| Пароль | Admin@123 |
+| Пароль | P@ssw0rd |
 | Дефолтный тенант | Root Tenant |
 | API URL | http://localhost:5000 |
 | Frontend URL | http://localhost:3000 |

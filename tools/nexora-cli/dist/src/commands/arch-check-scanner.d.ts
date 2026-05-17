@@ -1,5 +1,5 @@
 /**
- * NEXORA Architecture Compliance — Scanner Engine
+ * NEXORA Architecture Compliance Scanner Engine
  *
  * Self-contained scanner logic (frontend + backend) so the CLI
  * doesn't depend on the Studio engine project at runtime.

@@ -1,5 +1,5 @@
 /**
- * nexora docs — CLI command group for documentation management
+ * nexora docs CLI command group for documentation management
  * Spawns npx tsx to run the docs-sync generator script from the NEXORA root.
  */
 import { spawn } from 'child_process';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import { cleanEnv } from '../utils/runner.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// When compiled, __dirname = dist/src/commands/ — 5 levels up reaches the NEXORA root
+// When compiled, __dirname = dist/src/commands/ 5 levels up reaches the NEXORA root
 const CLI_ROOT = path.resolve(__dirname, '../../..'); // tools/nexora-cli/
 const NEXORA_ROOT = path.resolve(CLI_ROOT, '../..'); // NEXORA root
 const FRONTEND_DIR = path.resolve(NEXORA_ROOT, 'NEXORA-Frontend');
@@ -39,9 +39,9 @@ function runScriptWatch(extraArgs) {
     fs.watch(srcDir, { recursive: true }, () => {
         if (timer)
             clearTimeout(timer);
-        timer = setTimeout(() => { console.log('\n♻  Source changed — re-syncing...\n'); run(); }, 500);
+        timer = setTimeout(() => { console.log('\n Source changed re-syncing...\n'); run(); }, 500);
     });
-    console.log('\n👁  Watching for changes in src/modules/docs... (Ctrl+C to stop)\n');
+    console.log('\n Watching for changes in src/modules/docs... (Ctrl+C to stop)\n');
 }
 export function registerDocsCommands(program) {
     const docs = program.command('docs').description('Documentation management tools');
@@ -171,7 +171,7 @@ export function registerDocsCommands(program) {
     // ── ci ────────────────────────────────────────────────────────────────
     docs
         .command('ci')
-        .description('CI pipeline check — exits 1 if docs are out of sync or unhealthy')
+        .description('CI pipeline check exits 1 if docs are out of sync or unhealthy')
         .option('--fail-on-drift', 'Exit 1 if docs out of sync with source (default: true)')
         .option('--fail-on-orphans', 'Exit 1 if orphaned files exist')
         .option('--fail-on-coverage', 'Exit 1 if coverage < 100%')
@@ -197,7 +197,7 @@ export function registerDocsCommands(program) {
             args.push('--json');
         process.exit(await runScript(args));
     });
-    // ── new ───────────────────────────────────────────────────────────────
+    // ── new ──
     docs
         .command('new <category> <slug>')
         .description('Scaffold a new documentation page with auto-wiring')
@@ -278,7 +278,7 @@ export function registerDocsCommands(program) {
             args.push('--format', opts.format);
         process.exit(await runScript(args));
     });
-    // ── stats ─────────────────────────────────────────────────────────────
+    // ── stats ──
     docs
         .command('stats')
         .description('Show documentation statistics')
@@ -389,7 +389,7 @@ export function registerDocsCommands(program) {
         proc.on('close', (code) => process.exit(code ?? 0));
         proc.on('error', (err) => { console.error(err.message); process.exit(1); });
     });
-    // ── clean ─────────────────────────────────────────────────────────────
+    // ── clean ──
     docs
         .command('clean')
         .description('Remove generated documentation files')

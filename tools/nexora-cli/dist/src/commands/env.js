@@ -1,5 +1,5 @@
 /**
- * nexora env init / nexora env validate — Environment management
+ * nexora env init / nexora env validate Environment management
  */
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
@@ -85,7 +85,7 @@ export async function envValidateCommand(opts) {
         console.log(JSON.stringify(results, null, 2));
         return;
     }
-    print.header("Environment Validation", "🔍");
+    print.header("Environment Validation", "");
     let currentSection = "";
     let hasErrors = false;
     for (const r of results) {

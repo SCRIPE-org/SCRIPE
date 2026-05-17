@@ -414,7 +414,7 @@ nexora db status --all
 ```
 1. Authenticate
    POST /api/v1/auth/admin/signin
-   Body: { "username": "superadmin", "password": "Admin@123" }
+   Body: { "username": "superadmin", "password": "P@ssw0rd" }
    → Copy Bearer token
 
 2. Register plugin definition

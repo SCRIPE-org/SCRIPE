@@ -1,5 +1,5 @@
 /**
- * nexora check — Pre-push quality gate
+ * nexora check Pre-push quality gate
  * Runs lint, format, build, test, and locale validation in sequence.
  */
 
@@ -20,7 +20,7 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
       const start = Date.now();
       const results: StepResult[] = [];
 
-      print.header("Quality Gate", "🛡️");
+      print.header("Quality Gate", "");
 
       // Step 1: Lint
       {
@@ -72,11 +72,11 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
             results.push({ name: "Tests", ok, duration: Date.now() - s });
             printStep("Tests", ok);
       } else {
-            console.log(chalk.dim("  [4/5] Tests — skipped (--quick)"));
+ console.log(chalk.dim(" [4/5] Tests skipped (--quick)"));
             results.push({ name: "Tests", ok: true, duration: 0 });
       }
 
-      // Step 5: Locale validation — real deep check (parity + undefined keys)
+      // ── Step 5: Locale validation  real deep check (parity + undefined keys) ──
       {
             console.log(chalk.dim("  [5/5] Validating locales..."));
             const s = Date.now();
@@ -84,7 +84,7 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
             try {
                   const { validateLocalesCommand } = await import("./validate-locales.js");
                   // Run without --deep or --unused (fast mode for CI gate)
-                  // Exit code 1 is caught → locale step fails
+                  // ── Exit code 1 is caught  locale step fails ──
                   let localeOk = true;
                   const oldExit = process.exit.bind(process);
                   // Temporarily intercept process.exit to capture failure
@@ -131,6 +131,6 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
 }
 
 function printStep(name: string, ok: boolean): void {
-      const icon = ok ? chalk.green("  ✓") : chalk.red("  ✗");
+ const icon = ok ? chalk.green(" ") : chalk.red(" ");
       console.log(`${icon} ${name}`);
 }

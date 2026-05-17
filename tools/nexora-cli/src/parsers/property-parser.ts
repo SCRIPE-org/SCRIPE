@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Property Parser
  *
  * Parses the NEXORA property definition syntax into structured data

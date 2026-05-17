@@ -34,7 +34,7 @@ export function countFiles(
   } catch {}
 }
 
-// ── Dir File Counter (for layer sizes) ───────────────────────────
+// ── Dir File Counter (for layer sizes) ──
 
 export function countDirFiles(
   dir: string,

@@ -20,9 +20,9 @@ export function exportMD(files: DocFile[], cfg: ExportConfig): void {
     let md = `# NEXORA Documentation\n\n---\n\n`;
     if (cfg.scope === "both") {
       const { tech, comm } = splitByScope(files);
-      md += `## Part I — Technical\n\n---\n\n`;
+ md += `## Part I -- Technical\n\n---\n\n`;
       for (const f of tech) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";
-      md += `## Part II — Commercial\n\n---\n\n`;
+ md += `## Part II -- Commercial\n\n---\n\n`;
       for (const f of comm) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";
     } else {
       for (const f of ordered) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";

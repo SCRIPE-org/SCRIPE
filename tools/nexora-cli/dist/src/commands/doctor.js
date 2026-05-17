@@ -1,5 +1,5 @@
 /**
- * nexora doctor — Full prerequisite and health check
+ * nexora doctor Full prerequisite and health check
  */
 import { loadConfig } from "../config/nexora-config.js";
 import { existsSync, readFileSync } from "fs";
@@ -26,7 +26,7 @@ export async function doctorCommand(opts) {
             label,
             ok: exists && majorOk ? true : exists ? "warn" : false,
             value: ver ?? "not found",
-            detail: !exists ? "install required" : !majorOk ? `≥${minMajor} required` : undefined,
+            detail: !exists ? "install required" : !majorOk ? `${minMajor} required` : undefined,
         });
     }
     // EF Core Tools
@@ -79,7 +79,7 @@ export async function doctorCommand(opts) {
             label: "Redis",
             ok: redisOk ? true : "warn",
             value: "localhost:6379",
-            detail: redisOk ? "connected" : "not reachable — nexora docker up redis",
+            detail: redisOk ? "connected" : "not reachable nexora docker up redis",
         });
         const rabbitOk = await checkPort("localhost", 5672);
         results.push({
@@ -87,7 +87,7 @@ export async function doctorCommand(opts) {
             label: "RabbitMQ",
             ok: rabbitOk ? true : "warn",
             value: "localhost:5672",
-            detail: rabbitOk ? "connected" : "not reachable — nexora docker up rabbitmq",
+            detail: rabbitOk ? "connected" : "not reachable nexora docker up rabbitmq",
         });
         const sqlOk = await checkPort("localhost", 1433);
         results.push({
@@ -103,7 +103,7 @@ export async function doctorCommand(opts) {
         console.log(JSON.stringify(results, null, 2));
         return;
     }
-    print.header("NEXORA Doctor", "🩺");
+    print.header("NEXORA Doctor", "");
     let currentCategory = "";
     let hasFailures = false;
     for (const r of results) {

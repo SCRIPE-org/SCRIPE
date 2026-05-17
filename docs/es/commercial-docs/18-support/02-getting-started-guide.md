@@ -78,7 +78,7 @@ NEXORA/
 | Campo | Valor |
 | --- | --- |
 | Email del Administrador | admin@nexora.io |
-| Contraseña | Admin@123 |
+| Contraseña | P@ssw0rd |
 | Inquilino por Defecto | Root Tenant (Inquilino Raíz) |
 | URL de API | http://localhost:5000 |
 | URL de Frontend | http://localhost:3000 |

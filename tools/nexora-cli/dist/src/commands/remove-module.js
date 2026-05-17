@@ -48,15 +48,15 @@ export async function removeModuleCommand(name, options) {
     }
     const moduleName = toPascalCase(resolvedName);
     const naming = createNamingContext(moduleName);
-    log.header(`NEXORA CLI â€” Remove Module: ${naming.name}`);
+    log.header(`NEXORA CLI Remove Module: ${naming.name}`);
     if (options.dryRun) {
-        log.info("DRY RUN â€” no files will be deleted or modified");
+        log.info("DRY RUN no files will be deleted or modified");
         log.blank();
     }
     // Gather what will be removed
     const removals = [];
     const modifications = [];
-    // â”€â”€â”€ Backend removals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Backend removals ──
     if (doBackend) {
         // 1. Module directory
         const moduleDir = join(config.paths.backend.modulesDir, naming.name);
@@ -80,7 +80,7 @@ export async function removeModuleCommand(name, options) {
             }
         }
     }
-    // â”€â”€â”€ Frontend removals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Frontend removals ──
     if (doFrontend) {
         // Frontend module directory
         const frontendModuleDir = join(config.paths.frontend.modulesDir, naming.kebabName);
@@ -95,9 +95,9 @@ export async function removeModuleCommand(name, options) {
     log.blank();
     log.header("Files to DELETE:");
     for (const r of removals) {
-        log.info(`  ðŸ—‘ï¸  ${r}`);
+        log.info(` ${r}`);
     }
-    // â”€â”€â”€ Backend modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Backend modifications ──
     if (doBackend) {
         const backendFiles = [
             { label: ".sln", path: config.paths.backend.solutionFile },
@@ -113,7 +113,7 @@ export async function removeModuleCommand(name, options) {
                 modifications.push(f.path);
         }
     }
-    // â”€â”€â”€ Frontend modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Frontend modifications ──
     if (doFrontend) {
         const frontendFiles = [
             { label: ".env", path: join(config.paths.frontend.root, ".env") },
@@ -130,20 +130,20 @@ export async function removeModuleCommand(name, options) {
     log.header("Files to MODIFY:");
     for (const m of modifications) {
         const label = m.split(/[/\\]/).pop() ?? m;
-        log.info(`  âœï¸  ${label}`);
+        log.info(` ${label}`);
     }
     if (removals.length === 0 && modifications.length === 0) {
-        log.warn(`Module "${naming.name}" not found â€” nothing to remove.`);
+        log.warn(`Module "${naming.name}" not found nothing to remove.`);
         return;
     }
     if (options.dryRun) {
         log.blank();
-        log.info("DRY RUN complete â€” no changes made.");
+        log.info("DRY RUN complete no changes made.");
         return;
     }
     // Confirmation
     if (!options.confirm) {
-        const confirmed = await askConfirmation(`âš ï¸  This will permanently delete the ${naming.name} module. Continue? (y/N) `);
+        const confirmed = await askConfirmation(` This will permanently delete the ${naming.name} module. Continue? (y/N) `);
         if (!confirmed) {
             log.info("Aborted.");
             return;
@@ -151,7 +151,7 @@ export async function removeModuleCommand(name, options) {
     }
     let deletedCount = 0;
     let modifiedCount = 0;
-    // â”€â”€â”€ CAPTURE FEATURES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── CAPTURE FEATURES ──
     const features = [];
     if (doBackend) {
         const entitiesDir = join(config.paths.backend.modulesDir, naming.name, `${naming.name}.Domain`, "Entities");
@@ -181,7 +181,7 @@ export async function removeModuleCommand(name, options) {
             catch { /* ignore read errors */ }
         }
     }
-    // â”€â”€â”€ DELETE FILES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── DELETE FILES ──
     // On Windows, files may be locked by VS Code, .NET build, or watchers.
     // We wrap each deletion in try/catch with a retry so the CLI never crashes
     // and always proceeds to unwiring even if deletion partially fails.
@@ -220,11 +220,11 @@ export async function removeModuleCommand(name, options) {
             }
             catch {
                 failedDeletions.push(moduleDir);
-                log.warn(`Could not fully clean ${moduleDir} â€” delete manually.`);
+                log.warn(`Could not fully clean ${moduleDir} delete manually.`);
             }
         }
     }
-    // â”€â”€â”€ BACKEND UNWIRING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── BACKEND UNWIRING ──
     if (doBackend) {
         // Remove from .sln
         try {
@@ -305,7 +305,7 @@ export async function removeModuleCommand(name, options) {
             log.warn(`Could not modify PermissionSeeder.cs: ${e.message}`);
         }
     }
-    // â”€â”€â”€ FRONTEND UNWIRING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── FRONTEND UNWIRING ──
     if (doFrontend) {
         // Remove from .env and .env.example + api-factory.ts
         try {
@@ -353,11 +353,11 @@ export async function removeModuleCommand(name, options) {
     if (failedDeletions.length > 0) {
         log.warn(`${failedDeletions.length} path(s) could not be deleted (locked files). Delete manually:`);
         for (const f of failedDeletions) {
-            log.info(`  â†’ ${f}`);
+            log.info(` ${f}`);
         }
     }
 }
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 /**
  * Find the most recently created module directory (by birthtime).
  * Excludes protected modules like Identity.

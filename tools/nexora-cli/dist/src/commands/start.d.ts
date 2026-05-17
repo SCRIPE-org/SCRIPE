@@ -1,11 +1,11 @@
 /**
- * nexora start — Start production servers
+ * nexora start Start production servers
  *
- * nexora start frontend              → next start
- * nexora start frontend --published  → (same — Next.js uses .next/)
- * nexora start backend               → dotnet run --configuration Release
- * nexora start backend --published   → dotnet <Host>.dll from published output
- * nexora start all                   → both concurrently
+ * nexora start frontend next start
+ * nexora start frontend --published (same Next.js uses .next/)
+ * nexora start backend dotnet run --configuration Release
+ * nexora start backend --published dotnet <Host>.dll from published output
+ * nexora start all both concurrently
  */
 interface StartOptions {
     browser?: boolean;

@@ -1,5 +1,5 @@
 /**
- * nexora dev all — Start frontend + backend concurrently with labeled output
+ * nexora dev all Start frontend + backend concurrently with labeled output
  */
 export declare function devAllCommand(opts: {
     docker?: boolean;

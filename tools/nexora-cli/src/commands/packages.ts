@@ -1,5 +1,5 @@
 /**
- * nexora add / nexora remove / nexora outdated — Package management
+ * nexora add / nexora remove / nexora outdated Package management
  */
 
 import chalk from "chalk";
@@ -31,7 +31,7 @@ export async function addPackageCommand(
             return;
       }
 
-      print.header("Adding Packages", "📦");
+      print.header("Adding Packages", "");
 
       switch (target) {
             case "frontend": {
@@ -82,7 +82,7 @@ export async function removePackageCommand(
             return;
       }
 
-      print.header("Removing Packages", "📦");
+      print.header("Removing Packages", "");
 
       switch (target) {
             case "frontend": {
@@ -119,7 +119,7 @@ export async function outdatedCommand(
 ): Promise<void> {
       const config = loadConfig();
 
-      print.header("Outdated Packages", "📊");
+      print.header("Outdated Packages", "");
 
       // Frontend
       if (!target || target === "frontend") {

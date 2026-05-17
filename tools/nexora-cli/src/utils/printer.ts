@@ -1,6 +1,6 @@
 /**
  * Shared CLI Printer Utility
- * Rich formatted output — tables, trees, status badges, sections.
+ * Rich formatted output -- tables, trees, status badges, sections.
  */
 
 import chalk from "chalk";
@@ -33,7 +33,7 @@ export function statusLine(
 ): void {
       const icon = ok === true ? chalk.green("✅") : ok === "warn" ? chalk.yellow("⚠️") : chalk.red("❌");
       const val = value ? chalk.dim(" ") + chalk.white(value) : "";
-      const det = detail ? chalk.dim(` — ${detail}`) : "";
+      const det = detail ? chalk.dim(` -- ${detail}`) : "";
       console.log(`  ${icon} ${chalk.white(label)}${val}${det}`);
 }
 
@@ -120,7 +120,7 @@ export function warn(msg: string): void {
  */
 export function dryRunBanner(): void {
       console.log();
-      console.log(chalk.bgYellow.black(" DRY RUN ") + chalk.yellow(" — no changes will be made"));
+      console.log(chalk.bgYellow.black(" DRY RUN ") + chalk.yellow(" -- no changes will be made"));
       console.log();
 }
 

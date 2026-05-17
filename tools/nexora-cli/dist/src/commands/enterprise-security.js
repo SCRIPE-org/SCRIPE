@@ -47,24 +47,24 @@ export function scanForSecrets(dir, patterns, root, onFound) {
 }
 export async function secretScanCommand() {
     const config = loadConfig();
-    console.log(chalk.bold("\n🔍 Secret Scanner\n"));
+    console.log(chalk.bold("\n Secret Scanner\n"));
     let found = 0;
     for (const dir of [config.paths.backend.root, config.paths.frontend.root]) {
         if (!existsSync(dir))
             continue;
         scanForSecrets(dir, SECRET_PATTERNS, config.rootDir, (f, p, line) => {
             found++;
-            console.log(`  ${chalk.red("⚠")} ${chalk.dim(relative(config.rootDir, f))}:${line} — ${p.name}`);
+            console.log(` ${chalk.red("")} ${chalk.dim(relative(config.rootDir, f))}:${line} ${p.name}`);
         });
     }
-    console.log(found === 0 ? chalk.green("  ✓ No secrets detected") : chalk.red(`\n  Found ${found} potential secret(s) — review and rotate if needed`));
+    console.log(found === 0 ? chalk.green(" No secrets detected") : chalk.red(`\n Found ${found} potential secret(s) review and rotate if needed`));
     console.log();
 }
-// ── CORS Check ───────────────────────────────────────────────────
+// ── CORS Check ──
 export async function corsCheckCommand(opts) {
     const config = loadConfig();
     const url = opts.url || `http://localhost:${config.backendPort || 5001}`;
-    console.log(chalk.bold("\n🌐 CORS Configuration Check\n"));
+    console.log(chalk.bold("\n CORS Configuration Check\n"));
     console.log(`  Target: ${chalk.cyan(url)}`);
     try {
         const result = execSync(`curl -sI -H "Origin: http://localhost:3000" ${url}/health`, { encoding: "utf-8" });
@@ -75,15 +75,15 @@ export async function corsCheckCommand(opts) {
                 console.log(`    ${h.trim()}`);
         }
         else {
-            console.log(chalk.yellow("\n  ⚠ No CORS headers detected"));
+            console.log(chalk.yellow("\n No CORS headers detected"));
         }
     }
     catch {
-        print.warn("Backend not reachable — start it first: nexora dev backend");
+        print.warn("Backend not reachable start it first: nexora dev backend");
     }
     console.log();
 }
-// ── Permissions Audit ─────────────────────────────────────────────
+// ── Permissions Audit ──
 function scanPermissions(dir, results) {
     try {
         for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -105,7 +105,7 @@ function scanPermissions(dir, results) {
 }
 export async function permissionsAuditCommand(opts) {
     const config = loadConfig();
-    console.log(chalk.bold("\n🔐 Permissions Audit\n"));
+    console.log(chalk.bold("\n Permissions Audit\n"));
     const modulesDir = config.paths.backend.modulesDir;
     const modules = opts.module ? [opts.module] : readdirSync(modulesDir).filter(d => { try {
         return require("fs").statSync(join(modulesDir, d)).isDirectory();
@@ -124,14 +124,14 @@ export async function permissionsAuditCommand(opts) {
     }
     console.log(`  Permissions used in code: ${chalk.cyan(String(usedPermissions.length))}`);
     for (const p of usedPermissions)
-        console.log(`    ${chalk.dim("•")} ${p}`);
-    print.done("Permission audit complete — cross-reference with PermissionSeeder.cs");
+        console.log(` ${chalk.dim("")} ${p}`);
+    print.done("Permission audit complete cross-reference with PermissionSeeder.cs");
     console.log();
 }
-// ── License Check ─────────────────────────────────────────────────
+// ── License Check ──
 export async function licenseCheckCommand() {
     const config = loadConfig();
-    console.log(chalk.bold("\n📜 License Compliance Check\n"));
+    console.log(chalk.bold("\n License Compliance Check\n"));
     try {
         console.log(chalk.yellow("  Frontend dependencies:"));
         execSync("pnpm licenses list --json 2>/dev/null || echo {}", { cwd: config.paths.frontend.root, encoding: "utf-8", stdio: "pipe" });
@@ -140,22 +140,22 @@ export async function licenseCheckCommand() {
         print.done("License scan complete");
     }
     catch {
-        print.warn("pnpm licenses not available — install pnpm globally");
+        print.warn("pnpm licenses not available install pnpm globally");
     }
     try {
         console.log(chalk.yellow("\n  Backend dependencies:"));
         execSync(`dotnet list "${config.paths.backend.root}" package`, { encoding: "utf-8", stdio: "inherit" });
     }
     catch {
-        print.warn("dotnet list package failed — ensure .NET SDK is installed");
+        print.warn("dotnet list package failed ensure .NET SDK is installed");
     }
     console.log();
 }
-// ── CI Pipeline ───────────────────────────────────────────────────
+// ── CI Pipeline ──
 export async function ciPipelineCommand(opts) {
     const config = loadConfig();
     const provider = opts.provider || "github";
-    console.log(chalk.bold(`\n⚙️  Generating CI Pipeline (${provider})\n`));
+    console.log(chalk.bold(`\n Generating CI Pipeline (${provider})\n`));
     if (provider === "github") {
         const file = join(config.rootDir, ".github", "workflows", "ci.yml");
         const content = `name: NEXORA CI\n\non:\n  push:\n    branches: [main, develop]\n  pull_request:\n    branches: [main]\n\njobs:\n  backend:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '9.0.x'\n      - run: dotnet restore\n        working-directory: NEXORA-Backend\n      - run: dotnet build --no-restore\n        working-directory: NEXORA-Backend\n      - run: dotnet test --no-build\n        working-directory: NEXORA-Backend\n\n  frontend:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - uses: pnpm/action-setup@v2\n        with:\n          version: 9\n      - run: pnpm install --frozen-lockfile\n        working-directory: NEXORA-Frontend\n      - run: pnpm run build\n        working-directory: NEXORA-Frontend\n`;

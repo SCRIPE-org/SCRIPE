@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "
 import { join } from "path";
 import { readFile } from "../utils/file-ops.js";
 import * as readline from "readline";
-// ── Entity Discovery ─────────────────────────────────────────────
+// ── Entity Discovery ──
 export function findLastEntity(moduleDir, moduleName) {
     const entitiesDir = join(moduleDir, `${moduleName}.Domain`, "Entities");
     if (!existsSync(entitiesDir))
@@ -55,10 +55,10 @@ export function unwirePermissions(seederPath, entity) {
         return;
     let content = readFile(seederPath);
     const escaped = entity.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    content = content.replace(new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escaped} MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, ""), "");
+    content = content.replace(new RegExp(`\\r?\\n\\s*// [=]{3,} ${escaped} MANAGEMENT[^\\r\\n]*[=]{3,}\\r?\\n[\\s\\S]*?(?=\\r?\\n\\s*// [=]{3,}|\\r?\\n\\s*\\};)`, ""), "");
     writeFileSync(seederPath, content, "utf-8");
 }
-// ── Frontend Unwiring ─────────────────────────────────────────────
+// ── Frontend Unwiring ──
 export function unwireFrontendPermissions(permissionsPath, entity) {
     if (!existsSync(permissionsPath))
         return;

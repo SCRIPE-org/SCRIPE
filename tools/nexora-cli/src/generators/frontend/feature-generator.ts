@@ -26,16 +26,16 @@ export interface FrontendFeatureResult {
  *
  * Creates a nested sub-module structure:
  *   module/
- *   â”œâ”€â”€ di.ts                           â† parent DI (modified)
- *   â””â”€â”€ feature-name/
- *       â””â”€â”€ src/
- *           â”œâ”€â”€ domain/entities/
- *           â”œâ”€â”€ domain/interfaces/
- *           â”œâ”€â”€ data/models/
- *           â”œâ”€â”€ data/mappers/
- *           â”œâ”€â”€ data/services/
- *           â”œâ”€â”€ data/repositories/
- *           â””â”€â”€ presentation/viewmodels/
+ * di.ts parent DI (modified)
+ * feature-name/
+ * src/
+ * domain/entities/
+ * domain/interfaces/
+ * data/models/
+ * data/mappers/
+ * data/services/
+ * data/repositories/
+ * presentation/viewmodels/
  *               presentation/views/
  */
 export async function generateFrontendFeature(
@@ -84,13 +84,13 @@ export async function generateFrontendFeature(
             firstDisplayProperty,
       };
 
-      log.header(`Frontend Feature: ${entityNaming.name} â†’ ${moduleNaming.kebabName}/${entityNaming.kebabName}`);
+ log.header(`Frontend Feature: ${entityNaming.name} ${moduleNaming.kebabName}/${entityNaming.kebabName}`);
 
-      // â”€â”€â”€ Sub-module root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Sub-module root ──
       // Feature lives as a nested sub-module: module/feature-name/src/
       const featureDir = join(moduleDir, entityNaming.kebabName);
 
-      // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Domain Layer ──
       const domainDir = join(featureDir, "src", "domain");
       createFrontendFile(
             join(domainDir, "entities"),
@@ -111,7 +111,7 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Data Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Data Layer ──
       const dataDir = join(featureDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
@@ -138,7 +138,7 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Presentation Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Presentation Layer ──
       const presentationDir = join(featureDir, "src", "presentation");
       createFrontendFile(
             join(presentationDir, "viewmodels"),
@@ -153,7 +153,7 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Route Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Route Page ──
       const routeDir = join(
             config.paths.frontend.appDir,
             "(modules)",
@@ -167,7 +167,7 @@ export async function generateFrontendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Auto-Wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Auto-Wiring ──
       if (!dryRun) {
             log.blank();
             log.header("Auto-Wiring into existing module");
@@ -192,7 +192,7 @@ export async function generateFrontendFeature(
                         log.modified("permissions.ts (added entity permissions)");
                         result.filesModified.push(permissionsPath);
                   } else {
-                        log.warn("permissions.ts not found â€” skipping permission wiring");
+ log.warn("permissions.ts not found skipping permission wiring");
                   }
             } catch (e) {
                   log.warn(`Could not modify permissions.ts: ${(e as Error).message}`);
@@ -202,7 +202,7 @@ export async function generateFrontendFeature(
       return result;
 }
 
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 
 function createFrontendFile(
       dir: string,

@@ -1,5 +1,5 @@
 /**
- * NEXORA CLI — Architecture Compliance Audit Command
+ * NEXORA CLI Architecture Compliance Audit Command
  *
  * Usage:
  *   nexora arch-check                          # Full deep scan

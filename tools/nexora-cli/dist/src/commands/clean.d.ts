@@ -1,5 +1,5 @@
 /**
- * nexora clean — Clean build artifacts and caches
+ * nexora clean Clean build artifacts and caches
  */
 export declare function cleanCommand(target?: "backend" | "frontend" | "docker", opts?: {
     deep?: boolean;

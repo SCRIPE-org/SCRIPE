@@ -595,7 +595,7 @@ NEXT_PUBLIC_APP_NAME=NEXORA
 <tbody><tr>
 <td>Super Admin</td>
 <td><a href="mailto:admin@nexora.com">admin@nexora.com</a></td>
-<td>Admin@123</td>
+<td>P@ssw0rd</td>
 <td>Full system access, all modules</td>
 </tr>
 <tr>
@@ -626,7 +626,7 @@ NEXT_PUBLIC_APP_NAME=NEXORA
 <h4 id="login-test">Login Test</h4>
 <pre><code class="language-bash">curl -X POST https://localhost:5001/api/v1/auth/login \
   -H &quot;Content-Type: application/json&quot; \
-  -d &#39;{&quot;email&quot;:&quot;admin@nexora.com&quot;,&quot;password&quot;:&quot;Admin@123&quot;}&#39;
+  -d &#39;{&quot;email&quot;:&quot;admin@nexora.com&quot;,&quot;password&quot;:&quot;P@ssw0rd&quot;}&#39;
 
 # Expected: { &quot;accessToken&quot;: &quot;...&quot;, &quot;refreshToken&quot;: &quot;...&quot; }
 </code></pre>
@@ -19905,7 +19905,7 @@ const tokenRefreshDuration = new Trend(&#39;nexora_token_refresh_duration&#39;, 
 // ── Environment Configuration ──
 const BASE_URL = __ENV.BASE_URL || &#39;http://localhost:5001&#39;;
 const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || &#39;superadmin@nexora.com&#39;;
-const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || &#39;Admin@123&#39;;
+const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || &#39;P@ssw0rd&#39;;
 
 export const options = {
   stages: [
@@ -32147,7 +32147,7 @@ nexora dev
 </tr>
 <tr>
 <td>Password</td>
-<td>Admin@123</td>
+<td>P@ssw0rd</td>
 </tr>
 <tr>
 <td>Default Tenant</td>

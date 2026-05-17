@@ -1,5 +1,5 @@
 /**
- * nexora rebrand Ã¢â‚¬â€ Full platform rebranding command
+ * nexora rebrand Full platform rebranding command
  *
  * Performs a 100% comprehensive rebrand across the entire codebase:
  *   1. Find-and-replace in ALL source files (content)

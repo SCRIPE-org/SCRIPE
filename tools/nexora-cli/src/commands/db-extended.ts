@@ -16,7 +16,7 @@ export async function dbCompareCommand(
   source: string, target: string,
   opts: { module?: string }
 ): Promise<void> {
-  console.log(chalk.bold("\n🔄 Database Schema Comparison\n"));
+ console.log(chalk.bold("\n Database Schema Comparison\n"));
   console.log(`  Source: ${chalk.cyan(source)}`);
   console.log(`  Target: ${chalk.cyan(target)}`);
   if (opts.module) console.log(`  Module: ${chalk.cyan(opts.module)}`);
@@ -54,7 +54,7 @@ export async function dbSnapshotCommand(
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-").substring(0, 19);
   const snapshotDir = join(config.rootDir, "backups", `snapshot-${timestamp}`);
 
-  console.log(chalk.bold("\n📸 Creating Database Snapshot\n"));
+ console.log(chalk.bold("\n Creating Database Snapshot\n"));
 
   mkdirSync(snapshotDir, { recursive: true });
 
@@ -81,7 +81,7 @@ export async function dbHistoryCommand(
   opts: { module?: string }
 ): Promise<void> {
   const config = loadConfig();
-  console.log(chalk.bold("\n📜 Migration History\n"));
+ console.log(chalk.bold("\n Migration History\n"));
 
   const modulesDir = config.paths.backend.modulesDir;
   const modules = opts.module
@@ -133,7 +133,7 @@ export async function dbGenerateSeedCommand(
   const config = loadConfig();
   const seederFile = join(config.paths.backend.modulesDir, module, `${module}.Infrastructure`, "Persistence", "Seeders", `${entity}DataSeeder.cs`);
 
-  console.log(chalk.bold(`\n🌱 Generating Seeder for ${module}.${entity}\n`));
+ console.log(chalk.bold(`\n Generating Seeder for ${module}.${entity}\n`));
 
   const content = `using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -143,7 +143,7 @@ using ${module}.Infrastructure.Persistence;
 namespace ${module}.Infrastructure.Persistence.Seeders;
 
 /// <summary>
-/// Auto-generated seeder for ${entity} — customize with real data
+// ── / Auto-generated seeder for ${entity}  customize with real data ──
 /// </summary>
 public class ${entity}DataSeeder
 {
@@ -198,20 +198,20 @@ public class ${entity}DataSeeder
 export async function dbAnonymizeCommand(
   opts: { module?: string; dryRun?: boolean }
 ): Promise<void> {
-  console.log(chalk.bold("\n🔒 Database Anonymization\n"));
+ console.log(chalk.bold("\n Database Anonymization\n"));
 
   if (opts.dryRun) {
-    console.log(chalk.yellow("  DRY RUN — would anonymize:"));
-    console.log("    • Name columns → Faker names");
-    console.log("    • Email columns → user{n}@example.com");
-    console.log("    • Phone columns → +1-555-000-{n}");
-    console.log("    • Address columns → 123 Test St");
+ console.log(chalk.yellow(" DRY RUN would anonymize:"));
+ console.log(" Name columns Faker names");
+ console.log(" Email columns user{n}@example.com");
+ console.log(" Phone columns +1-555-000-{n}");
+ console.log(" Address columns 123 Test St");
     return;
   }
 
-  console.log(chalk.yellow("  ⚠ This will scramble PII data in your LOCAL database"));
+ console.log(chalk.yellow(" This will scramble PII data in your LOCAL database"));
   console.log(chalk.dim("  Run with --dry-run first to preview changes"));
-  print.warn("Anonymization requires manual SQL scripts — generate with: nexora db export --format sql");
+ print.warn("Anonymization requires manual SQL scripts generate with: nexora db export --format sql");
   console.log();
 }
 
@@ -224,7 +224,7 @@ export async function dbExportCommand(
   const format = opts.format || "json";
   const outputDir = opts.output || join(config.rootDir, "exports");
 
-  console.log(chalk.bold(`\n📤 Exporting Database (${format})\n`));
+ console.log(chalk.bold(`\n Exporting Database (${format})\n`));
 
   if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
 
@@ -261,7 +261,7 @@ export async function dbImportCommand(
   file: string,
   opts: { module?: string }
 ): Promise<void> {
-  console.log(chalk.bold("\n📥 Importing Database\n"));
+ console.log(chalk.bold("\n Importing Database\n"));
   console.log(`  File: ${chalk.cyan(file)}`);
   if (opts.module) console.log(`  Module: ${chalk.cyan(opts.module)}`);
 
@@ -271,6 +271,6 @@ export async function dbImportCommand(
   }
 
   print.warn("Database import requires direct SQL execution or API endpoint");
-  print.done("File validated — use your database tool to import");
+ print.done("File validated use your database tool to import");
   console.log();
 }

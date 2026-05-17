@@ -1,5 +1,5 @@
 /**
- * nexora dev all — Start frontend + backend concurrently with labeled output
+ * nexora dev all Start frontend + backend concurrently with labeled output
  */
 
 import chalk from "chalk";
@@ -10,7 +10,7 @@ import * as print from "../utils/printer.js";
 export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolean }): Promise<void> {
       const config = loadConfig();
 
-      print.header("Starting Development Servers", "🚀");
+      print.header("Starting Development Servers", "");
 
       const children: ReturnType<typeof spawnPrefixed>[] = [];
 
@@ -22,11 +22,11 @@ export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolea
                   { cwd: config.rootDir, prefix: "DOCKER", color: chalk.magenta }
             );
             await new Promise<void>((resolve) => docker.on("close", resolve));
-            console.log(chalk.green("  ✓ Docker services started\n"));
+ console.log(chalk.green(" Docker services started\n"));
       }
 
       // Start backend
-      console.log(chalk.green(`  [BE] `) + chalk.dim(`dotnet watch run — ${config.paths.backend.hostDir}`));
+ console.log(chalk.green(` [BE] `) + chalk.dim(`dotnet watch run ${config.paths.backend.hostDir}`));
       const backend = spawnPrefixed(
             "dotnet", ["watch", "run"],
             { cwd: config.paths.backend.hostDir, prefix: "BE", color: chalk.green }
@@ -36,7 +36,7 @@ export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolea
       // Start frontend
       const feArgs = opts.noBrowser ? ["run", "dev", "--", "--no-open"] : ["run", "dev"];
       const fePkgManager = "pnpm";
-      console.log(chalk.blue(`  [FE] `) + chalk.dim(`${fePkgManager} dev — ${config.paths.frontend.root}`));
+ console.log(chalk.blue(` [FE] `) + chalk.dim(`${fePkgManager} dev ${config.paths.frontend.root}`));
       const frontend = spawnPrefixed(
             fePkgManager, feArgs,
             { cwd: config.paths.frontend.root, prefix: "FE", color: chalk.blue }

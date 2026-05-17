@@ -26,7 +26,7 @@ export function computeHealthScore(page, t) {
         score += 15;
     }
     else {
-        suggestions.push("Expand content — aim for 200+ words");
+        suggestions.push("Expand content -- aim for 200+ words");
     }
     // +15: has code examples
     if (page.sections.some((s) => s.type === "code" || s.type === "tabs")) {
@@ -91,11 +91,11 @@ export function computeHealthScore(page, t) {
 }
 export function gradeEmoji(grade) {
     switch (grade) {
-        case "Excellent": return "🟢";
-        case "Good": return "🟡";
-        case "Needs Work": return "🟠";
-        case "Poor": return "🔴";
-        default: return "⚪";
+        case "Excellent": return "";
+        case "Good": return "";
+        case "Needs Work": return "";
+        case "Poor": return "";
+        default: return "";
     }
 }
 //# sourceMappingURL=docs-converter.js.map

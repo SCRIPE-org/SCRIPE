@@ -1,17 +1,17 @@
 /**
  * locale-deep-validator.ts
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * -
  * Deep locale audit engine for NEXORA.
  *
  * Solves 3 fundamental problems the old validator couldn't handle:
  *
- * 1. STRUCTURAL KEY EXTRACTION â€” Parses TS object literals recursively to
+ * 1. STRUCTURAL KEY EXTRACTION -- Parses TS object literals recursively to
  *    build full dot-paths (e.g., "admin.role.assigned"), not just leaf names.
  *
- * 2. USAGE-VS-DEFINITION AUDIT â€” Scans all source .ts/.tsx files for t("key")
+ * 2. USAGE-VS-DEFINITION AUDIT -- Scans all source .ts/.tsx files for t("key")
  *    calls and cross-references them against every locale definition.
  *
- * 3. CROSS-MODULE AWARENESS â€” Understands that the i18n registry merges all
+ * 3. CROSS-MODULE AWARENESS -- Understands that the i18n registry merges all
  *    modules + core into a single flat namespace, so cross-module key usage
  *    is valid but worth flagging as an informational note.
  */
@@ -19,7 +19,7 @@ import { readFileSync, readdirSync, existsSync } from "fs";
 import { join, relative } from "path";
 import { traverseObject, walkForUsage, isLikelySharedKey } from "./locale-validator-helpers.js";
 void relative; // used in locale-validator-helpers
-// â”€â”€ Key Extraction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Key Extraction ──
 /**
  * Parses a TypeScript locale file (exports `export const en = { ... }` or
  * `export const ar = { ... }`) and returns the full set of dot-path keys.
@@ -28,9 +28,9 @@ void relative; // used in locale-validator-helpers
  * depth and accumulating the current key path prefix.
  *
  * Handles:
- * - Nested objects: `{ admin: { role: { assigned: "..." } } }` â†’ "admin.role.assigned"
- * - Quoted keys: `{ "message-templates": "..." }` â†’ "message-templates"
- * - Unquoted keys: `{ username: "..." }` â†’ "username"
+ * - Nested objects: `{ admin: { role: { assigned: "..." } } }` -> "admin.role.assigned"
+ * - Quoted keys: `{ "message-templates": "..." }` -> "message-templates"
+ * - Unquoted keys: `{ username: "..." }` -> "username"
  * - Mixed nesting depth
  *
  * Does NOT try to handle: computed keys, spread operators, template literals
@@ -42,7 +42,7 @@ export function extractDeepKeys(filePath) {
         return keys;
     try {
         const content = readFileSync(filePath, "utf-8");
-        // Find the exported object body â€” look for `export const en = {` or `export const ar = {`
+        // ── Find the exported object body  look for `export const en = {` or `export const ar = {` ──
         const startIdx = content.indexOf("= {");
         if (startIdx === -1)
             return keys;
@@ -57,10 +57,10 @@ export function extractDeepKeys(filePath) {
 /**
  * Recursively traverse an object literal string, building dot-path keys.
  *
- * @param text   â€” remaining string starting at `{`
- * @param prefix â€” accumulated dot-path prefix (e.g., "admin.role")
- * @param out    â€” output set for collecting leaf keys
- * @returns      â€” number of characters consumed
+ * @param text -- remaining string starting at `{`
+ * @param prefix -- accumulated dot-path prefix (e.g., "admin.role")
+ * @param out -- output set for collecting leaf keys
+ * @returns -- number of characters consumed
  */
 // All private traversal helpers are in ./locale-validator-helpers.ts
 export function scanUsedKeys(dirs) {
@@ -72,7 +72,7 @@ export function scanUsedKeys(dirs) {
     }
     return usageMap;
 }
-// walkForUsage, extractUsageFromFile â†’ locale-validator-helpers.ts
+// ── walkForUsage, extractUsageFromFile  locale-validator-helpers.ts ──
 export function discoverModuleLocales(modulesDir, filterModule) {
     const results = [];
     if (!existsSync(modulesDir))
@@ -135,19 +135,19 @@ export function discoverModuleLocales(modulesDir, filterModule) {
     walk(modulesDir, "");
     return results;
 }
-// â”€â”€ Full Module Audit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Full Module Audit ──
 /**
  * Audit a single module's locale parity + usage vs definition.
  *
- * @param mod         â€” the module locale record
- * @param globalKeyMap  â€” flat map of all defined keys â†’ module name (for resolving cross-refs)
- * @param allSourceDirs â€” additional dirs to include in usage scan (e.g., core/ui for core audit)
+ * @param mod -- the module locale record
+ * @param globalKeyMap -- flat map of all defined keys -> module name (for resolving cross-refs)
+ * @param allSourceDirs -- additional dirs to include in usage scan (e.g., core/ui for core audit)
  */
 export function auditModule(mod, globalKeyMap, allSourceDirs = []) {
-    // â”€â”€ Parity Check â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Parity Check ──
     const missingInAr = [...mod.enKeys].filter((k) => !mod.arKeys.has(k));
     const extraInAr = [...mod.arKeys].filter((k) => !mod.enKeys.has(k));
-    // â”€â”€ Usage Scan â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Usage Scan ──
     const dirsToScan = [...mod.srcDirs, ...allSourceDirs];
     const usageMap = scanUsedKeys(dirsToScan);
     const undefinedKeys = [];
@@ -156,18 +156,18 @@ export function auditModule(mod, globalKeyMap, allSourceDirs = []) {
     for (const [key, locations] of usageMap) {
         usedKeysSet.add(key);
         if (mod.enKeys.has(key) || mod.arKeys.has(key)) {
-            // Defined in this module â€” fine
+            // ── Defined in this module  fine ──
             continue;
         }
         const definedIn = globalKeyMap.get(key);
         if (definedIn) {
-            // Defined in another module or core â€” cross-module reference
+            // ── Defined in another module or core  cross-module reference ──
             for (const loc of locations) {
                 crossModuleRefs.push({ key, file: loc.file, definedIn });
             }
         }
         else {
-            // Not defined anywhere â€” truly missing
+            // ── Not defined anywhere  truly missing ──
             for (const loc of locations) {
                 undefinedKeys.push({ key, file: loc.file, line: loc.line });
             }
@@ -188,7 +188,7 @@ export function auditModule(mod, globalKeyMap, allSourceDirs = []) {
  * to a shared/core concern (like `common`, `errors`, `table`, etc.).
  * This prevents false positives for core locale keys.
  */
-// isLikelySharedKey â†’ locale-validator-helpers.ts
+// ── isLikelySharedKey  locale-validator-helpers.ts ──
 export function buildGlobalKeyMap(modules, coreEnPath, coreArPath) {
     const globalMap = new Map();
     // Register core keys first

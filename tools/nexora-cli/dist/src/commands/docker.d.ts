@@ -1,5 +1,5 @@
 /**
- * nexora docker — Docker compose management
+ * nexora docker Docker compose management
  * Subcommands: up, down, build, logs, status
  */
 export declare function dockerUpCommand(services: string[], opts: {

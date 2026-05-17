@@ -3,11 +3,11 @@
  * nexora new-event / new-spec / new-validator / new-enum / new-middleware / new-hook / new-component / new-page
  */
 import { loadConfig } from "../config/nexora-config.js";
-import { writeFileSync } from "fs";
+import { existsSync, writeFileSync, readFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
 import { ensureDir, parseSimpleProperties as parseProperties, parseValidationProps } from "./codegen-helpers.js";
-// Ã¢â€â‚¬Ã¢â€â‚¬ Event Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Event Generator ──
 export async function newEventCommand(module, eventName, opts) {
     const config = loadConfig();
     const props = parseProperties(opts.properties);
@@ -58,7 +58,7 @@ public class ${eventName}EventHandler : INotificationHandler<${eventName}Event>
     print.fileAction("CREATE", eventFile);
     print.fileAction("CREATE", handlerFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Specification Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Specification Generator ──
 export async function newSpecCommand(module, entity, opts) {
     const config = loadConfig();
     const filters = opts.filter?.split(",") ?? ["search"];
@@ -96,7 +96,7 @@ ${filterLogic}
     print.done(`Created ${entity}SearchSpec`);
     print.fileAction("CREATE", specFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Validator Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Validator Generator ──
 export async function newValidatorCommand(module, command, opts) {
     const config = loadConfig();
     const props = parseValidationProps(opts.properties);
@@ -134,7 +134,7 @@ ${rules}
     print.done(`Created ${command}CommandValidator`);
     print.fileAction("CREATE", validatorFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Enum Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Enum Generator ──
 export async function newEnumCommand(module, enumName, valuesStr, opts) {
     const config = loadConfig();
     const values = valuesStr.split(",").map((v) => v.trim());
@@ -151,7 +151,7 @@ export async function newEnumCommand(module, enumName, valuesStr, opts) {
     print.done(`Created ${enumName} enum with ${values.length} values`);
     print.fileAction("CREATE", enumFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Middleware Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Middleware Generator ──
 export async function newMiddlewareCommand(name, opts) {
     const config = loadConfig();
     const middlewareFile = join(config.paths.backend.hostDir, "Middleware", `${name}Middleware.cs`);
@@ -199,10 +199,25 @@ public static class ${name}MiddlewareExtensions
     print.done(`Created ${name}Middleware`);
     print.fileAction("CREATE", middlewareFile);
     if (opts.wire) {
-        print.warn("Auto-wiring to Program.cs Ã¢â‚¬â€ please verify placement manually");
+        const pipelinePath = join(config.paths.backend.hostDir, "Extensions", "MiddlewarePipeline.cs");
+        if (existsSync(pipelinePath)) {
+            let pipelineContent = readFileSync(pipelinePath, "utf-8");
+            const mapControllersLine = "        app.MapControllers();";
+            if (pipelineContent.includes(mapControllersLine)) {
+                pipelineContent = pipelineContent.replace(mapControllersLine, `        app.Use${name}();\r\n${mapControllersLine}`);
+                writeFileSync(pipelinePath, pipelineContent, "utf-8");
+                print.fileAction("MODIFY", pipelinePath, "added middleware to pipeline");
+            }
+            else {
+                print.warn("Could not find app.MapControllers() in MiddlewarePipeline.cs. Please wire manually.");
+            }
+        }
+        else {
+            print.warn("MiddlewarePipeline.cs not found. Auto-wiring skipped.");
+        }
     }
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ React Hook Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── React Hook Generator ──
 export async function newHookCommand(module, hookName, opts) {
     const config = loadConfig();
     // Determine if system submodule or standalone module
@@ -251,7 +266,7 @@ export function ${hookName}() {
     print.done(`Created ${hookName}`);
     print.fileAction("CREATE", hookFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ React Component Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── React Component Generator ──
 export async function newComponentCommand(module, componentName, opts) {
     const config = loadConfig();
     const type = opts.type ?? "ui";
@@ -284,7 +299,7 @@ export function ${componentName}({}: ${componentName}Props) {
     print.done(`Created ${componentName} (${type})`);
     print.fileAction("CREATE", compFile);
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Next.js Page Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Next.js Page Generator ──
 export async function newPageCommand(route, opts) {
     const config = loadConfig();
     const pageDir = join(config.paths.frontend.root, "src", "app", "(modules)", ...route.split("/"));
@@ -319,5 +334,5 @@ export async function newPageCommand(route, opts) {
         print.warn(`Remember to add "${opts.permission}" to permissions.ts and PAGE_PERMISSIONS`);
     }
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬ Helpers Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Helpers ──
 //# sourceMappingURL=codegen.js.map

@@ -1,5 +1,5 @@
 /**
- * nexora doctor — Full prerequisite and health check
+ * nexora doctor Full prerequisite and health check
  */
 export declare function doctorCommand(opts: {
     full?: boolean;

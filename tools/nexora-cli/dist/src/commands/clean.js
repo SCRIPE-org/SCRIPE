@@ -1,5 +1,5 @@
 /**
- * nexora clean — Clean build artifacts and caches
+ * nexora clean Clean build artifacts and caches
  */
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
@@ -62,7 +62,7 @@ export async function cleanCommand(target, opts) {
     const totalSize = targets.reduce((sum, t) => sum + t.size, 0);
     if (opts?.dryRun) {
         print.dryRunBanner();
-        print.header("Clean Preview", "🧹");
+        print.header("Clean Preview", "");
         for (const t of targets) {
             print.fileAction("DELETE", t.path, print.formatBytes(t.size));
         }
@@ -70,7 +70,7 @@ export async function cleanCommand(target, opts) {
         console.log(chalk.dim("\n  Run without --dry-run to apply."));
         return;
     }
-    print.header("Cleaning", "🧹");
+    print.header("Cleaning", "");
     for (const t of targets) {
         try {
             rmSync(t.path, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * codegen-helpers.ts
  *
  * Shared private helpers for codegen.ts and codegen-extended.ts.

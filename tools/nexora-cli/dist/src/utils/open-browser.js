@@ -14,7 +14,7 @@ export function openBrowser(url) {
             return;
     }
     catch {
-        return; // Invalid URL — silently ignore
+        return; // Invalid URL -- silently ignore
     }
     if (UNSAFE_URL_CHARS.test(url))
         return;
@@ -24,7 +24,7 @@ export function openBrowser(url) {
             ? `open "${url}"`
             : `xdg-open "${url}"`; // Linux
     exec(cmd, () => {
-        // Fire-and-forget — no error handling needed
+        // Fire-and-forget -- no error handling needed
     });
 }
 //# sourceMappingURL=open-browser.js.map

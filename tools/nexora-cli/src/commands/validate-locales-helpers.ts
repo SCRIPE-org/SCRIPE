@@ -1,5 +1,5 @@
 /**
- * Locale Validator Helpers — rendering, fixing, dry-run preview, report building.
+ * Locale Validator Helpers rendering, fixing, dry-run preview, report building.
  * Extracted from validate-locales.ts to keep the command entry point thin.
  */
 
@@ -9,7 +9,7 @@ import { basename } from "path";
 import * as print from "../utils/printer.js";
 import type { LocaleModuleRecord, ModuleAuditResult } from "../utils/locale-deep-validator.js";
 
-// ── Rendering ─────────────────────────────────────────────────────
+// ── Rendering ──
 
 export function renderResults(
   results: ModuleAuditResult[],
@@ -24,14 +24,14 @@ export function renderResults(
     if (moduleHasProblem) hasProblem = true;
     if (!moduleHasProblem && !opts.showDeep && !opts.showUnused) continue;
 
-    const statusIcon = moduleHasProblem ? chalk.red("❌") : result.usage.deadKeys.length > 0 ? chalk.yellow("⚠️ ") : chalk.green("✅");
+ const statusIcon = moduleHasProblem ? chalk.red("") : result.usage.deadKeys.length > 0 ? chalk.yellow(" ") : chalk.green("");
     console.log(`\n  ${statusIcon} ${chalk.bold(result.name)}`);
 
     if (result.missingInAr.length > 0) {
       hasProblem = true;
       console.log(chalk.red(`    Missing in AR: ${result.missingInAr.length} key${result.missingInAr.length > 1 ? "s" : ""}`));
-      for (const key of result.missingInAr.slice(0, 12)) console.log(chalk.dim(`      − ${key}`));
-      if (result.missingInAr.length > 12) console.log(chalk.dim(`      … and ${result.missingInAr.length - 12} more`));
+ for (const key of result.missingInAr.slice(0, 12)) console.log(chalk.dim(` ${key}`));
+ if (result.missingInAr.length > 12) console.log(chalk.dim(` and ${result.missingInAr.length - 12} more`));
     }
     if (result.extraInAr.length > 0) {
       console.log(chalk.yellow(`    Extra in AR (not in EN): ${result.extraInAr.length} key${result.extraInAr.length > 1 ? "s" : ""}`));
@@ -43,19 +43,19 @@ export function renderResults(
       for (const u of result.usage.undefinedKeys) if (!byKey.has(u.key)) byKey.set(u.key, u);
       const uniqueUndefined = [...byKey.entries()];
       console.log(chalk.red(`    Undefined keys (used in code, missing in all locales): ${uniqueUndefined.length}`));
-      for (const [key, loc] of uniqueUndefined.slice(0, 10)) console.log(chalk.dim(`      ✗ "${key}"`) + chalk.dim(` — ${loc.file}:${loc.line}`));
-      if (uniqueUndefined.length > 10) console.log(chalk.dim(`      … and ${uniqueUndefined.length - 10} more`));
+ for (const [key, loc] of uniqueUndefined.slice(0, 10)) console.log(chalk.dim(` "${key}"`) + chalk.dim(` ${loc.file}:${loc.line}`));
+ if (uniqueUndefined.length > 10) console.log(chalk.dim(` and ${uniqueUndefined.length - 10} more`));
     }
     if (opts.showUnused && result.usage.deadKeys.length > 0) {
       console.log(chalk.dim(`    Dead keys (defined, never used): ${result.usage.deadKeys.length}`));
-      for (const key of result.usage.deadKeys.slice(0, 8)) console.log(chalk.dim(`      ○ ${key}`));
-      if (result.usage.deadKeys.length > 8) console.log(chalk.dim(`      … and ${result.usage.deadKeys.length - 8} more`));
+ for (const key of result.usage.deadKeys.slice(0, 8)) console.log(chalk.dim(` ${key}`));
+ if (result.usage.deadKeys.length > 8) console.log(chalk.dim(` and ${result.usage.deadKeys.length - 8} more`));
     }
     if (opts.showDeep && result.usage.crossModuleRefs.length > 0) {
       const uniqueXRefs = new Map<string, string>();
       for (const ref of result.usage.crossModuleRefs) uniqueXRefs.set(ref.key, ref.definedIn);
       console.log(chalk.dim(`    Cross-module refs (valid, informational): ${uniqueXRefs.size}`));
-      for (const [key, definedIn] of [...uniqueXRefs.entries()].slice(0, 6)) console.log(chalk.dim(`      → "${key}" defined in ${definedIn}`));
+ for (const [key, definedIn] of [...uniqueXRefs.entries()].slice(0, 6)) console.log(chalk.dim(` "${key}" defined in ${definedIn}`));
     }
   }
 
@@ -64,8 +64,8 @@ export function renderResults(
   const totalDead       = results.reduce((s, r) => s + r.usage.deadKeys.length, 0);
   console.log();
   console.log(chalk.bold("  Summary"));
-  console.log(chalk.dim("  ─────────────────────────────────────────────"));
-  print.statusLine(totalMissingAr === 0, "EN→AR parity",    `${totalMissingAr} missing keys`);
+ console.log(chalk.dim(" "));
+ print.statusLine(totalMissingAr === 0,"ENAR parity", `${totalMissingAr} missing keys`);
   print.statusLine(totalUndefined  === 0, "Usage integrity", `${totalUndefined} undefined keys used in code`);
   if (totalDead > 0) print.statusLine("warn", "Dead keys", `${totalDead} keys defined but never used`);
 
@@ -85,7 +85,7 @@ export function applyFixes(
     const record = result.name === "core" ? coreRecord : moduleRecords.find(m => m.name === result.name);
     if (!record?.arPath || !record?.enPath) continue;
     let arContent: string;
-    try { arContent = readFileSync(record.arPath, "utf-8"); } catch { console.log(chalk.yellow(`  ⚠️  Could not read ${basename(record.arPath)} — skipping`)); continue; }
+ try { arContent = readFileSync(record.arPath, "utf-8"); } catch { console.log(chalk.yellow(` Could not read ${basename(record.arPath)} skipping`)); continue; }
     let enContent = "";
     try { enContent = readFileSync(record.enPath, "utf-8"); } catch {}
     let modified = arContent;
@@ -96,14 +96,14 @@ export function applyFixes(
     }
     if (fixedCount > 0) {
       try { writeFileSync(record.arPath, modified, "utf-8"); print.fileAction("MODIFY", basename(record.arPath), `+${fixedCount} keys added`); totalFixed += fixedCount; }
-      catch { console.log(chalk.red(`  ❌ Failed to write ${basename(record.arPath)}`)); }
+ catch { console.log(chalk.red(` Failed to write ${basename(record.arPath)}`)); }
     }
   }
   if (totalFixed > 0) print.done(`Fixed: added ${totalFixed} missing AR keys with [MISSING] placeholders`);
   else print.success("No fixes needed");
 }
 
-// ── Dry-Run Preview ───────────────────────────────────────────────
+// ── Dry-Run Preview ──
 
 export function renderWhatWouldFix(
   results: ModuleAuditResult[],
@@ -117,13 +117,13 @@ export function renderWhatWouldFix(
     console.log(`\n  ${chalk.bold(result.name)}`);
     console.log(chalk.dim(`    Would add ${result.missingInAr.length} key${result.missingInAr.length !== 1 ? "s" : ""} to ${record?.arPath ? basename(record.arPath) : "AR file"}`));
     for (const key of result.missingInAr.slice(0, 8)) console.log(chalk.dim(`      + ${key}: "[MISSING] ..."`));
-    if (result.missingInAr.length > 8) console.log(chalk.dim(`      … and ${result.missingInAr.length - 8} more`));
+ if (result.missingInAr.length > 8) console.log(chalk.dim(` and ${result.missingInAr.length - 8} more`));
     totalWould += result.missingInAr.length;
   }
   console.log(chalk.dim(`\n  Total: would add ${totalWould} missing AR keys`));
 }
 
-// ── JSON Report Builder ───────────────────────────────────────────
+// ── JSON Report Builder ──
 
 export function buildReport(results: ModuleAuditResult[]) {
   const totalMissingAr  = results.reduce((s, r) => s + r.missingInAr.length, 0);

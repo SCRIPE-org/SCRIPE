@@ -33,8 +33,8 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
             : toSingular(naming.name);
         // SAFETY: Entity name MUST differ from module name to avoid C# namespace collision.
         // If singularization didn't change the name, flip it:
-        //   Module "Order" â†’ Entity "Orders" (pluralize)
-        //   Module "Orders" â†’ Entity "Order" (already singular, but if same, force trim)
+        // ── Module "Order"  Entity "Orders" (pluralize) ──
+        // ── Module "Orders"  Entity "Order" (already singular, but if same, force trim) ──
         if (resolvedEntityName === naming.name) {
             // Try the opposite: if module looks plural, force-trim trailing 's'
             // If module looks singular, force-add 's'
@@ -64,7 +64,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         ...(entityNaming ? { entity: entityNaming } : {}),
     };
     log.header(`Backend Module: ${naming.name}`);
-    // â”€â”€â”€ 1. Create Domain Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 1. Create Domain Project ──
     const domainDir = join(moduleDir, `${naming.name}.Domain`);
     await createProjectFile(domainDir, `${naming.name}.Domain.csproj`, "backend/module/Domain.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(domainDir, "GlobalUsings.cs", "backend/module/GlobalUsings.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -74,7 +74,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         await createProjectFile(join(domainDir, "Interfaces"), `I${entityNaming.name}Repository.cs`, "backend/module/IEntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
         await createProjectFile(join(domainDir, "Specifications"), `${entityNaming.name}SearchSpec.cs`, "backend/module/EntitySearchSpec.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
-    // â”€â”€â”€ 2. Create Application Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 2. Create Application Project ──
     const appDir = join(moduleDir, `${naming.name}.Application`);
     await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -110,7 +110,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const resourcesDir = join(appDir, "Resources");
     await createProjectFile(resourcesDir, "en.json", "backend/module/en.json.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(resourcesDir, "ar.json", "backend/module/ar.json.hbs", templateContext, templatesDir, result, dryRun);
-    // â”€â”€â”€ 3. Create Infrastructure Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 3. Create Infrastructure Project ──
     const infraDir = join(moduleDir, `${naming.name}.Infrastructure`);
     await createProjectFile(infraDir, `${naming.name}.Infrastructure.csproj`, "backend/module/Infrastructure.csproj.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(infraDir, "DependencyInjection.cs", "backend/module/InfrastructureDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -127,11 +127,11 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
         await createProjectFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/module/EntityRepository.cs.hbs", templateContext, templatesDir, result, dryRun);
         await createProjectFile(join(infraDir, "Persistence", "Configurations"), `${entityNaming.name}Configuration.cs`, "backend/module/EntityConfig.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
-    // â”€â”€â”€ 3b. Background Jobs (Soft-Delete Cleanup) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 3b. Background Jobs (Soft-Delete Cleanup) ──
     if (cleanerBgService) {
         await createProjectFile(join(infraDir, "BackgroundJobs"), `${naming.name}SoftDeleteCleanupJob.cs`, "backend/module/SoftDeleteCleanupJob.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
-    // â”€â”€â”€ 3c. Module Seeder (CLI seed support) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 3c. Module Seeder (CLI seed support) ──
     await createProjectFile(join(infraDir, "Persistence"), `${naming.name}ModuleSeeder.cs`, "backend/module/ModuleSeeder.cs.hbs", templateContext, templatesDir, result, dryRun);
     // --- 3d. Providers (PermissionProvider + MenuProvider) ---
     // Auto-discovered by DatabaseSeeder via IModulePermissionProvider / IModuleMenuProvider DI.
@@ -139,12 +139,12 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     const providersDir = join(infraDir, "Providers");
     await createProjectFile(providersDir, `${naming.name}PermissionProvider.cs`, "backend/module/PermissionProvider.cs.hbs", templateContext, templatesDir, result, dryRun);
     await createProjectFile(providersDir, `${naming.name}MenuProvider.cs`, "backend/module/MenuProvider.cs.hbs", templateContext, templatesDir, result, dryRun);
-    // â”€â”€â”€ 4. Create Controller in Host (skipped if --with-no-entity) â”€â”€â”€â”€â”€
+    // ── 4. Create Controller in Host (skipped if --with-no-entity) ──
     if (!withNoEntity && entityNaming) {
         const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
         await createProjectFile(controllersDir, `${entityNaming.namePlural}Controller.cs`, "backend/module/EntityController.cs.hbs", templateContext, templatesDir, result, dryRun);
     }
-    // â”€â”€â”€ 5. Auto-wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── 5. Auto-wiring ──
     if (!dryRun) {
         log.blank();
         log.header("Auto-Wiring");
@@ -188,7 +188,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
                     result.filesModified.push(bgConfigPath);
                 }
                 else {
-                    log.warn("BackgroundJobsConfiguration.cs not found â€” skipping cleanup job wiring");
+                    log.warn("BackgroundJobsConfiguration.cs not found skipping cleanup job wiring");
                 }
             }
             catch (e) {
@@ -204,7 +204,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
                 result.filesModified.push(appsettingsPath);
             }
             else {
-                log.warn("appsettings.json not found â€” skipping database config");
+                log.warn("appsettings.json not found skipping database config");
             }
         }
         catch (e) {
@@ -257,7 +257,7 @@ export async function generateBackendModule(moduleName, config, dryRun = false, 
     }
     return result;
 }
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 async function createProjectFile(dir, fileName, templatePath, context, templatesDir, result, dryRun) {
     const filePath = join(dir, fileName);
     const content = renderTemplate(templatesDir, templatePath, context);

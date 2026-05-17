@@ -2,7 +2,7 @@
  * add-bg-service Command
  *
  * Adds a soft-delete cleanup background service to an existing module.
- * Uses the IAutoRegisteredJob pattern — jobs are auto-discovered by all providers.
+ * Uses the IAutoRegisteredJob pattern jobs are auto-discovered by all providers.
  *
  * Usage:
  *   nexora add-bg-service Products
@@ -20,7 +20,7 @@ export async function addBgServiceCommand(moduleName, options) {
     const naming = createNamingContext(moduleName);
     const dryRun = options.dryRun === true;
     log.header(`Add Background Service: ${naming.name}`);
-    // ─── Validate module exists ──────────────────────────────
+    // ── Validate module exists ──
     const moduleDir = join(config.paths.backend.modulesDir, naming.name);
     if (!existsSync(moduleDir)) {
         log.error(`Module "${naming.name}" not found at ${moduleDir}`);
@@ -31,7 +31,7 @@ export async function addBgServiceCommand(moduleName, options) {
         log.error(`Infrastructure project not found at ${infraDir}`);
         process.exit(1);
     }
-    // ─── Check if bg service already exists ───────────────────
+    // ── Check if bg service already exists ──
     const bgJobsDir = join(infraDir, "BackgroundJobs");
     const jobFileName = `${naming.name}SoftDeleteCleanupJob.cs`;
     const jobFilePath = join(bgJobsDir, jobFileName);
@@ -42,7 +42,7 @@ export async function addBgServiceCommand(moduleName, options) {
     }
     let createdCount = 0;
     let modifiedCount = 0;
-    // ─── 1. Create the cleanup job file ────────────────────────
+    // ── 1. Create the cleanup job file ──
     if (dryRun) {
         log.dryRun(jobFilePath);
     }
@@ -60,7 +60,7 @@ export async function addBgServiceCommand(moduleName, options) {
         log.created(jobFilePath);
         createdCount++;
     }
-    // ─── 2. Wire into DependencyInjection.cs (IAutoRegisteredJob pattern) ────
+    // ── 2. Wire into DependencyInjection.cs (IAutoRegisteredJob pattern) ──
     const diPath = join(infraDir, "DependencyInjection.cs");
     if (existsSync(diPath)) {
         if (dryRun) {
@@ -78,11 +78,11 @@ export async function addBgServiceCommand(moduleName, options) {
         }
     }
     else {
-        log.warn("DependencyInjection.cs not found — skipping DI wiring");
+        log.warn("DependencyInjection.cs not found skipping DI wiring");
     }
-    // ─── Summary ─────────────────────────────────────────────
+    // ── Summary ──
     if (dryRun) {
-        log.info("\nDry run complete — no files were changed.");
+        log.info("\nDry run complete no files were changed.");
     }
     else {
         log.summary(`Background service added to "${naming.name}"!`, [
@@ -104,7 +104,7 @@ export async function addBgServiceCommand(moduleName, options) {
         log.info(`  }`);
     }
 }
-// ─── Helpers ──────────────────────────────────────────────────
+// ── Helpers ──
 /**
  * Wire the bg service into the module's DependencyInjection.cs
  *
@@ -155,7 +155,7 @@ function wireDependencyInjection(diPath, naming) {
         // Find the indentation of the marker line
         const lineStart = content.lastIndexOf("\n", insertIdx) + 1;
         const indent = content.slice(lineStart, insertIdx).replace(/\S.*/g, "");
-        const registrationBlock = `${indent}// Register soft-delete cleanup background job (IAutoRegisteredJob — auto-discovered by all providers)\r\n` +
+        const registrationBlock = `${indent}// Register soft-delete cleanup background job (IAutoRegisteredJob auto-discovered by all providers)\r\n` +
             `${indent}services.AddScoped<${jobType}>();\r\n` +
             `${indent}services.AddScoped<IAutoRegisteredJob>(sp =>\r\n` +
             `${indent}    sp.GetRequiredService<${jobType}>());\r\n\r\n`;

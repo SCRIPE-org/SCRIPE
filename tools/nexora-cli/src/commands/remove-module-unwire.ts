@@ -17,7 +17,7 @@ import {
       infrastructureProjectGuid,
 } from "../utils/guid.js";
 
-// ── Backend Unwiring ─────────────────────────────────────────────
+// ── Backend Unwiring ──
 
 export function unwireSlnFile(slnPath: string, moduleName: string): void {
       if (!existsSync(slnPath)) return;
@@ -61,7 +61,7 @@ export function unwireProgramCs(moduleRegPath: string, moduleName: string): void
       let content = readFile(moduleRegPath);
       content = content.replace(new RegExp(`using ${moduleName}\\.Infrastructure;\\r?\\n`, "g"), "");
       const blockPattern = new RegExp(
-            `\\r?\\nif \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\{[^}]*\\}\\r?\\n`, "g"
+            `\\r?\\n\\s*if \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\s*\\{[^}]*\\}\\r?\\n`, "g"
       );
       content = content.replace(blockPattern, "");
       writeFileSync(moduleRegPath, content, "utf-8");
@@ -111,8 +111,8 @@ export function unwirePermissionSeeder(seederPath: string, naming: NamingContext
       let content = readFile(seederPath);
       const escapedName = naming.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const blockPattern = new RegExp(
-            `\\r?\\n\\s*// [═=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
-            `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, ""
+ `\\r?\\n\\s*// [=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[=]{3,}\\r?\\n` +
+ `[\\s\\S]*?(?=\\r?\\n\\s*// [=]{3,}|\\r?\\n\\s*\\};)`, ""
       );
       content = content.replace(blockPattern, "");
       writeFileSync(seederPath, content, "utf-8");

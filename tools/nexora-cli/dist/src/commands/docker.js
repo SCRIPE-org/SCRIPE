@@ -1,5 +1,5 @@
 /**
- * nexora docker — Docker compose management
+ * nexora docker Docker compose management
  * Subcommands: up, down, build, logs, status
  */
 import chalk from "chalk";
@@ -47,7 +47,7 @@ export async function dockerUpCommand(services, opts) {
         console.log(`  Would run: ${chalk.dim(cmd)}`);
         return;
     }
-    print.header("Docker Up", "🐳");
+    print.header("Docker Up", "");
     run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
     print.done("Docker services started");
 }
@@ -61,7 +61,7 @@ export async function dockerDownCommand(opts) {
         console.log(`  Would run: ${chalk.dim(cmd)}`);
         return;
     }
-    print.header("Docker Down", "🐳");
+    print.header("Docker Down", "");
     run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
     print.done("Docker services stopped");
 }
@@ -76,7 +76,7 @@ export async function dockerBuildCommand(service, opts) {
         console.log(`  Would run: ${chalk.dim(cmd)}`);
         return;
     }
-    print.header("Docker Build", "🐳");
+    print.header("Docker Build", "");
     run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
     print.done("Docker images built");
 }
@@ -99,7 +99,7 @@ export async function dockerStatusCommand(opts) {
         console.log(result.output);
         return;
     }
-    print.header("Docker Services", "🐳");
+    print.header("Docker Services", "");
     if (!result.ok || !result.output.trim()) {
         console.log(chalk.dim("  No running containers"));
         return;
@@ -122,8 +122,8 @@ export async function dockerStatusCommand(opts) {
         print.table(["Container", "Status", "Ports", "Health"], containers.map((c) => [
             chalk.bold(c.Name || c.Service || "?"),
             c.State === "running" ? chalk.green("running") : chalk.red(c.State || "?"),
-            c.Ports || c.Publishers?.map((p) => p.PublishedPort ? `${p.PublishedPort}:${p.TargetPort}` : String(p.TargetPort)).join(", ") || "—",
-            c.Health === "healthy" ? chalk.green("✅") : c.Health === "unhealthy" ? chalk.red("❌") : chalk.dim(c.Health || "—"),
+            c.Ports || c.Publishers?.map((p) => p.PublishedPort ? `${p.PublishedPort}:${p.TargetPort}` : String(p.TargetPort)).join(", ") || "",
+            c.Health === "healthy" ? chalk.green("") : c.Health === "unhealthy" ? chalk.red("") : chalk.dim(c.Health || ""),
         ]));
     }
     catch {

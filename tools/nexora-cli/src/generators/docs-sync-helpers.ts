@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * docs-sync-helpers.ts — private utilities for docs-sync.ts
+ * docs-sync-helpers.ts -- private utilities for docs-sync.ts
  * Covers: translation, hashing, slug map, section rendering,
  *         health scoring, file I/O, and README generation.
  *
  * NOTE: This file intentionally crosses the CLI/Frontend monorepo boundary.
  * It is excluded from tsc compilation (tsconfig.json) and runs via tsx at
- * runtime — the same pattern as docs-sync.ts. The @ts-nocheck suppresses
+ * runtime -- the same pattern as docs-sync.ts. The @ts-nocheck suppresses
  * rootDir IDE errors that are irrelevant for tsx-executed scripts.
  */
 
@@ -121,7 +121,7 @@ export function renderSection(section: DocSection, t: (k: string | undefined) =>
       const s = section as ApiTableSection;
       let md = '| Method | Endpoint | Description | Auth | Permission |\n|--------|----------|-------------|------|------------|\n';
       for (const ep of s.endpoints) {
-        md += `| \`${ep.method}\` | \`${ep.path}\` | ${t(ep.descriptionKey)} | ${ep.auth} | ${ep.permission ? `\`${ep.permission}\`` : '—'} |\n`;
+ md += `| \`${ep.method}\` | \`${ep.path}\` | ${t(ep.descriptionKey)} | ${ep.auth} | ${ep.permission ? `\`${ep.permission}\`` : '--'} |\n`;
       }
       return md + '\n';
     }
@@ -165,7 +165,7 @@ export function renderSection(section: DocSection, t: (k: string | undefined) =>
     }
     case 'comparison': {
       const s = section as ComparisonSection;
-      const variantIcon: Record<string, string> = { positive: '✅', negative: '❌', neutral: '➖' };
+ const variantIcon: Record<string, string> = { positive: '✅', negative: '❌', neutral: '' };
       const headers = s.columns.map((c: any) => t(c.titleKey));
       let md = `| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n`;
       const maxLen = Math.max(...s.columns.map((c: any) => c.items.length));
@@ -180,7 +180,7 @@ export function renderSection(section: DocSection, t: (k: string | undefined) =>
     }
     case 'feature-grid': {
       const s = section as FeatureGridSection;
-      return s.items.map(item => `### ${item.icon || '🔑'} ${t(item.titleKey)}\n\n${t(item.descriptionKey)}\n\n`).join('');
+ return s.items.map(item => `### ${item.icon || ''} ${t(item.titleKey)}\n\n${t(item.descriptionKey)}\n\n`).join('');
     }
     default:
       throw new Error(`Unhandled section type: ${(section as any).type}`);
@@ -192,7 +192,7 @@ export function scoreHealth(page: DocPageData, t: (k: string | undefined) => str
   const suggestions: string[] = [];
   const isCommercial = page.category.startsWith('commercial');
 
-  // Cast to any[] — DocSection is a large discriminated union; structural sub-types conflict with it
+  // ── Cast to any[]  DocSection is a large discriminated union; structural sub-types conflict with it ──
   const sections = page.sections as any[];
   const sectionTypes = new Set<string>(sections.map((s) => s.type as string));
 
@@ -204,7 +204,7 @@ export function scoreHealth(page: DocPageData, t: (k: string | undefined) => str
     .map((s) => t(s.contentKey as string | undefined))
     .join(' ').split(/\s+/).length;
   const minWords = isCommercial ? 80 : 150;
-  if (words >= minWords) { score += 15; } else { suggestions.push(`Expand content — aim for ${minWords}+ words`); }
+ if (words >= minWords) { score += 15; } else { suggestions.push(`Expand content -- aim for ${minWords}+ words`); }
 
   if (isCommercial || sectionTypes.has('code') || sectionTypes.has('tabs')) { score += 15; } else { suggestions.push('Add code examples'); }
 
@@ -231,7 +231,7 @@ export function scoreHealth(page: DocPageData, t: (k: string | undefined) => str
   if (sectionTypes.has('info')) { score += 5; } else { suggestions.push('Add callouts or tips'); }
 
   const grade = score >= 90 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Needs Work' : 'Poor';
-  const emoji = score >= 90 ? '🟢' : score >= 70 ? '🟡' : score >= 50 ? '🟠' : '🔴';
+ const emoji = score >= 90 ? '' : score >= 70 ? '' : score >= 50 ? '' : '';
   return { score, grade, emoji, suggestions };
 }
 
@@ -272,7 +272,7 @@ export function generateCategoryReadme(cat: DocCategoryData, t: (k: string | und
         const p = pages.find(x => x.slug === item.slug);
         const desc = p?.descriptionKey ? t(p.descriptionKey) : '';
         md += `${indent}- [${label}](./${item.order.toString().padStart(2, '0')}-${item.slug.split('/').pop()}.md)`;
-        if (desc && !desc.startsWith('[')) md += ` — ${desc}`;
+ if (desc && !desc.startsWith('[')) md += ` -- ${desc}`;
         md += '\n';
       }
     }

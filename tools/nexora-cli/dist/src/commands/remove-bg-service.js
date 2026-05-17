@@ -21,7 +21,7 @@ export async function removeBgServiceCommand(moduleName, options) {
     const naming = createNamingContext(moduleName);
     const dryRun = options.dryRun === true;
     log.header(`Remove Background Service: ${naming.name}`);
-    // ─── Validate module exists ──────────────────────────────
+    // ── Validate module exists ──
     const moduleDir = join(config.paths.backend.modulesDir, naming.name);
     if (!existsSync(moduleDir)) {
         log.error(`Module "${naming.name}" not found at ${moduleDir}`);
@@ -36,7 +36,7 @@ export async function removeBgServiceCommand(moduleName, options) {
         log.info("Nothing to do.");
         return;
     }
-    // ─── Confirmation prompt ──────────────────────────────────
+    // ── Confirmation prompt ──
     if (!dryRun && !options.confirm) {
         log.warn(`This will remove the background service from "${naming.name}".`);
         log.info("Files that will be deleted:");
@@ -52,7 +52,7 @@ export async function removeBgServiceCommand(moduleName, options) {
     }
     let deletedCount = 0;
     let modifiedCount = 0;
-    // ─── 1. Delete the job file ──────────────────────────────
+    // ── 1. Delete the job file ──
     if (dryRun) {
         log.dryRun(`DELETE ${jobFilePath}`);
     }
@@ -72,7 +72,7 @@ export async function removeBgServiceCommand(moduleName, options) {
             log.warn(`Could not delete job file: ${e.message}`);
         }
     }
-    // ─── 2. Unwire from DependencyInjection.cs ──────────────────
+    // ── 2. Unwire from DependencyInjection.cs ──
     const diPath = join(infraDir, "DependencyInjection.cs");
     if (existsSync(diPath)) {
         if (dryRun) {
@@ -89,9 +89,9 @@ export async function removeBgServiceCommand(moduleName, options) {
             }
         }
     }
-    // ─── Summary ─────────────────────────────────────────────
+    // ── Summary ──
     if (dryRun) {
-        log.info("\nDry run complete — no files were changed.");
+        log.info("\nDry run complete no files were changed.");
     }
     else {
         log.summary(`Background service removed from "${naming.name}"!`, [
@@ -99,11 +99,11 @@ export async function removeBgServiceCommand(moduleName, options) {
             { label: "Files modified", value: modifiedCount },
         ]);
         log.info("");
-        log.info("No BackgroundJobsConfiguration.cs changes needed —");
+        log.info("No BackgroundJobsConfiguration.cs changes needed ");
         log.info("auto-discovery will automatically stop scheduling this job.");
     }
 }
-// ─── Helpers ──────────────────────────────────────────────────
+// ── Helpers ──
 function askConfirmation(prompt) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     return new Promise((resolve) => {

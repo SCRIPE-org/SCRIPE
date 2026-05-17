@@ -1,4 +1,4 @@
-// ─── nexora studio — Launch NEXORA Studio ──────────────────────────
+// ── nexora studio  Launch NEXORA Studio ──
 // Production mode: nexora studio
 // Dev mode:        nexora studio --dev
 // Build only:      nexora studio build
@@ -30,7 +30,7 @@ export function registerStudioCommand(program: any) {
       const studioDir = resolve(root, "tools", "nexora-studio");
 
       if (!existsSync(studioDir)) {
-        console.error(chalk.red("✗ Studio not found at:"), studioDir);
+ console.error(chalk.red(" Studio not found at:"), studioDir);
         console.log(chalk.dim("  Make sure you're running from the NEXORA root"));
         process.exit(1);
       }
@@ -40,15 +40,15 @@ export function registerStudioCommand(program: any) {
 
       // Check dependencies
       if (!existsSync(resolve(studioDir, "node_modules"))) {
-        console.log(chalk.cyan("⟳ Installing Studio dependencies..."));
+ console.log(chalk.cyan(" Installing Studio dependencies..."));
         execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: cleanEnv() });
       }
 
       const noBrowser = options.browser === false;
 
       if (options.dev) {
-        // ─── Dev Mode ─────────────────────────────────────────
-        console.log(chalk.cyan.bold("\n  ⚡ NEXORA Studio — Dev Mode\n"));
+        // ── Dev Mode ──
+ console.log(chalk.cyan.bold("\n NEXORA Studio Dev Mode\n"));
         console.log(chalk.dim("  Engine:  ") + chalk.cyan(`http://localhost:${options.enginePort}`));
         console.log(chalk.dim("  UI:      ") + chalk.magenta(`http://localhost:${options.port}`));
         console.log(chalk.dim("  Press Ctrl+C to stop\n"));
@@ -73,13 +73,13 @@ export function registerStudioCommand(program: any) {
         // Auto-open browser after dev server has time to start
         if (!noBrowser) {
           setTimeout(() => {
-            console.log(chalk.cyan(`\n  🌐 Opening http://localhost:${options.port}...\n`));
+ console.log(chalk.cyan(`\n Opening http://localhost:${options.port}...\n`));
             openBrowser(`http://localhost:${options.port}`);
           }, 5000);
         }
       } else {
-        // ─── Production Mode ──────────────────────────────────
-        console.log(chalk.cyan("\n  ⟳ Building Studio for production...\n"));
+        // ── Production Mode ──
+ console.log(chalk.cyan("\n Building Studio for production...\n"));
 
         const buildEnv = { ...cleanEnv() };
 
@@ -95,7 +95,7 @@ export function registerStudioCommand(program: any) {
           execSync("pnpm run build", { cwd: uiDir, stdio: "inherit", env: buildEnv });
         }
 
-        console.log(chalk.green.bold("\n  ✓ NEXORA Studio — Production Mode\n"));
+ console.log(chalk.green.bold("\n NEXORA Studio Production Mode\n"));
         console.log(chalk.dim("  Engine:  ") + chalk.cyan(`http://localhost:${options.enginePort}`));
         console.log(chalk.dim("  UI:      ") + chalk.magenta(`http://localhost:${options.port}`));
         console.log(chalk.dim("  Press Ctrl+C to stop\n"));
@@ -120,14 +120,14 @@ export function registerStudioCommand(program: any) {
         // Auto-open browser after production server has time to start
         if (!noBrowser) {
           setTimeout(() => {
-            console.log(chalk.cyan(`\n  🌐 Opening http://localhost:${options.port}...\n`));
+ console.log(chalk.cyan(`\n Opening http://localhost:${options.port}...\n`));
             openBrowser(`http://localhost:${options.port}`);
           }, 4000);
         }
       }
     });
 
-  // ─── nexora studio build ────────────────────────────────────────
+  // ── nexora studio build ──
   studioCmd
     .command("build")
     .description("Build Studio engine + UI for production (without starting)")
@@ -136,7 +136,7 @@ export function registerStudioCommand(program: any) {
       const studioDir = resolve(root, "tools", "nexora-studio");
 
       if (!existsSync(studioDir)) {
-        console.error(chalk.red("✗ Studio not found at:"), studioDir);
+ console.error(chalk.red(" Studio not found at:"), studioDir);
         process.exit(1);
       }
 
@@ -145,25 +145,25 @@ export function registerStudioCommand(program: any) {
 
       // Ensure dependencies
       if (!existsSync(resolve(studioDir, "node_modules"))) {
-        console.log(chalk.cyan("⟳ Installing Studio dependencies..."));
+ console.log(chalk.cyan(" Installing Studio dependencies..."));
         execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: cleanEnv() });
       }
 
-      console.log(chalk.cyan.bold("\n  🔨 Building NEXORA Studio\n"));
+ console.log(chalk.cyan.bold("\n Building NEXORA Studio\n"));
 
       const buildEnv = { ...cleanEnv() };
 
-      // Build engine (TypeScript → dist/)
+      // ── Build engine (TypeScript  dist/) ──
       console.log(chalk.dim("  [1/2] Building engine (tsc)..."));
       execSync("pnpm run build", { cwd: engineDir, stdio: "inherit", env: buildEnv });
-      console.log(chalk.green("  ✓ Engine built\n"));
+ console.log(chalk.green(" Engine built\n"));
 
-      // Build UI (Next.js → .next/)
+      // ── Build UI (Next.js  .next/) ──
       console.log(chalk.dim("  [2/2] Building UI (next build)..."));
       execSync("pnpm run build", { cwd: uiDir, stdio: "inherit", env: buildEnv });
-      console.log(chalk.green("  ✓ UI built\n"));
+ console.log(chalk.green(" UI built\n"));
 
-      console.log(chalk.green.bold("  ✓ Studio build complete\n"));
+ console.log(chalk.green.bold(" Studio build complete\n"));
       console.log(chalk.dim("  Run `nexora studio` to start in production mode."));
     });
 }

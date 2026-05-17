@@ -71,7 +71,7 @@ pnpm dev
 
 | Role | Email | Password | Permissions |
 | --- | --- | --- | --- |
-| Super Admin | admin@nexora.com | Admin@123 | Full system access, all modules |
+| Super Admin | admin@nexora.com | P@ssw0rd | Full system access, all modules |
 | Tenant Admin | tenant@nexora.com | Tenant@123 | Scoped to tenant, manage users |
 | Regular User | user@nexora.com | User@123 | Read-only, limited actions |
 
@@ -103,7 +103,7 @@ curl https://localhost:5001/health
 ```bash
 curl -X POST https://localhost:5001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@nexora.com","password":"Admin@123"}'
+  -d '{"email":"admin@nexora.com","password":"P@ssw0rd"}'
 
 # Expected: { "accessToken": "...", "refreshToken": "..." }
 ```

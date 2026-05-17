@@ -17,16 +17,16 @@ import { wireDIContainer, wireEntityPermissions } from "./module-wirers.js";
  *
  * Creates a nested sub-module structure:
  *   module/
- *   â”œâ”€â”€ di.ts                           â† parent DI (modified)
- *   â””â”€â”€ feature-name/
- *       â””â”€â”€ src/
- *           â”œâ”€â”€ domain/entities/
- *           â”œâ”€â”€ domain/interfaces/
- *           â”œâ”€â”€ data/models/
- *           â”œâ”€â”€ data/mappers/
- *           â”œâ”€â”€ data/services/
- *           â”œâ”€â”€ data/repositories/
- *           â””â”€â”€ presentation/viewmodels/
+ * di.ts parent DI (modified)
+ * feature-name/
+ * src/
+ * domain/entities/
+ * domain/interfaces/
+ * data/models/
+ * data/mappers/
+ * data/services/
+ * data/repositories/
+ * presentation/viewmodels/
  *               presentation/views/
  */
 export async function generateFrontendFeature(moduleName, entityName, properties, config, dryRun = false) {
@@ -60,29 +60,29 @@ export async function generateFrontendFeature(moduleName, entityName, properties
         listProperties,
         firstDisplayProperty,
     };
-    log.header(`Frontend Feature: ${entityNaming.name} â†’ ${moduleNaming.kebabName}/${entityNaming.kebabName}`);
-    // â”€â”€â”€ Sub-module root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    log.header(`Frontend Feature: ${entityNaming.name} ${moduleNaming.kebabName}/${entityNaming.kebabName}`);
+    // ── Sub-module root ──
     // Feature lives as a nested sub-module: module/feature-name/src/
     const featureDir = join(moduleDir, entityNaming.kebabName);
-    // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Domain Layer ──
     const domainDir = join(featureDir, "src", "domain");
     createFrontendFile(join(domainDir, "entities"), `${entityNaming.name}.ts`, "frontend/feature/FeatureEntity.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(domainDir, "interfaces"), `I${entityNaming.name}Repository.ts`, "frontend/feature/FeatureIRepository.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(domainDir, "interfaces"), `I${entityNaming.name}Service.ts`, "frontend/feature/FeatureIService.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Data Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Data Layer ──
     const dataDir = join(featureDir, "src", "data");
     createFrontendFile(join(dataDir, "models"), `${entityNaming.name}Model.ts`, "frontend/feature/FeatureModel.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "mappers"), `${entityNaming.name}Mapper.ts`, "frontend/feature/FeatureMapper.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "services"), `${entityNaming.name}Service.ts`, "frontend/feature/FeatureService.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "repositories"), `${entityNaming.name}Repository.ts`, "frontend/feature/FeatureRepository.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Presentation Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Presentation Layer ──
     const presentationDir = join(featureDir, "src", "presentation");
     createFrontendFile(join(presentationDir, "viewmodels"), `use${entityNaming.name}ViewModel.ts`, "frontend/feature/FeatureViewModel.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(presentationDir, "views"), `${entityNaming.name}ListView.tsx`, "frontend/feature/FeatureListView.tsx.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Route Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Route Page ──
     const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName, entityNaming.kebabNamePlural);
     createFrontendFile(routeDir, "page.tsx", "frontend/feature/FeaturePage.tsx.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Auto-Wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Auto-Wiring ──
     if (!dryRun) {
         log.blank();
         log.header("Auto-Wiring into existing module");
@@ -104,7 +104,7 @@ export async function generateFrontendFeature(moduleName, entityName, properties
                 result.filesModified.push(permissionsPath);
             }
             else {
-                log.warn("permissions.ts not found â€” skipping permission wiring");
+                log.warn("permissions.ts not found skipping permission wiring");
             }
         }
         catch (e) {
@@ -113,7 +113,7 @@ export async function generateFrontendFeature(moduleName, entityName, properties
     }
     return result;
 }
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 function createFrontendFile(dir, fileName, templatePath, context, templatesDir, result, dryRun) {
     const filePath = join(dir, fileName);
     const content = renderTemplate(templatesDir, templatePath, context);

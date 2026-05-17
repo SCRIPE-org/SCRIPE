@@ -1,5 +1,5 @@
 /**
- * nexora doctor — Full prerequisite and health check
+ * nexora doctor Full prerequisite and health check
  */
 
 import chalk from "chalk";
@@ -31,7 +31,7 @@ export async function doctorCommand(opts: { full?: boolean; json?: boolean }): P
                   label,
                   ok: exists && majorOk ? true : exists ? "warn" : false,
                   value: ver ?? "not found",
-                  detail: !exists ? "install required" : !majorOk ? `≥${minMajor} required` : undefined,
+ detail: !exists ? "install required" : !majorOk ? `${minMajor} required` : undefined,
             });
       }
 
@@ -91,7 +91,7 @@ export async function doctorCommand(opts: { full?: boolean; json?: boolean }): P
                   label: "Redis",
                   ok: redisOk ? true : "warn",
                   value: "localhost:6379",
-                  detail: redisOk ? "connected" : "not reachable — nexora docker up redis",
+ detail: redisOk ? "connected" : "not reachable nexora docker up redis",
             });
 
             const rabbitOk = await checkPort("localhost", 5672);
@@ -100,7 +100,7 @@ export async function doctorCommand(opts: { full?: boolean; json?: boolean }): P
                   label: "RabbitMQ",
                   ok: rabbitOk ? true : "warn",
                   value: "localhost:5672",
-                  detail: rabbitOk ? "connected" : "not reachable — nexora docker up rabbitmq",
+ detail: rabbitOk ? "connected" : "not reachable nexora docker up rabbitmq",
             });
 
             const sqlOk = await checkPort("localhost", 1433);
@@ -119,7 +119,7 @@ export async function doctorCommand(opts: { full?: boolean; json?: boolean }): P
             return;
       }
 
-      print.header("NEXORA Doctor", "🩺");
+      print.header("NEXORA Doctor", "");
 
       let currentCategory = "";
       let hasFailures = false;

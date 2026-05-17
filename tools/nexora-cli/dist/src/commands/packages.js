@@ -1,5 +1,5 @@
 /**
- * nexora add / nexora remove / nexora outdated — Package management
+ * nexora add / nexora remove / nexora outdated Package management
  */
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
@@ -22,7 +22,7 @@ export async function addPackageCommand(target, packages, opts) {
         }
         return;
     }
-    print.header("Adding Packages", "📦");
+    print.header("Adding Packages", "");
     switch (target) {
         case "frontend": {
             const devFlag = opts?.dev ? " -D" : "";
@@ -63,7 +63,7 @@ export async function removePackageCommand(target, packages, opts) {
         console.log(`  Would remove from ${chalk.bold(target)}: ${packages.join(", ")}`);
         return;
     }
-    print.header("Removing Packages", "📦");
+    print.header("Removing Packages", "");
     switch (target) {
         case "frontend": {
             run(`pnpm remove ${packages.join(" ")}`, {
@@ -93,7 +93,7 @@ export async function removePackageCommand(target, packages, opts) {
 }
 export async function outdatedCommand(target, opts) {
     const config = loadConfig();
-    print.header("Outdated Packages", "📊");
+    print.header("Outdated Packages", "");
     // Frontend
     if (!target || target === "frontend") {
         console.log(chalk.blue("  [Frontend]"));

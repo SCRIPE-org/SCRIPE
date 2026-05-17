@@ -57,16 +57,16 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         return;
     }
     const entity = createNamingContext(toPascalCase(resolvedEntity));
-    log.header(`NEXORA CLI â€” Remove Feature: ${entity.name} from ${module.name}`);
+    log.header(`NEXORA CLI Remove Feature: ${entity.name} from ${module.name}`);
     if (options.dryRun) {
-        log.info("DRY RUN â€” no files will be deleted or modified");
+        log.info("DRY RUN no files will be deleted or modified");
         log.blank();
     }
     const domainDir = join(backendModuleDir, `${module.name}.Domain`);
     const appDir = join(backendModuleDir, `${module.name}.Application`);
     const infraDir = join(backendModuleDir, `${module.name}.Infrastructure`);
     const controllersDir = join(config.paths.backend.hostDir, "Controllers", module.name);
-    // â”€â”€â”€ Gather files to delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Gather files to delete ──
     const filesToDelete = [];
     if (doBackend) {
         const backendFiles = [
@@ -123,10 +123,10 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     }
     else {
         for (const f of filesToDelete) {
-            log.info(`  ðŸ—‘ï¸  ${f}`);
+            log.info(` ${f}`);
         }
     }
-    // â”€â”€â”€ Gather modifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Gather modifications ──
     const modsToMake = [];
     if (doBackend) {
         const dbContextPath = join(infraDir, "Persistence", `${module.name}DbContext.cs`);
@@ -147,7 +147,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     log.blank();
     log.header("Files to MODIFY:");
     for (const m of modsToMake) {
-        log.info(`  âœï¸  ${m.split(/[/\\]/).pop()}`);
+        log.info(` ${m.split(/[/\\]/).pop()}`);
     }
     if (filesToDelete.length === 0 && modsToMake.length === 0) {
         log.warn(`Entity "${entity.name}" not found in module "${module.name}".`);
@@ -155,12 +155,12 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
     }
     if (options.dryRun) {
         log.blank();
-        log.info("DRY RUN complete â€” no changes made.");
+        log.info("DRY RUN complete no changes made.");
         return;
     }
     // Confirmation
     if (!options.confirm) {
-        const confirmed = await askConfirmation(`âš ï¸  This will permanently delete ${entity.name} from ${module.name}. Continue? (y/N) `);
+        const confirmed = await askConfirmation(` This will permanently delete ${entity.name} from ${module.name}. Continue? (y/N) `);
         if (!confirmed) {
             log.info("Aborted.");
             return;
@@ -174,7 +174,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
         deletedCount++;
     }
     let modifiedCount = 0;
-    // â”€â”€â”€ Backend unwiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Backend unwiring ──
     if (doBackend) {
         // Remove DbSet from DbContext
         const dbContextPath = join(infraDir, "Persistence", `${module.name}DbContext.cs`);
@@ -213,7 +213,7 @@ export async function removeFeatureCommand(moduleName, entityName, options) {
             }
         }
     }
-    // â”€â”€â”€ Frontend unwiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Frontend unwiring ──
     if (doFrontend) {
         // Remove permissions from permissions.ts
         const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");

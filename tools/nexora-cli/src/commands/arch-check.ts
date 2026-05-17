@@ -1,5 +1,5 @@
 /**
- * NEXORA CLI — Architecture Compliance Audit Command
+ * NEXORA CLI Architecture Compliance Audit Command
  *
  * Usage:
  *   nexora arch-check                          # Full deep scan
@@ -36,10 +36,10 @@ interface ArchCheckCliOpts {
   json?: boolean;
 }
 
-// ── Rendering helpers ─────────────────────────────────────────────
+// ── Rendering helpers ──
 
 function severityIcon(s: string): string {
-  return s === "critical" ? chalk.red("🔴") : s === "warning" ? chalk.yellow("🟡") : chalk.blue("🔵");
+ return s === "critical" ? chalk.red("") : s === "warning" ? chalk.yellow("") : chalk.blue("");
 }
 
 function scoreColor(score: number): typeof chalk {
@@ -61,10 +61,10 @@ function printViolation(v: Violation): void {
   console.log("");
   console.log(`    ${severityIcon(v.severity)} ${chalk.bold(v.id)}  ${chalk.gray(location)}`);
   console.log(`      ${v.message}`);
-  if (v.file) console.log(`      ${chalk.gray(`📁 ${v.file}${v.line ? `:${v.line}` : ""}`)}`);
+ if (v.file) console.log(` ${chalk.gray(` ${v.file}${v.line ? `:${v.line}` : ""}`)}`);
   if (v.actual) console.log(`      ${chalk.red(`Found: ${v.actual}`)}`);
   if (v.expected) console.log(`      ${chalk.green(`Expected: ${v.expected}`)}`);
-  if (v.fix) console.log(`      ${chalk.cyan(`💡 ${v.fix}`)}`);
+ if (v.fix) console.log(` ${chalk.cyan(` ${v.fix}`)}`);
 }
 
 // ── Main Command ──────────────────────────────────────────────────
@@ -74,8 +74,8 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
   const nexoraRoot = process.cwd();
 
   console.log("");
-  console.log(chalk.bold("🏗️  NEXORA Architecture Compliance Auditor"));
-  console.log(chalk.gray("━".repeat(50)));
+ console.log(chalk.bold(" NEXORA Architecture Compliance Auditor"));
+ console.log(chalk.gray("".repeat(50)));
   console.log("");
 
   const target = (opts.target as "all" | "frontend" | "backend") ?? "all";
@@ -189,28 +189,28 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
 
     // ── Pretty output ──
     const sc = scoreColor(report.overallScore);
-    console.log(chalk.bold("📊 Results"));
-    console.log(chalk.gray("━".repeat(50)));
+ console.log(chalk.bold(" Results"));
+ console.log(chalk.gray("".repeat(50)));
     console.log("");
     console.log(`  Overall Score: ${sc.bold(`${report.overallScore}/100`)} ${sc(scoreLabel(report.overallScore))}`);
     if (report.frontendScore !== null) console.log(`  Frontend:      ${scoreColor(report.frontendScore).bold(`${report.frontendScore}/100`)}`);
     if (report.backendScore  !== null) console.log(`  Backend:       ${scoreColor(report.backendScore).bold(`${report.backendScore}/100`)}`);
     console.log("");
-    console.log(`  ${chalk.red.bold(`🔴 ${report.bySeverity.critical} Critical`)}  |  ${chalk.yellow.bold(`🟡 ${report.bySeverity.warning} Warning`)}  |  ${chalk.blue.bold(`🔵 ${report.bySeverity.info} Info`)}`);
+ console.log(` ${chalk.red.bold(` ${report.bySeverity.critical} Critical`)} | ${chalk.yellow.bold(` ${report.bySeverity.warning} Warning`)} | ${chalk.blue.bold(` ${report.bySeverity.info} Info`)}`);
     console.log(`  ${chalk.gray(`Scanned in ${report.duration_ms}ms`)}`);
     console.log("");
 
     // ── Module table ──
     if (report.modules.length > 0) {
       console.log(chalk.bold("  Module Scores"));
-      console.log(chalk.gray("  " + "─".repeat(60)));
-      console.log(chalk.gray(`  ${"Module".padEnd(25)} ${"Target".padEnd(10)} ${"Score".padEnd(8)} ${"🔴".padEnd(5)} ${"🟡".padEnd(5)} 🔵`));
-      console.log(chalk.gray("  " + "─".repeat(60)));
+ console.log(chalk.gray(" " + "".repeat(60)));
+ console.log(chalk.gray(` ${"Module".padEnd(25)} ${"Target".padEnd(10)} ${"Score".padEnd(8)} ${"".padEnd(5)} ${"".padEnd(5)} `));
+ console.log(chalk.gray(" " + "".repeat(60)));
       for (const m of report.modules) {
         const msc = scoreColor(m.score);
         console.log(`  ${chalk.white(m.module.padEnd(25))} ${m.target.padEnd(10)} ${msc.bold(String(m.score).padEnd(8))} ${String(m.criticalCount).padEnd(5)} ${String(m.warningCount).padEnd(5)} ${m.infoCount}`);
       }
-      console.log(chalk.gray("  " + "─".repeat(60)));
+ console.log(chalk.gray(" " + "".repeat(60)));
       console.log("");
     }
 
@@ -218,27 +218,27 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
     if (report.violations.length > 0) {
       const criticals = report.violations.filter(v => v.severity === "critical");
       if (criticals.length > 0) {
-        console.log(chalk.red.bold(`  🔴 CRITICAL VIOLATIONS (${criticals.length})`));
-        console.log(chalk.gray("  " + "━".repeat(50)));
+ console.log(chalk.red.bold(` CRITICAL VIOLATIONS (${criticals.length})`));
+ console.log(chalk.gray(" " + "".repeat(50)));
         for (const v of criticals) printViolation(v);
         console.log("");
       }
       const warnings = report.violations.filter(v => v.severity === "warning");
       if (warnings.length > 0) {
-        console.log(chalk.yellow.bold(`  🟡 WARNINGS (${warnings.length})`));
-        console.log(chalk.gray("  " + "━".repeat(50)));
+ console.log(chalk.yellow.bold(` WARNINGS (${warnings.length})`));
+ console.log(chalk.gray(" " + "".repeat(50)));
         for (const v of warnings) printViolation(v);
         console.log("");
       }
       const infos = report.violations.filter(v => v.severity === "info");
       if (infos.length > 0) {
-        console.log(chalk.blue.bold(`  🔵 INFO (${infos.length})`));
-        console.log(chalk.gray("  " + "━".repeat(50)));
+ console.log(chalk.blue.bold(` INFO (${infos.length})`));
+ console.log(chalk.gray(" " + "".repeat(50)));
         for (const v of infos) printViolation(v);
         console.log("");
       }
     } else {
-      console.log(chalk.green.bold("  ✅ No violations found — architecture is fully compliant!"));
+ console.log(chalk.green.bold(" No violations found architecture is fully compliant!"));
       console.log("");
     }
 
@@ -252,12 +252,12 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
       if (format === "json") {
         const filePath = join(outputDir, `arch-report-${dateStr}.json`);
         writeFileSync(filePath, JSON.stringify(report, null, 2));
-        console.log(chalk.green(`  📄 JSON report saved to: ${filePath}`));
+ console.log(chalk.green(` JSON report saved to: ${filePath}`));
       } else {
-        console.log(chalk.yellow(`  ⚠️  DOCX/HTML export is available via Studio (nexora studio → Quality → Architecture Compliance → Export)`));
+ console.log(chalk.yellow(` DOCX/HTML export is available via Studio (nexora studio Quality Architecture Compliance Export)`));
         const filePath = join(outputDir, `arch-report-${dateStr}.json`);
         writeFileSync(filePath, JSON.stringify(report, null, 2));
-        console.log(chalk.green(`  📄 JSON fallback saved to: ${filePath}`));
+ console.log(chalk.green(` JSON fallback saved to: ${filePath}`));
       }
       console.log("");
     }

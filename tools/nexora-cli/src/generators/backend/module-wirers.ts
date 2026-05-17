@@ -80,7 +80,7 @@ export function wireProgramCs(moduleRegPath: string, moduleName: string): void {
         const newBlock =
           `\r\nif (isMonolith || moduleName.Equals("${moduleName}", StringComparison.OrdinalIgnoreCase))\r\n` +
           `{\r\n` +
-          `    mediatRAssemblies.Add(typeof(${moduleName}.Application.DependencyInjection));\r\n` +
+          `    mediatorAssemblies.Add(typeof(${moduleName}.Application.DependencyInjection));\r\n` +
           `    ${moduleReg}\r\n` +
           `}\r\n`;
         content = content.slice(0, insertPoint) + newBlock + content.slice(insertPoint);
@@ -103,10 +103,10 @@ export function wirePermissionSeeder(seederPath: string, naming: NamingContext, 
 
   const category = `${naming.name} Management`;
   const permissions = [
-    { action: "view",   descEn: `View the list of ${naming.camelNamePlural} and their basic information.`, descAr: `عرض قائمة ${naming.namePlural} ومعلوماتهم الأساسية.`, nameEn: `View ${naming.namePlural}`,   nameAr: `عرض ${naming.namePlural}` },
-    { action: "create", descEn: `Create new ${naming.camelName} records.`,                                 descAr: `إنشاء سجلات ${naming.name} جديدة.`,                  nameEn: `Create ${naming.name}`,     nameAr: `إنشاء ${naming.name}` },
-    { action: "update", descEn: `Modify existing ${naming.camelName} details.`,                             descAr: `تعديل تفاصيل ${naming.name} الحالي.`,                 nameEn: `Update ${naming.name}`,     nameAr: `تعديل ${naming.name}` },
-    { action: "delete", descEn: `Delete a ${naming.camelName} record (soft delete).`,                       descAr: `حذف سجل ${naming.name} (حذف مؤقت).`,                 nameEn: `Delete ${naming.name}`,     nameAr: `حذف ${naming.name}` },
+ { action: "view", descEn: `View the list of ${naming.camelNamePlural} and their basic information.`, descAr: ` ${naming.namePlural} .`, nameEn: `View ${naming.namePlural}`, nameAr: ` ${naming.namePlural}` },
+ { action: "create", descEn: `Create new ${naming.camelName} records.`, descAr: ` ${naming.name} .`, nameEn: `Create ${naming.name}`, nameAr: ` ${naming.name}` },
+ { action: "update", descEn: `Modify existing ${naming.camelName} details.`, descAr: ` ${naming.name} .`, nameEn: `Update ${naming.name}`, nameAr: ` ${naming.name}` },
+ { action: "delete", descEn: `Delete a ${naming.camelName} record (soft delete).`, descAr: ` ${naming.name} ( ).`, nameEn: `Delete ${naming.name}`, nameAr: ` ${naming.name}` },
   ];
 
   const pCalls = permissions.map(p =>
@@ -261,7 +261,7 @@ export function wireDockerCompose(dockerPath: string, naming: NamingContext): vo
   const nextPort = maxPort + 1;
 
   const serviceBlock =
-    `\n  # ── ${naming.name} Module — Port ${nextPort} (uses SQL Server) ──\n` +
+ `\n # ── ${naming.name} Module -- Port ${nextPort} (uses SQL Server) ──\n` +
     `  ${kebab}:\n` +
     `    build:\n      context: .\n      dockerfile: Dockerfile\n` +
     `    ports:\n      - "${nextPort}:8080"\n` +

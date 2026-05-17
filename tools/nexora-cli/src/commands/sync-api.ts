@@ -1,4 +1,4 @@
-﻿/**
+/**
  * sync-api Command
  *
  * Fetches a Swagger/OpenAPI JSON document and generates frontend code:
@@ -33,17 +33,17 @@ export async function syncApiCommand(
       const moduleKebab = toKebabCase(moduleName);
       const config = loadConfig();
 
-      log.header("NEXORA CLI — Sync API");
+ log.header("NEXORA CLI Sync API");
       log.info(`Source: ${url}`);
       log.info(`Target module: ${moduleName}`);
 
       if (opts.dryRun) {
             log.blank();
-            log.info("DRY RUN — no files will be created");
+ log.info("DRY RUN no files will be created");
             log.blank();
       }
 
-      // ─── 1. Fetch/Read Swagger JSON ─────────────────────────────
+      // ── 1. Fetch/Read Swagger JSON ──
       let swaggerJson: any;
       const spinner = log.spinner("Loading Swagger JSON...");
 
@@ -68,14 +68,14 @@ export async function syncApiCommand(
             process.exit(1);
       }
 
-      // ─── 2. Parse ───────────────────────────────────────────────
+      // ── 2. Parse ──
       const parseSpinner = log.spinner("Parsing schemas and endpoints...");
       const parsed = parseSwaggerJson(swaggerJson);
       parseSpinner.succeed(
             `Parsed ${parsed.schemas.length} schemas, ${parsed.endpoints.length} endpoints`
       );
 
-      // ─── 3. Generate Output ─────────────────────────────────────
+      // ── 3. Generate Output ──
       const moduleDir = join(config.paths.frontend.modulesDir, moduleKebab);
       const generatedDir = join(moduleDir, "src", "data", "generated");
       let filesCreated = 0;
@@ -117,7 +117,7 @@ export async function syncApiCommand(
             }
       }
 
-      // ─── Summary ────────────────────────────────────────────────
+      // ── Summary ──
       log.summary("API sync complete!", [
             { label: "Schemas generated", value: parsed.schemas.length },
             { label: "Endpoints mapped", value: parsed.endpoints.length },
@@ -135,14 +135,14 @@ export async function syncApiCommand(
       }
 }
 
-// ─── Generators ──────────────────────────────────────────────────
+// ── Generators ──
 
 function generateTypesFile(schemas: ParsedSchema[]): string {
       const lines = [
             "/**",
             " * Auto-generated API types from Swagger/OpenAPI",
             ` * Generated at: ${new Date().toISOString()}`,
-            " * DO NOT EDIT — re-run: nexora sync-api <url> -m <module>",
+ " * DO NOT EDIT re-run: nexora sync-api <url> -m <module>",
             " */",
             "",
       ];
@@ -160,7 +160,7 @@ function generateZodFile(schemas: ParsedSchema[]): string {
             "/**",
             " * Auto-generated Zod validation schemas from Swagger/OpenAPI",
             ` * Generated at: ${new Date().toISOString()}`,
-            " * DO NOT EDIT — re-run: nexora sync-api <url> -m <module>",
+ " * DO NOT EDIT re-run: nexora sync-api <url> -m <module>",
             " */",
             "",
             'import { z } from "zod";',
@@ -192,7 +192,7 @@ function generateApiClient(tag: string, endpoints: ParsedEndpoint[]): string {
             "/**",
             ` * Auto-generated API client for ${tag}`,
             ` * Generated at: ${new Date().toISOString()}`,
-            " * DO NOT EDIT — re-run: nexora sync-api <url> -m <module>",
+ " * DO NOT EDIT re-run: nexora sync-api <url> -m <module>",
             " */",
             "",
             'import type { IApiService } from "@core/interfaces/api.interface";',

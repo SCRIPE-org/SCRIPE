@@ -78,7 +78,7 @@ NEXORA/
 | Champ | Valeur |
 | --- | --- |
 | E-mail Admin | admin@nexora.io |
-| Mot de passe | Admin@123 |
+| Mot de passe | P@ssw0rd |
 | Locataire par Défaut | Locataire Racine (Root Tenant) |
 | URL API | http://localhost:5000 |
 | URL Frontend | http://localhost:3000 |

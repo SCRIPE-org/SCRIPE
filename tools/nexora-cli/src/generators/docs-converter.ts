@@ -95,7 +95,7 @@ export function computeHealthScore(
   if (words >= 200) {
     score += 15;
   } else {
-    suggestions.push("Expand content — aim for 200+ words");
+ suggestions.push("Expand content -- aim for 200+ words");
   }
 
   // +15: has code examples
@@ -166,10 +166,10 @@ export function computeHealthScore(
 
 export function gradeEmoji(grade: string): string {
   switch (grade) {
-    case "Excellent": return "🟢";
-    case "Good": return "🟡";
-    case "Needs Work": return "🟠";
-    case "Poor": return "🔴";
-    default: return "⚪";
+ case "Excellent": return "";
+ case "Good": return "";
+ case "Needs Work": return "";
+ case "Poor": return "";
+ default: return "";
   }
 }

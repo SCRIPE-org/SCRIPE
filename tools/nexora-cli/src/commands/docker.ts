@@ -1,5 +1,5 @@
 /**
- * nexora docker — Docker compose management
+ * nexora docker Docker compose management
  * Subcommands: up, down, build, logs, status
  */
 
@@ -55,7 +55,7 @@ export async function dockerUpCommand(
             return;
       }
 
-      print.header("Docker Up", "🐳");
+      print.header("Docker Up", "");
       run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
       print.done("Docker services started");
 }
@@ -74,7 +74,7 @@ export async function dockerDownCommand(
             return;
       }
 
-      print.header("Docker Down", "🐳");
+      print.header("Docker Down", "");
       run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
       print.done("Docker services stopped");
 }
@@ -95,7 +95,7 @@ export async function dockerBuildCommand(
             return;
       }
 
-      print.header("Docker Build", "🐳");
+      print.header("Docker Build", "");
       run(cmd, { cwd: config.rootDir, stdio: "inherit", label: "Docker" });
       print.done("Docker images built");
 }
@@ -127,7 +127,7 @@ export async function dockerStatusCommand(opts?: { json?: boolean }): Promise<vo
             return;
       }
 
-      print.header("Docker Services", "🐳");
+      print.header("Docker Services", "");
 
       if (!result.ok || !result.output.trim()) {
             console.log(chalk.dim("  No running containers"));
@@ -151,8 +151,8 @@ export async function dockerStatusCommand(opts?: { json?: boolean }): Promise<vo
                   containers.map((c: any) => [
                         chalk.bold(c.Name || c.Service || "?"),
                         c.State === "running" ? chalk.green("running") : chalk.red(c.State || "?"),
-                        c.Ports || c.Publishers?.map((p: any) => p.PublishedPort ? `${p.PublishedPort}:${p.TargetPort}` : String(p.TargetPort)).join(", ") || "—",
-                        c.Health === "healthy" ? chalk.green("✅") : c.Health === "unhealthy" ? chalk.red("❌") : chalk.dim(c.Health || "—"),
+ c.Ports || c.Publishers?.map((p: any) => p.PublishedPort ? `${p.PublishedPort}:${p.TargetPort}` : String(p.TargetPort)).join(", ") || "",
+ c.Health === "healthy" ? chalk.green("") : c.Health === "unhealthy" ? chalk.red("") : chalk.dim(c.Health || ""),
                   ])
             );
       } catch {

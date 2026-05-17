@@ -106,7 +106,7 @@ export function registerScaffoldingCommands(program) {
         await removeBgServiceCommand(module, opts);
     });
     program.command("rebrand")
-        .description("Rebrand the entire platform — find-and-replace NEXORA across all files")
+        .description("Rebrand the entire platform -- find-and-replace NEXORA across all files")
         .requiredOption("-n, --name <name>", "New brand name (e.g., ACME)")
         .option("--prefix <prefix>", "Cookie/storage prefix (default: lowercase name)")
         .option("--domain <domain>", "Platform domain (default: <name>.com)")

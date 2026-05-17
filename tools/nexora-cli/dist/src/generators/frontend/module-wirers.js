@@ -120,7 +120,7 @@ export function wirePermissionsTs(permissionsPath, naming) {
             `\n\n  // ${naming.name} Module\n${routeLine}` +
             content.slice(lastNewline);
     writeFileSync(permissionsPath, content, "utf-8");
-    void upper; // suppress unused var warning — kept for future cross-reference
+    void upper; // suppress unused var warning -- kept for future cross-reference
 }
 // ─── permissions.ts (feature-level) ─────────────────────────────────────────
 /**

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Frontend Module Generator
  *
  * Creates the frontend module structure with domain, data, and presentation layers.
@@ -45,11 +45,11 @@ export async function generateFrontendModule(
 
       log.header(`Frontend Module: ${moduleNaming.kebabName}`);
 
-      // â”€â”€â”€ Module Root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Module Root ──
       createFrontendFile(moduleDir, "di.ts", "frontend/module/di.ts.hbs", context, templatesDir, result, dryRun);
       createFrontendFile(moduleDir, "index.ts", "frontend/module/index.ts.hbs", context, templatesDir, result, dryRun);
 
-      // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Domain Layer ──
       const domainDir = join(moduleDir, "src", "domain");
       createFrontendFile(
             join(domainDir, "entities"),
@@ -79,7 +79,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // â”€â”€â”€ Data Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Data Layer ──
       const dataDir = join(moduleDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
@@ -118,7 +118,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // â”€â”€â”€ Presentation Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Presentation Layer ──
       const presentationDir = join(moduleDir, "src", "presentation");
       createFrontendFile(
             join(presentationDir, "viewmodels"),
@@ -140,7 +140,7 @@ export async function generateFrontendModule(
       );
       ensureDirLogged(join(presentationDir, "components"), dryRun);
 
-      // â”€â”€â”€ Co-located Locales (lazy-loaded EN + AR) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Co-located Locales (lazy-loaded EN + AR) ──
       const localesDir = join(moduleDir, "locales");
       createFrontendFile(
             localesDir,
@@ -170,7 +170,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // â”€â”€â”€ Route Connector â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Route Connector ──
       const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);
       createFrontendFile(
             routeDir,
@@ -182,7 +182,7 @@ export async function generateFrontendModule(
             dryRun
       );
 
-      // â”€â”€â”€ Auto-wire Permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Auto-wire Permissions ──
       if (!dryRun) {
             try {
                   const permissionsPath = join(
@@ -194,14 +194,14 @@ export async function generateFrontendModule(
                         log.modified("permissions.ts (added module permissions)");
                         result.filesModified.push(permissionsPath);
                   } else {
-                        log.warn("permissions.ts not found â€” skipping permission wiring");
+ log.warn("permissions.ts not found skipping permission wiring");
                   }
             } catch (e) {
                   log.warn(`Could not modify permissions.ts: ${(e as Error).message}`);
             }
       }
 
-      // â”€â”€â”€ Auto-wire Module Locale Registry (eager loading) â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Auto-wire Module Locale Registry (eager loading) ──
       if (!dryRun) {
             try {
                   const registryPath = join(
@@ -213,7 +213,7 @@ export async function generateFrontendModule(
                         log.modified("module-registry.ts (added module locale imports)");
                         result.filesModified.push(registryPath);
                   } else {
-                        log.warn("module-registry.ts not found â€” skipping locale registry wiring");
+ log.warn("module-registry.ts not found skipping locale registry wiring");
                   }
             } catch (e) {
                   log.warn(`Could not modify module-registry.ts: ${(e as Error).message}`);

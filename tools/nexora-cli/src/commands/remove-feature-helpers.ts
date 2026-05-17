@@ -9,7 +9,7 @@ import type { NamingContext } from "../utils/naming.js";
 import { readFile } from "../utils/file-ops.js";
 import * as readline from "readline";
 
-// ── Entity Discovery ─────────────────────────────────────────────
+// ── Entity Discovery ──
 
 export function findLastEntity(moduleDir: string, moduleName: string): string | undefined {
   const entitiesDir = join(moduleDir, `${moduleName}.Domain`, "Entities");
@@ -66,13 +66,13 @@ export function unwirePermissions(seederPath: string, entity: NamingContext): vo
   let content = readFile(seederPath);
   const escaped = entity.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   content = content.replace(
-    new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escaped} MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, ""),
+ new RegExp(`\\r?\\n\\s*// [=]{3,} ${escaped} MANAGEMENT[^\\r\\n]*[=]{3,}\\r?\\n[\\s\\S]*?(?=\\r?\\n\\s*// [=]{3,}|\\r?\\n\\s*\\};)`, ""),
     ""
   );
   writeFileSync(seederPath, content, "utf-8");
 }
 
-// ── Frontend Unwiring ─────────────────────────────────────────────
+// ── Frontend Unwiring ──
 
 export function unwireFrontendPermissions(permissionsPath: string, entity: NamingContext): void {
   if (!existsSync(permissionsPath)) return;

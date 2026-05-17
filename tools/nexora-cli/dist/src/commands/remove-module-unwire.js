@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { readFile, stripJsonComments } from "../utils/file-ops.js";
 import { solutionFolderGuid, domainProjectGuid, applicationProjectGuid, infrastructureProjectGuid, } from "../utils/guid.js";
-// ── Backend Unwiring ─────────────────────────────────────────────
+// ── Backend Unwiring ──
 export function unwireSlnFile(slnPath, moduleName) {
     if (!existsSync(slnPath))
         return;
@@ -48,7 +48,7 @@ export function unwireProgramCs(moduleRegPath, moduleName) {
         return;
     let content = readFile(moduleRegPath);
     content = content.replace(new RegExp(`using ${moduleName}\\.Infrastructure;\\r?\\n`, "g"), "");
-    const blockPattern = new RegExp(`\\r?\\nif \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\{[^}]*\\}\\r?\\n`, "g");
+    const blockPattern = new RegExp(`\\r?\\n\\s*if \\(isMonolith \\|\\| moduleName\\.Equals\\("${moduleName}"[^)]+\\)\\)\\r?\\n\\s*\\{[^}]*\\}\\r?\\n`, "g");
     content = content.replace(blockPattern, "");
     writeFileSync(moduleRegPath, content, "utf-8");
 }
@@ -91,8 +91,8 @@ export function unwirePermissionSeeder(seederPath, naming) {
         return;
     let content = readFile(seederPath);
     const escapedName = naming.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const blockPattern = new RegExp(`\\r?\\n\\s*// [═=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[═=]{3,}\\r?\\n` +
-        `[\\s\\S]*?(?=\\r?\\n\\s*// [═=]{3,}|\\r?\\n\\s*\\};)`, "");
+    const blockPattern = new RegExp(`\\r?\\n\\s*// [=]{3,} ${escapedName}S? MANAGEMENT[^\\r\\n]*[=]{3,}\\r?\\n` +
+        `[\\s\\S]*?(?=\\r?\\n\\s*// [=]{3,}|\\r?\\n\\s*\\};)`, "");
     content = content.replace(blockPattern, "");
     writeFileSync(seederPath, content, "utf-8");
 }

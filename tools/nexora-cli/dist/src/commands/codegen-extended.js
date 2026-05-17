@@ -52,7 +52,7 @@ public class Update${entity}Request
 {
     public string Id { get; set; } = string.Empty;
 ${propLines}
-    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+    public byte[]? RowVersion { get; set; }
 }
 `;
     const files = [
@@ -78,7 +78,7 @@ export async function newMapperCommand(module, entity, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.modulesDir, module, `${module}.Application`, "Mapping", `${entity}MappingRule.cs`);
     const content = `using AstraFlow.Mapper;
-using ${module}.Application.DTOs;
+using ${module}.Application.DTOs.${entity};
 
 namespace ${module}.Application.Mapping;
 
@@ -177,7 +177,9 @@ public class ${entity}Repository : BaseRepository<${entity}, ${module}DbContext>
     print.done(`Created I${entity}Repository interface + ${entity}Repository implementation`);
     print.fileAction("CREATE", interfaceFile);
     print.fileAction("CREATE", implFile);
-    print.warn(`Register in DI: services.AddScoped<I${entity}Repository, ${entity}Repository>();`);
+    print.warn(`Register in ${module}.Infrastructure/DependencyInjection.cs:`);
+    print.warn(`  services.AddScoped<I${entity}Repository, ${entity}Repository>();`);
+    print.warn(`If using UnitOfWork, inject I${module}UnitOfWork (not raw DbContext) in handlers.`);
 }
 // ── Service Generator ──
 export async function newServiceCommand(module, name, opts) {
@@ -334,18 +336,24 @@ export async function newControllerCommand(module, entity, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.root, "src", "Host", "API", "Controllers", module, `${entity}sController.cs`);
     const entityPlural = entity.endsWith("s") ? entity : `${entity}s`;
+    const moduleLower = module.charAt(0).toLowerCase() + module.slice(1);
+    const entityLower = entity.charAt(0).toLowerCase() + entity.slice(1);
     const content = `using AstraFlow.Mediator;
 using Core.Application.Cqrs;
+using Core.Infrastructure.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace NEXORA.Host.API.Controllers.${module};
+namespace API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 [EnableRateLimiting("per-user")]
+[AdminOnly]
+[BelongsToModule("${module}")]
+[ApiVersion("1.0")]
 public class ${entityPlural}Controller : ControllerBase
 {
     private readonly ISender _mediator;
@@ -356,6 +364,7 @@ public class ${entityPlural}Controller : ControllerBase
     }
 
     [HttpGet]
+    [PermissionRequired("${moduleLower}.${entityLower}s.view")]
     public async Task<IActionResult> GetAll(int page = 1, int pageSize = 20, string? search = null)
     {
         // var query = new Get${entityPlural}Query(page, pageSize, search);
@@ -365,6 +374,7 @@ public class ${entityPlural}Controller : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [PermissionRequired("${moduleLower}.${entityLower}s.view")]
     public async Task<IActionResult> GetById(string id)
     {
         // var query = new Get${entity}ByIdQuery(id);
@@ -374,6 +384,7 @@ public class ${entityPlural}Controller : ControllerBase
     }
 
     [HttpPost]
+    [PermissionRequired("${moduleLower}.${entityLower}s.create")]
     public async Task<IActionResult> Create([FromBody] object request)
     {
         // var command = new Create${entity}Command(...);
@@ -383,6 +394,7 @@ public class ${entityPlural}Controller : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [PermissionRequired("${moduleLower}.${entityLower}s.update")]
     public async Task<IActionResult> Update(string id, [FromBody] object request)
     {
         // var command = new Update${entity}Command(id, ...);
@@ -392,6 +404,7 @@ public class ${entityPlural}Controller : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [PermissionRequired("${moduleLower}.${entityLower}s.delete")]
     public async Task<IActionResult> Delete(string id)
     {
         // var command = new Delete${entity}Command(id);
@@ -416,38 +429,41 @@ export async function newJobCommand(module, name, opts) {
     const config = loadConfig();
     const file = join(config.paths.backend.modulesDir, module, `${module}.Infrastructure`, "BackgroundJobs", `${name}Job.cs`);
     const cron = opts.schedule || "0 3 * * *"; // Default: daily 3 AM
-    const content = `using Microsoft.Extensions.DependencyInjection;
+    const kebabModule = module.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    const kebabName = name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    const content = `using Core.Infrastructure.BackgroundJobs;
 using Microsoft.Extensions.Logging;
 using ${module}.Infrastructure.Persistence;
 
 namespace ${module}.Infrastructure.BackgroundJobs;
 
 /// <summary>
-/// ${name} background job — runs on schedule: ${cron}
+/// ${name} background job -- runs on schedule: ${cron}
+/// Auto-discovered via IAutoRegisteredJob (no manual registration needed).
 /// </summary>
-public class ${name}Job
+public class ${name}Job : IAutoRegisteredJob
 {
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ${module}DbContext _context;
     private readonly ILogger<${name}Job> _logger;
 
-    public ${name}Job(IServiceScopeFactory scopeFactory, ILogger<${name}Job> logger)
+    public ${name}Job(${module}DbContext context, ILogger<${name}Job> logger)
     {
-        _scopeFactory = scopeFactory;
+        _context = context;
         _logger = logger;
     }
+
+    public string JobId => "${kebabModule}-${kebabName}";
+    public string CronExpression => "${cron}";
 
     public async Task ExecuteAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("${name}Job started at {Time}", DateTime.UtcNow);
 
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<${module}DbContext>();
-
         try
         {
             // TODO: Implement job logic
 
-            await context.SaveChangesAsync(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("${name}Job completed successfully");
         }
         catch (Exception ex)
@@ -465,9 +481,11 @@ public class ${name}Job
     }
     ensureDir(file);
     writeFileSync(file, content, "utf-8");
-    print.done(`Created ${name}Job (schedule: ${cron})`);
+    print.done(`Created ${name}Job implementing IAutoRegisteredJob (schedule: ${cron})`);
     print.fileAction("CREATE", file);
-    print.warn(`Register in BackgroundJobsConfiguration.cs with cron: "${cron}"`);
+    print.warn(`Register BOTH lines in ${module}.Infrastructure/DependencyInjection.cs:`);
+    print.warn(`  services.AddScoped<${name}Job>();`);
+    print.warn(`  services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<${name}Job>());`);
 }
 // ── Integration Test Generator ──
 export async function newIntegrationTestCommand(module, opts) {
@@ -476,16 +494,18 @@ export async function newIntegrationTestCommand(module, opts) {
     const csprojFile = join(testDir, `${module}.IntegrationTests.csproj`);
     const factoryFile = join(testDir, "CustomWebApplicationFactory.cs");
     const baseTestFile = join(testDir, "BaseIntegrationTest.cs");
+    const targetFramework = config.defaults?.targetFramework || "net10.0";
+    const mvcTestingVersion = targetFramework.replace("net", "") + ".*";
     const csprojContent = `<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>${targetFramework}</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="${mvcTestingVersion}" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />

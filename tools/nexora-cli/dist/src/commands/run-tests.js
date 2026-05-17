@@ -6,7 +6,7 @@ export async function runTestsCommand(target, options) {
     let hasError = false;
     // 1. Backend Tests
     if (target === "all" || target === "backend") {
-        console.log(chalk.blue.bold("\n🧪 Running Backend Tests..."));
+        console.log(chalk.blue.bold("\n Running Backend Tests..."));
         try {
             // dotnet test doesn't support watch in the same way, but 'dotnet watch test' does.
             // For now we stick to standard test.
@@ -21,16 +21,16 @@ export async function runTestsCommand(target, options) {
                 // execSync("dotnet test", { cwd: config.paths.backend.root })
                 stdio: "inherit"
             });
-            console.log(chalk.green("✅ Backend tests passed"));
+            console.log(chalk.green(" Backend tests passed"));
         }
         catch (e) {
-            console.error(chalk.red("❌ Backend tests failed"));
+            console.error(chalk.red(" Backend tests failed"));
             hasError = true;
         }
     }
     // 2. Frontend Unit Tests
     if (target === "all" || target === "frontend") {
-        console.log(chalk.blue.bold("\n🧪 Running Frontend Unit Tests..."));
+        console.log(chalk.blue.bold("\n Running Frontend Unit Tests..."));
         let cmd = options.watch ? "npx vitest" : "npx vitest run";
         if (options.coverage)
             cmd += " --coverage";
@@ -39,16 +39,16 @@ export async function runTestsCommand(target, options) {
                 cwd: config.paths.frontend.root,
                 stdio: "inherit"
             });
-            console.log(chalk.green("✅ Frontend tests passed"));
+            console.log(chalk.green(" Frontend tests passed"));
         }
         catch (e) {
-            console.error(chalk.red("❌ Frontend tests failed"));
+            console.error(chalk.red(" Frontend tests failed"));
             hasError = true;
         }
     }
     // 3. E2E Tests
     if (target === "all" || target === "e2e") {
-        console.log(chalk.blue.bold("\n🎭 Running E2E Tests..."));
+        console.log(chalk.blue.bold("\n Running E2E Tests..."));
         // E2E usually doesn't watch in CLI, but has --ui
         const cmd = options.watch ? "npx playwright test --ui" : "npx playwright test";
         try {
@@ -56,10 +56,10 @@ export async function runTestsCommand(target, options) {
                 cwd: config.paths.frontend.root,
                 stdio: "inherit"
             });
-            console.log(chalk.green("✅ E2E tests passed"));
+            console.log(chalk.green(" E2E tests passed"));
         }
         catch (e) {
-            console.error(chalk.red("❌ E2E tests failed"));
+            console.error(chalk.red(" E2E tests failed"));
             hasError = true;
         }
     }

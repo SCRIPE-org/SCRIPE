@@ -1,6 +1,6 @@
 /**
- * nexora secrets generate — Cryptographic secret generation
- * nexora audit — Security vulnerability scan
+ * nexora secrets generate Cryptographic secret generation
+ * nexora audit Security vulnerability scan
  */
 
 import chalk from "chalk";
@@ -51,13 +51,13 @@ export async function secretsGenerateCommand(opts: {
             print.dryRunBanner();
             for (const s of secrets) {
                   console.log(`  Would generate: ${chalk.bold(s.label)}`);
-                  if (opts.apply) console.log(`    → Write to appsettings.json`);
-                  if (opts.env) console.log(`    → Write to .env`);
+ if (opts.apply) console.log(` Write to appsettings.json`);
+ if (opts.env) console.log(` Write to .env`);
             }
             return;
       }
 
-      print.header("Secret Generation", "🔑");
+      print.header("Secret Generation", "");
 
       for (const s of secrets) {
             console.log(`\n  ${chalk.bold(s.label)}`);
@@ -129,7 +129,7 @@ export async function auditCommand(
             return;
       }
 
-      print.header("Security Audit", "🔒");
+      print.header("Security Audit", "");
       let hasVulns = false;
 
       // Frontend

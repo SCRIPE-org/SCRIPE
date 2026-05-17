@@ -1,5 +1,5 @@
 /**
- * nexora info — Platform information dashboard
+ * nexora info Platform information dashboard
  */
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
@@ -63,22 +63,22 @@ export async function infoCommand(opts) {
     if (backendMods.length > 0) {
         print.section(`Backend Modules (${backendMods.length})`);
         for (const mod of backendMods) {
-            console.log(`    ${chalk.dim("●")} ${chalk.bold(mod.name)}${chalk.dim(`  ${mod.entities.length} entities`)}`);
+            console.log(` ${chalk.dim("")} ${chalk.bold(mod.name)}${chalk.dim(` ${mod.entities.length} entities`)}`);
         }
         console.log();
     }
     const frontendMods = modules.filter((m) => m.hasFrontend);
     if (frontendMods.length > 0) {
         print.section(`Frontend Modules (${frontendMods.length})`);
-        console.log(`    ${chalk.dim("●")} ${frontendMods.map((m) => m.name).join(", ")}`);
+        console.log(` ${chalk.dim("")} ${frontendMods.map((m) => m.name).join(", ")}`);
         console.log();
     }
     print.section("Infrastructure");
-    console.log(`    ${chalk.dim("●")} ${routes.length} route pages`);
-    console.log(`    ${chalk.dim("●")} ${middleware.length} middleware components`);
-    console.log(`    ${chalk.dim("●")} ${bgJobs.length} background jobs`);
-    console.log(`    ${chalk.dim("●")} ${seeders.length} database seeders`);
-    console.log(`    ${chalk.dim("●")} ${events.length} domain events`);
+    console.log(` ${chalk.dim("")} ${routes.length} route pages`);
+    console.log(` ${chalk.dim("")} ${middleware.length} middleware components`);
+    console.log(` ${chalk.dim("")} ${bgJobs.length} background jobs`);
+    console.log(` ${chalk.dim("")} ${seeders.length} database seeders`);
+    console.log(` ${chalk.dim("")} ${events.length} domain events`);
     console.log();
 }
 function readPkg(path) {

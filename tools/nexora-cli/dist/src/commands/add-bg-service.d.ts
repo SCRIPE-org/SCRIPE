@@ -2,7 +2,7 @@
  * add-bg-service Command
  *
  * Adds a soft-delete cleanup background service to an existing module.
- * Uses the IAutoRegisteredJob pattern — jobs are auto-discovered by all providers.
+ * Uses the IAutoRegisteredJob pattern jobs are auto-discovered by all providers.
  *
  * Usage:
  *   nexora add-bg-service Products

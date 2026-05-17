@@ -1,5 +1,5 @@
 /**
- * NEXORA Architecture Compliance — Scanner Engine
+ * NEXORA Architecture Compliance Scanner Engine
  *
  * Self-contained scanner logic (frontend + backend) so the CLI
  * doesn't depend on the Studio engine project at runtime.
@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, statSync, readFileSync } from "fs";
 import { join, resolve, basename } from "path";
 
-// ── Types ─────────────────────────────────────────────────────────
+// ── Types ──
 
 export interface Violation {
   id: string;
@@ -42,7 +42,7 @@ export interface ArchReport {
   violations: Violation[];
 }
 
-// ── Score Calculation ─────────────────────────────────────────────
+// ── Score Calculation ──
 
 export function calculateScore(violations: Violation[]): number {
   const archWeight = 0.50;
@@ -133,11 +133,11 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
 
   if (!isUtility) {
     for (const hit of scanFilesForImport("presentation/viewmodels", /import.*(?:IApiService|getModuleApiService|api-factory)/)) {
-      violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: VM→ApiService", message: "ViewModel directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Use repository from DI container instead of direct API calls" });
+ violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: VMApiService", message: "ViewModel directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Use repository from DI container instead of direct API calls" });
     }
   }
   for (const hit of scanFilesForImport("presentation/views", /import.*(?:\/data\/|\/services\/|\/repositories\/|\/models\/)/)) {
-    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-012: View→Data", message: "View directly imports from data layer", file: hit.file, line: hit.line, actual: hit.text, fix: "Views should only use viewmodel hooks, not data layer directly" });
+ violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-012: ViewData", message: "View directly imports from data layer", file: hit.file, line: hit.line, actual: hit.text, fix: "Views should only use viewmodel hooks, not data layer directly" });
   }
 
   const modRoot = resolve(srcPath, "..");
@@ -174,7 +174,7 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
   return violations;
 }
 
-// ── Backend Scanner ───────────────────────────────────────────────
+// ── Backend Scanner ──
 
 export function discoverBackendModules(backendRoot: string): string[] {
   const modulesDir = join(backendRoot, "src", "Modules");
@@ -314,7 +314,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
     for (const file of findFiles(controllersDir, ".cs")) {
       const content = readFileSync(file, "utf-8");
       if (/\breadonly\s+I\w*Repository\b/.test(content)) {
-        violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} directly injects a repository — should use ISender/NEXORA mediator`, file, fix: "Remove repository injection; dispatch commands/queries via ISender" });
+ violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} directly injects a repository should use ISender/NEXORA mediator`, file, fix: "Remove repository injection; dispatch commands/queries via ISender" });
       }
       if (!allowedPatterns.some(p => p.test(content))) {
         for (const pattern of businessLogicPatterns) {
@@ -365,7 +365,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   return violations;
 }
 
-// ── Utility ───────────────────────────────────────────────────────
+// ── Utility ──
 
 export function findFiles(dir: string, ext: string): string[] {
   const results: string[] = [];

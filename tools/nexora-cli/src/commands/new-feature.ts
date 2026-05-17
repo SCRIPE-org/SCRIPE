@@ -37,7 +37,7 @@ export async function newFeatureCommand(
       const opts = options as unknown as NewFeatureOptions;
       const config = loadConfig();
 
-      log.header(`NEXORA CLI — New Feature: ${entityName} in ${moduleName}`);
+ log.header(`NEXORA CLI New Feature: ${entityName} in ${moduleName}`);
 
       // Parse properties
       let properties;
@@ -47,7 +47,7 @@ export async function newFeatureCommand(
             for (const p of properties) {
                   const flags = [
                         p.isRequired ? "required" : "optional",
-                        p.isForeignKey ? `FK→${p.fkEntity}` : null,
+ p.isForeignKey ? `FK${p.fkEntity}` : null,
                         p.isEnum ? `enum(${p.enumValues?.join("|")})` : null,
                         ...p.constraints.map((c) => `${c.type}(${c.value ?? ""})`),
                   ].filter(Boolean);
@@ -60,7 +60,7 @@ export async function newFeatureCommand(
 
       if (opts.dryRun) {
             log.blank();
-            log.info("DRY RUN — no files will be created or modified");
+ log.info("DRY RUN no files will be created or modified");
             log.blank();
       }
 
@@ -71,7 +71,7 @@ export async function newFeatureCommand(
       let frontendCount = 0;
       let modifiedCount = 0;
 
-      // ─── Backend ───────────────────────────────────────────────
+      // ── Backend ──
       if (!opts.frontendOnly) {
             try {
                   const result = await generateBackendFeature(
@@ -90,7 +90,7 @@ export async function newFeatureCommand(
             }
       }
 
-      // ─── Frontend ──────────────────────────────────────────────
+      // ── Frontend ──
       if (!opts.backendOnly) {
             try {
                   const result = await generateFrontendFeature(
@@ -108,7 +108,7 @@ export async function newFeatureCommand(
             }
       }
 
-      // ─── Summary ───────────────────────────────────────────────
+      // ── Summary ──
       const summaryItems = [];
 
       if (!opts.frontendOnly) {
@@ -142,7 +142,7 @@ export async function newFeatureCommand(
                         );
                   }
             } catch {
-                  // Non-critical — skip the warning
+                  // ── Non-critical  skip the warning ──
             }
 
             log.info("Next steps:");

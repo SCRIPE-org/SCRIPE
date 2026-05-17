@@ -33,7 +33,7 @@ export async function removeBgServiceCommand(
 
       log.header(`Remove Background Service: ${naming.name}`);
 
-      // ─── Validate module exists ──────────────────────────────
+      // ── Validate module exists ──
       const moduleDir = join(config.paths.backend.modulesDir, naming.name);
       if (!existsSync(moduleDir)) {
             log.error(`Module "${naming.name}" not found at ${moduleDir}`);
@@ -51,7 +51,7 @@ export async function removeBgServiceCommand(
             return;
       }
 
-      // ─── Confirmation prompt ──────────────────────────────────
+      // ── Confirmation prompt ──
       if (!dryRun && !options.confirm) {
             log.warn(`This will remove the background service from "${naming.name}".`);
             log.info("Files that will be deleted:");
@@ -72,7 +72,7 @@ export async function removeBgServiceCommand(
       let deletedCount = 0;
       let modifiedCount = 0;
 
-      // ─── 1. Delete the job file ──────────────────────────────
+      // ── 1. Delete the job file ──
       if (dryRun) {
             log.dryRun(`DELETE ${jobFilePath}`);
       } else {
@@ -92,7 +92,7 @@ export async function removeBgServiceCommand(
             }
       }
 
-      // ─── 2. Unwire from DependencyInjection.cs ──────────────────
+      // ── 2. Unwire from DependencyInjection.cs ──
       const diPath = join(infraDir, "DependencyInjection.cs");
       if (existsSync(diPath)) {
             if (dryRun) {
@@ -108,21 +108,21 @@ export async function removeBgServiceCommand(
             }
       }
 
-      // ─── Summary ─────────────────────────────────────────────
+      // ── Summary ──
       if (dryRun) {
-            log.info("\nDry run complete — no files were changed.");
+ log.info("\nDry run complete no files were changed.");
       } else {
             log.summary(`Background service removed from "${naming.name}"!`, [
                   { label: "Files deleted", value: deletedCount },
                   { label: "Files modified", value: modifiedCount },
             ]);
             log.info("");
-            log.info("No BackgroundJobsConfiguration.cs changes needed —");
+ log.info("No BackgroundJobsConfiguration.cs changes needed ");
             log.info("auto-discovery will automatically stop scheduling this job.");
       }
 }
 
-// ─── Helpers ──────────────────────────────────────────────────
+// ── Helpers ──
 
 function askConfirmation(prompt: string): Promise<boolean> {
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });

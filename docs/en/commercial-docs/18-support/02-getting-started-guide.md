@@ -78,7 +78,7 @@ NEXORA/
 | Field | Value |
 | --- | --- |
 | Admin Email | admin@nexora.io |
-| Password | Admin@123 |
+| Password | P@ssw0rd |
 | Default Tenant | Root Tenant |
 | API URL | http://localhost:5000 |
 | Frontend URL | http://localhost:3000 |

@@ -17,15 +17,15 @@ import { toPascalCase } from "../utils/naming.js";
 export async function newModuleCommand(name, options) {
     const moduleName = toPascalCase(name);
     const config = loadConfig();
-    log.header(`NEXORA CLI — New Module: ${moduleName}`);
+    log.header(`NEXORA CLI New Module: ${moduleName}`);
     if (options.dryRun) {
-        log.info("DRY RUN — no files will be created or modified");
+        log.info("DRY RUN no files will be created or modified");
         log.blank();
     }
     let backendCount = 0;
     let frontendCount = 0;
     let modifiedCount = 0;
-    // ─── Backend ───────────────────────────────────────────────
+    // ── Backend ──
     if (!options.frontendOnly) {
         try {
             const cacheable = !options.noCache;
@@ -45,7 +45,7 @@ export async function newModuleCommand(name, options) {
             process.exit(1);
         }
     }
-    // ─── Frontend ──────────────────────────────────────────────
+    // ── Frontend ──
     if (!options.backendOnly) {
         try {
             const result = await generateFrontendModule(moduleName, config, options.dryRun);
@@ -57,7 +57,7 @@ export async function newModuleCommand(name, options) {
             process.exit(1);
         }
     }
-    // ─── Summary ───────────────────────────────────────────────
+    // ── Summary ──
     const summaryItems = [];
     if (!options.frontendOnly) {
         summaryItems.push({ label: "Backend files created", value: backendCount });

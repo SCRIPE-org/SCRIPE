@@ -42,7 +42,7 @@ export async function graphCommand(opts) {
     }
     const fmt = opts.format || "mermaid";
     if (fmt === "mermaid") {
-        console.log(chalk.bold("\n📊 Module Dependency Graph (Mermaid)\n"));
+        console.log(chalk.bold("\n Module Dependency Graph (Mermaid)\n"));
         console.log("```mermaid");
         console.log("graph LR");
         for (const [mod, modDeps] of Object.entries(deps)) {
@@ -58,9 +58,9 @@ export async function graphCommand(opts) {
         console.log("```");
     }
     else {
-        console.log(chalk.bold("\n📊 Module Dependency Graph\n"));
+        console.log(chalk.bold("\n Module Dependency Graph\n"));
         for (const [mod, modDeps] of Object.entries(deps)) {
-            console.log(`  ${chalk.cyan(mod)} → ${modDeps.length === 0 ? chalk.dim("(no deps)") : modDeps.join(", ")}`);
+            console.log(` ${chalk.cyan(mod)} ${modDeps.length === 0 ? chalk.dim("(no deps)") : modDeps.join(", ")}`);
         }
     }
     console.log();
@@ -96,7 +96,7 @@ export async function statsCommand(opts) {
         console.log(JSON.stringify(stats, null, 2));
         return;
     }
-    console.log(chalk.bold("\n📊 NEXORA Codebase Statistics\n"));
+    console.log(chalk.bold("\n NEXORA Codebase Statistics\n"));
     console.log(`  ${chalk.cyan("Modules")}:          ${stats.modules}`);
     console.log(`  ${chalk.cyan("Backend Files")}:    ${stats.backendFiles}`);
     console.log(`  ${chalk.cyan("Backend LOC")}:      ${stats.backendLoc.toLocaleString()}`);
@@ -117,7 +117,7 @@ export async function diffCommand(module, opts) {
     try {
         const relPath = relative(config.rootDir, modulePath).replace(/\\/g, "/");
         const result = execSync(`git diff --stat ${ref} -- "${relPath}"`, { cwd: config.rootDir, encoding: "utf-8" });
-        console.log(chalk.bold(`\n📝 Changes in ${module} since ${ref}\n`));
+        console.log(chalk.bold(`\n Changes in ${module} since ${ref}\n`));
         console.log(result || chalk.dim("  No changes detected"));
         console.log();
     }
@@ -133,7 +133,7 @@ export async function inspectCommand(module) {
         print.error(`Module "${module}" not found`);
         return;
     }
-    console.log(chalk.bold(`\n🔍 Inspecting module: ${chalk.cyan(module)}\n`));
+    console.log(chalk.bold(`\n Inspecting module: ${chalk.cyan(module)}\n`));
     // Entities
     const entitiesDir = join(modulePath, `${module}.Domain`, "Entities");
     const entities = existsSync(entitiesDir) ? readdirSync(entitiesDir).filter(f => f.endsWith(".cs")) : [];
@@ -180,7 +180,7 @@ export async function inspectCommand(module) {
 export async function unusedCommand(opts) {
     const config = loadConfig();
     const type = opts.type || "permissions";
-    console.log(chalk.bold(`\n🗑️  Scanning for unused ${type}...\n`));
+    console.log(chalk.bold(`\n Scanning for unused ${type}...\n`));
     if (type === "permissions") {
         // Scan seeded permissions vs [PermissionRequired] attributes
         try {
@@ -190,7 +190,7 @@ export async function unusedCommand(opts) {
                 return match ? match[1] : null;
             }).filter(Boolean);
             console.log(`  Found ${usedPerms.length} permission requirements in code`);
-            print.done(`Scan complete — review permissions against PermissionSeeder.cs`);
+            print.done(`Scan complete review permissions against PermissionSeeder.cs`);
         }
         catch {
             console.log(chalk.dim("  No PermissionRequired attributes found or grep not available"));
@@ -204,7 +204,7 @@ export async function unusedCommand(opts) {
 // ── Complexity: Cyclomatic complexity report ──
 export async function complexityCommand(opts) {
     const config = loadConfig();
-    console.log(chalk.bold("\n📐 Cyclomatic Complexity Report\n"));
+    console.log(chalk.bold("\n Cyclomatic Complexity Report\n"));
     const scanDir = opts.module
         ? join(config.paths.backend.modulesDir, opts.module)
         : config.paths.backend.modulesDir;
@@ -217,8 +217,8 @@ export async function complexityCommand(opts) {
     results.sort((a, b) => b.maxDepth - a.maxDepth);
     const top = results.slice(0, 20);
     for (const r of top) {
-        const icon = r.maxDepth > 15 ? "🔴" : r.maxDepth > 10 ? "🟡" : "🟢";
-        console.log(`  ${icon} ${chalk.dim(relative(config.rootDir, r.file))} — ${r.methods} methods, max nesting: ${r.maxDepth}`);
+        const icon = r.maxDepth > 15 ? "" : r.maxDepth > 10 ? "" : "";
+        console.log(` ${icon} ${chalk.dim(relative(config.rootDir, r.file))} ${r.methods} methods, max nesting: ${r.maxDepth}`);
     }
     if (results.length === 0)
         console.log(chalk.dim("  No .cs files found"));
@@ -228,21 +228,21 @@ export async function complexityCommand(opts) {
 export async function coverageMergeCommand(opts) {
     const config = loadConfig();
     const outputDir = opts.output || join(config.rootDir, "coverage");
-    console.log(chalk.bold("\n📊 Merging Coverage Reports\n"));
+    console.log(chalk.bold("\n Merging Coverage Reports\n"));
     // Check for .NET coverage
     const dotnetCoverage = join(config.paths.backend.root, "TestResults");
     const jestCoverage = join(config.paths.frontend.root, "coverage");
     if (existsSync(dotnetCoverage)) {
-        console.log(`  ${chalk.green("✓")} .NET coverage found: ${dotnetCoverage}`);
+        console.log(` ${chalk.green("")} .NET coverage found: ${dotnetCoverage}`);
     }
     else {
-        console.log(`  ${chalk.yellow("⚠")} .NET coverage not found — run: nexora test backend --coverage`);
+        console.log(` ${chalk.yellow("")} .NET coverage not found run: nexora test backend --coverage`);
     }
     if (existsSync(jestCoverage)) {
-        console.log(`  ${chalk.green("✓")} Frontend coverage found: ${jestCoverage}`);
+        console.log(` ${chalk.green("")} Frontend coverage found: ${jestCoverage}`);
     }
     else {
-        console.log(`  ${chalk.yellow("⚠")} Frontend coverage not found — run: nexora test frontend --coverage`);
+        console.log(` ${chalk.yellow("")} Frontend coverage not found run: nexora test frontend --coverage`);
     }
     print.done(`Coverage output: ${outputDir}`);
     console.log();
@@ -254,7 +254,7 @@ export async function configShowCommand(opts) {
         console.log(JSON.stringify(config, null, 2));
         return;
     }
-    console.log(chalk.bold("\n⚙️  NEXORA Configuration\n"));
+    console.log(chalk.bold("\n NEXORA Configuration\n"));
     console.log(`  ${chalk.cyan("Root")}:         ${config.rootDir}`);
     console.log(`  ${chalk.cyan("Backend")}:      ${config.paths.backend.root}`);
     console.log(`  ${chalk.cyan("Frontend")}:     ${config.paths.frontend.root}`);
@@ -272,7 +272,7 @@ export async function searchCommand(query, opts) {
         searchDir = config.paths.backend.root;
     else if (opts.scope === "frontend")
         searchDir = config.paths.frontend.root;
-    console.log(chalk.bold(`\n🔎 Searching for "${query}" in ${opts.scope || "all"}...\n`));
+    console.log(chalk.bold(`\n Searching for "${query}" in ${opts.scope || "all"}...\n`));
     try {
         const exts = opts.scope === "backend" ? "--include=*.cs" : opts.scope === "frontend" ? "--include=*.ts --include=*.tsx" : "--include=*.cs --include=*.ts --include=*.tsx";
         const result = execSync(`grep -rnI ${exts} --exclude-dir=node_modules --exclude-dir=bin --exclude-dir=obj --exclude-dir=.next --exclude-dir=.git "${query}" .`, { encoding: "utf-8", cwd: searchDir, maxBuffer: 10 * 1024 * 1024 }).trim();
@@ -313,7 +313,7 @@ export async function openCommand(target) {
         }
     }
     else {
-        // Treat as module name — open in explorer
+        // ── Treat as module name  open in explorer ──
         const modPath = join(config.paths.backend.modulesDir, target);
         if (existsSync(modPath)) {
             console.log(chalk.cyan(`Opening module: ${modPath}`));

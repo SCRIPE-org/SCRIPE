@@ -15,7 +15,7 @@ export function openBrowser(url: string): void {
     const parsed = new URL(url);
     if (!["http:", "https:"].includes(parsed.protocol)) return;
   } catch {
-    return; // Invalid URL — silently ignore
+    return; // Invalid URL -- silently ignore
   }
   if (UNSAFE_URL_CHARS.test(url)) return;
 
@@ -27,6 +27,6 @@ export function openBrowser(url: string): void {
         : `xdg-open "${url}"`; // Linux
 
   exec(cmd, () => {
-    // Fire-and-forget — no error handling needed
+    // Fire-and-forget -- no error handling needed
   });
 }

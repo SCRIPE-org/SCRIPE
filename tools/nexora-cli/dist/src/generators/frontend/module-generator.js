@@ -28,34 +28,34 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
         properties: [], // Empty for stub generation
     };
     log.header(`Frontend Module: ${moduleNaming.kebabName}`);
-    // â”€â”€â”€ Module Root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Module Root ──
     createFrontendFile(moduleDir, "di.ts", "frontend/module/di.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(moduleDir, "index.ts", "frontend/module/index.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Domain Layer ──
     const domainDir = join(moduleDir, "src", "domain");
     createFrontendFile(join(domainDir, "entities"), `${entityNaming.name}.ts`, "frontend/module/Entity.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(domainDir, "interfaces"), `I${entityNaming.name}Repository.ts`, "frontend/module/IEntityRepository.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(domainDir, "interfaces"), `I${entityNaming.name}Service.ts`, "frontend/module/IEntityService.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Data Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Data Layer ──
     const dataDir = join(moduleDir, "src", "data");
     createFrontendFile(join(dataDir, "models"), `${entityNaming.name}Model.ts`, "frontend/module/EntityModel.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "mappers"), `${entityNaming.name}Mapper.ts`, "frontend/module/EntityMapper.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "repositories"), `${entityNaming.name}Repository.ts`, "frontend/module/EntityRepository.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(dataDir, "services"), `${entityNaming.name}Service.ts`, "frontend/module/EntityService.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Presentation Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Presentation Layer ──
     const presentationDir = join(moduleDir, "src", "presentation");
     createFrontendFile(join(presentationDir, "viewmodels"), `use${entityNaming.name}ViewModel.ts`, "frontend/module/useEntityViewModel.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(join(presentationDir, "views"), `${entityNaming.name}ListView.tsx`, "frontend/module/EntityListView.tsx.hbs", context, templatesDir, result, dryRun);
     ensureDirLogged(join(presentationDir, "components"), dryRun);
-    // â”€â”€â”€ Co-located Locales (lazy-loaded EN + AR) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Co-located Locales (lazy-loaded EN + AR) ──
     const localesDir = join(moduleDir, "locales");
     createFrontendFile(localesDir, `${moduleNaming.kebabName}.en.ts`, "frontend/module/module.en.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(localesDir, `${moduleNaming.kebabName}.ar.ts`, "frontend/module/module.ar.ts.hbs", context, templatesDir, result, dryRun);
     createFrontendFile(localesDir, "index.ts", "frontend/module/locales-index.ts.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Route Connector â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Route Connector ──
     const routeDir = join(config.paths.frontend.appDir, "(modules)", moduleNaming.kebabName);
     createFrontendFile(routeDir, "page.tsx", "frontend/module/page.tsx.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Auto-wire Permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Auto-wire Permissions ──
     if (!dryRun) {
         try {
             const permissionsPath = join(config.paths.frontend.coreDir, "common", "types", "permissions.ts");
@@ -65,14 +65,14 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
                 result.filesModified.push(permissionsPath);
             }
             else {
-                log.warn("permissions.ts not found â€” skipping permission wiring");
+                log.warn("permissions.ts not found skipping permission wiring");
             }
         }
         catch (e) {
             log.warn(`Could not modify permissions.ts: ${e.message}`);
         }
     }
-    // â”€â”€â”€ Auto-wire Module Locale Registry (eager loading) â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Auto-wire Module Locale Registry (eager loading) ──
     if (!dryRun) {
         try {
             const registryPath = join(config.paths.frontend.coreDir, "locales", "module-registry.ts");
@@ -82,7 +82,7 @@ export async function generateFrontendModule(moduleName, config, dryRun = false)
                 result.filesModified.push(registryPath);
             }
             else {
-                log.warn("module-registry.ts not found â€” skipping locale registry wiring");
+                log.warn("module-registry.ts not found skipping locale registry wiring");
             }
         }
         catch (e) {

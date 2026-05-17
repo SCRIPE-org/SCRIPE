@@ -22,7 +22,7 @@ export async function dbSeedCommand(opts) {
             console.log(`  Action: Truncate tables first, then seed`);
         return;
     }
-    print.header("Database Seeding", "🌱");
+    print.header("Database Seeding", "");
     const seedFlags = ["--seed"];
     if (opts.module)
         seedFlags.push(`--seed-module=${opts.module}`);
@@ -59,7 +59,7 @@ export async function dbResetCommand(opts) {
         print.warn("This will DROP and RECREATE the database! Use --confirm to proceed.");
         process.exit(1);
     }
-    print.header("Database Reset", "🔄");
+    print.header("Database Reset", "");
     for (const mod of modules) {
         const infraDir = getInfraDir(config, mod);
         if (!infraDir) {
@@ -91,7 +91,7 @@ export async function dbStatusCommand(opts) {
     const config = loadConfig();
     const modules = getTargetModules(config, opts.module, opts.all);
     const results = [];
-    print.header("Migration Status", "📊");
+    print.header("Migration Status", "");
     for (const mod of modules) {
         const infraDir = getInfraDir(config, mod);
         if (!infraDir)
@@ -113,7 +113,7 @@ export async function dbStatusCommand(opts) {
         if (!opts.json) {
             console.log(`\n  ${chalk.bold(mod)}`);
             for (const m of migrations) {
-                const icon = m.applied ? chalk.green("✅") : chalk.yellow("⏳");
+                const icon = m.applied ? chalk.green("") : chalk.yellow("");
                 console.log(`    ${icon} ${m.name}`);
             }
             const applied = migrations.filter((m) => m.applied).length;
@@ -153,13 +153,13 @@ export async function dbBackupCommand(opts) {
         }
         return;
     }
-    print.header("Database Backup", "💾");
+    print.header("Database Backup", "");
     if (!existsSync(outputDir)) {
         mkdirSync(outputDir, { recursive: true });
     }
     for (const mod of modules) {
         const backupFile = join(outputDir, `${mod}_${timestamp}.bak`);
-        console.log(`  Backing up ${chalk.bold(mod)} → ${chalk.dim(backupFile)}`);
+        console.log(` Backing up ${chalk.bold(mod)} ${chalk.dim(backupFile)}`);
         switch (provider.toLowerCase()) {
             case "sqlserver": {
                 const dbName = extractDbName(connString, "sqlserver");

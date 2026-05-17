@@ -1,11 +1,11 @@
 /**
- * nexora start — Start production servers
+ * nexora start Start production servers
  *
- * nexora start frontend              → next start
- * nexora start frontend --published  → (same — Next.js uses .next/)
- * nexora start backend               → dotnet run --configuration Release
- * nexora start backend --published   → dotnet <Host>.dll from published output
- * nexora start all                   → both concurrently
+ * nexora start frontend next start
+ * nexora start frontend --published (same Next.js uses .next/)
+ * nexora start backend dotnet run --configuration Release
+ * nexora start backend --published dotnet <Host>.dll from published output
+ * nexora start all both concurrently
  */
 
 import { existsSync, readdirSync, readFileSync } from "fs";
@@ -24,7 +24,7 @@ interface StartOptions {
 }
 
 /**
- * Resolve frontend port: CLI flag → config scanning → env → fallback 3000
+ * Resolve frontend port: CLI flag config scanning env fallback 3000
  */
 function resolveFrontendPort(overridePort?: string): string {
   if (overridePort) return overridePort;
@@ -56,12 +56,12 @@ export async function startCommand(
   const noBrowser = opts.browser === false;
 
   if (!["frontend", "backend", "all"].includes(target)) {
-    console.error(chalk.red(`❌ Unknown target "${target}". Use: frontend | backend | all`));
+ console.error(chalk.red(` Unknown target "${target}". Use: frontend | backend | all`));
     process.exit(1);
   }
 
   if (target === "all") {
-    print.header("Starting Production Servers", "🚀");
+    print.header("Starting Production Servers", "");
 
     const children: ReturnType<typeof spawnPrefixed>[] = [];
 
@@ -73,7 +73,7 @@ export async function startCommand(
       const publishDir = join(config.paths.backend.hostDir, "bin", "Release");
       const dllName = findPublishedDll(publishDir);
       if (!dllName) {
-        console.error(chalk.red("  ✗ No published output found. Run `nexora build backend` first."));
+ console.error(chalk.red(" No published output found. Run `nexora build backend` first."));
         process.exit(1);
       }
       children.push(spawnPrefixed("dotnet", [dllName], {
@@ -93,7 +93,7 @@ export async function startCommand(
     console.log(chalk.blue(`  [FE] `) + chalk.dim(`next start -p ${port}`));
 
     if (!existsSync(join(config.paths.frontend.root, ".next"))) {
-      console.error(chalk.red("  ✗ Frontend not built. Run `nexora build frontend` first."));
+ console.error(chalk.red(" Frontend not built. Run `nexora build frontend` first."));
       process.exit(1);
     }
 
@@ -108,7 +108,7 @@ export async function startCommand(
     // Auto-open browser
     if (!noBrowser) {
       setTimeout(() => {
-        console.log(chalk.cyan(`  🌐 Opening http://localhost:${port}...\n`));
+ console.log(chalk.cyan(` Opening http://localhost:${port}...\n`));
         openBrowser(`http://localhost:${port}`);
       }, 5000);
     }
@@ -132,21 +132,21 @@ export async function startCommand(
     return;
   }
 
-  // ─── Single target ──────────────────────────────────────────────
+  // ── Single target ──
 
   if (target === "frontend") {
     if (!existsSync(join(config.paths.frontend.root, ".next"))) {
-      console.error(chalk.red("❌ Frontend not built. Run `nexora build frontend` first."));
+ console.error(chalk.red(" Frontend not built. Run `nexora build frontend` first."));
       process.exit(1);
     }
 
-    print.header("Starting Frontend (Production)", "🚀");
+    print.header("Starting Frontend (Production)", "");
     console.log(chalk.dim(`  Port: ${port}`));
     console.log(chalk.dim(`  Dir:  ${config.paths.frontend.root}\n`));
 
     if (!noBrowser) {
       setTimeout(() => {
-        console.log(chalk.cyan(`  🌐 Opening http://localhost:${port}...\n`));
+ console.log(chalk.cyan(` Opening http://localhost:${port}...\n`));
         openBrowser(`http://localhost:${port}`);
       }, 3000);
     }
@@ -168,13 +168,13 @@ export async function startCommand(
   }
 
   if (target === "backend") {
-    print.header("Starting Backend (Production)", "🚀");
+    print.header("Starting Backend (Production)", "");
 
     if (opts.published) {
       const publishDir = join(config.paths.backend.hostDir, "bin", "Release");
       const dllName = findPublishedDll(publishDir);
       if (!dllName) {
-        console.error(chalk.red("❌ No published output found."));
+ console.error(chalk.red(" No published output found."));
         console.log(chalk.dim("  Run `nexora build backend` or `dotnet publish` first."));
         process.exit(1);
       }

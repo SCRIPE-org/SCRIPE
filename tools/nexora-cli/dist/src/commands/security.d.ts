@@ -1,6 +1,6 @@
 /**
- * nexora secrets generate — Cryptographic secret generation
- * nexora audit — Security vulnerability scan
+ * nexora secrets generate Cryptographic secret generation
+ * nexora audit Security vulnerability scan
  */
 export declare function secretsGenerateCommand(opts: {
     jwt?: boolean;

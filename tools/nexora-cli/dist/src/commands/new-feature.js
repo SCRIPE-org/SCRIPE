@@ -19,7 +19,7 @@ export async function newFeatureCommand(module, entity, options) {
     const entityName = toPascalCase(entity);
     const opts = options;
     const config = loadConfig();
-    log.header(`NEXORA CLI — New Feature: ${entityName} in ${moduleName}`);
+    log.header(`NEXORA CLI New Feature: ${entityName} in ${moduleName}`);
     // Parse properties
     let properties;
     try {
@@ -28,7 +28,7 @@ export async function newFeatureCommand(module, entity, options) {
         for (const p of properties) {
             const flags = [
                 p.isRequired ? "required" : "optional",
-                p.isForeignKey ? `FK→${p.fkEntity}` : null,
+                p.isForeignKey ? `FK${p.fkEntity}` : null,
                 p.isEnum ? `enum(${p.enumValues?.join("|")})` : null,
                 ...p.constraints.map((c) => `${c.type}(${c.value ?? ""})`),
             ].filter(Boolean);
@@ -41,7 +41,7 @@ export async function newFeatureCommand(module, entity, options) {
     }
     if (opts.dryRun) {
         log.blank();
-        log.info("DRY RUN — no files will be created or modified");
+        log.info("DRY RUN no files will be created or modified");
         log.blank();
     }
     const cacheable = !opts.noCache;
@@ -49,7 +49,7 @@ export async function newFeatureCommand(module, entity, options) {
     let backendCount = 0;
     let frontendCount = 0;
     let modifiedCount = 0;
-    // ─── Backend ───────────────────────────────────────────────
+    // ── Backend ──
     if (!opts.frontendOnly) {
         try {
             const result = await generateBackendFeature(moduleName, entityName, properties, config, opts.dryRun, { cacheable, cleanerBgService, withWebhooks: opts.withWebhooks });
@@ -61,7 +61,7 @@ export async function newFeatureCommand(module, entity, options) {
             process.exit(1);
         }
     }
-    // ─── Frontend ──────────────────────────────────────────────
+    // ── Frontend ──
     if (!opts.backendOnly) {
         try {
             const result = await generateFrontendFeature(moduleName, entityName, properties, config, opts.dryRun);
@@ -73,7 +73,7 @@ export async function newFeatureCommand(module, entity, options) {
             process.exit(1);
         }
     }
-    // ─── Summary ───────────────────────────────────────────────
+    // ── Summary ──
     const summaryItems = [];
     if (!opts.frontendOnly) {
         summaryItems.push({ label: "Backend files created", value: backendCount });
@@ -98,7 +98,7 @@ export async function newFeatureCommand(module, entity, options) {
             }
         }
         catch {
-            // Non-critical — skip the warning
+            // ── Non-critical  skip the warning ──
         }
         log.info("Next steps:");
         console.log("  1. Review generated files for any customizations");

@@ -1,5 +1,5 @@
 /**
- * nexora info — Platform information dashboard
+ * nexora info Platform information dashboard
  */
 export declare function infoCommand(opts: {
     json?: boolean;

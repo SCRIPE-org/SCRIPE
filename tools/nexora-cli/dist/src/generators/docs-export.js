@@ -203,7 +203,7 @@ function buildCoverHTML(fileCount, lang) {
     const scopeLabel = SCOPE === "tech" ? "Technical Documentation" : SCOPE === "comm" ? "Commercial Documentation" : "Complete Reference";
     const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
     const version = "v3.0";
-    return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages · ${lang.toUpperCase()} · Generated ${date}</p><span class="badge">${version}</span></div>`;
+    return `<div class="cover">${logoTag}<h1>NEXORA</h1><p class="subtitle">${scopeLabel}</p><p class="meta">${fileCount} pages ${lang.toUpperCase()} Generated ${date}</p><span class="badge">${version}</span></div>`;
 }
 // ── TOC Builder (with Tech/Comm split for "both" mode) ───────
 function buildTocHTML(files) {
@@ -212,14 +212,14 @@ function buildTocHTML(files) {
         const { tech, comm } = splitByScope(files);
         let idx = 1;
         if (tech.length > 0) {
-            html += `<li class="part-header">Part I — Technical Documentation</li>`;
+            html += `<li class="part-header">Part I -- Technical Documentation</li>`;
             for (const f of tech) {
                 html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`;
                 idx++;
             }
         }
         if (comm.length > 0) {
-            html += `<li class="part-header">Part II — Commercial Documentation</li>`;
+            html += `<li class="part-header">Part II -- Commercial Documentation</li>`;
             for (const f of comm) {
                 html += `<li><a href="#chapter-${slugify(f.relPath)}">${idx}. ${f.title}</a><span class="cat">${f.category}</span></li>`;
                 idx++;
@@ -307,7 +307,7 @@ function mdToHtml(content, allFiles) {
     let md = content.replace(/^---[\s\S]*?---\n*/m, "");
     md = md.replace(/<!--[\s\S]*?-->/g, "");
     // Strip raw locale keys like [features.emailSystem.pipelineTitle] or [commercial.roadmap.tblNextR1C1]
-    // Pattern: [word.word.wordOrCamelCase123] — must have at least 2 dots
+    // ── Pattern: [word.word.wordOrCamelCase123]  must have at least 2 dots ──
     md = md.replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "");
     // Mermaid blocks
     md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_m, code) => `<div class="mermaid">${code.trim()}</div>`);
@@ -345,14 +345,14 @@ function buildFullHTML(files) {
     let prevComm = null;
     for (const f of ordered) {
         if (SCOPE === "both" && prevComm === null) {
-            body += `<div class="chapter-sep"><div class="line"></div><h2>Part I — Technical</h2><div class="line"></div></div>`;
+            body += `<div class="chapter-sep"><div class="line"></div><h2>Part I -- Technical</h2><div class="line"></div></div>`;
         }
         if (SCOPE === "both" && prevComm !== null && f.isCommercial !== prevComm && f.isCommercial) {
-            body += `<div class="chapter-sep"><div class="line"></div><h2>Part II — Commercial</h2><div class="line"></div></div>`;
+            body += `<div class="chapter-sep"><div class="line"></div><h2>Part II -- Commercial</h2><div class="line"></div></div>`;
         }
         prevComm = f.isCommercial;
         if (!NO_HEADER && BOOK) {
-            body += `<div class="page-header"><span>NEXORA · ${f.category}</span><span>Ch ${idx}</span></div>`;
+            body += `<div class="page-header"><span>NEXORA ${f.category}</span><span>Ch ${idx}</span></div>`;
         }
         body += `<div id="chapter-${slugify(f.relPath)}">${mdToHtml(f.content, ordered)}</div>`;
         if (BOOK)
@@ -360,7 +360,7 @@ function buildFullHTML(files) {
         idx++;
     }
     // Mermaid: classic script tag (ESM blocked on file:// by CORS)
-    // In self-contained mode, skip CDN — diagrams render as raw text
+    // ── In self-contained mode, skip CDN  diagrams render as raw text ──
     const mermaidScript = SELF_CONTAINED ? `<!-- self-contained: mermaid CDN skipped -->` : `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
@@ -447,19 +447,19 @@ function groupByDirectory(files) {
 function buildIndexPage(title, breadcrumbs, sections, isLeaf = false) {
     const css = getCSS();
     const logo = getLogoBase64();
-    const bc = breadcrumbs.map(b => `<a href="${b.href}" style="color:var(--accent);text-decoration:none">${b.label}</a>`).join(` <span style="color:var(--muted)">›</span> `);
+    const bc = breadcrumbs.map(b => `<a href="${b.href}" style="color:var(--accent);text-decoration:none">${b.label}</a>`).join(` <span style="color:var(--muted)"></span> `);
     const logoImg = logo ? `<img src="data:image/png;base64,${logo}" style="height:36px;margin-right:12px;vertical-align:middle" />` : "";
     const cards = sections.map(s => {
         const meta = isLeaf
             ? `Chapter ${s.count}`
-            : `${s.count} page${s.count !== 1 ? "s" : ""}${s.description ? ` · ${s.description}` : ""}`;
+            : `${s.count} page${s.count !== 1 ? "s" : ""}${s.description ? ` ${s.description}` : ""}`;
         return `
     <a href="${s.href}" class="index-card">
       <div class="card-title">${s.label}</div>
       <div class="card-meta">${meta}</div>
     </a>`;
     }).join("\n");
-    return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — NEXORA</title>
+    return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} -- NEXORA</title>
 <style>${css}
 .index-header{text-align:center;padding:60px 20px 40px}
 .index-header h1{font-size:2rem;margin:12px 0 4px;color:var(--fg)}
@@ -476,7 +476,7 @@ function buildIndexPage(title, breadcrumbs, sections, isLeaf = false) {
 </style></head><body>
 <div class="index-header">
   ${logoImg}<h1>${title}</h1>
-  <div class="subtitle">NEXORA Documentation Export · ${LANG.toUpperCase()}</div>
+ <div class="subtitle">NEXORA Documentation Export ${LANG.toUpperCase()}</div>
 </div>
 ${breadcrumbs.length > 0 ? `<div class="breadcrumb">${bc}</div>` : ""}
 <div class="index-grid">${cards}</div>
@@ -559,7 +559,7 @@ function exportHTML(files) {
     for (const [scopeDir, info] of scopeDirs) {
         const scopeSubDirs = [...grouped.keys()].filter(d => d.startsWith(scopeDir + "/")).sort();
         const sections = scopeSubDirs.map(d => {
-            const sectionName = d.split("/").slice(1).map(prettifyFolder).join(" › ");
+            const sectionName = d.split("/").slice(1).map(prettifyFolder).join(" ");
             const count = grouped.get(d)?.length || 0;
             return { label: sectionName, href: d.replace(scopeDir + "/", "") + "/index.html", count };
         });
@@ -588,10 +588,10 @@ function exportMD(files) {
         let md = `# NEXORA Documentation\n\n---\n\n`;
         if (SCOPE === "both") {
             const { tech, comm } = splitByScope(files);
-            md += `## Part I — Technical\n\n---\n\n`;
+            md += `## Part I -- Technical\n\n---\n\n`;
             for (const f of tech)
                 md += f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "") + "\n\n---\n\n";
-            md += `## Part II — Commercial\n\n---\n\n`;
+            md += `## Part II -- Commercial\n\n---\n\n`;
             for (const f of comm)
                 md += f.content.replace(/^---[\s\S]*?---\n*/m, "").replace(/\[([a-zA-Z]+\.[a-zA-Z]+\.[a-zA-Z0-9_.]+)\]/g, "") + "\n\n---\n\n";
         }
@@ -735,7 +735,7 @@ async function exportPDF(files) {
         console.log("   Or use --book for a combined single PDF (supports md-to-pdf fallback).");
     }
 }
-// â”€â”€ Export DOCX â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Export DOCX ──
 async function exportDOCX(files) {
     fs.mkdirSync(outDir, { recursive: true });
     const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, HeadingLevel, BorderStyle, WidthType, AlignmentType, ShadingType, PageBreak } = await import("docx");
@@ -915,7 +915,7 @@ async function exportDOCX(files) {
 }
 // ── Main Entry ──────────────────────────────────────────────
 async function main() {
-    console.log(`\n📚 NEXORA Docs Export — ${FORMAT.toUpperCase()} · ${SCOPE} · ${LANG}\n`);
+    console.log(`\n NEXORA Docs Export -- ${FORMAT.toUpperCase()} ${SCOPE} ${LANG}\n`);
     const files = collectFiles(LANG);
     if (files.length === 0) {
         console.log("⚠️  No files found.");

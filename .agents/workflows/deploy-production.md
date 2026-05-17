@@ -63,7 +63,7 @@ docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d
 
 - [ ] Health check: `curl https://api.yourdomain.com/health`
 - [ ] Readiness: `curl https://api.yourdomain.com/health/ready`
-- [ ] Login with default admin: `superadmin` / `Admin@123`
+- [ ] Login with default admin: `superadmin` / `P@ssw0rd`
 - [ ] **IMMEDIATELY change superadmin password**
 - [ ] Verify CORS is restricted to production domain
 - [ ] Verify Swagger UI is disabled

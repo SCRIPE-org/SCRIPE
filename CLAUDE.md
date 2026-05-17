@@ -556,13 +556,13 @@ pnpm dev -- -p 3001
 - **Frontend README**: `NEXORA-Frontend/README.md` - Detailed frontend documentation
 - **CLI README**: `tools/nexora-cli/README.md` - Complete CLI reference (110+ commands)
 - **Docs**: `docs/` - Technical reference documentation
-- **API Documentation**: Run backend and visit `https://localhost:5001/swagger`
+- **API Documentation**: Run backend and visit `https://localhost:5035/swagger`
 
 ## Default Credentials
 
 **Development Environment:**
-- **Super Admin**: `superadmin` / `Admin@123`
-- **Swagger UI**: `https://localhost:5001/swagger`
+- **Super Admin**: `superadmin` / `P@ssw0rd`
+- **Swagger UI**: `https://localhost:5035/swagger`
 - **Frontend**: `http://localhost:3000`
 
 **Production:** Always change default credentials and rotate secrets before deployment.

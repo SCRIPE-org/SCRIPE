@@ -78,7 +78,7 @@ NEXORA/
 | 字段 | 值 |
 | --- | --- |
 | 管理员邮箱 | admin@nexora.io |
-| 密码 | Admin@123 |
+| 密码 | P@ssw0rd |
 | 默认租户 | 根租户 (Root Tenant) |
 | API URL | http://localhost:5000 |
 | 前端 URL | http://localhost:3000 |

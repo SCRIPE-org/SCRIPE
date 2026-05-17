@@ -30,7 +30,7 @@ export interface BackendModuleOptions {
       cleanerBgService?: boolean;
       /** Explicit first entity name (overrides auto-singularization) */
       entityName?: string;
-      /** Skip first entity creation entirely â€” bare module skeleton */
+ /** Skip first entity creation entirely bare module skeleton */
       withNoEntity?: boolean;
       /** Whether to include IWebhookEmitter on generated CRUD commands */
       withWebhooks?: boolean;
@@ -64,8 +64,8 @@ export async function generateBackendModule(
 
             // SAFETY: Entity name MUST differ from module name to avoid C# namespace collision.
             // If singularization didn't change the name, flip it:
-            //   Module "Order" â†’ Entity "Orders" (pluralize)
-            //   Module "Orders" â†’ Entity "Order" (already singular, but if same, force trim)
+            // ── Module "Order"  Entity "Orders" (pluralize) ──
+            // ── Module "Orders"  Entity "Order" (already singular, but if same, force trim) ──
             if (resolvedEntityName === naming.name) {
                   // Try the opposite: if module looks plural, force-trim trailing 's'
                   // If module looks singular, force-add 's'
@@ -98,7 +98,7 @@ export async function generateBackendModule(
 
       log.header(`Backend Module: ${naming.name}`);
 
-      // â”€â”€â”€ 1. Create Domain Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 1. Create Domain Project ──
       const domainDir = join(moduleDir, `${naming.name}.Domain`);
       await createProjectFile(domainDir, `${naming.name}.Domain.csproj`, "backend/module/Domain.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(domainDir, "GlobalUsings.cs", "backend/module/GlobalUsings.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -127,7 +127,7 @@ export async function generateBackendModule(
             );
       }
 
-      // â”€â”€â”€ 2. Create Application Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 2. Create Application Project ──
       const appDir = join(moduleDir, `${naming.name}.Application`);
       await createProjectFile(appDir, `${naming.name}.Application.csproj`, "backend/module/Application.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(appDir, "DependencyInjection.cs", "backend/module/ApplicationDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -181,7 +181,7 @@ export async function generateBackendModule(
       await createProjectFile(resourcesDir, "en.json", "backend/module/en.json.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(resourcesDir, "ar.json", "backend/module/ar.json.hbs", templateContext, templatesDir, result, dryRun);
 
-      // â”€â”€â”€ 3. Create Infrastructure Project â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 3. Create Infrastructure Project ──
       const infraDir = join(moduleDir, `${naming.name}.Infrastructure`);
       await createProjectFile(infraDir, `${naming.name}.Infrastructure.csproj`, "backend/module/Infrastructure.csproj.hbs", templateContext, templatesDir, result, dryRun);
       await createProjectFile(infraDir, "DependencyInjection.cs", "backend/module/InfrastructureDI.cs.hbs", templateContext, templatesDir, result, dryRun);
@@ -246,7 +246,7 @@ export async function generateBackendModule(
             );
       }
 
-      // â”€â”€â”€ 3b. Background Jobs (Soft-Delete Cleanup) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 3b. Background Jobs (Soft-Delete Cleanup) ──
       if (cleanerBgService) {
             await createProjectFile(
                   join(infraDir, "BackgroundJobs"),
@@ -256,7 +256,7 @@ export async function generateBackendModule(
             );
       }
 
-      // â”€â”€â”€ 3c. Module Seeder (CLI seed support) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 3c. Module Seeder (CLI seed support) ──
       await createProjectFile(
             join(infraDir, "Persistence"),
             `${naming.name}ModuleSeeder.cs`,
@@ -281,7 +281,7 @@ export async function generateBackendModule(
             templateContext, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ 4. Create Controller in Host (skipped if --with-no-entity) â”€â”€â”€â”€â”€
+      // ── 4. Create Controller in Host (skipped if --with-no-entity) ──
       if (!withNoEntity && entityNaming) {
             const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);
             await createProjectFile(
@@ -292,7 +292,7 @@ export async function generateBackendModule(
             );
       }
 
-      // â”€â”€â”€ 5. Auto-wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── 5. Auto-wiring ──
 
       if (!dryRun) {
             log.blank();
@@ -340,7 +340,7 @@ export async function generateBackendModule(
                               log.modified("BackgroundJobsConfiguration.cs (added cleanup job)");
                               result.filesModified.push(bgConfigPath);
                         } else {
-                              log.warn("BackgroundJobsConfiguration.cs not found â€” skipping cleanup job wiring");
+ log.warn("BackgroundJobsConfiguration.cs not found skipping cleanup job wiring");
                         }
                   } catch (e) {
                         log.warn(`Could not wire cleanup job: ${(e as Error).message}`);
@@ -355,7 +355,7 @@ export async function generateBackendModule(
                         log.modified("appsettings.json (added module database config)");
                         result.filesModified.push(appsettingsPath);
                   } else {
-                        log.warn("appsettings.json not found â€” skipping database config");
+ log.warn("appsettings.json not found skipping database config");
                   }
             } catch (e) {
                   log.warn(`Could not modify appsettings.json: ${(e as Error).message}`);
@@ -409,7 +409,7 @@ export async function generateBackendModule(
       return result;
 }
 
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 
 async function createProjectFile(
       dir: string,

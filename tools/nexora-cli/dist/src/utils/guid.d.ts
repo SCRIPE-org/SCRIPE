@@ -3,7 +3,7 @@
  *
  * Generates deterministic GUIDs for .sln file entries.
  * Uses v5 UUIDs (namespace-based) so the same module name
- * always produces the same GUIDs — making the .sln diffs clean.
+ * always produces the same GUIDs -- making the .sln diffs clean.
  */
 /**
  * Generate a deterministic GUID for a solution folder.

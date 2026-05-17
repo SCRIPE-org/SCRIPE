@@ -1,4 +1,4 @@
-﻿import { join } from "path";
+import { join } from "path";
 import { existsSync } from "fs";
 import { createFile, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
@@ -85,9 +85,9 @@ export async function generateBackendFeature(
             withWebhooks,
       };
 
-      log.header(`Feature: ${entityNaming.name} â†’ ${moduleNaming.name}`);
+ log.header(`Feature: ${entityNaming.name} ${moduleNaming.name}`);
 
-      // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Domain Layer ──
       const domainDir = join(moduleDir, `${moduleNaming.name}.Domain`);
 
       await createFeatureFile(
@@ -111,7 +111,7 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Application Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Application Layer ──
       const appDir = join(moduleDir, `${moduleNaming.name}.Application`);
 
       // Commands
@@ -142,7 +142,7 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Infrastructure Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Infrastructure Layer ──
       const infraDir = join(moduleDir, `${moduleNaming.name}.Infrastructure`);
 
       // Entity Configuration
@@ -161,7 +161,7 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Controller â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Controller ──
       const controllersDir = join(config.paths.backend.hostDir, "Controllers", moduleNaming.name);
       await createFeatureFile(
             controllersDir,
@@ -170,12 +170,12 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
-      // â”€â”€â”€ Auto-Wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ── Auto-Wiring ──
       if (!dryRun) {
             log.blank();
             log.header("Auto-Wiring into existing module");
 
-            // 1. Wire DbContext â€” add DbSet
+            // ── 1. Wire DbContext  add DbSet ──
             try {
                   wireDbContext(infraDir, moduleNaming, entityNaming);
                   log.modified(`${moduleNaming.name}DbContext.cs (added DbSet<${entityNaming.name}>)`);
@@ -184,7 +184,7 @@ export async function generateBackendFeature(
                   log.warn(`Could not modify DbContext: ${(e as Error).message}`);
             }
 
-            // 2. Wire DI â€” add repository registration
+            // ── 2. Wire DI  add repository registration ──
             try {
                   wireDI(infraDir, moduleNaming, entityNaming);
                   log.modified(`DependencyInjection.cs (added I${entityNaming.name}Repository)`);
@@ -213,7 +213,7 @@ export async function generateBackendFeature(
                         log.modified("PermissionSeeder.cs (added entity permissions)");
                         result.filesModified.push(seederPath);
                   } else {
-                        log.warn("PermissionSeeder.cs not found â€” skipping permission seeding");
+ log.warn("PermissionSeeder.cs not found skipping permission seeding");
                   }
             } catch (e) {
                   log.warn(`Could not modify PermissionSeeder.cs: ${(e as Error).message}`);
@@ -227,7 +227,7 @@ export async function generateBackendFeature(
                   );
                   if (existsSync(cleanupJobPath)) {
                         log.success(
-                              `${moduleNaming.name}SoftDeleteCleanupJob auto-discovers ${entityNaming.name} â€” no changes needed`
+ `${moduleNaming.name}SoftDeleteCleanupJob auto-discovers ${entityNaming.name} no changes needed`
                         );
                   } else {
                         log.warn(
@@ -265,7 +265,7 @@ export async function generateBackendFeature(
       return result;
 }
 
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 
 async function createFeatureFile(
       dir: string,

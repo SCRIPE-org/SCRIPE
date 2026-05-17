@@ -5,12 +5,12 @@
 
 import chalk from "chalk";
 import { loadConfig } from "../config/nexora-config.js";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
 import { ensureDir, parseSimpleProperties as parseProperties, parseValidationProps } from "./codegen-helpers.js";
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Event Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Event Generator ──
 
 export async function newEventCommand(
       module: string, eventName: string,
@@ -72,7 +72,7 @@ public class ${eventName}EventHandler : INotificationHandler<${eventName}Event>
       print.fileAction("CREATE", handlerFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Specification Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Specification Generator ──
 
 export async function newSpecCommand(
       module: string, entity: string,
@@ -116,7 +116,7 @@ ${filterLogic}
       print.fileAction("CREATE", specFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Validator Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Validator Generator ──
 
 export async function newValidatorCommand(
       module: string, command: string,
@@ -157,7 +157,7 @@ ${rules}
       print.fileAction("CREATE", validatorFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Enum Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Enum Generator ──
 
 export async function newEnumCommand(
       module: string, enumName: string, valuesStr: string,
@@ -179,7 +179,7 @@ export async function newEnumCommand(
       print.fileAction("CREATE", enumFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Middleware Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Middleware Generator ──
 
 export async function newMiddlewareCommand(
       name: string,
@@ -234,11 +234,27 @@ public static class ${name}MiddlewareExtensions
       print.fileAction("CREATE", middlewareFile);
 
       if (opts.wire) {
-            print.warn("Auto-wiring to Program.cs Ã¢â‚¬â€ please verify placement manually");
+            const pipelinePath = join(config.paths.backend.hostDir, "Extensions", "MiddlewarePipeline.cs");
+            if (existsSync(pipelinePath)) {
+                  let pipelineContent = readFileSync(pipelinePath, "utf-8");
+                  const mapControllersLine = "        app.MapControllers();";
+                  if (pipelineContent.includes(mapControllersLine)) {
+                        pipelineContent = pipelineContent.replace(
+                              mapControllersLine,
+                              `        app.Use${name}();\r\n${mapControllersLine}`
+                        );
+                        writeFileSync(pipelinePath, pipelineContent, "utf-8");
+                        print.fileAction("MODIFY", pipelinePath, "added middleware to pipeline");
+                  } else {
+                        print.warn("Could not find app.MapControllers() in MiddlewarePipeline.cs. Please wire manually.");
+                  }
+            } else {
+                  print.warn("MiddlewarePipeline.cs not found. Auto-wiring skipped.");
+            }
       }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ React Hook Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── React Hook Generator ──
 
 export async function newHookCommand(
       module: string, hookName: string,
@@ -293,7 +309,7 @@ export function ${hookName}() {
       print.fileAction("CREATE", hookFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ React Component Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── React Component Generator ──
 
 export async function newComponentCommand(
       module: string, componentName: string,
@@ -332,7 +348,7 @@ export function ${componentName}({}: ${componentName}Props) {
       print.fileAction("CREATE", compFile);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Next.js Page Generator Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Next.js Page Generator ──
 
 export async function newPageCommand(
       route: string,
@@ -377,4 +393,4 @@ export async function newPageCommand(
       }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Helpers Ã¢â€â‚¬Ã¢â€â‚¬
+// ── Helpers ──

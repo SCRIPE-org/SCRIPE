@@ -11,7 +11,7 @@ export async function localeAddCommand(lang, opts) {
     const config = loadConfig();
     const modulesDir = join(config.paths.frontend.root, "src", "modules");
     const created = [];
-    print.header(`Adding Language: ${lang}`, "🌍");
+    print.header(`Adding Language: ${lang}`, "");
     if (!existsSync(modulesDir)) {
         print.error("Modules directory not found");
         process.exit(1);

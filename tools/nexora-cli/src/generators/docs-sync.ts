@@ -1,4 +1,4 @@
-﻿import * as fs from 'fs';
+import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -11,7 +11,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// â”€â”€ Import frontend source (paths relative to tools/nexora-cli/src/generators/) â”€â”€
+// ── Import frontend source (paths relative to tools/nexora-cli/src/generators/) ──
 import { allDocsEn } from '../../../../NEXORA-Frontend/src/modules/docs/src/locales/docs-registry/en';
 import { allDocsAr } from '../../../../NEXORA-Frontend/src/modules/docs/src/locales/docs-registry/ar';
 import { allDocsFr } from '../../../../NEXORA-Frontend/src/modules/docs/src/locales/docs-registry/fr';
@@ -31,7 +31,7 @@ import type {
 import type { DocPageData } from '../../../../NEXORA-Frontend/src/modules/docs/src/domain/entities/DocPage';
 import type { DocNavItem, DocCategoryData } from '../../../../NEXORA-Frontend/src/modules/docs/src/domain/entities/DocCategory';
 
-// â”€â”€ Parse CLI args â”€â”€
+// ── Parse CLI args ──
 const args = process.argv.slice(2);
 const hasFlag = (f: string) => args.includes(f);
 const getArg = (f: string): string | undefined => {
@@ -52,7 +52,7 @@ const OPT_SCOPE     = getArg('--scope') || 'both';  // tech|comm|both
 const OPT_LANG      = getArg('--lang') || 'en';
 const OPT_OUT       = getArg('--out');
 
-// â”€â”€ Language map â”€â”€
+// ── Language map ──
 const LOCALE_MAP: Record<string, Record<string, any>> = {
   en: allDocsEn,
   ar: allDocsAr,

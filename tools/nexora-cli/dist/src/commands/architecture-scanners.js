@@ -33,7 +33,7 @@ export function countFiles(dir, exts, stats, target) {
     }
     catch { }
 }
-// ── Dir File Counter (for layer sizes) ───────────────────────────
+// ── Dir File Counter (for layer sizes) ──
 export function countDirFiles(dir, filter, cb) {
     try {
         for (const e of readdirSync(dir, { withFileTypes: true })) {

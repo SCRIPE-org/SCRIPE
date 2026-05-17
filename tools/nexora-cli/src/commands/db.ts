@@ -27,7 +27,7 @@ export async function dbAddMigrationCommand(name: string, moduleNameRaw: string,
 
       const providers = resolveProviders(providerOpt);
 
-      log.header(`NEXORA CLI — DB Add-Migration: ${name} for ${moduleName}`);
+ log.header(`NEXORA CLI DB Add-Migration: ${name} for ${moduleName}`);
 
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
       const apiProjectDir = config.paths.backend.hostDir;
@@ -63,7 +63,7 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
       const apiProjectDir = config.paths.backend.hostDir;
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
 
-      log.header(`NEXORA CLI — DB Remove-Migration for ${moduleName}`);
+ log.header(`NEXORA CLI DB Remove-Migration for ${moduleName}`);
 
       // ── Single provider mode ──
       if (providerOpt) {
@@ -72,7 +72,7 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
             const activeProvider = detectDatabaseProvider(apiProjectDir);
             const useForce = provider !== activeProvider;
 
-            log.info(`Removing latest migration for ${provider}...${useForce ? " (force — not active provider)" : ""}`);
+ log.info(`Removing latest migration for ${provider}...${useForce ? " (force not active provider)" : ""}`);
 
             const contextName = `${provider}${moduleName}DbContext`;
             const cmd = `dotnet ef migrations remove --project "${moduleDir}" --startup-project "${apiProjectDir}" --context ${contextName}${useForce ? " --force" : ""}`;
@@ -158,7 +158,7 @@ export async function dbUpdateCommand(moduleNameRaw: string, providerOpt: string
       const apiProjectDir = config.paths.backend.hostDir;
       const provider = providerOpt || detectDatabaseProvider(apiProjectDir);
 
-      log.header(`NEXORA CLI — DB Update: ${moduleName} (${provider})`);
+ log.header(`NEXORA CLI DB Update: ${moduleName} (${provider})`);
 
       if (!providerOpt) {
             log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
@@ -212,7 +212,7 @@ export async function dbUpdateAllCommand(providerOpt?: string) {
             process.exit(1);
       }
 
-      log.header(`NEXORA CLI — DB Update All Modules (${provider})`);
+ log.header(`NEXORA CLI DB Update All Modules (${provider})`);
 
       if (!providerOpt) {
             log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
@@ -246,7 +246,7 @@ export async function dbUpdateAllCommand(providerOpt?: string) {
       const succeeded = results.filter((r) => r.success);
       const failed = results.filter((r) => !r.success);
 
-      log.summary(`Database Update Complete — ${succeeded.length}/${results.length} modules updated`, [
+ log.summary(`Database Update Complete ${succeeded.length}/${results.length} modules updated`, [
             { label: "Provider", value: provider },
             { label: "Succeeded", value: succeeded.map((r) => r.module).join(", ") || "None" },
             ...(failed.length > 0

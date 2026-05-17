@@ -11,10 +11,10 @@ export function buildBar(percent: number, width = 30): string {
   const filled = Math.round((percent / 100) * width);
   const empty  = width - filled;
   const color  = percent >= 95 ? chalk.green : percent >= 80 ? chalk.yellow : chalk.red;
-  return color("█".repeat(filled)) + chalk.dim("░".repeat(empty));
+ return color("".repeat(filled)) + chalk.dim("".repeat(empty));
 }
 
-// ── Key Injection Helpers ─────────────────────────────────────────
+// ── Key Injection Helpers ──
 
 export function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

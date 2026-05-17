@@ -117,10 +117,10 @@ export function wirePermissionSeeder(seederPath, naming, moduleName) {
         return;
     const category = `${naming.name} Management`;
     const permissions = [
-        { action: "view", descEn: `View the list of ${naming.camelNamePlural} and their basic information.`, descAr: `عرض قائمة ${naming.namePlural} ومعلوماتهم الأساسية.`, nameEn: `View ${naming.namePlural}`, nameAr: `عرض ${naming.namePlural}` },
-        { action: "create", descEn: `Create new ${naming.camelName} records.`, descAr: `إنشاء سجلات ${naming.name} جديدة.`, nameEn: `Create ${naming.name}`, nameAr: `إنشاء ${naming.name}` },
-        { action: "update", descEn: `Modify existing ${naming.camelName} details.`, descAr: `تعديل تفاصيل ${naming.name} الحالي.`, nameEn: `Update ${naming.name}`, nameAr: `تعديل ${naming.name}` },
-        { action: "delete", descEn: `Delete a ${naming.camelName} record (soft delete).`, descAr: `حذف سجل ${naming.name} (حذف مؤقت).`, nameEn: `Delete ${naming.name}`, nameAr: `حذف ${naming.name}` },
+        { action: "view", descEn: `View the list of ${naming.camelNamePlural} and their basic information.`, descAr: ` ${naming.namePlural} .`, nameEn: `View ${naming.namePlural}`, nameAr: ` ${naming.namePlural}` },
+        { action: "create", descEn: `Create new ${naming.camelName} records.`, descAr: ` ${naming.name} .`, nameEn: `Create ${naming.name}`, nameAr: ` ${naming.name}` },
+        { action: "update", descEn: `Modify existing ${naming.camelName} details.`, descAr: ` ${naming.name} .`, nameEn: `Update ${naming.name}`, nameAr: ` ${naming.name}` },
+        { action: "delete", descEn: `Delete a ${naming.camelName} record (soft delete).`, descAr: ` ${naming.name} ( ).`, nameEn: `Delete ${naming.name}`, nameAr: ` ${naming.name}` },
     ];
     const pCalls = permissions.map(p => `            P(\r\n` +
         `                "${resourceKey}",\r\n` +
@@ -196,7 +196,7 @@ export function wireWebhookEvents(appDiPath, module, entity) {
         }
         const returnIdx = diContent.indexOf("return services;");
         if (returnIdx !== -1) {
-            const delegateBlock = `\r\n        // Webhook event catalog — delegates to dedicated file (SRP)\r\n` +
+            const delegateBlock = `\r\n // Webhook event catalog -- delegates to dedicated file (SRP)\r\n` +
                 `        if (webhookRegistry is not null)\r\n            WebhookEventCatalog.Register(webhookRegistry);\r\n\r\n        `;
             diContent = diContent.slice(0, returnIdx) + delegateBlock + diContent.slice(returnIdx);
         }

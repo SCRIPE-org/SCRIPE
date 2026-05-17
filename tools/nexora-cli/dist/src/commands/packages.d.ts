@@ -1,5 +1,5 @@
 /**
- * nexora add / nexora remove / nexora outdated — Package management
+ * nexora add / nexora remove / nexora outdated Package management
  */
 export declare function addPackageCommand(target: "frontend" | "backend" | "cli", packages: string[], opts?: {
     dev?: boolean;

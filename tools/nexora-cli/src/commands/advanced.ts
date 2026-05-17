@@ -16,11 +16,11 @@ export { localeAddCommand, localeSyncCommand } from "./advanced-locale.js";
 export async function storybookCommand(opts?: { build?: boolean; port?: string }): Promise<void> {
       const config = loadConfig();
       if (opts?.build) {
-            print.header("Building Storybook", "📚");
+            print.header("Building Storybook", "");
             run("pnpm build-storybook", { cwd: config.paths.frontend.root, stdio: "inherit" });
       } else {
             const port = opts?.port ?? "6006";
-            print.header("Starting Storybook", "📚");
+            print.header("Starting Storybook", "");
             run(`pnpm storybook --port ${port}`, { cwd: config.paths.frontend.root, stdio: "inherit" });
       }
 }
@@ -29,7 +29,7 @@ export async function storybookCommand(opts?: { build?: boolean; port?: string }
 
 export async function e2eCommand(suite?: string, opts?: { headed?: boolean; ui?: boolean; debug?: boolean; updateSnapshots?: boolean }): Promise<void> {
       const config = loadConfig();
-      print.header("E2E Tests", "🧪");
+      print.header("E2E Tests", "");
 
       const args: string[] = [];
       if (suite) args.push(suite);
@@ -45,7 +45,7 @@ export async function e2eCommand(suite?: string, opts?: { headed?: boolean; ui?:
 
 export async function restoreCommand(target?: "frontend" | "backend", opts?: { frozen?: boolean }): Promise<void> {
       const config = loadConfig();
-      print.header("Restoring Dependencies", "📥");
+      print.header("Restoring Dependencies", "");
 
       if (!target || target === "backend") {
             console.log(chalk.green("  [Backend] ") + chalk.dim("dotnet restore"));
@@ -68,7 +68,7 @@ export async function restoreCommand(target?: "frontend" | "backend", opts?: { f
 
 export async function depsCommand(target?: "frontend" | "backend", opts?: { module?: string; tree?: boolean; json?: boolean }): Promise<void> {
       const config = loadConfig();
-      print.header("Dependencies", "📦");
+      print.header("Dependencies", "");
 
       if (!target || target === "frontend") {
             console.log(chalk.blue("  [Frontend]"));
@@ -91,7 +91,7 @@ export async function depsCommand(target?: "frontend" | "backend", opts?: { modu
 
 export async function analyzeCommand(target?: "frontend" | "backend", opts?: { size?: boolean; deps?: boolean }): Promise<void> {
       const config = loadConfig();
-      print.header("Analysis", "🔬");
+      print.header("Analysis", "");
 
       if ((!target || target === "frontend") && !opts?.deps) {
             console.log(chalk.blue("  [Frontend] ") + chalk.dim("Next.js bundle analyzer"));
@@ -124,11 +124,11 @@ export async function releaseCommand(type: "patch" | "minor" | "major", opts?: {
 
       // Generate changelog
       const changelog = tryRun('git log --oneline -20 --format="%h %s"', { cwd: config.rootDir });
-      const changelogContent = `## v${newVersion} — ${new Date().toISOString().substring(0, 10)}\n\n${changelog.output.split("\n").map((l) => `- ${l}`).join("\n")}\n\n`;
+ const changelogContent = `## v${newVersion} ${new Date().toISOString().substring(0, 10)}\n\n${changelog.output.split("\n").map((l) => `- ${l}`).join("\n")}\n\n`;
 
       if (opts?.dryRun) {
             print.dryRunBanner();
-            console.log(`  Version bump: ${chalk.dim(currentVersion)} → ${chalk.bold(newVersion)}`);
+ console.log(` Version bump: ${chalk.dim(currentVersion)} ${chalk.bold(newVersion)}`);
             console.log(`  Files to update:`);
             print.fileAction("MODIFY", configPath, "version");
             print.fileAction("MODIFY", cliPkgPath, "version");
@@ -147,18 +147,18 @@ export async function releaseCommand(type: "patch" | "minor" | "major", opts?: {
             return;
       }
 
-      print.header("Release", "🚀");
+      print.header("Release", "");
 
       // Update versions
       cliPkg.version = newVersion;
       writeFileSync(cliPkgPath, JSON.stringify(cliPkg, null, 2) + "\n", "utf-8");
-      console.log(`  ${chalk.dim("Updated")} nexora-cli/package.json → ${newVersion}`);
+ console.log(` ${chalk.dim("Updated")} nexora-cli/package.json ${newVersion}`);
 
       if (existsSync(fePkgPath)) {
             const fePkg = JSON.parse(readFileSync(fePkgPath, "utf-8"));
             fePkg.version = newVersion;
             writeFileSync(fePkgPath, JSON.stringify(fePkg, null, 2) + "\n", "utf-8");
-            console.log(`  ${chalk.dim("Updated")} frontend/package.json → ${newVersion}`);
+ console.log(` ${chalk.dim("Updated")} frontend/package.json ${newVersion}`);
       }
 
       // Update changelog
@@ -208,14 +208,14 @@ export async function healthCommand(url?: string, opts?: { ready?: boolean; watc
       };
 
       if (opts?.watch) {
-            print.header("Health Watch", "❤️");
+            print.header("Health Watch", "");
             console.log(chalk.dim("  Polling every 5s. Press Ctrl+C to stop.\n"));
             while (true) {
                   await check();
                   await new Promise((r) => setTimeout(r, 5000));
             }
       } else {
-            print.header("Health Check", "❤️");
+            print.header("Health Check", "");
             const ok = await check();
             if (!ok) process.exit(1);
       }

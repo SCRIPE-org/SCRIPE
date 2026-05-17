@@ -1,5 +1,5 @@
 /**
- * nexora lint / nexora format — Code quality commands
+ * nexora lint / nexora format Code quality commands
  */
 
 import chalk from "chalk";
@@ -26,7 +26,7 @@ export async function lintCommand(
             return;
       }
 
-      print.header("Linting", "🔍");
+      print.header("Linting", "");
 
       // Frontend
       if (!target || target === "frontend") {
@@ -54,7 +54,7 @@ export async function lintCommand(
             const result = tryRun(cmd, { cwd: config.paths.backend.root });
             if (!result.ok) {
                   hasErrors = true;
-                  print.statusLine(false, "Backend format", undefined, opts?.fix ? "fix failed" : "formatting issues found — use --fix");
+ print.statusLine(false,"Backend format", undefined, opts?.fix ?"fix failed" :"formatting issues found use --fix");
             } else {
                   print.statusLine(true, "Backend format", opts?.fix ? "fixed" : "passed");
             }
@@ -86,7 +86,7 @@ export async function formatCommand(
             return;
       }
 
-      print.header("Formatting", "✨");
+      print.header("Formatting", "");
 
       // Frontend
       if (!target || target === "frontend") {
@@ -95,7 +95,7 @@ export async function formatCommand(
             const result = tryRun(cmd, { cwd: config.paths.frontend.root });
             if (!result.ok && opts?.check) {
                   hasErrors = true;
-                  print.statusLine(false, "Frontend format", undefined, "unformatted files — run nexora format");
+ print.statusLine(false,"Frontend format", undefined,"unformatted files run nexora format");
             } else {
                   print.statusLine(true, "Frontend format", opts?.check ? "clean" : "formatted");
             }
@@ -110,7 +110,7 @@ export async function formatCommand(
             const result = tryRun(cmd, { cwd: config.paths.backend.root });
             if (!result.ok && opts?.check) {
                   hasErrors = true;
-                  print.statusLine(false, "Backend format", undefined, "unformatted files — run nexora format");
+ print.statusLine(false,"Backend format", undefined,"unformatted files run nexora format");
             } else {
                   print.statusLine(true, "Backend format", opts?.check ? "clean" : "formatted");
             }

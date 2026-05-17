@@ -1,5 +1,5 @@
 /**
- * nexora docs — CLI command group for documentation management
+ * nexora docs CLI command group for documentation management
  * Spawns npx tsx to run the docs-sync generator script from the NEXORA root.
  */
 import { Command } from 'commander';

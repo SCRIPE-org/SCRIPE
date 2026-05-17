@@ -1,5 +1,5 @@
 /**
- * nexora check — Pre-push quality gate
+ * nexora check Pre-push quality gate
  * Runs lint, format, build, test, and locale validation in sequence.
  */
 export declare function checkCommand(opts?: {

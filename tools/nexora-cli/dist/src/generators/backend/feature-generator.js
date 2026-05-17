@@ -50,13 +50,13 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         cacheable,
         withWebhooks,
     };
-    log.header(`Feature: ${entityNaming.name} â†’ ${moduleNaming.name}`);
-    // â”€â”€â”€ Domain Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    log.header(`Feature: ${entityNaming.name} ${moduleNaming.name}`);
+    // ── Domain Layer ──
     const domainDir = join(moduleDir, `${moduleNaming.name}.Domain`);
     await createFeatureFile(join(domainDir, "Entities"), `${entityNaming.name}.cs`, "backend/feature/FeatureEntity.cs.hbs", context, templatesDir, result, dryRun);
     await createFeatureFile(join(domainDir, "Interfaces"), `I${entityNaming.name}Repository.cs`, "backend/feature/FeatureIRepository.cs.hbs", context, templatesDir, result, dryRun);
     await createFeatureFile(join(domainDir, "Specifications"), `${entityNaming.name}SearchSpec.cs`, "backend/feature/FeatureSearchSpec.cs.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Application Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Application Layer ──
     const appDir = join(moduleDir, `${moduleNaming.name}.Application`);
     // Commands
     const commandsDir = join(appDir, "Commands");
@@ -77,20 +77,20 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     await createFeatureFile(dtosDir, `Update${entityNaming.name}Request.cs`, "backend/feature/FeatureUpdateRequest.cs.hbs", context, templatesDir, result, dryRun);
     // Explicit mapping rule
     await createFeatureFile(join(appDir, "Mapping"), `${entityNaming.name}MappingRule.cs`, "backend/feature/FeatureMappingRule.cs.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Infrastructure Layer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Infrastructure Layer ──
     const infraDir = join(moduleDir, `${moduleNaming.name}.Infrastructure`);
     // Entity Configuration
     await createFeatureFile(join(infraDir, "Persistence", "Configurations"), `${entityNaming.name}Configuration.cs`, "backend/feature/FeatureEntityConfig.cs.hbs", context, templatesDir, result, dryRun);
     // Repository Implementation
     await createFeatureFile(join(infraDir, "Persistence", "Repositories"), `${entityNaming.name}Repository.cs`, "backend/feature/FeatureRepository.cs.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Controller â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Controller ──
     const controllersDir = join(config.paths.backend.hostDir, "Controllers", moduleNaming.name);
     await createFeatureFile(controllersDir, `${entityNaming.namePlural}Controller.cs`, "backend/feature/FeatureController.cs.hbs", context, templatesDir, result, dryRun);
-    // â”€â”€â”€ Auto-Wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Auto-Wiring ──
     if (!dryRun) {
         log.blank();
         log.header("Auto-Wiring into existing module");
-        // 1. Wire DbContext â€” add DbSet
+        // ── 1. Wire DbContext  add DbSet ──
         try {
             wireDbContext(infraDir, moduleNaming, entityNaming);
             log.modified(`${moduleNaming.name}DbContext.cs (added DbSet<${entityNaming.name}>)`);
@@ -99,7 +99,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         catch (e) {
             log.warn(`Could not modify DbContext: ${e.message}`);
         }
-        // 2. Wire DI â€” add repository registration
+        // ── 2. Wire DI  add repository registration ──
         try {
             wireDI(infraDir, moduleNaming, entityNaming);
             log.modified(`DependencyInjection.cs (added I${entityNaming.name}Repository)`);
@@ -126,7 +126,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
                 result.filesModified.push(seederPath);
             }
             else {
-                log.warn("PermissionSeeder.cs not found â€” skipping permission seeding");
+                log.warn("PermissionSeeder.cs not found skipping permission seeding");
             }
         }
         catch (e) {
@@ -136,7 +136,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
         if (cleanerBgService) {
             const cleanupJobPath = join(infraDir, "BackgroundJobs", `${moduleNaming.name}SoftDeleteCleanupJob.cs`);
             if (existsSync(cleanupJobPath)) {
-                log.success(`${moduleNaming.name}SoftDeleteCleanupJob auto-discovers ${entityNaming.name} â€” no changes needed`);
+                log.success(`${moduleNaming.name}SoftDeleteCleanupJob auto-discovers ${entityNaming.name} no changes needed`);
             }
             else {
                 log.warn(`No SoftDeleteCleanupJob found for ${moduleNaming.name}. ` +
@@ -171,7 +171,7 @@ export async function generateBackendFeature(moduleName, entityName, properties,
     }
     return result;
 }
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──
 async function createFeatureFile(dir, fileName, templatePath, context, templatesDir, result, dryRun) {
     const filePath = join(dir, fileName);
     const content = renderTemplate(templatesDir, templatePath, context);
