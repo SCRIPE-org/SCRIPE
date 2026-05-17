@@ -9,28 +9,49 @@ trigger: always_on
 
 ---
 
-## Module Structure (Clean Architecture)
+## Module Structure (Sub-Module Architecture)
 
-Every frontend module follows this structure:
+Modules are organized into **sub-modules**. Each module root contains ONLY:
+- `di.ts` — Central DI container for all sub-modules
+- `index.ts` — Public barrel exports
+- `{sub-module}/` — One directory per feature/page
 
+**⚠️ NEVER create a root-level `src/` or `locales/` folder inside a module.**
+All code and locales MUST live inside a named sub-module.
+
+### Module Root Structure
 ```
-src/modules/{category}/{module-name}/
-├── index.ts              # Public API barrel exports
-└── src/
-    ├── domain/
-    │   ├── entities/     # Rich domain entities (classes with getters + computed props)
-    │   └── interfaces/   # IService, IRepository contracts
-    ├── data/
-    │   ├── models/       # Raw DTO/JSON types (matches backend response shapes exactly)
-    │   ├── services/     # HTTP API calls (implements IService, takes IApiService)
-    │   ├── repositories/ # Wraps service + uses mapper → returns domain entities
-    │   └── mappers/      # Static DTO ↔ Entity converters
-    └── presentation/
-        ├── viewmodels/   # React hooks using repositories (useCrudViewModel pattern)
-        ├── views/        # Full page components
-        ├── components/   # Reusable UI components
-        └── schemas/      # Zod validation schemas for forms
+src/modules/{module-name}/
+├── di.ts                              # DI container (wires all sub-modules)
+├── index.ts                           # Public barrel exports
+├── {sub-module-a}/                    # Sub-module A
+│   ├── index.ts                       # Sub-module barrel
+│   ├── locales/                       # Sub-module-owned translations
+│   │   ├── {sub-module-a}.en.ts
+│   │   ├── {sub-module-a}.ar.ts
+│   │   └── index.ts
+│   └── src/
+│       ├── domain/
+│       │   ├── entities/
+│       │   └── interfaces/
+│       ├── data/
+│       │   ├── models/
+│       │   ├── services/
+│       │   ├── repositories/
+│       │   └── mappers/
+│       └── presentation/
+│           ├── viewmodels/
+│           ├── views/
+│           ├── components/
+│           └── schemas/
+└── {sub-module-b}/                    # Sub-module B (same pattern)
 ```
+
+### Locale Ownership
+- Each sub-module owns its own `locales/` directory
+- The **primary sub-module** (e.g., `catalog` in plugins, `app-listings` in marketplace) absorbs shared locale keys (nav titles, status labels, common actions)
+- All sub-module locales are registered individually in `core/locales/module-registry.ts`
+- **NEVER create a root-level `locales/` folder** inside a module
 
 ---
 
@@ -246,3 +267,6 @@ export function useMyViewModel() {
 - **ALWAYS export from barrel files** (`index.ts`, `data/index.ts`, `domain/interfaces/index.ts`)
 - **Use `"use client"` directive** at top of all hooks and interactive components
 - **Use the CLI for new modules:** `nexora new-module` handles auto-wiring
+- **NEVER create root-level `src/` or `locales/` folders** in a module — use sub-modules only
+- **EVERY sub-module owns its own `locales/`** — shared keys go in the primary sub-module
+- **Register sub-module locales individually** in `core/locales/module-registry.ts`

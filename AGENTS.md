@@ -202,7 +202,7 @@ See `Program.cs` lines 66-100 for module conditional loading.
 
 ### Frontend Architecture (Next.js 16)
 
-The frontend uses **Modular Clean Architecture** with SOLID principles:
+The frontend uses **Modular Clean Architecture** with SOLID principles and a strict **Sub-Module pattern**:
 
 ```
 src/
@@ -212,41 +212,51 @@ src/
 ├── core/                  # Shared Infrastructure
 │   ├── common/            # Utilities (Result, sanitize, format)
 │   ├── crud/              # Generic CRUD engine (DataTable, forms)
-│   ├── locales/           # i18n dictionaries (en.ts, ar.ts)
+│   ├── locales/           # i18n dictionaries (en.ts, ar.ts, module-registry.ts)
 │   ├── network/           # API service (Axios + interceptors)
 │   ├── providers/         # React providers (auth, language, query)
 │   ├── store/             # Zustand stores (auth, UI, toast)
 │   └── ui/                # Shadcn/ui design system (65+ components)
-└── modules/               # Feature Modules
+└── modules/               # Feature Modules (sub-module architecture)
     └── {module}/
-        ├── di.ts          # DI container
-        ├── index.ts       # Public API
-        └── src/
-            ├── domain/              # Business Logic (Pure TS)
-            │   ├── entities/        # Zod schemas
-            │   └── interfaces/      # Repository contracts
-            ├── data/                # Data Access
-            │   ├── models/          # API DTOs
-            │   ├── mappers/         # DTO ↔ Entity mappers
-            │   └── repositories/    # API implementations
-            └── presentation/        # UI (SOLID)
-                ├── viewmodels/      # Business logic + state
-                ├── views/           # Pure UI components (~60 lines)
-                └── components/      # Reusable sections
+        ├── di.ts          # DI container (wires ALL sub-modules)
+        ├── index.ts       # Public barrel exports
+        ├── {sub-module-a}/         # Sub-module A
+        │   ├── index.ts            # Sub-module barrel
+        │   ├── locales/            # Sub-module-owned translations (en, ar)
+        │   └── src/
+        │       ├── domain/         # Business Logic (Pure TS)
+        │       │   ├── entities/   # Rich domain entities
+        │       │   └── interfaces/ # Repository contracts
+        │       ├── data/           # Data Access
+        │       │   ├── models/     # API DTOs
+        │       │   ├── mappers/    # DTO ↔ Entity mappers
+        │       │   ├── services/   # API call implementations
+        │       │   └── repositories/ # Wraps service + mapper
+        │       └── presentation/   # UI (SOLID)
+        │           ├── viewmodels/ # Business logic + state
+        │           ├── views/      # Pure UI components (~60 lines)
+        │           └── components/ # Reusable sections
+        └── {sub-module-b}/         # Sub-module B (same pattern)
 ```
+
+**⚠️ NEVER create a root-level `src/` or `locales/` folder inside a module. All code and locales MUST live in named sub-modules.**
 
 **Key Patterns:**
 - **MVVM**: Views are dumb UI, ViewModels handle all logic
 - **Clean Architecture**: Domain → Data → Presentation (dependencies point inward)
+- **Sub-Module Architecture**: Each feature/page is a self-contained sub-module
 - **State Management**: TanStack Query (server state) + Zustand (client state)
 - **Generic CRUD Engine**: Reusable table system with column helpers
 - **Type Safety**: End-to-end TypeScript + Zod validation
 - **Dependency Injection**: `di.ts` per module with `getModuleApiService()`
+- **Locale Ownership**: Each sub-module owns its own locales, registered in `module-registry.ts`
 
 **Module Boundaries:**
 - Views NEVER import data layer directly
 - ViewModels NEVER import IApiService directly (use repository abstractions)
-- Each module has isolated domain/data/presentation layers
+- Each sub-module has isolated domain/data/presentation layers
+- The primary sub-module absorbs shared locale keys (nav titles, statuses)
 
 ### CLI Tool (nexora-cli)
 
@@ -481,22 +491,30 @@ This generates:
 - Route page: `src/app/(modules)/products/page.tsx`
 - Wires into: `.env`, `api-factory.ts`, `permissions.ts`
 
-2. Directory structure created:
+2. Directory structure created (sub-module architecture):
 ```
 src/modules/products/
-├── di.ts                          # DI container
-├── index.ts                       # Public exports
-└── src/
-    ├── domain/
-    │   ├── entities/Product.ts
-    │   └── interfaces/
-    ├── data/
-    │   ├── models/
-    │   ├── mappers/
-    │   └── repositories/
-    └── presentation/
-        ├── viewmodels/
-        └── views/
+├── di.ts                          # DI container (wires all sub-modules)
+├── index.ts                       # Public barrel exports
+└── products/                      # Primary sub-module (same name for single-feature modules)
+    ├── index.ts                   # Sub-module barrel
+    ├── locales/                   # Sub-module-owned translations
+    │   ├── products.en.ts
+    │   ├── products.ar.ts
+    │   └── index.ts
+    └── src/
+        ├── domain/
+        │   ├── entities/Product.ts
+        │   └── interfaces/
+        ├── data/
+        │   ├── models/
+        │   ├── mappers/
+        │   ├── services/
+        │   └── repositories/
+        └── presentation/
+            ├── viewmodels/
+            ├── views/
+            └── components/
 ```
 
 ### Adding a New Feature (Entity) to Existing Module
