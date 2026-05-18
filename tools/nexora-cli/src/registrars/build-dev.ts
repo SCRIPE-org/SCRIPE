@@ -7,6 +7,7 @@ import { cleanCommand } from "../commands/clean.js";
 import { startCommand } from "../commands/start.js";
 import { restoreCommand } from "../commands/advanced.js";
 import { openBrowser } from "../utils/open-browser.js";
+import { registerStudioCommand } from "../commands/studio.js";
 import chalk from "chalk";
 
 import { loadConfig } from "../config/nexora-config.js";
@@ -78,6 +79,9 @@ export function registerBuildDevCommands(program: Command): void {
     .option("--published", "Start from pre-compiled DLL (backend)")
     .option("-p, --port <port>", "Custom frontend port")
     .action(async (target, opts) => { await startCommand(target, opts); });
+
+  // ── Studio ──
+  registerStudioCommand(program);
 
   // ── Clean & Restore ──
   program.command("clean").description("Clean build artifacts and caches")
