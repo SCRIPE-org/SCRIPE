@@ -29,7 +29,7 @@ export function registerStudioCommand(program) {
         // Check dependencies
         if (!existsSync(resolve(studioDir, "node_modules"))) {
             console.log(chalk.cyan(" Installing Studio dependencies..."));
-            execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: cleanEnv() });
+            execSync("pnpm install", { cwd: studioDir, stdio: "inherit", env: { ...cleanEnv(), CI: "true" } });
         }
         const noBrowser = options.browser === false;
         if (options.dev) {

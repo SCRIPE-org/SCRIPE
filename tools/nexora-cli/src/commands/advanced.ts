@@ -57,7 +57,7 @@ export async function restoreCommand(target?: "frontend" | "backend", opts?: { f
       if (!target || target === "frontend") {
             const frozen = opts?.frozen ? " --frozen-lockfile" : "";
             console.log(chalk.blue("  [Frontend] ") + chalk.dim(`pnpm install${frozen}`));
-            run(`pnpm install${frozen}`, { cwd: config.paths.frontend.root, stdio: "inherit" });
+            run(`pnpm install${frozen}`, { cwd: config.paths.frontend.root, stdio: "inherit", env: { CI: "true" } });
             print.statusLine(true, "Frontend", "restored");
       }
 

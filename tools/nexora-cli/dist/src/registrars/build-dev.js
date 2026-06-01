@@ -44,7 +44,7 @@ export function registerBuildDevCommands(program) {
         .action(async (target) => {
         const { execSync } = await import("child_process");
         if (!target || target === "frontend") {
-            execSync("pnpm install", { stdio: "inherit", cwd: loadConfig().paths.frontend.root });
+            execSync("pnpm install", { stdio: "inherit", cwd: loadConfig().paths.frontend.root, env: { ...process.env, CI: "true" } });
         }
         if (!target || target === "backend") {
             execSync("dotnet restore", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
