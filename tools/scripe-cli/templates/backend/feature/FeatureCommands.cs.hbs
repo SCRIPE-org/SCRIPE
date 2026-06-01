@@ -1,5 +1,5 @@
 using AstraFlow.Mediator;
-using Core.Application.Cqrs;
+using Core.Application.Abstractions;
 {{#if cacheable}}
 using Core.Application.Caching;
 {{/if}}
@@ -17,7 +17,7 @@ public sealed record Create{{entity.name}}Command(
 {{csharpType}} {{name}}{{#unless @last}},{{/unless}}
 {{/each}}
 {{#if cacheable}}
-) : IRequest<Result<string>>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand<string>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -25,7 +25,7 @@ public sealed record Create{{entity.name}}Command(
     {{/if}}
 }
 {{else}}
-) : IRequest<Result<string>>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand<string>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.created";
@@ -44,7 +44,7 @@ public sealed record Update{{entity.name}}Command(
     {{csharpType}} {{name}}{{#unless @last}},{{/unless}}
 {{/each}}
 {{#if cacheable}}
-) : IRequest<Result>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -52,7 +52,7 @@ public sealed record Update{{entity.name}}Command(
     {{/if}}
 }
 {{else}}
-) : IRequest<Result>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.updated";
@@ -66,7 +66,7 @@ public sealed record Update{{entity.name}}Command(
 /// Delete a {{entity.camelName}} (soft delete)
 /// </summary>
 {{#if cacheable}}
-public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
     {{#if withWebhooks}}
@@ -74,7 +74,7 @@ public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>,
     {{/if}}
 }
 {{else}}
-public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+public sealed record Delete{{entity.name}}Command(string Id) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {{#if withWebhooks}}
 {
     public string WebhookEventType => "{{entity.kebabName}}.deleted";
@@ -82,4 +82,4 @@ public sealed record Delete{{entity.name}}Command(string Id) : IRequest<Result>{
 {{else}}
 ;
 {{/if}}
-{{/if}}
+{{/if}}
