@@ -50,5 +50,5 @@ Use `INotificationService.SendAsync(userId, title, message, type)` in event hand
 ### 7. Build and Verify
 // turbo
 ```bash
-nexora build backend
+scripe build backend
 ```

@@ -346,7 +346,7 @@ src/modules/workflows/
 - All domain entities, enums, events, interfaces
 - WorkflowsDbContext, configurations, repositories
 - Migrations
-- **Verify**: `nexora build backend`
+- **Verify**: `scripe build backend`
 
 ### Phase 17B: Expression Language & Execution Engine
 - Expression evaluator (safe, no arbitrary code)
@@ -374,14 +374,14 @@ src/modules/workflows/
 - Node configuration side panel
 - Undo/redo, zoom, minimap
 - Save/load workflow definitions
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ### Phase 17F: Frontend — Rules, Approvals, Execution
 - Rule set builder UI (conditions + actions)
 - Approval inbox view (pending approvals for current user)
 - Approval detail view (timeline, actions)
 - Workflow execution monitor (step timeline, input/output)
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ---
 

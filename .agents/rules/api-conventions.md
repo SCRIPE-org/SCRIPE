@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA API Conventions & Patterns
+# SCRIPE API Conventions & Patterns
 
 > Rules for API design, response formats, versioning, and infrastructure patterns.
 

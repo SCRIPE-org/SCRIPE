@@ -10,10 +10,10 @@
 
 | API | Use Case | Consumers |
 |---|---|---|
-| **REST** (existing) | CRUD operations, internal frontend, simple integrations | NEXORA frontend, simple clients |
+| **REST** (existing) | CRUD operations, internal frontend, simple integrations | SCRIPE frontend, simple clients |
 | **GraphQL** (new) | Complex queries, nested data, real-time subscriptions | Mobile apps, third-party, dashboards, advanced clients |
 
-**Key principle**: REST is NOT replaced. GraphQL is an **additional** access layer. Both hit the same NexoraMediator pipeline.
+**Key principle**: REST is NOT replaced. GraphQL is an **additional** access layer. Both hit the same ScripeMediator pipeline.
 
 ---
 
@@ -151,10 +151,10 @@ type Subscription {
 }
 ```
 
-### 3.3 GraphQL ↔ NexoraMediator Bridge
+### 3.3 GraphQL ↔ ScripeMediator Bridge
 
 ```csharp
-// Every GraphQL resolver dispatches through NexoraMediator
+// Every GraphQL resolver dispatches through ScripeMediator
 [QueryType]
 public class AdminQueryType
 {
@@ -275,7 +275,7 @@ src/core/graphql/
 - **Verify**: GraphQL queries return data correctly
 
 ### Phase 19C: Mutations & Subscriptions
-- Mutation types bridging to NexoraMediator commands
+- Mutation types bridging to ScripeMediator commands
 - Subscription types for entity changes, workflow events, approvals
 - Event publishing from domain events to GraphQL subscriptions
 - **Verify**: End-to-end mutation + subscription flow
@@ -291,7 +291,7 @@ src/core/graphql/
 - Apollo Client setup (optional, alongside TanStack Query)
 - Subscription hooks for dashboard real-time widgets
 - Type generation from schema
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ---
 

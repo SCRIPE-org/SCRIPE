@@ -33,7 +33,7 @@ description: How to add or update translation keys for a module
    ```
 
 4. **Module registry** — if this is a **new module** (not an existing one), ensure it's registered in `module-registry.ts`:
-   - `nexora new-module` handles this automatically
+   - `scripe new-module` handles this automatically
    - For manual additions: add import + spread entry in `src/core/locales/module-registry.ts`
    - For existing modules: no changes needed — the module's locales are already eagerly loaded
 
@@ -56,7 +56,7 @@ description: How to add or update translation keys for a module
 
 7. **Build to confirm:**
    ```bash
-   nexora build frontend
+   scripe build frontend
    ```
 
 ---
@@ -76,7 +76,7 @@ The docs module uses a **separate, isolated i18n system** (`DocsI18nProvider`) w
 2. Create files for all 6 other languages: `{section}.{lang}.ts`
 3. Each file exports a named constant matching the language code: `export const ar = { ... }`
 4. Add ONE entry to `TECH_SLUG_MAP` or `COMM_SLUG_MAP` in `DocsI18nProvider.tsx`
-5. Build to confirm: `nexora build frontend`
+5. Build to confirm: `scripe build frontend`
 
 ### File naming convention
 ```

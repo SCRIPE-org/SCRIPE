@@ -9,7 +9,7 @@
 
 ## Reporting a Vulnerability
 
-We take the security of NEXORA seriously. If you discover a security vulnerability, please report it responsibly.
+We take the security of SCRIPE seriously. If you discover a security vulnerability, please report it responsibly.
 
 ### How to Report
 
@@ -18,10 +18,10 @@ We take the security of NEXORA seriously. If you discover a security vulnerabili
 Instead, please report vulnerabilities via one of these channels:
 
 1. **Email** (preferred): Send details to **seif.moustafa516@gmail.com**
-   - Use subject line: `[SECURITY] NEXORA — Brief Description`
+   - Use subject line: `[SECURITY] SCRIPE — Brief Description`
    - Encrypt sensitive details if possible
 
-2. **GitHub Private Advisory**: Use [GitHub Security Advisories](https://github.com/seifmoustafa/NEXORA/security/advisories/new) to privately report the vulnerability.
+2. **GitHub Private Advisory**: Use [GitHub Security Advisories](https://github.com/seifmoustafa/SCRIPE/security/advisories/new) to privately report the vulnerability.
 
 ### What to Include
 
@@ -63,7 +63,7 @@ Please provide as much of the following as possible:
 
 ## Security Best Practices
 
-When deploying NEXORA, ensure you follow these practices:
+When deploying SCRIPE, ensure you follow these practices:
 
 - [ ] Change `Jwt.Secret` to a unique 256-bit key per environment
 - [ ] Change `IdEncryption.Key` to a unique AES key per environment
@@ -71,14 +71,14 @@ When deploying NEXORA, ensure you follow these practices:
 - [ ] Enable HTTPS/TLS for all endpoints
 - [ ] Restrict CORS origins to your production domain
 - [ ] Disable Swagger UI in production
-- [ ] Keep all dependencies updated (`nexora audit`)
+- [ ] Keep all dependencies updated (`scripe audit`)
 - [ ] Enable rate limiting on all public endpoints
-- [ ] Run `nexora doctor --full` to verify security prerequisites
+- [ ] Run `scripe doctor --full` to verify security prerequisites
 
 ## Acknowledgments
 
-We appreciate the security research community's efforts in helping keep NEXORA secure. Responsible reporters will be acknowledged (with permission) in our security advisories.
+We appreciate the security research community's efforts in helping keep SCRIPE secure. Responsible reporters will be acknowledged (with permission) in our security advisories.
 
 ---
 
-Thank you for helping keep NEXORA and its users safe.
+Thank you for helping keep SCRIPE and its users safe.

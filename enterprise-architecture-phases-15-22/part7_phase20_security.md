@@ -319,7 +319,7 @@ src/modules/security/
 - All domain entities, enums, events, interfaces
 - SecurityDbContext, configurations, repositories
 - Migrations
-- **Verify**: `nexora build backend`
+- **Verify**: `scripe build backend`
 
 ### Phase 20B: PII Field Encryption
 - `IFieldEncryptor` implementation (AES-256-GCM)
@@ -360,7 +360,7 @@ src/modules/security/
 - Encryption management (key rotation, status)
 - Security alerts configuration
 - Compliance export generator
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ---
 

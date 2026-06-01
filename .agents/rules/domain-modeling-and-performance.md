@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Domain Modeling & Performance Rules
+# SCRIPE Domain Modeling & Performance Rules
 
 > Rules for entity design, specifications, domain events, and performance patterns.
 

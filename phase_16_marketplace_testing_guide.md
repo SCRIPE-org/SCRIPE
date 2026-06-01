@@ -64,7 +64,7 @@ Sidebar → **Marketplace** → **My Apps** (or **My Submissions**).
 1. Click the **Create App Listing** button.
 2. Enter these exact values:
    *   **App Name**: `SlackOps Integration`
-   *   **Tagline**: `Connect NEXORA to Slack`
+   *   **Tagline**: `Connect SCRIPE to Slack`
    *   **Description**: `Sends notifications directly to your Slack channels.`
    *   **Icon URL**: `https://cdn.worldvectorlogo.com/logos/slack-new-logo.svg`
    *   **Version**: `1.0.0`

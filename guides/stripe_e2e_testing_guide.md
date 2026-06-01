@@ -1,12 +1,12 @@
-# 🚀 NEXORA Subscription Engine — Complete E2E Test Runbook
+# 🚀 SCRIPE Subscription Engine — Complete E2E Test Runbook
 
-This runbook covers every scenario built into the NEXORA Revenue Engine (Phases 0-4). Follow these steps to validate the entire lifecycle of tenants, subscriptions, webhooks, and the billing dashboard.
+This runbook covers every scenario built into the SCRIPE Revenue Engine (Phases 0-4). Follow these steps to validate the entire lifecycle of tenants, subscriptions, webhooks, and the billing dashboard.
 
 ---
 
 ## 🛠️ Step 0: Environment Setup
 
-1. **Start the Platform:** Run `nexora dev all`
+1. **Start the Platform:** Run `scripe dev all`
 2. **Start Stripe Listener:** Open a terminal and run:
    ```bash
    stripe listen --forward-to http://localhost:5035/api/stripe-webhooks
@@ -33,7 +33,7 @@ flowchart TD
     C --> E[Permissions GRANTED immediately]
 ```
 
-1. **Setup:** In NEXORA Admin, create an Edition named "Starter Free". Leave pricing empty or set it to `0`.
+1. **Setup:** In SCRIPE Admin, create an Edition named "Starter Free". Leave pricing empty or set it to `0`.
 2. **Action:** Go to a Tenant and assign the "Starter Free" edition.
 3. **Expected Result:**
    - The subscription is immediately marked as **Active**.
@@ -62,13 +62,13 @@ flowchart TD
 
 1. **Setup:** Create an Edition named "Pro Monthly" with a price of `$99/month`. Ensure "Self Service Enabled" is toggled ON.
 2. **Action 1:** Assign the "Pro Monthly" edition to a Tenant.
-3. **Expected Result 1:** The subscription appears in NEXORA as **PendingPayment**. (The tenant cannot use Pro features yet — permissions are NOT granted).
+3. **Expected Result 1:** The subscription appears in SCRIPE as **PendingPayment**. (The tenant cannot use Pro features yet — permissions are NOT granted).
 4. **Action 2:** Click **Checkout** / **Generate Payment Link**.
 5. **Expected Result 2:** You are redirected to a Stripe Checkout page showing "$99.00".
 6. **Action 3:** Pay using test card `4242 4242 4242 4242` (Exp: 12/34, CVC: 123).
 7. **Expected Result 3 (Webhooks):**
    - Look at your Stripe CLI terminal. You should see `checkout.session.completed` hit the API with a `[200]` response.
-   - Refresh the Subscription page in NEXORA. The status is now **Active**.
+   - Refresh the Subscription page in SCRIPE. The status is now **Active**.
    - A **PaymentTransaction (Succeeded)** is recorded.
    - An **Invoice (Paid)** is created.
    - Tenant **permissions are GRANTED** (SubscriptionChangedEvent → PermissionSyncHandler).
@@ -150,7 +150,7 @@ flowchart TD
    ```
 3. **Expected Result:**
    - Look at your webhook listener terminal. You will see `invoice.payment_failed` hit the API.
-   - Go to **Billing** → **Transactions** in NEXORA.
+   - Go to **Billing** → **Transactions** in SCRIPE.
    - You should see a new transaction record marked as **Failed**.
    - The subscription transitions from **Active → PastDue**.
    - A **grace period** is set based on the edition's `GracePeriodDays` (default: 7 days).
@@ -189,7 +189,7 @@ flowchart TD
 4. **Action 2:** In the Stripe Portal, click **Cancel Plan**. Choose to cancel immediately.
 5. **Expected Result 2 (Webhooks):**
    - The Stripe CLI terminal receives `customer.subscription.deleted`.
-   - Refresh NEXORA. The subscription is now marked **Canceled**.
+   - Refresh SCRIPE. The subscription is now marked **Canceled**.
    - `EndDate` is set to the current timestamp.
    - The tenant's **permissions are REVOKED** (SubscriptionChangedEvent → PermissionSyncHandler with empty features).
    - The tenant's **FeatureCache is invalidated**.

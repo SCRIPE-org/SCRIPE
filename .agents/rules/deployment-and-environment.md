@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Deployment & Environment Rules
+# SCRIPE Deployment & Environment Rules
 
 > Rules for Docker, environment configuration, and deployment.
 
@@ -24,7 +24,7 @@ trigger: always_on
   },
   "Jwt": {
     "Secret": "CHANGE-THIS-PER-DEPLOYMENT",
-    "Issuer": "nexora",
+    "Issuer": "scripe",
     "AccessTokenExpiryMinutes": 60,
     "RefreshTokenExpiryDays": 30
   },
@@ -72,7 +72,7 @@ Each module gets its own service in `docker-compose.yml`:
 ```yaml
 module-name:
   build:
-    context: ./NEXORA-Backend
+    context: ./SCRIPE-Backend
     dockerfile: Dockerfile
   environment:
     - Database__Provider=SqlServer
@@ -90,7 +90,7 @@ gateway:
 ```
 
 ### Auto-Wiring
-The CLI (`nexora new-module`) automatically adds:
+The CLI (`scripe new-module`) automatically adds:
 - Module service block to `docker-compose.yml`
 - `ServiceDiscovery__Services__` env var for the gateway
 - Connection string in `appsettings.json`
@@ -113,8 +113,8 @@ Each module gets its OWN database:
   "Database": {
     "Mode": "Multi",
     "Modules": {
-      "Identity": "Server=.;Database=Nexora_Identity;...",
-      "Entitlements": "Server=.;Database=Nexora_Entitlements;..."
+      "Identity": "Server=.;Database=Scripe_Identity;...",
+      "Entitlements": "Server=.;Database=Scripe_Entitlements;..."
     }
   }
 }
@@ -132,7 +132,7 @@ Each module gets its OWN database:
 - [ ] Disable Swagger in production (`Swagger.Enabled = false`)
 - [ ] Configure HTTPS/TLS certificates
 - [ ] Set proper rate limiting values
-- [ ] Run migrations: `nexora db update --all`
+- [ ] Run migrations: `scripe db update --all`
 - [ ] Verify health checks: `/health` and `/health/ready`
 - [ ] Set `ASPNETCORE_ENVIRONMENT=Production`
 - [ ] Set `NODE_ENV=production` for frontend
@@ -152,4 +152,4 @@ Each module gets its OWN database:
 
 ### Switching Providers
 Just change `Database.Provider` in `appsettings.json` — no code changes needed.
-Run `nexora db update -m <Module> -p <Provider>` to apply migrations.
+Run `scripe db update -m <Module> -p <Provider>` to apply migrations.

@@ -88,7 +88,7 @@ In `EditionSeeder.cs` or via admin UI:
 ### 4. Build and Verify
 // turbo
 ```bash
-nexora build backend
+scripe build backend
 ```
 
 **Remember:** `-1` means unlimited (no limit enforced).

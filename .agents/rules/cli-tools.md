@@ -2,10 +2,10 @@
 trigger: always_on
 ---
 
-# NEXORA CLI Tool Usage Rules (v3.0)
+# SCRIPE CLI Tool Usage Rules (v3.0)
 
-> Always use the `nexora` CLI for scaffolding, migrations, builds, and development.
-> Run all commands from the **NEXORA root directory** (where `nexora.config.json` lives).
+> Always use the `scripe` CLI for scaffolding, migrations, builds, and development.
+> Run all commands from the **SCRIPE root directory** (where `scripe.config.json` lives).
 > **62 commands** across 14 categories.
 
 ---
@@ -14,17 +14,17 @@ trigger: always_on
 
 ### Creating a New Module
 ```bash
-nexora new-module <ModuleName>                    # Full stack (backend + frontend)
-nexora new-module <ModuleName> --backend-only     # Backend only
-nexora new-module <ModuleName> --frontend-only    # Frontend only
-nexora new-module <ModuleName> --with-no-entity   # Bare skeleton
-nexora new-module <ModuleName> --dry-run          # Preview only
+scripe new-module <ModuleName>                    # Full stack (backend + frontend)
+scripe new-module <ModuleName> --backend-only     # Backend only
+scripe new-module <ModuleName> --frontend-only    # Frontend only
+scripe new-module <ModuleName> --with-no-entity   # Bare skeleton
+scripe new-module <ModuleName> --dry-run          # Preview only
 ```
 **Auto-wired:** `.sln`, `API.csproj`, `Program.cs`, `appsettings.json`, `docker-compose.yml`, `PermissionSeeder.cs`, `.env`, `api-factory.ts`, `permissions.ts`, `module-registry.ts`
 
 ### Adding a Feature (CRUD Entity)
 ```bash
-nexora new-feature <Module> <Entity> -p "<properties>"
+scripe new-feature <Module> <Entity> -p "<properties>"
 ```
 **Property syntax:** `Name:Type[:modifier1][:modifier2]`
 
@@ -36,15 +36,15 @@ Nullable: `Type?` | Array: `Type[]`
 
 **Example:**
 ```bash
-nexora new-feature Products Invoice \
+scripe new-feature Products Invoice \
   -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required:default(Draft)"
 ```
 
 ### Removing
 ```bash
-nexora remove-module <Module> --confirm           # Full removal
-nexora remove-feature <Module> <Entity> --confirm # Feature removal
-nexora remove-module --last --confirm             # Last created module
+scripe remove-module <Module> --confirm           # Full removal
+scripe remove-feature <Module> <Entity> --confirm # Feature removal
+scripe remove-module --last --confirm             # Last created module
 ```
 
 ---
@@ -52,14 +52,14 @@ nexora remove-module --last --confirm             # Last created module
 ## Granular Code Generators
 
 ```bash
-nexora new-event <Module> <Event> -p "UserId:Guid,Email:string"    # Domain event + handler
-nexora new-spec <Module> <Entity> --filter "search,status"         # Ardalis Specification
-nexora new-validator <Module> <Command> -p "Title:required:maxLength(200)"  # FluentValidation
-nexora new-enum <Module> <Name> "Draft,Sent,Paid,Cancelled"        # Domain enum
-nexora new-middleware <Name> --wire                                 # ASP.NET middleware
-nexora new-hook <Module> <useName>                                  # React hook (TanStack Query)
-nexora new-component <Module> <Name> --type view                   # React component
-nexora new-page <route> --permission "reports.view"                 # Next.js route page
+scripe new-event <Module> <Event> -p "UserId:Guid,Email:string"    # Domain event + handler
+scripe new-spec <Module> <Entity> --filter "search,status"         # Ardalis Specification
+scripe new-validator <Module> <Command> -p "Title:required:maxLength(200)"  # FluentValidation
+scripe new-enum <Module> <Name> "Draft,Sent,Paid,Cancelled"        # Domain enum
+scripe new-middleware <Name> --wire                                 # ASP.NET middleware
+scripe new-hook <Module> <useName>                                  # React hook (TanStack Query)
+scripe new-component <Module> <Name> --type view                   # React component
+scripe new-page <route> --permission "reports.view"                 # Next.js route page
 ```
 All support `--dry-run` to preview files.
 
@@ -69,22 +69,22 @@ All support `--dry-run` to preview files.
 
 ### Migrations
 ```bash
-nexora db add-migration <Name> -m <Module>           # All 3 providers
-nexora db add-migration <Name> -m <Module> -p Oracle # Specific provider
-nexora db update -m <Module>                         # Single module, auto-detect
-nexora db update --all                               # All modules
-nexora db remove-migration -m <Module>               # Remove last migration
+scripe db add-migration <Name> -m <Module>           # All 3 providers
+scripe db add-migration <Name> -m <Module> -p Oracle # Specific provider
+scripe db update -m <Module>                         # Single module, auto-detect
+scripe db update --all                               # All modules
+scripe db remove-migration -m <Module>               # Remove last migration
 ```
 
 ### Seeding, Reset, Status, Backup
 ```bash
-nexora db seed                       # Run production seeders
-nexora db seed --dev -m Identity     # Dev seeder for module
-nexora db seed --reset               # Truncate + re-seed
-nexora db status --all               # Applied vs pending migrations
-nexora db reset -m <Module> --confirm  # Drop + recreate (destructive)
-nexora db backup --all               # Backup databases
-nexora db backup -m <Module> -o ./backups
+scripe db seed                       # Run production seeders
+scripe db seed --dev -m Identity     # Dev seeder for module
+scripe db seed --reset               # Truncate + re-seed
+scripe db status --all               # Applied vs pending migrations
+scripe db reset -m <Module> --confirm  # Drop + recreate (destructive)
+scripe db backup --all               # Backup databases
+scripe db backup -m <Module> -o ./backups
 ```
 
 ---
@@ -93,17 +93,17 @@ nexora db backup -m <Module> -o ./backups
 
 | Command | Purpose |
 |---|---|
-| `nexora build backend` | `dotnet build` — verify backend compiles |
-| `nexora build frontend` | `pnpm run build` — verify frontend compiles |
-| `nexora build all` | Build everything |
-| `nexora build cli` | Rebuild CLI after source changes |
-| `nexora dev frontend` | Start Next.js dev server + auto-open browser |
-| `nexora dev backend` | Start .NET dev server |
-| `nexora dev all` | Start **both** concurrently with labeled output |
-| `nexora dev frontend --no-browser` | Dev server without auto-opening browser |
-| `nexora install` | Install all dependencies |
-| `nexora restore` | `dotnet restore` + `pnpm install` + `dotnet tool restore` |
-| `nexora restore --frozen` | Frozen lockfile (CI) |
+| `scripe build backend` | `dotnet build` — verify backend compiles |
+| `scripe build frontend` | `pnpm run build` — verify frontend compiles |
+| `scripe build all` | Build everything |
+| `scripe build cli` | Rebuild CLI after source changes |
+| `scripe dev frontend` | Start Next.js dev server + auto-open browser |
+| `scripe dev backend` | Start .NET dev server |
+| `scripe dev all` | Start **both** concurrently with labeled output |
+| `scripe dev frontend --no-browser` | Dev server without auto-opening browser |
+| `scripe install` | Install all dependencies |
+| `scripe restore` | `dotnet restore` + `pnpm install` + `dotnet tool restore` |
+| `scripe restore --frozen` | Frozen lockfile (CI) |
 
 ---
 
@@ -111,13 +111,13 @@ nexora db backup -m <Module> -o ./backups
 
 | Command | Purpose |
 |---|---|
-| `nexora start frontend` | Start production frontend (`next start`) + auto-open browser |
-| `nexora start backend` | Start production backend (`dotnet run --configuration Release`) |
-| `nexora start backend --published` | Start from published DLL (faster, needs `nexora build` first) |
-| `nexora start all` | Start both concurrently + auto-open browser |
-| `nexora start all --published` | Both from pre-compiled builds |
-| `nexora start frontend -p 3001` | Custom frontend port |
-| `nexora start all --no-browser` | Start without opening browser |
+| `scripe start frontend` | Start production frontend (`next start`) + auto-open browser |
+| `scripe start backend` | Start production backend (`dotnet run --configuration Release`) |
+| `scripe start backend --published` | Start from published DLL (faster, needs `scripe build` first) |
+| `scripe start all` | Start both concurrently + auto-open browser |
+| `scripe start all --published` | Both from pre-compiled builds |
+| `scripe start frontend -p 3001` | Custom frontend port |
+| `scripe start all --no-browser` | Start without opening browser |
 
 ---
 
@@ -125,32 +125,32 @@ nexora db backup -m <Module> -o ./backups
 
 | Command | Purpose |
 |---|---|
-| `nexora studio` | Launch Studio in production mode + auto-open browser |
-| `nexora studio --dev` | Launch Studio in dev mode with hot-reload + auto-open browser |
-| `nexora studio build` | Build Studio engine + UI (without starting) |
-| `nexora studio --no-browser` | Start without opening browser |
-| `nexora studio --port 4300` | Custom UI port (default: 4200) |
-| `nexora studio --engine-port 4301` | Custom engine port (default: 4201) |
+| `scripe studio` | Launch Studio in production mode + auto-open browser |
+| `scripe studio --dev` | Launch Studio in dev mode with hot-reload + auto-open browser |
+| `scripe studio build` | Build Studio engine + UI (without starting) |
+| `scripe studio --no-browser` | Start without opening browser |
+| `scripe studio --port 4300` | Custom UI port (default: 4200) |
+| `scripe studio --engine-port 4301` | Custom engine port (default: 4201) |
 
 ---
 
 ## Code Quality & CI
 
 ```bash
-nexora lint                     # ESLint + dotnet format (all)
-nexora lint frontend --fix      # Auto-fix frontend lint
-nexora format                   # Prettier + dotnet format (all)
-nexora format --check           # Verify-only (CI mode)
-nexora validate-locales         # EN↔AR parity check
-nexora validate-locales --docs  # Include 7-language docs
-nexora check                    # Full pre-push gate (lint+format+build+test+locales)
-nexora check --quick            # Skip tests
-nexora check --fix              # Auto-fix then verify
-nexora analyze frontend         # Bundle size analysis
-nexora arch-check               # Architecture compliance audit (30 rules, deep scan)
-nexora arch-check --target frontend --depth quick  # Frontend structure-only check
-nexora arch-check --export docx -o ./reports/      # Export branded DOCX report
-nexora arch-check --json        # JSON output for CI (exit 1 if critical violations)
+scripe lint                     # ESLint + dotnet format (all)
+scripe lint frontend --fix      # Auto-fix frontend lint
+scripe format                   # Prettier + dotnet format (all)
+scripe format --check           # Verify-only (CI mode)
+scripe validate-locales         # EN↔AR parity check
+scripe validate-locales --docs  # Include 7-language docs
+scripe check                    # Full pre-push gate (lint+format+build+test+locales)
+scripe check --quick            # Skip tests
+scripe check --fix              # Auto-fix then verify
+scripe analyze frontend         # Bundle size analysis
+scripe arch-check               # Architecture compliance audit (30 rules, deep scan)
+scripe arch-check --target frontend --depth quick  # Frontend structure-only check
+scripe arch-check --export docx -o ./reports/      # Export branded DOCX report
+scripe arch-check --json        # JSON output for CI (exit 1 if critical violations)
 ```
 
 ---
@@ -158,16 +158,16 @@ nexora arch-check --json        # JSON output for CI (exit 1 if critical violati
 ## Package Management
 
 ```bash
-nexora add frontend <packages...>                         # pnpm add
-nexora add frontend <packages...> -D                      # pnpm add --dev
-nexora add backend <packages...> -m Identity              # dotnet add package
-nexora add backend <packages...> -m Identity -l Domain    # Target layer
-nexora remove-pkg frontend <packages...>                  # pnpm remove
-nexora remove-pkg backend <packages...> -m Identity       # dotnet remove package
-nexora outdated                                           # All targets
-nexora outdated frontend                                  # Frontend only
-nexora deps frontend                                      # Show dep list
-nexora deps backend -m Identity --tree                    # Dependency tree
+scripe add frontend <packages...>                         # pnpm add
+scripe add frontend <packages...> -D                      # pnpm add --dev
+scripe add backend <packages...> -m Identity              # dotnet add package
+scripe add backend <packages...> -m Identity -l Domain    # Target layer
+scripe remove-pkg frontend <packages...>                  # pnpm remove
+scripe remove-pkg backend <packages...> -m Identity       # dotnet remove package
+scripe outdated                                           # All targets
+scripe outdated frontend                                  # Frontend only
+scripe deps frontend                                      # Show dep list
+scripe deps backend -m Identity --tree                    # Dependency tree
 ```
 
 ---
@@ -175,17 +175,17 @@ nexora deps backend -m Identity --tree                    # Dependency tree
 ## Docker Management
 
 ```bash
-nexora docker up                    # Start default compose (detached)
-nexora docker up redis rabbitmq     # Specific services
-nexora docker up --monolith         # Use docker-compose.monolith.yml
-nexora docker up --all              # Merge all compose files
-nexora docker down                  # Stop all services
-nexora docker down -v               # Stop + remove volumes
-nexora docker build                 # Build all images
-nexora docker build --no-cache      # Force rebuild
-nexora docker logs                  # All container logs
-nexora docker logs -f gateway       # Follow specific service
-nexora docker status                # Container health table
+scripe docker up                    # Start default compose (detached)
+scripe docker up redis rabbitmq     # Specific services
+scripe docker up --monolith         # Use docker-compose.monolith.yml
+scripe docker up --all              # Merge all compose files
+scripe docker down                  # Stop all services
+scripe docker down -v               # Stop + remove volumes
+scripe docker build                 # Build all images
+scripe docker build --no-cache      # Force rebuild
+scripe docker logs                  # All container logs
+scripe docker logs -f gateway       # Follow specific service
+scripe docker status                # Container health table
 ```
 
 ---
@@ -193,18 +193,18 @@ nexora docker status                # Container health table
 ## Environment & Security
 
 ```bash
-nexora env init              # Copy .env.example → .env
-nexora env init --force      # Overwrite existing
-nexora env validate          # Check .env + appsettings.json completeness
-nexora env validate --json   # JSON output for CI
+scripe env init              # Copy .env.example → .env
+scripe env init --force      # Overwrite existing
+scripe env validate          # Check .env + appsettings.json completeness
+scripe env validate --json   # JSON output for CI
 
-nexora secrets generate      # Generate JWT + AES + Refresh secrets
-nexora secrets generate --apply  # Write to appsettings.json
-nexora secrets generate --env    # Write to .env
+scripe secrets generate      # Generate JWT + AES + Refresh secrets
+scripe secrets generate --apply  # Write to appsettings.json
+scripe secrets generate --env    # Write to .env
 
-nexora audit                 # Vulnerability scan (pnpm audit + dotnet --vulnerable)
-nexora audit frontend --fix  # Auto-fix frontend
-nexora audit --json          # CI output
+scripe audit                 # Vulnerability scan (pnpm audit + dotnet --vulnerable)
+scripe audit frontend --fix  # Auto-fix frontend
+scripe audit --json          # CI output
 ```
 
 ---
@@ -212,22 +212,22 @@ nexora audit --json          # CI output
 ## Diagnostics
 
 ```bash
-nexora info           # Platform dashboard (versions, paths, modules, config)
-nexora info --json    # JSON for CI
-nexora doctor         # Prerequisite check (node, dotnet, pnpm, docker, redis, etc.)
-nexora doctor --full  # Include connectivity + build checks
-nexora list modules   # Discover modules
-nexora list features Identity  # Features in a module
-nexora list routes    # All Next.js routes
-nexora list permissions  # Permission constants
-nexora list endpoints    # API endpoints
-nexora list events       # Domain events
-nexora list middleware   # ASP.NET middleware
-nexora list seeders      # Database seeders
-nexora list bg-jobs      # Background jobs
-nexora clean             # Remove bin/ obj/ .next/ .cache/
-nexora clean --deep      # Also node_modules
-nexora clean --dry-run   # Preview with sizes
+scripe info           # Platform dashboard (versions, paths, modules, config)
+scripe info --json    # JSON for CI
+scripe doctor         # Prerequisite check (node, dotnet, pnpm, docker, redis, etc.)
+scripe doctor --full  # Include connectivity + build checks
+scripe list modules   # Discover modules
+scripe list features Identity  # Features in a module
+scripe list routes    # All Next.js routes
+scripe list permissions  # Permission constants
+scripe list endpoints    # API endpoints
+scripe list events       # Domain events
+scripe list middleware   # ASP.NET middleware
+scripe list seeders      # Database seeders
+scripe list bg-jobs      # Background jobs
+scripe clean             # Remove bin/ obj/ .next/ .cache/
+scripe clean --deep      # Also node_modules
+scripe clean --dry-run   # Preview with sizes
 ```
 
 ---
@@ -235,11 +235,11 @@ nexora clean --dry-run   # Preview with sizes
 ## Localization
 
 ```bash
-nexora validate-locales --fix         # Add missing keys with [MISSING] placeholder
-nexora locale add fr                  # Scaffold new language files
-nexora locale add de --docs           # Including docs pages
-nexora locale sync                    # Sync missing keys across languages
-nexora locale sync -m Identity        # Sync specific module
+scripe validate-locales --fix         # Add missing keys with [MISSING] placeholder
+scripe locale add fr                  # Scaffold new language files
+scripe locale add de --docs           # Including docs pages
+scripe locale sync                    # Sync missing keys across languages
+scripe locale sync -m Identity        # Sync specific module
 ```
 
 ---
@@ -247,14 +247,14 @@ nexora locale sync -m Identity        # Sync specific module
 ## Monitoring & Logs
 
 ```bash
-nexora health                         # Check /health endpoint
-nexora health --ready                 # Check /health/ready (readiness)
-nexora health --watch                 # Live polling every 5s
-nexora health http://prod.api.com     # Custom URL
-nexora logs backend                   # Tail backend Serilog files
-nexora logs backend --level Error     # Filter by level
-nexora logs docker                    # Docker compose logs
-nexora logs docker gateway --since 1h # Recent logs for service
+scripe health                         # Check /health endpoint
+scripe health --ready                 # Check /health/ready (readiness)
+scripe health --watch                 # Live polling every 5s
+scripe health http://prod.api.com     # Custom URL
+scripe logs backend                   # Tail backend Serilog files
+scripe logs backend --level Error     # Filter by level
+scripe logs docker                    # Docker compose logs
+scripe logs docker gateway --since 1h # Recent logs for service
 ```
 
 ---
@@ -262,16 +262,16 @@ nexora logs docker gateway --since 1h # Recent logs for service
 ## Testing & E2E
 
 ```bash
-nexora test                        # All tests
-nexora test backend                # .NET tests
-nexora test frontend --coverage    # Frontend with coverage
-nexora test frontend --watch       # Watch mode
-nexora e2e                         # Playwright E2E tests
-nexora e2e --headed                # Visible browser
-nexora e2e --ui                    # Playwright UI mode
-nexora e2e auth.spec.ts            # Specific suite
-nexora storybook                   # Start Storybook
-nexora storybook --build           # Build static output
+scripe test                        # All tests
+scripe test backend                # .NET tests
+scripe test frontend --coverage    # Frontend with coverage
+scripe test frontend --watch       # Watch mode
+scripe e2e                         # Playwright E2E tests
+scripe e2e --headed                # Visible browser
+scripe e2e --ui                    # Playwright UI mode
+scripe e2e auth.spec.ts            # Specific suite
+scripe storybook                   # Start Storybook
+scripe storybook --build           # Build static output
 ```
 
 ---
@@ -279,20 +279,20 @@ nexora storybook --build           # Build static output
 ## Release & Rebranding
 
 ```bash
-nexora release patch               # Bump patch, update changelog
-nexora release minor --tag         # Bump minor + git tag + push
-nexora release major --dry-run     # Preview version bump
-nexora release patch --changelog-only  # Update CHANGELOG.md only
+scripe release patch               # Bump patch, update changelog
+scripe release minor --tag         # Bump minor + git tag + push
+scripe release major --dry-run     # Preview version bump
+scripe release patch --changelog-only  # Update CHANGELOG.md only
 
-nexora rebrand --name "NewBrand" --dry-run    # Preview
-nexora rebrand --name "NewBrand" --confirm    # Execute
+scripe rebrand --name "NewBrand" --dry-run    # Preview
+scripe rebrand --name "NewBrand" --confirm    # Execute
 ```
 
 ---
 
 ## API Sync (Swagger → TypeScript)
 ```bash
-nexora sync-api <swagger-url> -m <module>
+scripe sync-api <swagger-url> -m <module>
 ```
 Generates typed API client, TypeScript interfaces, and Zod schemas in `src/modules/{module}/src/data/generated/`.
 
@@ -300,8 +300,8 @@ Generates typed API client, TypeScript interfaces, and Zod schemas in `src/modul
 
 ## Background Jobs
 ```bash
-nexora add-bg-service <Module>                # Add soft-delete cleanup job
-nexora remove-bg-service <Module> --confirm   # Remove it
+scripe add-bg-service <Module>                # Add soft-delete cleanup job
+scripe remove-bg-service <Module> --confirm   # Remove it
 ```
 
 ---
@@ -311,13 +311,13 @@ nexora remove-bg-service <Module> --confirm   # Remove it
 When making **any** code changes, follow this order:
 
 1. **Make changes** (code edits)
-2. **Build backend:** `nexora build backend` → MUST be 0 errors
-3. **Build frontend:** `nexora build frontend` → MUST compile
-4. **Run migrations** (if entity/DB changes): `nexora db add-migration <Name> -m <Module>` then `nexora db update -m <Module>`
+2. **Build backend:** `scripe build backend` → MUST be 0 errors
+3. **Build frontend:** `scripe build frontend` → MUST compile
+4. **Run migrations** (if entity/DB changes): `scripe db add-migration <Name> -m <Module>` then `scripe db update -m <Module>`
 
 Or use the **one-command quality gate:**
 ```bash
-nexora check          # Runs lint + format + build + test + locales
+scripe check          # Runs lint + format + build + test + locales
 ```
 
 **NEVER skip the build step.** If it fails, fix all errors before proceeding.

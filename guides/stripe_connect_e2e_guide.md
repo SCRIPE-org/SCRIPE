@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph "NEXORA Admin Panel (You)"
+    subgraph "SCRIPE Admin Panel (You)"
         A1["/entitlements/stripe-connect<br/>Create & manage tenant accounts"]
         A2["/entitlements/commissions<br/>Platform-wide commission dashboard"]
         A3["/payouts<br/>Tenant-facing payout history"]
@@ -28,7 +28,7 @@ flowchart TB
         C3["Stripe CLI listener"]
     end
 
-    subgraph "NEXORA Backend"
+    subgraph "SCRIPE Backend"
         D1["POST /api/v1/stripe-connect/accounts<br/>Create Connect account"]
         D2["GET /api/v1/stripe-connect/accounts<br/>List accounts"]
         D3["POST /api/stripe-connect-webhooks<br/>Webhook receiver (non-versioned)"]
@@ -54,25 +54,25 @@ Before starting, verify all these are running:
 
 | # | What | How to check |
 |---|---|---|
-| ✅ 1 | NEXORA backend running | `http://localhost:5035/health` → 200 |
-| ✅ 2 | NEXORA frontend running | `http://localhost:3000` loads |
+| ✅ 1 | SCRIPE backend running | `http://localhost:5035/health` → 200 |
+| ✅ 2 | SCRIPE frontend running | `http://localhost:3000` loads |
 | ✅ 3 | Stripe CLI installed | `stripe --version` |
 | ✅ 4 | Stripe webhook listener active | See Step 2 below |
 | ✅ 5 | Client simulator configured | `.env` filled, `npm run dev` |
-| ✅ 6 | DB seeded (permissions + menus) | `platform_stripe.view` permission exists, "Platform Stripe" menu item visible. If missing: `nexora db seed --reset` |
+| ✅ 6 | DB seeded (permissions + menus) | `platform_stripe.view` permission exists, "Platform Stripe" menu item visible. If missing: `scripe db seed --reset` |
 
 ---
 
 ## PART 1: Start Everything (Do This First Every Time)
 
-### Step 1 — Start NEXORA
+### Step 1 — Start SCRIPE
 
 ```bash
 # Terminal 1 — Backend
-nexora dev backend
+scripe dev backend
 
 # Terminal 2 — Frontend
-nexora dev frontend
+scripe dev frontend
 ```
 
 ### Step 2 — Start Stripe CLI (two separate terminals)
@@ -82,8 +82,8 @@ nexora dev frontend
 stripe listen --forward-to http://localhost:3001/webhook
 # → Copy the whsec_... value into stripe-client-simulator/.env as STRIPE_WEBHOOK_SECRET
 
-# Terminal 4 — NEXORA backend Connect events
-# Terminal 4 — NEXORA backend Connect events (NON-versioned route — no /v1/)
+# Terminal 4 — SCRIPE backend Connect events
+# Terminal 4 — SCRIPE backend Connect events (NON-versioned route — no /v1/)
 stripe listen --forward-connect-to http://localhost:5035/api/stripe-connect-webhooks
 ```
 
@@ -95,7 +95,7 @@ stripe listen --forward-connect-to http://localhost:5035/api/stripe-connect-webh
 
 ```bash
 # Terminal 5
-cd E:\Projects\NEXORA\stripe-client-simulator
+cd E:\Projects\SCRIPE\stripe-client-simulator
 npm run dev
 ```
 
@@ -107,7 +107,7 @@ Open **http://localhost:3001** — you should see the Acme Corp storefront.
 
 ```mermaid
 flowchart LR
-    A["Login as\nNEXORA Admin"] --> B["Go to\n/entitlements/stripe-connect"]
+    A["Login as\nSCRIPE Admin"] --> B["Go to\n/entitlements/stripe-connect"]
     B --> C["Click 'Create Account'\nSelect a tenant"]
     C --> D["Stripe onboarding\n(Express account setup)"]
     D --> E["Account status:\nComplete ✅"]
@@ -139,7 +139,7 @@ flowchart LR
    - Click through all steps → Submit
 
 5. **Verify Account Status**
-   - Back in NEXORA → Stripe Connect page
+   - Back in SCRIPE → Stripe Connect page
    - Account card shows: **Status = Complete ✅**
    - `chargesEnabled: true`, `payoutsEnabled: true`
 
@@ -192,7 +192,7 @@ sequenceDiagram
     participant You
     participant Simulator
     participant Stripe
-    participant NEXORA
+    participant SCRIPE
 
     You->>Simulator: Open localhost:3001
     You->>Simulator: Click "Subscribe to Professional" ($79)
@@ -201,8 +201,8 @@ sequenceDiagram
     You->>Stripe: Enter card 4242 4242 4242 4242
     Stripe->>Simulator: Redirect to /success?session_id=...
     Simulator->>You: Show breakdown: $79 gross / $7.90 fee / $71.10 net
-    Stripe->>NEXORA: POST /webhook (checkout.session.completed)
-    NEXORA->>NEXORA: Record PlatformCommission row
+    Stripe->>SCRIPE: POST /webhook (checkout.session.completed)
+    SCRIPE->>SCRIPE: Record PlatformCommission row
     Stripe->>Simulator: POST /webhook (same events)
     Simulator->>You: Dashboard shows events live
 ```
@@ -238,7 +238,7 @@ sequenceDiagram
 
 ---
 
-## PART 5: Verify the Commission Was Recorded in NEXORA
+## PART 5: Verify the Commission Was Recorded in SCRIPE
 
 ### 5A — Database Query (most reliable)
 
@@ -268,7 +268,7 @@ ORDER BY CreatedAt DESC;
 | `Status` | `Collected` |
 | `StripePaymentIntentId` | `pi_test_...` (matches success page) |
 
-### 5B — NEXORA Admin UI
+### 5B — SCRIPE Admin UI
 
 1. Go to `http://localhost:3000/entitlements/commissions`
 2. Verify:
@@ -358,7 +358,7 @@ stateDiagram-v2
 
 ---
 
-## PART 10: Verify Webhook Events (What NEXORA Processes)
+## PART 10: Verify Webhook Events (What SCRIPE Processes)
 
 Open **http://localhost:3001/dashboard** → All Webhook Events section
 
@@ -372,7 +372,7 @@ After a successful payment you should see ALL of these events, in order:
 | `transfer.created` | Money moved to tenant account | Informational |
 
 > [!IMPORTANT]
-> If `checkout.session.completed` appears in the simulator but NOT in NEXORA's DB, the NEXORA webhook listener (Terminal 4) is not running. Restart it:
+> If `checkout.session.completed` appears in the simulator but NOT in SCRIPE's DB, the SCRIPE webhook listener (Terminal 4) is not running. Restart it:
 > ```bash
 > stripe listen --forward-connect-to http://localhost:5035/api/stripe-connect-webhooks
 > ```
@@ -469,7 +469,7 @@ Open **https://dashboard.stripe.com/test/connect/accounts**
 ### Test "Stripe Dashboard" button
 1. Account is in `Complete` state
 2. Click **Stripe Dashboard** in AccountStatusCard
-3. Verify you are redirected to Stripe Express dashboard (not the NEXORA admin)
+3. Verify you are redirected to Stripe Express dashboard (not the SCRIPE admin)
 4. This is the tenant's own financial dashboard on Stripe
 
 ---
@@ -492,10 +492,10 @@ All: any future expiry · any CVC · any billing zip
 
 | Problem | Likely Cause | Fix |
 |---|---|---|
-| Simulator says "Not Configured" | `STRIPE_CONNECT_ACCOUNT_ID` not set | Copy `acct_...` from NEXORA admin and restart simulator |
+| Simulator says "Not Configured" | `STRIPE_CONNECT_ACCOUNT_ID` not set | Copy `acct_...` from SCRIPE admin and restart simulator |
 | Webhook signature failed | `STRIPE_WEBHOOK_SECRET` wrong | Re-copy `whsec_...` from `stripe listen` output |
-| No DB row after payment | NEXORA webhook listener not running | Start Terminal 4: `stripe listen --forward-connect-to localhost:5035/api/stripe-connect-webhooks` |
-| Commission fee is wrong | Rate mismatch between simulator and NEXORA | Set `COMMISSION_RATE` in `.env` to match NEXORA's configured rate |
+| No DB row after payment | SCRIPE webhook listener not running | Start Terminal 4: `stripe listen --forward-connect-to localhost:5035/api/stripe-connect-webhooks` |
+| Commission fee is wrong | Rate mismatch between simulator and SCRIPE | Set `COMMISSION_RATE` in `.env` to match SCRIPE's configured rate |
 | PayoutsView shows empty | Tenant has no `TenantStripeAccount` record | Complete Step in Part 2 first |
 | "System" tenant appears in selector | Backend filter not applied | Check `GetEligibleTenantsForConnectQueryHandler` — must exclude `ParentTenantId IS NULL` |
 
@@ -569,7 +569,7 @@ flowchart LR
 > [!TIP]
 > If the "Platform Stripe" menu item is missing from the sidebar, re-seed the database:
 > ```bash
-> nexora db seed --reset
+> scripe db seed --reset
 > ```
 
 ---
@@ -661,7 +661,7 @@ flowchart LR
 | Problem | Likely Cause | Fix |
 |---|---|---|
 | Platform Stripe page shows "Unable to load" | `Stripe:SecretKey` not configured or invalid | Set a valid `sk_test_...` key in `appsettings.json` and restart backend |
-| Platform Stripe menu not visible in sidebar | Permission not assigned or menu not seeded | Run `nexora db seed --reset` then re-assign `platform_stripe.view` to your role |
+| Platform Stripe menu not visible in sidebar | Permission not assigned or menu not seeded | Run `scripe db seed --reset` then re-assign `platform_stripe.view` to your role |
 | "Commissions Pending" shows $0 but has pending commissions | Stale cache | Refresh the page; data fetches fresh on each load (30s stale time) |
 | My Subscription shows "No Active Subscription" | Tenant has no Active/Trialing subscription | Assign an edition via `/entitlements/subscriptions` → Assign |
 | My Subscription shows empty promo section | `AppliedPromotionName` is null in DB | This is correct — promo section only appears when a promotion was applied |

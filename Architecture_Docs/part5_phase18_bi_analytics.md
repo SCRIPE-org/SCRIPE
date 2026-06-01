@@ -299,7 +299,7 @@ src/modules/analytics/
 - AnalyticsDbContext, configurations, repositories
 - Data source abstraction (`IModuleDataSourceProvider`)
 - Core modules (Identity, Entitlements) register their data sources
-- **Verify**: `nexora build backend`
+- **Verify**: `scripe build backend`
 
 ### Phase 18B: Report Builder Backend
 - Report definition CRUD (templates, parameters, filters)
@@ -326,14 +326,14 @@ src/modules/analytics/
 - Widget palette, widget config panel
 - All 12 widget components (Recharts-based)
 - Live dashboard viewer with auto-refresh
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ### Phase 18F: Frontend — Reports, Explorer, Exports
 - Report builder UI (template designer)
 - Report viewer (rendered report)
 - Data explorer (visual query builder + results)
 - Export history with download links
-- **Verify**: `nexora build frontend`
+- **Verify**: `scripe build frontend`
 
 ---
 

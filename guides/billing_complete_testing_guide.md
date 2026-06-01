@@ -1,8 +1,8 @@
-# 🧪 NEXORA Billing Ecosystem — Complete Testing & Verification Guide
+# 🧪 SCRIPE Billing Ecosystem — Complete Testing & Verification Guide
 
 > **Covers:** Phases 0–6 + All 63 Audit Remediations + Dunning Email System + Webhook Handlers
 >
-> **Purpose:** Step-by-step verification of every billing feature, edge case, and security fix implemented across the NEXORA revenue engine. This is the definitive testing runbook.
+> **Purpose:** Step-by-step verification of every billing feature, edge case, and security fix implemented across the SCRIPE revenue engine. This is the definitive testing runbook.
 
 ---
 
@@ -17,7 +17,7 @@ flowchart TB
         S4[Webhooks Engine]
     end
 
-    subgraph "NEXORA Backend"
+    subgraph "SCRIPE Backend"
         WH[StripeWebhooksController]
         CMD[ProcessStripeWebhookCommandHandler]
         
@@ -45,7 +45,7 @@ flowchart TB
         end
     end
 
-    subgraph "NEXORA Frontend"
+    subgraph "SCRIPE Frontend"
         BD[Billing Dashboard]
         GPB[GracePeriodBanner]
         TMB[StripeTestModeBanner]
@@ -110,7 +110,7 @@ stateDiagram-v2
 
 ```bash
 # 1. Start the full platform
-nexora dev all
+scripe dev all
 
 # 2. Start Stripe CLI listener (REQUIRED for webhook testing)
 stripe listen --forward-to http://localhost:5035/api/stripe-webhooks
@@ -163,7 +163,7 @@ SELECT Status, COUNT(*) FROM TenantSubscriptions GROUP BY Status;
 ### Test 0.1: Backend Build
 
 ```bash
-nexora build backend
+scripe build backend
 ```
 
 **✅ Expected:** `0 Error(s)` — warnings are acceptable, errors are not.
@@ -171,7 +171,7 @@ nexora build backend
 ### Test 0.2: Frontend Build
 
 ```bash
-nexora build frontend
+scripe build frontend
 ```
 
 **✅ Expected:** `0 errors`, all routes compile. 51+ routes listed.
@@ -179,7 +179,7 @@ nexora build frontend
 ### Test 0.3: Platform Startup
 
 ```bash
-nexora dev all
+scripe dev all
 ```
 
 **✅ Expected:** Backend starts on port 5035, frontend on port 3000. No crashes.
@@ -620,7 +620,7 @@ flowchart LR
 
 ### What is Dunning?
 
-**Dunning** is the automated process of communicating with customers whose payments have failed. NEXORA implements a 4-stage dunning system that mirrors industry leaders like Shopify, Atlassian, and HubSpot.
+**Dunning** is the automated process of communicating with customers whose payments have failed. SCRIPE implements a 4-stage dunning system that mirrors industry leaders like Shopify, Atlassian, and HubSpot.
 
 ### Complete Dunning Lifecycle
 
@@ -658,11 +658,11 @@ flowchart TD
 
 | Component | File | Schedule | Responsibility |
 |---|---|---|---|
-| **Webhook Handler** | [ProcessStripeWebhookCommandHandler.cs](file:///e:/Projects/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Application/Commands/Billing/ProcessStripeWebhookCommandHandler.cs) | On `invoice.payment_failed` | Stage 1 email (immediate) |
-| **DunningNotificationJob** | [DunningNotificationJob.cs](file:///e:/Projects/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/BackgroundJobs/DunningNotificationJob.cs) | Daily 4:00 AM UTC | Stage 2 & 3 emails |
-| **ReconciliationJob** | [SubscriptionReconciliationJob.cs](file:///e:/Projects/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/BackgroundJobs/SubscriptionReconciliationJob.cs) | Daily 2:00 AM UTC | Stage 4 email (grace expiry) |
-| **DunningNotification** | [DunningNotification.cs](file:///e:/Projects/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Domain/Entities/DunningNotification.cs) | — | De-duplication entity |
-| **IDunningNotificationRepository** | [IDunningNotificationRepository.cs](file:///e:/Projects/NEXORA/NEXORA-Backend/src/Modules/Entitlements/Entitlements.Domain/Interfaces/IDunningNotificationRepository.cs) | — | Existence check + add |
+| **Webhook Handler** | [ProcessStripeWebhookCommandHandler.cs](file:///e:/Projects/SCRIPE/SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Application/Commands/Billing/ProcessStripeWebhookCommandHandler.cs) | On `invoice.payment_failed` | Stage 1 email (immediate) |
+| **DunningNotificationJob** | [DunningNotificationJob.cs](file:///e:/Projects/SCRIPE/SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/BackgroundJobs/DunningNotificationJob.cs) | Daily 4:00 AM UTC | Stage 2 & 3 emails |
+| **ReconciliationJob** | [SubscriptionReconciliationJob.cs](file:///e:/Projects/SCRIPE/SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/BackgroundJobs/SubscriptionReconciliationJob.cs) | Daily 2:00 AM UTC | Stage 4 email (grace expiry) |
+| **DunningNotification** | [DunningNotification.cs](file:///e:/Projects/SCRIPE/SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Domain/Entities/DunningNotification.cs) | — | De-duplication entity |
+| **IDunningNotificationRepository** | [IDunningNotificationRepository.cs](file:///e:/Projects/SCRIPE/SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Domain/Interfaces/IDunningNotificationRepository.cs) | — | Existence check + add |
 
 ### Test 5.1: Stage 1 — Payment Failed Email (Immediate)
 
@@ -819,8 +819,8 @@ ORDER BY SubscriptionId, SentAt;
 
 ### Test 6.1: Promo Code at Checkout
 
-1. **Setup:** Create a promo code in Stripe Dashboard (e.g., `NEXORA20` for 20% off).
-2. **Action:** Call checkout with `promoCode: "NEXORA20"`.
+1. **Setup:** Create a promo code in Stripe Dashboard (e.g., `SCRIPE20` for 20% off).
+2. **Action:** Call checkout with `promoCode: "SCRIPE20"`.
 3. **Verify:** Stripe Checkout page shows the discount applied.
 
 ### Test 6.2: Edition Upgrade (Proration)
@@ -863,7 +863,7 @@ flowchart LR
 
 ### Test 6.4: `customer.subscription.updated` Status Mapping
 
-| Stripe Status | NEXORA Status | `IsActive` |
+| Stripe Status | SCRIPE Status | `IsActive` |
 |---|---|---|
 | `active` | Active | true |
 | `past_due` | PastDue | true (grace period) |
@@ -1024,8 +1024,8 @@ gantt
 ## Post-Test Checklist
 
 ### Phase 0: Clean Compile
-- [ ] `nexora build backend` → 0 errors
-- [ ] `nexora build frontend` → 0 errors
+- [ ] `scripe build backend` → 0 errors
+- [ ] `scripe build frontend` → 0 errors
 - [ ] Health checks return 200
 
 ### Phase 1: Payment Gateway

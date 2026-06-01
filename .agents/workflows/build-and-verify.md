@@ -7,19 +7,19 @@ description: How to build and verify the entire platform
 
 1. Build backend:
 ```bash
-nexora build backend
+scripe build backend
 ```
 **Required:** 0 errors. Warnings are acceptable (except NU190x security warnings — those must be fixed).
 
 2. Build frontend:
 ```bash
-nexora build frontend
+scripe build frontend
 ```
 **Required:** Clean compile, no module-not-found errors.
 
 3. Build everything (shortcut):
 ```bash
-nexora build all
+scripe build all
 ```
 
 ## Quick Checks
@@ -37,7 +37,7 @@ If any NU190x warnings appear, update the vulnerable packages in the relevant `.
 
 **Frontend type check:**
 ```bash
-cd NEXORA-Frontend && npx tsc --noEmit
+cd SCRIPE-Frontend && npx tsc --noEmit
 ```
 
 ## After Making Changes Checklist

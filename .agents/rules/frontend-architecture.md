@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Frontend Architecture Rules
+# SCRIPE Frontend Architecture Rules
 
 > These rules define how to create, modify, and extend frontend modules and features.
 > Follow these EXACTLY when making any frontend changes.
@@ -259,14 +259,14 @@ export function useMyViewModel() {
 
 ## Key Rules
 
-- **ALWAYS verify builds:** `nexora build frontend` after changes
+- **ALWAYS verify builds:** `scripe build frontend` after changes
 - **ALWAYS use the DI container** — never instantiate services/repos manually in hooks
 - **ALWAYS use domain entities in presentation layer** — never DTOs
 - **ALWAYS use `buildUrl()` for query param construction** in services
 - **ALWAYS null-coalesce DTO fields in mappers** (`dto.field ?? ""`)
 - **ALWAYS export from barrel files** (`index.ts`, `data/index.ts`, `domain/interfaces/index.ts`)
 - **Use `"use client"` directive** at top of all hooks and interactive components
-- **Use the CLI for new modules:** `nexora new-module` handles auto-wiring
+- **Use the CLI for new modules:** `scripe new-module` handles auto-wiring
 - **NEVER create root-level `src/` or `locales/` folders** in a module — use sub-modules only
 - **EVERY sub-module owns its own `locales/`** — shared keys go in the primary sub-module
 - **Register sub-module locales individually** in `core/locales/module-registry.ts`

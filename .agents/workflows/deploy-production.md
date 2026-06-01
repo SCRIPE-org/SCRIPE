@@ -28,29 +28,29 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.com
 
 // turbo
 ```bash
-nexora db update --all
+scripe db update --all
 ```
 
 ### 3. Build Backend
 
 // turbo
 ```bash
-nexora build backend
+scripe build backend
 ```
 Or for Docker:
 ```bash
-docker build -t nexora-api ./NEXORA-Backend
+docker build -t scripe-api ./SCRIPE-Backend
 ```
 
 ### 4. Build Frontend
 
 // turbo
 ```bash
-cd NEXORA-Frontend && pnpm build
+cd SCRIPE-Frontend && pnpm build
 ```
 Or for Docker:
 ```bash
-docker build -t nexora-frontend ./NEXORA-Frontend
+docker build -t scripe-frontend ./SCRIPE-Frontend
 ```
 
 ### 5. Docker Compose (if using)

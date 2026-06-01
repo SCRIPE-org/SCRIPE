@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-NEXORA is an enterprise-grade modular monolith platform featuring:
+SCRIPE is an enterprise-grade modular monolith platform featuring:
 - **Backend**: .NET 10 with Clean Architecture (DDD, CQRS, MediatR)
 - **Frontend**: Next.js 16 with Modular Clean Architecture (MVVM)
 - **CLI**: Node.js-based code generator with 110+ commands
@@ -13,14 +13,14 @@ NEXORA is an enterprise-grade modular monolith platform featuring:
 ## Repository Structure
 
 ```
-NEXORA/
-├── NEXORA-Backend/          # .NET 10 backend (modular monolith)
-├── NEXORA-Frontend/         # Next.js 16 frontend
+SCRIPE/
+├── SCRIPE-Backend/          # .NET 10 backend (modular monolith)
+├── SCRIPE-Frontend/         # Next.js 16 frontend
 ├── tools/
-│   ├── nexora-cli/          # Code generation CLI (v3.5)
-│   └── nexora-studio/       # Visual developer dashboard
+│   ├── scripe-cli/          # Code generation CLI (v3.5)
+│   └── scripe-studio/       # Visual developer dashboard
 ├── docs/                    # Technical documentation
-└── nexora.config.json       # Monorepo configuration
+└── scripe.config.json       # Monorepo configuration
 ```
 
 ## Common Commands
@@ -29,95 +29,95 @@ NEXORA/
 
 ```bash
 # Backend
-cd NEXORA-Backend
+cd SCRIPE-Backend
 dotnet restore
 dotnet run --project src/Host/API/API.csproj
 
 # Frontend
-cd NEXORA-Frontend
+cd SCRIPE-Frontend
 pnpm install
 pnpm dev
 
 # Using CLI (from project root)
-nexora dev backend          # Start backend
-nexora dev frontend         # Start frontend
-nexora dev all             # Start both
+scripe dev backend          # Start backend
+scripe dev frontend         # Start frontend
+scripe dev all             # Start both
 ```
 
 ### Building
 
 ```bash
 # Backend
-cd NEXORA-Backend
+cd SCRIPE-Backend
 dotnet build
 dotnet build --configuration Release
 
 # Frontend
-cd NEXORA-Frontend
+cd SCRIPE-Frontend
 pnpm build
 
 # Using CLI
-nexora build backend
-nexora build frontend
-nexora build all
+scripe build backend
+scripe build frontend
+scripe build all
 ```
 
 ### Testing
 
 ```bash
 # Backend tests
-cd NEXORA-Backend
+cd SCRIPE-Backend
 dotnet test                                    # All tests
 dotnet test tests/Core.Domain.Tests           # Specific project
 dotnet test --filter "FullyQualifiedName~EntityTests"  # Specific test
 
 # Frontend tests
-cd NEXORA-Frontend
+cd SCRIPE-Frontend
 pnpm test                  # Run tests
 pnpm test:ui              # Vitest UI
 pnpm test:coverage        # With coverage
 
 # Using CLI
-nexora test backend
-nexora test frontend --coverage
-nexora test all
+scripe test backend
+scripe test frontend --coverage
+scripe test all
 ```
 
 ### Database Migrations
 
 ```bash
 # Add migration (all 3 providers: SQL Server, Oracle, PostgreSQL)
-nexora db add-migration Initial -m Identity
+scripe db add-migration Initial -m Identity
 
 # Add migration for specific provider
-nexora db add-migration AddColumn -m Identity -p SqlServer
+scripe db add-migration AddColumn -m Identity -p SqlServer
 
 # Apply migrations (auto-detects provider from appsettings.json)
-nexora db update -m Identity
-nexora db update --all              # Update all modules
+scripe db update -m Identity
+scripe db update --all              # Update all modules
 
 # Remove last migration
-nexora db remove-migration -m Identity
+scripe db remove-migration -m Identity
 
 # Database management
-nexora db seed                      # Run production seeders
-nexora db seed --dev               # Run dev seeders
-nexora db reset -m Identity --confirm  # Drop and recreate
-nexora db status --all             # Check migration status
+scripe db seed                      # Run production seeders
+scripe db seed --dev               # Run dev seeders
+scripe db reset -m Identity --confirm  # Drop and recreate
+scripe db status --all             # Check migration status
 ```
 
 ### Code Generation
 
 ```bash
 # Create new full-stack module
-nexora new-module Products
+scripe new-module Products
 
 # Create new entity/feature in existing module
-nexora new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required"
+scripe new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required"
 
 # Remove module or feature
-nexora remove-module Products --confirm
-nexora remove-feature Products Invoice --confirm
+scripe remove-module Products --confirm
+scripe remove-feature Products Invoice --confirm
 ```
 
 ## Architecture Overview
@@ -258,34 +258,34 @@ src/
 - Each sub-module has isolated domain/data/presentation layers
 - The primary sub-module absorbs shared locale keys (nav titles, statuses)
 
-### CLI Tool (nexora-cli)
+### CLI Tool (scripe-cli)
 
 The CLI is a Node.js TypeScript tool with 110+ commands for scaffolding, database management, testing, and architecture intelligence.
 
-**Location**: `tools/nexora-cli/`
+**Location**: `tools/scripe-cli/`
 
 **Build & Link:**
 ```bash
-cd tools/nexora-cli
+cd tools/scripe-cli
 npm install
 npm run build
-npm link  # Makes 'nexora' available globally
+npm link  # Makes 'scripe' available globally
 ```
 
 **After modifying CLI source:**
 ```bash
-nexora build cli  # or: cd tools/nexora-cli && npm run build
+scripe build cli  # or: cd tools/scripe-cli && npm run build
 ```
 
-**Important**: Always run `nexora` commands from the **NEXORA root directory** (where `nexora.config.json` exists).
+**Important**: Always run `scripe` commands from the **SCRIPE root directory** (where `scripe.config.json` exists).
 
 ## Key Configuration Files
 
 ### Backend
-- `NEXORA-Backend/src/Host/API/appsettings.json` - Main configuration
-- `NEXORA-Backend/src/Host/API/appsettings.Development.json` - Dev overrides
-- `NEXORA-Backend/NEXORA-Backend.sln` - Solution file
-- `NEXORA-Backend/src/Host/API/Program.cs` - Application entry point
+- `SCRIPE-Backend/src/Host/API/appsettings.json` - Main configuration
+- `SCRIPE-Backend/src/Host/API/appsettings.Development.json` - Dev overrides
+- `SCRIPE-Backend/SCRIPE-Backend.sln` - Solution file
+- `SCRIPE-Backend/src/Host/API/Program.cs` - Application entry point
 
 **Critical Config Sections:**
 ```json
@@ -307,10 +307,10 @@ nexora build cli  # or: cd tools/nexora-cli && npm run build
 ```
 
 ### Frontend
-- `NEXORA-Frontend/.env` - Environment variables (not in git)
-- `NEXORA-Frontend/.env.example` - Template for .env
-- `NEXORA-Frontend/package.json` - Dependencies
-- `NEXORA-Frontend/next.config.ts` - Next.js configuration
+- `SCRIPE-Frontend/.env` - Environment variables (not in git)
+- `SCRIPE-Frontend/.env.example` - Template for .env
+- `SCRIPE-Frontend/package.json` - Dependencies
+- `SCRIPE-Frontend/next.config.ts` - Next.js configuration
 
 **Key Environment Variables:**
 ```bash
@@ -319,9 +319,9 @@ NEXT_PUBLIC_ENTITLEMENTS_API_URL=              # Module-specific (optional)
 ```
 
 ### CLI
-- `nexora.config.json` - Monorepo paths and settings
-- `tools/nexora-cli/package.json` - CLI dependencies
-- `tools/nexora-cli/src/config/nexora-config.ts` - Config loader
+- `scripe.config.json` - Monorepo paths and settings
+- `tools/scripe-cli/package.json` - CLI dependencies
+- `tools/scripe-cli/src/config/scripe-config.ts` - Config loader
 
 ## Important Implementation Details
 
@@ -377,15 +377,15 @@ NEXT_PUBLIC_ENTITLEMENTS_API_URL=              # Module-specific (optional)
 - Configured via `appsettings.json`: `BackgroundJobs.Provider`
 - Soft-delete cleanup jobs run daily at 3 AM
 - Job registration is fully automatic via the `IAutoRegisteredJob` interface pattern in `BackgroundJobsConfiguration.cs`. Never manually register jobs; just implement the interface and register the factory delegate in DI.
-- **New Rule:** When creating a new background job, it MUST follow the `IAutoRegisteredJob` lifecycle pattern and auto-discovery. Do NOT manually register jobs. Use `nexora add-bg-service <Module>` CLI command where applicable.
+- **New Rule:** When creating a new background job, it MUST follow the `IAutoRegisteredJob` lifecycle pattern and auto-discovery. Do NOT manually register jobs. Use `scripe add-bg-service <Module>` CLI command where applicable.
 
 ### Documentation Workflow (MANDATORY)
 - **ALL technical documentation lives in the frontend docs portal.**
 - **NEVER** create `.md` files in `docs/` or the project root for developer/architecture docs.
-- **Location:** `NEXORA-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts`
+- **Location:** `SCRIPE-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts`
 - **Translations:** Must be provided for all 7 languages in `locales/pages/{category}/{lang}.ts`.
-- **Generation:** Use the `nexora docs sync` CLI command to automatically sync and generate the markdown files. **This is the ONLY way documentation should be updated.**
-- **New Rule:** When you need to update docs, DO NOT edit markdown files directly. Instead, update the TypeScript source files and run `nexora docs sync`.
+- **Generation:** Use the `scripe docs sync` CLI command to automatically sync and generate the markdown files. **This is the ONLY way documentation should be updated.**
+- **New Rule:** When you need to update docs, DO NOT edit markdown files directly. Instead, update the TypeScript source files and run `scripe docs sync`.
 
 ### Security Features
 - CSRF protection: Double-submit cookie pattern
@@ -464,7 +464,7 @@ export function useInvoiceViewModel() {
 
 1. Use the CLI (recommended):
 ```bash
-nexora new-module Products
+scripe new-module Products
 ```
 
 This generates:
@@ -476,14 +476,14 @@ This generates:
 2. Manual steps if needed:
 - Register module in `Program.cs` (conditional block)
 - Add database connection string to `appsettings.json`
-- Run migrations: `nexora db add-migration Initial -m Products`
-- Update database: `nexora db update -m Products`
+- Run migrations: `scripe db add-migration Initial -m Products`
+- Update database: `scripe db update -m Products`
 
 ### Creating a New Frontend Module
 
 1. Use the CLI:
 ```bash
-nexora new-module Products --frontend-only
+scripe new-module Products --frontend-only
 ```
 
 This generates:
@@ -520,7 +520,7 @@ src/modules/products/
 ### Adding a New Feature (Entity) to Existing Module
 
 ```bash
-nexora new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required"
+scripe new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required"
 ```
 
 This generates:
@@ -533,7 +533,7 @@ This generates:
 ### Backend Build Errors
 ```bash
 # Clean and rebuild
-cd NEXORA-Backend
+cd SCRIPE-Backend
 dotnet clean
 dotnet restore
 dotnet build
@@ -542,7 +542,7 @@ dotnet build
 ### Frontend Build Errors
 ```bash
 # Clean node_modules and reinstall
-cd NEXORA-Frontend
+cd SCRIPE-Frontend
 rm -rf node_modules .next
 pnpm install
 pnpm build
@@ -551,18 +551,18 @@ pnpm build
 ### Database Migration Errors
 ```bash
 # Check migration status
-nexora db status --all
+scripe db status --all
 
 # Remove bad migration and recreate
-nexora db remove-migration -m ModuleName
-nexora db add-migration FixedMigration -m ModuleName
-nexora db update -m ModuleName
+scripe db remove-migration -m ModuleName
+scripe db add-migration FixedMigration -m ModuleName
+scripe db update -m ModuleName
 ```
 
 ### CLI Not Found After Build
 ```bash
 # Rebuild and relink
-cd tools/nexora-cli
+cd tools/scripe-cli
 npm run build
 npm link
 ```
@@ -579,9 +579,9 @@ pnpm dev -- -p 3001
 
 ## Additional Resources
 
-- **Backend README**: `NEXORA-Backend/README.md` - Detailed backend documentation
-- **Frontend README**: `NEXORA-Frontend/README.md` - Detailed frontend documentation
-- **CLI README**: `tools/nexora-cli/README.md` - Complete CLI reference (110+ commands)
+- **Backend README**: `SCRIPE-Backend/README.md` - Detailed backend documentation
+- **Frontend README**: `SCRIPE-Frontend/README.md` - Detailed frontend documentation
+- **CLI README**: `tools/scripe-cli/README.md` - Complete CLI reference (110+ commands)
 - **Docs**: `docs/` - Technical reference documentation
 - **API Documentation**: Run backend and visit `https://localhost:5035/swagger`
 

@@ -1,4 +1,4 @@
-# 🌍 NEXORA Multi-Gateway Payment Engine — Complete E2E Setup & Testing Guide
+# 🌍 SCRIPE Multi-Gateway Payment Engine — Complete E2E Setup & Testing Guide
 
 > **Phase 12: PayPal + Paymob + Stripe — The Ultimate Provider-Agnostic Billing System**
 >
@@ -16,7 +16,7 @@ flowchart TB
         M[Paymob<br/>MENA Region]
     end
 
-    subgraph "NEXORA Backend"
+    subgraph "SCRIPE Backend"
         R[IPaymentGatewayResolver<br/>Keyed DI + Tenant Override]
         WS[POST /api/stripe-webhooks]
         WP[POST /api/paypal-webhooks]
@@ -43,8 +43,8 @@ flowchart TB
 
 | # | What | How to Check |
 |---|---|---|
-| ✅ 1 | NEXORA backend running | `http://localhost:5035/health` → 200 |
-| ✅ 2 | NEXORA frontend running | `http://localhost:3000` loads |
+| ✅ 1 | SCRIPE backend running | `http://localhost:5035/health` → 200 |
+| ✅ 2 | SCRIPE frontend running | `http://localhost:3000` loads |
 | ✅ 3 | Stripe CLI installed | `stripe --version` |
 | ✅ 4 | PayPal Developer Account | https://developer.paypal.com → Dashboard loads |
 | ✅ 5 | Paymob Accept Account | https://accept.paymob.com → Dashboard loads |
@@ -99,7 +99,7 @@ flowchart TB
     "UseSandbox": true,
     "SuccessUrl": "http://localhost:3000/billing/success",
     "CancelUrl": "http://localhost:3000/billing/cancel",
-    "MetadataPrefix": "nexora",
+    "MetadataPrefix": "scripe",
     "MaxWebhookPayloadBytes": 1048576
 }
 ```
@@ -117,7 +117,7 @@ flowchart TB
     "SupportedCurrencies": ["EGP", "SAR", "AED", "PKR"],
     "SuccessUrl": "http://localhost:3000/billing/success",
     "CancelUrl": "http://localhost:3000/billing/cancel",
-    "MetadataPrefix": "nexora",
+    "MetadataPrefix": "scripe",
     "MaxWebhookPayloadBytes": 1048576
 }
 ```
@@ -135,7 +135,7 @@ flowchart TB
 ### Step 2 — Create a Sandbox App
 
 1. Click **Create App**
-2. Name: `NEXORA Billing`
+2. Name: `SCRIPE Billing`
 3. Type: **Merchant**
 4. Click **Create App**
 5. Copy the **Client ID** and **Secret** (toggle to show)
@@ -370,8 +370,8 @@ flowchart TD
 ### Scenario C: PayPal Cancellation
 
 1. **Setup:** Have an active PayPal subscription
-2. **Action:** Click "Cancel via PayPal" in NEXORA
-3. **Expected:** NEXORA calls `POST /v1/billing/subscriptions/{id}/cancel`
+2. **Action:** Click "Cancel via PayPal" in SCRIPE
+3. **Expected:** SCRIPE calls `POST /v1/billing/subscriptions/{id}/cancel`
 4. **Webhook:** `BILLING.SUBSCRIPTION.CANCELLED` → subscription canceled
 
 > [!IMPORTANT]
@@ -421,7 +421,7 @@ flowchart TD
 3. **Expected:** Error returned: "Currency USD is not supported by Paymob"
 
 > [!NOTE]
-> **Paymob does NOT have native subscription management.** Recurring billing is handled by NEXORA's `SubscriptionReconciliationJob`, which uses the saved card token to charge the tenant on their billing cycle. The first payment creates the token; subsequent payments use it.
+> **Paymob does NOT have native subscription management.** Recurring billing is handled by SCRIPE's `SubscriptionReconciliationJob`, which uses the saved card token to charge the tenant on their billing cycle. The first payment creates the token; subsequent payments use it.
 
 ---
 
@@ -468,7 +468,7 @@ curl -X POST http://localhost:5035/api/paypal-webhooks \
     "event_type": "BILLING.SUBSCRIPTION.ACTIVATED",
     "resource": {
       "id": "I-TEST123",
-      "custom_id": "nexora_sub_<subscription-id>",
+      "custom_id": "scr_sub_<subscription-id>",
       "subscriber": { "payer_id": "TESTPAYER123" }
     }
   }'
@@ -488,7 +488,7 @@ curl -X POST "http://localhost:5035/api/paymob-webhooks?hmac=test-hmac" \
       "success": true,
       "amount_cents": 9900,
       "currency": "EGP",
-      "order": { "merchant_order_id": "nexora_sub_<subscription-id>" },
+      "order": { "merchant_order_id": "scr_sub_<subscription-id>" },
       "source_data": { "type": "card", "sub_type": "Visa" }
     },
     "type": "TRANSACTION"

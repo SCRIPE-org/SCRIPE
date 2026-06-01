@@ -14,7 +14,7 @@
 |---|---|
 | **Webhook v2** | Signed outbound webhooks with retry, filtering, delivery logs |
 | **Connector Framework** | Pre-built integrations (Slack, Teams, Email, SMS, Zapier, HTTP) |
-| **OAuth2 Provider** | NEXORA as identity provider for third-party apps |
+| **OAuth2 Provider** | SCRIPE as identity provider for third-party apps |
 | **Event Bus** | Domain event fanout to webhooks, connectors, plugins |
 
 ---
@@ -84,8 +84,8 @@ Domain event raised → Event Bus picks up
     → Find matching webhook subscriptions (by event type + tenant)
     → For each endpoint:
         1. Serialize payload as JSON
-        2. Sign with HMAC-SHA256 (X-Nexora-Signature header)
-        3. Add timestamp (X-Nexora-Timestamp)
+        2. Sign with HMAC-SHA256 (X-Scripe-Signature header)
+        3. Add timestamp (X-Scripe-Timestamp)
         4. POST to endpoint URL
         5. Record delivery attempt
         6. If failed → exponential backoff retry (1s, 2s, 4s, 8s, 16s...)
@@ -118,10 +118,10 @@ public interface IConnectorExecutor
 // Users configure connectors in Settings → Integrations
 ```
 
-### 2.4 OAuth2 Provider (NEXORA as IdP)
+### 2.4 OAuth2 Provider (SCRIPE as IdP)
 
 ```
-NEXORA can issue OAuth2 tokens to third-party applications:
+SCRIPE can issue OAuth2 tokens to third-party applications:
 
 POST /oauth/authorize       → Authorization code flow
 POST /oauth/token            → Token exchange
@@ -132,7 +132,7 @@ GET  /.well-known/openid-configuration  → OIDC discovery
 Scopes: read:profile, read:tenants, read:modules, write:modules, admin:full
 ```
 
-This enables Tier 2 plugins and external apps to authenticate via NEXORA.
+This enables Tier 2 plugins and external apps to authenticate via SCRIPE.
 
 ### 2.5 Event Bus
 
@@ -182,7 +182,7 @@ public interface IEventBusDispatcher
 - Event bus dispatcher (routes to webhooks, connectors, plugins, GraphQL)
 - Dead letter queue + event replay
 - Frontend: Integration settings UI (webhooks, connectors, OAuth apps)
-- **Verify**: `nexora build backend` + `nexora build frontend`
+- **Verify**: `scripe build backend` + `scripe build frontend`
 
 ---
 
@@ -248,7 +248,7 @@ Phase 22 is the **final polish pass** across the entire platform. No new major f
 
 ### OpenTelemetry Integration
 ```
-Traces: HTTP requests → NexoraMediator pipeline → DB queries → Redis → External calls
+Traces: HTTP requests → ScripeMediator pipeline → DB queries → Redis → External calls
 Metrics: Request count, latency p50/p95/p99, error rate, queue depth
 Logs: Structured logging via Serilog → OpenTelemetry Logs → Export to Seq/Grafana Loki
 ```
@@ -340,16 +340,16 @@ For existing tenants upgrading to enterprise features:
 
 ```bash
 # Enable PII encryption for existing tenant data
-nexora security enable-encryption --tenant <id> --fields "email,phone"
+scripe security enable-encryption --tenant <id> --fields "email,phone"
 
 # Migrate audit logs to hash-chain format
-nexora security migrate-audit-chain --tenant <id>
+scripe security migrate-audit-chain --tenant <id>
 
 # Register existing module data sources for BI
-nexora analytics register-sources --all
+scripe analytics register-sources --all
 
 # Seed default dashboard templates
-nexora analytics seed-templates
+scripe analytics seed-templates
 ```
 
 ---
@@ -372,13 +372,13 @@ nexora analytics seed-templates
 - Notification center with real-time updates
 - Plugin workspace transition polish
 - Loading states, error boundaries, skeleton screens
-- **Verify**: `nexora build frontend` + visual review
+- **Verify**: `scripe build frontend` + visual review
 
 ### Phase 22D: Documentation & Migration
 - Docs portal pages for all 8 features in 7 languages
 - Migration scripts for existing tenants
 - API documentation updates (REST + GraphQL)
-- **Verify**: `nexora build frontend` + `nexora validate-locales --docs`
+- **Verify**: `scripe build frontend` + `scripe validate-locales --docs`
 
 ---
 

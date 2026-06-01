@@ -1,6 +1,6 @@
-# Contributing to NEXORA
+# Contributing to SCRIPE
 
-Thank you for your interest in contributing to NEXORA! This guide will help you get started.
+Thank you for your interest in contributing to SCRIPE! This guide will help you get started.
 
 ## Prerequisites
 
@@ -14,23 +14,23 @@ Thank you for your interest in contributing to NEXORA! This guide will help you 
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/seifmoustafa/NEXORA.git
-cd NEXORA
+git clone https://github.com/seifmoustafa/SCRIPE.git
+cd SCRIPE
 
 # 2. Install all dependencies
-nexora restore
+scripe restore
 
 # 3. Check environment prerequisites
-nexora doctor --full
+scripe doctor --full
 
 # 4. Start infrastructure (Redis, RabbitMQ)
-nexora docker up redis rabbitmq
+scripe docker up redis rabbitmq
 
 # 5. Run database migrations
-nexora db update --all
+scripe db update --all
 
 # 6. Start development servers
-nexora dev all
+scripe dev all
 ```
 
 ## Development Workflow
@@ -39,7 +39,7 @@ nexora dev all
 
 1. **Create a branch**: `git checkout -b feature/your-feature`
 2. **Make changes** following the architecture rules in `.agents/rules/`
-3. **Build and verify**: `nexora check` (runs lint + format + build + test + locales)
+3. **Build and verify**: `scripe check` (runs lint + format + build + test + locales)
 4. **Commit**: Use conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`)
 5. **Push and create PR**
 
@@ -47,23 +47,23 @@ nexora dev all
 
 | Command | Purpose |
 |---------|---------|
-| `nexora build all` | Build both backend + frontend |
-| `nexora check` | Full quality gate (lint, format, build, test, locales) |
-| `nexora dev all` | Start both dev servers |
-| `nexora test backend` | Run backend tests |
-| `nexora test frontend --coverage` | Run frontend tests with coverage |
-| `nexora e2e` | Run Playwright E2E tests |
+| `scripe build all` | Build both backend + frontend |
+| `scripe check` | Full quality gate (lint, format, build, test, locales) |
+| `scripe dev all` | Start both dev servers |
+| `scripe test backend` | Run backend tests |
+| `scripe test frontend --coverage` | Run frontend tests with coverage |
+| `scripe e2e` | Run Playwright E2E tests |
 
 ### Adding a New Module
 
 ```bash
-nexora new-module <ModuleName>  # Scaffolds full-stack module
+scripe new-module <ModuleName>  # Scaffolds full-stack module
 ```
 
 ### Adding a New Feature
 
 ```bash
-nexora new-feature <Module> <Entity> -p "Name:string:required,Status:enum(Draft|Active)"
+scripe new-feature <Module> <Entity> -p "Name:string:required,Status:enum(Draft|Active)"
 ```
 
 ## Architecture Rules
@@ -86,11 +86,11 @@ Read these rules carefully before contributing:
 - **Backend**: C# with `dotnet format` (built-in)
 - **Frontend**: TypeScript with ESLint + Prettier
 - **Commits**: [Conventional Commits](https://www.conventionalcommits.org/)
-- **Never skip builds**: Always run `nexora build all` before pushing
+- **Never skip builds**: Always run `scripe build all` before pushing
 
 ## Reporting Issues
 
-Use [GitHub Issues](https://github.com/seifmoustafa/NEXORA/issues) with:
+Use [GitHub Issues](https://github.com/seifmoustafa/SCRIPE/issues) with:
 - Clear title describing the problem
 - Steps to reproduce
 - Expected vs actual behavior

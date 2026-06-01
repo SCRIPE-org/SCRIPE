@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We as contributors and maintainers pledge to make participation in the NEXORA project a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+We as contributors and maintainers pledge to make participation in the SCRIPE project a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
 ## Our Standards
 
@@ -20,7 +20,7 @@ We as contributors and maintainers pledge to make participation in the NEXORA pr
 - Trolling, insulting/derogatory comments, and personal or political attacks
 - Public or private harassment
 - Publishing others' private information without explicit permission
-- Sharing proprietary NEXORA source code or internal documentation publicly
+- Sharing proprietary SCRIPE source code or internal documentation publicly
 - Any conduct which could reasonably be considered inappropriate in a professional setting
 
 ## Our Responsibilities

@@ -31,19 +31,19 @@ description: How to add a new field to an existing entity (backend + frontend)
 6. **Create migration:**
 // turbo
 ```bash
-nexora db add-migration Add{FieldName} -m {Module}
+scripe db add-migration Add{FieldName} -m {Module}
 ```
 
 7. **Apply migration:**
 // turbo
 ```bash
-nexora db update -m {Module}
+scripe db update -m {Module}
 ```
 
 8. **Build to verify (MANDATORY):**
 // turbo
 ```bash
-nexora build backend
+scripe build backend
 ```
 Must be **0 errors**.
 
@@ -68,5 +68,5 @@ Must be **0 errors**.
 13. **Build frontend:**
 // turbo
 ```bash
-nexora build frontend
+scripe build frontend
 ```

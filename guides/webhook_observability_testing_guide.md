@@ -1,4 +1,4 @@
-# NEXORA Webhooks Observability — Testing & Validation Guide
+# SCRIPE Webhooks Observability — Testing & Validation Guide
 
 This guide provides a comprehensive scenario-based testing plan to validate the Phase 7 Webhook infrastructure (Dead-Letter Queue, Analytics, and Health Dashboard). 
 
@@ -64,7 +64,7 @@ graph LR
 1. **Start the Development Environment:**
    Run both the backend and frontend concurrently:
    ```bash
-   nexora dev all
+   scripe dev all
    ```
 2. **Access the Application:**
    Login as a Tenant Admin or System Admin and navigate to the Webhooks section (`/dashboard/messaging/webhooks`).
@@ -78,7 +78,7 @@ graph LR
 1. **Create a Test Endpoint:**
    - Go to [webhook.site](https://webhook.site/) and copy your unique test URL.
 2. **Create a Subscription:**
-   - In NEXORA, click **"Add Webhook"**.
+   - In SCRIPE, click **"Add Webhook"**.
    - Input your `webhook.site` URL and subscribe to `user.created` (or any available event).
 3. **Trigger Event:**
    - Go to the webhook details page.

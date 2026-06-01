@@ -27,15 +27,15 @@
 ### Required
 
 - [ ] My code follows the [architecture rules](/.agents/rules/)
-- [ ] I have run `nexora build backend` — **0 errors**
-- [ ] I have run `nexora build frontend` — **0 errors**
-- [ ] I have run `nexora check` or verified lint + format
+- [ ] I have run `scripe build backend` — **0 errors**
+- [ ] I have run `scripe build frontend` — **0 errors**
+- [ ] I have run `scripe check` or verified lint + format
 - [ ] I have added/updated tests where applicable
 
 ### If Applicable
 
-- [ ] I have run database migrations (`nexora db add-migration` + `nexora db update`)
-- [ ] I have updated locale files (EN + AR parity) and run `nexora validate-locales`
+- [ ] I have run database migrations (`scripe db add-migration` + `scripe db update`)
+- [ ] I have updated locale files (EN + AR parity) and run `scripe validate-locales`
 - [ ] I have added new permissions to `PermissionSeeder.cs` + `permissions.ts`
 - [ ] I have updated the `CHANGELOG.md`
 - [ ] I have updated relevant documentation

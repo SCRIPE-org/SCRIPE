@@ -9,12 +9,12 @@ Thumbs.db
 
 # Logs
 *.log
-.nexora*
+.scripe*
 # Temp/artifacts
 *.resolved
-_nexora_tools_temp/
+_scr_tools_temp/
 
-# NEXORA Studio runtime (tokens, SQLite DBs — regenerated on start)
+# SCRIPE Studio runtime (tokens, SQLite DBs — regenerated on start)
 .studio/
 
 # Environment files  

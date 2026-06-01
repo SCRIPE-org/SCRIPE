@@ -70,5 +70,5 @@ async uploadLogo(id: string, file: File): Promise<void> {
 ### 7. Build and Verify
 // turbo
 ```bash
-nexora build all
+scripe build all
 ```

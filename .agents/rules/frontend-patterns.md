@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Frontend Patterns & State Management Rules
+# SCRIPE Frontend Patterns & State Management Rules
 
 > These rules cover state management, CRUD engine, permissions, providers,
 > and patterns specific to the Next.js frontend.
@@ -133,7 +133,7 @@ The app wraps in these providers (order matters):
 - **Core kernel (`core/locales/`)**: Shared keys (~1,156) — validation, common UI, navigation, charts
 - **Module registry (`core/locales/module-registry.ts`)**: Eagerly imports ALL module locales at build time (~568KB) — zero flash on first render
 - **Module locales (`modules/{module}/locales/`)**: Feature-specific keys, co-located with modules for maintainability
-- **Auto-wiring**: `nexora new-module` and `nexora remove-module` automatically update `module-registry.ts`
+- **Auto-wiring**: `scripe new-module` and `scripe remove-module` automatically update `module-registry.ts`
 
 ### Using Translations
 ```typescript
@@ -161,7 +161,7 @@ export function MyView() {
 ### Adding New Translation Keys
 1. **Module keys** → Add to `modules/{module}/locales/{module}.en.ts` and `{module}.ar.ts`
 2. **Shared keys** → Only if used by core components or 2+ modules → `core/locales/en.ts` + `ar.ts`
-3. **Registry** → New modules are auto-wired by `nexora new-module`. Manual additions: add import + spread in `module-registry.ts`
+3. **Registry** → New modules are auto-wired by `scripe new-module`. Manual additions: add import + spread in `module-registry.ts`
 4. **Parity** → EN and AR files MUST have identical key structures
 5. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
 6. **Verify** → Run `node src/test/validate-locales.js` after changes
@@ -181,7 +181,7 @@ Each file exports a named constant matching the language code: `export const ar 
 1. Create `{section}.en.ts` with EN content
 2. Create `{section}.{lang}.ts` for all 6 other languages
 3. Add ONE entry to `TECH_SLUG_MAP` or `COMM_SLUG_MAP` in `DocsI18nProvider.tsx`
-4. Build to verify: `nexora build frontend`
+4. Build to verify: `scripe build frontend`
 
 #### Architecture rules
 - **Common chrome only** (`common.*.ts`) is eagerly loaded (~30KB)
@@ -199,9 +199,9 @@ Each file exports a named constant matching the language code: `export const ar 
 
 | Purpose | Location |
 |---|---|
-| Page structure (sections, flowcharts, code, tables) | `NEXORA-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts` |
-| English text (locale keys) | `NEXORA-Frontend/src/modules/docs/src/locales/pages/{category}/en.ts` |
-| Arabic translation | `NEXORA-Frontend/src/modules/docs/src/locales/pages/{category}/ar.ts` |
+| Page structure (sections, flowcharts, code, tables) | `SCRIPE-Frontend/src/modules/docs/src/data/content/{category}/{page}.ts` |
+| English text (locale keys) | `SCRIPE-Frontend/src/modules/docs/src/locales/pages/{category}/en.ts` |
+| Arabic translation | `SCRIPE-Frontend/src/modules/docs/src/locales/pages/{category}/ar.ts` |
 | Other languages (fr, ru, zh, es, de) | Same folder, same pattern |
 | Commercial docs | `src/modules/docs/src/data/content/commercial/` and `locales/comm-pages/` |
 
@@ -217,10 +217,10 @@ Each file exports a named constant matching the language code: `export const ar 
 2. **Update** `locales/pages/{category}/en.ts` with all new locale keys
 3. **Update** all other 6 language files (`ar`, `fr`, `ru`, `zh`, `es`, `de`) with translations
 4. If **new page**: import in `data/content/registry.ts` and export in `locales/pages/index.ts`
-5. **Build**: `nexora build frontend` → 0 errors
+5. **Build**: `scripe build frontend` → 0 errors
 
 ### CLI sync
-The CLI (`nexora docs sync`, if available) can regenerate locale stubs for new pages. Until then, do it manually following the steps above.
+The CLI (`scripe docs sync`, if available) can regenerate locale stubs for new pages. Until then, do it manually following the steps above.
 
 > ⚠️ **NEVER** create `docs/MY_FEATURE.md` or `README_FEATURE.md` in the project root or `docs/` folder for platform documentation. Those files are invisible to users of the platform. The docs portal is the single source of truth.
 

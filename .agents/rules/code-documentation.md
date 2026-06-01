@@ -1,8 +1,8 @@
 
 
-# NEXORA Code Documentation Rules
+# SCRIPE Code Documentation Rules
 
-> Mandatory documentation standards for all code written in the NEXORA platform.
+> Mandatory documentation standards for all code written in the SCRIPE platform.
 > These rules apply to ALL languages: C# (.NET), TypeScript (Next.js), and Node.js (CLI).
 
 ---
@@ -108,7 +108,7 @@ export function useAppListingsViewModel() { ... }
 
 - **New code**: ALL new files MUST include documentation before the PR/commit
 - **Modified code**: When modifying existing undocumented code, add documentation to the modified members
-- **Generated code**: CLI-generated files (`nexora new-module`, `nexora new-feature`) include documentation templates; never remove them
+- **Generated code**: CLI-generated files (`scripe new-module`, `scripe new-feature`) include documentation templates; never remove them
 
 ---
 

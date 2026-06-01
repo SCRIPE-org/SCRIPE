@@ -1,4 +1,4 @@
-# NEXORA Phases 15-22: Master Architecture Reference
+# SCRIPE Phases 15-22: Master Architecture Reference
 
 > **Status**: Design Approved — Ready for Detailed Phase Planning
 > **Scope**: Enterprise & Ecosystem Expansion
@@ -8,7 +8,7 @@
 
 ## 1. Vision Statement
 
-Transform NEXORA from a **core SaaS engine** (Identity + Entitlements + Compliance) into a **full enterprise ecosystem platform** — where internal teams ship modules at speed (Tier 1) and third-party developers build, publish, and monetize plugins through a marketplace (Tier 2). Every capability is feature-gated through the existing Entitlements system, supporting scales from 1 tenant to millions.
+Transform SCRIPE from a **core SaaS engine** (Identity + Entitlements + Compliance) into a **full enterprise ecosystem platform** — where internal teams ship modules at speed (Tier 1) and third-party developers build, publish, and monetize plugins through a marketplace (Tier 2). Every capability is feature-gated through the existing Entitlements system, supporting scales from 1 tenant to millions.
 
 ---
 
@@ -43,22 +43,22 @@ Phase 22 (Platform Polish) ──> After all others
 ## 3. Architectural Decisions (Decision Log)
 
 ### D11: Hybrid Tiered Trust Model for Plugins
-- **Decision**: Tier 1 (Certified/Internal) = shared runtime, full NexoraMediator pipeline access. Tier 2 (Marketplace/Third-Party) = sandboxed, REST Plugin Gateway only.
+- **Decision**: Tier 1 (Certified/Internal) = shared runtime, full ScripeMediator pipeline access. Tier 2 (Marketplace/Third-Party) = sandboxed, REST Plugin Gateway only.
 - **Alternatives**: (A) Shared-runtime only — too risky for untrusted code. (B) Sandbox-only — too slow for internal team extensions.
 - **Rationale**: Best of both worlds. Internal team velocity + marketplace safety. Trust escalation path (Tier 2 → Tier 1 after audit).
 
 ### D12: Hybrid Frontend Rendering for Plugins
-- **Decision**: Tier 1 = Module Federation (native React in same component tree). Tier 2 = Sandboxed iframe + NEXORA Plugin SDK.
+- **Decision**: Tier 1 = Module Federation (native React in same component tree). Tier 2 = Sandboxed iframe + SCRIPE Plugin SDK.
 - **Alternatives**: (A) Module Federation only — XSS surface for untrusted plugins. (B) Iframes only — Tier 1 plugins lose native UX.
 - **Rationale**: Certified plugins feel native. Marketplace plugins are crash-proof and DOM-isolated. Plugin SDK bridges theme/auth/navigation.
 
 ### D13: Tiered Backend API Surface
-- **Decision**: Tier 1 = full NexoraMediator pipeline (ICommand/IQuery/INotification/IAutoRegisteredJob, own DbContext). Tier 2 = Plugin Gateway REST API with OAuth2 scoped tokens + isolated key-value data store.
+- **Decision**: Tier 1 = full ScripeMediator pipeline (ICommand/IQuery/INotification/IAutoRegisteredJob, own DbContext). Tier 2 = Plugin Gateway REST API with OAuth2 scoped tokens + isolated key-value data store.
 - **Alternatives**: (A) Direct pipeline for all — security risk. (B) Gateway for all — Tier 1 loses performance.
 - **Rationale**: Tier 1 is essentially a native module. Tier 2 has clean API boundaries, rate limiting, metering.
 
-### D14: Custom NexoraMediator (Not MediatR)
-- **Decision**: Continue using the custom `NexoraMediator` (`Core.Application.Messaging`) for all pipeline dispatch.
+### D14: Custom ScripeMediator (Not MediatR)
+- **Decision**: Continue using the custom `ScripeMediator` (`Core.Application.Messaging`) for all pipeline dispatch.
 - **Context**: Already implemented with `IMediator`, `ISender`, `IPublisher`, `IRequest<T>`, `INotification`, `IPipelineBehavior<T,R>`, cached dispatch delegates.
 - **Rationale**: Full ownership of the pipeline. No third-party dependency for the most critical infrastructure.
 
@@ -83,7 +83,7 @@ Phase 22 (Platform Polish) ──> After all others
 - **Rationale**: Enterprise customers require comprehensive security posture. SOC 2 / ISO 27001 compliance evidence.
 
 ### D19: Full Marketplace (Shopify Model)
-- **Decision**: Developer Portal, app review pipeline, listing pages, monetization (NEXORA commission), billing integration, install/uninstall lifecycle, versioning, developer analytics, sandbox testing.
+- **Decision**: Developer Portal, app review pipeline, listing pages, monetization (SCRIPE commission), billing integration, install/uninstall lifecycle, versioning, developer analytics, sandbox testing.
 - **Alternatives**: Internal catalog only. Rejected.
 - **Rationale**: Third-party ecosystem creates network effects and exponential value growth.
 
@@ -261,7 +261,7 @@ All quotas are **per-tenant** and controlled by Edition features. `-1` = unlimit
 
 ### Localization (EN/AR)
 - All new UI: bilingual with RTL/LTR support
-- All new API error messages: localized via `INexoraLocalizer`
+- All new API error messages: localized via `IScripeLocalizer`
 - Workflow builder: node labels, condition text in both languages
 - Dashboard widgets: axis labels, legends in both languages
 
@@ -278,7 +278,7 @@ All quotas are **per-tenant** and controlled by Edition features. `-1` = unlimit
 
 ### Testing Strategy
 - Unit tests for domain logic (entities, value objects)
-- Integration tests for NexoraMediator pipeline handlers
+- Integration tests for ScripeMediator pipeline handlers
 - E2E tests for critical workflows (plugin install, workflow execution, report export)
 - Performance benchmarks for encryption, GraphQL queries, large report exports
 

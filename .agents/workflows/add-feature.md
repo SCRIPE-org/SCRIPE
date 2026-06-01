@@ -5,9 +5,9 @@ description: How to add a new CRUD feature/entity to an existing module
 
 ## Steps
 
-1. Run the CLI command from the NEXORA root directory:
+1. Run the CLI command from the SCRIPE root directory:
 ```bash
-nexora new-feature <Module> <Entity> -p "<properties>"
+scripe new-feature <Module> <Entity> -p "<properties>"
 ```
 
 **Property syntax:** `Name:Type[:modifier1][:modifier2]`, comma-separated.
@@ -18,23 +18,23 @@ Modifiers: `required`, `max(N)`, `min(N)`, `maxLength(N)`, `minLength(N)`, `emai
 
 **Example:**
 ```bash
-nexora new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required:default(Draft)"
+scripe new-feature Products Invoice -p "Title:string:required:max(200),Amount:decimal:required:min(0),Status:enum(Draft|Sent|Paid):required:default(Draft)"
 ```
 
 2. Build backend:
 ```bash
-nexora build backend
+scripe build backend
 ```
 
 3. Build frontend:
 ```bash
-nexora build frontend
+scripe build frontend
 ```
 
 4. Create and apply migration:
 ```bash
-nexora db add-migration Add<Entity> -m <Module>
-nexora db update -m <Module>
+scripe db add-migration Add<Entity> -m <Module>
+scripe db update -m <Module>
 ```
 
 5. **Update module locale files** with feature-specific keys:

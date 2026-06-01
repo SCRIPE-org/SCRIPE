@@ -1,4 +1,4 @@
-# 🧑‍🤝‍🧑 NEXORA Tier 2 (User Subscriptions) — E2E Test Runbook
+# 🧑‍🤝‍🧑 SCRIPE Tier 2 (User Subscriptions) — E2E Test Runbook
 
 This guide covers testing the **Tier 2** subscription engine (built in Phases 8 and 9), where Tenants create plans and assign them to their end-users.
 
@@ -6,7 +6,7 @@ This guide covers testing the **Tier 2** subscription engine (built in Phases 8 
 > **Where is Stripe for end-users?** 
 > Right now (Phases 8-9), we have built the **core engine** for User Subscriptions. Tenants can create plans, set prices, assign users to plans, and features are correctly enforced. The background jobs handle trials and expirations.
 > 
-> However, **end-users cannot pay with credit cards yet**. That requires **Stripe Connect** (marketplace mode), which is exactly what **Phase 10** will build. In Phase 10, tenants will link their own Stripe accounts, and we will generate Checkout sessions so the end-user pays the tenant directly (and NEXORA takes a platform fee).
+> However, **end-users cannot pay with credit cards yet**. That requires **Stripe Connect** (marketplace mode), which is exactly what **Phase 10** will build. In Phase 10, tenants will link their own Stripe accounts, and we will generate Checkout sessions so the end-user pays the tenant directly (and SCRIPE takes a platform fee).
 >
 > For now, testing focuses on **manual assignment** and the **lifecycle engine**.
 
@@ -14,7 +14,7 @@ This guide covers testing the **Tier 2** subscription engine (built in Phases 8 
 
 ## 🛠️ Step 0: Environment Setup
 
-1. **Start the Platform:** Run `nexora dev all`
+1. **Start the Platform:** Run `scripe dev all`
 2. **Login:** Log in as a **Tenant Admin** (not a super admin). Tier 2 is for tenants managing their own users.
 
 ---
@@ -83,7 +83,7 @@ This guide covers testing the **Tier 2** subscription engine (built in Phases 8 
 Since we don't want to wait 14 days, we will manually test the job logic via database manipulation.
 
 1. **Setup:** Have a user subscription in **Trial** status.
-2. **Action:** Open your database (e.g., SQL Server Management Studio or Azure Data Studio) and connect to the NEXORA Identity database.
+2. **Action:** Open your database (e.g., SQL Server Management Studio or Azure Data Studio) and connect to the SCRIPE Identity database.
 3. **Action:** Find the `UserSubscriptions` table.
 4. **Action:** Change the `CurrentPeriodEnd` of that Trial subscription to a date in the past (e.g., `2020-01-01`).
 5. **Action:** Restart the backend (or wait for the 5:00 AM job, but restarting is faster if you can manually trigger it). Alternatively, in a development environment, you can expose an endpoint to manually trigger the `UserSubscriptionReconciliationJob.ExecuteAsync()`.

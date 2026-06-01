@@ -1,6 +1,6 @@
 ---
 name: ✨ Feature Request
-about: Suggest a new feature or improvement for NEXORA
+about: Suggest a new feature or improvement for SCRIPE
 title: "[FEATURE] "
 labels: enhancement
 assignees: seifmoustafa

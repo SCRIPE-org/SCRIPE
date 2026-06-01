@@ -1,6 +1,6 @@
 # Phase 15: Plugin Architecture — Detailed Design
 
-> **Goal**: Build the foundational plugin system that enables Tier 1 (certified/internal) and Tier 2 (marketplace/third-party) plugins to be loaded, rendered, and managed within NEXORA.
+> **Goal**: Build the foundational plugin system that enables Tier 1 (certified/internal) and Tier 2 (marketplace/third-party) plugins to be loaded, rendered, and managed within SCRIPE.
 > **Dependency**: Foundation for ALL subsequent phases (16-22)
 > **Size**: XL — Critical Path
 
@@ -8,14 +8,14 @@
 
 ## 1. Overview
 
-The Plugin Architecture is the **single most important phase** because Phases 16-22 all build on it. A plugin is any extension that adds functionality to NEXORA — from a simple widget to a full enterprise module.
+The Plugin Architecture is the **single most important phase** because Phases 16-22 all build on it. A plugin is any extension that adds functionality to SCRIPE — from a simple widget to a full enterprise module.
 
 ### Plugin Tiers
 
 | Aspect | Tier 1 (Certified/Internal) | Tier 2 (Marketplace/Third-Party) |
 |---|---|---|
 | **Trust Level** | High — reviewed, signed, deployed by platform team | Medium — reviewed, sandboxed, isolated |
-| **Backend Loading** | NuGet package → DI registration → NexoraMediator pipeline | REST Plugin Gateway → OAuth2 scoped tokens |
+| **Backend Loading** | NuGet package → DI registration → ScripeMediator pipeline | REST Plugin Gateway → OAuth2 scoped tokens |
 | **Frontend Loading** | Module Federation → native React component | Sandboxed iframe → Plugin SDK (postMessage) |
 | **Data Access** | Own DbContext, own migrations, full repository pattern | Isolated key-value/document store via Plugin Data API |
 | **Event Access** | `INotificationHandler<T>` — subscribe to domain events | Webhook subscriptions (HTTP callbacks) |
@@ -133,7 +133,7 @@ src/Modules/Plugins/
 ```csharp
 public class PluginDefinition : AuditableEntity
 {
-    public string Key { get; set; }              // Unique identifier: "com.nexora.crm-dialer"
+    public string Key { get; set; }              // Unique identifier: "com.scripe.crm-dialer"
     public string Name { get; set; }             // Display name
     public string NameAr { get; set; }           // Arabic display name
     public string Description { get; set; }      // Markdown description
@@ -270,7 +270,7 @@ POST   /plugin-api/v1/tokens/exchange       → Exchange plugin API key for shor
 
 ### 2.5 Plugin Manifest Schema
 
-Every plugin (Tier 1 and Tier 2) has a `nexora-plugin.json` manifest:
+Every plugin (Tier 1 and Tier 2) has a `scripe-plugin.json` manifest:
 
 ```json
 {
@@ -313,8 +313,8 @@ Every plugin (Tier 1 and Tier 2) has a `nexora-plugin.json` manifest:
     "admin": "/admin"
   },
   "webhooks": {
-    "install": "https://acme.com/nexora/hooks/install",
-    "uninstall": "https://acme.com/nexora/hooks/uninstall",
+    "install": "https://acme.com/scripe/hooks/install",
+    "uninstall": "https://acme.com/scripe/hooks/uninstall",
     "events": ["contact.created", "contact.updated"]
   },
   "pricing": {
@@ -465,7 +465,7 @@ public record InstallPluginCommand(Guid PluginId) : ICommand<Guid>, IRequireFeat
 }
 ```
 
-The `FeatureCheckBehavior` in the NexoraMediator pipeline automatically:
+The `FeatureCheckBehavior` in the ScripeMediator pipeline automatically:
 1. Resolves the tenant from JWT claims
 2. Checks the feature value for the tenant's edition
 3. For quota checks: counts current installations vs. limit
@@ -479,21 +479,21 @@ The `FeatureCheckBehavior` in the NexoraMediator pipeline automatically:
 - Domain entities, enums, events, interfaces
 - PluginsDbContext, configurations, repositories
 - Migrations (SqlServer, Oracle, PostgreSQL)
-- **Verify**: `nexora build backend` — 0 errors
+- **Verify**: `scripe build backend` — 0 errors
 
 ### Phase 15B: Plugin Lifecycle Commands & Queries
 - Install/Uninstall/Activate/Deactivate/Upgrade commands
 - Catalog/Details/InstalledList queries
 - Validators, DTOs, mapping profiles
 - Feature gating with `IRequireFeature`
-- **Verify**: `nexora build backend` — 0 errors
+- **Verify**: `scripe build backend` — 0 errors
 
 ### Phase 15C: Plugin Gateway (Tier 2 API)
 - Plugin Gateway controllers (context, data store, webhooks, auth)
 - OAuth2 token exchange for plugin API keys
 - Rate limiting per plugin per tenant
 - Execution logging
-- **Verify**: `nexora build backend` — 0 errors, Swagger shows plugin-api endpoints
+- **Verify**: `scripe build backend` — 0 errors, Swagger shows plugin-api endpoints
 
 ### Phase 15D: Frontend Plugin Module
 - Domain entities, services, repositories, mappers (clean arch)
@@ -502,7 +502,7 @@ The `FeatureCheckBehavior` in the NexoraMediator pipeline automatically:
 - Plugin Settings view (configure per plugin)
 - DI container registration
 - Nexus menu integration
-- **Verify**: `nexora build frontend` — 0 errors
+- **Verify**: `scripe build frontend` — 0 errors
 
 ### Phase 15E: Plugin SDK & Rendering
 - Plugin SDK (postMessage bridge, theme sync, auth relay, navigation, toast)

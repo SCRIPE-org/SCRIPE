@@ -1,20 +1,20 @@
-# NEXORA
+# SCRIPE
 
 **Modular Monolith Platform** — Enterprise-grade Identity & Access Management with Dynamic RBAC, Multi-Tenancy, and Modular Architecture.
 
 ## Repository Structure
 
 ```
-NEXORA/
-├── NEXORA-Backend/        ← ASP.NET Core 10 · DDD · MediatR · CQRS
-├── NEXORA-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
+SCRIPE/
+├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · MediatR · CQRS
+├── SCRIPE-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
 ├── tools/
-│   ├── nexora-cli/        ← CLI v3.5 — 110+ commands across 14 categories
-│   └── nexora-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
+│   ├── scripe-cli/        ← CLI v3.5 — 110+ commands across 14 categories
+│   └── scripe-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
 ├── docs/                  ← Technical documentation (60+ pages)
 ├── docs-commercial/       ← Enterprise commercial documentation
 ├── helm/                  ← Kubernetes Helm charts
-└── nexora.config.json     ← Monorepo configuration
+└── scripe.config.json     ← Monorepo configuration
 ```
 
 ## Quick Start
@@ -22,41 +22,41 @@ NEXORA/
 ### Clone with Submodules
 
 ```bash
-git clone --recurse-submodules https://github.com/seifmoustafa/NEXORA.git
-cd NEXORA
+git clone --recurse-submodules https://github.com/seifmoustafa/SCRIPE.git
+cd SCRIPE
 ```
 
 ### Using the CLI (Recommended)
 
 ```bash
 # Start everything (backend + frontend) in dev mode
-nexora dev all
+scripe dev all
 
 # Or start individually
-nexora dev frontend
-nexora dev backend
+scripe dev frontend
+scripe dev backend
 ```
 
-### Using NEXORA Studio
+### Using SCRIPE Studio
 
 ```bash
 # Launch the visual developer dashboard
-nexora studio --dev
+scripe studio --dev
 
 # Or production mode
-nexora studio
+scripe studio
 ```
 
 ### Manual Setup
 
 ```bash
 # Backend
-cd NEXORA-Backend
+cd SCRIPE-Backend
 dotnet restore
 dotnet run --project src/Host/API
 
 # Frontend
-cd NEXORA-Frontend
+cd SCRIPE-Frontend
 pnpm install
 pnpm dev
 ```
@@ -65,16 +65,16 @@ pnpm dev
 
 ```bash
 # Build everything
-nexora build all
+scripe build all
 
 # Start production servers (auto-opens browser)
-nexora start all
+scripe start all
 
 # With pre-compiled backend DLL (faster startup)
-nexora start all --published
+scripe start all --published
 
 # Without auto-browser (CI/headless)
-nexora start all --no-browser
+scripe start all --no-browser
 ```
 
 ## Architecture
@@ -96,7 +96,7 @@ nexora start all --no-browser
 - 📊 **Audit System** — Full request/entity/security logging with SignalR
 - 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
 - ♻️ **Recycle Bin** — Soft delete with bulk restore
-- 🛠️ **NEXORA Studio** — Visual developer dashboard with module management
+- 🛠️ **SCRIPE Studio** — Visual developer dashboard with module management
 - ⚡ **CLI v3.5** — 110+ commands for scaffolding, builds, migrations, architecture intelligence, and more
 
 ## CLI Quick Reference
@@ -114,9 +114,9 @@ nexora start all --no-browser
 | **Security** | `license check`, `secret-scan`, `cors check`, `permissions audit` |
 
 ```bash
-nexora --help           # See all 110+ commands
-nexora info             # Platform diagnostics dashboard
-nexora doctor           # Check prerequisites
+scripe --help           # See all 110+ commands
+scripe info             # Platform diagnostics dashboard
+scripe doctor           # Check prerequisites
 ```
 
 ## License

@@ -1,6 +1,6 @@
 ---
 name: 🐛 Bug Report
-about: Report a bug to help us improve NEXORA
+about: Report a bug to help us improve SCRIPE
 title: "[BUG] "
 labels: bug
 assignees: seifmoustafa
@@ -34,7 +34,7 @@ assignees: seifmoustafa
 | **.NET Version** | |
 | **Node.js Version** | |
 | **Module** | Identity / Entitlements / Ecosystem / CLI / Studio |
-| **NEXORA Version** | |
+| **SCRIPE Version** | |
 
 ## Logs / Screenshots
 

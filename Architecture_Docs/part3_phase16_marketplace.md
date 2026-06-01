@@ -154,7 +154,7 @@ Developer submits app
     - [ ] Plugin functionality matches description
     - [ ] No malicious behavior detected
     - [ ] Permissions are justified and minimal
-    - [ ] UI quality meets NEXORA standards
+    - [ ] UI quality meets SCRIPE standards
     - [ ] Error handling is robust
     - [ ] i18n support (EN/AR minimum)
     - [ ] Pricing is clearly communicated
@@ -164,7 +164,7 @@ Developer submits app
 
 ### 2.3 Monetization Model
 
-| Model | How It Works | NEXORA Commission |
+| Model | How It Works | SCRIPE Commission |
 |---|---|---|
 | **Free** | No charge, developer gets exposure | 0% |
 | **Paid (one-time)** | Tenant pays once for permanent access | Configurable (default 20%) |
@@ -175,7 +175,7 @@ Developer submits app
 
 Revenue flow:
 ```
-Tenant pays → Stripe → NEXORA receives full amount
+Tenant pays → Stripe → SCRIPE receives full amount
                          ↓
               Commission deducted (configurable %)
                          ↓
@@ -232,7 +232,7 @@ src/modules/marketplace/
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  🏪 NEXORA Marketplace                        [Search...]   │
+│  🏪 SCRIPE Marketplace                        [Search...]   │
 ├──────────────────────────────────────────────────────────────┤
 │  Featured Apps ★                                             │
 │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐          │
@@ -262,7 +262,7 @@ src/modules/marketplace/
 - All domain entities, enums, events, interfaces, specifications
 - MarketplaceDbContext, configurations, repositories
 - Migrations
-- **Verify**: `nexora build backend` — 0 errors
+- **Verify**: `scripe build backend` — 0 errors
 
 ### Phase 16B: Developer Portal Backend
 - Developer registration, profile management
@@ -290,7 +290,7 @@ src/modules/marketplace/
 - Developer dashboard + analytics views
 - App submission wizard (multi-step)
 - Admin review queue + review detail views
-- **Verify**: `nexora build frontend` — 0 errors
+- **Verify**: `scripe build frontend` — 0 errors
 
 ---
 

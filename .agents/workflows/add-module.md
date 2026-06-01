@@ -5,26 +5,26 @@ description: How to add a new full-stack module (backend + frontend)
 
 ## Steps
 
-1. Run the CLI command from the NEXORA root directory:
+1. Run the CLI command from the SCRIPE root directory:
 ```bash
-nexora new-module <ModuleName>
+scripe new-module <ModuleName>
 ```
 Options: `--backend-only`, `--frontend-only`, `--with-no-entity`, `--entity <name>`
 
 2. Build backend to verify:
 ```bash
-nexora build backend
+scripe build backend
 ```
 
 3. Build frontend to verify:
 ```bash
-nexora build frontend
+scripe build frontend
 ```
 
 4. Run database migration:
 ```bash
-nexora db add-migration Initial -m <ModuleName>
-nexora db update -m <ModuleName>
+scripe db add-migration Initial -m <ModuleName>
+scripe db update -m <ModuleName>
 ```
 
 5. **Verify auto-wiring** — the CLI handles all of these automatically:
@@ -49,6 +49,6 @@ nexora db update -m <ModuleName>
 
 7. Start dev servers and verify:
 ```bash
-nexora dev frontend
-nexora dev backend
+scripe dev frontend
+scripe dev backend
 ```

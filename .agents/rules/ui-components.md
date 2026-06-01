@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Frontend UI Component Rules
+# SCRIPE Frontend UI Component Rules
 
 > Always use the shared design system. Never use native HTML form elements directly.
 

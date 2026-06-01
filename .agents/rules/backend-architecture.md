@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# NEXORA Backend Architecture Rules
+# SCRIPE Backend Architecture Rules
 
 > These rules define how to create, modify, and extend backend modules and features.
 > Follow these EXACTLY when making any backend changes.
@@ -127,8 +127,8 @@ public class {Entities}Controller : ControllerBase
 
 1. **Always use the CLI for migrations:**
    ```bash
-   nexora db add-migration <Name> -m <Module>     # Creates for all 3 providers
-   nexora db update -m <Module>                     # Auto-detects provider
+   scripe db add-migration <Name> -m <Module>     # Creates for all 3 providers
+   scripe db update -m <Module>                     # Auto-detects provider
    ```
 2. **Never hand-edit migration files**
 3. **Each module has its own DbContext** — even in single-database mode
@@ -143,9 +143,9 @@ public class {Entities}Controller : ControllerBase
 3. Update command/query records if the field is user-writable
 4. Update handler(s) to map the new field
 5. Update AutoMapper profile if applicable
-6. Run migration: `nexora db add-migration Add{FieldName} -m {Module}`
-7. Apply migration: `nexora db update -m {Module}`
-8. **Build to verify:** `nexora build backend` (MUST be 0 errors)
+6. Run migration: `scripe db add-migration Add{FieldName} -m {Module}`
+7. Apply migration: `scripe db update -m {Module}`
+8. **Build to verify:** `scripe build backend` (MUST be 0 errors)
 
 ---
 
@@ -244,24 +244,24 @@ If no override exists, the job's default `CronExpression` and `Enabled` values a
    services.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<MyJob>());
    ```
 3. (Optional) Add per-job override in `appsettings.json`
-4. Build: `nexora build backend` — MUST be 0 errors
+4. Build: `scripe build backend` — MUST be 0 errors
 5. **Done.** No other wiring needed — auto-discovery handles the rest.
 
 ### Using the CLI
 ```bash
-nexora add-bg-service <Module>          # Adds SoftDeleteCleanupJob + wires DI
-nexora remove-bg-service <Module>       # Removes job + unwires DI
+scripe add-bg-service <Module>          # Adds SoftDeleteCleanupJob + wires DI
+scripe remove-bg-service <Module>       # Removes job + unwires DI
 ```
 
 ---
 
 ## Key Rules
 
-- **NEVER skip building after changes:** Always run `nexora build backend` or `dotnet build`
+- **NEVER skip building after changes:** Always run `scripe build backend` or `dotnet build`
 - **NEVER put business logic in controllers** — controllers only dispatch to MediatR
 - **NEVER reference Infrastructure from Application** — dependency flows inward only
 - **ALWAYS use CQRS** — no service-layer shortcuts for data access
 - **ALWAYS create DTOs** — never return domain entities from API
 - **ALWAYS use `IUnitOfWork.SaveChangesAsync()`** for writes
 - **ALWAYS register IAutoRegisteredJob factory delegates** for background jobs
-- **Use the CLI** for new modules (`nexora new-module`) and features (`nexora new-feature`) — don't scaffold manually
+- **Use the CLI** for new modules (`scripe new-module`) and features (`scripe new-feature`) — don't scaffold manually
