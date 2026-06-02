@@ -55,7 +55,13 @@ export class EnvironmentController implements IController {
     }
 
     function safeParseJson(filePath: string): any | null {
-      try { return JSON.parse(readFileSync(filePath, "utf-8").replace(/^\uFEFF/, "")); } catch { return null; }
+      try {
+        const raw = readFileSync(filePath, "utf-8").replace(/^\uFEFF/, "");
+        const cleanJson = raw.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (m, g1) => g1 ?? "");
+        return JSON.parse(cleanJson);
+      } catch {
+        return null;
+      }
     }
 
     const fileMap: Record<string, string> = {
@@ -123,9 +129,9 @@ export class EnvironmentController implements IController {
         const appsettingsPath = resolve(scripeRoot, "SCRIPE-Backend", "src", "Host", "API", "appsettings.json");
         const envOutPath = resolve(scripeRoot, "SCRIPE-Backend", ".env");
         if (!existsSync(appsettingsPath)) { res.status(404).json({ error: "appsettings.json not found" }); return; }
-        let rawContent = readFileSync(appsettingsPath, "utf-8").replace(/^\uFEFF/, "");
-        rawContent = rawContent.replace(/("(?:[^"\\]|\\.)*")|\/\/{2}.*$/gm, (_, str) => str ?? "");
-        const json = JSON.parse(rawContent);
+        const rawContent = readFileSync(appsettingsPath, "utf-8").replace(/^\uFEFF/, "");
+        const cleanJson = rawContent.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (m, g1) => g1 ?? "");
+        const json = JSON.parse(cleanJson);
         const brandingPrefix = json.Branding?.EnvironmentPrefix ?? "SCRIPE_";
         function flatten(obj: any, prefix = ""): string[] {
           const lines: string[] = [];

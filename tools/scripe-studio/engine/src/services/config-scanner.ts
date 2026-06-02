@@ -93,8 +93,9 @@ export function scanConfig(scripeRoot: string): ScripeConfig {
   for (const configPath of appsettingsPaths) {
     if (existsSync(configPath)) {
       try {
-        const raw = readFileSync(configPath, "utf-8");
-        const settings = JSON.parse(raw);
+        const raw = readFileSync(configPath, "utf-8").replace(/^\uFEFF/, "");
+        const cleanJson = raw.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (m, g1) => g1 ?? "");
+        const settings = JSON.parse(cleanJson);
         config.configSource = configPath;
         config.configFound = true;
 
