@@ -90,7 +90,7 @@ export function registerStudioCommand(program: any) {
         }
 
         // Build UI
-        if (!existsSync(resolve(uiDir, ".next"))) {
+        if (!existsSync(resolve(uiDir, ".next", "BUILD_ID"))) {
           console.log(chalk.dim("  Building UI..."));
           execSync("pnpm run build", { cwd: uiDir, stdio: "inherit", env: buildEnv });
         }

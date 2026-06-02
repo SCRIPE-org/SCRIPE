@@ -92,8 +92,8 @@ export async function startCommand(
     // Frontend
     console.log(chalk.blue(`  [FE] `) + chalk.dim(`next start -p ${port}`));
 
-    if (!existsSync(join(config.paths.frontend.root, ".next"))) {
- console.error(chalk.red(" Frontend not built. Run `scripe build frontend` first."));
+    if (!existsSync(join(config.paths.frontend.root, ".next", "BUILD_ID"))) {
+      console.error(chalk.red(" Frontend not built. Run `scripe build frontend` first."));
       process.exit(1);
     }
 
@@ -135,8 +135,8 @@ export async function startCommand(
   // ── Single target ──
 
   if (target === "frontend") {
-    if (!existsSync(join(config.paths.frontend.root, ".next"))) {
- console.error(chalk.red(" Frontend not built. Run `scripe build frontend` first."));
+    if (!existsSync(join(config.paths.frontend.root, ".next", "BUILD_ID"))) {
+      console.error(chalk.red(" Frontend not built. Run `scripe build frontend` first."));
       process.exit(1);
     }
 
