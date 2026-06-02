@@ -1,4 +1,4 @@
-# SCRIPE Phases 15-22: Master Architecture Reference
+﻿# SCRIPE Phases 15-22: Master Architecture Reference
 
 > **Status**: Design Approved — Ready for Detailed Phase Planning
 > **Scope**: Enterprise & Ecosystem Expansion
@@ -57,7 +57,7 @@ Phase 22 (Platform Polish) ──> After all others
 - **Alternatives**: (A) Direct pipeline for all — security risk. (B) Gateway for all — Tier 1 loses performance.
 - **Rationale**: Tier 1 is essentially a native module. Tier 2 has clean API boundaries, rate limiting, metering.
 
-### D14: Custom ScripeMediator (Not MediatR)
+### D14: Custom ScripeMediator (Not AstraFlow)
 - **Decision**: Continue using the custom `ScripeMediator` (`Core.Application.Messaging`) for all pipeline dispatch.
 - **Context**: Already implemented with `IMediator`, `ISender`, `IPublisher`, `IRequest<T>`, `INotification`, `IPipelineBehavior<T,R>`, cached dispatch delegates.
 - **Rationale**: Full ownership of the pipeline. No third-party dependency for the most critical infrastructure.

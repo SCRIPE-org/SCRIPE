@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -63,7 +63,7 @@ export default function GeneratorsPage() {
     {
       id: "event",
       title: "Domain Event",
-      description: "Event record + handler with MediatR INotification pattern",
+      description: "Event record + handler with AstraFlow INotification pattern",
       icon: Zap,
       color: "from-violet-500 to-purple-500",
       fields: [
@@ -176,8 +176,8 @@ export default function GeneratorsPage() {
     },
     {
       id: "mapper",
-      title: "AutoMapper Profile",
-      description: "Entity ↔ DTO mapping profile for AutoMapper",
+      title: "AstraFlow Mapper Convention Profile",
+      description: "Entity ↔ DTO mapping profile for AstraFlow Mapper",
       icon: GitBranch,
       color: "from-lime-500 to-green-500",
       fields: [

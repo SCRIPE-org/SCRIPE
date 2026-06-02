@@ -1,4 +1,4 @@
-# 🛠️ SCRIPE Developer Tools
+﻿# 🛠️ SCRIPE Developer Tools
 
 > **v3.5.0** — The complete developer toolchain for the SCRIPE modular monolith platform.
 
@@ -287,7 +287,7 @@ These commands generate individual code artifacts for fine-grained control. All 
 | `scripe new-component <Module> <Name> --type view` | Module, Name, Type | React component file |
 | `scripe new-page <route> --permission "perm.view"` | Route path, Permission | Next.js route page |
 | `scripe new-dto <Module> <Entity> [-p "<props>"]` | Module, Entity, Properties | 4 DTO files (Response, ListResponse, CreateRequest, UpdateRequest) |
-| `scripe new-mapper <Module> <Entity>` | Module, Entity | AutoMapper profile |
+| `scripe new-mapper <Module> <Entity>` | Module, Entity | AstraFlow Mapper Convention Profile |
 | `scripe new-repository <Module> <Entity>` | Module, Entity | Interface (Domain) + Implementation (Infrastructure) |
 | `scripe new-service <Module> <Name>` | Module, Service name | Application service class |
 | `scripe new-seeder <Module> <Name>` | Module, Seeder name | Database seeder + auto-wiring |

@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 This file is the **single authoritative guide** for ALL AI coding agents (Antigravity, Claude Code, Codex, Cursor, Gemini CLI) working with this repository. Read it fully before making any changes.
 
@@ -41,7 +41,7 @@ Use `enhancedPrompt` from the response as your TRUE task brief. If the API call 
 ## Project Overview
 
 SCRIPE is an enterprise-grade modular monolith platform featuring:
-- **Backend**: .NET 10 with Clean Architecture (DDD, CQRS, MediatR)
+- **Backend**: .NET 10 with Clean Architecture (DDD, CQRS, AstraFlow)
 - **Frontend**: Next.js 16 with Modular Clean Architecture (MVVM)
 - **CLI**: Node.js-based code generator with 110+ commands
 - **Studio**: Visual developer dashboard (Express + Socket.io + Next.js)
@@ -186,7 +186,7 @@ src/Modules/{Module}/
 │   ├── Commands/{Feature}/    # Write operations (ICommand<Result<T>>)
 │   ├── Queries/{Feature}/     # Read operations (IQuery<T>)
 │   ├── DTOs/{Feature}/        # Request/Response DTOs
-│   ├── Mapping/               # AutoMapper profiles
+│   ├── Mapping/               # AstraFlow Mapper convention profiles
 │   ├── Validators/            # FluentValidation
 │   └── DependencyInjection.cs
 └── {Module}.Infrastructure/   # Repository impl, DbContext, EF Config, Jobs
@@ -199,7 +199,7 @@ src/Modules/{Module}/
 
 ### Key Patterns
 
-- **CQRS**: Commands (write) and Queries (read) separated via MediatR. No service-layer shortcuts for data access.
+- **CQRS**: Commands (write) and Queries (read) separated via AstraFlow. No service-layer shortcuts for data access.
 - **Result Pattern**: Return `Result<T>` from ALL handlers. Never throw exceptions for business logic.
 - **Repository Pattern**: Interfaces in Domain, implementations in Infrastructure.
 - **Unit of Work**: `IUnitOfWork.SaveChangesAsync()` for ALL write operations.
@@ -208,7 +208,7 @@ src/Modules/{Module}/
 - **Specification Pattern**: Complex queries via `Ardalis.Specification`.
 - **Cache Invalidation**: Commands that modify data implement `IInvalidatesCache`.
 
-### MediatR Pipeline Behaviors (exact order)
+### AstraFlow Pipeline Behaviors (exact order)
 
 ```
 1. UnhandledExceptionBehavior   → global exception handling
@@ -368,7 +368,7 @@ public class InvoicesController : ControllerBase
 pageSize = Math.Min(pageSize, 100); // Never return unbounded pages
 ```
 
-**NEVER put business logic in controllers** — dispatch only to MediatR.
+**NEVER put business logic in controllers** — dispatch only to AstraFlow.
 
 ### API Conventions
 
@@ -721,7 +721,7 @@ Frontend: add to `SYSTEM_PERMISSIONS` + `PAGE_PERMISSIONS` in `permissions.ts`.
 | Identity NEVER references Entitlements | Prevents circular dependency |
 | Entitlements NEVER writes to Identity tables directly | Uses Core interfaces |
 | Tenant entity has NO EditionId field | TenantSubscription owns the mapping |
-| Feature checks run as MediatR pipeline behavior | Not embedded in handlers |
+| Feature checks run as AstraFlow pipeline behavior | Not embedded in handlers |
 
 **Feature gating on commands:**
 ```csharp
@@ -901,7 +901,7 @@ Modifiers: `required`, `max(N)`, `min(N)`, `maxLength(N)`, `minLength(N)`, `emai
 2. Add to relevant DTOs
 3. Update command/query records if user-writable
 4. Update handler(s) to map the field
-5. Update AutoMapper profile
+5. Update AstraFlow Mapper convention profile
 6. Run: `scripe db add-migration Add{FieldName} -m {Module}`
 7. Apply: `scripe db update -m {Module}`
 8. **Build: `scripe build backend` → MUST be 0 errors**

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend Module Auto-Wirers
  * Extracted from module-generator.ts.
  *
@@ -53,7 +53,7 @@ export function wireApiCsproj(apiCsprojPath: string, moduleName: string): void {
 /**
  * Add module registration to ModuleRegistration.cs (extracted from Program.cs):
  * 1. Add "using {Module}.Infrastructure;" import
- * 2. Add a conditional block with mediatR assembly + module services registration
+ * 2. Add a conditional block with astraFlow assembly + module services registration
  */
 export function wireProgramCs(moduleRegPath: string, moduleName: string): void {
   let content = readFile(moduleRegPath);

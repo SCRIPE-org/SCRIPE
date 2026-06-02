@@ -1,4 +1,4 @@
----
+﻿---
 trigger: always_on
 ---
 
@@ -25,7 +25,7 @@ src/Modules/{Module}/
 |---|---|
 | `Entities/` | Domain entity classes (inherit from `AuditableEntity` or `BaseEntity`) |
 | `Enums/` | Domain enumerations |
-| `Events/` | Domain events (MediatR `INotification`) |
+| `Events/` | Domain events (AstraFlow `INotification`) |
 | `Interfaces/` | Repository interfaces (`I{Entity}Repository`) |
 | `Specifications/` | Ardalis.Specification search specs |
 
@@ -35,9 +35,9 @@ src/Modules/{Module}/
 | `Commands/{Feature}/` | CQRS command records + handlers (Create, Update, Delete) |
 | `Queries/{Feature}/` | CQRS query records + handlers (GetAll, GetById) |
 | `DTOs/{Feature}/` | Request/Response DTOs (`{Entity}Response`, `Create{Entity}Request`, etc.) |
-| `Mapping/` | AutoMapper profiles |
+| `Mapping/` | AstraFlow Mapper profiles |
 | `Services/` | Application services (orchestrators, not HTTP) |
-| `DependencyInjection.cs` | MediatR + AutoMapper registration |
+| `DependencyInjection.cs` | AstraFlow + AstraFlow Mapper registration |
 
 ### Infrastructure Layer (depends on Application + Domain)
 | Folder | Contains |
@@ -142,7 +142,7 @@ public class {Entities}Controller : ControllerBase
 2. Add to relevant DTOs (`Application/DTOs/{Feature}/`)
 3. Update command/query records if the field is user-writable
 4. Update handler(s) to map the new field
-5. Update AutoMapper profile if applicable
+5. Update AstraFlow Mapper profile if applicable
 6. Run migration: `scripe db add-migration Add{FieldName} -m {Module}`
 7. Apply migration: `scripe db update -m {Module}`
 8. **Build to verify:** `scripe build backend` (MUST be 0 errors)
@@ -258,7 +258,7 @@ scripe remove-bg-service <Module>       # Removes job + unwires DI
 ## Key Rules
 
 - **NEVER skip building after changes:** Always run `scripe build backend` or `dotnet build`
-- **NEVER put business logic in controllers** — controllers only dispatch to MediatR
+- **NEVER put business logic in controllers** — controllers only dispatch to AstraFlow
 - **NEVER reference Infrastructure from Application** — dependency flows inward only
 - **ALWAYS use CQRS** — no service-layer shortcuts for data access
 - **ALWAYS create DTOs** — never return domain entities from API

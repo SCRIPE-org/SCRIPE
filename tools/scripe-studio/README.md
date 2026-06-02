@@ -1,4 +1,4 @@
-# 🎨 SCRIPE Studio
+﻿# 🎨 SCRIPE Studio
 
 > **v3.5.0** — Enterprise Visual Developer Dashboard for the SCRIPE Platform
 
@@ -242,7 +242,7 @@ Visual interface for all 18 code generators.
 | Generator | Inputs | Output |
 |---|---|---|
 | DTO | Module, Entity, Properties | 4 DTO files (Response, ListResponse, CreateRequest, UpdateRequest) |
-| Mapper | Module, Entity | AutoMapper profile |
+| Mapper | Module, Entity | AstraFlow Mapper Convention Profile |
 | Repository | Module, Entity | Interface + Implementation |
 | Service | Module, Name | Application service class |
 | Seeder | Module, Name | Database seeder + autowiring |

@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to the SCRIPE platform will be documented in this file.
 
@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Backend — ASP.NET Core 10
 
 - **Modular Monolith Architecture** — Domain-Driven Design with 3-project pattern (Domain / Application / Infrastructure) per module
-- **CQRS + MediatR Pipeline** — Commands, Queries, and 7-stage pipeline behaviors (Exception → Validation → Authorization → Feature Check → Caching → Audit → Handler)
+- **CQRS + AstraFlow pipeline** — Commands, Queries, and 7-stage pipeline behaviors (Exception → Validation → Authorization → Feature Check → Caching → Audit → Handler)
 - **Dynamic RBAC** — Role-based access control with field-level projection and tenant-scoped permissions
 - **Multi-Tenancy** — Hierarchical tenant tree with cascading settings, draft/live configuration, and data isolation
 - **Multi-Database Support** — SQL Server, PostgreSQL, and Oracle with auto-detected migrations per provider

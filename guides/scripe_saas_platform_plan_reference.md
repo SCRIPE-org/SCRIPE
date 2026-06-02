@@ -1,4 +1,4 @@
-# 🚀 SCRIPE SaaS Platform — Complete System Analysis & Implementation Plan 
+﻿# 🚀 SCRIPE SaaS Platform — Complete System Analysis & Implementation Plan 
 
 > **Skills Applied:** brainstorming, multi-agent-brainstorming, senior-architect, software-architecture, architecture-patterns, ddd-strategic-design, saas-multi-tenant, micro-saas-launcher, stripe-integration, payment-integration, billing-automation, kpi-dashboard-design, product-manager, security-audit, api-design-principles
 >
@@ -28,7 +28,7 @@
 >
 > **Billing Audit (completed 2026-04-27):** 63 items resolved across 6 categories. Critical: Lifetime checkout mode, ChangeEdition privilege escalation, zero-decimal currency safety, SSO/SAML payment bypass, AssignEdition event gating, webhook event timing. UX: Edition Comparison Matrix (componentized: 6 sub-components + ViewModel + View using @core/ui/table), ARPU/Churn KPIs, bulk PDF export, multi-currency toggle, MaxActiveSubscriptions quota guard (full-stack). Architecture: IFallbackDowngradeService extraction, reconciliation job isolation.
 >
-> **Architecture Decoupling (completed 2026-04-19):** Purged ALL `Identity.Domain.Interfaces` imports from `Entitlements.Application`. Created `ITenantInfoResolver` + `ITenantAdminEmailResolver` Core abstractions. Removed `Identity.Domain` project reference from `Entitlements.Application.csproj`. Multi-agent brainstorming review confirmed 0 issues, 0 regressions. All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use MediatR + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors.
+> **Architecture Decoupling (completed 2026-04-19):** Purged ALL `Identity.Domain.Interfaces` imports from `Entitlements.Application`. Created `ITenantInfoResolver` + `ITenantAdminEmailResolver` Core abstractions. Removed `Identity.Domain` project reference from `Entitlements.Application.csproj`. Multi-agent brainstorming review confirmed 0 issues, 0 regressions. All 5 entitlements frontend submodules (`editions`, `features`, `tenant-plans`, `user-subscriptions`, `subscriptions`) underwent deep refactoring: 0 `Record<string, unknown>` remaining, 0 `: any` types, 0 `as any` casts, 0 IApiService leaks in repositories, all mappers return typed DTOs, all views use component extraction (thin orchestrator pattern). Backend verified: 19 entities inherit `AuditableEntity<Guid>`, all controllers use AstraFlow + `[PermissionRequired]` + `[EnableRateLimiting]`, all 3 layers build with 0 errors.
 
 ### 1.1 Backend Architecture (Verified in Source)
 
@@ -227,7 +227,7 @@ flowchart TD
     end
     
     subgraph "Feature Resolution (Per Request)"
-        H --> I[MediatR Pipeline]
+        H --> I[AstraFlow Pipeline]
         I --> J[FeatureCheckBehavior]
         J --> K{3-Level Resolution}
         K --> L[TenantFeatureOverride]
@@ -830,7 +830,7 @@ GET  /api/v1/billing/dashboard
 - ✅ Backend: Health dashboard query (system-wide KPIs)
 - ✅ Backend: `WebhookEventRegistry` (ConcurrentDictionary, thread-safe) with 37 registered events
 - ✅ Backend: `WebhookEventCatalog.cs` per module (SRP — events separated from DI)
-- ✅ Backend: `WebhookDispatchBehavior` (MediatR pipeline — auto-dispatches on domain events)
+- ✅ Backend: `WebhookDispatchBehavior` (AstraFlow pipeline — auto-dispatches on domain events)
 - ✅ Frontend: Full clean-arch module at `src/modules/messaging/webhooks/`
   - Domain: 5 entities (WebhookEndpoint, DeliveryLog, DeliveryStats, etc.)
   - Data: services, repositories, mappers, models
@@ -966,7 +966,7 @@ GET    /api/v1/user-subscriptions/me           — Current user's subscription
 - 0 unsafe code / InteropServices ✅
 - 0 Newtonsoft (System.Text.Json only) ✅
 - All 13 controllers: `[Authorize]` + `[AdminOnly]` + `[PermissionRequired]` + `[EnableRateLimiting]` ✅
-- All controllers dispatch to MediatR only (no business logic) ✅
+- All controllers dispatch to AstraFlow only (no business logic) ✅
 - Domain layer: 0 infrastructure imports ✅
 - Application layer: 0 infrastructure imports ✅
 - All 3 layers build with 0 errors ✅

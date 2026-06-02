@@ -1,4 +1,4 @@
----
+﻿---
 trigger: always_on
 ---
 
@@ -46,7 +46,7 @@ When adding NEW permissions:
 
 ### Field-Level Security
 - Use `[FieldProjection]` to restrict which fields a role can see
-- Implemented as a MediatR pipeline behavior
+- Implemented as a AstraFlow pipeline behavior
 
 ---
 
@@ -101,7 +101,7 @@ public record UpdateCommand(...) : ICommand, IInvalidatesCache
 
 ---
 
-## MediatR Pipeline Behaviors
+## AstraFlow Pipeline Behaviors
 
 Requests flow through these behaviors IN ORDER:
 1. **UnhandledExceptionBehavior** — global exception handling
@@ -173,7 +173,7 @@ scripe add-bg-service <Module>    # Generates job + registers it
 | Identity NEVER references Entitlements | Prevents circular dependency |
 | Entitlements NEVER writes to Identity tables directly | Uses Core interfaces |
 | Tenant entity has NO EditionId field | TenantSubscription owns mapping |
-| Feature checks run as MediatR pipeline behavior | Not embedded in handlers |
+| Feature checks run as AstraFlow pipeline behavior | Not embedded in handlers |
 
 ### Feature Gating
 Add `IRequireFeature` to commands that need edition gating:

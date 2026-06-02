@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { motion } from "framer-motion";
 import { Package, ArrowUpCircle, Plus, RefreshCcw, WifiOff, Loader2, Trash2 } from "lucide-react";
@@ -110,7 +110,7 @@ export default function PackagesPage() {
               value={addInput}
               onChange={(e) => setAddInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-              placeholder={tab === "frontend" ? "e.g. zustand, @tanstack/react-query" : "e.g. MediatR, AutoMapper"}
+              placeholder={tab === "frontend" ? "e.g. zustand, @tanstack/react-query" : "e.g. AstraFlow, AstraFlow Mapper"}
               className="w-full px-4 py-2.5 rounded-xl bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] placeholder:text-[rgb(var(--text-muted))]/50 focus:outline-none focus:border-blue-500/50 transition-all"
             />
           </div>

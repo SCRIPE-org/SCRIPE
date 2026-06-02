@@ -1,4 +1,4 @@
----
+﻿---
 description: How to add a new field to an existing entity (backend + frontend)
 ---
 
@@ -22,9 +22,9 @@ description: How to add a new field to an existing entity (backend + frontend)
 4. **Update handlers:**
    - Create handler: map new field from request → entity
    - Update handler: map new field from request → entity
-   - Query handler: field auto-maps via AutoMapper (if mapping profile exists)
+   - Query handler: field auto-maps via AstraFlow Mapper (if mapping profile exists)
 
-5. **Update AutoMapper profile (if needed):**
+5. **Update AstraFlow Mapper profile (if needed):**
    - File: `src/Modules/{Module}/{Module}.Application/Mapping/{Entity}MappingProfile.cs`
    - Usually auto-maps by convention. Only update if names differ.
 

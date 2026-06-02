@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SCRIPE Architecture Compliance Scanner Engine
  *
  * Self-contained scanner logic (frontend + backend) so the CLI
@@ -203,7 +203,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   const backendFiles = [...findFiles(modDir, ".cs"), ...findFiles(modDir, ".csproj")];
   for (const file of backendFiles) {
     const content = readFileSync(file, "utf-8");
-    if (/\busing\s+(MediatR|AutoMapper)\s*;/.test(content) || /PackageReference\s+Include="(?:MediatR|MediatR\.Contracts|AutoMapper|AutoMapper\.Extensions[^"]*)"/.test(content)) {
+    if (/\busing\s+(AstraFlow.Mediator|AstraFlow.Mapper)\s*;/.test(content) || /PackageReference\s+Include="(?:AstraFlow.Mediator|AstraFlow|AstraFlow.Mapper|AstraFlow.Mapper[^"]*)"/.test(content)) {
       violations.push({
         id: vid(),
         severity: "critical",

@@ -1,11 +1,11 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
 SCRIPE is an enterprise-grade modular monolith platform featuring:
-- **Backend**: .NET 10 with Clean Architecture (DDD, CQRS, MediatR)
+- **Backend**: .NET 10 with Clean Architecture (DDD, CQRS, AstraFlow)
 - **Frontend**: Next.js 16 with Modular Clean Architecture (MVVM)
 - **CLI**: Node.js-based code generator with 110+ commands
 - **Studio**: Visual developer dashboard (Express + Socket.io + Next.js)
@@ -128,7 +128,7 @@ The backend follows **Modular Monolith + Clean Architecture** with strict layer 
 
 #### Core Layer (Shared Kernel)
 - **Core.Domain**: Base entities (`Entity<TId>`, `AuditableEntity`), value objects, common interfaces
-- **Core.Application**: MediatR pipeline, behaviors (validation, authorization, audit), `ICommand<T>`, `IQuery<T>`, Result pattern
+- **Core.Application**: AstraFlow pipeline, behaviors (validation, authorization, audit), `ICommand<T>`, `IQuery<T>`, Result pattern
 - **Core.Infrastructure**: Database providers (SQL Server/Oracle/PostgreSQL), caching (Redis), background jobs, middleware
 
 #### Module Structure (3-Project Pattern)
@@ -145,7 +145,7 @@ Modules/{ModuleName}/
 │   ├── Commands/                # Write operations (ICommand<Result<T>>)
 │   ├── Queries/                 # Read operations (IQuery<T>)
 │   ├── DTOs/                    # Data Transfer Objects
-│   ├── Mapping/                 # AutoMapper profiles
+│   ├── Mapping/                 # AstraFlow Mapper convention profiles
 │   └── Validators/              # FluentValidation
 └── {Module}.Infrastructure/      # Implementation Details
     ├── Persistence/             # EF Core DbContext, repositories
@@ -154,7 +154,7 @@ Modules/{ModuleName}/
 ```
 
 **Key Patterns:**
-- **CQRS**: Commands (write) and Queries (read) are separated via MediatR
+- **CQRS**: Commands (write) and Queries (read) are separated via AstraFlow
 - **Result Pattern**: No exceptions for business logic - use `Result<T>` everywhere
 - **Repository Pattern**: Interfaces in Domain, implementations in Infrastructure
 - **Unit of Work**: `IUnitOfWork` for transaction management
@@ -162,7 +162,7 @@ Modules/{ModuleName}/
 - **Optimistic Concurrency**: `RowVersion` on all auditable entities
 - **Specification Pattern**: Complex queries built using specifications
 
-#### MediatR Pipeline Behaviors (in order)
+#### AstraFlow Pipeline Behaviors (in order)
 1. **Validation** → FluentValidation checks
 2. **Authorization** → Permission/role checks
 3. **Audit** → Log changes for write operations
