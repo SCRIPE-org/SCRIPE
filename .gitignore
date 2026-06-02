@@ -13,6 +13,7 @@ Thumbs.db
 # Temp/artifacts
 *.resolved
 _scr_tools_temp/
+tools/scripe-cli/dist/
 
 # SCRIPE Studio runtime (tokens, SQLite DBs — regenerated on start)
 .studio/

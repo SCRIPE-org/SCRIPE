@@ -6,7 +6,7 @@
 
 ```
 SCRIPE/
-├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · MediatR · CQRS
+├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · AstraFlow · CQRS
 ├── SCRIPE-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
 ├── tools/
 │   ├── scripe-cli/        ← CLI v3.5 — 110+ commands across 14 categories
@@ -24,6 +24,12 @@ SCRIPE/
 ```bash
 git clone --recurse-submodules https://github.com/seifmoustafa/SCRIPE.git
 cd SCRIPE
+```
+
+### CLI Setup (First Time)
+
+```bash
+node tools/setup.js
 ```
 
 ### Using the CLI (Recommended)
@@ -81,7 +87,7 @@ scripe start all --no-browser
 
 | Layer | Technology | Description |
 |---|---|---|
-| **Backend** | ASP.NET Core 10, EF Core, MediatR | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
+| **Backend** | ASP.NET Core 10, EF Core, AstraFlow | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
 | **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
 | **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
