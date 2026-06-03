@@ -10,6 +10,72 @@ Changed, Fixed, Deprecated, Removed, Security.
 ## [Unreleased]
 
 ### Added
+
+- **Implementation — Phase 2 (Full Auth Redesign) — `SCRIPE-Frontend` + `SCRIPE-Backend`:**
+
+  *Frontend — Forms & Animations:* `globals.css` interaction keyframes (`sxShake`, `sxPop`,
+  `sxRise`, `sxSpin1`, `sxCheck`) + `.sx-*` helper classes + `.vault-stage input` glass-field
+  token overrides + reduced-motion guards. `CredentialsForm` Vault-native redesign (shake
+  animation, Stay-signed-in checkbox, forgot-link inline, spinner CTA, `isPlatformMode` for
+  Create-workspace link, `onMagicLinkRequest` callback, type="text"+inputMode="email").
+  `TwoFactorForm` Vault token styling + spinner. `SsoProviderButtons` glass chip redesign.
+  `ForgotPasswordView` + `ResetPasswordView` Vault surface (`--sx-*` tokens, VaultBackground,
+  `sx-screen` entrance). `LoginFormRouter` threads `isPlatformMode`, wires `onMagicLinkRequest`,
+  adds `magic-link-sent` step. `LoginView` passes `isPlatformMode={!tenantId}`.
+  `MagicLinkSentScreen` (NEW) — check-email screen with 60s resend cooldown.
+  `MagicLinkCallbackView` (NEW) — verification page (verifying/success/expired states).
+  `useMagicLinkHandler` (NEW) — request + resend logic. `LoginStep` union extended to include
+  `"magic-link-sent"`. Route `/auth/magic-link/page.tsx` (NEW).
+  Locale keys added: `signInHeading`, `signInSubheading`, `signingIn`, `staySignedIn`,
+  `createWorkspace`, `magicLink.*`, `twoFactor.autoSubmitHint` (EN + AR).
+
+  *Frontend — Studio:* `LoginPreviewShell` vault case added (dark hero + glass card preview;
+  replaces split-right fallthrough).
+
+  *Backend:* `Admin.cs` + `AdminConfiguration.cs` — `MagicLinkTokenHash/Expiry` fields +
+  index. `IAdminRepository` + `AdminRepository` — `GetByMagicLinkTokenHashAsync`. Commands
+  `RequestMagicLinkLoginCommand` + `VerifyMagicLinkLoginCommand` + handlers. Controller
+  `MagicLinkController` (`POST /auth/magic-link/request`, `POST /auth/magic-link/verify`).
+  API endpoints + AuthService methods wired. EF migrations `AddMagicLinkToken` (SqlServer +
+  Oracle + PostgreSql).
+
+  *Verified:* `tsc --noEmit` zero errors; `dotnet build` zero errors; all 3 migrations OK.
+
+  *Out of scope (later phases):* Phone OTP login, Passkey/WebAuthn, QR sign-in,
+  self-service workspace signup wizard (Plan→Account→Verify→Workspace→Pay→Provision→Welcome).
+
+- **Implementation — Phase 1 (Foundation) landed in `SCRIPE-Frontend`:**
+  - **Scripe design tokens.** New `scripe` `colorTheme` (violet `#7C3AED` light /
+    purple `#A855F7` dark) + `scripe` light/dark background themes, set as the app
+    defaults in `src/core/settings/defaults.ts`. Added as **new** theme entries
+    (`src/core/settings/types.ts`) so existing themes, the Branding Resolver, and
+    Customizer Studio keep working — defaults, not hardcoded overrides (per
+    `rules.md`). Brand tokens (`--brand-*`, `--brand-gradient`) + themed Vault
+    surface tokens (`--sx-*`, dark default with `:root:not(.dark)` light override)
+    and ambient keyframes (`sxDrift/sxScan/sxFloat/sxBreathe`) added to
+    `src/app/globals.css`, all gated by `prefers-reduced-motion` /
+    `[data-reduced-motion]`. Scripe swatch registered in the Customizer color
+    pickers (`colors-subtab.tsx`, `DashboardBuilderTab.tsx`).
+  - **Vault login layout.** New `vault` `LoginLayout` (cinematic split: ambient
+    hero + glass card) — `VaultLayout.tsx` + `VaultBackground.tsx` (grid, drifting
+    aurora orbs, scan beam, 28 seeded particles), registered in `LAYOUT_REGISTRY`
+    and set as the default login layout (`LoginBrandingTypes.ts`). Reads only the
+    `--sx-*`/`--login-*` token layer — no hardcoded hex in components. Studio
+    branding panel + builder template + layout thumbnail wired for `vault`.
+  - **Brand-gradient CTA.** Primary login button uses the brand gradient via a
+    scoped `--sx-cta-gradient` rule (layered over `bg-primary`) — no change to the
+    shared `CredentialsForm`.
+  - **Assets / i18n.** `scripe-icon-3d.png` copied to `public/`; new EN+AR
+    `auth.branding.vault.*` keys (secure badge + SOC2/HIPAA/ISO/GDPR compliance).
+  - **Verified:** `tsc --noEmit` clean; `next build` succeeds (zero errors).
+  - **Out of scope (later phases, backend-gated):** magic-link / phone-OTP / QR /
+    passkey screens, the 7-step signup wizard, and `security-policy.md` controls —
+    deferred because the audited backend endpoints don't exist yet (spec rule #6:
+    no UI for missing backend). The Studio's `LoginPreviewShell` still renders the
+    split-right preview for `vault` (falls through its default case) — full preview
+    port is a follow-up. Pre-existing test `use-login-viewmodel.test.ts` fails due
+    to an incomplete `@tanstack/react-query` mock (missing `useMutation`),
+    unrelated to this change.
 - `platform-vs-tenant.md`: explains the two login surfaces (platform vs tenant
   subdomain), the username→direct / email→workspace-picker / tenant→scoped-direct
   resolution (Codespaces-style), and which design to use per scenario.

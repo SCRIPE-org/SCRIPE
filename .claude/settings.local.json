@@ -25,7 +25,8 @@
       "Bash(npx tsc *)",
       "Bash(xargs sed *)",
       "Bash(scripe db *)",
-      "Bash(dotnet ef *)"
+      "Bash(dotnet ef *)",
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\(JSON.stringify\\(p.scripts,null,2\\)\\); console.log\\('DEPS:', Object.keys\\(p.dependencies||{}\\).join\\(', '\\)\\)\")"
     ]
   }
 }
