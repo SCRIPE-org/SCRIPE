@@ -19,7 +19,6 @@ import {
   Terminal,
   ChevronLeft,
   ChevronDown,
-  Hexagon,
   Wand2,
   FlaskConical,
   Languages,
@@ -112,8 +111,12 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 h-14 border-b border-[rgb(var(--border-subtle))]">
-        <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 shrink-0">
-          <Hexagon className="w-5 h-5 text-white" strokeWidth={2.5} />
+        <div className="flex items-center justify-center w-9 h-9 rounded-lg overflow-hidden shrink-0">
+          <img
+            src="/app-logo.png"
+            alt="Logo"
+            className="w-full h-full object-contain"
+          />
         </div>
         <AnimatePresence>
           {!collapsed && (

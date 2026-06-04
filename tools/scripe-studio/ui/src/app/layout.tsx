@@ -23,12 +23,9 @@ export const metadata: Metadata = {
   title: "SCRIPE Studio",
   description: "Your platform. One screen. Total control.",
   icons: {
-    icon: [
-      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon.png", sizes: "16x16", type: "image/png" },
-    ],
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/app-logo.png",
   },
 };
 
