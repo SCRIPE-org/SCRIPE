@@ -1,0 +1,203 @@
+# 表单验证
+
+Zod 客户端架构、React Hook Form 集成与服务端错误反馈关联。
+
+双层验证架构保证了输入体验的流畅以及最后一道防线的绝对坚固。
+
+## 验证架构
+
+**Validation Architecture (Frontend + Backend)**
+
+```mermaid
+graph TD
+    frontend(["Frontend Validation"])
+    zod(["Zod Schemas"])
+    %% zod: Type-safe schema definitions
+    rhf(["React Hook Form"])
+    %% rhf: Form state + zodResolver
+    backend{{"Backend Validation"}}
+    fluent["FluentValidation"]
+    %% fluent: Server-side validators
+    pipeline["ValidationBehavior (AstraFlow mediator)"]
+    frontend --> zod
+    zod -->|"zodResolver"| rhf
+    rhf -->|"API call"| backend
+    backend --> fluent
+    fluent --> pipeline
+```
+
+## Zod 客户端验证模型
+
+<!-- Domain Entity Schema — Admin -->
+```typescript
+import { z } from 'zod';
+
+// Domain entity schema (in domain/entities/)
+export const AdminSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  firstName: z.string().min(2).max(50),
+  lastName: z.string().min(2).max(50),
+  phoneNumber: z.string().optional(),
+  role: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+  }),
+  isActive: z.boolean(),
+  isBlocked: z.boolean(),
+  createdAt: z.string().datetime(),
+  lastLoginAt: z.string().datetime().optional(),
+});
+
+export type Admin = z.infer<typeof AdminSchema>;
+
+// Form-specific schemas (in presentation/viewmodels/)
+export const CreateAdminSchema = z.object({
+  email: z.string().email("Invalid email address"),
+  firstName: z.string().min(2, "Must be at least 2 characters"),
+  lastName: z.string().min(2, "Must be at least 2 characters"),
+  password: z.string()
+    .min(8, "Must be at least 8 characters")
+    .regex(/[A-Z]/, "Must contain an uppercase letter")
+    .regex(/[0-9]/, "Must contain a number")
+    .regex(/[^A-Za-z0-9]/, "Must contain a special character"),
+  confirmPassword: z.string(),
+  roleId: z.string().uuid("Please select a role"),
+  phoneNumber: z.string().optional(),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+export type CreateAdminInput = z.infer<typeof CreateAdminSchema>;
+```
+
+## React Hook Form 高效集成
+
+<!-- Form ViewModel with zodResolver -->
+<!-- highlight lines: 5, 6, 27, 28, 29, 30, 31, 32 -->
+```typescript
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+export function useCreateAdminViewModel() {
+  const form = useForm<CreateAdminInput>({
+    resolver: zodResolver(CreateAdminSchema),
+    defaultValues: {
+      email: '',
+      firstName: '',
+      lastName: '',
+      password: '',
+      confirmPassword: '',
+      roleId: '',
+    },
+    mode: 'onBlur',  // Validate on blur for better UX
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: CreateAdminInput) => adminRepo.create(data),
+    onSuccess: () => {
+      form.reset();
+      toast.success(t('admins.createSuccess'));
+    },
+    onError: (error: ApiError) => {
+      // Map server validation errors to form fields
+      if (error.type === 'ValidationError') {
+        error.errors.forEach(e => {
+          form.setError(e.propertyName as any, {
+            type: 'server',
+            message: e.errorMessage,
+          });
+        });
+      }
+    },
+  });
+
+  return {
+    form,
+    onSubmit: form.handleSubmit(data => createMutation.mutate(data)),
+    isSubmitting: createMutation.isPending,
+  };
+}
+```
+
+## 服务器拒绝与错误映射
+
+如果后端 FluentValidation 拦截了数据，前端会直接捕获抛出的错误，将其精准对应到红色警告输入框上。
+
+#### Backend Validator
+
+<!-- CreateAdminValidator.cs — FluentValidation -->
+```csharp
+public class CreateAdminCommandValidator
+    : AbstractValidator<CreateAdminCommand>
+{
+    public CreateAdminCommandValidator(IAdminRepository repo)
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email is required")
+            .EmailAddress().WithMessage("Invalid email format")
+            .MustAsync(async (email, ct) =>
+                !await repo.ExistsAsync(e => e.Email == email))
+            .WithMessage("Email already registered");
+
+        RuleFor(x => x.Password)
+            .NotEmpty().MinimumLength(8)
+            .Matches("[A-Z]").WithMessage("Uppercase required")
+            .Matches("[0-9]").WithMessage("Digit required")
+            .Matches("[^a-zA-Z0-9]").WithMessage("Special char required");
+
+        RuleFor(x => x.FirstName)
+            .NotEmpty().Length(2, 50);
+    }
+}
+```
+
+#### Frontend Error Mapping
+
+<!-- Error Response → form.setError() -->
+```typescript
+// Backend returns:
+{
+  "type": "ValidationError",
+  "errors": [
+    { "propertyName": "Email", "errorMessage": "Email already registered" },
+    { "propertyName": "Password", "errorMessage": "Digit required" }
+  ]
+}
+
+// Frontend maps to form:
+error.errors.forEach(e => {
+  const field = e.propertyName.charAt(0).toLowerCase()
+              + e.propertyName.slice(1); // PascalCase → camelCase
+  form.setError(field, {
+    type: 'server',
+    message: e.errorMessage,
+  });
+});
+```
+
+## 验证规则字典
+
+| Rule | Zod (Frontend) | FluentValidation (Backend) |
+| --- | --- | --- |
+| Required | z.string().min(1) | .NotEmpty() |
+| Email | z.string().email() | .EmailAddress() |
+| Min length | z.string().min(n) | .MinimumLength(n) |
+| Max length | z.string().max(n) | .MaximumLength(n) |
+| Regex | z.string().regex(r) | .Matches(r) |
+| UUID | z.string().uuid() | Custom validator |
+| Number range | z.number().min(n).max(m) | .InclusiveBetween(n, m) |
+| Enum | z.enum([...]) | .IsInEnum() |
+| Custom | z.refine(fn) | .Must(fn) / .MustAsync(fn) |
+| Cross-field | z.refine() on parent | .Must() with context |
+| Unique (async) | Custom hook | .MustAsync() with repo query |
+
+---
+
+## See Also
+
+- [CRUD 系统](../../technical-docs/06-frontend)
+- [CQRS 管道](../../technical-docs/02-architecture)
+- [前端状态管理 (State Management)](../../technical-docs/06-frontend)
+
