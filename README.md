@@ -1,54 +1,98 @@
-# NEXORA
+# SCRIPE
 
 **Modular Monolith Platform** — Enterprise-grade Identity & Access Management with Dynamic RBAC, Multi-Tenancy, and Modular Architecture.
 
 ## Repository Structure
 
 ```
-NEXORA/
-├── NEXORA-Backend/     ← ASP.NET Core 10 · CQRS · DDD · MediatR
-├── NEXORA-Frontend/    ← Next.js 15 · TypeScript · Modular Clean Architecture
-└── README.md
+SCRIPE/
+├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · AstraFlow · CQRS
+├── SCRIPE-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
+├── tools/
+│   ├── scripe-cli/        ← CLI v3.5 — 110+ commands across 14 categories
+│   └── scripe-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
+├── docs/                  ← Technical documentation (60+ pages)
+├── docs-commercial/       ← Enterprise commercial documentation
+├── helm/                  ← Kubernetes Helm charts
+└── scripe.config.json     ← Monorepo configuration
 ```
 
-## Getting Started
+## Quick Start
 
 ### Clone with Submodules
 
 ```bash
-git clone --recurse-submodules https://github.com/seifmoustafa/NEXORA.git
+git clone --recurse-submodules https://github.com/seifmoustafa/SCRIPE.git
+cd SCRIPE
 ```
 
-If already cloned without submodules:
+### CLI Setup (First Time)
 
 ```bash
-git submodule update --init --recursive
+node tools/setup.js
 ```
 
-### Backend
+### Using the CLI (Recommended)
 
 ```bash
-cd NEXORA-Backend
+# Start everything (backend + frontend) in dev mode
+scripe dev all
+
+# Or start individually
+scripe dev frontend
+scripe dev backend
+```
+
+### Using SCRIPE Studio
+
+```bash
+# Launch the visual developer dashboard
+scripe studio --dev
+
+# Or production mode
+scripe studio
+```
+
+### Manual Setup
+
+```bash
+# Backend
+cd SCRIPE-Backend
 dotnet restore
 dotnet run --project src/Host/API
-```
 
-### Frontend
-
-```bash
-cd NEXORA-Frontend
+# Frontend
+cd SCRIPE-Frontend
 pnpm install
 pnpm dev
+```
+
+## Production
+
+```bash
+# Build everything
+scripe build all
+
+# Start production servers (auto-opens browser)
+scripe start all
+
+# With pre-compiled backend DLL (faster startup)
+scripe start all --published
+
+# Without auto-browser (CI/headless)
+scripe start all --no-browser
 ```
 
 ## Architecture
 
 | Layer | Technology | Description |
 |---|---|---|
-| **Backend** | ASP.NET Core 10, EF Core, MediatR | CQRS + DDD, Dynamic RBAC, Versioned API (v1) |
+| **Backend** | ASP.NET Core 10, EF Core, AstraFlow | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
 | **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
-| **Database** | SQL Server | Multi-tenant with data scoping |
+| **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
+| **CLI** | Node.js, Commander | 110+ commands, 66 Handlebars templates |
+| **Studio** | Express + Socket.io + Next.js | Visual dashboard, real-time command execution |
 
 ## Key Features
 
@@ -58,7 +102,36 @@ pnpm dev
 - 📊 **Audit System** — Full request/entity/security logging with SignalR
 - 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
 - ♻️ **Recycle Bin** — Soft delete with bulk restore
+- 🛠️ **SCRIPE Studio** — Visual developer dashboard with module management
+- ⚡ **CLI v3.5** — 110+ commands for scaffolding, builds, migrations, architecture intelligence, and more
+
+## CLI Quick Reference
+
+| Category | Commands |
+|---|---|
+| **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum`, `new-dto`, `new-mapper`, `new-repository`, `new-service`, `new-seeder`, `new-test`, `new-controller`, `new-job` |
+| **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format`, `install`, `restore` |
+| **Database** | `db add-migration`, `db update`, `db seed`, `db reset`, `db status`, `db backup`, `db compare`, `db snapshot`, `db history`, `db export`, `db import` |
+| **Studio** | `studio`, `studio --dev`, `studio build` |
+| **Docker** | `docker up`, `docker down`, `docker build`, `docker logs`, `docker status` |
+| **Quality** | `test`, `e2e`, `audit`, `analyze`, `validate-locales`, `arch-check` |
+| **Architecture** | `graph`, `stats`, `diff`, `inspect`, `unused`, `complexity`, `coverage merge`, `search` |
+| **Enterprise** | `cache flush`, `cache stats`, `tenant list`, `webhook test`, `feature toggle`, `benchmark` |
+| **Security** | `license check`, `secret-scan`, `cors check`, `permissions audit` |
+
+```bash
+scripe --help           # See all 110+ commands
+scripe info             # Platform diagnostics dashboard
+scripe doctor           # Check prerequisites
+```
 
 ## License
 
-Private — All rights reserved.
+**Proprietary** — © 2025-2026 Seif Moustafa. All rights reserved. See [LICENSE](./LICENSE) for full terms.
+
+## Community
+
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+- [Security Policy](./SECURITY.md)
+- [Changelog](./CHANGELOG.md)

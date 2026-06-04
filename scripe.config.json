@@ -1,0 +1,32 @@
+{
+      "branding": {
+            "name": "SCRIPE",
+            "nameUpper": "SCRIPE",
+            "nameLower": "scripe",
+            "namePascal": "Scripe",
+            "prefix": "scr",
+            "domain": "scripe.com",
+            "cliCommand": "scripe"
+      },
+      "backend": {
+            "root": "./SCRIPE-Backend",
+            "solutionFile": "SCRIPE-Backend.sln",
+            "modulesDir": "src/Modules",
+            "hostDir": "src/Host/API",
+            "coreDir": "src/Core"
+      },
+      "frontend": {
+            "root": "./SCRIPE-Frontend",
+            "modulesDir": "src/modules",
+            "appDir": "src/app",
+            "coreDir": "src/core",
+            "localesDir": "src/core/locales"
+      },
+      "defaults": {
+            "targetFramework": "net10.0",
+            "languages": [
+                  "en",
+                  "ar"
+            ]
+      }
+}

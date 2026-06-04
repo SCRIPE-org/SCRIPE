@@ -1,0 +1,137 @@
+
+
+# SCRIPE Code Documentation Rules
+
+> Mandatory documentation standards for all code written in the SCRIPE platform.
+> These rules apply to ALL languages: C# (.NET), TypeScript (Next.js), and Node.js (CLI).
+
+---
+
+## Mandatory XML Documentation (C# / .NET Backend)
+
+### Every Public Member MUST Have XML Docs
+
+All classes, interfaces, records, enums, methods, properties, and constructors MUST have XML documentation comments (`/// <summary>`).
+
+```csharp
+// ✅ Correct — fully documented
+/// <summary>
+/// Repository contract for <see cref="AppListing"/> persistence operations.
+/// Provides paginated search, featured listing retrieval, and category mapping.
+/// </summary>
+public interface IAppListingRepository : IRepository<AppListing, Guid>
+{
+    /// <summary>
+    /// Loads a single listing with all related entities.
+    /// </summary>
+    /// <param name="id">The listing ID to look up.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The listing with details, or null if not found.</returns>
+    Task<AppListing?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default);
+}
+
+// ❌ Wrong — undocumented interface and method
+public interface IAppListingRepository : IRepository<AppListing, Guid>
+{
+    Task<AppListing?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default);
+}
+```
+
+### Required Tags
+
+| Element | Required Tags |
+|---|---|
+| Class / Interface / Record | `<summary>` describing purpose and responsibilities |
+| Method | `<summary>`, `<param>` for each parameter, `<returns>` if non-void |
+| Constructor | `<summary>` describing initialization and dependencies |
+| Property | `<summary>` describing the value's meaning |
+| Enum | `<summary>` on the enum type AND each member |
+
+### Documentation Content Guidelines
+
+- **Focus on WHY and WHAT, not HOW** — describe business purpose, not code mechanics
+- **Include cross-references** — use `<see cref="TypeName"/>` to link related types
+- **Document constraints** — mention max lengths, precision, required fields, unique indexes
+- **Document relationships** — describe FK behavior (Cascade, Restrict) and navigation properties
+- **Document default values** — mention default/fallback behavior
+
+### Scope
+
+These rules apply to ALL layers:
+1. **Domain** — Entities, Enums, Events, Value Objects, Interfaces, Specifications
+2. **Application** — Commands, Queries, Handlers, DTOs, Validators, Mapping, Services
+3. **Infrastructure** — DbContext, Repositories, EF Configurations, Background Jobs, Providers, Seeders, DI
+4. **Host/API** — Controllers (if custom endpoints exist)
+
+---
+
+## TypeScript / JSDoc Documentation (Frontend + CLI)
+
+### Every Exported Member MUST Have JSDoc Comments
+
+All exported functions, classes, interfaces, types, hooks, and constants MUST have JSDoc documentation.
+
+```typescript
+// ✅ Correct — fully documented
+/**
+ * ViewModel hook for the App Listings CRUD view.
+ * Provides paginated data, column definitions, and mutation operations.
+ */
+export function useAppListingsViewModel() { ... }
+
+/**
+ * Maps a raw API response DTO to a rich domain entity.
+ * @param dto - The raw listing DTO from the API response.
+ * @returns A fully hydrated AppListing domain entity.
+ */
+static toEntity(dto: AppListingDto): AppListing { ... }
+
+// ❌ Wrong — undocumented export
+export function useAppListingsViewModel() { ... }
+```
+
+### Required for These Elements
+
+| Element | Required |
+|---|---|
+| Exported function / hook | `/** */` with description |
+| Exported class | `/** */` with description |
+| Exported interface / type | `/** */` with description |
+| Class method | `/** */` with `@param` and `@returns` |
+| Exported constant | `/** */` with purpose description |
+| React component (view) | `/** */` describing what the component renders |
+| Domain entity class | `/** */` for class + all getters |
+
+---
+
+## When to Document
+
+- **New code**: ALL new files MUST include documentation before the PR/commit
+- **Modified code**: When modifying existing undocumented code, add documentation to the modified members
+- **Generated code**: CLI-generated files (`scripe new-module`, `scripe new-feature`) include documentation templates; never remove them
+
+---
+
+## File-Level Headers (Optional but Encouraged)
+
+For complex files, add a file-level comment block at the top:
+
+```csharp
+// ═══════════════════════════════════════════════════════════════
+//  Marketplace Module — App Listing Repository
+//  Handles: paginated search, featured listing retrieval,
+//           category mapping management
+// ═══════════════════════════════════════════════════════════════
+```
+
+---
+
+## Key Rules
+
+- **NEVER submit undocumented public members** — treat missing docs as a build error
+- **NEVER write placeholder docs** like `/// <summary>TODO</summary>` — write real descriptions
+- **NEVER duplicate the method signature in the summary** — describe the business purpose
+- **ALWAYS document business rules** embedded in validators and handlers
+- **ALWAYS document EF configuration constraints** (max lengths, precision, indexes, FK behavior)
+- **ALWAYS run build verification** after adding docs to ensure XML validity
+

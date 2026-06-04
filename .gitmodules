@@ -1,8 +1,8 @@
-[submodule "NEXORA-Backend"]
-	path = NEXORA-Backend
-	url = https://github.com/seifmoustafa/NEXORA-Backend.git
+[submodule "SCRIPE-Backend"]
+	path = SCRIPE-Backend
+	url = https://github.com/seifmoustafa/SCRIPE-Backend.git
 	branch = development
-[submodule "NEXORA-Frontend"]
-	path = NEXORA-Frontend
-	url = https://github.com/seifmoustafa/NEXORA-Frontend.git
+[submodule "SCRIPE-Frontend"]
+	path = SCRIPE-Frontend
+	url = https://github.com/seifmoustafa/SCRIPE-Frontend.git
 	branch = development

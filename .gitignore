@@ -9,14 +9,21 @@ Thumbs.db
 
 # Logs
 *.log
-
+.scripe*
 # Temp/artifacts
 *.resolved
-_nexora_tools_temp/
+_scr_tools_temp/
+tools/scripe-cli/dist/
+
+# SCRIPE Studio runtime (tokens, SQLite DBs — regenerated on start)
+.studio/
 
 # Environment files  
-.env
+# .env
 .env.local
 .env.*.local
 node_modules/
 */playwright-report/
+obj/
+bin/
+!tools/*/bin/
