@@ -9,7 +9,7 @@ import { existsSync, readFileSync, mkdirSync, readdirSync } from "fs";
 import { join } from "path";
 import { run, tryRun } from "../utils/runner.js";
 import * as print from "../utils/printer.js";
-import { resolveEnvironment, readMergedConfig, ensureRestore } from "../utils/resolve-environment.js";
+import { resolveEnvironment, readMergedConfig, ensureRestore, detectDatabaseProviderForEnv } from "../utils/resolve-environment.js";
 
 // ── DB Seed ──
 
@@ -63,6 +63,8 @@ export async function dbResetCommand(opts: {
       const config = loadConfig();
       ensureRestore();
       const resolved = resolveEnvironment(opts.env);
+      const apiProjectDir = config.paths.backend.hostDir;
+      const provider = detectDatabaseProviderForEnv(apiProjectDir, opts.env);
 
       if (!opts.module && !opts.all) {
             print.error("Specify -m <module> or --all");
@@ -94,16 +96,18 @@ export async function dbResetCommand(opts: {
 
             console.log(chalk.bold(`\n  Resetting ${mod}...`));
 
+            const contextName = `${provider}${mod}DbContext`;
+
             // 1. Drop
             console.log(chalk.dim("    1. Dropping database..."));
-            tryRun(`dotnet ef database drop --force --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}"`, {
+            tryRun(`dotnet ef database drop --force --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}" --context ${contextName}`, {
                   cwd: config.paths.backend.root,
                   env: resolved.envVars,
             });
 
             // 2. Update (apply all migrations)
             console.log(chalk.dim("    2. Applying migrations..."));
-            const migrateResult = tryRun(`dotnet ef database update --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}"`, {
+            const migrateResult = tryRun(`dotnet ef database update --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}" --context ${contextName}`, {
                   cwd: config.paths.backend.root,
                   env: resolved.envVars,
             });
@@ -130,6 +134,8 @@ export async function dbStatusCommand(opts: {
       ensureRestore();
       const resolved = resolveEnvironment(opts.env);
       const modules = getTargetModules(config, opts.module, opts.all);
+      const apiProjectDir = config.paths.backend.hostDir;
+      const provider = detectDatabaseProviderForEnv(apiProjectDir, opts.env);
 
       const results: { module: string; migrations: { name: string; applied: boolean }[] }[] = [];
 
@@ -139,8 +145,9 @@ export async function dbStatusCommand(opts: {
             const infraDir = getInfraDir(config, mod);
             if (!infraDir) continue;
 
+            const contextName = `${provider}${mod}DbContext`;
             const result = tryRun(
-                  `dotnet ef migrations list --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}" --no-build`,
+                  `dotnet ef migrations list --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}" --context ${contextName} --no-build`,
                   { 
                         cwd: config.paths.backend.root,
                         env: resolved.envVars
