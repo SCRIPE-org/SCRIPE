@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# نظرة عامة على متجر التطبيقات
 
-[modules.marketplace.overview.intro]
+نظرة عامة على نظام الملحقات والتطبيقات في SCRIPE.
+
+تتيح وحدة متجر التطبيقات للمستأجرين اكتشاف وتثبيت وشراء عمليات التكامل والملحقات الخارجية. كما توفر بوابة للمطورين لإعداد الملفات الشخصية، وتقديم التطبيقات، ودورات المراجعة، ومعالجة العوائد المادية.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **عزل المستأجرين المتعددين**
 > 
-> [modules.marketplace.overview.infoContent]
+> بينما يتم مشاركة دليل متجر التطبيقات عالمياً، فإن عمليات التثبيت وحالات التكوين والمشتريات تكون معزولة تماماً على مستوى سياق المستأجر.
 
-## [modules.marketplace.overview.whatIsTitle]
+## القدرات الرئيسية
 
-[modules.marketplace.overview.whatIsIntro]
+يقوم محرك متجر التطبيقات بتنسيق تصفح الدليل، وتأهيل المطورين، والمراجعات، وتجميع العوائد المادية.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag دليل التطبيقات
 
-[modules.marketplace.overview.featureCatalogDesc]
+ابحث وتصفح وصنف عمليات التكامل المدرجة عالمياً.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send تقديم التطبيقات
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+تأهيل المطورين، وإنشاء الملفات الشخصية، ودورة حياة التطبيقات المدرجة.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard الأرباح والعوائد المادية
 
-[modules.marketplace.overview.featureFinancialsDesc]
+تعريفات التسعير، وجلسات الدفع، وتجميع العوائد المادية.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star المراجعات والتقييمات
 
-[modules.marketplace.overview.featureReviewsDesc]
+آراء المستأجرين، وتقييمات النجوم، وردود المطورين على المراجعات.
 
-## [modules.marketplace.overview.subModulesTitle]
+## بنية الوحدات الفرعية
 
-[modules.marketplace.overview.subModulesIntro]
+تتكون وحدة متجر التطبيقات من عدة وحدات فرعية تتواصل مع بعضها البعض ومع نظام الاستحقاقات.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["قوائم التطبيقات والدليل"]
+    %% catalog: إدارة تفاصيل التطبيقات العالمية، والعلامات، وهياكل الفئات.
+    submissions["دورة حياة تقديم التطبيقات"]
+    %% submissions: تنسيق مراجعات البيئة التجريبية، والإصدارات، وانتقالات الحالة.
+    financials["المقاصة المالية"]
+    %% financials: حساب عمولات المنصة، وأرصدة المطورين، والعوائد المادية.
+    reviews["المراجعات والتقييمات"]
+    %% reviews: معالجة مراجعات المستخدمين، وتقارير الإساءة، وردود المطورين.
+    entitlements["بوابة الاستحقاقات"]
+    %% entitlements: التحقق من حدود إصدار المستأجر والتراخيص أثناء التثبيت.
+    submissions -->|"ينشر التطبيقات المعتمدة"| catalog
+    catalog -->|"يصفي المدفوعات"| financials
+    catalog -->|"يقيم التطبيقات المدرجة"| reviews
+    entitlements -->|"يتحقق من الحصص"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## البنية البرمجية الخلفية
 
-[modules.marketplace.overview.backendIntro]
+يتم دعم وظائف متجر التطبيقات بواسطة سياق قاعدة بيانات مخصص وكيانات محددة.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### أوامر واستعلامات CQRS
 
-[modules.marketplace.overview.cqrsIntro]
+تستخدم الوحدة الأوامر والاستعلامات القياسية لجميع الإجراءات.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| النوع | طلب AstraFlow | وصف العملية |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | يسجل ملفاً شخصياً للمطور مع تفاصيل الشركة |
+| Command | SubmitAppListingCommand | يقدم طلباً لإدراج تطبيق لمراجعته في البيئة التجريبية |
+| Command | PurchaseAppCommand | يبدأ جلسة الدفع لعمليات التكامل المدفوعة |
+| Command | SubmitAppReviewCommand | يقدم تقييماً وتعليقاً على التطبيق |
+| Query | GetAppCatalogQuery | يسترجع قوائم الدليل المفهرسة والمفلترة |
+| Query | GetAppDetailsQuery | يحصل على التفاصيل والبيانات الوصفية والمراجعات الخاصة بالتطبيق |
+| Query | GetDeveloperEarningsQuery | يحسب الأرصدة غير المدفوعة للمطور والسجل المالي |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [دليل التطبيقات](../../technical-docs/09-modules/marketplace)
+- [تقديم التطبيقات](../../technical-docs/09-modules/marketplace)
+- [المالية والعمولات](../../technical-docs/09-modules/marketplace)
 - [وظائف الخلفية (Background Jobs)](../../technical-docs/07-infrastructure)
 

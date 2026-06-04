@@ -1,8 +1,10 @@
-# [commercial.complianceRoi.title]
+# ROI de Cumplimiento
 
-[commercial.complianceRoi.intro]
+El caso de negocio para el cumplimiento integrado: ahorro de costos, reducción de riesgos y ventaja competitiva.
 
-## [commercial.complianceRoi.savingsTitle]
+El cumplimiento normativo ya no es opcional, y crearlo desde cero es costoso. El módulo de Cumplimiento integrado de SCRIPE convierte un requisito normativo en una ventaja competitiva.
+
+## Ahorro de costos
 
 | [commercial.complianceRoi.metricCol] | [commercial.complianceRoi.impactCol] |
 | --- | --- |

@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect & Commissions](./09-stripe-connect.md) -- Documentation détaillée pour l'inscription des locataires, les comptes personnalisés, les paiements divisés et la gestion des commissions.
 - **Système de Plugins**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [Système de plugins](./01-plugins-overview.md) -- Extensibilité d'entreprise — installez des plugins internes certifiés ou des plugins de marketplace isolés avec une gestion complète du cycle de vie.
 - **Conformité**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [Module de conformité](./01-compliance-overview.md) -- Automatisation intégrée de la conformité RGPD, CCPA et PDPA — protégez les droits sur les données de vos clients sans recruter d'ingénieurs juridiques.
+  - [Conformité RGPD](./02-compliance-gdpr.md) -- Comment SCRIPE aide votre plateforme et vos locataires à respecter les obligations du RGPD dans les six domaines de conformité.
+  - [Demandes des personnes concernées](./03-compliance-dsr.md) -- Comment SCRIPE gère les demandes DSR de bout en bout, en maintenant vos clients en conformité avec les articles 15-22 du RGPD et les droits de la CCPA.
+  - [Rendement de la conformité (ROI)](./04-compliance-roi.md) -- Le dossier commercial pour la conformité intégrée — économies de coûts, réduction des risques et avantage concurrentiel.
 - **Marché d'Applications**
   - [Place de Marché d'Apps](./01-marketplace-overview.md) -- Développez l'écosystème de votre plateforme avec une boutique intégrée.
   - [Finances et Monétisation](./02-marketplace-financials.md) -- Monétisez les intégrations tierces avec des modèles de tarification flexibles.

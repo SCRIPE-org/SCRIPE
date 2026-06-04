@@ -1,26 +1,28 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Commissions
 
-[modules.stripeConnect.intro]
+Detailed documentation for tenant onboarding, custom accounts, split payments, and platform commission management.
 
-## [modules.stripeConnect.flowTitle]
+The Stripe Connect module provides multi-tenant billing capability. It enables platform tenants to connect their own Stripe accounts to receive payments from their customers. It also supports an automated platform commission engine to collect fees on tenant transactions.
 
-[modules.stripeConnect.flowIntro]
+## Tenant Onboarding Workflow
 
-### Step 1: [modules.stripeConnect.step1Title]
+Tenants onboard to the payment hub using a self-service OAuth or Custom onboarding flow.
 
-[modules.stripeConnect.step1Content]
+### Step 1: Onboarding Trigger
 
-### Step 2: [modules.stripeConnect.step2Title]
+The tenant admin clicks 'Connect Stripe' in the payments dashboard, which dispatches a command to retrieve a single-use onboarding URL.
 
-[modules.stripeConnect.step2Content]
+### Step 2: Stripe Verification
 
-### Step 3: [modules.stripeConnect.step3Title]
+The tenant is redirected to Stripe's onboarding portal to verify their business details, bank accounts, and compliance status.
 
-[modules.stripeConnect.step3Content]
+### Step 3: Account Activation
 
-## [modules.stripeConnect.commissionTitle]
+Upon completion, Stripe redirects back to SCRIPE. The webhook handler captures account updates and activates the tenant's payment gateway status.
 
-[modules.stripeConnect.commissionIntro]
+## Platform Commission Engine
+
+Collect transaction fees on tenant sales dynamically through a ledger-based accounting system.
 
 <!-- CommissionEntities.cs -->
 <!-- highlight lines: 3, 11, 23 -->
@@ -56,18 +58,18 @@ public class CommissionInvoice : AuditableEntity
 }
 ```
 
-## [modules.stripeConnect.controllerTitle]
+## Payment Hub Endpoints
 
-[modules.stripeConnect.controllerIntro]
+Endpoints for Stripe Connect and platform commissions are managed by StripeConnectController, TenantStripeConnectController, and CommissionsController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/stripe-connect/onboard` | [modules.stripeConnect.apiOnboard] | AdminOnly | `stripe_connect.onboard` |
-| `GET` | `/api/v1/stripe-connect/account-status` | [modules.stripeConnect.apiAccountStatus] | AdminOnly | `stripe_connect.view` |
-| `GET` | `/api/v1/commissions/dashboard` | [modules.stripeConnect.apiCommissionsDashboard] | AdminOnly | `commissions.view` |
-| `GET` | `/api/v1/commissions/invoices` | [modules.stripeConnect.apiCommissionsInvoices] | AdminOnly | `commissions.view` |
-| `POST` | `/api/v1/commissions/invoices/{id}/waive` | [modules.stripeConnect.apiWaiveInvoice] | AdminOnly | `commissions.waive` |
-| `POST` | `/api/v1/commissions/invoices/{id}/retry` | [modules.stripeConnect.apiRetryCharge] | AdminOnly | `commissions.retry_charge` |
+| `POST` | `/api/v1/stripe-connect/onboard` | Initiate tenant Stripe Connect onboarding session | AdminOnly | `stripe_connect.onboard` |
+| `GET` | `/api/v1/stripe-connect/account-status` | Retrieve current tenant Connected Account status and payouts state | AdminOnly | `stripe_connect.view` |
+| `GET` | `/api/v1/commissions/dashboard` | Get global statistics, trends, and totals for platform commissions | AdminOnly | `commissions.view` |
+| `GET` | `/api/v1/commissions/invoices` | List system commission invoices with status filters | AdminOnly | `commissions.view` |
+| `POST` | `/api/v1/commissions/invoices/{id}/waive` | Waive a specific tenant commission invoice (marked as Paid) | AdminOnly | `commissions.waive` |
+| `POST` | `/api/v1/commissions/invoices/{id}/retry` | Trigger immediate manual retry charge for a tenant commission invoice | AdminOnly | `commissions.retry_charge` |
 
 ---
 

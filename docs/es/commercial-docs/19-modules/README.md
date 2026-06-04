@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect y Comisiones](./09-stripe-connect.md) -- Documentación detallada para el registro de inquilinos, cuentas personalizadas, pagos divididos y gestión de comisiones.
 - **Sistema de Plugins**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [Sistema de complementos](./01-plugins-overview.md) -- Extensibilidad empresarial: instale complementos internos certificados o complementos de marketplace aislados con gestión completa del ciclo de vida.
 - **Cumplimiento**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [Módulo de Cumplimiento](./01-compliance-overview.md) -- Automatización integrada de cumplimiento de RGPD, CCPA y PDPA: proteja los derechos de datos de sus clientes sin contratar un equipo de ingenieros legales.
+  - [Cumplimiento del RGPD](./02-compliance-gdpr.md) -- Cómo ayuda SCRIPE a su plataforma y a sus inquilinos a cumplir con las obligaciones del RGPD en los seis dominios de cumplimiento.
+  - [Solicitudes de titulares de datos](./03-compliance-dsr.md) -- Cómo maneja SCRIPE las solicitudes DSR de extremo a extremo, manteniendo a sus clientes en cumplimiento con los Artículos 15-22 del RGPD y los derechos de la CCPA.
+  - [ROI de Cumplimiento](./04-compliance-roi.md) -- El caso de negocio para el cumplimiento integrado: ahorro de costos, reducción de riesgos y ventaja competitiva.
 - **Mercado de Aplicaciones**
   - [Mercado de Apps](./01-marketplace-overview.md) -- Haga crecer el ecosistema de su plataforma con una tienda integrada.
   - [Finanzas y Monetización](./02-marketplace-financials.md) -- Monetice las integraciones de terceros con modelos de precios flexibles.

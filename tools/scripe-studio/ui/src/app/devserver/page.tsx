@@ -71,6 +71,13 @@ function ServiceCard({ icon: Icon, title, subtitle, running, commandId, accent, 
 }
 
 // ─── DevServer Page ───────────────────────────────────────────────
+const ENVIRONMENTS = [
+  { value: "", label: "Default Environment" },
+  { value: "development", label: "Development" },
+  { value: "production", label: "Production" },
+  { value: "local", label: "Local" },
+];
+
 export default function DevServerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 5_000 });
   const [config, setConfig] = useState<ScripeConfig | null>(null);
@@ -78,6 +85,7 @@ export default function DevServerPage() {
   const [backendCmdId, setBackendCmdId] = useState<string | null>(null);
   const [frontendCmdId, setFrontendCmdId] = useState<string | null>(null);
   const [usePublished, setUsePublished] = useState(false);
+  const [selectedEnv, setSelectedEnv] = useState("");
 
   // Poll running commands to derive real status (H2)
   const fetchStatus = useCallback(async () => {
@@ -150,6 +158,22 @@ export default function DevServerPage() {
         </motion.div>
       )}
 
+      {/* Environment Selection Bar */}
+      {connected && (
+        <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-[rgb(var(--bg-surface))] border border-[rgb(var(--border-subtle))]">
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-[rgb(var(--text-muted))] font-medium">Environment Override:</label>
+            <select value={selectedEnv} onChange={e => setSelectedEnv(e.target.value)}
+              className="px-3 py-1.5 rounded-lg bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] focus:outline-none focus:border-cyan-500/50 cursor-pointer">
+              {ENVIRONMENTS.map(env => <option key={env.value} value={env.value}>{env.label}</option>)}
+            </select>
+          </div>
+          <span className="text-xs text-[rgb(var(--text-muted))] ml-auto">
+            Overrides configuration files and ASPNETCORE_ENVIRONMENT variables for backend startup actions.
+          </span>
+        </div>
+      )}
+
       {/* Development Servers */}
       <div>
         <div className="flex items-center gap-2 mb-3">
@@ -162,11 +186,11 @@ export default function DevServerPage() {
             subtitle={config ? `Port ${config.backendPort ?? "?"} · ${config.backendFramework}` : "ASP.NET Core"}
             accent="bg-gradient-to-br from-blue-500 to-blue-600" delay={0.05}
             openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
-            onStart={() => act(() => engineApi.devBackend(), "Backend", setBackendCmdId)}
+            onStart={() => act(() => engineApi.devBackend({ env: selectedEnv || undefined }), "Backend", setBackendCmdId)}
             onStop={() => stopService("dev backend")}
             onRestart={async () => {
               await stopService("dev backend");
-              setTimeout(() => act(() => engineApi.devBackend(), "Backend restart", setBackendCmdId), 2000);
+              setTimeout(() => act(() => engineApi.devBackend({ env: selectedEnv || undefined }), "Backend restart", setBackendCmdId), 2000);
             }}
             onBuild={() => act(() => engineApi.buildBackend(), "Backend build")} />
 
@@ -203,11 +227,11 @@ export default function DevServerPage() {
             subtitle={`dotnet run --Release${usePublished ? " (published)" : ""}`}
             accent="bg-gradient-to-br from-amber-500 to-orange-600" delay={0.15}
             openUrl={config?.backendPort ? `http://localhost:${config.backendPort}/swagger` : undefined}
-            onStart={() => act(() => engineApi.startBackend({ published: usePublished }), "Production Backend")}
+            onStart={() => act(() => engineApi.startBackend({ published: usePublished, env: selectedEnv || undefined }), "Production Backend")}
             onStop={() => stopService("start backend")}
             onRestart={async () => {
               await stopService("start backend");
-              setTimeout(() => act(() => engineApi.startBackend({ published: usePublished }), "Production Backend restart"), 2000);
+              setTimeout(() => act(() => engineApi.startBackend({ published: usePublished, env: selectedEnv || undefined }), "Production Backend restart"), 2000);
             }}
             onBuild={() => act(() => engineApi.buildBackend(), "Backend build")} />
 
@@ -231,11 +255,11 @@ export default function DevServerPage() {
           className="glass-card p-4">
           <h3 className="text-xs font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mb-2">Quick Actions</h3>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => act(() => engineApi.devAll(), "All Dev Servers")}
+            <button onClick={() => act(() => engineApi.devAll({ env: selectedEnv || undefined }), "All Dev Servers")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all">
               <PlayCircle className="w-3.5 h-3.5" /> Start All (Dev)
             </button>
-            <button onClick={() => act(() => engineApi.startAll({ published: usePublished }), "All Production Servers")}
+            <button onClick={() => act(() => engineApi.startAll({ published: usePublished, env: selectedEnv || undefined }), "All Production Servers")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all">
               <PlayCircle className="w-3.5 h-3.5" /> Start All (Production)
             </button>

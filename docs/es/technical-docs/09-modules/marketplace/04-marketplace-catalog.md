@@ -1,42 +1,44 @@
-# [modules.marketplace.catalog.title]
+# Catálogo de Apps
 
-[modules.marketplace.catalog.intro]
+Búsqueda en el catálogo de aplicaciones, categorías, instalación y calificaciones de usuarios.
 
-## [modules.marketplace.catalog.controllerTitle]
+El subsistema del catálogo muestra los listados activos. Soporta la agrupación por categorías, búsqueda de texto, instalación y opiniones.
 
-[modules.marketplace.catalog.controllerIntro]
+## Endpoints del Catálogo
+
+Los endpoints del catálogo están gestionados por AppCatalogController, AppCategoryController y AppReviewController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | [modules.marketplace.catalog.apiList] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | [modules.marketplace.catalog.apiDetails] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | [modules.marketplace.catalog.apiCategories] | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | [modules.marketplace.catalog.apiInstall] | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | [modules.marketplace.catalog.apiUninstall] | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | [modules.marketplace.catalog.apiReviewCreate] | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | [modules.marketplace.catalog.apiReviewReply] | AdminOnly | `marketplace.reviews.reply` |
+| `GET` | `/api/v1/marketplace/catalog` | Obtiene el catálogo activo con paginación, búsqueda y filtros | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/catalog/{id}` | Obtiene detalles completos, precios, capturas y opiniones de la aplicación | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/categories` | Lista categorías activas para el filtrado del catálogo | AdminOnly | `marketplace.catalog.view` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/install` | Inicia la instalación de la aplicación y actualización de derechos | AdminOnly | `marketplace.catalog.install` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | Inicia la desinstalación y limpieza de dependencias | AdminOnly | `marketplace.catalog.uninstall` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | Añade calificación y opinión para un listado de aplicación | AdminOnly | `marketplace.reviews.create` |
+| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | Permite a los desarrolladores responder a las opiniones | AdminOnly | `marketplace.reviews.reply` |
 
-## [modules.marketplace.catalog.installationTitle]
+## Flujo de Instalación
 
-[modules.marketplace.catalog.installationIntro]
+La instalación de la aplicación sigue una secuencia de verificación de varios pasos.
 
-### Step 1: [modules.marketplace.catalog.step1Title]
+### Step 1: Filtro de Derechos
 
-[modules.marketplace.catalog.step1Content]
+El sistema verifica las ediciones de suscripción del inquilino para confirmar si se permiten integraciones personalizadas.
 
-### Step 2: [modules.marketplace.catalog.step2Title]
+### Step 2: Validación de Pago
 
-[modules.marketplace.catalog.step2Content]
+Si la aplicación es de pago, se verifica la licencia o se redirige a la sesión de pago antes de activarla.
 
-### Step 3: [modules.marketplace.catalog.step3Title]
+### Step 3: Activación del Inquilino
 
-[modules.marketplace.catalog.step3Content]
+La aplicación se marca como activa para el inquilino, activando eventos webhook para configurar el entorno.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Resumen del Mercado](../../technical-docs/09-modules/marketplace)
+- [Envíos de Apps](../../technical-docs/09-modules/marketplace)
+- [Finanzas del Mercado](../../technical-docs/09-modules/marketplace)
 

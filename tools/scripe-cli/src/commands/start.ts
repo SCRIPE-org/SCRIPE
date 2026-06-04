@@ -16,11 +16,13 @@ import { spawnPrefixed, cleanEnv } from "../utils/runner.js";
 import { openBrowser } from "../utils/open-browser.js";
 import * as print from "../utils/printer.js";
 import { spawn } from "child_process";
+import { resolveEnvironment, ensureRestore } from "../utils/resolve-environment.js";
 
 interface StartOptions {
   browser?: boolean;
   published?: boolean;
   port?: string;
+  env?: string;
 }
 
 /**
@@ -52,40 +54,47 @@ export async function startCommand(
   opts: StartOptions
 ): Promise<void> {
   const config = loadConfig();
+  if ((target === "backend" || target === "all") && !opts.published) {
+    ensureRestore();
+  }
   const port = resolveFrontendPort(opts.port);
   const noBrowser = opts.browser === false;
+  const envFlag = opts.env || "production";
+  const resolved = resolveEnvironment(envFlag);
 
   if (!["frontend", "backend", "all"].includes(target)) {
- console.error(chalk.red(` Unknown target "${target}". Use: frontend | backend | all`));
+    console.error(chalk.red(` Unknown target "${target}". Use: frontend | backend | all`));
     process.exit(1);
   }
 
   if (target === "all") {
-    print.header("Starting Production Servers", "");
+    print.header("Starting Production Servers", `[${resolved.label}]`);
 
     const children: ReturnType<typeof spawnPrefixed>[] = [];
 
     // Backend
-    const beLabel = opts.published ? "Published DLL" : "dotnet run (Release)";
+    const beLabel = opts.published ? `Published DLL (${resolved.label})` : `dotnet run (Release) [${resolved.label}]`;
     console.log(chalk.green(`  [BE] `) + chalk.dim(beLabel));
 
     if (opts.published) {
       const publishDir = join(config.paths.backend.hostDir, "bin", "Release");
       const dllName = findPublishedDll(publishDir);
       if (!dllName) {
- console.error(chalk.red(" No published output found. Run `scripe build backend` first."));
+        console.error(chalk.red(" No published output found. Run `scripe build backend` first."));
         process.exit(1);
       }
       children.push(spawnPrefixed("dotnet", [dllName], {
         cwd: publishDir,
         prefix: "BE",
         color: chalk.green,
+        env: resolved.envVars,
       }));
     } else {
       children.push(spawnPrefixed("dotnet", ["run", "--configuration", "Release"], {
         cwd: config.paths.backend.hostDir,
         prefix: "BE",
         color: chalk.green,
+        env: resolved.envVars,
       }));
     }
 
@@ -101,6 +110,7 @@ export async function startCommand(
       cwd: config.paths.frontend.root,
       prefix: "FE",
       color: chalk.blue,
+      env: resolved.envVars,
     }));
 
     console.log(chalk.dim(`\n  Press Ctrl+C to stop both servers\n`));
@@ -155,7 +165,7 @@ export async function startCommand(
       cwd: config.paths.frontend.root,
       stdio: "inherit",
       shell: true,
-      env: cleanEnv(),
+      env: { ...cleanEnv(), ...resolved.envVars },
     });
 
     fe.on("error", (err) => {
@@ -168,13 +178,13 @@ export async function startCommand(
   }
 
   if (target === "backend") {
-    print.header("Starting Backend (Production)", "");
+    print.header("Starting Backend (Production)", `[${resolved.label}]`);
 
     if (opts.published) {
       const publishDir = join(config.paths.backend.hostDir, "bin", "Release");
       const dllName = findPublishedDll(publishDir);
       if (!dllName) {
- console.error(chalk.red(" No published output found."));
+        console.error(chalk.red(" No published output found."));
         console.log(chalk.dim("  Run `scripe build backend` or `dotnet publish` first."));
         process.exit(1);
       }
@@ -186,7 +196,7 @@ export async function startCommand(
         cwd: publishDir,
         stdio: "inherit",
         shell: true,
-        env: cleanEnv(),
+        env: { ...cleanEnv(), ...resolved.envVars },
       });
 
       be.on("error", (err) => {
@@ -203,7 +213,7 @@ export async function startCommand(
         cwd: config.paths.backend.hostDir,
         stdio: "inherit",
         shell: true,
-        env: cleanEnv(),
+        env: { ...cleanEnv(), ...resolved.envVars },
       });
 
       be.on("error", (err) => {

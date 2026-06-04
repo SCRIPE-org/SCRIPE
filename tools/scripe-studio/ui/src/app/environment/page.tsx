@@ -27,6 +27,8 @@ export default function EnvironmentPage() {
   const [envConfig, setEnvConfig] = useState<EnvConfig | null>(null);
   const [showSecrets, setShowSecrets] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set(["database", "jwt", "redis"]));
+  const [targetStack, setTargetStack] = useState<"backend" | "frontend" | "fullstack">("fullstack");
+  const [essentialOnly, setEssentialOnly] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!connected) return;
@@ -40,7 +42,10 @@ export default function EnvironmentPage() {
     } catch {}
   }, [connected]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadData();
+  }, [loadData]);
 
   const generateSecrets = () => {
     if (!connected) return;
@@ -57,18 +62,32 @@ export default function EnvironmentPage() {
     run(() => engineApi.initEnv(), "Init .env");
   };
 
-  const generateBackendEnv = async () => {
+  const generateEnv = async (environment?: string) => {
     if (!connected) return;
     try {
-      const result = await engineApi.generateEnvFromAppsettings();
-      toast.success(`Generated backend .env with ${result.keyCount} keys`);
+      const result = await engineApi.generateEnvFromAppsettings({
+        environment,
+        essential: essentialOnly,
+        stack: targetStack
+      });
+      if (result.generated && result.generated.length > 1) {
+        toast.success(`Generated ${result.generated.length} .env files (${result.keyCount} total keys)`);
+      } else {
+        toast.success(`Generated .env with ${result.keyCount} keys`);
+      }
       loadData();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const toggle = (section: string) => setExpanded(prev => {
     const next = new Set(prev);
-    next.has(section) ? next.delete(section) : next.add(section);
+    if (next.has(section)) {
+      next.delete(section);
+    } else {
+      next.add(section);
+    }
     return next;
   });
 
@@ -129,25 +148,71 @@ export default function EnvironmentPage() {
           {/* Divider */}
           <div className="h-6 w-px bg-[rgb(var(--border-subtle))]" />
 
-          {/* Backend Actions */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-blue-400/70 mr-1">Backend</span>
-            <button onClick={generateSecrets} disabled={!connected}
+          {/* Target Stack & Essential Toggle */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <select
+              value={targetStack}
+              onChange={(e) => setTargetStack(e.target.value as "backend" | "frontend" | "fullstack")}
+              className="px-2.5 py-1.5 text-xs rounded-lg bg-[rgb(var(--surface-elevated))] border border-[rgb(var(--border-subtle))] text-[rgb(var(--text-primary))] outline-none focus:border-blue-500/50 transition-all cursor-pointer font-medium"
+            >
+              <option value="fullstack">Full Stack (BE & FE)</option>
+              <option value="backend">Backend Only</option>
+              <option value="frontend">Frontend Only</option>
+            </select>
+
+            <label className="flex items-center gap-2 text-xs text-[rgb(var(--text-secondary))] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={essentialOnly}
+                onChange={(e) => setEssentialOnly(e.target.checked)}
+                className="rounded border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] text-blue-500 focus:ring-0 w-3.5 h-3.5"
+              />
+              <span>Essential Only</span>
+            </label>
+          </div>
+
+          {/* Divider */}
+          <div className="h-6 w-px bg-[rgb(var(--border-subtle))]" />
+
+          {/* Generate Actions */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[9px] font-semibold uppercase tracking-wider text-blue-400/70 mr-1">Generate</span>
+            <button onClick={() => generateEnv()} disabled={!connected}
               className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-blue-500/20 text-[rgb(var(--text-secondary))] hover:bg-blue-500/10 hover:text-blue-400 disabled:opacity-50 cursor-pointer transition-all">
-              <KeyRound className="w-3.5 h-3.5" /> Generate Secrets
+              <Sparkles className="w-3.5 h-3.5" /> .env
             </button>
-            <button onClick={generateBackendEnv} disabled={!connected}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-blue-500/20 text-[rgb(var(--text-secondary))] hover:bg-blue-500/10 hover:text-blue-400 disabled:opacity-50 cursor-pointer transition-all">
-              <Sparkles className="w-3.5 h-3.5" /> .env from appsettings
+            <button onClick={() => generateEnv("production")} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-amber-500/20 text-[rgb(var(--text-secondary))] hover:bg-amber-500/10 hover:text-amber-400 disabled:opacity-50 cursor-pointer transition-all">
+              <Sparkles className="w-3.5 h-3.5" /> .env.prod
+            </button>
+            <button onClick={() => generateEnv("development")} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-cyan-500/20 text-[rgb(var(--text-secondary))] hover:bg-cyan-500/10 hover:text-cyan-400 disabled:opacity-50 cursor-pointer transition-all">
+              <Sparkles className="w-3.5 h-3.5" /> .env.dev
+            </button>
+            <button onClick={() => generateEnv("local")} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-emerald-500/20 text-[rgb(var(--text-secondary))] hover:bg-emerald-500/10 hover:text-emerald-400 disabled:opacity-50 cursor-pointer transition-all">
+              <Sparkles className="w-3.5 h-3.5" /> .env.local
+            </button>
+            <button onClick={() => generateEnv("example")} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-violet-500/20 text-[rgb(var(--text-secondary))] hover:bg-violet-500/10 hover:text-violet-400 disabled:opacity-50 cursor-pointer transition-all">
+              <Sparkles className="w-3.5 h-3.5" /> .env.example
+            </button>
+            <button onClick={() => generateEnv("all")} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-green-500/20 text-[rgb(var(--text-secondary))] hover:bg-green-500/10 hover:text-green-400 disabled:opacity-50 cursor-pointer transition-all">
+              <RefreshCw className="w-3.5 h-3.5" /> All .env
             </button>
           </div>
 
           {/* Divider */}
           <div className="h-6 w-px bg-[rgb(var(--border-subtle))]" />
 
-          {/* Full Stack Actions */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-400/70 mr-1">Full Stack</span>
+          {/* Tools & Utilities */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-400/70 mr-1">Tools</span>
+            <button onClick={generateSecrets} disabled={!connected}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-emerald-500/20 text-[rgb(var(--text-secondary))] hover:bg-emerald-500/10 hover:text-emerald-400 disabled:opacity-50 cursor-pointer transition-all">
+              <KeyRound className="w-3.5 h-3.5" /> Secrets
+            </button>
             <button onClick={validateEnv} disabled={!connected}
               className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg border border-emerald-500/20 text-[rgb(var(--text-secondary))] hover:bg-emerald-500/10 hover:text-emerald-400 disabled:opacity-50 cursor-pointer transition-all">
               <Shield className="w-3.5 h-3.5" /> Validate
@@ -237,7 +302,7 @@ export default function EnvironmentPage() {
               <div>
                 <p className="text-xs text-emerald-300 font-medium">Next.js Frontend Environment</p>
                 <p className="text-[11px] text-[rgb(var(--text-muted))] mt-0.5">
-                  Read from <span className="font-mono text-emerald-400/70">.env</span> / <span className="font-mono text-emerald-400/70">.env.local</span> — Variables prefixed with <span className="font-mono text-emerald-400/70">NEXT_PUBLIC_</span> are
+                  Read from <span className="font-mono text-emerald-400/70">.env</span> files — Variables prefixed with <span className="font-mono text-emerald-400/70">NEXT_PUBLIC_</span> are
                   exposed to the browser. Controls API URLs, module endpoints, and feature flags. Changes require a frontend dev server restart.
                 </p>
               </div>
@@ -251,7 +316,13 @@ export default function EnvironmentPage() {
             {envConfig?.frontend_env_dev ? (
               <EnvFileCard label="Frontend .env.development" fileKey="frontend_env_dev" info={envConfig.frontend_env_dev} showSecrets={showSecrets} onRefresh={loadData} editable />
             ) : null}
-            {!envConfig?.frontend_env && !envConfig?.frontend_env_local && !envConfig?.frontend_env_dev && (
+            {envConfig?.frontend_env_prod ? (
+              <EnvFileCard label="Frontend .env.production" fileKey="frontend_env_prod" info={envConfig.frontend_env_prod} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.frontend_env_example ? (
+              <EnvFileCard label="Frontend .env.example (template)" fileKey="frontend_env_example" info={envConfig.frontend_env_example} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {!envConfig?.frontend_env && !envConfig?.frontend_env_local && !envConfig?.frontend_env_dev && !envConfig?.frontend_env_prod && !envConfig?.frontend_env_example && (
               <div className="glass-card p-8 text-center text-sm text-[rgb(var(--text-muted))]">
                 No frontend .env files found. Use <button onClick={initEnv} className="underline text-blue-400">Init .env</button> to create one.
               </div>
@@ -265,24 +336,65 @@ export default function EnvironmentPage() {
               <div>
                 <p className="text-xs text-violet-300 font-medium">All Configuration Files</p>
                 <p className="text-[11px] text-[rgb(var(--text-muted))] mt-0.5">
-                  Combined view of all backend and frontend configuration files. Backend files (<span className="font-mono text-violet-400/70">appsettings.json</span>) are read-only; frontend <span className="font-mono text-violet-400/70">.env</span> files are editable.
+                  Combined view of all backend and frontend configuration files. Backend JSON files are read-only; frontend & backend <span className="font-mono text-violet-400/70">.env</span> files are editable.
                 </p>
               </div>
             </div>
+            {/* Backend appsettings files */}
             {envConfig?.backend_appsettings ? (
               <EnvFileCard label="🔧 Backend — appsettings.json" fileKey="" info={envConfig.backend_appsettings} showSecrets={showSecrets} onRefresh={loadData} />
             ) : null}
             {envConfig?.backend_appsettings_dev ? (
-              <EnvFileCard label="🔧 Backend — appsettings.Dev.json" fileKey="" info={envConfig.backend_appsettings_dev} showSecrets={showSecrets} onRefresh={loadData} />
+              <EnvFileCard label="🔧 Backend — appsettings.Development.json" fileKey="" info={envConfig.backend_appsettings_dev} showSecrets={showSecrets} onRefresh={loadData} />
             ) : null}
+            {envConfig?.backend_appsettings_prod ? (
+              <EnvFileCard label="🔧 Backend — appsettings.Production.json" fileKey="" info={envConfig.backend_appsettings_prod} showSecrets={showSecrets} onRefresh={loadData} />
+            ) : null}
+            {envConfig?.backend_appsettings_local ? (
+              <EnvFileCard label="🔧 Backend — appsettings.local.json" fileKey="" info={envConfig.backend_appsettings_local} showSecrets={showSecrets} onRefresh={loadData} />
+            ) : null}
+            {envConfig?.backend_appsettings_example ? (
+              <EnvFileCard label="🔧 Backend — appsettings.example.json" fileKey="" info={envConfig.backend_appsettings_example} showSecrets={showSecrets} onRefresh={loadData} />
+            ) : null}
+            {envConfig?.backend_appsettings_oracle_example ? (
+              <EnvFileCard label="🔧 Backend — appsettings.Oracle.example.json" fileKey="" info={envConfig.backend_appsettings_oracle_example} showSecrets={showSecrets} onRefresh={loadData} />
+            ) : null}
+            {envConfig?.backend_appsettings_postgresql_example ? (
+              <EnvFileCard label="🔧 Backend — appsettings.PostgreSQL.example.json" fileKey="" info={envConfig.backend_appsettings_postgresql_example} showSecrets={showSecrets} onRefresh={loadData} />
+            ) : null}
+            
+            {/* Backend .env files */}
             {envConfig?.backend_env ? (
               <EnvFileCard label="🔧 Backend — .env" fileKey="backend_env" info={envConfig.backend_env} showSecrets={showSecrets} onRefresh={loadData} editable />
             ) : null}
+            {envConfig?.backend_env_local ? (
+              <EnvFileCard label="🔧 Backend — .env.local" fileKey="backend_env_local" info={envConfig.backend_env_local} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.backend_env_dev ? (
+              <EnvFileCard label="🔧 Backend — .env.development" fileKey="backend_env_dev" info={envConfig.backend_env_dev} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.backend_env_prod ? (
+              <EnvFileCard label="🔧 Backend — .env.production" fileKey="backend_env_prod" info={envConfig.backend_env_prod} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.backend_env_example ? (
+              <EnvFileCard label="🔧 Backend — .env.example" fileKey="backend_env_example" info={envConfig.backend_env_example} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+
+            {/* Frontend .env files */}
             {envConfig?.frontend_env ? (
               <EnvFileCard label="🌐 Frontend — .env" fileKey="frontend_env" info={envConfig.frontend_env} showSecrets={showSecrets} onRefresh={loadData} editable />
             ) : null}
             {envConfig?.frontend_env_local ? (
               <EnvFileCard label="🌐 Frontend — .env.local" fileKey="frontend_env_local" info={envConfig.frontend_env_local} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.frontend_env_dev ? (
+              <EnvFileCard label="🌐 Frontend — .env.development" fileKey="frontend_env_dev" info={envConfig.frontend_env_dev} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.frontend_env_prod ? (
+              <EnvFileCard label="🌐 Frontend — .env.production" fileKey="frontend_env_prod" info={envConfig.frontend_env_prod} showSecrets={showSecrets} onRefresh={loadData} editable />
+            ) : null}
+            {envConfig?.frontend_env_example ? (
+              <EnvFileCard label="🌐 Frontend — .env.example" fileKey="frontend_env_example" info={envConfig.frontend_env_example} showSecrets={showSecrets} onRefresh={loadData} editable />
             ) : null}
           </div>
         )}
@@ -319,8 +431,8 @@ function EnvFileCard({
       setNewValue("");
       setAddingKey(false);
       onRefresh();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally { setSaving(false); }
   };
 
@@ -331,8 +443,8 @@ function EnvFileCard({
       toast.success(`Updated ${key}`);
       setEditingKey(null);
       onRefresh();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally { setSaving(false); }
   };
 
@@ -346,8 +458,8 @@ function EnvFileCard({
       await engineApi.deleteEnvKey(fileKey, deleteTarget);
       toast.success(`Deleted ${deleteTarget}`);
       onRefresh();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setDeleteTarget(null);
     }

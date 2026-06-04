@@ -1,26 +1,28 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Commissions
 
-[modules.stripeConnect.intro]
+Documentation détaillée pour l'inscription des locataires, les comptes personnalisés, les paiements divisés et la gestion des commissions.
 
-## [modules.stripeConnect.flowTitle]
+Le module Stripe Connect fournit des capacités de facturation multi-locataires. Il permet aux locataires de connecter leurs comptes Stripe pour facturer leurs clients, avec prise en charge d'une commission de plateforme automatisée.
 
-[modules.stripeConnect.flowIntro]
+## Flux d'Inscription des Locataires
 
-### Step 1: [modules.stripeConnect.step1Title]
+Les locataires s'inscrivent dans le hub de paiement via un flux d'inscription en libre-service.
 
-[modules.stripeConnect.step1Content]
+### Step 1: Début de l'Inscription
 
-### Step 2: [modules.stripeConnect.step2Title]
+L'administrateur du locataire démarre la connexion depuis le panneau de contrôle, demandant un lien unique d'inscription.
 
-[modules.stripeConnect.step2Content]
+### Step 2: Vérification de Stripe
 
-### Step 3: [modules.stripeConnect.step3Title]
+Le locataire est redirigé vers Stripe pour vérifier ses informations commerciales, ses comptes bancaires et sa conformité.
 
-[modules.stripeConnect.step3Content]
+### Step 3: Activation du Compte
 
-## [modules.stripeConnect.commissionTitle]
+Une fois terminé, Stripe redirige vers la plateforme. Le webhook traite la mise à jour et active le compte.
 
-[modules.stripeConnect.commissionIntro]
+## Moteur de Commissions de la Plateforme
+
+Collectez des commissions sur les ventes des locataires de manière dynamique grâce à un système comptable de transactions.
 
 <!-- CommissionEntities.cs -->
 <!-- highlight lines: 3, 11, 23 -->
@@ -56,18 +58,18 @@ public class CommissionInvoice : AuditableEntity
 }
 ```
 
-## [modules.stripeConnect.controllerTitle]
+## Endpoints du Hub de Paiement
 
-[modules.stripeConnect.controllerIntro]
+Les points de terminaison de Stripe Connect et des commissions sont gérés par StripeConnectController, TenantStripeConnectController et CommissionsController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/stripe-connect/onboard` | [modules.stripeConnect.apiOnboard] | AdminOnly | `stripe_connect.onboard` |
-| `GET` | `/api/v1/stripe-connect/account-status` | [modules.stripeConnect.apiAccountStatus] | AdminOnly | `stripe_connect.view` |
-| `GET` | `/api/v1/commissions/dashboard` | [modules.stripeConnect.apiCommissionsDashboard] | AdminOnly | `commissions.view` |
-| `GET` | `/api/v1/commissions/invoices` | [modules.stripeConnect.apiCommissionsInvoices] | AdminOnly | `commissions.view` |
-| `POST` | `/api/v1/commissions/invoices/{id}/waive` | [modules.stripeConnect.apiWaiveInvoice] | AdminOnly | `commissions.waive` |
-| `POST` | `/api/v1/commissions/invoices/{id}/retry` | [modules.stripeConnect.apiRetryCharge] | AdminOnly | `commissions.retry_charge` |
+| `POST` | `/api/v1/stripe-connect/onboard` | Initie la session d'inscription Stripe Connect pour le locataire | AdminOnly | `stripe_connect.onboard` |
+| `GET` | `/api/v1/stripe-connect/account-status` | Obtient l'état du compte connecté du locataire et l'état des transferts | AdminOnly | `stripe_connect.view` |
+| `GET` | `/api/v1/commissions/dashboard` | Obtient des statistiques et des tendances sur les commissions perçues | AdminOnly | `commissions.view` |
+| `GET` | `/api/v1/commissions/invoices` | Liste les factures de commissions générées avec des filtres d'état | AdminOnly | `commissions.view` |
+| `POST` | `/api/v1/commissions/invoices/{id}/waive` | Exonère une facture de commission d'un locataire (marquée comme payée) | AdminOnly | `commissions.waive` |
+| `POST` | `/api/v1/commissions/invoices/{id}/retry` | Réessaie le prélèvement manuel et immédiat d'une facture de commission | AdminOnly | `commissions.retry_charge` |
 
 ---
 

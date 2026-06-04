@@ -1,6 +1,8 @@
-# [commercial.complianceOverview.title]
+# Módulo de Cumplimiento
 
-[commercial.complianceOverview.intro]
+Automatización integrada de cumplimiento de RGPD, CCPA y PDPA: proteja los derechos de datos de sus clientes sin contratar un equipo de ingenieros legales.
+
+El módulo de Cumplimiento de SCRIPE ofrece a cada inquilino en su plataforma cumplimiento de protección de datos de nivel empresarial de forma predeterminada. Desde el manejo automatizado de DSR hasta el seguimiento del consentimiento en tiempo real y los informes listos para auditorías, sus clientes cumplen las normas sin necesidad de desarrollar nada.
 
 ## [commercial.complianceOverview.benefitsTitle]
 

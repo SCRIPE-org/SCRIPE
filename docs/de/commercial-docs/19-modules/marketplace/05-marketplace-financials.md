@@ -23,5 +23,5 @@ Durch die Nutzung von Stripe Connect werden Transaktionseinnahmen sofort aufgete
 ## See Also
 
 - [App-Marktplatz](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect & Provisionen](../../commercial-docs/19-modules/entitlements)
 

@@ -1,6 +1,8 @@
-# [commercial.complianceGdpr.title]
+# Conformité RGPD
 
-[commercial.complianceGdpr.intro]
+Comment SCRIPE aide votre plateforme et vos locataires à respecter les obligations du RGPD dans les six domaines de conformité.
+
+Le règlement général sur la protection des données (RGPD) s'applique à toute organisation qui traite des données personnelles de résidents de l'UE/EEE. Le module de conformité de SCRIPE répond à toutes les obligations clés du RGPD grâce à des outils intégrés, réduisant ainsi la charge de conformité pour vous et vos locataires.
 
 ## [commercial.complianceGdpr.mappingTitle]
 

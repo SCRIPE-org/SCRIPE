@@ -23,5 +23,5 @@ Avec Stripe Connect, les revenus sont divisés instantanément. La commission de
 ## See Also
 
 - [Place de Marché d'Apps](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect & Commissions](../../commercial-docs/19-modules/entitlements)
 

@@ -1,6 +1,8 @@
-# [commercial.complianceGdpr.title]
+# DSGVO-Compliance
 
-[commercial.complianceGdpr.intro]
+Wie SCRIPE Ihrer Plattform und Ihren Mandanten hilft, die DSGVO-Verpflichtungen in allen sechs Compliance-Bereichen zu erfüllen.
+
+Die Datenschutz-Grundverordnung (DSGVO) gilt für jede Organisation, die personenbezogene Daten von Personen mit Wohnsitz in der EU/dem EWR verarbeitet. Das Compliance-Modul von SCRIPE deckt alle wichtigen DSGVO-Verpflichtungen durch integrierte Tools ab und reduziert den Compliance-Aufwand für Sie und Ihre Mandanten.
 
 ## [commercial.complianceGdpr.mappingTitle]
 

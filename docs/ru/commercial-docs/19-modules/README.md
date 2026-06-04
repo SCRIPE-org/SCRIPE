@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect и комиссии](./09-stripe-connect.md) -- Подробная документация по регистрации арендаторов, кастомным аккаунтам, разделенным платежам и управлению комиссиями.
 - **Система плагинов**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [Система плагинов](./01-plugins-overview.md) -- Расширяемость корпоративного уровня — устанавливайте сертифицированные внутренние плагины или изолированные плагины маркетплейса с полным управлением жизненным циклом.
 - **Комплаенс**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [Модуль комплаенса](./01-compliance-overview.md) -- Встроенная автоматизация соответствия требованиям GDPR, CCPA и PDPA — защитите права ваших клиентов на данные без найма команды юристов-инженеров.
+  - [Соответствие GDPR](./02-compliance-gdpr.md) -- Как SCRIPE помогает вашей платформе и арендаторам выполнять обязательства по GDPR во всех шести областях комплаенса.
+  - [Запросы субъектов данных](./03-compliance-dsr.md) -- Как SCRIPE обрабатывает запросы прав субъектов данных (DSR) от начала до конца, обеспечивая соответствие ваших клиентов статьям 15–22 GDPR и правам CCPA.
+  - [Окупаемость комплаенса (ROI)](./04-compliance-roi.md) -- Бизнес-кейс для встроенного комплаенса — экономия затрат, снижение рисков и конкурентное преимущество.
 - **Магазин приложений**
   - [Магазин приложений](./01-marketplace-overview.md) -- Развивайте экосистему вашей платформы с помощью встроенного магазина расширений.
   - [Финансы и монетизация](./02-marketplace-financials.md) -- Монетизируйте сторонние интеграции с помощью гибких моделей ценообразования.

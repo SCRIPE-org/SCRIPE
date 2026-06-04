@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# Marktplatz-Übersicht
 
-[modules.marketplace.overview.intro]
+Übersicht über das SCRIPE-Erweiterungs- und Anwendungsmarktplatzsystem.
+
+Das Marktplatz-Modul ermöglicht es Mandanten, Integrationen und Erweiterungen von Drittanbietern zu entdecken, zu installieren und zu kaufen. Es bietet außerdem ein Entwicklerportal für die Profileinrichtung, das Einreichen von Angeboten, Überprüfungszyklen und die Auszahlungsabwicklung.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **Mandantenisolation**
 > 
-> [modules.marketplace.overview.infoContent]
+> Während der Marktplatzkatalog global geteilt wird, sind Installationen, Konfigurationszustände und Käufe auf der Ebene des Mandantenkontexts streng isoliert.
 
-## [modules.marketplace.overview.whatIsTitle]
+## Hauptfunktionen
 
-[modules.marketplace.overview.whatIsIntro]
+Die Marktplatz-Engine orchestriert Katalog-Browsing, Entwickler-Onboarding, Bewertungen und Auszahlungs-Batching.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag App-Katalog
 
-[modules.marketplace.overview.featureCatalogDesc]
+Suchen, durchsuchen und filtern Sie global gelistete Integrationen.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send Angebote einreichen
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+Entwickler-Onboarding, Profilerstellung und Lebenszyklus von Angeboten.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard Einnahmen & Auszahlungen
 
-[modules.marketplace.overview.featureFinancialsDesc]
+Preisdefinitionen, Checkout-Sitzungen und Auszahlungs-Batching.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star Bewertungen & Rezensionen
 
-[modules.marketplace.overview.featureReviewsDesc]
+Mandanten-Feedback, Sternebewertungen und Antworten von Entwicklern.
 
-## [modules.marketplace.overview.subModulesTitle]
+## Architektur der Untermodule
 
-[modules.marketplace.overview.subModulesIntro]
+Das Marktplatz-Modul besteht aus mehreren Untermodulen, die untereinander und mit Entitlements kommunizieren.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["App-Angebote & Katalog"]
+    %% catalog: Verwaltet globale App-Details, Tags und Kategoriestrukturen.
+    submissions["Einreichungs-Lebenszyklus"]
+    %% submissions: Orchestriert Sandbox-Prüfungen, Versionierung und Statusübergänge.
+    financials["Finanzielle Abrechnung"]
+    %% financials: Berechnet Plattformprovisionen, Entwicklerguthaben und Auszahlungen.
+    reviews["Bewertungen & Rezensionen"]
+    %% reviews: Verwaltet Benutzerbewertungen, Missbrauchsmeldungen und Entwicklerantworten.
+    entitlements["Entitlements-Gate"]
+    %% entitlements: Validiert Mandanteneditionslimits und Lizenzen während der Installation.
+    submissions -->|"Veröffentlicht genehmigte Apps"| catalog
+    catalog -->|"Rechnet Zahlungen ab"| financials
+    catalog -->|"Bewertet gelistete Apps"| reviews
+    entitlements -->|"Prüft Quoten"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## Backend-Architektur
 
-[modules.marketplace.overview.backendIntro]
+Die Marktplatzfunktionalität wird durch einen dedizierten DbContext und Entitäten unterstützt.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### CQRS-Befehle & Abfragen
 
-[modules.marketplace.overview.cqrsIntro]
+Das Modul verwendet Standardbefehle und -abfragen für alle Aktionen.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| Typ | AstraFlow-Anforderung | Beschreibung der Operation |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | Registriert ein Entwicklerprofil mit Unternehmensdetails |
+| Command | SubmitAppListingCommand | Reicht ein App-Angebot zur Sandbox-Prüfung ein |
+| Command | PurchaseAppCommand | Initiiert Checkout für kostenpflichtige Integrationen |
+| Command | SubmitAppReviewCommand | Reicht Bewertung und Kommentar für eine App ein |
+| Query | GetAppCatalogQuery | Ruft paginierte und gefilterte Katalogangebote ab |
+| Query | GetAppDetailsQuery | Ruft detaillierte Angebotsmetadaten und Bewertungen ab |
+| Query | GetDeveloperEarningsQuery | Berechnet unbezahlte Entwicklerguthaben und Verlauf |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [App-Katalog](../../technical-docs/09-modules/marketplace)
+- [App-Einreichungen](../../technical-docs/09-modules/marketplace)
+- [Marktplatz-Finanzen](../../technical-docs/09-modules/marketplace)
 - [Hintergrundjobs (Background Jobs)](../../technical-docs/07-infrastructure)
 

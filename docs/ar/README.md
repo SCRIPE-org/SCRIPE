@@ -28,4 +28,4 @@
 - [الوحدات](./commercial-docs/19-modules/README.md)
 
 ---
-*Generated: 2026-06-04T14:30:04.620Z*
+*Generated: 2026-06-04T19:25:06.848Z*

@@ -1,42 +1,44 @@
-# [modules.marketplace.catalog.title]
+# App Catalog
 
-[modules.marketplace.catalog.intro]
+App catalog browsing, categories, installation, and user ratings.
 
-## [modules.marketplace.catalog.controllerTitle]
+The catalog subsystem displays active app listings. It supports category grouping, text search, install/uninstall tasks, and user reviews.
 
-[modules.marketplace.catalog.controllerIntro]
+## Catalog Endpoints
+
+Catalog endpoints are managed by AppCatalogController, AppCategoryController, and AppReviewController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | [modules.marketplace.catalog.apiList] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | [modules.marketplace.catalog.apiDetails] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | [modules.marketplace.catalog.apiCategories] | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | [modules.marketplace.catalog.apiInstall] | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | [modules.marketplace.catalog.apiUninstall] | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | [modules.marketplace.catalog.apiReviewCreate] | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | [modules.marketplace.catalog.apiReviewReply] | AdminOnly | `marketplace.reviews.reply` |
+| `GET` | `/api/v1/marketplace/catalog` | Retrieve active catalog with pagination, search, and category filters | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/catalog/{id}` | Retrieve full metadata, pricing, screenshots, and reviews for a listing | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/categories` | List active categories for catalog filtering | AdminOnly | `marketplace.catalog.view` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/install` | Trigger application installation and entitlement update | AdminOnly | `marketplace.catalog.install` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | Trigger application uninstallation and dependency cleanup | AdminOnly | `marketplace.catalog.uninstall` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | Add rating and review for a specific app listing | AdminOnly | `marketplace.reviews.create` |
+| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | Allow developers to reply to user reviews | AdminOnly | `marketplace.reviews.reply` |
 
-## [modules.marketplace.catalog.installationTitle]
+## Installation Workflow
 
-[modules.marketplace.catalog.installationIntro]
+Application installation follows a multi-step verification sequence.
 
-### Step 1: [modules.marketplace.catalog.step1Title]
+### Step 1: Entitlement Guard
 
-[modules.marketplace.catalog.step1Content]
+The system checks tenant subscription editions to verify if custom integrations are allowed and quotas are not exceeded.
 
-### Step 2: [modules.marketplace.catalog.step2Title]
+### Step 2: Billing Validation
 
-[modules.marketplace.catalog.step2Content]
+If the application is paid, the system verifies an active license or redirects to checkout before marking the app as purchased.
 
-### Step 3: [modules.marketplace.catalog.step3Title]
+### Step 3: Tenant Activation
 
-[modules.marketplace.catalog.step3Content]
+The app is flagged as active for the tenant, triggering webhook event handlers to configure environment variables.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Marketplace Overview](../../technical-docs/09-modules/marketplace)
+- [App Submissions](../../technical-docs/09-modules/marketplace)
+- [Marketplace Financials](../../technical-docs/09-modules/marketplace)
 

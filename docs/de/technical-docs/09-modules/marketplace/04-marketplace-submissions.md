@@ -1,44 +1,46 @@
-# [modules.marketplace.submissions.title]
+# App-Einreichungen
 
-[modules.marketplace.submissions.intro]
+Entwicklerprofileinrichtung, Angebotserstellung und Überprüfungs-Workflow.
 
-## [modules.marketplace.submissions.controllerTitle]
+Drittentwickler können sich registrieren, Profile erstellen und App-Angebote zur Sandbox-Überprüfung einreichen.
 
-[modules.marketplace.submissions.controllerIntro]
+## Einreichungs-Endpunkte
+
+Entwickler-Onboarding und -Einreichungen werden von DeveloperProfileController und AppSubmissionController verwaltet.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/marketplace/developers/profile` | [modules.marketplace.submissions.apiCreateProfile] | AdminOnly | `marketplace.developers.profile` |
-| `POST` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiCreateSubmission] | AdminOnly | `marketplace.listings.create` |
-| `GET` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiListSubmissions] | AdminOnly | `marketplace.listings.view` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | [modules.marketplace.submissions.apiApprove] | AdminOnly | `marketplace.listings.approve` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | [modules.marketplace.submissions.apiReject] | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/developers/profile` | Entwicklerkontodetails erstellen oder aktualisieren | AdminOnly | `marketplace.developers.profile` |
+| `POST` | `/api/v1/marketplace/submissions` | Einen neuen App-Einreichungsdatensatz erstellen und Assets hochladen | AdminOnly | `marketplace.listings.create` |
+| `GET` | `/api/v1/marketplace/submissions` | Aktiven Einreichungsverlauf für den angemeldeten Entwickler abrufen | AdminOnly | `marketplace.listings.view` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | Admin-Endpunkt zum Genehmigen einer Einreichung und Veröffentlichen im Katalog | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | Admin-Endpunkt zum Ablehnen einer Einreichung mit Feedback-Kommentaren | AdminOnly | `marketplace.listings.approve` |
 
-## [modules.marketplace.submissions.workflowTitle]
+## Lebenszyklus der Einreichung
 
-[modules.marketplace.submissions.workflowIntro]
+Alle Angebotsabgaben durchlaufen eine geschützte Überprüfungspipeline.
 
-### Step 1: [modules.marketplace.submissions.step1Title]
+### Step 1: Entwickler-Onboarding
 
-[modules.marketplace.submissions.step1Content]
+Entwickler registrieren ein Profil, richten Auszahlungsbedingungen ein und konfigurieren Sandbox-Umgebungen.
 
-### Step 2: [modules.marketplace.submissions.step2Title]
+### Step 2: Angebotsgerüst
 
-[modules.marketplace.submissions.step2Content]
+Entwickler definieren Anwendungsname, Beschreibung, Tags, Preise, Screenshots und Sicherheitsdetails.
 
-### Step 3: [modules.marketplace.submissions.step3Title]
+### Step 3: Sandbox-Überprüfung
 
-[modules.marketplace.submissions.step3Content]
+SCRIPE-Administratoren testen die Integration in einer sicheren Mandanten-Sandbox, um die Einhaltung der Sicherheitsrichtlinien zu überprüfen.
 
-### Step 4: [modules.marketplace.submissions.step4Title]
+### Step 4: Katalogveröffentlichung
 
-[modules.marketplace.submissions.step4Content]
+Nach der Genehmigung generiert das System das Angebot, richtet Preisreferenzen ein und veröffentlicht es im globalen Katalog.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Marktplatz-Übersicht](../../technical-docs/09-modules/marketplace)
+- [App-Katalog](../../technical-docs/09-modules/marketplace)
+- [Marktplatz-Finanzen](../../technical-docs/09-modules/marketplace)
 

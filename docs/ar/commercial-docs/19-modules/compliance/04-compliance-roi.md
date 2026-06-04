@@ -1,8 +1,10 @@
-# [commercial.complianceRoi.title]
+# العائد على استثمار الامتثال
 
-[commercial.complianceRoi.intro]
+دراسة الجدوى للامتثال المدمج — توفير التكاليف، وتقليل المخاطر، والميزة التنافسية.
 
-## [commercial.complianceRoi.savingsTitle]
+الامتثال التنظيمي لم يعد اختيارياً — وبناؤه من الصفر مكلف للغاية. تحول وحدة الامتثال المدمجة في SCRIPE المتطلبات التنظيمية إلى ميزة تنافسية.
+
+## توفير التكاليف
 
 | [commercial.complianceRoi.metricCol] | [commercial.complianceRoi.impactCol] |
 | --- | --- |

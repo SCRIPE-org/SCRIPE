@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect & Provisionen](./09-stripe-connect.md) -- Detaillierte Dokumentation für Mandanten-Onboarding, benutzerdefinierte Konten, geteilte Zahlungen und Plattformprovisionsverwaltung.
 - **Plugin-System**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [Plugin-System](./01-plugins-overview.md) -- Erweiterbarkeit auf Unternehmensebene — installieren Sie zertifizierte interne Plugins oder isolierte Marketplace-Plugins mit vollständigem Lebenszyklusmanagement.
 - **Compliance**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [Compliance-Modul](./01-compliance-overview.md) -- Integrierte DSGVO-, CCPA- und PDPA-Compliance-Automatisierung — schützen Sie die Datenrechte Ihrer Kunden, ohne ein Team von Rechtstechnikern einzustellen.
+  - [DSGVO-Compliance](./02-compliance-gdpr.md) -- Wie SCRIPE Ihrer Plattform und Ihren Mandanten hilft, die DSGVO-Verpflichtungen in allen sechs Compliance-Bereichen zu erfüllen.
+  - [Anfragen von betroffenen Personen](./03-compliance-dsr.md) -- Wie SCRIPE DSR-Anfragen durchgängig verarbeitet, damit Ihre Kunden die DSGVO-Artikel 15-22 und CCPA-Rechte einhalten.
+  - [Compliance-ROI](./04-compliance-roi.md) -- Die Wirtschaftlichkeit integrierter Compliance — Kosteneinsparungen, Risikominderung und Wettbewerbsvorteile.
 - **App-Marktplatz**
   - [App-Marktplatz](./01-marketplace-overview.md) -- Erweitern Sie Ihr Plattform-Ökosystem mit einem integrierten Erweiterungsshop.
   - [Finanzen & Monetarisierung](./02-marketplace-financials.md) -- Monetarisieren Sie Entwicklerintegrationen von Drittanbietern mit flexiblen Preismodellen.

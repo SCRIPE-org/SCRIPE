@@ -23,5 +23,5 @@
 ## See Also
 
 - [应用市场](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect 与平台佣金](../../commercial-docs/19-modules/entitlements)
 

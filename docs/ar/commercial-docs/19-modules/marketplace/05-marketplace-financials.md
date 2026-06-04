@@ -23,5 +23,5 @@
 ## See Also
 
 - [متجر التطبيقات](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [ربط Stripe والعمولات](../../commercial-docs/19-modules/entitlements)
 

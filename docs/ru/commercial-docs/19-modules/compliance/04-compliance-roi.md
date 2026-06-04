@@ -1,8 +1,10 @@
-# [commercial.complianceRoi.title]
+# Окупаемость комплаенса (ROI)
 
-[commercial.complianceRoi.intro]
+Бизнес-кейс для встроенного комплаенса — экономия затрат, снижение рисков и конкурентное преимущество.
 
-## [commercial.complianceRoi.savingsTitle]
+Соответствие нормативным требованиям больше не является необязательным, а создавать его с нуля дорого. Встроенный модуль комплаенса SCRIPE превращает нормативное требование в конкурентное преимущество.
+
+## Экономия затрат
 
 | [commercial.complianceRoi.metricCol] | [commercial.complianceRoi.impactCol] |
 | --- | --- |

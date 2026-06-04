@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [ربط Stripe والعمولات](./09-stripe-connect.md) -- وثائق مفصلة لتأهيل المستأجرين، والحسابات المخصصة، وتقسيم المدفوعات، وإدارة عمولات المنصة.
 - **نظام الملحقات**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [نظام الإضافات](./01-plugins-overview.md) -- قابليّة توسع بمستوى المؤسسات — قم بتثبيت إضافات داخلية معتمدة أو إضافات متجر معزولة مع إدارة كاملة لدورة الحياة.
 - **الامتثال**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [وحدة الامتثال](./01-compliance-overview.md) -- أتمتة مدمجة للامتثال للائحة العامة لحماية البيانات (GDPR) وقانون CCPA وقانون PDPA — احمِ حقوق بيانات عملائك دون الحاجة لتوظيف فريق من المهندسين القانونيين.
+  - [الامتثال للائحة GDPR](./02-compliance-gdpr.md) -- كيف يساعد SCRIPE منصتك ومستأجريك في تلبية التزامات اللائحة العامة لحماية البيانات (GDPR) عبر جميع مجالات الامتثال الستة.
+  - [طلبات حقوق البيانات](./03-compliance-dsr.md) -- كيف يتعامل SCRIPE مع طلبات حقوق البيانات من البداية إلى النهاية، للحفاظ على توافق عملائك مع المواد 15-22 من اللائحة العامة لحماية البيانات (GDPR) وحقوق CCPA.
+  - [العائد على استثمار الامتثال](./04-compliance-roi.md) -- دراسة الجدوى للامتثال المدمج — توفير التكاليف، وتقليل المخاطر، والميزة التنافسية.
 - **متجر التطبيقات**
   - [متجر التطبيقات](./01-marketplace-overview.md) -- نمِّ منظومة منصتك التقنية عبر متجر تطبيقات متكامل.
   - [المالية والربحية](./02-marketplace-financials.md) -- حقق أرباحاً من تكاملات المطورين الخارجيين بنماذج تسعير مرنة.

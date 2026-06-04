@@ -11,19 +11,21 @@ export const actionsClient = {
 
   // Dev servers
   devFrontend: () => request<{ id: string }>("/actions/dev-frontend", { method: "POST" }),
-  devBackend: () => request<{ id: string }>("/actions/dev-backend", { method: "POST" }),
-  devAll: () => request<{ id: string }>("/actions/dev-all", { method: "POST" }),
+  devBackend: (options?: { env?: string }) =>
+    request<{ id: string }>("/actions/dev-backend", { method: "POST", body: JSON.stringify(options ?? {}) }),
+  devAll: (options?: { env?: string }) =>
+    request<{ id: string }>("/actions/dev-all", { method: "POST", body: JSON.stringify(options ?? {}) }),
 
   // Production servers
   startFrontend: (options?: { port?: number }) =>
     request<{ id: string }>("/actions/start-frontend", { method: "POST", body: JSON.stringify(options ?? {}) }),
-  startBackend: (options?: { published?: boolean }) =>
+  startBackend: (options?: { published?: boolean; env?: string }) =>
     request<{ id: string }>("/actions/start-backend", { method: "POST", body: JSON.stringify(options ?? {}) }),
-  startAll: (options?: { published?: boolean; port?: number }) =>
+  startAll: (options?: { published?: boolean; port?: number; env?: string }) =>
     request<{ id: string }>("/actions/start-all", { method: "POST", body: JSON.stringify(options ?? {}) }),
 
   // Quality
-  seed: (options?: { dev?: boolean; module?: string; reset?: boolean }) =>
+  seed: (options?: { dev?: boolean; module?: string; reset?: boolean; env?: string }) =>
     request<{ id: string }>("/actions/seed", { method: "POST", body: JSON.stringify(options ?? {}) }),
   check: (options?: { quick?: boolean; fix?: boolean; json?: boolean }) =>
     request<{ id: string }>("/actions/check", { method: "POST", body: JSON.stringify(options ?? {}) }),

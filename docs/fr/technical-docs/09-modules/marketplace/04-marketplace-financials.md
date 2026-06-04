@@ -1,39 +1,41 @@
-# [modules.marketplace.financials.title]
+# Finances de la Place de Marché
 
-[modules.marketplace.financials.intro]
+Traitement des achats, calcul des soldes et transferts aux développeurs.
 
-## [modules.marketplace.financials.controllerTitle]
+Le sous-système financier enregistre les achats, gère les soldes des développeurs et traite les paiements.
 
-[modules.marketplace.financials.controllerIntro]
+## Endpoints Financiers
+
+Les finances de la place de marché sont contrôlées par AppFinancialsController et des tâches en arrière-plan.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | [modules.marketplace.financials.apiEarnings] | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | [modules.marketplace.financials.apiPayouts] | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | [modules.marketplace.financials.apiPayoutRequest] | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | [modules.marketplace.financials.apiPayoutProcess] | AdminOnly | `marketplace.financials.process_payouts` |
+| `GET` | `/api/v1/marketplace/financials/earnings` | Obtient le solde du développeur et l'historique des revenus | AdminOnly | `marketplace.financials.view` |
+| `GET` | `/api/v1/marketplace/financials/payouts` | Liste l'historique des transferts effectués | AdminOnly | `marketplace.financials.view` |
+| `POST` | `/api/v1/marketplace/financials/payouts/request` | Demande un paiement manuel pour les revenus accumulés | AdminOnly | `marketplace.financials.request_payout` |
+| `POST` | `/api/v1/marketplace/financials/payouts/process` | Endpoint d'administration pour traiter les paiements par lots | AdminOnly | `marketplace.financials.process_payouts` |
 
-## [modules.marketplace.financials.payoutTitle]
+## Flux de Traitement des Paiements
 
-[modules.marketplace.financials.payoutIntro]
+Le traitement des transferts liquide les soldes de manière sécurisée.
 
-### Step 1: [modules.marketplace.financials.step1Title]
+### Step 1: Enregistrement de Transaction
 
-[modules.marketplace.financials.step1Content]
+Lorsqu'un locataire achète une application, la transaction est enregistrée, la commission est séparée et le solde restant est crédité au développeur.
 
-### Step 2: [modules.marketplace.financials.step2Title]
+### Step 2: Traitement par Lots
 
-[modules.marketplace.financials.step2Content]
+La tâche PayoutBatchJob rassemble les demandes de paiement approuvées et les regroupe pour liquidation.
 
-### Step 3: [modules.marketplace.financials.step3Title]
+### Step 3: Transfert de Fonds
 
-[modules.marketplace.financials.step3Content]
+Les paiements sont traités via Stripe Connect, transférant les soldes sur le compte du développeur.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
+- [Présentation de la Place de Marché](../../technical-docs/09-modules/marketplace)
+- [Catalogue d'Apps](../../technical-docs/09-modules/marketplace)
+- [Soumissions d'Apps](../../technical-docs/09-modules/marketplace)
 

@@ -9,14 +9,14 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect 与平台佣金](./09-stripe-connect.md) -- 租户入驻、自定义账户、拆分付款和平台佣金管理的详细文档。
 - **插件系统**
-  - [[commercial.pluginsOverview.title]](./01-plugins-overview.md)
+  - [插件系统](./01-plugins-overview.md) -- 企业级可扩展性 — 安装经过认证的内部插件或具有完整生命周期管理的沙盒化应用市场插件。
 - **合规管理**
-  - [[commercial.complianceOverview.title]](./01-compliance-overview.md)
-  - [[commercial.complianceGdpr.title]](./02-compliance-gdpr.md)
-  - [[commercial.complianceDsr.title]](./03-compliance-dsr.md)
-  - [[commercial.complianceRoi.title]](./04-compliance-roi.md)
+  - [合规模块](./01-compliance-overview.md) -- 内置 GDPR、CCPA 和 PDPA 合规自动化 — 保护您客户的数据权利，而无需聘请法律工程师团队。
+  - [GDPR 合规性](./02-compliance-gdpr.md) -- SCRIPE 如何帮助您的平台和租户在所有六个合规领域满足 GDPR 义务。
+  - [数据主体请求](./03-compliance-dsr.md) -- SCRIPE 如何端到端处理 DSR 请求，使您的客户符合 GDPR 第 15-22 条和 CCPA 权利的要求。
+  - [合规投资回报率 (ROI)](./04-compliance-roi.md) -- 内置合规性的商业案例 — 成本节省、风险降低和竞争优势。
 - **应用市场**
   - [应用市场](./01-marketplace-overview.md) -- 通过集成扩展商店发展您的平台生态系统。
   - [财务与货币化](./02-marketplace-financials.md) -- 通过灵活的定价模型将第三方开发者集成货币化。

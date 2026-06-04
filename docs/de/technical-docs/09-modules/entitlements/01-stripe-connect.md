@@ -1,26 +1,28 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Provisionen
 
-[modules.stripeConnect.intro]
+Detaillierte Dokumentation für Mandanten-Onboarding, benutzerdefinierte Konten, geteilte Zahlungen und Plattformprovisionsverwaltung.
 
-## [modules.stripeConnect.flowTitle]
+Das Stripe Connect-Modul bietet Funktionen für mandantenfähige Abrechnungen. Es ermöglicht Mandanten der Plattform, ihre eigenen Stripe-Konten zu verknüpfen, um Zahlungen von ihren Kunden zu empfangen. Es unterstützt außerdem eine automatisierte Plattformprovisions-Engine zur Erhebung von Gebühren auf Mandantentransaktionen.
 
-[modules.stripeConnect.flowIntro]
+## Mandanten-Onboarding-Workflow
 
-### Step 1: [modules.stripeConnect.step1Title]
+Mandanten steigen über einen Self-Service-OAuth- oder benutzerdefinierten Onboarding-Workflow in das Zahlungs-Hub ein.
 
-[modules.stripeConnect.step1Content]
+### Step 1: Onboarding-Auslöser
 
-### Step 2: [modules.stripeConnect.step2Title]
+Der Mandanten-Admin klickt im Zahlungs-Dashboard auf 'Stripe verbinden', wodurch ein Befehl zum Abrufen einer einmaligen Onboarding-URL gesendet wird.
 
-[modules.stripeConnect.step2Content]
+### Step 2: Stripe-Überprüfung
 
-### Step 3: [modules.stripeConnect.step3Title]
+Der Mandant wird zum Onboarding-Portal von Stripe weitergeleitet, um seine Geschäftsdaten, Bankkonten und den Compliance-Status zu überprüfen.
 
-[modules.stripeConnect.step3Content]
+### Step 3: Kontoaktivierung
 
-## [modules.stripeConnect.commissionTitle]
+Nach Abschluss leitet Stripe zurück zu SCRIPE weiter. Der Webhook-Handler erfasst Kontoaktualisierungen und aktiviert den Zahlungsgateway-Status des Mandanten.
 
-[modules.stripeConnect.commissionIntro]
+## Plattformprovisions-Engine
+
+Erheben Sie Transaktionsgebühren für Mandantenverkäufe dynamisch über ein Ledger-basiertes Buchhaltungssystem.
 
 <!-- CommissionEntities.cs -->
 <!-- highlight lines: 3, 11, 23 -->
@@ -56,18 +58,18 @@ public class CommissionInvoice : AuditableEntity
 }
 ```
 
-## [modules.stripeConnect.controllerTitle]
+## Zahlungs-Hub-Endpunkte
 
-[modules.stripeConnect.controllerIntro]
+Endpunkte für Stripe Connect und Plattformprovisionen werden von StripeConnectController, TenantStripeConnectController und CommissionsController verwaltet.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/stripe-connect/onboard` | [modules.stripeConnect.apiOnboard] | AdminOnly | `stripe_connect.onboard` |
-| `GET` | `/api/v1/stripe-connect/account-status` | [modules.stripeConnect.apiAccountStatus] | AdminOnly | `stripe_connect.view` |
-| `GET` | `/api/v1/commissions/dashboard` | [modules.stripeConnect.apiCommissionsDashboard] | AdminOnly | `commissions.view` |
-| `GET` | `/api/v1/commissions/invoices` | [modules.stripeConnect.apiCommissionsInvoices] | AdminOnly | `commissions.view` |
-| `POST` | `/api/v1/commissions/invoices/{id}/waive` | [modules.stripeConnect.apiWaiveInvoice] | AdminOnly | `commissions.waive` |
-| `POST` | `/api/v1/commissions/invoices/{id}/retry` | [modules.stripeConnect.apiRetryCharge] | AdminOnly | `commissions.retry_charge` |
+| `POST` | `/api/v1/stripe-connect/onboard` | Mandanten-Stripe Connect-Onboarding-Sitzung initiieren | AdminOnly | `stripe_connect.onboard` |
+| `GET` | `/api/v1/stripe-connect/account-status` | Aktuellen Status des verbundenen Mandantenkontos und Auszahlungsstatus abrufen | AdminOnly | `stripe_connect.view` |
+| `GET` | `/api/v1/commissions/dashboard` | Globale Statistiken, Trends und Summen für Plattformprovisionen abrufen | AdminOnly | `commissions.view` |
+| `GET` | `/api/v1/commissions/invoices` | Systemprovisionsrechnungen mit Statusfiltern auflisten | AdminOnly | `commissions.view` |
+| `POST` | `/api/v1/commissions/invoices/{id}/waive` | Eine bestimmte Mandantenprovisionsrechnung erlassen (als bezahlt markieren) | AdminOnly | `commissions.waive` |
+| `POST` | `/api/v1/commissions/invoices/{id}/retry` | Sofortigen manuellen Abbuchungsversuch für eine Mandantenprovisionsrechnung auslösen | AdminOnly | `commissions.retry_charge` |
 
 ---
 

@@ -45,8 +45,8 @@ export const enterpriseClient = {
     request<{ success: boolean }>("/config/env/write", { method: "POST", body: JSON.stringify({ file, key, value }) }),
   deleteEnvKey: (file: string, key: string) =>
     request<{ success: boolean }>("/config/env/delete", { method: "POST", body: JSON.stringify({ file, key }) }),
-  generateEnvFromAppsettings: () =>
-    request<{ success: boolean; path: string; keyCount: number }>("/config/env/generate", { method: "POST" }),
+  generateEnvFromAppsettings: (options?: { environment?: string; essential?: boolean; stack?: string }) =>
+    request<{ success: boolean; path: string; keyCount: number; generated?: Array<{ env: string; output: string; keyCount: number }> }>("/config/env/generate", { method: "POST", body: JSON.stringify(options ?? {}) }),
   validateEnv: () => request<{ id: string }>("/config/env/validate", { method: "POST" }),
   initEnv: (force?: boolean) =>
     request<{ id: string }>("/config/env/init", { method: "POST", body: JSON.stringify({ force }) }),

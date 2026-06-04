@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# Présentation de la Place de Marché
 
-[modules.marketplace.overview.intro]
+Présentation de la place de marché des extensions et des applications de SCRIPE.
+
+Le module Place de marché permet aux locataires de découvrir, d'installer et d'acheter des intégrations et des extensions tierces. Il fournit également un portail pour les développeurs pour configurer le profil, soumettre des applications, les cycles de révision et le traitement des paiements.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **Isolation des Locataires**
 > 
-> [modules.marketplace.overview.infoContent]
+> Bien que le catalogue d'applications soit partagé globalement, les installations, configurations et achats sont strictement isolés au niveau du locataire.
 
-## [modules.marketplace.overview.whatIsTitle]
+## Fonctionnalités Clés
 
-[modules.marketplace.overview.whatIsIntro]
+Le moteur de la place de marché gère le catalogue, l'inscription des développeurs, les avis et le traitement des paiements.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag Catalogue d'Apps
 
-[modules.marketplace.overview.featureCatalogDesc]
+Recherchez, parcourez et filtrez les intégrations répertoriées globalement.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send Soumissions d'Apps
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+Inscription des développeurs, création de profils et cycle de vie des soumissions.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard Revenus et Paiements
 
-[modules.marketplace.overview.featureFinancialsDesc]
+Définition des prix, sessions de paiement et traitement des paiements par lots.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star Avis et Évaluations
 
-[modules.marketplace.overview.featureReviewsDesc]
+Commentaires des locataires, évaluations et réponses des développeurs.
 
-## [modules.marketplace.overview.subModulesTitle]
+## Architecture des Sous-modules
 
-[modules.marketplace.overview.subModulesIntro]
+Le module Place de marché se compose de plusieurs sous-modules qui communiquent entre eux et avec le système de droits.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["Fiches d'Apps et Catalogue"]
+    %% catalog: Gère les détails globaux des applications, les balises et les catégories.
+    submissions["Cycle de vie de la Soumission"]
+    %% submissions: Gère les tests en bac à sable, les versions et les changements d'état.
+    financials["Compensation Financière"]
+    %% financials: Calcule les commissions de la plateforme, les soldes des développeurs et les virements.
+    reviews["Avis et Évaluations"]
+    %% reviews: Gère les avis des utilisateurs, les rapports d'abus et les réponses des développeurs.
+    entitlements["Contrôle des Droits"]
+    %% entitlements: Valide les limites de l'édition du locataire et les licences pendant l'installation.
+    submissions -->|"Publie les applications approuvées"| catalog
+    catalog -->|"Traite les paiements"| financials
+    catalog -->|"Évalue les applications"| reviews
+    entitlements -->|"Vérifie les quotas"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## Architecture du Backend
 
-[modules.marketplace.overview.backendIntro]
+La place de marché s'appuie sur un DbContext dédié et des entités spécifiques.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### Commandes et Requêtes CQRS
 
-[modules.marketplace.overview.cqrsIntro]
+Le module utilise des commandes et requêtes standard pour toutes les opérations.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| Type | Requête AstraFlow | Description du processus |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | Enregistre un profil de développeur avec les détails de l'entreprise |
+| Command | SubmitAppListingCommand | Soumet une fiche d'application pour examen dans le bac à sable |
+| Command | PurchaseAppCommand | Initie le paiement pour les intégrations payantes |
+| Command | SubmitAppReviewCommand | Soumet une évaluation et un commentaire pour une application |
+| Query | GetAppCatalogQuery | Obtient les listes du catalogue paginées et filtrées |
+| Query | GetAppDetailsQuery | Obtient les détails et les avis sur l'application |
+| Query | GetDeveloperEarningsQuery | Calcule les soldes impayés et l'historique du développeur |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Catalogue d'Apps](../../technical-docs/09-modules/marketplace)
+- [Soumissions d'Apps](../../technical-docs/09-modules/marketplace)
+- [Finances de la Place de Marché](../../technical-docs/09-modules/marketplace)
 - [Tâches en Arrière-plan (Background Jobs)](../../technical-docs/07-infrastructure)
 

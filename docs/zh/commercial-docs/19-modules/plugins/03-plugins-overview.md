@@ -1,61 +1,63 @@
-# [commercial.pluginsOverview.title]
+# 插件系统
 
-[commercial.pluginsOverview.intro]
+企业级可扩展性 — 安装经过认证的内部插件或具有完整生命周期管理的沙盒化应用市场插件。
 
-## [commercial.pluginsOverview.valueTitle]
+SCRIPE 的插件系统在不损害安全性的情况下为您提供无限的可扩展性。平台团队可以发布经过认证的 Tier 1 插件，这些插件与进程内运行且具有完整的底层访问权限。第三方供应商可以发布运行在安全沙盒中的 Tier 2 插件 — 与您的核心数据隔离、具有限流并受审计。
 
-### puzzle [commercial.pluginsOverview.featureExtTitle]
+## 商业价值
 
-[commercial.pluginsOverview.featureExtDesc]
+### puzzle 无限可扩展性
 
-### shield-check [commercial.pluginsOverview.featureSandboxTitle]
+为 SCRIPE 扩展任何功能 — CRM 集成、AI 助手、分析仪表板 — 无需分叉核心代码库。
 
-[commercial.pluginsOverview.featureSandboxDesc]
+### shield-check 安全沙盒
 
-### store [commercial.pluginsOverview.featureMarketTitle]
+Tier 2 插件被隔离在 REST 网关中。它们无法访问您的数据库、内部服务或其他租户。
 
-[commercial.pluginsOverview.featureMarketDesc]
+### store 应用市场就绪
 
-### zap [commercial.pluginsOverview.featureFastTitle]
+内置插件目录、安装/卸载生命周期以及为商业应用市场准备好的同意流。
 
-[commercial.pluginsOverview.featureFastDesc]
+### zap 快速集成
 
-### bar-chart [commercial.pluginsOverview.featureLogsTitle]
+插件可以注入导航项、设置 UI 和后端服务，而无需对宿主应用程序进行任何更改。
 
-[commercial.pluginsOverview.featureLogsDesc]
+### bar-chart 完整可审计性
 
-### globe [commercial.pluginsOverview.featureI18nTitle]
+Tier 2 插件进行的每一次 API 调用都会被记录，包含端点、耗时、状态码和时间戳。
 
-[commercial.pluginsOverview.featureI18nDesc]
+### globe 支持 RTL 和多语言
 
-## [commercial.pluginsOverview.tiersTitle]
+插件 SDK 会自动将宿主的语言方向 (LTR/RTL) 和主题色推送给所有插件 iframe。
 
-[commercial.pluginsOverview.tiersIntro]
+## Tier 1 对比 Tier 2
 
-| [commercial.pluginsOverview.tier1Title] | [commercial.pluginsOverview.tier2Title] |
+为每个用例选择合适的层级。Tier 1 用于您自己的认证插件；Tier 2 用于第三方应用市场集成。
+
+| Tier 1 — 认证插件 | Tier 2 — 应用市场 |
 | --- | --- |
-| ✅ [commercial.pluginsOverview.tier1Point1] | ✅ [commercial.pluginsOverview.tier2Point1] |
-| ✅ [commercial.pluginsOverview.tier1Point2] | ✅ [commercial.pluginsOverview.tier2Point2] |
-| ✅ [commercial.pluginsOverview.tier1Point3] | ✅ [commercial.pluginsOverview.tier2Point3] |
-| ✅ [commercial.pluginsOverview.tier1Point4] | ✅ [commercial.pluginsOverview.tier2Point4] |
+| ✅ 进程内运行 — 零网络开销 | ✅ 沙盒隔离 — 无法访问宿主内部细节 |
+| ✅ 完全访问 DI、数据库和事件 | ✅ 限流（每个安装 60 次请求/分钟） |
+| ✅ 模块联邦前端（共享 React 包） | ✅ 带有 postMessage SDK 的 iframe 前端 |
+| ✅ 提供干净注册的 IPluginStartup 契约 | ✅ 每个安装具有隔离的键值数据存储 |
 
-## [commercial.pluginsOverview.audienceTitle]
+## 谁能受益
 
-[commercial.pluginsOverview.audienceIntro]
+插件系统为 SCRIPE 生态系统中的每个利益相关者创造价值。
 
-| [commercial.pluginsOverview.audRole] | [commercial.pluginsOverview.audBenefit] |
+| 角色 | 收益 |
 | --- | --- |
-| [commercial.pluginsOverview.audPlatform] | [commercial.pluginsOverview.audPlatformBenefit] |
-| [commercial.pluginsOverview.audTenant] | [commercial.pluginsOverview.audTenantBenefit] |
-| [commercial.pluginsOverview.audPartner] | [commercial.pluginsOverview.audPartnerBenefit] |
-| [commercial.pluginsOverview.audDeveloper] | [commercial.pluginsOverview.audDeveloperBenefit] |
+| 平台运营商 | 在不修改核心的前提下扩展平台。为您的团队发布经过认证的 Tier 1 插件。 |
+| 租户管理员 | 数分钟内安装并配置应用市场插件。控制为您的团队激活哪些插件。 |
+| 第三方供应商 | 将您的产品发布为 Tier 2 插件。免费获得分发、生命周期管理和 Webhook 事件。 |
+| 平台开发者 | 构建具有明确契约的插件 — Tier 1 使用 IPluginStartup，Tier 2 使用 postMessage SDK。没有未记录的钩子。 |
 
-## [commercial.pluginsOverview.securityTitle]
+## 安全架构
 
-[commercial.pluginsOverview.securityIntro]
+插件系统在每一层都强制执行严格的安全边界 — 来源验证、API 密钥哈希、租户隔离和限流。
 
 > [!NOTE]
-> **[commercial.pluginsOverview.securityNoteTitle]**
+> **默认安全**
 > 
-> [commercial.pluginsOverview.securityNoteContent]
+> Tier 2 插件绝不触碰您的数据库。所有 API 密钥均以 SHA-256 哈希形式存储。iframe 的 sandbox 属性可防止脚本注入。每次 postMessage 上的来源验证可防止欺骗。
 

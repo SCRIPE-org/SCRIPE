@@ -1,39 +1,41 @@
-# [modules.marketplace.financials.title]
+# Finanzas del Mercado
 
-[modules.marketplace.financials.intro]
+Procesamiento de compras, cálculo de saldos y transferencias a desarrolladores.
 
-## [modules.marketplace.financials.controllerTitle]
+El subsistema financiero registra compras, gestiona los saldos de los desarrolladores y procesa los pagos.
 
-[modules.marketplace.financials.controllerIntro]
+## Endpoints Financieros
+
+Las finanzas del mercado están controladas por AppFinancialsController y tareas en segundo plano.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | [modules.marketplace.financials.apiEarnings] | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | [modules.marketplace.financials.apiPayouts] | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | [modules.marketplace.financials.apiPayoutRequest] | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | [modules.marketplace.financials.apiPayoutProcess] | AdminOnly | `marketplace.financials.process_payouts` |
+| `GET` | `/api/v1/marketplace/financials/earnings` | Obtiene el saldo del desarrollador y el historial de ingresos | AdminOnly | `marketplace.financials.view` |
+| `GET` | `/api/v1/marketplace/financials/payouts` | Lista el historial de transferencias realizadas | AdminOnly | `marketplace.financials.view` |
+| `POST` | `/api/v1/marketplace/financials/payouts/request` | Solicita un pago manual para ingresos acumulados | AdminOnly | `marketplace.financials.request_payout` |
+| `POST` | `/api/v1/marketplace/financials/payouts/process` | Endpoint de administrador para procesar pagos en lote | AdminOnly | `marketplace.financials.process_payouts` |
 
-## [modules.marketplace.financials.payoutTitle]
+## Flujo de Procesamiento de Pagos
 
-[modules.marketplace.financials.payoutIntro]
+El procesamiento de transferencias liquida los saldos de forma segura.
 
-### Step 1: [modules.marketplace.financials.step1Title]
+### Step 1: Registro de Transacción
 
-[modules.marketplace.financials.step1Content]
+Cuando un inquilino compra una aplicación, se registra la transacción, se separa la comisión y se acredita el saldo al desarrollador.
 
-### Step 2: [modules.marketplace.financials.step2Title]
+### Step 2: Procesamiento por Lotes
 
-[modules.marketplace.financials.step2Content]
+La tarea PayoutBatchJob reúne las solicitudes de pago aprobadas y las agrupa para su liquidación.
 
-### Step 3: [modules.marketplace.financials.step3Title]
+### Step 3: Transferencia de Fondos
 
-[modules.marketplace.financials.step3Content]
+Los pagos se procesan vía Stripe Connect, transfiriendo los saldos a la cuenta del desarrollador.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
+- [Resumen del Mercado](../../technical-docs/09-modules/marketplace)
+- [Catálogo de Apps](../../technical-docs/09-modules/marketplace)
+- [Envíos de Apps](../../technical-docs/09-modules/marketplace)
 

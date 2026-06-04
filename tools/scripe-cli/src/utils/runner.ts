@@ -114,7 +114,7 @@ export function cleanEnv(): NodeJS.ProcessEnv {
 export function spawnPrefixed(
       cmd: string,
       args: string[],
-      opts: { cwd: string; prefix: string; color: (s: string) => string }
+      opts: { cwd: string; prefix: string; color: (s: string) => string; env?: Record<string, string> }
 ): ChildProcess {
       // Join cmd + args to avoid DEP0190 (shell:true + args is deprecated in Node 22+)
       const fullCmd = [cmd, ...args].join(" ");
@@ -122,7 +122,7 @@ export function spawnPrefixed(
             cwd: opts.cwd,
             stdio: ["ignore", "pipe", "pipe"],
             shell: true,
-            env: cleanEnv(),
+            env: { ...cleanEnv(), ...opts.env },
       });
 
       const prefix = opts.color(`[${opts.prefix}]`);

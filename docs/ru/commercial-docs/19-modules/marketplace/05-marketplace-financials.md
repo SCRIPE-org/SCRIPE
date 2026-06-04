@@ -23,5 +23,5 @@
 ## See Also
 
 - [Магазин приложений](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect и комиссии](../../commercial-docs/19-modules/entitlements)
 

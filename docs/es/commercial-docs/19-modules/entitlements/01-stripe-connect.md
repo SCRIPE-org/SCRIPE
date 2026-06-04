@@ -1,4 +1,6 @@
-# [modules.stripeConnect.title]
+# Stripe Connect y Comisiones
+
+Documentación detallada para el registro de inquilinos, cuentas personalizadas, pagos divididos y gestión de comisiones.
 
 Monetice las transacciones de su plataforma al instante con un sistema de pagos divididos y comisiones integrado impulsado por Stripe Connect.
 

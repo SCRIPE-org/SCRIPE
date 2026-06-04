@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# Marketplace Overview
 
-[modules.marketplace.overview.intro]
+Overview of the SCRIPE extensions and applications marketplace system.
+
+The Marketplace module allows tenants to discover, install, and purchase third-party integrations and extensions. It also provides a developer portal for profile setup, listing submissions, review cycles, and payout processing.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **Multi-Tenant Isolation**
 > 
-> [modules.marketplace.overview.infoContent]
+> While the marketplace catalog is shared globally, installs, configuration states, and purchases are strictly isolated at the tenant context level.
 
-## [modules.marketplace.overview.whatIsTitle]
+## Key Capabilities
 
-[modules.marketplace.overview.whatIsIntro]
+The marketplace engine orchestrates catalog browsing, developer onboarding, reviews, and payout batching.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag App Catalog
 
-[modules.marketplace.overview.featureCatalogDesc]
+Search, browse, and filter globally listed integrations.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send Listing Submissions
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+Developer onboarding, profile creation, and listings lifecycle.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard Earnings & Payouts
 
-[modules.marketplace.overview.featureFinancialsDesc]
+Pricing definitions, checkout sessions, and payout batching.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star Reviews & Ratings
 
-[modules.marketplace.overview.featureReviewsDesc]
+Tenant feedback, star ratings, and developer review replies.
 
-## [modules.marketplace.overview.subModulesTitle]
+## Sub-Modules Architecture
 
-[modules.marketplace.overview.subModulesIntro]
+The Marketplace module consists of several sub-modules communicating with each other and Entitlements.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["App Listings & Catalog"]
+    %% catalog: Manages global app details, tags, and category structures.
+    submissions["Submission Lifecycle"]
+    %% submissions: Orchestrates sandbox reviews, versioning, and status transitions.
+    financials["Financial Clearing"]
+    %% financials: Calculates platform commission, developer balances, and payouts.
+    reviews["Reviews & Ratings"]
+    %% reviews: Handles user reviews, abuse reports, and developer responses.
+    entitlements["Entitlements Gate"]
+    %% entitlements: Validates tenant edition limits and licensing during installations.
+    submissions -->|"Publishes approved apps"| catalog
+    catalog -->|"Clears payments"| financials
+    catalog -->|"Rates listed apps"| reviews
+    entitlements -->|"Checks quotas"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## Backend Architecture
 
-[modules.marketplace.overview.backendIntro]
+Marketplace functionality is supported by a dedicated DbContext and entities.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### CQRS Commands & Queries
 
-[modules.marketplace.overview.cqrsIntro]
+The module uses standard commands and queries for all actions.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| Type | AstraFlow Request | Operation Description |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | Registers a developer profile with company details |
+| Command | SubmitAppListingCommand | Submits an app listing for sandbox review |
+| Command | PurchaseAppCommand | Initiates checkout for paid integrations |
+| Command | SubmitAppReviewCommand | Submits rating and comment for an app |
+| Query | GetAppCatalogQuery | Retrieves paginated and filtered catalog listings |
+| Query | GetAppDetailsQuery | Gets detailed listing metadata and reviews |
+| Query | GetDeveloperEarningsQuery | Computes developer unpaid balances and history |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [App Catalog](../../technical-docs/09-modules/marketplace)
+- [App Submissions](../../technical-docs/09-modules/marketplace)
+- [Marketplace Financials](../../technical-docs/09-modules/marketplace)
 - [Background Jobs](../../technical-docs/07-infrastructure)
 

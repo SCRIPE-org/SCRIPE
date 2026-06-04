@@ -1,4 +1,6 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Provisionen
+
+Detaillierte Dokumentation für Mandanten-Onboarding, benutzerdefinierte Konten, geteilte Zahlungen und Plattformprovisionsverwaltung.
 
 Monetarisieren Sie Ihre Plattformtransaktionen sofort mit einem integrierten Split-Payment- und Provisionserfassungsgateway powered by Stripe Connect.
 

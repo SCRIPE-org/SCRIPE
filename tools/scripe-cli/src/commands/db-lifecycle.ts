@@ -5,10 +5,11 @@
 
 import chalk from "chalk";
 import { loadConfig } from "../config/scripe-config.js";
-import { existsSync, readFileSync, mkdirSync } from "fs";
+import { existsSync, readFileSync, mkdirSync, readdirSync } from "fs";
 import { join } from "path";
 import { run, tryRun } from "../utils/runner.js";
 import * as print from "../utils/printer.js";
+import { resolveEnvironment, readMergedConfig, ensureRestore } from "../utils/resolve-environment.js";
 
 // ── DB Seed ──
 
@@ -17,19 +18,22 @@ export async function dbSeedCommand(opts: {
       dev?: boolean;
       reset?: boolean;
       dryRun?: boolean;
+      env?: string;
 }): Promise<void> {
       const config = loadConfig();
+      ensureRestore();
+      const resolved = resolveEnvironment(opts.env);
 
       if (opts.dryRun) {
             print.dryRunBanner();
-            console.log(`  Would run database seeders`);
+            console.log(`  Would run database seeders (${resolved.label})`);
             if (opts.module) console.log(`  Module: ${opts.module}`);
             if (opts.dev) console.log(`  Including: DevSeeder (fake/test data)`);
             if (opts.reset) console.log(`  Action: Truncate tables first, then seed`);
             return;
       }
 
-      print.header("Database Seeding", "");
+      print.header("Database Seeding", `[${resolved.label}]`);
 
       const seedFlags: string[] = ["--seed"];
       if (opts.module) seedFlags.push(`--seed-module=${opts.module}`);
@@ -41,6 +45,7 @@ export async function dbSeedCommand(opts: {
             cwd: config.paths.backend.hostDir,
             stdio: "inherit",
             label: "Seeder",
+            env: resolved.envVars,
       });
 
       print.done("Database seeded successfully");
@@ -53,8 +58,11 @@ export async function dbResetCommand(opts: {
       all?: boolean;
       confirm?: boolean;
       dryRun?: boolean;
+      env?: string;
 }): Promise<void> {
       const config = loadConfig();
+      ensureRestore();
+      const resolved = resolveEnvironment(opts.env);
 
       if (!opts.module && !opts.all) {
             print.error("Specify -m <module> or --all");
@@ -65,7 +73,7 @@ export async function dbResetCommand(opts: {
 
       if (opts.dryRun) {
             print.dryRunBanner();
-            console.log(`  Would reset database for: ${modules.join(", ")}`);
+            console.log(`  Would reset database for: ${modules.join(", ")} (${resolved.label})`);
             console.log(`  Steps:`);
             console.log(`    1. Drop database`);
             console.log(`    2. Apply all migrations`);
@@ -78,7 +86,7 @@ export async function dbResetCommand(opts: {
             process.exit(1);
       }
 
-      print.header("Database Reset", "");
+      print.header("Database Reset", `[${resolved.label}]`);
 
       for (const mod of modules) {
             const infraDir = getInfraDir(config, mod);
@@ -90,12 +98,14 @@ export async function dbResetCommand(opts: {
             console.log(chalk.dim("    1. Dropping database..."));
             tryRun(`dotnet ef database drop --force --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}"`, {
                   cwd: config.paths.backend.root,
+                  env: resolved.envVars,
             });
 
             // 2. Update (apply all migrations)
             console.log(chalk.dim("    2. Applying migrations..."));
             const migrateResult = tryRun(`dotnet ef database update --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}"`, {
                   cwd: config.paths.backend.root,
+                  env: resolved.envVars,
             });
 
             if (migrateResult.ok) {
@@ -114,13 +124,16 @@ export async function dbStatusCommand(opts: {
       module?: string;
       all?: boolean;
       json?: boolean;
+      env?: string;
 }): Promise<void> {
       const config = loadConfig();
+      ensureRestore();
+      const resolved = resolveEnvironment(opts.env);
       const modules = getTargetModules(config, opts.module, opts.all);
 
       const results: { module: string; migrations: { name: string; applied: boolean }[] }[] = [];
 
-      print.header("Migration Status", "");
+      print.header("Migration Status", `[${resolved.label}]`);
 
       for (const mod of modules) {
             const infraDir = getInfraDir(config, mod);
@@ -128,7 +141,10 @@ export async function dbStatusCommand(opts: {
 
             const result = tryRun(
                   `dotnet ef migrations list --project "${infraDir}" --startup-project "${config.paths.backend.hostDir}" --no-build`,
-                  { cwd: config.paths.backend.root }
+                  { 
+                        cwd: config.paths.backend.root,
+                        env: resolved.envVars
+                  }
             );
 
             if (!result.ok) {
@@ -150,7 +166,7 @@ export async function dbStatusCommand(opts: {
             if (!opts.json) {
                   console.log(`\n  ${chalk.bold(mod)}`);
                   for (const m of migrations) {
- const icon = m.applied ? chalk.green("") : chalk.yellow("");
+                        const icon = m.applied ? chalk.green("✔") : chalk.yellow("⚠");
                         console.log(`    ${icon} ${m.name}`);
                   }
                   const applied = migrations.filter((m) => m.applied).length;
@@ -171,18 +187,16 @@ export async function dbBackupCommand(opts: {
       all?: boolean;
       output?: string;
       dryRun?: boolean;
+      env?: string;
 }): Promise<void> {
       const config = loadConfig();
+      const resolved = resolveEnvironment(opts.env);
 
-      const appSettingsPath = join(config.paths.backend.hostDir, "appsettings.json");
       let appSettings: any;
       try {
-            let content = readFileSync(appSettingsPath, "utf-8").replace(/^\uFEFF/, "");
-            // Strip single-line comments only outside of quoted strings
-            content = content.replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, (_, str) => str ?? "");
-            appSettings = JSON.parse(content);
-      } catch {
-            print.error("Cannot read appsettings.json");
+            appSettings = readMergedConfig(config.paths.backend.hostDir, opts.env);
+      } catch (err) {
+            print.error(`Cannot read configuration: ${(err as Error).message}`);
             process.exit(1);
       }
 
@@ -196,12 +210,12 @@ export async function dbBackupCommand(opts: {
             print.dryRunBanner();
             for (const mod of modules) {
                   const backupFile = join(outputDir, `${mod}_${timestamp}.bak`);
-                  print.fileAction("CREATE", backupFile, `${provider} backup`);
+                  print.fileAction("CREATE", backupFile, `${provider} backup (${resolved.label})`);
             }
             return;
       }
 
-      print.header("Database Backup", "");
+      print.header("Database Backup", `[${resolved.label}]`);
 
       if (!existsSync(outputDir)) {
             mkdirSync(outputDir, { recursive: true });
@@ -209,7 +223,7 @@ export async function dbBackupCommand(opts: {
 
       for (const mod of modules) {
             const backupFile = join(outputDir, `${mod}_${timestamp}.bak`);
- console.log(` Backing up ${chalk.bold(mod)} ${chalk.dim(backupFile)}`);
+            console.log(` Backing up ${chalk.bold(mod)} ${chalk.dim(backupFile)}`);
 
             switch (provider.toLowerCase()) {
                   case "sqlserver": {
@@ -244,10 +258,9 @@ export async function dbBackupCommand(opts: {
 function getTargetModules(config: any, module?: string, all?: boolean): string[] {
       if (module) return [module];
       if (all) {
-            const { existsSync: exists, readdirSync: readdir } = require("fs");
             const modulesDir = config.paths.backend.modulesDir;
-            if (!exists(modulesDir)) return [];
-            return readdir(modulesDir, { withFileTypes: true })
+            if (!existsSync(modulesDir)) return [];
+            return readdirSync(modulesDir, { withFileTypes: true })
                   .filter((d: any) => d.isDirectory())
                   .map((d: any) => d.name);
       }

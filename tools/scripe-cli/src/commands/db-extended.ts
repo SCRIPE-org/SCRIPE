@@ -9,6 +9,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 
 import { join, relative } from "path";
 import { execSync } from "child_process";
 import * as print from "../utils/printer.js";
+import { resolveEnvironment, ensureRestore } from "../utils/resolve-environment.js";
+import { cleanEnv } from "../utils/runner.js";
 
 // ── DB Compare ──
 
@@ -218,13 +220,15 @@ export async function dbAnonymizeCommand(
 // ── DB Export ──
 
 export async function dbExportCommand(
-  opts: { module?: string; format?: string; output?: string }
+  opts: { module?: string; format?: string; output?: string; env?: string }
 ): Promise<void> {
   const config = loadConfig();
+  ensureRestore();
   const format = opts.format || "json";
   const outputDir = opts.output || join(config.rootDir, "exports");
+  const resolved = resolveEnvironment(opts.env);
 
- console.log(chalk.bold(`\n Exporting Database (${format})\n`));
+  console.log(chalk.bold(`\n Exporting Database (${format}) [${resolved.label}]\n`));
 
   if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
 
@@ -242,7 +246,12 @@ export async function dbExportCommand(
       console.log(`  Generating SQL schema for ${mod}...`);
       execSync(
         `dotnet ef dbcontext script -p "${infraDir}" -o "${outFile}"`,
-        { cwd: config.paths.backend.root, encoding: "utf-8", stdio: "pipe" }
+        { 
+          cwd: config.paths.backend.root, 
+          encoding: "utf-8", 
+          stdio: "pipe",
+          env: { ...cleanEnv(), ...resolved.envVars }
+        }
       );
       print.done(`Schema exported to: ${outFile}`);
     } else {

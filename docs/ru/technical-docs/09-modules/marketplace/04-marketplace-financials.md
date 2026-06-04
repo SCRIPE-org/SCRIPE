@@ -1,39 +1,41 @@
-# [modules.marketplace.financials.title]
+# Финансы магазина
 
-[modules.marketplace.financials.intro]
+Обработка покупок, расчет балансов и выплаты разработчикам.
 
-## [modules.marketplace.financials.controllerTitle]
+Финансовая подсистема регистрирует покупки, управляет балансами разработчиков и проводит выплаты.
 
-[modules.marketplace.financials.controllerIntro]
+## Финансовые эндпоинты
+
+Финансы магазина контролируются контроллером AppFinancialsController и фоновыми задачами.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | [modules.marketplace.financials.apiEarnings] | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | [modules.marketplace.financials.apiPayouts] | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | [modules.marketplace.financials.apiPayoutRequest] | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | [modules.marketplace.financials.apiPayoutProcess] | AdminOnly | `marketplace.financials.process_payouts` |
+| `GET` | `/api/v1/marketplace/financials/earnings` | Получить баланс разработчика и историю доходов | AdminOnly | `marketplace.financials.view` |
+| `GET` | `/api/v1/marketplace/financials/payouts` | Список истории выполненных выплат | AdminOnly | `marketplace.financials.view` |
+| `POST` | `/api/v1/marketplace/financials/payouts/request` | Запросить выплату вручную для накопленных доходов | AdminOnly | `marketplace.financials.request_payout` |
+| `POST` | `/api/v1/marketplace/financials/payouts/process` | Эндпоинт администратора для обработки выплат пакетами | AdminOnly | `marketplace.financials.process_payouts` |
 
-## [modules.marketplace.financials.payoutTitle]
+## Процесс обработки выплат
 
-[modules.marketplace.financials.payoutIntro]
+Обработка выплат безопасно рассчитывает балансы.
 
-### Step 1: [modules.marketplace.financials.step1Title]
+### Step 1: Регистрация транзакции
 
-[modules.marketplace.financials.step1Content]
+Когда арендатор покупает приложение, регистрируется транзакция, отделяется комиссия, а остаток зачисляется разработчику.
 
-### Step 2: [modules.marketplace.financials.step2Title]
+### Step 2: Пакетная обработка
 
-[modules.marketplace.financials.step2Content]
+Задача PayoutBatchJob собирает одобренные запросы на выплату и объединяет их для расчета.
 
-### Step 3: [modules.marketplace.financials.step3Title]
+### Step 3: Перевод средств
 
-[modules.marketplace.financials.step3Content]
+Выплаты обрабатываются через Stripe Connect, переводя средства на банковский счет разработчика.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
+- [Обзор магазина](../../technical-docs/09-modules/marketplace)
+- [Каталог приложений](../../technical-docs/09-modules/marketplace)
+- [Отправка приложений](../../technical-docs/09-modules/marketplace)
 

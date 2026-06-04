@@ -1,42 +1,44 @@
-# [modules.marketplace.catalog.title]
+# App-Katalog
 
-[modules.marketplace.catalog.intro]
+Durchsuchen des App-Katalogs, Kategorien, Installation und Benutzerbewertungen.
 
-## [modules.marketplace.catalog.controllerTitle]
+Das Katalog-Teilsystem zeigt aktive App-Angebote an. Es unterstützt Kategoriegruppierung, Textsuche, Installations-/Deinstallationsaufgaben und Benutzerbewertungen.
 
-[modules.marketplace.catalog.controllerIntro]
+## Katalog-Endpunkte
+
+Katalog-Endpunkte werden von AppCatalogController, AppCategoryController und AppReviewController verwaltet.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | [modules.marketplace.catalog.apiList] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | [modules.marketplace.catalog.apiDetails] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | [modules.marketplace.catalog.apiCategories] | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | [modules.marketplace.catalog.apiInstall] | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | [modules.marketplace.catalog.apiUninstall] | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | [modules.marketplace.catalog.apiReviewCreate] | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | [modules.marketplace.catalog.apiReviewReply] | AdminOnly | `marketplace.reviews.reply` |
+| `GET` | `/api/v1/marketplace/catalog` | Aktiven Katalog mit Paginierung, Suche und Kategoriefiltern abrufen | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/catalog/{id}` | Vollständige Metadaten, Preise, Screenshots und Bewertungen für ein Angebot abrufen | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/categories` | Aktive Kategorien für Katalogfilterung auflisten | AdminOnly | `marketplace.catalog.view` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/install` | Anwendungsinstallation und Entitlement-Update auslösen | AdminOnly | `marketplace.catalog.install` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | Anwendungsdeinstallation und Bereinigung von Abhängigkeiten auslösen | AdminOnly | `marketplace.catalog.uninstall` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | Bewertung und Rezension für ein bestimmtes App-Angebot hinzufügen | AdminOnly | `marketplace.reviews.create` |
+| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | Entwicklern erlauben, auf Benutzerbewertungen zu antworten | AdminOnly | `marketplace.reviews.reply` |
 
-## [modules.marketplace.catalog.installationTitle]
+## Installations-Workflow
 
-[modules.marketplace.catalog.installationIntro]
+Die Anwendungsinstallation folgt einer mehrstufigen Überprüfungssequenz.
 
-### Step 1: [modules.marketplace.catalog.step1Title]
+### Step 1: Entitlement-Schutz
 
-[modules.marketplace.catalog.step1Content]
+Das System prüft Mandanten-Abonnement-Editionen, um zu überprüfen, ob benutzerdefinierte Integrationen zulässig sind und Quoten nicht überschritten werden.
 
-### Step 2: [modules.marketplace.catalog.step2Title]
+### Step 2: Zahlungsvalidierung
 
-[modules.marketplace.catalog.step2Content]
+Wenn die Anwendung kostenpflichtig ist, überprüft das System eine aktive Lizenz oder leitet zum Checkout weiter, bevor die App als gekauft markiert wird.
 
-### Step 3: [modules.marketplace.catalog.step3Title]
+### Step 3: Mandantenaktivierung
 
-[modules.marketplace.catalog.step3Content]
+Die App wird für den Mandanten als aktiv markiert, was Webhook-Ereignishandler auslöst, um Umgebungsvariablen zu konfigurieren.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Marktplatz-Übersicht](../../technical-docs/09-modules/marketplace)
+- [App-Einreichungen](../../technical-docs/09-modules/marketplace)
+- [Marktplatz-Finanzen](../../technical-docs/09-modules/marketplace)
 

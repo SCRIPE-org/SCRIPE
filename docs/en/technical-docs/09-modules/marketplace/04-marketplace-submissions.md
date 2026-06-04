@@ -1,44 +1,46 @@
-# [modules.marketplace.submissions.title]
+# App Submissions
 
-[modules.marketplace.submissions.intro]
+Developer profile setup, listing creation, and review workflow.
 
-## [modules.marketplace.submissions.controllerTitle]
+Third-party developers can onboard, register profiles, and submit application listings for sandbox verification.
 
-[modules.marketplace.submissions.controllerIntro]
+## Submission Endpoints
+
+Developer onboarding and submissions are managed by DeveloperProfileController and AppSubmissionController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/marketplace/developers/profile` | [modules.marketplace.submissions.apiCreateProfile] | AdminOnly | `marketplace.developers.profile` |
-| `POST` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiCreateSubmission] | AdminOnly | `marketplace.listings.create` |
-| `GET` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiListSubmissions] | AdminOnly | `marketplace.listings.view` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | [modules.marketplace.submissions.apiApprove] | AdminOnly | `marketplace.listings.approve` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | [modules.marketplace.submissions.apiReject] | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/developers/profile` | Create or update developer account details | AdminOnly | `marketplace.developers.profile` |
+| `POST` | `/api/v1/marketplace/submissions` | Create a new app submission record and upload assets | AdminOnly | `marketplace.listings.create` |
+| `GET` | `/api/v1/marketplace/submissions` | Get active submissions history for the logged developer | AdminOnly | `marketplace.listings.view` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | Admin endpoint to approve submission and publish to catalog | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | Admin endpoint to reject submission with feedback comments | AdminOnly | `marketplace.listings.approve` |
 
-## [modules.marketplace.submissions.workflowTitle]
+## Submission Lifecycle
 
-[modules.marketplace.submissions.workflowIntro]
+All listing submissions progress through a gated review pipeline.
 
-### Step 1: [modules.marketplace.submissions.step1Title]
+### Step 1: Profile Onboarding
 
-[modules.marketplace.submissions.step1Content]
+Developer registers a profile, sets up payout terms, and configures sandbox environments.
 
-### Step 2: [modules.marketplace.submissions.step2Title]
+### Step 2: Listing Scaffolding
 
-[modules.marketplace.submissions.step2Content]
+Developer defines application name, description, tags, pricing, screenshots, and security details.
 
-### Step 3: [modules.marketplace.submissions.step3Title]
+### Step 3: Sandbox Verification
 
-[modules.marketplace.submissions.step3Content]
+SCRIPE administrators test the integration inside a secure tenant sandbox to verify security compliance.
 
-### Step 4: [modules.marketplace.submissions.step4Title]
+### Step 4: Public Catalog Publish
 
-[modules.marketplace.submissions.step4Content]
+Upon approval, the system generates the listing, sets up pricing references, and publishes to the global catalog.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Marketplace Overview](../../technical-docs/09-modules/marketplace)
+- [App Catalog](../../technical-docs/09-modules/marketplace)
+- [Marketplace Financials](../../technical-docs/09-modules/marketplace)
 

@@ -49,7 +49,7 @@ Contrôlez les autorisations granulaires basées sur les rôles, les durées de 
 
 ### boxes Module de Suivi des Actifs
 
-Cartographiez des inventaires hiérarchiques complexes et suivez les changements d'état grce à des événements de domaine strictement appliqués.
+Cartographiez des inventaires hiérarchiques complexes et suivez les changements d'état grâce à des événements de domaine strictement appliqués.
 
 ### bar-chart Moteur de Facturation
 

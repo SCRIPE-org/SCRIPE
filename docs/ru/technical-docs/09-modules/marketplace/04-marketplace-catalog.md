@@ -1,42 +1,44 @@
-# [modules.marketplace.catalog.title]
+# Каталог приложений
 
-[modules.marketplace.catalog.intro]
+Поиск по каталогу приложений, категории, установка и оценки пользователей.
 
-## [modules.marketplace.catalog.controllerTitle]
+Подсистема каталога отображает активные приложения. Она поддерживает группировку по категориям, текстовый поиск, установку и отзывы.
 
-[modules.marketplace.catalog.controllerIntro]
+## Эндпоинты каталога
+
+Эндпоинты каталога управляются контроллерами AppCatalogController, AppCategoryController и AppReviewController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | [modules.marketplace.catalog.apiList] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | [modules.marketplace.catalog.apiDetails] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | [modules.marketplace.catalog.apiCategories] | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | [modules.marketplace.catalog.apiInstall] | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | [modules.marketplace.catalog.apiUninstall] | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | [modules.marketplace.catalog.apiReviewCreate] | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | [modules.marketplace.catalog.apiReviewReply] | AdminOnly | `marketplace.reviews.reply` |
+| `GET` | `/api/v1/marketplace/catalog` | Получить активный каталог с пагинацией, поиском и фильтрами | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/catalog/{id}` | Получить полные метаданные, цены, скриншоты и отзывы о приложении | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/categories` | Список активных категорий для фильтрации каталога | AdminOnly | `marketplace.catalog.view` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/install` | Инициировать установку приложения и обновление прав доступа | AdminOnly | `marketplace.catalog.install` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | Инициировать удаление приложения и очистку зависимостей | AdminOnly | `marketplace.catalog.uninstall` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | Добавить оценку и отзыв к приложению | AdminOnly | `marketplace.reviews.create` |
+| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | Разрешить разработчикам отвечать на отзывы | AdminOnly | `marketplace.reviews.reply` |
 
-## [modules.marketplace.catalog.installationTitle]
+## Процесс установки
 
-[modules.marketplace.catalog.installationIntro]
+Установка приложения следует многоэтапной процедуре проверки.
 
-### Step 1: [modules.marketplace.catalog.step1Title]
+### Step 1: Контроль прав доступа
 
-[modules.marketplace.catalog.step1Content]
+Система проверяет редакции подписки арендатора, чтобы подтвердить, разрешены ли кастомные интеграции.
 
-### Step 2: [modules.marketplace.catalog.step2Title]
+### Step 2: Валидация оплаты
 
-[modules.marketplace.catalog.step2Content]
+Если приложение платное, проверяется лицензия или пользователь перенаправляется на оплату перед активацией.
 
-### Step 3: [modules.marketplace.catalog.step3Title]
+### Step 3: Активация у арендатора
 
-[modules.marketplace.catalog.step3Content]
+Приложение помечается как активное для арендатора, запуская вебхуки для настройки окружения.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Обзор магазина](../../technical-docs/09-modules/marketplace)
+- [Отправка приложений](../../technical-docs/09-modules/marketplace)
+- [Финансы магазина](../../technical-docs/09-modules/marketplace)
 

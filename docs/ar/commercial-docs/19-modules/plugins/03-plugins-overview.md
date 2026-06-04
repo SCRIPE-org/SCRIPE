@@ -1,61 +1,63 @@
-# [commercial.pluginsOverview.title]
+# نظام الإضافات
 
-[commercial.pluginsOverview.intro]
+قابليّة توسع بمستوى المؤسسات — قم بتثبيت إضافات داخلية معتمدة أو إضافات متجر معزولة مع إدارة كاملة لدورة الحياة.
 
-## [commercial.pluginsOverview.valueTitle]
+يمنحك نظام الإضافات في SCRIPE قابلية توسيع لانهائية دون المساومة على الأمان. يمكن لفرق المنصة نشر إضافات معتمدة من الفئة 1 تعمل داخل العملية مع إمكانية الوصول الكامل إلى البنية التحتية. يمكن لمزودي الطرف الثالث نشر إضافات من الفئة 2 تعمل في بيئة حماية آمنة — معزولة عن بياناتك الأساسية، ومحددة بمعدل طلبات، ومخضعة للتدقيق.
 
-### puzzle [commercial.pluginsOverview.featureExtTitle]
+## القيمة التجارية
 
-[commercial.pluginsOverview.featureExtDesc]
+### puzzle قابلية توسيع لانهائية
 
-### shield-check [commercial.pluginsOverview.featureSandboxTitle]
+قم بتوسيع SCRIPE بأي قدرة — تكاملات CRM، المساعدين المعتمدين على الذكاء الاصطناعي، لوحات تحكم التحليلات — دون تشعيب الكود البرمجي الأساسي.
 
-[commercial.pluginsOverview.featureSandboxDesc]
+### shield-check بيئة حماية آمنة
 
-### store [commercial.pluginsOverview.featureMarketTitle]
+يتم عزل إضافات الفئة 2 في بوابة REST. لا يمكنهم الوصول إلى قاعدة بياناتك أو خدماتك الداخلية أو المستأجرين الآخرين.
 
-[commercial.pluginsOverview.featureMarketDesc]
+### store جاهز للمتجر التجاري
 
-### zap [commercial.pluginsOverview.featureFastTitle]
+كتالوج إضافات مدمج، ودورة حياة التثبيت/إلغاء التثبيت، وتدفق الموافقة جاهز لمتجر تجاري.
 
-[commercial.pluginsOverview.featureFastDesc]
+### zap تكامل سريع
 
-### bar-chart [commercial.pluginsOverview.featureLogsTitle]
+يمكن للإضافات حقن عناصر التنقل، وواجهات مستعمل الإعدادات، وخدمات الخلفية مع صفر تغييرات في التطبيق المضيف.
 
-[commercial.pluginsOverview.featureLogsDesc]
+### bar-chart إمكانية تدقيق كاملة
 
-### globe [commercial.pluginsOverview.featureI18nTitle]
+يتم تسجيل كل مكالمة API تقوم بها إضافات الفئة 2 مع العنوان، والمدة، ورمز الحالة، والطابع الزمني.
 
-[commercial.pluginsOverview.featureI18nDesc]
+### globe RTL & i18n جاهز
 
-## [commercial.pluginsOverview.tiersTitle]
+تدفع حزمة SDK للإضافات تلقائياً اتجاه لغة المضيف (LTR/RTL) ولون التأكيد إلى جميع الإطارات الفرعية (iframes) للإضافات.
 
-[commercial.pluginsOverview.tiersIntro]
+## الفئة 1 مقابل الفئة 2
 
-| [commercial.pluginsOverview.tier1Title] | [commercial.pluginsOverview.tier2Title] |
+اختر الفئة المناسبة لكل حالة استخدام. الفئة 1 لإضافاتك المعتمدة؛ الفئة 2 لتكاملات متاجر الطرف الثالث.
+
+| الفئة 1 — المعتمدة | الفئة 2 — المتجر |
 | --- | --- |
-| ✅ [commercial.pluginsOverview.tier1Point1] | ✅ [commercial.pluginsOverview.tier2Point1] |
-| ✅ [commercial.pluginsOverview.tier1Point2] | ✅ [commercial.pluginsOverview.tier2Point2] |
-| ✅ [commercial.pluginsOverview.tier1Point3] | ✅ [commercial.pluginsOverview.tier2Point3] |
-| ✅ [commercial.pluginsOverview.tier1Point4] | ✅ [commercial.pluginsOverview.tier2Point4] |
+| ✅ داخل العملية — صفر حمولة شبكة إضافية | ✅ معزولة — لا يمكنها الوصول إلى تفاصيل المضيف الداخلية |
+| ✅ وصول كامل إلى DI وقاعدة البيانات والأحداث | ✅ محددة بمعدل طلبات (60 طلباً/دقيقة لكل تثبيت) |
+| ✅ واجهة أمامية باتحاد الوحدات (حزمة React مشتركة) | ✅ واجهة أمامية عبر إطار فرعي مع حزمة postMessage SDK |
+| ✅ عقد IPluginStartup لتسجيل نظيف | ✅ مخزن بيانات معزول بمفتاح وقيمة لكل تثبيت |
 
-## [commercial.pluginsOverview.audienceTitle]
+## من المستفيد
 
-[commercial.pluginsOverview.audienceIntro]
+يخلق نظام الإضافات قيمة لكل صاحب مصلحة في منظومة SCRIPE.
 
-| [commercial.pluginsOverview.audRole] | [commercial.pluginsOverview.audBenefit] |
+| الدور | الفائدة |
 | --- | --- |
-| [commercial.pluginsOverview.audPlatform] | [commercial.pluginsOverview.audPlatformBenefit] |
-| [commercial.pluginsOverview.audTenant] | [commercial.pluginsOverview.audTenantBenefit] |
-| [commercial.pluginsOverview.audPartner] | [commercial.pluginsOverview.audPartnerBenefit] |
-| [commercial.pluginsOverview.audDeveloper] | [commercial.pluginsOverview.audDeveloperBenefit] |
+| مشغل المنصة | توسيع المنصة دون تعديل النواة. انشر إضافات معتمدة من الفئة 1 لفريقك. |
+| مدير المستأجر | تثبيت وتكوين إضافات المتجر في دقائق. التحكم في الإضافات النشطة لفريقك. |
+| بائع طرف ثالث | انشر منتجك كإضافة من الفئة 2 واحصل على التوزيع، وإدارة دورة الحياة، وأحداث webhook مجاناً. |
+| مطور المنصة | بناء الإضافات بعقود واضحة — IPluginStartup للفئة 1، ومجموعة أدوات postMessage SDK للفئة 2. لا توجد خطافات غير موثقة. |
 
-## [commercial.pluginsOverview.securityTitle]
+## بنية الأمان
 
-[commercial.pluginsOverview.securityIntro]
+يفرض نظام الإضافات حدوداً أمنية صارمة في كل طبقة — التحقق من الأصل، وتشفير مفاتيح API، وعزل المستأجرين، وتحديد معدل الطلبات.
 
 > [!NOTE]
-> **[commercial.pluginsOverview.securityNoteTitle]**
+> **الأمان بشكل افتراضي**
 > 
-> [commercial.pluginsOverview.securityNoteContent]
+> الإضافات من الفئة 2 لا تلمس قاعدة بياناتك أبداً. يتم تخزين جميع مفاتيح API بتعمية SHA-256. تمنع سمة sandbox للإطار الفرعي حقن البرمجيات الخبيثة. التحقق من الأصل في كل رسالة postMessage يمنع الانتحال.
 

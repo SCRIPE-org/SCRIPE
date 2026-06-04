@@ -1,61 +1,63 @@
-# [commercial.pluginsOverview.title]
+# Система плагинов
 
-[commercial.pluginsOverview.intro]
+Расширяемость корпоративного уровня — устанавливайте сертифицированные внутренние плагины или изолированные плагины маркетплейса с полным управлением жизненным циклом.
 
-## [commercial.pluginsOverview.valueTitle]
+Система плагинов SCRIPE обеспечивает бесконечную расширяемость без ущерба для безопасности. Команды платформы могут публиковать сертифицированные плагины Уровня 1, которые выполняются внутри процесса с полным доступом к инфраструктуре. Сторонние вендоры могут публиковать плагины Уровня 2, которые выполняются в безопасной песочнице — изолированно от ваших основных данных, с ограничением частоты запросов и аудитом.
 
-### puzzle [commercial.pluginsOverview.featureExtTitle]
+## Бизнес-ценность
 
-[commercial.pluginsOverview.featureExtDesc]
+### puzzle Бесконечная расширяемость
 
-### shield-check [commercial.pluginsOverview.featureSandboxTitle]
+Расширяйте SCRIPE любыми возможностями — интеграцией с CRM, ИИ-ассистентами, аналитическими дашбордами — без форка основной кодовой базы.
 
-[commercial.pluginsOverview.featureSandboxDesc]
+### shield-check Безопасная песочница
 
-### store [commercial.pluginsOverview.featureMarketTitle]
+Плагины Уровня 2 изолированы в REST-шлюзе. Они не могут получить доступ к вашей базе данных, внутренним сервисам или другим арендаторам.
 
-[commercial.pluginsOverview.featureMarketDesc]
+### store Готовность к маркетплейсу
 
-### zap [commercial.pluginsOverview.featureFastTitle]
+Встроенный каталог плагинов, жизненный цикл установки/удаления и флоу согласий готовы для коммерческого маркетплейса.
 
-[commercial.pluginsOverview.featureFastDesc]
+### zap Быстрая интеграция
 
-### bar-chart [commercial.pluginsOverview.featureLogsTitle]
+Плагины могут добавлять элементы навигации, интерфейсы настроек и бэкенд-сервисы без изменений в хост-приложении.
 
-[commercial.pluginsOverview.featureLogsDesc]
+### bar-chart Полная аудируемость
 
-### globe [commercial.pluginsOverview.featureI18nTitle]
+Каждый вызов API, совершаемый плагином Уровня 2, логируется с указанием эндпоинта, длительности, кода статуса и метки времени.
 
-[commercial.pluginsOverview.featureI18nDesc]
+### globe Поддержка RTL и локализации
 
-## [commercial.pluginsOverview.tiersTitle]
+SDK плагина автоматически передает направление языка хоста (LTR/RTL) и акцентный цвет во все фреймы (iframes) плагинов.
 
-[commercial.pluginsOverview.tiersIntro]
+## Уровень 1 против Уровня 2
 
-| [commercial.pluginsOverview.tier1Title] | [commercial.pluginsOverview.tier2Title] |
+Выберите подходящий уровень для каждого случая. Уровень 1 для ваших собственных сертифицированных плагинов; Уровень 2 для интеграций сторонних маркетплейсов.
+
+| Уровень 1 — Сертифицированные | Уровень 2 — Маркетплейс |
 | --- | --- |
-| ✅ [commercial.pluginsOverview.tier1Point1] | ✅ [commercial.pluginsOverview.tier2Point1] |
-| ✅ [commercial.pluginsOverview.tier1Point2] | ✅ [commercial.pluginsOverview.tier2Point2] |
-| ✅ [commercial.pluginsOverview.tier1Point3] | ✅ [commercial.pluginsOverview.tier2Point3] |
-| ✅ [commercial.pluginsOverview.tier1Point4] | ✅ [commercial.pluginsOverview.tier2Point4] |
+| ✅ Внутрипроцессный — нулевые накладные расходы на сеть | ✅ Изолированный — нет доступа к внутренностям хоста |
+| ✅ Полный доступ к DI, базе данных и событиям | ✅ Ограничение частоты (60 запросов/мин на установку) |
+| ✅ Фронтенд на Module Federation (общий React-бандл) | ✅ Iframe-фронтенд с SDK postMessage |
+| ✅ Контракт IPluginStartup для чистой регистрации | ✅ Изолированное хранилище данных key-value на установку |
 
-## [commercial.pluginsOverview.audienceTitle]
+## Кто выигрывает
 
-[commercial.pluginsOverview.audienceIntro]
+Система плагинов создает ценность для каждого участника экосистемы SCRIPE.
 
-| [commercial.pluginsOverview.audRole] | [commercial.pluginsOverview.audBenefit] |
+| Роль | Преимущество |
 | --- | --- |
-| [commercial.pluginsOverview.audPlatform] | [commercial.pluginsOverview.audPlatformBenefit] |
-| [commercial.pluginsOverview.audTenant] | [commercial.pluginsOverview.audTenantBenefit] |
-| [commercial.pluginsOverview.audPartner] | [commercial.pluginsOverview.audPartnerBenefit] |
-| [commercial.pluginsOverview.audDeveloper] | [commercial.pluginsOverview.audDeveloperBenefit] |
+| Оператор платформы | Расширяйте платформу без изменения ядра. Публикуйте сертифицированные плагины Уровня 1 для своей команды. |
+| Администратор арендатора | Устанавливайте и настраивайте плагины из маркетплейса за считанные минуты. Контролируйте, какие плагины активны для вашей команды. |
+| Сторонний вендор | Опубликуйте свой продукт как плагин Уровня 2. Получите бесплатную дистрибуцию, управление жизненным циклом и события вебхуков. |
+| Разработчик платформы | Создавайте плагины с четкими контрактами — IPluginStartup для Уровня 1, postMessage SDK для Уровня 2. Никаких недокументированных хуков. |
 
-## [commercial.pluginsOverview.securityTitle]
+## Архитектура безопасности
 
-[commercial.pluginsOverview.securityIntro]
+Система плагинов обеспечивает строгие границы безопасности на каждом уровне — валидация происхождения, хеширование API-ключей, изоляция арендаторов и ограничение частоты запросов.
 
 > [!NOTE]
-> **[commercial.pluginsOverview.securityNoteTitle]**
+> **Безопасность по умолчанию**
 > 
-> [commercial.pluginsOverview.securityNoteContent]
+> Плагины Уровня 2 никогда не касаются вашей базы данных. Все API-ключи хранятся в виде хэшей SHA-256. Атрибут sandbox у iframe предотвращает внедрение скриптов. Валидация источника при каждом postMessage предотвращает спуфинг.
 

@@ -1,61 +1,63 @@
-# [commercial.pluginsOverview.title]
+# Plugin-System
 
-[commercial.pluginsOverview.intro]
+Erweiterbarkeit auf Unternehmensebene — installieren Sie zertifizierte interne Plugins oder isolierte Marketplace-Plugins mit vollständigem Lebenszyklusmanagement.
 
-## [commercial.pluginsOverview.valueTitle]
+Das Plugin-System von SCRIPE bietet Ihnen unendliche Erweiterbarkeit, ohne die Sicherheit zu gefährden. Plattformteams können zertifizierte Tier-1-Plugins veröffentlichen, die prozessintern mit vollem Infrastrukturzugriff ausgeführt werden. Drittanbieter können Tier-2-Plugins veröffentlichen, die in einer sicheren Sandbox ausgeführt werden — isoliert von Ihren Kerndaten, ratenbegrenzt und geprüft.
 
-### puzzle [commercial.pluginsOverview.featureExtTitle]
+## Geschäftswert
 
-[commercial.pluginsOverview.featureExtDesc]
+### puzzle Unendliche Erweiterbarkeit
 
-### shield-check [commercial.pluginsOverview.featureSandboxTitle]
+Erweitern Sie SCRIPE um beliebige Funktionen — CRM-Integrationen, KI-Assistenten, Analyse-Dashboards — ohne die Haupt-Codebasis zu forken.
 
-[commercial.pluginsOverview.featureSandboxDesc]
+### shield-check Sichere Sandbox
 
-### store [commercial.pluginsOverview.featureMarketTitle]
+Tier-2-Plugins sind in einem REST-Gateway isoliert. Sie können nicht auf Ihre Datenbank, interne Dienste oder andere Mandanten zugreifen.
 
-[commercial.pluginsOverview.featureMarketDesc]
+### store Marktplatz-ready
 
-### zap [commercial.pluginsOverview.featureFastTitle]
+Integrierter Plugin-Katalog, Installations-/Deinstallations-Lebenszyklus und Einwilligungs-Workflow bereit für einen kommerziellen Marktplatz.
 
-[commercial.pluginsOverview.featureFastDesc]
+### zap Schnelle Integration
 
-### bar-chart [commercial.pluginsOverview.featureLogsTitle]
+Plugins können Navigationselemente, Einstellungs-UIs und Backend-Dienste ohne Änderungen an der Host-Anwendung einfügen.
 
-[commercial.pluginsOverview.featureLogsDesc]
+### bar-chart Volle Prüfbarkeit
 
-### globe [commercial.pluginsOverview.featureI18nTitle]
+Jeder API-Aufruf eines Tier-2-Plugins wird mit Endpunkt, Dauer, Statuscode und Zeitstempel protokolliert.
 
-[commercial.pluginsOverview.featureI18nDesc]
+### globe RTL- & i18n-ready
 
-## [commercial.pluginsOverview.tiersTitle]
+Das Plugin-SDK übergibt automatisch die Sprachrichtung des Hosts (LTR/RTL) und die Akzentfarbe an alle Plugin-Iframes.
 
-[commercial.pluginsOverview.tiersIntro]
+## Tier 1 vs. Tier 2
 
-| [commercial.pluginsOverview.tier1Title] | [commercial.pluginsOverview.tier2Title] |
+Wählen Sie die richtige Stufe für jeden Anwendungsfall. Stufe 1 für Ihre eigenen zertifizierten Plugins; Stufe 2 für Marketplace-Integrationen von Drittanbietern.
+
+| Tier 1 — Zertifiziert | Tier 2 — Marktplatz |
 | --- | --- |
-| ✅ [commercial.pluginsOverview.tier1Point1] | ✅ [commercial.pluginsOverview.tier2Point1] |
-| ✅ [commercial.pluginsOverview.tier1Point2] | ✅ [commercial.pluginsOverview.tier2Point2] |
-| ✅ [commercial.pluginsOverview.tier1Point3] | ✅ [commercial.pluginsOverview.tier2Point3] |
-| ✅ [commercial.pluginsOverview.tier1Point4] | ✅ [commercial.pluginsOverview.tier2Point4] |
+| ✅ In-Process — kein Netzwerk-Overhead | ✅ Isoliert — kein Zugriff auf Host-Interna |
+| ✅ Voller Zugriff auf DI, Datenbank und Events | ✅ Ratenbegrenzt (60 Anfr./Min. pro Installation) |
+| ✅ Module Federation Frontend (gemeinsames React-Bundle) | ✅ Iframe-Frontend mit postMessage SDK |
+| ✅ IPluginStartup-Vertrag für saubere Registrierung | ✅ Isolierter Key-Value-Datenspeicher pro Installation |
 
-## [commercial.pluginsOverview.audienceTitle]
+## Wer profitiert
 
-[commercial.pluginsOverview.audienceIntro]
+Das Plugin-System schafft Wert für jeden Beteiligten im SCRIPE-Ökosystem.
 
-| [commercial.pluginsOverview.audRole] | [commercial.pluginsOverview.audBenefit] |
+| Rolle | Vorteil |
 | --- | --- |
-| [commercial.pluginsOverview.audPlatform] | [commercial.pluginsOverview.audPlatformBenefit] |
-| [commercial.pluginsOverview.audTenant] | [commercial.pluginsOverview.audTenantBenefit] |
-| [commercial.pluginsOverview.audPartner] | [commercial.pluginsOverview.audPartnerBenefit] |
-| [commercial.pluginsOverview.audDeveloper] | [commercial.pluginsOverview.audDeveloperBenefit] |
+| Plattform-Betreiber | Erweitern Sie die Plattform, ohne den Kern zu verändern. Veröffentlichen Sie zertifizierte Tier-1-Plugins für Ihr Team. |
+| Mandanten-Administrator | Installieren und konfigurieren Sie Marketplace-Plugins in wenigen Minuten. Steuern Sie, welche Plugins für Ihr Team aktiv sind. |
+| Drittanbieter | Veröffentlichen Sie Ihr Produkt als Tier-2-Plugin. Erhalten Sie kostenlos Vertrieb, Lebenszyklusmanagement und Webhook-Events. |
+| Plattform-Entwickler | Erstellen Sie Plugins mit klaren Verträgen — IPluginStartup für Tier 1, postMessage SDK für Tier 2. Keine undokumentierten Hooks. |
 
-## [commercial.pluginsOverview.securityTitle]
+## Sicherheitsarchitektur
 
-[commercial.pluginsOverview.securityIntro]
+Das Plugin-System erzwingt strenge Sicherheitsgrenzen auf allen Ebenen — Origin-Validierung, API-Schlüssel-Hashing, Mandantenisolation und Ratenbegrenzung.
 
 > [!NOTE]
-> **[commercial.pluginsOverview.securityNoteTitle]**
+> **Sicherheit standardmäßig**
 > 
-> [commercial.pluginsOverview.securityNoteContent]
+> Tier-2-Plugins greifen niemals auf Ihre Datenbank zu. Alle API-Schlüssel werden als SHA-256-Hashes gespeichert. Das Iframe-Sandbox-Attribut verhindert Script-Injection. Die Origin-Validierung bei jedem postMessage verhindert Spoofing.
 

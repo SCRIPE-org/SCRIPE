@@ -1,39 +1,41 @@
-# [modules.marketplace.financials.title]
+# المالية والعمولات
 
-[modules.marketplace.financials.intro]
+معالجة مشتريات متجر التطبيقات، وحساب الأرصدة، وعوائد المطورين المادية.
 
-## [modules.marketplace.financials.controllerTitle]
+يتتبع النظام الفرعي المالي مشتريات التطبيقات، ويدير أرصدة المطورين، ويجمع عمولات المنصة، ويجدول العوائد المادية.
 
-[modules.marketplace.financials.controllerIntro]
+## نقاط النهاية المالية
+
+يتم التعامل مع مالية متجر التطبيقات بواسطة AppFinancialsController والمهام الخلفية المؤتمتة.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | [modules.marketplace.financials.apiEarnings] | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | [modules.marketplace.financials.apiPayouts] | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | [modules.marketplace.financials.apiPayoutRequest] | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | [modules.marketplace.financials.apiPayoutProcess] | AdminOnly | `marketplace.financials.process_payouts` |
+| `GET` | `/api/v1/marketplace/financials/earnings` | استرجاع رصيد المطور، وإجمالي الأرباح، والرصيد غير المدفوع | AdminOnly | `marketplace.financials.view` |
+| `GET` | `/api/v1/marketplace/financials/payouts` | قائمة سجل العوائد المادية للمطور المسجل | AdminOnly | `marketplace.financials.view` |
+| `POST` | `/api/v1/marketplace/financials/payouts/request` | إطلاق طلب سحب مالي يدوي للأرباح غير المدفوعة | AdminOnly | `marketplace.financials.request_payout` |
+| `POST` | `/api/v1/marketplace/financials/payouts/process` | نقطة نهاية المدير لتشغيل معالجة العوائد المادية على دفعات | AdminOnly | `marketplace.financials.process_payouts` |
 
-## [modules.marketplace.financials.payoutTitle]
+## سير عمل معالجة العوائد المادية
 
-[modules.marketplace.financials.payoutIntro]
+تقوم معالجة العوائد بتصفية الأرباح بشكل آمن وسلس.
 
-### Step 1: [modules.marketplace.financials.step1Title]
+### Step 1: تسجيل المعاملات
 
-[modules.marketplace.financials.step1Content]
+عندما يشتري مستأجر تطبيقاً، يتم إنشاء سجل معاملة. يتم تقسيم عمولة المنصة ويضاف المتبقي إلى رصيد المطور.
 
-### Step 2: [modules.marketplace.financials.step2Title]
+### Step 2: تجميع العوائد
 
-[modules.marketplace.financials.step2Content]
+يتم تشغيل مهمة PayoutBatchJob المجدولة لجمع جميع طلبات السحب المعتمدة ودمجها في دفعة تسوية واحدة.
 
-### Step 3: [modules.marketplace.financials.step3Title]
+### Step 3: تسوية الحسابات
 
-[modules.marketplace.financials.step3Content]
+يتم معالجة المدفوعات عبر Stripe Connect، حيث تُنقل الأرصدة إلى الحساب البنكي للمطور، ويُعاد ضبط الرصيد غير المدفوع.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
+- [نظرة عامة على متجر التطبيقات](../../technical-docs/09-modules/marketplace)
+- [دليل التطبيقات](../../technical-docs/09-modules/marketplace)
+- [تقديم التطبيقات](../../technical-docs/09-modules/marketplace)
 

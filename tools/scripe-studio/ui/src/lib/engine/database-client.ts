@@ -2,18 +2,18 @@
 import { request } from "./http";
 
 export const databaseClient = {
-  addMigration: (name: string, module: string, provider?: string) =>
-    request<{ id: string }>("/database/add-migration", { method: "POST", body: JSON.stringify({ name, module, provider }) }),
-  updateDatabase: (module?: string, all?: boolean, provider?: string) =>
-    request<{ id: string }>("/database/update", { method: "POST", body: JSON.stringify({ module, all, provider }) }),
-  removeMigration: (module: string, provider?: string) =>
-    request<{ id: string }>("/database/remove-migration", { method: "POST", body: JSON.stringify({ module, provider }) }),
-  databaseStatus: (module?: string, all?: boolean) =>
-    request<{ id: string }>(`/database/status?${all ? "all=true" : ""}${module ? `&module=${module}` : ""}`),
-  databaseBackup: (options?: { module?: string; all?: boolean; output?: string }) =>
+  addMigration: (name: string, module: string, provider?: string, env?: string) =>
+    request<{ id: string }>("/database/add-migration", { method: "POST", body: JSON.stringify({ name, module, provider, env }) }),
+  updateDatabase: (module?: string, all?: boolean, provider?: string, env?: string) =>
+    request<{ id: string }>("/database/update", { method: "POST", body: JSON.stringify({ module, all, provider, env }) }),
+  removeMigration: (module: string, provider?: string, env?: string) =>
+    request<{ id: string }>("/database/remove-migration", { method: "POST", body: JSON.stringify({ module, provider, env }) }),
+  databaseStatus: (module?: string, all?: boolean, env?: string) =>
+    request<{ id: string }>(`/database/status?${all ? "all=true" : ""}${module ? `&module=${module}` : ""}${env ? `&env=${env}` : ""}`),
+  databaseBackup: (options?: { module?: string; all?: boolean; output?: string; env?: string }) =>
     request<{ id: string }>("/database/backup", { method: "POST", body: JSON.stringify(options ?? {}) }),
-  databaseReset: (module: string) =>
-    request<{ id: string }>("/database/reset", { method: "POST", body: JSON.stringify({ module }) }),
+  databaseReset: (module: string, env?: string) =>
+    request<{ id: string }>("/database/reset", { method: "POST", body: JSON.stringify({ module, env }) }),
 
   // Extended
   dbCompare: (source: string, target: string, module?: string) =>
@@ -26,7 +26,7 @@ export const databaseClient = {
     request<{ id: string }>("/database/generate-seed", { method: "POST", body: JSON.stringify({ module, entity, dryRun }) }),
   dbAnonymize: (opts?: { module?: string; dryRun?: boolean }) =>
     request<{ id: string }>("/database/anonymize", { method: "POST", body: JSON.stringify(opts ?? {}) }),
-  dbExport: (opts?: { module?: string; format?: string }) =>
+  dbExport: (opts?: { module?: string; format?: string; env?: string }) =>
     request<{ id: string }>("/database/export", { method: "POST", body: JSON.stringify(opts ?? {}) }),
   dbImport: (file: string, module?: string) =>
     request<{ id: string }>("/database/import", { method: "POST", body: JSON.stringify({ file, module }) }),

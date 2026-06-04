@@ -6,7 +6,7 @@ import type { Command } from "commander";
 import { validateLocalesCommand } from "../commands/validate-locales.js";
 import { localeAddCommand, localeSyncCommand } from "../commands/advanced.js";
 import { localeStatsCommand, localeFixUndefinedCommand, localeExportCommand } from "../commands/locale-commands.js";
-import { envInitCommand, envValidateCommand } from "../commands/env.js";
+import { envInitCommand, envValidateCommand, envGenerateCommand } from "../commands/env.js";
 import { secretsGenerateCommand, auditCommand } from "../commands/security.js";
 import { tenantListCommand, tenantCloneCommand, tenantExportCommand, cacheFlushCommand, cacheStatsCommand, webhookTestCommand, featureToggleCommand, featureListCommand, licenseCheckCommand, secretScanCommand, corsCheckCommand, permissionsAuditCommand } from "../commands/enterprise.js";
 
@@ -57,6 +57,20 @@ export function registerEnterpriseCommands(program: Command): void {
     .option("--backend", "Only check backend appsettings.json")
     .option("--json", "JSON output")
     .action((opts) => envValidateCommand(opts));
+  env.command("generate").description("Generate .env files from appsettings configuration")
+    .option("-s, --source <file>", "Source appsettings file (default: appsettings.json)")
+    .option("-o, --output <file>", "Output file path (default: .env)")
+    .option("--essential", "Generate only essential overrides (secrets and endpoints)")
+    .option("--all", "Generate ALL .env variants from all available appsettings files")
+    .option("--production", "Generate .env.production from appsettings.Production.json")
+    .option("--development", "Generate .env.development from appsettings.Development.json")
+    .option("--example", "Generate .env.example from appsettings.example.json (committable)")
+    .option("--local", "Generate .env.local from appsettings.local.json")
+    .option("-f, --frontend", "Generate environment variables for Frontend only")
+    .option("-b, --backend", "Generate environment variables for Backend only")
+    .option("--fullstack", "Generate environment variables for both Backend and Frontend (default)")
+    .option("--dry-run", "Preview actions only without modifying files")
+    .action((opts) => envGenerateCommand(opts));
 
   // ── Security ──
   const secrets = program.command("secrets").description("Cryptographic secret management");

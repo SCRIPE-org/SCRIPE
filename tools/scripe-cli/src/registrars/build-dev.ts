@@ -17,6 +17,8 @@ export function registerBuildDevCommands(program: Command): void {
   build.command("backend").description("dotnet build (verify compilation)")
     .action(async () => {
       const { execSync } = await import("child_process");
+      const { ensureRestore } = await import("../utils/resolve-environment.js");
+      ensureRestore();
       console.log(chalk.cyan("⚡ Building backend..."));
       execSync("dotnet build", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
     });
@@ -29,6 +31,8 @@ export function registerBuildDevCommands(program: Command): void {
   build.command("all").description("Build everything")
     .action(async () => {
       const { execSync } = await import("child_process");
+      const { ensureRestore } = await import("../utils/resolve-environment.js");
+      ensureRestore();
       console.log(chalk.cyan("⚡ Building backend..."));
       execSync("dotnet build", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
       console.log(chalk.cyan("⚡ Building frontend..."));
@@ -62,12 +66,22 @@ export function registerBuildDevCommands(program: Command): void {
       if (opts.browser !== false) openBrowser("http://localhost:3000");
     });
   dev.command("backend").description(".NET dev server")
-    .action(async () => {
+    .option("-e, --env <environment>", "Target environment (production, development, local)")
+    .action(async (opts) => {
       const { execSync } = await import("child_process");
-      execSync("dotnet watch run", { stdio: "inherit", cwd: loadConfig().paths.backend.root });
+      const { resolveEnvironment, ensureRestore } = await import("../utils/resolve-environment.js");
+      const { cleanEnv } = await import("../utils/runner.js");
+      ensureRestore();
+      const resolved = resolveEnvironment(opts.env);
+      execSync("dotnet watch run", { 
+        stdio: "inherit", 
+        cwd: loadConfig().paths.backend.root,
+        env: { ...cleanEnv(), ...resolved.envVars }
+      });
     });
   dev.command("all").description("Start both concurrently with labeled output")
     .option("--no-browser", "Don't auto-open browser")
+    .option("-e, --env <environment>", "Target environment (production, development, local)")
     .action(async (opts) => { await devAllCommand(opts); });
 
   // ── Start (production) ──
@@ -77,6 +91,7 @@ export function registerBuildDevCommands(program: Command): void {
     .option("--no-browser", "Don't auto-open browser")
     .option("--published", "Start from pre-compiled DLL (backend)")
     .option("-p, --port <port>", "Custom frontend port")
+    .option("-e, --env <environment>", "Target environment (production, development, local)")
     .action(async (target, opts) => { await startCommand(target, opts); });
 
 

@@ -19,6 +19,13 @@ const DB_PROVIDERS = [
   { value: "PostgreSql", label: "PostgreSQL" },
 ];
 
+const ENVIRONMENTS = [
+  { value: "", label: "Default Environment" },
+  { value: "development", label: "Development" },
+  { value: "production", label: "Production" },
+  { value: "local", label: "Local" },
+];
+
 export default function DatabasePage() {
   const { connected } = useEngine({ pollInterval: 10_000 });
   const { run } = useRunCommand();
@@ -29,6 +36,7 @@ export default function DatabasePage() {
   const [migrationName, setMigrationName] = useState("");
   const [selectedModule, setSelectedModule] = useState("");
   const [selectedProvider, setSelectedProvider] = useState("");
+  const [selectedEnv, setSelectedEnv] = useState("");
   const initializedRef = useRef(false);
   const [resetConfirmModule, setResetConfirmModule] = useState<string | null>(null);
 
@@ -66,8 +74,8 @@ export default function DatabasePage() {
     if (!migrationName.trim()) { toast.error("Enter migration name"); return; }
     if (!selectedModule) { toast.error("Select a module"); return; }
     exec(
-      () => engineApi.addMigration(migrationName.trim(), selectedModule, selectedProvider || undefined),
-      `Migration "${migrationName}" for ${selectedModule}${selectedProvider ? ` (${selectedProvider})` : ""}`
+      () => engineApi.addMigration(migrationName.trim(), selectedModule, selectedProvider || undefined, selectedEnv || undefined),
+      `Migration "${migrationName}" for ${selectedModule}${selectedProvider ? ` (${selectedProvider})` : ""}${selectedEnv ? ` [${selectedEnv}]` : ""}`
     );
     setMigrationName("");
   };
@@ -133,6 +141,13 @@ export default function DatabasePage() {
               {DB_PROVIDERS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-[rgb(var(--text-muted))] font-medium">Environment:</label>
+            <select value={selectedEnv} onChange={e => setSelectedEnv(e.target.value)}
+              className="px-3 py-1.5 rounded-lg bg-[rgb(var(--bg-inset))] border border-[rgb(var(--border-subtle))] text-sm text-[rgb(var(--text-primary))] focus:outline-none focus:border-cyan-500/50">
+              {ENVIRONMENTS.map(env => <option key={env.value} value={env.value}>{env.label}</option>)}
+            </select>
+          </div>
           {selectedModule && currentModule && (
             <div className="flex items-center gap-2 ml-auto text-xs text-[rgb(var(--text-muted))]">
               <span className="px-2 py-1 rounded bg-cyan-500/10 text-cyan-400">{currentModule.migrationCount} migrations</span>
@@ -169,7 +184,7 @@ export default function DatabasePage() {
                 />
               </div>
               <button onClick={addMigration} className="w-full py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600 transition-all">
-                Add Migration {selectedProvider && `(${selectedProvider})`}
+                Add Migration {selectedProvider && ` (${selectedProvider})`}{selectedEnv && ` [${selectedEnv}]`}
               </button>
             </div>
           </motion.div>
@@ -184,12 +199,12 @@ export default function DatabasePage() {
             </div>
             <p className="text-xs text-[rgb(var(--text-muted))] mb-3">Apply pending migrations.</p>
             <div className="space-y-2">
-              <button onClick={() => exec(() => engineApi.updateDatabase(undefined, true, selectedProvider || undefined), "Migrations (all)")}
+              <button onClick={() => exec(() => engineApi.updateDatabase(undefined, true, selectedProvider || undefined, selectedEnv || undefined), `Migrations (all) ${selectedEnv ? `[${selectedEnv}]` : ""}`)}
                 className="w-full py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 transition-all">
                 Apply All
               </button>
               {selectedModule && (
-                <button onClick={() => exec(() => engineApi.updateDatabase(selectedModule, false, selectedProvider || undefined), `Migrations (${selectedModule})`)}
+                <button onClick={() => exec(() => engineApi.updateDatabase(selectedModule, false, selectedProvider || undefined, selectedEnv || undefined), `Migrations (${selectedModule}) ${selectedEnv ? `[${selectedEnv}]` : ""}`)}
                   className="w-full py-2 rounded-xl text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-500/20 transition-all">
                   Apply {selectedModule} Only
                 </button>
@@ -207,16 +222,16 @@ export default function DatabasePage() {
             </div>
             <p className="text-xs text-[rgb(var(--text-muted))] mb-3">Run production or dev seeders.</p>
             <div className="space-y-2">
-              <button onClick={() => exec(() => engineApi.seed(), "Production seed")}
+              <button onClick={() => exec(() => engineApi.seed({ env: selectedEnv || undefined }), "Production seed")}
                 className="w-full py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600 transition-all">
                 Seed Production
               </button>
-              <button onClick={() => exec(() => engineApi.seed({ dev: true }), "Dev seed")}
+              <button onClick={() => exec(() => engineApi.seed({ dev: true, env: selectedEnv || undefined }), "Dev seed")}
                 className="w-full py-2 rounded-xl text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all">
                 Seed Dev Data
               </button>
               {selectedModule && (
-                <button onClick={() => exec(() => engineApi.seed({ dev: true, module: selectedModule }), `Dev seed (${selectedModule})`)}
+                <button onClick={() => exec(() => engineApi.seed({ dev: true, module: selectedModule, env: selectedEnv || undefined }), `Dev seed (${selectedModule})`)}
                   className="w-full py-2 rounded-xl text-xs font-medium bg-amber-500/10 text-amber-400/70 border border-amber-500/10 hover:bg-amber-500/15 transition-all">
                   Seed {selectedModule} (Dev)
                 </button>
@@ -234,7 +249,7 @@ export default function DatabasePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
             className="glass-card p-5 cursor-pointer hover:border-blue-500/20 transition-all"
-            onClick={() => exec(() => engineApi.databaseStatus(selectedModule || undefined, !selectedModule), "DB status")}>
+            onClick={() => exec(() => engineApi.databaseStatus(selectedModule || undefined, !selectedModule, selectedEnv || undefined), `DB status ${selectedEnv ? `[${selectedEnv}]` : ""}`)}>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
                 <ArrowUpCircle className="w-4 h-4 text-white" />
@@ -258,7 +273,7 @@ export default function DatabasePage() {
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }}
             className="glass-card p-5 cursor-pointer hover:border-purple-500/20 transition-all"
-            onClick={() => exec(() => engineApi.databaseBackup(selectedModule ? { module: selectedModule } : { all: true }), "DB backup")}>
+            onClick={() => exec(() => engineApi.databaseBackup(selectedModule ? { module: selectedModule, env: selectedEnv || undefined } : { all: true, env: selectedEnv || undefined }), `DB backup ${selectedEnv ? `[${selectedEnv}]` : ""}`)}>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center">
                 <HardDrive className="w-4 h-4 text-white" />
@@ -272,7 +287,7 @@ export default function DatabasePage() {
             className="glass-card p-5 cursor-pointer hover:border-red-500/20 transition-all"
             onClick={() => {
               if (!selectedModule) { toast.error("Select module first"); return; }
-              exec(() => engineApi.removeMigration(selectedModule, selectedProvider || undefined), `Remove migration (${selectedModule})`);
+              exec(() => engineApi.removeMigration(selectedModule, selectedProvider || undefined, selectedEnv || undefined), `Remove migration (${selectedModule}) ${selectedEnv ? `[${selectedEnv}]` : ""}`);
             }}>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center">
@@ -348,7 +363,7 @@ export default function DatabasePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.34 }}
             className="glass-card p-5 cursor-pointer hover:border-blue-500/20 transition-all"
-            onClick={() => exec(() => engineApi.dbExport({ module: selectedModule || undefined }), `Export${selectedModule ? ` (${selectedModule})` : ""}`)}>
+            onClick={() => exec(() => engineApi.dbExport({ module: selectedModule || undefined, env: selectedEnv || undefined }), `Export${selectedModule ? ` (${selectedModule})` : ""}${selectedEnv ? ` [${selectedEnv}]` : ""}`)}>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
                 <Download className="w-4 h-4 text-white" />
@@ -415,7 +430,7 @@ export default function DatabasePage() {
         onClose={() => setResetConfirmModule(null)}
         onConfirm={() => {
           if (resetConfirmModule) {
-            exec(() => engineApi.databaseReset(resetConfirmModule), `Reset (${resetConfirmModule})`);
+            exec(() => engineApi.databaseReset(resetConfirmModule, selectedEnv || undefined), `Reset (${resetConfirmModule}) ${selectedEnv ? `[${selectedEnv}]` : ""}`);
             setResetConfirmModule(null);
           }
         }}

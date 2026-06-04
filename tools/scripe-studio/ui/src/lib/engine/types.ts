@@ -118,9 +118,20 @@ export interface EnvConfig {
   frontend_env?: EnvFileInfo;
   frontend_env_local?: EnvFileInfo;
   frontend_env_dev?: EnvFileInfo;
+  frontend_env_prod?: EnvFileInfo;
+  frontend_env_example?: EnvFileInfo;
   backend_env?: EnvFileInfo;
+  backend_env_local?: EnvFileInfo;
+  backend_env_dev?: EnvFileInfo;
+  backend_env_prod?: EnvFileInfo;
+  backend_env_example?: EnvFileInfo;
   backend_appsettings?: EnvFileInfo;
   backend_appsettings_dev?: EnvFileInfo;
+  backend_appsettings_prod?: EnvFileInfo;
+  backend_appsettings_local?: EnvFileInfo;
+  backend_appsettings_example?: EnvFileInfo;
+  backend_appsettings_oracle_example?: EnvFileInfo;
+  backend_appsettings_postgresql_example?: EnvFileInfo;
 }
 
 export interface CommandOutput {

@@ -1,44 +1,46 @@
-# [modules.marketplace.submissions.title]
+# Envíos de Apps
 
-[modules.marketplace.submissions.intro]
+Configuración del perfil del desarrollador, creación de listados y flujo de revisión.
 
-## [modules.marketplace.submissions.controllerTitle]
+Los desarrolladores externos pueden registrarse, configurar perfiles y enviar listados de aplicaciones para revisión.
 
-[modules.marketplace.submissions.controllerIntro]
+## Endpoints de Envío
+
+La gestión de desarrolladores y envíos está controlada por DeveloperProfileController y AppSubmissionController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/marketplace/developers/profile` | [modules.marketplace.submissions.apiCreateProfile] | AdminOnly | `marketplace.developers.profile` |
-| `POST` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiCreateSubmission] | AdminOnly | `marketplace.listings.create` |
-| `GET` | `/api/v1/marketplace/submissions` | [modules.marketplace.submissions.apiListSubmissions] | AdminOnly | `marketplace.listings.view` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | [modules.marketplace.submissions.apiApprove] | AdminOnly | `marketplace.listings.approve` |
-| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | [modules.marketplace.submissions.apiReject] | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/developers/profile` | Crea o actualiza los datos del desarrollador | AdminOnly | `marketplace.developers.profile` |
+| `POST` | `/api/v1/marketplace/submissions` | Crea una nueva solicitud de aplicación y sube recursos | AdminOnly | `marketplace.listings.create` |
+| `GET` | `/api/v1/marketplace/submissions` | Obtiene el historial de solicitudes del desarrollador | AdminOnly | `marketplace.listings.view` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/approve` | Endpoint de administrador para aprobar y publicar la aplicación | AdminOnly | `marketplace.listings.approve` |
+| `POST` | `/api/v1/marketplace/submissions/{id}/reject` | Endpoint de administrador para rechazar la aplicación con comentarios | AdminOnly | `marketplace.listings.approve` |
 
-## [modules.marketplace.submissions.workflowTitle]
+## Ciclo de vida del Envío
 
-[modules.marketplace.submissions.workflowIntro]
+Todas las solicitudes pasan por un pipeline de revisión seguro.
 
-### Step 1: [modules.marketplace.submissions.step1Title]
+### Step 1: Registro de Desarrollador
 
-[modules.marketplace.submissions.step1Content]
+El desarrollador crea un perfil, configura datos de pago y entornos de prueba.
 
-### Step 2: [modules.marketplace.submissions.step2Title]
+### Step 2: Creación del Listado
 
-[modules.marketplace.submissions.step2Content]
+El desarrollador define el nombre, descripción, precios, capturas y datos de seguridad.
 
-### Step 3: [modules.marketplace.submissions.step3Title]
+### Step 3: Revisión en Sandbox
 
-[modules.marketplace.submissions.step3Content]
+Los administradores de SCRIPE prueban la integración en un entorno sandbox seguro para validar la seguridad.
 
-### Step 4: [modules.marketplace.submissions.step4Title]
+### Step 4: Publicación en el Catálogo
 
-[modules.marketplace.submissions.step4Content]
+Tras la aprobación, el sistema publica la aplicación en el catálogo global.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Resumen del Mercado](../../technical-docs/09-modules/marketplace)
+- [Catálogo de Apps](../../technical-docs/09-modules/marketplace)
+- [Finanzas del Mercado](../../technical-docs/09-modules/marketplace)
 

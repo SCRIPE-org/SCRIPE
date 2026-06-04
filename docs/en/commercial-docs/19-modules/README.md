@@ -9,7 +9,7 @@
   - [[Billing & Payments]](./06-billing-payments.md)
   - [[Tenant Plans]](./07-entitlements-tenant-plans.md)
   - [[User Subscriptions]](./08-entitlements-user-subscriptions.md)
-  - [[modules.stripeConnect.title]](./09-stripe-connect.md)
+  - [Stripe Connect & Commissions](./09-stripe-connect.md) -- Detailed documentation for tenant onboarding, custom accounts, split payments, and platform commission management.
 - **Plugin System**
   - [Plugin System](./01-plugins-overview.md) -- Enterprise-grade extensibility — install certified internal plugins or sandboxed marketplace plugins with full lifecycle management.
 - **Compliance**

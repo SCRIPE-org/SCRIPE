@@ -1,4 +1,6 @@
-# [modules.stripeConnect.title]
+# Stripe Connect 与平台佣金
+
+租户入驻、自定义账户、拆分付款和平台佣金管理的详细文档。
 
 通过由 Stripe Connect 提供支持的内置分成付款和佣金收取网关，即时将您的平台交易货币化。
 

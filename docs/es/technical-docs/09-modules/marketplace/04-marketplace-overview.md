@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# Resumen del Mercado
 
-[modules.marketplace.overview.intro]
+Resumen del sistema de extensiones y aplicaciones de SCRIPE.
+
+El módulo de Mercado permite a los inquilinos descubrir, instalar y comprar integraciones y extensiones de terceros. También proporciona un portal para desarrolladores para la configuración del perfil, el envío de aplicaciones, los ciclos de revisión y el procesamiento de pagos.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **Aislamiento de Inquilinos**
 > 
-> [modules.marketplace.overview.infoContent]
+> Aunque el catálogo de aplicaciones se comparte globalmente, las instalaciones, configuraciones y compras están estrictamente aisladas a nivel de inquilino.
 
-## [modules.marketplace.overview.whatIsTitle]
+## Capacidades Clave
 
-[modules.marketplace.overview.whatIsIntro]
+El motor del mercado gestiona el catálogo, el registro de desarrolladores, las revisiones y el procesamiento de pagos.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag Catálogo de Apps
 
-[modules.marketplace.overview.featureCatalogDesc]
+Busque, navegue y filtre integraciones listadas globalmente.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send Envíos de Apps
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+Registro de desarrolladores, creación de perfiles y ciclo de vida de los envíos.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard Ingresos y Pagos
 
-[modules.marketplace.overview.featureFinancialsDesc]
+Definición de precios, sesiones de pago y procesamiento de pagos por lotes.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star Revisiones y Calificaciones
 
-[modules.marketplace.overview.featureReviewsDesc]
+Comentarios de los inquilinos, calificaciones y respuestas de los desarrolladores.
 
-## [modules.marketplace.overview.subModulesTitle]
+## Arquitectura de Submódulos
 
-[modules.marketplace.overview.subModulesIntro]
+El módulo de Mercado consta de varios submódulos que se comunican entre sí y con el sistema de derechos.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["Listados de Apps y Catálogo"]
+    %% catalog: Gestiona los detalles globales de las aplicaciones, etiquetas y categorías.
+    submissions["Ciclo de vida del Envío"]
+    %% submissions: Gestiona las pruebas en el entorno de pruebas, versiones y cambios de estado.
+    financials["Compensación Financiera"]
+    %% financials: Calcula las comisiones de la plataforma, saldos de desarrolladores y transferencias.
+    reviews["Revisiones y Calificaciones"]
+    %% reviews: Gestiona las opiniones de los usuarios, reportes y respuestas de desarrolladores.
+    entitlements["Control de Derechos"]
+    %% entitlements: Valida los límites de la edición del inquilino y licencias durante la instalación.
+    submissions -->|"Publica aplicaciones aprobadas"| catalog
+    catalog -->|"Procesa pagos"| financials
+    catalog -->|"Califica aplicaciones"| reviews
+    entitlements -->|"Verifica cuotas"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## Arquitectura del Backend
 
-[modules.marketplace.overview.backendIntro]
+El mercado se apoya en un DbContext dedicado y entidades específicas.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### Comandos y Consultas CQRS
 
-[modules.marketplace.overview.cqrsIntro]
+El módulo utiliza comandos y consultas estándar para todas las operaciones.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| Tipo | Solicitud AstraFlow | Descripción del proceso |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | Registra un perfil de desarrollador con los detalles de la empresa |
+| Command | SubmitAppListingCommand | Envía un listado de aplicación para revisión en el entorno de pruebas |
+| Command | PurchaseAppCommand | Inicia el pago para integraciones pagadas |
+| Command | SubmitAppReviewCommand | Envía calificación y comentario para una aplicación |
+| Query | GetAppCatalogQuery | Obtiene listados del catálogo paginados y filtrados |
+| Query | GetAppDetailsQuery | Obtiene detalles y comentarios de la aplicación |
+| Query | GetDeveloperEarningsQuery | Calcula los saldos pendientes y el historial del desarrollador |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Catálogo de Apps](../../technical-docs/09-modules/marketplace)
+- [Envíos de Apps](../../technical-docs/09-modules/marketplace)
+- [Finanzas del Mercado](../../technical-docs/09-modules/marketplace)
 - [Trabajos en Segundo Plano (Background Jobs)](../../technical-docs/07-infrastructure)
 

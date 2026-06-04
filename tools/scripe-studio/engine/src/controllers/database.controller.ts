@@ -17,6 +17,7 @@ export class DatabaseController implements IController {
         const safeModule = validateIdentifier(String(req.body.module), "module");
         const args = ["db", "add-migration", safeName, "-m", safeModule];
         if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: safeModule });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -28,6 +29,7 @@ export class DatabaseController implements IController {
         if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
         if (req.body.all) args.push("--all");
         if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: req.body.module });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -38,6 +40,7 @@ export class DatabaseController implements IController {
         const safeModule = validateIdentifier(String(req.body.module), "module");
         const args = ["db", "remove-migration", "-m", safeModule];
         if (req.body.provider) args.push("-p", validateTarget(String(req.body.provider), ["SqlServer", "Oracle", "PostgreSql"], "provider"));
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: safeModule });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -48,6 +51,7 @@ export class DatabaseController implements IController {
         const args = ["db", "status"];
         if (req.query.all) args.push("--all");
         if (req.query.module) args.push("-m", validateIdentifier(String(req.query.module), "module"));
+        if (req.query.env) args.push("-e", validateTarget(String(req.query.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -59,6 +63,7 @@ export class DatabaseController implements IController {
         if (req.body.all) args.push("--all");
         if (req.body.module) args.push("-m", validateIdentifier(String(req.body.module), "module"));
         if (req.body.output) args.push("-o", sanitizeArg(String(req.body.output), "output path"));
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: req.body.module });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -68,6 +73,7 @@ export class DatabaseController implements IController {
       try {
         const safeModule = validateIdentifier(String(req.body.module), "module");
         const args = ["db", "reset", "-m", safeModule, "--confirm"];
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: safeModule });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
@@ -125,6 +131,7 @@ export class DatabaseController implements IController {
         const args = ["db", "export"];
         if (req.body.module) args.push("-m", sanitizeArg(req.body.module, "module"));
         if (req.body.format) args.push("--format", validateTarget(req.body.format, ["sql", "json"], "format"));
+        if (req.body.env) args.push("-e", validateTarget(String(req.body.env), ["production", "development", "local"], "env"));
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot });
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }

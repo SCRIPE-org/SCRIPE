@@ -1,4 +1,6 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Commissions
+
+Documentation détaillée pour l'inscription des locataires, les comptes personnalisés, les paiements divisés et la gestion des commissions.
 
 Monétisez immédiatement les transactions de votre plateforme grâce à un système de paiements divisés et de commissions intégré propulsé par Stripe Connect.
 

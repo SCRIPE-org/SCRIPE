@@ -1,42 +1,44 @@
-# [modules.marketplace.catalog.title]
+# دليل التطبيقات
 
-[modules.marketplace.catalog.intro]
+تصفح دليل التطبيقات، والفئات، والتثبيت، وتقييمات المستخدمين.
 
-## [modules.marketplace.catalog.controllerTitle]
+يعرض نظام الدليل الفرعي التطبيقات النشطة، ويدعم التجميع حسب الفئات، والبحث النصي، ومهام التثبيت/إلغاء التثبيت، ومراجعات المستخدمين.
 
-[modules.marketplace.catalog.controllerIntro]
+## نقاط نهاية الدليل
+
+يتم إدارة نقاط نهاية الدليل بواسطة AppCatalogController و AppCategoryController و AppReviewController.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | [modules.marketplace.catalog.apiList] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | [modules.marketplace.catalog.apiDetails] | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | [modules.marketplace.catalog.apiCategories] | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | [modules.marketplace.catalog.apiInstall] | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | [modules.marketplace.catalog.apiUninstall] | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | [modules.marketplace.catalog.apiReviewCreate] | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | [modules.marketplace.catalog.apiReviewReply] | AdminOnly | `marketplace.reviews.reply` |
+| `GET` | `/api/v1/marketplace/catalog` | استرجاع الدليل النشط مع الصفحات، والبحث، وفلاتر الفئات | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/catalog/{id}` | استرجاع البيانات الوصفية الكاملة، والتسعير، ولقطات الشاشة، والمراجعات للتطبيق | AdminOnly | `marketplace.catalog.view` |
+| `GET` | `/api/v1/marketplace/categories` | قائمة الفئات النشطة لتصفية الدليل | AdminOnly | `marketplace.catalog.view` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/install` | بدء تثبيت التطبيق وتحديث استحقاقات المستأجر | AdminOnly | `marketplace.catalog.install` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | بدء إلغاء تثبيت التطبيق وتطهير التبعيات | AdminOnly | `marketplace.catalog.uninstall` |
+| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | إضافة تقييم ومراجعة لتطبيق معين | AdminOnly | `marketplace.reviews.create` |
+| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | السماح للمطورين بالرد على مراجعات المستخدمين | AdminOnly | `marketplace.reviews.reply` |
 
-## [modules.marketplace.catalog.installationTitle]
+## سير عمل التثبيت
 
-[modules.marketplace.catalog.installationIntro]
+يتبع تثبيت التطبيق سلسلة خطوات للتحقق والتأكيد.
 
-### Step 1: [modules.marketplace.catalog.step1Title]
+### Step 1: حارس الاستحقاقات
 
-[modules.marketplace.catalog.step1Content]
+يتحقق النظام من إصدارات اشتراك المستأجر للتأكد من السماح بعمليات التكامل المخصصة وعدم تجاوز الحصص.
 
-### Step 2: [modules.marketplace.catalog.step2Title]
+### Step 2: التحقق من الدفع
 
-[modules.marketplace.catalog.step2Content]
+إذا كان التطبيق مدفوعاً، يتحقق النظام من وجود ترخيص نشط أو يوجه المستخدم لجلسة الدفع قبل تفعيل التطبيق.
 
-### Step 3: [modules.marketplace.catalog.step3Title]
+### Step 3: تفعيل المستأجر
 
-[modules.marketplace.catalog.step3Content]
+يتم وضع علامة نشط على التطبيق للمستأجر، مما يؤدي إلى إطلاق معالجات أحداث الويب لتهيئة متغيرات البيئة.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [نظرة عامة على متجر التطبيقات](../../technical-docs/09-modules/marketplace)
+- [تقديم التطبيقات](../../technical-docs/09-modules/marketplace)
+- [المالية والعمولات](../../technical-docs/09-modules/marketplace)
 

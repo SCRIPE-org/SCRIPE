@@ -23,5 +23,5 @@ Con Stripe Connect, los ingresos se dividen al instante. La comisión de la plat
 ## See Also
 
 - [Mercado de Apps](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect y Comisiones](../../commercial-docs/19-modules/entitlements)
 

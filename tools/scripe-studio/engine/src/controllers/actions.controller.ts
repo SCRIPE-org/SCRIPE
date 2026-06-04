@@ -29,8 +29,16 @@ export class ActionsController implements IController {
 
     // Dev servers
     action("dev-frontend", () => ["dev", "frontend"]);
-    action("dev-backend", () => ["dev", "backend"]);
-    action("dev-all", () => ["dev", "all"]);
+    action("dev-backend", (b) => {
+      const a = ["dev", "backend"];
+      if (b.env) a.push("-e", validateTarget(String(b.env), ["production", "development", "local"], "env"));
+      return a;
+    });
+    action("dev-all", (b) => {
+      const a = ["dev", "all"];
+      if (b.env) a.push("-e", validateTarget(String(b.env), ["production", "development", "local"], "env"));
+      return a;
+    });
 
     // Production servers
     action("start-frontend", (b) => {
@@ -41,12 +49,14 @@ export class ActionsController implements IController {
     action("start-backend", (b) => {
       const a = ["start", "backend"];
       if (b.published) a.push("--published");
+      if (b.env) a.push("-e", validateTarget(String(b.env), ["production", "development", "local"], "env"));
       return a;
     });
     action("start-all", (b) => {
       const a = ["start", "all", "--no-browser"];
       if (b.published) a.push("--published");
       if (b.port) a.push("-p", String(Math.max(1000, Math.min(65535, parseInt(b.port) || 3000))));
+      if (b.env) a.push("-e", validateTarget(String(b.env), ["production", "development", "local"], "env"));
       return a;
     });
 
@@ -56,6 +66,7 @@ export class ActionsController implements IController {
       if (b.dev) a.push("--dev");
       if (b.module) a.push("-m", sanitizeArg(String(b.module), "module"));
       if (b.reset) a.push("--reset");
+      if (b.env) a.push("-e", validateTarget(String(b.env), ["production", "development", "local"], "env"));
       return a;
     });
 

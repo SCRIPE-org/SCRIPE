@@ -1,8 +1,10 @@
-# [commercial.complianceRoi.title]
+# Compliance-ROI
 
-[commercial.complianceRoi.intro]
+Die Wirtschaftlichkeit integrierter Compliance — Kosteneinsparungen, Risikominderung und Wettbewerbsvorteile.
 
-## [commercial.complianceRoi.savingsTitle]
+Die Einhaltung gesetzlicher Vorschriften ist nicht mehr optional — und der Aufbau von Grund auf ist teuer. Das integrierte Compliance-Modul von SCRIPE macht eine gesetzliche Anforderung zu einem Wettbewerbsvorteil.
+
+## Kosteneinsparungen
 
 | [commercial.complianceRoi.metricCol] | [commercial.complianceRoi.impactCol] |
 | --- | --- |

@@ -1,4 +1,6 @@
-# [modules.stripeConnect.title]
+# Stripe Connect & Commissions
+
+Detailed documentation for tenant onboarding, custom accounts, split payments, and platform commission management.
 
 Monetize your platform transactions instantly with a built-in split-payment and commission collection gateway powered by Stripe Connect.
 

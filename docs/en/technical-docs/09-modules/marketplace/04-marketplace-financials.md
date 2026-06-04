@@ -1,39 +1,41 @@
-# [modules.marketplace.financials.title]
+# Marketplace Financials
 
-[modules.marketplace.financials.intro]
+Marketplace purchase processing, balance calculation, and developer payouts.
 
-## [modules.marketplace.financials.controllerTitle]
+The financial subsystem tracks listing purchases, manages developer balances, collects platform commission, and schedules payouts.
 
-[modules.marketplace.financials.controllerIntro]
+## Financial Endpoints
+
+Marketplace financials are handled by AppFinancialsController and automated background tasks.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | [modules.marketplace.financials.apiEarnings] | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | [modules.marketplace.financials.apiPayouts] | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | [modules.marketplace.financials.apiPayoutRequest] | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | [modules.marketplace.financials.apiPayoutProcess] | AdminOnly | `marketplace.financials.process_payouts` |
+| `GET` | `/api/v1/marketplace/financials/earnings` | Retrieve developer balance, total earnings, and unpaid balance | AdminOnly | `marketplace.financials.view` |
+| `GET` | `/api/v1/marketplace/financials/payouts` | List payout history for the logged developer | AdminOnly | `marketplace.financials.view` |
+| `POST` | `/api/v1/marketplace/financials/payouts/request` | Trigger a manual payout request for unpaid earnings | AdminOnly | `marketplace.financials.request_payout` |
+| `POST` | `/api/v1/marketplace/financials/payouts/process` | Admin endpoint to run batch payout processing | AdminOnly | `marketplace.financials.process_payouts` |
 
-## [modules.marketplace.financials.payoutTitle]
+## Payout Processing Workflow
 
-[modules.marketplace.financials.payoutIntro]
+Payout processing clears earnings and payouts securely.
 
-### Step 1: [modules.marketplace.financials.step1Title]
+### Step 1: Transaction Recording
 
-[modules.marketplace.financials.step1Content]
+When a tenant purchases an app, a purchase ledger record is created. Platform commission is split, and the remainder is credited to the developer's balance.
 
-### Step 2: [modules.marketplace.financials.step2Title]
+### Step 2: Payout Batching
 
-[modules.marketplace.financials.step2Content]
+The PayoutBatchJob runs on schedule to collect all approved payout requests and aggregate them into a settlement batch.
 
-### Step 3: [modules.marketplace.financials.step3Title]
+### Step 3: Settlement Clearing
 
-[modules.marketplace.financials.step3Content]
+Payments are processed via Stripe Connect, transferring settled balances to the developer's bank account, and resetting the unpaid balance.
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.overview.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
+- [Marketplace Overview](../../technical-docs/09-modules/marketplace)
+- [App Catalog](../../technical-docs/09-modules/marketplace)
+- [App Submissions](../../technical-docs/09-modules/marketplace)
 

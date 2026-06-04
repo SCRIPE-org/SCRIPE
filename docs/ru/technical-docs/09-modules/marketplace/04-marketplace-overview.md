@@ -1,57 +1,59 @@
-# [modules.marketplace.overview.title]
+# Обзор магазина
 
-[modules.marketplace.overview.intro]
+Обзор системы расширений и приложений SCRIPE.
+
+Модуль Магазина приложений позволяет арендаторам находить, устанавливать и приобретать сторонние интеграции и расширения. Он также предоставляет портал для разработчиков для настройки профиля, отправки приложений, циклов проверки и обработки выплат.
 
 > [!NOTE]
-> **[modules.marketplace.overview.infoTitle]**
+> **Изоляция арендаторов**
 > 
-> [modules.marketplace.overview.infoContent]
+> Хотя каталог приложений является общим, установки, конфигурации и покупки строго изолированы на уровне арендатора.
 
-## [modules.marketplace.overview.whatIsTitle]
+## Ключевые возможности
 
-[modules.marketplace.overview.whatIsIntro]
+Движок магазина управляет каталогом, регистрацией разработчиков, отзывами и выплатами.
 
-### ShoppingBag [modules.marketplace.overview.featureCatalog]
+### ShoppingBag Каталог приложений
 
-[modules.marketplace.overview.featureCatalogDesc]
+Ищите, просматривайте и фильтруйте интеграции в глобальном каталоге.
 
-### Send [modules.marketplace.overview.featureSubmissions]
+### Send Отправка приложений
 
-[modules.marketplace.overview.featureSubmissionsDesc]
+Регистрация разработчиков, создание профилей и жизненный цикл заявок.
 
-### CreditCard [modules.marketplace.overview.featureFinancials]
+### CreditCard Доходы и выплаты
 
-[modules.marketplace.overview.featureFinancialsDesc]
+Определение цен, сессии оплаты и пакетная обработка выплат.
 
-### Star [modules.marketplace.overview.featureReviews]
+### Star Отзывы и рейтинги
 
-[modules.marketplace.overview.featureReviewsDesc]
+Обратная связь от арендаторов, звездные рейтинги и ответы разработчиков.
 
-## [modules.marketplace.overview.subModulesTitle]
+## Архитектура подмодулей
 
-[modules.marketplace.overview.subModulesIntro]
+Модуль Магазина состоит из нескольких подмодулей, взаимодействующих друг с другом и с системой прав доступа.
 
 ```mermaid
 graph TD
-    catalog["[modules.marketplace.overview.sub1]"]
-    %% catalog: [modules.marketplace.overview.descCatalog]
-    submissions["[modules.marketplace.overview.sub2]"]
-    %% submissions: [modules.marketplace.overview.descSubmissions]
-    financials["[modules.marketplace.overview.sub3]"]
-    %% financials: [modules.marketplace.overview.descFinancials]
-    reviews["[modules.marketplace.overview.sub4]"]
-    %% reviews: [modules.marketplace.overview.descReviews]
-    entitlements["[modules.marketplace.overview.descEnt]"]
-    %% entitlements: [modules.marketplace.overview.descEntDesc]
-    submissions -->|"[modules.marketplace.overview.conn1]"| catalog
-    catalog -->|"[modules.marketplace.overview.conn2]"| financials
-    catalog -->|"[modules.marketplace.overview.conn3]"| reviews
-    entitlements -->|"[modules.marketplace.overview.conn4]"| catalog
+    catalog["Списки приложений и каталог"]
+    %% catalog: Управляет глобальными данными приложений, тегами и категориями.
+    submissions["Жизненный цикл заявки"]
+    %% submissions: Управляет тестированием в песочнице, версиями и изменениями статусов.
+    financials["Финансовые расчеты"]
+    %% financials: Рассчитывает комиссии платформы, балансы разработчиков и выплаты.
+    reviews["Отзывы и рейтинги"]
+    %% reviews: Обрабатывает отзывы пользователей, жалобы и ответы разработчиков.
+    entitlements["Проверка прав доступа"]
+    %% entitlements: Проверяет лимиты редакций и лицензии арендатора при установке.
+    submissions -->|"Публикует одобренные приложения"| catalog
+    catalog -->|"Обрабатывает платежи"| financials
+    catalog -->|"Оценивает приложения"| reviews
+    entitlements -->|"Проверяет квоты"| catalog
 ```
 
-## [modules.marketplace.overview.backendTitle]
+## Архитектура бэкенда
 
-[modules.marketplace.overview.backendIntro]
+Магазин работает на базе выделенного DbContext и специфических сущностей.
 
 <!-- MarketplaceDbContext.cs -->
 <!-- highlight lines: 3, 9, 10, 14, 15 -->
@@ -74,26 +76,26 @@ public class MarketplaceDbContext : DbContext
 }
 ```
 
-### [modules.marketplace.overview.cqrsTitle]
+### Команды и запросы CQRS
 
-[modules.marketplace.overview.cqrsIntro]
+Модуль использует стандартные команды и запросы для всех операций.
 
-| [modules.marketplace.overview.cqrsType] | [modules.marketplace.overview.cqrsExample] | [modules.marketplace.overview.cqrsDesc] |
+| Тип | Запрос AstraFlow | Описание операции |
 | --- | --- | --- |
-| Command | CreateDeveloperProfileCommand | [modules.marketplace.overview.cqrsDevProfile] |
-| Command | SubmitAppListingCommand | [modules.marketplace.overview.cqrsSubmitListing] |
-| Command | PurchaseAppCommand | [modules.marketplace.overview.cqrsPurchase] |
-| Command | SubmitAppReviewCommand | [modules.marketplace.overview.cqrsReview] |
-| Query | GetAppCatalogQuery | [modules.marketplace.overview.cqrsCatalogQuery] |
-| Query | GetAppDetailsQuery | [modules.marketplace.overview.cqrsDetailsQuery] |
-| Query | GetDeveloperEarningsQuery | [modules.marketplace.overview.cqrsEarningsQuery] |
+| Command | CreateDeveloperProfileCommand | Регистрирует профиль разработчика с данными компании |
+| Command | SubmitAppListingCommand | Отправляет приложение на проверку в песочнице |
+| Command | PurchaseAppCommand | Инициирует оплату для платных интеграций |
+| Command | SubmitAppReviewCommand | Отправляет оценку и комментарий к приложению |
+| Query | GetAppCatalogQuery | Получает списки каталога с пагинацией и фильтрами |
+| Query | GetAppDetailsQuery | Получает детальные данные и отзывы о приложении |
+| Query | GetDeveloperEarningsQuery | Рассчитывает невыплаченные балансы и историю разработчика |
 
 ---
 
 ## See Also
 
-- [[modules.marketplace.catalog.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.submissions.title]](../../technical-docs/09-modules/marketplace)
-- [[modules.marketplace.financials.title]](../../technical-docs/09-modules/marketplace)
+- [Каталог приложений](../../technical-docs/09-modules/marketplace)
+- [Отправка приложений](../../technical-docs/09-modules/marketplace)
+- [Финансы магазина](../../technical-docs/09-modules/marketplace)
 - [Фоновые задачи (Background Jobs)](../../technical-docs/07-infrastructure)
 

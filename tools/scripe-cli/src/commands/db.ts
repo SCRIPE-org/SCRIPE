@@ -4,6 +4,8 @@ import { readFileSync, existsSync, readdirSync, statSync } from "fs";
 import { loadConfig } from "../config/scripe-config.js";
 import { log } from "../utils/logger.js";
 import { toPascalCase } from "../utils/naming.js";
+import { resolveEnvironment, detectDatabaseProviderForEnv, ensureRestore } from "../utils/resolve-environment.js";
+import { cleanEnv } from "../utils/runner.js";
 
 const PROVIDERS = ["SqlServer", "Oracle", "PostgreSql"];
 
@@ -21,13 +23,15 @@ function resolveProviders(providerOpt?: string): string[] {
       return [match];
 }
 
-export async function dbAddMigrationCommand(name: string, moduleNameRaw: string, providerOpt?: string) {
+export async function dbAddMigrationCommand(name: string, moduleNameRaw: string, providerOpt?: string, envFlag?: string) {
       const moduleName = toPascalCase(moduleNameRaw);
       const config = loadConfig();
+      ensureRestore();
 
       const providers = resolveProviders(providerOpt);
+      const resolved = resolveEnvironment(envFlag);
 
- log.header(`SCRIPE CLI DB Add-Migration: ${name} for ${moduleName}`);
+ log.header(`SCRIPE CLI DB Add-Migration: ${name} for ${moduleName} (${resolved.label})`);
 
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
       const apiProjectDir = config.paths.backend.hostDir;
@@ -42,7 +46,10 @@ export async function dbAddMigrationCommand(name: string, moduleNameRaw: string,
 
             try {
                   log.info(`> ${cmd}`);
-                  execSync(cmd, { stdio: "inherit" });
+                  execSync(cmd, { 
+                        stdio: "inherit", 
+                        env: { ...cleanEnv(), ...resolved.envVars }
+                  });
                   log.success(`Successfully generated ${provider} migration.`);
             } catch (error) {
                   log.error(`Failed to generate ${provider} migration: ${(error as Error).message}`);
@@ -56,20 +63,22 @@ export async function dbAddMigrationCommand(name: string, moduleNameRaw: string,
       ]);
 }
 
-export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOpt?: string) {
+export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOpt?: string, envFlag?: string) {
       const moduleName = toPascalCase(moduleNameRaw);
       const config = loadConfig();
+      ensureRestore();
 
       const apiProjectDir = config.paths.backend.hostDir;
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
+      const resolved = resolveEnvironment(envFlag);
 
- log.header(`SCRIPE CLI DB Remove-Migration for ${moduleName}`);
+ log.header(`SCRIPE CLI DB Remove-Migration for ${moduleName} (${resolved.label})`);
 
       // ── Single provider mode ──
       if (providerOpt) {
             const providers = resolveProviders(providerOpt);
             const provider = providers[0];
-            const activeProvider = detectDatabaseProvider(apiProjectDir);
+            const activeProvider = detectDatabaseProviderForEnv(apiProjectDir, envFlag);
             const useForce = provider !== activeProvider;
 
  log.info(`Removing latest migration for ${provider}...${useForce ? " (force not active provider)" : ""}`);
@@ -79,7 +88,10 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
 
             try {
                   log.info(`> ${cmd}`);
-                  execSync(cmd, { stdio: "inherit" });
+                  execSync(cmd, { 
+                        stdio: "inherit", 
+                        env: { ...cleanEnv(), ...resolved.envVars }
+                  });
                   log.success(`Successfully removed ${provider} migration.`);
             } catch (error) {
                   log.error(`Failed to remove ${provider} migration: ${(error as Error).message}`);
@@ -94,7 +106,7 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
       }
 
       // ── All providers mode (existing behavior) ──
-      const activeProvider = detectDatabaseProvider(apiProjectDir);
+      const activeProvider = detectDatabaseProviderForEnv(apiProjectDir, envFlag);
       log.info(`Auto-detected active provider: ${activeProvider}`);
 
       // 1. Remove from active provider first to ensure DB checks pass
@@ -104,7 +116,10 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
 
       try {
             log.info(`> ${activeCmd}`);
-            execSync(activeCmd, { stdio: "inherit" });
+            execSync(activeCmd, { 
+                  stdio: "inherit", 
+                  env: { ...cleanEnv(), ...resolved.envVars }
+            });
             log.success(`Successfully removed active ${activeProvider} migration.`);
       } catch (error) {
             log.error(`Failed to remove active provider migration. Please ensure it is reverted from the database first.`);
@@ -120,7 +135,10 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
 
             try {
                   log.info(`> ${cmd}`);
-                  execSync(cmd, { stdio: "inherit" });
+                  execSync(cmd, { 
+                        stdio: "inherit", 
+                        env: { ...cleanEnv(), ...resolved.envVars }
+                  });
                   log.success(`Successfully force-removed ${provider} migration.`);
             } catch (error) {
                   log.error(`Failed to force-remove ${provider} migration: ${(error as Error).message}`);
@@ -135,33 +153,19 @@ export async function dbRemoveMigrationCommand(moduleNameRaw: string, providerOp
 }
 
 
-function detectDatabaseProvider(hostDir: string): string {
-      const settingsPath = join(hostDir, "appsettings.json");
-      if (existsSync(settingsPath)) {
-            try {
-                  const content = readFileSync(settingsPath, "utf8");
-                  const match = content.match(/"Database"[\s\S]*?"Provider"\s*:\s*"([^"]+)"/);
-                  if (match && match[1]) {
-                        return match[1];
-                  }
-            } catch {
-                  // Ignore and fallback
-            }
-      }
-      return "SqlServer";
-}
-
-export async function dbUpdateCommand(moduleNameRaw: string, providerOpt: string | undefined, migration?: string) {
+export async function dbUpdateCommand(moduleNameRaw: string, providerOpt: string | undefined, migration?: string, envFlag?: string) {
       const moduleName = toPascalCase(moduleNameRaw);
       const config = loadConfig();
+      ensureRestore();
 
       const apiProjectDir = config.paths.backend.hostDir;
-      const provider = providerOpt || detectDatabaseProvider(apiProjectDir);
+      const provider = providerOpt || detectDatabaseProviderForEnv(apiProjectDir, envFlag);
+      const resolved = resolveEnvironment(envFlag);
 
- log.header(`SCRIPE CLI DB Update: ${moduleName} (${provider})`);
+ log.header(`SCRIPE CLI DB Update: ${moduleName} (${provider}) [${resolved.label}]`);
 
       if (!providerOpt) {
-            log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
+            log.info(`Auto-detected database provider: ${provider} for environment: ${resolved.label}`);
       }
 
       const moduleDir = join(config.paths.backend.modulesDir, moduleName, `${moduleName}.Infrastructure`);
@@ -175,7 +179,10 @@ export async function dbUpdateCommand(moduleNameRaw: string, providerOpt: string
 
       try {
             log.info(`> ${cmd}`);
-            execSync(cmd, { stdio: "inherit" });
+            execSync(cmd, { 
+                  stdio: "inherit", 
+                  env: { ...cleanEnv(), ...resolved.envVars }
+            });
             log.success(`Successfully updated ${provider} database for ${moduleName}.`);
       } catch (error) {
             log.error(`Failed to update ${provider} database: ${(error as Error).message}`);
@@ -200,10 +207,12 @@ function discoverModules(modulesDir: string): string[] {
             .sort();
 }
 
-export async function dbUpdateAllCommand(providerOpt?: string) {
+export async function dbUpdateAllCommand(providerOpt?: string, envFlag?: string) {
       const config = loadConfig();
+      ensureRestore();
       const apiProjectDir = config.paths.backend.hostDir;
-      const provider = providerOpt || detectDatabaseProvider(apiProjectDir);
+      const provider = providerOpt || detectDatabaseProviderForEnv(apiProjectDir, envFlag);
+      const resolved = resolveEnvironment(envFlag);
 
       const modules = discoverModules(config.paths.backend.modulesDir);
 
@@ -212,10 +221,10 @@ export async function dbUpdateAllCommand(providerOpt?: string) {
             process.exit(1);
       }
 
- log.header(`SCRIPE CLI DB Update All Modules (${provider})`);
+ log.header(`SCRIPE CLI DB Update All Modules (${provider}) [${resolved.label}]`);
 
       if (!providerOpt) {
-            log.info(`Auto-detected database provider: ${provider} from appsettings.json`);
+            log.info(`Auto-detected database provider: ${provider} for environment: ${resolved.label}`);
       }
 
       log.info(`Discovered ${modules.length} module(s): ${modules.join(", ")}`);
@@ -232,7 +241,10 @@ export async function dbUpdateAllCommand(providerOpt?: string) {
             try {
                   log.info(`[${moduleName}] Updating database...`);
                   log.info(`> ${cmd}`);
-                  execSync(cmd, { stdio: "inherit" });
+                  execSync(cmd, { 
+                        stdio: "inherit", 
+                        env: { ...cleanEnv(), ...resolved.envVars }
+                  });
                   log.success(`[${moduleName}] Database updated successfully.`);
                   results.push({ module: moduleName, success: true });
             } catch (error) {
@@ -248,6 +260,7 @@ export async function dbUpdateAllCommand(providerOpt?: string) {
 
  log.summary(`Database Update Complete ${succeeded.length}/${results.length} modules updated`, [
             { label: "Provider", value: provider },
+            { label: "Environment", value: resolved.label },
             { label: "Succeeded", value: succeeded.map((r) => r.module).join(", ") || "None" },
             ...(failed.length > 0
                   ? [{ label: "Failed", value: failed.map((r) => r.module).join(", ") }]

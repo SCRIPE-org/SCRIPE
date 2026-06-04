@@ -64,11 +64,20 @@ export class EnvironmentController implements IController {
       }
     }
 
+    const hostDir = resolve(scripeRoot, "SCRIPE-Backend", "src", "Host", "API");
+    const frontendDir = resolve(scripeRoot, "SCRIPE-Frontend");
+
     const fileMap: Record<string, string> = {
-      frontend_env: resolve(scripeRoot, "SCRIPE-Frontend", ".env"),
-      frontend_env_local: resolve(scripeRoot, "SCRIPE-Frontend", ".env.local"),
-      frontend_env_dev: resolve(scripeRoot, "SCRIPE-Frontend", ".env.development"),
-      backend_env: resolve(scripeRoot, "SCRIPE-Backend", ".env"),
+      frontend_env: resolve(frontendDir, ".env"),
+      frontend_env_local: resolve(frontendDir, ".env.local"),
+      frontend_env_dev: resolve(frontendDir, ".env.development"),
+      frontend_env_prod: resolve(frontendDir, ".env.production"),
+      frontend_env_example: resolve(frontendDir, ".env.example"),
+      backend_env: resolve(hostDir, ".env"),
+      backend_env_local: resolve(hostDir, ".env.local"),
+      backend_env_dev: resolve(hostDir, ".env.development"),
+      backend_env_prod: resolve(hostDir, ".env.production"),
+      backend_env_example: resolve(hostDir, ".env.example"),
     };
 
     // Read all environment configs
@@ -78,15 +87,25 @@ export class EnvironmentController implements IController {
         for (const [label, path] of Object.entries(fileMap)) {
           if (existsSync(path)) result[label] = { path, entries: parseEnv(path) };
         }
-        const appsettingsPath = resolve(scripeRoot, "SCRIPE-Backend", "src", "Host", "API", "appsettings.json");
-        const appsettingsDevPath = resolve(scripeRoot, "SCRIPE-Backend", "src", "Host", "API", "appsettings.Development.json");
-        if (existsSync(appsettingsPath)) {
-          const json = safeParseJson(appsettingsPath);
-          if (json) result["backend_appsettings"] = { path: appsettingsPath, entries: flattenJson(json) };
-        }
-        if (existsSync(appsettingsDevPath)) {
-          const json = safeParseJson(appsettingsDevPath);
-          if (json) result["backend_appsettings_dev"] = { path: appsettingsDevPath, entries: flattenJson(json) };
+        
+        const appsettingsConfigs = [
+          { key: "backend_appsettings", file: "appsettings.json" },
+          { key: "backend_appsettings_dev", file: "appsettings.Development.json" },
+          { key: "backend_appsettings_prod", file: "appsettings.Production.json" },
+          { key: "backend_appsettings_local", file: "appsettings.local.json" },
+          { key: "backend_appsettings_example", file: "appsettings.example.json" },
+          { key: "backend_appsettings_oracle_example", file: "appsettings.Oracle.example.json" },
+          { key: "backend_appsettings_postgresql_example", file: "appsettings.PostgreSQL.example.json" }
+        ];
+
+        for (const config of appsettingsConfigs) {
+          const path = resolve(hostDir, config.file);
+          if (existsSync(path)) {
+            const json = safeParseJson(path);
+            if (json) {
+              result[config.key] = { path, entries: flattenJson(json) };
+            }
+          }
         }
         res.json(result);
       } catch (err: any) { res.status(500).json({ error: err.message }); }
@@ -123,36 +142,147 @@ export class EnvironmentController implements IController {
       } catch (err: any) { res.status(400).json({ error: err.message }); }
     });
 
-    // Generate .env from appsettings.json
-    router.post("/config/env/generate", (_req: Request, res: Response) => {
+    // Generate .env from appsettings — supports multi-environment via body.environment and stack selection
+    // body.environment: "default" | "production" | "development" | "example" | "local" | "all"
+    // body.stack: "backend" | "frontend" | "fullstack" (default)
+    const envMappings: Array<{ env: string; source: string; output: string }> = [
+      { env: "default",     source: "appsettings.json",              output: ".env" },
+      { env: "development", source: "appsettings.Development.json",  output: ".env.development" },
+      { env: "production",  source: "appsettings.Production.json",   output: ".env.production" },
+      { env: "example",     source: "appsettings.example.json",      output: ".env.example" },
+      { env: "local",       source: "appsettings.local.json",        output: ".env.local" },
+    ];
+
+    router.post("/config/env/generate", (req: Request, res: Response) => {
       try {
-        const appsettingsPath = resolve(scripeRoot, "SCRIPE-Backend", "src", "Host", "API", "appsettings.json");
-        const envOutPath = resolve(scripeRoot, "SCRIPE-Backend", ".env");
-        if (!existsSync(appsettingsPath)) { res.status(404).json({ error: "appsettings.json not found" }); return; }
-        const rawContent = readFileSync(appsettingsPath, "utf-8").replace(/^\uFEFF/, "");
-        const cleanJson = rawContent.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (m, g1) => g1 ?? "");
-        const json = JSON.parse(cleanJson);
-        const brandingPrefix = json.Branding?.EnvironmentPrefix ?? "SCRIPE_";
-        function flatten(obj: any, prefix = ""): string[] {
-          const lines: string[] = [];
-          for (const [k, v] of Object.entries(obj)) {
-            const fullKey = prefix ? `${prefix}__${k}` : k;
-            if (v !== null && typeof v === "object" && !Array.isArray(v)) {
-              lines.push(...flatten(v, fullKey));
-            } else if (Array.isArray(v)) {
-              for (let i = 0; i < v.length; i++) {
-                const item = v[i];
-                if (item !== null && typeof item === "object") lines.push(...flatten(item, `${fullKey}__${i}`));
-                else lines.push(`${brandingPrefix}${fullKey}__${i}=${item ?? ""}`);
-              }
-            } else { lines.push(`${brandingPrefix}${fullKey}=${v ?? ""}`); }
-          }
-          return lines;
+        const environment = req.body?.environment || "default";
+        const essential = req.body?.essential || false;
+        const stack = req.body?.stack || "fullstack";
+        const results: Array<{ env: string; output: string; keyCount: number }> = [];
+
+        const mappingsToProcess = environment === "all"
+          ? envMappings
+          : envMappings.filter(m => m.env === environment);
+
+        if (mappingsToProcess.length === 0) {
+          res.status(400).json({ error: `Unknown environment: ${environment}. Valid: default, production, development, example, local, all` });
+          return;
         }
-        const envLines = flatten(json);
-        const envContent = [`# Generated from appsettings.json on ${new Date().toISOString()}`, `# Prefix: ${brandingPrefix}`, "", ...envLines].join("\n");
-        writeFileSync(envOutPath, envContent, "utf-8");
-        res.json({ success: true, path: envOutPath, keyCount: envLines.length });
+
+        const isBackend = stack === "backend" || stack === "fullstack";
+        const isFrontend = stack === "frontend" || stack === "fullstack";
+
+        for (const mapping of mappingsToProcess) {
+          const sourcePath = resolve(hostDir, mapping.source);
+          if (!existsSync(sourcePath)) {
+            if (environment !== "all") {
+              res.status(404).json({ error: `${mapping.source} not found` });
+              return;
+            }
+            continue;
+          }
+
+          const rawContent = readFileSync(sourcePath, "utf-8").replace(/^\uFEFF/, "");
+          const cleanJson = rawContent.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (m, g1) => g1 ?? "");
+          const json = JSON.parse(cleanJson);
+
+          function flatten(obj: any, prefix = ""): string[] {
+            const lines: string[] = [];
+            for (const [k, v] of Object.entries(obj)) {
+              const fullKey = prefix ? `${prefix}__${k}` : k;
+              if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+                lines.push(...flatten(v, fullKey));
+              } else if (Array.isArray(v)) {
+                for (let i = 0; i < v.length; i++) {
+                  const item = v[i];
+                  if (item !== null && typeof item === "object") lines.push(...flatten(item, `${fullKey}__${i}`));
+                  else lines.push(`${fullKey}__${i}=${item ?? ""}`);
+                }
+              } else { lines.push(`${fullKey}=${v ?? ""}`); }
+            }
+            return lines;
+          }
+
+          let envLines = flatten(json);
+
+          if (essential) {
+            const essentialKeywords = [
+              "ConnectionString", "Provider", "Secret", "Key", "User", "Pass",
+              "AllowedOrigins", "PlatformDomain", "CnameTarget", "FrontendBaseUrl",
+              "RpId", "RpName", "Origin", "Mode", "Host", "Port", "FromEmail",
+              "FromName", "EnableSsl", "Enabled", "SecretKey", "PublishableKey",
+              "WebhookSecret", "ClientId", "ClientSecret", "ApiKey", "HmacSecret",
+              "AccountSid", "AuthToken", "FromNumber"
+            ];
+            envLines = envLines.filter(line => {
+              const lineKey = line.split("=")[0];
+              return essentialKeywords.some(kw => lineKey.includes(kw));
+            });
+          }
+
+          // Generate Backend
+          if (isBackend) {
+            const envOutPath = resolve(hostDir, mapping.output);
+            const envContent = [
+              `# ═══════════════════════════════════════════════════════════════`,
+              `# Auto-generated from ${mapping.source}`,
+              `# Generated by: SCRIPE Studio`,
+              `# Timestamp: ${new Date().toISOString()}`,
+              `# ═══════════════════════════════════════════════════════════════`,
+              "", ...envLines
+            ].join("\n");
+            writeFileSync(envOutPath, envContent, "utf-8");
+            results.push({ env: `${mapping.env} (Backend)`, output: envOutPath, keyCount: envLines.length });
+          }
+
+          // Generate Frontend
+          if (isFrontend) {
+            const services = json.ServiceDiscovery?.Services;
+            if (services) {
+              const frontendOutPath = resolve(frontendDir, mapping.output);
+              const frontendLines = [
+                `# ═══════════════════════════════════════════════════════════════`,
+                `# Auto-generated from ${mapping.source}`,
+                `# Generated by: SCRIPE Studio`,
+                `# Timestamp: ${new Date().toISOString()}`,
+                `# ═══════════════════════════════════════════════════════════════`,
+                "",
+              ];
+
+              const frontMappings = [
+                { key: "NEXT_PUBLIC_API_URL",              service: "Identity" },
+                { key: "NEXT_PUBLIC_ENTITLEMENTS_API_URL",  service: "Entitlements" },
+                { key: "NEXT_PUBLIC_COMPLIANCE_API_URL",    service: "Compliance" },
+                { key: "NEXT_PUBLIC_PLUGINS_API_URL",       service: "Plugins" },
+                { key: "NEXT_PUBLIC_MARKETPLACE_API_URL",    service: "Marketplace" },
+              ];
+
+              let frontCount = 0;
+              for (const map of frontMappings) {
+                let val = services[map.service];
+                if (val) {
+                  if (!val.endsWith("/api")) {
+                    val = val.endsWith("/") ? `${val}api` : `${val}/api`;
+                  }
+                  frontendLines.push(`${map.key}=${val}`);
+                  frontCount++;
+                }
+              }
+
+              if (frontCount > 0) {
+                writeFileSync(frontendOutPath, frontendLines.join("\n"), "utf-8");
+                results.push({ env: `${mapping.env} (Frontend)`, output: frontendOutPath, keyCount: frontCount });
+              }
+            }
+          }
+        }
+
+        res.json({
+          success: true,
+          generated: results,
+          path: results[0]?.output,
+          keyCount: results.reduce((sum, r) => sum + r.keyCount, 0),
+        });
       } catch (err: any) { res.status(500).json({ error: err.message }); }
     });
 

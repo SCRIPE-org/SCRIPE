@@ -7,10 +7,13 @@ import { loadConfig } from "../config/scripe-config.js";
 import { spawnPrefixed } from "../utils/runner.js";
 import * as print from "../utils/printer.js";
 
-export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolean }): Promise<void> {
+export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolean; env?: string }): Promise<void> {
       const config = loadConfig();
+      const { resolveEnvironment, ensureRestore } = await import("../utils/resolve-environment.js");
+      ensureRestore();
+      const resolved = resolveEnvironment(opts.env);
 
-      print.header("Starting Development Servers", "");
+      print.header("Starting Development Servers", `[${resolved.label}]`);
 
       const children: ReturnType<typeof spawnPrefixed>[] = [];
 
@@ -22,14 +25,14 @@ export async function devAllCommand(opts: { docker?: boolean; noBrowser?: boolea
                   { cwd: config.rootDir, prefix: "DOCKER", color: chalk.magenta }
             );
             await new Promise<void>((resolve) => docker.on("close", resolve));
- console.log(chalk.green(" Docker services started\n"));
+            console.log(chalk.green(" Docker services started\n"));
       }
 
       // Start backend
- console.log(chalk.green(` [BE] `) + chalk.dim(`dotnet watch run ${config.paths.backend.hostDir}`));
+      console.log(chalk.green(`  [BE] `) + chalk.dim(`dotnet watch run ${config.paths.backend.hostDir} [${resolved.label}]`));
       const backend = spawnPrefixed(
             "dotnet", ["watch", "run"],
-            { cwd: config.paths.backend.hostDir, prefix: "BE", color: chalk.green }
+            { cwd: config.paths.backend.hostDir, prefix: "BE", color: chalk.green, env: resolved.envVars }
       );
       children.push(backend);
 

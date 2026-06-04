@@ -23,5 +23,5 @@ By leveraging Stripe Connect, transaction revenue is split instantly. Platform c
 ## See Also
 
 - [App Marketplace](../../commercial-docs/19-modules/marketplace)
-- [[modules.stripeConnect.title]](../../commercial-docs/19-modules/entitlements)
+- [Stripe Connect & Commissions](../../commercial-docs/19-modules/entitlements)
 
