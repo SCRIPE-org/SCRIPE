@@ -77,8 +77,13 @@ export function registerEnterpriseCommands(program: Command): void {
   secrets.command("generate").description("Generate deployment secrets (JWT, AES)")
     .option("--jwt", "JWT secret only")
     .option("--aes", "AES key only")
+    .option("--csrf", "CSRF secret only")
+    .option("--all", "All generatable secrets")
+    .option("-t, --target <env>", "Target environment (production, development, local, example)")
     .option("--apply", "Write to appsettings.json")
     .option("--env", "Write to .env")
+    .option("--audit", "Audit secrets configuration across all files")
+    .option("--force", "Overwrite existing active secrets without confirmation prompt")
     .option("--dry-run", "Preview only")
     .action((opts) => secretsGenerateCommand(opts));
 
