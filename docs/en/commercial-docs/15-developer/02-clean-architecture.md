@@ -1,94 +1,37 @@
 # Clean Architecture
 
-A profound exploration into the mathematically isolated dependencies, DDD primitives, and SOLID patterns driving the SCRIPE core engine.
+## [Current Implementation]
 
-Transform chaotic dependencies into profound organizational clarity. SCRIPE's Clean Architecture implementation physically prevents structural decay, guaranteeing your codebase remains pristine, readable, and infinitely scalable over decades of continuous iteration.
-
-## Strict Architectural Stratification
-
-| Layer | Responsibility | Dependencies |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Domain | Entities, value objects, domain events, specifications | None (pure C#) |
-| Application | Commands, queries, validators, behaviors | Domain only |
-| Infrastructure | Repositories, EF Core, external services | Domain + Application |
-| Presentation | Controllers, middleware, API endpoints | Application |
+| Page route | /commercial/clean-architecture | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/clean-architecture.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## High-Performance CQRS Operations
+## [Evidence Boundaries]
 
-Demolish transactional bottlenecks. By segregating Command (Write) and Query (Read) responsibilities through the AstraFlow mediator pipeline, SCRIPE allows you to independently scale, cache, and optimize aggressive data ingestion flows without impacting sub-second read latency.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Component | Purpose | Example |
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Command | Write operation (create, update, delete) | CreateUserCommand |
-| Query | Read operation (list, detail, search) | GetUsersQuery |
-| Handler | Business logic execution | CreateUserCommandHandler |
-| Validator | Input validation (FluentValidation) | CreateUserValidator |
-| Behavior | Cross-cutting (logging, validation, caching) | ValidationBehavior<T> |
-
-## Mathematically Provable SOLID Design
-
-### layers Single Responsibility
-
-Every class orchestrates exactly one operation, eliminating god-classes and merge conflicts permanently.
-
-### zap Open/Closed Principle
-
-Inject new enterprise features continuously via interfaces without ever mutating the battle-tested core engine.
-
-### shield Dependency Inversion
-
-High-level policy dictates low-level details. The infrastructure serves the domain, never the inverse.
-
-### building Interface Segregation
-
-Laser-focused contracts ensure components only depend on the precise methods they absolutely require to function.
-
-## Domain-Driven Design Parity
-
-Bridge the chasm between technical implementation and business strategy. Our robust DDD primitives—Rich Entities, Value Objects, and Domain Events—ensure your codebase physically mirrors your enterprise's complex operational reality, making the system instantly understandable to domain experts and engineers alike.
-
-## Frontend Determinism via SOLID
-
-SCRIPE extends backend discipline directly into the React ecosystem. By strictly separating stateless, rapidly iterating UI Views from logic-heavy ViewModels, we guarantee absolute UI predictability and permanently eliminate erratic rendering behaviors.
-
-<!-- SOLID View/ViewModel Pattern -->
-```typescript
-// View — Pure UI (~60 lines, zero logic)
-export function EmployeeListView() {
-  const vm = useEmployeeListViewModel();
-  return (
-    <div>
-      <FilterSection {...vm.filters} />
-      <StatisticsSection {...vm.statistics} />
-      <GenericCrudView crud={vm.table} columns={vm.columns} />
-    </div>
-  );
-}
-
-// ViewModel — All Logic (composing section ViewModels)
-export function useEmployeeListViewModel() {
-  const filters = useFilterViewModel();
-  const statistics = useStatisticsViewModel();
-  const table = useCrudViewModel(config);
-  const columns = [...]; // Defined here, not in View
-  return { filters, statistics, table, columns };
-}
-```
-
-## The Exponential ROI of Clean Design
-
-| Benefit | Impact |
-| --- | --- |
-| Testability | Each layer testable in isolation, 80%+ coverage achievable |
-| Maintainability | Changes to one layer don't cascade to others |
-| Scalability | Easily extract modules to microservices |
-| Onboarding | New developers understand structure immediately |
-| Flexibility | Swap database, framework, or UI independently |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Supercharged Deterministic Tooling](../../commercial-docs/15-developer)
-- [API Design & Architecture](../../commercial-docs/15-developer)
+- [Cli Tooling](../../commercial-docs/15-developer)
+- [API Design](../../commercial-docs/15-developer)
 

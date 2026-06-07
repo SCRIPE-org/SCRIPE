@@ -1,93 +1,38 @@
-# Abstracted Storage Infrastructure
+# Storage Backends
 
-Abstracted, hyper-scalable binary storage arrays seamlessly supporting Local Disk, AWS S3, Azure Blob, and MinIO backends.
+## [Current Implementation]
 
-Enterprise applications generate terabytes of binary data. SCRIPE abstracts the physical storage location entirely. You can start on local disk during incubation and migrate to global AWS S3 buckets in production via a single configuration string, without rewriting a single module.
-
-## Supported Storage Backends
-
-The platform dynamically injects the appropriate storage provider via Dependency Injection based on environment variables.
-
-| Backend | Best For | Scalability | Cost |
-| --- | --- | --- | --- |
-| Local Disk | Development, small deployments | Limited to server disk | Free |
-| Azure Blob Storage | Azure cloud deployments | Virtually unlimited | Pay per GB |
-| AWS S3 | AWS cloud deployments | Virtually unlimited | Pay per GB |
-| MinIO | On-premise, S3-compatible | Cluster scalable | Free (open-source) |
-| Google Cloud Storage | GCP deployments | Virtually unlimited | Pay per GB |
-
-## Storage Subsystem Features
-
-### shield Cryptographic Path Isolation
-
-Files are physically bucketed by `[TenantId]`, guaranteeing massive data security.
-
-### zap On-The-Fly Image Optimization
-
-Automatically compress, resize, and convert uploaded images to modern WebP formats.
-
-### server Multi-Part Uploads
-
-Reliably stream massive gigabyte-scale files without crashing API nodes or exhausting memory.
-
-### building Provider Agnosticism
-
-Switch storage paradigms seamlessly via strictly standardized interface abstractions.
-
-## Secure File Transmission
-
-| Feature | Capability | Notes |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Max file size | Configurable (default 50 MB) | Chunked upload for large files |
-| Allowed types | Whitelist-based | Configurable per tenant |
-| Virus scanning | ClamAV integration | Optional, scans on upload |
-| Image processing | Auto-resize, thumbnails, WebP | On-the-fly transformation |
-| CDN support | Integration ready | Cache headers, signed URLs |
-| Retention policy | Auto-cleanup via background job | Configurable per file type |
+| Page route | /commercial/storage-backends | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/storage-backends.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Dynamic Provider Configuration
+## [Evidence Boundaries]
 
-<!-- Storage Backend Configuration -->
-```json
-{
-  "StorageSettings": {
-    "Provider": "azure",
-    "MaxFileSizeMB": 50,
-    "AllowedExtensions": [".pdf", ".docx", ".png", ".jpg", ".xlsx"],
-    "Azure": {
-      "ConnectionString": "DefaultEndpointsProtocol=https;...",
-      "ContainerName": "scripe-files"
-    },
-    "S3": {
-      "AccessKey": "...",
-      "SecretKey": "...",
-      "BucketName": "scripe-files",
-      "Region": "us-east-1"
-    }
-  }
-}
-```
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Absolute Vendor Independence
+## [Technology Snapshot]
 
-The `IStorageService` interface absolutely decouples your business logic from the cloud provider. Changing vendors is strictly an infrastructure config operation, completely insulating you from vendor lock-in.
-
-### Step 1: 1. Local Development
-
-Develop at blazing speed using the local filesystem.
-
-### Step 2: 2. Staging Infrastructure
-
-Deploy seamlessly to staging using open-source MinIO containers.
-
-### Step 3: 3. Infinite Production Scale
-
-Scale infinitely in production using AWS S3 or Azure Blob Storage.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Database Agnosticism](../../commercial-docs/14-technical)
-- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
+- [Database Support](../../commercial-docs/14-technical)
+- [Resilience Patterns](../../commercial-docs/14-technical)
 

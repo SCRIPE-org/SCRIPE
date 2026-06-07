@@ -240,7 +240,7 @@ Cada inquilino puede tener múltiples dominios — un subdominio generado autom�
 
 ### Arquitectura de Resolución de Dominios
 
-Cuando llega una solicitud, el sistema resuelve el inquilino buscando el nombre de host en la tabla TenantDomain. Los dominios generados automáticamente (ej. sofa.scripe.com) siempre están verificados y se resuelven inmediatamente. Los dominios personalizados deben pasar la verificación DNS primero. Un mecanismo de respaldo usando el parámetro de consulta ?code= está disponible para entornos de desarrollo donde DNS no está configurado.
+Cuando llega una solicitud, el sistema resuelve el inquilino buscando el nombre de host en la tabla TenantDomain. Los dominios generados automáticamente (ej. sofa.scripe.org) siempre están verificados y se resuelven inmediatamente. Los dominios personalizados deben pasar la verificación DNS primero. Un mecanismo de respaldo usando el parámetro de consulta ?code= está disponible para entornos de desarrollo donde DNS no está configurado.
 
 **Domain Resolution Flow**
 
@@ -295,10 +295,10 @@ Cada valor relacionado con dominios es configurable a través de la sección Ten
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
-    "TokenPrefix": "nxr_"                 // Token format: nxr_base64...
+    "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
 }
 ```
@@ -310,22 +310,22 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
-    public string TokenPrefix { get; init; } = "nxr_";
+    public string TokenPrefix { get; init; } = "scr_";
 }
 ```
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
-| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.com] | [app.myapp.io] |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
+| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.org] | [app.myapp.io] |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
-| TokenPrefix | Prefix for verification token strings | nxr_ | ma_ |
+| TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> Para desplegar en un dominio completamente diferente (ej. myplatform.io en lugar de scripe.com), simplemente actualice los 4 valores en appsettings.json. Todos los subdominios generados automáticamente, instrucciones DNS y tokens de verificación usarán automáticamente los nuevos valores.
+> Para desplegar en un dominio completamente diferente (ej. myplatform.io en lugar de scripe.org), simplemente actualice los 4 valores en appsettings.json. Todos los subdominios generados automáticamente, instrucciones DNS y tokens de verificación usarán automáticamente los nuevos valores.
 
 ### Endpoints de API de Dominios
 

@@ -1,122 +1,38 @@
 # Data Flow
 
-End-to-end data flow diagrams  query, mutation, backend pipeline, error handling, and caching strategy.
+## [Current Implementation]
 
-Understanding how data flows through SCRIPE is essential for debugging and extending the system. This page traces data from a button click in the UI all the way to the database and back.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/architecture/data-flow | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/architecture/data-flow.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Application entry point | SCRIPE-Backend/src/Host/API/Program.cs | Program.cs is intentionally thin and delegates registration and middleware to extension files. |
+| Module registration | SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Conditional loading supports monolith, Gateway mode, and single-module service mode for the five implemented backend modules. |
+| AstraFlow pipeline | SCRIPE-Backend/src/Core/Core.Application/DependencyInjection.cs | Open behaviors are registered in source order: Logging, Validation, FeatureCheck, WebhookDispatch, and Caching, with preprocessors, postprocessors, exception action/handler, and stream logging. |
+| HTTP middleware | SCRIPE-Backend/src/Host/API/Extensions/MiddlewarePipeline.cs | The runtime HTTP pipeline is configured in one extension and includes forwarded headers, exception handling, security, CORS, jobs, rate limiting, auth, CSRF, replay protection, ETag, controllers, metrics, SignalR, and YARP. |
 
-## Query Flow (Read)
+## [Evidence Boundaries]
 
-When a user views data (e.g., opening the Users page), the flow starts at the View, goes through the ViewModel, TanStack Query, Repository, API Service, and finally the backend API.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-**Full Query Flow — Frontend to Database**
+## [Technology Snapshot]
 
-```mermaid
-graph LR
-    view(["View (UI)"])
-    vm(["ViewModel"])
-    tq(["TanStack Query"])
-    repo{{"Repository"}}
-    api["API Service"]
-    backend["Backend API"]
-    view -->|"uses hook"| vm
-    vm -->|"useQuery"| tq
-    tq -->|"queryFn"| repo
-    repo -->|"GET"| api
-    api -->|"HTTP"| backend
-```
-
-## Mutation Flow (Write)
-
-**Full Mutation Flow — User Action to Cache Invalidation**
-
-```mermaid
-graph LR
-    action["User Action"]
-    vm2(["ViewModel"])
-    mutation(["useMutation"])
-    repo2{{"Repository"}}
-    api2["POST/PUT/DELETE"]
-    invalidate(["Invalidate Queries"])
-    action -->|"onClick"| vm2
-    vm2 -->|"mutate()"| mutation
-    mutation -->|"mutationFn"| repo2
-    repo2 -->|"HTTP"| api2
-    api2 -->|"onSuccess"| invalidate
-```
-
-## Backend Request Pipeline
-
-Every backend request passes through 10 middleware components and 4 AstraFlow mediator pipeline behaviors before reaching the handler. This ensures consistent logging, authentication, authorization, validation, feature gating, and auditing.
-
-**Backend Request Lifecycle**
-
-```mermaid
-graph TD
-    http["HTTP Request"]
-    cors2(["CORS Middleware"])
-    rate{{"Rate Limiter"}}
-    auth2(["JWT Authentication"])
-    authz2(["Authorization"])
-    reqlog(["Request Logger"])
-    ctrl(["Controller → AstraFlow mediator.Send()"])
-    val{{"ValidationBehavior"}}
-    featcheck["FeatureCheckBehavior"]
-    cache(["CachingBehavior"])
-    handler2(["Handler → Repository → DbContext"])
-    resp(["Result<T> → JSON Response"])
-    http --> cors2
-    cors2 --> rate
-    rate --> auth2
-    auth2 --> authz2
-    authz2 --> reqlog
-    reqlog --> ctrl
-    ctrl --> val
-    val --> featcheck
-    featcheck --> cache
-    cache --> handler2
-    handler2 --> resp
-```
-
-## Error Handling
-
-Errors are handled at multiple levels. Each error source has a specific handler, response code, and frontend handling strategy.
-
-| Error Source | Handler | Response Code | Frontend Handling |
-| --- | --- | --- | --- |
-| Validation failure | ValidationBehavior throws ValidationException | 400 Bad Request | Form field errors via Result.errors[] |
-| Auth failure (no token) | JWT Middleware rejects | 401 Unauthorized | Redirect to /login |
-| Auth failure (forbidden) | Authorization policy rejects | 403 Forbidden | Show permission error |
-| Entity not found | Handler returns Result.Failure() | 404 Not Found | Show 404 page |
-| Rate limit exceeded | Rate Limiter middleware | 429 Too Many Requests | Show retry message |
-| Unhandled exception | Global exception handler | 500 Internal Server Error | Show generic error |
-| Concurrency conflict | EF Core throws DbUpdateConcurrencyException | 409 Conflict | Retry with refresh |
-
-## Caching Strategy
-
-The backend uses a two-level caching strategy: L1 (in-process IMemoryCache) and L2 (distributed Redis). The frontend uses TanStack Query's built-in cache with configurable staleTime.
-
-**Two-Level Caching Strategy**
-
-```mermaid
-graph TD
-    req2["Query Request"]
-    l1(["L1: IMemoryCache (in-process)"])
-    l2(["L2: Redis (distributed)"])
-    db["Database Query"]
-    store(["Store in L1 + L2"])
-    req2 -->|"Check L1"| l1
-    l1 -->|"Miss → Check L2"| l2
-    l2 -->|"Miss → Query DB"| db
-    db -->|"Cache result"| store
-```
-
-> [!TIP]
-> Set staleTime to 5 minutes for data that changes infrequently (roles, permissions). Use 0 for data that changes often (audit logs, notifications). Always invalidate related queries after successful mutations.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [CQRS Pattern](../../technical-docs/02-architecture)
-- [Backend Architecture](../../technical-docs/02-architecture)
+- [CQRS](../../technical-docs/02-architecture)
+- [Backend](../../technical-docs/02-architecture)
 

@@ -1,41 +1,38 @@
 # Marketplace Financials
 
-Marketplace purchase processing, balance calculation, and developer payouts.
+## [Current Implementation]
 
-The financial subsystem tracks listing purchases, manages developer balances, collects platform commission, and schedules payouts.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/modules/marketplace-financials | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/marketplace/marketplace-financials.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Marketplace module | SCRIPE-Backend/src/Modules/Marketplace | Marketplace owns catalog listings, submissions, reviews, developer profiles, categories, earnings, payouts, and financial reporting. |
+| Marketplace controllers | SCRIPE-Backend/src/Host/API/Controllers/Marketplace | Controller endpoints expose listing/catalog, submissions, reviews, developer, category, earnings, payout, and financial workflows. |
+| Frontend marketplace routes | SCRIPE-Frontend/src/app/(modules)/marketplace | UI routes cover catalog, item detail, submissions, my submissions, reviews, developers, categories, financials, earnings, and profile. |
 
-## Financial Endpoints
+## [Evidence Boundaries]
 
-Marketplace financials are handled by AppFinancialsController and automated background tasks.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/financials/earnings` | Retrieve developer balance, total earnings, and unpaid balance | AdminOnly | `marketplace.financials.view` |
-| `GET` | `/api/v1/marketplace/financials/payouts` | List payout history for the logged developer | AdminOnly | `marketplace.financials.view` |
-| `POST` | `/api/v1/marketplace/financials/payouts/request` | Trigger a manual payout request for unpaid earnings | AdminOnly | `marketplace.financials.request_payout` |
-| `POST` | `/api/v1/marketplace/financials/payouts/process` | Admin endpoint to run batch payout processing | AdminOnly | `marketplace.financials.process_payouts` |
+## [Technology Snapshot]
 
-## Payout Processing Workflow
-
-Payout processing clears earnings and payouts securely.
-
-### Step 1: Transaction Recording
-
-When a tenant purchases an app, a purchase ledger record is created. Platform commission is split, and the remainder is credited to the developer's balance.
-
-### Step 2: Payout Batching
-
-The PayoutBatchJob runs on schedule to collect all approved payout requests and aggregate them into a settlement batch.
-
-### Step 3: Settlement Clearing
-
-Payments are processed via Stripe Connect, transferring settled balances to the developer's bank account, and resetting the unpaid balance.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Marketplace Overview](../../technical-docs/09-modules/marketplace)
-- [App Catalog](../../technical-docs/09-modules/marketplace)
-- [App Submissions](../../technical-docs/09-modules/marketplace)
+- [Marketplace Catalog](../../technical-docs/09-modules/marketplace)
+- [Marketplace Submissions](../../technical-docs/09-modules/marketplace)
 

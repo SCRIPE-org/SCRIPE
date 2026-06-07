@@ -1,115 +1,33 @@
 # Recycle Bin
 
-Soft-delete management with cascade restore, bulk operations, and permanent purge capabilities.
+## [Current Implementation]
 
-## How Soft-Delete Works
-
-All entities in SCRIPE use soft-delete. When an admin deletes a record, IsDeleted is set to true and the record is hidden from normal queries via EF Core global query filters. The record remains in the database and can be restored from the Recycle Bin.
-
-<!-- AuditableEntity.cs -->
-```csharp
-public abstract class AuditableEntity<TId>
-{
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public string? DeletedBy { get; set; }  // Admin who deleted
-}
-```
-
-**Soft-Delete Lifecycle**
-
-```mermaid
-graph LR
-    delete["Soft Delete"]
-    hidden{{"Hidden from normal queries"}}
-    rb(["Recycle Bin (IgnoreQueryFilters)"])
-    restore(["IsDeleted = false (Visible again)"])
-    purge["Hard delete from DB"]
-    delete -->|"IsDeleted = true"| hidden
-    hidden --> rb
-    rb -->|"Restore"| restore
-    rb -->|"Purge"| purge
-```
-
-## IgnoreQueryFilters Pattern
-
-<!-- RecycleBinRepository.cs -->
-```csharp
-public async Task<List<Tenant>> GetDeletedTenantsAsync(CancellationToken ct)
-{
-    return await _context.Tenants
-        .IgnoreQueryFilters()           // Bypass soft-delete AND tenant filters
-        .Where(t => t.IsDeleted)        // Only deleted ones
-        .OrderByDescending(t => t.DeletedAt)
-        .ToListAsync(ct);
-}
-```
-
-> [!WARNING]
-> IgnoreQueryFilters() bypasses ALL global query filters, including the tenant filter. Always add an explicit .Where(t => t.TenantId == currentTenantId) when using this method to prevent cross-tenant data leaks.
-
-## Cascade Restore
-
-When restoring a tenant, all child entities (admins, users, roles, permissions) must also be restored. SCRIPE uses ExecuteUpdateAsync for bulk restoration  a single SQL UPDATE statement instead of loading all entities into memory.
-
-<!-- RecycleBinRepository.cs -->
-```csharp
-public async Task CascadeRestoreTenantChildrenAsync(Guid tenantId, CancellationToken ct)
-{
-    // Bulk restore admins  single SQL UPDATE, no entity loading
-    await _context.Admins
-        .IgnoreQueryFilters()
-        .Where(a => a.TenantId == tenantId && a.IsDeleted)
-        .ExecuteUpdateAsync(s => s
-            .SetProperty(a => a.IsDeleted, false)
-            .SetProperty(a => a.DeletedAt, (DateTime?)null)
-            .SetProperty(a => a.DeletedBy, (string?)null), ct);
-
-    // Bulk restore users
-    await _context.Users
-        .IgnoreQueryFilters()
-        .Where(u => u.TenantId == tenantId && u.IsDeleted)
-        .ExecuteUpdateAsync(s => s
-            .SetProperty(u => u.IsDeleted, false)
-            .SetProperty(u => u.DeletedAt, (DateTime?)null)
-            .SetProperty(u => u.DeletedBy, (string?)null), ct);
-
-    // Same for Roles, RolePermissions, AdminRoles...
-}
-```
-
-### ExecuteUpdateAsync vs Traditional EF
-
-| Feature | ExecuteUpdateAsync | Traditional EF |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| SQL generated | Single UPDATE ... SET ... WHERE | One UPDATE per entity |
-| Memory usage | Zero entity loading | All entities loaded to memory |
-| Change tracker | Bypassed | Active (overhead) |
-| Interceptors | Bypassed | Triggers audit interceptor |
-| Speed | O(1) SQL roundtrip | O(n) SQL roundtrips |
+| Page route | /docs/features/recycle-bin | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/recycle-bin.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-> [!NOTE]
-> ExecuteUpdateAsync bypasses EF Core change tracker and interceptors. This means audit logs are NOT generated for bulk restore operations. A manual audit entry is created in the controller action instead.
+## [Evidence Boundaries]
 
-## Recycle Bin Endpoints
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/recycle-bin/tenants` | [List deleted tenants] | JWT | `recycle-bin.view` |
-| `POST` | `/api/recycle-bin/tenants/{id}/restore` | [Restore tenant + cascade children] | JWT | `recycle-bin.restore` |
-| `DELETE` | `/api/recycle-bin/tenants/{id}/purge` | [Permanent hard delete] | JWT | `recycle-bin.purge` |
-| `GET` | `/api/recycle-bin/admins` | [List deleted admins] | JWT | `recycle-bin.view` |
-| `POST` | `/api/recycle-bin/admins/{id}/restore` | [Restore admin] | JWT | `recycle-bin.restore` |
+## [Technology Snapshot]
 
-## Purge vs Restore
-
-| Action | Reversible? | What Happens |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Restore | Yes (delete again) | Sets IsDeleted = false, entity reappears |
-| Purge |  No | Hard DELETE FROM  data gone forever |
-
-> [!CAUTION]
-> Purge is a destructive, irreversible operation. It permanently removes the record from the database using a hard DELETE. Use this only for GDPR compliance or when absolutely certain the data is no longer needed.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

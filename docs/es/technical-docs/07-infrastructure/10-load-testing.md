@@ -41,7 +41,7 @@ const tokenRefreshDuration = new Trend('scr_token_refresh_duration', true);
 
 // ── Environment Configuration ──
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5001';
-const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.com';
+const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.org';
 const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || 'P@ssw0rd';
 
 export const options = {
@@ -96,8 +96,8 @@ k6 run tests/load/auth-flow.js \
 # STAGING / PRODUCTION (remote server)
 # ═══════════════════════════════════════════════════════════
 k6 run tests/load/auth-flow.js \
-  --env BASE_URL=https://api.staging.scripe.com \
-  --env ADMIN_EMAIL=staging-admin@scripe.com \
+  --env BASE_URL=https://api.staging.scripe.org \
+  --env ADMIN_EMAIL=staging-admin@scripe.org \
   --env ADMIN_PASSWORD=StrongP@ss123
 
 # ═══════════════════════════════════════════════════════════

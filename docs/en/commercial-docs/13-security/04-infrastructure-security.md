@@ -1,82 +1,38 @@
-# Perimeter & Infrastructure Security
+# Infrastructure Security
 
-Deep dive into the outer defensive perimeter: Rate limiting, CORS, input validation, and physical infrastructure hardening.
+## [Current Implementation]
 
-Security cannot be an afterthought bolted onto the application layer. SCRIPE hardens the perimeter at the infrastructure level, establishing a formidable shield against volumetric DDoS assaults, cross-site scripting, and unauthorized network traversal.
-
-## Strict Cross-Origin Policies
-
-Stop cross-origin bleeding dead in its tracks. SCRIPE's default CORS policies are locked down with a strict whitelist paradigm, instantly rejecting any unauthorized browser pre-flight requests from rogue domains.
-
-| Setting | Configuration |
-| --- | --- |
-| Allowed Origins | Configurable per environment (no wildcards in production) |
-| Allowed Methods | GET, POST, PUT, DELETE, PATCH (configurable) |
-| Allowed Headers | Authorization, Content-Type, X-CSRF-Token, X-Request-Id |
-| Credentials | Enabled (for cookie-based authentication) |
-| Max Age | 86400 seconds (24 hours preflight cache) |
-
-## Distributed Throttling
-
-Survive sudden traffic spikes and brute-force sweeps. SCRIPE includes distributed, Redis-backed rate limiting that dynamically throttles abusive IP addresses or specific JWTs before they can exhaust database connection pools.
-
-| Endpoint Category | Limit | Window | Strategy |
-| --- | --- | --- | --- |
-| Authentication | 5 requests | Per minute | Sliding window per IP |
-| Password Reset | 3 requests | Per hour | Sliding window per email |
-| General API | 100 requests | Per minute | Sliding window per user |
-| File Upload | 10 requests | Per minute | Fixed window per user |
-| Export/Download | 5 requests | Per minute | Token bucket per user |
-| Webhook outbound | 50 requests | Per minute | Per destination URL |
-
-## Impenetrable CSP Headers
-
-Our pre-configured Content Security Policy (CSP) headers mathematically eliminate massive classes of XSS vulnerabilities by dictating exactly which external scripts, fonts, and stylesheets the browser is legally allowed to execute.
-
-| Header | Value | Purpose |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Content-Security-Policy | default-src 'self'; script-src 'self' | Prevent XSS and code injection |
-| X-Content-Type-Options | nosniff | Prevent MIME type sniffing |
-| X-Frame-Options | DENY | Prevent clickjacking |
-| Strict-Transport-Security | max-age=31536000; includeSubDomains | Enforce HTTPS |
-| Referrer-Policy | strict-origin-when-cross-origin | Control referrer information |
-| Permissions-Policy | camera=(), microphone=(), geolocation=() | Restrict browser features |
+| Page route | /commercial/infrastructure-security | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/infrastructure-security.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Topological Shielding
+## [Evidence Boundaries]
 
-### shield Mandatory TLS 1.3
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Enforce the highest cryptographic cipher suites while aggressively rejecting deprecated, insecure protocols like TLS 1.1 or SSLv3.
+## [Technology Snapshot]
 
-### server Proxy Header Validation
-
-Securely resolve original client IPs behind load balancers using rigidly validated X-Forwarded-For headers, preventing IP spoofing.
-
-### zap Layer 4 IP Whitelisting
-
-Restrict highly sensitive administrative endpoints to traffic originating strictly from your corporate VPN or physical office subnets.
-
-### building Micro-Segmentation
-
-Isolate databases and background workers into private, unroutable subnets completely disconnected from the public internet.
-
-## Zero-Trust Secret Management
-
-Hardcoded passwords are a catastrophic vulnerability. The SCRIPE configuration pipeline natively intercepts and injects secure strings dynamically at boot-time directly from enterprise secret managers.
-
-- Azure Key Vault integration for production secrets
-- Environment variable injection via Docker/Kubernetes
-- User Secrets for local development (dotnet user-secrets)
-- Automatic secret rotation with zero-downtime key rollover
-- No secrets in source code — all externalized configuration
-
-> [!WARNING]
-> Warning: Disabling these default defensive mechanisms without consulting your CISO dramatically increases your organizational attack surface.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Data Protection & Privacy](../../commercial-docs/13-security)
+- [Data Protection](../../commercial-docs/13-security)
 - [Compliance Readiness](../../commercial-docs/13-security)
 

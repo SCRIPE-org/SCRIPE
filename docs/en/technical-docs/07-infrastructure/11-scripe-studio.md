@@ -1,56 +1,46 @@
 # SCRIPE Studio
 
-Visual developer dashboard with real-time module management, code generators, dev server controls, and embedded terminal.
+## [Current Implementation]
 
-SCRIPE Studio is a full-featured visual developer dashboard that runs alongside your SCRIPE development environment. It provides a real-time web UI for managing modules, running code generators, controlling dev servers, performing database operations, managing Docker containers, and more — all from a single browser tab.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/infrastructure/scripe-studio | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/infrastructure/scripe-studio.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Studio engine | tools/scripe-studio/engine/src/server.ts | Studio uses Express 5.1.0 with Socket.IO 4.8.1, token-protected /api routes, WebSocket command execution, request logging, basic rate limiting, and controller-based routing. |
+| Studio UI | tools/scripe-studio/ui/package.json + tools/scripe-studio/ui/src/app | Studio UI is a Next.js 16.2.2 app with pages for modules, generators, database, documentation, architecture, localization, packages, terminal, quality, and monitoring. |
+| Studio controllers | tools/scripe-studio/engine/src/controllers | Engine controllers cover health, config, commands, modules, database, generators, actions, packages, environment, diagnostics, docs, security, enterprise, and locale operations. |
 
-## Studio Architecture
+## [Evidence Boundaries]
 
-Studio consists of two components: the Engine (Express + Socket.io + SQLite on port 4201) handles API requests, command execution, and real-time streaming. The UI (Next.js on port 4200) provides 19 pages covering all aspects of the development workflow. Communication between UI and Engine uses authenticated HTTP requests and WebSocket connections.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Security Model
+## [Verified Commands]
 
-Studio implements defense-in-depth security: session-based token authentication (generated per startup, stored in .studio/token), command whitelist validation (only scripe CLI commands allowed), centralized input sanitization against shell injection and path traversal, rate limiting (200 req/min per IP), CORS whitelist (localhost only), and URL validation for browser-open operations.
-
-## Studio Features
-
-- Dashboard — Health score, activity feed, module statistics, and system overview.
-- Module Manager — Create, delete, inspect, and browse modules with visual UI and real-time feedback.
-- Code Generators — Generate events, specifications, validators, enums, hooks, components, and pages through form-based UI.
-- Dev Servers — Start, stop, and restart backend and frontend servers with one-click controls and Open in Browser buttons.
-- Database — Run migrations, seed data, check migration status, backup databases, and reset modules.
-- Docker — Manage Docker Compose services, view logs, check container health, and control the containerized stack.
-- Terminal — Embedded terminal with command history, ANSI output rendering, and streaming via WebSocket.
-- Config Editor — View and edit environment variables across .env, appsettings.json, and scripe.config.json.
-- Package Manager — Add, remove, and update npm and NuGet packages for frontend and backend.
-- Security Tools — Generate JWT/AES secrets, run vulnerability audits, and validate environment completeness.
-
-## Studio CLI Commands
-
-Studio is launched and managed entirely through the SCRIPE CLI. The scripe studio command supports dev mode (--dev) with hot-reload, production mode (pre-built), build-only mode (studio build), custom ports (--port, --engine-port), and headless mode (--no-browser).
-
-<!-- Studio Control Commands -->
+<!-- Studio commands verified from tools/scripe-cli/src/commands/studio.ts -->
 ```bash
-# Launch Studio in production mode (auto-opens browser)
-$ scripe studio
-
-# Launch Studio in developer mode with hot-reloading enabled
-$ scripe studio --dev
-
-# Run build engine for Studio (without starting the service)
-$ scripe studio build
-
-# Start Studio with custom ports
-$ scripe studio --port 4300 --engine-port 4301
-
-# Start Studio without auto-opening the browser (headless mode)
-$ scripe studio --no-browser
+scripe studio
+scripe studio --dev
+scripe studio build
 ```
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [SCRIPE CLI Tooling](../../technical-docs/07-infrastructure)
+- [SCRIPE Cli](../../technical-docs/07-infrastructure)
 - [Overview](../../technical-docs/01-get-started)
 

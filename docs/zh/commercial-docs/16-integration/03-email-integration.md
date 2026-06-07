@@ -70,7 +70,7 @@ API 严格在 50 毫秒内响应，繁重的字符串操作和外部网络调用
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",

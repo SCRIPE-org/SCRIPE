@@ -1,120 +1,37 @@
 # User Management
 
-Complete admin/user lifecycle with 27 endpoints, bulk operations, impersonation, and protected admin rules.
+## [Current Implementation]
 
-## Admin vs User Model
-
-SCRIPE separates admins and users as distinct entities. Admins manage the platform and have full RBAC with assigned roles. Users are end-users of the tenant's application with limited, self-service capabilities.
-
-| Aspect | Admin | User |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Entity | Admin (extends AuditableEntity) | User (extends AuditableEntity) |
-| Auth Prefix | /api/auth/admin/* | /api/auth/user/* |
-| Permissions | Full RBAC, assigned roles | Limited, self-service |
-| Can Manage Others | Yes (CRUD admins/users) | No |
-| Tenant Scoped | Yes | Yes |
-| Has Roles | Yes (many-to-many AdminRole) | No |
-| Protected Flag | IsProtected on super admin | No |
-| Controller | AdminsController (27 endpoints) | UsersController |
+| Page route | /docs/features/user-management | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/user-management.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Identity module | SCRIPE-Backend/src/Modules/Identity | Identity owns admins, users, tenants, roles, permissions, user groups, sessions, identity providers, OAuth apps, and auth-related commands. |
+| Identity controllers | SCRIPE-Backend/src/Host/API/Controllers/Identity | Controller endpoints expose admin, tenant, role, permission, identity-provider, OAuth-application, and user-group workflows. |
+| Frontend identity routes | SCRIPE-Frontend/src/app/(modules)/(identity) | Admin UI routes exist for users, admins, tenants, roles, user groups, settings, identity providers, OAuth apps, profile, sessions, notifications, and security. |
 
-## AdminsController  CRUD Endpoints
+## [Evidence Boundaries]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/admins` | [Paginated list (data-scope aware)] | JWT | `admins.view` |
-| `GET` | `/admins/{id}` | [Single admin detail] | JWT | `admins.view` |
-| `GET` | `/admins/tenant/{tenantId}` | [Admins by specific tenant] | JWT | `admins.view` |
-| `GET` | `/admins/my-tenant` | [Admins in caller's tenant] | JWT | `admins.view` |
-| `POST` | `/admins` | [Create with explicit TenantId] | JWT | `admins.create` |
-| `POST` | `/admins/my-tenant` | [Create for caller's tenant (from JWT)] | JWT | `admins.create` |
-| `PUT` | `/admins/{id}` | [Update admin] | JWT | `admins.edit` |
-| `DELETE` | `/admins/{id}` | [Soft delete admin] | JWT | `admins.delete` |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Account Operations
+## [Technology Snapshot]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `PUT` | `/admins/{id}/active` | [Activate/deactivate] | JWT | `admins.edit` |
-| `PUT` | `/admins/{id}/change-password` | [Change own password] | JWT (Self only) | -- |
-| `PUT` | `/admins/{id}/reset-password` | [Super admin resets password] | JWT | `admins.edit` |
-
-## Role Management Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/admins/{id}/roles` | [Get assigned roles] | JWT | `admins.view` |
-| `POST` | `/admins/{id}/roles/{roleId}` | [Assign single role] | JWT | `admins.edit` |
-| `DELETE` | `/admins/{id}/roles/{roleId}` | [Remove single role] | JWT | `admins.edit` |
-| `PUT` | `/admins/{id}/roles/sync` | [Nuke & Pave  replace all roles] | JWT | `admins.edit` |
-
-## Bulk Operations
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/admins/bulk/activate` | [Activate selected IDs] | JWT | `admins.edit` |
-| `POST` | `/admins/bulk/deactivate` | [Deactivate selected IDs] | JWT | `admins.edit` |
-| `POST` | `/admins/bulk/delete` | [Delete selected IDs] | JWT | `admins.delete` |
-| `POST` | `/admins/bulk/activate-all` | [Activate ALL matching filter] | JWT | `admins.edit` |
-| `POST` | `/admins/bulk/deactivate-all` | [Deactivate ALL matching filter] | JWT | `admins.edit` |
-| `POST` | `/admins/bulk/delete-all` | [Delete ALL matching filter] | JWT | `admins.delete` |
-
-## Enterprise Operations
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/admins/{id}/impersonate` | [Impersonate another admin] | Super admin | -- |
-| `POST` | `/admins/{id}/transfer` | [Move admin to different tenant] | Super admin | -- |
-| `POST` | `/admins/{id}/transfer-protection` | [Transfer 'protected' flag] | Super admin | -- |
-
-## Protected Admin Rules
-
-Each tenant has exactly one protected admin  the super admin who created the tenant. The protected flag prevents accidental deletion or deactivation of the tenant's primary administrator.
-
-- Each tenant has exactly one protected admin (the super admin who created the tenant)
-- Protected flag can be transferred to another admin via TransferProtection
-- Protected admins cannot be deleted, deactivated, or have roles removed
-
-**Protected Admin Rules**
-
-```mermaid
-graph TD
-    pa(["Protected Admin"])
-    del["Cannot be Deleted"]
-    deact["Cannot be Deactivated"]
-    xfer{{"Cannot be Transferred (unless by another protected)"}}
-    sr(["Owns Protected Super Admin Role"])
-    all(["Gets All Tenant Permissions"])
-    pa --> del
-    pa --> deact
-    pa --> xfer
-    pa --> sr
-    sr --> all
-```
-
-## Nuke & Pave Pattern
-
-<!-- AdminsController.cs -->
-```csharp
-// PUT /admins/{id}/roles/sync
-// Replaces ALL existing roles with the provided list
-// This is safer than individual add/remove in concurrent scenarios
-
-[HttpPut("{id}/roles/sync")]
-public async Task<IActionResult> SyncRoles(string id, [FromBody] SyncRolesCommand command)
-{
-    // Deletes all AdminRole entries for this admin
-    // Re-creates entries for each role in the request
-    // Single transaction  no partial states
-}
-```
-
-> [!TIP]
-> Use Nuke & Pave (PUT /admins/{id}/roles/sync) instead of individual add/remove when assigning roles from a UI checklist. It eliminates race conditions and ensures the database always matches the UI state exactly.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Roles & Permissions](../../technical-docs/03-features)
+- [Role Permissions](../../technical-docs/03-features)
 - [Recycle Bin](../../technical-docs/03-features)
 

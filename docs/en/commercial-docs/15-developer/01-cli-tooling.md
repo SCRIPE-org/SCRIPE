@@ -1,98 +1,50 @@
-# Supercharged Deterministic Tooling
+# Cli Tooling
 
-Amplify engineering throughput by an order of magnitude. The proprietary SCRIPE CLI eradicates architectural friction by deterministically generating flawless Clean Architecture topologies on demand.
+## [Current Implementation]
 
-SCRIPE isn't merely an application framework; it is an industrial-scale developer multiplier. Our custom-built, cross-platform CLI abolishes boilerplate permanently. By instantaneously wiring up complex multi-layer dependencies, your engineers immediately pivot from tedious plumbing into aggressive domain feature delivery.
-
-## Generative Lexicon
-
-| Execution Syntax | Enterprise Concept | Command Example |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Module | Scaffold an entire end-to-end Bounded Context instantaneously. | pnpm run cli module new HR |
-| Entity | Generate mathematically sound DDD Entities and configurations. | pnpm run cli entity new HR Employee |
-| Command | Spin up isolated CQRS Create/Update/Delete mutation handlers. | pnpm run cli command new HR CreateEmployee |
-| Query | Architect read-optimized CQRS Search handlers transparently. | pnpm run cli query new HR GetEmployees |
-| Migration | Autonomously compile abstract cross-provider database migrations. | pnpm run cli db migrations add HR Initial |
-| Dev | Execute the entire local containerized micro-infrastructure. | pnpm run dev |
+| Page route | /commercial/cli-tooling | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/cli-tooling.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| CLI entry point | tools/scripe-cli/bin/scripe.ts | The scripe binary is registered from the CLI package and delegates command registration to docs, studio, diagnostics, list, and domain registrar groups. |
+| CLI package | tools/scripe-cli/package.json | scripe-cli is version 4.0.0 and requires Node >=20.0.0. |
+| Command registrars | tools/scripe-cli/src/registrars | Scaffolding, database, codegen, build/dev, quality, infrastructure, and enterprise commands are registered through dedicated registrar files. |
+| Docs commands | tools/scripe-cli/src/commands/docs-sync.ts | Implemented docs subcommands include sync, validate, coverage, health, ci, new, diff, list, stats, search, open, export, and clean. |
 
-## The Deterministic Scaffolding Engine
+## [Evidence Boundaries]
 
-Eliminate architectural decay at the source. The SCRIPE CLI deterministically executes intricate full-stack scaffolding operations—compiling everything from isolated Entity Framework aggregates to meticulously typed Next.js Zustand stores—in absolute physical conformance to strict Clean Architecture design primitives.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-### Step 1: 1. Define The Domain Target
+## [Verified Commands]
 
-Provide the CLI strictly with the Bounded Context name. It will immediately compute the multi-layered structural topology required to house the new feature.
-
-### Step 2: 2. Handlebars Execution Phase
-
-The engine sequentially evaluates 66 embedded Handlebars layouts. It dynamically parses namespaces, entity associations, and React component tree structures without human intervention.
-
-### Step 3: 3. Absolute Dependency Wiring
-
-Every generated C# Repository and TypeScript Zod schema is autonomously registered within the global Dependency Injection containers, completely eliminating configuration drift and runtime `NullReference` exceptions.
-
-### Step 4: 4. Immediate Deployment Readiness
-
-Within 0.8 seconds, the CLI terminates. The entire end-to-end Bounded Context is complete, compiled, and actively secured. Your engineers can immediately begin writing raw business logic.
-
-<!-- Continuous Deterministic Delivery (CDD) -->
+<!-- CLI command groups verified from tools/scripe-cli/src -->
 ```bash
-$ pnpm run cli module new EnterpriseBilling
-
-[SYS] Booting Deterministic Scaffolding Engine...
-[SYS] Compiling 66 Handlebars Execution Matrices...
-
-✓ Created Domain Layer [EnterpriseBilling.Domain]
-  → Aggregates/BillingAccount.cs
-  → ValueObjects/Currency.cs
-  → Events/InvoiceGeneratedDomainEvent.cs
-  
-✓ Created Application Layer [EnterpriseBilling.Application]
-  → Commands/GenerateInvoice/GenerateInvoiceCommand.cs
-  → Commands/GenerateInvoice/GenerateInvoiceValidator.cs (FluentValidation)
-  → Queries/GetAccountLedger/GetAccountLedgerQuery.cs
-  
-✓ Created Infrastructure Layer [EnterpriseBilling.Infrastructure]
-  → Persistence/BillingAccountConfiguration.cs (EF Core)
-  → Persistence/BillingAccountRepository.cs
-  → Security/BillingPermissionSeeder.cs (RBAC Injection)
-
-✓ Created Presentation Layer [EnterpriseBilling.Presentation]
-  → Controllers/BillingController.cs (JWT Secured)
-  
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
-  → domain/entities/BillingAccount.ts (Zod Schema)
-  → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
-  → presentation/views/BillingDashboardView.tsx (Tailwind UI)
-  
-[VERIFY] Mathematical Clean Architecture Conformance: PASSED
-[READY] Successfully generated 18 immutable artifacts in 0.8s.
+scripe docs sync
+scripe docs validate
+scripe docs health
+scripe validate-locales --docs
+scripe arch-check
+scripe studio --dev
 ```
 
-## Provable Architectural Perfection
+## [Technology Snapshot]
 
-| Architectural Boundary | Generated Topography | Included Functional Artifacts |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Domain Engine | 2 Core Files | Rich Entity class, agnostic Repository specification interface. |
-| Application Pipeline | 4 Pipeline Files | Create command + handler, list query + handler, rigorous Fluent Validation. |
-| Infrastructure Layer | 4 Concrete Files | Repository implementation, EF Core mapping, DI resolution, Permission Seeding. |
-| Presentation Surface | 5 Modular Files | Zod Schema, TanStack Query integration, View, ViewModel orchestrator, DI Registry. |
-| Connective Routing | 1 Entrypoint | Next.js App Router layout and dynamic data connector. |
-
-## Unrestricted Template Extensibility
-
-SCRIPE categorically rejects rigid generation constraints. The entire internal schema is powered by 66 deeply configurable Handlebars templates, enabling your principal architects to override rendering behavior at a granular level. Every generated byte is fully under your dominion.
-
-- 66 independent Handlebars files dictate exact syntactic layouts.
-- Mathematically enforces Clean Architecture, physically eliminating developer drift.
-- Abolishes the cognitive load of boilerplate writing entirely.
-- REST endpoints are injected with strict tenant-scoped cryptography immediately.
-- Granular control via rigorous scripe.config.json schemas.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Clean Architecture](../../commercial-docs/15-developer)
-- [API Design & Architecture](../../commercial-docs/15-developer)
+- [API Design](../../commercial-docs/15-developer)
 

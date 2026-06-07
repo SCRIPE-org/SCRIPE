@@ -594,19 +594,19 @@ NEXT_PUBLIC_APP_NAME=SCRIPE
 </thead>
 <tbody><tr>
 <td>Super Admin</td>
-<td><a href="mailto:admin@scripe.com">admin@scripe.com</a></td>
+<td><a href="mailto:admin@scripe.org">admin@scripe.org</a></td>
 <td>P@ssw0rd</td>
 <td>Full system access, all modules</td>
 </tr>
 <tr>
 <td>Tenant Admin</td>
-<td><a href="mailto:tenant@scripe.com">tenant@scripe.com</a></td>
+<td><a href="mailto:tenant@scripe.org">tenant@scripe.org</a></td>
 <td>Tenant@123</td>
 <td>Scoped to tenant, manage users</td>
 </tr>
 <tr>
 <td>Regular User</td>
-<td><a href="mailto:user@scripe.com">user@scripe.com</a></td>
+<td><a href="mailto:user@scripe.org">user@scripe.org</a></td>
 <td>User@123</td>
 <td>Read-only, limited actions</td>
 </tr>
@@ -626,7 +626,7 @@ NEXT_PUBLIC_APP_NAME=SCRIPE
 <h4 id="login-test">Login Test</h4>
 <pre><code class="language-bash">curl -X POST https://localhost:5001/api/v1/auth/login \
   -H &quot;Content-Type: application/json&quot; \
-  -d &#39;{&quot;email&quot;:&quot;admin@scripe.com&quot;,&quot;password&quot;:&quot;P@ssw0rd&quot;}&#39;
+  -d &#39;{&quot;email&quot;:&quot;admin@scripe.org&quot;,&quot;password&quot;:&quot;P@ssw0rd&quot;}&#39;
 
 # Expected: { &quot;accessToken&quot;: &quot;...&quot;, &quot;refreshToken&quot;: &quot;...&quot; }
 </code></pre>
@@ -5093,7 +5093,7 @@ public string? CompanyName { get; set; }       // Display name
 </tr>
 </tbody></table>
 <h3 id="architecture-de-rsolution-de-domaines">Architecture de Résolution de Domaines</h3>
-<p>Lorsqu&#39;une requête arrive, le système résout le locataire en recherchant le nom d&#39;hôte dans la table TenantDomain. Les domaines générés automatiquement (ex. sofa.scripe.com) sont toujours vérifiés et résolus immédiatement. Les domaines personnalisés doivent d&#39;abord passer la vérification DNS. Un mécanisme de repli utilisant le paramètre de requête ?code= est disponible pour les environnements de développement où le DNS n&#39;est pas configuré.</p>
+<p>Lorsqu&#39;une requête arrive, le système résout le locataire en recherchant le nom d&#39;hôte dans la table TenantDomain. Les domaines générés automatiquement (ex. sofa.scripe.org) sont toujours vérifiés et résolus immédiatement. Les domaines personnalisés doivent d&#39;abord passer la vérification DNS. Un mécanisme de repli utilisant le paramètre de requête ?code= est disponible pour les environnements de développement où le DNS n&#39;est pas configuré.</p>
 <p><strong>Domain Resolution Flow</strong></p>
 <div class="mermaid">graph TD
     req["Incoming Request"]
@@ -5127,10 +5127,10 @@ public string? CompanyName { get; set; }       // Display name
 // Change these when rebranding or deploying to a different domain.
 {
   &quot;Tenancy&quot;: {
-    &quot;PlatformDomain&quot;: &quot;scripe.com&quot;,       // Auto-subdomains: {code}.scripe.com
-    &quot;CnameTarget&quot;: &quot;app.scripe.com&quot;,      // DNS instruction: CNAME → this
+    &quot;PlatformDomain&quot;: &quot;scripe.org&quot;,       // Auto-subdomains: {code}.scripe.org
+    &quot;CnameTarget&quot;: &quot;app.scripe.org&quot;,      // DNS instruction: CNAME → this
     &quot;VerificationPrefix&quot;: &quot;_scr-verify&quot;,// TXT record: _scr-verify.{domain}
-    &quot;TokenPrefix&quot;: &quot;nxr_&quot;                 // Token format: nxr_base64...
+    &quot;TokenPrefix&quot;: &quot;scr_&quot;                 // Token format: scr_base64...
   }
 }
 </code></pre>
@@ -5138,10 +5138,10 @@ public string? CompanyName { get; set; }       // Display name
 {
     public const string SectionName = &quot;Tenancy&quot;;
 
-    public string PlatformDomain { get; init; } = &quot;scripe.com&quot;;
-    public string CnameTarget { get; init; } = &quot;app.scripe.com&quot;;
+    public string PlatformDomain { get; init; } = &quot;scripe.org&quot;;
+    public string CnameTarget { get; init; } = &quot;app.scripe.org&quot;;
     public string VerificationPrefix { get; init; } = &quot;_scr-verify&quot;;
-    public string TokenPrefix { get; init; } = &quot;nxr_&quot;;
+    public string TokenPrefix { get; init; } = &quot;scr_&quot;;
 }
 </code></pre>
 <table>
@@ -5156,7 +5156,7 @@ public string? CompanyName { get; set; }       // Display name
 <tbody><tr>
 <td>PlatformDomain</td>
 <td>Base domain for auto-generated tenant subdomains</td>
-<td>scripe.com</td>
+<td>scripe.org</td>
 <td>myapp.io</td>
 </tr>
 <tr>
@@ -5174,11 +5174,11 @@ public string? CompanyName { get; set; }       // Display name
 <tr>
 <td>TokenPrefix</td>
 <td>Prefix for verification token strings</td>
-<td>nxr_</td>
+<td>scr_</td>
 <td>ma_</td>
 </tr>
 </tbody></table>
-<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Pour déployer sur un domaine complètement différent (ex. myplatform.io au lieu de scripe.com), mettez simplement à jour les 4 valeurs dans appsettings.json. Tous les sous-domaines générés automatiquement, les instructions DNS et les jetons de vérification utiliseront automatiquement les nouvelles valeurs.</p></blockquote><h3 id="points-d39accs-api-de-domaines">Points d&#39;Accès API de Domaines</h3>
+<blockquote class="callout-tip"><p><strong>TIP</strong></p><p>Pour déployer sur un domaine complètement différent (ex. myplatform.io au lieu de scripe.org), mettez simplement à jour les 4 valeurs dans appsettings.json. Tous les sous-domaines générés automatiquement, les instructions DNS et les jetons de vérification utiliseront automatiquement les nouvelles valeurs.</p></blockquote><h3 id="points-d39accs-api-de-domaines">Points d&#39;Accès API de Domaines</h3>
 <table>
 <thead>
 <tr>
@@ -7797,7 +7797,7 @@ Amount: {{ amount | math.format &quot;0.00&quot; }}
 <h3 id="step-4-4-enregistrer-des-applications-tiers">Step 4: 4. Enregistrer des Applications Tiers</h3>
 <p>Accédez à /settings/oauth-apps pour faire de SCRIPE le fournisseur SSO de logiciels externes. Définissez des profils Public (SPA) ou Confidentiel (Backend).</p>
 <h3 id="step-5-5-dcouverte-et-uri-jwks">Step 5: 5. Découverte et Uri Jwks</h3>
-<p>Les applications externes pointent simplement leur Autorité sur <code>https://votre-instance-scripe.com</code>. SCRIPE expose automatiquement les terminaux <code>/.well-known/openid-configuration</code> et <code>/.well-known/jwks</code>.</p>
+<p>Les applications externes pointent simplement leur Autorité sur <code>https://votre-instance-scripe.org</code>. SCRIPE expose automatiquement les terminaux <code>/.well-known/openid-configuration</code> et <code>/.well-known/jwks</code>.</p>
 <h2 id="centre-de-contrle-iam">Centre de Contrôle IAM</h2>
 <p>SCRIPE propose un Centre de Contrôle IAM dédié au sein des Paramètres Système pour l&#39;agrégation OIDC et la configuration de l&#39;émission des serveurs.</p>
 <table>
@@ -20382,7 +20382,7 @@ const tokenRefreshDuration = new Trend(&#39;scr_token_refresh_duration&#39;, tru
 
 // ── Environment Configuration ──
 const BASE_URL = __ENV.BASE_URL || &#39;http://localhost:5001&#39;;
-const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || &#39;superadmin@scripe.com&#39;;
+const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || &#39;superadmin@scripe.org&#39;;
 const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || &#39;P@ssw0rd&#39;;
 
 export const options = {
@@ -20433,8 +20433,8 @@ k6 run tests/load/auth-flow.js \
 # STAGING / PRODUCTION (remote server)
 # ═══════════════════════════════════════════════════════════
 k6 run tests/load/auth-flow.js \
-  --env BASE_URL=https://api.staging.scripe.com \
-  --env ADMIN_EMAIL=staging-admin@scripe.com \
+  --env BASE_URL=https://api.staging.scripe.org \
+  --env ADMIN_EMAIL=staging-admin@scripe.org \
   --env ADMIN_PASSWORD=StrongP@ss123
 
 # ═══════════════════════════════════════════════════════════
@@ -24532,8 +24532,8 @@ Authorization: Bearer &lt;admin-jwt&gt;
     &quot;SecretKey&quot;: &quot;sk_test_...&quot;,
     &quot;PublishableKey&quot;: &quot;pk_test_...&quot;,
     &quot;WebhookSecret&quot;: &quot;whsec_...&quot;,
-    &quot;SuccessUrl&quot;: &quot;https://app.scripe.com/billing/success&quot;,
-    &quot;CancelUrl&quot;: &quot;https://app.scripe.com/billing/cancel&quot;
+    &quot;SuccessUrl&quot;: &quot;https://app.scripe.org/billing/success&quot;,
+    &quot;CancelUrl&quot;: &quot;https://app.scripe.org/billing/cancel&quot;
   }
 }
 </code></pre>
@@ -32826,7 +32826,7 @@ X-Webhook-Timestamp: 2026-02-20T12:00:00Z
 <pre><code class="language-json">{
   &quot;EmailSettings&quot;: {
     &quot;Provider&quot;: &quot;smtp&quot;,
-    &quot;FromEmail&quot;: &quot;no-reply@scripe.com&quot;,
+    &quot;FromEmail&quot;: &quot;no-reply@scripe.org&quot;,
     &quot;FromName&quot;: &quot;SCRIPE Platform&quot;,
     &quot;Smtp&quot;: {
       &quot;Host&quot;: &quot;smtp.office365.com&quot;,
@@ -33914,7 +33914,7 @@ scripe dev
 </thead>
 <tbody><tr>
 <td>E-mail Admin</td>
-<td><a href="mailto:admin@scripe.com">admin@scripe.com</a></td>
+<td><a href="mailto:admin@scripe.org">admin@scripe.org</a></td>
 </tr>
 <tr>
 <td>Mot de passe</td>

@@ -1,130 +1,38 @@
 # Menu System
 
-Dynamic menu tree with permission filtering, tenant scoping, role visibility, and drag-drop reordering.
+## [Current Implementation]
 
-## Menu Architecture
-
-The Menu System uses a self-referencing tree structure. Each MenuItem can have children via ParentMenuItemId. Menus are filtered through a 6-step pipeline before reaching the admin's browser.
-
-**Menu Architecture**
-
-```mermaid
-graph TD
-    mi(["MenuItem Entity"])
-    tree(["Tree Structure (Self-ref)"])
-    perm(["Permission Filtering"])
-    tenant{{"Tenant Visibility"}}
-    rmi["RoleMenuItem"]
-    tmo["TenantMenuOverride"]
-    mi -->|"ParentMenuItemId"| tree
-    mi -->|"Resource field"| perm
-    mi -->|"TenantScopeJson"| tenant
-    rmi --> mi
-    tmo --> mi
-```
-
-## MenuItem Entity
-
-<!-- MenuItem.cs -->
-```csharp
-public class MenuItem : AuditableEntity<Guid>
-{
-    [Required] [MaxLength(100)]
-    public string Slug { get; set; }           // URL-safe identifier e.g. "user-management"
-    
-    [Required] [MaxLength(200)]
-    public string NameEn { get; set; }         // English display name
-    
-    [Required] [MaxLength(200)]
-    public string NameAr { get; set; }         // Arabic display name (RTL)
-    
-    [MaxLength(500)]
-    public string? Href { get; set; }          // Navigation URL e.g. "/admin/users"
-    
-    [MaxLength(100)]
-    public string? Icon { get; set; }          // Icon identifier e.g. "Users"
-    
-    public int Order { get; set; }             // Sort position within parent
-    
-    public Guid? ParentMenuItemId { get; set; } // Self-referencing FK  tree
-    
-    [MaxLength(100)]
-    public string? Resource { get; set; }      // Permission resource e.g. "admins"  checks "admins.view"
-    
-    [MaxLength(2000)]
-    public string? TenantScopeJson { get; set; } // null = all tenants, ["id1","id2"] = specific
-    
-    [MaxLength(100)]
-    public string? FeatureFlag { get; set; }   // Optional feature flag dependency
-    
-    // Navigation
-    public virtual MenuItem? ParentMenuItem { get; set; }
-    public virtual ICollection<MenuItem> Children { get; set; } = [];
-    public virtual ICollection<RoleMenuItem> RoleMenuItems { get; set; } = [];
-}
-```
-
-## Menu API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/menus` | [Get ALL menu items as admin tree (includes inactive)] | JWT | `menus.view` |
-| `GET` | `/menus/my` | [Get filtered menu for current admin (based on permissions & tenant)] | JWT | -- |
-| `GET` | `/menus/my/overrides` | [Get current admin's menu overrides] | JWT | -- |
-| `POST` | `/menus` | [Create new menu item] | JWT | `menus.create` |
-| `PUT` | `/menus/{id}` | [Update menu item] | JWT | `menus.edit` |
-| `DELETE` | `/menus/{id}` | [Soft-delete menu item] | JWT | `menus.delete` |
-| `PUT` | `/menus/reorder` | [Drag-drop reorder (bulk update Order + ParentMenuItemId)] | JWT | `menus.edit` |
-| `PUT` | `/menus/{id}/role-visibility` | [Set which roles can see this item] | JWT | `menus.edit` |
-| `POST` | `/menus/overrides` | [Save personal/tenant override] | JWT | -- |
-| `DELETE` | `/menus/overrides/{id}` | [Delete override] | JWT | -- |
-
-## Menu Filtering Pipeline
-
-When an admin requests their menu (/menus/my), the system applies 6 sequential filters before building the tree structure. This ensures admins only see menu items they have access to.
-
-**Menu Filtering Pipeline**
-
-```mermaid
-graph LR
-    all["All MenuItems"]
-    active(["Filter: IsDeleted = false"])
-    tenant(["Filter: TenantScopeJson matches admin's tenant"])
-    perm(["Filter: Resource  admin has {resource}.view"])
-    role(["Filter: RoleMenuItem IsVisible for admin's roles"])
-    override{{"Apply: TenantMenuOverride"}}
-    tree(["Build: Tree structure"])
-    all --> active
-    active --> tenant
-    tenant --> perm
-    perm --> role
-    role --> override
-    override --> tree
-```
-
-## Override System
-
-| Scope | Who Sets It | Effect |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| MenuOverrideScope.User | Individual admin | Personal menu customization |
-| MenuOverrideScope.Tenant | Tenant super admin | All admins in tenant see override |
+| Page route | /docs/features/menu-system | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/menu-system.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-When both User and Tenant overrides exist, User overrides take precedence. This allows individual admins to customize their sidebar while still respecting tenant-level configurations.
+## [Evidence Boundaries]
 
-## Drag-Drop Reorder
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- MenusController.cs -->
-```csharp
-// PUT /menus/reorder  batch update
-// Request body: [{ menuItemId, newOrder, newParentId }, ...]
-// Updates both Order AND ParentMenuItemId in a single transaction
-// Enables full tree restructuring via drag-drop UI
-```
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Roles & Permissions](../../technical-docs/03-features)
+- [Role Permissions](../../technical-docs/03-features)
 - [User Management](../../technical-docs/03-features)
 

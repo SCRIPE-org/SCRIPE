@@ -71,9 +71,9 @@ pnpm dev
 
 | Role | Email | Password | Permissions |
 | --- | --- | --- | --- |
-| Super Admin | admin@scripe.com | P@ssw0rd | Full system access, all modules |
-| Tenant Admin | tenant@scripe.com | Tenant@123 | Scoped to tenant, manage users |
-| Regular User | user@scripe.com | User@123 | Read-only, limited actions |
+| Super Admin | admin@scripe.org | P@ssw0rd | Full system access, all modules |
+| Tenant Admin | tenant@scripe.org | Tenant@123 | Scoped to tenant, manage users |
+| Regular User | user@scripe.org | User@123 | Read-only, limited actions |
 
 > [!CAUTION]
 > Ändern Sie diese Passwörter in der Produktion sofort! Die Standard-Zugangsdaten werden durch die Datenbankmigration erstellt und sollten nur für die lokale Entwicklung verwendet werden.
@@ -103,7 +103,7 @@ curl https://localhost:5001/health
 ```bash
 curl -X POST https://localhost:5001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@scripe.com","password":"P@ssw0rd"}'
+  -d '{"email":"admin@scripe.org","password":"P@ssw0rd"}'
 
 # Expected: { "accessToken": "...", "refreshToken": "..." }
 ```

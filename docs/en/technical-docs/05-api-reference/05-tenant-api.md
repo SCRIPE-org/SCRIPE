@@ -1,144 +1,44 @@
-# Tenant Management API
+# Tenant API
 
-Tenant CRUD, hierarchy management, settings, and logo upload for multi-tenant operations.
+## [Current Implementation]
 
-The Tenant Management API provides full lifecycle management for tenants in the multi-tenant hierarchy. Parent tenants can manage their children, and each tenant has isolated settings, branding, and resource limits.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/api-reference/tenant-api | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/api-reference/tenant-api.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Identity module | SCRIPE-Backend/src/Modules/Identity | Identity owns admins, users, tenants, roles, permissions, user groups, sessions, identity providers, OAuth apps, and auth-related commands. |
+| Identity controllers | SCRIPE-Backend/src/Host/API/Controllers/Identity | Controller endpoints expose admin, tenant, role, permission, identity-provider, OAuth-application, and user-group workflows. |
+| Frontend identity routes | SCRIPE-Frontend/src/app/(modules)/(identity) | Admin UI routes exist for users, admins, tenants, roles, user groups, settings, identity providers, OAuth apps, profile, sessions, notifications, and security. |
 
-| Setting | Value |
-| --- | --- |
-| Base URL | /api/v1/tenants |
-| Auth Required | Yes — Bearer Token |
-| Permission Prefix | tenants.* |
-| Tenant-Scoped | Parent tenant sees children |
+## [Evidence Boundaries]
 
-## Tenant CRUD
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/tenants` | List all tenants visible to the current admin's scope, with pagination. | tenants.view | -- |
-| `GET` | `/api/v1/tenants/{id}` | Get full tenant details including settings, statistics, and hierarchy info. | tenants.view | -- |
-| `POST` | `/api/v1/tenants` | Create a new child tenant under the current admin's tenant. | tenants.create | -- |
-| `PUT` | `/api/v1/tenants/{id}` | Update tenant name, slug, and basic information. | tenants.update | -- |
-| `DELETE` | `/api/v1/tenants/{id}` | Soft-delete a tenant. Active admins and users are deactivated. | tenants.delete | -- |
+## [Representative Implemented API Evidence]
 
-#### Get Tenant
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| TenantsController | SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs | Tenant CRUD, hierarchy, settings, domains, permissions, stats, children, admins, roles, and logo operations. |
 
-<!-- GET /tenants/{id} — Response -->
-```json
-{
-  "id": "tenant-uuid",
-  "name": "Acme Corporation",
-  "slug": "acme-corp",
-  "logoUrl": "/uploads/tenants/acme-logo.png",
-  "parentTenantId": null,
-  "isActive": true,
-  "settings": {
-    "allowUserRegistration": true,
-    "defaultLanguage": "en",
-    "maxAdmins": 50,
-    "maxUsers": 1000,
-    "maxStorageMB": 5120,
-    "passwordPolicy": {
-      "minLength": 8,
-      "requireUppercase": true,
-      "requireDigit": true,
-      "requireSpecialChar": true,
-      "historyCount": 5
-    }
-  },
-  "statistics": {
-    "adminCount": 12,
-    "userCount": 342,
-    "roleCount": 8,
-    "storageUsedMB": 1240
-  },
-  "createdAt": "2025-06-15T00:00:00Z"
-}
-```
+## [Technology Snapshot]
 
-#### Create Tenant
-
-<!-- POST /tenants — Request -->
-```json
-{
-  "name": "New Branch Office",
-  "slug": "branch-office",
-  "parentTenantId": "parent-tenant-uuid",
-  "settings": {
-    "allowUserRegistration": false,
-    "defaultLanguage": "ar",
-    "maxAdmins": 10,
-    "maxUsers": 100
-  }
-}
-```
-
-## Hierarchy & Statistics
-
-Tenants form a tree hierarchy where parent tenants can see and manage their children. The hierarchy endpoint returns the full tree structure, while other endpoints provide tenant-specific statistics and resource listings.
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/tenants/hierarchy` | Get the full tenant hierarchy tree from the current admin's scope. | tenants.view | -- |
-| `GET` | `/api/v1/tenants/{id}/children` | List direct children of a specific tenant. | tenants.view | -- |
-| `GET` | `/api/v1/tenants/my-children` | List the current admin's tenant's direct children. | Bearer Token | -- |
-| `GET` | `/api/v1/tenants/{id}/statistics` | Get statistics for a tenant (admin count, user count, storage usage). | tenants.view | -- |
-| `GET` | `/api/v1/tenants/{id}/admins` | List all admins belonging to a specific tenant. | tenants.view | -- |
-| `GET` | `/api/v1/tenants/{id}/roles` | List all roles belonging to a specific tenant. | tenants.view | -- |
-| `GET` | `/api/v1/tenants/{id}/permissions` | List all permissions available in a specific tenant's scope. | tenants.view | -- |
-
-<!-- GET /tenants/hierarchy — Tree Response -->
-```json
-[
-  {
-    "id": "root-uuid",
-    "name": "Headquarters",
-    "slug": "hq",
-    "level": 0,
-    "children": [
-      {
-        "id": "branch-1-uuid",
-        "name": "East Branch",
-        "slug": "east-branch",
-        "level": 1,
-        "children": [
-          {
-            "id": "sub-branch-uuid",
-            "name": "East Sub-Office",
-            "level": 2,
-            "children": []
-          }
-        ]
-      },
-      {
-        "id": "branch-2-uuid",
-        "name": "West Branch",
-        "slug": "west-branch",
-        "level": 1,
-        "children": []
-      }
-    ]
-  }
-]
-```
-
-## Tenant Settings
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/tenants/{id}/settings` | Get the full settings object for a tenant. | tenants.view | -- |
-| `PUT` | `/api/v1/tenants/{id}/settings` | Update tenant settings (registration policy, language, limits, password policy). | tenants.update | -- |
-| `PUT` | `/api/v1/tenants/my-settings` | Update the current admin's own tenant settings (shortcut). | Bearer Token | -- |
-| `POST` | `/api/v1/tenants/{id}/logo` | Upload a tenant logo (max 5 MB, jpg/png/svg/webp). | tenants.update | -- |
-
-> [!NOTE]
-> Tenant settings include password policies, registration controls, language defaults, and resource limits. Child tenants inherit parent settings by default but can override them.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Admin Management API](../../technical-docs/05-api-reference)
-- [Role & Permission API](../../technical-docs/05-api-reference)
+- [Admin API](../../technical-docs/05-api-reference)
+- [Role Permission API](../../technical-docs/05-api-reference)
 - [Data Protection](../../technical-docs/04-security)
 

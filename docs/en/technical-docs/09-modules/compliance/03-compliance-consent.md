@@ -1,97 +1,37 @@
-# Consent Management
+# Compliance Consent
 
-Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance.
+## [Current Implementation]
 
-Consent Management records every time a user grants or withdraws consent for a specific purpose (e.g. marketing emails, analytics tracking). SCRIPE stores the full consent audit trail including timestamp, IP address, user agent, and the exact consent version shown.
-
-> [!NOTE]
-> **[modules.compliance.consent.infoTitle]**
-> 
-> [modules.compliance.consent.infoContent]
-
-## Consent State Flow
-
-[modules.compliance.consent.flowIntro]
-
-```mermaid
-graph TD
-    purpose(["Consent Purpose"])
-    %% purpose: Defines what is being consented to (e.g. Marketing)
-    record(["Consent Record"])
-    %% record: User's current state (Granted/Revoked) per purpose
-    snapshot{{"Consent Snapshot"}}
-    %% snapshot: Immutable point-in-time capture of consent grant/revoke
-    job["Consent Expiry Job"]
-    %% job: Daily job revokes expired consents
-    purpose -->|"templates"| record
-    record -->|"generates on change"| snapshot
-    job -->|"auto-revokes if expired"| record
-```
-
-## Consent Purposes
-
-Each consent record is tied to a specific purpose. Common purposes include:
-
-| [modules.compliance.consent.purposesCode] | [modules.compliance.consent.purposesDesc] | [modules.compliance.consent.purposesBasis] |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Marketing | [modules.compliance.consent.purposesMarketingDesc] | [modules.compliance.consent.basisConsent] |
-| Analytics | [modules.compliance.consent.purposesAnalyticsDesc] | [modules.compliance.consent.basisConsent] |
-| ThirdParty | [modules.compliance.consent.purposesThirdPartyDesc] | [modules.compliance.consent.basisConsent] |
-| Essential | [modules.compliance.consent.purposesEssentialDesc] | [modules.compliance.consent.basisLegitimate] |
+| Page route | /docs/modules/compliance-consent | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/compliance/compliance-consent.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Compliance module | SCRIPE-Backend/src/Modules/Compliance | Compliance owns data subject requests, consents, data inventory, regulations, retention policies, reports, and compliance jobs. |
+| Compliance controllers | SCRIPE-Backend/src/Host/API/Controllers/Compliance | Controller endpoints expose DSR, consent, inventory, regulation, retention, and reporting workflows. |
+| Frontend compliance routes | SCRIPE-Frontend/src/app/(modules)/(compliance) | UI routes cover compliance overview, consent, DSR list/detail, data inventory, regulations, retention, and reports. |
 
-## Immutability
+## [Evidence Boundaries]
 
-Consent records are immutable and track integrity.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- ConsentSnapshot.cs -->
-```csharp
-public class ConsentSnapshot : BaseEntity<Guid>
-{
-    public Guid ConsentRecordId { get; set; }
-    public ConsentState State { get; set; } // Granted/Revoked
-    public DateTime Timestamp { get; set; }
-    
-    // Hash of (RecordId + State + Timestamp + PreviousHash) for tampering detection
-    [MaxLength(256)]
-    public string IntegrityHash { get; set; } = null!;
-}
-```
+## [Technology Snapshot]
 
-## [modules.compliance.consent.entitiesTitle]
-
-[modules.compliance.consent.entitiesIntro]
-
-| [modules.compliance.consent.field] | [modules.compliance.consent.type] | Record, track, and audit user consent grants and withdrawals for GDPR Article 6 and CCPA compliance. |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Id | Guid | [modules.compliance.consent.fId] |
-| TenantId | Guid | [modules.compliance.consent.fTenantId] |
-| SubjectId | String | [modules.compliance.consent.fSubjectId] |
-| PurposeCode | String | [modules.compliance.consent.fPurposeCode] |
-| State | Enum | [modules.compliance.consent.fState] |
-| IpAddress | String | [modules.compliance.consent.fIpAddress] |
-| UserAgent | String | [modules.compliance.consent.fUserAgent] |
-| PolicyVersion | String | [modules.compliance.consent.fPolicyVersion] |
-
-## [modules.compliance.consent.bestPracticesTitle]
-
-| [modules.compliance.consent.doTitle] | [modules.compliance.consent.dontTitle] |
-| --- | --- |
-| ✅ [modules.compliance.consent.do1] | ❌ [modules.compliance.consent.dont1] |
-| ✅ [modules.compliance.consent.do2] | ❌ [modules.compliance.consent.dont2] |
-| ✅ [modules.compliance.consent.do3] | ❌ [modules.compliance.consent.dont3] |
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/compliance/consent` | [modules.compliance.consent.epRecord] | AdminOnly | `compliance_consent.manage` |
-| `GET` | `/api/v1/compliance/consent` | [modules.compliance.consent.epList] | AdminOnly | `compliance_consent.view` |
-| `GET` | `/api/v1/compliance/consent/analytics` | [modules.compliance.consent.epAnalytics] | AdminOnly | `compliance_consent.view_analytics` |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance Overview](../../technical-docs/09-modules/compliance)
 - [Background Jobs](../../technical-docs/07-infrastructure)
 

@@ -1,105 +1,37 @@
-# Data Retention Policies
+# Compliance Retention
 
-Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance.
+## [Current Implementation]
 
-Data Retention Policies define how long specific categories of data must be kept and what happens when the retention period expires. SCRIPE enforces these policies automatically via background jobs, removing the manual overhead of managing data lifecycles.
-
-> [!WARNING]
-> **[modules.compliance.retention.warningTitle]**
-> 
-> [modules.compliance.retention.warningContent]
-
-## [modules.compliance.retention.flowTitle]
-
-[modules.compliance.retention.flowIntro]
-
-```mermaid
-graph TD
-    policy(["Retention Policy"])
-    %% policy: Defines entity type, age limit, and destruction strategy
-    enforcement(["Retention Enforcement Job"])
-    %% enforcement: Weekly job to evaluate policies
-    execution{{"Retention Execution"}}
-    %% execution: Audit trail of the destruction action
-    action(["Data Destruction"])
-    %% action: Hard deletion or Anonymization via ISuspendableModule
-    policy -->|"scanned by"| enforcement
-    enforcement -->|"triggers"| action
-    action -->|"logs"| execution
-```
-
-## Expiry Actions
-
-When a retention period expires, SCRIPE applies one of two actions:
-
-| [modules.compliance.retention.actionType] | [modules.compliance.retention.actionDesc] | [modules.compliance.retention.actionUseCases] |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Hard Delete | [modules.compliance.retention.actionDeleteDesc] | [modules.compliance.retention.actionDeleteUses] |
-| Soft Delete | [modules.compliance.retention.actionSoftDesc] | [modules.compliance.retention.actionSoftUses] |
-| Anonymize | [modules.compliance.retention.actionAnonDesc] | [modules.compliance.retention.actionAnonUses] |
+| Page route | /docs/modules/compliance-retention | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/compliance/compliance-retention.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Compliance module | SCRIPE-Backend/src/Modules/Compliance | Compliance owns data subject requests, consents, data inventory, regulations, retention policies, reports, and compliance jobs. |
+| Compliance controllers | SCRIPE-Backend/src/Host/API/Controllers/Compliance | Controller endpoints expose DSR, consent, inventory, regulation, retention, and reporting workflows. |
+| Frontend compliance routes | SCRIPE-Frontend/src/app/(modules)/(compliance) | UI routes cover compliance overview, consent, DSR list/detail, data inventory, regulations, retention, and reports. |
 
-## [modules.compliance.retention.codeTitle]
+## [Evidence Boundaries]
 
-[modules.compliance.retention.codeIntro]
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- RetentionEnforcementJob.cs -->
-```csharp
-public class RetentionEnforcementJob : IAutoRegisteredJob
-{
-    public string JobId => "compliance-retention-enforcement";
-    public string CronExpression => "0 2 * * *"; // Run daily at 2 AM
+## [Technology Snapshot]
 
-    public async Task ExecuteAsync(CancellationToken ct)
-    {
-        var policies = await _dbContext.RetentionPolicies
-            .Where(p => p.IsActive)
-            .ToListAsync(ct);
-            
-        foreach (var policy in policies)
-        {
-            var execution = new RetentionExecution { PolicyId = policy.Id };
-            try
-            {
-                var affectedCount = await _retentionExecutor.ExecutePolicyAsync(policy, ct);
-                execution.Status = ExecutionStatus.Completed;
-                execution.RecordsAffected = affectedCount;
-            }
-            catch (Exception ex)
-            {
-                execution.Status = ExecutionStatus.Failed;
-                execution.ErrorMessage = ex.Message;
-            }
-            await _dbContext.RetentionExecutions.AddAsync(execution, ct);
-        }
-        await _dbContext.SaveChangesAsync(ct);
-    }
-}
-```
-
-## [modules.compliance.retention.entitiesTitle]
-
-[modules.compliance.retention.entitiesIntro]
-
-| [modules.compliance.retention.field] | [modules.compliance.retention.type] | Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance. |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| EntityName | String | [modules.compliance.retention.fEntityName] |
-| RetentionDays | Int32 | [modules.compliance.retention.fRetentionDays] |
-| ActionType | Enum | [modules.compliance.retention.fActionType] |
-| IsActive | Boolean | [modules.compliance.retention.fIsActive] |
-| LastExecutedAt | DateTime? | [modules.compliance.retention.fLastExecutedAt] |
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/compliance/retention` | [modules.compliance.retention.epList] | AdminOnly | `compliance_retention.view` |
-| `PUT` | `/api/v1/compliance/retention/{id}` | [modules.compliance.retention.epUpdate] | AdminOnly | `compliance_retention.manage` |
-| `GET` | `/api/v1/compliance/retention/executions` | [modules.compliance.retention.epExecutions] | AdminOnly | `compliance_retention.view` |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance Overview](../../technical-docs/09-modules/compliance)
 - [Background Jobs](../../technical-docs/07-infrastructure)
 

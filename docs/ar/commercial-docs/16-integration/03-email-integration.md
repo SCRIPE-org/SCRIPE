@@ -70,7 +70,7 @@ graph LR
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",

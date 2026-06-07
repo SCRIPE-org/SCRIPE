@@ -1,151 +1,39 @@
-# Frontend Architecture
+# Frontend
 
-SOLID View/ViewModel pattern, module structure, and the connector pattern for Next.js integration.
+## [Current Implementation]
 
-The SCRIPE frontend is built with Next.js 16 (App Router) following a strict SOLID View/ViewModel pattern. Every page is composed of a pure UI View that delegates all logic to ViewModel hooks. This separation ensures testability, reusability, and maintainability.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/architecture/frontend | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/architecture/frontend.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-## SOLID View/ViewModel Pattern
+## [Evidence Boundaries]
 
-The SOLID pattern ensures each piece of the UI has a single responsibility. Views render JSX, ViewModels manage state and logic, and Components provide reusable UI sections.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Principle | Application in SCRIPE |
-| --- | --- |
-| S — Single Responsibility | Each ViewModel handles ONE concern (filter, stats, table) |
-| O — Open/Closed | Base hooks extended via composition, not modification |
-| L — Liskov Substitution | All ViewModels return consistent typed interfaces |
-| I — Interface Segregation | Components receive only the props they need |
-| D — Dependency Inversion | Views depend on ViewModel interfaces, not implementations |
+## [Technology Snapshot]
 
-## View Rules
-
-|  View SHOULD |  View SHOULD NOT |
-| --- | --- |
-| ✅ Max ~60 lines of JSX | ❌ No business logic in views |
-| ✅ Zero useState, zero useEffect | ❌ No API calls or data transformations |
-| ✅ Only destructures props from ViewModel | ❌ No direct state management |
-| ✅ Returns JSX with component composition | ❌ No inline styles with logic |
-| ✅ Imports section components for layout | ❌ No conditional data fetching |
-
-### View Example
-
-<!-- UserManagementView.tsx — Pure UI View -->
-<!-- highlight lines: 4, 8, 9, 10 -->
-```typescript
-'use client';
-
-export function UserManagementView() {
-  const vm = useUserManagementViewModel();
-
-  return (
-    <div>
-      <h1>{vm.title}</h1>
-      <FilterSection {...vm.filters} />
-      <StatisticsSection {...vm.statistics} />
-      <GenericCrudView {...vm.table} columns={vm.columns} />
-    </div>
-  );
-}
-// ~15 lines. Views are this short. Always.
-```
-
-## ViewModel Rules
-
-ViewModels are React hooks that contain all business logic. They compose section-specific ViewModels (statistics, filters, table) and return typed interfaces consumed by Views.
-
-<!-- useUserManagementViewModel.ts — Orchestrator -->
-<!-- highlight lines: 3, 4, 5, 6, 9 -->
-```typescript
-export function useUserManagementViewModel() {
-  // Compose section ViewModels (Single Responsibility)
-  const statistics = useStatisticsViewModel();
-  const filters = useFilterViewModel();
-  const table = useCrudViewModel(crudConfig);
-  const blockAction = useBlockUserAction();
-
-  // Columns defined HERE, not in View or Component
-  const columns = useMemo(() => [
-    column.index("No"),
-    column.text("name", "Name"),
-    column.text("email", "Email"),
-    column.status("status", "Status", statusMap),
-    column.switch("block", "Block", blockAction),
-    column.date("createdAt", "Created", { locale: "en-GB" }),
-  ], [blockAction]);
-
-  return {
-    title: t("userManagement.title"),
-    statistics,
-    filters,
-    table,
-    columns,
-  };
-}
-```
-
-## Module File Structure
-
-<!-- Standard Frontend Module Structure -->
-```text
-module/
-├── di.ts                     # Module DI Container
-├── index.ts                  # Public API exports
-└── src/
-    ├── domain/               # Business Logic (Pure TypeScript)
-    │   ├── entities/         # Zod schemas + business rules
-    │   └── interfaces/       # Repository contracts
-    │
-    ├── data/                 # Data Access Layer
-    │   ├── models/           # API DTOs (raw response shapes)
-    │   ├── mappers/          # DTO ↔ Entity transformations
-    │   └── repositories/     # Interface implementations
-    │
-    └── presentation/         # UI Layer (SOLID Pattern)
-        ├── viewmodels/       # Section ViewModels + Orchestrator
-        ├── views/            # Pure UI Pages (~60 lines max)
-        └── components/       # Section Components
-```
-
-## Connector Pattern
-
-The connector pattern separates Next.js App Router pages (Server Components) from module Views (Client Components). Pages in src/app/ are thin connectors that import and render module Views. They handle routing, metadata, and URL params only.
-
-#### page.tsx (Server Connector)
-
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
-import { UserManagementView } from '@modules/admin/user-management';
-
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Server component. No logic. Just connects.
-```
-
-#### View.tsx (Client Component)
-
-```typescript
-// src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
-
-export function UserManagementView() {
-  const vm = useUserManagementViewModel();
-  // ... pure JSX composition
-}
-```
-
-> [!WARNING]
-> NEVER put business logic, data fetching, forms, or state management in src/app/ files. These are Server Components that only connect routes to module Views.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Architecture Overview](../../technical-docs/02-architecture)
-- [SOLID View/ViewModel](../../technical-docs/02-architecture)
+- [Overview](../../technical-docs/02-architecture)
+- [Solid Pattern](../../technical-docs/02-architecture)
 - [State Management](../../technical-docs/02-architecture)
 

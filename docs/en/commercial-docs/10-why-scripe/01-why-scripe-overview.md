@@ -1,106 +1,37 @@
-# Why Choose SCRIPE?
+# Why SCRIPE Overview
 
-A definitive, executive-level summary of exactly why choosing the SCRIPE framework fundamentally derisks your entire enterprise software journey.
+## [Current Implementation]
 
-SCRIPE empowers visionary organizations with a battle-tested, infinitely scalable architectural foundation, guaranteeing massive performance, perfect multi-tenant security, and unparalleled engineering velocity.
-
-## The Infinite Scale Horizon
-
-We don't just provide code; we actively partner in your scale. Our vision is to absolutely eliminate the concept of 'Technical Debt' by providing a framework so inherently structured and logically perfect that it elegantly absorbs decades of aggressive feature development.
-
-## The Friction of Custom Implementations
-
-Traditional implementations drain massive capital battling architectural indecision, brittle security postures, and disconnected scaling models. SCRIPE completely bypasses these bottlenecks.
-
-| Challenge | Traditional Approach | The Real Cost |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Multi-tenant SaaS | Build separate apps per tenant | 5× maintenance cost, feature drift across clients |
-| Enterprise scaling | Jump to microservices early | 10× DevOps complexity, $50K+ monthly infra cost |
-| Database vendor lock-in | Rewrite entire data layer | 6-12 months migration, high regression risk |
-| Security compliance | Bolt-on security after launch | Failed audits, breach liability, regulatory fines |
-| Bilingual operations (AR/EN) | Add i18n as an afterthought | Broken RTL layouts, inconsistent UX, costly redesigns |
-| Team onboarding | Each dev learns their own patterns | 3-6 month ramp-up, inconsistent codebase |
+| Page route | /commercial/why-scripe-overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/why-scripe-overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## The Definitive Solution Provider
+## [Evidence Boundaries]
 
-Transcend traditional development bottlenecks by leveraging a pristine, production-ready enterprise foundation. SCRIPE equips your engineering teams with a pristine Clean Architecture backend, a blazing-fast Next.js frontend, and distributed observability tools out of the box.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- SCRIPE — One Codebase, Three Deployment Modes -->
-```text
-┌──────────────────────────────────────────────────────────────┐
-│                    SCRIPE Platform                            │
-│                                                              │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐    │
-│  │ Identity │  │    HR    │  │ Inventory│  │  Finance │    │
-│  │  Module  │  │  Module  │  │  Module  │  │  Module  │    │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘    │
-│       └──────────────┴──────────────┴──────────────┘         │
-│                           │                                   │
-│            ┌──────────────┴──────────────┐                   │
-│            │      Shared Core Layer      │                   │
-│            │  Security · Audit · Events  │                   │
-│            │  Caching · Saga · Storage   │                   │
-│            └──────────────┬──────────────┘                   │
-│                           │                                   │
-│        ┌──────────────────┼──────────────────┐               │
-│        ▼                  ▼                  ▼               │
-│    Monolith           Gateway          Microservice          │
-│   (mvp/startup)    (growing team)    (enterprise scale)      │
-└──────────────────────────────────────────────────────────────┘
-```
+## [Technology Snapshot]
 
-## The Architecture at a Glance
-
-| Metric | Value |
-| --- | --- |
-| API Endpoints | ~400 across 18 controllers |
-| Security Layers | 8 (Transport → Audit Trail) |
-| Database Providers | 4 (SQL Server, Oracle, PostgreSQL, SQLite) |
-| Storage Backends | 4 (Local, Azure Blob, AWS S3, MinIO) |
-| Deployment Modes | 3 (Monolith, API Gateway, Microservices) |
-| Languages | 7 (EN, AR, FR, DE, ES, ZH, JA) + Full RTL |
-| Module Architecture | Clean Architecture + DDD + CQRS |
-| Real-Time | SignalR WebSockets (notifications, audit, dashboards) |
-| Template Engine | Scriban (Liquid-like) with bilingual support |
-| Background Processing | Channel-based queues + Native / Hangfire / Quartz.NET |
-| CLI Tooling | scripe-cli for module/entity scaffolding |
-
-## Strategic Deployment Profiles
-
-### building Established Corporate Infrastructures
-
-Migrate chaotic legacy mainframes into a strictly ordered, highly scalable modern application architecture.
-
-### shield Highly Regulated Environments
-
-Strict audit trailing, mathematical data segregation, and natively on-premise capable infrastructure.
-
-### globe Explosive B2B Founders
-
-Skip two years of building user permissions and billing integrations. Start writing your proprietary features on day one.
-
-### zap Lean, High-Velocity Startups
-
-Achieve the engineering throughput of a 20-person team with only 3 full-stack developers.
-
-## Provable Engineering Metrics
-
-| Without SCRIPE | With SCRIPE | Savings |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| 6 months to build auth + RBAC | Day 1: Full auth, roles, permissions | 6 months saved |
-| Custom audit system build | Day 1: 4-source audit pipeline | 3 months saved |
-| Multi-tenant architecture design | Day 1: Row-level tenant isolation | 4 months saved |
-| Email/notification infrastructure | Day 1: Queue-based email + SignalR | 2 months saved |
-| Database migration complexity | Config change: switch providers | Vendor freedom |
-| Security audit preparation | Day 1: 8-layer security built-in | Zero bolt-on fixes |
-
-> [!TIP]
-> Architectural Action: Don't guess. Clone the repository today, initialize the system in 15 minutes, and experience absolute architectural clarity.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Competitive Advantages](../../commercial-docs/10-why-scripe)
-- [Platform Success Metrics](../../commercial-docs/10-why-scripe)
+- [Success Metrics](../../commercial-docs/10-why-scripe)
 

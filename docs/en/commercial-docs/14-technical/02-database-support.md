@@ -1,88 +1,48 @@
-# Database Agnosticism
+# Database Support
 
-Seamlessly deploy SCRIPE on SQL Server, PostgreSQL, Oracle, or SQLite without rewriting a single query.
+## [Current Implementation]
 
-SCRIPE uses Entity Framework Core to completely abstract database interactions. Choose the relational engine that fits your licensing budget, high-availability requirements, or corporate mandates. The Database.Mode setting ('Single' or 'Multi') controls whether all modules share one database or each gets its own—configurable with zero code changes.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/database-support | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/database-support.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Agnostic Deployment Engines
+## [Evidence Boundaries]
 
-SCRIPE treats the database as an interchangeable persistence layer. Our repository pattern cleanly isolates provider-specific logic.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Database | Use Case | License | Switch Effort |
-| --- | --- | --- | --- |
-| SQL Server 2022 | Enterprise Windows, Azure | Commercial | Config only |
-| PostgreSQL 16 | Open-source, Linux, cost-sensitive | Free (MIT) | Config only |
-| Oracle 21c | Banking, government, legacy | Commercial | Config only |
-| SQLite | Dev/test, edge, embedded | Public domain | Config only |
+## [Verified Commands]
 
-## Frictionless Provider Switching
-
-Switch database providers via a single line in appsettings.json. Toggle between Single-database mode (all modules share one DB) and Multi-database mode (each module gets its own DB) with the Database.Mode setting. Move from a single PostgreSQL instance in development to isolated Oracle RAC databases per module in production—seamlessly.
-
-<!-- Switch Database — Single Config Change -->
-```json
-// appsettings.json — just change these two values
-{
-  "DatabaseSettings": {
-    "DBProvider": "postgresql",        // or "mssql", "oracle", "sqlite"
-    "ConnectionString": "Host=localhost;Database=scripe;Username=admin;Password=..."
-  }
-}
-
-// That's it. No code changes. No migration rewrites. No data layer rebuild.
+<!-- Database commands verified from tools/scripe-cli/src/registrars/database.ts -->
+```bash
+scripe db add-migration <Name> -m <Module>
+scripe db update -m <Module>
+scripe db status --all
+scripe db remove-migration -m <Module>
 ```
 
-## Provider-Independent Capabilities
+## [Technology Snapshot]
 
-| Feature | SQL Server | PostgreSQL | Oracle | SQLite |
-| --- | --- | --- | --- | --- |
-| Global query filters | ✓ | ✓ | ✓ | ✓ |
-| Soft delete filtering | ✓ | ✓ | ✓ | ✓ |
-| Multi-tenant isolation | ✓ | ✓ | ✓ | ✓ |
-| JSON columns | ✓ | ✓ | ✓ | ✗ |
-| Full-text search | ✓ | ✓ | ✓ | ✗ |
-| Bulk operations | ✓ | ✓ | ✓ | ✓ |
-| Migrations | ✓ | ✓ | ✓ | ✓ |
-| Connection pooling | ✓ | ✓ | ✓ | N/A |
-| Distributed transactions | ✓ | ✓ | ✓ | ✗ |
-| Compiled queries | ✓ | ✓ | ✓ | ✓ |
-
-## Transacted Schema Evolutions
-
-The deployment engine evaluates the current database state and applies pending operations automatically upon boot. Every migration is transacted—either the entire schema upgrades perfectly, or the system safely rolls back.
-
-### Step 1: Automated Multi-Schema Generatiom
-
-Forget manual SQL scripts. SCRIPE utilizes EF Core Code-First Migrations, automatically generating specific syntax for your chosen provider.
-
-### Step 2: Deterministic Deployments
-
-Deploy schema changes confidently across development, staging, and production environments using our deterministically isolated migration bundles.
-
-### Step 3: Safe Concurrent Upgrades
-
-Track applied migrations in a dedicated history table, ensuring distributed clusters don't attempt to modify the schema concurrently.
-
-### Step 4: Zero-Downtime Transformations
-
-For complex schema refactors, SCRIPE provides pre/post migration hooks allowing for zero-downtime data transformations.
-
-## Optimized Query Compilation
-
-| Database | Latency (p50) | Throughput | Best Scenario |
-| --- | --- | --- | --- |
-| SQL Server | ~30ms | ~1,800 req/s | Windows, Azure SQL |
-| PostgreSQL | ~35ms | ~1,500 req/s | Linux, containers |
-| Oracle | ~40ms | ~1,200 req/s | Enterprise, high-concurrency |
-| SQLite | ~5ms | ~500 req/s | Single-user, testing |
-
-> [!TIP]
-> Tip: For microservice deployments, consider utilizing different database providers for different bounded contexts based on their unique performance profiles.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Performance Benchmarks](../../commercial-docs/14-technical)
-- [Abstracted Storage Infrastructure](../../commercial-docs/14-technical)
+- [Storage Backends](../../commercial-docs/14-technical)
 

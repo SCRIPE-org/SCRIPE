@@ -1,136 +1,33 @@
 # Prerequisites
 
-Required tools, database setup, and environment configuration for development.
+## [Current Implementation]
 
-Before you begin developing with SCRIPE, ensure your development machine has the required tools installed. This page covers exact version requirements, database support, step-by-step setup, and Docker quickstart.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/get-started/prerequisites | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/get-started/prerequisites.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Backend host | SCRIPE-Backend/src/Host/API/Program.cs | Startup delegates to host defaults, core services, conditional module registration, additional services, post-build initialization, and the middleware pipeline. |
+| Backend modules | SCRIPE-Backend/src/Modules + SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Current backend modules are Compliance, Entitlements, Identity, Marketplace, and Plugins; module loading is controlled by MODULE_NAME. |
+| Frontend app | SCRIPE-Frontend/src/app + SCRIPE-Frontend/package.json | Next.js 16.1.7 with React 19.2.4, App Router route groups, and module connectors under src/modules. |
+| Documentation portal | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts | Canonical documentation pages are TypeScript registrations; Markdown exports are generated/reference output. |
 
-## Required Tools
+## [Evidence Boundaries]
 
-| Tool | Minimum Version | Recommended | Purpose |
-| --- | --- | --- | --- |
-| .NET SDK | 10.0 | 10.0.x (latest) | Backend compilation and runtime |
-| Node.js | 20 LTS | 22 LTS | Frontend build tooling |
-| pnpm | 9.0 | 9.x (latest) | Fast, disk-efficient package manager |
-| Git | 2.40 | 2.45+ | Version control |
-| Docker | 24.0 | 27.x | Containerized development (optional) |
-| Visual Studio / Rider | 2025 | Latest | Backend IDE |
-| VS Code | 1.90+ | Latest | Frontend IDE |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Database Support
+## [Technology Snapshot]
 
-SCRIPE supports three database providers out of the box: SQL Server, PostgreSQL, and Oracle. The provider is configured via Database.Provider in appsettings.json. Additionally, the Database.Mode setting controls database isolation: 'Single' puts all module tables in one shared database, while 'Multi' (default) allows each module to have its own database with separate connection strings.
-
-| Database | Version | Connection String Key | EF Provider |
-| --- | --- | --- | --- |
-| SQL Server | 2019+ | DefaultConnection | [Microsoft.EntityFrameworkCore.SqlServer] |
-| PostgreSQL | 14+ | DefaultConnection | [Npgsql.EntityFrameworkCore.PostgreSQL] |
-| Oracle | 19c+ | DefaultConnection | Oracle.EntityFrameworkCore |
-| SQLite | 3.x | DefaultConnection | [Microsoft.EntityFrameworkCore.Sqlite] |
-
-> [!TIP]
-> For local development, SQL Server with Docker is the fastest setup. Use the Docker Compose file below to spin up SQL Server and Redis in seconds.
-
-## Environment Setup
-
-### Step 1: Verify Tool Versions
-
-Ensure all required tools are installed and meet the minimum version requirements.
-
-<!-- Verify installations -->
-```bash
-dotnet --version
-node --version
-pnpm --version
-```
-
-### Step 2: Clone the Repository
-
-Clone the monorepo with Git submodules for both backend and frontend.
-
-<!-- Clone with submodules -->
-```bash
-git clone https://github.com/seifmoustafa/SCRIPE.git
-cd SCRIPE
-git submodule update --init --recursive
-```
-
-### Step 3: Configure Connection String
-
-Update the database connection string to point to your local database instance.
-
-<!-- appsettings.Development.json -->
-```json
-// appsettings.Development.json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=SCRIPE;Trusted_Connection=true;TrustServerCertificate=true;"
-  },
-  "DatabaseProvider": "SqlServer"
-}
-```
-
-### Step 4: Backend Setup
-
-Restore NuGet packages and apply Entity Framework migrations to create the database schema.
-
-<!-- Backend setup -->
-```bash
-cd SCRIPE-Backend
-dotnet restore
-dotnet ef database update -p src/Modules/Identity/Identity.Infrastructure -s src/Host/API
-```
-
-### Step 5: Frontend Setup
-
-Install npm dependencies and create your local environment configuration file.
-
-<!-- Frontend setup -->
-```bash
-cd SCRIPE-Frontend
-pnpm install
-cp .env.example .env.local
-```
-
-## Docker Quickstart
-
-<!-- docker-compose.yml (development) -->
-```yaml
-version: '3.8'
-services:
-  scripe-db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourStrong@Passw0rd"
-    ports:
-      - "1433:1433"
-    volumes:
-      - scripe-data:/var/opt/mssql
-
-  scripe-redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  scripe-api:
-    build:
-      context: ./SCRIPE-Backend
-      dockerfile: Dockerfile
-    environment:
-      ConnectionStrings__DefaultConnection: "Server=scripe-db;Database=SCRIPE;User=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true"
-      DatabaseProvider: "SqlServer"
-    ports:
-      - "5000:5000"
-    depends_on:
-      - scripe-db
-      - scripe-redis
-
-volumes:
-  scripe-data:
-```
-
-> [!NOTE]
-> The Docker Compose file above sets up SQL Server 2022 and Redis 7 for local development. The scripe-api service builds from the backend Dockerfile and connects to both services automatically.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

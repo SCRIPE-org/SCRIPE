@@ -1,110 +1,37 @@
-# Automated Resiliency & Testing
+# Testing Strategy
 
-A profound analysis of the SCRIPE testing pyramid: Blazing-fast CQRS unit assertions, ephemeral Docker database integrations, and relentless Playwright UI automation.
+## [Current Implementation]
 
-A cascading enterprise bug costs hundreds of thousands of dollars in systemic downtime. SCRIPE enforces a ruthless, mathematically airtight testing strategy. From isolated Clean Architecture logic tests to destructive headless browser automation, every single byte of code is aggressively scrutinized and certified prior to merging.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/testing-strategy | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/testing-strategy.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## The Stratified Code Certification Pyramid
+## [Evidence Boundaries]
 
-### Step 1: End-To-End Simulation
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Full Journey Validation (UI to DB)
+## [Technology Snapshot]
 
-### Step 2: Ephemeral Integration
-
-API Endpoints & Physical SQL
-
-### Step 3: Pure Business Logic
-
-Domain + Application Layers
-
-### Step 4: Static Code Analysis
-
-Syntax, Rules & Types
-
-## Blazing-Fast Isolated Unit Execution
-
-By rigorously adhering to Clean Architecture principles, SCRIPE's business logic remains physically insulated from HTTP contexts and SQL schemas. Your engineering team can instantaneously execute thousands of xUnit testing suites against core Handlers and Domain Entities in mere milliseconds, maximizing developer velocity and deployment confidence.
-
-<!-- Example Unit Test -->
-```csharp
-[Fact]
-public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAndTriggersAudit()
-{
-    // Arrange
-    var command = new AuthenticateTenantCommand("admin@enterprise.com", "S3cureP@ssword!");
-    var handler = new AuthenticateTenantCommandHandler(
-        _mockTenantRepository.Object, 
-        _mockTokenGenerator.Object,
-        _mockAuditLogger.Object
-    );
-
-    // Act
-    var result = await handler.Handle(command, CancellationToken.None);
-
-    // Assert
-    result.IsSuccess.Should().BeTrue();
-    result.Value.AccessToken.Should().NotBeNullOrWhiteSpace();
-    
-    // Mathematically certify that the Audit Trail was instantly invoked
-    _mockAuditLogger.Verify(a => a.LogSecurityEventAsync(
-        It.Is<SecurityEvent>(e => e.Type == SecurityEventType.TenantLoginSuccess)
-    ), Times.Once);
-}
-```
-
-## Ephemeral Infrastructure Testing
-
-Mocking the database extensively leads to dangerous false positives. SCRIPE deploys Testcontainers to dynamically provision, execute, and destroy real physical instances of PostgreSQL and Redis specifically for each test suite. This ensures your EF Core schemas are tested against veritable infrastructure rather than fragile in-memory mocks.
-
-- WebApplicationFactory for realistic HTTP pipeline testing
-- TestContainers for disposable database instances
-- Automatic test data seeding and cleanup
-- Parallel test execution with isolated databases
-- Authentication simulation with test JWT tokens
-
-## Relentless End-To-End Browser Automation
-
-User Acceptance Testing must not rely on human error. We integrate Playwright to spin up headless Chromium execution clusters. These clusters simulate massive, highly-complex user interactions—executing complete multi-tenant onboarding flows, validating React component state, and ensuring the UI remains perfectly resilient under aggressive chaotic conditions before manual QA ever touches it.
-
-## Mathematical Testing Certitude
-
-| Test Type | Framework | Coverage Target | Run Frequency |
-| --- | --- | --- | --- |
-| Unit (Backend) | xUnit + FluentAssertions | Domain + Application layers | Every commit |
-| Unit (Frontend) | Vitest + Testing Library | ViewModels + utilities | Every commit |
-| Integration | WebApplicationFactory | API endpoints + database | PR merges |
-| E2E | Playwright | Critical user flows | Nightly / pre-release |
-| Static Analysis | ESLint + TypeScript + Roslyn | 100% of codebase | Every save |
-| Performance | k6 / Artillery | Load testing endpoints | Pre-release |
-
-## Continuous Security & Integrity Pipelines
-
-Testing without absolute automation is a liability. The included repository natively ships with a massively parallelized GitHub Actions / GitLab CI pipeline. It actively barricades the `main` branch, physically rejecting any code that violates domain boundaries, fails mathematical assertions, or triggers regression.
-
-### Step 1: 1. Sterile Environment Initialization
-
-Absolute execution environment isolation. Upon every Pull Request, the CI pipeline deterministically restores compiler toolchains inside a hermetically sealed, sterile Linux container—ensuring "works on my machine" excuses are mathematically eradicated.
-
-### Step 2: 2. Pure Logic Validation
-
-Execute the blistering-fast xUnit suite using intelligently mocked repositories. This guarantees pure Application-layer CQRS business logic is scrutinized and certified in milliseconds without establishing a physical database connection.
-
-### Step 3: 3. Ephemeral Integration Telemetry
-
-Inject ephemeral Docker databases using Testcontainers. This guarantees that EF Core LINQ projections, global query filters, and physical database migrations execute flawlessly against real SQL engines before they self-destruct.
-
-### Step 4: 4. Automated Cross-Browser Automation
-
-Trigger massive Playwright browser clusters. Headless Chromium workers relentlessly abuse the compiled Next.js UI, aggressively interacting with every React component to definitively certify the end-to-end user journey.
-
-> [!TIP]
-> Architectural Directive: Do not aim for vanity metrics. Enforce an absolute 100% coverage baseline for core Domain Entities and CQRS Handlers, utilizing Playwright UI clusters to cover the Presentation surface.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Clean Architecture](../../commercial-docs/15-developer)
-- [CI/CD & DevOps Automation](../../commercial-docs/16-integration)
+- [CI CD Pipeline](../../commercial-docs/16-integration)
 

@@ -1,139 +1,37 @@
-# Download & Export System
+# Download Export
 
-Authenticated and session-based downloads with Range support, ETag caching, and path traversal prevention.
+## [Current Implementation]
 
-## Download Architecture
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/features/download-export | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/download-export.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-The Download System supports two modes: authenticated downloads (JWT required) and session-based downloads (temporary URL, no auth). Both support resumable downloads via HTTP Range headers and cache validation via ETags.
+## [Evidence Boundaries]
 
-**Download Architecture**
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-```mermaid
-graph TD
-    auth["GET /api/downloads/{filePath} (JWT Required)"]
-    session-create["POST /api/downloads/session (Returns sessionId)"]
-    session-get{{"GET /api/downloads/session/{sessionId} (No Auth)"}}
-    ds(["DownloadService"])
-    cache(["Cache: ETag check  304"])
-    range(["Range: partial  206"])
-    stream(["FileStream: 64KB buffer  200"])
-    auth --> ds
-    session-create --> session-get
-    session-get --> ds
-    ds --> cache
-    ds --> range
-    ds --> stream
-```
+## [Technology Snapshot]
 
-## Download Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/downloads/{*filePath}` | [Download file (supports Range headers)] | JWT | -- |
-| `POST` | `/api/downloads/session` | [Create temp download URL] | JWT | -- |
-| `GET` | `/api/downloads/session/{sessionId}` | [Download via session (no auth required)] | Public | -- |
-
-## Resumable Downloads (Range Headers)
-
-The system supports HTTP Range headers for resumable downloads. Clients can request specific byte ranges (e.g., bytes=1024-2048) and receive partial content with a 206 status code.
-
-<!-- DownloadService.cs -->
-```csharp
-// Parse Range header: "bytes=1024-2048"
-private (long? Start, long? End) ParseRangeHeader(long fileSize)
-{
-    var range = rangeHeader.ToString(); // "bytes=1024-2048"
-    var parts = range["bytes=".Length..].Split('-');
-    
-    long? start = string.IsNullOrEmpty(parts[0]) ? null : long.Parse(parts[0]);
-    long? end = string.IsNullOrEmpty(parts[1]) ? null : long.Parse(parts[1]);
-
-    // Handle suffix range (last N bytes): "bytes=-500"  last 500 bytes
-    if (!start.HasValue && end.HasValue)
-    {
-        start = fileSize - end.Value;
-        end = fileSize - 1;
-    }
-
-    return (start, end);
-}
-```
-
-<!-- Response with Range -->
-```http
-HTTP/1.1 206 Partial Content
-Content-Range: bytes 1024-2048/10240
-Accept-Ranges: bytes
-```
-
-## ETag Caching
-
-<!-- DownloadService.cs -->
-```csharp
-// Generate deterministic ETag from file metadata
-private static string GenerateETag(FileInfo fileInfo)
-{
-    var data = $"{fileInfo.FullName}|{fileInfo.Length}|{fileInfo.LastWriteTimeUtc:O}";
-    var hash = MD5.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-    return $"\"{Convert.ToHexString(hash)}\"";
-}
-```
-
-ETags are generated from file path, size, and last modified time. When a client sends If-None-Match with a matching ETag, the server returns 304 Not Modified without transferring the file, saving bandwidth.
-
-## Session-Based Downloads
-
-Session-based downloads allow sharing temporary download URLs without requiring authentication. A session is created with an expiration time, and the URL can be shared with external users.
-
-<!-- DownloadService.cs -->
-```csharp
-public async Task<string> CreateDownloadSessionAsync(string filePath, TimeSpan? expiration, ...)
-{
-    var sessionId = Guid.NewGuid().ToString("N"); // 32-char hex string
-    var exp = expiration ?? TimeSpan.FromHours(1);
-
-    await _cacheService.SetAsync(
-        $"download:session:{sessionId}",
-        new DownloadSession(filePath, DateTime.UtcNow.Add(exp)),
-        exp);
-
-    return sessionId;
-}
-```
-
-> [!WARNING]
-> Download sessions expire after the configured duration (default: 1 hour). After expiration, the session URL returns 404. Sessions cannot be renewed  create a new session instead.
-
-## Path Traversal Prevention
-
-<!-- DownloadService.cs -->
-```csharp
-private string GetFullPath(string filePath)
-{
-    var normalizedPath = filePath.Replace("..", "").TrimStart('/', '\\');
-    return Path.Combine(_settings.StoragePath ?? "uploads", normalizedPath);
-}
-```
-
-All file paths are sanitized by removing '..' sequences and normalizing slashes. The resolved path is validated to ensure it stays within the configured storage directory, preventing directory traversal attacks.
-
-## FileStream Configuration
-
-<!-- DownloadService.cs -->
-```csharp
-var stream = new FileStream(
-    fullPath,
-    FileMode.Open,
-    FileAccess.Read,
-    FileShare.Read,      // Allow concurrent reads
-    bufferSize: 64 * 1024, // 64KB buffer (4Ã default)
-    useAsync: true         // Async I/O for non-blocking reads
-);
-```
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [File Upload System](../../technical-docs/03-features)
+- [File Upload](../../technical-docs/03-features)
 

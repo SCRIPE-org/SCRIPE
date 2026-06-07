@@ -1,193 +1,38 @@
-# CQRS Pattern
+# CQRS
 
-Command/Query Responsibility Segregation with AstraFlow mediator pipeline, behaviors, validation, and caching.
+## [Current Implementation]
 
-SCRIPE uses the CQRS (Command Query Responsibility Segregation) pattern to separate read and write operations. Commands mutate state and go through validation + audit behaviors. Queries read state and can leverage caching. AstraFlow mediator acts as the mediator between controllers and handlers.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/architecture/cqrs | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/architecture/cqrs.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Auth controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | Implemented flows include admin/user password auth, refresh, logout, sessions, 2FA, passkeys, magic link, phone OTP, QR login, OIDC client/server, SAML client/server, account setup, and self-service signup. |
+| Identity handlers | SCRIPE-Backend/src/Modules/Identity/Identity.Application/Commands/Auth | Auth work is dispatched through AstraFlow command/query handlers instead of controller business logic. |
+| Identity persistence | SCRIPE-Backend/src/Modules/Identity/Identity.Domain/Entities | Admins, users, tokens, sessions, identity providers, OAuth apps, passkeys, external logins, tenants, roles, and user groups are modeled in the Identity domain. |
+| Frontend auth routes | SCRIPE-Frontend/src/app/(auth) | Frontend routes exist for login, signup, password reset, magic link, QR approval, SSO callbacks, authorization, setup account, and policy pages. |
 
-## What is CQRS?
+## [Evidence Boundaries]
 
-CQRS separates your application into two sides: Commands (writes) and Queries (reads). Each side can be optimized independently  commands focus on data integrity and validation, while queries focus on performance and caching.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Command Side (Write) | Query Side (Read) |
-| --- | --- |
-|  Commands CHANGE state (Create, Update, Delete) |  Queries READ state (Get, List, Search) |
-|  Always return Result<T> or Result<Unit> |  Return domain entities or DTOs |
-|  Go through validation + audit behaviors |  Skip audit behavior (read-only) |
-|  Invalidate related caches on success |  Can leverage caching |
-|  Named: CreateXxxCommand, UpdateXxxCommand |  Named: GetXxxQuery, ListXxxQuery |
+## [Technology Snapshot]
 
-## AstraFlow Mediator Pipeline
-
-**AstraFlow mediator Pipeline (5 Behaviors)**
-
-```mermaid
-graph TD
-    send(["ISender.Send(command)"])
-    logging(["1. LoggingBehavior"])
-    validation{{"2. ValidationBehavior"}}
-    feature{{"3. FeatureCheckBehavior"}}
-    webhook(["4. WebhookDispatchBehavior"])
-    cache(["5. CachingBehavior"])
-    handler(["CommandHandler.Handle()"])
-    result(["Result<T>"])
-    send --> logging
-    logging --> validation
-    validation -->|"Valid"| feature
-    feature -->|"Allowed"| webhook
-    webhook --> cache
-    cache -->|"Cache miss / mutation"| handler
-    handler --> result
-```
-
-### Validation Behavior
-
-<!-- ValidationBehavior.cs -->
-<!-- highlight lines: 11, 22, 23 -->
-```csharp
-public class ValidationBehavior<TRequest, TResponse>
-    : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : AstraFlow.Mediator.IRequest<TResponse>
-{
-    private readonly IEnumerable<IValidator<TRequest>> _validators;
-
-    public async Task<TResponse> Handle(TRequest request,
-        RequestHandlerDelegate<TResponse> next, CancellationToken ct)
-    {
-        if (!_validators.Any()) return await next();
-
-        var context = new ValidationContext<TRequest>(request);
-        var results = await Task.WhenAll(
-            _validators.Select(v => v.ValidateAsync(context, ct)));
-
-        var failures = results
-            .SelectMany(r => r.Errors)
-            .Where(f => f != null)
-            .ToList();
-
-        if (failures.Count != 0)
-            throw new ValidationException(failures);
-
-        return await next();
-    }
-}
-```
-
-## Command Example
-
-#### Command
-
-```csharp
-public record CreateAdminCommand(
-    string Name,
-    string Email,
-    string Password,
-    Guid? TenantId
-) : ICommand<AdminResponse>;
-```
-
-#### Validator
-
-```csharp
-public class CreateAdminCommandValidator
-    : AbstractValidator<CreateAdminCommand>
-{
-    public CreateAdminCommandValidator()
-    {
-        RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Name is required")
-            .MaximumLength(100);
-
-        RuleFor(x => x.Email)
-            .NotEmpty()
-            .EmailAddress()
-            .WithMessage("Valid email is required");
-
-        RuleFor(x => x.Password)
-            .MinimumLength(8)
-            .Matches("[A-Z]").WithMessage("Must contain uppercase")
-            .Matches("[0-9]").WithMessage("Must contain digit")
-            .Matches("[^a-zA-Z0-9]").WithMessage("Must contain special char");
-    }
-}
-```
-
-#### Handler
-
-```csharp
-public class CreateAdminCommandHandler
-    : ICommandHandler<CreateAdminCommand, AdminResponse>
-{
-    private readonly IAdminRepository _repo;
-    private readonly IPasswordHasher _hasher;
-    private readonly AstraFlow.Mapper.IMapper _mapper;
-
-    public async Task<Result<AdminResponse>> Handle(
-        CreateAdminCommand request, CancellationToken ct)
-    {
-        // 1. Check for duplicates
-        var existing = await _repo.GetByEmailAsync(request.Email);
-        if (existing != null)
-            return Result<AdminResponse>.Failure("Email already exists");
-
-        // 2. Create domain entity
-        var admin = Admin.Create(
-            request.Name,
-            request.Email,
-            _hasher.Hash(request.Password),
-            request.TenantId);
-
-        // 3. Persist
-        await _repo.AddAsync(admin, ct);
-
-        // 4. Map & return
-        return Result<AdminResponse>.Success(
-            _mapper.Map<AdminResponse>(admin));
-    }
-}
-```
-
-## Query Example
-
-<!-- GetAdminByIdQuery + Handler -->
-<!-- highlight lines: 15, 16, 17, 24 -->
-```csharp
-// Query
-public record GetAdminByIdQuery(Guid Id) : IQuery<AdminDetailResponse>;
-
-// Handler
-public class GetAdminByIdQueryHandler
-    : IQueryHandler<GetAdminByIdQuery, AdminDetailResponse>
-{
-    private readonly IAdminRepository _repo;
-    private readonly AstraFlow.Mapper.IMapper _mapper;
-    private readonly ICacheService _cache;
-
-    public async Task<Result<AdminDetailResponse>> Handle(
-        GetAdminByIdQuery request, CancellationToken ct)
-    {
-        var cacheKey = $"admin:{request.Id}";
-        var cached = await _cache.GetAsync<AdminDetailResponse>(cacheKey);
-        if (cached != null) return Result.Success(cached);
-
-        var admin = await _repo.GetByIdWithDetailsAsync(request.Id, ct);
-        if (admin == null)
-            return Result<AdminDetailResponse>.Failure("Admin not found");
-
-        var response = _mapper.Map<AdminDetailResponse>(admin);
-        await _cache.SetAsync(cacheKey, response, TimeSpan.FromMinutes(5));
-
-        return Result<AdminDetailResponse>.Success(response);
-    }
-}
-```
-
-> [!TIP]
-> Queries can use server-side caching to avoid hitting the database on every request. The cache key should include all query parameters to ensure uniqueness. Cache is automatically invalidated when related commands succeed.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Backend Architecture](../../technical-docs/02-architecture)
+- [Backend](../../technical-docs/02-architecture)
 - [Data Flow](../../technical-docs/02-architecture)
 

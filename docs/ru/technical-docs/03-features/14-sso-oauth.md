@@ -44,7 +44,7 @@ SCRIPE — это не просто приложение; это сервер IA
 
 ### Step 5: 5. Jwks Uri & Discovery
 
-Внешние приложения просто указывают Authority на `https://ваш-домен-scripe.com`. SCRIPE автоматически обрабатывает эндпоинты `/.well-known/openid-configuration` и `/.well-known/jwks`.
+Внешние приложения просто указывают Authority на `https://ваш-домен-scripe.org`. SCRIPE автоматически обрабатывает эндпоинты `/.well-known/openid-configuration` и `/.well-known/jwks`.
 
 ## Центр управления IAM
 

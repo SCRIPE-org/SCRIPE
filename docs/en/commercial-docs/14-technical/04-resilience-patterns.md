@@ -1,91 +1,38 @@
-# Defensive Resilience Architecture
+# Resilience Patterns
 
-Military-grade fault tolerance utilizing intelligent retry pipelines, automated circuit breakers, and graceful fallback strategies.
+## [Current Implementation]
 
-In a distributed enterprise environment, network failures aren't a possibility; they are a mathematical certainty. SCRIPE is engineered to survive catastrophic external outages without compromising the core user experience.
-
-## Automated Circuit Breakers
-
-If a third-party payment gateway goes offline, SCRIPE's circuit breakers instantly ‘trip’ after a configured threshold of failures. This physically prevents your application from sending thousands of doomed requests, allowing the external service time to recover while your app fails fast.
-
-**Circuit Breaker States**
-
-```mermaid
-graph LR
-    closed(["Closed (Normal)"])
-    open["Open (Failing)"]
-    half{{"Half-Open (Testing)"}}
-    closed -->|"N failures"| open
-    open -->|"Timeout expires"| half
-    half -->|"Success"| closed
-    half -->|"Failure"| open
-```
-
-## Jittered Exponential Backoff
-
-| Pattern | Implementation | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Exponential backoff | 1s, 2s, 4s, 8s... | External API calls |
-| Retry with jitter | Random ± 20% of delay | Prevent thundering herd |
-| Circuit breaker + retry | Polly combined policies | Database connections |
-| Bulkhead isolation | Semaphore-based limits | Prevent cascade failures |
-| Timeout | Configurable per operation | Long-running queries |
-| Fallback | Default response on failure | Degraded functionality |
+| Page route | /commercial/resilience-patterns | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/resilience-patterns.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Dynamic Policy Configuration
+## [Evidence Boundaries]
 
-<!-- Resilience Pipeline Configuration -->
-```csharp
-// Program.cs — Configure resilience for HTTP clients
-builder.Services
-    .AddHttpClient("ExternalApi")
-    .AddResilienceHandler("standard", builder =>
-    {
-        builder.AddRetry(new RetryStrategyOptions<HttpResponseMessage>
-        {
-            MaxRetryAttempts = 3,
-            BackoffType = DelayBackoffType.Exponential,
-            UseJitter = true
-        });
-        builder.AddCircuitBreaker(new CircuitBreakerStrategyOptions<HttpResponseMessage>
-        {
-            FailureRatio = 0.5,
-            SamplingDuration = TimeSpan.FromSeconds(30),
-            BreakDuration = TimeSpan.FromSeconds(15)
-        });
-        builder.AddTimeout(TimeSpan.FromSeconds(10));
-    });
-```
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Proactive Health Telemetry
+## [Technology Snapshot]
 
-SCRIPE doesn't wait for a user to report a bug. The system continuously executes proactive health checks against databases, caches, and third-party APIs. If degradation is detected, it automatically attempts remediation or alerts DevOps immediately.
-
-| Health Check | Endpoint | Monitors |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Liveness | /health/live | App is running |
-| Readiness | /health/ready | App can serve requests |
-| Database | /health/db | Database connectivity |
-| Redis | /health/cache | Cache availability |
-| Storage | /health/storage | File storage access |
-
-## Elegant Graceful Degradation
-
-When an external dependency fails, the system doesn't crash—it elegantly degrades. If the live shipping rate API is unreachable, SCRIPE automatically serves the last known cached rates, ensuring checkout flows remain uninterrupted.
-
-- Cache serves stale data when database is temporarily unavailable
-- Email queue stores messages for delivery when SMTP is down
-- Background jobs retry with exponential backoff on transient failures
-- Read-only mode when write replicas are unreachable
-- Static fallback pages when application server is under maintenance
-
-> [!TIP]
-> Architectural Tip: Never write standard try/catch blocks for network calls. Always utilize the centralized Polly HTTP interceptors injected throughout the platform.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Performance Benchmarks](../../commercial-docs/14-technical)
-- [Observability & Telemetry](../../commercial-docs/14-technical)
+- [Observability Monitoring](../../commercial-docs/14-technical)
 

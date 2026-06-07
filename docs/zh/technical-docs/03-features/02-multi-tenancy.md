@@ -240,7 +240,7 @@ graph TD
 
 ### 域名解析架构
 
-当请求到达时，系统通过在 TenantDomain 表中查找主机名来解析租户。自动生成的域名（例如 sofa.scripe.com）始终已验证并立即解析。自定义域名必须先通过 DNS 验证。在未配置 DNS 的开发环境中，可使用 ?code= 查询参数作为回退机制。
+当请求到达时，系统通过在 TenantDomain 表中查找主机名来解析租户。自动生成的域名（例如 sofa.scripe.org）始终已验证并立即解析。自定义域名必须先通过 DNS 验证。在未配置 DNS 的开发环境中，可使用 ?code= 查询参数作为回退机制。
 
 **Domain Resolution Flow**
 
@@ -295,10 +295,10 @@ graph TD
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
-    "TokenPrefix": "nxr_"                 // Token format: nxr_base64...
+    "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
 }
 ```
@@ -310,22 +310,22 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
-    public string TokenPrefix { get; init; } = "nxr_";
+    public string TokenPrefix { get; init; } = "scr_";
 }
 ```
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
-| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.com] | [app.myapp.io] |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
+| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.org] | [app.myapp.io] |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
-| TokenPrefix | Prefix for verification token strings | nxr_ | ma_ |
+| TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> 若要部署到完全不同的域名（例如 myplatform.io 而不是 scripe.com），只需更新 appsettings.json 中的 4 个值。所有自动生成的子域名、DNS 指令和验证令牌将自动使用新值。
+> 若要部署到完全不同的域名（例如 myplatform.io 而不是 scripe.org），只需更新 appsettings.json 中的 4 个值。所有自动生成的子域名、DNS 指令和验证令牌将自动使用新值。
 
 ### 域名 API 端点
 

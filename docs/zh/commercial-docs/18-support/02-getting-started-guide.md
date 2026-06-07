@@ -77,7 +77,7 @@ SCRIPE/
 
 | 字段 | 值 |
 | --- | --- |
-| 管理员邮箱 | admin@scripe.com |
+| 管理员邮箱 | admin@scripe.org |
 | 密码 | P@ssw0rd |
 | 默认租户 | 根租户 (Root Tenant) |
 | API URL | http://localhost:5000 |

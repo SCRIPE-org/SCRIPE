@@ -1,68 +1,39 @@
-# Login Page Customizer
+# Login Customizer
 
-Transform your login experience with a zero-code visual studio — 22 premium layouts, WCAG AA accessibility suite, real-time preview, and enterprise-grade safety workflows.
+## [Current Implementation]
 
-First impressions define trust. SCRIPE's Login Customizer Studio empowers tenant administrators to craft stunning, brand-aligned, and fully accessible login experiences through an intuitive visual editor — no developers required. With 22 production-ready layouts, a comprehensive WCAG AA accessibility suite, real-time sandboxed preview, and a safe draft-publish workflow, your organization can maintain pixel-perfect brand consistency and inclusive design across every tenant.
-
-## Complete Brand Identity Control
-
-Take full ownership of your login page's visual identity. Upload corporate logos, configure color systems with live preview, select from premium Google Fonts, and apply sophisticated background treatments including gradients, uploaded images, and overlay effects. Every change is instantly reflected in the sandboxed preview — zero risk to your production login.
-
-| Capability | Description |
-| --- | --- |
-| Custom Logo & Favicon | Upload your corporate identity assets with automatic optimization |
-| Color System | Configure primary, secondary, accent colors with live preview |
-| Typography | Choose from Google Fonts library with instant rendering |
-| Background Media | Solid colors, gradients, uploaded images, or video backgrounds |
-| Overlay Effects | Blur, color overlay, and opacity controls for premium aesthetics |
-
-## Visual Customization Studio
-
-The Customizer Studio provides a professional-grade design environment with a split-pane interface. The left panel offers 8 tabbed configuration sections — Appearance, Colors, Typography, Background, Overlay, Branding Panel, Accessibility, and Advanced. The right panel renders a live login page preview in a sandboxed iframe with device toggles for desktop, tablet, and mobile breakpoints. Changes update in real-time via CSS variable injection — what you see is exactly what your users will experience.
-
-## 22 Premium Login Layouts
-
-Choose from 22 meticulously crafted login layouts designed for every brand aesthetic. T1 Split layouts (6) feature a dedicated branding panel alongside the login form — perfect for corporate identity. T2 Full-page layouts (8) deliver immersive, modern experiences with full-viewport backgrounds and glass-morphism effects. T3 Centered layouts (4) provide compact, sophisticated card-based designs. T4 Special layouts (4) offer cinematic and artistic treatments for premium brand experiences. Every layout supports independent background, overlay, accessibility, and theme controls.
-
-| Layout Category | Layouts Included | Best For |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Split Layouts (6) | split-right, split-left, magazine, compact-sidebar, vertical-split, diagonal-split | Corporate & enterprise branding with dedicated branding panel |
-| Full-Page Layouts (8) | centered, branded-full, overlay, simple, floating-card, immersive, glass-morphism, corner-card | Modern, immersive login experiences with full-screen backgrounds |
+| Page route | /commercial/login-customizer | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/login-customizer.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Intelligent Light/Dark Theme
+## [Evidence Boundaries]
 
-Deliver optimal user experiences across all lighting conditions with intelligent light/dark theme architecture. Configure independent color schemes, form backgrounds, text colors, and overlay effects for each mode. The system emits separate CSS variable sets ensuring zero visual compromise in either theme. Users experience seamless transitions that respect their system preferences.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Enterprise-Grade Safety Workflow
+## [Technology Snapshot]
 
-Enterprise login pages demand zero-downtime reliability. SCRIPE's Customizer implements a rigorous Draft → Preview → Publish workflow backed by optimistic concurrency control. Every published version creates an immutable snapshot for instant rollback. Safe Mode provides a one-click emergency bypass that restores platform defaults. Every change is captured in the audit trail with full before/after snapshots.
-
-| Safety Feature | Description |
-| --- | --- |
-| Draft → Preview → Publish | No changes go live without explicit admin approval |
-| Version History | Every publish creates a snapshot for instant rollback |
-| Optimistic Concurrency | Prevents conflicting edits between multiple admins |
-| Safe Mode | One-click emergency bypass restores platform defaults |
-| Sandboxed Preview | Login preview runs in isolated iframe — zero production risk |
-| Audit Trail | Every change is logged with who, when, and before/after snapshots |
-
-## Multi-Tenant Brand Isolation
-
-Each tenant operates in a completely isolated branding realm. Tenant A's premium corporate login has zero visibility into Tenant B's configuration. Settings are cryptographically scoped to the tenant's JWT, preventing any cross-tenant data leakage. SuperAdmins can manage and preview any tenant's branding through the 'Enter Tenant World' capability without affecting production.
-
-## True Zero-Code Customization
-
-Eliminate the development bottleneck entirely. Tenant administrators can design, preview, and deploy custom login experiences — including full WCAG AA accessibility compliance — in minutes, not engineering sprints. The visual studio handles all complexity behind design tokens and CSS variable pipelines. No HTML, no CSS, no JavaScript knowledge required. Changes are validated, sandboxed, and reversible by design.
-
-> [!TIP]
-> A B2B SaaS super-power: Your customers can fully brand AND make accessible their login pages themselves. A tenant admin can log into the Admin Panel, open the Customizer Studio, apply a WCAG AA profile, customize the design, and publish — all in under 10 minutes. Zero engineering involvement.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
-- [Authentication & Security](../../commercial-docs/13-security)
-- [Premium Theme Marketplace](../../commercial-docs/12-enterprise)
-- [No-Code Page Builder & Complete Customization Platform](../../commercial-docs/12-enterprise)
+- [Multi Tenancy](../../commercial-docs/12-enterprise)
+- [Authentication Security](../../commercial-docs/13-security)
+- [Theme Marketplace](../../commercial-docs/12-enterprise)
+- [Page Builder](../../commercial-docs/12-enterprise)
 

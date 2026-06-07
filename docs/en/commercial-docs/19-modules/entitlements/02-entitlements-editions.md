@@ -1,79 +1,39 @@
-# Editions & Plans
+# Entitlements Editions
 
-Define, manage, and version your SaaS product plans using SCRIPE's powerful Editions engine.
+## [Current Implementation]
 
-Editions are the building blocks of your SaaS pricing strategy. Each edition bundles a specific set of feature values (Boolean toggles, numeric limits, string configurations) into a named plan that can be assigned to tenants via subscriptions.
-
-## What Are Editions?
-
-An Edition is a named plan (e.g., 'Basic', 'Pro', 'Enterprise') that defines a specific combination of feature values. When a tenant subscribes to an edition, they automatically gain access to exactly the features that edition defines — not more, not less.
-
-<!-- Edition Example: Pro Plan -->
-```json
-{
-  "name": "Pro",
-  "scope": "System",
-  "isDefault": false,
-  "overflowEditionId": "enterprise-id",
-  "features": [
-    { "feature": "MaxUsers",     "value": "50" },
-    { "feature": "ApiAccess",    "value": "true" },
-    { "feature": "StorageGB",    "value": "100" },
-    { "feature": "CustomDomain", "value": "true" },
-    { "feature": "Priority",     "value": "Standard" }
-  ]
-}
-```
-
-## System vs Retail Editions
-
-| Scope | Created By | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| System | Platform owner (root tenant) | Global plans available to all tenants (Basic, Pro, Enterprise) |
-| Retail | Reseller tenants | Custom plans for child tenants (white-label reselling) |
+| Page route | /commercial/entitlements-editions | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/entitlements-editions.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## Overflow Policies
+## [Evidence Boundaries]
 
-When a tenant exceeds their edition's limits, the overflow policy determines the behavior. This creates natural upsell paths without breaking the user experience.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-### arrow-up Suggest Upgrade
+## [Technology Snapshot]
 
-When limits are reached, the system returns an upgrade suggestion pointing to the overflow edition — creating a seamless upsell path.
-
-### alert-triangle Hard Block
-
-Strictly enforce the limit. Commands are rejected with a clear error message indicating the feature is at capacity for the current plan.
-
-## Versioning & Rollouts
-
-Edition versions allow you to modify plan features without disrupting existing subscribers. Create a new version with updated feature values, then choose your rollout strategy.
-
-| Strategy | Behavior | Best For |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Immediate | All subscribed tenants updated instantly | Bug fixes, security patches |
-| Canary | Percentage-based gradual rollout | Feature experiments, risk mitigation |
-| Scheduled | Deploy at a specific date/time | Aligned product launches, billing cycles |
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/editions` | [List all editions] | Required | `Editions.View` |
-| `POST` | `/api/editions` | [Create new edition] | Required | `Editions.Create` |
-| `PUT` | `/api/editions/{id}` | [Update edition] | Required | `Editions.Update` |
-| `DELETE` | `/api/editions/{id}` | [Delete edition] | Required | `Editions.Delete` |
-| `POST` | `/api/editions/{id}/features` | [Set edition features] | Required | `Editions.Update` |
-| `POST` | `/api/editions/{id}/versions` | [Create edition version] | Required | `Editions.Update` |
-| `POST` | `/api/editions/{id}/versions/{vId}/apply` | [Apply version (rollout)] | Required | `Editions.Update` |
-
-> [!TIP]
-> Editions are never deleted from the database — they are soft-deleted to preserve subscription history and audit trails. Active subscriptions prevent edition deletion entirely.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Entitlements Overview](../../commercial-docs/19-modules/entitlements)
-- [Subscription Management](../../commercial-docs/19-modules/entitlements)
-- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
+- [Entitlements Subscriptions](../../commercial-docs/19-modules/entitlements)
+- [Licensing Model](../../commercial-docs/17-pricing)
 

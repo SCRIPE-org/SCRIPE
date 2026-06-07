@@ -1,165 +1,48 @@
-# Admin Management API
+# Admin API
 
-Full CRUD, account actions, bulk operations, impersonation, and query parameters for admin user management.
+## [Current Implementation]
 
-The Admin Management API provides full lifecycle management for admin accounts within a tenant. All endpoints require Bearer token authentication and appropriate permissions from the admins.* permission group.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/api-reference/admin-api | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/api-reference/admin-api.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Backend host | SCRIPE-Backend/src/Host/API/Program.cs | Startup delegates to host defaults, core services, conditional module registration, additional services, post-build initialization, and the middleware pipeline. |
+| Backend modules | SCRIPE-Backend/src/Modules + SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Current backend modules are Compliance, Entitlements, Identity, Marketplace, and Plugins; module loading is controlled by MODULE_NAME. |
+| Frontend app | SCRIPE-Frontend/src/app + SCRIPE-Frontend/package.json | Next.js 16.1.7 with React 19.2.4, App Router route groups, and module connectors under src/modules. |
+| Documentation portal | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts | Canonical documentation pages are TypeScript registrations; Markdown exports are generated/reference output. |
 
-| Setting | Value |
-| --- | --- |
-| Base URL | /api/v1/admins |
-| Auth Required | Yes — Bearer Token + AdminOnly |
-| Permission Prefix | admins.* |
-| Rate Limit | global (100 req/min) |
+## [Evidence Boundaries]
 
-## Admin CRUD Endpoints
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/admins` | List admins with pagination, search, sorting, and role/status filters. | admins.view | -- |
-| `GET` | `/api/v1/admins/{id}` | Get a single admin by ID, including role details and last login. | admins.view | -- |
-| `POST` | `/api/v1/admins` | Create a new admin account with email, role, and tenant assignment. | admins.create | -- |
-| `PUT` | `/api/v1/admins/{id}` | Update an admin's name, phone, role, or active status. | admins.update | -- |
-| `DELETE` | `/api/v1/admins/{id}` | Soft-delete an admin. Can be restored from the recycle bin. | admins.delete | -- |
+## [Representative Implemented API Evidence]
 
-#### List (GET)
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| AdminAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs | Route prefix api/v{version:apiVersion}/auth/admin; includes login, refresh, workspace discovery, profile, logout, sessions, 2FA, impersonation, external links, and admin password reset. |
+| UserAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs | Route prefix api/v{version:apiVersion}/auth/user; includes login, registration, verification, password reset, refresh, me, logout, 2FA, and external links. |
+| Passkey/Magic/OTP/QR controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | PasskeyController, MagicLinkController, PhoneOtpLoginController, and QrLoginController implement alternate authentication flows. |
+| OIDC/SAML controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | OidcClientController, OidcServerController, OidcLoginController, SamlClientController, and SamlServerController implement external and identity-provider flows. |
 
-<!-- GET /admins?page=1&pageSize=10&search=john -->
-```json
-{
-  "items": [
-    {
-      "id": "admin-uuid",
-      "email": "admin@acme.com",
-      "firstName": "John",
-      "lastName": "Doe",
-      "role": { "id": "role-uuid", "name": "SuperAdmin" },
-      "isActive": true,
-      "isBlocked": false,
-      "lastLoginAt": "2026-02-20T14:00:00Z",
-      "createdAt": "2026-01-01T00:00:00Z"
-    }
-  ],
-  "totalCount": 42,
-  "page": 1,
-  "pageSize": 10,
-  "totalPages": 5
-}
-```
+## [Technology Snapshot]
 
-#### Create (POST)
-
-<!-- POST /admins — Request -->
-```json
-{
-  "email": "newadmin@acme.com",
-  "firstName": "Jane",
-  "lastName": "Smith",
-  "password": "AdminP@ss123!",
-  "roleId": "role-uuid",
-  "tenantId": "tenant-uuid",
-  "phoneNumber": "+1234567890"
-}
-```
-
-#### Update (PUT)
-
-<!-- PUT /admins/{id} — Request -->
-```json
-{
-  "firstName": "Janet",
-  "lastName": "Smith-Jones",
-  "roleId": "new-role-uuid",
-  "phoneNumber": "+9876543210",
-  "isActive": true
-}
-```
-
-## Account Actions
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/admins/{id}/activate` | Activate a deactivated admin account. | admins.update | -- |
-| `POST` | `/api/v1/admins/{id}/deactivate` | Deactivate an admin account (prevents login). | admins.update | -- |
-| `POST` | `/api/v1/admins/{id}/block` | Block an admin account (immediate lockout). | admins.update | -- |
-| `POST` | `/api/v1/admins/{id}/unblock` | Unblock a blocked admin account. | admins.update | -- |
-| `POST` | `/api/v1/admins/{id}/unlock` | Unlock a locked-out account (reset failed login attempts). | admins.update | -- |
-| `POST` | `/api/v1/admins/{id}/reset-password` | Force-reset an admin's password. Sends a new temporary password via email. | admins.update | -- |
-
-## Bulk Operations
-
-Bulk operations accept either an array of specific IDs or a filter object that matches all records meeting criteria. The bulk-delete-all variant uses the current filter context to select records, with an optional excludeIds array to protect specific accounts.
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/admins/bulk-activate` | Activate multiple admin accounts by ID list. | admins.update | -- |
-| `POST` | `/api/v1/admins/bulk-deactivate` | Deactivate multiple admin accounts by ID list. | admins.update | -- |
-| `POST` | `/api/v1/admins/bulk-delete` | Soft-delete multiple admins by ID list. | admins.delete | -- |
-| `POST` | `/api/v1/admins/bulk-delete-all` | Soft-delete all admins matching the current filter (with exclusions). | admins.delete | -- |
-
-#### Bulk by IDs
-
-<!-- POST /admins/bulk-delete — By ID Selection -->
-```json
-{
-  "ids": [
-    "admin-uuid-1",
-    "admin-uuid-2",
-    "admin-uuid-3"
-  ]
-}
-
-// Response (200)
-{ "affected": 3, "message": "3 admins deleted" }
-```
-
-#### Bulk All (Filtered)
-
-<!-- POST /admins/bulk-delete-all — Filter-Based -->
-```json
-// Deletes ALL matching the current filter (scoped to tenant)
-{
-  "filter": {
-    "search": "inactive",
-    "isActive": false,
-    "roleId": "role-uuid"
-  },
-  "excludeIds": ["protected-admin-uuid"]
-}
-
-// Response (200)
-{ "affected": 47, "message": "47 admins deleted" }
-```
-
-## Impersonation
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/admins/{id}/impersonate` | Start impersonating another admin. Receive their JWT with your audit trail attached. | SuperAdmin only | -- |
-| `POST` | `/api/v1/admins/stop-impersonation` | Stop impersonation and return to your original admin session. | Impersonating admin | -- |
-| `POST` | `/api/v1/admins/{id}/transfer` | Transfer SuperAdmin role to another admin. You lose SuperAdmin privileges. | SuperAdmin only | -- |
-| `POST` | `/api/v1/admins/{id}/protect` | Toggle protection flag on an admin account (protected accounts cannot be deleted). | SuperAdmin only | -- |
-
-> [!WARNING]
-> Impersonation is a powerful feature restricted to SuperAdmins. All actions performed during impersonation are logged with both the impersonator's and the target's identity. The impersonation session is time-limited and automatically ends after 1 hour.
-
-## Query Parameters
-
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| page | int | 1 | Page number (1-based) |
-| pageSize | int | 10 | Items per page (max 100) |
-| search | string | — | Search in name, email |
-| sortBy | string | createdAt | Sort field |
-| sortDirection | string | desc | asc or desc |
-| isActive | bool? | — | Filter by active status |
-| isBlocked | bool? | — | Filter by block status |
-| roleId | Guid? | — | Filter by role |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Authentication API (Admin)](../../technical-docs/05-api-reference)
-- [Role & Permission API](../../technical-docs/05-api-reference)
-- [Tenant Management API](../../technical-docs/05-api-reference)
+- [Authentication API](../../technical-docs/05-api-reference)
+- [Role Permission API](../../technical-docs/05-api-reference)
+- [Tenant API](../../technical-docs/05-api-reference)
 

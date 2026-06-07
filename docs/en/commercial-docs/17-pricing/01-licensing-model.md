@@ -1,106 +1,37 @@
-# Commercial Licensing & ROI
+# Licensing Model
 
-Transparent, predictable, and scalable licensing structures designed for technical founders and massive corporate entities alike.
+## [Current Implementation]
 
-Unlike SaaS models that penalize your growth with per-seat billing, SCRIPE provides absolute fiscal predictability. You are purchasing perpetual rights to the core architectural intellectual property, allowing you to build and scale infinitely.
-
-## Runtime Ownership and License Independence
-
-SCRIPE backend request dispatch and DTO projection are implemented by SCRIPE-owned code. Production builds do not depend on Lucky Penny license keys or runtime license enforcement for mediator or mapping paths.
-
-| Area | SCRIPE-owned replacement | Production effect |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Request dispatch | ScripeMediator with cached delegates and ordered behaviors | No third-party mediator license key or package-policy risk |
-| DTO mapping | Explicit mapping rules plus EncryptedIdMapper | Auditable response shapes and preserved encrypted IDs |
-| CLI scaffolding | Templates emit AstraFlow mediator namespaces and mapping rules | New modules do not reintroduce removed packages |
-| Operations | No phone-home checks on these core paths | Safer offline, air-gapped, and enterprise deployments |
+| Page route | /commercial/licensing-model | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/licensing-model.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Strategic Deployment Tiers
+## [Evidence Boundaries]
 
-Choose the exact tier that aligns with your current runway and projected enterprise scale.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| License | Description | Includes |
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Developer | Single developer, unlimited projects | Source code, updates for 1 year, community support |
-| Team | Up to 10 developers, single organization | Everything in Developer + priority email support |
-| Enterprise | Unlimited developers, unlimited organizations | Everything in Team + custom SLA, on-site training |
-| OEM | Redistribute as part of your product | Everything in Enterprise + white-label rights |
-
-## License Tier Comparison
-
-| Feature | Developer | Team | Enterprise | OEM |
-| --- | --- | --- | --- | --- |
-| Source code access | ✓ | ✓ | ✓ | ✓ |
-| Commercial use | ✓ | ✓ | ✓ | ✓ |
-| Updates & patches | 1 year | 1 year | Perpetual | Perpetual |
-| Support channels | Community | Email (24h) | Dedicated (4h) | Custom SLA |
-| Custom development | ✗ | ✗ | Available | Included |
-| White-label rights | ✗ | ✗ | ✗ | ✓ |
-| Deployment assistance | Docs only | 1 session | Unlimited | Unlimited |
-| Training | Docs only | 2 sessions | On-site | Custom program |
-| SLA guarantee | ✗ | 99.5% | 99.9% | 99.99% |
-| Tenant limit | 3 | Unlimited | Unlimited | Unlimited |
-
-## Absolute Code Ownership
-
-You don't lease SCRIPE; you own it. You receive the complete, un-obfuscated TypeScript and C# source code. You are legally free to audit, modify, fork, and embed the framework directly into your proprietary, commercial SaaS offerings.
-
-- Full source code for backend (.NET 10) and frontend (Next.js 16)
-- No obfuscation, no compiled-only libraries
-- Full Git history for understanding design decisions
-- Freedom to modify, extend, and customize everything
-- No runtime license checks or phone-home mechanisms
-- Deploy anywhere without license server dependency
-
-## Continuous Architectural Delivery
-
-Every license includes a full 12 months of direct access to our private GitHub repository. You receive continuous architectural refinements, weekly bug fixes, and massive version upgrades (e.g., migrating to .NET 10) absolutely free during this period.
-
-| Action | Process | Timeline |
-| --- | --- | --- |
-| Annual renewal | Automatic or manual via portal | 30 days before expiry |
-| Tier upgrade | Pro-rated credit applied | Immediate activation |
-| Add developers | Per-seat adjustment | Same business day |
-| Volume discount | 25+ seats | Contact sales for quote |
-
-## Clear Commercial Terms
-
-- Perpetual fallback license for the version at renewal expiry
-- 30-day money-back guarantee on first purchase
-- No vendor lock-in — you own your data and customizations
-- Transfer rights available for company acquisitions
-- Educational and non-profit discounts available
-
-## Entitlements-Powered Plan Differentiation
-
-SCRIPE's built-in Entitlements module powers the actual plan differentiation behind every license tier. Editions define what features each plan includes, subscriptions link tenants to plans, and overrides enable custom deals — all enforced automatically at the API level.
-
-### layers Edition-Based Feature Bundling
-
-Define named plans (Basic, Pro, Enterprise) that bundle Boolean, Numeric, and String feature values. Each tenant's subscribed edition automatically determines their feature access.
-
-### refresh-cw Full Subscription Lifecycle
-
-Assign, upgrade, downgrade, suspend, and renew tenant subscriptions with complete audit tracking. Supports trials, add-ons, and automatic expiry behavior.
-
-### sliders Per-Tenant Overrides
-
-Customize feature values for individual tenants regardless of their plan. Perfect for enterprise deals, promotions, or beta testing — with full audit trails.
-
-### git-branch Version & Rollout Control
-
-Create edition versions with feature snapshots and deploy via immediate, canary, or scheduled rollout strategies without interrupting existing tenants.
-
-> [!TIP]
-> The Entitlements module integrates directly into the AstraFlow mediator pipeline — commands implementing IRequireFeature are automatically gated by the tenant's resolved feature values. No custom middleware needed.
-
-> [!TIP]
-> Executive Action: If you aren't sure which tier fits your 3-year roadmap, contact our sales engineering team for a customized architectural risk assessment.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Executive ROI & TCO Analysis](../../commercial-docs/17-pricing)
-- [Enterprise SLAs & Support](../../commercial-docs/17-pricing)
+- [ROI Analysis](../../commercial-docs/17-pricing)
+- [Support Plans](../../commercial-docs/17-pricing)
 

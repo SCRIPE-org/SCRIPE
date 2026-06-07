@@ -1,44 +1,38 @@
-# App Catalog
+# Marketplace Catalog
 
-App catalog browsing, categories, installation, and user ratings.
+## [Current Implementation]
 
-The catalog subsystem displays active app listings. It supports category grouping, text search, install/uninstall tasks, and user reviews.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/modules/marketplace-catalog | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/marketplace/marketplace-catalog.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Marketplace module | SCRIPE-Backend/src/Modules/Marketplace | Marketplace owns catalog listings, submissions, reviews, developer profiles, categories, earnings, payouts, and financial reporting. |
+| Marketplace controllers | SCRIPE-Backend/src/Host/API/Controllers/Marketplace | Controller endpoints expose listing/catalog, submissions, reviews, developer, category, earnings, payout, and financial workflows. |
+| Frontend marketplace routes | SCRIPE-Frontend/src/app/(modules)/marketplace | UI routes cover catalog, item detail, submissions, my submissions, reviews, developers, categories, financials, earnings, and profile. |
 
-## Catalog Endpoints
+## [Evidence Boundaries]
 
-Catalog endpoints are managed by AppCatalogController, AppCategoryController, and AppReviewController.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/marketplace/catalog` | Retrieve active catalog with pagination, search, and category filters | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/catalog/{id}` | Retrieve full metadata, pricing, screenshots, and reviews for a listing | AdminOnly | `marketplace.catalog.view` |
-| `GET` | `/api/v1/marketplace/categories` | List active categories for catalog filtering | AdminOnly | `marketplace.catalog.view` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/install` | Trigger application installation and entitlement update | AdminOnly | `marketplace.catalog.install` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/uninstall` | Trigger application uninstallation and dependency cleanup | AdminOnly | `marketplace.catalog.uninstall` |
-| `POST` | `/api/v1/marketplace/catalog/{id}/reviews` | Add rating and review for a specific app listing | AdminOnly | `marketplace.reviews.create` |
-| `POST` | `/api/v1/marketplace/catalog/reviews/{reviewId}/reply` | Allow developers to reply to user reviews | AdminOnly | `marketplace.reviews.reply` |
+## [Technology Snapshot]
 
-## Installation Workflow
-
-Application installation follows a multi-step verification sequence.
-
-### Step 1: Entitlement Guard
-
-The system checks tenant subscription editions to verify if custom integrations are allowed and quotas are not exceeded.
-
-### Step 2: Billing Validation
-
-If the application is paid, the system verifies an active license or redirects to checkout before marking the app as purchased.
-
-### Step 3: Tenant Activation
-
-The app is flagged as active for the tenant, triggering webhook event handlers to configure environment variables.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Marketplace Overview](../../technical-docs/09-modules/marketplace)
-- [App Submissions](../../technical-docs/09-modules/marketplace)
+- [Marketplace Submissions](../../technical-docs/09-modules/marketplace)
 - [Marketplace Financials](../../technical-docs/09-modules/marketplace)
 

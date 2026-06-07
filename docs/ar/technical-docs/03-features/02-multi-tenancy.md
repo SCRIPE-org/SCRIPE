@@ -240,7 +240,7 @@ graph TD
 
 ### بنية حل النطاق
 
-عند وصول طلب، يحل النظام المستأجر عبر البحث عن اسم المضيف في جدول TenantDomain. النطاقات المُنشأة تلقائياً (مثل sofa.scripe.com) تكون دائماً موثقة وتُحل فوراً. أما النطاقات المخصصة فيجب أن تجتاز التحقق عبر DNS أولاً. تتوفر آلية احتياطية باستخدام معامل الاستعلام ?code= لبيئات التطوير التي لا يتوفر فيها DNS.
+عند وصول طلب، يحل النظام المستأجر عبر البحث عن اسم المضيف في جدول TenantDomain. النطاقات المُنشأة تلقائياً (مثل sofa.scripe.org) تكون دائماً موثقة وتُحل فوراً. أما النطاقات المخصصة فيجب أن تجتاز التحقق عبر DNS أولاً. تتوفر آلية احتياطية باستخدام معامل الاستعلام ?code= لبيئات التطوير التي لا يتوفر فيها DNS.
 
 **Domain Resolution Flow**
 
@@ -295,10 +295,10 @@ graph TD
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
-    "TokenPrefix": "nxr_"                 // Token format: nxr_base64...
+    "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
 }
 ```
@@ -310,22 +310,22 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
-    public string TokenPrefix { get; init; } = "nxr_";
+    public string TokenPrefix { get; init; } = "scr_";
 }
 ```
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
-| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.com] | [app.myapp.io] |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
+| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.org] | [app.myapp.io] |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
-| TokenPrefix | Prefix for verification token strings | nxr_ | ma_ |
+| TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> للنشر على نطاق مختلف تماماً (مثل myplatform.io بدلاً من scripe.com)، ببساطة حدّث القيم الأربع في appsettings.json. جميع النطاقات الفرعية المُنشأة تلقائياً وتعليمات DNS ورموز التحقق ستستخدم القيم الجديدة تلقائياً.
+> للنشر على نطاق مختلف تماماً (مثل myplatform.io بدلاً من scripe.org)، ببساطة حدّث القيم الأربع في appsettings.json. جميع النطاقات الفرعية المُنشأة تلقائياً وتعليمات DNS ورموز التحقق ستستخدم القيم الجديدة تلقائياً.
 
 ### نقاط نهاية API للنطاقات
 

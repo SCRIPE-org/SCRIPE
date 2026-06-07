@@ -70,7 +70,7 @@ Registre la ID de envío, la marca de tiempo exacta y la respuesta del proveedor
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",

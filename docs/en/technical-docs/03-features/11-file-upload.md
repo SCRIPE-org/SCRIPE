@@ -1,129 +1,37 @@
-# File Upload System
+# File Upload
 
-Dual upload pipeline for images and documents with validation, processing, and tenant-scoped storage.
+## [Current Implementation]
 
-## Upload Architecture
-
-SCRIPE has two upload paths: ImageUploadController for profile photos and logos (with resize/crop/format processing), and UploadsController for general files (documents, attachments). Both validate file types and sizes before delegating to IBlobStorage.
-
-**Upload Architecture**
-
-```mermaid
-graph TD
-    img["ImageUploadController (Profile photos, logos)"]
-    file["UploadsController (General files)"]
-    is(["ImageService (Resize, crop, format)"])
-    fs(["FileService (Validation, storage)"])
-    blob(["IBlobStorage (Local / Azure / S3 / MinIO)"])
-    static(["StaticFileMiddleware (Serves from storage)"])
-    img --> is
-    file --> fs
-    is --> fs
-    fs --> blob
-    blob --> static
-```
-
-## Image Upload Pipeline
-
-<!-- ImageService.cs -->
-```csharp
-public class ImageService : IImageService
-{
-    public async Task<string> UploadAsync(IFormFile file, ImageUploadOptions options)
-    {
-        // 1. Validate file type (JPEG, PNG, WebP)
-        ValidateImageType(file);
-        
-        // 2. Validate file size (max configurable, default 5MB)
-        ValidateFileSize(file, options.MaxSize);
-        
-        // 3. Read and process image
-        using var image = await Image.LoadAsync(file.OpenReadStream());
-        
-        // 4. Resize if needed (maintains aspect ratio)
-        if (image.Width > options.MaxWidth || image.Height > options.MaxHeight)
-        {
-            image.Mutate(x => x.Resize(new ResizeOptions
-            {
-                Size = new Size(options.MaxWidth, options.MaxHeight),
-                Mode = ResizeMode.Max
-            }));
-        }
-        
-        // 5. Save to storage via IBlobStorage
-        var path = $"{options.Folder}/{Guid.NewGuid()}.webp";
-        await _blobStorage.UploadAsync(path, imageStream, "image/webp");
-        
-        return path;
-    }
-}
-```
-
-## File Validation Rules
-
-| Rule | Default | Configurable |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Image max size | 5 MB | FileSettings.MaxImageSize |
-| Document max size | 25 MB | FileSettings.MaxDocumentSize |
-| Allowed image types | JPEG, PNG, WebP, GIF | FileSettings.AllowedImageTypes |
-| Allowed document types | PDF, DOCX, XLSX, CSV | FileSettings.AllowedDocumentTypes |
-| Image max dimensions | 2048 × 2048 | ImageUploadOptions |
+| Page route | /docs/features/file-upload | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/file-upload.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## General File Upload
+## [Evidence Boundaries]
 
-<!-- FileService.cs -->
-```csharp
-public class FileService : IFileService
-{
-    public async Task<string> UploadAsync(IFormFile file, string folder)
-    {
-        // 1. Validate extension against whitelist
-        var ext = Path.GetExtension(file.FileName).ToLower();
-        if (!_settings.AllowedExtensions.Contains(ext))
-            throw new ValidationException($"File type {ext} not allowed");
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-        // 2. Generate safe filename (GUID prevents collisions / path traversal)
-        var safeFileName = $"{Guid.NewGuid()}{ext}";
-        var path = Path.Combine(folder, safeFileName);
+## [Technology Snapshot]
 
-        // 3. Delegate to blob storage
-        await _blobStorage.UploadAsync(path, file.OpenReadStream(), file.ContentType);
-        
-        return path;
-    }
-}
-```
-
-## Static File Serving
-
-<!-- Program.cs -->
-```csharp
-// Static file middleware for uploaded files
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(settings.StoragePath),
-    RequestPath = "/uploads",
-    ServeUnknownFileTypes = false,
-    DefaultContentType = "application/octet-stream"
-});
-```
-
-Uploaded files are served through ASP.NET Core's StaticFileMiddleware. The /uploads request path maps to the physical storage directory. Unknown file types return application/octet-stream to prevent MIME sniffing attacks.
-
-## Tenant-Scoped Storage
-
-<!-- Storage Directory Structure -->
-```text
-uploads/
-└── {tenant-id}/
-    ├── admins/{admin-id}/profile.webp
-    ├── logos/tenant-logo.png
-    └── documents/{file-id}.pdf
-```
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Download & Export System](../../technical-docs/03-features)
+- [Download Export](../../technical-docs/03-features)
 

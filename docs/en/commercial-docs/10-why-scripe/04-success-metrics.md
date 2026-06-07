@@ -1,83 +1,37 @@
-# Platform Success Metrics
+# Success Metrics
 
-A quantifiable breakdown of the engineering throughput, security enhancements, and scaling capabilities provided immediately upon adoption.
+## [Current Implementation]
 
-The true value of SCRIPE isn't just code; it's velocity. We provide the quantifiable engineering metrics necessary to justify architectural adoption to technical stakeholders.
-
-## Infinite Horizontal Scale
-
-| Metric | Value | Context |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Total API Endpoints | ~400 | Across 18 REST controllers |
-| Backend Code Size | ~45,000 lines | C# .NET 10, Clean Architecture |
-| Frontend Code Size | ~35,000 lines | Next.js 16, TypeScript |
-| Modules | 15+ | Identity, HR, Inventory, Finance... |
-| Database Entities | 30+ | Domain-driven, fully auditable |
-| Security Layers | 8 | Transport through audit trail |
-| CLI Commands | 12+ | Module, entity, CQRS scaffolding |
-| Documentation Pages | 100+ | Technical + commercial |
+| Page route | /commercial/success-metrics | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/success-metrics.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Massive Sustained Throughput
+## [Evidence Boundaries]
 
-With distributed caching, heavily optimized EF Core query projections, and concurrent WebSockets, the core API comfortably serves over 10,000+ requests per second on mid-tier infrastructure.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Benchmark | Target | Achieved |
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| API Response Time (p50) | < 50ms | ~35ms average |
-| API Response Time (p99) | < 200ms | ~150ms with caching |
-| Concurrent Users | 1,000+ | Per monolith instance |
-| Database Query Time | < 20ms | With EF Core optimized queries |
-| SignalR Message Delivery | < 100ms | Real-time push latency |
-| Cold Start Time | < 3s | Application startup |
-| Build Time (Backend) | < 30s | Incremental build |
-| Build Time (Frontend) | < 15s | Next.js turbopack |
-
-## Explosive Engineering Velocity
-
-With pre-built modules, automated CI/CD pipelines, and immediate Swagger documentation, organizations regularly report a 400% increase in feature delivery speed during their critical first quarters.
-
-| Task | Without SCRIPE | With SCRIPE |
-| --- | --- | --- |
-| New module (full stack) | 2-4 weeks | 1 CLI command (< 1 min) |
-| Authentication system | 4-8 weeks | Already built (Day 1) |
-| Multi-tenancy | 8-16 weeks | Already built (Day 1) |
-| Audit system | 4-6 weeks | Already built (Day 1) |
-| CRUD page (full stack) | 3-5 days | 2-4 hours |
-| Database provider switch | 3-6 months | 1 config change (5 min) |
-| Add new API endpoint | Full day | 2-3 hours |
-| Security audit prep | 4-8 weeks | Already compliant |
-
-## Provable System Quality
-
-### layers Absolute Clean Architecture
-
-Zero domain logic leakage. UI elements never touch EF Core.
-
-### shield End-to-End Type Safety
-
-From SQL tables to React props, data integrity is compile-time guaranteed.
-
-### zap Battle-Tested CQRS Patterns
-
-Separation of reads and writes prevents catastrophic deadlocks.
-
-## Integrated Ecosystem Advantages
-
-| Component | Technology | Maturity |
-| --- | --- | --- |
-| Backend Framework | .NET 10 (LTS) | Production-ready |
-| Frontend Framework | Next.js 16 (App Router) | Production-ready |
-| ORM | EF Core 10 | Production-ready |
-| State Management | TanStack Query v5 + Zustand | Production-ready |
-| Real-Time | SignalR | Production-ready |
-| Background Jobs | Native / Hangfire / Quartz.NET | Production-ready |
-| Template Engine | Scriban | Production-ready |
-| Caching | Redis + In-Memory | Production-ready |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Why Choose SCRIPE?](../../commercial-docs/10-why-scripe)
+- [Why SCRIPE Overview](../../commercial-docs/10-why-scripe)
 - [Performance Benchmarks](../../commercial-docs/14-technical)
 

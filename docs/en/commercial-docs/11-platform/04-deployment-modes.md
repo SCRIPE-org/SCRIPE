@@ -1,114 +1,38 @@
-# Deployment Architectures
+# Deployment Modes
 
-Three deployment topologies from a single codebase: Monolith, Distributed Gateway, and Independent Microservices.
+## [Current Implementation]
 
-SCRIPE was engineered to solve the hardest problem in distributed systems: deciding when to split. Our architecture supports three deployment modes out-of-the-box from the exact same codebase, allowing you to start simple and scale infinitely without the cost of a massive refactor.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/deployment-modes | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/deployment-modes.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Deployment Matrix
+## [Evidence Boundaries]
 
-| Aspect | Monolith | API Gateway | Microservices |
-| --- | --- | --- | --- |
-| Complexity | ★☆☆☆☆ | ★★★☆☆ | ★★★★★ |
-| Team Size | 1-10 developers | 10-30 developers | 30+ developers |
-| Deploy Time | < 5 minutes | < 10 minutes | Per-service CI/CD |
-| Infra Cost | $50-200/mo | $200-1000/mo | $1000+/mo |
-| Scaling | Vertical | Module-level horizontal | Per-service horizontal |
-| DevOps Skill | Basic | Moderate | Advanced |
-| Best For | MVP, small teams | Growing companies | Enterprise scale |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## The Modular Monolith
+## [Technology Snapshot]
 
-Start fast and reduce initial operational overhead. The entire SCRIPE ecosystem—including all modules, the unified API, and the React frontend—compiles into a highly-optimized single deployment unit. Strict module isolation ensures the codebase remains immaculate even within a monolith.
-
-<!-- Monolith Deployment -->
-```text
-┌──────────────────────────────────────┐
-│          Single Process              │
-│                                      │
-│  ┌──────────┐  ┌──────────┐         │
-│  │ Identity │  │    HR    │  ...    │
-│  └──────────┘  └──────────┘         │
-│                                      │
-│  ┌──────────────────────────────┐   │
-│  │        Shared Core           │   │
-│  │  Auth · Cache · Events      │   │
-│  └──────────────────────────────┘   │
-│                                      │
-│  ┌──────────────────────────────┐   │
-│  │    Single Database Server    │   │
-│  └──────────────────────────────┘   │
-└──────────────────────────────────────┘
-```
-
-## Distributed Gateway
-
-As your organization scales, the Gateway topology introduces Ocelot or YARP to decouple the frontend from backend services. This provides centralized SSL termination, unified rate limiting, and request routing without altering any internal module logic.
-
-<!-- API Gateway Deployment -->
-```text
-┌──────────────────────────────────────────────┐
-│              API Gateway (YARP)               │
-│          Route /api/identity → svc1           │
-│          Route /api/hr       → svc2           │
-└────────┬──────────┬──────────┬───────────────┘
-         │          │          │
-    ┌────▼────┐ ┌───▼────┐ ┌──▼──────┐
-    │Identity │ │   HR   │ │Inventory│
-    │ Service │ │Service │ │ Service │
-    └────┬────┘ └───┬────┘ └──┬──────┘
-         │          │          │
-    ┌────▼──────────▼──────────▼──────┐
-    │      Shared Database Server     │
-    └─────────────────────────────────┘
-```
-
-## Autonomous Microservices
-
-When individual modules require distinct scaling profiles (e.g., the Messaging module handles millions of webhooks while the HR module sees low traffic), SCRIPE allows you to deploy bounded contexts as fully autonomous microservices. Each microservice manages its own deployment pipeline and database.
-
-<!-- Microservices Deployment -->
-```text
-┌──────────────────────────────────────────────────────┐
-│              Load Balancer / API Gateway              │
-└────────┬──────────┬──────────┬──────────┬───────────┘
-         │          │          │          │
-    ┌────▼────┐ ┌───▼────┐ ┌──▼──────┐ ┌▼────────┐
-    │Identity │ │   HR   │ │Inventory│ │ Finance │
-    │ Service │ │Service │ │ Service │ │ Service │
-    └────┬────┘ └───┬────┘ └──┬──────┘ └┬────────┘
-         │          │          │          │
-    ┌────▼────┐ ┌───▼────┐ ┌──▼──────┐ ┌▼────────┐
-    │  Own DB │ │ Own DB │ │ Own DB  │ │ Own DB  │
-    └─────────┘ └────────┘ └─────────┘ └─────────┘
-```
-
-## Frictionless Evolutionary Architecture
-
-The transition between deployment modes is fluid. Moving from a monolith to microservices requires no logic rewrites—simply reconfigure DI containers, spin up a message broker (RabbitMQ/Kafka) using our pre-built abstractions, and deploy the modules to independent Docker containers.
-
-### Step 1: 1. Bounded Context Creation
-
-Define strict boundaries using Domain-Driven Design.
-
-### Step 2: 2. Logical Isolation
-
-Establish logical separation using internal APIs and interfaces.
-
-### Step 3: 3. Asynchronous Decoupling
-
-Move communication from in-memory function calls to asynchronous event buses.
-
-### Step 4: 4. Physical Deployment
-
-Deploy physical containers via Kubernetes or ECS orchestrators.
-
-> [!WARNING]
-> Architectural Guarantee
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Platform Architecture](../../commercial-docs/11-platform)
-- [Infrastructure & System Requirements](../../commercial-docs/11-platform)
+- [System Requirements](../../commercial-docs/11-platform)
 

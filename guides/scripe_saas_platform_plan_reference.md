@@ -175,10 +175,10 @@ flowchart TB
     end
     
     subgraph "SCRIPE Architecture (Current + Planned)"
-        N1[scripe.com<br/>Public Website<br/>FUTURE - Phase 15+]
-        N2[app.scripe.com<br/>Admin Panel<br/>✅ EXISTS]
-        N3[docs.scripe.com<br/>Docs Portal<br/>✅ EXISTS]
-        N4[studio.scripe.com<br/>Developer Studio<br/>✅ EXISTS]
+        N1[scripe.org<br/>Public Website<br/>FUTURE - Phase 15+]
+        N2[app.scripe.org<br/>Admin Panel<br/>✅ EXISTS]
+        N3[docs.scripe.org<br/>Docs Portal<br/>✅ EXISTS]
+        N4[studio.scripe.org<br/>Developer Studio<br/>✅ EXISTS]
     end
 ```
 
@@ -558,7 +558,7 @@ This is what Shopify, Atlassian, and every modern SaaS uses — Stripe handles t
 | 49 | **Report/BI engine** | 🟢 Future | 20 |
 | 50 | **GraphQL gateway** | 🟢 Future | 21 |
 | 51 | **Integration framework** | 🟢 Future | 22 |
-| 52 | **Public website (scripe.com)** | 🟢 Future | 23 |
+| 52 | **Public website (scripe.org)** | 🟢 Future | 23 |
 
 ---
 
@@ -1180,7 +1180,7 @@ PII encryption, security hardening, plugins, marketplace, workflows, reports, Gr
 ---
 
 ### Phase 23: Public Website ⬜
-**Goal:** Separate Next.js site at scripe.com with pricing page, about us, etc.
+**Goal:** Separate Next.js site at scripe.org with pricing page, about us, etc.
 
 **Architecture:** Completely separate codebase consuming SCRIPE public API.
 **Pages:** Landing, Pricing, Features, About, Contact Sales, Blog, Docs
@@ -1220,7 +1220,7 @@ PII encryption, security hardening, plugins, marketplace, workflows, reports, Gr
 
 ```mermaid
 flowchart TB
-    subgraph "scripe.com (Public Website)"
+    subgraph "scripe.org (Public Website)"
         PW1[Landing Page]
         PW2[Pricing Page]
         PW3[Features Page]
@@ -1230,14 +1230,14 @@ flowchart TB
         PW7[Login → Redirect to app]
     end
     
-    subgraph "app.scripe.com (SaaS Admin Panel)"
+    subgraph "app.scripe.org (SaaS Admin Panel)"
         AP1[Dashboard]
         AP2[Tenant Management]
         AP3[Billing & Subscriptions]
         AP4[All admin functions]
     end
     
-    subgraph "docs.scripe.com"
+    subgraph "docs.scripe.org"
         D1[Technical Docs]
         D2[API Reference]
         D3[CLI Docs]
@@ -1258,8 +1258,8 @@ flowchart TB
 | **/about** | Company story, team, mission | Trust building |
 | **/contact** | Sales inquiry form, WhatsApp, email | Enterprise lead capture |
 | **/blog** | Content marketing, SEO articles | Organic traffic |
-| **/docs** | Technical documentation (redirects to docs.scripe.com) | Developer onboarding |
-| **/login** | Redirects to app.scripe.com/login | User access |
+| **/docs** | Technical documentation (redirects to docs.scripe.org) | Developer onboarding |
+| **/login** | Redirects to app.scripe.org/login | User access |
 
 **⚠️ This is Phase 23+ — AFTER the core SaaS engine is complete. The public website is a marketing tool; building it before the product works is putting the cart before the horse.**
 

@@ -1,108 +1,38 @@
-# Observability & Telemetry
+# Observability Monitoring
 
-Forensic structured logging, zero-downtime health probes, Prometheus metrics, and OpenTelemetry distributed tracing.
+## [Current Implementation]
 
-You cannot manage what you cannot measure. SCRIPE integrates an elite observability stack, providing SREs and DevSecOps teams with forensic, real-time insights into the platform's distributed behavior.
-
-## Structured Forensic Logging
-
-Traditional text logs are useless at scale. SCRIPE utilizes Serilog to generate deeply structured JSON event logs, automatically enriching them with Correlation IDs, Tenant Contexts, and Machine Names for immediate querying in Datadog or ELK.
-
-| Sink | Purpose | Configuration |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Console | Development debugging | Always enabled in dev |
-| File | Persistent log storage | Rolling file, configurable size/retention |
-| Seq | Structured log search | HTTP sink, real-time dashboard |
-| Application Insights | Azure cloud monitoring | Connection string in appsettings |
-| Elasticsearch | Log aggregation & search | Bulk indexing, Kibana dashboards |
-| Grafana Loki | Lightweight log aggregation | Push-based, label filtering |
+| Page route | /commercial/observability-monitoring | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/observability-monitoring.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-```json
-{
-  "Serilog": {
-    "MinimumLevel": { "Default": "Information" },
-    "WriteTo": [
-      { "Name": "Console" },
-      { "Name": "File", "Args": { "path": "logs/scripe-.log", "rollingInterval": "Day" } },
-      { "Name": "Seq", "Args": { "serverUrl": "http://localhost:5341" } }
-    ],
-    "Enrich": ["FromLogContext", "WithMachineName", "WithThreadId"]
-  }
-}
-```
+## [Evidence Boundaries]
 
-## OpenTelemetry Integration
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-By integrating standard OpenTelemetry protocols, SCRIPE exposes thousands of internal platform metrics directly to your existing Prometheus and Grafana dashboards.
+## [Technology Snapshot]
 
-### bar-chart API Request Throughput
-
-Monitor latency percentiles (p95, p99), payload sizes, and precise execution durations per endpoint.
-
-### database Database Pool Exhaustion
-
-Track active connections, slow query executions, and command compilation times directly from EF Core.
-
-### zap Redis Cache Efficacy
-
-Continuously monitor memory fragmentation, hit/miss ratios, and eviction metrics to tune performance.
-
-### users Authentication Velocity
-
-Track login successes, brute-force attempts, and specific tenant activity in real-time.
-
-| Metric | Type | Description |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| scr_http_requests_total | Counter | Total HTTP requests by method, path, status |
-| scr_http_request_duration_ms | Histogram | Request latency distribution |
-| scr_db_query_duration_ms | Histogram | Database query execution time |
-| scr_cache_hits_total | Counter | Cache hit/miss ratio tracking |
-| scr_active_sessions | Gauge | Currently active user sessions |
-| scr_background_jobs_total | Counter | Background job executions by type |
-
-## Cross-Service Distributed Tracing
-
-In a microservice deployment, a single click might traverse five isolated services. Distributed tracing injects and propagates Correlation IDs through HTTP headers, allowing you to visually map complex request journeys and instantly identify the bottleneck service.
-
-- OpenTelemetry SDK integration for automatic instrumentation
-- W3C Trace Context propagation across service boundaries
-- Correlation IDs in all log entries for request tracing
-- Database query spans with parameter capture
-- HTTP client spans for external API calls
-- Custom activity sources for business-critical operations
-
-## Kubernetes-Native Probes
-
-Out-of-the-box Kubernetes-native liveness and readiness probes. The API continuously self-reports the operational status of the SQL database, Redis cache, and external dependencies. If a node fails, the orchestrator instantly drops it from the load balancer rotation.
-
-| Endpoint | Check | Response |
-| --- | --- | --- |
-| /health | Overall system health | Healthy / Unhealthy / Degraded |
-| /health/ready | Readiness for traffic | Dependencies available |
-| /health/live | Liveness probe | Process is running |
-| /health/db | Database connectivity | Connection pool status |
-| /health/cache | Cache connectivity | Redis/memory status |
-
-## Threshold-Based Alerting
-
-Visual dashboards mean nothing if nobody is looking. Configure strict baseline thresholds—for instance, if 500 errors spike, or database CPU exceeds 80%—and automatically trigger incident response protocols across Slack or PagerDuty.
-
-| Alert | Condition | Severity |
-| --- | --- | --- |
-| High error rate | > 5% of requests return 5xx | Critical |
-| Slow response time | P95 latency > 2 seconds | Warning |
-| Database connection pool | > 80% connections in use | Warning |
-| Disk space | < 10% free space | Critical |
-| Failed background jobs | > 3 consecutive failures | Warning |
-| Certificate expiry | < 30 days until expiry | Warning |
-
-> [!TIP]
-> Executive Tip: Implement distributed tracing to track a single user request seamlessly across all deployed microservices.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
+- [Resilience Patterns](../../commercial-docs/14-technical)
 - [Performance Benchmarks](../../commercial-docs/14-technical)
 

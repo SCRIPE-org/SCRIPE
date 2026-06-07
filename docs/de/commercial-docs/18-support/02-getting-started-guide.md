@@ -77,7 +77,7 @@ SCRIPE/
 
 | Feld | Wert |
 | --- | --- |
-| Admin E-Mail | admin@scripe.com |
+| Admin E-Mail | admin@scripe.org |
 | Passwort | P@ssw0rd |
 | Standard-Mandant | Root Tenant |
 | API URL | http://localhost:5000 |

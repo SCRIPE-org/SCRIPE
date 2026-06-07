@@ -77,7 +77,7 @@ SCRIPE/
 
 | Champ | Valeur |
 | --- | --- |
-| E-mail Admin | admin@scripe.com |
+| E-mail Admin | admin@scripe.org |
 | Mot de passe | P@ssw0rd |
 | Locataire par Défaut | Locataire Racine (Root Tenant) |
 | URL API | http://localhost:5000 |

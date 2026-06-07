@@ -1,94 +1,37 @@
-# Resilient Email Infrastructure
+# Email Integration
 
-Asynchronous, queue-based transactional email delivery with rich customizable Scriban templating.
+## [Current Implementation]
 
-Transactional communications must never block an API request. SCRIPE includes an outbox-pattern, queue-based dispatch system leveraging background worker processes to guarantee hyper-fast, reliable email delivery via standard SMTP or direct REST APIs like SendGrid and Mailgun.
-
-## The Transactional Pipeline
-
-**Email Delivery Pipeline**
-
-```mermaid
-graph LR
-    trigger["Business Event"]
-    resolve(["Resolve Template"])
-    render(["Scriban Render"])
-    queue{{"Channel Queue"}}
-    send(["SMTP / SendGrid"])
-    retry["Retry on Failure"]
-    trigger --> resolve
-    resolve --> render
-    render --> queue
-    queue --> send
-    send -->|"Failed"| retry
-```
-
-## Agnostic Transport Providers
-
-| Provider | Configuration | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| SMTP | Host, port, credentials | Self-hosted, on-premise |
-| SendGrid | API key | Cloud, high-volume delivery |
-| Mailgun | API key + domain | Developer-friendly API |
-| Amazon SES | Access key + region | AWS infrastructure |
-| Custom | Implement IEmailSender | Any provider via adapter |
+| Page route | /commercial/email-integration | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/email-integration.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Intelligent Scriban Templating
+## [Evidence Boundaries]
 
-Write logic immediately inside your email layouts. Using the blazing-fast Scriban templating language, you can execute conditional blocks, iterate over items, and perfectly format dates without leaking business logic into your application layer.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Feature | Description |
-| --- | --- |
-| Scriban engine | Full Liquid-compatible templating with loops, conditions, filters |
-| Bilingual | Arabic and English templates with automatic language detection |
-| Placeholder validation | Schema-validated variables prevent runtime template errors |
-| Live preview | WYSIWYG editor with real-time rendering in the admin panel |
-| Version history | Track template changes with rollback capability |
+## [Technology Snapshot]
 
-## Enterprise Delivery Features
-
-### zap Background Dispatches
-
-APIs respond strictly under 50ms, while heavy string manipulations and external network calls are delegated to persistent background services.
-
-### globe Bilingual Template Routing
-
-Automatically detect tenant locales and dispatch deeply personalized HTML emails in Arabic (RTL) or English (LTR) from strictly categorized templates.
-
-### shield Exponential Backoff
-
-Gracefully handle temporary network partitions or rate-limits from external providers with built-in, configurable resilient retry policies.
-
-### bar-chart Audit & Delivery Tracking
-
-Record the dispatch ID, exact timestamp, and provider response for every single email sent, creating an undeniable audit trail.
-
-## Dynamic SMTP Configurations
-
-<!-- Email Configuration -->
-```json
-{
-  "EmailSettings": {
-    "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
-    "FromName": "SCRIPE Platform",
-    "Smtp": {
-      "Host": "smtp.office365.com",
-      "Port": 587,
-      "EnableSsl": true
-    },
-    "RetryPolicy": {
-      "MaxRetries": 3,
-      "BackoffSeconds": [30, 120, 600]
-    }
-  }
-}
-```
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [High-Volume Webhook Dispatch](../../commercial-docs/16-integration)
-- [Dynamic Message Templating](../../commercial-docs/12-enterprise)
+- [Webhook Integration](../../commercial-docs/16-integration)
+- [Message Templates](../../commercial-docs/12-enterprise)
 

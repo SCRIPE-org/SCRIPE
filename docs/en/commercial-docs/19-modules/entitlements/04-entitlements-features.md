@@ -1,78 +1,39 @@
-# Feature Management
+# Entitlements Features
 
-Define, categorize, and enforce Boolean, Numeric, and String features with automatic quota tracking and high-performance caching.
+## [Current Implementation]
 
-Features are the atomic building blocks of your entitlements system. Every capability that can be toggled, limited, or configured per plan is defined as a Feature. The system supports three value types, automatic seeding, and real-time quota enforcement.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/entitlements-features | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/entitlements-features.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## Feature Value Types
+## [Evidence Boundaries]
 
-Each feature has a specific value type that determines how it is evaluated, stored, and enforced across editions and overrides.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Type | Values | Example | Enforcement |
-| --- | --- | --- | --- |
-| Boolean | true / false | ApiAccess, CustomDomain, SSO | Feature gate: allow or block |
-| Numeric | Integer value | MaxUsers: 50, StorageGB: 100 | QuotaCounter: auto-reject when exceeded |
-| String | Free text | SupportTier: 'Priority', Theme: 'dark' | Configuration value, no enforcement |
+## [Technology Snapshot]
 
-## System vs Custom Features
-
-### lock System Features
-
-Pre-seeded at application startup. Immutable and always present. Define the core capabilities of your platform (e.g., MaxUsers, ApiAccess).
-
-### edit Custom Features
-
-Created by administrators at runtime via the API. Perfect for module-specific features that evolve as your product grows.
-
-## Automatic Quota Enforcement
-
-Numeric features can have associated QuotaCounter entities that track real-time usage. When a command implements IRequireFeature for a numeric feature, the FeatureCheckBehavior pipeline automatically compares the current count against the allowed limit.
-
-**Quota Enforcement Flow**
-
-```mermaid
-graph LR
-    cmd["Create Entity Command"]
-    pipe(["FeatureCheckBehavior"])
-    quota(["Check QuotaCounter"])
-    pass(["Execute ✓"])
-    fail["Quota Exceeded ✗"]
-    cmd --> pipe
-    pipe --> quota
-    quota -->|"Under limit"| pass
-    quota -->|"At limit"| fail
-```
-
-## High-Performance Feature Caching
-
-Resolved feature values are aggressively cached per-tenant to ensure zero-latency authorization checks. The cache is automatically invalidated whenever editions, subscriptions, or overrides change.
-
-### zap Sub-Millisecond Lookups
-
-Resolved features are cached in-memory per tenant. Pipeline checks complete in microseconds, not milliseconds.
-
-### refresh-cw Automatic Invalidation
-
-Any change to editions, subscriptions, or overrides immediately invalidates the affected tenant's feature cache.
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/features` | [List all features] | Required | `Features.View` |
-| `POST` | `/api/features` | [Create custom feature] | Required | `Features.Create` |
-| `PUT` | `/api/features/{id}` | [Update feature] | Required | `Features.Update` |
-| `DELETE` | `/api/features/{id}` | [Delete custom feature] | Required | `Features.Delete` |
-| `GET` | `/api/features/resolved` | [Get resolved features for current tenant] | Required | `Features.View` |
-
-> [!TIP]
-> System features are seeded automatically from your code on every application startup. This means your feature catalog stays perfectly synchronized with your actual codebase — no manual database management required.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Editions & Plans](../../commercial-docs/19-modules/entitlements)
-- [Per-Tenant Overrides](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Editions](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Overrides](../../commercial-docs/19-modules/entitlements)
 - [Entitlements Overview](../../commercial-docs/19-modules/entitlements)
 

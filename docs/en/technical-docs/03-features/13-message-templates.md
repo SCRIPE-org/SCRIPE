@@ -1,146 +1,33 @@
 # Message Templates
 
-Scriban-powered bilingual message templates with preview, built-in templates, and placeholder schemas.
+## [Current Implementation]
 
-## Template Architecture
-
-The Message Templates system provides a centralized way to manage email, notification, and webhook message content. Templates use the Scriban engine (Liquid-like syntax) for variable substitution, conditionals, and loops.
-
-**Template Architecture**
-
-```mermaid
-graph TD
-    ctrl["MessageTemplatesController"]
-    crud(["CRUD Operations"])
-    preview(["Preview Rendering"])
-    itr(["ITemplateRenderer"])
-    scriban(["Scriban Engine (Liquid-like)"])
-    email{{"EmailService"}}
-    notif{{"NotificationService"}}
-    webhook{{"WebhookService"}}
-    ctrl --> crud
-    ctrl --> preview
-    preview --> itr
-    itr --> scriban
-    email --> itr
-    notif --> itr
-    webhook --> itr
-```
-
-## Scriban Template Syntax
-
-<!-- Scriban Template Syntax -->
-```html
-<!-- Variable substitution -->
-Hello {{ admin.name }},
-
-<!-- Conditional content -->
-{{ if admin.is_protected }}
- ï¸ You are the super admin for {{ tenant.name }}.
-{{ end }}
-
-<!-- Loops -->
-{{ for role in admin.roles }}
-  - {{ role.name }}
-{{ end }}
-
-<!-- Filters (pipes) -->
-Created: {{ created_at | date.to_string "%B %d, %Y" }}
-Amount: {{ amount | math.format "0.00" }}
-```
-
-## Built-in Templates
-
-| Template Key | Trigger | Variables |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| welcome_admin | Admin creation | admin.name, admin.email, tenant.name, login_url |
-| password_reset | Forgot password | admin.name, reset_url, expiry_minutes |
-| otp_code | Two-factor auth | admin.name, otp_code, expiry_minutes |
-| admin_blocked | Account blocked | admin.name, reason, support_email |
-| admin_unblocked | Account unblocked | admin.name, login_url |
-| email_verification | Email verification | admin.name, verification_url, expiry_hours |
+| Page route | /docs/features/message-templates | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/message-templates.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## MessageTemplate Entity
+## [Evidence Boundaries]
 
-<!-- MessageTemplate.cs -->
-```csharp
-public class MessageTemplate : AuditableEntity<Guid>
-{
-    [Required] [MaxLength(200)]
-    public string Key { get; set; }           // Unique identifier e.g. "welcome_admin"
-    
-    [Required] [MaxLength(200)]
-    public string SubjectEn { get; set; }     // English subject line
-    
-    [Required] [MaxLength(200)]
-    public string SubjectAr { get; set; }     // Arabic subject line
-    
-    [Required]
-    public string BodyEn { get; set; }        // English HTML body (Scriban)
-    
-    [Required]
-    public string BodyAr { get; set; }        // Arabic HTML body (Scriban)
-    
-    public bool IsSystem { get; set; }        // System templates can't be deleted
-    
-    [MaxLength(2000)]
-    public string? PlaceholderSchema { get; set; } // JSON schema of available variables
-}
-```
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Template Renderer
+## [Technology Snapshot]
 
-<!-- TemplateRenderer.cs -->
-```csharp
-public class TemplateRenderer : ITemplateRenderer
-{
-    public async Task<string> RenderAsync(string template, object data)
-    {
-        // Parse Scriban template
-        var parsed = Template.Parse(template);
-        if (parsed.HasErrors)
-            throw new TemplateException(string.Join(", ", parsed.Messages));
-
-        // Create script object from data
-        var scriptObject = new ScriptObject();
-        scriptObject.Import(data);
-
-        var context = new TemplateContext();
-        context.PushGlobal(scriptObject);
-
-        return await parsed.RenderAsync(context);
-    }
-}
-```
-
-## Template API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/message-templates` | [List all templates] | JWT | `templates.view` |
-| `GET` | `/message-templates/{id}` | [Get template detail] | JWT | `templates.view` |
-| `POST` | `/message-templates` | [Create custom template] | JWT | `templates.create` |
-| `PUT` | `/message-templates/{id}` | [Update template] | JWT | `templates.edit` |
-| `DELETE` | `/message-templates/{id}` | [Delete (non-system only)] | JWT | `templates.delete` |
-| `POST` | `/message-templates/{id}/preview` | [Render with sample data] | JWT | `templates.view` |
-
-## Preview Feature
-
-The preview endpoint renders a template with sample data, allowing admins to see exactly how the email or notification will look before sending. This is invaluable for testing templates and catching formatting issues.
-
-<!-- Preview Request -->
-```json
-// POST /message-templates/{id}/preview
-{
-  "data": {
-    "admin": { "name": "John Doe", "email": "john@example.com" },
-    "tenant": { "name": "ACME Corp" },
-    "otp_code": "123456"
-  }
-}
-
-// Response: rendered HTML body
-```
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

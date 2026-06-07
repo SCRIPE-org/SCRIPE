@@ -1,145 +1,38 @@
-# Module System
+# Modules
 
-Module isolation rules, backend/frontend templates, module registry, and cross-module communication.
+## [Current Implementation]
 
-SCRIPE uses a strict module system where each module is an isolated island with clear boundaries. Modules cannot import from each other  they communicate only through URLs, shared IDs, or the core event bus. This ensures independence, testability, and the ability to extract modules to separate repositories.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/architecture/modules | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/architecture/modules.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Application entry point | SCRIPE-Backend/src/Host/API/Program.cs | Program.cs is intentionally thin and delegates registration and middleware to extension files. |
+| Module registration | SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Conditional loading supports monolith, Gateway mode, and single-module service mode for the five implemented backend modules. |
+| AstraFlow pipeline | SCRIPE-Backend/src/Core/Core.Application/DependencyInjection.cs | Open behaviors are registered in source order: Logging, Validation, FeatureCheck, WebhookDispatch, and Caching, with preprocessors, postprocessors, exception action/handler, and stream logging. |
+| HTTP middleware | SCRIPE-Backend/src/Host/API/Extensions/MiddlewarePipeline.cs | The runtime HTTP pipeline is configured in one extension and includes forwarded headers, exception handling, security, CORS, jobs, rate limiting, auth, CSRF, replay protection, ETag, controllers, metrics, SignalR, and YARP. |
 
-## Module Isolation Rules
+## [Evidence Boundaries]
 
-|  Allowed Imports |  Forbidden Imports |
-| --- | --- |
-| ✅ @core/* — Shared infrastructure (Result, API client, UI) | ❌ @modules/{other}/* — NEVER import from other modules |
-| ✅ @modules/{self}/* — Own module files only | ❌ ../../../modules/{other}/ — Relative paths to other modules |
-| ✅ External npm packages (React, TanStack Query, etc.) | ❌ Embedding another module's entity or component |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Backend Module Template
+## [Technology Snapshot]
 
-Every backend module follows DDD (Domain-Driven Design) with three projects: Domain, Application, and Infrastructure. The Domain is pure C# with no external dependencies.
-
-<!-- Backend Module Template -->
-```text
-src/Modules/{ModuleName}/
-├── {Module}.Domain/
-│   ├── Entities/              # Domain entities (DDD)
-│   ├── Interfaces/            # Repository contracts
-│   ├── Specifications/        # Query specifications
-│   ├── Events/                # Domain events
-│   └── Enums/                 # Module-specific enums
-│
-├── {Module}.Application/
-│   ├── Commands/              # CQRS write operations
-│   │   ├── Create{Entity}/
-│   │   │   ├── Create{Entity}Command.cs
-│   │   │   ├── Create{Entity}CommandValidator.cs
-│   │   │   └── Create{Entity}CommandHandler.cs
-│   │   └── Update{Entity}/
-│   ├── Queries/               # CQRS read operations
-│   │   ├── Get{Entity}ById/
-│   │   └── List{Entities}/
-│   ├── DTOs/                  # Data transfer objects
-│   ├── Mappings/              # Explicit DTO mapping rules
-│   └── DependencyInjection.cs # Assembly marker
-│
-└── {Module}.Infrastructure/
-    ├── Persistence/
-    │   ├── {Module}DbContext.cs
-    │   ├── Configurations/     # EF entity configs
-    │   ├── Repositories/       # Interface implementations
-    │   └── Migrations/         # EF migrations
-    ├── Services/               # External service adapters
-    └── DependencyInjection.cs  # Service registration
-```
-
-## Frontend Module Template
-
-<!-- Frontend Module Template -->
-```text
-src/modules/{module-name}/
-├── di.ts                     # Module DI Container
-├── index.ts                  # Public API (Views, entities)
-└── src/
-    ├── domain/
-    │   ├── entities/         # Zod schemas + domain logic
-    │   └── interfaces/       # Repository contracts
-    ├── data/
-    │   ├── models/           # API DTOs (raw shapes)
-    │   ├── mappers/          # DTO ↔ Entity transforms
-    │   └── repositories/     # API implementations
-    └── presentation/
-        ├── viewmodels/       # React hooks (all logic)
-        ├── views/            # Pure UI (<60 lines)
-        └── components/       # Section UI components
-```
-
-## Module Registry
-
-The module registry tracks all active modules at runtime. It is populated during application startup when each module's IModuleRegistration implementation is resolved and registered.
-
-| Module | Type | Backend | Frontend | Description |
-| --- | --- | --- | --- | --- |
-| Identity | Core | ✅ | ✅ | Authentication, users, roles, tenants |
-| Admin | Feature | — | ✅ | Admin panel with dashboard |
-| Dashboard | Sub-module | ✅ (via Identity) | ✅ | KPIs, charts, activity feed |
-| User Management | Sub-module | ✅ (via Identity) | ✅ | User CRUD operations |
-| Role Management | Sub-module | ✅ (via Identity) | ✅ | Role + permission assignment |
-| Tenant Management | Sub-module | ✅ (via Identity) | ✅ | Multi-tenant administration |
-| Docs | Feature | — | ✅ | Documentation portal |
-| Home | Feature | — | ✅ | Landing page |
-| Inventory (Planned) | Core | ✅ | ✅ | Product and stock management |
-| Orders (Planned) | Core | ✅ | ✅ | Order processing pipeline |
-
-## Cross-Module Communication Patterns
-
-### Step 1: Pattern 1: URL Navigation
-
-Navigate to another module's page via standard URL links. No imports needed.
-
-```typescript
-// In HR module — link to Vendor details via URL
-import Link from 'next/link';
-
-<Link href={`/vendor/${employee.assignedVendorId}`}>
-  View Assigned Vendor
-</Link>
-```
-
-### Step 2: Pattern 2: Shared IDs Only
-
-Store only the foreign module's entity ID. Never embed the whole entity.
-
-```typescript
-// ✅ Store ONLY the vendor ID, not the whole entity
-const EmployeeSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-  assignedVendorId: z.string().uuid().optional(), // Just the ID
-});
-
-// ❌ DON'T embed the entire Vendor entity
-// vendor: VendorSchema  ← This creates coupling!
-```
-
-### Step 3: Pattern 3: Core Event Bus
-
-Publish and subscribe to events through a shared event bus in @core/. Future pattern  not yet implemented.
-
-```typescript
-// Core Event Bus (future pattern)
-eventBus.emit("employee:created", { id: "123", name: "John" });
-
-// Subscribing in another module
-eventBus.on("employee:created", (data) => {
-  // React to employee creation without importing HR module
-});
-```
-
-> [!WARNING]
-> Module boundaries are absolute law. If you need to share code between modules, it MUST go in @core/. Any import from @modules/{other}/ is a violation and will be caught in code review.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Architecture Overview](../../technical-docs/02-architecture)
+- [Overview](../../technical-docs/02-architecture)
 - [Project Structure](../../technical-docs/01-get-started)
 

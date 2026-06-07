@@ -1,70 +1,38 @@
 # Performance Benchmarks
 
-Transparent, real-world performance metrics, optimization strategies, and horizontal scaling capabilities.
+## [Current Implementation]
 
-SCRIPE isn't just scalable; it is explosively fast. By utilizing .NET 9's latest performance improvements and aggressive distributed caching, the platform handles massive concurrent loads with hardware-level efficiency.
-
-## Sustained API Velocity
-
-Our architecture prioritizes speed without sacrificing abstraction. Every layer of the API is rigorously benchmarked to ensure minimal allocation and maximal throughput.
-
-| Metric | Target | Achieved | Optimization |
-| --- | --- | --- | --- |
-| p50 latency | < 50ms | ~35ms | Redis caching, compiled queries |
-| p99 latency | < 200ms | ~150ms | Connection pooling, async I/O |
-| Throughput | > 1,000 req/s | ~1,500 req/s | Kestrel thread pool optimization |
-| Cold start | < 3s | ~2.5s | AOT compilation, minimal DI graph |
-| Memory per request | < 5 MB | ~3 MB | Span<T>, pooled buffers, ArrayPool |
-| Concurrent connections | > 10,000 | ~15,000 | Async all the way, no thread blocking |
-
-## Multi-Tiered Aggressive Caching
-
-We don't query the database unless legally required. SCRIPE implements a sophisticated, multi-tiered caching strategy. Short-lived L1 memory caches intercept identical concurrent requests, while the L2 distributed Redis cache provides massive cross-node read throughput.
-
-| Cache Layer | Technology | TTL | Invalidation |
-| --- | --- | --- | --- |
-| L1: In-Memory | IMemoryCache | 5 min | On entity change event |
-| L2: Distributed | Redis | 30 min | Pub/Sub event-based invalidation |
-| L3: Response | ETag + If-None-Match | Browser controlled | 304 Not Modified on revalidation |
-| L4: Query | EF Core compiled queries | Application lifetime | Restart on schema change |
-
-## Entity Framework Optimization
-
-| Operation | Rows | Latency | Technique |
-| --- | --- | --- | --- |
-| Simple SELECT | 1 row by PK | < 2ms | Compiled query + index |
-| Paginated list | 50 rows of 100K | < 15ms | Cursor-based pagination |
-| Complex join | 5-table join | < 30ms | Query optimization, projections |
-| Bulk insert | 10,000 rows | < 500ms | EF Core BulkExtensions |
-| Full-text search | 100K rows | < 50ms | Database full-text index |
-
-## Next.js Rendering Engine
-
-| Metric | Target | Strategy |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| LCP | < 2.5s | Server Components, streaming SSR |
-| FID | < 100ms | Code splitting, lazy module loading |
-| CLS | < 0.1 | Fixed dimensions, font preloading |
-| Bundle size (initial) | < 100 KB | Tree shaking, dynamic imports |
-| Build time | < 15s | Turbopack, incremental builds |
-| Route navigation | < 200ms | Prefetching, client-side caching |
+| Page route | /commercial/performance-benchmarks | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/performance-benchmarks.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-## Infinite Horizontal Scale
+## [Evidence Boundaries]
 
-| Scenario | Capacity | Configuration |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Single server | 500 concurrent users | 8 core, 16 GB RAM |
-| Horizontal (2 nodes) | 1,500 concurrent users | Load balanced, shared Redis |
-| Horizontal (4 nodes) | 5,000 concurrent users | Kubernetes orchestration |
-| Enterprise cluster | 10,000+ concurrent users | Auto-scaling, read replicas |
-
-> [!TIP]
-> Performance Note: The included multi-stage Dockerfiles guarantee the absolute smallest container footprints, allowing instance clusters to auto-scale in milliseconds.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Database Agnosticism](../../commercial-docs/14-technical)
-- [Defensive Resilience Architecture](../../commercial-docs/14-technical)
+- [Database Support](../../commercial-docs/14-technical)
+- [Resilience Patterns](../../commercial-docs/14-technical)
 

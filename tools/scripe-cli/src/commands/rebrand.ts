@@ -81,8 +81,8 @@ export async function rebrandCommand(options: RebrandOptions): Promise<void> {
             ["scr_", `${newPrefix}_`],
 
             // Domain references
-            ["scripe.com", newDomain],
-            ["scripe.com", newDomain],
+            ["scripe.org", newDomain],
+            ["scripe.org", newDomain],
 
             // Verification prefix (tenancy)
             ["_scr-verify", `_${newPrefix}-verify`],

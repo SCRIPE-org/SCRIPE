@@ -1,89 +1,32 @@
 # Tenant Plans
 
-B2B2C plan builder allowing tenants to create subscription plans for their end-users with feature bundling, pricing, and lifecycle management.
+## [Current Implementation]
 
-Tenant Plans enable SCRIPE's B2B2C model — the platform operator sells subscriptions to tenants (B2B), and those tenants can in turn create their own subscription plans for their end-users (B2C). This is the 'Tier 2' subscription system. Each tenant can define multiple plans with different features, pricing, and billing cycles.
-
-## B2B2C Subscription Model
-
-The standard SCRIPE Entitlements module manages Tenant → Platform subscriptions (Tier 1). The Tenant Plans module adds Tier 2: User → Tenant subscriptions. This two-tier model enables SaaS resellers, multi-sided marketplaces, and platform operators who want to monetize their end-users.
-
-```mermaid
-graph TD
-    A(["SCRIPE Platform (Operator)"])
-    B(["Tier 1: Editions → Tenants"])
-    C["Tenant Admin"]
-    D(["Tier 2: TenantPlans → Users"])
-    E(["End Users (UserSubscription)"])
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-```
-
-## TenantPlan Entity
-
-A TenantPlan is created by a tenant admin and defines a subscription offering for their end-users. Plans are scoped to the creating tenant and are not visible to other tenants.
-
-| Field | Type | Description |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Name | string(200) | Plan display name (e.g. 'Basic', 'Pro', 'Enterprise') |
-| Description | string? | Human-readable plan description |
-| Price | decimal(18,2) | Monthly or annual price |
-| Currency | Currency | ISO currency code |
-| BillingCycle | BillingCycle | Monthly | Yearly | Lifetime | Free |
-| MaxUsers | int? | Max subscribers (-1 = unlimited) |
-| TrialDays | int | Trial period length in days (0 = no trial) |
-| IsActive | bool | Whether new subscribers can join this plan |
-| TenantId | Guid | Owning tenant — rows are isolated per tenant |
+| Page route | /docs/modules/tenant-plans | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/entitlements/tenant-plans.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Identity module | SCRIPE-Backend/src/Modules/Identity | Identity owns admins, users, tenants, roles, permissions, user groups, sessions, identity providers, OAuth apps, and auth-related commands. |
+| Identity controllers | SCRIPE-Backend/src/Host/API/Controllers/Identity | Controller endpoints expose admin, tenant, role, permission, identity-provider, OAuth-application, and user-group workflows. |
+| Frontend identity routes | SCRIPE-Frontend/src/app/(modules)/(identity) | Admin UI routes exist for users, admins, tenants, roles, user groups, settings, identity providers, OAuth apps, profile, sessions, notifications, and security. |
 
-## TenantPlanFeature Entity
+## [Evidence Boundaries]
 
-Each TenantPlan can include a set of TenantPlanFeature records — key/value pairs that define what capabilities this plan provides to subscribers. These are free-form key/value strings defined by the tenant, not tied to the Entitlements feature catalog.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-```json
-// Example TenantPlanFeature records for a "Pro" plan
-[
-  { "Key": "maxProjects", "Value": "50" },
-  { "Key": "apiAccess", "Value": "true" },
-  { "Key": "supportLevel", "Value": "priority" },
-  { "Key": "storageGb", "Value": "100" }
-]
-```
+## [Technology Snapshot]
 
-## Plan Lifecycle
-
-Plans are activated by setting IsActive = true. Deactivated plans prevent new subscribers but do not cancel existing subscriptions. Plans can be updated at any time — changes do not retroactively affect existing subscribers.
-
-## Tenant Context Required
-
-The Tenant Plans module requires a valid tenant context. System admins (without an active tenant context) cannot access this page. The menu item is gated by RequiresTenantContext = true. System admins must use drill-down or impersonation to access tenant-level plan management.
-
-> [!WARNING]
-> The Tenant Plans module requires a valid tenant context. System admins (without an active tenant context) cannot access this page. The menu item is gated by RequiresTenantContext = true. System admins must use drill-down or impersonation to access tenant-level plan management.
-
-## API Endpoints
-
-The TenantPlansController exposes 5 endpoints. All require the tenant_plans.* permission and a valid TenantId in the JWT context:
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/tenant-plans` | List plans for the current tenant (paginated) | JWT | `tenant_plans.view` |
-| `GET` | `/api/v1/tenant-plans/{id}` | Get plan details including features | JWT | `tenant_plans.view` |
-| `POST` | `/api/v1/tenant-plans` | Create a new tenant plan | JWT | `tenant_plans.create` |
-| `PUT` | `/api/v1/tenant-plans/{id}` | Update plan metadata or features | JWT | `tenant_plans.update` |
-| `DELETE` | `/api/v1/tenant-plans/{id}` | Soft-delete a plan | JWT | `tenant_plans.delete` |
-
-## Permissions
-
-Tenant Plans use the following permission constants: tenant_plans.view, tenant_plans.create, tenant_plans.update, tenant_plans.delete. These must be granted to the tenant admin's role to allow plan management.
-
-| Permission | Action |
-| --- | --- |
-| tenant_plans.view | View plan list and details |
-| tenant_plans.create | Create new plans |
-| tenant_plans.update | Edit plan name, price, features |
-| tenant_plans.delete | Soft-delete a plan |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

@@ -44,7 +44,7 @@ Vaya a /settings/oauth-apps para convertir a SCRIPE en el proveedor SSO para sof
 
 ### Step 5: 5. Descubrimiento y Jwks Uri
 
-Las aplicaciones externas simplemente apuntan su URL Authority a `https://su-instancia-scripe.com`. SCRIPE expone automáticamente los puntos finales `/.well-known/openid-configuration` y `/.well-known/jwks`.
+Las aplicaciones externas simplemente apuntan su URL Authority a `https://su-instancia-scripe.org`. SCRIPE expone automáticamente los puntos finales `/.well-known/openid-configuration` y `/.well-known/jwks`.
 
 ## Centro de Control IAM
 
