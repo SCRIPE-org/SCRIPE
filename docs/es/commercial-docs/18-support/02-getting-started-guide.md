@@ -77,7 +77,7 @@ SCRIPE/
 
 | Campo | Valor |
 | --- | --- |
-| Email del Administrador | admin@scripe.com |
+| Email del Administrador | admin@scripe.org |
 | Contraseña | P@ssw0rd |
 | Inquilino por Defecto | Root Tenant (Inquilino Raíz) |
 | URL de API | http://localhost:5000 |

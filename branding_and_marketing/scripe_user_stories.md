@@ -202,7 +202,7 @@ The customer views available editions (plans) displayed with:
 - System issues a signed verification token (valid for 15 minutes)
 
 ### Step 4: Choose a Subdomain
-- Customer picks their workspace subdomain (e.g., `mycompany.scripe.com`)
+- Customer picks their workspace subdomain (e.g., `mycompany.scripe.org`)
 - Real-time availability check as they type
 - System validates subdomain format (alphanumeric, 3-30 chars)
 

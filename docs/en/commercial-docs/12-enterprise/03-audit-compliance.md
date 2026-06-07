@@ -1,82 +1,37 @@
-# Audit & Compliance Engine
+# Audit Compliance
 
-A forensic-grade audit pipeline capturing HTTP requests, entity snapshots, and security operations with zero data loss.
+## [Current Implementation]
 
-Data governance is non-negotiable. SCRIPE features a background-threaded, military-grade audit log system that captures every mutation, authentication attempt, and critical read across the entire monolith without degrading API performance.
-
-## Asynchronous Capture Pipeline
-
-Built on Entity Framework Core's interceptors constraint model, the audit pipeline takes a temporal snapshot of your entites before and after mutation. Changes are serialized to JSON and stored immutably.
-
-**4-Source Audit Pipeline**
-
-```mermaid
-graph TD
-    s1(["Source 1: API Request Logging"])
-    s2(["Source 2: Entity Change Tracking"])
-    s3{{"Source 3: Security Event Capture"}}
-    s4(["Source 4: Business Operation Audit"])
-    agg["Audit Aggregation Service"]
-    store["Persistent Storage"]
-    rt(["Real-Time SignalR Stream"])
-    s1 --> agg
-    s2 --> agg
-    s3 --> agg
-    s4 --> agg
-    agg --> store
-    agg --> rt
-```
-
-## Four Pillars of Capture
-
-| Source | What's Captured | Example |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| API Requests | Method, URL, status code, IP, user agent, duration | POST /api/users → 201 (45ms) |
-| Entity Changes | Before/after values for every field change | Employee.Salary: 5000 → 6000 |
-| Security Events | Login, logout, failed auth, password changes, 2FA | Login success from 192.168.1.1 |
-| Business Ops | Custom audit entries from domain operations | Invoice #1234 approved by Manager |
+| Page route | /commercial/audit-compliance | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/audit-compliance.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Compliance module | SCRIPE-Backend/src/Modules/Compliance | Compliance owns data subject requests, consents, data inventory, regulations, retention policies, reports, and compliance jobs. |
+| Compliance controllers | SCRIPE-Backend/src/Host/API/Controllers/Compliance | Controller endpoints expose DSR, consent, inventory, regulation, retention, and reporting workflows. |
+| Frontend compliance routes | SCRIPE-Frontend/src/app/(modules)/(compliance) | UI routes cover compliance overview, consent, DSR list/detail, data inventory, regulations, retention, and reports. |
 
-## Built for Compliance
+## [Evidence Boundaries]
 
-SCRIPE provides a turnkey path to ISO 27001, SOC 2, HIPAA, and GDPR compliance. With immutable event capture, guaranteed attribution, and strict isolation, auditors can instantly verify the integrity of your tenant's data.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Framework | Requirement | SCRIPE Coverage |
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| SOX | Financial audit trail | Complete entity change tracking with before/after values |
-| GDPR | Data access logging | All data access logged with user context |
-| SOC 2 | Security monitoring | Security events captured and streamed in real-time |
-| ISO 27001 | Access control audit | Full RBAC audit with permission changes tracked |
-| HIPAA | PHI access tracking | Field-level audit with role-based restrictions |
-| PCI-DSS | Transaction logging | All financial operations logged with timestamps |
-
-## Real-Time Observability
-
-Watch your system operate with transparent observability. Webhook integration and SignalR streams deliver forensic insights instantly, empowering your DevSecOps teams to respond proactively rather than reactively.
-
-### zap Live SignalR Stream
-
-Watch administrative and security events flow in real-time across the platform via protected WebSockets.
-
-### bar-chart Visual Dashboard
-
-Instantly drill down into gigabytes of audit data using our high-performance Vue/Next.js reporting dashboards.
-
-### shield Real-Time Alerting
-
-Automate security alerts via webhooks or Slack when specific high-privilege audit thresholds are breached.
-
-### database Adaptive Retention
-
-Configure cold-storage policies that automatically archive or purge audit logs based on your specific compliance temporal limits.
-
-## Forensic Export & SIEM
-
-Export massive audit datasets directly to encrypted CSV or Excel formats, or stream them securely into your existing SIEM solutions like Splunk or Datadog.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Zero-Trust Security Posture](../../commercial-docs/13-security)
-- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
+- [Security Overview](../../commercial-docs/13-security)
+- [Multi Tenancy](../../commercial-docs/12-enterprise)
 

@@ -1,84 +1,37 @@
 # Compliance Readiness
 
-Pre-configured technical controls enabling extremely rapid certification for ISO 27001, SOC 2, and GDPR.
+## [Current Implementation]
 
-Regulatory frameworks demand rigorous data governance. SCRIPE accelerates your path to certification by embedding military-grade audit, encryption, and privacy controls deep within the application architecture.
-
-## Accelerated Framework Support
-
-Achieving compliance usually derails engineering roadmaps for months. SCRIPE dramatically shortens this curve by baking the most difficult technical controls directly into the foundational framework.
-
-| Framework | Focus Area | SCRIPE Coverage | Ready |
-| --- | --- | --- | --- |
-| SOX | Financial controls & audit trail | Full audit pipeline, entity change tracking | ✓ |
-| GDPR | Data privacy & right to be forgotten | Soft delete, data export, consent tracking | ✓ |
-| SOC 2 Type II | Security, availability, integrity | 8-layer security, health checks, audit | ✓ |
-| ISO 27001 | Information security management | Access control, encryption, monitoring | ✓ |
-| HIPAA | Protected health information | Field-level security, audit trail, encryption | ✓ |
-| PCI-DSS | Payment card data security | Encryption, access control, anti-replay | Partial |
-| CCPA | California consumer privacy | Data export, deletion, consent management | ✓ |
-
-## Instant Evidentiary Artifacts
-
-Auditors don't want promises; they want evidence. SCRIPE provides exportable, tamper-evident logs of every API invocation, privilege escalation, and data mutation, transforming a 6-month SOC 2 preparation into a 2-week formality.
-
-1. Every API request logged with user context, IP, timestamp, and response code
-2. Every entity change tracked with before/after values and the user who made the change
-3. Every security event (login, logout, failed auth, permission changes) recorded
-4. Every business operation tagged with custom audit entries
-5. All audit data tenant-scoped — no cross-tenant data leakage in audit trails
-6. Real-time audit streaming via SignalR for immediate visibility
-7. Configurable retention policies per tenant
-8. Full audit export in PDF, CSV, and Excel formats
-
-## Mapped Security Controls
-
-| Control Category | Controls Implemented | Evidence Available |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Access Control | RBAC, field-level restrictions, MFA | User access logs, permission audit |
-| Data Protection | Encryption (transit + rest), field masking | Configuration, audit trail |
-| Incident Response | Security event streaming, alerting | Real-time dashboard, export |
-| Change Management | Entity versioning, soft delete | Before/after tracking, timestamps |
-| Network Security | TLS, CORS, CSP, rate limiting | Security headers, config |
-| Availability | Health checks, circuit breakers | Uptime logs, health endpoints |
+| Page route | /commercial/compliance-readiness | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/compliance-readiness.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Compliance module | SCRIPE-Backend/src/Modules/Compliance | Compliance owns data subject requests, consents, data inventory, regulations, retention policies, reports, and compliance jobs. |
+| Compliance controllers | SCRIPE-Backend/src/Host/API/Controllers/Compliance | Controller endpoints expose DSR, consent, inventory, regulation, retention, and reporting workflows. |
+| Frontend compliance routes | SCRIPE-Frontend/src/app/(modules)/(compliance) | UI routes cover compliance overview, consent, DSR list/detail, data inventory, regulations, retention, and reports. |
 
-## GDPR & CCPA Native
+## [Evidence Boundaries]
 
-### shield Orchestrated Right To Erasure
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Execute platform-wide soft or hard deletes that automatically cascade across all relational tables.
+## [Technology Snapshot]
 
-### database Instant Data Portability
-
-Allow users to securely download a cryptographic archive of their complete data footprint in machine-readable JSON formats.
-
-### users Advanced Consent Management
-
-Programmatically track, version, and enforce user consent across multiple privacy policies and terms of service iterations.
-
-### bar-chart Intelligent Data Minimization
-
-Automatically expire or redact PII (Personally Identifiable Information) from your databases when retention policies are met.
-
-## The Compliance Fast-Track
-
-| Requirement | SCRIPE Feature | Status |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Encryption at rest | AES-256 database encryption | ✓ Built-in |
-| Encryption in transit | TLS 1.3 enforced | ✓ Built-in |
-| Access logging | 4-source audit pipeline | ✓ Built-in |
-| Password policy | Configurable complexity, history, expiry | ✓ Built-in |
-| Session management | JWT + refresh tokens, revocation | ✓ Built-in |
-| Data backup | Automated backup configuration | ✓ Configurable |
-| Incident alerting | SignalR real-time + webhook | ✓ Built-in |
-
-> [!WARNING]
-> Disclaimer: SCRIPE provides the technical foundation; consult legal counsel for procedural compliance.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Zero-Trust Security Posture](../../commercial-docs/13-security)
-- [Audit & Compliance Engine](../../commercial-docs/12-enterprise)
+- [Security Overview](../../commercial-docs/13-security)
+- [Audit Compliance](../../commercial-docs/12-enterprise)
 

@@ -44,7 +44,7 @@ Accédez à /settings/oauth-apps pour faire de SCRIPE le fournisseur SSO de logi
 
 ### Step 5: 5. Découverte et Uri Jwks
 
-Les applications externes pointent simplement leur Autorité sur `https://votre-instance-scripe.com`. SCRIPE expose automatiquement les terminaux `/.well-known/openid-configuration` et `/.well-known/jwks`.
+Les applications externes pointent simplement leur Autorité sur `https://votre-instance-scripe.org`. SCRIPE expose automatiquement les terminaux `/.well-known/openid-configuration` et `/.well-known/jwks`.
 
 ## Centre de Contrôle IAM
 

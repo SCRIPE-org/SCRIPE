@@ -1,126 +1,33 @@
 # Email System
 
-Pluggable email delivery pipeline with queue strategies, background processing, and HTML sanitization.
+## [Current Implementation]
 
-## [features.emailSystem.pipelineTitle]
-
-[features.emailSystem.pipelineIntro]
-
-**Email Pipeline**
-
-```mermaid
-graph TD
-    manual["SendManualEmailCommand"]
-    bulk["SendBulkEmailCommand"]
-    system["System Events (OTP, Reset)"]
-    ieq(["IEmailQueue interface"])
-    mq(["EmailQueue (In-memory Channel)"])
-    hq(["HangfireEmailQueue (Persistent)"])
-    eqw(["EmailQueueWorker (BackgroundService)"])
-    esw(["EmailSendingWorker (Hangfire)"])
-    smtp{{"SmtpEmailSender (Production)"}}
-    dev{{"DevEmailSender (Console log)"}}
-    log["SentEmailLog (Audit)"]
-    manual --> ieq
-    bulk --> ieq
-    system --> ieq
-    ieq -.-> mq
-    ieq -.-> hq
-    mq --> eqw
-    hq --> esw
-    eqw --> smtp
-    esw --> smtp
-    smtp --> log
-    dev --> log
-```
-
-## Email Controller Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/emails/send` | [Send manual email  queued] | JWT | `emails.create` |
-| `POST` | `/emails/send-bulk` | [Send to multiple recipients] | JWT | `emails.create` |
-| `GET` | `/emails/search-recipients` | [Autocomplete for admin/user selection] | JWT | `emails.view` |
-| `GET` | `/emails/sent` | [Paginated sent history (filter: status, date range, search)] | JWT | `emails.view` |
-| `GET` | `/emails/{id}` | [Single sent email detail] | JWT | `emails.view` |
-| `GET` | `/emails/statistics` | [Totals by status + time-based counts] | JWT | `emails.view` |
-| `POST` | `/emails/{id}/resend` | [Re-queue a failed/sent email] | JWT | `emails.create` |
-| `DELETE` | `/emails/{id}` | [Cancel pending email (soft-delete)] | JWT | `emails.create` |
-
-## Queue Implementations
-
-### [features.emailSystem.inMemoryTitle]
-
-<!-- EmailQueue.cs -->
-```csharp
-// Uses System.Threading.Channels for backpressure
-private readonly Channel<EmailMessage> _channel = Channel.CreateUnbounded<EmailMessage>();
-
-// Enqueue: non-blocking write
-await _channel.Writer.WriteAsync(message);
-
-// Dequeue: blocking read (in BackgroundService loop)
-var message = await _channel.Reader.ReadAsync(stoppingToken);
-```
-
-### [features.emailSystem.hangfireTitle]
-
-<!-- HangfireEmailQueue.cs -->
-```csharp
-// Enqueues as a Hangfire background job  survives app restarts
-BackgroundJob.Enqueue<IEmailSender>(sender => sender.SendEmailAsync(to, subject, body, ...));
-```
-
-## [features.emailSystem.sendersTitle]
-
-| Sender | Environment | Behavior |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| SmtpEmailSender | Production | Full SMTP delivery via EmailSettings |
-| DevEmailSender | Development | Logs email content to console (no actual send) |
-| NullEmailSender | Testing | No-op, always succeeds |
+| Page route | /docs/features/email-system | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/email-system.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-> [!NOTE]
-> [features.emailSystem.senderNote]
+## [Evidence Boundaries]
 
-## [features.emailSystem.workerTitle]
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- EmailQueueWorker.cs -->
-```csharp
-// EmailQueueWorker  infinite loop processing
-protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-{
-    while (!stoppingToken.IsCancellationRequested)
-    {
-        var message = await _emailQueue.DequeueAsync(stoppingToken);
-        if (message is null) continue;
+## [Technology Snapshot]
 
-        // Scoped service resolution (IEmailSender may be transient)
-        using var scope = _serviceProvider.CreateScope();
-        var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
-
-        // Template vs raw email
-        if (!string.IsNullOrEmpty(message.TemplateName))
-            await emailSender.SendTemplatedEmailAsync(message.To, message.TemplateName, message.TemplateData);
-        else
-            await emailSender.SendEmailAsync(message.To, message.Subject, message.Body);
-    }
-}
-```
-
-## Error Handling & Sanitization
-
-- On SMTP failure: logged with error, worker continues processing next email
-- After failure: 5-second delay before next dequeue (prevents tight error loops)
-- ResendEmail endpoint allows re-queuing failed emails
-- CancelEmail soft-deletes pending emails before they're processed
-
-## [features.emailSystem.sanitizerTitle]
-
-[features.emailSystem.sanitizerIntro]
-
-- Removes <script> tags
-- Removes javascript: URLs in href attributes
-- Strips event handlers (onclick, onerror, etc.)
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

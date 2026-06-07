@@ -1,138 +1,39 @@
-# Resilience Patterns
+# Resilience
 
-Polly-based retry, circuit breaker, and timeout policies for HTTP clients and external services.
+## [Current Implementation]
 
-SCRIPE uses Polly resilience policies for all external HTTP calls and service integrations. The three core policies  retry with exponential backoff, circuit breaker, and timeout  protect against transient failures and cascading outages.
-
-## Resilience Architecture
-
-**Resilience Policy Pipeline**
-
-```mermaid
-graph LR
-    req(["HTTP Request"])
-    timeout["Timeout Policy"]
-    %% timeout: 30s default
-    retry{{"Retry Policy"}}
-    %% retry: Exponential backoff
-    circuit(["Circuit Breaker"])
-    %% circuit: Fail-fast on degraded service
-    service(["External Service"])
-    req --> timeout
-    timeout --> retry
-    retry --> circuit
-    circuit --> service
-```
-
-## Retry Policy
-
-<!-- Retry Policy Configuration -->
-<!-- highlight lines: 10, 11, 12, 13, 14, 15, 16, 17 -->
-```csharp
-/// <summary>
-/// Configures retry with exponential or linear backoff + jitter.
-/// Only retries on transient HTTP errors (5xx, 408, network errors).
-/// </summary>
-services.AddResilientHttpClient("InventoryService", configuration);
-
-// Under the hood:
-builder.AddRetry(new HttpRetryStrategyOptions
-{
-    MaxRetryAttempts = options.Retry.MaxRetryAttempts,        // Default: 3
-    BackoffType = options.Retry.BackoffType == "Exponential"
-        ? DelayBackoffType.Exponential
-        : DelayBackoffType.Linear,
-    Delay = TimeSpan.FromMilliseconds(options.Retry.BaseDelayMs), // Default: 500ms
-    MaxDelay = TimeSpan.FromMilliseconds(options.Retry.MaxDelayMs), // Default: 30s
-    UseJitter = options.Retry.UseJitter,                      // Default: true
-    ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-        .HandleResult(r => (int)r.StatusCode >= 500)
-        .HandleResult(r => r.StatusCode == HttpStatusCode.RequestTimeout)
-        .Handle<HttpRequestException>(),
-});
-```
-
-| Attempt | Exponential Delay | Linear Delay | With Jitter |
-| --- | --- | --- | --- |
-| 1st retry | 500ms | 500ms | 500ms ± 250ms |
-| 2nd retry | 1,000ms | 1,000ms | 1,000ms ± 500ms |
-| 3rd retry | 2,000ms | 1,500ms | 2,000ms ± 1,000ms |
-| 4th retry | 4,000ms | 2,000ms | 4,000ms ± 2,000ms |
-
-## Circuit Breaker
-
-The circuit breaker prevents repeated calls to a failing service. After 5 consecutive failures, it opens and rejects requests for 30 seconds, then transitions to half-open to test if the service has recovered.
-
-<!-- Circuit Breaker Configuration -->
-```csharp
-builder.AddCircuitBreaker(new CircuitBreakerStrategyOptions<HttpResponseMessage>
-{
-    FailureRatio = options.CircuitBreaker.FailureRatio,      // Default: 0.5 (50%)
-    MinimumThroughput = options.CircuitBreaker.MinThroughput, // Default: 10
-    SamplingDuration = TimeSpan.FromSeconds(
-        options.CircuitBreaker.SamplingDurationSeconds),       // Default: 30s
-    BreakDuration = TimeSpan.FromSeconds(
-        options.CircuitBreaker.BreakDurationSeconds),          // Default: 30s
-    ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-        .HandleResult(r => (int)r.StatusCode >= 500)
-        .Handle<HttpRequestException>(),
-});
-```
-
-| State | Behavior | Transitions To |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Closed (Normal) | Requests pass through normally | Open (when failure ratio > threshold) |
-| Open (Tripped) | Requests fail-fast immediately (no call) | Half-Open (after break duration) |
-| Half-Open (Testing) | One test request allowed through | Closed (on success) / Open (on failure) |
+| Page route | /docs/infrastructure/resilience | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/infrastructure/resilience.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Timeout Policy
+## [Evidence Boundaries]
 
-<!-- Timeout Policy -->
-```csharp
-builder.AddTimeout(TimeSpan.FromSeconds(
-    options.Timeout.TimeoutSeconds       // Default: 30
-));
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-// When timeout triggers:
-// - CancellationToken is cancelled
-// - TimeoutRejectedException is thrown
-// - Retry policy may retry the request
-```
+## [Technology Snapshot]
 
-## Configuration
-
-<!-- appsettings.json — Resilience Configuration -->
-```json
-{
-  "Resilience": {
-    "Retry": {
-      "MaxRetryAttempts": 3,
-      "BackoffType": "Exponential",
-      "BaseDelayMs": 500,
-      "MaxDelayMs": 30000,
-      "UseJitter": true
-    },
-    "CircuitBreaker": {
-      "FailureRatio": 0.5,
-      "MinThroughput": 10,
-      "SamplingDurationSeconds": 30,
-      "BreakDurationSeconds": 30
-    },
-    "Timeout": {
-      "TimeoutSeconds": 30
-    }
-  }
-}
-```
-
-> [!TIP]
-> [infrastructure.resilience.usageTip]
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Backend Architecture](../../technical-docs/02-architecture)
+- [Backend](../../technical-docs/02-architecture)
 - [Background Jobs](../../technical-docs/07-infrastructure)
 - [API Security](../../technical-docs/04-security)
 

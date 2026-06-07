@@ -384,9 +384,9 @@ pnpm dev
 
 | Role | Email | Password | Permissions |
 | --- | --- | --- | --- |
-| Super Admin | admin@scripe.com | P@ssw0rd | Full system access, all modules |
-| Tenant Admin | tenant@scripe.com | Tenant@123 | Scoped to tenant, manage users |
-| Regular User | user@scripe.com | User@123 | Read-only, limited actions |
+| Super Admin | admin@scripe.org | P@ssw0rd | Full system access, all modules |
+| Tenant Admin | tenant@scripe.org | Tenant@123 | Scoped to tenant, manage users |
+| Regular User | user@scripe.org | User@123 | Read-only, limited actions |
 
 > [!CAUTION]
 > Ändern Sie diese Passwörter in der Produktion sofort! Die Standard-Zugangsdaten werden durch die Datenbankmigration erstellt und sollten nur für die lokale Entwicklung verwendet werden.
@@ -416,7 +416,7 @@ curl https://localhost:5001/health
 ```bash
 curl -X POST https://localhost:5001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@scripe.com","password":"P@ssw0rd"}'
+  -d '{"email":"admin@scripe.org","password":"P@ssw0rd"}'
 
 # Expected: { "accessToken": "...", "refreshToken": "..." }
 ```
@@ -3770,7 +3770,7 @@ Jeder Mandant kann mehrere Domains besitzen — eine automatisch generierte Subd
 
 ### Domain-Auflösungsarchitektur
 
-Wenn eine Anfrage eingeht, löst das System den Mandanten auf, indem es den Hostnamen in der TenantDomain-Tabelle nachschlägt. Automatisch generierte Domains (z.B. sofa.scripe.com) sind immer verifiziert und werden sofort aufgelöst. Benutzerdefinierte Domains müssen zuerst die DNS-Verifizierung bestehen. Ein Fallback-Mechanismus mit dem ?code=-Abfrageparameter steht für Entwicklungsumgebungen zur Verfügung, in denen kein DNS konfiguriert ist.
+Wenn eine Anfrage eingeht, löst das System den Mandanten auf, indem es den Hostnamen in der TenantDomain-Tabelle nachschlägt. Automatisch generierte Domains (z.B. sofa.scripe.org) sind immer verifiziert und werden sofort aufgelöst. Benutzerdefinierte Domains müssen zuerst die DNS-Verifizierung bestehen. Ein Fallback-Mechanismus mit dem ?code=-Abfrageparameter steht für Entwicklungsumgebungen zur Verfügung, in denen kein DNS konfiguriert ist.
 
 **Domain Resolution Flow**
 
@@ -3825,8 +3825,8 @@ Jeder domainbezogene Wert ist über den Tenancy-Abschnitt in appsettings.json ko
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
     "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
@@ -3840,8 +3840,8 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
     public string TokenPrefix { get; init; } = "scr_";
 }
@@ -3849,13 +3849,13 @@ public sealed class TenancySettings
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
 | CnameTarget | Target shown in DNS CNAME instructions |  |  |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
 | TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> Um auf einer völlig anderen Domain bereitzustellen (z.B. myplatform.io statt scripe.com), aktualisieren Sie einfach die 4 Werte in appsettings.json. Alle automatisch generierten Subdomains, DNS-Anweisungen und Verifizierungstokens verwenden automatisch die neuen Werte.
+> Um auf einer völlig anderen Domain bereitzustellen (z.B. myplatform.io statt scripe.org), aktualisieren Sie einfach die 4 Werte in appsettings.json. Alle automatisch generierten Subdomains, DNS-Anweisungen und Verifizierungstokens verwenden automatisch die neuen Werte.
 
 ### Domain-API-Endpunkte
 
@@ -14569,7 +14569,7 @@ const tokenRefreshDuration = new Trend('scr_token_refresh_duration', true);
 
 // ── Environment Configuration ──
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5001';
-const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.com';
+const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.org';
 const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || 'P@ssw0rd';
 
 export const options = {
@@ -14624,8 +14624,8 @@ k6 run tests/load/auth-flow.js \
 # STAGING / PRODUCTION (remote server)
 # ═══════════════════════════════════════════════════════════
 k6 run tests/load/auth-flow.js \
-  --env BASE_URL=https://api.staging.scripe.com \
-  --env ADMIN_EMAIL=staging-admin@scripe.com \
+  --env BASE_URL=https://api.staging.scripe.org \
+  --env ADMIN_EMAIL=staging-admin@scripe.org \
   --env ADMIN_PASSWORD=StrongP@ss123
 
 # ═══════════════════════════════════════════════════════════
@@ -17790,8 +17790,8 @@ Jedes Gateway wird in der appsettings.json unter seinem eigenen Abschnitt (Strip
     "SecretKey": "sk_test_...",
     "PublishableKey": "pk_test_...",
     "WebhookSecret": "whsec_...",
-    "SuccessUrl": "https://app.scripe.com/billing/success",
-    "CancelUrl": "https://app.scripe.com/billing/cancel"
+    "SuccessUrl": "https://app.scripe.org/billing/success",
+    "CancelUrl": "https://app.scripe.org/billing/cancel"
   }
 }
 ```
@@ -23077,7 +23077,7 @@ Erfassen Sie die Versand-ID, den exakten Zeitstempel und die Provider-Antwort f�
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",
@@ -23762,7 +23762,7 @@ SCRIPE/
 
 | Feld | Wert |
 | --- | --- |
-| Admin E-Mail | admin@scripe.com |
+| Admin E-Mail | admin@scripe.org |
 | Passwort | P@ssw0rd |
 | Standard-Mandant | Root Tenant |
 | API URL | http://localhost:5000 |

@@ -1,147 +1,42 @@
-# API Reference
+# Overview
 
-Complete REST API documentation with endpoints, request/response examples, authentication, and rate limiting.
+## [Current Implementation]
 
-The SCRIPE API is a RESTful JSON API. All endpoints use JWT Bearer-token authentication (unless marked public), standard HTTP status codes, and a consistent envelope response format. Swagger UI is available at /swagger for interactive testing.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/api-reference/overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/api-reference/overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Backend host | SCRIPE-Backend/src/Host/API/Program.cs | Startup delegates to host defaults, core services, conditional module registration, additional services, post-build initialization, and the middleware pipeline. |
+| Backend modules | SCRIPE-Backend/src/Modules + SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Current backend modules are Compliance, Entitlements, Identity, Marketplace, and Plugins; module loading is controlled by MODULE_NAME. |
+| Frontend app | SCRIPE-Frontend/src/app + SCRIPE-Frontend/package.json | Next.js 16.1.7 with React 19.2.4, App Router route groups, and module connectors under src/modules. |
+| Documentation portal | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts | Canonical documentation pages are TypeScript registrations; Markdown exports are generated/reference output. |
 
-## Base Information
+## [Evidence Boundaries]
 
-| Property | Value |
-| --- | --- |
-| Base URL | https://localhost:5001/api/v1 |
-| API Versioning | URL path versioning (/api/v1/) |
-| Content Type | application/json |
-| Authentication | Bearer JWT token in Authorization header |
-| Rate Limiting | 100 requests/minute per IP |
-| Swagger UI | https://localhost:5001/swagger |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Authentication Endpoints
+## [Representative Implemented API Evidence]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/auth/login` | [Authenticate user with email/password] | None | -- |
-| `POST` | `/auth/refresh` | [Refresh access token using refresh token] | Refresh Token | -- |
-| `POST` | `/auth/logout` | [Invalidate refresh token and end session] | Bearer | -- |
-| `POST` | `/auth/verify-2fa` | [Verify two-factor authentication OTP] | Partial | -- |
-| `POST` | `/auth/forgot-password` | [Send password reset email] | None | -- |
-| `POST` | `/auth/reset-password` | [Reset password with token] | None | -- |
-| `GET` | `/auth/me` | [Get current authenticated user] | Bearer | -- |
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| AdminAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs | Route prefix api/v{version:apiVersion}/auth/admin; includes login, refresh, workspace discovery, profile, logout, sessions, 2FA, impersonation, external links, and admin password reset. |
+| UserAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs | Route prefix api/v{version:apiVersion}/auth/user; includes login, registration, verification, password reset, refresh, me, logout, 2FA, and external links. |
+| Passkey/Magic/OTP/QR controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | PasskeyController, MagicLinkController, PhoneOtpLoginController, and QrLoginController implement alternate authentication flows. |
+| OIDC/SAML controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | OidcClientController, OidcServerController, OidcLoginController, SamlClientController, and SamlServerController implement external and identity-provider flows. |
 
-## Admin Management Endpoints
+## [Technology Snapshot]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/admin` | [List admins with pagination/search] | admin.read | -- |
-| `POST` | `/admin` | [Create a new admin user] | admin.create | -- |
-| `GET` | `/admin/{id}` | [Get admin by ID with roles] | admin.read | -- |
-| `PUT` | `/admin/{id}` | [Update admin details] | admin.update | -- |
-| `DELETE` | `/admin/{id}` | [Soft-delete admin] | admin.delete | -- |
-| `PUT` | `/admin/{id}/block` | [Block/unblock admin account] | admin.block | -- |
-| `POST` | `/admin/{id}/impersonate` | [Impersonate admin user] | admin.impersonate | -- |
-
-## User Management Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/users` | [List users (tenant-scoped)] | users.read | -- |
-| `POST` | `/users` | [Create user] | users.create | -- |
-| `GET` | `/users/{id}` | [Get user details] | users.read | -- |
-| `PUT` | `/users/{id}` | [Update user] | users.update | -- |
-| `DELETE` | `/users/{id}` | [Soft-delete user] | users.delete | -- |
-| `PUT` | `/users/{id}/block` | [Block/unblock user] | users.block | -- |
-| `PUT` | `/users/{id}/avatar` | [Upload user avatar] | users.update | -- |
-
-## Role & Permission Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/roles` | [List roles (tenant-scoped)] | roles.read | -- |
-| `POST` | `/roles` | [Create custom role] | roles.create | -- |
-| `GET` | `/roles/{id}` | [Get role with permissions] | roles.read | -- |
-| `PUT` | `/roles/{id}` | [Update role] | roles.update | -- |
-| `PUT` | `/roles/{id}/permissions` | [Assign permissions to role] | roles.assign | -- |
-| `DELETE` | `/roles/{id}` | [Delete role] | roles.delete | -- |
-
-## Tenant Management Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/tenants` | [List tenants] | tenants.read | -- |
-| `POST` | `/tenants` | [Create tenant] | tenants.create | -- |
-| `GET` | `/tenants/{id}` | [Get tenant details + settings] | tenants.read | -- |
-| `PUT` | `/tenants/{id}` | [Update tenant] | tenants.update | -- |
-| `PUT` | `/tenants/{id}/logo` | [Upload tenant logo] | tenants.update | -- |
-| `PUT` | `/tenants/{id}/settings` | [Update tenant settings] | tenants.settings | -- |
-
-## Other Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/dashboard/stats` | [Dashboard KPI statistics] | dashboard.stats | -- |
-| `GET` | `/dashboard/charts` | [Chart data (users over time)] | dashboard.charts | -- |
-| `GET` | `/audit` | [Search audit logs] | audit.read | -- |
-| `GET` | `/audit/export` | [Export audit logs (CSV/PDF)] | audit.export | -- |
-| `GET` | `/menus` | [Get menu tree] | menus.read | -- |
-| `POST` | `/menus` | [Create menu item] | menus.create | -- |
-| `PUT` | `/menus/reorder` | [Reorder menu items] | menus.reorder | -- |
-| `GET` | `/notifications` | [List notifications] | Bearer | -- |
-| `PUT` | `/notifications/{id}/read` | [Mark notification read] | Bearer | -- |
-| `GET` | `/recycle-bin` | [List soft-deleted items] | recycleBin.read | -- |
-| `PUT` | `/recycle-bin/{id}/restore` | [Restore deleted item] | recycleBin.restore | -- |
-| `GET` | `/health` | [Health check (liveness)] | None | -- |
-
-## Response Format
-
-#### Success Response
-
-```json
-{
-  "isSuccess": true,
-  "data": {
-    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "name": "John Doe",
-    "email": "john@example.com"
-  },
-  "message": "Operation completed successfully",
-  "statusCode": 200
-}
-```
-
-#### Error Response
-
-```json
-{
-  "isSuccess": false,
-  "data": null,
-  "message": "Validation failed",
-  "errors": [
-    { "field": "email", "message": "Email is already taken" },
-    { "field": "password", "message": "Must be at least 8 characters" }
-  ],
-  "statusCode": 400
-}
-```
-
-#### Paginated Response
-
-```json
-{
-  "isSuccess": true,
-  "data": {
-    "items": [...],
-    "totalCount": 250,
-    "pageNumber": 1,
-    "pageSize": 10,
-    "totalPages": 25,
-    "hasPreviousPage": false,
-    "hasNextPage": true
-  },
-  "statusCode": 200
-}
-```
-
-> [!TIP]
-> All API endpoints are also documented in the built-in Swagger UI at /swagger. You can authorize with a JWT token and try requests interactively.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

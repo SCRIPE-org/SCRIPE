@@ -1,194 +1,39 @@
-# Localization (i18n)
+# Localization
 
-LanguageProvider, module-scoped locales, useModuleLocales hook, t() function, RTL support, and adding new translation keys.
+## [Current Implementation]
 
-SCRIPE uses a module-scoped localization system. Shared keys (~1,156) live in core/locales/. Each module owns its translations in a co-located locales/ directory, eagerly imported at build time via the module-registry.ts for zero-flash page loads. Supports Arabic (RTL) and English (LTR) with automatic direction switching, font changes, and localStorage persistence.
-
-## Architecture
-
-**Localization Architecture**
-
-```mermaid
-graph LR
-    provider(["LanguageProvider"])
-    %% provider: React Context + localStorage
-    hook(["Language() Hook"])
-    %% hook: language, direction, t()
-    en(["en.ts Dictionary"])
-    ar(["ar.ts Dictionary"])
-    html{{"<html> Element"}}
-    %% html: dir, lang attributes
-    body{{"<body> Element"}}
-    %% body: font-class
-    provider --> hook
-    provider --> en
-    provider --> ar
-    provider -->|"sets dir/lang"| html
-    provider -->|"sets font"| body
-```
-
-## Dictionary Structure
-
-#### English (en.ts)
-
-<!-- src/core/locales/en.ts — Sample -->
-```typescript
-export const en = {
-  common: {
-    loading: "Loading...",
-    save: "Save",
-    cancel: "Cancel",
-    delete: "Delete",
-    edit: "Edit",
-    create: "Create",
-    search: "Search",
-    noData: "No data available",
-    confirm: "Confirm",
-    back: "Back",
-  },
-  auth: {
-    login: "Login",
-    logout: "Logout",
-    email: "Email",
-    password: "Password",
-    forgotPassword: "Forgot Password?",
-    register: "Register",
-  },
-  admins: {
-    title: "Admin Management",
-    create: "Create Admin",
-    searchPlaceholder: "Search by name or email...",
-    form: {
-      firstName: "First Name",
-      lastName: "Last Name",
-      email: "Email Address",
-      role: "Role",
-    },
-  },
-  errors: {
-    required: "This field is required",
-    minLength: "Must be at least {{min}} characters",
-    invalidEmail: "Invalid email address",
-    serverError: "An error occurred. Please try again.",
-  },
-};
-```
-
-#### Arabic (ar.ts)
-
-<!-- src/core/locales/ar.ts — Sample -->
-```typescript
-export const ar = {
-  common: {
-    loading: "جاري التحميل...",
-    save: "حفظ",
-    cancel: "إلغاء",
-    delete: "حذف",
-    edit: "تعديل",
-    create: "إنشاء",
-    search: "بحث",
-    noData: "لا توجد بيانات",
-    confirm: "تأكيد",
-    back: "رجوع",
-  },
-  auth: {
-    login: "تسجيل الدخول",
-    logout: "تسجيل الخروج",
-    email: "البريد الإلكتروني",
-    password: "كلمة المرور",
-    forgotPassword: "نسيت كلمة المرور؟",
-    register: "تسجيل",
-  },
-  admins: {
-    title: "إدارة المشرفين",
-    create: "إنشاء مشرف",
-    searchPlaceholder: "البحث بالاسم أو البريد...",
-    form: {
-      firstName: "الاسم الأول",
-      lastName: "الاسم الأخير",
-      email: "البريد الإلكتروني",
-      role: "الدور",
-    },
-  },
-  errors: {
-    required: "هذا الحقل مطلوب",
-    minLength: "يجب أن لا يقل عن {{min}} أحرف",
-    invalidEmail: "بريد إلكتروني غير صالح",
-    serverError: "حدث خطأ. يرجى المحاولة مرة أخرى.",
-  },
-};
-```
-
-## Using the t() Function
-
-<!-- t() Function — Usage Examples -->
-```typescript
-import { Language } from '@core/providers/LanguageProvider';
-
-export function AdminForm() {
-  const { t, language, direction } = Language();
-
-  // Simple key access (dot notation)
-  const title = t('admins.title');            // "Admin Management"
-
-  // Nested key access
-  const label = t('admins.form.firstName');   // "First Name"
-
-  // With variable interpolation
-  const error = t('errors.minLength', { min: '8' });
-  // → "Must be at least 8 characters"
-
-  // RTL-aware layout
-  const align = direction === 'rtl' ? 'text-right' : 'text-left';
-
-  // Language-specific logic
-  const dateLocale = language === 'ar' ? 'ar-EG' : 'en-GB';
-
-  return (
-    <form dir={direction}>
-      <label className={align}>{label}</label>
-      <input placeholder={t('common.search')} />
-    </form>
-  );
-}
-```
-
-## RTL/LTR Support
-
-When the language switches to Arabic, the system automatically sets dir='rtl' and lang='ar' on the HTML element, adds the font-arabic CSS class to the body, and updates the CSS direction for all layout components.
-
-| Feature | LTR (English) | RTL (Arabic) |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| <html dir> | ltr | rtl |
-| <html lang> | en | ar |
-| <body class> | font-english | font-arabic |
-| Text alignment | text-left | text-right |
-| Sidebar position | Left | Right |
-| Icon direction | → | ← |
-| Number format | 1,234.56 | ١٬٢٣٤٫٥٦ |
+| Page route | /docs/frontend/localization | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/frontend/localization.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-## Adding New Translation Keys
+## [Evidence Boundaries]
 
-### Step 1: 1. Create or Update Module Locale
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Add new keys to your module's locales/{module}.en.ts and {module}.ar.ts files. Only add to core/locales/ if the key is truly shared (validation, navigation, common UI).
+## [Technology Snapshot]
 
-### Step 2: 2. Register in Module Registry
-
-Register your module locales in core/locales/module-registry.ts. New modules created via scripe new-module are automatically registered by the CLI.
-
-### Step 3: 3. Use t() with Module Namespace
-
-Call t('moduleName.keyPath') using the namespace from your locale file. For interpolation, use {{variable}} syntax and pass variables as the second argument.
-
-> [!WARNING]
-> SCRIPE does NOT use locale-based routing ([locale]/page.tsx). All localization is handled via the LanguageProvider context and localStorage, not file-based routing.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [State Management](../../technical-docs/06-frontend)
-- [Frontend Architecture](../../technical-docs/02-architecture)
+- [Frontend](../../technical-docs/02-architecture)
 - [CRUD System](../../technical-docs/06-frontend)
 

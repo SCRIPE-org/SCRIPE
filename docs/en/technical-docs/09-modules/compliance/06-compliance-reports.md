@@ -1,88 +1,36 @@
 # Compliance Reports
 
-Generate async audit-ready compliance reports (GDPR Overview, DSR Summary, Consent Audit, Retention Analysis, Data Inventory Export).
+## [Current Implementation]
 
-Compliance Reports are asynchronously generated documents that provide audit-ready summaries of your compliance posture. Reports are generated in the background and stored for download once ready, supporting regulatory inspections, internal audits, and executive reporting.
-
-> [!TIP]
-> **[modules.compliance.reports.infoTitle]**
-> 
-> [modules.compliance.reports.infoContent]
-
-## [modules.compliance.reports.generationTitle]
-
-[modules.compliance.reports.generationIntro]
-
-| [modules.compliance.reports.reportType] | [modules.compliance.reports.reportDesc] | [modules.compliance.reports.reportAudience] |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| GDPR Overview | [modules.compliance.reports.gdprDesc] | [modules.compliance.reports.gdprAudience] |
-| DSR Summary | [modules.compliance.reports.dsrDesc] | [modules.compliance.reports.dsrAudience] |
-| Consent Audit | [modules.compliance.reports.consentAuditDesc] | [modules.compliance.reports.consentAudience] |
-| Retention Log | [modules.compliance.reports.retentionLogDesc] | [modules.compliance.reports.retentionAudience] |
-| Data Inventory | [modules.compliance.reports.inventoryDesc] | [modules.compliance.reports.inventoryAudience] |
+| Page route | /docs/modules/compliance-reports | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/modules/compliance/compliance-reports.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Compliance module | SCRIPE-Backend/src/Modules/Compliance | Compliance owns data subject requests, consents, data inventory, regulations, retention policies, reports, and compliance jobs. |
+| Compliance controllers | SCRIPE-Backend/src/Host/API/Controllers/Compliance | Controller endpoints expose DSR, consent, inventory, regulation, retention, and reporting workflows. |
+| Frontend compliance routes | SCRIPE-Frontend/src/app/(modules)/(compliance) | UI routes cover compliance overview, consent, DSR list/detail, data inventory, regulations, retention, and reports. |
 
-## Asynchronous Generation
+## [Evidence Boundaries]
 
-Reports are generated asynchronously to avoid blocking HTTP requests for large datasets. When you request a report, the system immediately creates a ComplianceReport record with IsReady=false and queues the generation job. Poll the reports list to check when IsReady becomes true.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-> [!NOTE]
-> **[modules.compliance.reports.formatsTitle]**
-> 
-> [modules.compliance.reports.formatsContent]
+## [Technology Snapshot]
 
-```mermaid
-graph LR
-    queue(["[modules.compliance.reports.nodeQueue]"])
-    job{{"[modules.compliance.reports.nodeJob]"}}
-    ready(["[modules.compliance.reports.nodeReady]"])
-    download(["[modules.compliance.reports.nodeDownload]"])
-    queue --> job
-    job --> ready
-    ready --> download
-```
-
-## [modules.compliance.reports.codeTitle]
-
-[modules.compliance.reports.codeIntro]
-
-<!-- GenerateReportCommand.cs -->
-```csharp
-public class GenerateReportCommandHandler : ICommandHandler<GenerateReportCommand, Guid>
-{
-    public async Task<Result<Guid>> Handle(GenerateReportCommand request, CancellationToken ct)
-    {
-        // 1. Create pending report record
-        var report = new ComplianceReport
-        {
-            TenantId = _tenantContext.TenantId,
-            ReportType = request.ReportType,
-            Title = $"Compliance Report - {request.ReportType}",
-            Status = ReportStatus.Pending
-        };
-        
-        await _repository.AddAsync(report, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
-        
-        // 2. Queue background job
-        BackgroundJob.Enqueue<IReportGeneratorJob>(x => x.GenerateAsync(report.Id, ct));
-        
-        return Result<Guid>.Success(report.Id);
-    }
-}
-```
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/compliance/reports/generate` | [modules.compliance.reports.epGenerate] | AdminOnly | `compliance_reports.generate` |
-| `GET` | `/api/v1/compliance/reports` | [modules.compliance.reports.epList] | AdminOnly | `compliance_reports.view` |
-| `GET` | `/api/v1/compliance/reports/{id}` | [modules.compliance.reports.epGet] | AdminOnly | `compliance_reports.view` |
-| `GET` | `/api/v1/compliance/reports/{id}/download` | [modules.compliance.reports.epDownload] | AdminOnly | `compliance_reports.view` |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Compliance Module](../../technical-docs/09-modules/compliance)
+- [Compliance Overview](../../technical-docs/09-modules/compliance)
 

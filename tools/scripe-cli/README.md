@@ -630,7 +630,7 @@ The replacement map covers all case variants and compound patterns:
 | **Cookie/session names** | `scr_auth`, `scr_refresh_token`, `scr.oidc.session` |
 | **Oracle DB usernames** | `SCRIPE_SHARED`, `SCRIPE_IDENTITY` |
 | **Environment prefixes** | `SCRIPE_*` env vars |
-| **Domain references** | `scripe.com`, `scripe.com` |
+| **Domain references** | `scripe.org`, `scripe.org` |
 | **C# class names** | `ScripeDiagnostics`, `ScripeLocalizer`, `ScripeConfig` |
 | **Generic brand variants** | `SCRIPE` (upper), `Scripe` (pascal), `scripe` (lower) |
 

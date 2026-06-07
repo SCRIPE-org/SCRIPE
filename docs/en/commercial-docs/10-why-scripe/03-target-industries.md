@@ -1,101 +1,37 @@
-# Vertical Industry Applications
+# Target Industries
 
-A deep dive into how specific high-compliance industries leverage SCRIPE to build secure, scalable, and radically isolated applications.
+## [Current Implementation]
 
-SCRIPE isn't just a generic application framework. Its strictly enforced architectural boundaries, cryptographic multi-tenancy, and forensic auditing capabilities make it the definitive choice for highly regulated, high-risk operational environments.
-
-## High-Growth B2B SaaS
-
-Software-as-a-Service is our primary DNA. Launch new proprietary products in weeks, not years, by leveraging our massive pre-built authentication, billing, and organizational management modules.
-
-### users Provable Cryptographic Isolation
-
-B2B customers demand data security. Guarantee their rows are completely invisible to other tenants via global query filters.
-
-### zap Frictionless Evolutionary Scale
-
-Start as a cheap Monolith. Evolve into highly distributed Microservices when you land your first Fortune 500 client without rewriting code.
-
-### globe Complete Brand Fluidity
-
-Allow your massive corporate clients to dynamically inject their own logos, typography, and email domains globally.
-
-### bar-chart Forensic App Telemetry
-
-Instantly analyze which B2B tenants are driving the most traffic, enabling precise pricing model optimization.
-
-## Government & Municipalities
-
-Deploy rapidly onto hardened, on-premise government mainframes fully disconnected from the public web, utilizing strict role-based capability boundaries.
-
-| Requirement | SCRIPE Capability |
-| --- | --- |
-| Data sovereignty | On-premise deployment, no cloud dependency required |
-| Audit compliance | 4-source audit trail with real-time monitoring |
-| Role-based access | Hierarchical RBAC with field-level restrictions |
-| Arabic/RTL support | Full bilingual UI with RTL layout system |
-| Security certifications | 8-layer security pipeline, CSRF, anti-replay |
-| Multi-department isolation | Hierarchical multi-tenancy per department |
-
-## FinTech & Banking Infrastructure
-
-Utilize strict Command Query Responsibility Segregation (CQRS) to guarantee financial ledgers are never locked reading data, while absolute audit trails satisfy intense regulatory body scrutiny.
-
-- Comprehensive audit trail for regulatory compliance (SOX, PCI-DSS)
-- Field-level security to protect sensitive financial data (salary, SSN)
-- Anti-replay protection prevents duplicate transaction submissions
-- Oracle database support for existing banking infrastructure
-- Encrypted ID parameters prevent parameter tampering
-- Session management with device tracking and forced logout
-
-## Healthcare & Telemedicine
-
-When data breaches mean catastrophic legal liabilities, healthcare providers turn to SCRIPE's EF Core global query filters to mathematically guarantee that patient data is never accidentally mixed across different isolated medical facilities.
-
-### shield HIPAA Compliant Infrastructure
-
-Native support for AES-256 database encryption at rest and strictly enforced TLS 1.3 in transit.
-
-### building Multi-Clinic Data Isolation
-
-Ensure patients in Clinic A physically cannot be queried by doctors in Clinic B without explicit multi-tenant cross-boundary authorization.
-
-## MENA Region Headquarters
-
-SCRIPE provides flawless, beautifully formatted Right-To-Left (RTL) Arabic support out-of-the-box, ensuring immediate regional adoption without complex CSS hacking.
-
-| Native Localization | The Broken Alternative |
-| --- | --- |
-| ✅ Full RTL layout system — not an afterthought | ❌ RTL added as CSS patch — layout breaks |
-| ✅ Arabic/English bilingual entities (nameEn + nameAr) | ❌ Single language entities, manual translation |
-| ✅ Scriban templates with bilingual rendering | ❌ Email templates in one language only |
-| ✅ Font loading optimized for Arabic (Noto Sans Arabic) | ❌ System fonts with broken Arabic rendering |
-| ✅ Date/number formatting per locale | ❌ Western date/number formats hardcoded |
-
-## Higher Education & EdTech
-
-Manage massive university directories and strictly isolate student PII data hierarchically across distinct campuses and associated regional departments.
-
-## Enterprise E-Commerce & Retail
-
-Handle explosive Black Friday transaction spikes gracefully using the RabbitMQ-backed resilient email systems and highly-concurrent distributed caching algorithms.
-
-## Industry Suitability Matrix
-
-| Industry | Key SCRIPE Features Used | Fit Score |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Enterprise SaaS | Multi-tenancy, white-labeling, scalable deployment | ★★★★★ |
-| Government | Audit, RBAC, on-premise, Arabic RTL, security | ★★★★★ |
-| Financial Services | Audit, field security, Oracle, anti-replay | ★★★★★ |
-| Healthcare | Data isolation, audit compliance, role-based access | ★★★★☆ |
-| Education | Multi-tenant (schools/districts), real-time notifications | ★★★★☆ |
-| Retail | Multi-store tenancy, webhook integrations, file management | ★★★☆☆ |
-| Startups | Rapid scaffolding, CLI tooling, monolith-first scaling | ★★★★★ |
+| Page route | /commercial/target-industries | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/target-industries.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
+
+## [Evidence Boundaries]
+
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Why Choose SCRIPE?](../../commercial-docs/10-why-scripe)
+- [Why SCRIPE Overview](../../commercial-docs/10-why-scripe)
 - [Competitive Advantages](../../commercial-docs/10-why-scripe)
 

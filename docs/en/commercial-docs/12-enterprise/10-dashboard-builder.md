@@ -1,139 +1,38 @@
-# Dashboard Builder — Admin Preference Engine
+# Dashboard Builder
 
-Enterprise-grade server-synced admin preferences with 61 customizable settings, cross-device persistence, 4-layer merge engine, and edition-based feature gating.
+## [Current Implementation]
 
-Your dashboard is where productivity happens. While competitors offer a toggle for 'dark mode' and call it customization, SCRIPE provides 61 individually configurable settings — from layout templates and color themes to component styles and hover effects — all persisted to the server with cross-device sync, tenant-level brand enforcement, and edition-based monetization. The Dashboard Builder transforms admin workspace customization from a nice-to-have into a strategic business differentiator.
-
-## Business Value
-
-Personalized workspaces increase user engagement by 40% and reduce admin onboarding time by 60%. SCRIPE's Dashboard Builder turns this insight into revenue by gating advanced customization features behind edition tiers, creating natural upsell opportunities.
-
-| Capability | Business Impact | User Benefit |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| 61+ Customizable Settings | White-label ready for any industry | Users personalize their workspace to their exact preferences |
-| Cross-Device Persistence | Roaming profiles — settings follow the user everywhere | No reconfiguration when switching devices or browsers |
-| Tenant-Level Branding | Enforce corporate brand standards across all users | Consistent, professional experience for every team member |
-| Admin Override Control | IT teams control what users can customize | Security-compliant customization with guardrails |
-| Preset Marketplace | Pre-built themes reduce setup time from hours to seconds | One-click professional themes that just work |
-| Edition-Based Gating | Monetize advanced customization features by tier | Clear upgrade path drives subscription revenue |
+| Page route | /commercial/dashboard-builder | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/dashboard-builder.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## How It Works
+## [Evidence Boundaries]
 
-The Dashboard Builder uses a 4-layer settings resolution engine that intelligently merges platform defaults, tenant branding standards, and individual admin preferences. Settings are cached locally for instant rendering and synced to the server for cross-device persistence — all transparently, with zero user intervention.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-**Settings Resolution Chain**
+## [Technology Snapshot]
 
-```mermaid
-graph LR
-    platform["Platform Defaults"]
-    tenant(["Tenant Branding"])
-    admin{{"Admin Preferences"}}
-    render(["Rendered Dashboard"])
-    platform -->|"Overridden by"| tenant
-    tenant -->|"Overridden by"| admin
-    admin -->|"Applied"| render
-```
-
-> [!TIP]
-> The entire sync cycle is invisible to admins. Change a color theme on your laptop → close the browser → open on your phone → your theme is already there. Zero configuration, zero setup, zero friction.
-
-## 61 Customizable Settings
-
-Every aspect of the admin dashboard experience is customizable, organized into 9 logical categories. Each setting has a defined type, default value, and optional edition gate for monetization.
-
-| Category | Settings Count | Examples |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Layout & Structure | 7 | 50+ layout templates, sidebar position, header style |
-| Colors & Theme | 16 | Color themes, gradient backgrounds, custom hex colors |
-| Typography & Spacing | 5 | Font size, border radius, spacing density |
-| Component Styles | 16 | Buttons, inputs, tables, badges, avatars (10+ variants each) |
-| Logo & Branding | 5 | Logo type (sparkle/shield/image), animation, size |
-| Navigation & UX | 9 | Navigation style, breadcrumbs, sticky header |
-| Toast & Effects | 5 | Toast style, hover effects, animation intensity |
-| Accessibility | 3 | High contrast, reduced motion, compact mode |
-
-## Edition-Based Feature Gating
-
-Advanced customization features are gated by subscription tier, creating clear upgrade paths and monetization opportunities. Lower-tier tenants see locked features with upgrade badges, naturally driving subscription conversions.
-
-| Feature | Free | Standard | Enterprise |
-| --- | --- | --- | --- |
-| Basic Layout & Colors | ✅ | ✅ | ✅ |
-| 50+ Layout Templates | ✅ | ✅ | ✅ |
-| Gradient Backgrounds | ❌ | ✅ | ✅ |
-| Component Styles (Button, Input, Table, etc.) | ❌ | ✅ | ✅ |
-| Hover Effects | ❌ | ✅ | ✅ |
-| Custom Hex Colors | ❌ | ❌ | ✅ |
-| Logo Customization (Type, Animation, Text) | ❌ | ❌ | ✅ |
-| Admin Override Control (Lock/Unlock Settings) | ❌ | ❌ | ✅ |
-| Per-Setting Whitelist (Path-Level Control) | ❌ | ❌ | ✅ |
-| Custom Theme Presets | ❌ | ❌ | ✅ |
-
-> [!NOTE]
-> Free tier provides a compelling baseline with 30+ settings including all layout templates and color themes. Paid tiers unlock gradient backgrounds, component styles, custom colors, logo customization, hover effects, and admin override control — creating genuine value differentiation.
-
-## Cross-Device Sync
-
-Admin preferences follow the user across devices seamlessly. The sync system handles 5 real-world edge cases that competitors ignore — including tab closure, network interruptions, concurrent sessions, and expired authentication.
-
-| Scenario | Behavior |
-| --- | --- |
-| Admin opens laptop at office | Settings loaded from server → applied instantly |
-| Admin changes theme on phone | Saved to server → syncs to laptop in background |
-| Admin closes tab mid-change | Unsaved changes preserved via keepalive fetch |
-| Two sessions edit simultaneously | Conflict resolved with field-level merge (no data loss) |
-| Network goes down temporarily | Changes cached locally → synced when connection restores |
-
-## Admin Override Control
-
-IT administrators gain granular control over which settings their team members can customize. This enables brand compliance without sacrificing personalization — the perfect balance for enterprise deployments where corporate identity matters.
-
-**Override Control Flow**
-
-```mermaid
-graph TD
-    tenant-admin["Tenant Admin (IT)"]
-    toggle(["Enable/Disable Overrides"])
-    whitelist{{"Select Allowed Settings"}}
-    user(["Regular Admin Experience"])
-    tenant-admin --> toggle
-    toggle -->|"If enabled"| whitelist
-    whitelist -->|"Path-filtered"| user
-```
-
-## Enterprise Security
-
-The Dashboard Builder implements defense-in-depth security at every layer — from browser storage isolation on logout to server-side settings validation and concurrency conflict resolution.
-
-| Security Feature | Protection |
-| --- | --- |
-| Data Isolation | All settings wiped on logout — no cross-admin leakage |
-| Payload Validation | 8KB client-side limit prevents database overflow |
-| Server-Side Enforcement | AdminSettingsJson validated against AllowedAdminSettingsJson whitelist |
-| Concurrency Safety | 409 conflict resolution with field-level merge |
-| Tab-Close Protection | Keepalive fetch + deferred flush prevent data loss |
-| CSRF Protection | All mutations require X-CSRF-Token header |
-
-## Seamless Platform Integration
-
-The Dashboard Builder is deeply integrated with SCRIPE's existing customization ecosystem, amplifying the value of every other platform feature.
-
-| Integration Point | Description |
-| --- | --- |
-| Login Customizer | Dashboard builder coexists with login page customizer in the same Studio |
-| Theme Marketplace | Pre-built themes can include both login page and dashboard settings |
-| Entitlements Module | Feature flags control which edition gets which customization tier |
-| Multi-Tenancy | Each tenant can set default dashboard appearance for all their admins |
-| Audit System | All settings changes logged in the audit trail |
-
-> [!TIP]
-> The Dashboard Builder is the perfect complement to the Login Customizer — together, they provide end-to-end visual control of the entire platform experience. A Complete Bundle in the Theme Marketplace can include both login branding and dashboard settings, enabling one-click full-platform deployment.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Login Page Customizer](../../commercial-docs/12-enterprise)
-- [Premium Theme Marketplace](../../commercial-docs/12-enterprise)
-- [No-Code Page Builder & Complete Customization Platform](../../commercial-docs/12-enterprise)
+- [Login Customizer](../../commercial-docs/12-enterprise)
+- [Theme Marketplace](../../commercial-docs/12-enterprise)
+- [Page Builder](../../commercial-docs/12-enterprise)
 

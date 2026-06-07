@@ -1,170 +1,39 @@
-# Gateway & Deployment
+# Gateway Deployment
 
-YARP reverse proxy gateway, module system, IIS deployment, and Kestrel configuration.
+## [Current Implementation]
 
-SCRIPE uses YARP (Yet Another Reverse Proxy) as an API gateway that routes requests to backend modules. The MODULE_NAME environment variable controls which modules are active, enabling monolith, microservice, or hybrid deployment.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/infrastructure/gateway-deployment | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/infrastructure/gateway-deployment.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## YARP Gateway
+## [Evidence Boundaries]
 
-YARP routes incoming API requests to the appropriate backend module based on URL path prefix matching. The gateway handles SSL termination, request buffering, and load balancing.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-**Gateway Architecture**
+## [Technology Snapshot]
 
-```mermaid
-graph LR
-    client(["Frontend / Mobile"])
-    gateway(["YARP Gateway"])
-    %% gateway: Reverse proxy + load balancing
-    identity(["Identity Module"])
-    %% identity: Auth, Users, Roles
-    inventory{{"Inventory Module"}}
-    %% inventory: (Future)
-    hr["HR Module"]
-    %% hr: (Future)
-    client --> gateway
-    gateway -->|"/api/v1/auth/*"| identity
-    gateway -->|"/api/v1/inventory/*"| inventory
-    gateway -->|"/api/v1/hr/*"| hr
-```
-
-<!-- appsettings.json — YARP Route Configuration -->
-```json
-{
-  "ReverseProxy": {
-    "Routes": {
-      "identity-route": {
-        "ClusterId": "identity",
-        "Match": { "Path": "/api/v1/{**catch-all}" },
-        "Transforms": [
-          { "PathPattern": "/api/v1/{**catch-all}" }
-        ]
-      },
-      "hangfire-route": {
-        "ClusterId": "identity",
-        "Match": { "Path": "/hangfire/{**catch-all}" }
-      },
-      "hubs-route": {
-        "ClusterId": "identity",
-        "Match": { "Path": "/hubs/{**catch-all}" }
-      }
-    },
-    "Clusters": {
-      "identity": {
-        "Destinations": {
-          "primary": { "Address": "https://localhost:7001" },
-          "secondary": { "Address": "https://localhost:7002" }
-        },
-        "LoadBalancingPolicy": "RoundRobin",
-        "HealthCheck": {
-          "Active": {
-            "Enabled": true,
-            "Interval": "00:00:30",
-            "Timeout": "00:00:10",
-            "Path": "/health"
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-## Module System
-
-The MODULE_NAME environment variable determines which backend modules are loaded at startup. Setting it to 'all' loads all modules as a monolith. Setting it to a specific module name (e.g., 'identity') loads only that module for microservice deployment.
-
-<!-- Conditional Module Loading via Environment Variable -->
-<!-- highlight lines: 2, 4, 21, 22, 23, 24 -->
-```csharp
-// Program.cs — Module registration
-var moduleName = Environment.GetEnvironmentVariable("MODULE_NAME") ?? "all";
-
-switch (moduleName.ToLower())
-{
-    case "identity":
-        builder.Services.AddIdentityModule(configuration);
-        break;
-    case "inventory":
-        builder.Services.AddInventoryModule(configuration);
-        break;
-    case "all":
-    default:
-        builder.Services.AddIdentityModule(configuration);
-        builder.Services.AddInventoryModule(configuration);
-        break;
-}
-
-// ModuleControllerFeatureProvider filters controllers per module
-builder.Services.AddControllers()
-    .ConfigureApplicationPartManager(manager =>
-        manager.FeatureProviders.Add(
-            new ModuleControllerFeatureProvider(moduleName)));
-```
-
-## Deployment Modes
-
-| Monolith Mode | [infrastructure.gatewayDeployment.microserviceTitle] |
-| --- | --- |
-| ✅ MODULE_NAME=all (all modules in one process) |  MODULE_NAME=identity (one module per process) |
-| ✅ Single database connection string |  Per-module database |
-| ✅ No YARP gateway needed |  YARP gateway routes to each service |
-| ✅ Simpler deployment (1 process) |  Independent scaling per module |
-| ✅ Shared appsettings.json |  Per-service configuration |
-| ✅ Direct method calls between modules |  HTTP/gRPC between services |
-
-## IIS Deployment
-
-### Step 1: [infrastructure.gatewayDeployment.iisStep1]
-
-Run dotnet publish to create the deployment package with all dependencies.
-
-### Step 2: [infrastructure.gatewayDeployment.iisStep2]
-
-Create an IIS website pointing to the publish output directory.
-
-### Step 3: [infrastructure.gatewayDeployment.iisStep3]
-
-Configure MODULE_NAME and connection strings in the IIS application settings.
-
-### Step 4: [infrastructure.gatewayDeployment.iisStep4]
-
-Set the application pool to 'No Managed Code' for ASP.NET Core out-of-process hosting.
-
-## Kestrel Configuration
-
-<!-- Kestrel Production Configuration -->
-```json
-{
-  "Kestrel": {
-    "Endpoints": {
-      "Https": {
-        "Url": "https://0.0.0.0:7001",
-        "Certificate": {
-          "Path": "/certs/scripe.pfx",
-          "Password": "cert-password"
-        }
-      },
-      "Http": {
-        "Url": "http://0.0.0.0:5001"
-      }
-    },
-    "Limits": {
-      "MaxConcurrentConnections": 100,
-      "MaxRequestBodySize": 10485760,
-      "RequestHeadersTimeout": "00:00:30"
-    }
-  }
-}
-```
-
-> [!NOTE]
-> Each module instance listens on a different port in microservices mode. The YARP gateway routes to the correct port based on the module name.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Dependency Injection](../../technical-docs/02-architecture)
-- [Backend Architecture](../../technical-docs/02-architecture)
-- [Resilience Patterns](../../technical-docs/07-infrastructure)
+- [Backend](../../technical-docs/02-architecture)
+- [Resilience](../../technical-docs/07-infrastructure)
 

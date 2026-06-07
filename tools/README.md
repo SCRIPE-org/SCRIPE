@@ -710,8 +710,8 @@ The Studio's "Generate .env from appsettings" feature converts `appsettings.json
 {
   "Cors": {
     "AllowedOrigins": [
-      "https://app.scripe.com",
-      "https://api.scripe.com"
+      "https://app.scripe.org",
+      "https://api.scripe.org"
     ]
   },
   "Serilog": {
@@ -725,8 +725,8 @@ The Studio's "Generate .env from appsettings" feature converts `appsettings.json
 
 ```env
 # Generated .env
-SCRIPE_Cors__AllowedOrigins__0=https://app.scripe.com
-SCRIPE_Cors__AllowedOrigins__1=https://api.scripe.com
+SCRIPE_Cors__AllowedOrigins__0=https://app.scripe.org
+SCRIPE_Cors__AllowedOrigins__1=https://api.scripe.org
 SCRIPE_Serilog__WriteTo__0__Name=Console
 SCRIPE_Serilog__WriteTo__1__Name=File
 SCRIPE_Serilog__WriteTo__1__Args__path=Logs/log-.txt

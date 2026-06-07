@@ -1,108 +1,38 @@
-# Security Overview
+# Overview
 
-5-layer defense strategy, security features, CORS configuration, rate limiting, and password policies.
+## [Current Implementation]
 
-SCRIPE implements a defense-in-depth security strategy with five layers: network protection, authentication, authorization, data isolation, and audit logging. Every request passes through multiple security checks before reaching business logic.
-
-## Security Defense Layers
-
-**Security Defense Layers**
-
-```mermaid
-graph TD
-    l1["Layer 1: Network (CORS + HSTS + Rate Limiting)"]
-    l2{{"Layer 2: Authentication (JWT + 2FA + Lockout)"}}
-    l3(["Layer 3: Authorization (RBAC + Permissions)"])
-    l4(["Layer 4: Data (Tenant Isolation + Encryption)"])
-    l5(["Layer 5: Audit (Full Event Logging + Real-time)"])
-    l1 --> l2
-    l2 --> l3
-    l3 --> l4
-    l4 --> l5
-```
-
-## Security Features
-
-### lock JWT Authentication
-
-Short-lived access tokens (15 min) with automatic refresh. HMAC-SHA256 signing with configurable secret.
-
-### shield Two-Factor Auth
-
-TOTP-based 2FA with QR code setup. Optional per-user, enforceable per-tenant or globally.
-
-### key RBAC Permissions
-
-A complete PBAC enforcement engine executing Role-Based (RBAC), Group-Based (GBAC), and Attribute/Field-Based (ABAC) rules instantly via zero-latency server-side JWT caching.
-
-### clock Rate Limiting
-
-4-tier rate limiting: global DDoS, per-IP, per-endpoint, and authentication-specific.
-
-### eye Audit Logging
-
-Every action logged with who, what, when, where. Real-time SignalR broadcasting.
-
-### globe CORS Configuration
-
-Strict origin validation in production. Open CORS for localhost in development.
-
-## CORS Configuration
-
-CORS policies differ between development and production environments. In development, all localhost origins are allowed. In production, only explicitly configured origins are accepted.
-
-#### Development
-
-```csharp
-// Development: Open CORS for local testing
-policy.WithOrigins("http://localhost:3000", "https://localhost:3000")
-      .AllowAnyMethod()
-      .AllowAnyHeader()
-      .AllowCredentials();
-```
-
-#### Production
-
-```csharp
-// Production: Strict CORS with specific origins
-var allowedOrigins = configuration
-    .GetSection("CorsSettings:AllowedOrigins")
-    .Get<string[]>();
-
-policy.WithOrigins(allowedOrigins)
-      .WithMethods("GET", "POST", "PUT", "DELETE")
-      .WithHeaders("Content-Type", "Authorization")
-      .AllowCredentials();
-```
-
-## Rate Limiting Policies
-
-| Policy | Limit | Window | Response | Applied To |
-| --- | --- | --- | --- | --- |
-| DDoS Protection | 1000 req/min | 1 minute | 429 Too Many | Global |
-| Per-IP Throttle | 100 req/min | 1 minute | 429 Too Many | Per client IP |
-| Login Brute Force | 5 attempts | 15 minutes | 429 + Lockout | /auth/login |
-| Password Reset | 3 requests | 1 hour | 429 Too Many | /auth/forgot-password |
-| API Write Operations | 30 req/min | 1 minute | 429 Too Many | POST/PUT/DELETE |
-
-## Password Policies
-
-| Requirement | Minimum | Details |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Length | 8 characters | Configurable via settings |
-| Uppercase | 1 character | A-Z required |
-| Lowercase | 1 character | a-z required |
-| Digit | 1 digit | 0-9 required |
-| Special Character | 1 character | !@#$%^&* required |
-| Hashing | BCrypt | Cost factor 12 (default) |
+| Page route | /docs/security/overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/security/overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Backend host | SCRIPE-Backend/src/Host/API/Program.cs | Startup delegates to host defaults, core services, conditional module registration, additional services, post-build initialization, and the middleware pipeline. |
+| Backend modules | SCRIPE-Backend/src/Modules + SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Current backend modules are Compliance, Entitlements, Identity, Marketplace, and Plugins; module loading is controlled by MODULE_NAME. |
+| Frontend app | SCRIPE-Frontend/src/app + SCRIPE-Frontend/package.json | Next.js 16.1.7 with React 19.2.4, App Router route groups, and module connectors under src/modules. |
+| Documentation portal | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts | Canonical documentation pages are TypeScript registrations; Markdown exports are generated/reference output. |
 
-> [!WARNING]
-> Always review security settings before deploying to production. Change default secrets, configure CORS origins, and set appropriate rate limits. Enable 2FA for all admin accounts.
+## [Evidence Boundaries]
+
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Authentication](../../technical-docs/03-features)
-- [Roles & Permissions](../../technical-docs/03-features)
+- [Role Permissions](../../technical-docs/03-features)
 

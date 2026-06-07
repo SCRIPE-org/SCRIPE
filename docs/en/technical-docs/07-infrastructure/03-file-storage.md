@@ -1,172 +1,33 @@
 # File Storage
 
-Strategy pattern with 4 providers (Local, Azure Blob, AWS S3, MinIO) with tenant-scoped directories.
+## [Current Implementation]
 
-SCRIPE uses the Strategy pattern for file storage, allowing seamless switching between local filesystem, Azure Blob Storage, AWS S3, and MinIO. All storage is tenant-scoped with configurable directories.
-
-## Storage Architecture
-
-**File Storage Architecture (Strategy Pattern)**
-
-```mermaid
-graph TD
-    interface(["IFileStorageService"])
-    %% interface: Abstraction interface
-    local(["LocalFileStorage"])
-    %% local: wwwroot/ filesystem
-    azure(["AzureBlobStorage"])
-    %% azure: Azure Blob Containers
-    aws{{"AwsS3Storage"}}
-    %% aws: AWS S3 Buckets
-    minio["MinIOStorage"]
-    %% minio: Self-hosted S3-compatible
-    local -->|"implements"| interface
-    azure -->|"implements"| interface
-    aws -->|"implements"| interface
-    minio -->|"implements"| interface
-```
-
-## [infrastructure.fileStorage.interfaceTitle]
-
-<!-- IFileStorageService — Contract -->
-```csharp
-public interface IFileStorageService
-{
-    Task<string> UploadAsync(Stream stream, string fileName,
-        string folder, CancellationToken ct = default);
-
-    Task<Stream?> DownloadAsync(string path,
-        CancellationToken ct = default);
-
-    Task<bool> DeleteAsync(string path,
-        CancellationToken ct = default);
-
-    Task<bool> ExistsAsync(string path,
-        CancellationToken ct = default);
-
-    Task<FileMetadata> GetMetadataAsync(string path,
-        CancellationToken ct = default);
-
-    string GetPublicUrl(string path);
-}
-```
-
-## [infrastructure.fileStorage.providerTitle]
-
-#### Local Storage
-
-<!-- appsettings.json — Local -->
-```json
-{
-  "FileStorage": {
-    "Provider": "Local",
-    "Local": {
-      "BasePath": "wwwroot/uploads",
-      "RequestPath": "/uploads",
-      "MaxFileSizeMB": 10,
-      "AllowedExtensions": [".jpg", ".png", ".pdf", ".docx"]
-    }
-  }
-}
-```
-
-#### Azure Blob
-
-<!-- appsettings.json — Azure Blob -->
-```json
-{
-  "FileStorage": {
-    "Provider": "AzureBlob",
-    "AzureBlob": {
-      "ConnectionString": "DefaultEndpointsProtocol=https;AccountName=...",
-      "ContainerName": "scripe-uploads",
-      "MaxFileSizeMB": 50,
-      "EnableCDN": true,
-      "CDNEndpoint": "https://cdn.scripe.dev"
-    }
-  }
-}
-```
-
-#### AWS S3
-
-<!-- appsettings.json — AWS S3 -->
-```json
-{
-  "FileStorage": {
-    "Provider": "AwsS3",
-    "AwsS3": {
-      "BucketName": "scripe-uploads",
-      "Region": "us-east-1",
-      "AccessKeyId": "AKIA...",
-      "SecretAccessKey": "...",
-      "MaxFileSizeMB": 50
-    }
-  }
-}
-```
-
-#### MinIO
-
-<!-- appsettings.json — MinIO (Self-Hosted) -->
-```json
-{
-  "FileStorage": {
-    "Provider": "MinIO",
-    "MinIO": {
-      "Endpoint": "minio.internal:9000",
-      "BucketName": "scripe-uploads",
-      "AccessKey": "minioadmin",
-      "SecretKey": "minioadmin",
-      "UseSSL": false
-    }
-  }
-}
-```
-
-## [infrastructure.fileStorage.uploadTitle]
-
-<!-- Upload Flow with Validation -->
-```csharp
-// In Controller
-[HttpPost("upload")]
-[RequestSizeLimit(10_000_000)] // 10 MB
-public async Task<IActionResult> Upload(IFormFile file)
-{
-    // 1. Validate file
-    var validation = _fileValidator.Validate(file);
-    if (!validation.IsValid)
-        return BadRequest(validation.Errors);
-
-    // 2. Generate safe filename
-    var safeFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
-
-    // 3. Upload via storage service
-    var path = await _storage.UploadAsync(
-        file.OpenReadStream(),
-        safeFileName,
-        "avatars", // folder
-        ct
-    );
-
-    // 4. Return public URL
-    return Ok(new { url = _storage.GetPublicUrl(path) });
-}
-```
-
-## File Validation
-
-| Validation | Rule | Error Message |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| File size | Max 10 MB (configurable) | File exceeds maximum size |
-| Image dimensions | Max 4096×4096 px | Image dimensions too large |
-| Extension whitelist | .jpg, .png, .gif, .webp, .pdf, .docx | File type not allowed |
-| MIME type check | Verify MIME matches extension | File content doesn't match extension |
-| Magic bytes | Check file header bytes | Corrupted or fake file detected |
-| Filename sanitization | Remove special chars, limit length | Applied automatically |
+| Page route | /docs/infrastructure/file-storage | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/infrastructure/file-storage.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-> [!TIP]
-> [infrastructure.fileStorage.tenantIsolationTip]
+## [Evidence Boundaries]
+
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

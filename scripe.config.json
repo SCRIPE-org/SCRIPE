@@ -5,7 +5,7 @@
             "nameLower": "scripe",
             "namePascal": "Scripe",
             "prefix": "scr",
-            "domain": "scripe.com",
+            "domain": "scripe.org",
             "cliCommand": "scripe"
       },
       "backend": {

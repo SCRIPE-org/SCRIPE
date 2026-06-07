@@ -1,81 +1,37 @@
-# Granular Access Control
+# Roles Permissions
 
-A mathematically rigorous, hierarchically scoped Role-Based Access Control (RBAC) engine designed specifically for massive B2B multi-tenant applications.
+## [Current Implementation]
 
-In a B2B SaaS environment, 'Admin' and 'User' are entirely insufficient. SCRIPE provides a deeply granular, inherently multi-tenant roles and permissions engine that allows your enterprise clients to explicitly map system access to their complex corporate hierarchies.
-
-## Capability-Based Authorization
-
-Instead of hardcoding role checks (`if (user.Role == 'Admin')`), SCRIPE checks for granular capabilities (`[HasPermission(Permissions.Invoices.Delete)]`). This fundamentally decouples your business authorization logic from the ever-changing nature of job titles.
-
-**RBAC Authorization Flow**
-
-```mermaid
-graph TD
-    req["API Request with JWT"]
-    extract(["Extract User Permissions from Token"])
-    check(["Check Required Permission"])
-    field{{"Apply Field-Level Restrictions"}}
-    allow(["Request Authorized ✓"])
-    deny["403 Forbidden ✗"]
-    req --> extract
-    extract --> check
-    check -->|"Has permission"| field
-    check -->|"No permission"| deny
-    field --> allow
-```
-
-## Logical Permission Grouping
-
-| Category | Permissions | Description |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Users | View, Create, Update, Delete, Export | User account management |
-| Roles | View, Create, Update, Delete | Role definition and assignment |
-| Tenants | View, Create, Update, Deactivate | Tenant lifecycle management |
-| Audit | View, Export, Delete | Audit trail access |
-| Settings | View, Update | System configuration |
-| HR | View, Create, Update, Delete, Export | Human resources module |
-| User Groups | View, Create, Update, Delete | Group-based role and restriction batch assignment |
-| Custom | Dynamically registered per module | Module-specific permissions |
+| Page route | /commercial/roles-permissions | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/roles-permissions.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Identity module | SCRIPE-Backend/src/Modules/Identity | Identity owns admins, users, tenants, roles, permissions, user groups, sessions, identity providers, OAuth apps, and auth-related commands. |
+| Identity controllers | SCRIPE-Backend/src/Host/API/Controllers/Identity | Controller endpoints expose admin, tenant, role, permission, identity-provider, OAuth-application, and user-group workflows. |
+| Frontend identity routes | SCRIPE-Frontend/src/app/(modules)/(identity) | Admin UI routes exist for users, admins, tenants, roles, user groups, settings, identity providers, OAuth apps, profile, sessions, notifications, and security. |
 
-## Immutable System Roles
+## [Evidence Boundaries]
 
-Standard system roles (e.g., 'Tenant_Admin') are physically locked and cannot be deleted or disastrously misconfigured by end-users, ensuring core platform stability.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- Field-Level Restriction Example -->
-```json
-{
-  "role": "HR Manager",
-  "restrictedFields": {
-    "Employee": ["salary", "ssn", "bankAccount"],
-    "User": ["passwordHash", "securityStamp"]
-  },
-  "effect": "Fields are automatically removed from API responses"
-}
-```
+## [Technology Snapshot]
 
-## Enterprise Access Control Features
-
-### shield Scope-Restricted Inheritance
-
-Prevent escalation of privilege by mathematically ensuring users cannot grant permissions they do not possess.
-
-### users Frictionless Role Cloning
-
-Administrators can instantly clone complex permission matrices to rapidly create new departmental roles.
-
-### building Tenant-Isolated Roles
-
-Role configurations belong exclusively to the Tenant. A 'Manager' in Tenant A has completely different bounds than a 'Manager' in Tenant B.
-
-### zap Runtime Permission Discovery
-
-Modules dynamically register their available permissions at application boot, requiring zero hardcoding.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
-- [Authentication & Security](../../commercial-docs/13-security)
+- [Multi Tenancy](../../commercial-docs/12-enterprise)
+- [Authentication Security](../../commercial-docs/13-security)
 

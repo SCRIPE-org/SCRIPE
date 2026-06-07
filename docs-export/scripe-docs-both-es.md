@@ -384,9 +384,9 @@ pnpm dev
 
 | Role | Email | Password | Permissions |
 | --- | --- | --- | --- |
-| Super Admin | admin@scripe.com | P@ssw0rd | Full system access, all modules |
-| Tenant Admin | tenant@scripe.com | Tenant@123 | Scoped to tenant, manage users |
-| Regular User | user@scripe.com | User@123 | Read-only, limited actions |
+| Super Admin | admin@scripe.org | P@ssw0rd | Full system access, all modules |
+| Tenant Admin | tenant@scripe.org | Tenant@123 | Scoped to tenant, manage users |
+| Regular User | user@scripe.org | User@123 | Read-only, limited actions |
 
 > [!CAUTION]
 > ¡Cambia estas contraseñas inmediatamente en producción! Las credenciales predeterminadas se generan mediante la migración de la base de datos y solo deben usarse para desarrollo local.
@@ -416,7 +416,7 @@ curl https://localhost:5001/health
 ```bash
 curl -X POST https://localhost:5001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@scripe.com","password":"P@ssw0rd"}'
+  -d '{"email":"admin@scripe.org","password":"P@ssw0rd"}'
 
 # Expected: { "accessToken": "...", "refreshToken": "..." }
 ```
@@ -3770,7 +3770,7 @@ Cada inquilino puede tener múltiples dominios — un subdominio generado autom�
 
 ### Arquitectura de Resolución de Dominios
 
-Cuando llega una solicitud, el sistema resuelve el inquilino buscando el nombre de host en la tabla TenantDomain. Los dominios generados automáticamente (ej. sofa.scripe.com) siempre están verificados y se resuelven inmediatamente. Los dominios personalizados deben pasar la verificación DNS primero. Un mecanismo de respaldo usando el parámetro de consulta ?code= está disponible para entornos de desarrollo donde DNS no está configurado.
+Cuando llega una solicitud, el sistema resuelve el inquilino buscando el nombre de host en la tabla TenantDomain. Los dominios generados automáticamente (ej. sofa.scripe.org) siempre están verificados y se resuelven inmediatamente. Los dominios personalizados deben pasar la verificación DNS primero. Un mecanismo de respaldo usando el parámetro de consulta ?code= está disponible para entornos de desarrollo donde DNS no está configurado.
 
 **Domain Resolution Flow**
 
@@ -3825,8 +3825,8 @@ Cada valor relacionado con dominios es configurable a través de la sección Ten
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
     "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
@@ -3840,8 +3840,8 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
     public string TokenPrefix { get; init; } = "scr_";
 }
@@ -3849,13 +3849,13 @@ public sealed class TenancySettings
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
 | CnameTarget | Target shown in DNS CNAME instructions |  |  |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
 | TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> Para desplegar en un dominio completamente diferente (ej. myplatform.io en lugar de scripe.com), simplemente actualice los 4 valores en appsettings.json. Todos los subdominios generados automáticamente, instrucciones DNS y tokens de verificación usarán automáticamente los nuevos valores.
+> Para desplegar en un dominio completamente diferente (ej. myplatform.io en lugar de scripe.org), simplemente actualice los 4 valores en appsettings.json. Todos los subdominios generados automáticamente, instrucciones DNS y tokens de verificación usarán automáticamente los nuevos valores.
 
 ### Endpoints de API de Dominios
 
@@ -5593,7 +5593,7 @@ Vaya a /settings/oauth-apps para convertir a SCRIPE en el proveedor SSO para sof
 
 ### Step 5: 5. Descubrimiento y Jwks Uri
 
-Las aplicaciones externas simplemente apuntan su URL Authority a `https://su-instancia-scripe.com`. SCRIPE expone automáticamente los puntos finales `/.well-known/openid-configuration` y `/.well-known/jwks`.
+Las aplicaciones externas simplemente apuntan su URL Authority a `https://su-instancia-scripe.org`. SCRIPE expone automáticamente los puntos finales `/.well-known/openid-configuration` y `/.well-known/jwks`.
 
 ## Centro de Control IAM
 
@@ -14569,7 +14569,7 @@ const tokenRefreshDuration = new Trend('scr_token_refresh_duration', true);
 
 // ── Environment Configuration ──
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5001';
-const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.com';
+const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'superadmin@scripe.org';
 const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || 'P@ssw0rd';
 
 export const options = {
@@ -14624,8 +14624,8 @@ k6 run tests/load/auth-flow.js \
 # STAGING / PRODUCTION (remote server)
 # ═══════════════════════════════════════════════════════════
 k6 run tests/load/auth-flow.js \
-  --env BASE_URL=https://api.staging.scripe.com \
-  --env ADMIN_EMAIL=staging-admin@scripe.com \
+  --env BASE_URL=https://api.staging.scripe.org \
+  --env ADMIN_EMAIL=staging-admin@scripe.org \
   --env ADMIN_PASSWORD=StrongP@ss123
 
 # ═══════════════════════════════════════════════════════════
@@ -17790,8 +17790,8 @@ Each gateway is configured in appsettings.json under its own section (Stripe, Pa
     "SecretKey": "sk_test_...",
     "PublishableKey": "pk_test_...",
     "WebhookSecret": "whsec_...",
-    "SuccessUrl": "https://app.scripe.com/billing/success",
-    "CancelUrl": "https://app.scripe.com/billing/cancel"
+    "SuccessUrl": "https://app.scripe.org/billing/success",
+    "CancelUrl": "https://app.scripe.org/billing/cancel"
   }
 }
 ```
@@ -23077,7 +23077,7 @@ Registre la ID de envío, la marca de tiempo exacta y la respuesta del proveedor
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",
@@ -23762,7 +23762,7 @@ SCRIPE/
 
 | Campo | Valor |
 | --- | --- |
-| Email del Administrador | admin@scripe.com |
+| Email del Administrador | admin@scripe.org |
 | Contraseña | P@ssw0rd |
 | Inquilino por Defecto | Root Tenant (Inquilino Raíz) |
 | URL de API | http://localhost:5000 |

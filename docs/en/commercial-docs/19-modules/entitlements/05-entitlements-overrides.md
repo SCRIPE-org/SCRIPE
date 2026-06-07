@@ -1,86 +1,39 @@
-# Per-Tenant Overrides
+# Entitlements Overrides
 
-Customize feature values for individual tenants regardless of their subscribed plan, with full audit trails and optional expiration.
+## [Current Implementation]
 
-Overrides are the escape hatch that makes your entitlements system flexible enough for the real world. Enterprise deals, promotional offers, beta testing, and regulatory exceptions all require the ability to customize features per-tenant without changing the underlying plan.
-
-## Resolution Priority Chain
-
-Overrides sit at the top of the resolution priority chain. When the system resolves a feature value for a tenant, an override always wins — regardless of what the edition or default value says.
-
-**Feature Resolution Priority**
-
-```mermaid
-graph TD
-    override["1. Tenant Override (Highest)"]
-    sub{{"2. Active Subscription → Edition Features"}}
-    addon(["3. Add-on Subscriptions"])
-    default["4. Feature Default Value (Lowest)"]
-    override -->|"Not set? →"| sub
-    sub -->|"Not set? →"| addon
-    addon -->|"Not set? →"| default
-```
-
-## Real-World Use Cases
-
-### briefcase Enterprise Custom Deals
-
-A Fortune 500 client needs 10,000 users on a Pro plan that normally caps at 500. Set an override — no code changes, no custom builds.
-
-### gift Promotional Upgrades
-
-Give a tenant Premium features for 30 days as a promotional offer. Set an expiring override that automatically reverts after the promotion period.
-
-### code Beta Feature Access
-
-Enable an experimental feature for select tenants before rolling it out to all plans. Override the feature for specific tenants during the beta.
-
-### clock Time-Limited Exceptions
-
-Regulatory requirements may demand temporary feature access. Set an override with an expiration date — the system automatically reverts when it expires.
-
-## Setting an Override
-
-Overrides are set via a simple API call. Each override includes the feature, the custom value, an optional expiration date, and a reason for audit purposes.
-
-<!-- Override Request Example -->
-```json
-POST /api/tenant-features/{tenantId}/override
-{
-  "featureId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "value": "500",
-  "expiresAt": "2026-12-31T23:59:59Z",
-  "reason": "Enterprise deal: Extended storage"
-}
-```
-
-## Audit Trail
-
-Every override action is fully audited. The system tracks who set the override, when it was set, the previous value, and the reason provided.
-
-| Event | Tracked Data | Purpose |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Override Created | Feature, tenant, value, reason, actor, timestamp | Compliance and accountability |
-| Override Updated | Previous value, new value, reason, actor | Change history tracking |
-| Override Expired/Removed | Feature, tenant, final value, actor | Reversion verification |
+| Page route | /commercial/entitlements-overrides | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/entitlements-overrides.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## API Endpoints
+## [Evidence Boundaries]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/tenant-features/{tenantId}/resolved` | [Get resolved features for tenant] | Required | `Features.View` |
-| `POST` | `/api/tenant-features/{tenantId}/override` | [Set feature override] | Required | `Features.Update` |
-| `DELETE` | `/api/tenant-features/{tenantId}/override/{featureId}` | [Remove override] | Required | `Features.Update` |
-| `GET` | `/api/tenant-features/{tenantId}/overrides` | [List all overrides for tenant] | Required | `Features.View` |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-> [!TIP]
-> Overrides are the most powerful tool in your sales arsenal. They let your sales team close enterprise deals in minutes — not engineering sprints.
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Feature Management](../../commercial-docs/19-modules/entitlements)
-- [Subscription Management](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Features](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Subscriptions](../../commercial-docs/19-modules/entitlements)
 - [Entitlements Overview](../../commercial-docs/19-modules/entitlements)
 

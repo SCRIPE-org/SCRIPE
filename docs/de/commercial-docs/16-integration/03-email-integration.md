@@ -70,7 +70,7 @@ Erfassen Sie die Versand-ID, den exakten Zeitstempel und die Provider-Antwort f√
 {
   "EmailSettings": {
     "Provider": "smtp",
-    "FromEmail": "no-reply@scripe.com",
+    "FromEmail": "no-reply@scripe.org",
     "FromName": "SCRIPE Platform",
     "Smtp": {
       "Host": "smtp.office365.com",

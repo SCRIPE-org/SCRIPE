@@ -1,69 +1,37 @@
-# Executive ROI & TCO Analysis
+# ROI Analysis
 
-A forensic financial breakdown comparing the Total Cost of Ownership (TCO) of SCRIPE versus building an equivalent enterprise architecture entirely from scratch.
+## [Current Implementation]
 
-Enterprise architecture is arguably the most expensive risk a technical founder will take. SCRIPE eliminates this risk entirely, guaranteeing a massive, mathematically provable Return on Investment prior to writing your first line of business logic.
-
-## Predictable Capital Expenditure
-
-By purchasing a perpetual license, you avoid the compounding, punitive cost of PaaS/SaaS subscriptions that aggressively scale with your success.
-
-| Component | Build from Scratch | With SCRIPE | Savings |
-| --- | --- | --- | --- |
-| Authentication + RBAC | $50,000 - $80,000 | $0 (included) | $50-80K |
-| Multi-tenancy | $60,000 - $120,000 | $0 (included) | $60-120K |
-| Audit system | $30,000 - $50,000 | $0 (included) | $30-50K |
-| Email infrastructure | $15,000 - $25,000 | $0 (included) | $15-25K |
-| Real-time (WebSockets) | $20,000 - $40,000 | $0 (included) | $20-40K |
-| File management | $15,000 - $20,000 | $0 (included) | $15-20K |
-| i18n + RTL | $25,000 - $40,000 | $0 (included) | $25-40K |
-| CI/CD + DevOps setup | $10,000 - $20,000 | $0 (included) | $10-20K |
-| **Total Infrastructure** | **$225K - $395K** | **License cost** | **$200K+** |
-
-## Accelerated Time-To-Market
-
-| Phase | Without SCRIPE | With SCRIPE |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Infrastructure (auth, multi-tenant, audit) | 3-6 months | 0 (Day 1) |
-| First business module | 1-2 months | 1-2 weeks |
-| MVP launch | 6-12 months | 1-3 months |
-| Production readiness | 12-18 months | 3-6 months |
-| **Total to Production** | **12-18 months** | **3-6 months** |
+| Page route | /commercial/roi-analysis | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/roi-analysis.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Engineering Headcount Multiplier
+## [Evidence Boundaries]
 
-SCRIPE allows a lean team of 3 engineers to deliver the throughput, stability, and scale of a traditional 15-person enterprise department, maximizing headcount efficiency.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Role | Without SCRIPE | With SCRIPE |
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Senior Backend Developer | 3-4 | 1-2 |
-| Senior Frontend Developer | 2-3 | 1-2 |
-| DevOps Engineer | 1-2 | 0-1 |
-| Security Specialist | 1 | 0 |
-| Infrastructure Architect | 1 | 0 |
-| **Total Team Size** | **8-11** | **2-5** |
-
-## Drastically Reduced Maintenance
-
-| Category | Annual Cost Without | Annual Cost With | Annual Savings |
-| --- | --- | --- | --- |
-| Security patches & updates | $30-50K | Included | $30-50K |
-| Infrastructure maintenance | $40-60K | Minimal | $35-55K |
-| Compliance audit prep | $20-40K | $5-10K | $15-30K |
-| Developer onboarding | $10-20K per hire | $2-5K per hire | $8-15K per hire |
-| Bug fixes (infra) | $20-30K | Covered by support | $20-30K |
-
-## Proven Financial Impact
-
-A recent enterprise client migrated to SCRIPE after 18 months of struggling with a catastrophic custom-built infrastructure. Within 30 days, they completely eliminated their authentication service overhead, permanently reduced infrastructure OpEx by 60%, and redirected 4 senior engineers directly back to aggressive feature development. Their subsequent Series B was secured largely on the provable infinite scalability of their new architectural foundation.
-
-> [!TIP]
-> ROI Tip: Redirect thousands of engineering hours from foundational infrastructure directly into proprietary feature development and market differentiation.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
-- [Platform Success Metrics](../../commercial-docs/10-why-scripe)
+- [Licensing Model](../../commercial-docs/17-pricing)
+- [Success Metrics](../../commercial-docs/10-why-scripe)
 

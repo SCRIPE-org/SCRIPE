@@ -1,63 +1,30 @@
-# Plugin System
+# Plugins Overview
 
-Enterprise-grade extensibility — install certified internal plugins or sandboxed marketplace plugins with full lifecycle management.
+## [Current Implementation]
 
-SCRIPE's Plugin System gives your platform infinite extensibility without compromising security. Platform teams can publish certified Tier 1 plugins that run in-process with full infrastructure access. Third-party vendors can publish Tier 2 plugins that run in a secure sandbox — isolated from your core data, rate-limited, and audited.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/plugins-overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/plugins-overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Plugins module | SCRIPE-Backend/src/Modules/Plugins | Plugins owns plugin definitions, installations, gateway/auth/context/data-store operations, health checks, and cleanup jobs. |
+| Plugins controllers | SCRIPE-Backend/src/Host/API/Controllers/Plugins | Controller endpoints cover catalog, definitions, install/activate/deactivate/upgrade, settings, logs, auth exchange, context, and plugin data store. |
+| Frontend plugin routes | SCRIPE-Frontend/src/app/(modules)/(plugins) | UI routes cover catalog, installed plugins, definitions, logs, installation details, and settings. |
 
-## Business Value
+## [Evidence Boundaries]
 
-### puzzle Infinite Extensibility
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Extend SCRIPE with any capability — CRM integrations, AI assistants, analytics dashboards — without forking the core codebase.
+## [Technology Snapshot]
 
-### shield-check Secure Sandbox
-
-Tier 2 plugins are isolated in a REST gateway. They cannot access your database, internal services, or other tenants.
-
-### store Marketplace Ready
-
-Built-in plugin catalog, install/uninstall lifecycle, and consent flow ready for a commercial marketplace.
-
-### zap Fast Integration
-
-Plugins can inject navigation items, settings UIs, and backend services with zero changes to the host application.
-
-### bar-chart Full Auditability
-
-Every API call made by a Tier 2 plugin is logged with endpoint, duration, status code, and timestamp.
-
-### globe RTL & i18n Ready
-
-The plugin SDK automatically pushes the host's language direction (LTR/RTL) and accent color to all plugin iframes.
-
-## Tier 1 vs Tier 2
-
-Choose the right tier for each use case. Tier 1 for your own certified plugins; Tier 2 for third-party marketplace integrations.
-
-| Tier 1 — Certified | Tier 2 — Marketplace |
-| --- | --- |
-| ✅ In-process — zero network overhead | ✅ Sandboxed — cannot access host internals |
-| ✅ Full access to DI, database, and events | ✅ Rate limited (60 req/min per installation) |
-| ✅ Module Federation frontend (shared React bundle) | ✅ iframe frontend with postMessage SDK |
-| ✅ IPluginStartup contract for clean registration | ✅ Isolated key-value data store per installation |
-
-## Who Benefits
-
-The Plugin System creates value for every stakeholder in the SCRIPE ecosystem.
-
-| Role | Benefit |
-| --- | --- |
-| Platform Operator | Extend the platform without modifying the core. Publish certified Tier 1 plugins for your team. |
-| Tenant Admin | Install and configure marketplace plugins in minutes. Control which plugins are active for your team. |
-| Third-Party Vendor | Publish your product as a Tier 2 plugin. Get distribution, lifecycle management, and webhook events for free. |
-| Platform Developer | Build plugins with clear contracts — IPluginStartup for Tier 1, postMessage SDK for Tier 2. No undocumented hooks. |
-
-## Security Architecture
-
-The Plugin System enforces strict security boundaries at every layer — origin validation, API key hashing, tenant isolation, and rate limiting.
-
-> [!NOTE]
-> **Security by default**
-> 
-> Tier 2 plugins never touch your database. All API keys are stored as SHA-256 hashes. The iframe sandbox attribute prevents script injection. Origin validation on every postMessage prevents spoofing.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 

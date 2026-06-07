@@ -240,7 +240,7 @@ graph TD
 
 ### Архитектура разрешения доменов
 
-При поступлении запроса система определяет арендатора, выполняя поиск имени хоста в таблице TenantDomain. Автоматически сгенерированные домены (например sofa.scripe.com) всегда верифицированы и разрешаются мгновенно. Пользовательские домены должны сначала пройти DNS-верификацию. Резервный механизм с параметром запроса ?code= доступен для сред разработки, где DNS не настроен.
+При поступлении запроса система определяет арендатора, выполняя поиск имени хоста в таблице TenantDomain. Автоматически сгенерированные домены (например sofa.scripe.org) всегда верифицированы и разрешаются мгновенно. Пользовательские домены должны сначала пройти DNS-верификацию. Резервный механизм с параметром запроса ?code= доступен для сред разработки, где DNS не настроен.
 
 **Domain Resolution Flow**
 
@@ -295,8 +295,8 @@ graph TD
 // Change these when rebranding or deploying to a different domain.
 {
   "Tenancy": {
-    "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
-    "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
+    "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
+    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
     "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
@@ -310,8 +310,8 @@ public sealed class TenancySettings
 {
     public const string SectionName = "Tenancy";
 
-    public string PlatformDomain { get; init; } = "scripe.com";
-    public string CnameTarget { get; init; } = "app.scripe.com";
+    public string PlatformDomain { get; init; } = "scripe.org";
+    public string CnameTarget { get; init; } = "app.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
     public string TokenPrefix { get; init; } = "scr_";
 }
@@ -319,13 +319,13 @@ public sealed class TenancySettings
 
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
-| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
-| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.com] | [app.myapp.io] |
+| PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
+| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.org] | [app.myapp.io] |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
 | TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
-> Для развёртывания на совершенно другом домене (например myplatform.io вместо scripe.com) просто обновите 4 значения в appsettings.json. Все автоматически сгенерированные поддомены, DNS-инструкции и токены верификации автоматически будут использовать новые значения.
+> Для развёртывания на совершенно другом домене (например myplatform.io вместо scripe.org) просто обновите 4 значения в appsettings.json. Все автоматически сгенерированные поддомены, DNS-инструкции и токены верификации автоматически будут использовать новые значения.
 
 ### API-эндпоинты доменов
 

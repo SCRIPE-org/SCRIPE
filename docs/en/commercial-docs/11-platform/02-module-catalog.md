@@ -1,97 +1,37 @@
-# Enterprise Module Catalog
+# Module Catalog
 
-A comprehensive directory of the pre-built, production-ready enterprise bounded contexts included within the SCRIPE platform.
+## [Current Implementation]
 
-SCRIPE ships with a massive library of enterprise-grade, pre-tested bounded contexts. From day one, you possess the operational maturity of a 5-year-old SaaS application.
-
-## The Core Foundation
-
-The Foundation layer provides the absolute non-negotiables: the Identity Provider, multi-tenant resolution strategies, EF Core context abstractions, and the centralized AstraFlow mediator dispatcher. It is the rock-solid bedrock upon which your entire application scales.
-
-| Module | Description | Key Capabilities |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Identity & Auth | Complete authentication and user management | JWT, 2FA, session management, device tracking, social login |
-| Multi-Tenancy | Tenant isolation and hierarchical organization | Row-level isolation, parent/child tenants, per-tenant settings, white-labeling |
-| Role & Permissions | Fine-grained access control | RBAC, field-level restrictions, permission categories, role cloning |
-| Audit System | Comprehensive activity tracking | 4-source pipeline: API, entity changes, security events, business operations |
-| Menu System | Dynamic navigation management | Self-referencing tree, per-tenant overrides, role-based visibility |
-| User Groups | Batch role & restriction assignment | Group-based RBAC, field-level restrictions, member management, tenant-scoped groups |
-| Entitlements | Edition-based feature gating & plan management | Features, editions, subscriptions, overrides, quota enforcement, versioned rollouts, reseller scoping |
+| Page route | /commercial/module-catalog | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/module-catalog.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Communication & Webhooks
+## [Evidence Boundaries]
 
-| Module | Description | Key Capabilities |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Notifications | Real-time push notifications | SignalR WebSockets, auto-join by tenant, mark read/unread, bell UI |
-| Email System | Transactional email pipeline | Queue-based sending, Scriban templates, retry with backoff, SMTP/SendGrid |
-| Webhooks | Event-driven integrations | HMAC-SHA256 signed, exponential retry, subscription management, event catalog |
-| Message Templates | Bilingual message rendering | Scriban syntax, variable preview, 6 built-in templates, bilingual entity |
-
-## Data & Auditing
-
-| Module | Description | Key Capabilities |
-| --- | --- | --- |
-| File Upload | Secure file handling | Image processing pipeline, virus scan ready, tenant-scoped storage, 4 backends |
-| Download & Export | Data export and file delivery | Resumable downloads (Range), ETag caching, session-based, path traversal prevention |
-| Recycle Bin | Soft-delete management | Restore with dependencies, scheduled purge, cascade restore, per-entity policies |
-| User Management | Administrative user operations | 27 endpoints, bulk ops, enterprise operations, protected admin rules |
-
-## Accelerated Business Logic
-
-SCRIPE isn't an empty shell; it's a functioning enterprise ecosystem from day one. Use our existing business modules—such as User Management, Audit Logging, and Notifications—as immediate starting points, or clone them to rapidly build proprietary features.
-
-> [!TIP]
-> [commercial.moduleCatalog.dbAgnosticTip]
-
-### users Identity & Access Management
-
-Control granular role-based permissions, JWT lifetimes, and directory synchronizations.
-
-### boxes Asset Tracking Module
-
-Map complex hierarchical inventories and track state changes through strictly applied domain events.
-
-### bar-chart Invoicing & Billing Engine
-
-Generate PDF invoices, manage tax localities, and integrate with Stripe or custom payment gateways.
-
-### building Headless CRM Module
-
-Manage organizational hierarchies, client relationships, and custom attributes with a fully API-driven CRM architecture.
-
-### briefcase Workflow & Project Module
-
-Manage complex state machines and multi-step organizational approval workflows.
-
-### book Proprietary Integration Module
-
-A pristine sandbox utilizing the exact same Clean Architecture boundaries to house your unique industry logic.
-
-## Cryptographic Module Isolation
-
-Every module in the catalog is strictly isolated. The Notification module shares zero state with the User Management module. They communicate purely through asynchronous events, guaranteeing that a catastrophic failure in one domain never cascades to another.
-
-<!-- Add a New Module in Seconds -->
-```bash
-# Scaffold a complete module with SCRIPE CLI
-scripe new-module --name "ProjectManagement"
-
-# This generates:
-# ├── Backend
-# │   ├── Domain/       → Entities, interfaces, domain events
-# │   ├── Application/  → Commands, queries, validators
-# │   └── Infrastructure/ → Repos, EF config, DI
-# ├── Frontend
-# │   ├── domain/       → Zod schemas, repository interfaces
-# │   ├── data/         → API repos, mappers, DTOs
-# │   └── presentation/ → Views, ViewModels, components
-# └── Auto-registered in DI and module registry
-```
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Platform Architecture](../../commercial-docs/11-platform)
-- [The Enterprise Technology Stack](../../commercial-docs/11-platform)
+- [Technology Stack](../../commercial-docs/11-platform)
 

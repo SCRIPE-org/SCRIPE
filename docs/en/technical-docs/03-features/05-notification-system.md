@@ -1,86 +1,33 @@
 # Notification System
 
-Real-time notification delivery via SignalR with auto-join groups, unread count tracking, and paginated history.
+## [Current Implementation]
 
-## Notification Architecture
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/features/notification-system | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/features/notification-system.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-The Notification System uses SignalR for real-time push delivery. When a backend service calls NotificationService, the notification is persisted to the database and simultaneously pushed to the user's browser via the NotificationHub.
+## [Evidence Boundaries]
 
-**Notification Flow**
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-```mermaid
-graph TD
-    backend["Backend Service"]
-    svc(["NotificationService"])
-    db(["Database"])
-    hub(["NotificationHub"])
-    client{{"Browser (SignalR)"}}
-    backend -->|"SendNotification(userId, message)"| svc
-    svc -->|"Save Notification entity"| db
-    svc -->|"SendAsync()"| hub
-    hub -->|"Real-time push to user_{userId} group"| client
-```
+## [Technology Snapshot]
 
-## NotificationHub
-
-The NotificationHub is a strongly-typed SignalR hub that auto-joins users to their personal group (user_{userId}) on connection. It also pushes the initial unread count immediately.
-
-<!-- NotificationHub.cs -->
-```csharp
-public class NotificationHub : Hub<INotificationHubClient>
-{
-    public override async Task OnConnectedAsync()
-    {
-        var userId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (userId != null)
-        {
-            // Auto-join user-specific group
-            await Groups.AddToGroupAsync(Context.ConnectionId, $"user_{userId}");
-            
-            // Push initial unread count
-            var count = await _notificationService.GetUnreadCountAsync(Guid.Parse(userId));
-            await Clients.Caller.UnreadCountUpdated(count);
-        }
-    }
-}
-```
-
-### Auto-Join Pattern
-
-- No client-side group management needed
-- Notifications are targeted to specific users
-- User can have multiple connections (tabs)  all receive the notification
-
-## Hub Client Interface
-
-<!-- INotificationHubClient.cs -->
-```csharp
-public interface INotificationHubClient
-{
-    Task NotificationReceived(NotificationDto notification);
-    Task UnreadCountUpdated(int count);
-}
-```
-
-## NotificationService Methods
-
-| Method | Purpose |
-| --- | --- |
-| SendAsync(userId, title, message) | Create + persist + push via SignalR |
-| GetUnreadCountAsync(userId) | Count unread notifications |
-| MarkAsReadAsync(notificationId) | Mark single notification as read |
-| MarkAllAsReadAsync(userId) | Mark all notifications as read |
-| GetPagedAsync(userId, page, size) | Paginated notification list |
-
-## Notification API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/notifications` | [List notifications (paginated)] | JWT | -- |
-| `GET` | `/api/notifications/unread-count` | [Get unread count] | JWT | -- |
-| `PUT` | `/api/notifications/{id}/read` | [Mark as read] | JWT | -- |
-| `PUT` | `/api/notifications/read-all` | [Mark all as read] | JWT | -- |
-| `DELETE` | `/api/notifications/{id}` | [Delete notification] | JWT | -- |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 

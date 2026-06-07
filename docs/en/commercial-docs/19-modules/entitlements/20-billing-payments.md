@@ -1,76 +1,38 @@
 # [Billing & Payments]
 
-### 💳 [Self-Service Checkout]
+## [Current Implementation]
 
-[Tenants subscribe and pay instantly via Stripe-hosted checkout — no manual invoice steps.]
-
-### 📄 [Automated Invoicing]
-
-[Every payment generates a numbered, downloadable invoice with line items and tax detail.]
-
-### 🔁 [Smart Dunning]
-
-[4-stage failed payment recovery with graduated emails, grace periods, and auto-fallback.]
-
-### 📊 [Revenue Dashboard]
-
-[Real-time MRR, ARR, churn rate, and platform health score from your billing data.]
-
-### 🌍 [Multi-Currency]
-
-[28 Stripe-supported currencies with zero-decimal and 3-decimal handling built in.]
-
-### 🔗 [Payment Links]
-
-[Enterprise sales? Generate Stripe Payment Links for custom deals without a checkout session.]
-
-## [Three Checkout Modes]
-
-| Mode | Best For | How It Works |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Self-Service | Standard SaaS subscriptions | Tenant clicks 'Subscribe', pays via Stripe Checkout, subscription activates automatically. |
-| Contact Sales | Enterprise/custom pricing | Admin generates a Stripe Payment Link and sends it to the client. Same automatic activation on payment. |
-| Manual Assignment | Free tiers, partnerships, trials | Admin assigns the plan directly — no payment required. Instant activation. |
+| Page route | /commercial/billing-payments | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/billing-payments.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## [Automated Invoice Management]
+## [Evidence Boundaries]
 
-| Invoice Status | Meaning |
-| --- | --- |
-| Draft | Generated, not yet sent |
-| Pending | Awaiting payment |
-| Paid | Payment confirmed by Stripe |
-| Void | Cancelled before payment |
-| Refunded | Charge reversed |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## [4-Stage Dunning Recovery]
+## [Technology Snapshot]
 
-| Stage | Timing | Action |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Stage 1: Payment Failed | Day 0 | Immediate email with link to update payment method |
-| Stage 2: Grace Warning | Mid grace period | Follow-up email, yellow warning banner in portal |
-| Stage 3: Final Warning | ≤2 days before suspension | Urgent email with red banner |
-| Stage 4: Suspend | Grace period expires | Access restricted, admins deactivated, auto-fallback to free tier |
-
-## [Revenue Analytics]
-
-| Metric | Description |
-| --- | --- |
-| MRR | Monthly Recurring Revenue — sum of all active monthly subscriptions |
-| ARR | Annual Recurring Revenue — MRR × 12 |
-| Total Revenue | All-time cumulative paid invoices |
-| Churn Rate | % subscriptions cancelled in the last 30 days |
-| Platform Health Score | Composite score: MRR trend + churn + trial conversion |
-
-## [Export Options]
-
-- CSV — importable into any spreadsheet or BI tool
-- Excel (XLSX) — styled workbook with conditional formatting and multiple sheets
-- PDF — branded print-ready report with cover page and data tables
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Entitlements Overview](../../commercial-docs/19-modules/entitlements)
-- [Subscription Management](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Subscriptions](../../commercial-docs/19-modules/entitlements)
 

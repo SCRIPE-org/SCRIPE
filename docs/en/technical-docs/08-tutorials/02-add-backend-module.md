@@ -1,283 +1,33 @@
-# Add a Backend Module
+# Add Backend Module
 
-Step-by-step guide to creating a new backend module with Clean Architecture and CQRS.
+## [Current Implementation]
 
-This tutorial covers creating a complete backend module using Clean Architecture with CQRS. You'll define the entity, create commands and queries, implement the repository, register with DI, add the controller, and configure module registration.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/tutorials/add-backend-module | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/tutorials/add-backend-module.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Application entry point | SCRIPE-Backend/src/Host/API/Program.cs | Program.cs is intentionally thin and delegates registration and middleware to extension files. |
+| Module registration | SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs | Conditional loading supports monolith, Gateway mode, and single-module service mode for the five implemented backend modules. |
+| AstraFlow pipeline | SCRIPE-Backend/src/Core/Core.Application/DependencyInjection.cs | Open behaviors are registered in source order: Logging, Validation, FeatureCheck, WebhookDispatch, and Caching, with preprocessors, postprocessors, exception action/handler, and stream logging. |
+| HTTP middleware | SCRIPE-Backend/src/Host/API/Extensions/MiddlewarePipeline.cs | The runtime HTTP pipeline is configured in one extension and includes forwarded headers, exception handling, security, CORS, jobs, rate limiting, auth, CSRF, replay protection, ETag, controllers, metrics, SignalR, and YARP. |
 
-## Prerequisites
+## [Evidence Boundaries]
 
-- .NET 8 SDK installed
-- Oracle or SQL Server database configured
-- Understanding of CQRS, AstraFlow mediator, and Clean Architecture
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Step-by-Step Guide
+## [Technology Snapshot]
 
-### Step 1: 1. Create Project Structure
-
-Set up the module's class library projects following Clean Architecture layers (Domain, Application, Infrastructure, API).
-
-### Step 2: 2. Define Domain Entity
-
-Create the entity class inheriting from AuditableEntity with proper validation.
-
-### Step 3: 3. Create Commands
-
-Implement Create, Update, and Delete commands with FluentValidation and handlers.
-
-### Step 4: 4. Create Queries
-
-Implement GetById and GetPaged queries with response DTOs.
-
-### Step 5: 5. Implement Repository
-
-Create the EF Core repository with the generic repository base class.
-
-### Step 6: 6. Register with DI
-
-Configure dependency injection for the module's services, repositories, and SCRIPE request handlers.
-
-### Step 7: 7. Add Controller
-
-Create the API controller with RESTful endpoints, Swagger docs, and authorization attributes.
-
-### Step 8: 8. Module Registration
-
-Register the module in the gateway and add database migration for the new entity.
-
-## Project Structure
-
-<!-- Backend Module — Project Structure -->
-```text
-src/Modules/Inventory/
-├── Inventory.Application/
-│   ├── Commands/
-│   │   ├── CreateProduct/
-│   │   │   ├── CreateProductCommand.cs
-│   │   │   ├── CreateProductHandler.cs
-│   │   │   └── CreateProductValidator.cs
-│   │   └── UpdateProduct/
-│   │       ├── UpdateProductCommand.cs
-│   │       ├── UpdateProductHandler.cs
-│   │       └── UpdateProductValidator.cs
-│   ├── Queries/
-│   │   ├── GetProducts/
-│   │   │   ├── GetProductsQuery.cs
-│   │   │   └── GetProductsHandler.cs
-│   │   └── GetProductById/
-│   │       ├── GetProductByIdQuery.cs
-│   │       └── GetProductByIdHandler.cs
-│   ├── DTOs/
-│   │   ├── ProductDto.cs
-│   │   └── CreateProductDto.cs
-│   └── Mappings/
-│       └── ProductMappingRule.cs
-│
-├── Inventory.Domain/
-│   ├── Entities/
-│   │   └── Product.cs
-│   ├── Events/
-│   │   ├── ProductCreatedEvent.cs
-│   │   └── ProductUpdatedEvent.cs
-│   └── Interfaces/
-│       └── IProductRepository.cs
-│
-├── Inventory.Infrastructure/
-│   ├── Data/
-│   │   ├── InventoryDbContext.cs
-│   │   └── Configurations/
-│   │       └── ProductConfiguration.cs
-│   ├── Repositories/
-│   │   └── ProductRepository.cs
-│   └── DependencyInjection.cs
-│
-└── Inventory.API/
-    └── Controllers/
-        └── ProductsController.cs
-```
-
-## Domain Entity
-
-<!-- Domain/Entities/Product.cs -->
-<!-- highlight lines: 5, 6, 16, 17, 20, 21, 22 -->
-```csharp
-/// <summary>
-/// Product entity — inherits from AuditableEntity for automatic
-/// CreatedAt/UpdatedAt/DeletedAt tracking and tenant awareness.
-/// </summary>
-public class Product : AuditableEntity, ITenantAwareEntity
-{
-    public string Name { get; set; } = string.Empty;
-    public string SKU { get; set; } = string.Empty;
-    public decimal Price { get; set; }
-    public int Quantity { get; set; }
-    public string Category { get; set; } = string.Empty;
-    public bool IsActive { get; set; } = true;
-    
-    // ITenantAwareEntity
-    public Guid TenantId { get; set; }
-    public Tenant Tenant { get; set; } = null!;
-    
-    // Domain Events
-    public void MarkCreated()
-    {
-        AddDomainEvent(new ProductCreatedEvent(Id, Name, SKU));
-    }
-}
-```
-
-## Commands & Handlers
-
-#### Command
-
-<!-- Commands/CreateProduct/CreateProductCommand.cs -->
-```csharp
-public record CreateProductCommand(
-    string Name,
-    string SKU,
-    decimal Price,
-    int Quantity,
-    string Category
-) : ICommand<ProductDto>;
-```
-
-#### Handler
-
-<!-- Commands/CreateProduct/CreateProductHandler.cs -->
-```csharp
-public class CreateProductHandler
-    : ICommandHandler<CreateProductCommand, ProductDto>
-{
-    private readonly IProductRepository _repo;
-    private readonly AstraFlow.Mapper.IMapper _mapper;
-    private readonly IDataScopeService _scope;
-
-    public async Task<Result<ProductDto>> Handle(
-        CreateProductCommand request, CancellationToken ct)
-    {
-        var product = new Product
-        {
-            Name = request.Name,
-            SKU = request.SKU,
-            Price = request.Price,
-            Quantity = request.Quantity,
-            Category = request.Category,
-            TenantId = _scope.TenantId, // Auto tenant-scoped
-        };
-
-        product.MarkCreated(); // Raises domain event
-        await _repo.AddAsync(product, ct);
-
-        return Result.Success(_mapper.Map<ProductDto>(product));
-    }
-}
-```
-
-#### Validator
-
-<!-- Commands/CreateProduct/CreateProductValidator.cs -->
-```csharp
-public class CreateProductValidator
-    : AbstractValidator<CreateProductCommand>
-{
-    public CreateProductValidator(IProductRepository repo)
-    {
-        RuleFor(x => x.Name)
-            .NotEmpty().MaximumLength(200);
-        
-        RuleFor(x => x.SKU)
-            .NotEmpty().MaximumLength(50)
-            .MustAsync(async (sku, ct) =>
-                !await repo.ExistsAsync(p => p.SKU == sku))
-            .WithMessage("SKU already exists");
-        
-        RuleFor(x => x.Price)
-            .GreaterThan(0);
-        
-        RuleFor(x => x.Quantity)
-            .GreaterThanOrEqualTo(0);
-    }
-}
-```
-
-## Dependency Injection
-
-<!-- Infrastructure/DependencyInjection.cs -->
-```csharp
-public static class DependencyInjection
-{
-    public static IServiceCollection AddInventoryModule(
-        this IServiceCollection services, IConfiguration config)
-    {
-        // DbContext
-        services.AddDbContext<InventoryDbContext>(options =>
-            options.UseOracle(config.GetConnectionString("DefaultConnection")));
-
-        // Repositories
-        services.AddScoped<IProductRepository, ProductRepository>();
-
-        // Request handlers and validators are scanned centrally by AddCoreApplication
-        // from the module marker types collected in API ModuleRegistration.
-
-        return services;
-    }
-}
-```
-
-## API Controller
-
-<!-- API/Controllers/ProductsController.cs -->
-<!-- highlight lines: 4, 15, 21, 27 -->
-```csharp
-[ApiController]
-[Route("api/v1/[controller]")]
-[Authorize]
-[PermissionRequired("products.view")]
-public class ProductsController : ControllerBase
-{
-    private readonly ISender _sender;
-
-    [HttpGet]
-    public async Task<IActionResult> GetProducts(
-        [FromQuery] GetProductsQuery query)
-        => HandleResult(await _sender.Send(query));
-
-    [HttpPost]
-    [PermissionRequired("products.create")]
-    public async Task<IActionResult> CreateProduct(
-        [FromBody] CreateProductCommand command)
-        => HandleResult(await _sender.Send(command));
-
-    [HttpPut("{id}")]
-    [PermissionRequired("products.update")]
-    public async Task<IActionResult> UpdateProduct(
-        Guid id, [FromBody] UpdateProductCommand command)
-        => HandleResult(await _sender.Send(command with { Id = id }));
-
-    [HttpDelete("{id}")]
-    [PermissionRequired("products.delete")]
-    public async Task<IActionResult> DeleteProduct(Guid id)
-        => HandleResult(await _sender.Send(new DeleteProductCommand(id)));
-}
-```
-
-## Module Registration
-
-<!-- Program.cs — Add Module -->
-<!-- highlight lines: 2, 3, 8 -->
-```csharp
-// Add to the module switch in Program.cs:
-case "inventory":
-    builder.Services.AddInventoryModule(configuration);
-    break;
-case "all":
-default:
-    builder.Services.AddIdentityModule(configuration);
-    builder.Services.AddInventoryModule(configuration); // NEW
-    break;
-```
-
-> [!WARNING]
-> After creating your entity configuration, run 'dotnet ef migrations add AddYourEntity' to generate the database migration. Test with 'dotnet ef database update' before committing.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
@@ -285,5 +35,5 @@ default:
 
 - [CQRS Pipeline](../../technical-docs/02-architecture)
 - [Dependency Injection](../../technical-docs/02-architecture)
-- [Add a Frontend Module](../../technical-docs/08-tutorials)
+- [Add Module](../../technical-docs/08-tutorials)
 

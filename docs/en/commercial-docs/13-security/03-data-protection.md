@@ -1,90 +1,37 @@
-# Data Protection & Privacy
+# Data Protection
 
-Cryptographic safeguards, at-rest encryption strategies, and comprehensive privacy controls.
+## [Current Implementation]
 
-Protecting user data is paramount. SCRIPE employs defense-in-depth strategies, utilizing military-grade cryptography and logical barriers to ensure that unauthorized data access is mathematically impossible.
-
-## End-to-End Encryption Architecture
-
-| Layer | Type | Implementation |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Transport | TLS 1.3 | All API requests encrypted in transit |
-| At Rest | AES-256 | Database TDE (transparent data encryption) |
-| Field Level | AES-256-CBC | Sensitive fields encrypted individually |
-| ID Parameters | AES encryption | All entity IDs encrypted in URLs |
-| Tokens | RS256 | JWT tokens with asymmetric signing |
-| Passwords | Bcrypt | One-way hashing with configurable work factor |
+| Page route | /commercial/data-protection | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/data-protection.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Strict Data Projection
+## [Evidence Boundaries]
 
-Stop over-fetching. Our dynamic projection mapping ensures that APIs only query and serialize the exact columns requested by the frontend, preventing accidental exposure of sensitive backend fields like password hashes or salary data.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- Field Projection Configuration -->
-```json
-{
-  "role": "HR_Viewer",
-  "projections": {
-    "Employee": {
-      "hidden": ["salary", "ssn", "bankAccount", "medicalInfo"],
-      "masked": ["phone", "email"],
-      "readOnly": ["department", "position"]
-    }
-  }
-}
+## [Technology Snapshot]
 
-// API Response for HR_Viewer role:
-{
-  "name": "John Doe",
-  "department": "Engineering",
-  "phone": "***-***-4567",     // Masked
-  "email": "j***@company.com"  // Masked
-  // salary, ssn, bankAccount, medicalInfo → not present
-}
-```
-
-## Impenetrable CSRF Defense
-
-All mutable API endpoints require cryptographic antiforgery tokens. By automatically tying CSRF assertions to the user's JWT and secure, SameSite cookies, SCRIPE completely eliminates cross-site request forgery vectors.
-
-## Replay Attack Prevention
-
-By enforcing strict JWT nonce validation, token expiration, and cryptographically signed timestamps, our API gateway rejects intercepted or duplicated request payloads automatically.
-
-<!-- Anti-Replay Protection Flow -->
-```text
-Client                         Server
-  │                               │
-  │  Generate Nonce + Timestamp   │
-  │  ──────────────────────────>  │
-  │                               │  1. Check timestamp within window
-  │                               │  2. Check nonce not seen before
-  │                               │  3. Store nonce in sliding window
-  │                               │  4. Process request
-  │  <──────────────────────────  │
-  │         Response              │
-  │                               │
-  │  Replay same request          │
-  │  ──────────────────────────>  │
-  │                               │  ✗ Nonce already used → 409 Conflict
-  │  <──────────────────────────  │
-  │     409 Conflict              │
-```
-
-## Opaque ID Generation
-
-We utilize robust, sequential UUIDs (v7) and Hashids to prevent easily guessable sequential integers from exposing business velocity. Object IDs are inherently obscure and decoupled from the physical database identity.
-
-| Aspect | Without ID Encryption | With ID Encryption |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| URL example | /api/users/42 | /api/users/aGVsbG8gd29ybGQ= |
-| Parameter tampering | Easy: change 42 to 43 | Impossible: encrypted |
-| Data enumeration | Trivial: iterate 1, 2, 3... | Prevented: non-sequential |
-| Information leakage | Reveals total record count | No count information |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Zero-Trust Security Posture](../../commercial-docs/13-security)
-- [Perimeter & Infrastructure Security](../../commercial-docs/13-security)
+- [Security Overview](../../commercial-docs/13-security)
+- [Infrastructure Security](../../commercial-docs/13-security)
 

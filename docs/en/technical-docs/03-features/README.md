@@ -1,27 +1,27 @@
 # Features
 
-- [Authentication](./01-authentication.md) -- Dual auth (Admin + User), multi-workspace routing, JWT tokens, 2FA with backup codes, password expiry enforcement, SSO suspension gate, and tenant-scoped password policy.
-- [Multi-Tenancy](./02-multi-tenancy.md) -- Row-level data isolation, hierarchical tenants, per-tenant settings, branding, and scoping architecture.
-- [Roles & Permissions](./03-role-permissions.md) -- RBAC system with scope override, field-level restrictions, anti-escalation, and tenant-scoped roles.
-- [User Groups](./04-user-groups.md) -- Group-based role and restriction assignment with tenant scoping, member management, and additive merge at login.
-- [Audit System](./05-audit-system.md) -- 4-source pipeline, 35+ event types, 7 Guardian events, real-time SignalR, and CSV/PDF export.
-- [Notification System](./06-notification-system.md) -- Real-time notification delivery via SignalR with auto-join groups, unread count tracking, and paginated history.
-- [Email System](./07-email-system.md) -- Pluggable email delivery pipeline with queue strategies, background processing, and HTML sanitization.
-- [Webhook System](./08-webhook-system.md) -- Event-driven webhooks with HMAC rotation (24h grace), tenant hierarchy subscriptions, circuit breaker, and delivery logs.
-- [Menu System](./09-menu-system.md) -- Dynamic menu tree with permission filtering, tenant scoping, role visibility, and drag-drop reordering.
-- [Recycle Bin](./10-recycle-bin.md) -- Soft-delete management with cascade restore, bulk operations, and permanent purge capabilities.
-- [User Management](./11-user-management.md) -- Complete admin/user lifecycle with 27 endpoints, bulk operations, impersonation, and protected admin rules.
-- [File Upload System](./12-file-upload.md) -- Dual upload pipeline for images and documents with validation, processing, and tenant-scoped storage.
-- [Download & Export System](./13-download-export.md) -- Authenticated and session-based downloads with Range support, ETag caching, and path traversal prevention.
-- [Message Templates](./14-message-templates.md) -- Scriban-powered bilingual message templates with preview, built-in templates, and placeholder schemas.
-- [Enterprise SSO Architecture (Federation & Keycloak Alternative)](./15-sso-oauth.md) -- Enterprise-grade Authentication Server capable of replacing Keycloak, Okta, and Auth0. Native OIDC Identity Providers, OAuth Application registration, PKCE enforcement, and isolated tenant federations.
-- [Login Customizer Studio](./16-login-customizer.md) -- Visual login page customization with 22 layouts, design tokens, overlay/blur controls, light/dark themes, WCAG AA accessibility suite, and a sandboxed live preview — all with zero code.
-- [Theme Marketplace](./17-theme-marketplace.md) -- 40 premium branding packages, 7 categories, 5 pricing tiers, per-page overrides, copy-on-apply snapshot semantics, and a full clean-architecture data layer — all seeded and ready to browse.
-- [Multi-Page Branding](./18-multi-page-branding.md) -- Independent visual customization for Login, Forgot Password, and Reset Password pages — shared design tokens with per-page overrides, isolated preview, and theme integration.
-- [Login Page Builder](./19-login-page-builder.md) -- No-code drag-and-drop visual canvas with 3 design modes (Freeform, Grid, Builder), 14 component types, a 12-column responsive grid system, real-time preview sync, and JSON serialization.
-- [Dashboard Builder](./20-dashboard-builder.md) -- Server-synced admin preferences with 4-layer merge engine, 61 customizable settings, FOUC prevention, 409 conflict resolution, and edition-based feature gating.
-- [Dashboard Hub (Hub-and-Spoke)](./21-dashboard-hub.md) -- Modular tabbed dashboard with domain-segregated sub-modules (Audit, Security, Analytics), 6-layer clean architecture per module, ISP-compliant interfaces, lazy loading, and permission-gated tab visibility.
-- [Tenant Context Gate](./22-tenant-context-gate.md) -- RequiresTenantContext flag, multi-layer menu visibility defense, drill-down behavior, and impersonation scoping for tenant-only pages.
+- [Authentication](./01-authentication.md)
+- [Multi Tenancy](./02-multi-tenancy.md)
+- [Role Permissions](./03-role-permissions.md)
+- [User Groups](./04-user-groups.md)
+- [Audit System](./05-audit-system.md)
+- [Notification System](./06-notification-system.md)
+- [Email System](./07-email-system.md)
+- [Webhook System](./08-webhook-system.md)
+- [Menu System](./09-menu-system.md)
+- [Recycle Bin](./10-recycle-bin.md)
+- [User Management](./11-user-management.md)
+- [File Upload](./12-file-upload.md)
+- [Download Export](./13-download-export.md)
+- [Message Templates](./14-message-templates.md)
+- [SSO OAuth](./15-sso-oauth.md)
+- [Login Customizer](./16-login-customizer.md)
+- [Theme Marketplace](./17-theme-marketplace.md)
+- [Multi Page Branding](./18-multi-page-branding.md)
+- [Login Page Builder](./19-login-page-builder.md)
+- [Dashboard Builder](./20-dashboard-builder.md)
+- [Dashboard Hub](./21-dashboard-hub.md)
+- [Tenant Context Gate](./22-tenant-context-gate.md)
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

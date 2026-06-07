@@ -1,108 +1,47 @@
-# Enterprise SSO & Identity Federation
+# SSO Enterprise
 
-SCRIPE serves as a standalone, enterprise-grade OIDC/OAuth2 Server—eliminating the need for external identity brokers like Keycloak or Auth0. It handles multi-provider Single Sign-On, tenant-scoped federated identity, PKCE security, and zero-code admin panel configuration for both Client and Server modes.
+## [Current Implementation]
 
-Eliminate password fatigue and centralize identity management completely. SCRIPE goes far beyond simple social logins. It is a full-fledged Identity and Access Management (IAM) engine. You can effortlessly federate external identity providers (like corporate Azure AD or Google Workspace) inward, while simultaneously registering third-party business applications outward to authenticate against SCRIPE's secure identity store. All of this is managed through a zero-code, highly intuitive Admin Panel.
-
-## Strategic IAM Value
-
-### ShieldCheck Zero-Trust Identity Protocol
-
-Every authentication flow is fortified with stringent PKCE (Proof Key for Code Exchange) validation. We enforce strict state-checking to thwart CSRF attacks and encrypt all latent client secrets at rest. Secret keys never touch the browser.
-
-### Users Zero-Code Federation (IdP)
-
-Employees and B2B clients sign in instantly with their existing corporate credentials. Connect Azure AD, Google Workspace, Okta, or AWS Cognito directly from the Admin Panel in exactly 30 seconds—no custom backend middleware required.
-
-### Zap SCRIPE as the Identity Server
-
-Why pay for Auth0 or deploy Keycloak? Turn SCRIPE into your primary authentication broker. Register distinct OAuth applications (SPAs, Mobile Apps, external dashboards) to securely consume SCRIPE's JWTs.
-
-### Building2 Absolute Tenant IAM Isolation
-
-B2B SaaS superpower: Every single tenant can configure their own isolated SSO providers. Tenant A's Azure AD is mathematically invisible to Tenant B's Google Workspace. SuperAdmins can also provide Global SSO fallbacks.
-
-### Palette White-Labeled Login Experience
-
-Every configured Identity Provider dynamically renders on the login screen with custom hex colors, branded labels, and distinct vectorized SVGs perfectly matching the tenant's brand identity.
-
-### Globe Future-Proof Standardization
-
-SCRIPE relies entirely on the battle-tested OpenIddict framework for robust OIDC and OAuth 2.0 compliance, with planned architecture expansions into SAML 2.0 for legacy government system compliance.
-
-## Supported Authentication Protocols
-
-SCRIPE mandates adherence to immutable industry standards, ensuring frictionless topological compatibility with every major identity provider globally.
-
-| Protocol | Status | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| OpenID Connect (OIDC) | ✅ Full Support | Azure AD, Google, Okta, Auth0, AWS Cognito — industry standard |
-| OAuth 2.0 | ✅ Full Support | Third-party app authorization, social logins |
-| SAML 2.0 | 🔜 Planned | Legacy enterprise IdPs, government systems |
+| Page route | /commercial/sso-enterprise | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/sso-enterprise.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Auth controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | Implemented flows include admin/user password auth, refresh, logout, sessions, 2FA, passkeys, magic link, phone OTP, QR login, OIDC client/server, SAML client/server, account setup, and self-service signup. |
+| Identity handlers | SCRIPE-Backend/src/Modules/Identity/Identity.Application/Commands/Auth | Auth work is dispatched through AstraFlow command/query handlers instead of controller business logic. |
+| Identity persistence | SCRIPE-Backend/src/Modules/Identity/Identity.Domain/Entities | Admins, users, tokens, sessions, identity providers, OAuth apps, passkeys, external logins, tenants, roles, and user groups are modeled in the Identity domain. |
+| Frontend auth routes | SCRIPE-Frontend/src/app/(auth) | Frontend routes exist for login, signup, password reset, magic link, QR approval, SSO callbacks, authorization, setup account, and policy pages. |
 
-## How SCRIPE Compares
+## [Evidence Boundaries]
 
-| Capability | SCRIPE | Azure AD B2C | Keycloak |
-| --- | --- | --- | --- |
-| Multi-tenant SSO | ✅ Native per-tenant | ⚠️ Requires separate B2C tenants | ⚠️ Realm-per-tenant |
-| PKCE Flow | ✅ Built-in | ✅ Supported | ✅ Supported |
-| Tenant-scoped providers | ✅ Isolation by default | ❌ Manual config | ⚠️ Realm-level only |
-| Branded login buttons | ✅ Per-provider colors/labels | ⚠️ Custom policies needed | ⚠️ Theme customization |
-| Admin + User isolation | ✅ Separate enable flags | ❌ Single user pool | ⚠️ Roles-based split |
-| Claim mapping | ✅ JSON-configurable | ⚠️ Policy-based | ✅ Mapper-based |
-| UI management | ✅ Full CRUD UI | ⚠️ Azure Portal only | ✅ Admin console |
-| Self-hosted | ✅ Full control | ❌ Cloud-only | ✅ Self-hosted |
-| Deployment complexity | ✅ Zero extra infra | ⚠️ Azure subscription | ⚠️ Separate server needed |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Infinite Multi-IdP Per Tenant
+## [Representative Implemented API Evidence]
 
-Legacy platforms often bind identity to the root infrastructure, forcing all tenants to share an IdP, or requiring massively complex infrastructure scaling. SCRIPE natively supports infinite, uniquely mapped Identity Providers per tenant—all governed through the integrated Admin UI without touching the deployment pipeline.
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| AdminAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs | Route prefix api/v{version:apiVersion}/auth/admin; includes login, refresh, workspace discovery, profile, logout, sessions, 2FA, impersonation, external links, and admin password reset. |
+| UserAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs | Route prefix api/v{version:apiVersion}/auth/user; includes login, registration, verification, password reset, refresh, me, logout, 2FA, and external links. |
+| Passkey/Magic/OTP/QR controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | PasskeyController, MagicLinkController, PhoneOtpLoginController, and QrLoginController implement alternate authentication flows. |
+| OIDC/SAML controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | OidcClientController, OidcServerController, OidcLoginController, SamlClientController, and SamlServerController implement external and identity-provider flows. |
 
-- Each tenant can configure unlimited identity providers independently
-- System-wide providers (TenantId = null) are available to all tenants
-- Tenant-specific providers are fully isolated — invisible to other tenants
-- Host admins can manage any tenant's providers via 'Enter Tenant World'
-- Multiple providers can be active simultaneously per tenant
+## [Technology Snapshot]
 
-## Architected for Corporate Branding
-
-Deliver a seamless, uncompromising login aesthetic. Tenant administrators simply configure their external SSO within the UI, and the login interface autonomously generates flawlessly styled, tenant-bound SSO buttons ensuring user trust.
-
-| Customization | Description |
-| --- | --- |
-| Button Color | Per-provider CSS color (e.g., #0078D4 for Microsoft blue) |
-| Button Label | Custom text (e.g., 'Sign in with Corporate SSO') |
-| Provider Icon | Custom icon URL or automatic protocol-based icon |
-| Display Order | Sort order on the login page |
-| Divider Text | Localized 'or continue with' separator |
-
-## PKCE Security Architecture
-
-The deprecated Implicit Flow is eradicated. Every SSO login flows exclusively through PKCE (Proof Key for Code Exchange), the definitive standard dictated by OAuth 2.1. Authorization codes are strictly one-time-use, instantly exchanged server-side, with full discovery document caching.
-
-- PKCE (Proof Key for Code Exchange) — prevents authorization code interception attacks
-- State parameter validation — prevents CSRF attacks during the redirect flow
-- Client secrets are AES-encrypted at rest — never returned to the frontend
-- Authorization codes are one-time use — exchanged server-side within seconds
-- Discovery document caching — automatic OIDC configuration validation
-- Session-scoped PKCE storage — code_verifier lives only during the login flow
-
-## OAuth Application Registry (SCRIPE as Server)
-
-Invert the identity paradigm. By registering third-party software as OAuth Applications within SCRIPE, you instantly transform your application into a centralized enterprise Identity Provider. Mobile applications, partner portals, and decoupled internal microservices can all aggressively rely on SCRIPE for unified identity resolution.
-
-### Server Confidential Clients (Backend)
-
-Server-side applications with secure backend storage for client secrets. Perfect for B2B API integrations enforcing the full Authorization Code flow with PKCE.
-
-### Smartphone Public Clients (SPA & Mobile)
-
-React, Vue, iOS, and Android applications that cannot securely store static secrets. Strictly leverages the PKCE-only flow, ensuring access tokens are generated flawlessly without risking a compromised client secret.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Authentication & Security](../../commercial-docs/13-security)
-- [Zero-Trust Security Posture](../../commercial-docs/13-security)
+- [Authentication Security](../../commercial-docs/13-security)
+- [Security Overview](../../commercial-docs/13-security)
 

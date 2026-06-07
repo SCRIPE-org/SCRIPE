@@ -1,81 +1,47 @@
-# Authentication & Security
+# Authentication Security
 
-Advanced JWT authentication, brute-force protection, multi-factor security, and hardened password policies.
+## [Current Implementation]
 
-Security is baked into SCRIPE's DNA. Our zero-trust identity architecture leverages industry-leading cryptography, highly configurable password policies, and strict JWT validation to defend your application from modern vectors.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/authentication-security | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/authentication-security.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Auth controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | Implemented flows include admin/user password auth, refresh, logout, sessions, 2FA, passkeys, magic link, phone OTP, QR login, OIDC client/server, SAML client/server, account setup, and self-service signup. |
+| Identity handlers | SCRIPE-Backend/src/Modules/Identity/Identity.Application/Commands/Auth | Auth work is dispatched through AstraFlow command/query handlers instead of controller business logic. |
+| Identity persistence | SCRIPE-Backend/src/Modules/Identity/Identity.Domain/Entities | Admins, users, tokens, sessions, identity providers, OAuth apps, passkeys, external logins, tenants, roles, and user groups are modeled in the Identity domain. |
+| Frontend auth routes | SCRIPE-Frontend/src/app/(auth) | Frontend routes exist for login, signup, password reset, magic link, QR approval, SSO callbacks, authorization, setup account, and policy pages. |
 
-## Asymmetric JWT Protocol
+## [Evidence Boundaries]
 
-We utilize fast, stateless JSON Web Tokens (JWT) signed using asymmetric RSA keys. Access tokens have short lifespans while secure, HTTP-only refresh tokens ensure frictionless user experiences without compromising security.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Feature | Implementation |
-| --- | --- |
-| Token Algorithm | RS256 (asymmetric) for production, HS256 for development |
-| Access Token Lifetime | Configurable (default: 30 minutes) |
-| Refresh Token Lifetime | Configurable (default: 7 days) |
-| Token Storage | HTTP-only secure cookies + session storage |
-| Claims | UserId, TenantId, Roles, Permissions (fine-grained) |
-| Key Rotation | Automatic key rotation on schedule |
+## [Representative Implemented API Evidence]
 
-## Multi-Factor Authentication
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| AdminAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs | Route prefix api/v{version:apiVersion}/auth/admin; includes login, refresh, workspace discovery, profile, logout, sessions, 2FA, impersonation, external links, and admin password reset. |
+| UserAuthController | SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs | Route prefix api/v{version:apiVersion}/auth/user; includes login, registration, verification, password reset, refresh, me, logout, 2FA, and external links. |
+| Passkey/Magic/OTP/QR controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | PasskeyController, MagicLinkController, PhoneOtpLoginController, and QrLoginController implement alternate authentication flows. |
+| OIDC/SAML controllers | SCRIPE-Backend/src/Host/API/Controllers/Auth | OidcClientController, OidcServerController, OidcLoginController, SamlClientController, and SamlServerController implement external and identity-provider flows. |
 
-Passwords alone are insufficient. SCRIPE natively requires dynamic secondary verification barriers, protecting your users even in the event of credential stuffing or phishing.
+## [Technology Snapshot]
 
-### Step 1: Time-Based OTP (TOTP)
-
-Seamlessly integrate standard TOTP applications like Google Authenticator or Authy using standard QR-code provisioning.
-
-### Step 2: SMS Verification
-
-Fall back to secure SMS verification handled through robust third-party integrators (Twilio, Nexmo).
-
-### Step 3: Email OTP
-
-Dispatch one-time challenge codes via integrated SMTP email solutions with customizable Scriban templates.
-
-### Step 4: Secure Recovery Codes
-
-Provide printable, cryptographically secure recovery codes for disaster recovery scenarios.
-
-## Concurrent Session Control
-
-| Feature | Description |
-| --- | --- |
-| Device tracking | Each login session identified by device fingerprint |
-| Active sessions list | Users can view all active login sessions |
-| Force logout | Admins can terminate any session remotely |
-| Concurrent session limit | Configurable max sessions per user |
-| Session expiry | Automatic cleanup of expired sessions |
-| Geo-location tracking | IP-based location tracking for sessions |
-
-## Adaptive Password Policies
-
-Enforce NIST-compliant password complexity. Dictate required lengths, specialized character combinations, and prevent reuse of historical passwords over configurable timeframes.
-
-- Minimum length and complexity requirements (configurable)
-- Password history prevention (last N passwords blocked)
-- Account lockout after N failed attempts
-- Automatic unlock after configurable timeout
-- Password expiration policies (optional)
-- Bcrypt hashing with configurable work factor
-
-## API Key Management
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/auth/login` | [Authenticate user] | Public | -- |
-| `POST` | `/api/auth/refresh` | [Refresh access token] | Required | -- |
-| `POST` | `/api/auth/logout` | [Invalidate session] | Required | -- |
-| `POST` | `/api/auth/2fa/enable` | [Enable 2FA] | Required | -- |
-| `POST` | `/api/auth/2fa/verify` | [Verify 2FA code] | Required | -- |
-| `POST` | `/api/auth/forgot-password` | [Request password reset] | Public | -- |
-| `POST` | `/api/auth/reset-password` | [Complete password reset] | Public | -- |
-| `GET` | `/api/auth/sessions` | [List active sessions] | Required | -- |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Zero-Trust Security Posture](../../commercial-docs/13-security)
-- [Data Protection & Privacy](../../commercial-docs/13-security)
+- [Security Overview](../../commercial-docs/13-security)
+- [Data Protection](../../commercial-docs/13-security)
 

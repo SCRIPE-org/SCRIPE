@@ -1,102 +1,38 @@
 # Platform Architecture
 
-Explore the structural perfection of SCRIPE's Clean Architecture, AstraFlow mediator pipelines, and impenetrable module boundaries designed for massive enterprise scale.
+## [Current Implementation]
 
-Experience the convergence of massive horizontal scalability and pristine code organization. SCRIPE's architecture is a meticulously engineered foundation built to withstand decades of enterprise evolution.
-
-## The Evolutionary Modular Monolith
-
-Start with radical operational simplicity and dynamically evolve into profound microservice complexity without ever rewriting your core foundation. SCRIPE's absolute module isolation guarantees zero friction as you scale from a rapid MVP to a universally distributed armada.
-
-<!-- SCRIPE Architecture Layers -->
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                     Presentation Layer                       │
-│  Next.js 16 App Router · React · TanStack Query · Zustand  │
-├─────────────────────────────────────────────────────────────┤
-│                     API Gateway Layer                        │
-│  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
-├─────────────────────────────────────────────────────────────┤
-│                     Application Layer                        │
-│  AstraFlow mediator commands/queries · FluentValidation · explicit DTO mapping  │
-├─────────────────────────────────────────────────────────────┤
-│                       Domain Layer                          │
-│  Entities · Value Objects · Domain Events · Specifications  │
-├─────────────────────────────────────────────────────────────┤
-│                    Infrastructure Layer                      │
-│  EF Core · Redis · SignalR · Hangfire · Blob Storage       │
-├─────────────────────────────────────────────────────────────┤
-│                      Database Layer                         │
-│  SQL Server │ PostgreSQL │ Oracle │ SQLite                  │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## Uncompromising Clean Architecture
-
-Your proprietary business logic sits at the protected nucleus. By mathematically isolating the domain from infrastructure and HTTP transport layers, we guarantee your core intellectual property remains perfectly readable, technologically agnostic, and effortlessly testable.
-
-**Clean Architecture Dependency Flow**
-
-```mermaid
-graph LR
-    pres(["Presentation"])
-    app(["Application"])
-    domain(["Domain"])
-    infra{{"Infrastructure"}}
-    pres -->|"depends on"| app
-    app -->|"depends on"| domain
-    infra -->|"implements"| domain
-```
-
-## Impermeable Module Boundaries
-
-Cross-module namespace pollution is physically impossible. SCRIPE enforces definitive module segregation via strict tooling and automated CI validation, ensuring massive development teams operate with total autonomy and zero merge collisions.
-
-| Boundary Rule | Enforcement | Benefit |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| No cross-module imports | TypeScript paths + CI check | True module isolation |
-| Shared code in @core/ only | Import restrictions | Clear dependency graph |
-| Cross-module via URL/IDs | Route-based navigation | Zero coupling |
-| Each module has own DI | Separate container per module | Independent lifecycle |
-| Domain events for cross-module | Event bus pattern | Async decoupling |
+| Page route | /commercial/platform-architecture | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/platform-architecture.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-## Battle-Tested CQRS Event Pipelines
+## [Evidence Boundaries]
 
-Demolish database deadlocks by definitively splitting read and write operational responsibilities. The AstraFlow mediator request pipeline acts as a high-speed central nervous system, aggressively intercepting, validating, authenticating, and cryptographically logging every atomic action before execution.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-**Request Pipeline**
+## [Technology Snapshot]
 
-```mermaid
-graph LR
-    req["HTTP Request"]
-    val(["Validation"])
-    cache(["Cache Check"])
-    audit{{"Audit Logging"}}
-    auth["Authorization"]
-    handler(["Handler Logic"])
-    resp["Response"]
-    req --> val
-    val --> cache
-    cache --> audit
-    audit --> auth
-    auth --> handler
-    handler --> resp
-```
-
-## Frictionless Deployment Topologies
-
-| Monolithic Dominance | Gateway Agility | Microservice Supremacy |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| ✅ Single deployable unit |  API Gateway + backend services | ✅ Each module as separate service |
-| ✅ Simplest to operate |  Module-level scaling | ✅ Independent deployment cycles |
-| ✅ Best for teams < 10 devs |  Team autonomy per module | ✅ Maximum horizontal scaling |
-| ✅ Lowest infrastructure cost |  Moderate infrastructure cost | ✅ Full team independence |
-| ✅ Ideal for MVP/startup phase |  Ideal for growing organizations | ✅ Ideal for enterprise scale |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [The Enterprise Technology Stack](../../commercial-docs/11-platform)
-- [Deployment Architectures](../../commercial-docs/11-platform)
+- [Technology Stack](../../commercial-docs/11-platform)
+- [Deployment Modes](../../commercial-docs/11-platform)
 

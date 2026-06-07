@@ -1,129 +1,49 @@
-# Enterprise Database Migrations
+# Database Migrations
 
-Auto-adaptive EF Core multi-database architecture supporting SQL Server, Oracle, and PostgreSQL.
+## [Current Implementation]
 
-SCRIPE employs a highly sophisticated, multi-provider database architecture. Rather than relying on a single monolith `DbContext` that behaves erratically across different SQL dialects, the platform utilizes strictly typed **Derived DbContexts**. This completely isolates `ModelSnapshot` files per database provider, allowing infinite scalability without EF Core migration collisions.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/infrastructure/database-migrations | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/infrastructure/database-migrations.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Database providers | SCRIPE-Backend/src/Modules/*/*.Infrastructure/*DbContextFactory.cs | Each current module factory contains SQL Server, Oracle, and PostgreSQL branches; runtime selection still depends on configuration and migrations. |
+| Background jobs | SCRIPE-Backend/src/Core/Core.Infrastructure/BackgroundJobs + SCRIPE-Backend/src/Modules/*/*.Infrastructure/BackgroundJobs | Core and modules implement recurring job classes discovered through IAutoRegisteredJob/RecurringJobBase patterns and registered through background job configuration. |
+| Storage | SCRIPE-Backend/src/Core/Core.Infrastructure/Storage | Blob storage implementations include local and cloud/object-storage providers; availability depends on configured provider settings. |
+| Observability and health | SCRIPE-Backend/src/Host/API/Health + SCRIPE-Backend/src/Host/API/Extensions | Health endpoints, OpenTelemetry/Prometheus configuration, logging, rate limiting, SignalR, and gateway configuration are in host extensions and health files. |
 
-## Derived DbContext Topology
+## [Evidence Boundaries]
 
-At the core of a SCRIPE module lies an abstract base DbContext (e.g., `IdentityDbContext`). This base class contains all `DbSet` properties and business-level schema configurations. We then generate sealed derived classes for each supported provider: `SqlServerIdentityDbContext`, `OracleIdentityDbContext`, and `PostgreSqlIdentityDbContext`.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-**Derived DbContext Architecture**
+## [Verified Commands]
 
-```mermaid
-graph TD
-    base(["Abstract BaseDbContext"])
-    %% base: Contains DbSets & Business Logic
-    sqlserver(["SqlServerDbContext"])
-    %% sqlserver: ModelSnapshot for SQL Server
-    oracle(["OracleDbContext"])
-    %% oracle: ModelSnapshot for Oracle
-    postgres{{"PostgreSqlDbContext"}}
-    %% postgres: ModelSnapshot for PostgreSQL
-    sqlserver -->|"inherits"| base
-    oracle -->|"inherits"| base
-    postgres -->|"inherits"| base
-```
-
-## Runtime Provider Injection
-
-Repositories exclusively reference the abstract base context, remaining completely agnostic to the underlying database engine. At initialization, the core infrastructure reads your `DatabaseProvider` flag from `appsettings.json` and dynamically registers the appropriate derived context via our proprietary `AddMultiProviderDatabase` extension.
-
-<!-- DependencyInjection.cs — MultiProvider Registration -->
-```csharp
-// The AddMultiProviderDatabase extension method handles runtime resolution 
-// based automatically on the appsettings.json "DatabaseProvider" flag.
-
-services.AddMultiProviderDatabase<
-    IdentityDbContext,                     // Base Abstract Context used by Repositories
-    SqlServerIdentityDbContext,            // SQL Server Derived Context
-    OracleIdentityDbContext,               // Oracle Derived Context
-    PostgreSqlIdentityDbContext            // PostgreSQL Derived Context
->(configuration);
-```
-
-## Generating Multi-Provider Migrations
-
-The `scripe-cli` eliminates the tedious process of maintaining parallel migrations. With a single command, the CLI spawns child processes that generate distinct, dialect-perfect migrations for all supported providers simultaneously.
-
-<!-- scripe db add-migration -->
+<!-- Database commands verified from tools/scripe-cli/src/registrars/database.ts -->
 ```bash
-# All 3 providers at once (default)
-$ scripe db add-migration Initial -m Identity
-
-# Target a specific provider with -p
-$ scripe db add-migration Initial -m Identity -p SqlServer
-
-# Behind the scenes (all providers), the CLI executes:
-# dotnet ef migrations add Initial -c SqlServerIdentityDbContext -o Migrations/SqlServer
-# dotnet ef migrations add Initial -c OracleIdentityDbContext -o Migrations/Oracle
-# dotnet ef migrations add Initial -c PostgreSqlIdentityDbContext -o Migrations/PostgreSql
+scripe db add-migration <Name> -m <Module>
+scripe db update -m <Module>
+scripe db status --all
+scripe db remove-migration -m <Module>
 ```
 
-> [!WARNING]
-> Important: Never manually edit the generated `ModelSnapshot` files. Always use the CLI to ensure consistency across the three supported dialects.
+## [Technology Snapshot]
 
-### Auto-Detecting Provider Updates
-
-When applying migrations with `scripe db update`, the CLI automatically parses your backend `appsettings.json` to detect the currently active `DatabaseProvider`. It seamlessly executes the update against the correct database engine without requiring you to manually specify the provider flag. For edge cases, you can override this behavior using the `-p` parameter.
-
-<!-- scripe db update -->
-```bash
-# Auto-detect provider from appsettings.json
-$ scripe db update -m Identity
-
-# Override with a specific provider
-$ scripe db update -m Identity -p Oracle
-
-# Output:
-# [INFO] Auto-detected database provider: SqlServer from appsettings.json
-# [INFO] > dotnet ef database update --project "..." --context SqlServerIdentityDbContext
-```
-
-### Smart Force Removal
-
-To rollback migrations safely and automatically across providers, use `scripe db remove-migration`. By parsing your active provider, the CLI safely reverts the migration logic and applies a standard removal check. Validated, it then aggressively cleans up inactive providers sequentially using aggressive force techniques, avoiding irrelevant connection timeouts and ensuring all branches are neatly reset simultaneously.
-
-<!-- scripe db remove-migration -->
-```bash
-# Remove from all 3 providers (active first, then force for others)
-$ scripe db remove-migration -m Identity
-
-# Remove from a specific provider only (auto-applies --force if non-active)
-$ scripe db remove-migration -m Identity -p SqlServer
-
-# Output (all providers):
-# [INFO] Auto-detected active provider: Oracle
-# [INFO] Removing latest migration for active provider (Oracle)...
-# [INFO] Force removing latest migration for SqlServer...
-# [INFO] Force removing latest migration for PostgreSql...
-```
-
-## Adding a New Database Engine
-
-To introduce a new provider (e.g., SQLite for testing), follow the Clean Architecture extension pattern:
-
-1. Create a new sealed derived context (e.g., `SqliteIdentityDbContext`).
-2. Implement an `IDesignTimeDbContextFactory<T>` specifically for the new context.
-3. Update `InfrastructureDI.cs` to include the new context in the provider registration array.
-4. Execute `scripe db add-migration Initial -m Identity` to generate the initial snapshot.
-
-<!-- SqliteIdentityDbContextFactory.cs -->
-```csharp
-public class SqliteIdentityDbContextFactory : BaseIdentityDbContextFactory<SqliteIdentityDbContext>
-{
-    protected override void ConfigureOptions(DbContextOptionsBuilder optionsBuilder, string connectionString)
-    {
-        optionsBuilder.UseSqlite(connectionString, o => o.MigrationsAssembly(typeof(SqliteIdentityDbContext).Assembly.GetName().Name));
-    }
-}
-```
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
 - [Dependency Injection](../../technical-docs/02-architecture)
-- [Supercharged Deterministic Tooling](../../commercial-docs/15-developer)
-- [Module System](../../technical-docs/02-architecture)
+- [Cli Tooling](../../commercial-docs/15-developer)
+- [Modules](../../technical-docs/02-architecture)
 

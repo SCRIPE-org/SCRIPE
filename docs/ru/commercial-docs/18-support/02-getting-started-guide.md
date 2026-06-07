@@ -77,7 +77,7 @@ SCRIPE/
 
 | Поле | Значение |
 | --- | --- |
-| Admin Email | admin@scripe.com |
+| Admin Email | admin@scripe.org |
 | Пароль | P@ssw0rd |
 | Дефолтный тенант | Root Tenant |
 | API URL | http://localhost:5000 |

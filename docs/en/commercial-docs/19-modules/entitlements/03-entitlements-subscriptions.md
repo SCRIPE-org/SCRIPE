@@ -1,110 +1,39 @@
-# Subscription Management
+# Entitlements Subscriptions
 
-Full lifecycle management for tenant subscriptions with multi-currency pricing, promotional discounts, upgrade/downgrade impact analysis, trials, expiry handling, and comprehensive analytics export.
+## [Current Implementation]
 
-Subscriptions are the bridge between tenants and editions. They define which plan a tenant is on, when it starts and expires, and how the system behaves when the subscription lifecycle changes. With built-in multi-currency pricing and promotional discount tracking, SCRIPE provides everything you need for monetization.
-
-## Subscription Lifecycle
-
-Every subscription follows a well-defined state machine. The system automatically enforces valid transitions and emits domain events at each stage for audit and integration purposes.
-
-**Subscription Status Lifecycle**
-
-```mermaid
-graph LR
-    pending["Pending"]
-    active(["Active"])
-    trial(["Trial"])
-    suspended{{"Suspended"}}
-    expired["Expired"]
-    cancelled["Cancelled"]
-    pending -->|"Activate"| active
-    pending -->|"Start trial"| trial
-    trial -->|"Convert"| active
-    trial -->|"Trial ends"| expired
-    active -->|"Suspend"| suspended
-    suspended -->|"Reactivate"| active
-    active -->|"Expiry date"| expired
-    active -->|"Cancel"| cancelled
-```
-
-## Subscription Types
-
-| Type | Duration | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Standard | Fixed period with expiry date | Regular commercial subscriptions |
-| Trial | Short-term evaluation period | Free trials that auto-convert or expire |
-| Add-on | Supplementary to main subscription | Additional feature packs (e.g., extra storage) |
+| Page route | /commercial/entitlements-subscriptions | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/entitlements-subscriptions.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## Key Operations
+## [Evidence Boundaries]
 
-### plus-circle Assign Subscription
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-Link a tenant to an edition with start date, duration, currency, optional promo code, and auto-renewal configuration.
+## [Technology Snapshot]
 
-### arrow-up Upgrade Plan
-
-Move a tenant to a higher edition. New features are available immediately and the subscription period can be adjusted.
-
-### arrow-down Downgrade Plan
-
-Move to a lower edition. The system provides a full impact analysis showing which features will be lost before confirming.
-
-### alert-triangle Impact Analysis
-
-Before any downgrade, the API returns a detailed analysis of affected features and current usage — preventing surprise data loss.
-
-## Expiry Behavior
-
-| Policy | Behavior | Use Case |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Grace Period | Features remain active for N days after expiry | Give customers time to renew |
-| Immediate Block | Features disabled the moment subscription expires | Strict quota enforcement |
-| Fallback Edition | Automatically downgrade to the default (free) edition | Freemium models with paid upgrades |
-
-## Enterprise Subscription Management
-
-### file-text Immutable Renewal Audit Trail
-
-Renewals create NEW subscription rows instead of overwriting existing records. Each billing cycle preserves locked-in pricing for precise MRR trends, churn analysis, and financial audit compliance.
-
-### clock Intelligent Promotion Expiry
-
-Time-bound promotions are automatically tracked via PromotionExpiresAt. Expired promotions are stripped on renewal — new pricing takes effect seamlessly without admin intervention.
-
-### shield Race-Condition Protection
-
-Optimistic concurrency stamps on every subscription prevent mid-air collisions between parallel operations. Enterprise-grade data integrity without performance penalties.
-
-### check-circle Pipeline-Level Validation
-
-All 8 subscription commands are guarded by FluentValidation validators with fully localized error messages in English and Arabic. Invalid requests are rejected before business logic executes.
-
-### link Cross-Module Admin Integration
-
-Subscription lifecycle events automatically cascade to Identity management. When suspended, all tenant admins are deactivated. On resume, only subscription-suspended admins are reactivated.
-
-## API Endpoints
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/subscriptions` | [List all subscriptions] | Required | `Subscriptions.View` |
-| `POST` | `/api/subscriptions/assign` | [Assign subscription to tenant] | Required | `Subscriptions.Create` |
-| `PUT` | `/api/subscriptions/{id}/upgrade` | [Upgrade subscription edition] | Required | `Subscriptions.Update` |
-| `PUT` | `/api/subscriptions/{id}/downgrade` | [Downgrade subscription edition] | Required | `Subscriptions.Update` |
-| `GET` | `/api/subscriptions/{id}/downgrade-impact` | [Analyze downgrade impact] | Required | `Subscriptions.View` |
-| `PUT` | `/api/subscriptions/{id}/suspend` | [Suspend subscription] | Required | `Subscriptions.Update` |
-| `PUT` | `/api/subscriptions/{id}/reactivate` | [Reactivate subscription] | Required | `Subscriptions.Update` |
-| `PUT` | `/api/subscriptions/{id}/cancel` | [Cancel subscription] | Required | `Subscriptions.Update` |
-
-> [!TIP]
-> The downgrade impact analysis API is a powerful sales retention tool. Show customers exactly what they'll lose before they downgrade — creating natural retention moments.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Editions & Plans](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Editions](../../commercial-docs/19-modules/entitlements)
 - [Entitlements Overview](../../commercial-docs/19-modules/entitlements)
-- [Enterprise Multi-Tenancy](../../commercial-docs/12-enterprise)
+- [Multi Tenancy](../../commercial-docs/12-enterprise)
 

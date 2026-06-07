@@ -1,86 +1,38 @@
-# Enterprise SLAs & Support
+# Support Plans
 
-Dedicated Service Level Agreements, architectural reviews, and prioritized engineering support strictly tailored for enterprise clients.
+## [Current Implementation]
 
-Enterprise software requires enterprise guarantees. We offer dedicated, highly specialized support tiers ensuring your critical systems are backed directly by the architects who built them.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /commercial/support-plans | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/support-plans.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## Technical Support Tiers
+## [Evidence Boundaries]
 
-Select the specific level of technical support that perfectly aligns with your deployment threat model and organizational scale.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-| Feature | Community | Standard | Premium | Enterprise |
-| --- | --- | --- | --- | --- |
-| Response time | Best effort | 24 hours | 4 hours | 1 hour |
-| Channel | GitHub Issues | Email | Slack + Email | Dedicated channel |
-| Coverage | Mon-Fri | Mon-Fri | Mon-Sat | 24/7 |
-| Bug fixes | Next release | Hotfix | Hotfix | Hotfix + patch |
-| Feature requests | Backlog | Prioritized | Fast-tracked | Custom development |
-| Training | Docs only | 2 sessions | Monthly sessions | Custom program |
-| Deployment help | Docs only | 1 session | Unlimited | On-site available |
-| Architecture review | ✗ | ✗ | Quarterly | Monthly |
-| Dedicated engineer | ✗ | ✗ | ✗ | 1 FTE assigned |
-| Custom SLA | ✗ | ✗ | Available | Included |
-| Source code access | Public repo | Public repo | Full source | Full source + priority |
+## [Technology Snapshot]
 
-## Binding Service Level Agreements
-
-We stand behind the code. Our SLAs are contractually binding and definitively guarantee our response velocity to critical architectural blockers.
-
-| Severity | P1 (Critical) | P2 (Major) | P3 (Minor) | P4 (Low) |
-| --- | --- | --- | --- | --- |
-| Definition | System down, no workaround | Core feature broken | Workaround exists | Cosmetic / enhancement |
-| Enterprise response | 1 hour | 4 hours | 1 business day | 2 business days |
-| Premium response | 4 hours | 8 hours | 2 business days | 5 business days |
-| Standard response | 24 hours | 48 hours | 5 business days | Next release |
-| Escalation path | VP Engineering | Team Lead | Support Queue | Backlog |
-
-## Standard Inclusion Matrix
-
-### zap Emergency Patch Routing
-
-Bypass standard release cycles for immediate security and stability patches.
-
-### terminal Hands-On Remote Debugging
-
-We join your screen to forensically dismantle complex integration bottlenecks in real-time.
-
-### book Extensive Knowledge Base
-
-Deep architectural blueprints, known migration paths, and specific tutorials.
-
-### users Global Discord & GitHub Access
-
-Collaborate directly with hundreds of elite software engineers building on SCRIPE.
-
-## Incubation & Onboarding
-
-### Step 1: 1. Community Support
-
-General architectural questions, handled asynchronously via standardized community channels.
-
-### Step 2: 2. Professional SLA
-
-Guaranteed 24-hour response vectors directly from the core engineering team.
-
-### Step 3: 3. Enterprise SLA
-
-Immediate emergency routing, dedicated Slack channels, and assigned primary architects.
-
-### Step 4: 4. Custom White-Glove Support
-
-On-site incubation and heavily specialized bespoke module development.
-
-## Major Version Migration Assistance
-
-The transition to new major versions of .NET or Next.js can be risky. Professional and Enterprise tiers include dedicated technical review hours to ensure your major version upgrades are executed flawlessly and without downtime.
-
-> [!TIP]
-> Ensure your organization selects a tier matching the operational criticality of your deployment.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
-- [Documentation & Technical Training](../../commercial-docs/18-support)
+- [Licensing Model](../../commercial-docs/17-pricing)
+- [Documentation Training](../../commercial-docs/18-support)
 

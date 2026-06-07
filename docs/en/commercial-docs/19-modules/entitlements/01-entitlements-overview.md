@@ -1,87 +1,39 @@
 # Entitlements Overview
 
-A complete, enterprise-grade entitlements engine that transforms your platform into a differentiated SaaS product with editions, subscriptions, and per-tenant feature control.
+## [Current Implementation]
 
-Stop hardcoding plan checks into your codebase. SCRIPE's Entitlements module provides a full-stack, API-level feature gating engine that automatically enforces what each tenant can and cannot do — based on their subscribed edition, active overrides, and real-time quota counters.
-
-## Why Built-In Entitlements?
-
-Most SaaS platforms bolt on feature flags as an afterthought. SCRIPE integrates entitlements directly into the CQRS pipeline via the IRequireFeature interface, meaning every command can be automatically gated without a single line of custom middleware.
-
-### layers Editions (Plans)
-
-Named feature bundles like Basic, Pro, Enterprise that define what each plan includes.
-
-### refresh-cw Subscription Lifecycle
-
-Assign, upgrade, downgrade, suspend, and renew tenant subscriptions with full audit trails.
-
-### key Feature Catalog
-
-Boolean, Numeric, and String feature types with system-seeded defaults and custom extensibility.
-
-### sliders Per-Tenant Overrides
-
-Customize any feature value for individual tenants — perfect for enterprise deals or beta access.
-
-### bar-chart Quota Enforcement
-
-Numeric features with QuotaCounter entities are automatically enforced at the pipeline level.
-
-### git-branch Version & Rollout
-
-Deploy edition changes via immediate, canary, or scheduled rollout strategies.
-
-## How It Works
-
-Every API command that implements IRequireFeature is intercepted by the FeatureCheckBehavior pipeline. The system resolves the tenant's effective feature values (overrides → edition → defaults) and either allows execution or returns a clear 'feature disabled' response.
-
-**Entitlements Resolution Flow**
-
-```mermaid
-graph LR
-    req["API Request"]
-    pipe(["AstraFlow Mediator Pipeline"])
-    check(["IRequireFeature Check"])
-    resolve{{"Resolve Tenant Features"}}
-    allow(["Execute ✓"])
-    deny["Feature Disabled ✗"]
-    req --> pipe
-    pipe --> check
-    check --> resolve
-    resolve -->|"Allowed"| allow
-    resolve -->|"Blocked"| deny
-```
-
-## Resolution Priority
-
-When the system resolves a feature value for a tenant, it checks sources in strict priority order. The first source that provides a value wins.
-
-| Priority | Source | Use Case |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| 1 (Highest) | Tenant Override | Custom enterprise deals, promotions, beta testing |
-| 2 | Active Subscription → Edition | Standard plan-based feature access |
-| 3 | Add-on Subscriptions | Optional feature packs purchased separately |
-| 4 (Lowest) | Feature Default Value | Fallback when no other source applies |
+| Page route | /commercial/entitlements-overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/entitlements-overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Entitlements module | SCRIPE-Backend/src/Modules/Entitlements | Entitlements owns editions, tenant feature definitions, tenant plans, subscriptions, invoices, payment gateways, dunning, analytics, commissions, and Stripe Connect flows. |
+| Entitlements controllers | SCRIPE-Backend/src/Host/API/Controllers/Entitlements | API controllers implement tenant plans, subscriptions, invoices, promotions, payment gateways, Stripe/PayPal/Paymob webhooks, platform Stripe, tenant Stripe Connect, analytics, and user subscription operations. |
+| Frontend entitlements routes | SCRIPE-Frontend/src/app/(modules)/(entitlements) | Admin and self-service routes cover editions, tenant plans, features, subscriptions, invoices, payment hub, payment gateways, Stripe Connect, analytics, payouts, and commission pages. |
+| Payment implementations | SCRIPE-Backend/src/Modules/Entitlements/Entitlements.Infrastructure/Services | Gateway services and export/reporting services are implemented in infrastructure; exact provider behavior depends on configuration and credentials. |
 
-## Business Value
+## [Evidence Boundaries]
 
-| Challenge | Without SCRIPE | With SCRIPE Entitlements |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Plan differentiation | Hardcoded if/else checks scattered everywhere | Automatic pipeline-level gating per edition |
-| Enterprise custom deals | Code deployments for each special case | Per-tenant overrides via API in seconds |
-| Usage limits | Manual counting and validation | Automatic QuotaCounter enforcement |
-| Plan changes | Risky database migrations | Real-time upgrade/downgrade with impact analysis |
-| Feature rollouts | Big-bang deployments risking all tenants | Canary and scheduled rollout strategies |
-
-> [!TIP]
-> The Entitlements module is fully integrated into the AstraFlow mediator pipeline. Commands implementing IRequireFeature are automatically gated — your business logic stays clean and focused.
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Editions & Plans](../../commercial-docs/19-modules/entitlements)
-- [Feature Management](../../commercial-docs/19-modules/entitlements)
-- [Commercial Licensing & ROI](../../commercial-docs/17-pricing)
+- [Entitlements Editions](../../commercial-docs/19-modules/entitlements)
+- [Entitlements Features](../../commercial-docs/19-modules/entitlements)
+- [Licensing Model](../../commercial-docs/17-pricing)
 

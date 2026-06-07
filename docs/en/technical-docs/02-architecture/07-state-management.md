@@ -1,136 +1,38 @@
 # State Management
 
-TanStack Query for server state, Zustand for global UI state, and LanguageProvider for localization.
+## [Current Implementation]
 
-SCRIPE uses three state management tools, each for a specific category: TanStack Query for server data (API results), Zustand for global UI state (auth, sidebar, theme), and useState for component-local state (forms, toggles).
-
-## Decision Matrix
-
-| Question | Answer: YES → Use | Example |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Does it come from an API? | TanStack Query v5 | Employee list, audit logs, dashboard stats |
-| Does the whole app need it? | Zustand | Auth state, sidebar, theme, toasts |
-| Is it for this component only? | useState | Form inputs, modal open/close, toggles |
-| Does it need persistence? | Zustand with persist middleware | Auth token, language preference |
-| Does it need caching/refetch? | TanStack Query | Any server data with stale-while-revalidate |
+| Page route | /docs/architecture/state-management | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/architecture/state-management.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-## TanStack Query (Server State)
+## [Evidence Boundaries]
 
-Use TanStack Query for any data that comes from the API. It handles caching, background refetching, pagination, optimistic updates, and request deduplication automatically.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- TanStack Query — ViewModel Pattern -->
-<!-- highlight lines: 2, 15, 36 -->
-```typescript
-// Key factory for consistent cache keys
-export const employeeKeys = {
-  all: ["employees"] as const,
-  list: (filters: { page: number; search: string }) =>
-    [...employeeKeys.all, "list", filters] as const,
-  detail: (id: string) =>
-    [...employeeKeys.all, "detail", id] as const,
-};
+## [Technology Snapshot]
 
-// Query hook
-export function useEmployees(filters: { page: number; search: string }) {
-  const repo = container.employeeRepository;
-
-  return useQuery({
-    queryKey: employeeKeys.list(filters),
-    queryFn: async () => {
-      const result = await repo.getAll(filters);
-      if (result.isErr()) throw result.error;
-      return result.value;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-}
-
-// Mutation hook (auto-invalidates cache)
-export function useCreateEmployee() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: CreateEmployeeInput) => {
-      const result = await container.employeeRepository.create(data);
-      if (result.isErr()) throw result.error;
-      return result.value;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: employeeKeys.all });
-    },
-  });
-}
-```
-
-## Zustand (Global UI State)
-
-Use Zustand for global UI state that needs to be shared across components but doesn't come from the server. There are exactly 3 approved stores.
-
-| Store | Purpose | Persistence | Location |
-| --- | --- | --- | --- |
-| useAuthStore | User session, tokens, permissions | localStorage (persist) | @core/store/useAuthStore |
-| useUIStore | Sidebar, theme, mobile menu | None | @core/store/useUIStore |
-| useToastStore | Toast notification queue | None | @core/store/useToastStore |
-
-<!-- Auth Store — Zustand with persist -->
-<!-- highlight lines: 2, 17, 18, 19, 20 -->
-```typescript
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
-
-      login: (user, token) => set({
-        user, token, isAuthenticated: true,
-      }),
-
-      logout: () => set({
-        user: null, token: null, isAuthenticated: false,
-      }),
-    }),
-    {
-      name: "auth-storage",
-      partialize: (state) => ({
-        token: state.token,
-        user: state.user,
-      }),
-    }
-  )
-);
-```
-
-## Anti-Patterns
-
-|  DO |  DON'T |
-| --- | --- |
-| ✅ Use TanStack Query for ALL server data | ❌ DON'T put server data in Zustand |
-| ✅ Access Zustand stores directly where needed | ❌ DON'T prop-drill global state through 5+ components |
-| ✅ Use useState for component-local state | ❌ DON'T use useEffect+fetch for API calls |
-| ✅ Let TanStack Query handle caching & refetching | ❌ DON'T create manual cache invalidation |
-| ✅ Use key factories for consistent cache keys | ❌ DON'T mix concerns in a single hook |
-
-## Localization (LanguageProvider + Module Locales)
-
-Localization uses a custom LanguageProvider with localStorage persistence plus a module-scoped locale system. Shared keys (~1,156) live in core/locales/. Module-specific keys are co-located in each module's locales/ directory and eagerly imported at build time via module-registry.ts for zero-flash page loads.
-
-| Feature | Implementation | Details |
+| Component | Current evidence | Source |
 | --- | --- | --- |
-| Language Switching | LanguageProvider context | Cookie/localStorage, NOT URL-based |
-| RTL/LTR Support | Auto-set dir + lang on <html> | Arabic: RTL, all others: LTR |
-| Font Classes | font-arabic / font-english on <body> | Auto-applied on switch |
-| Dot-Notation Keys | t('common.save') | Nested dictionary access |
-| Interpolation | t('errors.minLength', { min: 5 }) | {{min}} placeholder replacement |
-| SSR Fallback | Returns key itself during SSR | Graceful degradation |
-
-> [!WARNING]
-> Do NOT use [locale] folders in src/app/! Localization is handled via LanguageProvider context, not file-based routing. No next-intl, no next-i18next, no URL-based language (/en/, /ar/).
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Frontend Architecture](../../technical-docs/02-architecture)
-- [SOLID View/ViewModel](../../technical-docs/02-architecture)
+- [Frontend](../../technical-docs/02-architecture)
+- [Solid Pattern](../../technical-docs/02-architecture)
 

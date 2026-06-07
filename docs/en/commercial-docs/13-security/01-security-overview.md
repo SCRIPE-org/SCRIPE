@@ -1,81 +1,37 @@
-# Zero-Trust Security Posture
+# Security Overview
 
-A comprehensive breakdown of SCRIPE’s multi-layered, defense-in-depth security perimeter, protecting everything from the routing layer to the persistence layer.
+## [Current Implementation]
 
-We don't trust the network, we don't trust the client, and we don't trust the payload. SCRIPE is built on a Zero-Trust architectural methodology, enforcing aggressive security protocols at every single boundary of the application matrix.
-
-## Strict Pipeline Validation
-
-Every single API request is immediately evaluated against the FluentValidation engine. If a payload violates domain constraints (e.g., invalid email formats, out-of-bounds numbers), the pipeline instantly rejects the payload with a 400 Bad Request before a controller is ever instantiated.
-
-**9-Layer Security Architecture**
-
-```mermaid
-graph TD
-    l1["L1: TLS 1.3 Transport Encryption"]
-    l2(["L2: Rate Limiting & IP Filtering (7-tier)"])
-    l3(["L3: JWT Authentication + 2FA"])
-    l4{{"L4: CSRF Token Validation (timing-safe)"}}
-    l5{{"L5: Input Sanitization (HTML stripping)"}}
-    l6(["L6: RBAC + Field-Level Authorization"])
-    l7{{"L7: Anti-Replay (Mandatory Nonce + Timestamp)"}}
-    l8(["L8: Response Field Projection"])
-    l9["L9: Comprehensive Audit Trail"]
-    l1 --> l2
-    l2 --> l3
-    l3 --> l4
-    l4 --> l5
-    l5 --> l6
-    l6 --> l7
-    l7 --> l8
-    l8 --> l9
-```
-
-## Defense-In-Depth Matrix
-
-| Layer | Purpose | Technology |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Transport | Encrypt all data in transit | TLS 1.3, HSTS forced in production |
-| Rate Limiting | Prevent brute force & DDoS | 7-tier ASP.NET Core Rate Limiting |
-| Authentication | Verify user identity | JWT + refresh cookies, BCrypt-12, 2FA TOTP |
-| CSRF Protection | Prevent cross-site request forgery | Double-submit cookie (timing-safe comparison) |
-| Input Sanitization | Prevent XSS at backend level | HTML tag stripping on all JSON inputs |
-| Authorization | Control resource access | Policy-based RBAC, field projections |
-| Anti-Replay | Prevent request replay attacks | Mandatory nonce + timestamp validation |
-| Field Projection | Hide sensitive fields per role | Custom middleware, per-entity config |
-| Audit Trail | Record all security events | 4-source pipeline, SignalR streaming |
+| Page route | /commercial/security-overview | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/security-overview.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Defensive HTTP Headers
+## [Evidence Boundaries]
 
-<!-- Security Headers Applied to Every Response -->
-```text
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-X-XSS-Protection: 1; mode=block
-Referrer-Policy: strict-origin-when-cross-origin
-Content-Security-Policy: default-src 'self'; script-src 'self'
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-```
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-## Foundation for Compliance
+## [Technology Snapshot]
 
-### shield SOX Compliance Triggers
-
-Mathematical immutability in financial audit logs to support highly regulated environments.
-
-### globe GDPR Let-To-Forget
-
-Out-of-the-box support for strict PII anonymization and hard-deletion protocols.
-
-### building SOC 2 Type II Readiness
-
-Built-in forensic audit trailing and strict data isolation accelerates successful SOC 2 audits.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Authentication & Security](../../commercial-docs/13-security)
-- [Data Protection & Privacy](../../commercial-docs/13-security)
+- [Authentication Security](../../commercial-docs/13-security)
+- [Data Protection](../../commercial-docs/13-security)
 

@@ -1,161 +1,39 @@
-# Real-Time (SignalR)
+# Realtime
 
-SignalR hubs (AuditHub, NotificationHub), React hooks, connection management, and tenant group scoping.
+## [Current Implementation]
 
-SCRIPE uses SignalR for real-time bi-directional communication between the backend and frontend. Two hubs are available: AuditHub for live audit log streaming and NotificationHub for instant notification delivery.
-
-## Real-Time Architecture
-
-**Real-Time Communication Architecture**
-
-```mermaid
-graph LR
-    backend(["ASP.NET Core"])
-    signalr(["SignalR Hubs"])
-    %% signalr: WebSocket + fallback
-    provider(["SignalRProvider"])
-    %% provider: React Context
-    hooks{{"Custom Hooks"}}
-    audit(["AuditHub"])
-    notif(["NotificationHub"])
-    backend --> signalr
-    signalr --> audit
-    signalr --> notif
-    provider -->|"connects"| signalr
-    hooks -->|"uses context"| provider
-```
-
-## SignalR Hubs
-
-| Hub | Path | Purpose | Events |
-| --- | --- | --- | --- |
-| AuditHub | /hubs/audit | Real-time audit log streaming | AuditLogCreated |
-| NotificationHub | /hubs/notification | Push notifications | NotificationReceived, UnreadCountChanged |
-
-## SignalR Provider
-
-<!-- SignalRProvider — Connection Management -->
-<!-- highlight lines: 14, 15, 16, 26, 27 -->
-```typescript
-// Manages SignalR connections with automatic reconnection
-export function SignalRProvider({ children }: { children: ReactNode }) {
-  const { token } = useAuthStore();
-  const [auditConnection, setAuditConnection] = useState<HubConnection | null>(null);
-  const [notifConnection, setNotifConnection] = useState<HubConnection | null>(null);
-
-  useEffect(() => {
-    if (!token) return;
-
-    // Create connection with auto-reconnect
-    const audit = new HubConnectionBuilder()
-      .withUrl(`${API_URL}/hubs/audit`, {
-        accessTokenFactory: () => token,
-      })
-      .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
-      .configureLogging(LogLevel.Warning)
-      .build();
-
-    const notif = new HubConnectionBuilder()
-      .withUrl(`${API_URL}/hubs/notification`, {
-        accessTokenFactory: () => token,
-      })
-      .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
-      .build();
-
-    audit.start().catch(console.error);
-    notif.start().catch(console.error);
-
-    setAuditConnection(audit);
-    setNotifConnection(notif);
-
-    return () => {
-      audit.stop();
-      notif.stop();
-    };
-  }, [token]);
-
-  return (
-    <SignalRContext.Provider value={{ auditConnection, notifConnection }}>
-      {children}
-    </SignalRContext.Provider>
-  );
-}
-```
-
-## React Hooks
-
-#### Audit Stream
-
-<!-- useAuditStream.ts -->
-```typescript
-export function useAuditStream(maxItems = 100) {
-  const [logs, setLogs] = useState<AuditLogDto[]>([]);
-  const { auditConnection } = useSignalR();
-
-  useEffect(() => {
-    if (!auditConnection) return;
-
-    const handler = (log: AuditLogDto) => {
-      setLogs(prev => [log, ...prev].slice(0, maxItems));
-    };
-
-    auditConnection.on("AuditLogCreated", handler);
-    return () => auditConnection.off("AuditLogCreated", handler);
-  }, [auditConnection, maxItems]);
-
-  return { logs, clearLogs: () => setLogs([]) };
-}
-```
-
-#### Notifications
-
-<!-- useNotifications.ts -->
-```typescript
-export function useNotifications() {
-  const [unreadCount, setUnreadCount] = useState(0);
-  const { notifConnection } = useSignalR();
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!notifConnection) return;
-
-    notifConnection.on("NotificationReceived", (notif) => {
-      // Invalidate notifications query to show new ones
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      toast.info(notif.title);
-    });
-
-    notifConnection.on("UnreadCountChanged", (count: number) => {
-      setUnreadCount(count);
-    });
-
-    return () => {
-      notifConnection.off("NotificationReceived");
-      notifConnection.off("UnreadCountChanged");
-    };
-  }, [notifConnection, queryClient]);
-
-  return { unreadCount };
-}
-```
-
-## Connection States
-
-| State | Description | Retry Timing |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Connected | Active WebSocket connection | — |
-| Reconnecting | Lost connection, attempting reconnect | 0s → 2s → 5s → 10s → 30s |
-| Disconnected | All retry attempts exhausted | Manual reconnect required |
-| Connecting | Initial connection in progress | — |
+| Page route | /docs/frontend/realtime | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/frontend/realtime.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Route groups | SCRIPE-Frontend/src/app | Next.js App Router route groups include auth, modules, docs, commercial docs, studio/customizer, and hub areas. |
+| Core frontend | SCRIPE-Frontend/src/core | Core owns UI components, providers, config, network, navigation, stores, permissions, locale registry, and layout systems. |
+| Frontend modules | SCRIPE-Frontend/src/modules | Feature modules include auth, identity, entitlements, compliance, marketplace, messaging, plugins, monitoring, customization, ecosystem, docs, profile, and mock business modules. |
+| State/data dependencies | SCRIPE-Frontend/package.json | Current dependencies include TanStack Query v5, Zustand v5, Axios, SignalR, Radix UI, and Shadcn-style core UI components. |
 
-> [!NOTE]
-> SignalR connections are automatically grouped by tenant ID. When an audit event occurs for TenantA, only clients connected with TenantA's token receive the broadcast. This ensures complete tenant isolation for real-time events.
+## [Evidence Boundaries]
+
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
+
+## [Technology Snapshot]
+
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Audit & Compliance](../../technical-docs/04-security)
+- [Audit Compliance](../../technical-docs/04-security)
 - [State Management](../../technical-docs/06-frontend)
-- [Webhook, Email & Notification API](../../technical-docs/05-api-reference)
+- [Webhook Email API](../../technical-docs/05-api-reference)
 

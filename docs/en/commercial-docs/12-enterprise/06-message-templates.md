@@ -1,83 +1,37 @@
-# Dynamic Message Templating
+# Message Templates
 
-Turing-complete Scriban-powered dynamic template engine for localized emails, SMS, notifications, and PDF document generation.
+## [Current Implementation]
 
-Customer communications must be dynamic, deeply personalized, and instantly deployable. SCRIPE decouples communication markup from the underlying application logic using a highly secure, sandboxed templating engine.
-
-## Turing-Complete Templating
-
-Why recompile code to change an email subject line? SCRIPE utilizes Scriban—a blazing fast, Liquid-compatible templating language. It safely evaluates if/else logic, string manipulations, and data loops directly within the content, executing in under a millisecond.
-
-<!-- Scriban Template Syntax -->
-```html
-<!-- Welcome Email Template -->
-<h1>Welcome {{ user.display_name }}!</h1>
-<p>Your account has been activated for <strong>{{ tenant.name }}</strong>.</p>
-
-{{ if user.role == "admin" }}
-  <p>As an administrator, you have full access to the dashboard.</p>
-{{ else }}
-  <p>Your role: {{ user.role | string.capitalize }}</p>
-{{ end }}
-
-<p>Login at: <a href="{{ login_url }}">{{ login_url }}</a></p>
-```
-
-## Pre-Configured System Templates
-
-| Template | Trigger | Variables Available |
+| Area | Verified source | Current status |
 | --- | --- | --- |
-| Welcome Email | User registration | user.*, tenant.*, login_url |
-| Password Reset | Reset request | user.*, reset_url, expiry_hours |
-| Email Verification | Email confirmation | user.*, verification_url |
-| Role Assignment | Role change | user.*, role.*, assigned_by |
-| Account Locked | Failed login threshold | user.*, unlock_time, reason |
-| Tenant Invitation | New tenant member | user.*, tenant.*, invite_url |
+| Page route | /commercial/message-templates | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial/message-templates.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Commercial route | SCRIPE-Frontend/src/app/(com-docs)/commercial/[...slug]/page.tsx | Commercial pages use the same docs runtime with a /commercial route prefix and commercial navigation categories. |
+| Truth boundary | SCRIPE-Frontend/src/modules/docs/src/data/content/commercial | Commercial content must describe implemented capability conservatively and avoid unsupported absolutes, exact counts, or roadmap-as-current claims. |
+| Implementation evidence | SCRIPE-Backend, SCRIPE-Frontend, tools/scripe-cli, tools/scripe-studio | Any commercial capability claim should trace back to source files, package manifests, routes, controllers, or configuration. |
 
-## Intelligent Contextual Rendering
+## [Evidence Boundaries]
 
-Every template natively understands the context of the user. Send exactly the same transactional payload, and the engine evaluates the recipient's preferred locale, instantly generating beautifully formatted RTL Arabic or LTR English communications.
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-<!-- Bilingual Template Entity -->
-```csharp
-public class MessageTemplate : AuditableEntity
-{
-    public string Key { get; set; }          // "welcome-email"
-    public string SubjectEn { get; set; }    // "Welcome to {tenant}"
-    public string SubjectAr { get; set; }    // "مرحبا بك في {tenant}"
-    public string BodyEn { get; set; }       // English Scriban template
-    public string BodyAr { get; set; }       // Arabic Scriban template
-    public string Category { get; set; }     // "Authentication"
-    public bool IsActive { get; set; }       // Enable/disable
-}
-```
+## [Technology Snapshot]
 
-## Live Sandbox Environment
-
-Developers and product owners can instantly iterate on template designs via the integrated live-preview interface. Inject mock JSON payloads to test complex logic loops and error handling without ever deploying code.
-
-### globe Real-Time Payload Injection
-
-Visualize exact rendered outputs by feeding the sandbox dynamic data objects.
-
-### zap Secure Model Binding
-
-Only explicitly allowed ViewModels can be accessed by the template, guaranteeing data security.
-
-## Centralized Template Hub
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/templates` | [List all templates] | Required | `Templates.View` |
-| `GET` | `/api/templates/{key}` | [Get template by key] | Required | `Templates.View` |
-| `PUT` | `/api/templates/{id}` | [Update template content] | Required | `Templates.Update` |
-| `POST` | `/api/templates/preview` | [Preview rendered output] | Required | `Templates.View` |
-| `POST` | `/api/templates/reset/{key}` | [Reset to default] | Required | `Templates.Update` |
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Global Enterprise i18n](../../commercial-docs/12-enterprise)
-- [Resilient Email Infrastructure](../../commercial-docs/16-integration)
+- [Localization I18n](../../commercial-docs/12-enterprise)
+- [Email Integration](../../commercial-docs/16-integration)
 

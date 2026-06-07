@@ -1,117 +1,43 @@
 # User Groups API
 
-Manage large fleets of administrators via unified User Groups. Supports bulk operations, cascading deletions, and additive role assignments.
+## [Current Implementation]
 
-The User Groups API manages bulk collections of roles and field restrictions assigned to administrators. Removing a group, restricting a permission, or cascading a deletion updates all attached administrators instantly at their next token refresh.
+| Area | Verified source | Current status |
+| --- | --- | --- |
+| Page route | /docs/api-reference/user-groups-api | Registered route preserved; this page body now points to current source evidence rather than stale narrative claims. |
+| Canonical content file | SCRIPE-Frontend/src/modules/docs/src/data/content/api-reference/user-groups-api.ts | This TypeScript file is the portal source of truth for the page body. |
+| Registry and navigation | SCRIPE-Frontend/src/modules/docs/src/data/content/registry.ts; SCRIPE-Frontend/src/modules/docs/src/data/navigation.ts | The page is registered and navigated through the docs portal runtime. |
+| Identity module | SCRIPE-Backend/src/Modules/Identity | Identity owns admins, users, tenants, roles, permissions, user groups, sessions, identity providers, OAuth apps, and auth-related commands. |
+| Identity controllers | SCRIPE-Backend/src/Host/API/Controllers/Identity | Controller endpoints expose admin, tenant, role, permission, identity-provider, OAuth-application, and user-group workflows. |
+| Frontend identity routes | SCRIPE-Frontend/src/app/(modules)/(identity) | Admin UI routes exist for users, admins, tenants, roles, user groups, settings, identity providers, OAuth apps, profile, sessions, notifications, and security. |
 
-## User Groups CRUD
+## [Evidence Boundaries]
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/usergroups` | Retrieve a paginated list of all User Groups. SuperAdmins see global groups; Tenant Admins see only their tenant's. | user_groups.view | -- |
-| `GET` | `/api/v1/usergroups/myTenantGroups` | Quick-fetch essential group data for the authenticated user's active tenant (optimized for dropdowns). | user_groups.view | -- |
-| `GET` | `/api/v1/usergroups/{id}` | Fetch massive detail for a specific User Group, including all active members, roles, and JSON field restrictions. | user_groups.view | -- |
-| `GET` | `/api/v1/usergroups/byTenant/{tenantId}` | SuperAdmin only. Fetch groups filtered directly by a specific TenantId. | user_groups.view | -- |
-| `POST` | `/api/v1/usergroups` | Create a new User Group, strictly validating that the provided RoleIds exist and belong to the target Tenant. | user_groups.create | -- |
-| `POST` | `/api/v1/usergroups/createForMyTenant` | Create a new User Group automatically mapped to the JWT's TenantId context. | user_groups.create | -- |
-| `PUT` | `/api/v1/usergroups/{id}` | Update core group metadata (Name, Description, Status) and perform a full nuke-and-pave synchronization of RoleIds. | user_groups.update | -- |
-| `DELETE` | `/api/v1/usergroups/{id}` | Soft-delete a User Group (AdminUserGroup relations are automatically orphaned). | user_groups.delete | -- |
+- The executable source tree is authoritative for behavior; this page avoids exact counts unless they are generated from source during the audit.
+- Configuration-dependent features are described as configuration-dependent. Database provider, Redis, background job, payment, identity-provider, and observability behavior still depends on runtime settings and credentials.
+- Legacy Markdown under docs/ and docs-export/ is treated as generated or reference material. Canonical documentation lives in SCRIPE-Frontend/src/modules/docs/src/data/content.
+- Commercial language is constrained to implemented source evidence and should not be read as a guarantee for roadmap, compliance certification, deployment timing, or ROI.
 
-#### Group Detail
+## [Representative Implemented API Evidence]
 
-<!-- GET /usergroups/{id} — Response -->
-```json
-{
-  "id": "group-uuid",
-  "nameEn": "Finance Team",
-  "nameAr": "فريق المالية",
-  "code": "FINANCE_TEAM",
-  "tenantId": "tenant-uuid",
-  "isActive": true,
-  "members": [
-    { "adminId": "admin-uuid", "name": "John Doe", "email": "john@example.com" }
-  ],
-  "roles": [
-    { "roleId": "role-uuid", "roleName": "Accountant" }
-  ],
-  "restrictions": [
-    { "permissionCode": "admins.view", "restrictedFields": ["salary", "ssn"] }
-  ]
-}
-```
+| Controller group | Verified source | Implemented surface |
+| --- | --- | --- |
+| UserGroupsController | SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs | User group CRUD, role assignment, restrictions, and membership operations. |
 
-#### Create Group
+## [Technology Snapshot]
 
-<!-- POST /usergroups — Request -->
-```json
-{
-  "nameEn": "Finance Team",
-  "nameAr": "فريق المالية",
-  "code": "FINANCE_TEAM",
-  "tenantId": "tenant-uuid",
-  "description": "All finance department admins"
-}
-```
-
-## Group Members
-
-Manage the administrators assigned to a specific User Group.
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/usergroups/{id}/members` | Append one or more AdminIds to the group. This operation is idempotent. | user_groups.update | -- |
-| `DELETE` | `/api/v1/usergroups/{id}/members/{adminId}` | Sever the link between an Admin and the Group. Does not affect the Admin's directly assigned roles. | user_groups.update | -- |
-
-## Group Roles & Restrictions
-
-Manage the exact role payloads and field-level serialization blocks inherited by the group's members.
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `PUT` | `/api/v1/usergroups/{id}/roles` | Perform a destructive, nuke-and-pave synchronization of all RoleIds assigned to the Group. | user_groups.update | -- |
-| `PUT` | `/api/v1/usergroups/{id}/restrictions` | Perform a destructive, nuke-and-pave synchronization of all JSON field restrictions for the Group. | user_groups.update | -- |
-
-<!-- PUT /usergroups/{id}/restrictions — Request -->
-```json
-{
-  "restrictions": [
-    {
-      "permissionCode": "admins.view",
-      "restrictedFields": ["salary", "bankAccount", "ssn"]
-    },
-    {
-      "permissionCode": "users.view",
-      "restrictedFields": ["email", "phoneNumber"]
-    }
-  ]
-}
-```
-
-## Bulk & Cascade Operations
-
-Execute massive operational commands across thousands of records simultaneously, optionally cascading the effects down to the associated member administrators.
-
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/usergroups/bulk/activate` | Bulk set IsActive=true for multiple User Groups. Options to cascade activation to members. | user_groups.update | -- |
-| `POST` | `/api/v1/usergroups/bulk/deactivate` | Bulk set IsActive=false for multiple User Groups. Options to cascade deactivation to members. | user_groups.update | -- |
-| `POST` | `/api/v1/usergroups/bulk/delete` | Bulk soft-delete multiple User Groups. Options to cascade soft-delete to members. | user_groups.delete | -- |
-
-<!-- POST /usergroups/bulk/delete — Request -->
-```json
-{
-  "ids": ["group-uuid-1", "group-uuid-2"],
-  "cascadeAdmins": true
-}
-```
-
-> [!WARNING]
-> Cascade operations securely skip Protected Admins. If you attempt to cascade a delete onto the Tenant Owner, the group is deleted, but the Owner is completely spared.
+| Component | Current evidence | Source |
+| --- | --- | --- |
+| Backend target framework | net10.0 | SCRIPE-Backend/**/*.csproj |
+| Frontend framework | Next.js 16.1.7 with React 19.2.4 | SCRIPE-Frontend/package.json |
+| CLI package | scripe-cli 4.0.0, Node >=20.0.0 | tools/scripe-cli/package.json |
+| Studio | Engine/UI package version 4.0.0; Express + Socket.IO engine and Next.js UI | tools/scripe-studio/package.json; tools/scripe-studio/engine/package.json; tools/scripe-studio/ui/package.json |
+| Docs locale runtime | Eager docs registry for en, ar, fr, ru, zh, es, and de | SCRIPE-Frontend/src/modules/docs/src/presentation/providers/DocsI18nProvider.tsx |
 
 ---
 
 ## See Also
 
-- [Role & Permission API](../../technical-docs/05-api-reference)
-- [Admin Management API](../../technical-docs/05-api-reference)
+- [Role Permission API](../../technical-docs/05-api-reference)
+- [Admin API](../../technical-docs/05-api-reference)
 
