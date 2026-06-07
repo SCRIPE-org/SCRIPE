@@ -3828,7 +3828,7 @@ Cada valor relacionado con dominios es configurable a través de la sección Ten
     "PlatformDomain": "scripe.com",       // Auto-subdomains: {code}.scripe.com
     "CnameTarget": "app.scripe.com",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
-    "TokenPrefix": "nxr_"                 // Token format: nxr_base64...
+    "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
 }
 ```
@@ -3843,7 +3843,7 @@ public sealed class TenancySettings
     public string PlatformDomain { get; init; } = "scripe.com";
     public string CnameTarget { get; init; } = "app.scripe.com";
     public string VerificationPrefix { get; init; } = "_scr-verify";
-    public string TokenPrefix { get; init; } = "nxr_";
+    public string TokenPrefix { get; init; } = "scr_";
 }
 ```
 
@@ -3852,7 +3852,7 @@ public sealed class TenancySettings
 | PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.com | myapp.io |
 | CnameTarget | Target shown in DNS CNAME instructions |  |  |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
-| TokenPrefix | Prefix for verification token strings | nxr_ | ma_ |
+| TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 
 > [!TIP]
 > Para desplegar en un dominio completamente diferente (ej. myplatform.io en lugar de scripe.com), simplemente actualice los 4 valores en appsettings.json. Todos los subdominios generados automáticamente, instrucciones DNS y tokens de verificación usarán automáticamente los nuevos valores.

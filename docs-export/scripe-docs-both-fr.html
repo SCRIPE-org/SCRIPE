@@ -5130,7 +5130,7 @@ public string? CompanyName { get; set; }       // Display name
     &quot;PlatformDomain&quot;: &quot;scripe.com&quot;,       // Auto-subdomains: {code}.scripe.com
     &quot;CnameTarget&quot;: &quot;app.scripe.com&quot;,      // DNS instruction: CNAME → this
     &quot;VerificationPrefix&quot;: &quot;_scr-verify&quot;,// TXT record: _scr-verify.{domain}
-    &quot;TokenPrefix&quot;: &quot;nxr_&quot;                 // Token format: nxr_base64...
+    &quot;TokenPrefix&quot;: &quot;scr_&quot;                 // Token format: scr_base64...
   }
 }
 </code></pre>
@@ -5141,7 +5141,7 @@ public string? CompanyName { get; set; }       // Display name
     public string PlatformDomain { get; init; } = &quot;scripe.com&quot;;
     public string CnameTarget { get; init; } = &quot;app.scripe.com&quot;;
     public string VerificationPrefix { get; init; } = &quot;_scr-verify&quot;;
-    public string TokenPrefix { get; init; } = &quot;nxr_&quot;;
+    public string TokenPrefix { get; init; } = &quot;scr_&quot;;
 }
 </code></pre>
 <table>
@@ -5174,7 +5174,7 @@ public string? CompanyName { get; set; }       // Display name
 <tr>
 <td>TokenPrefix</td>
 <td>Prefix for verification token strings</td>
-<td>nxr_</td>
+<td>scr_</td>
 <td>ma_</td>
 </tr>
 </tbody></table>
