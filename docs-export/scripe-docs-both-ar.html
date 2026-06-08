@@ -5131,7 +5131,7 @@ public string? CompanyName { get; set; }       // Display name
 {
   &quot;Tenancy&quot;: {
     &quot;PlatformDomain&quot;: &quot;scripe.org&quot;,       // Auto-subdomains: {code}.scripe.org
-    &quot;CnameTarget&quot;: &quot;app.scripe.org&quot;,      // DNS instruction: CNAME → this
+    &quot;CnameTarget&quot;: &quot;admin.scripe.org&quot;,      // DNS instruction: CNAME → this
     &quot;VerificationPrefix&quot;: &quot;_scr-verify&quot;,// TXT record: _scr-verify.{domain}
     &quot;TokenPrefix&quot;: &quot;scr_&quot;                 // Token format: scr_base64...
   }
@@ -5142,7 +5142,7 @@ public string? CompanyName { get; set; }       // Display name
     public const string SectionName = &quot;Tenancy&quot;;
 
     public string PlatformDomain { get; init; } = &quot;scripe.org&quot;;
-    public string CnameTarget { get; init; } = &quot;app.scripe.org&quot;;
+    public string CnameTarget { get; init; } = &quot;admin.scripe.org&quot;;
     public string VerificationPrefix { get; init; } = &quot;_scr-verify&quot;;
     public string TokenPrefix { get; init; } = &quot;scr_&quot;;
 }
@@ -15670,7 +15670,7 @@ public class ExportOptions
   &quot;variables&quot;: {
     &quot;name&quot;: &quot;Alice Johnson&quot;,
     &quot;companyName&quot;: &quot;Acme Corp&quot;,
-    &quot;activationUrl&quot;: &quot;https://app.scripe.dev/activate?token=...&quot;
+    &quot;activationUrl&quot;: &quot;https://admin.scripe.dev/activate?token=...&quot;
   },
   &quot;priority&quot;: &quot;high&quot;,
   &quot;scheduledAt&quot;: null
@@ -24549,8 +24549,8 @@ Authorization: Bearer &lt;admin-jwt&gt;
     &quot;SecretKey&quot;: &quot;sk_test_...&quot;,
     &quot;PublishableKey&quot;: &quot;pk_test_...&quot;,
     &quot;WebhookSecret&quot;: &quot;whsec_...&quot;,
-    &quot;SuccessUrl&quot;: &quot;https://app.scripe.org/billing/success&quot;,
-    &quot;CancelUrl&quot;: &quot;https://app.scripe.org/billing/cancel&quot;
+    &quot;SuccessUrl&quot;: &quot;https://admin.scripe.org/billing/success&quot;,
+    &quot;CancelUrl&quot;: &quot;https://admin.scripe.org/billing/cancel&quot;
   }
 }
 </code></pre>

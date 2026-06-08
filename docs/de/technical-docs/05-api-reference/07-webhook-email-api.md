@@ -99,7 +99,7 @@ Verarbeitet Einzel- und Massen-E-Mails asynchron über Hangfire.
   "variables": {
     "name": "Alice Johnson",
     "companyName": "Acme Corp",
-    "activationUrl": "https://app.scripe.dev/activate?token=..."
+    "activationUrl": "https://admin.scripe.dev/activate?token=..."
   },
   "priority": "high",
   "scheduledAt": null

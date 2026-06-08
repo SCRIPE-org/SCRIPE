@@ -99,7 +99,7 @@ Plateforme robuste intégrée au serveur avec rétentions, annulations programm�
   "variables": {
     "name": "Alice Johnson",
     "companyName": "Acme Corp",
-    "activationUrl": "https://app.scripe.dev/activate?token=..."
+    "activationUrl": "https://admin.scripe.dev/activate?token=..."
   },
   "priority": "high",
   "scheduledAt": null

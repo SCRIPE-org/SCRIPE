@@ -3826,7 +3826,7 @@ graph TD
 {
   "Tenancy": {
     "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
-    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
+    "CnameTarget": "admin.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
     "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
@@ -3841,7 +3841,7 @@ public sealed class TenancySettings
     public const string SectionName = "Tenancy";
 
     public string PlatformDomain { get; init; } = "scripe.org";
-    public string CnameTarget { get; init; } = "app.scripe.org";
+    public string CnameTarget { get; init; } = "admin.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
     public string TokenPrefix { get; init; } = "scr_";
 }
@@ -10959,7 +10959,7 @@ Identity Providers are tenant-scoped via the TenantId column. Providers with nul
   "variables": {
     "name": "Alice Johnson",
     "companyName": "Acme Corp",
-    "activationUrl": "https://app.scripe.dev/activate?token=..."
+    "activationUrl": "https://admin.scripe.dev/activate?token=..."
   },
   "priority": "high",
   "scheduledAt": null
@@ -17790,8 +17790,8 @@ Authorization: Bearer <admin-jwt>
     "SecretKey": "sk_test_...",
     "PublishableKey": "pk_test_...",
     "WebhookSecret": "whsec_...",
-    "SuccessUrl": "https://app.scripe.org/billing/success",
-    "CancelUrl": "https://app.scripe.org/billing/cancel"
+    "SuccessUrl": "https://admin.scripe.org/billing/success",
+    "CancelUrl": "https://admin.scripe.org/billing/cancel"
   }
 }
 ```

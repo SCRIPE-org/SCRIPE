@@ -176,7 +176,7 @@ flowchart TB
     
     subgraph "SCRIPE Architecture (Current + Planned)"
         N1[scripe.org<br/>Public Website<br/>FUTURE - Phase 15+]
-        N2[app.scripe.org<br/>Admin Panel<br/>✅ EXISTS]
+        N2[admin.scripe.org<br/>Admin Panel<br/>✅ EXISTS]
         N3[docs.scripe.org<br/>Docs Portal<br/>✅ EXISTS]
         N4[studio.scripe.org<br/>Developer Studio<br/>✅ EXISTS]
     end
@@ -1230,7 +1230,7 @@ flowchart TB
         PW7[Login → Redirect to app]
     end
     
-    subgraph "app.scripe.org (SaaS Admin Panel)"
+    subgraph "admin.scripe.org (SaaS Admin Panel)"
         AP1[Dashboard]
         AP2[Tenant Management]
         AP3[Billing & Subscriptions]
@@ -1259,7 +1259,7 @@ flowchart TB
 | **/contact** | Sales inquiry form, WhatsApp, email | Enterprise lead capture |
 | **/blog** | Content marketing, SEO articles | Organic traffic |
 | **/docs** | Technical documentation (redirects to docs.scripe.org) | Developer onboarding |
-| **/login** | Redirects to app.scripe.org/login | User access |
+| **/login** | Redirects to admin.scripe.org/login | User access |
 
 **⚠️ This is Phase 23+ — AFTER the core SaaS engine is complete. The public website is a marketing tool; building it before the product works is putting the cart before the horse.**
 

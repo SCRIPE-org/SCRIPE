@@ -296,7 +296,7 @@ graph TD
 {
   "Tenancy": {
     "PlatformDomain": "scripe.org",       // Auto-subdomains: {code}.scripe.org
-    "CnameTarget": "app.scripe.org",      // DNS instruction: CNAME → this
+    "CnameTarget": "admin.scripe.org",      // DNS instruction: CNAME → this
     "VerificationPrefix": "_scr-verify",// TXT record: _scr-verify.{domain}
     "TokenPrefix": "scr_"                 // Token format: scr_base64...
   }
@@ -311,7 +311,7 @@ public sealed class TenancySettings
     public const string SectionName = "Tenancy";
 
     public string PlatformDomain { get; init; } = "scripe.org";
-    public string CnameTarget { get; init; } = "app.scripe.org";
+    public string CnameTarget { get; init; } = "admin.scripe.org";
     public string VerificationPrefix { get; init; } = "_scr-verify";
     public string TokenPrefix { get; init; } = "scr_";
 }
@@ -320,7 +320,7 @@ public sealed class TenancySettings
 | Setting | Purpose | Default | Example Override |
 | --- | --- | --- | --- |
 | PlatformDomain | Base domain for auto-generated tenant subdomains | scripe.org | myapp.io |
-| CnameTarget | Target shown in DNS CNAME instructions | [app.scripe.org] | [app.myapp.io] |
+| CnameTarget | Target shown in DNS CNAME instructions | [admin.scripe.org] | [app.myapp.io] |
 | VerificationPrefix | TXT record hostname prefix for domain ownership verification | _scr-verify | _myapp-verify |
 | TokenPrefix | Prefix for verification token strings | scr_ | ma_ |
 

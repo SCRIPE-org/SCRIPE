@@ -1,4 +1,4 @@
-﻿# 🛠️ SCRIPE Developer Tools
+# 🛠️ SCRIPE Developer Tools
 
 > **v3.5.0** — The complete developer toolchain for the SCRIPE modular monolith platform.
 
@@ -710,7 +710,7 @@ The Studio's "Generate .env from appsettings" feature converts `appsettings.json
 {
   "Cors": {
     "AllowedOrigins": [
-      "https://app.scripe.org",
+      "https://admin.scripe.org",
       "https://api.scripe.org"
     ]
   },
@@ -725,7 +725,7 @@ The Studio's "Generate .env from appsettings" feature converts `appsettings.json
 
 ```env
 # Generated .env
-SCRIPE_Cors__AllowedOrigins__0=https://app.scripe.org
+SCRIPE_Cors__AllowedOrigins__0=https://admin.scripe.org
 SCRIPE_Cors__AllowedOrigins__1=https://api.scripe.org
 SCRIPE_Serilog__WriteTo__0__Name=Console
 SCRIPE_Serilog__WriteTo__1__Name=File
