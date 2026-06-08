@@ -28,6 +28,5 @@ public class {{entity.name}}Configuration : IEntityTypeConfiguration<{{entity.na
         {{/if}}{{/each}}
         {{/if}}
         {{/each}}
-        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

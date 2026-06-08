@@ -26,7 +26,19 @@
       "Bash(xargs sed *)",
       "Bash(scripe db *)",
       "Bash(dotnet ef *)",
-      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\(JSON.stringify\\(p.scripts,null,2\\)\\); console.log\\('DEPS:', Object.keys\\(p.dependencies||{}\\).join\\(', '\\)\\)\")"
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\(JSON.stringify\\(p.scripts,null,2\\)\\); console.log\\('DEPS:', Object.keys\\(p.dependencies||{}\\).join\\(', '\\)\\)\")",
+      "Bash(cd /d)",
+      "Bash(Get-ChildItem -Path \"d:\\\\01_PROJECTS\\\\SCRIPE\\\\SCRIPE-Backend\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(pwsh -Command \"Get-ChildItem 'D:\\\\01_PROJECTS\\\\SCRIPE\\\\SCRIPE-Backend\\\\src\\\\Modules\\\\Identity'\")",
+      "Bash(Select-Object -ExpandProperty Name)",
+      "Bash(Get-ChildItem -Path . -Directory)",
+      "Bash(Get-ChildItem -Path \"d:\\\\01_PROJECTS\\\\SCRIPE\" -Directory)",
+      "Bash(Get-ChildItem -Recurse \"d:\\\\01_PROJECTS\\\\SCRIPE\\\\SCRIPE-Frontend\\\\src\\\\modules\\\\entitlements\\\\user-subscriptions\\\\\" -File | Select-Object -ExpandProperty FullName)",
+      "Bash(dir \"d:\\\\01_PROJECTS\\\\SCRIPE\\\\SCRIPE-Frontend\" /s /b)",
+      "Bash(cd /d \"d:\\\\01_PROJECTS\\\\SCRIPE\")",
+      "Bash(Get-ChildItem -Recurse -Directory -Name)",
+      "Bash(Select-Object -First 30)"
     ]
   }
 }
