@@ -58,9 +58,9 @@ const USERS = {
   pat:     { name: 'Pat Lee',     email: 'pat@acme.com',    tenantId: 't_acme',   tenantName: 'Acme Corp', locked: true },
   robin:   { name: 'Robin Vey',   email: 'robin@acme.com',  tenantId: 't_acme',   tenantName: 'Acme Corp', mustChange: true },
   // Sam belongs to MULTIPLE workspaces under one shared email → picker on platform login
-  sam:     { name: 'Sam Cole',    email: 'sam@company.com', tenantId: 't_acme',   tenantName: 'Acme Corp' },
-  sam_gx:  { name: 'Sam Cole',    email: 'sam@company.com', tenantId: 't_globex', tenantName: 'Globex', totp: '123456' },
-  sam_in:  { name: 'Sam Cole',    email: 'sam@company.com', tenantId: 't_initech', tenantName: 'Initech', isDisabled: true, disabledReason: 'Suspended' },
+  sam:     { name: 'Sam Cole',    email: 'sam@example.com', tenantId: 't_acme',   tenantName: 'Acme Corp' },
+  sam_gx:  { name: 'Sam Cole',    email: 'sam@example.com', tenantId: 't_globex', tenantName: 'Globex', totp: '123456' },
+  sam_in:  { name: 'Sam Cole',    email: 'sam@example.com', tenantId: 't_initech', tenantName: 'Initech', isDisabled: true, disabledReason: 'Suspended' },
 };
 
 // Tenant directory (for the workspace picker cards)
@@ -91,7 +91,7 @@ function userByUsername(username) {
 const TEST_ACCOUNTS = [
   { id: 'amir', kind: 'username', note: 'Username → direct sign-in (global unique)' },
   { id: 'amir@acme.com', kind: 'email', note: 'Email, 1 workspace → direct' },
-  { id: 'sam@company.com', kind: 'email', note: 'Email, 3 workspaces → workspace picker' },
+  { id: 'sam@example.com', kind: 'email', note: 'Email, 3 workspaces → workspace picker' },
   { id: 'dana', kind: 'username', note: '2FA required (TOTP 123456 · backup ABCD-1234)' },
   { id: 'pat', kind: 'username', note: 'Account locked' },
   { id: 'robin', kind: 'username', note: 'Must change password' },

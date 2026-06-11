@@ -77,7 +77,7 @@ tenant. Concretely:
 > All rejections are the **same generic message** — the page never reveals that
 > the account exists in a *different* workspace (that would leak cross-tenant
 > membership). Verified live in `Scripe Login - Tenant (acme).html`: `amir` →
-> in; `sam@company.com` → straight into Acme; `dana` and `dana@globex.com`
+> in; `sam@example.com` → straight into Acme; `dana` and `dana@globex.com`
 > (Globex) → `Incorrect credentials`.
 
 ---
@@ -88,7 +88,7 @@ tenant. Concretely:
 | --- | --- | --- | --- | --- |
 | 1 | Username sign-in | Platform | direct → success | `amir` / `password` |
 | 2 | Email, 1 workspace | Platform | direct → success | `amir@acme.com` / `password` |
-| 3 | **Email, many workspaces** | Platform | **workspace picker** → pick → success | `sam@company.com` / `password` |
+| 3 | **Email, many workspaces** | Platform | **workspace picker** → pick → success | `sam@example.com` / `password` |
 | 4 | Workspace disabled/suspended | Platform | picker shows it greyed + reason | (Initech row in #3) |
 | 5 | 2FA required | Either | TOTP screen (+ backup code) | `dana` / `password` → `123456` |
 | 6 | Account locked | Either | lock message | `pat` / `password` |
@@ -101,7 +101,7 @@ tenant. Concretely:
 | 13 | Alt method — phone OTP | Either | code entry → verify | code `123456` |
 | 14 | Alt method — QR sign-in | Either | scan/approve → success | "simulate scan" |
 | 15 | Alt method — SSO | Either | workspace identifier → IdP | any identifier |
-| 16 | Tenant sign-in (scoped) | **Tenant** | direct into that tenant, no picker | `sam@company.com` on acme |
+| 16 | Tenant sign-in (scoped) | **Tenant** | direct into that tenant, no picker | `sam@example.com` on acme |
 | 17 | Create a workspace (signup) | **Platform only** | plan → account → … → welcome | "Create a workspace" |
 
 > In the prototypes, open the **Test accounts** panel (bottom-left) for the live

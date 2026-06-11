@@ -23,7 +23,7 @@ tone rules. All user-facing text routes through i18n (`auth.en.ts` / `auth.ar.ts
 | Key | EN | AR |
 | --- | --- | --- |
 | identifier label | Username or Email | اسم المستخدم أو البريد الإلكتروني |
-| identifier placeholder | name@company.com or username | name@company.com أو اسم المستخدم |
+| identifier placeholder | name@example.com or username | name@example.com أو اسم المستخدم |
 | password label | Password | كلمة المرور |
 | stay signed in | Stay signed in | إبقَ مسجّلاً |
 | forgot password | Forgot password? | هل نسيت كلمة المرور؟ |

@@ -260,7 +260,7 @@ Use the reference prototypes as your ground truth:
 |------------|---------------|
 | `amir` (username) | Direct login (globally unique username) |
 | `amir@acme.com` (email) | Direct login (email, 1 workspace) |
-| `sam@company.com` (email) | Workspace picker (email, 3 workspaces) |
+| `sam@example.com` (email) | Workspace picker (email, 3 workspaces) |
 | `dana` (username) | 2FA required — TOTP: `123456`, backup: `ABCD-1234` |
 | `pat` (username) | Account locked |
 | `robin` (username) | Must change password |

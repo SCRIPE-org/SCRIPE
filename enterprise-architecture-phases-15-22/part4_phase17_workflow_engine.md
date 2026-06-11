@@ -171,7 +171,7 @@ context.entity.status IN ["Draft", "Pending"]
 
 // Functions
 LENGTH(context.entity.title) > 0
-CONTAINS(context.entity.email, "@company.com")
+CONTAINS(context.entity.email, "@example.com")
 NOW() > context.entity.dueDate
 DAYS_BETWEEN(context.entity.createdAt, NOW()) > 30
 

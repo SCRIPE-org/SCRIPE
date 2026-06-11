@@ -7666,7 +7666,7 @@ graph LR
 ```json
 {
   "sub": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "email": "admin@company.com",
+  "email": "admin@example.com",
   "given_name": "John",
   "family_name": "Doe",
   "role": "SuperAdmin",
@@ -9742,7 +9742,7 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 <!-- POST /api/v1/auth/login — Request Body -->
 ```json
 {
-  "email": "admin@company.com",
+  "email": "admin@example.com",
   "password": "P@ssw0rd123!"
 }
 ```
@@ -9759,7 +9759,7 @@ The Authentication API handles admin-panel authentication for dashboard users. U
   "requiresTwoFactor": false,
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "email": "admin@company.com",
+    "email": "admin@example.com",
     "firstName": "John",
     "lastName": "Doe",
     "role": "SuperAdmin",
@@ -9867,7 +9867,7 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 ```json
 {
   "secret": "JBSWY3DPEHPK3PXP",
-  "qrCodeUri": "otpauth://totp/SCRIPE:admin@company.com?secret=JBSWY3DPEHPK3PXP&issuer=SCRIPE",
+  "qrCodeUri": "otpauth://totp/SCRIPE:admin@example.com?secret=JBSWY3DPEHPK3PXP&issuer=SCRIPE",
   "qrCodeBase64": "data:image/png;base64,iVBOR..."
 }
 ```
@@ -9925,7 +9925,7 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 ```json
 {
   "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "email": "admin@company.com",
+  "email": "admin@example.com",
   "firstName": "John",
   "lastName": "Doe",
   "phoneNumber": "+1234567890",
@@ -21597,7 +21597,7 @@ Stop over-fetching. Our dynamic projection mapping ensures that APIs only query 
   "name": "John Doe",
   "department": "Engineering",
   "phone": "***-***-4567",     // Masked
-  "email": "j***@company.com"  // Masked
+  "email": "j***@example.com"  // Masked
   // salary, ssn, bankAccount, medicalInfo → not present
 }
 ```

@@ -61,7 +61,7 @@ function LoginScreen({ flow }) {
       <CardHead eyebrow="STEP 01 · IDENTIFY" title="Welcome back!" sub="Please sign in to continue" />
       {flow.error && <Banner kind="error"><span>⚠</span><span>{flow.error}{flow.lockSeconds ? ` (${flow.lockSeconds}s)` : ''}</span></Banner>}
       <Field label="Username or Email" type="email" value={identifier} onChange={(v) => { setIdentifier(v); if (errs.identifier) setErrs({ ...errs, identifier: '' }); }}
-        placeholder="name@company.com" dir="ltr" error={errs.identifier} autoComplete="username"
+        placeholder="name@example.com" dir="ltr" error={errs.identifier} autoComplete="username"
         onKeyDown={(e) => e.key === 'Enter' && submit()} autoFocus />
       <PasswordField label="Password" value={password} onChange={(v) => { setPassword(v); if (errs.password) setErrs({ ...errs, password: '' }); }} error={errs.password} autoComplete="current-password" />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -160,7 +160,7 @@ function ForgotScreen({ flow }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <CardHead eyebrow="RECOVERY" title="Forgot password?" sub="Enter your email and we'll send reset instructions." />
       {flow.error && <Banner kind="error"><span>⚠</span><span>{flow.error}</span></Banner>}
-      <Field label="Email" type="email" value={email} onChange={(v) => { setEmail(v); setErr(''); }} placeholder="name@company.com" dir="ltr" error={err} autoFocus onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      <Field label="Email" type="email" value={email} onChange={(v) => { setEmail(v); setErr(''); }} placeholder="name@example.com" dir="ltr" error={err} autoFocus onKeyDown={(e) => e.key === 'Enter' && submit()} />
       <PrimaryButton loading={flow.loading} onClick={submit}>Send reset link</PrimaryButton>
       <LinkBtn color={tokens.textMute} onClick={() => flow.go('login')}>← Back to login</LinkBtn>
     </div>
