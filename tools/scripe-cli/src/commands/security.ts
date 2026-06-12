@@ -57,6 +57,14 @@ export const SECRET_REGISTRY: SecretDefinition[] = [
             format: "base64",
             generatable: true
       },
+      {
+            key: "SignupSecurity.HmacKey",
+            label: "Signup HMAC Key",
+            category: "Signup",
+            bytes: 32,
+            format: "base64",
+            generatable: true
+      },
       // User-provided secrets
       {
             key: "Stripe.SecretKey",
