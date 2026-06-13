@@ -485,7 +485,7 @@ src/
                 │   └── repositories/
                 └── presentation/
                     ├── viewmodels/
-                    ├── views/      # ~60 lines max
+                    ├── views/      # ~200 lines max
                     └── components/
 ```
 
@@ -854,7 +854,7 @@ The CLI (`scripe new-module`) auto-wires new modules into `docker-compose.yml`.
 - **Props**: TypeScript interfaces, suffix with `Props`
 - **Async**: `async/await` only (not `.then()`)
 - **Imports**: Absolute from `@/` (configured in tsconfig)
-- **Views**: Max ~60 lines — extract to components if larger
+- **Views**: Max ~200 lines — extract to components if larger
 - `"use client"` directive on all hooks and interactive components
 
 ### CLI (TypeScript/Node.js)

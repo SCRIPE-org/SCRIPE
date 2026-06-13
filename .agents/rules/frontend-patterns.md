@@ -37,7 +37,7 @@ queryClient.invalidateQueries({ queryKey: ["entities"] });
 
 The CRUD engine provides reusable components for data management:
 
-### View Pattern (60 lines max)
+### View Pattern (200 lines max)
 ```tsx
 export function MyEntityView() {
   const vm = useMyEntityViewModel();

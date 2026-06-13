@@ -466,7 +466,7 @@ src/modules/{module}/{sub-module}/
     │   └── mappers/               # DTO ↔ Entity conversion
     └── presentation/
         ├── viewmodels/            # React hooks (useCrudViewModel)
-        ├── views/                 # Page components (~60 lines max)
+        ├── views/                 # Page components (~200 lines max)
         ├── components/            # Feature-specific components
         └── schemas/               # Form validation schemas
 ```
