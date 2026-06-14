@@ -23,6 +23,19 @@ SCRIPE/
 └── scripe.config.json       # Monorepo configuration
 ```
 
+## CLI Tool Policy (MANDATORY)
+
+**Always use the `scripe` CLI tools for infrastructure operations. Never invoke raw `dotnet` or other low-level commands directly for the following:**
+
+- Database migrations: use `scripe db add-migration`, `scripe db update`, `scripe db remove-migration`, etc.
+- Build: use `scripe build backend`, `scripe build frontend`, `scripe build all`
+- Run/dev: use `scripe dev backend`, `scripe dev frontend`, `scripe dev all`
+- Tests: use `scripe test backend`, `scripe test frontend`
+
+The `scripe` binary is available globally after running `npm link` in `tools/scripe-cli/`. All scripe commands must be run from the **SCRIPE root directory** (where `scripe.config.json` exists).
+
+Only fall back to raw `dotnet ef` / `dotnet build` / `dotnet test` commands if `scripe` is explicitly unavailable or if the user specifically requests raw commands.
+
 ## Common Commands
 
 ### Development
