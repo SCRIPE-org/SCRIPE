@@ -100,7 +100,7 @@ The app accepts exactly one secret at a time, so rotate in this order:
 1. **Custom domain:** Service → Settings → Custom Domains → add `api.scripe.org`. Render shows
    the CNAME target → put it in Cloudflare (`api` record, proxied). Render issues its own TLS cert.
 2. **Environment variables** (Service → Environment) — add:
-   ```
+   ```text
    ASPNETCORE_ENVIRONMENT=Production
    GeoIp__RequireCloudflareOriginVerification=true
    GeoIp__OriginVerificationHeaderName=X-Scripe-Origin-Verify
@@ -108,8 +108,7 @@ The app accepts exactly one secret at a time, so rotate in this order:
    GeoIp__TrustProxyHeaders=true
    GeoIp__EnableIpApiFallback=true
    GeoIp__AllowDebugCountryOverride=false
-   # After cutover (onrender disabled): AllowedHosts=api.scripe.org
-   # During cutover include the render host: AllowedHosts=api.scripe.org;<RENDER_ORIGIN_HOST>
+   AllowedHosts=api.scripe.org;scripe-backend.onrender.com;localhost;127.0.0.1
    ```
    (Plus the existing production secrets: `Jwt__Secret`, `IdEncryption__Key`, DB, Stripe, etc.)
 3. **Health checks:** Render → Settings → **Health Check Path** = `/health/ready` (or
@@ -118,19 +117,21 @@ The app accepts exactly one secret at a time, so rotate in this order:
 4. **Disable the public onrender.com domain — ONLY after validation:** confirm
    `https://api.scripe.org/health/ready` is green through Cloudflare AND that direct origin hits
    to business endpoints return 403, then remove/disable the default `onrender.com` domain (or
-   keep it but rely on origin verification). Until then, keep `<RENDER_ORIGIN_HOST>` in
+   keep it but rely on origin verification). Until then, keep `scripe-backend.onrender.com` in
    `AllowedHosts` so health checks don't 400.
 
 ---
 
 ## 4. Vercel (frontend)
 
-1. **Environment variable:** `NEXT_PUBLIC_API_URL=https://api.scripe.org` (Production scope).
+1. **Environment variables** (Vercel Project Dashboard):
+   - `NEXT_PUBLIC_API_URL=https://api.scripe.org/api`
+   - `NEXT_PUBLIC_APP_URL=https://admin.scripe.org`
 2. **Domains:** keep `admin.scripe.org` and the tenant wildcard `*.admin.scripe.org` exactly as
    configured. **Do not blindly modify the wildcard tenant-domain configuration** — changing it
    can break live tenant subdomains. Add `scripe.org` + `www.scripe.org` for the marketing/app
    surface as needed.
-3. Redeploy so the new `NEXT_PUBLIC_API_URL` is baked into the client bundle.
+3. Redeploy so the new environment variables are baked into the client bundle.
 4. The frontend needs **no** geo/secret config — geo + FX + origin verification are 100% backend.
 
 ---
@@ -176,16 +177,15 @@ The app accepts exactly one secret at a time, so rotate in this order:
 
 ## 8. Values Required From Operator
 
-Provide these and I'll finalize config (do **not** paste real secrets into source/commits):
+Here are the confirmed production values (do **not** paste real secrets into source/commits):
 
 ```text
-RENDER_ORIGIN_HOST=            # e.g. scripe-backend-xxxx.onrender.com (Render custom-domain CNAME target)
-CLOUDFLARE_NAMESERVER_1=       # given by Cloudflare when you add the zone
-CLOUDFLARE_NAMESERVER_2=
-ORIGIN_VERIFICATION_SECRET=    # openssl rand -base64 48  → set in Render env + Cloudflare Transform Rule
-CLOUDFLARE_ZONE_ID=            # optional — only for API-driven DNS/rule automation
-CLOUDFLARE_ACCOUNT_ID=         # optional
-CLOUDFLARE_API_TOKEN=          # optional — NOT used by the app at runtime; for tooling/automation only
+RENDER_ORIGIN_HOST=scripe-backend.onrender.com
+CLOUDFLARE_NAMESERVER_1=kristin.ns.cloudflare.com
+CLOUDFLARE_NAMESERVER_2=quinton.ns.cloudflare.com
+ORIGIN_VERIFICATION_SECRET=<ORIGIN_VERIFICATION_SECRET> # Set in Render env + Cloudflare Transform Rule
+CLOUDFLARE_ZONE_ID=f0a52fb15dc7ee7d401519a4b4915e81
+CLOUDFLARE_ACCOUNT_ID=cea52df1fe536bb8630a325c38f4f6f9
 ```
 
 > **Cloudflare API credentials are OPTIONAL and are NOT required at application runtime.**
@@ -193,6 +193,9 @@ CLOUDFLARE_API_TOKEN=          # optional — NOT used by the app at runtime; fo
 > if you later automate DNS/Transform-Rule management — keep them out of the app entirely.
 
 ### App runtime env (Render) — required
+
+Configure these environment variables in the Render Service dashboard:
+
 ```text
 ASPNETCORE_ENVIRONMENT=Production
 GeoIp__RequireCloudflareOriginVerification=true
@@ -201,7 +204,7 @@ GeoIp__OriginVerificationSecret=<ORIGIN_VERIFICATION_SECRET>
 GeoIp__TrustProxyHeaders=true
 GeoIp__EnableIpApiFallback=true
 GeoIp__AllowDebugCountryOverride=false
-AllowedHosts=api.scripe.org            # (or "api.scripe.org;<RENDER_ORIGIN_HOST>" during cutover)
+AllowedHosts=api.scripe.org;scripe-backend.onrender.com;localhost;127.0.0.1
 ```
 
 ---
