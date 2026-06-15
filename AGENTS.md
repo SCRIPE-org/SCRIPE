@@ -1,4 +1,4 @@
-﻿# AGENTS.md
+# AGENTS.md
 
 This file is the **single authoritative guide** for ALL AI coding agents (Antigravity, Claude Code, Codex, Cursor, Gemini CLI) working with this repository. Read it fully before making any changes.
 
@@ -35,6 +35,29 @@ Content-Type: application/json
 Use `enhancedPrompt` from the response as your TRUE task brief. If the API call fails, proceed with the original request — do NOT block the user.
 
 **Skip droPrompt ONLY for:** pure explanatory questions, single-word confirmations, or trivial clarifications within an active task.
+
+---
+
+## Caveman Skill Protocol (MANDATORY)
+
+Once prompted to use `caveman` (or `/caveman` is invoked, or token efficiency/compression is requested), all AI agents (Antigravity, Claude Code, Codex) MUST immediately switch to the ultra-compressed `caveman` communication style and keep it active for all subsequent responses in the session unless explicitly told to "stop caveman" or "normal mode".
+
+### Caveman Skills Suite (Always Utilize All When Applicable)
+
+The following `caveman` skills are installed globally and MUST be leveraged as appropriate:
+
+1. **`caveman` (Core Mode)**: Speak like a smart, technical caveman (drop articles, filler, hedging, pleasantries). Fragments OK. Saves ~75% tokens while retaining 100% technical substance.
+2. **`cavecrew` (Subagent Delegation)**: When delegating complex research or edits, spawn subagents (`cavecrew-investigator`, `cavecrew-builder`, `cavecrew-reviewer`) that return caveman-compressed summaries to reduce context size.
+3. **`caveman-commit` (Commit Message Generation)**: Generate ultra-terse conventional commit messages focusing on "why" over "what".
+4. **`caveman-compress` (File Compression)**: Compress natural language memory files (like `CLAUDE.md`, task lists) into caveman format to save context window space.
+5. **`caveman-review` (Terse Code Review)**: Write single-line code review comments in format: `[location]: [problem] → [fix]`. No polite intro/outro.
+6. **`caveman-stats` (Token Savings Tracking)**: Track and report session token savings.
+7. **`caveman-help` (Quick Reference)**: Display quick help for commands and parameters.
+
+### Execution Rules
+- All technical terms, exact code blocks, and error logs MUST remain verbatim (unabbreviated).
+- Keep code/commits/PRs written normally (no caveman language inside code/commits).
+- Auto-clarity fallback: Omit caveman temporarily ONLY for security warnings, irreversible warnings, or technically ambiguous multi-step instructions. Resume immediately after.
 
 ---
 
