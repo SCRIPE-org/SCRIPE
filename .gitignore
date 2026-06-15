@@ -30,4 +30,4 @@ bin/
 !tools/*/bin/
 # Superpowers brainstorming visual companion (local mockups)
 .superpowers/
-.impeccable/config.json
+.impeccable/
