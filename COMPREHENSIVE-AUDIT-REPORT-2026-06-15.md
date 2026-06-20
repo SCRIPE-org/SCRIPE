@@ -1,5 +1,7 @@
 # Comprehensive SCRIPE Next-Phase Audit Report
 
+> Remediation note (2026-06-18): This original audit is preserved as the baseline defect report. Current fix status and verification evidence now live in `docs/implementation/2026-06-15-next-phase-remediation.md`. Findings below that say direct checkout webhook fulfillment, Admin Content endpoint drift, Kanban drag/drop, lead note optimism, pricing currency drift, or signup-content live-mode backend guard are missing are superseded by that remediation ledger and current code.
+
 Date: 2026-06-15  
 Auditor: Codex (GPT-5 coding agent)  
 Scope: 4 streams, 40+ target files, required implementation/status/spec/plan/signup/security docs, and targeted cross-stream architecture/security checks.  
