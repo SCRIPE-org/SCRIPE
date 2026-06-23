@@ -6,7 +6,7 @@ import type { IController, ControllerContext } from "../interfaces/index.js";
 import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
 import { executeCommand } from "../services/cli-executor.js";
 import { getPreference, setPreference } from "../services/database.js";
-import { sanitizeArg, sanitizeArgs, validateIdentifier } from "../utils/sanitize.js";
+import { sanitizeArg, sanitizeArgs, validateIdentifier, sanitizeOptional } from "../utils/sanitize.js";
 
 export class ModulesController implements IController {
   readonly name = "Modules";
@@ -117,7 +117,10 @@ export class ModulesController implements IController {
 
     // Create module
     router.post("/modules/create", (req: Request, res: Response) => {
-      const { name, backendOnly, frontendOnly, withNoEntity, withWebhooks, entity, dryRun, noCache, noCleanerBgService } = req.body;
+      const {
+        name, backendOnly, frontendOnly, withNoEntity, withWebhooks, entity, dryRun, noCache, noCleanerBgService,
+        workspaceType, contextScope, featureFlag, colorHue, homeRoute, platformHomeRoute, requiredPermission
+      } = req.body;
       if (!name || typeof name !== "string" || !/^[A-Za-z][A-Za-z0-9]*$/.test(name)) {
         res.status(400).json({ error: "Module name must be alphanumeric and start with a letter" });
         return;
@@ -131,6 +134,28 @@ export class ModulesController implements IController {
       if (dryRun) args.push("--dry-run");
       if (noCache) args.push("--no-cache");
       if (noCleanerBgService) args.push("--no-cleaner-bg-service");
+
+      const wt = sanitizeOptional(workspaceType, "workspace type");
+      if (wt) args.push("--workspace-type", wt);
+
+      const cs = sanitizeOptional(contextScope, "context scope");
+      if (cs) args.push("--context-scope", cs);
+
+      const ff = sanitizeOptional(featureFlag, "feature flag");
+      if (ff) args.push("--feature-flag", ff);
+
+      const ch = sanitizeOptional(colorHue, "color hue");
+      if (ch) args.push("--color-hue", ch);
+
+      const hr = sanitizeOptional(homeRoute, "home route");
+      if (hr) args.push("--home-route", hr);
+
+      const phr = sanitizeOptional(platformHomeRoute, "platform home route");
+      if (phr) args.push("--platform-home-route", phr);
+
+      const rp = sanitizeOptional(requiredPermission, "required permission");
+      if (rp) args.push("--required-permission", rp);
+
       const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: name as string });
       res.json({ id });
     });
@@ -138,7 +163,10 @@ export class ModulesController implements IController {
     // Add feature to module
     router.post("/modules/:name/add-feature", (req: Request, res: Response) => {
       try {
-        const { entity, properties, withWebhooks, backendOnly, frontendOnly, noController, noCache, noCleanerBgService, dryRun } = req.body;
+        const {
+          entity, properties, withWebhooks, backendOnly, frontendOnly, noController, noCache, noCleanerBgService, dryRun,
+          requiresTenantContext, requiresPlatformContext, featureFlag
+        } = req.body;
         const moduleName = validateIdentifier(String(req.params.name), "module name");
         const safeEntity = sanitizeArg(String(entity), "entity name");
         const safeProps = sanitizeArg(String(properties), "properties");
@@ -150,6 +178,11 @@ export class ModulesController implements IController {
         if (noCleanerBgService) args.push("--no-cleaner-bg-service");
         if (withWebhooks) args.push("--with-webhooks");
         if (dryRun) args.push("--dry-run");
+        if (requiresTenantContext) args.push("--requires-tenant-context");
+        if (requiresPlatformContext) args.push("--requires-platform-context");
+        const ff = sanitizeOptional(featureFlag, "feature flag");
+        if (ff) args.push("--feature-flag", ff);
+
         const id = executeCommand("scripe", args, io, { cwd: scripeRoot, module: moduleName });
         res.json({ id });
       } catch (err: any) {
