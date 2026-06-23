@@ -23,7 +23,6 @@ export async function newEventCommand(
       const handlerFile = join(config.paths.backend.modulesDir, module, `${module}.Application`, "EventHandlers", `${eventName}EventHandler.cs`);
 
       const eventContent = `using AstraFlow.Mediator;
-using Core.Application.Cqrs;
 
 namespace ${module}.Domain.Events;
 
@@ -31,7 +30,6 @@ public record ${eventName}Event(${props.map((p) => `${p.type} ${p.name}`).join("
 `;
 
       const handlerContent = `using AstraFlow.Mediator;
-using Core.Application.Cqrs;
 using Microsoft.Extensions.Logging;
 using ${module}.Domain.Events;
 

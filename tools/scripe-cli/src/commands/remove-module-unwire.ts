@@ -44,7 +44,7 @@ export function unwireSlnFile(slnPath: string, moduleName: string): void {
             content = content.replace(new RegExp(`\\t\\t\\{${guid}\\}\\s*=\\s*\\{[^}]+\\}\\r?\\n`, "gi"), "");
       }
 
-      content = content.replace(/\r?\n{3,}/g, "\r\n\r\n");
+      content = content.replace(/(\r?\n\s*){3,}/g, "\r\n\r\n");
       writeFileSync(slnPath, content, "utf-8");
 }
 
@@ -80,12 +80,12 @@ export function unwireDockerCompose(dockerPath: string, naming: NamingContext): 
       let content = readFile(dockerPath);
       const kebab = naming.kebabName.toLowerCase();
       const servicePattern = new RegExp(
-            `\\n  # ── ${naming.name} Module[^\\n]*\\n  ${kebab}:\\n[\\s\\S]*?(?=\\n  # ──|\\nvolumes:|\\n\\n  redis:)`, ""
+            `\\r?\\n\\s*# ── ${naming.name} Module[^\\n]*\\r?\\n\\s*${kebab}:\\r?\\n[\\s\\S]*?(?=\\r?\\n\\s*# ──|\\r?\\nvolumes:|\\r?\\n\\r?\\n\\s*redis:)`, ""
       );
       content = content.replace(servicePattern, "");
-      content = content.replace(new RegExp(`\\n      - ServiceDiscovery__Services__${naming.name}=[^\\n]*`, "g"), "");
-      content = content.replace(new RegExp(`\\n      - Database__Modules__${naming.name}__ConnectionString=[^\\n]*`, "g"), "");
-      content = content.replace(/\n{3,}/g, "\n\n");
+      content = content.replace(new RegExp(`\\r?\\n\\s*- ServiceDiscovery__Services__${naming.name}=[^\\n]*`, "g"), "");
+      content = content.replace(new RegExp(`\\r?\\n\\s*- Database__Modules__${naming.name}__ConnectionString=[^\\n]*`, "g"), "");
+      content = content.replace(/(\r?\n\s*){3,}/g, "\n\n");
       writeFileSync(dockerPath, content, "utf-8");
 }
 
