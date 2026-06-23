@@ -24,6 +24,13 @@ export function registerScaffoldingCommands(program: Command): void {
     .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job generation")
     .option("--with-webhooks", "Include IWebhookEmitter on generated CRUD commands")
+    .option("--workspace-type <type>", "Workspace type: Admin | Module (default: Module)")
+    .option("--context-scope <scope>", "Visibility context scope: Both | PlatformOnly | TenantOnly (default: TenantOnly)")
+    .option("--feature-flag <flag>", "License gating feature flag (default: auto-generated {ModuleName}.Access)")
+    .option("--home-route <route>", "Landing route under tenant context (default: /{entityPluralKebab})")
+    .option("--platform-home-route <route>", "Landing route under platform context (default: null)")
+    .option("--required-permission <permission>", "Explicit permission required to access the workspace (default: null)")
+    .option("--color-hue <hue>", "OKLCH color hue angle (0-360, default: random)")
     .option("--dry-run", "Preview files without creating them")
     .action(async (name: string, opts: Record<string, unknown>) => {
       await newModuleCommand(name, {
@@ -34,6 +41,13 @@ export function registerScaffoldingCommands(program: Command): void {
         entity: opts.entity as string | undefined,
         withNoEntity: opts.withNoEntity as boolean | undefined,
         withWebhooks: opts.withWebhooks as boolean | undefined,
+        workspaceType: opts.workspaceType as string | undefined,
+        contextScope: opts.contextScope as string | undefined,
+        featureFlag: opts.featureFlag as string | undefined,
+        homeRoute: opts.homeRoute as string | undefined,
+        platformHomeRoute: opts.platformHomeRoute as string | undefined,
+        requiredPermission: opts.requiredPermission as string | undefined,
+        colorHue: opts.colorHue ? parseInt(opts.colorHue as string, 10) : undefined,
         dryRun: opts.dryRun as boolean | undefined,
       });
     });
@@ -49,6 +63,9 @@ export function registerScaffoldingCommands(program: Command): void {
     .option("--no-cache", "Skip cache integration on queries/commands (default: cacheable)")
     .option("--no-cleaner-bg-service", "Skip soft-delete cleanup job check/append")
     .option("--with-webhooks", "Include IWebhookEmitter on generated CRUD commands")
+    .option("--requires-tenant-context", "Restrict menu item to tenant context")
+    .option("--requires-platform-context", "Restrict menu item to platform context")
+    .option("--feature-flag <flag>", "License gating feature flag for this menu item")
     .option("--dry-run", "Preview files without creating them")
     .action(async (module: string, entity: string, opts: Record<string, unknown>) => {
       await newFeatureCommand(module, entity, {
@@ -56,6 +73,9 @@ export function registerScaffoldingCommands(program: Command): void {
         noCache: opts.cache === false,
         noCleanerBgService: opts.cleanerBgService === false,
         withWebhooks: opts.withWebhooks as boolean | undefined,
+        requiresTenantContext: opts.requiresTenantContext as boolean | undefined,
+        requiresPlatformContext: opts.requiresPlatformContext as boolean | undefined,
+        featureFlag: opts.featureFlag as string | undefined,
       });
     });
 

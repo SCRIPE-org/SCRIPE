@@ -24,6 +24,13 @@ interface NewModuleOptions {
       entity?: string;
       withNoEntity?: boolean;
       withWebhooks?: boolean;
+      workspaceType?: string;
+      contextScope?: string;
+      featureFlag?: string;
+      homeRoute?: string;
+      platformHomeRoute?: string;
+      requiredPermission?: string;
+      colorHue?: number;
       dryRun?: boolean;
 }
 
