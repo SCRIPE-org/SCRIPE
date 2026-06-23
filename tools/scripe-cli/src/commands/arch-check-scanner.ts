@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SCRIPE Architecture Compliance Scanner Engine
  *
  * Self-contained scanner logic (frontend + backend) so the CLI
@@ -167,6 +167,30 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
       const content = readFileSync(join(servicesDir, file), "utf-8");
       if (content.includes("class ") && !content.includes("IApiService")) {
         violations.push({ id: vid(), severity: "warning", module: moduleName, feature: featureName, rule: "FE-013: Service DI", message: `Service ${file} doesn't inject IApiService`, file: join(servicesDir, file), fix: "Constructor should accept IApiService parameter" });
+      }
+    }
+  }
+
+  // FE-016: View file size check (views/ ~200 lines max to encourage modular splitting)
+  const viewsDir = join(srcPath, "presentation", "views");
+  if (existsSync(viewsDir)) {
+    for (const file of readdirSync(viewsDir).filter(f => /\.(ts|tsx)$/.test(f))) {
+      const filePath = join(viewsDir, file);
+      const content = readFileSync(filePath, "utf-8");
+      const lineCount = content.split(/\r?\n/).length;
+      if (lineCount > 200) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          feature: featureName,
+          rule: "FE-016: View File Size",
+          message: `View file ${file} is too large (${lineCount} lines, exceeds 200 lines limit)`,
+          file: filePath,
+          actual: `${lineCount} lines`,
+          expected: "<= 200 lines",
+          fix: "Split view into multiple smaller sub-components inside the components/ directory",
+        });
       }
     }
   }
