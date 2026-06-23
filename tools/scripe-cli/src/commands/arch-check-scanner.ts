@@ -294,7 +294,7 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
 
   // ── Next.js Page Route Audit (Page -> View split) ──
   let frontendRoot = srcPath;
-  while (frontendRoot && !["SCRIPE-Frontend", "src"].includes(basename(frontendRoot))) {
+  while (frontendRoot && basename(frontendRoot) !== "src" && frontendRoot !== resolve(frontendRoot, "..")) {
     frontendRoot = resolve(frontendRoot, "..");
   }
   if (basename(frontendRoot) === "src") {
@@ -590,6 +590,40 @@ export function discoverBackendModules(backendRoot: string): string[] {
   });
 }
 
+export function discoverAllEntityNames(backendRoot: string): string[] {
+  const entityNames: string[] = [];
+  
+  // 1. Scan Modules
+  const modulesDir = join(backendRoot, "src", "Modules");
+  if (existsSync(modulesDir)) {
+    const mods = readdirSync(modulesDir).filter(d => statSync(join(modulesDir, d)).isDirectory());
+    for (const m of mods) {
+      const entitiesDir = join(modulesDir, m, `${m}.Domain`, "Entities");
+      if (existsSync(entitiesDir)) {
+        for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+          const content = readFileSync(join(entitiesDir, file), "utf-8");
+          if (content.includes("class ") && !content.includes("enum ") && !content.includes("abstract class")) {
+            entityNames.push(file.replace(".cs", ""));
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Scan Core Domain
+  const coreEntitiesDir = join(backendRoot, "src", "Core", "Core.Domain", "Entities");
+  if (existsSync(coreEntitiesDir)) {
+    for (const file of readdirSync(coreEntitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(coreEntitiesDir, file), "utf-8");
+      if (content.includes("class ") && !content.includes("enum ") && !content.includes("abstract class")) {
+        entityNames.push(file.replace(".cs", ""));
+      }
+    }
+  }
+
+  return entityNames;
+}
+
 export function scanBackendModule(modulesDir: string, moduleName: string, depth: string, scripeRoot: string): Violation[] {
   const violations: Violation[] = [];
   let idCounter = 0;
@@ -662,13 +696,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
 
   // BE-015: Virtual Navigation Properties in C# Entities (DDD enforcement)
   if (existsSync(entitiesDir)) {
-    const entityNames = readdirSync(entitiesDir)
-      .filter(f => f.endsWith(".cs"))
-      .filter(f => {
-        const content = readFileSync(join(entitiesDir, f), "utf-8");
-        return content.includes("class ") && !content.includes("enum ") && !content.includes("abstract class");
-      })
-      .map(f => f.replace(".cs", ""));
+    const entityNames = discoverAllEntityNames(backendRoot);
 
     for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
       const content = readFileSync(join(entitiesDir, file), "utf-8");
