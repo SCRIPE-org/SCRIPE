@@ -570,8 +570,8 @@ function fetchJson(url: string): Promise<any> {
 function normalizeRoute(route: string): string {
   return route.toLowerCase()
     .replace(/\/+/g, "/")
-    .replace(/\/v([0-9]+|version|apiversion)\b/g, "/v{version}")
-    .replace(/\{[^}]+\}/g, "{param}")
+    .replace(/\/v(?:[0-9]+|version|apiversion|\{version[^}]*\}|\{apiversion[^}]*\})(?=\/|$)/gi, "/v{version}")
+    .replace(/\{[^}]+\}/g, "{}")
     .replace(/\/$/, "");
 }
 
@@ -710,7 +710,7 @@ function resolveSwaggerSchema(schema: any, doc: any, seenRefs = new Set<string>(
   if (schema.$ref) {
     const refPath = schema.$ref.replace("#/components/schemas/", "");
     if (seenRefs.has(refPath)) {
-      return { type: "object", className: refPath, circular: true };
+      return { type: "object", className: refPath, circular: true, description: "[Circular Reference]" };
     }
     const refSchema = doc.components?.schemas?.[refPath];
     if (refSchema) {
@@ -721,10 +721,34 @@ function resolveSwaggerSchema(schema: any, doc: any, seenRefs = new Set<string>(
     return { type: "object", className: refPath };
   }
 
+  if (schema.allOf && Array.isArray(schema.allOf)) {
+    const mergedProps: Record<string, any> = {};
+    const mergedRequired: string[] = [];
+    for (const sub of schema.allOf) {
+      const detailed = resolveSwaggerSchema(sub, doc, seenRefs);
+      if (detailed) {
+        if (detailed.properties) {
+          Object.assign(mergedProps, detailed.properties);
+        }
+        if (detailed.required) {
+          mergedRequired.push(...detailed.required);
+        }
+      }
+    }
+    return {
+      type: "object",
+      properties: mergedProps,
+      description: schema.description || "",
+      required: mergedRequired.length ? mergedRequired : undefined
+    };
+  }
+
   if (schema.type === "array") {
     return {
       type: "array",
       items: resolveSwaggerSchema(schema.items, doc, seenRefs),
+      description: schema.description || "",
+      nullable: !!schema.nullable
     };
   }
 
@@ -738,12 +762,24 @@ function resolveSwaggerSchema(schema: any, doc: any, seenRefs = new Set<string>(
     return {
       type: "object",
       properties,
+      description: schema.description || "",
+      nullable: !!schema.nullable,
+      required: schema.required || undefined,
+      additionalProperties: schema.additionalProperties ? resolveSwaggerSchema(schema.additionalProperties === true ? { type: "string" } : schema.additionalProperties, doc, seenRefs) : undefined
     };
   }
 
   return {
     type: schema.type || "string",
-    format: schema.format,
-    enum: schema.enum,
+    format: schema.format || "",
+    nullable: !!schema.nullable,
+    description: schema.description || "",
+    enum: schema.enum || undefined,
+    default: schema.default !== undefined ? schema.default : undefined,
+    minLength: schema.minLength,
+    maxLength: schema.maxLength,
+    minimum: schema.minimum,
+    maximum: schema.maximum,
+    pattern: schema.pattern
   };
 }

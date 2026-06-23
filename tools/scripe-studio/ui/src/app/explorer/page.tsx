@@ -11,63 +11,300 @@ import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 
-function renderSchemaToMockJson(schema: any, indent = 2): string {
-  if (!schema) return "{}";
-  if (schema.circular) {
-    return `"{CircularReference: ${schema.className || "Object"}}"`;
-  }
-  if (schema.type === "array") {
-    return "[\n" + " ".repeat(indent) + renderSchemaToMockJson(schema.items, indent + 2) + "\n" + " ".repeat(indent - 2) + "]";
-  }
-  if (schema.type === "object" && schema.properties) {
-    const lines: string[] = [];
-    for (const [name, prop] of Object.entries(schema.properties)) {
-      let val = "";
+function generateMockJson(schema: any, visited = new Set<string>()): any {
+  if (!schema) return null;
+  if (schema.circular) return `[CircularReference: ${schema.className || "Object"}]`;
+
+  const type = schema.type || "object";
+
+  if (type === "object" || schema.properties || schema.additionalProperties) {
+    const obj: Record<string, any> = {};
+    const props = schema.properties || {};
+    for (const [key, prop] of Object.entries(props)) {
       const p = prop as any;
       if (p.circular) {
-        val = `"{CircularReference: ${p.className || "Object"}}"`;
+        obj[key] = `[CircularReference: ${p.className || "Object"}]`;
       } else if (p.type === "object") {
-        val = renderSchemaToMockJson(p, indent + 2);
+        obj[key] = generateMockJson(p, visited);
       } else if (p.type === "array") {
-        val = renderSchemaToMockJson(p, indent + 2);
-      } else if (p.type === "boolean") {
-        val = p.defaultValue !== undefined ? p.defaultValue : "false";
-      } else if (p.type === "integer" || p.type === "number") {
-        val = p.defaultValue !== undefined ? p.defaultValue : "0";
+        if (p.items) {
+          obj[key] = [generateMockJson(p.items, visited)];
+        } else {
+          obj[key] = [];
+        }
       } else {
-        val = `"${name}"`;
+        // Primitive
+        if (p.default !== undefined) {
+          obj[key] = p.default;
+        } else if (p.enum && p.enum.length > 0) {
+          obj[key] = p.enum[0];
+        } else {
+          switch (p.type) {
+            case "string":
+              if (p.format === "date-time") {
+                obj[key] = new Date().toISOString();
+              } else if (p.format === "uuid") {
+                obj[key] = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
+              } else {
+                obj[key] = key;
+              }
+              break;
+            case "number":
+            case "integer":
+              obj[key] = 0;
+              break;
+            case "boolean":
+              obj[key] = false;
+              break;
+            default:
+              obj[key] = "string";
+          }
+        }
       }
-      lines.push(" ".repeat(indent) + `"${name}": ${val}`);
     }
-    return "{\n" + lines.join(",\n") + "\n" + " ".repeat(indent - 2) + "}";
+
+    if (schema.additionalProperties) {
+      const addPropSchema = schema.additionalProperties === true ? { type: "string" } : schema.additionalProperties;
+      obj["additionalProp1"] = generateMockJson(addPropSchema, visited);
+      obj["additionalProp2"] = generateMockJson(addPropSchema, visited);
+      obj["additionalProp3"] = generateMockJson(addPropSchema, visited);
+    }
+
+    return obj;
   }
-  return `"${schema.type || "string"}"`;
+
+  if (type === "array") {
+    if (schema.items) {
+      return [generateMockJson(schema.items, visited)];
+    }
+    return [];
+  }
+
+  if (schema.default !== undefined) return schema.default;
+  if (schema.enum && schema.enum.length > 0) return schema.enum[0];
+  switch (type) {
+    case "string":
+      return "string";
+    case "number":
+    case "integer":
+      return 0;
+    case "boolean":
+      return false;
+    default:
+      return "string";
+  }
 }
 
-type ExplorerTab = "modules" | "permissions" | "endpoints" | "features";
+function SchemaTree({ schema, level = 0 }: { schema: any; level?: number }) {
+  if (!schema) return <span className="text-[rgb(var(--text-muted))]">empty</span>;
 
-function CopyableCodeBlock({ code, title }: { code: string; title: string }) {
-  const [copied, setCopied] = useState(false);
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    toast.success(`${title} copied to clipboard`);
-    setTimeout(() => setCopied(false), 2000);
+  const getConstraints = (prop: any) => {
+    const parts: string[] = [];
+    if (prop.minLength !== undefined) parts.push(`minLength: ${prop.minLength}`);
+    if (prop.maxLength !== undefined) parts.push(`maxLength: ${prop.maxLength}`);
+    if (prop.minimum !== undefined) parts.push(`minimum: ${prop.minimum}`);
+    if (prop.maximum !== undefined) parts.push(`maximum: ${prop.maximum}`);
+    if (prop.pattern !== undefined) parts.push(`pattern: "${prop.pattern}"`);
+    return parts.length > 0 ? `(${parts.join(", ")})` : "";
   };
-  return (
-    <div className="relative group rounded-lg overflow-hidden border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-base))] mt-1">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[rgb(var(--surface-elevated))] border-b border-[rgb(var(--border-subtle))] text-[10px] text-[rgb(var(--text-muted))]">
-        <span>{title}</span>
-        <button onClick={handleCopy} className="p-1 rounded hover:bg-[rgb(var(--surface-hover))] transition-colors cursor-pointer">
-          {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
-        </button>
+
+  if (schema.circular) {
+    return <span className="text-zinc-500 italic">[CircularReference: {schema.className || "Object"}]</span>;
+  }
+
+  if (schema.type === "object" && (schema.properties || schema.additionalProperties)) {
+    const requiredFields = Array.isArray(schema.required) ? schema.required : [];
+    const props = Object.entries(schema.properties || {});
+
+    return (
+      <div className="font-mono text-[11px] text-[rgb(var(--text-secondary))] leading-relaxed pl-2 select-text">
+        <span className="text-zinc-500 font-sans italic">// object schema</span>
+        <div className="text-zinc-400">{"{"}</div>
+        <div className="pl-4 border-l border-zinc-800 space-y-1">
+          {props.map(([name, prop]: [string, any]) => {
+            const isReq = requiredFields.includes(name);
+            const constraints = getConstraints(prop);
+            
+            return (
+              <div key={name} className="flex flex-col sm:flex-row sm:items-start gap-1">
+                <span className="text-zinc-300 font-semibold shrink-0">
+                  {name}
+                  {isReq && <span className="text-red-500 font-bold ml-0.5" title="Required">*</span>}
+                </span>
+                <span className="text-zinc-500 shrink-0">:</span>
+                <div className="flex-1 min-w-0">
+                  {prop.circular ? (
+                    <span className="text-zinc-500 italic">[CircularReference: {prop.className || "Object"}]</span>
+                  ) : prop.type === "object" || prop.type === "array" ? (
+                    <SchemaTree schema={prop} level={level + 1} />
+                  ) : (
+                    <div className="inline-flex flex-wrap items-center gap-1.5">
+                      <span className="text-teal-400 font-mono text-[10px]">{prop.type || "string"}</span>
+                      {prop.format && (
+                        <span className="text-blue-400/80 text-[10px] font-mono">(${prop.format})</span>
+                      )}
+                      {prop.nullable && (
+                        <span className="text-purple-400/80 text-[10px] font-mono">nullable</span>
+                      )}
+                      {constraints && (
+                        <span className="text-amber-500/80 text-[9px] font-mono">{constraints}</span>
+                      )}
+                      {prop.default !== undefined && (
+                        <span className="text-zinc-400 text-[10px]">default: <span className="text-yellow-300">"{String(prop.default)}"</span></span>
+                      )}
+                      {prop.enum && (
+                        <span className="text-amber-300/80 text-[10px] font-mono">
+                          enum: [{prop.enum.map((e: any) => `"${e}"`).join(", ")}]
+                        </span>
+                      )}
+                      {prop.description && (
+                        <span className="text-emerald-500/80 italic font-sans text-[10px] ml-2 font-normal">
+                          // {prop.description}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {schema.additionalProperties && (
+            <div className="flex flex-col sm:flex-row sm:items-start gap-1">
+              <span className="text-zinc-400 italic shrink-0">
+                &lt;key&gt;
+              </span>
+              <span className="text-zinc-500 shrink-0">:</span>
+              <div className="flex-1 min-w-0">
+                <SchemaTree schema={schema.additionalProperties} level={level + 1} />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="text-zinc-400">{"}"}</div>
       </div>
-      <pre className="p-3 text-[10px] font-mono overflow-x-auto text-[rgb(var(--text-secondary))] max-h-48 scrollbar-thin">
-        <code>{code}</code>
-      </pre>
+    );
+  }
+
+  if (schema.type === "array" && schema.items) {
+    return (
+      <div className="font-mono text-[11px] text-[rgb(var(--text-secondary))] leading-relaxed pl-2 select-text">
+        <span className="text-zinc-500 font-sans italic">// array schema</span>
+        <div className="text-zinc-400">{"["}</div>
+        <div className="pl-4 border-l border-zinc-800">
+          <SchemaTree schema={schema.items} level={level + 1} />
+        </div>
+        <div className="text-zinc-400">{"]"}</div>
+      </div>
+    );
+  }
+
+  // Primitive
+  const constraints = getConstraints(schema);
+  return (
+    <div className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[11px] select-text">
+      <span className="text-teal-400">{schema.type || "string"}</span>
+      {schema.format && <span className="text-blue-400/80">(${schema.format})</span>}
+      {schema.nullable && <span className="text-purple-400/80">nullable</span>}
+      {constraints && <span className="text-amber-500/80 text-[9px]">{constraints}</span>}
+      {schema.default !== undefined && (
+        <span className="text-zinc-400">default: <span className="text-yellow-300">"{String(schema.default)}"</span></span>
+      )}
+      {schema.description && (
+        <span className="text-emerald-500/80 italic font-sans text-[10px] ml-2 font-normal">
+          // {schema.description}
+        </span>
+      )}
     </div>
   );
 }
+
+function SchemaViewer({ schema, title }: { schema: any; title: string }) {
+  const [activeTab, setActiveTab] = useState<"example" | "schema">("example");
+  const [copied, setCopied] = useState(false);
+  const [mediaType, setMediaType] = useState("application/json");
+
+  if (!schema) return null;
+
+  const mockData = generateMockJson(schema);
+  const mockJsonStr = mockData ? JSON.stringify(mockData, null, 2) : "{}";
+
+  const handleCopy = () => {
+    const textToCopy = activeTab === "example" ? mockJsonStr : JSON.stringify(schema, null, 2);
+    navigator.clipboard.writeText(textToCopy);
+    setCopied(true);
+    toast.success(`${title} ${activeTab === "example" ? "Mock JSON" : "Schema JSON"} copied!`);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-base))]/40 rounded-xl overflow-hidden shadow-sm flex flex-col w-full">
+      {/* Header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[rgb(var(--surface-elevated))] border-b border-[rgb(var(--border-subtle))]/60">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex rounded-md bg-[rgb(var(--surface-base))] p-0.5 border border-[rgb(var(--border-subtle))]">
+            <button
+              onClick={() => setActiveTab("example")}
+              className={cn(
+                "px-2 py-1 rounded text-[10px] font-semibold transition-all cursor-pointer",
+                activeTab === "example"
+                  ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                  : "text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-secondary))]"
+              )}
+            >
+              Example Value
+            </button>
+            <button
+              onClick={() => setActiveTab("schema")}
+              className={cn(
+                "px-2 py-1 rounded text-[10px] font-semibold transition-all cursor-pointer",
+                activeTab === "schema"
+                  ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                  : "text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-secondary))]"
+              )}
+            >
+              Schema
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 text-[9px] text-[rgb(var(--text-muted))]">
+            <span>Media Type:</span>
+            <select
+              value={mediaType}
+              onChange={(e) => setMediaType(e.target.value)}
+              className="bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] rounded px-1.5 py-0.5 text-[9px] text-[rgb(var(--text-primary))] outline-none"
+            >
+              <option value="application/json">application/json</option>
+              <option value="text/plain">text/plain</option>
+              <option value="text/json">text/json</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          onClick={handleCopy}
+          className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] transition-colors p-1 rounded hover:bg-[rgb(var(--surface-hover))]/60"
+          title={`Copy ${activeTab === "example" ? "Mock JSON" : "Schema definition"}`}
+        >
+          {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+
+      {/* Body content */}
+      <div className="p-3 bg-black/35 font-mono text-[11px] leading-relaxed overflow-x-auto min-h-[120px] max-h-80 overflow-y-auto w-full">
+        {activeTab === "example" ? (
+          <pre className="text-emerald-400 whitespace-pre-wrap select-all">
+            {mockJsonStr}
+          </pre>
+        ) : (
+          <SchemaTree schema={schema} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+type ExplorerTab = "modules" | "permissions" | "endpoints" | "features";
 
 export default function ExplorerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
@@ -385,67 +622,65 @@ export default function ExplorerPage() {
                               </div>
                             )}
 
-                            {/* Request / Response Schemas */}
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                              <div className="space-y-1.5">
-                                <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Request Payload</h5>
-                                {ep.requestBodySchema ? (
-                                  <CopyableCodeBlock code={renderSchemaToMockJson(ep.requestBodySchema)} title="Request Body Mock" />
-                                ) : (
-                                  <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic border border-dashed border-[rgb(var(--border-subtle))] rounded-lg bg-[rgb(var(--surface-base))]/20">
-                                    No request body required (GET/DELETE or empty payload)
-                                  </div>
-                                )}
-                              </div>
-                              <div className="space-y-1.5">
-                                <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Documented Responses</h5>
-                                {ep.responses && ep.responses.length > 0 ? (
-                                  <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
-                                    {ep.responses.map((resp, rIdx) => {
-                                      const statusInt = parseInt(resp.status, 10);
-                                      const isSuccess = statusInt >= 200 && statusInt < 300;
-                                      const isRedirect = statusInt >= 300 && statusInt < 400;
-                                      const isClientError = statusInt >= 400 && statusInt < 500;
-                                      const isServerError = statusInt >= 500;
-                                      return (
-                                        <div key={rIdx} className="rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))]/20 overflow-hidden">
-                                          <div className="flex items-center justify-between px-3 py-1.5 bg-[rgb(var(--surface-base))]/35 border-b border-[rgb(var(--border-subtle))]">
-                                            <div className="flex items-center gap-2">
-                                              <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", {
-                                                "bg-green-500/10 text-green-400 border border-green-500/20": isSuccess,
-                                                "bg-blue-500/10 text-blue-400 border border-blue-500/20": isRedirect,
-                                                "bg-amber-500/10 text-amber-400 border border-amber-500/20": isClientError,
-                                                "bg-red-500/10 text-red-400 border border-red-500/20": isServerError,
-                                              })}>
-                                                {resp.status}
-                                              </span>
-                                              {resp.description && (
-                                                <span className="text-[10px] text-[rgb(var(--text-secondary))] font-medium truncate max-w-[180px]" title={resp.description}>
-                                                  {resp.description}
-                                                </span>
-                                              )}
-                                            </div>
-                                          </div>
-                                          {resp.schema ? (
-                                            <CopyableCodeBlock code={renderSchemaToMockJson(resp.schema)} title={`Response ${resp.status} Schema Mock`} />
-                                          ) : (
-                                            <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic">
-                                              No response body schema defined for this status
-                                            </div>
-                                          )}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                ) : ep.responseSchema ? (
-                                  <CopyableCodeBlock code={renderSchemaToMockJson(ep.responseSchema)} title="Response Body Mock" />
-                                ) : (
-                                  <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic border border-dashed border-[rgb(var(--border-subtle))] rounded-lg bg-[rgb(var(--surface-base))]/20">
-                                    No response schema documented
-                                  </div>
-                                )}
-                              </div>
-                            </div>
+                             {/* Request / Response Schemas */}
+                             <div className={cn("grid grid-cols-1 gap-4 w-full", ep.requestBodySchema ? "lg:grid-cols-2" : "grid-cols-1")}>
+                               {ep.requestBodySchema && (
+                                 <div className="space-y-1.5">
+                                   <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Request Payload</h5>
+                                   <SchemaViewer schema={ep.requestBodySchema} title="Request Body" />
+                                 </div>
+                               )}
+                               <div className={cn("space-y-1.5", !ep.requestBodySchema && "col-span-full")}>
+                                 <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Documented Responses</h5>
+                                 {ep.responses && ep.responses.length > 0 ? (
+                                   <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                                     {ep.responses.map((resp: any, idx: number) => {
+                                       const statusInt = parseInt(resp.status, 10);
+                                       const isSuccess = statusInt >= 200 && statusInt < 300;
+                                       const isRedirect = statusInt >= 300 && statusInt < 400;
+                                       const isClientError = statusInt >= 400 && statusInt < 500;
+                                       const isServerError = statusInt >= 500;
+                                       return (
+                                         <div key={idx} className="border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))]/20 rounded-xl p-3 space-y-2">
+                                           <div className="flex items-center gap-2">
+                                             <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider", {
+                                               "bg-green-500/10 text-green-400 border-green-500/20": isSuccess,
+                                               "bg-blue-500/10 text-blue-400 border-blue-500/20": isRedirect,
+                                               "bg-amber-500/10 text-amber-400 border-amber-500/20": isClientError,
+                                               "bg-red-500/10 text-red-400 border-red-500/20": isServerError,
+                                             })}>
+                                               {resp.status}
+                                             </span>
+                                             {resp.description && (
+                                               <span className="text-[10px] text-[rgb(var(--text-secondary))] font-medium">
+                                                 {resp.description}
+                                               </span>
+                                             )}
+                                           </div>
+                                           <SchemaViewer schema={resp.schema} title={`Response ${resp.status}`} />
+                                         </div>
+                                       );
+                                     })}
+                                   </div>
+                                 ) : ep.responseSchema ? (
+                                   <div className="border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))]/20 rounded-xl p-3 space-y-2">
+                                     <div className="flex items-center gap-2">
+                                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20 uppercase tracking-wider">
+                                         200
+                                       </span>
+                                       <span className="text-[10px] text-[rgb(var(--text-secondary))] font-medium">
+                                         Success Response
+                                       </span>
+                                     </div>
+                                     <SchemaViewer schema={ep.responseSchema} title="Response Body" />
+                                   </div>
+                                 ) : (
+                                   <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic border border-dashed border-[rgb(var(--border-subtle))] rounded-lg bg-[rgb(var(--surface-base))]/20">
+                                     No response schema documented
+                                   </div>
+                                 )}
+                               </div>
+                             </div>
                           </div>
                         </motion.div>
                       )}
