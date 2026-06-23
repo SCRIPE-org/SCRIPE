@@ -6,7 +6,7 @@ import { createNamingContext } from "../../utils/naming.js";
 import { log } from "../../utils/logger.js";
 import type { ResolvedConfig } from "../../config/scripe-config.js";
 import type { ParsedProperty } from "../../parsers/property-parser.js";
-import { wireApplicationMappingRule, wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry } from "./feature-wirers.js";
+import { wireApplicationMappingRule, wireDbContext, wireDI, wirePermissionSeeder, wireWebhookEvents, wireWebhookRegistry, wireMenuProviderItem } from "./feature-wirers.js";
 
 export interface BackendFeatureResult {
       filesCreated: string[];
@@ -20,6 +20,9 @@ export interface BackendFeatureOptions {
       cleanerBgService?: boolean;
       /** Whether to include IWebhookEmitter on generated CRUD commands */
       withWebhooks?: boolean;
+      requiresTenantContext?: boolean;
+      requiresPlatformContext?: boolean;
+      featureFlag?: string;
 }
 
 /**
@@ -259,6 +262,26 @@ export async function generateBackendFeature(
                   } catch (e) {
                         log.warn(`Could not wire webhook registry: ${(e as Error).message}`);
                   }
+            }
+
+            // ── 6. Wire menu item in MenuProvider ──
+            try {
+                  const menuProviderPath = join(
+                        infraDir, "Providers", `${moduleNaming.name}MenuProvider.cs`
+                  );
+                  if (existsSync(menuProviderPath)) {
+                        wireMenuProviderItem(
+                              menuProviderPath,
+                              entityNaming,
+                              featureOptions.requiresTenantContext ?? false,
+                              featureOptions.requiresPlatformContext ?? false,
+                              featureOptions.featureFlag || null
+                        );
+                        log.modified(`${moduleNaming.name}MenuProvider.cs (added menu item)`);
+                        result.filesModified.push(menuProviderPath);
+                  }
+            } catch (e) {
+                  log.warn(`Could not modify MenuProvider: ${(e as Error).message}`);
             }
       }
 

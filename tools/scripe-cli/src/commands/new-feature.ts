@@ -24,6 +24,9 @@ interface NewFeatureOptions {
       noCache?: boolean;
       noCleanerBgService?: boolean;
       withWebhooks?: boolean;
+      requiresTenantContext?: boolean;
+      requiresPlatformContext?: boolean;
+      featureFlag?: string;
       dryRun?: boolean;
 }
 
@@ -80,7 +83,14 @@ export async function newFeatureCommand(
                         properties,
                         config,
                         opts.dryRun,
-                        { cacheable, cleanerBgService, withWebhooks: opts.withWebhooks }
+                        {
+                              cacheable,
+                              cleanerBgService,
+                              withWebhooks: opts.withWebhooks,
+                              requiresTenantContext: opts.requiresTenantContext,
+                              requiresPlatformContext: opts.requiresPlatformContext,
+                              featureFlag: opts.featureFlag,
+                        }
                   );
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;

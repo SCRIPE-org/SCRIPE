@@ -245,3 +245,38 @@ export function wireWebhookRegistry(infraDiPath: string, module: NamingContext):
 
   writeFileSync(infraDiPath, content, "utf-8");
 }
+
+// ─── MenuProvider.cs ─────────────────────────────────────────────────────────
+
+/**
+ * Append a MenuItemDefinition to the module's MenuProvider.cs.
+ */
+export function wireMenuProviderItem(
+  menuProviderPath: string,
+  entity: NamingContext,
+  requiresTenantContext: boolean,
+  requiresPlatformContext: boolean,
+  featureFlag: string | null
+): void {
+  let content = readFile(menuProviderPath);
+
+  if (content.includes(`Slug: "${entity.kebabNamePlural}"`)) return;
+
+  const flagParam = featureFlag ? `, FeatureFlag: "${featureFlag}"` : "";
+  const tenantParam = requiresTenantContext ? ", RequiresTenantContext: true" : "";
+  const platformParam = requiresPlatformContext ? ", RequiresPlatformContext: true" : "";
+
+  const newMenuItem = `                    new(Slug: "${entity.kebabNamePlural}", NameEn: "${entity.namePlural}",\r\n` +
+    `                        NameAr: "${entity.namePlural}",\r\n` +
+    `                        Route: "/${entity.kebabNamePlural}", Icon: "List", SortOrder: 5,\r\n` +
+    `                        Resource: "${entity.kebabNamePlural}"${flagParam}${tenantParam}${platformParam}),`;
+
+  const marker = /Children:\s*new\s*List<MenuItemDefinition>\s*\r?\n\s*\{/;
+  const match = marker.exec(content);
+
+  if (match) {
+    const insertAt = match.index + match[0].length;
+    content = content.slice(0, insertAt) + "\r\n" + newMenuItem + content.slice(insertAt);
+    writeFileSync(menuProviderPath, content, "utf-8");
+  }
+}
