@@ -80,6 +80,21 @@ export default function ExplorerPage() {
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [expandedEndpoint, setExpandedEndpoint] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [resyncing, setResyncing] = useState(false);
+
+  const handleResyncSwagger = async () => {
+    setResyncing(true);
+    const toastId = toast.loading("Resyncing OpenAPI Swagger specifications...");
+    try {
+      const eps = await engineApi.getEndpoints(true);
+      setEndpoints(eps);
+      toast.success("Successfully synchronized and rebuilt endpoints schema from live Swagger!", { id: toastId });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to resync Swagger. Make sure the C# backend is running.", { id: toastId });
+    } finally {
+      setResyncing(false);
+    }
+  };
 
   useEffect(() => {
     if (!connected) return;
@@ -188,7 +203,7 @@ export default function ExplorerPage() {
       )}
 
       {/* Tab Bar + Search */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
         <div className="flex gap-1">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
@@ -204,14 +219,28 @@ export default function ExplorerPage() {
             </button>
           ))}
         </div>
-        {tab !== "modules" && (
-          <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-elevated))] border border-[rgb(var(--border-subtle))] max-w-xs ml-auto">
-            <Search className="w-3.5 h-3.5 text-[rgb(var(--text-muted))]" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder={`Search ${tab}...`}
-              className="flex-1 bg-transparent text-xs text-[rgb(var(--text-primary))] outline-none placeholder:text-[rgb(var(--text-muted))]" />
-          </div>
-        )}
+        
+        <div className="flex-1 flex items-center justify-end gap-2 ml-auto">
+          {tab === "endpoints" && (
+            <button
+              onClick={handleResyncSwagger}
+              disabled={resyncing}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/20 hover:bg-teal-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+            >
+              <RefreshCcw className={cn("w-3.5 h-3.5", { "animate-spin": resyncing })} />
+              <span>{resyncing ? "Resyncing..." : "Resync Swagger"}</span>
+            </button>
+          )}
+
+          {tab !== "modules" && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-elevated))] border border-[rgb(var(--border-subtle))] w-full sm:max-w-xs">
+              <Search className="w-3.5 h-3.5 text-[rgb(var(--text-muted))]" />
+              <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+                placeholder={`Search ${tab}...`}
+                className="flex-1 bg-transparent text-xs text-[rgb(var(--text-primary))] outline-none placeholder:text-[rgb(var(--text-muted))]" />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Content */}

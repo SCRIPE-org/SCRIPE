@@ -55,5 +55,5 @@ export const modulesClient = {
   // Solution-level
   getPermissions: () => request<PermissionDef[]>("/permissions"),
   getFeatures: () => request<FeatureDef[]>("/features"),
-  getEndpoints: () => request<EndpointInfo[]>("/endpoints"),
+  getEndpoints: (force?: boolean) => request<EndpointInfo[]>(`/endpoints${force ? "?force=true" : ""}`),
 };

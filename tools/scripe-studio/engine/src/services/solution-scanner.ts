@@ -575,7 +575,7 @@ function normalizeRoute(route: string): string {
     .replace(/\/$/, "");
 }
 
-export async function scanRichEndpoints(scripeRoot: string, backendRoot: string): Promise<EndpointInfo[]> {
+export async function scanRichEndpoints(scripeRoot: string, backendRoot: string, forceResync = false): Promise<EndpointInfo[]> {
   const staticEndpoints = scanEndpoints(backendRoot);
   const config = scanConfig(scripeRoot);
   const port = config.backendPort || 5035;
@@ -588,21 +588,34 @@ export async function scanRichEndpoints(scripeRoot: string, backendRoot: string)
 
   let swaggerDoc: any = null;
 
-  // Try live fetch
-  try {
+  if (forceResync) {
     try {
-      swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/v1/swagger.json`);
-    } catch (e) {
-      swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/All/swagger.json`);
-    }
-    // Cache it
-    writeFileSync(cachePath, JSON.stringify(swaggerDoc, null, 2), "utf-8");
-  } catch (err) {
-    // Try from cache
-    if (existsSync(cachePath)) {
       try {
-        swaggerDoc = JSON.parse(readFileSync(cachePath, "utf-8"));
-      } catch {}
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/v1/swagger.json`);
+      } catch (e) {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/All/swagger.json`);
+      }
+      writeFileSync(cachePath, JSON.stringify(swaggerDoc, null, 2), "utf-8");
+    } catch (err: any) {
+      throw new Error(`Failed to contact OpenAPI document on localhost:${port}. (Original: ${err.message})`);
+    }
+  } else {
+    // Try live fetch
+    try {
+      try {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/v1/swagger.json`);
+      } catch (e) {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/All/swagger.json`);
+      }
+      // Cache it
+      writeFileSync(cachePath, JSON.stringify(swaggerDoc, null, 2), "utf-8");
+    } catch (err) {
+      // Try from cache
+      if (existsSync(cachePath)) {
+        try {
+          swaggerDoc = JSON.parse(readFileSync(cachePath, "utf-8"));
+        } catch {}
+      }
     }
   }
 
@@ -646,12 +659,12 @@ export async function scanRichEndpoints(scripeRoot: string, backendRoot: string)
       }
     }
 
-    // Resolve request body
+    // Resolve request body (try application/json, fallback to first available content type)
     let requestBodySchema: any = null;
-    if (sw.requestBody) {
-      const content = sw.requestBody.content?.["application/json"];
-      if (content && content.schema) {
-        requestBodySchema = resolveSwaggerSchema(content.schema, swaggerDoc);
+    if (sw.requestBody && sw.requestBody.content) {
+      const content = sw.requestBody.content["application/json"] || Object.values(sw.requestBody.content)[0];
+      if (content && (content as any).schema) {
+        requestBodySchema = resolveSwaggerSchema((content as any).schema, swaggerDoc);
       }
     }
 
@@ -663,9 +676,9 @@ export async function scanRichEndpoints(scripeRoot: string, backendRoot: string)
         const res = respObj as any;
         let schema: any = null;
         if (res.content) {
-          const content = res.content["application/json"];
-          if (content && content.schema) {
-            schema = resolveSwaggerSchema(content.schema, swaggerDoc);
+          const content = res.content["application/json"] || Object.values(res.content)[0];
+          if (content && (content as any).schema) {
+            schema = resolveSwaggerSchema((content as any).schema, swaggerDoc);
           }
         }
         responsesList.push({

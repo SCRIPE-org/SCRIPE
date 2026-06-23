@@ -115,10 +115,11 @@ export class ModulesController implements IController {
       res.json(features);
     });
 
-    // List all API endpoints
-    router.get("/endpoints", async (_req: Request, res: Response) => {
+    // List all API endpoints (supports ?force=true query parameter to force live resync)
+    router.get("/endpoints", async (req: Request, res: Response) => {
       try {
-        const endpoints = await scanRichEndpoints(scripeRoot, backendRoot);
+        const force = req.query.force === "true";
+        const endpoints = await scanRichEndpoints(scripeRoot, backendRoot, force);
         res.json(endpoints);
       } catch (err: any) {
         res.status(500).json({ error: err.message });
