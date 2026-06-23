@@ -28,8 +28,22 @@ public sealed class {{module.name}}MenuProvider : IModuleMenuProvider
         NameAr: "{{module.name}}",
         Icon: "LayoutGrid",
         SortOrder: 10,
-        ColorHue: 220,
-        ColorChroma: 0.18
+        ColorHue: {{colorHue}},
+        ColorChroma: 0.18,
+        Type: WorkspaceType.{{workspaceType}},
+        ContextScope: WorkspaceContextScope.{{contextScope}}
+        {{#if featureFlag}},
+        FeatureFlag: "{{featureFlag}}"
+        {{/if}}
+        {{#if homeRoute}},
+        HomeRoute: "{{homeRoute}}"
+        {{/if}}
+        {{#if platformHomeRoute}},
+        PlatformHomeRoute: "{{platformHomeRoute}}"
+        {{/if}}
+        {{#if requiredPermission}},
+        RequiredPermission: "{{requiredPermission}}"
+        {{/if}}
     );
 
     public IReadOnlyList<MenuItemDefinition> GetMenuItems() =>
