@@ -189,7 +189,7 @@ export function wireModuleRegistry(registryPath: string, naming: NamingContext):
   if (content.includes(importAlias)) return;
 
   const mergedMarker = "// ─── Merged Dictionaries";
-  const importLine = `import { en as ${alias}En, ar as ${alias}Ar } from "@modules/${naming.kebabName}/locales";\n`;
+  const importLine = `import { en as ${alias}En, ar as ${alias}Ar } from "@modules/${naming.kebabName}/core/locales";\n`;
   const markerIdx = content.indexOf(mergedMarker);
   if (markerIdx === -1) return;
   content = content.slice(0, markerIdx) + importLine + "\n" + content.slice(markerIdx);

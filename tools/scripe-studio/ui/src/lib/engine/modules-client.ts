@@ -1,6 +1,6 @@
 // ─── Modules Client ──────────────────────────────────────────────
 import { request } from "./http";
-import type { ModuleInfo, FrontendModuleEntry, PermissionDef, EndpointInfo } from "./types";
+import type { ModuleInfo, FrontendModuleEntry, PermissionDef, EndpointInfo, FeatureDef } from "./types";
 
 export const modulesClient = {
   getModules: () => request<ModuleInfo[]>("/modules"),
@@ -54,5 +54,6 @@ export const modulesClient = {
 
   // Solution-level
   getPermissions: () => request<PermissionDef[]>("/permissions"),
+  getFeatures: () => request<FeatureDef[]>("/features"),
   getEndpoints: () => request<EndpointInfo[]>("/endpoints"),
 };

@@ -1,17 +1,73 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  FolderTree, ChevronRight, ChevronDown, Blocks, Shield, Globe, WifiOff, RefreshCcw, Search,
+  FolderTree, ChevronRight, ChevronDown, Blocks, Shield, Globe, WifiOff, RefreshCcw, Search, Copy, Check, Info, Server, Eye, Settings, Play, FlaskConical, BarChart3, Database, KeyRound, Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { engineApi, getEnginePort, type ModuleInfo, type EndpointInfo, type PermissionDef } from "@/lib/engine-client";
+import { engineApi, getEnginePort, type ModuleInfo, type EndpointInfo, type PermissionDef, type FeatureDef } from "@/lib/engine-client";
 import { useEngine } from "@/hooks/use-engine";
 import { useRunCommand } from "@/hooks/use-run-command";
 import { toast } from "sonner";
 
+function renderSchemaToMockJson(schema: any, indent = 2): string {
+  if (!schema) return "{}";
+  if (schema.circular) {
+    return `"{CircularReference: ${schema.className || "Object"}}"`;
+  }
+  if (schema.type === "array") {
+    return "[\n" + " ".repeat(indent) + renderSchemaToMockJson(schema.items, indent + 2) + "\n" + " ".repeat(indent - 2) + "]";
+  }
+  if (schema.type === "object" && schema.properties) {
+    const lines: string[] = [];
+    for (const [name, prop] of Object.entries(schema.properties)) {
+      let val = "";
+      const p = prop as any;
+      if (p.circular) {
+        val = `"{CircularReference: ${p.className || "Object"}}"`;
+      } else if (p.type === "object") {
+        val = renderSchemaToMockJson(p, indent + 2);
+      } else if (p.type === "array") {
+        val = renderSchemaToMockJson(p, indent + 2);
+      } else if (p.type === "boolean") {
+        val = p.defaultValue !== undefined ? p.defaultValue : "false";
+      } else if (p.type === "integer" || p.type === "number") {
+        val = p.defaultValue !== undefined ? p.defaultValue : "0";
+      } else {
+        val = `"${name}"`;
+      }
+      lines.push(" ".repeat(indent) + `"${name}": ${val}`);
+    }
+    return "{\n" + lines.join(",\n") + "\n" + " ".repeat(indent - 2) + "}";
+  }
+  return `"${schema.type || "string"}"`;
+}
+
 type ExplorerTab = "modules" | "permissions" | "endpoints" | "features";
+
+function CopyableCodeBlock({ code, title }: { code: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    toast.success(`${title} copied to clipboard`);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="relative group rounded-lg overflow-hidden border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-base))] mt-1">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[rgb(var(--surface-elevated))] border-b border-[rgb(var(--border-subtle))] text-[10px] text-[rgb(var(--text-muted))]">
+        <span>{title}</span>
+        <button onClick={handleCopy} className="p-1 rounded hover:bg-[rgb(var(--surface-hover))] transition-colors cursor-pointer">
+          {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+      <pre className="p-3 text-[10px] font-mono overflow-x-auto text-[rgb(var(--text-secondary))] max-h-48 scrollbar-thin">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
 
 export default function ExplorerPage() {
   const { connected, enginePort } = useEngine({ pollInterval: 10_000 });
@@ -20,7 +76,9 @@ export default function ExplorerPage() {
   const [modules, setModules] = useState<ModuleInfo[]>([]);
   const [permissions, setPermissions] = useState<PermissionDef[]>([]);
   const [endpoints, setEndpoints] = useState<EndpointInfo[]>([]);
+  const [features, setFeatures] = useState<FeatureDef[]>([]);
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
+  const [expandedEndpoint, setExpandedEndpoint] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -29,12 +87,18 @@ export default function ExplorerPage() {
 
     const loadData = async () => {
       try {
-        const [mods, perms, eps] = await Promise.all([
+        const [mods, perms, eps, feats] = await Promise.all([
           engineApi.getModules(),
           engineApi.getPermissions(),
           engineApi.getEndpoints(),
+          engineApi.getFeatures(),
         ]);
-        if (mounted) { setModules(mods); setPermissions(perms); setEndpoints(eps); }
+        if (mounted) {
+          setModules(mods);
+          setPermissions(perms);
+          setEndpoints(eps);
+          setFeatures(feats);
+        }
       } catch {}
     };
 
@@ -50,10 +114,28 @@ export default function ExplorerPage() {
     });
   };
 
+  const handleToggleFeature = async (key: string, currentValue: boolean) => {
+    try {
+      await engineApi.toggleFeature(key, { enable: !currentValue, disable: currentValue });
+      toast.success(`Feature "${key}" toggled successfully`);
+      const feats = await engineApi.getFeatures();
+      setFeatures(feats);
+    } catch (err: any) {
+      toast.error(`Failed to toggle feature: ${err.message || err}`);
+    }
+  };
+
   // Group permissions by category
   const permsByCategory = permissions.reduce<Record<string, PermissionDef[]>>((acc, p) => {
     const cat = p.category || "Other";
     (acc[cat] ??= []).push(p);
+    return acc;
+  }, {});
+
+  // Group features by category
+  const featsByCategory = features.reduce<Record<string, FeatureDef[]>>((acc, f) => {
+    const cat = f.category || "Other";
+    (acc[cat] ??= []).push(f);
     return acc;
   }, {});
 
@@ -64,17 +146,25 @@ export default function ExplorerPage() {
 
   const filteredPermKeys = search
     ? Object.entries(permsByCategory).reduce<Record<string, PermissionDef[]>>((acc, [cat, perms]) => {
-        const f = perms.filter(p => p.key.includes(search.toLowerCase()) || (p.nameEn ?? "").toLowerCase().includes(search.toLowerCase()));
+        const f = perms.filter(p => p.key.toLowerCase().includes(search.toLowerCase()) || (p.nameEn ?? "").toLowerCase().includes(search.toLowerCase()));
         if (f.length) acc[cat] = f;
         return acc;
       }, {})
     : permsByCategory;
 
+  const filteredFeatKeys = search
+    ? Object.entries(featsByCategory).reduce<Record<string, FeatureDef[]>>((acc, [cat, feats]) => {
+        const f = feats.filter(ft => ft.key.toLowerCase().includes(search.toLowerCase()) || ft.nameEn.toLowerCase().includes(search.toLowerCase()));
+        if (f.length) acc[cat] = f;
+        return acc;
+      }, {})
+    : featsByCategory;
+
   const tabs: { id: ExplorerTab; label: string; icon: any; count: number }[] = [
     { id: "modules", label: "Modules", icon: Blocks, count: modules.length },
     { id: "permissions", label: "Permissions", icon: Shield, count: permissions.length },
     { id: "endpoints", label: "API Endpoints", icon: Globe, count: endpoints.length },
-    { id: "features", label: "Features", icon: Blocks, count: 0 },
+    { id: "features", label: "Features", icon: Blocks, count: features.length },
   ];
 
   return (
@@ -181,103 +271,301 @@ export default function ExplorerPage() {
             <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))]">No endpoints found</div>
           ) : (
             <div className="divide-y divide-[rgb(var(--border-subtle))]">
-              {filteredEndpoints.map((ep, i) => (
-                <div key={i} className="flex items-center gap-3 px-5 py-2.5">
-                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded uppercase", {
-                    "bg-green-500/10 text-green-400": ep.method === "GET",
-                    "bg-blue-500/10 text-blue-400": ep.method === "POST",
-                    "bg-amber-500/10 text-amber-400": ep.method === "PUT",
-                    "bg-red-500/10 text-red-400": ep.method === "DELETE",
-                    "bg-purple-500/10 text-purple-400": ep.method === "PATCH",
-                  })}>{ep.method}</span>
-                  <span className="text-xs text-[rgb(var(--text-primary))] font-mono">{ep.route}</span>
-                  <span className="text-[10px] text-[rgb(var(--text-muted))] ml-auto">{ep.controller}</span>
-                </div>
-              ))}
+              {filteredEndpoints.map((ep, i) => {
+                const epKey = `${ep.method}-${ep.route}`;
+                const isExpanded = expandedEndpoint === epKey;
+                return (
+                  <div key={i} className="flex flex-col">
+                    <button
+                      onClick={() => setExpandedEndpoint(isExpanded ? null : epKey)}
+                      className="w-full flex items-center gap-3 px-5 py-3 hover:bg-[rgb(var(--surface-hover))] transition-colors text-left cursor-pointer border-0 bg-transparent text-[rgb(var(--text-primary))]"
+                    >
+                      <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded uppercase w-16 text-center shrink-0", {
+                        "bg-green-500/10 text-green-400 border border-green-500/20": ep.method === "GET",
+                        "bg-blue-500/10 text-blue-400 border border-blue-500/20": ep.method === "POST",
+                        "bg-amber-500/10 text-amber-400 border border-amber-500/20": ep.method === "PUT",
+                        "bg-red-500/10 text-red-400 border border-red-500/20": ep.method === "DELETE",
+                        "bg-purple-500/10 text-purple-400 border border-purple-500/20": ep.method === "PATCH",
+                      })}>{ep.method}</span>
+                      <span className="text-xs font-mono break-all flex-1 text-[rgb(var(--text-primary))]">{ep.route}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {ep.permission && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
+                            🔑 {ep.permission}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-[rgb(var(--text-muted))] hidden sm:inline">{ep.controller}</span>
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4 text-[rgb(var(--text-muted))]" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-[rgb(var(--text-muted))]" />
+                        )}
+                      </div>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden bg-[rgb(var(--surface-base))]/30 border-t border-[rgb(var(--border-subtle))]"
+                        >
+                          <div className="p-5 space-y-4 text-xs">
+                            {ep.summary && (
+                              <div className="flex items-start gap-2 p-3 rounded-lg bg-[rgb(var(--surface-elevated))]/50 border border-[rgb(var(--border-subtle))]">
+                                <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                                <p className="text-[rgb(var(--text-secondary))] leading-relaxed">{ep.summary}</p>
+                              </div>
+                            )}
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px] text-[rgb(var(--text-muted))]">
+                              <div>
+                                <span className="font-semibold text-[rgb(var(--text-secondary))]">Controller: </span>
+                                <span className="font-mono text-[rgb(var(--text-primary))]">{ep.controller}</span>
+                              </div>
+                              <div>
+                                <span className="font-semibold text-[rgb(var(--text-secondary))]">Security Policy: </span>
+                                <span className="font-mono text-[rgb(var(--text-primary))]">
+                                  {ep.permission ? `Requires permission "${ep.permission}"` : "Public / Standard Authorized"}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Parameters */}
+                            {ep.parameters && ep.parameters.length > 0 && (
+                              <div className="space-y-1.5">
+                                <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Parameters</h5>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {ep.parameters.map((param, pIdx) => (
+                                    <div key={pIdx} className="flex flex-col p-2.5 rounded-lg bg-[rgb(var(--surface-elevated))]/50 border border-[rgb(var(--border-subtle))]">
+                                      <div className="flex items-center justify-between text-[11px]">
+                                        <span className="font-mono font-semibold text-[rgb(var(--text-primary))]">{param.name}</span>
+                                        <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[rgb(var(--surface-base))] text-[rgb(var(--text-muted))]">{param.in}</span>
+                                      </div>
+                                      <div className="flex items-center gap-3 mt-1.5 text-[10px] text-[rgb(var(--text-muted))]">
+                                        <span>Type: <span className="font-mono text-[rgb(var(--text-secondary))]">{param.type}</span></span>
+                                        <span>{param.required ? <span className="text-red-400 font-medium">Required</span> : <span className="text-gray-400">Optional</span>}</span>
+                                      </div>
+                                      {param.description && (
+                                        <p className="text-[10px] text-[rgb(var(--text-muted))] mt-1.5 leading-normal">{param.description}</p>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Request / Response Schemas */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                              <div className="space-y-1.5">
+                                <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Request Payload</h5>
+                                {ep.requestBodySchema ? (
+                                  <CopyableCodeBlock code={renderSchemaToMockJson(ep.requestBodySchema)} title="Request Body Mock" />
+                                ) : (
+                                  <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic border border-dashed border-[rgb(var(--border-subtle))] rounded-lg bg-[rgb(var(--surface-base))]/20">
+                                    No request body required (GET/DELETE or empty payload)
+                                  </div>
+                                )}
+                              </div>
+                              <div className="space-y-1.5">
+                                <h5 className="text-[11px] font-semibold text-[rgb(var(--text-secondary))] uppercase tracking-wider">Documented Responses</h5>
+                                {ep.responses && ep.responses.length > 0 ? (
+                                  <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
+                                    {ep.responses.map((resp, rIdx) => {
+                                      const statusInt = parseInt(resp.status, 10);
+                                      const isSuccess = statusInt >= 200 && statusInt < 300;
+                                      const isRedirect = statusInt >= 300 && statusInt < 400;
+                                      const isClientError = statusInt >= 400 && statusInt < 500;
+                                      const isServerError = statusInt >= 500;
+                                      return (
+                                        <div key={rIdx} className="rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))]/20 overflow-hidden">
+                                          <div className="flex items-center justify-between px-3 py-1.5 bg-[rgb(var(--surface-base))]/35 border-b border-[rgb(var(--border-subtle))]">
+                                            <div className="flex items-center gap-2">
+                                              <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", {
+                                                "bg-green-500/10 text-green-400 border border-green-500/20": isSuccess,
+                                                "bg-blue-500/10 text-blue-400 border border-blue-500/20": isRedirect,
+                                                "bg-amber-500/10 text-amber-400 border border-amber-500/20": isClientError,
+                                                "bg-red-500/10 text-red-400 border border-red-500/20": isServerError,
+                                              })}>
+                                                {resp.status}
+                                              </span>
+                                              {resp.description && (
+                                                <span className="text-[10px] text-[rgb(var(--text-secondary))] font-medium truncate max-w-[180px]" title={resp.description}>
+                                                  {resp.description}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                          {resp.schema ? (
+                                            <CopyableCodeBlock code={renderSchemaToMockJson(resp.schema)} title={`Response ${resp.status} Schema Mock`} />
+                                          ) : (
+                                            <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic">
+                                              No response body schema defined for this status
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                ) : ep.responseSchema ? (
+                                  <CopyableCodeBlock code={renderSchemaToMockJson(ep.responseSchema)} title="Response Body Mock" />
+                                ) : (
+                                  <div className="p-3 text-[10px] text-[rgb(var(--text-muted))] italic border border-dashed border-[rgb(var(--border-subtle))] rounded-lg bg-[rgb(var(--surface-base))]/20">
+                                    No response schema documented
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           )
         ) : tab === "features" ? (
-          <div className="p-5 space-y-3">
-            <p className="text-xs text-[rgb(var(--text-muted))] mb-3">Discover features, architecture graph, and project stats.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button onClick={() => run(() => engineApi.getFeatures(), "Feature List")}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-emerald-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Feature Flags</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">List all registered features</span>
-              </button>
-              <button onClick={() => run(() => engineApi.getGraph(), "Architecture Graph")}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-violet-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Architecture Graph</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Module dependency graph</span>
-              </button>
-              <button onClick={() => run(() => engineApi.getStats(), "Project Stats")}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-blue-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Project Stats</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Lines of code, file counts, etc.</span>
-              </button>
-              <button onClick={() => {
-                const name = prompt("Feature name to toggle:");
-                if (name) run(() => engineApi.toggleFeature(name), `Toggle: ${name}`);
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-amber-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Toggle Feature</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Enable/disable a feature flag</span>
-              </button>
-              <button onClick={() => {
-                const query = prompt("Search query:");
-                if (query) run(() => engineApi.searchCodebase(query), `Search: ${query}`);
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-pink-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Search Codebase</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Full-text search across all code</span>
-              </button>
-              <button onClick={() => {
-                const mod = prompt("Module name to inspect:");
-                if (mod) run(() => engineApi.inspectModule(mod), `Inspect: ${mod}`);
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-sky-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Inspect Module</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Deep-dive module structure</span>
-              </button>
+          <div className="p-5 space-y-6">
+            {/* DevOps & Diagnostics Tools */}
+            <div className="rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-base))]/20 p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <Settings className="w-4 h-4 text-violet-400" />
+                <h4 className="text-xs font-semibold text-[rgb(var(--text-primary))]">System Diagnostics &amp; DevOps Tools</h4>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <button onClick={() => run(() => engineApi.listDiagnostics("features"), "Feature List")}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-emerald-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Feature Flags List</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">List all registered features via engine</span>
+                </button>
+                <button onClick={() => run(() => engineApi.getGraph(), "Architecture Graph")}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-violet-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Architecture Graph</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">Module dependency graph visualization</span>
+                </button>
+                <button onClick={() => run(() => engineApi.getStats(), "Project Stats")}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-blue-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Project Stats</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">Lines of code, file counts, structure metrics</span>
+                </button>
+                <button onClick={() => {
+                  const query = prompt("Search query:");
+                  if (query) run(() => engineApi.searchCodebase(query), `Search: ${query}`);
+                }}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-pink-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Search Codebase</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">Full-text search across all directories</span>
+                </button>
+                <button onClick={() => {
+                  const mod = prompt("Module name to inspect:");
+                  if (mod) run(() => engineApi.inspectModule(mod), `Inspect: ${mod}`);
+                }}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-sky-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Inspect Module</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">Deep-dive module structure diagnostics</span>
+                </button>
+                <button onClick={async () => {
+                  try {
+                    const tenants = await engineApi.getTenants();
+                    const list = Array.isArray(tenants) ? tenants : (tenants as any)?.items ?? [];
+                    toast.success(`${list.length} tenants found`);
+                  } catch { toast.error("Failed to load tenants"); }
+                }}
+                  className="flex flex-col p-3 rounded-lg border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))] hover:border-teal-500/20 hover:bg-[rgb(var(--surface-hover))] transition-all text-left cursor-pointer">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 mb-1.5" />
+                  <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">List Tenants</span>
+                  <span className="text-[10px] text-[rgb(var(--text-muted))]">View registered platform tenants</span>
+                </button>
+              </div>
             </div>
-            <h4 className="text-[10px] font-semibold text-[rgb(var(--text-muted))] uppercase tracking-wider mt-4 mb-2">Tenant Management</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button onClick={async () => {
-                try {
-                  const tenants = await engineApi.getTenants();
-                  const list = Array.isArray(tenants) ? tenants : (tenants as any)?.items ?? [];
-                  toast.success(`${list.length} tenants found`);
-                } catch { toast.error("Failed to load tenants"); }
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-teal-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">List Tenants</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">View all registered tenants</span>
-              </button>
-              <button onClick={() => {
-                const id = prompt("Tenant ID to clone:");
-                if (id) run(() => engineApi.cloneTenant(id), `Clone tenant: ${id}`);
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-cyan-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-sky-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Clone Tenant</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Duplicate tenant with all data</span>
-              </button>
-              <button onClick={() => {
-                const id = prompt("Tenant ID to export:");
-                if (id) run(() => engineApi.exportTenant(id), `Export tenant: ${id}`);
-              }}
-                className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--bg-surface))] hover:border-indigo-500/20 hover:bg-[rgb(var(--bg-surface-hover))] transition-all text-left">
-                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 mb-2" />
-                <span className="text-xs font-semibold text-[rgb(var(--text-primary))]">Export Tenant</span>
-                <span className="text-[10px] text-[rgb(var(--text-muted))]">Export tenant data to file</span>
-              </button>
+
+            {/* Platform Features Grid */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-semibold text-[rgb(var(--text-primary))] uppercase tracking-wider flex items-center gap-1.5">
+                <Blocks className="w-4 h-4 text-emerald-400" /> Platform Features ({features.length})
+              </h4>
+              {Object.keys(filteredFeatKeys).length === 0 ? (
+                <div className="p-8 text-center text-sm text-[rgb(var(--text-muted))] border border-dashed border-[rgb(var(--border-subtle))] rounded-xl">
+                  No features found
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {Object.entries(filteredFeatKeys).map(([category, categoryFeats]) => (
+                    <div key={category} className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-[rgb(var(--text-muted))] uppercase tracking-wider bg-[rgb(var(--surface-base))] px-2 py-0.5 rounded">
+                          {category}
+                        </span>
+                        <div className="h-px bg-[rgb(var(--border-subtle))] flex-1" />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {categoryFeats.map((ft) => {
+                          const isBool = ft.valueType.toLowerCase() === "boolean";
+                          const isTrue = ft.defaultValue.toLowerCase() === "true";
+                          return (
+                            <div key={ft.key} className="flex flex-col p-4 rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface-elevated))]/50 hover:bg-[rgb(var(--surface-hover))] transition-all relative overflow-hidden group">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <h5 className="text-xs font-semibold text-[rgb(var(--text-primary))] truncate">{ft.nameEn}</h5>
+                                  {ft.nameAr && <p className="text-[10px] text-[rgb(var(--text-muted))] truncate text-right mt-0.5">{ft.nameAr}</p>}
+                                </div>
+                                <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 uppercase", {
+                                  "bg-green-500/10 text-green-400 border border-green-500/20": ft.valueType.toLowerCase() === "boolean",
+                                  "bg-blue-500/10 text-blue-400 border border-blue-500/20": ft.valueType.toLowerCase() === "numeric" || ft.valueType.toLowerCase() === "number",
+                                  "bg-purple-500/10 text-purple-400 border border-purple-500/20": ft.valueType.toLowerCase() === "string",
+                                })}>{ft.valueType}</span>
+                              </div>
+
+                              {(ft.descriptionEn || ft.descriptionAr) && (
+                                <div className="mt-2 text-[10px] text-[rgb(var(--text-muted))] leading-normal line-clamp-2 group-hover:line-clamp-none transition-all duration-300">
+                                  {ft.descriptionEn && <p>{ft.descriptionEn}</p>}
+                                  {ft.descriptionAr && <p className="text-right mt-0.5 text-[9px]">{ft.descriptionAr}</p>}
+                                </div>
+                              )}
+
+                              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-[rgb(var(--border-subtle))]">
+                                <span className="text-[9px] font-mono text-[rgb(var(--text-muted))] truncate max-w-[60%]">{ft.key}</span>
+                                <div className="flex items-center gap-2">
+                                  {isBool ? (
+                                    <button
+                                      onClick={() => handleToggleFeature(ft.key, isTrue)}
+                                      className="flex items-center cursor-pointer select-none bg-transparent border-0"
+                                    >
+                                      {isTrue ? (
+                                        <div className="w-8 h-4 rounded-full bg-emerald-500/30 border border-emerald-500/50 flex items-center justify-end p-0.5 transition-colors">
+                                          <motion.div layout className="w-3 h-3 rounded-full bg-emerald-400" />
+                                        </div>
+                                      ) : (
+                                        <div className="w-8 h-4 rounded-full bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] flex items-center justify-start p-0.5 transition-colors">
+                                          <motion.div layout className="w-3 h-3 rounded-full bg-[rgb(var(--text-muted))]" />
+                                        </div>
+                                      )}
+                                      <span className={cn("text-[10px] font-semibold ml-1.5", isTrue ? "text-emerald-400" : "text-[rgb(var(--text-muted))]")}>
+                                        {isTrue ? "Enabled" : "Disabled"}
+                                      </span>
+                                    </button>
+                                  ) : (
+                                    <span className="text-[10px] font-semibold bg-[rgb(var(--surface-base))] px-2 py-0.5 rounded border border-[rgb(var(--border-subtle))] text-[rgb(var(--text-secondary))] font-mono">
+                                      Default: {ft.defaultValue}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         ) : null}

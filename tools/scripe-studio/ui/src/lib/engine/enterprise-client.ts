@@ -20,7 +20,6 @@ export const enterpriseClient = {
     request<{ id: string }>("/webhooks/test", { method: "POST", body: JSON.stringify({ eventType, url }) }),
   toggleFeature: (feature: string, opts?: { tenant?: string; enable?: boolean; disable?: boolean }) =>
     request<{ id: string }>("/features/toggle", { method: "POST", body: JSON.stringify({ feature, ...opts }) }),
-  getFeatures: () => request<{ id: string }>("/features"),
 
   // Security
   licenseCheck: () => request<{ id: string }>("/security/license-check", { method: "POST" }),

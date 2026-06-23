@@ -3,7 +3,7 @@
 
 import type { Request, Response } from "express";
 import type { IController, ControllerContext } from "../interfaces/index.js";
-import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules } from "../services/solution-scanner.js";
+import { scanModules, scanPermissions, scanEndpoints, scanAllFrontendModules, scanFeatures, scanRichEndpoints } from "../services/solution-scanner.js";
 import { executeCommand } from "../services/cli-executor.js";
 import { getPreference, setPreference } from "../services/database.js";
 import { sanitizeArg, sanitizeArgs, validateIdentifier, sanitizeOptional } from "../utils/sanitize.js";
@@ -109,10 +109,20 @@ export class ModulesController implements IController {
       res.json(permissions);
     });
 
+    // List all features
+    router.get("/features", (_req: Request, res: Response) => {
+      const features = scanFeatures(backendRoot);
+      res.json(features);
+    });
+
     // List all API endpoints
-    router.get("/endpoints", (_req: Request, res: Response) => {
-      const endpoints = scanEndpoints(backendRoot);
-      res.json(endpoints);
+    router.get("/endpoints", async (_req: Request, res: Response) => {
+      try {
+        const endpoints = await scanRichEndpoints(scripeRoot, backendRoot);
+        res.json(endpoints);
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
     });
 
     // Create module

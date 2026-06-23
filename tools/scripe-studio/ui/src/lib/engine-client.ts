@@ -18,7 +18,7 @@
 // Re-export all types for backward compatibility
 export type {
   ScripeConfig, FrontendModuleDetail, ModuleInfo, FrontendModuleEntry,
-  ActivityItem, CommandRecord, RunningCommand, EndpointInfo, PermissionDef,
+  ActivityItem, CommandRecord, RunningCommand, EndpointInfo, PermissionDef, FeatureDef,
   HealthScore, EnvEntry, EnvFileInfo, EnvConfig, CommandOutput,
   ArchViolation, ArchFeatureScore, ArchModuleScore, ArchCheckReport,
   ArchHistoryEntry, ArchHistoryResponse,
