@@ -1,16 +1,19 @@
 /**
  * SCRIPE Architecture Compliance Auditor — Main Orchestrator
  *
- * Entry point that coordinates frontend and backend rule engines,
- * handles auto-discovery, scope filtering, and report generation.
+ * Coordinates execution of the compliance auditor by executing the CLI
+ * arch-check command and parsing the results, guaranteeing 100% parity
+ * between CLI audits and visual Studio dashboard audits.
  * Automatically persists each audit run to .scripe/arch-history.json.
  */
 
-import { discoverFrontendFeatures, auditFrontendFeature } from "./arch-rules/frontend-rules.js";
-import { discoverBackendModules, auditBackendModule } from "./arch-rules/backend-rules.js";
-import { buildReport, type ArchCheckReport } from "./arch-rules/report-builder.js";
+import { exec } from "child_process";
+import { promisify } from "util";
+import { join } from "path";
 import { saveToHistory } from "./arch-rules/history.js";
-import type { Violation } from "./arch-rules/frontend-rules.js";
+import type { ArchCheckReport } from "./arch-rules/report-builder.js";
+
+const execAsync = promisify(exec);
 
 // ── Options ───────────────────────────────────────────
 
@@ -21,6 +24,14 @@ export interface ArchCheckOptions {
   exclude?: string[];
   features?: string[];
   rules?: string[];
+}
+
+function overallExplanation(score: number, report: { criticalCount: number; warningCount: number; infoCount: number }): string {
+  if (score >= 90) return `Excellent architectural health. ${report.criticalCount === 0 ? "No critical violations." : ""} The codebase follows clean architecture principles consistently.`;
+  if (score >= 80) return `Good architectural health with minor areas for improvement. Focus on the ${report.warningCount} warning(s) to reach full compliance.`;
+  if (score >= 60) return `Architecture needs attention. There are ${report.criticalCount} critical and ${report.warningCount} warning violations that should be addressed to improve maintainability.`;
+  if (score >= 40) return `Architecture health is poor. Multiple layer violations and pattern non-compliance require systematic refactoring.`;
+  return `Critical architectural issues detected. Immediate attention required on layer boundaries and dependency direction before adding new features.`;
 }
 
 // ── Public API ────────────────────────────────────────
@@ -38,53 +49,40 @@ export async function runArchCheck(
     rules: options.rules,
   };
 
-  const startTime = Date.now();
+  const scriptPath = join(scripeRoot, "tools/scripe-cli/dist/bin/scripe.js");
+  let cmd = `node "${scriptPath}" arch-check --target ${opts.target} --depth ${opts.depth} --json`;
 
-  // Separate rule filters by prefix
-  const feRules = opts.rules?.filter(r => r.startsWith("FE-"));
-  const beRules = opts.rules?.filter(r => r.startsWith("BE-"));
-  // If rules are specified but none match a side, skip that side
-  const skipFrontend = opts.rules && feRules?.length === 0;
-  const skipBackend = opts.rules && beRules?.length === 0;
+  if (opts.modules?.length) {
+    cmd += ` -m ${opts.modules.join(" ")}`;
+  }
+  if (opts.exclude?.length) {
+    cmd += ` --exclude ${opts.exclude.join(" ")}`;
+  }
+  if (opts.rules?.length) {
+    cmd += ` --rules ${opts.rules.join(" ")}`;
+  }
 
-  // ── Frontend Audit ──
-  const frontendViolations = new Map<string, Map<string, Violation[]>>();
-
-  if ((opts.target === "all" || opts.target === "frontend") && !skipFrontend) {
-    const features = discoverFrontendFeatures(scripeRoot, {
-      modules: opts.modules,
-      exclude: opts.exclude,
-      features: opts.features,
-    });
-
-    for (const feature of features) {
-      const violations = auditFrontendFeature(feature, opts.depth, scripeRoot, feRules);
-
-      if (!frontendViolations.has(feature.module)) {
-        frontendViolations.set(feature.module, new Map());
-      }
-      frontendViolations.get(feature.module)!.set(feature.feature, violations);
+  let stdout: string;
+  try {
+    const res = await execAsync(cmd, { cwd: scripeRoot, maxBuffer: 50 * 1024 * 1024 });
+    stdout = res.stdout;
+  } catch (err: any) {
+    if (err.stdout) {
+      stdout = err.stdout;
+    } else {
+      throw err;
     }
   }
 
-  // ── Backend Audit ──
-  const backendViolations = new Map<string, Violation[]>();
+  const report = JSON.parse(stdout) as any;
 
-  if ((opts.target === "all" || opts.target === "backend") && !skipBackend) {
-    const modules = discoverBackendModules(scripeRoot, {
-      modules: opts.modules,
-      exclude: opts.exclude,
-    });
-
-    for (const mod of modules) {
-      const violations = auditBackendModule(mod, opts.depth, scripeRoot, beRules);
-      backendViolations.set(mod.module, violations);
-    }
-  }
-
-  // ── Build Report ──
-  const durationMs = Date.now() - startTime;
-  const report = buildReport(frontendViolations, backendViolations, opts, durationMs);
+  // Add overallExplanation to ensure parity with report builder
+  const totalCounts = {
+    criticalCount: report.bySeverity.critical,
+    warningCount: report.bySeverity.warning,
+    infoCount: report.bySeverity.info,
+  };
+  report.overallExplanation = overallExplanation(report.overallScore, totalCounts);
 
   // ── Persist to History ──
   try {
