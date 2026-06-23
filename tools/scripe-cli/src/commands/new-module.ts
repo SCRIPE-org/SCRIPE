@@ -15,6 +15,7 @@ import { generateBackendModule } from "../generators/backend/module-generator.js
 import { generateFrontendModule } from "../generators/frontend/module-generator.js";
 import { log } from "../utils/logger.js";
 import { toPascalCase } from "../utils/naming.js";
+import inquirer from "inquirer";
 
 interface NewModuleOptions {
       backendOnly?: boolean;
@@ -41,10 +42,64 @@ export async function newModuleCommand(
       const moduleName = toPascalCase(name);
       const config = loadConfig();
 
- log.header(`SCRIPE CLI New Module: ${moduleName}`);
+      let workspaceType = options.workspaceType || "Module";
+      let contextScope = options.contextScope || "TenantOnly";
+      let featureFlag = options.featureFlag || `${moduleName}.Access`;
+      let colorHue = options.colorHue !== undefined ? options.colorHue : Math.floor(Math.random() * 360);
+      let homeRoute = options.homeRoute || `/${moduleName.toLowerCase()}`;
+      let platformHomeRoute = options.platformHomeRoute || "";
+      let requiredPermission = options.requiredPermission || "";
+
+      const isInteractive = process.stdout.isTTY &&
+            !options.workspaceType &&
+            !options.contextScope &&
+            !options.backendOnly &&
+            !options.frontendOnly;
+
+      if (isInteractive) {
+            const answers = await inquirer.prompt([
+                  {
+                        type: "list",
+                        name: "workspaceType",
+                        message: "Select Workspace Type:",
+                        choices: ["Module", "Admin"],
+                        default: "Module",
+                  },
+                  {
+                        type: "list",
+                        name: "contextScope",
+                        message: "Select Context Scope:",
+                        choices: ["TenantOnly", "PlatformOnly", "Both"],
+                        default: "TenantOnly",
+                  },
+                  {
+                        type: "input",
+                        name: "featureFlag",
+                        message: "Feature flag gating key:",
+                        default: `${moduleName}.Access`,
+                  },
+                  {
+                        type: "input",
+                        name: "colorHue",
+                        message: "Color hue (0-360, hit Enter for random):",
+                        default: () => Math.floor(Math.random() * 360).toString(),
+                        validate: (input) => {
+                              const num = parseInt(input, 10);
+                              return (!isNaN(num) && num >= 0 && num <= 360) || "Must be 0-360";
+                        },
+                  },
+            ]);
+
+            workspaceType = answers.workspaceType;
+            contextScope = answers.contextScope;
+            featureFlag = answers.featureFlag;
+            colorHue = parseInt(answers.colorHue, 10);
+      }
+
+      log.header(`SCRIPE CLI New Module: ${moduleName}`);
 
       if (options.dryRun) {
- log.info("DRY RUN no files will be created or modified");
+            log.info("DRY RUN no files will be created or modified");
             log.blank();
       }
 
@@ -63,6 +118,13 @@ export async function newModuleCommand(
                         entityName: options.entity,
                         withNoEntity: options.withNoEntity,
                         withWebhooks: options.withWebhooks,
+                        workspaceType,
+                        contextScope,
+                        featureFlag,
+                        colorHue,
+                        homeRoute,
+                        platformHomeRoute: platformHomeRoute || undefined,
+                        requiredPermission: requiredPermission || undefined,
                   });
                   backendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
