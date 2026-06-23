@@ -544,7 +544,7 @@ export function scanEndpoints(backendRoot: string): EndpointInfo[] {
 
 function fetchJson(url: string): Promise<any> {
   return new Promise((resolve, reject) => {
-    const req = http.get(url, { timeout: 1500 }, (res) => {
+    const req = http.get(url, { timeout: 10000 }, (res) => {
       if (res.statusCode !== 200) {
         reject(new Error(`Status code: ${res.statusCode}`));
         return;
