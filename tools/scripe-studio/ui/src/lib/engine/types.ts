@@ -87,6 +87,34 @@ export interface EndpointInfo {
   method: string;
   route: string;
   controller: string;
+  permission?: string;
+  summary?: string;
+  parameters?: Array<{
+    name: string;
+    in: "query" | "header" | "path" | "body";
+    required: boolean;
+    type: string;
+    description?: string;
+  }>;
+  requestBodySchema?: any;
+  responseSchema?: any;
+  responses?: Array<{
+    status: string;
+    description?: string;
+    schema?: any;
+  }>;
+}
+
+export interface FeatureDef {
+  key: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  valueType: string;
+  defaultValue: string;
+  category?: string;
+  sortOrder: number;
 }
 
 export interface PermissionDef {

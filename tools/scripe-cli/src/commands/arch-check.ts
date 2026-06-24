@@ -1,5 +1,5 @@
 /**
- * SCRIPE CLI Architecture Compliance Audit Command
+ * SCRIPE CLI -- Architecture Compliance Audit Command
  *
  * Usage:
  *   scripe arch-check                          # Full deep scan
@@ -36,7 +36,7 @@ interface ArchCheckCliOpts {
   json?: boolean;
 }
 
-// ── Rendering helpers ──
+// ── Rendering helpers ─────────────────────────────────────────────
 
 function severityIcon(s: string): string {
  return s === "critical" ? chalk.red("") : s === "warning" ? chalk.yellow("") : chalk.blue("");
@@ -73,20 +73,24 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
   const config = loadConfig();
   const scripeRoot = process.cwd();
 
-  console.log("");
- console.log(chalk.bold(" SCRIPE Architecture Compliance Auditor"));
- console.log(chalk.gray("".repeat(50)));
-  console.log("");
+  if (!opts.json) {
+    console.log("");
+    console.log(chalk.bold("️ SCRIPE Architecture Compliance Auditor"));
+    console.log(chalk.gray("━".repeat(50)));
+    console.log("");
+  }
 
   const target = (opts.target as "all" | "frontend" | "backend") ?? "all";
   const depth  = (opts.depth  as "quick" | "standard" | "deep") ?? "deep";
 
-  console.log(chalk.gray(`  Target: ${chalk.white(target)}  |  Depth: ${chalk.white(depth)}`));
-  if (opts.module?.length)  console.log(chalk.gray(`  Modules: ${chalk.white(opts.module.join(", "))}`));
-  if (opts.exclude?.length) console.log(chalk.gray(`  Exclude: ${chalk.white(opts.exclude.join(", "))}`));
-  console.log("");
-  console.log(chalk.gray("  Scanning..."));
-  console.log("");
+  if (!opts.json) {
+    console.log(chalk.gray(`  Target: ${chalk.white(target)}  |  Depth: ${chalk.white(depth)}`));
+    if (opts.module?.length)  console.log(chalk.gray(`  Modules: ${chalk.white(opts.module.join(", "))}`));
+    if (opts.exclude?.length) console.log(chalk.gray(`  Exclude: ${chalk.white(opts.exclude.join(", "))}`));
+    console.log("");
+    console.log(chalk.gray("  Scanning..."));
+    console.log("");
+  }
 
   const startTime = Date.now();
   const allViolations: Violation[] = [];
@@ -104,7 +108,11 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
         const featureScores: ArchReport["modules"][0]["featureScores"] = [];
 
         for (const feat of mod.features) {
-          const fv = scanFrontendFeature(feat.srcPath, feat.name, mod.module, depth);
+          let fv = scanFrontendFeature(feat.srcPath, feat.name, mod.module, depth);
+          if (opts.rules?.length) {
+            const rulesFilter = opts.rules.flatMap(r => r.split(","));
+            fv = fv.filter(v => rulesFilter.includes(v.rule.split(":")[0]));
+          }
           modViolations.push(...fv);
           featureScores.push({
             feature: feat.name,
@@ -190,7 +198,7 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
     // ── Pretty output ──
     const sc = scoreColor(report.overallScore);
  console.log(chalk.bold(" Results"));
- console.log(chalk.gray("".repeat(50)));
+    console.log(chalk.gray("━".repeat(50)));
     console.log("");
     console.log(`  Overall Score: ${sc.bold(`${report.overallScore}/100`)} ${sc(scoreLabel(report.overallScore))}`);
     if (report.frontendScore !== null) console.log(`  Frontend:      ${scoreColor(report.frontendScore).bold(`${report.frontendScore}/100`)}`);
@@ -203,14 +211,14 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
     // ── Module table ──
     if (report.modules.length > 0) {
       console.log(chalk.bold("  Module Scores"));
- console.log(chalk.gray(" " + "".repeat(60)));
+      console.log(chalk.gray("  " + "─".repeat(60)));
  console.log(chalk.gray(` ${"Module".padEnd(25)} ${"Target".padEnd(10)} ${"Score".padEnd(8)} ${"".padEnd(5)} ${"".padEnd(5)} `));
- console.log(chalk.gray(" " + "".repeat(60)));
+      console.log(chalk.gray("  " + "─".repeat(60)));
       for (const m of report.modules) {
         const msc = scoreColor(m.score);
         console.log(`  ${chalk.white(m.module.padEnd(25))} ${m.target.padEnd(10)} ${msc.bold(String(m.score).padEnd(8))} ${String(m.criticalCount).padEnd(5)} ${String(m.warningCount).padEnd(5)} ${m.infoCount}`);
       }
- console.log(chalk.gray(" " + "".repeat(60)));
+      console.log(chalk.gray("  " + "─".repeat(60)));
       console.log("");
     }
 
@@ -219,26 +227,26 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
       const criticals = report.violations.filter(v => v.severity === "critical");
       if (criticals.length > 0) {
  console.log(chalk.red.bold(` CRITICAL VIOLATIONS (${criticals.length})`));
- console.log(chalk.gray(" " + "".repeat(50)));
+        console.log(chalk.gray("  " + "━".repeat(50)));
         for (const v of criticals) printViolation(v);
         console.log("");
       }
       const warnings = report.violations.filter(v => v.severity === "warning");
       if (warnings.length > 0) {
  console.log(chalk.yellow.bold(` WARNINGS (${warnings.length})`));
- console.log(chalk.gray(" " + "".repeat(50)));
+        console.log(chalk.gray("  " + "━".repeat(50)));
         for (const v of warnings) printViolation(v);
         console.log("");
       }
       const infos = report.violations.filter(v => v.severity === "info");
       if (infos.length > 0) {
  console.log(chalk.blue.bold(` INFO (${infos.length})`));
- console.log(chalk.gray(" " + "".repeat(50)));
+        console.log(chalk.gray("  " + "━".repeat(50)));
         for (const v of infos) printViolation(v);
         console.log("");
       }
     } else {
- console.log(chalk.green.bold(" No violations found architecture is fully compliant!"));
+ console.log(chalk.green.bold(" ✅ No violations found -- architecture is fully compliant!"));
       console.log("");
     }
 
@@ -254,7 +262,7 @@ export async function archCheckCommand(opts: ArchCheckCliOpts): Promise<void> {
         writeFileSync(filePath, JSON.stringify(report, null, 2));
  console.log(chalk.green(` JSON report saved to: ${filePath}`));
       } else {
- console.log(chalk.yellow(` DOCX/HTML export is available via Studio (scripe studio Quality Architecture Compliance Export)`));
+        console.log(chalk.yellow(`  ⚠️  DOCX/HTML export is available via Studio (scripe studio → Quality → Architecture Compliance → Export)`));
         const filePath = join(outputDir, `arch-report-${dateStr}.json`);
         writeFileSync(filePath, JSON.stringify(report, null, 2));
  console.log(chalk.green(` JSON fallback saved to: ${filePath}`));

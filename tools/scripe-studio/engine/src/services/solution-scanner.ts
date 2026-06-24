@@ -1,9 +1,11 @@
 // ─── SCRIPE Studio Engine — Solution Scanner ─────────────────────
 // Scans the SCRIPE codebase to discover modules, entities, permissions, endpoints
 
-import { readdirSync, existsSync, readFileSync } from "fs";
+import { readdirSync, existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from "fs";
 import { join, basename } from "path";
+import http from "http";
 import type { ModuleInfo, FrontendModuleDetail } from "../types/index.js";
+import { scanConfig } from "./config-scanner.js";
 
 // ─── Frontend Module Entry (for the picker) ──────────────────────
 export interface FrontendModuleEntry {
@@ -245,7 +247,7 @@ export function scanModules(backendRoot: string, frontendMappings?: Record<strin
 }
 
 /**
- * Scan for permissions defined in the PermissionSeeder
+ * Scan for permissions defined dynamically across all *PermissionProvider.cs files
  */
 export interface PermissionDef {
   resource: string;
@@ -255,55 +257,247 @@ export interface PermissionDef {
   nameEn?: string;
 }
 
+export interface FeatureDef {
+  key: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  valueType: string;
+  defaultValue: string;
+  category?: string;
+  sortOrder: number;
+}
+
+export interface EndpointInfo {
+  method: string;
+  route: string;
+  controller: string;
+  permission?: string;
+  summary?: string;
+  parameters?: Array<{
+    name: string;
+    in: "query" | "header" | "path" | "body";
+    required: boolean;
+    type: string;
+    description?: string;
+  }>;
+  requestBodySchema?: any;
+  responseSchema?: any;
+  responses?: Array<{
+    status: string;
+    description?: string;
+    schema?: any;
+  }>;
+}
+
+function findFilesRecursive(dir: string, filter: (filename: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+  try {
+    const list = readdirSync(dir);
+    for (const file of list) {
+      const fullPath = join(dir, file);
+      const stat = statSync(fullPath);
+      if (stat.isDirectory()) {
+        results.push(...findFilesRecursive(fullPath, filter));
+      } else if (filter(file)) {
+        results.push(fullPath);
+      }
+    }
+  } catch {}
+  return results;
+}
+
+function isInsideQuotes(str: string, index: number): boolean {
+  let inQuotes = false;
+  for (let i = 0; i < index; i++) {
+    if (str[i] === '"' && str[i - 1] !== '\\') {
+      inQuotes = !inQuotes;
+    }
+  }
+  return inQuotes;
+}
+
+function stripQuotes(str: string): string {
+  let cleaned = str.trim();
+  if (cleaned.startsWith('"') && cleaned.endsWith('"')) {
+    cleaned = cleaned.slice(1, -1);
+  }
+  return cleaned.replace(/\\"/g, '"').trim();
+}
+
+function parseCSharpArguments(argString: string): string[] {
+  const args: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+
+  for (let i = 0; i < argString.length; i++) {
+    const char = argString[i];
+    if (char === '"' && argString[i - 1] !== '\\') {
+      inQuotes = !inQuotes;
+      current += char;
+    } else if (!inQuotes && char === '(') {
+      parenDepth++;
+      current += char;
+    } else if (!inQuotes && char === ')') {
+      parenDepth--;
+      current += char;
+    } else if (!inQuotes && char === '[') {
+      bracketDepth++;
+      current += char;
+    } else if (!inQuotes && char === ']') {
+      bracketDepth--;
+      current += char;
+    } else if (!inQuotes && char === ',' && parenDepth === 0 && bracketDepth === 0) {
+      args.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  if (current.trim()) {
+    args.push(current.trim());
+  }
+  return args;
+}
+
 export function scanPermissions(backendRoot: string): PermissionDef[] {
-  const seederPath = join(
-    backendRoot,
-    "src",
-    "Modules",
-    "Identity",
-    "Identity.Infrastructure",
-    "Persistence",
-    "Seeding",
-    "PermissionSeeder.cs"
-  );
-
-  if (!existsSync(seederPath)) return [];
-
-  const content = readFileSync(seederPath, "utf-8");
+  const modulesDir = join(backendRoot, "src", "Modules");
+  const providerFiles = findFilesRecursive(modulesDir, (name) => name.endsWith("PermissionProvider.cs"));
   const permissions: PermissionDef[] = [];
   const seen = new Set<string>();
 
-  // Match multiline P("resource", "action", "descEn", "descAr", "category", "nameEn", ...)
-  // The real P() calls span multiple lines with indentation
-  const regex = /P\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"/gs;
-  let match: RegExpExecArray | null;
+  for (const file of providerFiles) {
+    try {
+      const content = readFileSync(file, "utf-8");
+      const matches = content.matchAll(/new\s*(?:PermissionDefinition)?\s*\(([^)]+)\)/gs);
+      for (const match of matches) {
+        const argString = match[1];
+        const parsedArgs = parseCSharpArguments(argString);
+        if (parsedArgs.length < 2) continue;
 
-  while ((match = regex.exec(content)) !== null) {
-    const resource = match[1];
-    const action = match[2];
-    const category = match[5];
-    const nameEn = match[6];
-    const key = `${resource}.${action}`;
+        let resource = "";
+        let action = "";
+        let nameEn = "";
+        let category = "Other";
 
-    if (!seen.has(key)) {
-      seen.add(key);
-      permissions.push({ resource, action, key, category, nameEn });
+        const argMap: Record<string, string> = {};
+        const positional: string[] = [];
+
+        for (const arg of parsedArgs) {
+          const colonIdx = arg.indexOf(":");
+          if (colonIdx !== -1 && !isInsideQuotes(arg, colonIdx)) {
+            const key = arg.slice(0, colonIdx).trim().toLowerCase();
+            const val = stripQuotes(arg.slice(colonIdx + 1).trim());
+            argMap[key] = val;
+          } else {
+            positional.push(stripQuotes(arg));
+          }
+        }
+
+        resource = argMap["resource"] !== undefined ? argMap["resource"] : positional[0] ?? "";
+        action = argMap["action"] !== undefined ? argMap["action"] : positional[1] ?? "";
+        nameEn = argMap["nameen"] !== undefined ? argMap["nameen"] : positional[4] ?? "";
+        category = argMap["category"] !== undefined ? argMap["category"] : positional[6] ?? "Other";
+
+        if (!resource || !action) continue;
+
+        const key = `${resource}.${action}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          permissions.push({
+            resource,
+            action,
+            key,
+            category: category === "null" || !category ? "Other" : category,
+            nameEn: nameEn === "null" || !nameEn ? "" : nameEn
+          });
+        }
+      }
+    } catch (e) {
+      console.error(`Error scanning permissions in ${file}:`, e);
     }
   }
 
   return permissions.sort((a, b) => a.key.localeCompare(b.key));
 }
 
-/**
- * Scan for API endpoints by reading controllers
- */
-export function scanEndpoints(backendRoot: string): Array<{ method: string; route: string; controller: string }> {
+export function scanFeatures(backendRoot: string): FeatureDef[] {
+  const modulesDir = join(backendRoot, "src", "Modules");
+  const providerFiles = findFilesRecursive(modulesDir, (name) =>
+    name.endsWith("FeatureProvider.cs") || name === "PlatformCoreFeatureProvider.cs"
+  );
+  const features: FeatureDef[] = [];
+  const seen = new Set<string>();
+
+  for (const file of providerFiles) {
+    try {
+      const content = readFileSync(file, "utf-8");
+      const matches = content.matchAll(/new\s*(?:FeatureDefinition)?\s*\(([^)]+)\)/gs);
+      for (const match of matches) {
+        const argString = match[1];
+        const parsedArgs = parseCSharpArguments(argString);
+        if (parsedArgs.length < 3) continue;
+
+        const argMap: Record<string, string> = {};
+        const positional: string[] = [];
+
+        for (const arg of parsedArgs) {
+          const colonIdx = arg.indexOf(":");
+          if (colonIdx !== -1 && !isInsideQuotes(arg, colonIdx)) {
+            const key = arg.slice(0, colonIdx).trim().toLowerCase();
+            const val = stripQuotes(arg.slice(colonIdx + 1).trim());
+            argMap[key] = val;
+          } else {
+            positional.push(stripQuotes(arg));
+          }
+        }
+
+        const key = argMap["key"] !== undefined ? argMap["key"] : positional[0] ?? "";
+        const nameEn = argMap["nameen"] !== undefined ? argMap["nameen"] : positional[1] ?? "";
+        const nameAr = argMap["namear"] !== undefined ? argMap["namear"] : positional[2] ?? "";
+        const descriptionEn = argMap["descriptionen"] !== undefined ? argMap["descriptionen"] : positional[3] ?? "";
+        const descriptionAr = argMap["descriptionar"] !== undefined ? argMap["descriptionar"] : positional[4] ?? "";
+        const valueType = argMap["valuetype"] !== undefined ? argMap["valuetype"] : positional[5] ?? "Boolean";
+        const defaultValue = argMap["defaultvalue"] !== undefined ? argMap["defaultvalue"] : positional[6] ?? "false";
+        const category = argMap["category"] !== undefined ? argMap["category"] : positional[7] ?? "Other";
+        const sortOrderStr = argMap["sortorder"] !== undefined ? argMap["sortorder"] : positional[8] ?? "0";
+        const sortOrder = parseInt(sortOrderStr, 10) || 0;
+
+        if (!key || !nameEn) continue;
+
+        if (!seen.has(key)) {
+          seen.add(key);
+          features.push({
+            key,
+            nameEn: nameEn === "null" || !nameEn ? "" : nameEn,
+            nameAr: nameAr === "null" || !nameAr ? "" : nameAr,
+            descriptionEn: descriptionEn === "null" || !descriptionEn ? undefined : descriptionEn,
+            descriptionAr: descriptionAr === "null" || !descriptionAr ? undefined : descriptionAr,
+            valueType: valueType === "null" || !valueType ? "Boolean" : valueType,
+            defaultValue: defaultValue === "null" || !defaultValue ? "false" : defaultValue,
+            category: category === "null" || !category ? "Other" : category,
+            sortOrder
+          });
+        }
+      }
+    } catch (e) {
+      console.error(`Error scanning features in ${file}:`, e);
+    }
+  }
+
+  return features.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+export function scanEndpoints(backendRoot: string): EndpointInfo[] {
   const controllersDir = join(backendRoot, "src", "Host", "API", "Controllers");
   if (!existsSync(controllersDir)) return [];
 
-  const endpoints: Array<{ method: string; route: string; controller: string }> = [];
+  const endpoints: EndpointInfo[] = [];
 
-  // Recursive scan for controller files
   function scanDir(dir: string) {
     if (!existsSync(dir)) return;
     const entries = readdirSync(dir, { withFileTypes: true });
@@ -314,11 +508,9 @@ export function scanEndpoints(backendRoot: string): Array<{ method: string; rout
         const content = readFileSync(join(dir, entry.name), "utf-8");
         const controllerName = basename(entry.name, ".cs");
 
-        // Extract route prefix
         const routeMatch = content.match(/\[Route\("([^"]+)"\)\]/);
         const routePrefix = routeMatch?.[1]?.replace("[controller]", controllerName.replace("Controller", "").toLowerCase()) ?? "";
 
-        // Extract HTTP methods
         const httpMethods = [
           { pattern: /\[HttpGet(?:\("([^"]*)"\))?\]/g, method: "GET" },
           { pattern: /\[HttpPost(?:\("([^"]*)"\))?\]/g, method: "POST" },
@@ -332,7 +524,14 @@ export function scanEndpoints(backendRoot: string): Array<{ method: string; rout
           for (const match of matches) {
             const subRoute = match[1] ?? "";
             const fullRoute = `/${routePrefix}${subRoute ? "/" + subRoute : ""}`.replace(/\/+/g, "/");
-            endpoints.push({ method, route: fullRoute, controller: controllerName });
+            
+            // Extract permission attribute preceding this HTTP verb
+            const index = match.index ?? 0;
+            const textBefore = content.substring(Math.max(0, index - 250), index);
+            const permMatch = textBefore.match(/\[PermissionRequired\("([^"]+)"\)\]/);
+            const permission = permMatch ? permMatch[1] : undefined;
+
+            endpoints.push({ method, route: fullRoute, controller: controllerName, permission });
           }
         }
       }
@@ -341,4 +540,246 @@ export function scanEndpoints(backendRoot: string): Array<{ method: string; rout
 
   scanDir(controllersDir);
   return endpoints;
+}
+
+function fetchJson(url: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, { timeout: 10000 }, (res) => {
+      if (res.statusCode !== 200) {
+        reject(new Error(`Status code: ${res.statusCode}`));
+        return;
+      }
+      let data = "";
+      res.on("data", (chunk) => data += chunk);
+      res.on("end", () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    });
+    req.on("error", reject);
+    req.on("timeout", () => {
+      req.destroy();
+      reject(new Error("Timeout"));
+    });
+  });
+}
+
+function normalizeRoute(route: string): string {
+  return route.toLowerCase()
+    .replace(/\/+/g, "/")
+    .replace(/\/v(?:[0-9]+|version|apiversion|\{version[^}]*\}|\{apiversion[^}]*\})(?=\/|$)/gi, "/v{version}")
+    .replace(/\{[^}]+\}/g, "{}")
+    .replace(/\/$/, "");
+}
+
+export async function scanRichEndpoints(scripeRoot: string, backendRoot: string, forceResync = false): Promise<EndpointInfo[]> {
+  const staticEndpoints = scanEndpoints(backendRoot);
+  const config = scanConfig(scripeRoot);
+  const port = config.backendPort || 5035;
+
+  const studioDir = join(process.cwd(), ".studio");
+  if (!existsSync(studioDir)) {
+    mkdirSync(studioDir, { recursive: true });
+  }
+  const cachePath = join(studioDir, "swagger-cache.json");
+
+  let swaggerDoc: any = null;
+
+  if (forceResync) {
+    try {
+      try {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/v1/swagger.json`);
+      } catch (e) {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/All/swagger.json`);
+      }
+      writeFileSync(cachePath, JSON.stringify(swaggerDoc, null, 2), "utf-8");
+    } catch (err: any) {
+      throw new Error(`Failed to contact OpenAPI document on localhost:${port}. (Original: ${err.message})`);
+    }
+  } else {
+    // Try live fetch
+    try {
+      try {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/v1/swagger.json`);
+      } catch (e) {
+        swaggerDoc = await fetchJson(`http://localhost:${port}/swagger/All/swagger.json`);
+      }
+      // Cache it
+      writeFileSync(cachePath, JSON.stringify(swaggerDoc, null, 2), "utf-8");
+    } catch (err) {
+      // Try from cache
+      if (existsSync(cachePath)) {
+        try {
+          swaggerDoc = JSON.parse(readFileSync(cachePath, "utf-8"));
+        } catch {}
+      }
+    }
+  }
+
+  if (!swaggerDoc) {
+    return staticEndpoints;
+  }
+
+  // Parse Swagger document and merge
+  const swaggerRoutesMap: Record<string, any> = {};
+  if (swaggerDoc.paths) {
+    for (const [pathKey, pathObj] of Object.entries(swaggerDoc.paths)) {
+      const normalizedPath = normalizeRoute(pathKey);
+      for (const [methodKey, operationObj] of Object.entries(pathObj as any)) {
+        const key = `${methodKey.toUpperCase()}:${normalizedPath}`;
+        swaggerRoutesMap[key] = {
+          summary: (operationObj as any).summary || (operationObj as any).description,
+          parameters: (operationObj as any).parameters,
+          requestBody: (operationObj as any).requestBody,
+          responses: (operationObj as any).responses,
+        };
+      }
+    }
+  }
+
+  return staticEndpoints.map((ep) => {
+    const key = `${ep.method}:${normalizeRoute(ep.route)}`;
+    const sw = swaggerRoutesMap[key];
+    if (!sw) return ep;
+
+    // Resolve parameters
+    const parameters: any[] = [];
+    if (sw.parameters) {
+      for (const p of sw.parameters) {
+        parameters.push({
+          name: p.name,
+          in: p.in,
+          required: !!p.required,
+          type: p.schema?.type || "string",
+          description: p.description,
+        });
+      }
+    }
+
+    // Resolve request body (try application/json, fallback to first available content type)
+    let requestBodySchema: any = null;
+    if (sw.requestBody && sw.requestBody.content) {
+      const content = sw.requestBody.content["application/json"] || Object.values(sw.requestBody.content)[0];
+      if (content && (content as any).schema) {
+        requestBodySchema = resolveSwaggerSchema((content as any).schema, swaggerDoc);
+      }
+    }
+
+    // Resolve responses map
+    const responsesList: any[] = [];
+    let responseSchema: any = null;
+    if (sw.responses) {
+      for (const [status, respObj] of Object.entries(sw.responses)) {
+        const res = respObj as any;
+        let schema: any = null;
+        if (res.content) {
+          const content = res.content["application/json"] || Object.values(res.content)[0];
+          if (content && (content as any).schema) {
+            schema = resolveSwaggerSchema((content as any).schema, swaggerDoc);
+          }
+        }
+        responsesList.push({
+          status,
+          description: res.description,
+          schema,
+        });
+
+        // Set the primary responseSchema (for backward compatibility)
+        if (status === "200" || status === "201" || status === "204") {
+          responseSchema = schema;
+        }
+      }
+    }
+
+    return {
+      ...ep,
+      summary: sw.summary,
+      parameters: parameters.length > 0 ? parameters : undefined,
+      requestBodySchema,
+      responseSchema,
+      responses: responsesList.length > 0 ? responsesList : undefined,
+    };
+  });
+}
+
+function resolveSwaggerSchema(schema: any, doc: any, seenRefs = new Set<string>()): any {
+  if (!schema) return null;
+  if (schema.$ref) {
+    const refPath = schema.$ref.replace("#/components/schemas/", "");
+    if (seenRefs.has(refPath)) {
+      return { type: "object", className: refPath, circular: true, description: "[Circular Reference]" };
+    }
+    const refSchema = doc.components?.schemas?.[refPath];
+    if (refSchema) {
+      const nextSeen = new Set(seenRefs);
+      nextSeen.add(refPath);
+      return resolveSwaggerSchema(refSchema, doc, nextSeen);
+    }
+    return { type: "object", className: refPath };
+  }
+
+  if (schema.allOf && Array.isArray(schema.allOf)) {
+    const mergedProps: Record<string, any> = {};
+    const mergedRequired: string[] = [];
+    for (const sub of schema.allOf) {
+      const detailed = resolveSwaggerSchema(sub, doc, seenRefs);
+      if (detailed) {
+        if (detailed.properties) {
+          Object.assign(mergedProps, detailed.properties);
+        }
+        if (detailed.required) {
+          mergedRequired.push(...detailed.required);
+        }
+      }
+    }
+    return {
+      type: "object",
+      properties: mergedProps,
+      description: schema.description || "",
+      required: mergedRequired.length ? mergedRequired : undefined
+    };
+  }
+
+  if (schema.type === "array") {
+    return {
+      type: "array",
+      items: resolveSwaggerSchema(schema.items, doc, seenRefs),
+      description: schema.description || "",
+      nullable: !!schema.nullable
+    };
+  }
+
+  if (schema.type === "object" || schema.properties) {
+    const properties: Record<string, any> = {};
+    if (schema.properties) {
+      for (const [propName, propObj] of Object.entries(schema.properties)) {
+        properties[propName] = resolveSwaggerSchema(propObj, doc, seenRefs);
+      }
+    }
+    return {
+      type: "object",
+      properties,
+      description: schema.description || "",
+      nullable: !!schema.nullable,
+      required: schema.required || undefined,
+      additionalProperties: schema.additionalProperties ? resolveSwaggerSchema(schema.additionalProperties === true ? { type: "string" } : schema.additionalProperties, doc, seenRefs) : undefined
+    };
+  }
+
+  return {
+    type: schema.type || "string",
+    format: schema.format || "",
+    nullable: !!schema.nullable,
+    description: schema.description || "",
+    enum: schema.enum || undefined,
+    default: schema.default !== undefined ? schema.default : undefined,
+    minLength: schema.minLength,
+    maxLength: schema.maxLength,
+    minimum: schema.minimum,
+    maximum: schema.maximum,
+    pattern: schema.pattern
+  };
 }

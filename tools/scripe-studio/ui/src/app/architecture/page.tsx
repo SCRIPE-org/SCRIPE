@@ -426,7 +426,7 @@ export default function ArchitecturePage() {
                   const h = Math.max(4, (entry.overallScore / maxScore) * 100);
                   const isLatest = i === arr.length - 1;
                   return (
-                    <div key={entry.timestamp} className="flex-1 flex flex-col items-center gap-1 group relative">
+                    <div key={entry.timestamp} className="flex-1 h-full flex flex-col justify-end items-center gap-1 group relative">
                       <div
                         className={cn(
                           "w-full rounded-t transition-all",

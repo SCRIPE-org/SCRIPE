@@ -11,14 +11,14 @@
 import { getModuleApiService } from "@/core/services/api-factory";
 
 // Service
-import { {{entity.name}}Service } from "./src/data/services/{{entity.name}}Service";
+import { {{entity.name}}Service } from "./core/src/data/services/{{entity.name}}Service";
 
 // Repository
-import { {{entity.name}}Repository } from "./src/data/repositories/{{entity.name}}Repository";
+import { {{entity.name}}Repository } from "./core/src/data/repositories/{{entity.name}}Repository";
 
 // Interfaces
-import type { I{{entity.name}}Repository } from "./src/domain/interfaces/I{{entity.name}}Repository";
-import type { I{{entity.name}}Service } from "./src/domain/interfaces/I{{entity.name}}Service";
+import type { I{{entity.name}}Repository } from "./core/src/domain/interfaces/I{{entity.name}}Repository";
+import type { I{{entity.name}}Service } from "./core/src/domain/interfaces/I{{entity.name}}Service";
 
 export interface {{module.name}}Container {
 {{entity.camelName}}Service: I{{entity.name}}Service;

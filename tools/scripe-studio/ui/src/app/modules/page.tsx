@@ -27,6 +27,15 @@ export default function ModulesPage() {
   const [noCleanerBgService, setNoCleanerBgService] = useState(false);
   const [creating, setCreating] = useState(false);
 
+  // Workspace & Tenancy parameters
+  const [workspaceType, setWorkspaceType] = useState<"Module" | "Admin">("Module");
+  const [contextScope, setContextScope] = useState<"TenantOnly" | "PlatformOnly" | "Both">("TenantOnly");
+  const [featureFlag, setFeatureFlag] = useState("");
+  const [colorHue, setColorHue] = useState("");
+  const [homeRoute, setHomeRoute] = useState("");
+  const [platformHomeRoute, setPlatformHomeRoute] = useState("");
+  const [requiredPermission, setRequiredPermission] = useState("");
+
   useEffect(() => {
     if (!connected) return;
     let mounted = true;
@@ -51,6 +60,13 @@ export default function ModulesPage() {
         dryRun: dryRun || undefined,
         noCache: noCache || undefined,
         noCleanerBgService: noCleanerBgService || undefined,
+        workspaceType,
+        contextScope,
+        featureFlag: featureFlag.trim() || undefined,
+        colorHue: colorHue.trim() || undefined,
+        homeRoute: homeRoute.trim() || undefined,
+        platformHomeRoute: platformHomeRoute.trim() || undefined,
+        requiredPermission: requiredPermission.trim() || undefined,
       });
       toast.success(dryRun ? `Dry run for "${newModuleName}" started` : `Module "${newModuleName}" creation started`);
       setShowCreate(false);
@@ -61,6 +77,13 @@ export default function ModulesPage() {
       setDryRun(false);
       setNoCache(false);
       setNoCleanerBgService(false);
+      setWorkspaceType("Module");
+      setContextScope("TenantOnly");
+      setFeatureFlag("");
+      setColorHue("");
+      setHomeRoute("");
+      setPlatformHomeRoute("");
+      setRequiredPermission("");
       if (!dryRun) {
         setTimeout(async () => {
           const mods = await engineApi.getModules();
@@ -119,7 +142,23 @@ export default function ModulesPage() {
           className="glass-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-[rgb(var(--text-primary))]">Create New Module</h3>
-            <button onClick={() => { setShowCreate(false); setNewModuleName(""); setWithNoEntity(false); setWithWebhooks(false); setEntityName(""); setDryRun(false); setNoCache(false); setNoCleanerBgService(false); }}
+            <button onClick={() => {
+              setShowCreate(false);
+              setNewModuleName("");
+              setWithNoEntity(false);
+              setWithWebhooks(false);
+              setEntityName("");
+              setDryRun(false);
+              setNoCache(false);
+              setNoCleanerBgService(false);
+              setWorkspaceType("Module");
+              setContextScope("TenantOnly");
+              setFeatureFlag("");
+              setColorHue("");
+              setHomeRoute("");
+              setPlatformHomeRoute("");
+              setRequiredPermission("");
+            }}
               className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]">
               <X className="w-4 h-4" />
             </button>
@@ -208,6 +247,116 @@ export default function ModulesPage() {
                 />
               </div>
             )}
+
+            {/* Workspace & Tenancy Config */}
+            <div className="border-t border-[rgb(var(--border-subtle))] pt-4 space-y-4">
+              <h4 className="text-xs font-semibold text-[rgb(var(--text-primary))]">Workspace &amp; Tenancy Context</h4>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Workspace Type */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Workspace Type</label>
+                  <div className="flex gap-2">
+                    {(["Module", "Admin"] as const).map(type => (
+                      <button key={type} type="button" onClick={() => setWorkspaceType(type)}
+                        className={cn(
+                          "flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                          workspaceType === type
+                            ? "bg-violet-500/20 text-violet-400 border-violet-500/30"
+                            : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                        )}>
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Context Scope */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Context Scope</label>
+                  <div className="flex gap-2">
+                    {(["TenantOnly", "PlatformOnly", "Both"] as const).map(scope => (
+                      <button key={scope} type="button" onClick={() => setContextScope(scope)}
+                        className={cn(
+                          "flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                          contextScope === scope
+                            ? "bg-violet-500/20 text-violet-400 border-violet-500/30"
+                            : "text-[rgb(var(--text-muted))] border-[rgb(var(--border-subtle))] hover:bg-[rgb(var(--surface-hover))]"
+                        )}>
+                        {scope === "TenantOnly" ? "Tenant" : scope === "PlatformOnly" ? "Platform" : "Both"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* Feature Flag */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Feature Flag</label>
+                  <input
+                    type="text"
+                    value={featureFlag}
+                    onChange={e => setFeatureFlag(e.target.value)}
+                    placeholder={`${newModuleName || 'ModuleName'}.Access`}
+                    className="w-full px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                  />
+                </div>
+
+                {/* Color Hue */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Color Hue (0-360)</label>
+                  <input
+                    type="text"
+                    value={colorHue}
+                    onChange={e => {
+                      const val = e.target.value;
+                      if (val === "" || (/^\d+$/.test(val) && parseInt(val) <= 360)) {
+                        setColorHue(val);
+                      }
+                    }}
+                    placeholder="Random"
+                    className="w-full px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                  />
+                </div>
+
+                {/* Home Route */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Home Route</label>
+                  <input
+                    type="text"
+                    value={homeRoute}
+                    onChange={e => setHomeRoute(e.target.value)}
+                    placeholder={`/${(entityName || newModuleName || 'module').toLowerCase()}`}
+                    className="w-full px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                  />
+                </div>
+
+                {/* Platform Home Route */}
+                <div>
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Platform Home Route</label>
+                  <input
+                    type="text"
+                    value={platformHomeRoute}
+                    onChange={e => setPlatformHomeRoute(e.target.value)}
+                    placeholder="Optional (Platform scope)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                  />
+                </div>
+
+                {/* Required Permission */}
+                <div className="sm:col-span-2">
+                  <label className="text-[10px] text-[rgb(var(--text-muted))] mb-1 block">Required Permission</label>
+                  <input
+                    type="text"
+                    value={requiredPermission}
+                    onChange={e => setRequiredPermission(e.target.value)}
+                    placeholder="Optional (e.g. workspaces.test.access)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-[rgb(var(--surface-base))] border border-[rgb(var(--border-subtle))] text-xs text-[rgb(var(--text-primary))] outline-none focus:border-violet-500 transition-colors"
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* Advanced Options */}
             <div className="flex flex-wrap gap-3">

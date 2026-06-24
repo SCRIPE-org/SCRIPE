@@ -73,10 +73,5 @@ export class EnterpriseController implements IController {
         res.json({ id });
       } catch (err: any) { res.status(400).json({ error: err.message }); }
     });
-
-    router.get("/features", (_req: Request, res: Response) => {
-      const id = executeCommand("scripe", ["feature", "list", "--json"], io, { cwd: scripeRoot });
-      res.json({ id });
-    });
   }
 }

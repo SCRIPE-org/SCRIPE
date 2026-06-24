@@ -1,12 +1,14 @@
 // ─── Modules Client ──────────────────────────────────────────────
 import { request } from "./http";
-import type { ModuleInfo, FrontendModuleEntry, PermissionDef, EndpointInfo } from "./types";
+import type { ModuleInfo, FrontendModuleEntry, PermissionDef, EndpointInfo, FeatureDef } from "./types";
 
 export const modulesClient = {
   getModules: () => request<ModuleInfo[]>("/modules"),
   createModule: (name: string, options?: {
     backendOnly?: boolean; frontendOnly?: boolean; withNoEntity?: boolean; withWebhooks?: boolean;
     entity?: string; dryRun?: boolean; noCache?: boolean; noCleanerBgService?: boolean;
+    workspaceType?: string; contextScope?: string; featureFlag?: string; colorHue?: number | string;
+    homeRoute?: string; platformHomeRoute?: string; requiredPermission?: string;
   }) =>
     request<{ id: string }>("/modules/create", {
       method: "POST",
@@ -17,6 +19,7 @@ export const modulesClient = {
   addFeature: (moduleName: string, entity: string, properties: string, options?: {
     backendOnly?: boolean; frontendOnly?: boolean; noController?: boolean;
     noCache?: boolean; noCleanerBgService?: boolean; withWebhooks?: boolean; dryRun?: boolean;
+    requiresTenantContext?: boolean; requiresPlatformContext?: boolean; featureFlag?: string;
   }) =>
     request<{ id: string }>(`/modules/${moduleName}/add-feature`, {
       method: "POST",
@@ -51,5 +54,6 @@ export const modulesClient = {
 
   // Solution-level
   getPermissions: () => request<PermissionDef[]>("/permissions"),
-  getEndpoints: () => request<EndpointInfo[]>("/endpoints"),
+  getFeatures: () => request<FeatureDef[]>("/features"),
+  getEndpoints: (force?: boolean) => request<EndpointInfo[]>(`/endpoints${force ? "?force=true" : ""}`),
 };

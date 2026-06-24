@@ -408,7 +408,6 @@ export async function newControllerCommand(
   const entityLower = entity.charAt(0).toLowerCase() + entity.slice(1);
 
   const content = `using AstraFlow.Mediator;
-using Core.Application.Cqrs;
 using Core.Infrastructure.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

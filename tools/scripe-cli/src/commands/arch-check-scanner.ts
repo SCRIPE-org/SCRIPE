@@ -1,5 +1,5 @@
-﻿/**
- * SCRIPE Architecture Compliance Scanner Engine
+/**
+ * SCRIPE Architecture Compliance -- Scanner Engine
  *
  * Self-contained scanner logic (frontend + backend) so the CLI
  * doesn't depend on the Studio engine project at runtime.
@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, statSync, readFileSync } from "fs";
 import { join, resolve, basename } from "path";
 
-// ── Types ──
+// ── Types ─────────────────────────────────────────────────────────
 
 export interface Violation {
   id: string;
@@ -42,15 +42,21 @@ export interface ArchReport {
   violations: Violation[];
 }
 
-// ── Score Calculation ──
+// ── Score Calculation ─────────────────────────────────────────────
 
 export function calculateScore(violations: Violation[]): number {
   const archWeight = 0.50;
   const patternWeight = 0.35;
   const orgWeight = 0.15;
 
-  const archRules = ["BE-001", "BE-002", "BE-008", "BE-009", "FE-001", "FE-002", "FE-003", "FE-004", "FE-006", "FE-007", "FE-008", "FE-009", "FE-011", "FE-012"];
-  const patternRules = ["BE-003", "BE-004", "BE-005", "BE-007", "BE-010", "BE-011", "BE-012", "FE-010", "FE-013"];
+  const archRules = [
+    "BE-001", "BE-002", "BE-008", "BE-009", "BE-015", "BE-021", "BE-028", "BE-030",
+    "FE-001", "FE-002", "FE-003", "FE-004", "FE-006", "FE-007", "FE-008", "FE-009", "FE-011", "FE-012", "FE-016", "FE-017", "FE-018", "FE-019", "FE-022", "FE-023", "FE-024"
+  ];
+  const patternRules = [
+    "BE-003", "BE-004", "BE-005", "BE-007", "BE-010", "BE-011", "BE-012", "BE-016", "BE-017", "BE-018", "BE-019", "BE-022", "BE-023", "BE-024", "BE-025", "BE-026", "BE-027", "BE-029", "BE-031",
+    "FE-010", "FE-013", "FE-021", "FE-025"
+  ];
 
   let archScore = 100, patternScore = 100, orgScore = 100;
 
@@ -73,11 +79,24 @@ export function discoverFrontendModules(frontendRoot: string): Array<{ module: s
   if (!existsSync(modulesDir)) return results;
 
   for (const category of readdirSync(modulesDir).filter(d => statSync(join(modulesDir, d)).isDirectory())) {
+    if (category === "_template") continue;
     const catDir = join(modulesDir, category);
-    for (const mod of readdirSync(catDir).filter(d => statSync(join(catDir, d)).isDirectory())) {
-      const srcDir = join(catDir, mod, "src");
-      if (!existsSync(srcDir)) continue;
-      results.push({ module: `${category}/${mod}`, features: [{ name: mod, srcPath: srcDir }] });
+    const directSrcDir = join(catDir, "src");
+
+    if (existsSync(directSrcDir) && statSync(directSrcDir).isDirectory()) {
+      // Standalone module (e.g. profile, docs)
+      results.push({ module: category, features: [{ name: category, srcPath: directSrcDir }] });
+    } else {
+      // Category folder or modular setup (e.g. identity, monitoring, catalog)
+      for (const mod of readdirSync(catDir).filter(d => statSync(join(catDir, d)).isDirectory())) {
+        let srcDir = join(catDir, mod, "src");
+        // Also support sub-modules nested under core directory (SCRIPE pattern)
+        if (!existsSync(srcDir) && existsSync(join(catDir, mod, "core", "src"))) {
+          srcDir = join(catDir, mod, "core", "src");
+        }
+        if (!existsSync(srcDir)) continue;
+        results.push({ module: `${category}/${mod}`, features: [{ name: mod, srcPath: srcDir }] });
+      }
     }
   }
   return results;
@@ -132,17 +151,272 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
   };
 
   if (!isUtility) {
+    // VM->ApiService
     for (const hit of scanFilesForImport("presentation/viewmodels", /import.*(?:IApiService|getModuleApiService|api-factory)/)) {
- violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: VMApiService", message: "ViewModel directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Use repository from DI container instead of direct API calls" });
+      violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: VM→ApiService", message: "ViewModel directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Use repository from DI container instead of direct API calls" });
+    }
+    // VM->ConcreteData (Dependency Inversion check)
+    for (const hit of scanFilesForImport("presentation/viewmodels", /import.*(?:\/data\/services\/|\/data\/repositories\/|\/data\/mappers\/|\/data\/models\/)/)) {
+      violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: VM→ConcreteData", message: "ViewModel directly imports concrete service, repository, model or mapper from data layer (violates DIP)", file: hit.file, line: hit.line, actual: hit.text, fix: "Depend only on domain interfaces (IRepository/IService) and retrieve them from the DI container" });
     }
   }
+
+  // View->Data
   for (const hit of scanFilesForImport("presentation/views", /import.*(?:\/data\/|\/services\/|\/repositories\/|\/models\/)/)) {
- violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-012: ViewData", message: "View directly imports from data layer", file: hit.file, line: hit.line, actual: hit.text, fix: "Views should only use viewmodel hooks, not data layer directly" });
+    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-012: View→Data", message: "View directly imports from data layer", file: hit.file, line: hit.line, actual: hit.text, fix: "Views should only use viewmodel hooks, not data layer directly" });
+  }
+
+  // Component->Data (Dialogs and custom components checks!)
+  for (const hit of scanFilesForImport("presentation/components", /import.*(?:\/data\/|\/services\/|\/repositories\/|\/models\/)/)) {
+    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-012: Component→Data", message: "Component directly imports from data layer", file: hit.file, line: hit.line, actual: hit.text, fix: "Components should receive data through props or ViewModels, and never perform direct data fetching" });
+  }
+
+  // Component/View -> ApiService
+  for (const hit of scanFilesForImport("presentation/components", /import.*(?:IApiService|getModuleApiService|api-factory)/)) {
+    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: Component→ApiService", message: "Component directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Components should delegate data operations to ViewModels or props" });
+  }
+  for (const hit of scanFilesForImport("presentation/views", /import.*(?:IApiService|getModuleApiService|api-factory)/)) {
+    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-011: View→ApiService", message: "View directly imports IApiService or api-factory", file: hit.file, line: hit.line, actual: hit.text, fix: "Views should only interact with ViewModels, never with API service directly" });
+  }
+
+  // View->DI (Dumb Views accessing container/DI layer directly)
+  for (const hit of scanFilesForImport("presentation/views", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\b(?!ResponsiveContainer\b)\w+Container\b)/)) {
+    violations.push({
+      id: vid(),
+      severity: "critical",
+      module: moduleName,
+      feature: featureName,
+      rule: "FE-018: View→DI",
+      message: "View directly imports or accesses Dependency Injection (DI) container (violates MVVM)",
+      file: hit.file,
+      line: hit.line,
+      actual: hit.text,
+      fix: "Views must retrieve data/operations from ViewModel hooks or props, and never access DI directly"
+    });
+  }
+
+  // Component->DI (Dumb Components accessing container/DI layer directly)
+  for (const hit of scanFilesForImport("presentation/components", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\b(?!ResponsiveContainer\b)\w+Container\b)/)) {
+    violations.push({
+      id: vid(),
+      severity: "critical",
+      module: moduleName,
+      feature: featureName,
+      rule: "FE-018: Component→DI",
+      message: "Custom component directly imports or accesses Dependency Injection (DI) container (violates MVVM)",
+      file: hit.file,
+      line: hit.line,
+      actual: hit.text,
+      fix: "Components must retrieve data/operations from ViewModel hooks or props, and never access DI directly"
+    });
+  }
+
+
+
+  // ── FE-018: Frontend Cross-Module Reference check (leakage audit) ──
+  const modParts = moduleName.split("/");
+  const modCategory = modParts[0];
+  const modSubModule = modParts[1];
+
+  const frontendFiles = [...findFiles(srcPath, ".ts"), ...findFiles(srcPath, ".tsx")];
+  for (const filePath of frontendFiles) {
+    const content = readFileSync(filePath, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      const match = trimmed.match(/import.*from\s+["']([^"']+)["']/);
+      if (match) {
+        const importPath = match[1];
+        if (importPath.startsWith("@modules/")) {
+          const importParts = importPath.substring("@modules/".length).split("/");
+          const importCategory = importParts[0];
+          const importSubModule = importParts[1];
+
+          if (importCategory !== modCategory) {
+            violations.push({
+              id: vid(),
+              severity: "critical",
+              module: moduleName,
+              feature: featureName,
+              rule: "FE-018: Cross-Module Reference",
+              message: `File ${basename(filePath)} imports from another module category: '${importCategory}' (expected '${modCategory}')`,
+              file: filePath,
+              line: idx + 1,
+              actual: trimmed,
+              fix: "Move shared components/logic to @core/ or communicate via public hooks in @core"
+            });
+          } else if (modSubModule && importSubModule && importSubModule !== modSubModule && importSubModule !== "di" && importSubModule !== "core" && importSubModule !== "index") {
+            violations.push({
+              id: vid(),
+              severity: "critical",
+              module: moduleName,
+              feature: featureName,
+              rule: "FE-018: Cross-Module Reference",
+              message: `File ${basename(filePath)} directly imports from another sub-module: '${importSubModule}' (should use DI container or core)`,
+              file: filePath,
+              line: idx + 1,
+              actual: trimmed,
+              fix: "Retrieve the dependency from the module's DI container rather than importing concrete sub-module features directly"
+            });
+          }
+        } else if (importPath.startsWith(".")) {
+          const absoluteImportPath = resolve(join(filePath, ".."), importPath);
+          const moduleRoot = resolve(srcPath, "..");
+          if (!absoluteImportPath.startsWith(moduleRoot) && absoluteImportPath.replace(/\\/g, "/").includes("/src/modules/")) {
+            violations.push({
+              id: vid(),
+              severity: "critical",
+              module: moduleName,
+              feature: featureName,
+              rule: "FE-018: Cross-Module Reference",
+              message: `File ${basename(filePath)} relatively imports from another module area: '${importPath}'`,
+              file: filePath,
+              line: idx + 1,
+              actual: trimmed,
+              fix: "Move shared components/logic to @core/ or communicate via public hooks in @core"
+            });
+          }
+        }
+      }
+    });
   }
 
   const modRoot = resolve(srcPath, "..");
   if (!existsSync(join(modRoot, "index.ts"))) {
     violations.push({ id: vid(), severity: "info", module: moduleName, feature: featureName, rule: "FE-015: Barrel Export", message: "No index.ts barrel export at module root", fix: "Create index.ts re-exporting public API" });
+  }
+
+  const parts = moduleName.split("/");
+  const isNested = parts.length === 2;
+  const moduleRootFolder = isNested ? resolve(srcPath, "..", "..") : resolve(srcPath, "..");
+  if (!existsSync(join(moduleRootFolder, "di.ts")) && !isUtility) {
+    violations.push({ id: vid(), severity: "critical", module: moduleName, feature: featureName, rule: "FE-016: DI Container", message: "No di.ts dependency injection container at module root", file: join(moduleRootFolder, "di.ts"), fix: "Create di.ts to register module services and repositories" });
+  }
+
+  // ── Next.js Page Route Audit (Page -> View split) ──
+  let frontendRoot = srcPath;
+  while (frontendRoot && basename(frontendRoot) !== "src" && frontendRoot !== resolve(frontendRoot, "..")) {
+    frontendRoot = resolve(frontendRoot, "..");
+  }
+  if (basename(frontendRoot) === "src") {
+    frontendRoot = resolve(frontendRoot, "..");
+  }
+
+  if (existsSync(frontendRoot)) {
+    const pageCandidates: string[] = [];
+    const appDir = join(frontendRoot, "src", "app");
+    const nameLower = featureName.toLowerCase();
+    const pluralLower = `${nameLower}s`;
+    
+    const findPages = (dir: string) => {
+      if (!existsSync(dir)) return;
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const fullPath = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          findPages(fullPath);
+        } else if (entry.name === "page.tsx") {
+          const folderName = basename(dir).toLowerCase();
+          if (folderName === nameLower || folderName === pluralLower) {
+            pageCandidates.push(fullPath);
+          }
+        }
+      }
+    };
+    findPages(appDir);
+
+    for (const pagePath of pageCandidates) {
+      if (existsSync(pagePath)) {
+        const content = readFileSync(pagePath, "utf-8");
+        if (content.includes("import ") && /import.*(?:\/data\/|\/services\/|\/repositories\/|\/models\/|\/viewmodels\/)/.test(content)) {
+          violations.push({
+            id: vid(),
+            severity: "critical",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-017: Page→Data",
+            message: "Next.js page route directly imports from data, repository, or viewmodel layers (violates Page->View split)",
+            file: pagePath,
+            fix: "Move data/logic imports to the View or ViewModel; page.tsx should only dynamically import the View component"
+          });
+        }
+        if (/import.*(?:IApiService|getModuleApiService|api-factory)/.test(content)) {
+          violations.push({
+            id: vid(),
+            severity: "critical",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-017: Page→ApiService",
+            message: "Next.js page route directly imports API service or factory (violates Page->View split)",
+            file: pagePath,
+            fix: "Next.js route pages should be clean entry points that dynamic load the View layer"
+          });
+        }
+        // FE-022: Next.js Page Route Code Splitting (lazy loading)
+        if (content.includes("import ") && /import\s+[\w\s{},*]+\s+from\s+["'].*?(?:\/views\/|\bView\b).*?["']/.test(content) && !content.includes("dynamic(")) {
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-022: Page Code Splitting",
+            message: `Next.js route page ${basename(pagePath)} statically imports the View component (violates performance splitting boundaries)`,
+            file: pagePath,
+            fix: "Use Next.js dynamic imports (e.g., const View = dynamic(() => import(...))) to split bundle chunks"
+          });
+        }
+      }
+    }
+  }
+
+  // ── FE-019: Shared UI Component Mandate (verify views/components do not use raw form HTML elements) ──
+  const viewsPath = join(srcPath, "presentation", "views");
+  const componentsPath = join(srcPath, "presentation", "components");
+  const allViews = [...findFiles(viewsPath, ".tsx"), ...findFiles(componentsPath, ".tsx")];
+  for (const file of allViews) {
+    const content = readFileSync(file, "utf-8");
+    if (content.includes("// UI-EXCEPTION: compact studio layout")) continue;
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const match = line.match(/<(input|button|select|textarea|dialog)\b/);
+      if (match) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          feature: featureName,
+          rule: "FE-019: Shared UI Component",
+          message: `File ${basename(file)} uses raw HTML element <${match[1]}> (violates Shared UI Component Mandate)`,
+          file,
+          line: idx + 1,
+          actual: line.trim(),
+          fix: `Use design system component from '@core/ui/*' (e.g. <Input>, <Button>, <Select>, <Textarea>, <Dialog>)`
+        });
+      }
+    });
+  }
+
+  // ── FE-021: Zustand API Cache Violation (Zustand stores should only hold client UI/Auth state, not server data) ──
+  if (existsSync(frontendRoot)) {
+    const coreStore = join(frontendRoot, "src", "core", "store");
+    if (existsSync(coreStore)) {
+      for (const file of readdirSync(coreStore).filter(f => /\.ts$/.test(f))) {
+        const filePath = join(coreStore, file);
+        const content = readFileSync(filePath, "utf-8");
+        if (content.includes("create<") && (content.includes("[]") || content.includes("Array<")) && !content.includes("Permissions") && !content.includes("roles")) {
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-021: Zustand API Cache",
+            message: `Zustand store in ${file} appears to store raw server list data (violates server state encapsulation)`,
+            file: filePath,
+            fix: "Store server-side state in TanStack Query caching layer, not Zustand client stores"
+          });
+        }
+      }
+    }
   }
 
   if (depth === "standard") return violations;
@@ -171,10 +445,146 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
     }
   }
 
+  // ── File length audit (FE-020) ──
+  const allFeatureFiles = [...findFiles(srcPath, ".ts"), ...findFiles(srcPath, ".tsx")];
+  for (const file of allFeatureFiles) {
+    if (file.includes("node_modules") || file.includes("build") || file.includes(".next")) continue;
+    const relativeFilePath = file.replace(srcPath, "").replace(/^[\\\/]/, "");
+    const content = readFileSync(file, "utf-8");
+    if (content.includes("FILE-EXCEPTION")) continue;
+    const lines = content.split("\n");
+    if (lines.length > 300) {
+      violations.push({
+        id: vid(),
+        severity: "warning",
+        module: moduleName,
+        feature: featureName,
+        rule: "FE-020: File Length",
+        message: `File ${basename(file)} (${relativeFilePath}) is ${lines.length} lines long, exceeding the 300-line warning threshold`,
+        file,
+        actual: `${lines.length} lines`,
+        expected: "<= 300 lines",
+        fix: "Refactor file by splitting into smaller components, custom hooks, or utility files"
+      });
+    }
+
+  }
+
+  // ── FE-023: Raw Axios/Fetch Usage ──
+  for (const filePath of frontendFiles) {
+    if (filePath.includes("node_modules") || filePath.includes("build") || filePath.includes(".next")) continue;
+    const content = readFileSync(filePath, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      if (trimmed.includes("axios.") || trimmed.match(/\b(axios|fetch)\(/) || trimmed.startsWith("import axios")) {
+        const normPath = filePath.replace(/\\/g, "/");
+        if (!normPath.includes("core/network") && !normPath.includes("api-endpoints")) {
+          violations.push({
+            id: vid(),
+            severity: "critical",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-023: Raw Network Call",
+            message: `File ${basename(filePath)} directly uses raw fetch or axios (violates IApiService abstraction)`,
+            file: filePath,
+            line: idx + 1,
+            actual: trimmed,
+            fix: "Use the injected IApiService or core API client instead of raw HTTP calls to guarantee interceptor compliance"
+          });
+        }
+      }
+    });
+  }
+
+  // ── FE-024: Component Hook Call ──
+  const viewsPathLoc = join(srcPath, "presentation", "views");
+  const componentsPathLoc = join(srcPath, "presentation", "components");
+  const viewAndComponentFiles = [...findFiles(viewsPathLoc, ".tsx"), ...findFiles(componentsPathLoc, ".tsx")];
+  for (const file of viewAndComponentFiles) {
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      if (trimmed.includes("useQuery(") || trimmed.includes("useMutation(")) {
+        violations.push({
+          id: vid(),
+          severity: "critical",
+          module: moduleName,
+          feature: featureName,
+          rule: "FE-024: Component Hook Call",
+          message: `File ${basename(file)} directly calls useQuery or useMutation (violates MVVM separation)`,
+          file,
+          line: idx + 1,
+          actual: trimmed,
+          fix: "Retrieve all query and mutation logic inside a presentation ViewModel hook and consume it in the View"
+        });
+      }
+    });
+  }
+
+  // ── FE-025: Hook File Naming ──
+  const viewModelsPathLoc = join(srcPath, "presentation", "viewmodels");
+  if (existsSync(viewModelsPathLoc)) {
+    for (const file of readdirSync(viewModelsPathLoc).filter(f => f.endsWith(".ts") && f !== "index.ts")) {
+      if (!file.startsWith("use")) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          feature: featureName,
+          rule: "FE-025: Hook File Naming",
+          message: `ViewModel file '${file}' in presentation/viewmodels does not start with the 'use' prefix`,
+          file: join(viewModelsPathLoc, file),
+          fix: "Rename the viewmodel file and function to use the standard 'use' hook prefix (e.g. useXxxViewModel.ts)"
+        });
+      }
+    }
+  }
+
+  // ── FE-026: Exported Member JSDoc Documentation ──
+  for (const filePath of frontendFiles) {
+    if (filePath.includes("node_modules") || filePath.includes("build") || filePath.includes(".next")) continue;
+    const content = readFileSync(filePath, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("export ") && (trimmed.includes("function ") || trimmed.includes("const ") || trimmed.includes("class ") || trimmed.includes("interface ") || trimmed.includes("type "))) {
+        let hasDoc = false;
+        for (let i = 1; i <= 3; i++) {
+          const prevIdx = idx - i;
+          if (prevIdx >= 0) {
+            const prevLine = lines[prevIdx].trim();
+            if (prevLine.includes("*/") || prevLine.includes("*") || prevLine.includes("/**")) {
+              hasDoc = true;
+              break;
+            }
+          }
+        }
+        if (!hasDoc) {
+          violations.push({
+            id: vid(),
+            severity: "info",
+            module: moduleName,
+            feature: featureName,
+            rule: "FE-026: Exported Member JSDoc",
+            message: `Exported member in ${basename(filePath)} lacks JSDoc documentation comments`,
+            file: filePath,
+            line: idx + 1,
+            actual: trimmed,
+            fix: "Add a JSDoc block comment (/** ... */) explaining the purpose and parameters of this exported member"
+          });
+        }
+      }
+    });
+  }
+
   return violations;
 }
 
-// ── Backend Scanner ──
+// ── Backend Scanner ───────────────────────────────────────────────
 
 export function discoverBackendModules(backendRoot: string): string[] {
   const modulesDir = join(backendRoot, "src", "Modules");
@@ -183,6 +593,40 @@ export function discoverBackendModules(backendRoot: string): string[] {
     const p = join(modulesDir, d);
     return statSync(p).isDirectory() && !d.startsWith("_") && !d.startsWith(".");
   });
+}
+
+export function discoverAllEntityNames(backendRoot: string): string[] {
+  const entityNames: string[] = [];
+  
+  // 1. Scan Modules
+  const modulesDir = join(backendRoot, "src", "Modules");
+  if (existsSync(modulesDir)) {
+    const mods = readdirSync(modulesDir).filter(d => statSync(join(modulesDir, d)).isDirectory());
+    for (const m of mods) {
+      const entitiesDir = join(modulesDir, m, `${m}.Domain`, "Entities");
+      if (existsSync(entitiesDir)) {
+        for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+          const content = readFileSync(join(entitiesDir, file), "utf-8");
+          if (content.includes("class ") && !content.includes("enum ") && !content.includes("abstract class")) {
+            entityNames.push(file.replace(".cs", ""));
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Scan Core Domain
+  const coreEntitiesDir = join(backendRoot, "src", "Core", "Core.Domain", "Entities");
+  if (existsSync(coreEntitiesDir)) {
+    for (const file of readdirSync(coreEntitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(coreEntitiesDir, file), "utf-8");
+      if (content.includes("class ") && !content.includes("enum ") && !content.includes("abstract class")) {
+        entityNames.push(file.replace(".cs", ""));
+      }
+    }
+  }
+
+  return entityNames;
 }
 
 export function scanBackendModule(modulesDir: string, moduleName: string, depth: string, scripeRoot: string): Violation[] {
@@ -195,15 +639,24 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   const application = join(modDir, `${moduleName}.Application`);
   const infrastructure = join(modDir, `${moduleName}.Infrastructure`);
 
+  const backendRoot = resolve(modulesDir, "..", "..");
+  let controllersDir = "";
+  for (const hostCandidate of ["Host", "SCRIPE-API", "API"]) {
+    const p1 = join(backendRoot, "src", hostCandidate, "API", "Controllers", moduleName);
+    if (existsSync(p1)) { controllersDir = p1; break; }
+    const p2 = join(backendRoot, "src", hostCandidate, "Controllers", moduleName);
+    if (existsSync(p2)) { controllersDir = p2; break; }
+  }
+
   if (!existsSync(domain))         violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-001: Domain Project", message: `Missing ${moduleName}.Domain project`, fix: "Create Domain project with Entities/, Enums/, Events/, Interfaces/" });
   if (!existsSync(application))    violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-001: Application Project", message: `Missing ${moduleName}.Application project`, fix: "Create Application project with Commands/, Queries/, DTOs/" });
   if (!existsSync(infrastructure)) violations.push({ id: vid(), severity: "critical", module: moduleName, rule: "BE-001: Infrastructure Project", message: `Missing ${moduleName}.Infrastructure project`, fix: "Create Infrastructure project with Persistence/, Migrations/" });
 
-  // BE-000: SCRIPE-owned mediator and mapper only
+  // BE-000: AstraFlow-owned mediator and mapper only (MediatR/AutoMapper are retired)
   const backendFiles = [...findFiles(modDir, ".cs"), ...findFiles(modDir, ".csproj")];
   for (const file of backendFiles) {
     const content = readFileSync(file, "utf-8");
-    if (/\busing\s+(AstraFlow.Mediator|AstraFlow.Mapper)\s*;/.test(content) || /PackageReference\s+Include="(?:AstraFlow.Mediator|AstraFlow|AstraFlow.Mapper|AstraFlow.Mapper[^"]*)"/.test(content)) {
+    if (/\busing\s+(MediatR|AutoMapper)\s*;/.test(content) || /PackageReference\s+Include="(?:MediatR|MediatR\.Contracts|AutoMapper|AutoMapper\.Extensions[^"]*)"/.test(content)) {
       violations.push({
         id: vid(),
         severity: "critical",
@@ -211,7 +664,7 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
         rule: "BE-000: Owned CQRS/Mapping",
         message: `${basename(file)} references retired mediator/mapper packages`,
         file,
-        fix: "Use AstraFlow.Mediator and AstraFlow.Mapper.",
+        fix: "Use AstraFlow.Mediator and AstraFlow.Mapper instead of standard MediatR or AutoMapper.",
       });
     }
   }
@@ -227,9 +680,9 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
       const fkCount = (content.match(/public\s+Guid\s+\w+Id\s*\{/g) || []).length;
       const allProps = (content.match(/public\s+(?!virtual\s)(?:(?:string|int|long|bool|DateTime|decimal|double|float|Guid)\??\s+\w+\s*\{)/g) || []).length;
       if (fkCount >= 2 && (allProps - fkCount) <= 2) continue; // skip join entities
-      const validBases = [": AuditableEntity", ": BaseEntity", ": AggregateRoot", ": Entity<", ": Entity "];
+      const validBases = [": AuditableEntity", ": AggregateRoot"];
       if (!validBases.some(base => content.includes(base))) {
-        violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-002: Entity Inheritance", message: `Entity ${file} doesn't inherit AuditableEntity or AggregateRoot`, file: join(entitiesDir, file), fix: "Entity should inherit from AuditableEntity or AggregateRoot<Guid>" });
+        violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-002: Entity Inheritance", message: `Entity ${file} doesn't inherit AuditableEntity or AggregateRoot`, file: join(entitiesDir, file), fix: "Entity should inherit from AuditableEntity or AggregateRoot<Guid> (to guarantee soft delete and auditing)" });
       }
     }
   }
@@ -244,6 +697,568 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
         violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-003: Entity Id Type", message: `Entity ${file} uses ${idMatch[1]} for Id instead of Guid`, file: join(entitiesDir, file), fix: "Use Guid for entity Id (inherited from BaseEntity)" });
       }
     }
+  }
+
+  // BE-015: Virtual Navigation Properties in C# Entities (DDD enforcement)
+  if (existsSync(entitiesDir)) {
+    const entityNames = discoverAllEntityNames(backendRoot);
+
+    for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(entitiesDir, file), "utf-8");
+      if (content.includes("abstract class") || content.includes("enum ") || content.includes("static class") || !content.includes("class ")) continue;
+
+      const lines = content.split("\n");
+      lines.forEach((line, idx) => {
+        const propMatch = line.match(/public\s+([\w<>\?\[\]\s]+)\s+(\w+)\s*\{\s*get;\s*set;\s*\}/);
+        if (propMatch) {
+          const typeAndModifiers = propMatch[1].trim();
+          const propName = propMatch[2].trim();
+          const isVirtual = typeAndModifiers.includes("virtual ");
+
+          const cleanType = typeAndModifiers.replace("virtual ", "").trim();
+          const rawType = cleanType.replace(/\?$/, ""); // remove nullable ?
+
+          // Check if collection of entities (e.g., ICollection<Role>)
+          const collMatch = rawType.match(/^(?:ICollection|List|ISet|IReadOnlyCollection|IEnumerable|HashSet)<(\w+)>/);
+          let isNav = false;
+          let targetEntity = "";
+
+          if (collMatch) {
+            targetEntity = collMatch[1];
+            if (entityNames.includes(targetEntity)) {
+              isNav = true;
+            }
+          } else if (entityNames.includes(rawType)) {
+            isNav = true;
+            targetEntity = rawType;
+          }
+
+          if (isNav) {
+            if (!isVirtual) {
+              violations.push({
+                id: vid(),
+                severity: "critical", // Missing virtual keyword on EF navigation properties breaks lazy loading proxies
+                module: moduleName,
+                rule: "BE-015: Virtual Navigation",
+                message: `Navigation property '${propName}' of type '${cleanType}' in ${file} must be marked as virtual`,
+                file: join(entitiesDir, file),
+                line: idx + 1,
+                actual: line.trim(),
+                expected: `public virtual ${cleanType} ${propName} { get; set; }`,
+                fix: `Add the 'virtual' keyword to allow Entity Framework lazy loading proxies`
+              });
+            }
+
+            // Check if collection exposes concrete collection types (e.g. List<T> or HashSet<T> or Set<T>)
+            const badCollMatch = rawType.match(/\b(List|HashSet|Set)<(\w+)>/);
+            if (badCollMatch && entityNames.includes(badCollMatch[2])) {
+              violations.push({
+                id: vid(),
+                severity: "warning",
+                module: moduleName,
+                rule: "BE-017: Entity Collection Type",
+                message: `Collection property '${propName}' of type '${cleanType}' in ${file} exposes concrete collection type (violates DDD encapsulation)`,
+                file: join(entitiesDir, file),
+                line: idx + 1,
+                actual: line.trim(),
+                expected: `public virtual ICollection<${badCollMatch[2]}> ${propName} { get; set; }`,
+                fix: `Change collection type to 'ICollection<${badCollMatch[2]}>' or 'IReadOnlyCollection<${badCollMatch[2]}>'`
+              });
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // BE-016: Entity Constructor (DDD parameterless constructor rule)
+  if (existsSync(entitiesDir)) {
+    for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(entitiesDir, file), "utf-8");
+      if (content.includes("abstract class") || content.includes("enum ") || content.includes("static class") || !content.includes("class ")) continue;
+      const className = file.replace(".cs", "");
+      const pubConstructorRegex = new RegExp("public\\s+" + className + "\\s*\\(\\s*\\)");
+      if (pubConstructorRegex.test(content)) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          rule: "BE-016: Entity Constructor",
+          message: `Entity ${file} has a public parameterless constructor (violates DDD encapsulation)`,
+          file: join(entitiesDir, file),
+          fix: "Change the parameterless constructor accessibility to 'protected' or 'private' (required by EF Core, but restricts public instantiation)"
+        });
+      }
+    }
+  }
+
+  // ── BE-018: Async Method Naming (Task returning methods must end with Async in interfaces) ──
+  const interfacesDir = join(domain, "Interfaces");
+  if (existsSync(interfacesDir)) {
+    for (const file of findFiles(interfacesDir, ".cs")) {
+      const content = readFileSync(file, "utf-8");
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const taskMatch = line.match(/\bTask(<[^>]+>)?\s+(\w+)\s*\(/);
+        if (taskMatch) {
+          const methodName = taskMatch[2];
+          if (!methodName.endsWith("Async")) {
+            violations.push({
+              id: vid(),
+              severity: "warning",
+              module: moduleName,
+              rule: "BE-018: Async Method Naming",
+              message: `Method '${methodName}' in interface ${basename(file)} returns Task but is not suffixed with 'Async'`,
+              file,
+              line: idx + 1,
+              actual: line.trim(),
+              expected: `${methodName}Async`,
+              fix: `Rename method to '${methodName}Async' to conform to standard C# async conventions`
+            });
+          }
+        }
+      });
+    }
+  }
+
+  // ── BE-019: Entity String Property Initialization (string properties must be initialized with string.Empty) ──
+  if (existsSync(entitiesDir)) {
+    for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(entitiesDir, file), "utf-8");
+      if (content.includes("abstract class") || content.includes("enum ") || content.includes("static class") || !content.includes("class ")) continue;
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const strPropMatch = line.match(/public\s+string\s+(\w+)\s*\{\s*get;\s*set;\s*\}(?!\s*=\s*)/);
+        if (strPropMatch) {
+          const propName = strPropMatch[1];
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            rule: "BE-019: String Property Initialization",
+            message: `String property '${propName}' in entity ${basename(file)} is not initialized with string.Empty`,
+            file: join(entitiesDir, file),
+            line: idx + 1,
+            actual: line.trim(),
+            expected: `public string ${propName} { get; set; } = string.Empty;`,
+            fix: `Initialize with 'string.Empty' to avoid potential null reference issues`
+          });
+        }
+      });
+    }
+  }
+
+  // ── BE-021: Backend Cross-Module Reference check (boundary audit) ──
+  const otherModules = discoverBackendModules(modulesDir).filter(m => m !== moduleName);
+  const csFiles = findFiles(modDir, ".cs");
+  for (const file of csFiles) {
+    if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      const usingMatch = trimmed.match(/^using\s+([\w\.]+)\s*;/);
+      if (usingMatch) {
+        const importedNamespace = usingMatch[1];
+        for (const otherMod of otherModules) {
+          if (importedNamespace === otherMod || importedNamespace.startsWith(otherMod + ".")) {
+            violations.push({
+              id: vid(),
+              severity: "critical",
+              module: moduleName,
+              rule: "BE-021: Cross-Module Reference",
+              message: `File ${basename(file)} directly references namespace '${importedNamespace}' from another module (violates DDD boundaries)`,
+              file,
+              line: idx + 1,
+              actual: trimmed,
+              fix: "Remove direct using reference; communicate through Core abstractions or raise domain events"
+            });
+          }
+        }
+      }
+    });
+  }
+
+  const checkCsprojCrossReferences = (csprojPath: string, projectName: string) => {
+    if (!existsSync(csprojPath)) return;
+    const content = readFileSync(csprojPath, "utf-8");
+    const refs = [...content.matchAll(/ProjectReference\s+Include="([^"]+)"/g)];
+    for (const ref of refs) {
+      const refPath = ref[1].replace(/\\/g, "/");
+      if (refPath.includes("/Modules/") && !refPath.includes(`/Modules/${moduleName}/`)) {
+        violations.push({
+          id: vid(),
+          severity: "critical",
+          module: moduleName,
+          rule: "BE-021: Cross-Module Reference",
+          message: `Project ${projectName} references project of another module: '${basename(refPath)}'`,
+          file: csprojPath,
+          actual: ref[0],
+          fix: "Remove direct project reference; reference common contracts in Core instead"
+        });
+      }
+    }
+  };
+  checkCsprojCrossReferences(join(domain, `${moduleName}.Domain.csproj`), `${moduleName}.Domain`);
+  checkCsprojCrossReferences(join(application, `${moduleName}.Application.csproj`), `${moduleName}.Application`);
+  checkCsprojCrossReferences(join(infrastructure, `${moduleName}.Infrastructure.csproj`), `${moduleName}.Infrastructure`);
+
+  // ── BE-022: Background Job DI Registration Audit ──
+  const bgJobsDir = join(infrastructure, "BackgroundJobs");
+  if (existsSync(bgJobsDir)) {
+    const jobClasses: string[] = [];
+    for (const file of readdirSync(bgJobsDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(bgJobsDir, file), "utf-8");
+      const classMatch = content.match(/public\s+class\s+(\w+)\s*:\s*(?:RecurringJobBase,?\s*)?IAutoRegisteredJob/);
+      if (classMatch) {
+        jobClasses.push(classMatch[1]);
+      }
+    }
+
+    if (jobClasses.length > 0) {
+      const infraDiPath = join(infrastructure, "DependencyInjection.cs");
+      if (existsSync(infraDiPath)) {
+        const diContent = readFileSync(infraDiPath, "utf-8");
+        for (const job of jobClasses) {
+          const hasConcrete = new RegExp(`\\.Add\\w+<${job}>\\s*\\(\\s*\\)`).test(diContent);
+          const hasInterface = new RegExp(`\\.Add\\w+<IAutoRegisteredJob>\\(\\s*sp\\s*=>\\s*sp\\.GetRequiredService<${job}>\\(\\)\\)`).test(diContent);
+          if (!hasConcrete || !hasInterface) {
+            violations.push({
+              id: vid(),
+              severity: "critical",
+              module: moduleName,
+              rule: "BE-022: Background Job DI Registration",
+              message: `Job class '${job}' is defined in BackgroundJobs/ but lacks required concrete or factory delegate registrations in DependencyInjection.cs`,
+              file: infraDiPath,
+              fix: `Add registrations:\nservices.AddScoped<${job}>();\nservices.AddScoped<IAutoRegisteredJob>(sp => sp.GetRequiredService<${job}>());`
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // ── BE-023: EF Configuration Audit ──
+  const entityProperties: Record<string, Array<{ name: string; type: string }>> = {};
+  if (existsSync(entitiesDir)) {
+    for (const file of readdirSync(entitiesDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(entitiesDir, file), "utf-8");
+      const className = file.replace(".cs", "");
+      const props: Array<{ name: string; type: string }> = [];
+      const propLines = content.split(/\r?\n/);
+      propLines.forEach(line => {
+        const match = line.match(/public\s+(string|decimal)\s+(\w+)\s*\{\s*get;\s*set;\s*\}/);
+        if (match) {
+          props.push({ type: match[1], name: match[2] });
+        }
+      });
+      entityProperties[className] = props;
+    }
+  }
+
+  const efConfigDir1 = join(infrastructure, "Persistence", "EntityConfigurations");
+  const efConfigDir2 = join(infrastructure, "Persistence", "Configurations");
+  const configurationsDirs = [efConfigDir1, efConfigDir2];
+  for (const confDir of configurationsDirs) {
+    if (!existsSync(confDir)) continue;
+    for (const file of readdirSync(confDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(confDir, file), "utf-8");
+      const lines = content.split(/\r?\n/);
+      const configEntityMatch = content.match(/IEntityTypeConfiguration<(\w+)>/);
+      if (configEntityMatch) {
+        const entityName = configEntityMatch[1];
+        const props = entityProperties[entityName];
+        if (props && props.length > 0) {
+          lines.forEach((line, idx) => {
+            for (const prop of props) {
+              const propRegex = new RegExp(`\\.\\s*Property\\s*\\(\\s*\\w+\\s*=>\\s*\\w+\\.${prop.name}\\s*\\)`);
+              if (propRegex.test(line)) {
+                if (prop.type === "string" && !line.includes(".HasMaxLength(")) {
+                  violations.push({
+                    id: vid(),
+                    severity: "warning",
+                    module: moduleName,
+                    rule: "BE-023: EF Configuration Audit",
+                    message: `String property '${prop.name}' in entity '${entityName}' is mapped without HasMaxLength in configuration ${basename(file)}`,
+                    file: join(confDir, file),
+                    line: idx + 1,
+                    actual: line.trim(),
+                    fix: "Configure .HasMaxLength(...) to avoid default database length mapping (nvarchar(max))"
+                  });
+                } else if (prop.type === "decimal" && !line.includes(".HasPrecision(")) {
+                  violations.push({
+                    id: vid(),
+                    severity: "warning",
+                    module: moduleName,
+                    rule: "BE-023: EF Configuration Audit",
+                    message: `Decimal property '${prop.name}' in entity '${entityName}' is mapped without HasPrecision in configuration ${basename(file)}`,
+                    file: join(confDir, file),
+                    line: idx + 1,
+                    actual: line.trim(),
+                    fix: "Configure .HasPrecision(18, 2) to prevent DB float precision truncation"
+                  });
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+  }
+
+  // ── BE-024: DateTime UtcNow Discipline ──
+  for (const file of csFiles) {
+    if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      if (line.trim().startsWith("//") || line.trim().startsWith("/*")) return;
+      if (/\bDateTime\.(Now|Today)\b/.test(line)) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          rule: "BE-024: DateTime UtcNow Discipline",
+          message: `File ${basename(file)} references DateTime.Now or DateTime.Today (violates UTC discipline)`,
+          file,
+          line: idx + 1,
+          actual: line.trim(),
+          fix: "Use DateTime.UtcNow instead to guarantee database timezone independence"
+        });
+      }
+    });
+  }
+
+  // ── BE-025: Optimistic Concurrency RowVersion ──
+  const applicationFiles = findFiles(application, ".cs");
+  for (const file of applicationFiles) {
+    if (file.includes("obj") || file.includes("bin")) continue;
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const match = line.match(/\b(record|class)\s+(Update\w+(?:Request|Command))\b/);
+      if (match) {
+        if (!content.includes("RowVersion")) {
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            rule: "BE-025: Optimistic Concurrency RowVersion",
+            message: `Update request or command '${match[2]}' in ${basename(file)} lacks RowVersion property (breaks optimistic concurrency validation)`,
+            file,
+            line: idx + 1,
+            actual: line.trim(),
+            fix: "Add a concurrency token property: public byte[] RowVersion { get; set; } = default!;"
+          });
+        }
+      }
+    });
+  }
+
+  // ── BE-026: Explicit Enum Values ──
+  const enumsDir = join(domain, "Enums");
+  if (existsSync(enumsDir)) {
+    for (const file of readdirSync(enumsDir).filter(f => f.endsWith(".cs"))) {
+      const content = readFileSync(join(enumsDir, file), "utf-8");
+      const lines = content.split(/\r?\n/);
+      let insideEnum = false;
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("public enum") || trimmed.startsWith("enum ")) {
+          insideEnum = true;
+          return;
+        }
+        if (insideEnum) {
+          if (trimmed.includes("}")) {
+            insideEnum = false;
+            return;
+          }
+          if (trimmed && !trimmed.startsWith("//") && !trimmed.startsWith("[") && !trimmed.startsWith("{") && !trimmed.startsWith("}")) {
+            const cleaned = trimmed.split("//")[0].trim();
+            if (cleaned && !cleaned.includes("=") && cleaned.match(/^[A-Za-z0-9_]+/)) {
+              violations.push({
+                id: vid(),
+                severity: "warning",
+                module: moduleName,
+                rule: "BE-026: Explicit Enum Values",
+                message: `Enum member in ${basename(file)} is missing an explicit integer value assignment`,
+                file: join(enumsDir, file),
+                line: idx + 1,
+                actual: trimmed,
+                fix: "Assign explicit integer values to all enum members to prevent database mapping breaks during member reordering (e.g. Value = 0)"
+              });
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // ── BE-027: Controller Pagination Guard ──
+  if (controllersDir && existsSync(controllersDir)) {
+    for (const file of findFiles(controllersDir, ".cs")) {
+      const content = readFileSync(file, "utf-8");
+      const lines = content.split(/\r?\n/);
+      let hasPageSizeParam = false;
+      lines.forEach(line => {
+        if (/\bint\s+pageSize\b/.test(line)) {
+          hasPageSizeParam = true;
+        }
+      });
+      if (hasPageSizeParam) {
+        const hasGuard = /Math\.Min\(\s*pageSize\s*,\s*\d+\s*\)/.test(content) || /pageSize\s*>\s*\d+/.test(content);
+        if (!hasGuard) {
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            rule: "BE-027: Controller Pagination Guard",
+            message: `Controller ${basename(file)} accepts pageSize but lacks a maximum bounding guard`,
+            file,
+            fix: "Add page size protection guard in controller action: pageSize = Math.Min(pageSize, 100);"
+          });
+        }
+      }
+    }
+  }
+
+  // ── BE-028: Exception Throwing in Handlers ──
+  const handlersDir1 = join(application, "Commands");
+  const handlersDir2 = join(application, "Queries");
+  const handlers = [...findFiles(handlersDir1, ".cs"), ...findFiles(handlersDir2, ".cs")].filter(f => f.includes("Handler"));
+  for (const file of handlers) {
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      if (/\bthrow\s+new\s+\w*Exception\b/.test(trimmed) || /\bthrow\s+new\s+(Argument|InvalidOperation|NotFound|Validation)Exception\b/.test(trimmed)) {
+        violations.push({
+          id: vid(),
+          severity: "critical",
+          module: moduleName,
+          rule: "BE-028: Exception Throwing in Handlers",
+          message: `Handler class in ${basename(file)} throws exceptions for flow control`,
+          file,
+          line: idx + 1,
+          actual: trimmed,
+          fix: "Return Result.Fail or Result<T>.Fail instead of throwing exceptions for business logic validation"
+        });
+      }
+    });
+  }
+
+  // ── BE-029: Sealed CQRS Handlers ──
+  for (const file of handlers) {
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      const classMatch = trimmed.match(/public\s+class\s+(\w+Handler)\b/);
+      if (classMatch) {
+        violations.push({
+          id: vid(),
+          severity: "warning",
+          module: moduleName,
+          rule: "BE-029: Sealed Handlers",
+          message: `Handler class '${classMatch[1]}' in ${basename(file)} is not marked as sealed`,
+          file,
+          line: idx + 1,
+          actual: trimmed,
+          fix: "Add the 'sealed' keyword to the handler class definition to allow compiler optimizations"
+        });
+      }
+    });
+  }
+
+  // ── BE-030: Managed Code Guarantee ──
+  for (const file of csFiles) {
+    if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      if (/\bunsafe\b/.test(trimmed) || /\[\s*(DllImport|LibraryImport)\b/.test(trimmed) || trimmed.includes("Marshal.")) {
+        violations.push({
+          id: vid(),
+          severity: "critical",
+          module: moduleName,
+          rule: "BE-030: Managed Code Guarantee",
+          message: `File ${basename(file)} uses unsafe block, unmanaged p/invoke, or Marshal commands`,
+          file,
+          line: idx + 1,
+          actual: trimmed,
+          fix: "Remove unmanaged/unsafe code to preserve memory safety within the managed CLR runtime"
+        });
+      }
+    });
+  }
+
+  // ── BE-031: Write Command Cache Invalidation ──
+  const cacheInvalidationCommandsDir = join(application, "Commands");
+  if (cacheInvalidationCommandsDir && existsSync(cacheInvalidationCommandsDir)) {
+    for (const file of findFiles(cacheInvalidationCommandsDir, ".cs")) {
+      if (file.includes("Handler") || file.includes("Validator")) continue;
+      const content = readFileSync(file, "utf-8");
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+        const match = trimmed.match(/\b(record|class)\s+(Update\w+|Delete\w+)(Command|Request)\b/);
+        if (match && !content.includes("IInvalidatesCache")) {
+          violations.push({
+            id: vid(),
+            severity: "warning",
+            module: moduleName,
+            rule: "BE-031: Command Cache Invalidation",
+            message: `Command '${match[2]}${match[3]}' in ${basename(file)} does not implement IInvalidatesCache`,
+            file,
+            line: idx + 1,
+            actual: trimmed,
+            fix: "Implement IInvalidatesCache to specify cache prefixes to invalidate when data is mutated"
+          });
+        }
+      });
+    }
+  }
+
+  // ── BE-032: Public Member XML Documentation ──
+  for (const file of csFiles) {
+    if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
+    const content = readFileSync(file, "utf-8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return;
+      if (trimmed.startsWith("public ") && (trimmed.includes("class ") || trimmed.includes("interface ") || trimmed.includes("record ") || trimmed.includes("enum ") || trimmed.includes("struct "))) {
+        let hasDoc = false;
+        for (let i = 1; i <= 3; i++) {
+          const prevIdx = idx - i;
+          if (prevIdx >= 0) {
+            const prevLine = lines[prevIdx].trim();
+            if (prevLine.startsWith("///") || prevLine.includes("</summary>")) {
+              hasDoc = true;
+              break;
+            }
+          }
+        }
+        if (!hasDoc) {
+          violations.push({
+            id: vid(),
+            severity: "info",
+            module: moduleName,
+            rule: "BE-032: Public Member XML Docs",
+            message: `Public type definition in ${basename(file)} lacks XML documentation comments`,
+            file,
+            line: idx + 1,
+            actual: trimmed,
+            fix: "Add XML documentation comments (/// <summary>) to define the purpose of this public type"
+          });
+        }
+      }
+    });
   }
 
   // BE-004: Commands implement ICommand
@@ -300,28 +1315,45 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   // ── Deep checks ──
 
   // BE-007: Controller dispatches only via ISender
-  const backendRoot = resolve(modulesDir, "..", "..");
-  let controllersDir = "";
-  for (const hostCandidate of ["Host", "SCRIPE-API", "API"]) {
-    const p1 = join(backendRoot, "src", hostCandidate, "API", "Controllers", moduleName);
-    if (existsSync(p1)) { controllersDir = p1; break; }
-    const p2 = join(backendRoot, "src", hostCandidate, "Controllers", moduleName);
-    if (existsSync(p2)) { controllersDir = p2; break; }
-  }
+
   if (controllersDir && existsSync(controllersDir)) {
-    const allowedPatterns = [/HttpContext/, /Request\./, /Headers\[/, /new\s+StreamReader/, /ControllerBase/, /ActionResult/];
     const businessLogicPatterns = [/\.Where\s*\(/, /\.Select\s*\(/, /\.Any\s*\(/, /\.SaveChangesAsync/, /\.AddAsync\s*\(/, /\.UpdateAsync\s*\(/, /\.DeleteAsync\s*\(/, /\.RemoveRange\s*\(/];
     for (const file of findFiles(controllersDir, ".cs")) {
       const content = readFileSync(file, "utf-8");
-      if (/\breadonly\s+I\w*Repository\b/.test(content)) {
- violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} directly injects a repository should use ISender/SCRIPE mediator`, file, fix: "Remove repository injection; dispatch commands/queries via ISender" });
+
+      // Check for raw repository, DbContext, or direct Application/Domain Service injection
+      const unauthorizedInjections = [
+        { pattern: /\breadonly\s+\w*DbContext\b/, name: "DbContext" },
+        { pattern: /\breadonly\s+I\w*Repository\b/, name: "Repository" },
+        { pattern: /\breadonly\s+I(?!IdEncryptionService\b|CurrentAdmin\b|CurrentUser\b|Logger\b|Configuration\b)\w*Service\b/, name: "Service" }
+      ];
+      for (const injection of unauthorizedInjections) {
+        if (injection.pattern.test(content)) {
+          violations.push({
+            id: vid(),
+            severity: "critical",
+            module: moduleName,
+            rule: "BE-007: Controller Injection",
+            message: `Controller ${basename(file)} directly injects a ${injection.name} (violates Clean Architecture dependency flow)`,
+            file,
+            fix: `Remove ${injection.name} injection; dispatch commands/queries via ISender/IMediator`
+          });
+        }
       }
-      if (!allowedPatterns.some(p => p.test(content))) {
-        for (const pattern of businessLogicPatterns) {
-          if (pattern.test(content)) {
-            violations.push({ id: vid(), severity: "warning", module: moduleName, rule: "BE-007: Controller Logic", message: `Controller ${basename(file)} contains business logic (${pattern.source})`, file, fix: "Move business logic to a Command/Query handler" });
-            break;
-          }
+
+      // Check for inline business logic or database/query execution in controllers (CQRS audit)
+      for (const pattern of businessLogicPatterns) {
+        if (pattern.test(content)) {
+          violations.push({
+            id: vid(),
+            severity: "critical",
+            module: moduleName,
+            rule: "BE-007: Controller Logic",
+            message: `Controller ${basename(file)} contains inline business/persistence logic (${pattern.source})`,
+            file,
+            fix: "Move queries/persistence calls out of the controller and into a Command/Query handler"
+          });
+          break;
         }
       }
     }
@@ -359,13 +1391,35 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
     violations.push({ id: vid(), severity: "info", module: moduleName, rule: "BE-014: Validators", message: "No FluentValidation validators found for commands", fix: "Add AbstractValidator<T> for each command with input validation" });
   }
 
+  // BE-020: File length audit
+  for (const file of findFiles(modDir, ".cs")) {
+    if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
+    const content = readFileSync(file, "utf-8");
+    if (content.includes("FILE-EXCEPTION")) continue;
+    const lines = content.split("\n");
+    if (lines.length > 300) {
+      violations.push({
+        id: vid(),
+        severity: "warning",
+        module: moduleName,
+        rule: "BE-020: File Length",
+        message: `File ${basename(file)} is ${lines.length} lines long, exceeding the 300-line warning threshold`,
+        file,
+        actual: `${lines.length} lines`,
+        expected: "<= 300 lines",
+        fix: "Refactor file by splitting into smaller classes, partial classes, or utilizing helper methods/services"
+      });
+    }
+
+  }
+
   // Suppress scripeRoot unused warning
   void scripeRoot;
 
   return violations;
 }
 
-// ── Utility ──
+// ── Utility ───────────────────────────────────────────────────────
 
 export function findFiles(dir: string, ext: string): string[] {
   const results: string[] = [];

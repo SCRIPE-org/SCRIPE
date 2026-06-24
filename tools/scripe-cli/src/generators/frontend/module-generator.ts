@@ -47,10 +47,23 @@ export async function generateFrontendModule(
 
       // ── Module Root ──
       createFrontendFile(moduleDir, "di.ts", "frontend/module/di.ts.hbs", context, templatesDir, result, dryRun);
-      createFrontendFile(moduleDir, "index.ts", "frontend/module/index.ts.hbs", context, templatesDir, result, dryRun);
+      if (dryRun) {
+            log.dryRun(join(moduleDir, "index.ts"));
+      } else {
+            const indexFilePath = join(moduleDir, "index.ts");
+            const created = createFile(indexFilePath, 'export * from "./core";\n');
+            if (created) {
+                  log.created(indexFilePath);
+                  result.filesCreated.push(indexFilePath);
+            }
+      }
+
+      // ── Core Sub-module ──
+      const coreDir = join(moduleDir, "core");
+      createFrontendFile(coreDir, "index.ts", "frontend/module/index.ts.hbs", context, templatesDir, result, dryRun);
 
       // ── Domain Layer ──
-      const domainDir = join(moduleDir, "src", "domain");
+      const domainDir = join(coreDir, "src", "domain");
       createFrontendFile(
             join(domainDir, "entities"),
             `${entityNaming.name}.ts`,
@@ -80,7 +93,7 @@ export async function generateFrontendModule(
       );
 
       // ── Data Layer ──
-      const dataDir = join(moduleDir, "src", "data");
+      const dataDir = join(coreDir, "src", "data");
       createFrontendFile(
             join(dataDir, "models"),
             `${entityNaming.name}Model.ts`,
@@ -119,7 +132,7 @@ export async function generateFrontendModule(
       );
 
       // ── Presentation Layer ──
-      const presentationDir = join(moduleDir, "src", "presentation");
+      const presentationDir = join(coreDir, "src", "presentation");
       createFrontendFile(
             join(presentationDir, "viewmodels"),
             `use${entityNaming.name}ViewModel.ts`,
@@ -141,7 +154,7 @@ export async function generateFrontendModule(
       ensureDirLogged(join(presentationDir, "components"), dryRun);
 
       // ── Co-located Locales (lazy-loaded EN + AR) ──
-      const localesDir = join(moduleDir, "locales");
+      const localesDir = join(coreDir, "locales");
       createFrontendFile(
             localesDir,
             `${moduleNaming.kebabName}.en.ts`,

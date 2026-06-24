@@ -34,6 +34,13 @@ export interface BackendModuleOptions {
       withNoEntity?: boolean;
       /** Whether to include IWebhookEmitter on generated CRUD commands */
       withWebhooks?: boolean;
+      workspaceType?: string;
+      contextScope?: string;
+      featureFlag?: string;
+      colorHue?: number;
+      homeRoute?: string;
+      platformHomeRoute?: string;
+      requiredPermission?: string;
 }
 
 /**
@@ -93,6 +100,13 @@ export async function generateBackendModule(
             cacheable,
             withNoEntity,
             withWebhooks,
+            workspaceType: moduleOptions.workspaceType || "Module",
+            contextScope: moduleOptions.contextScope || "TenantOnly",
+            featureFlag: moduleOptions.featureFlag || `${naming.name}.Access`,
+            colorHue: moduleOptions.colorHue !== undefined ? moduleOptions.colorHue : 220,
+            homeRoute: moduleOptions.homeRoute || `/${naming.kebabName}`,
+            platformHomeRoute: moduleOptions.platformHomeRoute || null,
+            requiredPermission: moduleOptions.requiredPermission || null,
             ...(entityNaming ? { entity: entityNaming } : {}),
       };
 
