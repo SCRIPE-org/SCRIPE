@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.SUBMODULE_TOKEN }}
           submodules: true
 
       - name: Setup .NET
@@ -42,6 +43,7 @@ jobs:
       - name: Upload coverage
         uses: codecov/codecov-action@v4
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           directory: SCRIPE-Backend/coverage
           flags: backend
         if: always()
@@ -59,6 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.SUBMODULE_TOKEN }}
           submodules: true
 
       - name: Setup Node.js
@@ -78,6 +81,7 @@ jobs:
       - name: Upload coverage
         uses: codecov/codecov-action@v4
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           directory: SCRIPE-Frontend/coverage
           flags: frontend
         if: always()
@@ -95,6 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.SUBMODULE_TOKEN }}
           submodules: true
 
       - name: Setup Node.js
