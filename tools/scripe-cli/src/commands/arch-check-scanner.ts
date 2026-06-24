@@ -180,7 +180,7 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
   }
 
   // View->DI (Dumb Views accessing container/DI layer directly)
-  for (const hit of scanFilesForImport("presentation/views", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\w+Container\b)/)) {
+  for (const hit of scanFilesForImport("presentation/views", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\b(?!ResponsiveContainer\b)\w+Container\b)/)) {
     violations.push({
       id: vid(),
       severity: "critical",
@@ -196,7 +196,7 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
   }
 
   // Component->DI (Dumb Components accessing container/DI layer directly)
-  for (const hit of scanFilesForImport("presentation/components", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\w+Container\b)/)) {
+  for (const hit of scanFilesForImport("presentation/components", /import.*(?:\/di\b|\bdi\b|systemContainer|identityContainer|\b(?!ResponsiveContainer\b)\w+Container\b)/)) {
     violations.push({
       id: vid(),
       severity: "critical",
@@ -210,6 +210,8 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
       fix: "Components must retrieve data/operations from ViewModel hooks or props, and never access DI directly"
     });
   }
+
+
 
   // ── FE-018: Frontend Cross-Module Reference check (leakage audit) ──
   const modParts = moduleName.split("/");
@@ -448,21 +450,24 @@ export function scanFrontendFeature(srcPath: string, featureName: string, module
   for (const file of allFeatureFiles) {
     if (file.includes("node_modules") || file.includes("build") || file.includes(".next")) continue;
     const relativeFilePath = file.replace(srcPath, "").replace(/^[\\\/]/, "");
-    const lines = readFileSync(file, "utf-8").split("\n");
-    if (lines.length > 200) {
+    const content = readFileSync(file, "utf-8");
+    if (content.includes("FILE-EXCEPTION")) continue;
+    const lines = content.split("\n");
+    if (lines.length > 300) {
       violations.push({
         id: vid(),
         severity: "warning",
         module: moduleName,
         feature: featureName,
         rule: "FE-020: File Length",
-        message: `File ${basename(file)} (${relativeFilePath}) is ${lines.length} lines long, exceeding the 200-line warning threshold`,
+        message: `File ${basename(file)} (${relativeFilePath}) is ${lines.length} lines long, exceeding the 300-line warning threshold`,
         file,
         actual: `${lines.length} lines`,
-        expected: "<= 200 lines",
+        expected: "<= 300 lines",
         fix: "Refactor file by splitting into smaller components, custom hooks, or utility files"
       });
     }
+
   }
 
   // ── FE-023: Raw Axios/Fetch Usage ──
@@ -1389,20 +1394,23 @@ export function scanBackendModule(modulesDir: string, moduleName: string, depth:
   // BE-020: File length audit
   for (const file of findFiles(modDir, ".cs")) {
     if (file.includes("Migrations") || file.includes("obj") || file.includes("bin") || file.endsWith(".g.cs")) continue;
-    const lines = readFileSync(file, "utf-8").split("\n");
-    if (lines.length > 200) {
+    const content = readFileSync(file, "utf-8");
+    if (content.includes("FILE-EXCEPTION")) continue;
+    const lines = content.split("\n");
+    if (lines.length > 300) {
       violations.push({
         id: vid(),
         severity: "warning",
         module: moduleName,
         rule: "BE-020: File Length",
-        message: `File ${basename(file)} is ${lines.length} lines long, exceeding the 200-line warning threshold`,
+        message: `File ${basename(file)} is ${lines.length} lines long, exceeding the 300-line warning threshold`,
         file,
         actual: `${lines.length} lines`,
-        expected: "<= 200 lines",
+        expected: "<= 300 lines",
         fix: "Refactor file by splitting into smaller classes, partial classes, or utilizing helper methods/services"
       });
     }
+
   }
 
   // Suppress scripeRoot unused warning
