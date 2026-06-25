@@ -12,6 +12,7 @@ import {
       domainProjectGuid,
       applicationProjectGuid,
       infrastructureProjectGuid,
+      testsProjectGuid,
       SLN_GUIDS,
 } from "../../utils/guid.js";
 
@@ -23,7 +24,7 @@ export interface SlnProject {
 }
 
 /**
- * Add a new module (3 projects + solution folder) to the .sln file.
+ * Add a new module (4 projects + solution folder) to the .sln file.
  */
 export function addModuleToSln(slnPath: string, moduleName: string): void {
       let content = readFile(slnPath);
@@ -32,6 +33,7 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
       const domainGuid = domainProjectGuid(moduleName);
       const appGuid = applicationProjectGuid(moduleName);
       const infraGuid = infrastructureProjectGuid(moduleName);
+      const testsGuid = testsProjectGuid(moduleName);
 
       // Check if already added
       if (content.includes(`"${moduleName}"`)) {
@@ -41,10 +43,11 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
       // 1. Add solution folder for the module (under Modules folder)
       const solutionFolderEntry = `Project("{${SLN_GUIDS.solutionFolder}}") = "${moduleName}", "${moduleName}", "{${folderGuid}}"\r\nEndProject\r\n`;
 
-      // 2. Add the 3 project entries
+      // 2. Add the 4 project entries (3 main + 1 test)
       const domainEntry = `Project("{${SLN_GUIDS.csharpProject}}") = "${moduleName}.Domain", "src\\Modules\\${moduleName}\\${moduleName}.Domain\\${moduleName}.Domain.csproj", "{${domainGuid}}"\r\nEndProject\r\n`;
       const appEntry = `Project("{${SLN_GUIDS.csharpProject}}") = "${moduleName}.Application", "src\\Modules\\${moduleName}\\${moduleName}.Application\\${moduleName}.Application.csproj", "{${appGuid}}"\r\nEndProject\r\n`;
       const infraEntry = `Project("{${SLN_GUIDS.csharpProject}}") = "${moduleName}.Infrastructure", "src\\Modules\\${moduleName}\\${moduleName}.Infrastructure\\${moduleName}.Infrastructure.csproj", "{${infraGuid}}"\r\nEndProject\r\n`;
+      const testsEntry = `Project("{${SLN_GUIDS.csharpProject}}") = "${moduleName}.Application.Tests", "tests\\${moduleName}.Application.Tests\\${moduleName}.Application.Tests.csproj", "{${testsGuid}}"\r\nEndProject\r\n`;
 
       // Insert project entries before "Global" section
       const globalIdx = content.indexOf("Global\r\n");
@@ -57,7 +60,8 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
             solutionFolderEntry +
             domainEntry +
             appEntry +
-            infraEntry;
+            infraEntry +
+            testsEntry;
 
       content =
             content.slice(0, globalIdx) +
@@ -65,8 +69,8 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
             "\r\n" +
             content.slice(globalIdx);
 
-      // 3. Add build configurations for all 3 projects
-      const configEntries = [domainGuid, appGuid, infraGuid]
+      // 3. Add build configurations for all 4 projects
+      const configEntries = [domainGuid, appGuid, infraGuid, testsGuid]
             .map(
                   (guid) =>
                         `\t\t{${guid}}.Debug|Any CPU.ActiveCfg = Debug|Any CPU\r\n` +
@@ -87,12 +91,13 @@ export function addModuleToSln(slnPath: string, moduleName: string): void {
                   content.slice(configIdx);
       }
 
-      // 4. Add nesting: solution folder under Modules, projects under solution folder
+      // 4. Add nesting: solution folder under Modules, main projects under solution folder, test project under Tests folder
       const nestingEntries =
             `\t\t{${folderGuid}} = {${SLN_GUIDS.modulesSolutionFolder}}\r\n` +
             `\t\t{${domainGuid}} = {${folderGuid}}\r\n` +
             `\t\t{${appGuid}} = {${folderGuid}}\r\n` +
-            `\t\t{${infraGuid}} = {${folderGuid}}`;
+            `\t\t{${infraGuid}} = {${folderGuid}}\r\n` +
+            `\t\t{${testsGuid}} = {${SLN_GUIDS.testsSolutionFolder}}`;
 
       // Insert into NestedProjects section (NOT ExtensibilityGlobals)
       const nestedProjectsMarker = "GlobalSection(NestedProjects) = preSolution";

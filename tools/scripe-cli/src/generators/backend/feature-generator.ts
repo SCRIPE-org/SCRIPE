@@ -173,6 +173,33 @@ export async function generateBackendFeature(
             context, templatesDir, result, dryRun
       );
 
+      // ── Scaffolding Unit Tests for Feature ──
+      const testsProjectDir = join(config.paths.backend.root, "tests", `${moduleNaming.name}.Application.Tests`);
+      await createFeatureFile(
+            join(testsProjectDir, "Commands"),
+            `Create${entityNaming.name}CommandHandlerTests.cs`,
+            "backend/module/CreateEntityCommandHandlerTests.cs.hbs",
+            context, templatesDir, result, dryRun
+      );
+      await createFeatureFile(
+            join(testsProjectDir, "Commands"),
+            `Update${entityNaming.name}CommandHandlerTests.cs`,
+            "backend/module/UpdateEntityCommandHandlerTests.cs.hbs",
+            context, templatesDir, result, dryRun
+      );
+      await createFeatureFile(
+            join(testsProjectDir, "Commands"),
+            `Delete${entityNaming.name}CommandHandlerTests.cs`,
+            "backend/module/DeleteEntityCommandHandlerTests.cs.hbs",
+            context, templatesDir, result, dryRun
+      );
+      await createFeatureFile(
+            join(testsProjectDir, "Queries"),
+            `Get${entityNaming.name}ByIdQueryHandlerTests.cs`,
+            "backend/module/GetEntityByIdQueryHandlerTests.cs.hbs",
+            context, templatesDir, result, dryRun
+      );
+
       // ── Auto-Wiring ──
       if (!dryRun) {
             log.blank();

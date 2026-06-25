@@ -7,6 +7,8 @@ import { executeCommand } from "../services/cli-executor.js";
 import { runArchCheck, getRecentHistory as getRecentArchHistory, getScoreDelta as getArchScoreDelta } from "../services/arch-auditor.js";
 import { exportDocx, exportHtml } from "../services/arch-rules/export-report.js";
 import { sanitizeArg, validateTarget } from "../utils/sanitize.js";
+import { join } from "path";
+import { getCoverageStats } from "../utils/coverage-parser.js";
 
 export class DiagnosticsController implements IController {
   readonly name = "Diagnostics";
@@ -123,6 +125,16 @@ export class DiagnosticsController implements IController {
         const delta = getArchScoreDelta(scripeRoot);
         res.json({ entries: history, delta });
       } catch (err: any) { res.status(500).json({ error: err.message }); }
+    });
+
+    router.get("/diagnostics/coverage-report", (_req: Request, res: Response) => {
+      try {
+        const testResultsDir = join(scripeRoot, "SCRIPE-Backend", "TestResults");
+        const stats = getCoverageStats(testResultsDir, 80.0);
+        res.json(stats);
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
     });
   }
 }

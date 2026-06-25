@@ -21,6 +21,8 @@ const NAMESPACES = {
       applicationProject: uuidv5("application-project", SCRIPE_NAMESPACE),
       /** Infrastructure project GUIDs */
       infrastructureProject: uuidv5("infrastructure-project", SCRIPE_NAMESPACE),
+      /** Tests project GUIDs */
+      testsProject: uuidv5("tests-project", SCRIPE_NAMESPACE),
 };
 
 /**
@@ -52,6 +54,13 @@ export function infrastructureProjectGuid(moduleName: string): string {
       return uuidv5(moduleName, NAMESPACES.infrastructureProject).toUpperCase();
 }
 
+/**
+ * Generate a deterministic GUID for an Application Tests project.
+ */
+export function testsProjectGuid(moduleName: string): string {
+      return uuidv5(moduleName, NAMESPACES.testsProject).toUpperCase();
+}
+
 /** Well-known GUIDs from the existing .sln */
 export const SLN_GUIDS = {
       /** C# project type GUID */
@@ -62,4 +71,6 @@ export const SLN_GUIDS = {
       modulesSolutionFolder: "A1B2C3D4-0003-0000-0000-000000000003",
       /** Existing "src" solution folder */
       srcSolutionFolder: "A1B2C3D4-0001-0000-0000-000000000001",
+      /** Existing "tests" solution folder GUID from SCRIPE-Backend.sln */
+      testsSolutionFolder: "0AB3BF05-4346-4AA6-1389-037BE0695223",
 };

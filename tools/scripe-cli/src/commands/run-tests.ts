@@ -2,6 +2,7 @@
 import chalk from "chalk";
 import { execSync } from "child_process";
 import { loadConfig } from "../config/scripe-config.js";
+import { isDockerRunning } from "../utils/coverage-checker.js";
 
 export async function runTestsCommand(
       target: "backend" | "frontend" | "e2e" | "all",
@@ -16,9 +17,21 @@ export async function runTestsCommand(
             try {
                   // dotnet test doesn't support watch in the same way, but 'dotnet watch test' does.
                   // For now we stick to standard test.
-                  const cmd = options.watch
-                        ? "dotnet watch test --project SCRIPE.sln" // Simplified guessing
-                        : "dotnet test --verbosity normal";
+                  let cmd = "";
+                  if (options.watch) {
+                        cmd = `dotnet watch test --project "${config.paths.backend.solutionFile}"`;
+                  } else {
+                        cmd = `dotnet test "${config.paths.backend.solutionFile}" --verbosity normal`;
+                  }
+
+                  if (options.coverage) {
+                        cmd += ` --collect:"XPlat Code Coverage" --results-directory "TestResults"`;
+                  }
+
+                  if (!isDockerRunning()) {
+                        console.log(chalk.yellow("  ⚠ Docker daemon not detected. Skipping integration tests to avoid failures."));
+                        cmd += ` --filter "FullyQualifiedName!~API.IntegrationTests"`;
+                  }
 
                   execSync(cmd, {
                         cwd: config.paths.backend.root, // Run from backend root where SLN usually is? 

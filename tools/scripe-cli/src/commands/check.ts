@@ -7,6 +7,9 @@ import chalk from "chalk";
 import { loadConfig } from "../config/scripe-config.js";
 import { tryRun } from "../utils/runner.js";
 import * as print from "../utils/printer.js";
+import { join } from "path";
+import { existsSync, rmSync } from "fs";
+import { isDockerRunning, checkBackendCoverage } from "../utils/coverage-checker.js";
 
 interface StepResult {
       name: string;
@@ -27,9 +30,12 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
             console.log(chalk.dim("  [1/5] Linting..."));
             const s = Date.now();
             const fixFlag = opts?.fix ? " --fix" : "";
+            const beFormatCmd = opts?.fix
+                  ? `dotnet format "${config.paths.backend.solutionFile}"`
+                  : `dotnet format "${config.paths.backend.solutionFile}" --verify-no-changes`;
 
             const fe = tryRun(`pnpm eslint src/${fixFlag}`, { cwd: config.paths.frontend.root });
-            const be = tryRun(`dotnet format "${config.paths.backend.solutionFile}" --verify-no-changes`, { cwd: config.paths.backend.root });
+            const be = tryRun(beFormatCmd, { cwd: config.paths.backend.root });
 
             const ok = fe.ok && be.ok;
             results.push({ name: "Lint", ok, duration: Date.now() - s });
@@ -40,8 +46,9 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
       {
             console.log(chalk.dim("  [2/5] Checking formatting..."));
             const s = Date.now();
+            const formatCmd = opts?.fix ? "pnpm exec prettier --write ." : "pnpm exec prettier --check .";
 
-            const fe = tryRun("pnpm exec prettier --check .", { cwd: config.paths.frontend.root });
+            const fe = tryRun(formatCmd, { cwd: config.paths.frontend.root });
             const ok = fe.ok;
             results.push({ name: "Format", ok, duration: Date.now() - s });
             printStep("Format", ok);
@@ -62,17 +69,48 @@ export async function checkCommand(opts?: { quick?: boolean; fix?: boolean; json
 
       // Step 4: Tests (skip if --quick)
       if (!opts?.quick) {
-            console.log(chalk.dim("  [4/5] Running tests..."));
+            console.log(chalk.dim("  [4/5] Running tests with coverage..."));
             const s = Date.now();
 
-            const be = tryRun(`dotnet test "${config.paths.backend.solutionFile}" --no-build`, { cwd: config.paths.backend.root });
-            const fe = tryRun("pnpm test -- --passWithNoTests", { cwd: config.paths.frontend.root });
+            // Clear old test results first
+            const resultsDir = join(config.paths.backend.root, "TestResults");
+            if (existsSync(resultsDir)) {
+                  rmSync(resultsDir, { recursive: true, force: true });
+            }
 
-            const ok = be.ok && fe.ok;
-            results.push({ name: "Tests", ok, duration: Date.now() - s });
-            printStep("Tests", ok);
+            // Detect if Docker is running; if not, exclude integration tests
+            const dockerRunning = isDockerRunning();
+            let backendCmd = `dotnet test "${config.paths.backend.solutionFile}" --no-build --collect:"XPlat Code Coverage" --results-directory "TestResults"`;
+            if (!dockerRunning) {
+                  console.log(chalk.yellow("  ⚠ Docker daemon not detected. Skipping integration tests to avoid failures."));
+                  backendCmd += ` --filter "FullyQualifiedName!~API.IntegrationTests"`;
+            }
+
+            const be = tryRun(backendCmd, { cwd: config.paths.backend.root });
+            const fe = tryRun("pnpm exec vitest run --passWithNoTests", { cwd: config.paths.frontend.root });
+
+            let testsOk = be.ok && fe.ok;
+            let coverageError: string | undefined;
+
+            // Check coverage if backend tests ran successfully
+            if (be.ok) {
+                  console.log(chalk.dim("  [4/5] Evaluating code coverage..."));
+                  const report = checkBackendCoverage(resultsDir, 80.0);
+                  console.log(chalk.cyan(`  📊 Backend CQRS Handlers/Entities Line Coverage: ${report.percent.toFixed(2)}% (${report.coveredLines}/${report.totalLines} lines across ${report.classesCount} classes)`));
+                  
+                  if (!report.passed) {
+                        console.log(chalk.red(`  ❌ Code coverage (${report.percent.toFixed(2)}%) is below the required 80% threshold!`));
+                        testsOk = false;
+                        coverageError = `Coverage gate failed: ${report.percent.toFixed(2)}% < 80%`;
+                  } else {
+                        console.log(chalk.green(`  ✔ Code coverage passed!`));
+                  }
+            }
+
+            results.push({ name: "Tests", ok: testsOk, duration: Date.now() - s, error: coverageError });
+            printStep("Tests", testsOk);
       } else {
- console.log(chalk.dim(" [4/5] Tests skipped (--quick)"));
+            console.log(chalk.dim("  [4/5] Tests skipped (--quick)"));
             results.push({ name: "Tests", ok: true, duration: 0 });
       }
 

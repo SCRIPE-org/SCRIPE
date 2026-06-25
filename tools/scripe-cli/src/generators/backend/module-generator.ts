@@ -295,6 +295,56 @@ export async function generateBackendModule(
             templateContext, templatesDir, result, dryRun
       );
 
+      // ── 3e. Create Application Tests Project ──
+      const testsProjectName = `${naming.name}.Application.Tests`;
+      const testsProjectDir = join(config.paths.backend.root, "tests", testsProjectName);
+      await createProjectFile(
+            testsProjectDir,
+            `${testsProjectName}.csproj`,
+            "backend/module/Tests.csproj.hbs",
+            templateContext,
+            templatesDir,
+            result,
+            dryRun
+      );
+      await createProjectFile(
+            testsProjectDir,
+            "GlobalUsings.cs",
+            "backend/module/TestsGlobalUsings.cs.hbs",
+            templateContext,
+            templatesDir,
+            result,
+            dryRun
+      );
+
+      // Scaffold handler unit tests (skipped if --with-no-entity)
+      if (!withNoEntity && entityNaming) {
+            await createProjectFile(
+                  join(testsProjectDir, "Commands"),
+                  `Create${entityNaming.name}CommandHandlerTests.cs`,
+                  "backend/module/CreateEntityCommandHandlerTests.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
+            await createProjectFile(
+                  join(testsProjectDir, "Commands"),
+                  `Update${entityNaming.name}CommandHandlerTests.cs`,
+                  "backend/module/UpdateEntityCommandHandlerTests.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
+            await createProjectFile(
+                  join(testsProjectDir, "Commands"),
+                  `Delete${entityNaming.name}CommandHandlerTests.cs`,
+                  "backend/module/DeleteEntityCommandHandlerTests.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
+            await createProjectFile(
+                  join(testsProjectDir, "Queries"),
+                  `Get${entityNaming.name}ByIdQueryHandlerTests.cs`,
+                  "backend/module/GetEntityByIdQueryHandlerTests.cs.hbs",
+                  templateContext, templatesDir, result, dryRun
+            );
+      }
+
       // ── 4. Create Controller in Host (skipped if --with-no-entity) ──
       if (!withNoEntity && entityNaming) {
             const controllersDir = join(config.paths.backend.hostDir, "Controllers", naming.name);

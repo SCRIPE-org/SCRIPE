@@ -34,4 +34,11 @@ export const diagnosticsClient = {
     return res.blob();
   },
   archCheckHistory: () => request<ArchHistoryResponse>("/diagnostics/arch-check/history"),
+  getCoverageReport: () => request<{
+    percent: number;
+    passed: boolean;
+    totalLines: number;
+    coveredLines: number;
+    classes: Array<{ name: string; covered: number; total: number; rate: number }>;
+  }>("/diagnostics/coverage-report"),
 };
