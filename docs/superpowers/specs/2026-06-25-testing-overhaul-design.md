@@ -1,186 +1,140 @@
-# Enterprise-Grade Testing & Automation Design Spec
+# Architecture & Testing Overhaul Design Spec (Monolith & Microservices)
 
 **Date**: 2026-06-25  
-**Topic**: High-Fidelity Testcontainers Integration, Respawn Database Cleansing, Multi-Module Test Scaffolding, Parallelized E2E Testing, and CLI Code Generation  
+**Topic**: Enterprise-Grade Testing Overhaul utilizing Testcontainers, Respawn, xUnit, Playwright, and Automated CLI Scaffolding  
 
 ---
 
-## 1. Executive Summary & Philosophy
+## 1. Executive Summary & Goals
 
-This specification defines the ultimate testing architecture for the SCRIPE modular monolith/microservices platform. 
+This design spec establishes the absolute gold standard for backend and E2E testing in SCRIPE. We reject compromises like EF Core's InMemory provider or SQLite mocking, which hide relational database bugs, schema issues, and query failures. 
 
-### Core Testing Pillars:
-1.  **High-Fidelity DB Integration (No SQLite Mismatch)**: We abandon standard "InMemory" and SQLite providers for backend integration tests. Because SCRIPE supports SQL Server, PostgreSQL, and Oracle in production, integration tests must run against real database engines via **Testcontainers**. This catches EF Core query translation issues, unique constraints, and schema migration failures.
-2.  **Deterministic Isolation with Respawn**: Instead of destroying and recreating databases (which takes seconds), we use **Respawn** to reset the database state (truncating mutable tables while keeping migrations and seed metadata) between tests in milliseconds.
-3.  **Unified Modular Coverage**: All 5 core backend modules (`Identity`, `Entitlements`, `Compliance`, `Marketplace`, and `Plugins`) will have dedicated test suites mapping 1:1 to their source code namespaces.
-4.  **Optimized E2E Parallelization**: E2E tests run in parallel by assigning an isolated logical database/schema to each Playwright worker to prevent state collisions.
+Instead, we introduce **Docker Testcontainers** to orchestrate real database instances dynamically, combined with **Respawn** for sub-millisecond database resets. We enforce a 100% unified multi-module testing architecture, integrate Playwright E2E suites with global authentication caching, and automate test generation via the `scripe-cli`.
 
 ---
 
-## 2. Directory & Architecture Mapping
+## 2. Directory & Solution Architecture
 
-Backend test projects live under `tests/` and mirror the core layers and modules:
+To keep the codebase organized, we map tests 1:1 to modules under the `tests/` directory:
 
 ```
 SCRIPE-Backend/
 ├── tests/
 │   ├── TestCommon/                      # Shared Bogus fakers, NSubstitute helpers
-│   ├── Core.Domain.Tests/               # Core domain business rule tests
-│   ├── Core.Application.Tests/          # Core CQRS behaviors and mapping profiles
-│   ├── Identity.Application.Tests/       # Identity module unit & spec tests
-│   ├── Entitlements.Application.Tests/   # Entitlements module unit & spec tests
-│   ├── Compliance.Application.Tests/     # [NEW] Compliance unit & spec tests
-│   ├── Marketplace.Application.Tests/    # [NEW] Marketplace unit & spec tests
-│   ├── Plugins.Application.Tests/        # [NEW] Plugins unit & spec tests
-│   └── API.IntegrationTests/            # Global API, route, middleware & behavior tests
+│   ├── Core.Domain.Tests/               # Core domain layer logic
+│   ├── Core.Application.Tests/          # Core CQRS behaviors and mapping
+│   ├── Identity.Application.Tests/       # Identity module unit tests
+│   ├── Entitlements.Application.Tests/   # Entitlements module unit tests
+│   ├── Compliance.Application.Tests/     # [NEW] Compliance unit tests
+│   ├── Marketplace.Application.Tests/    # [NEW] Marketplace unit tests
+│   ├── Plugins.Application.Tests/        # [NEW] Plugins unit tests
+│   └── API.IntegrationTests/            # Global integration tests (Controllers, middleware)
 ```
+
+Each backend module test project will follow these guidelines:
+1.  **Reference `TestCommon`**: To utilize shared mock builders and faked entities.
+2.  **Namespace Mapping**: Match the namespaces of the tested components.
 
 ---
 
-## 3. SQLite vs. Testcontainers: The Enterprise Standard
+## 3. Real Database Integration Testing Standards (Testcontainers + Respawn)
 
-To guarantee reliability, we replace InMemory/SQLite mocks with **Testcontainers** for all SQL provider options configured in `appsettings.json`.
+We replace the current EF Core InMemory provider in `API.IntegrationTests` with **Testcontainers** and **Respawn**.
 
-```
-                    +------------------------------------+
-                    |       IntegrationTestFactory       |
-                    | (Inherits WebApplicationFactory)  |
-                    +-----------------+------------------+
-                                      |
-                                      v
-                    +------------------------------------+
-                    |        PostgreSqlContainer         |
-                    |    (Spun up once per test run)     |
-                    +-----------------+------------------+
-                                      |
-                                      v
-                    +------------------------------------+
-                    |              Respawner             |
-                    |   (Reset database between tests)   |
-                    +------------------------------------+
-```
-
-### Setup Pattern: `IntegrationTestFactory.cs`
-The container is spun up once per test collection. The database state is wiped before/after each test run via `Respawner`.
+### A. Infrastructure Lifecycle Management (`DatabaseFixture.cs`)
+To keep tests fast, a single database container instance is shared across the test collection. We manage its lifecycle using `IAsyncLifetime`.
 
 ```csharp
-public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
+using Testcontainers.PostgreSql; // Or MsSql depending on default provider
+
+public sealed class DatabaseFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+        .WithDatabase("scripe_test")
+        .WithUsername("postgres")
+        .WithPassword("P@ssw0rd_Test")
         .Build();
 
+    public string ConnectionString => _dbContainer.GetConnectionString();
+
+    public Task InitializeAsync() => _dbContainer.StartAsync();
+
+    public Task DisposeAsync() => _dbContainer.DisposeAsync().AsTask();
+}
+```
+
+### B. Sub-Millisecond DB Reset with Respawn
+Re-running database migrations or dropping tables between tests is too slow. Instead, we use **Respawn** to reset the tables back to a clean state after each test execution in milliseconds.
+
+```csharp
+public class BaseIntegrationTest : IAsyncLifetime
+{
+    private readonly DatabaseFixture _fixture;
     private Respawner? _respawner;
-    private DbConnection? _dbConnection;
+
+    public BaseIntegrationTest(DatabaseFixture fixture)
+    {
+        _fixture = fixture;
+    }
 
     public async Task InitializeAsync()
     {
-        // 1. Start Docker Container
-        await _dbContainer.StartAsync();
-
-        // 2. Override connection string and apply migrations
-        _dbConnection = new NpgsqlConnection(_dbContainer.GetConnectionString());
-        await _dbConnection.OpenAsync();
-
-        var options = new DbContextOptionsBuilder<IdentityDbContext>()
-            .UseNpgsql(_dbConnection)
-            .Options;
-
-        using var context = new IdentityDbContext(options);
-        await context.Database.MigrateAsync();
-
-        // 3. Initialize Respawner
-        _respawner = await Respawner.CreateAsync(_dbConnection, new RespawnerOptions
+        _respawner = await Respawner.CreateAsync(_fixture.ConnectionString, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres,
-            TablesToIgnore = ["__EFMigrationsHistory"]
+            TablesToIgnore = new[] { "__EFMigrationsHistory" }
         });
     }
-
-    public async Task ResetDatabaseAsync()
-    {
-        if (_respawner != null && _dbConnection != null)
-        {
-            await _respawner.ResetAsync(_dbConnection);
-        }
-    }
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.ConfigureTestServices(services =>
-        {
-            // Override real DB connections with container connection string
-            services.RemoveAll(typeof(DbContextOptions<IdentityDbContext>));
-            services.AddDbContext<IdentityDbContext>(options =>
-                options.UseNpgsql(_dbContainer.GetConnectionString()));
-        });
-    }
-
-    public new async Task DisposeAsync() => await _dbContainer.DisposeAsync();
-}
-```
-
----
-
-## 4. Test Isolation Base Class
-
-To ensure a clean slate, all database-access tests inherit from a base integration class:
-
-```csharp
-[Collection(nameof(DatabaseTestCollection))]
-public abstract class BaseIntegrationTest : IAsyncLifetime
-{
-    private readonly IntegrationTestFactory _factory;
-
-    protected BaseIntegrationTest(IntegrationTestFactory factory)
-    {
-        _factory = factory;
-    }
-
-    public Task InitializeAsync() => Task.CompletedTask;
 
     public async Task DisposeAsync()
     {
-        await _factory.ResetDatabaseAsync(); // Wipes data in ms
+        if (_respawner != null)
+        {
+            await _respawner.ResetAsync(_fixture.ConnectionString);
+        }
     }
 }
 ```
 
 ---
 
-## 5. Playwright E2E Parallelization Strategy
+## 4. CQRS Handler Unit Testing Standards
 
-To scale E2E testing without database race conditions:
-1.  **Multi-Tenant Isolation**: E2E tests run against separate created Tenants. Because the database isolates data by `TenantId`, parallel workers will execute checks in isolated tenant accounts without cross-talk.
-2.  **Cached Auth State**: Use Playwright's `storageState` to log in once during `globalSetup` and save session credentials to `playwright/.auth/user.json`.
-3.  **Deterministic Test IDs**: Frontends will strictly enforce `data-testid` on interactive elements to decoupling selectors from visual/layout changes.
+Every CQRS command or query handler will be tested using the **Arrange-Act-Assert** pattern.
 
----
-
-## 6. CLI Testing Automation (`scripe-cli`)
-
-We integrate testing into the CLI commands to enforce quality from day one:
-
-### 1. `scripe new-module <Name>`
-When bootstrapping a module, the CLI will:
-*   Scaffold `tests/{Name}.Application.Tests/{Name}.Application.Tests.csproj`.
-*   Establish directory layouts (`Commands`, `Queries`, `Domain`).
-*   Reference the module projects and `TestCommon`.
-*   Link the project file to `SCRIPE-Backend.sln`.
-
-### 2. `scripe new-feature <Module> <Entity>`
-When generating a feature, the CLI will generate test files:
-*   `Create{Entity}CommandHandlerTests.cs`
-*   `Update{Entity}CommandHandlerTests.cs`
-*   Stub tests verify validation logic and database persistence under the `Arrange-Act-Assert` pattern.
+### Requirements:
+1.  **Strict Mocking**: All repositories, units of work, and external integrations (e.g., mail, gateways) must be mocked using `NSubstitute`.
+2.  **Explicit Verification**: Assert handler success or failure through `FluentAssertions` on `Result<T>` values. Verify repository and unit of work invocations using `Received()`.
+3.  **Data Isolation**: Ensure all tests create fresh mock/service instances.
 
 ---
 
-## 7. Quality Gate (CI/CD)
+## 5. E2E (Playwright) Testing Standards
 
-*   **Gate Command**: `scripe check` is the pre-push quality gate.
-*   **Gate Thresholds**:
-    *   **Unit Coverage**: Handlers and Domain entities must hit **80%+**.
-    *   **Linting**: Strict 0 format/lint violations.
-    *   **Arch Check**: 0 architecture reference violations (monolith integrity check).
+E2E tests will run in an isolated environment against live frontend and backend servers.
 
+### Standards:
+1.  **Auth State Reusability**: Login once using a setup test and export context to a cache file `playwright/.auth/user.json`. Reuse this state for all authenticated tests.
+2.  **Database Baseline**: Seed the DB with a known state before E2E tests are executed.
+3.  **Selectors**: Standardize on using `data-testid` attributes instead of raw CSS selectors.
+
+---
+
+## 6. CLI Tool Testing Integration
+
+We update `scripe-cli` to handle tests automatically:
+
+### 1. `scripe new-module <Name>` Updates
+*   Create `{ModuleName}.Application.Tests` project.
+*   Generate `.csproj` containing correct references.
+*   Link the test project to the main `SCRIPE-Backend.sln`.
+
+### 2. `scripe new-feature <Module> <Entity>` Updates
+*   Scaffold `Create{Entity}CommandHandlerTests.cs` and `Update{Entity}CommandHandlerTests.cs` under the corresponding command directory of the module test project.
+
+---
+
+## 7. CI Pipeline and Metrics Gate
+
+*   **Gatekeeper Command**: `scripe check` will execute linting, format verification, backend tests with `coverlet.collector` coverage output, Vitest frontend tests, and Playwright E2E suites.
+*   **Threshold**: Fail build if backend CQRS handlers/Entities coverage falls below **80%**.
