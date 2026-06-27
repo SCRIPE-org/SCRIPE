@@ -625,7 +625,7 @@ export async function auditCommand(
             console.log(chalk.blue("  [Frontend] ") + chalk.dim("pnpm audit"));
             const fix = opts?.fix ? " --fix" : "";
             const result = tryRun(`pnpm audit${fix}`, { cwd: config.paths.frontend.root });
-            if (result.output.includes("found 0")) {
+            if (result.output.includes("found 0") || result.output.includes("No known vulnerabilities found")) {
                   print.statusLine(true, "Frontend", "no vulnerabilities");
             } else {
                   hasVulns = true;
