@@ -206,10 +206,10 @@ export async function startCommand(
 
       await new Promise<void>((resolve) => be.on("close", resolve));
     } else {
-      console.log(chalk.dim(`  Mode: dotnet run --configuration Release`));
+      console.log(chalk.dim(`  Mode: dotnet run --configuration Release --no-launch-profile`));
       console.log(chalk.dim(`  Dir:  ${config.paths.backend.hostDir}\n`));
 
-      const be = spawn("dotnet", ["run", "--configuration", "Release"], {
+      const be = spawn("dotnet", ["run", "--configuration", "Release", "--no-launch-profile"], {
         cwd: config.paths.backend.hostDir,
         stdio: "inherit",
         shell: true,

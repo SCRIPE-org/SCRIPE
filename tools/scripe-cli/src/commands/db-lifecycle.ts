@@ -40,8 +40,8 @@ export async function dbSeedCommand(opts: {
       if (opts.dev) seedFlags.push("--seed-dev");
       if (opts.reset) seedFlags.push("--seed-reset");
 
-      console.log(chalk.dim(`  Running: dotnet run ${seedFlags.join(" ")}`));
-      run(`dotnet run -- ${seedFlags.join(" ")}`, {
+      console.log(chalk.dim(`  Running: dotnet run --no-launch-profile ${seedFlags.join(" ")}`));
+      run(`dotnet run --no-launch-profile -- ${seedFlags.join(" ")}`, {
             cwd: config.paths.backend.hostDir,
             stdio: "inherit",
             label: "Seeder",
