@@ -55,3 +55,49 @@ Step 5: Implement interactive Persona Selector component and register it.
 Step 6: Validate & verify with `scripe validate-locales` and `scripe build frontend` (both pass cleanly).
 Ensure all requirements and constraints in the workspace have been met. Return a clear VICTORY CONFIRMED or VICTORY REJECTED verdict with a detailed report.
 
+
+## Follow-up — 2026-06-28T16:42:29Z
+
+Re-architect the SCRIPE docs portal to fully overhaul every commercial sub-page (70+ pages) into custom, high-fidelity visual showcase views (not plain document styling), synchronize the OKLCH theme variables precisely with the SCRIPE 3D logo's color profiles (deep violet, royal purple, magenta, and neon blue on a pure black background), and enhance the technical documentation reader UI.
+
+Working directory: d:\01_PROJECTS\SCRIPE
+Integrity mode: demo
+
+## Requirements
+
+### R1. Dynamic Landing Page Engine for All 70+ Commercial Sub-Pages
+- Enhance `CommercialContent.tsx` and `DocContent.tsx` to act as a premium landing page layout engine.
+- Instead of standard text paragraphs and tables, style all section nodes inside `.commercial-content-body` as highly polished marketing landing components:
+  - **`feature-grid`**: Render as beautiful bento cards with micro-hover interactive physics and glowing borders.
+  - **`table`**: Render as clean, spacing-optimized comparison tables or spec-sheets with no generic dividing lines.
+  - **`flowchart`**: Render as custom graphical pipelines with neon connections and custom node states.
+  - **`list`**: Render as 2-column feature tick lists or horizontal-scroll pill groups.
+  - **`info`**: Render as glowing glassmorphic alert cards with custom indicator tags.
+- Rework the main header/footer navigation to let users browse through categories and sub-pages seamlessly.
+
+### R2. Color Palette Alignment with the SCRIPE Logo
+- Redefine all CSS variable tokens in `commercial.css` to match the exact 3D logo asset:
+  - Primary Background: Pure deep dark space/slate-black (`oklch(0.08 0.015 270)`).
+  - Elevated Surfaces: Dark indigo-black (`oklch(0.12 0.02 270)`).
+  - Brand Violet/Purple: Neon electric violet (`oklch(0.60 0.25 300)`).
+  - Brand Blue/Indigo: Neon royal blue (`oklch(0.55 0.28 260)`).
+  - Accent Magenta: Glowing magenta-pink (`oklch(0.65 0.25 330)`).
+- Replace any generic cyan/light-blue coloring with the royal neon blue and deep violet profiles.
+- Integrate the 3D logo (`app-logo.png` / `scripe-icon-3d.png`) visually in landing hero sections as a glowing background orb or floating centerpiece.
+
+### R3. Interactive Technical Docs Reader UI
+- Redesign the technical portal sidebar (`DocsSidebar.tsx`) with smooth collapse toggles, subtle active-states highlighting, and clean hierarchy.
+- Elevate table of contents (`DocsToc.tsx`) layout.
+- Polish code blocks to include a floating header, visual scroll indicators, and responsive line-wrapping options.
+
+## Acceptance Criteria
+
+### Visual & Interactive Quality
+- [ ] The commercial color scheme is verified to match the royal purple/blue/magenta and dark background of the official SCRIPE logo.
+- [ ] Every commercial page (all 70+ slugs) renders as a visual-heavy landing layout (no sidebars, full-width sections, bento visual styles).
+- [ ] No generic light-cyan accent colors exist anywhere in the commercial CSS.
+- [ ] Clean responsive layouts and typography on mobile devices (no clipping of headings, labels, or CTAs).
+
+### Technical & System Quality
+- [ ] `scripe validate-locales` passes with 0 errors.
+- [ ] `scripe build frontend` compiles with 0 errors.
