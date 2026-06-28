@@ -1,42 +1,39 @@
-# Implementation Plan: Interactive Docs Content Blocks Expansion (Section 3)
+# Implementation Plan: Interactive Docs Content Blocks Expansion (Section 4)
 
-We will implement the next three premium interactive components: AstraFlow Pipeline Simulator, Environment Config Builder, and Database Schema Visualizer.
+We will implement the next two visual developer components: CLI Simulator and Request Lifecycle Tracer.
 
 ## Proposed Changes
 
 ### Domain Schema updates
 
 #### [MODIFY] [DocSection.ts](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/domain/entities/DocSection.ts)
-- Extend `DocSectionType` union with: `"pipeline-simulator" | "config-builder" | "schema-visualizer"`.
-- Add type interfaces: `PipelineSimulatorSection`, `ConfigBuilderSection`, `SchemaVisualizerSection` (and sub-interfaces like `SchemaTable`, `SchemaColumn`).
+- Extend `DocSectionType` union with: `"cli-simulator" | "lifecycle-tracer"`.
+- Add type interfaces: `CliSimulatorSection`, `LifecycleTracerSection` (and sub-interfaces like `LifecycleStep`).
 - Add them to the main `DocSection` union.
 
 ### UI Helper Primitives (`ui/`)
 
-#### [NEW] [PipelineNodeItem.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/ui/PipelineNodeItem.tsx)
-- Visual card representing a single middleware behavior block (e.g. Validation, Authorization) with indicator lights.
+#### [NEW] [CliCommandInput.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/ui/CliCommandInput.tsx)
+- Search input displaying dropdown suggestions matching typed prefixes.
 
-#### [NEW] [SchemaColumnRow.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/ui/SchemaColumnRow.tsx)
-- Displays detailed column metadata (type, keys, nullability).
+#### [NEW] [LifecycleStepItem.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/ui/LifecycleStepItem.tsx)
+- Visual vertical cards representing a single lifecycle boundary (e.g. View, ViewModel, Repository, Handler) with active transition animations.
 
 ### Presentation Content Blocks (`content/`)
 
-#### [NEW] [PipelineSimulator.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/PipelineSimulator.tsx)
-- Core animated middleware simulator with play/pause execution loop and Console log window.
+#### [NEW] [CliSimulator.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/CliSimulator.tsx)
+- Autocomplete command playground simulating live CLI tool execution.
 
-#### [NEW] [ConfigBuilder.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/ConfigBuilder.tsx)
-- Live configuration builder with interactive form filters generating synchronized JSON output.
-
-#### [NEW] [SchemaVisualizer.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/SchemaVisualizer.tsx)
-- Interactive ERD-like data grid showing relational fields, indices, and constraints.
+#### [NEW] [LifecycleTracer.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/LifecycleTracer.tsx)
+- Vertical trace visualization diagram depicting step-by-step API transaction flow.
 
 ### Routing Connection
 
 #### [MODIFY] [DocContent.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/components/content/DocContent.tsx)
-- Add import statements and dispatcher switch cases for `"pipeline-simulator"`, `"config-builder"`, and `"schema-visualizer"`.
+- Add import statements and dispatcher switch cases for `"cli-simulator"` and `"lifecycle-tracer"`.
 
 #### [MODIFY] [docs.css](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/docs/src/presentation/styles/docs.css)
-- Append layouts, console text formatting, code-output cards, and animation transition styles.
+- Append layout designs, sequence markers, selection cards, and animation transition styles.
 
 ---
 
