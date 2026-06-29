@@ -31,3 +31,4 @@ bin/
 # Superpowers brainstorming visual companion (local mockups)
 .superpowers/
 .impeccable/
+docs-export/
