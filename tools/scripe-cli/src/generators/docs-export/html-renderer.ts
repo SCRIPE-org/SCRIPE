@@ -280,9 +280,9 @@ ${breadcrumbs.length > 0 ? `<div class="breadcrumb">${bc}</div>` : ""}
 
 // ── Export HTML ──────────────────────────────────────────────────
 export function exportHTML(files: DocFile[], cfg: ExportConfig): void {
-  fs.mkdirSync(cfg.outDir, { recursive: true });
+  fs.mkdirSync(cfg.resolvedOutDir, { recursive: true });
   if (cfg.book) {
-    const outPath = path.join(cfg.outDir, `scripe-docs-${cfg.scope}-${cfg.lang}.html`);
+    const outPath = path.join(cfg.resolvedOutDir, cfg.bookFilename!);
     fs.writeFileSync(outPath, buildFullHTML(files, cfg), "utf-8");
     console.log(`✅ HTML book → ${outPath}`);
     return;
@@ -290,9 +290,9 @@ export function exportHTML(files: DocFile[], cfg: ExportConfig): void {
   if (cfg.flat) {
     for (const f of files) {
       const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
-      fs.writeFileSync(path.join(cfg.outDir, `${slug}.html`), buildFullHTML([f], cfg), "utf-8");
+      fs.writeFileSync(path.join(cfg.resolvedOutDir, `${slug}.html`), buildFullHTML([f], cfg), "utf-8");
     }
-    console.log(`✅ ${files.length} HTML files (flat) → ${cfg.outDir}/`);
+    console.log(`✅ ${files.length} HTML files (flat) → ${cfg.resolvedOutDir}/`);
     return;
   }
   // Grouped export
@@ -300,7 +300,7 @@ export function exportHTML(files: DocFile[], cfg: ExportConfig): void {
   const scopeDirs = new Map<string, { label: string; count: number; badge: string }>();
   let totalFiles = 0;
   for (const [dir, dirFiles] of grouped) {
-    const outSubDir = path.join(cfg.outDir, dir);
+    const outSubDir = path.join(cfg.resolvedOutDir, dir);
     fs.mkdirSync(outSubDir, { recursive: true });
     for (const f of dirFiles) {
       const fileName = path.basename(f.relPath, ".md") + ".html";
@@ -323,16 +323,18 @@ export function exportHTML(files: DocFile[], cfg: ExportConfig): void {
   }
   for (const [scopeDir, info] of scopeDirs) {
     const scopeSubDirs = [...grouped.keys()].filter(d => d.startsWith(scopeDir + "/")).sort();
- const sections = scopeSubDirs.map(d => ({ label: d.split("/").slice(1).map(prettifyFolder).join(" "), href: d.replace(scopeDir + "/", "") + "/index.html", count: grouped.get(d)?.length || 0 }));
-    fs.mkdirSync(path.join(cfg.outDir, scopeDir), { recursive: true });
-    fs.writeFileSync(path.join(cfg.outDir, scopeDir, "index.html"), buildIndexPage(info.label, [{ label: "Home", href: "../index.html" }], sections, cfg), "utf-8");
+    const sections = scopeSubDirs.map(d => ({ label: d.split("/").slice(1).map(prettifyFolder).join(" "), href: d.replace(scopeDir + "/", "") + "/index.html", count: grouped.get(d)?.length || 0 }));
+    fs.mkdirSync(path.join(cfg.resolvedOutDir, scopeDir), { recursive: true });
+    fs.writeFileSync(path.join(cfg.resolvedOutDir, scopeDir, "index.html"), buildIndexPage(info.label, [{ label: "Home", href: "../index.html" }], sections, cfg), "utf-8");
   }
   const hubSections = [...scopeDirs.entries()].map(([dir, info]) => ({
     label: info.label, href: dir + "/index.html", count: info.count,
     description: info.badge === "tech" ? "Architecture, API, Security, Tutorials" : "Platform, Pricing, Modules, Support",
   }));
-  fs.writeFileSync(path.join(cfg.outDir, "index.html"), buildIndexPage("SCRIPE Documentation", [], hubSections, cfg), "utf-8");
-  console.log(`✅ ${totalFiles} HTML files in ${grouped.size} sections → ${cfg.outDir}/`);
-  console.log(`   Hub: ${cfg.outDir}/index.html`);
+  fs.writeFileSync(path.join(cfg.resolvedOutDir, "index.html"), buildIndexPage("SCRIPE Documentation", [], hubSections, cfg), "utf-8");
+  console.log(`✅ ${totalFiles} HTML files in ${grouped.size} sections → ${cfg.resolvedOutDir}/`);
+  console.log(`   Hub: ${cfg.resolvedOutDir}/index.html`);
 }
+
+
 

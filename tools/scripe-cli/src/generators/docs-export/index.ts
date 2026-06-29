@@ -9,17 +9,38 @@ import { exportHTML } from "./html-renderer.js";
 
 import fs from "fs";
 
+import * as path from "path";
+
 async function processLanguage(cfg: any) {
- console.log(`\n SCRIPE Docs Export -- ${cfg.format.toUpperCase()} ${cfg.scope} ${cfg.lang}\n`);
-  const files = collectFiles(cfg);
-  if (files.length === 0) { console.log(`⚠️  No files found for ${cfg.lang}.`); return false; }
-  console.log(`Found ${files.length} files (scope: ${cfg.scope})`);
-  switch (cfg.format) {
-    case "html": exportHTML(files, cfg); break;
-    case "md": exportMD(files, cfg); break;
-    case "pdf": await exportPDF(files, cfg); break;
-    case "docx": await exportDOCX(files, cfg); break;
-    default: console.error(`Unknown format: ${cfg.format}`);
+  const scopeMap: Record<string, string> = {
+    both: "both",
+    tech: "technical",
+    comm: "commercial"
+  };
+  const scopeName = scopeMap[cfg.scope] || "both";
+
+  const resolvedOutDir = cfg.book
+    ? path.join(cfg.outDir, scopeName, cfg.lang)
+    : path.join(cfg.outDir, scopeName, cfg.lang, cfg.format);
+
+  const bookFilename = cfg.book ? `book.${cfg.format}` : undefined;
+
+  const activeCfg = {
+    ...cfg,
+    resolvedOutDir,
+    bookFilename
+  };
+
+  console.log(`\n SCRIPE Docs Export -- ${activeCfg.format.toUpperCase()} ${activeCfg.scope} ${activeCfg.lang}\n`);
+  const files = collectFiles(activeCfg);
+  if (files.length === 0) { console.log(`⚠️  No files found for ${activeCfg.lang}.`); return false; }
+  console.log(`Found ${files.length} files (scope: ${activeCfg.scope})`);
+  switch (activeCfg.format) {
+    case "html": exportHTML(files, activeCfg); break;
+    case "md": exportMD(files, activeCfg); break;
+    case "pdf": await exportPDF(files, activeCfg); break;
+    case "docx": await exportDOCX(files, activeCfg); break;
+    default: console.error(`Unknown format: ${activeCfg.format}`);
   }
   return true;
 }

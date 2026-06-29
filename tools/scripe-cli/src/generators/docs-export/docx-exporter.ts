@@ -67,7 +67,7 @@ function buildDocxChildren(f: DocFile, docxLib: any, accentHex: string, primaryH
     // Empty lines
     if (line.trim() === "") { result.push(new Paragraph({ spacing: { before: 60 } })); i++; continue; }
     // Horizontal rules
-    if (/^---+$/.test(line.trim())) { result.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "\u2500".repeat(33), color: "D1D5DB", size: 16 })] })); i++; continue; }
+    if (/^---+$/.test(line.trim())) { result.push(new Paragraph({ spacing: { before: 200, after: 200 }, children: [new TextRun({ text: "\u2501".repeat(33), color: "D1D5DB", size: 16 })] })); i++; continue; }
     // Bullet lists
     const bulletMatch = line.match(/^(\s*)[*\-]\s+(.+)/);
     if (bulletMatch) {
@@ -94,7 +94,7 @@ function buildDocxChildren(f: DocFile, docxLib: any, accentHex: string, primaryH
 }
 
 export async function exportDOCX(files: DocFile[], cfg: ExportConfig): Promise<void> {
-  fs.mkdirSync(cfg.outDir, { recursive: true });
+  fs.mkdirSync(cfg.resolvedOutDir, { recursive: true });
   const docxLib = await import("docx");
   const { Document, Packer, Paragraph, TextRun, PageBreak, AlignmentType } = docxLib;
   const accentHex = cfg.accent.replace("#", "");
@@ -131,7 +131,7 @@ export async function exportDOCX(files: DocFile[], cfg: ExportConfig): Promise<v
       children.push(...buildDocxChildren(f, docxLib, accentHex, primaryHex));
       children.push(new Paragraph({ children: [new PageBreak()] }));
     }
-    const outPath = path.join(cfg.outDir, `scripe-docs-${cfg.scope}-${cfg.lang}.docx`);
+    const outPath = path.join(cfg.resolvedOutDir, cfg.bookFilename!);
     await writeDOCX(children, outPath);
     console.log(`\u2705 DOCX book \u2192 ${outPath}`);
     return;
@@ -142,14 +142,14 @@ export async function exportDOCX(files: DocFile[], cfg: ExportConfig): Promise<v
   if (cfg.flat) {
     for (const f of files) {
       const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
-      await writeDOCX(buildDocxChildren(f, docxLib, accentHex, primaryHex), path.join(cfg.outDir, `${slug}.docx`));
+      await writeDOCX(buildDocxChildren(f, docxLib, accentHex, primaryHex), path.join(cfg.resolvedOutDir, `${slug}.docx`));
       totalFiles++;
     }
-    console.log(`\u2705 ${totalFiles} DOCX files (flat) \u2192 ${cfg.outDir}/`);
+    console.log(`\u2705 ${totalFiles} DOCX files (flat) \u2192 ${cfg.resolvedOutDir}/`);
   } else {
     const grouped = groupByDirectory(files);
     for (const [dir, dirFiles] of grouped) {
-      const outSubDir = path.join(cfg.outDir, dir);
+      const outSubDir = path.join(cfg.resolvedOutDir, dir);
       fs.mkdirSync(outSubDir, { recursive: true });
       for (const f of dirFiles) {
         const fileName = path.basename(f.relPath, ".md") + ".docx";
@@ -157,6 +157,6 @@ export async function exportDOCX(files: DocFile[], cfg: ExportConfig): Promise<v
         totalFiles++;
       }
     }
-    console.log(`\u2705 ${totalFiles} DOCX files in ${grouped.size} sections \u2192 ${cfg.outDir}/`);
+    console.log(`\u2705 ${totalFiles} DOCX files in ${grouped.size} sections \u2192 ${cfg.resolvedOutDir}/`);
   }
 }

@@ -27,4 +27,6 @@ export interface ExportConfig {
   accent: string;
   root: string;
   docsRoot: string;
+  resolvedOutDir: string;
+  bookFilename?: string;
 }

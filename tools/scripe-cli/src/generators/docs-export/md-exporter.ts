@@ -13,21 +13,21 @@ function stripFrontmatterAndLocaleKeys(content: string): string {
 }
 
 export function exportMD(files: DocFile[], cfg: ExportConfig): void {
-  fs.mkdirSync(cfg.outDir, { recursive: true });
+  fs.mkdirSync(cfg.resolvedOutDir, { recursive: true });
 
   if (cfg.book) {
     const ordered = orderFiles(files, cfg.scope);
     let md = `# SCRIPE Documentation\n\n---\n\n`;
     if (cfg.scope === "both") {
       const { tech, comm } = splitByScope(files);
- md += `## Part I -- Technical\n\n---\n\n`;
+      md += `## Part I -- Technical\n\n---\n\n`;
       for (const f of tech) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";
- md += `## Part II -- Commercial\n\n---\n\n`;
+      md += `## Part II -- Commercial\n\n---\n\n`;
       for (const f of comm) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";
     } else {
       for (const f of ordered) md += stripFrontmatterAndLocaleKeys(f.content) + "\n\n---\n\n";
     }
-    const outPath = path.join(cfg.outDir, `scripe-docs-${cfg.scope}-${cfg.lang}.md`);
+    const outPath = path.join(cfg.resolvedOutDir, cfg.bookFilename!);
     fs.writeFileSync(outPath, md, "utf-8");
     console.log(`✅ MD book → ${outPath}`);
     return;
@@ -36,9 +36,9 @@ export function exportMD(files: DocFile[], cfg: ExportConfig): void {
   if (cfg.flat) {
     for (const f of files) {
       const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
-      fs.writeFileSync(path.join(cfg.outDir, `${slug}.md`), f.content, "utf-8");
+      fs.writeFileSync(path.join(cfg.resolvedOutDir, `${slug}.md`), f.content, "utf-8");
     }
-    console.log(`✅ ${files.length} MD files (flat) → ${cfg.outDir}/`);
+    console.log(`✅ ${files.length} MD files (flat) → ${cfg.resolvedOutDir}/`);
     return;
   }
 
@@ -46,7 +46,7 @@ export function exportMD(files: DocFile[], cfg: ExportConfig): void {
   const grouped = groupByDirectory(files);
   let totalFiles = 0;
   for (const [dir, dirFiles] of grouped) {
-    const outSubDir = path.join(cfg.outDir, dir);
+    const outSubDir = path.join(cfg.resolvedOutDir, dir);
     fs.mkdirSync(outSubDir, { recursive: true });
     let readme = `# ${prettifyFolder(dir.split("/").pop()!)}\n\n`;
     for (const f of dirFiles) {
@@ -63,6 +63,6 @@ export function exportMD(files: DocFile[], cfg: ExportConfig): void {
     const indent = "  ".repeat(parts.length - 1);
     rootReadme += `${indent}- [${prettifyFolder(parts[parts.length - 1])}](./${dir}/README.md) (${grouped.get(dir)!.length} pages)\n`;
   }
-  fs.writeFileSync(path.join(cfg.outDir, "README.md"), rootReadme, "utf-8");
-  console.log(`✅ ${totalFiles} MD files in ${grouped.size} sections → ${cfg.outDir}/`);
+  fs.writeFileSync(path.join(cfg.resolvedOutDir, "README.md"), rootReadme, "utf-8");
+  console.log(`✅ ${totalFiles} MD files in ${grouped.size} sections → ${cfg.resolvedOutDir}/`);
 }

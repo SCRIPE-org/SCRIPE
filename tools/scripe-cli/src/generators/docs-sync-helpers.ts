@@ -182,6 +182,23 @@ export function renderSection(section: DocSection, t: (k: string | undefined) =>
       const s = section as FeatureGridSection;
  return s.items.map(item => `### ${item.icon || ''} ${t(item.titleKey)}\n\n${t(item.descriptionKey)}\n\n`).join('');
     }
+    // ── Commercial landing-page UI blocks ──────────────────────────────────
+    // These are purely visual React components (hero, stats, personas, CTAs,
+    // etc.). They have no meaningful plain-text representation for Markdown /
+    // PDF export, so we skip them gracefully instead of throwing.
+    case 'landing-hero-block':
+    case 'stats-strip-block':
+    case 'persona-selector':
+    case 'persona-selector-block':
+    case 'value-props-block':
+    case 'cta-block':
+    case 'cta-banner-block':
+    case 'marquee-block':
+    case 'bento-grid-block':
+    case 'timeline-block':
+    case 'testimonial-block':
+    case 'pricing-block':
+      return ''; // intentionally skipped in sync/export
     default:
       throw new Error(`Unhandled section type: ${(section as any).type}`);
   }
@@ -208,7 +225,9 @@ export function scoreHealth(page: DocPageData, t: (k: string | undefined) => str
 
   if (isCommercial || sectionTypes.has('code') || sectionTypes.has('tabs')) { score += 15; } else { suggestions.push('Add code examples'); }
 
-  const visualTypes = ['flowchart', 'feature-grid', 'comparison', 'table', 'api-table', 'step-guide'];
+  const visualTypes = ['flowchart', 'feature-grid', 'comparison', 'table', 'api-table', 'step-guide',
+    'landing-hero-block', 'stats-strip-block', 'persona-selector-block',
+    'bento-grid-block', 'timeline-block', 'testimonial-block'];
   if (visualTypes.some(vt => sectionTypes.has(vt))) { score += 10; } else { suggestions.push('Add a visual element'); }
 
   if (sectionTypes.has('table') || sectionTypes.has('api-table')) {

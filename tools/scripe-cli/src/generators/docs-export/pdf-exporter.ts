@@ -78,7 +78,8 @@ async function renderPDF(browser: any, htmlContent: string, pdfPath: string, tit
   try {
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
-    await page.goto(`file://${tmpHtml.replace(/\\/g, "/")}`, { waitUntil: "networkidle0", timeout: 60000 });
+    // Use networkidle2 instead of networkidle0 to prevent hanging on slow/offline CDN font/script connections
+    await page.goto(`file://${tmpHtml.replace(/\\/g, "/")}`, { waitUntil: "networkidle2", timeout: 60000 });
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
     await new Promise(r => setTimeout(r, 1000));
     await page.pdf({
@@ -95,21 +96,21 @@ async function renderPDF(browser: any, htmlContent: string, pdfPath: string, tit
 }
 
 export async function exportPDF(files: DocFile[], cfg: ExportConfig): Promise<void> {
-  fs.mkdirSync(cfg.outDir, { recursive: true });
+  fs.mkdirSync(cfg.resolvedOutDir, { recursive: true });
+  const chromePath = findChromePath();
 
   if (cfg.book) {
     const html = buildFullHTML(files, cfg);
     try {
       const puppeteer = await import("puppeteer");
-      const chromePath = findChromePath();
       const browser = await puppeteer.launch({
         headless: true,
         args: ["--no-sandbox"],
         timeout: 120000,
         ...(chromePath ? { executablePath: chromePath } : {})
       });
-      const outPath = path.join(cfg.outDir, `scripe-docs-${cfg.scope}-${cfg.lang}.pdf`);
-      await renderPDF(browser, html, outPath, "SCRIPE Documentation", cfg.outDir);
+      const outPath = path.join(cfg.resolvedOutDir, cfg.bookFilename!);
+      await renderPDF(browser, html, outPath, "SCRIPE Documentation", cfg.resolvedOutDir);
       await browser.close();
       console.log(`✅ PDF book → ${outPath}`);
     } catch (err: any) {
@@ -119,9 +120,16 @@ export async function exportPDF(files: DocFile[], cfg: ExportConfig): Promise<vo
         const ordered = orderFiles(files, cfg.scope);
         let combinedMd = "";
         for (const f of ordered) combinedMd += f.content.replace(/^---[\s\S]*?---\n*/m, "") + "\n\n---\n\n";
-        const result = await mdToPdf({ content: combinedMd }, { stylesheet: [], css: getCSS(cfg) });
+        const result = await mdToPdf(
+          { content: combinedMd },
+          {
+            stylesheet: [],
+            css: getCSS(cfg),
+            launch_options: chromePath ? { executablePath: chromePath, args: ["--no-sandbox"] } : { args: ["--no-sandbox"] }
+          }
+        );
         if (result?.content) {
-          const outPath = path.join(cfg.outDir, `scripe-docs-${cfg.scope}-${cfg.lang}.pdf`);
+          const outPath = path.join(cfg.resolvedOutDir, cfg.bookFilename!);
           fs.writeFileSync(outPath, result.content);
           console.log(`✅ PDF book (fallback) → ${outPath}`);
         }
@@ -133,7 +141,6 @@ export async function exportPDF(files: DocFile[], cfg: ExportConfig): Promise<vo
   // Individual PDFs
   try {
     const puppeteer = await import("puppeteer");
-    const chromePath = findChromePath();
     const browser = await puppeteer.launch({
       headless: true,
       args: ["--no-sandbox"],
@@ -145,23 +152,23 @@ export async function exportPDF(files: DocFile[], cfg: ExportConfig): Promise<vo
       for (const f of files) {
         const slug = f.relPath.replace(/\//g, "-").replace(".md", "");
         const html = buildFullHTML([f], cfg);
-        await renderPDF(browser, html, path.join(cfg.outDir, `${slug}.pdf`), f.title, cfg.outDir);
+        await renderPDF(browser, html, path.join(cfg.resolvedOutDir, `${slug}.pdf`), f.title, cfg.resolvedOutDir);
         totalFiles++;
       }
-      console.log(`✅ ${totalFiles} PDF files (flat) → ${cfg.outDir}/`);
+      console.log(`✅ ${totalFiles} PDF files (flat) → ${cfg.resolvedOutDir}/`);
     } else {
       const grouped = groupByDirectory(files);
       for (const [dir, dirFiles] of grouped) {
-        const outSubDir = path.join(cfg.outDir, dir);
+        const outSubDir = path.join(cfg.resolvedOutDir, dir);
         fs.mkdirSync(outSubDir, { recursive: true });
         for (const f of dirFiles) {
           const fileName = path.basename(f.relPath, ".md") + ".pdf";
           const html = buildFullHTML([f], cfg);
-          await renderPDF(browser, html, path.join(outSubDir, fileName), f.title, cfg.outDir);
+          await renderPDF(browser, html, path.join(outSubDir, fileName), f.title, cfg.resolvedOutDir);
           totalFiles++;
         }
       }
-      console.log(`✅ ${totalFiles} PDF files in ${grouped.size} sections → ${cfg.outDir}/`);
+      console.log(`✅ ${totalFiles} PDF files in ${grouped.size} sections → ${cfg.resolvedOutDir}/`);
     }
     await browser.close();
   } catch (err: any) {
