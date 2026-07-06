@@ -22,7 +22,7 @@ SCRIPE/
 ### Clone with Submodules
 
 ```bash
-git clone --recurse-submodules https://github.com/seifmoustafa/SCRIPE.git
+git clone --recurse-submodules https://github.com/SCRIPE-org/SCRIPE.git
 cd SCRIPE
 ```
 

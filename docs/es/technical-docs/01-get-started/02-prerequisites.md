@@ -49,7 +49,7 @@ Clona el monorepo con submódulos de Git para el backend y el frontend.
 
 <!-- Clone with submodules -->
 ```bash
-git clone https://github.com/seifmoustafa/SCRIPE.git
+git clone https://github.com/SCRIPE-org/SCRIPE.git
 cd SCRIPE
 git submodule update --init --recursive
 ```

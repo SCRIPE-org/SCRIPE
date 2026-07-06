@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to the SCRIPE platform will be documented in this file.
 
@@ -78,5 +78,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/seifmoustafa/SCRIPE/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/seifmoustafa/SCRIPE/releases/tag/v0.9.0
+[Unreleased]: https://github.com/SCRIPE-org/SCRIPE/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/SCRIPE-org/SCRIPE/releases/tag/v0.9.0

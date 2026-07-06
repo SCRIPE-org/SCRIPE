@@ -21,7 +21,7 @@ Instead, please report vulnerabilities via one of these channels:
    - Use subject line: `[SECURITY] SCRIPE — Brief Description`
    - Encrypt sensitive details if possible
 
-2. **GitHub Private Advisory**: Use [GitHub Security Advisories](https://github.com/seifmoustafa/SCRIPE/security/advisories/new) to privately report the vulnerability.
+2. **GitHub Private Advisory**: Use [GitHub Security Advisories](https://github.com/SCRIPE-org/SCRIPE/security/advisories/new) to privately report the vulnerability.
 
 ### What to Include
 
