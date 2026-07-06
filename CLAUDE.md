@@ -4,13 +4,42 @@ This file is the **single authoritative guide** for Claude Code (claude.ai/code)
 
 ---
 
+## Current Release Context
+
+- Active Jira project: `SFAOCR1` only (`SCRIPE Football Academy OS - Clean Release 1`).
+- Ignore the old `SCRUM` project unless the user explicitly asks for historical comparison.
+- Start Jira context from `SFAOCR1-12`; read `SFAOCR1-1`, `SFAOCR1-12`, and subtasks before implementation when Jira access is available.
+- If Jira is unavailable, report the missing connector/permission/project/API/session/export. Do not guess Jira contents.
+- Branch for this governance task: `docs/SFAOCR1-12-context-governance`.
+- Commits/PRs for this track must include `SFAOCR1-12`.
+
+## Football Academy OS Locked Rules
+
+- Football is the wedge; SCRIPE is the platform.
+- Release 1 includes together: Academy Web Portal, Flutter Coach App, SCRIPE horizontal foundation, Sports Core, and Football Intelligence Engine.
+- Academy Web Portal is not later. Coach App is not the whole product.
+- Pitchmark/index.html is only a coach-engine interaction reference, not product identity or branding.
+- Official contact: `support@scripe.org`.
+- Never use personal names, personal emails, WhatsApp numbers, LinkedIn links, or Pitchmark branding in official SCRIPE docs/showcase.
+- Do not implement Football vertical duplicates of horizontal modules: no `SportsCRM`, `FootballFinance`, `AcademyDocuments`, or `SportsHRMS`.
+
+## Documentation Governance
+
+- For durable technical docs, update the frontend docs portal source under `SCRIPE-Frontend/src/modules/docs/src/data/content` and matching locale files.
+- Root `reports/` is for audits, handoffs, and planning artifacts.
+- Root `guides/` is for operational runbooks.
+- `docs/` is legacy/exported reference unless a task explicitly says otherwise.
+- Do not move or delete strategic/showcase artifacts without explicit approval and a documented mapping.
+- Before implementation work, read `SCRIPE_AI_CONTEXT_MASTER.md`, `SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`, and `SCRIPE-Vertical/README.md` if present.
+
+---
 ## Prompt Enhancement (droPrompt) — MANDATORY FIRST STEP
 
 **Before acting on ANY coding/task request, call the droPrompt API to enhance the prompt.**
 
 ```
 POST https://droprompt.com/api/coding/brief
-X-API-Key: dp_live_ZP2tAFYOiVNydU5q4WMlyeZWPQ2SI1ECF_9iJtab9AU
+X-API-Key: <DROPROMPT_API_KEY from environment>
 Content-Type: application/json
 
 {

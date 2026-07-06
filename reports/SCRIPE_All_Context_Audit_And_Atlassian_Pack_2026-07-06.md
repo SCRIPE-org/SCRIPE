@@ -18,7 +18,7 @@ Local docs and reports reviewed by structure/content:
 
 - `SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md`
 - `SCRIPE_AI_CONTEXT_MASTER.md`
-- `SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`
+- `SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`
 - `AGENTS.md`, `CODEX.md`, `CLAUDE.md`, `PRODUCT.md`, `README.md`
 - `COMPREHENSIVE-AUDIT-REPORT-2026-06-15.md`
 - `ORIGINAL_REQUEST.md`
@@ -31,18 +31,18 @@ Local docs and reports reviewed by structure/content:
 
 Vertical docs reviewed by structure/content:
 
-- `SCRIPE-Vertical/SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
-- `SCRIPE-Vertical/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
-- `SCRIPE-Vertical/SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
-- `SCRIPE-Vertical/SCRIPE_Sports_Academy_OS_Validation_Interview_Pack.md`
-- `SCRIPE-Vertical/showcase/SCRIPE_Football_Academy_OS_Super_Showcase_README.md`
+- `SCRIPE-Vertical/football-academy-os/strategy/SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
+- `SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
+- `SCRIPE-Vertical/football-academy-os/research/SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
+- `SCRIPE-Vertical/football-academy-os/validation/SCRIPE_Sports_Academy_OS_Validation_Interview_Pack.md`
+- `SCRIPE-Vertical/football-academy-os/showcase/SCRIPE_Football_Academy_OS_Super_Showcase_README.md`
 
 Current implementation shape:
 
 - Backend actual modules observed under `SCRIPE-Backend/src/Modules`: `Compliance`, `Entitlements`, `Hotel`, `Identity`, `Marketplace`, `Plugins`.
 - Frontend module folders observed under `SCRIPE-Frontend/src/modules`: `auth`, `compliance`, `customization`, `docs`, `ecosystem`, `entitlements`, `home`, `hotel`, `identity`, `marketplace`, `messaging`, `monitoring`, `plugins`, `profile`, `_template`.
 - Frontend docs portal content is real TypeScript content under `SCRIPE-Frontend/src/modules/docs/src/data/content`, with commercial, technical, module, API, infrastructure, frontend, security, and tutorial pages.
-- `git status --short` showed `SCRIPE_AI_CONTEXT_MASTER.md` and `SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md` as untracked. This report treats them as user-owned context and does not modify them.
+- Earlier inventory observed the AI context and Football continuation guide as root context files. The continuation guide has since been moved to `SCRIPE-Vertical/football-academy-os/` during the SFAOCR1-12 organization pass.
 
 ## Current Truth
 
@@ -285,7 +285,7 @@ Goal: align implemented SCRIPE reality, source-of-truth docs, and Atlassian proj
 Acceptance criteria:
 - Atlassian Rovo app access works for search/create/update.
 - Canonical Jira project and Confluence space/page parent are documented.
-- `SCRIPE_AI_CONTEXT_MASTER.md` and `SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md` are either tracked or explicitly local/generated.
+- `SCRIPE_AI_CONTEXT_MASTER.md` remains root platform context and `SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md` is the Football vertical continuation guide.
 - Docs portal contains current-reality language for modular monolith/server roles vs true microservices.
 - No durable technical docs are added to root/docs markdown trees outside the docs portal workflow.
 ```

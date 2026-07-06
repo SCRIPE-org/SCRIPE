@@ -26,9 +26,9 @@ We are building SCRIPE’s first super vertical: **Football Academy Management +
 
 ### Football vertical references
 
-- `SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
-- `SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
-- `SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
+- `SCRIPE-Vertical/football-academy-os/strategy/SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
+- `SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
+- `SCRIPE-Vertical/football-academy-os/research/SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
 - `football_academy_player_performance_intelligence_master_spec.md`
 - `index.html` — original Pitchmark interaction reference only
 
@@ -691,7 +691,7 @@ Output categories:
 Place these two files somewhere obvious, ideally repo root or `/guides` plus referenced from `AGENTS.md`:
 
 - `SCRIPE_AI_CONTEXT_MASTER.md`
-- `SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`
+- `SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`
 
 Also consider a vertical folder structure:
 
@@ -716,7 +716,7 @@ Use this prompt in a new ChatGPT chat:
 بص، اقرأ Project Resources كويس جداً قبل ما ترد، وخصوصاً الملفات دي بالترتيب:
 
 1. SCRIPE_AI_CONTEXT_MASTER.md
-2. SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md
+2. SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md
 3. SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md
 4. SCRIPE_New_Chat_Context_Brief_Neutral_Vertical_Thinking.md
 5. football_academy_player_performance_intelligence_master_spec.md
@@ -753,7 +753,7 @@ Use this prompt in a new ChatGPT chat:
 support@scripe.org
 
 المطلوب منك:
-راجع المراجع كويس جداً، خصوصاً ملف SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md، وبعدها ساعدني نكمل من آخر نقطة وصلنا لها.
+راجع المراجع كويس جداً، خصوصاً ملف SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md، وبعدها ساعدني نكمل من آخر نقطة وصلنا لها.
 
 إحنا عايزين نشتغل على Showcase / Product Story / UI / UX / Architecture / MVP / Roadmap للـ Football Academy OS.
 

@@ -20,7 +20,7 @@ The user expects blunt, direct, rigorous help in Egyptian Arabic unless otherwis
 Read in this order where available:
 
 1. `SCRIPE_AI_CONTEXT_MASTER.md` — this file.
-2. `SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md` — detailed football/showcase continuation guide.
+2. `SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md` — detailed football/showcase continuation guide.
 3. `SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md` — primary platform architecture/source-of-truth.
 4. `SCRIPE_New_Chat_Context_Brief_Neutral_Vertical_Thinking.md` — neutral context for vertical thinking.
 5. `book.md` — large SCRIPE technical/project reference.
@@ -30,9 +30,9 @@ Read in this order where available:
 9. `PRODUCT.md` and `README.md` — current product/repo overview.
 10. `COMPREHENSIVE-AUDIT-REPORT-2026-06-15.md` and `ORIGINAL_REQUEST.md` if present.
 11. Football vertical docs:
-    - `SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
-    - `SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
-    - `SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
+    - `SCRIPE-Vertical/football-academy-os/strategy/SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`
+    - `SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`
+    - `SCRIPE-Vertical/football-academy-os/research/SCRIPE_Sports_Academy_OS_Market_Research_Deep_Dive.md`
     - `football_academy_player_performance_intelligence_master_spec.md`
     - `index.html` — original Pitchmark-style interaction reference only.
 12. Current showcase files:
@@ -520,7 +520,7 @@ Use:
 بص، اقرأ Project Resources كويس جداً قبل ما ترد، وخصوصاً الملفات دي بالترتيب:
 
 1. SCRIPE_AI_CONTEXT_MASTER.md
-2. SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md
+2. SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md
 3. SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md
 4. SCRIPE_New_Chat_Context_Brief_Neutral_Vertical_Thinking.md
 5. football_academy_player_performance_intelligence_master_spec.md
@@ -557,7 +557,7 @@ Use:
 support@scripe.org
 
 المطلوب منك:
-راجع المراجع كويس جداً، خصوصاً ملف SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md، وبعدها ساعدني نكمل من آخر نقطة وصلنا لها.
+راجع المراجع كويس جداً، خصوصاً ملف SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md، وبعدها ساعدني نكمل من آخر نقطة وصلنا لها.
 
 قبل ما تعمل أي output:
 1. لخّصلي بسرعة إنت فهمت إيه.

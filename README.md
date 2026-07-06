@@ -1,6 +1,15 @@
 # SCRIPE
 
-**Modular Monolith Platform** — Enterprise-grade Identity & Access Management with Dynamic RBAC, Multi-Tenancy, and Modular Architecture.
+**Modular Monolith Platform** - enterprise-grade SCRIPE foundation for identity, tenancy, entitlements, compliance, docs, plugins, marketplace, and vertical-ready business applications.
+
+Current strategic direction:
+
+```text
+SCRIPE is the platform.
+Football Academy OS is the first vertical wedge.
+```
+
+Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` and must include Academy Web Portal, Flutter Coach App, SCRIPE horizontal foundation, Sports Core, and Football Intelligence Engine together. See `SCRIPE-Vertical/README.md` before starting any Football OS work.
 
 ## Repository Structure
 
@@ -8,10 +17,11 @@
 SCRIPE/
 ├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · AstraFlow · CQRS
 ├── SCRIPE-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
+├── SCRIPE-Vertical/       ← Vertical strategy, validation, showcase, and handoff material
 ├── tools/
 │   ├── scripe-cli/        ← CLI v3.5 — 110+ commands across 14 categories
 │   └── scripe-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
-├── docs/                  ← Technical documentation (60+ pages)
+├── docs/                  ← Legacy/exported reference; durable docs live in frontend docs portal source
 ├── docs-commercial/       ← Enterprise commercial documentation
 ├── helm/                  ← Kubernetes Helm charts
 └── scripe.config.json     ← Monorepo configuration

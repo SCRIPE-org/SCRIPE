@@ -5,13 +5,27 @@
 product
 
 ## Users
-Tenants/Merchants (managing payouts and subscriptions) and System Administrators (managing Editions, features, and billing overview).
+Platform administrators, tenant operators, and future vertical customers. For the active vertical, the first Release 1 users are academy owners/directors, head coaches, coaches, admins, and restricted specialist roles.
 
 ## Product Purpose
-The SCRIPE Billing & Entitlements platform is an enterprise-grade modular monolith platform featuring clean architecture, tenant isolation, and Stripe Connect payouts.
+SCRIPE is a vertical-ready horizontal enterprise business foundation. The first vertical wedge is SCRIPE Football Academy OS: Academy Operating System + Coach Intelligence.
+
+Release 1 must include together:
+
+- Academy Web Portal
+- Flutter Coach App
+- SCRIPE horizontal foundation
+- Sports Core
+- Football Intelligence Engine
+
+Do not frame Release 1 as a coach app only or as "academy portal later."
 
 ## Brand Personality
 Sleek B2B SaaS startup (vibrant gradient accents, modern dark/light mode toggles, micro-animations, glassmorphic card surfaces, highly readable typography), constrained to purple/violet theme tokens.
+
+Official public contact: `support@scripe.org`.
+
+Never use personal names, personal emails, WhatsApp numbers, LinkedIn links, or Pitchmark branding in official SCRIPE docs/showcase.
 
 ## Anti-references
 Bland, un-aligned SaaS tables, sketchy SVG drawings, excessive side-stripes, and un-localized calendars/currencies.
