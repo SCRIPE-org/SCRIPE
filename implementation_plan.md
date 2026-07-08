@@ -2,7 +2,7 @@
 
 > **Release:** Release 1 — Enterprise Business Foundation
 > **Status:** ✅ MASTER REFERENCE — LOCKED & APPROVED (2026-07-06)  
-> **Version:** 1.1 — Decisions Locked
+> **Version:** 1.2 — Blueprint Aligned + Scheduling/Booking Added (2026-07-08)
 > **Source Documents:**
 > - [SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md)
 > - [SCRIPE_AI_CONTEXT_MASTER.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_AI_CONTEXT_MASTER.md)
@@ -18,9 +18,11 @@ SCRIPE is transitioning from a **pure SaaS infrastructure platform** (Identity, 
 This plan covers:
 1. **Gap Analysis** — What exists vs. what the blueprint requires
 2. **Refactor Plan** — Extract misplaced concerns from Identity and Entitlements
-3. **15 Horizontal Module Blueprints** — Complete entity maps, APIs, permissions, and dependencies
+3. **16 Horizontal Module Blueprints** — Complete entity maps, APIs, permissions, and dependencies
 4. **Sports Core + Football Pack Vertical** — The first vertical module set
-5. **Phased Execution Roadmap** — 10 phases in dependency order
+5. **Phased Execution Roadmap** — 11 phases in dependency order
+
+> **Canonical source of truth:** All module missions and capability maps defer to [`SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md) §6.1–6.15 and the vertical direction documents at [`SCRIPE-Vertical/football-academy-os/`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/).
 
 > [!IMPORTANT]
 > **Governing Principle:** Refactor before build. No business module implementation begins before Phase 1 Foundation Refactor is complete. No vertical module begins before its horizontal dependencies are ready.
@@ -98,23 +100,24 @@ flowchart TD
 
 ### 1.4 Missing Modules (15 to build)
 
-| # | Module | Type | Phase | Dependencies |
-|---|---|---|---|---|
-| 1 | **Communication** | Horizontal foundation | Phase 1 | Identity (actor), Entitlements (gates) |
-| 2 | **Integrations** | Horizontal foundation | Phase 1 | Identity (actor), Entitlements (gates) |
-| 3 | **Media** | Horizontal foundation | Phase 1 | Identity (actor), Entitlements (storage quota) |
-| 4 | **Organization** | Business foundation | Phase 2 | Identity (actor), Entitlements (quota) |
-| 5 | **HRMS** | Business foundation | Phase 2 | Organization, Identity (link contracts) |
-| 6 | **CustomFields** | Business engine | Phase 2 | Identity, Entitlements, entity contracts |
-| 7 | **WorkManagement** | Business foundation | Phase 2 | Identity, Organization (refs), Communication |
-| 8 | **Analytics** | Business engine | Phase 2+ | All modules emit contracts/events |
-| 9 | **CRM** | Business module | Phase 3 | Organization, HRMS, CustomFields, WorkManagement, Communication, Analytics |
-| 10 | **Documents** | Business module | Phase 4 | Media, Workflow, WorkManagement, CustomFields |
-| 11 | **ServiceManagement** | Business module | Phase 5 | CRM, Documents, WorkManagement, Workflow |
-| 12 | **Workflow** | Business engine | Phase 6 | Identity, Organization, WorkManagement |
-| 13 | **Catalog** | Business module | Phase 7 | Entitlements (gates), CustomFields, Analytics |
-| 14 | **Finance** | Business module | Phase 8 | Catalog, Workflow, Communication, Integrations |
-| 15 | **Inventory** | Business module | Phase 9 | Catalog, Organization, Workflow |
+| # | Module | Type | Phase | Blueprint Ref | Dependencies |
+|---|---|---|---|---|---|
+| 1 | **Communication** | Horizontal foundation | Phase 1 ✅ DONE | Blueprint §6.1 | Identity (actor), Entitlements (gates) |
+| 2 | **Integrations** | Horizontal foundation | Phase 1 ✅ DONE | Blueprint §6.13 | Identity (actor), Entitlements (gates) |
+| 3 | **Media** | Horizontal foundation | Phase 1 ✅ DONE | Not in §6 (cross-cutting) | Identity (actor), Entitlements (storage quota) |
+| 4 | **Organization** | Business foundation | Phase 2 | Blueprint §6.2 | Identity (actor), Entitlements (quota) |
+| 5 | **HRMS** | Business foundation | Phase 2 | Blueprint §6.3 | Organization, Identity (link contracts) |
+| 6 | **CustomFields** | Business engine | Phase 2 | Blueprint §6.14 | Identity, Entitlements, entity contracts |
+| 7 | **WorkManagement** | Business foundation | Phase 2 | Blueprint §6.6 | Identity, Organization (refs), Communication |
+| 8 | **Analytics** | Business engine | Phase 2+ | Blueprint §6.8 | All modules emit contracts/events |
+| 9 | **CRM** | Business module | Phase 3 | Blueprint §6.4 | Organization, HRMS, CustomFields, WorkManagement, Communication, Analytics |
+| 10 | **Documents** | Business module | Phase 4 | Blueprint §6.5 | Media, Workflow, WorkManagement, CustomFields |
+| 11 | **ServiceManagement** | Business module | Phase 5 | Blueprint §6.15 | CRM, Documents, WorkManagement, Workflow |
+| 12 | **Scheduling/Booking** | Business engine | Phase 5.5 | Blueprint §6.12 | Organization, HRMS, Catalog, Communication |
+| 13 | **Workflow** | Business engine | Phase 6 | Blueprint §6.7 | Identity, Organization, WorkManagement |
+| 14 | **Catalog** | Business module | Phase 7 | Blueprint §6.9 | Entitlements (gates), CustomFields, Analytics |
+| 15 | **Finance** | Business module | Phase 8 | Blueprint §6.10 | Catalog, Workflow, Communication, Integrations |
+| 16 | **Inventory** | Business module | Phase 9 | Blueprint §6.11 | Catalog, Organization, Workflow |
 
 ---
 
@@ -1014,20 +1017,21 @@ flowchart LR
 
 ## 15. Execution Roadmap Summary
 
-| Phase | Name | Modules | Estimated Complexity | Prerequisites |
-|---|---|---|---|---|
-| **Sprint 0** | Architecture & Planning | — | 1-2 weeks | This document approved |
-| **Phase 1** | Foundation Refactor | Communication, Integrations, Media, Entitlements Fence | High (extraction work) | Sprint 0 |
-| **Phase 2** | Business Kernel | Organization, HRMS, CustomFields, WorkManagement, Analytics Foundation | High (5 new modules) | Phase 1 |
-| **Phase 2.V** | Sports Vertical Start | Sports Core, Football Pack | Very High (complex domain) | Phase 2 |
-| **Phase 3** | CRM | CRM (PlatformSales + TenantCRM) | High | Phase 2 |
-| **Phase 4** | Documents | Documents | Medium | Phase 1 (Media), Phase 6 (Workflow foundation) |
-| **Phase 5** | ServiceManagement | ServiceManagement | Medium | Phase 3 (CRM), Phase 4 |
-| **Phase 6** | Workflow | Workflow / Approvals | Medium-High | Phase 2 |
-| **Phase 7** | Catalog | Catalog | Medium | Phase 2 |
-| **Phase 8** | Finance | Finance | High | Phase 7 (Catalog) |
-| **Phase 9** | Inventory | Inventory | Medium | Phase 7 (Catalog), Phase 2 (Organization) |
-| **Phase 10** | Advanced Analytics | Analytics Expansion | Medium | Phase 2 (Analytics Foundation) |
+| Phase | Name | Modules | Complexity | Status | Prerequisites | Blueprint Ref |
+|---|---|---|---|---|---|---|
+| **Sprint 0** | Architecture & Planning | — | 1-2 weeks | ✅ DONE | This document approved | Blueprint §1 |
+| **Phase 1** | Foundation Refactor | Communication, Integrations, Media, Entitlements Fence | High | ✅ DONE | Sprint 0 | Blueprint §6.1, §6.13 |
+| **Phase 2** | Business Kernel | Organization, HRMS, CustomFields, WorkManagement, Analytics Foundation | Very High (5 new modules) | 🔵 NEXT | Phase 1 | Blueprint §6.2, §6.3, §6.6, §6.8, §6.14 |
+| **Phase 2.V** | Sports Vertical Start | Sports Core, Football Pack | Very High (complex domain) | ⚪ PLANNED | Phase 2 | AI Context Master §13 |
+| **Phase 3** | CRM | CRM (PlatformSales + TenantCRM) | High | ⚪ PLANNED | Phase 2 | Blueprint §6.4 |
+| **Phase 4** | Documents | Documents | Medium | ⚪ PLANNED | Phase 1 (Media), Phase 6 | Blueprint §6.5 |
+| **Phase 5** | ServiceManagement | ServiceManagement | Medium | ⚪ PLANNED | Phase 3, Phase 4 | Blueprint §6.15 |
+| **Phase 5.5** | Scheduling/Booking | Scheduling/Booking | Medium | ⚪ PLANNED | Organization, HRMS, Catalog, Communication | Blueprint §6.12 |
+| **Phase 6** | Workflow | Workflow / Approvals | Medium-High | ⚪ PLANNED | Phase 2 | Blueprint §6.7 |
+| **Phase 7** | Catalog | Catalog | Medium | ⚪ PLANNED | Phase 2 | Blueprint §6.9 |
+| **Phase 8** | Finance | Finance | High | ⚪ PLANNED | Phase 7 (Catalog) | Blueprint §6.10 |
+| **Phase 9** | Inventory | Inventory | Medium | ⚪ PLANNED | Phase 7, Phase 2 (Organization) | Blueprint §6.11 |
+| **Phase 10** | Advanced Analytics | Analytics Expansion | Medium | ⚪ PLANNED | Phase 2 (Analytics Foundation) | Blueprint §6.8 |
 
 ---
 
@@ -1142,3 +1146,331 @@ For each phase:
 ```
 
 **CLI-first rule:** Always prefer `scripe` CLI commands for scaffolding, migrations, code generation, builds, and quality checks. Only write code manually when the CLI cannot handle the task.
+
+---
+
+## Appendix A — Full Module Registry (All 16 Horizontal Modules)
+
+> **Authority:** Each entry's mission and capability map are governed by the [Ultimate Master Blueprint v3](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md). The implementation entity names in this plan are MORE detailed than the blueprint's placeholders.
+
+### Layer 0 — Core Platform (DO NOT EXPAND)
+
+| Module | Mission | Status | Do Not Touch Rule |
+|---|---|---|---|
+| **Identity** | Auth, admins, users, tenants, roles, permissions | Production | Remove comms/CRM concerns only. No new business concerns. |
+| **Entitlements** | Platform editions, feature gates, subscriptions, quotas | Production | 13 fenced entities await migration to Catalog/CRM/Finance. |
+| **Compliance** | GDPR, consent, audit hooks, retention | Production | Integrate hooks into all new modules. |
+| **Plugins** | Extensibility registry, install/uninstall lifecycle | Foundation | Keep — not a Release 1 priority. |
+| **Marketplace** | Plugin listings and discovery | Foundation | Out of Release 1 scope. |
+
+---
+
+### Layer 1 — Foundation (Phase 1 ✅ DONE)
+
+#### Module 1: Communication
+> **Blueprint:** §6.1 | **API prefix:** `/api/v1/communication` | **Sports:** coach/admin notifications, session reminders, payment alerts
+
+**Mission:** ALL human-facing message delivery infrastructure — emails, SMS, push, in-app, WhatsApp abstraction, templates, delivery logs, channel configs, retry policies, suppression lists.
+
+**Concrete entities (Phase 1 skeleton):**
+- `MessageTemplate` — reusable template with Scriban engine, multi-channel
+- `SentMessageLog` — immutable delivery record per message
+- `ChannelConfiguration` — SMTP/SMS/push provider config per tenant
+- `NotificationPreference` — per-user opt-in/opt-out
+- `CommunicationChannel` — Email | SMS | Push | InApp | WhatsApp enum
+- `DeliveryStatus` — Queued | Sent | Delivered | Bounced | Failed
+- `SuppressionEntry` — unsubscribe / bounce-reason
+
+**Key rule:** No football-specific template content in this module. Templates use variables resolved by the consumer.
+
+---
+
+#### Module 2: Integrations
+> **Blueprint:** §6.13 | **API prefix:** `/api/v1/integrations` | **Sports:** payment gateways, WhatsApp, wearables (future)
+
+**Mission:** Machine-to-machine wiring — API keys, outgoing webhooks, incoming webhook receivers, event subscriptions, OAuth credentials, sync jobs, failure queues.
+
+**Concrete entities (Phase 1 skeleton):**
+- `Integration` — registered provider connection (Stripe, WhatsApp, Paymob, etc.)
+- `ApiKey` — tenant-scoped API key with scopes + expiry
+- `Webhook` — outgoing webhook target URL + event subscriptions
+- `WebhookDeliveryLog` — per-delivery attempt with response
+- `IncomingWebhookEvent` — received external events
+- `OAuthCredential` — encrypted per-tenant OAuth tokens
+
+**Key rule:** OpenWA runs as a separate adapter microservice. Communication between SCRIPE and OpenWA goes through Integrations events, NOT direct code coupling.
+
+---
+
+#### Module 3: Media
+> **Blueprint:** Cross-cutting (not §6 module) | **API prefix:** `/api/v1/uploads`, `/api/v1/downloads` | **Sports:** player photos, coach files, evaluation attachments
+
+**Mission:** Raw binary file storage — upload, download, streaming, chunked upload, session-based download links, quota enforcement, MIME validation, virus scan hooks.
+
+**Key rule:** Media ≠ Documents. Media owns raw bytes and temp access tokens. Documents (Phase 4) owns the business metadata, versions, approval workflow, and retention policies on top of Media file references.
+
+---
+
+### Layer 2 — Business Kernel (Phase 2 🔵 NEXT)
+
+#### Module 4: Organization
+> **Blueprint:** §6.2 | **API prefix:** `/api/v1/organization` | **Sports:** academy branches, locations, departments (NOT squads — those belong to Sports Core)
+
+**Mission:** Enterprise organizational structure — branches, departments, locations, teams, legal entities, org charts, branch-scoped roles, working calendars, branding context.
+
+**Concrete entities:**
+- `Branch` — primary organizational unit (TenantId scoped, tree/hierarchy via ParentBranchId)
+- `Department` — functional grouping inside a branch
+- `Location` — physical address + timezone + working hours
+- `Team` — cross-cutting work team (not a sports squad)
+- `OrgUnit` — catch-all operational grouping
+- `WorkingCalendar` — business hours + holidays per location
+- `BranchBrandingContext` — logo, colors, domain per branch
+
+**Cross-module output contracts:**
+```csharp
+public record BranchRef(Guid BranchId, string Name, Guid TenantId);
+public record LocationRef(Guid LocationId, string Name, string Timezone);
+```
+
+**Sports consumption:** Academy branches → `BranchRef`. Training locations → `LocationRef`. Squads belong to Sports Core, not here.
+
+---
+
+#### Module 5: HRMS (Human Resource Management System Core)
+> **Blueprint:** §6.3 | **API prefix:** `/api/v1/hrms` | **Sports:** coach profiles, specialist profiles, staff lifecycle
+
+**Mission:** Staff business profiles separate from login identity — employment status, assignments, availability, training records, role capabilities, staff audit.
+
+**Concrete entities:**
+- `StaffMember` — HRMS business profile (linked to Identity `AdminId` via `LinkedAdminId` — NOT a FK, an ID reference)
+- `EmploymentRecord` — start date, end date, status (Active | OnLeave | Terminated)
+- `StaffAssignment` — branch + department assignment with dates
+- `Availability` — days/hours available per week
+- `StaffDocument` — document references (stored via Documents module)
+- `TrainingRecord` — certifications, courses completed
+- `RoleCapability` — skill/qualification tags
+
+**CRITICAL semantics (from SCRIPE_AI_CONTEXT_MASTER §6):**
+- `Admin` = backoffice/operator identity (Identity module)
+- `StaffMember` = HRMS business profile (HRMS module)
+- Same person can be Admin in one tenant and a User in another
+- `CoachSportProfile` is a Sports Core entity that links to `StaffMemberId` — NOT the other way around
+
+**Sports consumption:** `CoachSportProfile` (Sports Core) references `StaffMemberId` from HRMS via ID contract only.
+
+---
+
+#### Module 6: CustomFields
+> **Blueprint:** §6.14 | **API prefix:** `/api/v1/customfields` | **Sports:** extra player/staff fields without schema chaos
+
+**Mission:** Tenant-configurable extension fields on any entity — typed values, validation rules, visibility rules, field groups, search indexing, export masking, localization.
+
+**Concrete entities:**
+- `FieldDefinition` — name, type (Text | Number | Date | Select | MultiSelect | Boolean | File), entity type target
+- `FieldGroup` — ordered grouping of field definitions
+- `FieldValidationRule` — required, min/max, regex, pattern
+- `FieldVisibilityRule` — show/hide based on role, permission, or other field value
+- `EntityFieldValue` — polymorphic EAV value store (EntityType + EntityId + FieldDefinitionId + Value)
+- `FieldDefinitionLocalization` — label translation per language
+
+**Architecture note:** Use EAV (Entity-Attribute-Value) pattern with type safety. Store JSON values in a typed-discriminator column. Index frequently searched fields in a separate search table.
+
+**Sports consumption:** Academy-specific extra player/staff fields (medical emergency contacts, nationality, jersey number, guardian consent checkboxes) without schema changes.
+
+---
+
+#### Module 7: WorkManagement
+> **Blueprint:** §6.6 | **API prefix:** `/api/v1/work-management` | **Sports:** development tasks, coach assignments, follow-ups, admin work
+
+**Mission:** Generic tasks, notes, comments, checklists, status boards, activity streams, due dates, assignments — consumable by ANY entity in any module.
+
+**Concrete entities:**
+- `WorkItem` — polymorphic task (EntityType + EntityId for owner context)
+- `WorkItemAssignment` — assigned admin + role
+- `WorkItemComment` — threaded comment with @mentions
+- `WorkItemChecklist` — sub-task list inside a work item
+- `WorkItemStatusBoard` — configurable Kanban columns per entity type
+- `ActivityEntry` — immutable audit-trail-style activity stream entry
+- `Mention` — cross-entity notification trigger
+
+**Sports consumption:** Player development tasks, coach follow-up notes, squad management actions, admin task boards.
+
+---
+
+#### Module 8: Analytics (Foundation in Phase 2, expansion in Phase 10)
+> **Blueprint:** §6.8 | **API prefix:** `/api/v1/analytics` | **Sports:** dashboards, progress reports, coach activity, trial pipelines
+
+**Phase 2 scope (Analytics Foundation):** Dashboard engine, metric definitions, basic report builder, permission-aware aggregations, saved views, export hooks.
+
+**Phase 10 scope (Analytics Expansion):** Cohorts, data marts, scheduled reports, drill-down, cross-module aggregation snapshots, PDF/Excel exports with branding.
+
+**Concrete entities (Phase 2):**
+- `Dashboard` — user-configurable widget layout per tenant
+- `DashboardWidget` — widget type + config + data source contract
+- `MetricDefinition` — reusable metric with formula + filters
+- `SavedReport` — stored report config with column + filter selections
+- `AnalyticsPermissionPolicy` — field masking + data scope per role
+
+**Key rule:** Analytics never calls other modules directly. Modules emit analytics contracts/events. Analytics builds read models from them.
+
+---
+
+### Layer 3 — Business Modules (Phases 3–9)
+
+#### Module 9: CRM
+> **Blueprint:** §6.4 | **Phase:** 3 | **Sports:** guardian/contact data, academy leads, follow-ups
+
+**Mission:** External people and account relationships — contacts, accounts, leads, pipelines, consent references, communication preferences, relationship graph, segment tags.
+
+**Entities (Phase 3 to design):** Contact, Account, Lead, LeadActivity, LeadPipeline, PipelineStage, RelationshipLink, ConsentReference, CommunicationPreference, SegmentTag
+
+**Entitlements fenced entities migrating here:** `PlatformLead`, `LeadActivity`, `LeadCommunicationLog` (currently fenced with `// FENCE:` comments in Entitlements.Infrastructure)
+
+**CRITICAL semantics:** Guardian = CRM Contact. Player ≠ CRM Contact. Never collapse.
+
+---
+
+#### Module 10: Documents
+> **Blueprint:** §6.5 | **Phase:** 4 | **Sports:** player files, consent docs, report PDFs
+
+**Mission:** Business document lifecycle on top of Media raw storage — versions, metadata, access policies, retention, consent documents, player/staff documents, preview pipeline, export controls.
+
+**Key rule:** Documents stores REFERENCES to Media file IDs. Documents does not store binary data directly.
+
+---
+
+#### Module 11: ServiceManagement
+> **Blueprint:** §6.15 | **Phase:** 5 | **Sports:** internal admin requests, staff support cases
+
+**Mission:** Cases, requests, support tickets, SLAs, queues, assignments, priorities, customer updates, resolution codes, escalation links.
+
+---
+
+#### Module 12: Scheduling/Booking
+> **Blueprint:** §6.12 | **Phase:** 5.5 | **Sports:** training sessions now, public booking later
+
+**Mission:** Calendars, resource slots, recurring schedules, session planning, conflict checks, capacity rules, blackout dates, attendance hooks, booking abstraction.
+
+**Entities (Phase 5.5 to design):** Calendar, ResourceSlot, RecurringSchedule, ScheduledSession, BookingRequest, ConflictRule, CapacityRule, BlackoutDate, AttendanceHook
+
+**Sports consumption:** Sports Core's `TrainingSession` will reference `ScheduledSessionId` from Scheduling. Attendance hooks fire when a session closes.
+
+**Public booking is OUT OF SCOPE for Release 1.** The Scheduling module handles internal session planning only. Public booking is a Phase 5.5+ PLANNED capability.
+
+---
+
+#### Module 13: Workflow
+> **Blueprint:** §6.7 | **Phase:** 6 | **Sports:** position approval, payment activation approvals, sensitive note visibility
+
+**Mission:** Approval policies, state machine definitions, escalation, delegation, segregation of duties, policy gates, decision audit, timeout actions.
+
+---
+
+#### Module 14: Catalog
+> **Blueprint:** §6.9 | **Phase:** 7 | **Sports:** academy packages, programs, price books
+
+**Mission:** Sellable products/services/packages, price books, eligibility rules, billing items, versioned offerings, feature mapping, availability.
+
+**Entitlements fenced entities migrating here:** `TenantPlan`, `TenantPlanFeature`, `TenantPlanPrice`, `TenantPlanPromotion` (currently fenced in Entitlements.Infrastructure)
+
+**Naming rule:** Tenant-created packages = `CustomerPlan`, `ServicePackage`, `MembershipPlan`. Never call these SCRIPE Editions.
+
+---
+
+#### Module 15: Finance
+> **Blueprint:** §6.10 | **Phase:** 8 | **Sports:** manual payments, receipts, invoices, gateway abstraction
+
+**Mission:** Tenant business payments — invoices, receipts, payments, manual activation, gateway abstraction, refund readiness, ledger events, subscription status, dunning hooks, revenue reports.
+
+**Entitlements fenced entities migrating here:** `PlatformCommission`, `CommissionInvoice`, `CommissionLedgerEntry` (currently fenced in Entitlements.Infrastructure)
+
+---
+
+#### Module 16: Inventory
+> **Blueprint:** §6.11 | **Phase:** 9 | **Sports:** equipment, kits, balls, cones, gym items
+
+**Mission:** Stock levels, items, warehouses, transfers, equipment assignment, maintenance, reorder rules, issuance logs, consumables, audit.
+
+---
+
+### Vertical Layer — Sports Academy OS (After Phase 2)
+
+> **Governing document:** [`SCRIPE_AI_CONTEXT_MASTER.md §10–13`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_AI_CONTEXT_MASTER.md) + [`SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md) + [`SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md)
+
+**Locked first launch: All four MUST ship together (no staging):**
+1. Academy Web Portal (Next.js)
+2. Flutter Coach App (offline-first)
+3. SCRIPE Horizontal Foundation (Phase 1+2 minimum)
+4. Sports Core + Football Intelligence Engine
+
+**Sports Core entities:** Sport, Season, Program, AgeGroup, Squad, Player, GuardianRelationship (data only), CoachSportProfile, TrainingSession, SessionAttendance, Evaluation, EvaluationMetricValue, MetricDefinition, DevelopmentPlan, DevelopmentTask, OfflineSyncEnvelope
+
+**Football Pack entities:** FootballPosition, FootballRoleStyle, Formation, PitchZone, PlayerSegment, PositionTrial, PositionFitScore, FixedPositionBaseline, FootballEvaluationTemplate, ScrimmageEvent
+
+**Out of scope for Release 1:** Parent portal, Player portal, Public booking, Marketplace, Broad multi-sport, AI automation, Video analysis, Wearables, Equipment marketplace, Advanced medical/nutrition platform.
+
+---
+
+## Appendix B — Blueprint Cross-Reference Index
+
+| Blueprint Section | Module | This Plan Section |
+|---|---|---|
+| §0 — v3 Executive Decision | All modules | §0 Executive Summary |
+| §1 — Authority & Source of Truth | All | §2 Architecture Guardrails |
+| §2 — v3 System Map | Architecture | §2.1 Module Boundary Rules |
+| §3 — Non-Negotiable Direction | Product identity | §2.4 Naming Rules |
+| §4 — Current Reality vs Target State | Gap analysis | §1 Gap Analysis |
+| §5 — Master Architecture Diagram | All modules | §14 Module Dependency Matrix |
+| §6.1 — Communication | Module 1 | §3 Phase 1 + Appendix A |
+| §6.2 — Organization | Module 4 | §4 Phase 2 + Appendix A |
+| §6.3 — HRMS Core | Module 5 | §4 Phase 2 + Appendix A |
+| §6.4 — CRM | Module 9 | §5 Phase 3 + Appendix A |
+| §6.5 — Documents | Module 10 | §6 Phase 4 + Appendix A |
+| §6.6 — WorkManagement | Module 7 | §4 Phase 2 + Appendix A |
+| §6.7 — Workflow | Module 13 | §8 Phase 6 + Appendix A |
+| §6.8 — Analytics | Module 8 | §4 Phase 2 + Appendix A |
+| §6.9 — Catalog | Module 14 | §9 Phase 7 + Appendix A |
+| §6.10 — Finance | Module 15 | §10 Phase 8 + Appendix A |
+| §6.11 — Inventory | Module 16 | §11 Phase 9 + Appendix A |
+| §6.12 — Scheduling/Booking | Module 12 | Phase 5.5 + Appendix A |
+| §6.13 — Integrations | Module 2 | §3 Phase 1 + Appendix A |
+| §6.14 — CustomFields | Module 6 | §4 Phase 2 + Appendix A |
+| §6.15 — ServiceManagement | Module 11 | §7 Phase 5 + Appendix A |
+
+## Appendix C — Vertical File Index
+
+| File | Purpose |
+|---|---|
+| [`SCRIPE_AI_CONTEXT_MASTER.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_AI_CONTEXT_MASTER.md) | Golden context for all AI agents — read FIRST |
+| [`SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md) | Primary product/architecture source of truth |
+| [`SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/SCRIPE_SHOWCASE_AND_FOOTBALL_OS_CONTINUATION_GUIDE.md) | Showcase + vertical continuation reference |
+| [`SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md) | MVP execution detail for Sports Academy OS |
+| [`SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/strategy/SCRIPE_Sports_Academy_OS_Ultimate_Vision_Bible.md) | Long-term vision and strategy |
+| [`COMPREHENSIVE-AUDIT-REPORT-2026-06-15.md`](file:///d:/01_PROJECTS/SCRIPE/COMPREHENSIVE-AUDIT-REPORT-2026-06-15.md) | Original audit baseline |
+| [`ORIGINAL_REQUEST.md`](file:///d:/01_PROJECTS/SCRIPE/ORIGINAL_REQUEST.md) | Original user requirement |
+
+---
+
+## Appendix D — Architecture Access Control Pipeline
+
+Every module implementation MUST preserve this access control pipeline (from `SCRIPE_AI_CONTEXT_MASTER §8`):
+
+```
+Authenticated
+→ Feature Gate (Entitlements: does edition allow this feature?)
+→ Quota Check (Entitlements: is tenant within quota?)
+→ Permission Check (Identity: does role have this permission?)
+→ Scope Check (Organization: is this entity within actor's branch scope?)
+→ ABAC/PBAC/GBAC (Additional attribute/policy/group-based checks)
+→ Field Security (CustomFields + FieldProjection: mask restricted fields)
+→ Audit Log (Compliance: record who saw/changed what)
+→ Allow / Deny / Mask
+```
+
+When auditing a module, report which pipeline layers are implemented, which are partial, and which are missing.
+
+---
+
+*This document is the MASTER IMPLEMENTATION REFERENCE. It is governed by and aligned with [SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md) v3.*
+*All AI agents must read this plan AND the blueprint before making any changes to this codebase.*
