@@ -2,7 +2,7 @@
 
 > **Release:** Release 1 — Enterprise Business Foundation
 > **Status:** ✅ MASTER REFERENCE — LOCKED & APPROVED (2026-07-06)  
-> **Version:** 1.2 — Blueprint Aligned + Scheduling/Booking Added (2026-07-08)
+> **Version:** 1.3 — Blueprint Aligned + Dialog/Permission Sprint (2026-07-08)
 > **Source Documents:**
 > - [SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md)
 > - [SCRIPE_AI_CONTEXT_MASTER.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_AI_CONTEXT_MASTER.md)
@@ -1474,3 +1474,52 @@ When auditing a module, report which pipeline layers are implemented, which are 
 
 *This document is the MASTER IMPLEMENTATION REFERENCE. It is governed by and aligned with [SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md) v3.*
 *All AI agents must read this plan AND the blueprint before making any changes to this codebase.*
+
+---
+
+# Sprint: Dialog Extraction, Permissions Sync, and CLI Templates Auditing
+
+## User Review Required
+> [!IMPORTANT]
+> - Dialog extraction changes will simplify `ApiKeysView` and `WebhookDetailView` by separating inline presentation markup into individual reusable component modules.
+> - Out-of-sync permissions between backend seeders and frontend variables will be updated so that `/media` routes properly map to seeded dynamic RBAC values.
+> - Modifying code generators in `tools/scripe-cli` will ensure any subsequent module generations dynamically spawn their corresponding `permission-constants.ts` files automatically.
+
+## Proposed Changes
+
+### Integrations Module (Frontend)
+
+#### [NEW] [GeneratedKeyDialog.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/integrations/apikeys/src/presentation/components/GeneratedKeyDialog.tsx)
+- Create a new component to display the generated API Key once, with full layout, clipboard copy capabilities, and standard translations.
+
+#### [MODIFY] [ApiKeysView.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/integrations/apikeys/src/presentation/views/ApiKeysView.tsx)
+- Import and render `GeneratedKeyDialog`. Remove the inline dialog markup to simplify the view.
+
+#### [NEW] [DeleteWebhookDialog.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/integrations/webhooks/src/presentation/components/DeleteWebhookDialog.tsx)
+- Create a reusable delete confirmation alert dialog for webhooks.
+
+#### [MODIFY] [WebhookDetailView.tsx](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/integrations/webhooks/src/presentation/views/WebhookDetailView.tsx)
+- Import and render `DeleteWebhookDialog` instead of having inline `AlertDialog` markup.
+
+#### [MODIFY] [permission-constants.ts](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/integrations/permission-constants.ts)
+- Add missing `integrations` CRUD keys (`INTEGRATIONS_VIEW`, `INTEGRATIONS_CREATE`, `INTEGRATIONS_UPDATE`, `INTEGRATIONS_DELETE`) to sync with backend `IntegrationsPermissionProvider.cs`.
+
+### Media Module (Frontend)
+
+#### [MODIFY] [permission-constants.ts](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/media/permission-constants.ts)
+- Sync values to plural (`medias.view`, `medias.create`, `medias.delete`) to align with backend controller endpoints and seeders.
+
+### CLI Tools (TypeScript Generators)
+
+#### [NEW] [permission-constants.ts.hbs](file:///d:/01_PROJECTS/SCRIPE/tools/scripe-cli/templates/frontend/module/permission-constants.ts.hbs)
+- Add a code template for creating module-specific `permission-constants.ts` on new module generation.
+
+#### [MODIFY] [module-generator.ts](file:///d:/01_PROJECTS/SCRIPE/tools/scripe-cli/src/generators/frontend/module-generator.ts)
+- Generate the `permission-constants.ts` file dynamically when running `scripe new-module`. Update root `index.ts` to export permissions.
+
+## Verification Plan
+
+### Automated Tests
+- Run `scripe build frontend` to verify Next.js/TypeScript compiles cleanly.
+- Rebuild the CLI using `scripe build cli` and run dry-run module creation `scripe new-module TestPermissions --dry-run` to verify `permission-constants.ts` is created and correctly wired.
+
