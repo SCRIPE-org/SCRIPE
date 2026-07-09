@@ -8,7 +8,7 @@
  * - wireModuleRegistry  → registers module locale imports in module-registry.ts
  */
 
-import { writeFileSync, readFileSync } from "fs";
+import { writeFileSync, readFileSync, existsSync } from "fs";
 import { join } from "path";
 import { readFile } from "../../utils/file-ops.js";
 import type { NamingContext } from "../../utils/naming.js";
@@ -101,40 +101,77 @@ export function wireDIContainer(moduleDir: string, module: NamingContext, entity
  * Append module permission constants and route mapping to permissions.ts.
  * Used by the module generator.
  */
-export function wirePermissionsTs(permissionsPath: string, naming: NamingContext): void {
+export function wirePermissionsTs(permissionsPath: string, module: NamingContext, entity: NamingContext): void {
   let content = readFileSync(permissionsPath, "utf-8");
-  const resource = naming.kebabNamePlural;
-  const upper = naming.upperSnakeName;
-  const upperPlural = naming.snakeNamePlural.toUpperCase();
+  const moduleUpper = module.upperSnakeName;
+  const entityUpper = entity.upperSnakeName;
 
-  if (content.includes(`${upperPlural}_VIEW`)) return;
+  if (content.includes(`${moduleUpper}_PERMISSIONS`)) return;
 
-  const permBlock = [
-    ``,
-    `  // ${naming.name} Management`,
-    `  ${upperPlural}_VIEW: "${resource}.view",`,
-    `  ${upperPlural}_CREATE: "${resource}.create",`,
-    `  ${upperPlural}_UPDATE: "${resource}.update",`,
-    `  ${upperPlural}_DELETE: "${resource}.delete",`,
+  // 1. Add import statement
+  const reExportMarker = "// ── Re-export";
+  const reExportIdx = content.indexOf(reExportMarker);
+  if (reExportIdx !== -1) {
+    const importStr = `import { ${moduleUpper}_PERMISSIONS } from "@modules/${module.kebabName}/permission-constants";\n`;
+    content = content.slice(0, reExportIdx) + importStr + content.slice(reExportIdx);
+  }
+
+  // 2. Add to Re-export list
+  const exportOpen = content.indexOf("export {");
+  if (exportOpen !== -1) {
+    const exportClose = content.indexOf("};", exportOpen);
+    if (exportClose !== -1) {
+      content = content.slice(0, exportClose) + `  ${moduleUpper}_PERMISSIONS,\n` + content.slice(exportClose);
+    }
+  }
+
+  // 3. Add to SYSTEM_PERMISSIONS spread
+  const systemPermsIdx = content.indexOf("SYSTEM_PERMISSIONS = {");
+  if (systemPermsIdx !== -1) {
+    const systemPermsClose = content.indexOf("} as const;", systemPermsIdx);
+    if (systemPermsClose !== -1) {
+      content = content.slice(0, systemPermsClose) + `  ...${moduleUpper}_PERMISSIONS,\n` + content.slice(systemPermsClose);
+    }
+  }
+
+  // 4. Add route mapping to PAGE_PERMISSIONS
+  const routeLine = `  "/${module.kebabName}": [SYSTEM_PERMISSIONS.${entityUpper}_VIEW],`;
+  const pagePermEnd = content.lastIndexOf("};");
+  if (pagePermEnd !== -1) {
+    const lastNewline = content.lastIndexOf("\n", pagePermEnd);
+    if (lastNewline !== -1) {
+      content =
+        content.slice(0, lastNewline) +
+        `\n\n  // ${module.name} Module\n${routeLine}` +
+        content.slice(lastNewline);
+    }
+  }
+
+  writeFileSync(permissionsPath, content, "utf-8");
+}
+
+function appendEntityToModulePermissions(modulePermissionsPath: string, entity: NamingContext): void {
+  if (!existsSync(modulePermissionsPath)) return;
+  let content = readFileSync(modulePermissionsPath, "utf-8");
+
+  const upper = entity.upperSnakeName;
+  if (content.includes(`${upper}_VIEW`)) return;
+
+  const block = [
+    `  // ── ${entity.name} ─────────────────────────────────────────────`,
+    `  ${upper}_VIEW: "${entity.camelName}.view",`,
+    `  ${upper}_CREATE: "${entity.camelName}.create",`,
+    `  ${upper}_UPDATE: "${entity.camelName}.update",`,
+    `  ${upper}_DELETE: "${entity.camelName}.delete",`,
+    ``
   ].join("\n");
 
   const closingPattern = "} as const;";
-  const closingIdx = content.indexOf(closingPattern);
-  if (closingIdx === -1) return;
-  content = content.slice(0, closingIdx) + permBlock + "\n" + content.slice(closingIdx);
-
-  const routeLine = `  "/${naming.kebabName}": [SYSTEM_PERMISSIONS.${upperPlural}_VIEW],`;
-  const pagePermEnd = content.lastIndexOf("};");
-  if (pagePermEnd === -1) return;
-  const lastNewline = content.lastIndexOf("\n", pagePermEnd);
-  if (lastNewline === -1) return;
-  content =
-    content.slice(0, lastNewline) +
-    `\n\n  // ${naming.name} Module\n${routeLine}` +
-    content.slice(lastNewline);
-
-  writeFileSync(permissionsPath, content, "utf-8");
- void upper; // suppress unused var warning -- kept for future cross-reference
+  const idx = content.lastIndexOf(closingPattern);
+  if (idx !== -1) {
+    content = content.slice(0, idx) + block + content.slice(idx);
+    writeFileSync(modulePermissionsPath, content, "utf-8");
+  }
 }
 
 // ─── permissions.ts (feature-level) ─────────────────────────────────────────
@@ -144,37 +181,34 @@ export function wirePermissionsTs(permissionsPath: string, naming: NamingContext
  * Used by the feature generator.
  */
 export function wireEntityPermissions(permissionsPath: string, module: NamingContext, entity: NamingContext): void {
+  // 1. Update module-level permission-constants.ts
+  const modulePermissionsPath = join(
+    permissionsPath,
+    "..", "..", "..",
+    "modules",
+    module.kebabName,
+    "permission-constants.ts"
+  );
+  appendEntityToModulePermissions(modulePermissionsPath, entity);
+
+  // 2. Add route mapping to central permissions.ts
   let content = readFileSync(permissionsPath, "utf-8");
-  const resource = entity.kebabNamePlural;
-  const upperPlural = entity.snakeNamePlural.toUpperCase();
+  const upperPlural = entity.upperSnakeName;
 
-  if (content.includes(`${upperPlural}_VIEW`)) return;
-
-  const permBlock = [
-    ``,
-    `  // ${entity.name} Management`,
-    `  ${upperPlural}_VIEW: "${resource}.view",`,
-    `  ${upperPlural}_CREATE: "${resource}.create",`,
-    `  ${upperPlural}_UPDATE: "${resource}.update",`,
-    `  ${upperPlural}_DELETE: "${resource}.delete",`,
-  ].join("\n");
-
-  const closingPattern = "} as const;";
-  const closingIdx = content.indexOf(closingPattern);
-  if (closingIdx === -1) return;
-  content = content.slice(0, closingIdx) + permBlock + "\n" + content.slice(closingIdx);
+  if (content.includes(`"/${module.kebabName}/${entity.kebabNamePlural}":`)) return;
 
   const routeLine = `  "/${module.kebabName}/${entity.kebabNamePlural}": [SYSTEM_PERMISSIONS.${upperPlural}_VIEW],`;
   const pagePermEnd = content.lastIndexOf("};");
-  if (pagePermEnd === -1) return;
-  const lastNewline = content.lastIndexOf("\n", pagePermEnd);
-  if (lastNewline === -1) return;
-  content =
-    content.slice(0, lastNewline) +
-    `\n\n  // ${entity.name} Feature\n${routeLine}` +
-    content.slice(lastNewline);
-
-  writeFileSync(permissionsPath, content, "utf-8");
+  if (pagePermEnd !== -1) {
+    const lastNewline = content.lastIndexOf("\n", pagePermEnd);
+    if (lastNewline !== -1) {
+      content =
+        content.slice(0, lastNewline) +
+        `\n\n  // ${entity.name} Feature\n${routeLine}` +
+        content.slice(lastNewline);
+      writeFileSync(permissionsPath, content, "utf-8");
+    }
+  }
 }
 
 // ─── module-registry.ts ───────────────────────────────────────────────────────

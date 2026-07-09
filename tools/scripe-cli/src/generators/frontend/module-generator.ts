@@ -47,11 +47,12 @@ export async function generateFrontendModule(
 
       // ── Module Root ──
       createFrontendFile(moduleDir, "di.ts", "frontend/module/di.ts.hbs", context, templatesDir, result, dryRun);
+      createFrontendFile(moduleDir, "permission-constants.ts", "frontend/module/permission-constants.ts.hbs", context, templatesDir, result, dryRun);
       if (dryRun) {
             log.dryRun(join(moduleDir, "index.ts"));
       } else {
             const indexFilePath = join(moduleDir, "index.ts");
-            const created = createFile(indexFilePath, 'export * from "./core";\n');
+            const created = createFile(indexFilePath, 'export * from "./di";\nexport * from "./permission-constants";\nexport * from "./core";\n');
             if (created) {
                   log.created(indexFilePath);
                   result.filesCreated.push(indexFilePath);
@@ -203,7 +204,7 @@ export async function generateFrontendModule(
                         "common", "types", "permissions.ts"
                   );
                   if (existsSync(permissionsPath)) {
-                        wirePermissionsTs(permissionsPath, entityNaming);
+                        wirePermissionsTs(permissionsPath, moduleNaming, entityNaming);
                         log.modified("permissions.ts (added module permissions)");
                         result.filesModified.push(permissionsPath);
                   } else {
