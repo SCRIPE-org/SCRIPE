@@ -40,7 +40,7 @@ public sealed class Delete{{entity.name}}CommandHandler : IRequestHandler<Delete
                 _l["entity.invalidId", new { entity = _l.Entity("{{entity.camelName}}") }]);
         }
 
-        var entity = await _repository.GetByIdAsync(id, cancellationToken: ct);
+        var entity = await _repository.GetByIdAsync(id, ct);
         if (entity == null || entity.IsDeleted)
         {
             return Error.NotFound(ErrorCodes.NotFound, _l.NotFound("{{entity.camelName}}"));
