@@ -40,8 +40,27 @@ Bring SCRIPE from its current eight-module as-built state through:
 | 2 | Verified build/test baseline artifact | IN PROGRESS | `scripe build backend` running (bg) | Collect exit codes |
 | 3 | Phase 1 as-built audit → carryover backlog | PENDING | — | After Stage 2 |
 | 4 | Close P0 carryovers | PENDING | — | After Stage 3 gate |
-| 5 | Revised Phase 2 (2A→2E) | PENDING | — | After Phase 1 closed |
+| 5 | Revised Phase 2 (2A→2E) | IN PROGRESS | Wave 2A underway — see Wave 2A table below | Continue 2A-05 |
 | 6 | Next-major-step plan + STOP | PENDING | — | After Phase 2 verified |
+
+---
+
+## WAVE 2A — FOUNDATION CLOSURE & OPERATING MODEL
+
+| WP | Title | Status | Commit | Evidence |
+| --- | --- | --- | --- | --- |
+| 2A-02 | Identity Context Extensions (TenantMembership, ScopeGrant, DeviceRegistration) | DONE | f0b7bc45 | Committed |
+| 2A-03 | Organization Core (LegalEntity, BusinessUnit, Branch, Site, Department, Team) | DONE (backend) | 75a9b703 (+ registration fix 59c9abfa) | Migrations all 3 providers; **registration gap fixed in 2A-04 commit** |
+| 2A-04 | Party & Relationship Kernel (Party, PartyPerson, PartyOrganization, PartyRole, PartyRelationship, ContactPoint, MergeCandidate) | BACKEND DONE | 59c9abfa | Full solution build 0/0; **77/77 tests pass**; migrations SQL Server+PostgreSQL+Oracle w/ TenantId indexes; permissions (7 res × CRUD, EN/AR) + menu w/ resource parity; module registered. Frontend PENDING. |
+| 2A-05 | HRMS Core | PENDING | — | Next |
+| 2A-06..2A-11 | Entitlements Packs, Compliance Ext, Reference Registry, CustomFields, WorkManagement, Analytics Event Foundation | PENDING | — | — |
+
+### 2A-04 root-cause fixes (systematic-debugging, not blind patching)
+- **Search specs**: module generator emitted `e.Name.Contains(search)` for PartyRole/PartyRelationship/MergeCandidate — link/status entities with no `Name`. Fixed with correct per-entity semantics (enum-name match for RoleType/RelationshipType; `Reason` text for MergeCandidate). Abstraction itself is correct (OrgCore uses it fine).
+- **Application GlobalUsings**: scaffold omitted it → all domain-enum references failed. Added matching mature-module convention.
+- **21 scaffold test files**: assumed generic CRUD (Name/Description/IsActive/NameExistsAsync, wrong ctor arity). Rewrote against real signatures. 77/77 pass.
+- **Module registration gap (also affects committed 2A-03)**: neither OrganizationCore nor PartyKernel was called in `RegisterModules` — only `using` directives. Handlers/DbContexts would not have loaded at runtime. Both now registered.
+- **TenantId indexes**: both new 2A modules omitted the per-entity `HasIndex(e => e.TenantId)` that all 7 mature modules use. Added to PartyKernel (7 configs). *OrgCore still missing — carryover CO-01.*
 
 ---
 
@@ -49,7 +68,8 @@ Bring SCRIPE from its current eight-module as-built state through:
 
 | ID | Area | Finding | Priority | Evidence Level | Placement | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| _pending audit_ | | | | | | |
+| CO-01 | OrganizationCore persistence | 6 entity configs missing `HasIndex(e => e.TenantId)`; global tenant filter runs per read → table scans. Migration also predates any index. | P2 | E2 (config + migration inspected) | Before 2A exit gate | OPEN |
+| CO-02 | scripe-cli new-module generator | Emits `e.Name` search spec for every entity (breaks Name-less entities); omits Application GlobalUsings; omits module registration in RegisterModules; omits TenantId index; scaffold tests assume generic CRUD. | P3 (tooling debt) | E3 (reproduced across OrgCore + PartyKernel) | Fix generator before next new-module scaffold | OPEN |
 
 ---
 
