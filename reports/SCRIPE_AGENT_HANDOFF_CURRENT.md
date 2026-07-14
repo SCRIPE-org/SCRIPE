@@ -10,9 +10,18 @@
 - **Date/time:** 2026-07-14 (morning, local +03:00)
 - **Agent/model:** Claude Code (Opus 4.8, 1M)
 - **Global goal:** Phase 1 carryover closure → revised Phase 2 (2A→2E) → mandatory Release 1 gates → next-step plan → STOP before implementing it.
-- **Current phase:** Phase 2, Wave 2A (Foundation Closure & Operating Model)
-- **Current WP:** Wave 2A carryover closure (CO-01) → Wave 2A Exit Gate → Wave 2A testing guide → STOP before 2B
+- **Current phase:** Phase 2 — **Wave 2A COMPLETE & VERIFIED**. Boundary reached: STOP before Wave 2B.
+- **Current WP:** NONE active. Wave 2A closed (all WPs 2A-02…2A-11 done, exit gate PASS, testing guide written). Next conversation begins **Wave 2B (Facility/Booking/Catalog/Finance)** only after founder review + explicit approval.
 - **Last completed WP:** 2A-11 Analytics Event Foundation — COMMITTED (root 8cf6909 / BE a4b3e19c / FE d996a0d5). 2A-10 before it (root 417286e / BE 38470c10 / FE 05813c7e).
+
+## WAVE 2A EXIT GATE — PASS (2026-07-14)
+
+- **Architecture boundaries:** CLEAN — 0 cross-module EF navigation, 0 cross-module DB FK, 0 foreign DbContext/repo injection, 0 cross-module raw SQL across all 9 scope modules. Both new modules decouple via string entity-type key + loose Guid id (no FK), IEntityTypeRegistry lives in Core.
+- **Permission parity:** PASS — WorkManagement `work-items.{view,create,update,delete}` maps 1:1 backend↔FE↔menu↔route; Analytics single read-only `analytics-events.view` (correct internal kernel, no FE CRUD). No spelling drift.
+- **Tenant isolation:** PASS — 0 `IgnoreQueryFilters` in Analytics/WM source; recorder always stamps `_currentUser.TenantId` (tenant principal cannot author null-tenant row); Analytics has no mutation API; all lookups run under global tenant filter; controllers `[Authorize][AdminOnly][PermissionRequired][RateLimiting]`. WM update/delete guard system-level (null-tenant) rows.
+- **Providers:** all 2A modules have SqlServer+Oracle+PostgreSql migrations; 0 cross-module FK; TenantId indexes present.
+- **P0 count: 0. Wave-2A-blocking P1 count: 0.** CO-01/CO-03/CO-04/CO-05 RESOLVED; CO-02 (generator defect) remains P2 tooling debt — MUST hand-audit every future scaffold (recurred live on 2A-11).
+- **Testing guide:** `SCRIPE_Wave_2A_Complete_Manual_Testing_and_Verification_Guide.md` (repo root).
 
 ## GIT STATE
 
@@ -61,11 +70,12 @@ No Flutter workspace exists (L-01, Release-1 gap — whole workstream, deferred 
 
 ## EXACT NEXT ACTIONS
 
-1. **2A-11 Analytics Event Foundation** — read Revised Phase 2 §2A-11 authority first. Internal event-foundation kernel (tenant-scoped analytics event envelope: TenantId, actor/context, correlation/causation, event name+version, source module, timestamp, payload-safety, ingestion path, idempotency, retention). No fake UI CRUD for an internal kernel — full-stack = all APPLICABLE layers. Backend + 3-provider migrations + tests + Docs + commit. HAND-AUDIT any scaffold for CO-02.
-2. **Close CO-01 (P2)** — OrganizationCore 6 entity configs missing `HasIndex(e => e.TenantId)`. Add + 3-provider migrations (non-destructive) + build/tests + commit. Must close before 2A exit gate.
-3. **Wave 2A exit gate** — arch-check (no cross-module FK/nav); tenant-isolation review; migration clean+upgrade for all 3 providers; permission/page/seeder parity matrix; security review; no unresolved P0/blocking-P1.
-4. **Create** `SCRIPE_Wave_2A_Complete_Manual_Testing_and_Verification_Guide.md` (repo-evidence-based, all 2A-02..2A-11 + matrices + Mermaid).
-5. Founder summary → STOP before Wave 2B. (2B→2C→2D incl Flutter→2E remain the wider Global Goal.)
+**WAVE 2A IS COMPLETE & VERIFIED. This conversation STOPPED before Wave 2B per instruction. The next conversation begins 2B only after founder review + explicit approval.**
+
+1. **Wave 2B — Resource Commerce & Facility Operations** — read `SCRIPE_Facility_Operations_and_Booking_MVP_Execution_Blueprint.md` (governs 2B detail) + Revised Phase 2 §2B first. Includes Facility/Booking/Catalog/Finance slices (2B-12 Facility Analytics consumes the 2A-11 `IAnalyticsRecorder` foundation).
+2. **BEFORE any 2B scaffold — fix the scripe-cli generator (CO-02 umbrella, now 5 confirmed defects).** 2B is a heavy scaffolding wave; every `new-module` currently ships: (a) `using` wedged in doc-comment + no `AddXxxModule` host block (CO-04, reproduced twice), (b) non-tenant-aware entities + no tenant stamp (P0), (c) AFD301 manual mapping registration (CO-03), (d) `e.Name` search spec, (e) `--no-cleaner-bg-service` still wires the cleanup job (CO-05). Either fix the generator OR hand-audit every scaffold. This is the highest-leverage pre-2B task.
+3. Then execute 2B work packages: full vertical each (backend 3-provider + tenant scoping + host wiring + boot-verify + permissions/menu parity + FE + EN/AR/RTL + Docs + tests + commit + pointer bump + ledger).
+4. Wave 2B exit gate → 2B testing guide → STOP before 2C. (2C Multi-Sport Academy → 2D Football Intelligence incl Flutter → 2E Integration/Pilot/Release Hardening → Phase 2 master testing guide → next-step plan → STOP remain the wider Global Goal.)
 
 ## DO NOT REPEAT
 
