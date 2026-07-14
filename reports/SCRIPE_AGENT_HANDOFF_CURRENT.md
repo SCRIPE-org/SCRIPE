@@ -11,20 +11,30 @@
 - **Agent/model:** Claude Code (Opus 4.8, 1M)
 - **Global goal:** Phase 1 carryover closure → revised Phase 2 (2A→2E) → mandatory Release 1 gates → next-step plan → STOP before implementing it.
 - **Current phase:** Phase 2, Wave 2A (Foundation Closure & Operating Model)
-- **Current WP:** 2A-11 Analytics Event Foundation (STARTING)
-- **Last completed WP:** 2A-10 WorkManagement full-stack — COMMITTED (root 417286e / BE 38470c10 / FE 05813c7e)
+- **Current WP:** Wave 2A carryover closure (CO-01) → Wave 2A Exit Gate → Wave 2A testing guide → STOP before 2B
+- **Last completed WP:** 2A-11 Analytics Event Foundation — COMMITTED (root 8cf6909 / BE a4b3e19c / FE d996a0d5). 2A-10 before it (root 417286e / BE 38470c10 / FE 05813c7e).
 
 ## GIT STATE
 
 | Repo | Branch | HEAD | Dirty |
 | --- | --- | --- | --- |
-| Root | feature/scale-up | **417286e** (2A-10 pointer bump) | clean after commit (ledger/handoff dirty this turn) |
-| SCRIPE-Backend | Feature/scale-up | **38470c10** (2A-10 host wiring + menu) | clean after commit |
-| SCRIPE-Frontend | Feature/scale-up | **05813c7e** (2A-10 WM vertical + Docs) | clean after commit |
+| Root | feature/scale-up | **8cf6909** (2A-11 pointer bump) | clean after commit (ledger/handoff dirty this turn) |
+| SCRIPE-Backend | Feature/scale-up | **a4b3e19c** (2A-11 Analytics event foundation) | clean after commit |
+| SCRIPE-Frontend | Feature/scale-up | **d996a0d5** (2A-11 Analytics Docs Portal) | clean after commit |
 
 No Flutter workspace exists (L-01, Release-1 gap — whole workstream, deferred to 2D per authority).
 
 ## WORK COMPLETED THIS SESSION (2026-07-14)
+
+- **2A-11 Analytics Event Foundation** completed & committed (internal kernel — NOT fake CRUD UI):
+  - Design: append-only tenant-scoped **AnalyticsEvent** (metric-event contract: EventName, SourceModule, OccurredAt, optional polymorphic SubjectEntityTypeKey+SubjectEntityId validated against IEntityTypeRegistry, optional AssociatedNumericValue, JSON payload, TenantId, IdempotencyKey) + **AnalyticsDailyMetric** operational projection (per tenant+eventName+UTC-day count/sum) + internal **IAnalyticsRecorder** contract other modules call in-process. No user create/edit/delete; only operator-facing surface is READ (event stream + daily projection).
+  - **IAnalyticsRecorder impl** (Infrastructure): validates event name + source module + registry key; idempotency via tenant-scoped `(TenantId,IdempotencyKey)` lookup (returns existing, no dup); appends event + folds daily projection in one UnitOfWork transaction; tenant stamped from ICurrentUser.
+  - Read side: CQRS queries (GetAnalyticsEvents paged, GetDailyMetrics ranged) + AnalyticsMetricsController (`/api/v1/analytics`, `analytics-events.view` only), AnalyticsEventMappingRule (SecureId, auto-discovered — no manual AddScoped, respects AFD301).
+  - Permission provider = single `analytics-events.view` (deliberately not CRUD set); menu localized EN "Analytics"/AR "التحليلات" → read view.
+  - Migrations 3 providers (SqlServer/PostgreSql/Oracle): 2 tables, TenantId + composite scoping indexes, tenant-scoped idempotency index, polymorphic subject index, **0 cross-module FK**.
+  - **Generator defects fixed**: CO-04 recurred (host `using` in doc-comment + no `AddAnalyticsModule` block) → fixed; **CO-05 (new)**: `--no-cleaner-bg-service` still emitted `AnalyticsSoftDeleteCleanupJob` import + registration in Infra DI → dangling ref/compile break → removed (append-only store needs no soft-delete cleanup anyway).
+  - Verify: BE build 0 errors (only pre-existing Hrms 2A-05 warnings); **Analytics tests 9/9**; full backend suite **0 failed** (all projects); **boot-verified** `Module registered: Analytics v1.0 at /api/v1/analytics`, MappingRules 27→28 (recorder rule auto-discovered), 0 diagnostics errors; FE tsc/eslint/build 0; Docs Portal overview + nav + `nav.analytics`(EN/AR) + `modules.analytics.*`(EN/AR).
+  - Commits: root **8cf6909** / BE **a4b3e19c** / FE **d996a0d5**.
 
 - **2A-10 WorkManagement** full-stack completed & committed (recovered from interrupted state):
   - Backend was pre-committed (8851fbb7) but had a **P1 completeness gap**: WorkManagement was NEVER wired into the host (`ModuleRegistration.cs` had only a stray `using` inside the doc-comment, no `AddWorkManagementModule` block). At runtime the DbContext, providers, permissions, menu, and migrations were all dead. **Fixed** (BE 38470c10): added the registration block + moved the misplaced using. Boot-verified: `scripe db seed` logs `Module registered: WorkManagement v1.0 at /api/v1/work-items`, DB seeding complete, 0 diagnostics errors.
