@@ -7,26 +7,34 @@
 
 ## SNAPSHOT
 
-- **Date/time:** 2026-07-13 (evening, local +03:00)
-- **Agent/model:** Claude Code (Opus 4.x)
+- **Date/time:** 2026-07-14 (morning, local +03:00)
+- **Agent/model:** Claude Code (Opus 4.8, 1M)
 - **Global goal:** Phase 1 carryover closure → revised Phase 2 (2A→2E) → mandatory Release 1 gates → next-step plan → STOP before implementing it.
 - **Current phase:** Phase 2, Wave 2A (Foundation Closure & Operating Model)
-- **Current WP:** 2A-10 WorkManagement Minimum Slice (STARTING)
-- **Last completed WP:** 2A-09 CustomFields (backend + frontend + Docs Portal) — COMMITTED
+- **Current WP:** 2A-11 Analytics Event Foundation (STARTING)
+- **Last completed WP:** 2A-10 WorkManagement full-stack — COMMITTED (root 417286e / BE 38470c10 / FE 05813c7e)
 
 ## GIT STATE
 
 | Repo | Branch | HEAD | Dirty |
 | --- | --- | --- | --- |
-| Root | feature/scale-up | 178dcec (pointer commit pending this turn) | submodule pointers ahead + ledger/handoff |
-| SCRIPE-Backend | Feature/scale-up | **f817e7a6** (2A-09) | clean after commit |
-| SCRIPE-Frontend | Feature/scale-up | **bd6b858d** (2A-09) | clean after commit |
+| Root | feature/scale-up | **417286e** (2A-10 pointer bump) | clean after commit (ledger/handoff dirty this turn) |
+| SCRIPE-Backend | Feature/scale-up | **38470c10** (2A-10 host wiring + menu) | clean after commit |
+| SCRIPE-Frontend | Feature/scale-up | **05813c7e** (2A-10 WM vertical + Docs) | clean after commit |
 
 No Flutter workspace exists (L-01, Release-1 gap — whole workstream, deferred to 2D per authority).
 
-## WORK COMPLETED THIS SESSION
+## WORK COMPLETED THIS SESSION (2026-07-14)
 
-- **2A-09 CustomFields** full vertical committed:
+- **2A-10 WorkManagement** full-stack completed & committed (recovered from interrupted state):
+  - Backend was pre-committed (8851fbb7) but had a **P1 completeness gap**: WorkManagement was NEVER wired into the host (`ModuleRegistration.cs` had only a stray `using` inside the doc-comment, no `AddWorkManagementModule` block). At runtime the DbContext, providers, permissions, menu, and migrations were all dead. **Fixed** (BE 38470c10): added the registration block + moved the misplaced using. Boot-verified: `scripe db seed` logs `Module registered: WorkManagement v1.0 at /api/v1/work-items`, DB seeding complete, 0 diagnostics errors.
+  - Localized WM menu/workspace labels (were literal `WorkManagement`/`WorkItems` CO-02 placeholders) → EN "Work Management"/"Work Items" + AR, ListTodo icon.
+  - Frontend (05813c7e): clean-arch WorkItems vertical (entity/model/mapper/service/repo/DI, useCrudViewModel + GenericCrudView CRUD, permission constants `work-items.*`, EN/AR), `/work-items` route, module-registry + api-factory wiring, Docs Portal overview page + nav + registry + `nav.workManagement`(EN/AR) + `modules.workManagement.*`(EN/AR).
+  - **CO-02 defects fixed in interrupted FE work**: duplicate `WORKMANAGEMENT` in api-factory ENV_MAP + duplicate `.env.example` block; docs feature-grid/nav icons corrected to keys present in icon maps (were falling back to 📋 / null).
+  - Verify: BE build 0; **19/19 WM tests** (tenant-stamp, ownership guards vs system-level rows, registry-key validation, terminal-status CompletedAt stamping); FE tsc 0 / eslint 0 / next build 0 (`/work-items` compiled). Entity config has TenantId index + composite (OwnerEntityTypeKey,OwnerEntityId) index + maxlengths + query filter.
+  - Commits: root **417286e** / BE **38470c10** / FE **05813c7e**.
+
+- **2A-09 CustomFields** full vertical committed (prior session):
   - Backend f817e7a6: module (domain/app/infra/api), 3-provider migrations, permission+menu providers, seeder, soft-delete job, host wiring.
   - **AFD301 fix (CO-03)**: removed manual `AddScoped<IObjectMappingRule>` from OrganizationCore/PartyKernel/Hrms/CustomFields (auto-discovery covers it). Unblocked API boot (broken since 2A-03).
   - **8/8 adversarial-review findings fixed**: 2×P1 ownership guards (Update+Delete vs system-level TenantId=null rows), P1 soft-delete-recreate 500, P2 pagination clamp, 4×P3 dead usings.
@@ -43,17 +51,18 @@ No Flutter workspace exists (L-01, Release-1 gap — whole workstream, deferred 
 
 ## EXACT NEXT ACTIONS
 
-1. Commit root submodule pointers (BE f817e7a6 + FE bd6b858d) + ledger + handoff coherently.
-2. **2A-10 WorkManagement Minimum Slice** — read Revised Phase 2 plan §2A + AGENTS §5 ownership (generic tasks/notes/comments/assignments/activity, polymorphic OwnerEntityType+OwnerEntityId, no cross-module FK). Prefer `scripe new-module` but HAND-AUDIT for CO-02 defects (tenant-awareness, mapping registration, search spec, indexes). Full vertical: backend + 3-provider migrations + permissions + FE + EN/AR + Docs + tests + commit.
-3. **2A-11 Analytics Event Foundation** — event/projection foundation, IAnalyticsDataSource pattern.
-4. **Wave 2A exit gate** — close CO-01; arch-check; migration clean+upgrade; permission parity; tenant-isolation tests.
-5. Continue 2B → 2C → 2D (incl Flutter) → 2E → Phase 2 verification → final master testing guide → next-step plan → STOP.
+1. **2A-11 Analytics Event Foundation** — read Revised Phase 2 §2A-11 authority first. Internal event-foundation kernel (tenant-scoped analytics event envelope: TenantId, actor/context, correlation/causation, event name+version, source module, timestamp, payload-safety, ingestion path, idempotency, retention). No fake UI CRUD for an internal kernel — full-stack = all APPLICABLE layers. Backend + 3-provider migrations + tests + Docs + commit. HAND-AUDIT any scaffold for CO-02.
+2. **Close CO-01 (P2)** — OrganizationCore 6 entity configs missing `HasIndex(e => e.TenantId)`. Add + 3-provider migrations (non-destructive) + build/tests + commit. Must close before 2A exit gate.
+3. **Wave 2A exit gate** — arch-check (no cross-module FK/nav); tenant-isolation review; migration clean+upgrade for all 3 providers; permission/page/seeder parity matrix; security review; no unresolved P0/blocking-P1.
+4. **Create** `SCRIPE_Wave_2A_Complete_Manual_Testing_and_Verification_Guide.md` (repo-evidence-based, all 2A-02..2A-11 + matrices + Mermaid).
+5. Founder summary → STOP before Wave 2B. (2B→2C→2D incl Flutter→2E remain the wider Global Goal.)
 
 ## DO NOT REPEAT
 
 - Do NOT re-add manual `AddScoped<IObjectMappingRule>` — auto-discovery covers it (AFD301/CO-03).
 - Do NOT run `scripe db seed` foreground w/ short timeout — host stays up; run bg + kill port 5000.
 - Do NOT trust scripe-cli scaffold output without CO-02 hand-audit.
+- **Do NOT assume a committed backend module is wired** — 2A-10 proved a module can build + pass tests while NEVER being registered in `src/Host/API/Extensions/ModuleRegistration.cs`. ALWAYS grep host for `AddXxxModule(` (not just the `using`) and boot-verify with `scripe db seed` → look for `Module registered: <X>` line. Candidate CO-02 generator gap (new-module may emit `using` into the doc-comment block instead of the import section, and may skip the `if (isMonolith ...)` block).
 - Do NOT use PowerShell here-string (`@'...'@`) syntax in the Bash tool — use `$(cat <<'EOF' ... EOF)`.
 - Do NOT reset/clean/stash the dirty tree.
 
