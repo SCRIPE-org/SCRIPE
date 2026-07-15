@@ -10,6 +10,27 @@
 
 ---
 
+
+## 0.0.1 Canonical module-ownership reconciliation — 2026-07-16
+
+The previous documentation generation compressed **Party** and **CRM** into the combined label `Party / CRM`. That compression is now superseded as an ownership model.
+
+The canonical split is:
+
+- **Party & Relationship Kernel** owns canonical business people/organizations, contact points, roles, guardian/customer/booker/payer/partner/vendor relationships, and controlled merge.
+- **CRM** is a separate Horizontal Foundation module and owns leads, opportunities, pipelines, commercial activities, sources, and conversion workflows.
+- **CRM.PlatformSales** owns SCRIPE's own platform prospects and receives legacy `PlatformLead`, `LeadActivity`, and CRM-semantic `LeadCommunicationLog` concerns from Entitlements when the CRM migration executes.
+- **CRM.TenantCRM** owns each tenant's own sales pipeline and references Party records instead of duplicating canonical people/organizations.
+- **Entitlements** owns SCRIPE platform editions, packs, feature gates, quotas, platform subscriptions, and platform-subscription billing state.
+- **Catalog & Pricing** owns tenant sellable offerings, price books, customer/commercial plans, and price calculation.
+- **Finance** owns tenant-business invoices, receivables, deposits, payments, receipts, credits, refunds, payables, and expenses.
+
+All legacy `Party / CRM` references in this document must be interpreted using that split. Party capabilities remain in the Party kernel; lead/opportunity/pipeline/activity capabilities belong to CRM.
+
+The vertical-first Sports Operations execution roadmap changes sequencing; it does **not** cancel the horizontal CRM, Documents, Workflow, Inventory, or ServiceManagement modules. The canonical reconciliation is recorded in `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md`.
+
+---
+
 This blueprint defines **what SCRIPE is, why it exists, how it is decomposed, what each domain owns, how modules collaborate, what may be built now, what is intentionally deferred, and what rules must remain true as the product evolves**.
 
 It is not a claim that every capability described here already exists. It is the governing model against which product plans, implementation plans, MVP blueprints, roadmaps, showcases, contracts, data models, APIs, permissions, events, tests, and release decisions must be reviewed.
@@ -163,7 +184,8 @@ Domain Products
 
 Horizontal Enterprise Foundation
 ├── Organization
-├── Party / CRM
+├── Party & Relationship Kernel
+├── CRM
 ├── HRMS Core
 ├── Resource Scheduling & Booking
 ├── Catalog & Pricing
@@ -420,7 +442,8 @@ Authenticate principal or service identity
 | Integrations | Horizontal Foundation | Existing after refactor | API keys, webhooks, provider connections, sync jobs, credentials, mappings. |
 | Media | Horizontal Foundation | Existing after refactor | Raw file storage, uploads, access grants, metadata, provider abstraction. |
 | Organization | Horizontal Foundation | Decided | Organization structures, legal entities, business units, branches, sites, locations, scopes. |
-| Party / CRM | Horizontal Foundation | Decided | Individuals, organizations, roles, relationships, customers, partners, sales extensions. |
+| Party & Relationship Kernel | Horizontal Foundation | Decided | Canonical business people/organizations, roles, relationships, contacts, customers, guardians, payers, bookers, partners, vendors. |
+| CRM | Horizontal Foundation | Decided | PlatformSales and TenantCRM leads, opportunities, pipelines, sales activities, sources, conversion flows, and commercial segmentation over Party references. |
 | HRMS Core | Horizontal Foundation | Decided | Staff profiles, employment, assignments, availability inputs, qualifications. |
 | CustomFields | Horizontal Foundation | Decided | Governed tenant extension fields and typed values. |
 | WorkManagement | Horizontal Foundation | Decided | Tasks, assignments, comments, checklists, internal activity streams. |
@@ -2863,17 +2886,19 @@ Own the internal organizational and physical operating structure of a tenant, in
 - Delegated child-workspace administration
 - Advanced legal entity accounting links
 
-## 8.10 Party / CRM
+## 8.10 Party & Relationship Kernel
+
+> **2026-07-16 ownership correction:** This section was generated under the earlier combined `Party / CRM` label. Party-related capabilities in this section remain canonical for the Party & Relationship Kernel. Any lead, opportunity, pipeline, sales-activity, or conversion rows are superseded by the standalone CRM section below and must not be implemented inside Party.
 
 | Attribute | Definition |
 | --- | --- |
 | Layer | Horizontal Foundation |
-| Mission | Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, and optional sales pipelines—without replacing login identity or internal organization structure. |
-| Canonical data classes | Personal/contact data, Organization commercial data, Guardian/minor relationship data, CRM activity |
+| Mission | Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, and vendors—without replacing login identity, CRM sales lifecycle, or internal organization structure. |
+| Canonical data classes | Personal/contact data, Organization commercial data, Guardian/minor relationship data |
 
 ### Mission and ownership boundary
 
-Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, and optional sales pipelines—without replacing login identity or internal organization structure.
+Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, and vendors—without replacing login identity, CRM sales lifecycle, or internal organization structure.
 
 #### Owns
 
@@ -2885,7 +2910,7 @@ Own external and relationship-centric business identities—individuals, organiz
 - Duplicate detection and controlled merge
 - Consent/contact preference references
 - Segments and tags
-- Optional leads, opportunities, activities, and pipeline extensions
+- Party segmentation and non-sales relationship classification; commercial leads, opportunities, pipelines, and sales activities are owned by CRM
 
 #### Explicitly does not own
 
@@ -2894,6 +2919,7 @@ Own external and relationship-centric business identities—individuals, organiz
 - Staff employment record
 - Athlete sport record
 - Invoice/payment ownership
+- Leads, opportunities, pipelines, sales activities, and lead conversion ownership
 
 ### Capability catalogue
 
@@ -2907,8 +2933,8 @@ Own external and relationship-centric business identities—individuals, organiz
 | C06 | Merge parties | Party / CRM application service | merge-parties.view / merge-parties.manage | Audited; tenant and scope aware |
 | C07 | Set billing/booker relationship | Party / CRM application service | set-billing-booker-relationship.view / set-billing-booker-relationship.manage | Audited; tenant and scope aware |
 | C08 | Segment party | Party / CRM application service | segment-party.view / segment-party.manage | Audited; tenant and scope aware |
-| C09 | Create/convert lead | Party / CRM application service | create-convert-lead.view / create-convert-lead.manage | Audited; tenant and scope aware |
-| C10 | Manage opportunity/activity | Party / CRM application service | manage-opportunity-activity.view / manage-opportunity-activity.manage | Audited; tenant and scope aware |
+| C09 | **MOVED TO CRM:** Create/convert lead | CRM application service | crm.leads.view / crm.leads.manage | Superseded in Party; owned by CRM |
+| C10 | **MOVED TO CRM:** Manage opportunity/activity | CRM application service | crm.opportunities.view / crm.opportunities.manage | Superseded in Party; owned by CRM |
 
 ### Aggregate and entity catalogue
 
@@ -2924,9 +2950,9 @@ Own external and relationship-centric business identities—individuals, organiz
 | PartyTag | Governed segment/tag assignment. | Definition, source, effective dates. |
 | DuplicateCandidate | Potential duplicate evidence. | Match rules/scores, review status. |
 | PartyMerge | Audited merge transaction. | Survivor, sources, field decisions, reversible limits. |
-| Lead | Optional unqualified prospect. | Source, owner, status, consent, party link. |
-| Opportunity | Optional commercial pursuit. | Account/contacts, stage, value, expected close. |
-| CrmActivity | Call/message/meeting/task reference. | Party/opportunity, actor, timestamp, outcome. |
+| Lead | **MOVED TO CRM.** | Retained here only as a superseded generated row; CRM is canonical owner. |
+| Opportunity | **MOVED TO CRM.** | Retained here only as a superseded generated row; CRM is canonical owner. |
+| CrmActivity | **MOVED TO CRM.** | Retained here only as a superseded generated row; CRM is canonical owner. |
 
 ### Domain invariants
 
@@ -3046,8 +3072,8 @@ Own external and relationship-centric business identities—individuals, organiz
 | ContactPointVerified | Party / CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
 | DuplicateDetected | Party / CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
 | PartyMerged | Party / CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
-| LeadConverted | Party / CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
-| OpportunityStageChanged | Party / CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
+| LeadConverted | CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
+| OpportunityStageChanged | CRM | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution | EventId, occurredAtUtc, tenantId, actor/system context, source entity ID/version, correlationId, schemaVersion, minimal domain payload. |
 
 ### Primary consumers and collaboration
 
@@ -3140,6 +3166,70 @@ Own external and relationship-centric business identities—individuals, organiz
 - Customer portal access linking
 - Household/group constructs
 - Advanced sales automation
+
+
+
+## 8.10A CRM
+
+| Attribute | Definition |
+| --- | --- |
+| Layer | Horizontal Foundation |
+| Mission | Own commercial prospect and sales lifecycle state for SCRIPE platform sales and tenant-owned sales processes while referencing Party for canonical people/organizations and never owning authentication or financial ledgers. |
+| Canonical data classes | Commercial prospect data, sales activity, opportunity/pipeline data, conversion history |
+
+### Bounded areas
+
+#### CRM.PlatformSales
+Owns SCRIPE selling the platform to prospective tenants.
+
+Core aggregates/entities:
+- PlatformLead
+- PlatformProspectCompany or Party reference
+- PlatformSalesActivity
+- PlatformLeadCommunication reference/timeline semantics
+- PlatformLeadConversion
+
+Migration source when implemented:
+- `Entitlements.PlatformLead`
+- `Entitlements.LeadActivity`
+- CRM-semantic `Entitlements.LeadCommunicationLog`
+
+PlatformSales data is platform-confidential and must never be tenant-visible.
+
+#### CRM.TenantCRM
+Owns a tenant's own sales lifecycle.
+
+Core aggregates/entities:
+- TenantLead
+- Opportunity
+- Pipeline
+- OpportunityStage
+- CrmActivity
+- CrmSource
+- LeadConversionRecord
+- Sales ownership/assignment and branch scope references
+
+`Account` and `Contact` concepts are CRM roles/views over Party records or references to Party IDs; CRM must not create a second canonical person/organization store.
+
+### Explicitly does not own
+- Authentication credentials or tenant memberships
+- Canonical business person/organization identity
+- Staff employment profiles
+- Invoices, payments, receipts, refunds, or ledgers
+- SCRIPE platform edition/subscription entitlement truth
+
+### Core invariants
+- `CRM.PlatformSales` and `CRM.TenantCRM` are isolated bounded areas.
+- A tenant can never access PlatformSales records.
+- Lead conversion creates/reuses Party records through explicit contracts and creates CRM commercial state; it does not create login identity automatically.
+- CRM activities may reference Communication delivery records but do not own provider delivery truth.
+- Opportunity value is commercial intent, not Finance ledger truth.
+
+### Roadmap posture
+- Full CRM sales pipelines are not a mandatory Sports Operations Release 1 launch blocker.
+- CRM remains a decided horizontal module and is executed on the Horizontal Foundation Completion track.
+- No new lead/opportunity/pipeline functionality may be added to Entitlements or Identity while CRM is pending.
+
 
 ## 8.11 HRMS Core
 
@@ -8549,6 +8639,8 @@ Secure Bootstrap
 | ADR-028 | Missing performance evidence is unknown, not zero. | DECIDED |
 | ADR-029 | Sensitive youth/performance/wellness data receives field-level and purpose-based protection. | DECIDED |
 | ADR-030 | Hotels, medical, scouting, competitions, and public network are dedicated future packs, not extensions of Facility/Football aggregates. | DECIDED |
+| ADR-031 | Party & Relationship Kernel and CRM are separate owners: Party owns canonical business identities/relationships; CRM owns PlatformSales and TenantCRM sales lifecycle. | DECIDED |
+| ADR-032 | SCRIPE has coordinated Sports Release and Horizontal Foundation Completion tracks; vertical-first sequencing does not cancel CRM, Documents, Workflow, Inventory, or ServiceManagement. | DECIDED |
 
 ## 27.1 Superseded strategic decisions
 
@@ -36118,8 +36210,8 @@ Every capability below is a product slice, not merely a CRUD screen. The executi
 | ContactPointVerified | Party / CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
 | DuplicateDetected | Party / CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
 | PartyMerged | Party / CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
-| LeadConverted | Party / CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
-| OpportunityStageChanged | Party / CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
+| LeadConverted | CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
+| OpportunityStageChanged | CRM | 1 | Party / CRM canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Facility bookings, Academy enrollments, Finance billing parties, Communication recipient resolution, Partner connections |
 | StaffMemberCreated | HRMS Core | 1 | HRMS Core canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Academy coach/staff setup, Facility operators, Scheduling staff availability, Workflow approver resolution, Documents |
 | IdentityLinkedToStaff | HRMS Core | 1 | HRMS Core canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Academy coach/staff setup, Facility operators, Scheduling staff availability, Workflow approver resolution, Documents |
 | EmploymentChanged | HRMS Core | 1 | HRMS Core canonical mutation | Tenant, entity ID/version, occurredAt, actor/system context, correlation/causation, minimum payload. | Academy coach/staff setup, Facility operators, Scheduling staff availability, Workflow approver resolution, Documents |

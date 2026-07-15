@@ -1,4 +1,4 @@
-﻿using Core.Application.Abstractions;
+using Core.Application.Abstractions;
 using Core.Infrastructure.Database;
 {{#unless withNoEntity}}
 using {{module.name}}.Domain.Entities;
@@ -40,5 +40,6 @@ public DbSet<{{entity.name}}> {{entity.namePlural}} => Set<{{entity.name}}>();
                 {
                 base.OnModelCreating(modelBuilder);
                 modelBuilder.ApplyConfigurationsFromAssembly(typeof({{module.name}}DbContext).Assembly);
+                ApplyTenantFilters(modelBuilder);
                 }
                 }

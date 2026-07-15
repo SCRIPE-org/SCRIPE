@@ -15,6 +15,25 @@
 > `SCRIPE_Phase_1_As_Built_Completion_and_Carryover_Master_Report.md`
 >
 > **Core Principle:** Phase 2 is not a generic horizontal-module completion exercise. Phase 2 must produce the first production-capable SCRIPE Sports Operations OS release through validated vertical slices, while preserving strict module boundaries and the long-term horizontal platform model.
+
+## 0.0.1 Roadmap and module reconciliation — 2026-07-16
+
+This plan governs the **Sports Operations Release 1 execution track**. It does not cancel the complete horizontal platform roadmap.
+
+Canonical corrections:
+- `Party & Relationship Kernel` and `CRM` are separate modules.
+- Wave 2A delivered/targets the Party kernel, not the full CRM sales platform.
+- CRM remains a decided Horizontal Foundation module with two bounded areas: `CRM.PlatformSales` and `CRM.TenantCRM`.
+- Legacy `PlatformLead`, `LeadActivity`, and CRM-semantic `LeadCommunicationLog` concerns migrate from Entitlements to `CRM.PlatformSales` when CRM is implemented.
+- Tenant-created customer/commercial plan and price concerns migrate from Entitlements to Catalog & Pricing.
+- Entitlements remains the owner of SCRIPE platform editions, packs, quotas, platform subscriptions, and platform-subscription billing state.
+- Finance owns tenant-business money, not SCRIPE platform subscription entitlement truth.
+- Documents and Workflow have minimum Release 1 slices pulled forward before their first dependent journey; their full horizontal foundations remain on the parallel completion track.
+
+The complete reconciliation is defined in `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md`.
+
+---
+
 # 0. Executive Decision
 
 Phase 2 is redefined as the integrated delivery phase that transforms the existing eight-module SCRIPE platform foundation into a usable, pilot-ready Sports Operations OS.
@@ -100,10 +119,13 @@ Deliver a production-capable first release composed of:
 | Foundation | Media | Implemented in Phase 1 | Audit, harden, and extend for protected operational media. |
 | Planned | Organization | Not yet production-ready | Build as a generalized enterprise structure, not only branches. |
 | Planned | Party & Relationship Kernel | Missing | Introduce early because Booking and Academy require customers, guardians, payers, and partner organizations. |
+| Planned | CRM | Separate horizontal module; not a 2A Party synonym | Preserve PlatformSales + TenantCRM ownership. Full sales pipeline is not an R1 launch blocker; extraction remains mandatory on the horizontal completion track. |
 | Planned | HRMS | Missing | Build the staff business-profile slice required for operations. |
 | Planned | Resource Scheduling & Booking | Missing | Move into the core of Phase 2. |
 | Planned | Catalog & Pricing | Missing | Build Release 1 operational slice early. |
 | Planned | Finance | Missing | Build receivables, payment, and receipt slice early. |
+| Planned | Documents | Minimal R1 slice not yet explicit in the old wave table | Pull forward before the first R1 workflow requiring governed contract/receipt/verification document lifecycle. |
+| Planned | Workflow | Minimal R1 slice not yet explicit in the old wave table | Pull forward before the first reusable approval/override workflow dependency. |
 | Planned | Academy Operations | Missing | Build multi-sport from day one. |
 | Planned | Football Intelligence | Missing | Build as specialized pack after academy and session foundations. |
 
@@ -546,6 +568,30 @@ Phase 2A establishes the shared model required by all product tracks. It closes 
 - Permission and feature-gate catalogs are registered.
 - The agent produces an architecture walkthrough and evidence report before entering Phase 2B.
 
+
+## 5.5 Horizontal Foundation Completion Track
+
+The Sports Operations waves are not the complete SCRIPE platform roadmap. The following horizontal track remains active:
+
+| ID | Horizontal Completion Package | Outcome | Release 1 blocker? |
+| --- | --- | --- | --- |
+| H1 | CRM Foundation | `CRM.PlatformSales` migration from Entitlements plus `CRM.TenantCRM` leads/opportunities/pipeline/activity foundation over Party references | No for initial Venue/Academy launch; mandatory platform roadmap commitment |
+| H2 | Documents Full Foundation | Full document lifecycle, requirements, verification, expiry, signatures/approval references over Media | Only the minimal R1 slice is a blocker where a concrete journey depends on it |
+| H3 | Workflow Full Foundation | Reusable workflow definitions/versions/executions beyond the minimal R1 approval slice | Only minimal required approvals are R1 blockers |
+| H4 | Inventory & Equipment | Stock/assets/equipment/maintenance/consumables | Deferred from R1 unless validated |
+| H5 | ServiceManagement | Cases/requests/queues/SLA/resolution | Deferred from R1 unless validated |
+
+Recommended sequencing for a single execution stream: complete 2B and 2C product workflows, then execute H1 CRM before final platform-foundation closure; H1 may run in parallel after 2B if separate engineering capacity exists. Documents/Workflow minimum slices are pulled forward just-in-time before their first dependent R1 workflow.
+
+### H1 CRM migration lock
+
+When H1 executes:
+- move `PlatformLead` and `LeadActivity` from Entitlements to `CRM.PlatformSales`;
+- move CRM-semantic lead communication timeline ownership to CRM while preserving Communication as delivery truth;
+- implement TenantCRM leads/opportunities/pipelines/activities without duplicating Party people/organizations;
+- do not migrate platform subscriptions, editions, feature gates, or quotas out of Entitlements.
+
+
 # 6. Phase 2B — Resource Commerce and Facility Operations
 
 ## 6.1 Objectives
@@ -555,6 +601,8 @@ Build the complete operator-assisted venue workflow from resource setup through 
 The release must not depend on public discovery or a consumer marketplace.
 | ID | Work Package | Outcome |
 | --- | --- | --- |
+| 2B-00A | Documents Minimum R1 Slice | Governed business-document metadata/version/requirement/verification lifecycle over Media, implemented before the first dependent R1 journey. |
+| 2B-00B | Workflow Core Minimum R1 Slice | Reusable approval/override execution only for concrete Release 1 needs; no visual builder. |
 | 2B-01 | Facility Topology | Sites, facilities, resource profiles, amenities, operational policies, and status. |
 | 2B-02 | Resource Composition | Exclusive, shared-capacity, partitioned, named-unit, composite, and pooled resources. |
 | 2B-03 | Availability and Calendars | Working windows, exceptions, blackouts, maintenance, holidays, and timezone handling. |

@@ -1,5 +1,12 @@
 # Phase 2 — Business Kernel: Super-Detailed Implementation Plan
 
+
+> [!CAUTION]
+> **SUPERSEDED FOR CURRENT EXECUTION — 2026-07-16.**  
+> This file is retained for historical architecture/migration archaeology. Its old phase sequence does not govern the current Sports Operations OS roadmap. Any migration decision is valid only where restated by `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md` and the current authority stack.  
+> In particular, the current canonical model separates **Party & Relationship Kernel** from **CRM**, preserves `CRM.PlatformSales` and `CRM.TenantCRM`, keeps SCRIPE platform subscriptions in **Entitlements**, places tenant sellable plans/prices in **Catalog & Pricing**, and places tenant-business money in **Finance**.
+
+
 > **Depends on:** [`implementation_plan.md`](file:///C:/Users/seifmoustafa/.gemini/antigravity-ide/brain/d10782bd-4e57-432a-8663-1787fd3b368a/implementation_plan.md) v1.2  
 > **Source of Truth:** [`SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_Enterprise_Business_Foundation_Ultimate_Master_Blueprint.md) §6.2, §6.3, §6.6, §6.8, §6.14  
 > **Vertical Context:** [`SCRIPE_AI_CONTEXT_MASTER.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE_AI_CONTEXT_MASTER.md) + [`SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Sports_Academy_OS_MVP_Execution_Blueprint.md)  
@@ -1215,4 +1222,3 @@ src/modules/integrations/incoming-webhooks/
 ### 11.7 Sprint Placement
 
 Build alongside Sprint 2 (HRMS + WorkManagement). The entity is small and the controller pattern is identical to outgoing webhooks. Estimated: 2 days backend + 1 day frontend.
-

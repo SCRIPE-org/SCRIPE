@@ -725,7 +725,7 @@ graph TD
   - **Value**: `ahmed.hassan@test.scripe.com`
   - **Is Primary**: On
 - **Expected UI result**: Success alert; email visible under the party details.
-- **Expected API result**: `210 Created`.
+- **Expected API result**: `201 Created`.
 - **Expected database effect**: Row added with `IsPrimary = true`.
 - **Negative permission test**: Empty value causes validation error "Value is required".
 - **Cross-tenant test**: Cannot associate a contact point with a Party owned by another tenant.
@@ -1491,7 +1491,7 @@ Custom Fields allow tenants to add custom properties (metadata definitions) to c
   - **Required**: Off
   - **Sort Order**: `10`
 - **Expected UI result**: The new custom field is listed in the definitions table.
-- **Expected API result**: `210 Created`.
+- **Expected API result**: `201 Created`.
 - **Expected database effect**: Row added with TenantId scope.
 - **Negative permission test**: Attempt to add duplicate key `shirt_size` for same entity type -> returns validation error "Key must be unique".
 - **Cross-tenant test**: Fields added by Tenant A do not show up for Tenant B.
@@ -1686,7 +1686,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Required quota**: None
 - **Required seed**: `RoleAndAdminSeeder.cs`
 - **Development account**: `superadmin` / `P@ssw0rd`
-- **Backend endpoint**: `POST /api/v1/work-management/work-items`
+- **Backend endpoint**: `POST /api/v1/work-items`
 - **Database/module impact**: Writes to `WorkItems` table.
 - **Preconditions**: Active session.
 - **What I click**:
@@ -1728,7 +1728,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Required feature pack**: Platform Core
 - **Required seed**: Target entity created (Card 13)
 - **Development account**: `superadmin` / `P@ssw0rd`
-- **Backend endpoint**: `POST /api/v1/work-management/work-items`
+- **Backend endpoint**: `POST /api/v1/work-items`
 - **Database/module impact**: Writes to `WorkItems` table.
 - **Preconditions**: Target entity GUID is known.
 - **What I click**: Click "+ Add Work Item".
@@ -1766,7 +1766,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Required feature pack**: Platform Core
 - **Required seed**: Work Item created (Card 41)
 - **Development account**: `superadmin` / `P@ssw0rd`
-- **Backend endpoint**: `PUT /api/v1/work-management/work-items/{id}`
+- **Backend endpoint**: `PUT /api/v1/work-items/{id}`
 - **Database/module impact**: Updates `WorkItems` row.
 - **Preconditions**: Target item exists.
 - **What I click**:
@@ -1799,7 +1799,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Exact route**: `/work-items`
 - **Required permission**: `work-items.update`
 - **Required feature pack**: Platform Core
-- **Backend endpoint**: `PUT /api/v1/work-management/work-items/{id}`
+- **Backend endpoint**: `PUT /api/v1/work-items/{id}`
 - **What I enter**: Update Status to `Done` and Save.
 - **Expected UI result**: Status badge turns green `Done`.
 - **Expected API result**: Returns updated record containing `"completedAt": "2026-07-15T..."`.
@@ -1819,7 +1819,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Exact route**: `/work-items`
 - **Required permission**: `work-items.delete`
 - **Required feature pack**: Platform Core
-- **Backend endpoint**: `DELETE /api/v1/work-management/work-items/{id}`
+- **Backend endpoint**: `DELETE /api/v1/work-items/{id}`
 - **Database/module impact**: Sets `IsDeleted = true` and updates `DeletedAt`.
 - **What I click**: Click "Delete" -> Confirm.
 - **Expected UI result**: Item disappears from list.
@@ -1841,7 +1841,7 @@ The Work Management module provides generic task scheduling capabilities, isolat
 - **Exact route**: `/work-items`
 - **Required permission**: `work-items.view`
 - **Required feature pack**: Platform Core
-- **Backend endpoint**: `GET /api/v1/work-management/work-items?status=Todo&priority=High`
+- **Backend endpoint**: `GET /api/v1/work-items?status=Todo&priority=High`
 - **What I enter**: Input search term or toggle status filters in the UI.
 - **Expected UI result**: Table list filters instantly.
 - **Expected database effect**: Queries the DB with active indices.
@@ -2001,7 +2001,7 @@ graph TD
 6. Navigate to `/work-items`. Confirm that the task `Secret Task for Tenant A` is NOT visible in the table.
 7. In browser DevTools Network console or Postman, execute a GET request:
    ```
-   GET /api/v1/work-management/work-items/task-guid-999
+   GET /api/v1/work-items/task-guid-999
    Authorization: Bearer <Admin-B-JWT>
    ```
 8. **Verify the result**: The system returns `404 Not Found` or `403 Forbidden`. The query filter blocks cross-tenant GUID lookup.
@@ -2075,7 +2075,7 @@ Use browser Developer Tools to audit API network traffic:
 1. Open DevTools (F12) -> Network tab.
 2. Filter by `Fetch/XHR`.
 3. Perform a Save action in Work Items.
-4. Locate the `POST /api/v1/work-management/work-items` request.
+4. Locate the `POST /api/v1/work-items` request.
 5. Verify response payload contains:
    - status code `201 Created`
    - valid `id` payload (GUID)

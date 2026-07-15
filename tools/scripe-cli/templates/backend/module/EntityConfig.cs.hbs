@@ -11,6 +11,9 @@ public class {{entity.name}}Configuration : IEntityTypeConfiguration<{{entity.na
         builder.ToTable("{{entity.namePlural}}");
         builder.HasKey(e => e.Id);
 
+        // If this entity becomes tenant-aware (ITenantAwareEntity), uncomment:
+        // builder.HasIndex(e => e.TenantId);
+
         {{#each properties}}
         {{#if isRequired}}
         builder.Property(e => e.{{name}})

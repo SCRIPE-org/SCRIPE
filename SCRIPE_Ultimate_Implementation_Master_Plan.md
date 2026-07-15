@@ -11,6 +11,26 @@
 > **Replaces:** Earlier generic implementation plans, old 11-phase sequencing, and any plan that delays booking, pricing, finance, multi-sport academy operations, or football intelligence behind completion of every horizontal module.
 >
 > **Current confirmed platform baseline:** Eight known modules — Identity, Entitlements, Compliance, Plugins, Marketplace, Communication, Integrations, and Media.
+
+## 0.0.1 Two-track execution reconciliation — 2026-07-16
+
+SCRIPE execution is governed by two coordinated tracks:
+
+1. **Sports Operations Release Track:** 2A → 2B → 2C → 2D → 2E.
+2. **Horizontal Foundation Completion Track:** CRM, full Documents, full Workflow, Inventory, ServiceManagement, and later advanced expansions.
+
+The first track is vertical-outcome driven. The second preserves and completes the reusable enterprise platform. Neither cancels the other.
+
+Canonical ownership corrections:
+- Party and CRM are separate modules.
+- CRM contains isolated `PlatformSales` and `TenantCRM` bounded areas.
+- Entitlements remains platform licensing/subscription/pack/quota truth.
+- Catalog owns tenant sellable definitions/prices.
+- Finance owns tenant-business money.
+- Historical migrations from Entitlements must follow the semantic classification in `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md`.
+
+---
+
 # 0. Executive Directive
 
 SCRIPE will not be implemented as a sequence of isolated module scaffolds. It will be delivered through evidence-backed vertical slices that preserve module ownership and produce usable operator outcomes.

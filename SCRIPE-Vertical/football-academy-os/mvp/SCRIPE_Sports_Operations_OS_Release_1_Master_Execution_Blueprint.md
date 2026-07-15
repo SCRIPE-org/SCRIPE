@@ -518,7 +518,7 @@ Core Platform
 ├── Plugins └── Extension Marketplace
 
 Horizontal Release Foundation
-├── Organization ├── Party/CRM Kernel ├── HRMS Core
+├── Organization ├── Party & Relationship Kernel ├── HRMS Core
 ├── CustomFields ├── WorkManagement ├── Documents ├── Workflow Core
 ├── Catalog & Pricing ├── Finance
 ├── Resource Scheduling & Booking └── Analytics
@@ -556,7 +556,8 @@ Sports Product Domains
 | Integrations | Existing + R1 extension | Provider connections, API keys/webhooks, external IDs/sync | No human template rendering |
 | Media | Existing + R1 extension | Raw bytes, access, derivatives, quota/scan hooks | No document semantics |
 | Organization | New R1 slice | Business units, branches, sites, locations, calendars/scopes | No facility booking truth |
-| Party / CRM | New R1 kernel | Parties, roles, relationships, contacts, duplicate/merge | Full sales pipeline deferred |
+| Party & Relationship Kernel | New R1 kernel | Parties, roles, relationships, contacts, customer/guardian/booker/payer/partner roles, controlled duplicate/merge | Full sales pipeline belongs to CRM and is deferred |
+| CRM | Horizontal module retained; non-blocking for R1 launch | Architecture/ownership preserved; no lead/opportunity pipeline required for launch | Full PlatformSales/TenantCRM implementation deferred to horizontal completion track |
 | HRMS Core | New R1 kernel | Staff, identity links, assignments, qualifications, availability refs | No payroll or Coach domain |
 | CustomFields | Minimal R1 | Registered entity types, typed values, visibility/export masking | No unbounded MetadataJson escape |
 | WorkManagement | Minimal R1 | Development/operational tasks, comments, reminders | No security audit replacement |
@@ -2837,17 +2838,17 @@ Own the internal organizational and physical operating structure of a tenant, in
 - Delegated child-workspace administration
 - Advanced legal entity accounting links
 
-## 8.10 Party / CRM
+## 8.10 Party & Relationship Kernel
 
 | Attribute | Definition |
 | --- | --- |
 | Layer | Horizontal Foundation |
-| Mission | Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, and optional sales pipelines—without replacing login identity or internal organization structure. |
-| Canonical data classes | Personal/contact data, Organization commercial data, Guardian/minor relationship data, CRM activity |
+| Mission | Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, —without replacing login identity, CRM sales lifecycle, or internal organization structure. |
+| Canonical data classes | Personal/contact data, Organization commercial data, Guardian/minor relationship data |
 
 ### Mission and ownership boundary
 
-Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, and optional sales pipelines—without replacing login identity or internal organization structure.
+Own external and relationship-centric business identities—individuals, organizations, roles, contacts, customers, guardians, partners, vendors, —without replacing login identity, CRM sales lifecycle, or internal organization structure.
 
 #### Owns
 
@@ -2859,7 +2860,7 @@ Own external and relationship-centric business identities—individuals, organiz
 - Duplicate detection and controlled merge
 - Consent/contact preference references
 - Segments and tags
-- Optional leads, opportunities, activities, and pipeline extensions
+- Party segmentation and non-sales relationship classification; commercial leads, opportunities, pipelines, and sales activities belong to CRM
 
 #### Explicitly does not own
 
@@ -3114,6 +3115,13 @@ Own external and relationship-centric business identities—individuals, organiz
 - Customer portal access linking
 - Household/group constructs
 - Advanced sales automation
+
+
+## 8.10A CRM — Release 1 posture
+
+CRM is a separate Horizontal Foundation module with `CRM.PlatformSales` and `CRM.TenantCRM`. Full lead/opportunity/pipeline behavior is **DEFERRED from the Release 1 launch dependency**. Release 1 uses Party roles/relationships for customer, guardian, booker, payer, and partner identity. No new CRM functionality may be hidden inside Party, Identity, or Entitlements.
+
+Legacy platform leads currently trapped in Entitlements remain fenced for migration to `CRM.PlatformSales` when the Horizontal Foundation Completion track executes.
 
 ## 8.11 HRMS Core
 
@@ -33827,6 +33835,21 @@ For every reviewed phase/module, produce:
 | Date | Change | Authority |
 | --- | --- | --- |
 | 2026-07-10 | Established the standalone SCRIPE Ultimate Master Blueprint: Sports Operations OS, Facility Operations, first-class Booking, multi-sport Academy Operations, optional Football Intelligence, corrected tenancy/party/module boundaries, and supersession of the football-only first-release direction. | Founder/product architecture decision. |
+
+---
+
+
+## 0.0.1 Release 1 module-ownership clarification — 2026-07-16
+
+Release 1 uses the **Party & Relationship Kernel** as its mandatory customer/guardian/booker/payer/partner foundation. Full CRM lead/opportunity/pipeline automation remains deferred from the Release 1 launch dependency, but **CRM remains a separate decided horizontal module in the full SCRIPE platform roadmap**.
+
+Interpret legacy `Party / CRM` wording in this release document as follows:
+- Party/person/organization/contact/guardian/customer/booker/payer/partner behavior required by Release 1 → **Party & Relationship Kernel**.
+- Lead/opportunity/pipeline/sales activity/conversion → **CRM**, not Party and not Entitlements.
+
+Release 1 also retains the previously decided minimum **Documents** and **Workflow** slices where a concrete Release 1 journey requires governed document lifecycle or reusable approval/override execution. Full horizontal completion continues on the separate foundation-completion track.
+
+See `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md`.
 
 ---
 

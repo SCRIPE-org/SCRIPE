@@ -1,5 +1,12 @@
 # SCRIPE Enterprise Business Foundation — Ultimate Implementation Master Plan
 
+
+> [!CAUTION]
+> **SUPERSEDED FOR CURRENT EXECUTION — 2026-07-16.**  
+> This file is retained for historical architecture/migration archaeology. Its old phase sequence does not govern the current Sports Operations OS roadmap. Any migration decision is valid only where restated by `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md` and the current authority stack.  
+> In particular, the current canonical model separates **Party & Relationship Kernel** from **CRM**, preserves `CRM.PlatformSales` and `CRM.TenantCRM`, keeps SCRIPE platform subscriptions in **Entitlements**, places tenant sellable plans/prices in **Catalog & Pricing**, and places tenant-business money in **Finance**.
+
+
 > **Release:** Release 1 — Enterprise Business Foundation
 > **Status:** ✅ MASTER REFERENCE — LOCKED & APPROVED (2026-07-06)  
 > **Version:** 1.3 — Blueprint Aligned + Dialog/Permission Sprint (2026-07-08)
@@ -1522,4 +1529,3 @@ When auditing a module, report which pipeline layers are implemented, which are 
 ### Automated Tests
 - Run `scripe build frontend` to verify Next.js/TypeScript compiles cleanly.
 - Rebuild the CLI using `scripe build cli` and run dry-run module creation `scripe new-module TestPermissions --dry-run` to verify `permission-constants.ts` is created and correctly wired.
-
