@@ -67,7 +67,7 @@ Launch both backend and frontend development environments concurrently:
 ```bash
 scripe dev all
 ```
-The backend starts at `http://localhost:5001` (with Swagger at `/swagger`) and the frontend launches at `http://localhost:3000`.
+The backend starts at `http://localhost:5035` (with Swagger at `/swagger`) and the frontend launches at `http://localhost:3000`.
 
 ---
 
@@ -160,7 +160,7 @@ sequenceDiagram
 - **Navigation path**: User Avatar (top-right) -> Context
 - **Exact route**: `/profile`
 - **Exact page title**: User Profile & Context
-- **Required permission**: None (authenticated)
+- **Required permission**: `identity_context.switch` (Note: Gated by `[AdminOnly]` at controller level)
 - **Required feature pack**: System Base
 - **Required quota**: None
 - **Required seed**: `RoleAndAdminSeeder.cs`
@@ -200,7 +200,7 @@ sequenceDiagram
 - **Navigation path**: User Avatar -> Context -> Memberships
 - **Exact route**: `/profile`
 - **Exact page title**: User Profile & Context
-- **Required permission**: `identity_context.switch`
+- **Required permission**: `identity_context.switch` (Note: Gated by `[AdminOnly]` at controller level)
 - **Required feature pack**: System Base
 - **Required quota**: None
 - **Required seed**: `DevSeeder.cs` (creates mock tenant memberships)
@@ -237,7 +237,7 @@ sequenceDiagram
 - **Navigation path**: Workspace Switcher dropdown (top right)
 - **Exact route**: Any (trigger dropdown)
 - **Exact page title**: Any
-- **Required permission**: `identity_context.switch`
+- **Required permission**: `identity_context.switch` (Note: Gated by `[AdminOnly]` at controller level)
 - **Required feature pack**: System Base
 - **Required quota**: None
 - **Required seed**: `DevSeeder.cs`
@@ -274,7 +274,7 @@ sequenceDiagram
 - **Navigation path**: User Avatar -> Context -> Scopes
 - **Exact route**: `/profile`
 - **Exact page title**: User Profile & Context
-- **Required permission**: `identity_context.scopes_view`
+- **Required permission**: `identity_context.scopes_view` (Note: Gated by `[AdminOnly]` at controller level)
 - **Required feature pack**: System Base
 - **Required quota**: None
 - **Required seed**: `RoleAndAdminSeeder.cs`
@@ -820,8 +820,8 @@ graph TD
 
 ### Feature Test Card 18 — Find Merge Candidates
 - **Feature**: Find Merge Candidates
-- **What it does**: Detects duplicate user profiles using spelling similarity and matching contact points.
-- **Why I would use it**: To maintain clean directory data (e.g., when parents enroll kids twice).
+- **What it does**: Displays a registered list of potential duplicate user profiles (Merge Candidates). (Note: Dynamic duplicate detection logic and side-by-side comparison UI are deferred to downstream waves).
+- **Why I would use it**: To view reported duplicate candidates for merge resolution.
 - **Who uses it**: System Operators.
 - **Owning module**: PartyKernel
 - **Workspace**: Party & Relationships
@@ -831,26 +831,26 @@ graph TD
 - **Required permission**: `merge-candidates.view`
 - **Required feature pack**: Platform Core
 - **Required quota**: None
-- **Required seed**: `DevSeeder.cs`
+- **Required seed**: None (Manual input or seeded candidate records required)
 - **Development account**: `superadmin` / `P@ssw0rd`
 - **Backend endpoint**: `GET /api/v1/party-kernel/merge-candidates`
-- **Database/module impact**: Queries potential duplicates.
-- **Preconditions**: Two active parties with identical names exist.
+- **Database/module impact**: Queries `MergeCandidates` table.
+- **Preconditions**: Merge candidate records exist in the database.
 - **What I click**: Open Merge Candidates page.
-- **Expected UI result**: Displays card comparing two duplicate entries side by side with similarity score.
-- **Expected API result**: Returns matched candidate list.
-- **Expected database effect**: None.
+- **Expected UI result**: Displays a standard CRUD table of merge candidates listing fields: `PrimaryPartyId`, `DuplicatePartyId`, `Status`, `Reason`.
+- **Expected API result**: Returns candidate lists from the database.
+- **Expected database effect**: None (read-only).
 - **Negative permission test**: Without permission, the page returns a `403 Forbidden` error.
-- **Cross-tenant test**: Candidates are never calculated or displayed across tenant boundaries.
-- **EN test**: Shows similarity percentages (e.g. "95% Match").
-- **AR test**: Shows Arabic matching strings (e.g. "تطابق بنسبة 95٪").
-- **RTL test**: Layout mirrors comparison cards.
-- **Accessibility checks**: Interactive buttons have clear labels ("Resolve Merge").
+- **Cross-tenant test**: Candidates are filtered by TenantId; you cannot view other tenants' candidate records.
+- **EN test**: Renders headers and labels in English.
+- **AR test**: Renders headers and labels in Arabic.
+- **RTL test**: Mirroring is supported upon language switch.
+- **Accessibility checks**: Clear text contrast and tab navigation.
 - **Automated tests**: `GetMergeCandidatesQueryHandlerTests`
 - **Exact verification command**: `scripe test backend --filter "GetMergeCandidates"`
 - **Relevant commits**: `13a6965c`
 - **Known limitations**: Only processes active (non-soft-deleted) parties.
-- **Troubleshooting**: If no candidate shows, create two matching Party People names manually.
+- **Troubleshooting**: If no candidate shows, create one manually using API POST.
 
 ---
 
@@ -1459,7 +1459,7 @@ graph TD
     CFV --> Val["Validate by Type (Text/Number/Date/Select/Boolean)"]
 ```
 
-Custom Fields allow tenants to add custom properties to core system records dynamically.
+Custom Fields allow tenants to add custom properties (metadata definitions) to core system records dynamically. Note: Managing definitions is fully implemented on the frontend in Wave 2A, but dynamic rendering and value binding within HRMS/Party entry forms is deferred/planned for downstream waves. Custom Field values are validated dynamically on the backend, but the frontend views do not bind them dynamically in Wave 2A.
 
 ### Feature Test Card 35 — Create Text Custom Field
 - **Feature**: Create Text Custom Field
@@ -1638,7 +1638,7 @@ Custom Fields allow tenants to add custom properties to core system records dyna
   1. Find target custom field (`shirt_size`) in list.
   2. Toggle "Is Active" switch to Off.
   3. Click "Save".
-- **Expected UI result**: Active status changes to "Inactive" in table list; field no longer appears on the Party Person entry forms.
+- **Expected UI result**: Active status changes to "Inactive" in table list.
 - **Expected API result**: `200 OK` with updated status.
 - **Expected database effect**: Row update completed.
 - **Negative permission test**: Attempt to update another tenant's custom field definition -> `404 Not Found`.
