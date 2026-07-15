@@ -28,8 +28,8 @@
 
 | Repo | Branch | HEAD | Status |
 | --- | --- | --- | --- |
-| Root | feature/scale-up | **eff3866** | clean |
-| SCRIPE-Backend | feature/scale-up | **f12b7787** | clean |
+| Root | feature/scale-up | **08dc031** | clean |
+| SCRIPE-Backend | feature/scale-up | **c4e5d48e** | clean |
 | SCRIPE-Frontend | feature/scale-up | **2b178998** | clean |
 
 No Flutter workspace exists (L-01, Release-1 gap — whole workstream, deferred to 2D per authority).
