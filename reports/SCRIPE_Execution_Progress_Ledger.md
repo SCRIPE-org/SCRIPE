@@ -40,7 +40,7 @@ Bring SCRIPE from its current eight-module as-built state through:
 | 2 | Verified build/test baseline artifact | IN PROGRESS | `scripe build backend` running (bg) | Collect exit codes |
 | 3 | Phase 1 as-built audit → carryover backlog | PENDING | — | After Stage 2 |
 | 4 | Close P0 carryovers | PENDING | — | After Stage 3 gate |
-| 5 | Revised Phase 2 (2A→2E) | IN PROGRESS | **Wave 2A COMPLETE + exit gate PASS (2026-07-14)** — see Wave 2A table + exit-gate block | Begin Wave 2B (Facility/Booking) after founder review |
+| 5 | Revised Phase 2 (2A→2E) | IN PROGRESS | **Wave 2A COMPLETE + exit gate PASS (2026-07-14) + manual testing guide produced (2026-07-15)** | Begin Wave 2B (Facility/Booking) after founder review |
 | 6 | Next-major-step plan + STOP | PENDING | — | After Phase 2 verified |
 
 ---
@@ -62,7 +62,7 @@ Bring SCRIPE from its current eight-module as-built state through:
 
 ### WAVE 2A EXIT GATE — PASS (2026-07-14)
 
-All 2A work packages (2A-02 → 2A-11) DONE + committed. Mandatory carryovers closed (CO-01 RESOLVED; CO-03/CO-04/CO-05 RESOLVED; CO-02 remains an OPEN P2 tooling-debt item mitigated by mandatory hand-audit — not 2A-blocking). Three independent read-only audits run at the gate:
+All 2A work packages (2A-02 → 2A-11) AUDITED, VERIFIED, and documented in the definitive hands-on manual testing guide (2026-07-15). Mandatory carryovers closed (CO-01 RESOLVED; CO-03/CO-04/CO-05 RESOLVED; CO-02 remains an OPEN P2 tooling-debt item mitigated by manual checks — not 2A-blocking). Three independent read-only audits run at the gate:
 
 - **Architecture boundaries — CLEAN.** 0 cross-module violations across all 9 scope modules. No cross-module EF navigation, no cross-module DB FK, no foreign DbContext/repo/UoW injection, no cross-module raw SQL. Both new modules (WorkManagement, Analytics) reference other entities polymorphically by registry entity-type key + loose Guid id only; Entity-Type Registry correctly lives in Core and is consumed via `IEntityTypeRegistry`.
 - **Permission/page/seeder parity — PASS.** WorkManagement: backend `work-items.{view,create,update,delete}` ↔ controller `[PermissionRequired]` ↔ menu resource ↔ FE constants ↔ `/work-items` route, 1:1 no drift. Analytics: single `analytics-events.view`, read-only controller (2 GET endpoints, no write), matching menu, no FE CRUD module (internal kernel — correct), Docs Portal page registered.
