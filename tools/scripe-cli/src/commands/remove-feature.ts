@@ -21,6 +21,7 @@ import {
   findLastEntity, findLastFrontendEntity, askConfirmation,
   unwireDbSet, unwireDI, unwirePermissions, unwireFrontendPermissions,
 } from "./remove-feature-helpers.js";
+import { resolveFrontendModulePath } from "../utils/scanner.js";
 
 interface RemoveFeatureOptions {
       dryRun?: boolean;
@@ -42,7 +43,7 @@ export async function removeFeatureCommand(
       const doFrontend = !options.backendOnly;
 
       const backendModuleDir = join(config.paths.backend.modulesDir, module.name);
-      const frontendModuleDir = join(config.paths.frontend.modulesDir, module.kebabName);
+      const frontendModuleDir = resolveFrontendModulePath(config.paths.frontend.modulesDir, module.kebabName);
 
       // Verify the module exists in at least one stack
       if (doBackend && !existsSync(backendModuleDir) && !doFrontend) {

@@ -15,6 +15,7 @@ import { log } from "../../utils/logger.js";
 import type { ResolvedConfig } from "../../config/scripe-config.js";
 import type { ParsedProperty } from "../../parsers/property-parser.js";
 import { wireDIContainer, wireEntityPermissions } from "./module-wirers.js";
+import { resolveFrontendModulePath } from "../../utils/scanner.js";
 
 export interface FrontendFeatureResult {
       filesCreated: string[];
@@ -48,7 +49,7 @@ export async function generateFrontendFeature(
       const moduleNaming = createNamingContext(moduleName);
       const entityNaming = createNamingContext(entityName);
       const templatesDir = config.paths.cli.templatesDir;
-      const moduleDir = join(config.paths.frontend.modulesDir, moduleNaming.kebabName);
+      const moduleDir = resolveFrontendModulePath(config.paths.frontend.modulesDir, moduleNaming.kebabName);
 
       // Validate module exists
       if (!existsSync(moduleDir) && !dryRun) {

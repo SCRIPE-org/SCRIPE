@@ -659,39 +659,53 @@ export function discoverFrontendFeatures(scripeRoot: string, opts?: {
   const defaultExclude = ["_template"];
 
   try {
-    const moduleEntries = readdirSync(modulesDir, { withFileTypes: true });
-    for (const modEntry of moduleEntries) {
-      if (!modEntry.isDirectory() || modEntry.name.startsWith(".") || modEntry.name === "node_modules") continue;
-      const modName = modEntry.name;
+    const scanDir = (dir: string, isTopLevel: boolean) => {
+      const entries = readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "node_modules") continue;
+        const entryPath = join(dir, entry.name);
+        
+        const isModule = existsSync(join(entryPath, "di.ts")) || 
+                         existsSync(join(entryPath, "src")) || 
+                         existsSync(join(entryPath, "index.ts"));
+                         
+        if (isModule) {
+          const modName = entry.name;
+          // Apply exclusions
+          if ((opts?.exclude ?? defaultExclude).includes(modName)) continue;
+          if (opts?.modules && !opts.modules.includes(modName)) continue;
 
-      // Apply exclusions
-      if ((opts?.exclude ?? defaultExclude).includes(modName)) continue;
-      if (opts?.modules && !opts.modules.includes(modName)) continue;
-
-      const modDir = join(modulesDir, modName);
-
-      // Check for direct src/ pattern (module is itself a feature)
-      const directSrc = join(modDir, "src");
-      if (existsSync(directSrc) && existsSync(join(directSrc, "domain")) || existsSync(join(directSrc, "data")) || existsSync(join(directSrc, "presentation"))) {
-        if (!opts?.features || opts.features.includes(`${modName}/${modName}`) || opts.features.includes(modName)) {
-          results.push({ module: modName, feature: modName, featurePath: modDir, srcPath: directSrc });
-        }
-      }
-
-      // Check for multi-submodule pattern
-      try {
-        const subEntries = readdirSync(modDir, { withFileTypes: true });
-        for (const sub of subEntries) {
-          if (!sub.isDirectory() || sub.name === "src" || sub.name === "locales" || sub.name === "node_modules" || sub.name.startsWith(".")) continue;
-          const subSrc = join(modDir, sub.name, "src");
-          if (existsSync(subSrc)) {
-            if (!opts?.features || opts.features.includes(`${modName}/${sub.name}`) || opts.features.includes(sub.name)) {
-              results.push({ module: modName, feature: sub.name, featurePath: join(modDir, sub.name), srcPath: subSrc });
+          // Check for direct src/ pattern (module is itself a feature)
+          const directSrc = join(entryPath, "src");
+          if (existsSync(directSrc) && (existsSync(join(directSrc, "domain")) || existsSync(join(directSrc, "data")) || existsSync(join(directSrc, "presentation")))) {
+            if (!opts?.features || opts.features.includes(`${modName}/${modName}`) || opts.features.includes(modName)) {
+              results.push({ module: modName, feature: modName, featurePath: entryPath, srcPath: directSrc });
             }
           }
+
+          // Check for multi-submodule pattern
+          try {
+            const subEntries = readdirSync(entryPath, { withFileTypes: true });
+            for (const sub of subEntries) {
+              if (!sub.isDirectory() || sub.name === "src" || sub.name === "locales" || sub.name === "node_modules" || sub.name.startsWith(".")) continue;
+              const subSrc = join(entryPath, sub.name, "src");
+              if (existsSync(subSrc)) {
+                if (!opts?.features || opts.features.includes(`${modName}/${sub.name}`) || opts.features.includes(sub.name)) {
+                  results.push({ module: modName, feature: sub.name, featurePath: join(entryPath, sub.name), srcPath: subSrc });
+                }
+              }
+            }
+          } catch {}
+        } else {
+          // Recurse once if at top level (workspace directory)
+          if (isTopLevel) {
+            scanDir(entryPath, false);
+          }
         }
-      } catch {}
-    }
+      }
+    };
+    
+    scanDir(modulesDir, true);
   } catch {}
 
   return results;

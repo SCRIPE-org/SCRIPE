@@ -26,23 +26,39 @@ export function scanAllFrontendModules(scripeRoot: string): FrontendModuleEntry[
 
   const result: FrontendModuleEntry[] = [];
   try {
-    const entries = readdirSync(frontendModulesDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory() || entry.name.startsWith("_") || entry.name === "node_modules") continue;
-      const modDir = join(frontendModulesDir, entry.name);
-      let subCount = 0;
-      try {
-        subCount = readdirSync(modDir, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith(".")).length;
-      } catch {}
+    const scanDir = (dir: string, relPathPrefix: string) => {
+      const entries = readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name.startsWith("_") || entry.name === "node_modules") continue;
+        const modDir = join(dir, entry.name);
+        
+        const isModule = existsSync(join(modDir, "di.ts")) || 
+                         existsSync(join(modDir, "src")) || 
+                         existsSync(join(modDir, "index.ts"));
+                         
+        if (isModule) {
+          let subCount = 0;
+          try {
+            subCount = readdirSync(modDir, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith(".")).length;
+          } catch {}
 
-      result.push({
-        name: entry.name,
-        path: `src/modules/${entry.name}`,
-        subModuleCount: subCount,
-        hasIndex: existsSync(join(modDir, "index.ts")),
-        hasDi: existsSync(join(modDir, "di.ts")),
-      });
-    }
+          result.push({
+            name: entry.name,
+            path: `${relPathPrefix}/${entry.name}`,
+            subModuleCount: subCount,
+            hasIndex: existsSync(join(modDir, "index.ts")),
+            hasDi: existsSync(join(modDir, "di.ts")),
+          });
+        } else {
+          // If first level is not a module, treat as workspace and scan subdirectories
+          if (relPathPrefix === "src/modules") {
+            scanDir(modDir, `src/modules/${entry.name}`);
+          }
+        }
+      }
+    };
+    
+    scanDir(frontendModulesDir, "src/modules");
   } catch {}
   return result.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -74,15 +90,33 @@ function collectFiles(dir: string, exts: string[]): string[] {
  */
 export function scanFrontendModule(frontendRoot: string, moduleName: string): FrontendModuleDetail | null {
   const lower = moduleName.toLowerCase();
-  // Look in both `modules/system/{name}` and `modules/{name}`
-  const possiblePaths = [
-    join(frontendRoot, "src", "modules", "system", lower),
-    join(frontendRoot, "src", "modules", lower),
-  ];
+  const modulesDir = join(frontendRoot, "src", "modules");
   let moduleRoot: string | null = null;
-  for (const p of possiblePaths) {
-    if (existsSync(p)) { moduleRoot = p; break; }
-  }
+  
+  const findModuleRoot = (dir: string): string | null => {
+    if (!existsSync(dir)) return null;
+    
+    // Check direct
+    const direct = join(dir, lower);
+    if (existsSync(direct)) {
+      const isModule = existsSync(join(direct, "di.ts")) || existsSync(join(direct, "src")) || existsSync(join(direct, "index.ts"));
+      if (isModule) return direct;
+    }
+    
+    // Scan one level down for workspace folders
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith("_")) continue;
+      const sub = join(dir, entry.name, lower);
+      if (existsSync(sub)) {
+        const isModule = existsSync(join(sub, "di.ts")) || existsSync(join(sub, "src")) || existsSync(join(sub, "index.ts"));
+        if (isModule) return sub;
+      }
+    }
+    
+    return null;
+  };
+  
+  moduleRoot = findModuleRoot(modulesDir);
   if (!moduleRoot) return null;
 
   // Also scan Next.js app route pages
@@ -90,12 +124,18 @@ export function scanFrontendModule(frontendRoot: string, moduleName: string): Fr
   const appDir = join(frontendRoot, "src", "app", "(modules)");
   if (existsSync(appDir)) {
     try {
-      const appEntries = readdirSync(appDir, { withFileTypes: true });
-      for (const entry of appEntries) {
-        if (entry.isDirectory() && entry.name.toLowerCase().includes(lower)) {
-          pages.push(`/${entry.name}`);
+      const scanAppRoutes = (dir: string) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue;
+          const fullPath = join(dir, entry.name);
+          if (entry.name.startsWith("(") && entry.name.endsWith(")")) {
+            scanAppRoutes(fullPath);
+          } else if (entry.name.toLowerCase().includes(lower)) {
+            pages.push(`/${entry.name}`);
+          }
         }
-      }
+      };
+      scanAppRoutes(appDir);
     } catch {}
   }
 
@@ -199,33 +239,28 @@ export function scanModules(backendRoot: string, frontendMappings?: Record<strin
     if (mappedFrontends && mappedFrontends.length > 0) {
       // Explicit mapping — scan all mapped frontend modules and merge results
       for (const feName of mappedFrontends) {
-        if (existsSync(join(frontendRoot, "src", "modules", feName))) {
-          const scanned = scanFrontendModule(frontendRoot, feName);
-          if (scanned) {
-            hasFrontend = true;
-            frontendModuleNames.push(feName);
-            frontendDetailsMap[feName] = scanned;
-            if (!mergedFrontend) {
-              mergedFrontend = { ...scanned };
-            } else {
-              mergedFrontend.pages.push(...scanned.pages);
-              mergedFrontend.components.push(...scanned.components);
-              mergedFrontend.hooks.push(...scanned.hooks);
-              mergedFrontend.views.push(...scanned.views);
-              mergedFrontend.services.push(...scanned.services);
-            }
+        const scanned = scanFrontendModule(frontendRoot, feName);
+        if (scanned) {
+          hasFrontend = true;
+          frontendModuleNames.push(feName);
+          frontendDetailsMap[feName] = scanned;
+          if (!mergedFrontend) {
+            mergedFrontend = { ...scanned };
+          } else {
+            mergedFrontend.pages.push(...scanned.pages);
+            mergedFrontend.components.push(...scanned.components);
+            mergedFrontend.hooks.push(...scanned.hooks);
+            mergedFrontend.views.push(...scanned.views);
+            mergedFrontend.services.push(...scanned.services);
           }
         }
       }
     } else {
       // Fallback: name-based matching
-      const nameMatch =
-        existsSync(join(frontendRoot, "src", "modules", "system", moduleName.toLowerCase())) ||
-        existsSync(join(frontendRoot, "src", "modules", moduleName.toLowerCase()));
-      if (nameMatch) {
+      const scanned = scanFrontendModule(frontendRoot, moduleName);
+      if (scanned) {
         hasFrontend = true;
-        const scanned = scanFrontendModule(frontendRoot, moduleName);
-        if (scanned) mergedFrontend = scanned;
+        mergedFrontend = scanned;
       }
     }
 

@@ -39,23 +39,54 @@ export function discoverModules(config: ResolvedConfig): ModuleInfo[] {
             }
       }
 
+
+
       // Scan frontend modules
       if (existsSync(config.paths.frontend.modulesDir)) {
-            for (const dir of readdirSync(config.paths.frontend.modulesDir, { withFileTypes: true })) {
-                  if (!dir.isDirectory() || dir.name.startsWith("_")) continue;
-                  const name = dir.name;
+            const findFrontendModules = (baseDir: string): { name: string; path: string }[] => {
+                  const results: { name: string; path: string }[] = [];
+                  for (const first of readdirSync(baseDir, { withFileTypes: true })) {
+                        if (!first.isDirectory() || first.name.startsWith("_")) continue;
+                        const firstPath = join(baseDir, first.name);
+                        
+                        // Check if this directory is a module (has di.ts or contains src)
+                        const isModule = existsSync(join(firstPath, "di.ts")) || 
+                                         existsSync(join(firstPath, "src")) ||
+                                         existsSync(join(firstPath, "index.ts"));
+                                         
+                        if (isModule) {
+                              results.push({ name: first.name, path: firstPath });
+                        } else {
+                              // If not a module, treat as workspace directory and scan one level down
+                              for (const second of readdirSync(firstPath, { withFileTypes: true })) {
+                                    if (!second.isDirectory() || second.name.startsWith("_")) continue;
+                                    const secondPath = join(firstPath, second.name);
+                                    const isSubModule = existsSync(join(secondPath, "di.ts")) || 
+                                                        existsSync(join(secondPath, "src")) ||
+                                                        existsSync(join(secondPath, "index.ts"));
+                                    if (isSubModule) {
+                                          results.push({ name: second.name, path: secondPath });
+                                    }
+                              }
+                        }
+                  }
+                  return results;
+            };
+
+            for (const mod of findFrontendModules(config.paths.frontend.modulesDir)) {
+                  const name = mod.name;
                   const key = name.toLowerCase();
                   const existing = modules.get(key);
                   if (existing) {
                         existing.hasFrontend = true;
-                        existing.frontendPath = join(config.paths.frontend.modulesDir, name);
+                        existing.frontendPath = mod.path;
                   } else {
                         modules.set(key, {
                               name,
                               hasBackend: false,
                               hasFrontend: true,
                               entities: [],
-                              frontendPath: join(config.paths.frontend.modulesDir, name),
+                              frontendPath: mod.path,
                         });
                   }
             }
@@ -266,4 +297,25 @@ export function scanSubmodules(modulePath: string): string[] {
       return readdirSync(modulePath, { withFileTypes: true })
             .filter((e) => e.isDirectory() && !e.name.startsWith("_") && !e.name.startsWith("."))
             .map((e) => e.name);
+}
+
+/**
+ * Dynamically resolve the absolute path of a frontend module, supporting both grouped and ungrouped layouts.
+ */
+export function resolveFrontendModulePath(modulesDir: string, moduleKebab: string): string {
+      const directPath = join(modulesDir, moduleKebab);
+      if (existsSync(join(directPath, "di.ts")) || existsSync(join(directPath, "src")) || existsSync(join(directPath, "index.ts"))) {
+            return directPath;
+      }
+      
+      if (existsSync(modulesDir)) {
+            for (const first of readdirSync(modulesDir, { withFileTypes: true })) {
+                  if (!first.isDirectory() || first.name.startsWith("_")) continue;
+                  const nestedPath = join(modulesDir, first.name, moduleKebab);
+                  if (existsSync(join(nestedPath, "di.ts")) || existsSync(join(nestedPath, "src")) || existsSync(join(nestedPath, "index.ts"))) {
+                        return nestedPath;
+                  }
+            }
+      }
+      return directPath;
 }

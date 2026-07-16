@@ -18,6 +18,7 @@ import { parseSwaggerJson, type ParsedSchema, type ParsedEndpoint } from "../par
 import { log } from "../utils/logger.js";
 import { toPascalCase, toKebabCase } from "../utils/naming.js";
 import { normalizeEndings } from "../utils/file-ops.js";
+import { resolveFrontendModulePath } from "../utils/scanner.js";
 
 interface SyncApiOptions {
       module: string;
@@ -76,7 +77,7 @@ export async function syncApiCommand(
       );
 
       // ── 3. Generate Output ──
-      const moduleDir = join(config.paths.frontend.modulesDir, moduleKebab);
+      const moduleDir = resolveFrontendModulePath(config.paths.frontend.modulesDir, moduleKebab);
       const generatedDir = join(moduleDir, "src", "data", "generated");
       let filesCreated = 0;
 

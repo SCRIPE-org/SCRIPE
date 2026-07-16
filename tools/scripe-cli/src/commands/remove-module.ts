@@ -24,6 +24,7 @@ import {
       unwireFrontendEnv, unwireFrontendPermissions, unwireFrontendFeaturePermissions,
       unwireModuleRegistry,
 } from "./remove-module-unwire.js";
+import { resolveFrontendModulePath } from "../utils/scanner.js";
 
 interface RemoveModuleOptions {
       dryRun?: boolean;
@@ -109,12 +110,12 @@ export async function removeModuleCommand(
       // ── Frontend removals ──
       if (doFrontend) {
             // Frontend module directory
-            const frontendModuleDir = join(config.paths.frontend.modulesDir, naming.kebabName);
+            const frontendModuleDir = resolveFrontendModulePath(config.paths.frontend.modulesDir, naming.kebabName);
             if (existsSync(frontendModuleDir)) removals.push(frontendModuleDir);
 
             // Frontend route directory
-            const frontendRouteDir = join(config.paths.frontend.appDir, "(modules)", naming.kebabName);
-            if (existsSync(frontendRouteDir)) removals.push(frontendRouteDir);
+            const frontendRouteDir = resolveFrontendRoutePath(config.paths.frontend.appDir, naming.kebabName);
+            if (frontendRouteDir && existsSync(frontendRouteDir)) removals.push(frontendRouteDir);
       }
 
       // Print what will happen
@@ -200,7 +201,7 @@ export async function removeModuleCommand(
                   } catch { /* ignore read errors */ }
             }
       } else if (doFrontend) {
-            const entitiesDir = join(config.paths.frontend.modulesDir, naming.kebabName, "src", "domain", "entities");
+            const entitiesDir = join(resolveFrontendModulePath(config.paths.frontend.modulesDir, naming.kebabName), "src", "domain", "entities");
             if (existsSync(entitiesDir)) {
                   try {
                         const files = readdirSync(entitiesDir);
@@ -424,27 +425,54 @@ function findLastModule(modulesDir: string): string | undefined {
       return entries[0]?.name;
 }
 
-/**
- * Find the most recently created frontend module directory (by birthtime).
- */
 function findLastFrontendModule(modulesDir: string): string | undefined {
       if (!existsSync(modulesDir)) return undefined;
 
-      const entries = readdirSync(modulesDir)
-            .filter((name) => {
-                  const fullPath = join(modulesDir, name);
-                  return (
-                        statSync(fullPath).isDirectory() &&
-                        !PROTECTED_FRONTEND_MODULES.includes(name)
-                  );
-            })
-            .map((name) => ({
-                  name: toPascalCase(name),
-                  birthtime: statSync(join(modulesDir, name)).birthtimeMs,
-            }))
-            .sort((a, b) => b.birthtime - a.birthtime);
+      const entries: { name: string; birthtime: number }[] = [];
+      
+      const scanDir = (dir: string) => {
+            for (const name of readdirSync(dir)) {
+                  const fullPath = join(dir, name);
+                  if (!statSync(fullPath).isDirectory()) continue;
+                  
+                  const isModule = existsSync(join(fullPath, "di.ts")) || 
+                                   existsSync(join(fullPath, "src")) ||
+                                   existsSync(join(fullPath, "index.ts"));
+                                   
+                  if (isModule) {
+                        if (!PROTECTED_FRONTEND_MODULES.includes(name)) {
+                              entries.push({
+                                    name: toPascalCase(name),
+                                    birthtime: statSync(fullPath).birthtimeMs,
+                              });
+                        }
+                  } else if (!name.startsWith("_") && !name.startsWith(".")) {
+                        scanDir(fullPath);
+                  }
+            }
+      };
 
+      scanDir(modulesDir);
+      entries.sort((a, b) => b.birthtime - a.birthtime);
       return entries[0]?.name;
+}
+
+function resolveFrontendRoutePath(appDir: string, namingKebab: string): string | undefined {
+      const modulesDir = join(appDir, "(modules)");
+      if (!existsSync(modulesDir)) return undefined;
+
+      const direct = join(modulesDir, namingKebab);
+      if (existsSync(direct)) return direct;
+
+      for (const entry of readdirSync(modulesDir, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const fullPath = join(modulesDir, entry.name);
+            const subPath = join(fullPath, namingKebab);
+            if (existsSync(subPath)) {
+                  return subPath;
+            }
+      }
+      return undefined;
 }
 
 async function askConfirmation(prompt: string): Promise<boolean> {

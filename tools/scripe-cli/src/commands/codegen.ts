@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
 import { ensureDir, parseSimpleProperties as parseProperties, parseValidationProps } from "./codegen-helpers.js";
+import { resolveFrontendModulePath } from "../utils/scanner.js";
 
 // ── Event Generator ──
 
@@ -263,7 +264,7 @@ export async function newHookCommand(
       // Determine if system submodule or standalone module
       const hookDir = module === "system"
             ? join(config.paths.frontend.root, "src", "core", "hooks")
-            : join(config.paths.frontend.modulesDir, module, "src", "presentation", "viewmodels");
+            : join(resolveFrontendModulePath(config.paths.frontend.modulesDir, module), "src", "presentation", "viewmodels");
 
       const hookFile = join(hookDir, `${hookName}.ts`);
 
@@ -317,8 +318,8 @@ export async function newComponentCommand(
       const type = opts.type ?? "ui";
 
       const compDir = type === "view"
-            ? join(config.paths.frontend.modulesDir, module, "src", "presentation", "views")
-            : join(config.paths.frontend.modulesDir, module, "src", "presentation", "components");
+            ? join(resolveFrontendModulePath(config.paths.frontend.modulesDir, module), "src", "presentation", "views")
+            : join(resolveFrontendModulePath(config.paths.frontend.modulesDir, module), "src", "presentation", "components");
 
       const compFile = join(compDir, `${componentName}.tsx`);
 

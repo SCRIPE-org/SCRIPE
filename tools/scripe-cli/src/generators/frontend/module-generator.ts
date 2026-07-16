@@ -5,7 +5,7 @@
  */
 
 import { join } from "path";
-import { existsSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import { createFile, ensureDir, normalizeEndings } from "../../utils/file-ops.js";
 import { renderTemplate } from "../../utils/template-engine.js";
 import { createNamingContext, type NamingContext } from "../../utils/naming.js";
@@ -24,13 +24,37 @@ export interface FrontendModuleResult {
 export async function generateFrontendModule(
       moduleName: string,
       config: ResolvedConfig,
-      dryRun = false
+      dryRun = false,
+      workspaceName?: string
 ): Promise<FrontendModuleResult> {
       const moduleNaming = createNamingContext(moduleName);
       const entityNaming = createNamingContext(moduleName); // Initial entity = module name (singular)
       const templatesDir = config.paths.cli.templatesDir;
 
-      const moduleDir = join(config.paths.frontend.modulesDir, moduleNaming.kebabName);
+      const workspaceDir = workspaceName || "shared";
+      const moduleDir = join(config.paths.frontend.modulesDir, workspaceDir, moduleNaming.kebabName);
+
+      // Wire tsconfig.json paths mapping
+      if (!dryRun) {
+            const tsConfigPath = join(config.paths.frontend.modulesDir, "..", "..", "tsconfig.json");
+            if (existsSync(tsConfigPath)) {
+                  try {
+                        const tsConfigContent = readFileSync(tsConfigPath, "utf-8");
+                        const json = JSON.parse(tsConfigContent);
+                        if (!json.compilerOptions) json.compilerOptions = {};
+                        if (!json.compilerOptions.paths) json.compilerOptions.paths = {};
+                        
+                        const key = `@modules/${moduleNaming.kebabName}/*`;
+                        const val = [`./src/modules/${workspaceDir}/${moduleNaming.kebabName}/*`];
+                        
+                        json.compilerOptions.paths[key] = val;
+                        writeFileSync(tsConfigPath, JSON.stringify(json, null, 2), "utf-8");
+                        log.info(`Added tsconfig.json path mapping: "${key}" -> "${val[0]}"`);
+                  } catch (e) {
+                        log.warn(`Could not auto-wire tsconfig.json paths mapping: ${(e as Error).message}`);
+                  }
+            }
+      }
 
       const result: FrontendModuleResult = {
             filesCreated: [],

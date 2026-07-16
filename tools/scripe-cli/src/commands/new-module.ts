@@ -33,6 +33,7 @@ interface NewModuleOptions {
       requiredPermission?: string;
       colorHue?: number;
       dryRun?: boolean;
+      workspace?: string;
 }
 
 export async function newModuleCommand(
@@ -137,7 +138,7 @@ export async function newModuleCommand(
       // ── Frontend ──
       if (!options.backendOnly) {
             try {
-                  const result = await generateFrontendModule(moduleName, config, options.dryRun);
+                  const result = await generateFrontendModule(moduleName, config, options.dryRun, options.workspace);
                   frontendCount = result.filesCreated.length;
                   modifiedCount += result.filesModified.length;
             } catch (error) {

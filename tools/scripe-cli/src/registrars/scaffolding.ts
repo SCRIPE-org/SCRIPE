@@ -31,6 +31,7 @@ export function registerScaffoldingCommands(program: Command): void {
     .option("--platform-home-route <route>", "Landing route under platform context (default: null)")
     .option("--required-permission <permission>", "Explicit permission required to access the workspace (default: null)")
     .option("--color-hue <hue>", "OKLCH color hue angle (0-360, default: random)")
+    .option("--workspace <workspace>", "Frontend workspace directory (e.g. admin, billing, hrms, shared)")
     .option("--dry-run", "Preview files without creating them")
     .action(async (name: string, opts: Record<string, unknown>) => {
       await newModuleCommand(name, {
@@ -48,6 +49,7 @@ export function registerScaffoldingCommands(program: Command): void {
         platformHomeRoute: opts.platformHomeRoute as string | undefined,
         requiredPermission: opts.requiredPermission as string | undefined,
         colorHue: opts.colorHue ? parseInt(opts.colorHue as string, 10) : undefined,
+        workspace: opts.workspace as string | undefined,
         dryRun: opts.dryRun as boolean | undefined,
       });
     });

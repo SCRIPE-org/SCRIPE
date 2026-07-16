@@ -38,7 +38,7 @@ function runScript(extraArgs: string[]): Promise<number> {
 /** Watch mode: re-run script when source files change */
 function runScriptWatch(extraArgs: string[]) {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const srcDir = path.join(FRONTEND_DIR, 'src/modules/docs/src/data');
+  const srcDir = path.join(FRONTEND_DIR, 'src/modules/shared/docs/src/data');
 
   function run() {
     runScript(extraArgs.filter(a => a !== '--watch'));
@@ -50,7 +50,7 @@ function runScriptWatch(extraArgs: string[]) {
  timer = setTimeout(() => { console.log('\n Source changed re-syncing...\n'); run(); }, 500);
   });
 
- console.log('\n Watching for changes in src/modules/docs... (Ctrl+C to stop)\n');
+ console.log('\n Watching for changes in src/modules/shared/docs... (Ctrl+C to stop)\n');
 }
 
 export function registerDocsCommands(program: Command) {
