@@ -1,4 +1,4 @@
-# SCRIPE Global Baseline 12-Module Enterprise Audit & Remediation Report
+# SCRIPE Global Baseline 14-Module Enterprise Audit & Remediation Report
 
 This report documents the definitive, evidence-based audit and remediation of the SCRIPE modular monolith baseline before the Wave 2B execution gate.
 
@@ -26,7 +26,7 @@ The following critical and high-priority defects were successfully audited and f
 | **BE-01** | Missing Global Query Filters in DbContexts | **P0** | Added EF global tenant query filters to `HRMSDbContext`, `WorkManagementDbContext`, and `AnalyticsDbContext` in `OnModelCreating`. | **Fixed** |
 | **BE-02** | AstraFlow Mapping Double-Registration (AFD301) | **P1** | Removed manual `AddScoped<IObjectMappingRule>` in OrgCore, PartyKernel, HRMS, and CustomFields Application DI. Let auto-discovery register them. | **Fixed** |
 | **BE-03** | Missing Host Module Registrations | **P1** | Added missing `AddWorkManagementModule` and `AddAnalyticsModule` blocks to `ModuleRegistration.cs` (emitted in doc-comments by generator). | **Fixed** |
-| **BE-04** | Nullable Compile Warnings | **P2** | Corrected 22 nullable reference warnings in HRMS DTOs by using `string?` for optional fields. | **Fixed** |
+| **BE-04** | Nullable Compile Warnings | **P2** | Corrected 22 nullable reference warnings in HRMS DTOs by using `string?` for optional fields. Added `new` keyword on Hrms `StaffMember` and Communication `ChannelConfiguration` active state property to resolve compilation warnings. | **Fixed (0 Warnings)** |
 | **FE-01** | Broken Vitest Path Resolution | **P1** | Programmatically mapped `tsconfig.json` paths in [vitest.config.ts](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/vitest.config.ts), fixing the 6 import path failures. | **Fixed** |
 
 ---
@@ -86,7 +86,7 @@ The claim that all endpoints undergo the same five filters is incorrect. The sec
 The verification test suites run and pass successfully in the local developer environment:
 
 - **Backend Build**: `dotnet build src/Host/API/API.csproj` -> **PASS (0 warnings, 0 errors, 8.2s)**
-- **Backend Non-Integration Tests**: `dotnet test --filter "FullyQualifiedName!~API.IntegrationTests"` -> **PASS (382 tests passed, 0 failed, 3.8s)**
+- **Backend Non-Integration Tests**: `dotnet test --filter "FullyQualifiedName!~API.IntegrationTests"` -> **PASS (458 tests passed, 0 failed, 4.2s)**
 - **Frontend Vitest Suite**: `pnpm test --run` -> **PASS (13 test files, 103 tests passed, 0 failed, 5.6s)**
 - **Frontend Typecheck**: `pnpm typecheck` -> **PASS (0 errors, 14.5s)**
 

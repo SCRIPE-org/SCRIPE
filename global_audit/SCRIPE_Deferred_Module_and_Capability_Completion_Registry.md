@@ -10,28 +10,29 @@ The following table records the current status and boundaries of every module in
 
 | Module | Classification | Status in Current Baseline | Future Wave / Track |
 | :--- | :--- | :--- | :--- |
-| **1. Identity** | `Complete Core` | Full auth, tenant membership, roles, and permissions. | *None (Maintenance)* |
-| **2. Entitlements** | `Complete Core` | Edition gates, tenant platform subscriptions, and quotas. | *None (Maintenance)* |
-| **3. Compliance** | `Complete Core` | DSR workflow, retention, consent ledger & snapshots. | *None (Maintenance)* |
-| **4. Communication** | `Complete Core` | SMTP, SMS delivery engines, and template seeding. | *None (Maintenance)* |
-| **5. Integrations** | `Complete Core` | API keys, OAuth credentials, webhook routing. | *None (Maintenance)* |
-| **6. Media** | `Complete Core` | Secure upload and byte storage manager. | *None (Maintenance)* |
-| **7. OrganizationCore**| `Backend-Only` | Workspace settings and organizational units (LegalEntity, Branch, Site, Dept, Team) seeded and exposed via backend Swagger API; no frontend UI. | *None (Maintenance)* |
-| **8. PartyKernel** | `Complete Foundation`| Person & Organization contacts and relationships (guardian, representative, payer, etc.). | *None (Maintenance)* |
-| **9. HRMS** | `Complete Foundation`| Staff member profiles and credentials; nullable date fixes; 0 compile warnings. | *None (Maintenance)* |
-| **10. CustomFields** | `Complete Foundation`| Dynamic field definitions and validation logic. | Wave 2B/2C: Form rendering and binding |
-| **11. WorkManagement**| `Complete Foundation`| Polymorphic task list / work items, assignee mappings. | *None (Maintenance)* |
-| **12. Analytics** | `Complete Foundation`| In-process recording interface; append-only daily metrics projection; no fake CRUD UI. | *None (Maintenance)* |
+| **1. Identity** | `Complete Core (With Deferred Hardening)` | Full auth, tenant membership, roles, and permissions; needs security integration hardening. | Wave 2E (Hardening) |
+| **2. Entitlements** | `Complete Core (With Deferred Integration)` | Edition gates, tenant platform subscriptions, and quotas; dynamic checks wired, but horizontal module enforcement is deferred. | Wave 2E (Hardening) |
+| **3. Compliance** | `Complete Core (With Deferred Database Retention)` | DSR workflow, retention, consent ledger & snapshots; automated background DB pruning job is deferred. | Wave 2E (Hardening) |
+| **4. Communication** | `Complete Core (With Deferred Limits)` | SMTP, SMS delivery engines, and template seeding; daily email/SMS limit enforcement is deferred. | Wave 2E (Hardening) |
+| **5. Integrations** | `Complete Core (With Deferred Hardening)` | API keys, OAuth credentials, webhook routing; webhook signatures and HMAC validation hardening are deferred. | Wave 2E (Hardening) |
+| **6. Media** | `Complete Core (With Deferred Hardening)` | Secure upload and byte storage manager; virus scanning and chunked upload are deferred. | Wave 2E (Hardening) |
+| **7. OrganizationCore**| `Backend-Only (With Deferred UI)` | Workspace settings and organizational units (LegalEntity, Branch, Site, Dept, Team) seeded and exposed via backend Swagger API; no frontend UI. | Future Release 1.x UI track |
+| **8. PartyKernel** | `Complete Foundation (With Deferred Integration)` | Person & Organization contacts and relationships (guardian, representative, payer, etc.); CRM integration and limits are deferred. | Wave 2B/2C Integration |
+| **9. HRMS** | `Complete Foundation (With Deferred Integration)` | Staff member profiles and credentials; nullable date fixes; active staff count limits and Flutter Coach App integration are deferred. | Wave 2C/2D Integration |
+| **10. CustomFields** | `Complete Foundation (With Deferred UI Binding)` | Dynamic field definitions and validation logic; form rendering and data binding are deferred. | Wave 2B/2C: Form rendering and binding |
+| **11. WorkManagement**| `Complete Foundation (With Deferred Integration)` | Polymorphic task list / work items, assignee mappings; task limits check is deferred. | Wave 2E Integration |
+| **12. Analytics** | `Complete Foundation (With Deferred Retention)` | In-process recording interface; append-only daily metrics projection; database retention pruning job is deferred. | Wave 2E (Hardening) |
 | **13. Catalog & Pricing**| `Not Implemented` | Zero backend or frontend code. | Wave 2B: Catalog & pricing operational slice |
 | **14. Finance** | `Not Implemented` | Zero backend or frontend code. | Wave 2B: Invoice and receivables operational slice |
 | **15. Venue (Booking)** | `Not Implemented` | Zero backend or frontend code. | Wave 2B: Resource calendars, availability, conflict checks |
 | **16. Academy** | `Not Implemented` | Zero backend or frontend code. | Wave 2C: Multi-sport enrollments, rosters, attendance |
 | **17. Football Intel** | `Not Implemented` | Zero backend or frontend code. | Wave 2D: Pitch Builder, metric libraries, trials, Flutter Coach App |
 | **18. CRM** | `Deferred` | Zero CRM sales lead pipelines or opportunities. | Track B (H1): Sales lead lifecycle and conversions |
-| **19. Marketplace** | `Deferred / Skeleton`| Outer route registered; no marketplace transaction or app store capability. | Future Ecosystem Track |
-| **20. Plugins** | `Deferred / Skeleton`| Outer route registered; extension hooks inactive. | Future Ecosystem Track |
+| **19. Marketplace** | `UI Complete / Transactions Deferred` | Substantial frontend route and UI catalog exists (developer listings, catalog, submissions), but developer payouts and payment transaction flows are deferred. | Future Ecosystem Track |
+| **20. Plugins** | `UI Complete / Extensions Deferred` | Substantial frontend installation views and logs UI exists, but actual runtime extension hooks execution is deferred. | Future Ecosystem Track |
 
 ---
+
 
 ## 2. Capabilities Deferred to Wave 2B (Next WP)
 

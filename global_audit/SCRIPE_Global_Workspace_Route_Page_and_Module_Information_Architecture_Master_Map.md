@@ -40,35 +40,35 @@ The following catalog lists all physical directory routes, their corresponding p
 
 | Physical Directory Path | Public URL | Route Group | Module Owner | Required Permission Key |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/app/(auth)/authorize/page.tsx` | `/authorize` | `(auth)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(auth)/change-password/page.tsx` | `/change-password` | `(auth)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(auth)/dashboard-preview/page.tsx` | `/dashboard-preview` | `(auth)` | *Unknown* | `dashboard.view` |
-| `src/app/(auth)/forgot-password/page.tsx` | `/forgot-password` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/login/page.tsx` | `/login` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/magic-link/page.tsx` | `/magic-link` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/not-authorized/page.tsx` | `/not-authorized` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/privacy/page.tsx` | `/privacy` | `(auth)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(auth)/qr-approve/page.tsx` | `/qr-approve` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/reset-password/page.tsx` | `/reset-password` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/setup-account/page.tsx` | `/setup-account` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/signup/page.tsx` | `/signup` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/signup/complete/page.tsx` | `/signup/complete` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/signup/finalize/page.tsx` | `/signup/finalize` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/sso/callback/page.tsx` | `/sso/callback` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/sso/saml/callback/page.tsx` | `/sso/saml/callback` | `(auth)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(auth)/studio-preview/page.tsx` | `/studio-preview` | `(auth)` | *Unknown* | `tenant_settings.view` |
-| `src/app/(auth)/terms/page.tsx` | `/terms` | `(auth)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(com-docs)/commercial/page.tsx` | `/commercial` | `(com-docs)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(com-docs)/commercial/[...slug]/page.tsx` | `/commercial/[...slug]` | `(com-docs)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(docs)/docs/page.tsx` | `/docs` | `(docs)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(docs)/docs/[...slug]/page.tsx` | `/docs/[...slug]` | `(docs)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(hub)/activate-workspace/page.tsx` | `/activate-workspace` | `(hub)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(hub)/hub/page.tsx` | `/hub` | `(hub)` | *Unknown* | `*Public / Anonymous*` |
-| `src/app/(modules)/page.tsx` | `/` | `(modules)` | *Unknown* | `*Public / Anonymous*` |
+| `src/app/(auth)/authorize/page.tsx` | `/authorize` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/change-password/page.tsx` | `/change-password` | `(auth)` | Identity | `*Authenticated Only (System Page)*` |
+| `src/app/(auth)/dashboard-preview/page.tsx` | `/dashboard-preview` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/forgot-password/page.tsx` | `/forgot-password` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/login/page.tsx` | `/login` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/magic-link/page.tsx` | `/magic-link` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/not-authorized/page.tsx` | `/not-authorized` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/privacy/page.tsx` | `/privacy` | `(auth)` | Identity | `*Authenticated Only (System Page)*` |
+| `src/app/(auth)/qr-approve/page.tsx` | `/qr-approve` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/reset-password/page.tsx` | `/reset-password` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/setup-account/page.tsx` | `/setup-account` | `(auth)` | Identity | `*Authenticated Only*` |
+| `src/app/(auth)/signup/page.tsx` | `/signup` | `(auth)` | Entitlements | `*Authenticated Only*` |
+| `src/app/(auth)/signup/complete/page.tsx` | `/signup/complete` | `(auth)` | Entitlements | `*Authenticated Only*` |
+| `src/app/(auth)/signup/finalize/page.tsx` | `/signup/finalize` | `(auth)` | Entitlements | `*Authenticated Only*` |
+| `src/app/(auth)/sso/callback/page.tsx` | `/sso/callback` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/sso/saml/callback/page.tsx` | `/sso/saml/callback` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/studio-preview/page.tsx` | `/studio-preview` | `(auth)` | Identity | `*Public / Anonymous*` |
+| `src/app/(auth)/terms/page.tsx` | `/terms` | `(auth)` | Identity | `*Authenticated Only (System Page)*` |
+| `src/app/(com-docs)/commercial/page.tsx` | `/commercial` | `(com-docs)` | Docs (Commercial) | `*Public / Anonymous*` |
+| `src/app/(com-docs)/commercial/[...slug]/page.tsx` | `/commercial/[...slug]` | `(com-docs)` | Docs (Commercial) | `*Public / Anonymous*` |
+| `src/app/(docs)/docs/page.tsx` | `/docs` | `(docs)` | Docs (Technical) | `*Public / Anonymous*` |
+| `src/app/(docs)/docs/[...slug]/page.tsx` | `/docs/[...slug]` | `(docs)` | Docs (Technical) | `*Public / Anonymous*` |
+| `src/app/(hub)/activate-workspace/page.tsx` | `/activate-workspace` | `(hub)` | Identity | `*Authenticated Only (System Page)*` |
+| `src/app/(hub)/hub/page.tsx` | `/hub` | `(hub)` | Identity | `*Authenticated Only (System Page)*` |
+| `src/app/(modules)/page.tsx` | `/` | `(modules)` | Identity | `*Authenticated Only*` |
 | `src/app/(modules)/(workspace-admin)/admins/page.tsx` | `/admins` | `(modules) / (workspace-admin)` | Identity | `admins.view` |
 | `src/app/(modules)/(workspace-admin)/analytics/page.tsx` | `/analytics` | `(modules) / (workspace-admin)` | Analytics | `analytics.view` |
 | `src/app/(modules)/(workspace-admin)/analytics/events/page.tsx` | `/analytics/events` | `(modules) / (workspace-admin)` | Analytics | `analytics.view` |
-| `src/app/(modules)/(workspace-admin)/audit/page.tsx` | `/audit` | `(modules) / (workspace-admin)` | *Unknown* | `audit.view` |
+| `src/app/(modules)/(workspace-admin)/audit/page.tsx` | `/audit` | `(modules) / (workspace-admin)` | Identity | `audit.view` |
 | `src/app/(modules)/(workspace-admin)/communication/message-composer/page.tsx` | `/communication/message-composer` | `(modules) / (workspace-admin)` | Communication | `emails.view` |
 | `src/app/(modules)/(workspace-admin)/communication/notifications/page.tsx` | `/communication/notifications` | `(modules) / (workspace-admin)` | Communication | `notifications.view` |
 | `src/app/(modules)/(workspace-admin)/communication/templates/page.tsx` | `/communication/templates` | `(modules) / (workspace-admin)` | Communication | `message-templates.view` |
@@ -83,21 +83,21 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(modules)/(workspace-admin)/compliance/reports/page.tsx` | `/compliance/reports` | `(modules) / (workspace-admin)` | Compliance | `compliance_reports.view` |
 | `src/app/(modules)/(workspace-admin)/compliance/reports/[id]/page.tsx` | `/compliance/reports/[id]` | `(modules) / (workspace-admin)` | Compliance | `compliance_reports.view` |
 | `src/app/(modules)/(workspace-admin)/compliance/retention/page.tsx` | `/compliance/retention` | `(modules) / (workspace-admin)` | Compliance | `compliance_retention.view` |
-| `src/app/(modules)/(workspace-admin)/customization/branding/page.tsx` | `/customization/branding` | `(modules) / (workspace-admin)` | *Unknown* | `tenant_settings.view` |
-| `src/app/(modules)/(workspace-admin)/customization/gallery/page.tsx` | `/customization/gallery` | `(modules) / (workspace-admin)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(modules)/(workspace-admin)/customization/menus/page.tsx` | `/customization/menus` | `(modules) / (workspace-admin)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(modules)/(workspace-admin)/customization/menus/customize/page.tsx` | `/customization/menus/customize` | `(modules) / (workspace-admin)` | *Unknown* | `*Not Mapped*` |
-| `src/app/(modules)/(workspace-admin)/customization/themes/page.tsx` | `/customization/themes` | `(modules) / (workspace-admin)` | *Unknown* | `*Not Mapped*` |
+| `src/app/(modules)/(workspace-admin)/customization/branding/page.tsx` | `/customization/branding` | `(modules) / (workspace-admin)` | Identity | `tenant_settings.view` |
+| `src/app/(modules)/(workspace-admin)/customization/gallery/page.tsx` | `/customization/gallery` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only*` |
+| `src/app/(modules)/(workspace-admin)/customization/menus/page.tsx` | `/customization/menus` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only*` |
+| `src/app/(modules)/(workspace-admin)/customization/menus/customize/page.tsx` | `/customization/menus/customize` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only*` |
+| `src/app/(modules)/(workspace-admin)/customization/themes/page.tsx` | `/customization/themes` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only*` |
 | `src/app/(modules)/(workspace-admin)/integrations/apikeys/page.tsx` | `/integrations/apikeys` | `(modules) / (workspace-admin)` | Integrations | `api_keys.view` |
 | `src/app/(modules)/(workspace-admin)/integrations/apikeys/[id]/page.tsx` | `/integrations/apikeys/[id]` | `(modules) / (workspace-admin)` | Integrations | `api_keys.view` |
 | `src/app/(modules)/(workspace-admin)/integrations/webhooks/page.tsx` | `/integrations/webhooks` | `(modules) / (workspace-admin)` | Integrations | `webhooks.view` |
 | `src/app/(modules)/(workspace-admin)/integrations/webhooks/[id]/page.tsx` | `/integrations/webhooks/[id]` | `(modules) / (workspace-admin)` | Integrations | `webhooks.view` |
-| `src/app/(modules)/(workspace-admin)/overview/page.tsx` | `/overview` | `(modules) / (workspace-admin)` | *Unknown* | `*Not Mapped*` |
+| `src/app/(modules)/(workspace-admin)/overview/page.tsx` | `/overview` | `(modules) / (workspace-admin)` | *Unknown* | `*Authenticated Only (System Page)*` |
 | `src/app/(modules)/(workspace-admin)/recycle-bin/page.tsx` | `/recycle-bin` | `(modules) / (workspace-admin)` | Identity | `recycle_bin.view` |
 | `src/app/(modules)/(workspace-admin)/roles/page.tsx` | `/roles` | `(modules) / (workspace-admin)` | Identity | `roles.view` |
 | `src/app/(modules)/(workspace-admin)/roles/[id]/page.tsx` | `/roles/[id]` | `(modules) / (workspace-admin)` | Identity | `roles.view` |
-| `src/app/(modules)/(workspace-admin)/security/page.tsx` | `/security` | `(modules) / (workspace-admin)` | *Unknown* | `security.view` |
-| `src/app/(modules)/(workspace-admin)/settings/page.tsx` | `/settings` | `(modules) / (workspace-admin)` | Identity | `*Public / Anonymous*` |
+| `src/app/(modules)/(workspace-admin)/security/page.tsx` | `/security` | `(modules) / (workspace-admin)` | Identity | `security.view` |
+| `src/app/(modules)/(workspace-admin)/settings/page.tsx` | `/settings` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only (System Page)*` |
 | `src/app/(modules)/(workspace-admin)/settings/identity-providers/page.tsx` | `/settings/identity-providers` | `(modules) / (workspace-admin)` | Identity | `identity-providers.view` |
 | `src/app/(modules)/(workspace-admin)/settings/identity-providers/create/page.tsx` | `/settings/identity-providers/create` | `(modules) / (workspace-admin)` | Identity | `identity-providers.create` |
 | `src/app/(modules)/(workspace-admin)/settings/identity-providers/[id]/page.tsx` | `/settings/identity-providers/[id]` | `(modules) / (workspace-admin)` | Identity | `identity-providers.view` |
@@ -111,7 +111,7 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(modules)/(workspace-admin)/user-groups/page.tsx` | `/user-groups` | `(modules) / (workspace-admin)` | Identity | `user-groups.view` |
 | `src/app/(modules)/(workspace-admin)/user-groups/[id]/page.tsx` | `/user-groups/[id]` | `(modules) / (workspace-admin)` | Identity | `user-groups.view` |
 | `src/app/(modules)/(workspace-admin)/users/page.tsx` | `/users` | `(modules) / (workspace-admin)` | Identity | `users.view` |
-| `src/app/(modules)/(workspace-analytics)/dashboard/page.tsx` | `/dashboard` | `(modules) / (workspace-analytics)` | Monitoring | `dashboard.view` |
+| `src/app/(modules)/(workspace-analytics)/dashboard/page.tsx` | `/dashboard` | `(modules) / (workspace-analytics)` | Analytics | `dashboard.view` |
 | `src/app/(modules)/(workspace-billing)/entitlements/analytics/page.tsx` | `/entitlements/analytics` | `(modules) / (workspace-billing)` | Entitlements | `analytics_revenue.view` |
 | `src/app/(modules)/(workspace-billing)/entitlements/billing-hub/page.tsx` | `/entitlements/billing-hub` | `(modules) / (workspace-billing)` | Entitlements | `billing_dashboard.view` |
 | `src/app/(modules)/(workspace-billing)/entitlements/commission-invoices/page.tsx` | `/entitlements/commission-invoices` | `(modules) / (workspace-billing)` | Entitlements | `commissions.view` |
@@ -146,7 +146,7 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(modules)/(workspace-billing)/entitlements/user-subscriptions/page.tsx` | `/entitlements/user-subscriptions` | `(modules) / (workspace-billing)` | Entitlements | `user-subscriptions.view` |
 | `src/app/(modules)/(workspace-billing)/my-payment-methods/page.tsx` | `/my-payment-methods` | `(modules) / (workspace-billing)` | Entitlements | `tenant_payment_gateways.view` |
 | `src/app/(modules)/(workspace-billing)/my-stripe-account/page.tsx` | `/my-stripe-account` | `(modules) / (workspace-billing)` | Entitlements | `tenant_stripe_connect.view` |
-| `src/app/(modules)/(workspace-billing)/my-subscription/page.tsx` | `/my-subscription` | `(modules) / (workspace-billing)` | Entitlements | `*Public / Anonymous*` |
+| `src/app/(modules)/(workspace-billing)/my-subscription/page.tsx` | `/my-subscription` | `(modules) / (workspace-billing)` | Entitlements | `*Authenticated Only*` |
 | `src/app/(modules)/(workspace-billing)/payment-gateways/page.tsx` | `/payment-gateways` | `(modules) / (workspace-billing)` | Entitlements | `payment-gateways.manage` |
 | `src/app/(modules)/(workspace-custom-fields)/custom-fields/page.tsx` | `/custom-fields` | `(modules) / (workspace-custom-fields)` | CustomFields | `custom_field.view` |
 | `src/app/(modules)/(workspace-hrms)/hrms/page.tsx` | `/hrms` | `(modules) / (workspace-hrms)` | HRMS | `staff_member.view` |
@@ -181,10 +181,10 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(modules)/(workspace-plugins)/plugins/installed/page.tsx` | `/plugins/installed` | `(modules) / (workspace-plugins)` | Plugins | `plugins_installed.view` |
 | `src/app/(modules)/(workspace-plugins)/plugins/logs/page.tsx` | `/plugins/logs` | `(modules) / (workspace-plugins)` | Plugins | `plugins_execution_logs.view` |
 | `src/app/(modules)/(workspace-plugins)/plugins/[installationId]/page.tsx` | `/plugins/[installationId]` | `(modules) / (workspace-plugins)` | Plugins | `plugins_installed.view` |
-| `src/app/(modules)/(workspace-plugins)/plugins/[installationId]/logs/page.tsx` | `/plugins/[installationId]/logs` | `(modules) / (workspace-plugins)` | Plugins | `*Not Mapped*` |
-| `src/app/(modules)/(workspace-plugins)/plugins/[installationId]/settings/page.tsx` | `/plugins/[installationId]/settings` | `(modules) / (workspace-plugins)` | Plugins | `*Not Mapped*` |
+| `src/app/(modules)/(workspace-plugins)/plugins/[installationId]/logs/page.tsx` | `/plugins/[installationId]/logs` | `(modules) / (workspace-plugins)` | Plugins | `*Authenticated Only*` |
+| `src/app/(modules)/(workspace-plugins)/plugins/[installationId]/settings/page.tsx` | `/plugins/[installationId]/settings` | `(modules) / (workspace-plugins)` | Plugins | `*Authenticated Only*` |
 | `src/app/(modules)/(workspace-work-management)/work-items/page.tsx` | `/work-items` | `(modules) / (workspace-work-management)` | WorkManagement | `work_item.view` |
-| `src/app/(studio)/customizer/page.tsx` | `/customizer` | `(studio)` | *Unknown* | `tenant_settings.view` |
+| `src/app/(studio)/customizer/page.tsx` | `/customizer` | `(studio)` | Identity | `tenant_settings.view` |
 
 ---
 

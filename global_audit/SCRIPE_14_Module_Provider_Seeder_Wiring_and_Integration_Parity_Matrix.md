@@ -1,6 +1,6 @@
-# SCRIPE 12-Module Provider, Seeder, Wiring, and Integration Parity Matrix
+# SCRIPE 14-Module Provider, Seeder, Wiring, and Integration Parity Matrix
 
-This document presents the integration wiring and runtime parity mapping for all 12 active modules in the SCRIPE modular monolith, verifying that each module is fully bound across backend layers, providers, database seeders, feature flags, menus, and frontend routes.
+This document presents the integration wiring and runtime parity mapping for all 14 active modules in the SCRIPE modular monolith, verifying that each module is fully bound across backend layers, providers, database seeders, feature flags, menus, and frontend routes.
 
 ---
 
@@ -22,6 +22,8 @@ The following table documents the exact runtime wiring of each active module acr
 | **10. CustomFields** | `custom_field.*` | `CustomFieldsModuleSeeder` | `CustomFields.Access` | **No enforcement code in backend:** Max custom fields per entity type limits are not validated in handlers | `custom-fields` (CustomFields) | `/custom-fields` |
 | **11. WorkManagement**| `work_item.*` | `WorkManagementModuleSeeder` | `WorkManagement.Access` | **No enforcement code in backend:** Max open tasks per tenant is unchecked in commands | `work-management` (Work Management) | `/work-items` |
 | **12. Analytics** | `analytics.view` | `AnalyticsModuleSeeder` | `Analytics.Access` | **No enforcement code in backend:** Metric storage retention windows are not enforced by any retention job | `analytics` (Analytics) | `/analytics/events` |
+| **13. Marketplace** | `marketplace.*` | `MarketplaceModuleSeeder`, `AppCategorySeeder` | `Marketplace.Access` | **No enforcement code in backend:** Developer payout and app transaction limits are deferred | `admin` (Administration) | `/marketplace` |
+| **14. Plugins** | `plugins.*` | `PluginsStartupSeeder` | `Plugins.Access` | **No enforcement code in backend:** Plugin installation limits are not verified | `admin` (Administration) | `/plugins` |
 
 ---
 
