@@ -54,14 +54,30 @@ A systematic tenant-isolation variant analysis was completed across all **14** D
 
 ---
 
-## 4. Security Audit Coverage
+## 4. Security & Endpoint Coverage Matrix
 
-All endpoints undergo 5 layered filters:
-1. **Server Authentication**: JWT verification via ASP.NET Core middleware.
-2. **Access Control (BOLA/BFLA)**: Dynamic permission-attribute gates (e.g. `[PermissionRequired("hrms.staff.view")]`).
-3. **Double-Submit Cookie CSRF**: Validates `X-CSRF-Token` header match against the secure cookie token.
-4. **Replay Defense**: Cryptographic nonce and `X-Request-Timestamp` verification.
-5. **Entity ID Encryption**: All Guid IDs are encrypted (AES-256) in API transit; raw Guids do not leak to HTTP.
+The claim that all endpoints undergo the same five filters is incorrect. The security layer is applied granularly:
+
+### 1. Authentication & Authorization Policies
+- **Anonymous Endpoints (`[AllowAnonymous]`):** Includes all endpoints in auth controllers (`MagicLink`, `Passkey`, `OidcLogin`, `PhoneOtpLogin`, `QrLogin`, `SamlServer`, `SelfServiceSignup`, `UserAuth`), `OnboardingController` (Entitlements), `PublicStorefrontController` (Entitlements), `/api/v1/customization/branding` (Customization), and `/api/v1/downloads/session/{sessionId}` (Media).
+- **Authenticated/User-Only Endpoints (`[Authorize]` / `[UserOnly]`):** Applied on standard module controllers (e.g., `WorkItemsController`, `PartiesController`, `StaffMembersController`).
+- **Admin-Only Endpoints (`[AdminOnly]`):** Applied on system administration controllers (e.g., `TenantsController`, `RecycleBinController`, `PluginCatalogController`, `MenusController`).
+- **Dynamic RBAC Gates (`[PermissionRequired]`):** Applied granularly at action level (e.g., `[PermissionRequired("tenants.view")]`).
+
+### 2. Double-Submit Cookie CSRF (`CsrfMiddleware`)
+- **Enforcement:** Validates `X-CSRF-Token` header against `__Host-XSRF-TOKEN` cookie.
+- **Exclusions (`ExcludedPathPrefixes`):** SignalR connection negotiation (`/hubs/`), OIDC callback endpoints (`/api/v1/oidc/`), SAML assertions (`/api/v1/saml/`), OpenID discovery (`/.well-known/`), OpenIddict client flows (`/connect/`), and incoming webhooks using signature HMAC verification (`/api/v1/webhooks/incoming/`).
+
+### 3. Replay Protection (`ReplayProtectionMiddleware`)
+- **Enforcement:** Mutating requests (POST, PUT, DELETE, PATCH) on authenticated routes must supply `X-Request-Timestamp` and `X-Request-Nonce` (UUID format, unique within a sliding 10-minute cache window).
+- **Exclusions:** Skipped for GET, HEAD, OPTIONS (safe methods), unauthenticated requests, SignalR hub endpoints (`/hubs`), and OpenIddict endpoints (`/connect`).
+
+### 4. Rate Limiting Policies
+- **`per-user` Policy (100 req/min sliding):** Enforced on all authenticated endpoints.
+- **`login` Policy (10 req/5 min sliding):** Enforced on auth endpoints (login, password reset, magic-link request/verify).
+
+### 5. ID Encryption Behavior (`IIdEncryptionService`)
+- **Enforcement:** Guid identifiers are encrypted to AES-GCM base64 tokens (`IdEncryptionService`) only when explicitly handled in feature command/query DTO mappers and handlers (e.g., `WorkItems`, `Plugins`, `PartyKernel`, `HRMS`, `Identity` entities like `UserGroups`, `Permissions`, `Roles`, `Tenants`). It is NOT applied universally by global filters.
 
 ---
 
@@ -80,6 +96,8 @@ The verification test suites run and pass successfully in the local developer en
 
 Based on the forensic audit, test execution, compilation checks, and successful remediation of the Vitest path alias resolution:
 
-### **READY FOR WAVE 2B: YES**
+### **READY FOR WAVE 2B: NO**
 
-All P0/P1 baseline defects are closed. The baseline is certified clean and ready to proceed to Wave 2B.
+**Blockers:**
+1. **Missing Local Integration Test Verification**: Integration tests require Docker / Testcontainers which is not installed or available in the local developer environment.
+2. **Untested Multi-Provider Migrations**: Parity of migrations across SqlServer, PostgreSQL, and Oracle could not be verified behaviorally on a live environment without containerized database instances.

@@ -56,6 +56,48 @@ classDiagram
 
 ## 3. Findings & Remediations Verified
 
-1. **DbContext Tenant-Isolation Remediated**: Identified that `AnalyticsDbContext` was missing the `ApplyTenantFilters` call, creating a data isolation risk. This has been fully corrected in the baseline.
-2. **Nullable and Warning Cleanup**: Resolved the 22 nullable reference compiler warnings in HRMS DTO files by correctly mapping optional properties as nullable `string?` type records.
-3. **Database Seeder Complete**: Verification of startup logging shows all 14 active database contexts boot and seed successfully without any AFD301 mapping-rule duplicate registry conflicts.
+1. **DbContext Tenant-Isolation Verification**: Verified that all **14** DbContext implementations dynamically call `ApplyTenantFilters(modelBuilder)` inside their `OnModelCreating` methods to register global tenant isolation query filters:
+   - `IdentityDbContext` (Identity)
+   - `EntitlementsDbContext` (Entitlements)
+   - `ComplianceDbContext` (Compliance)
+   - `CommunicationDbContext` (Communication)
+   - `IntegrationsDbContext` (Integrations)
+   - `MediaDbContext` (Media)
+   - `OrganizationCoreDbContext` (OrganizationCore)
+   - `PartyKernelDbContext` (PartyKernel)
+   - `HrmsDbContext` (HRMS)
+   - `CustomFieldsDbContext` (CustomFields)
+   - `WorkManagementDbContext` (WorkManagement)
+   - `AnalyticsDbContext` (Analytics)
+   - `MarketplaceDbContext` (Marketplace)
+   - `PluginsDbContext` (Plugins)
+2. **Nullable Reference Warning Cleanup**: Resolved the 22 nullable reference compiler warnings in HRMS DTO files by correctly mapping optional properties as nullable `string?` type records.
+3. **Database Seeder Verification**: Verification of startup seeding demonstrates that the dynamic seeding system registers and seeds all modules using their respective `IModuleSeeder` classes (e.g., `HrmsModuleSeeder`, `PartyKernelModuleSeeder`) without duplicate DI registration conflicts.
+
+---
+
+## 4. Concrete Module Solution Structure
+
+To prove complete compliance with the 3-project modular monolith architecture, the specific namespaces and classes for the **HRMS** and **PartyKernel** modules are mapped below:
+
+### A. HRMS Module (`src/Modules/Hrms/`)
+- **Hrms.Domain:**
+  - Entity: `Hrms.Domain.Entities.StaffMember`
+  - Repository Contract: `Hrms.Domain.Interfaces.IStaffMemberRepository`
+- **Hrms.Application:**
+  - Command: `Hrms.Application.Commands.StaffMember.CreateStaffMemberCommand`
+  - Handler: `Hrms.Application.Commands.StaffMember.CreateStaffMemberCommandHandler`
+- **Hrms.Infrastructure:**
+  - Context: `Hrms.Infrastructure.Persistence.HrmsDbContext`
+  - Seeder: `Hrms.Infrastructure.Persistence.HrmsModuleSeeder`
+
+### B. PartyKernel Module (`src/Modules/PartyKernel/`)
+- **PartyKernel.Domain:**
+  - Entity: `PartyKernel.Domain.Entities.PartyPerson`
+  - Repository Contract: `PartyKernel.Domain.Interfaces.IPartyPersonRepository`
+- **PartyKernel.Application:**
+  - Query: `PartyKernel.Application.Queries.GetPartyPersonByIdQuery`
+  - Handler: `PartyKernel.Application.Queries.GetPartyPersonByIdQueryHandler`
+- **PartyKernel.Infrastructure:**
+  - Context: `PartyKernel.Infrastructure.Persistence.PartyKernelDbContext`
+  - Seeder: `PartyKernel.Infrastructure.Persistence.PartyKernelModuleSeeder`

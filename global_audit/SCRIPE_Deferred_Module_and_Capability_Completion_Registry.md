@@ -50,3 +50,15 @@ The next active implementation wave is **Wave 2B (Resource Commerce & Facility O
 To prevent conceptual creep across future waves, the following boundaries are established:
 - **Identity != Staff Profile != Party Person**: Logging into the system (Identity) is separate from a staff employment profile (HRMS) or a real-world customer record (Party). Loose string GUID IDs bind them; there are no database foreign keys.
 - **Entitlements != Catalog != Finance**: SCRIPE platform subscriptions (Entitlements) are separate from what the tenant sells (Catalog) and the money collected from their customers (Finance).
+
+---
+
+## 4. Deferred Quota Enforcement in Horizontal Modules
+
+Although the `EditionSeeder` defines values for various horizontal module quotas, **no backend validation or enforcement code** exists in the codebase for the following, which are deferred for implementation during their respective feature tracks:
+1. **Daily SMTP/SMS limits:** `Communication.ManualEmails.MaxPerDay` is declared but not validated upon email/SMS dispatch.
+2. **Customer/Payer Profile Limits:** `PartyKernel.Parties.MaxPerTenant` is not verified during party creation commands.
+3. **Active HRMS Staff Profile Limits:** `Hrms.StaffMembers.MaxPerTenant` is unchecked when creating employment/staff records.
+4. **Custom Fields Limits:** `CustomFields.MaxPerEntity` is not checked in field definition commands.
+5. **Open Tasks Limits:** `WorkManagement.OpenTasks.MaxPerTenant` is not validated in work item creation commands.
+6. **Analytics Event Retention Limits:** Append-only event store lacks database retention/pruning jobs to clean older metrics.
