@@ -157,18 +157,39 @@ export class MyEntity {
 
 ---
 
-## Service Pattern
+## Service & Endpoint Pattern
 
+Every submodule defines its endpoints locally in a `*.endpoints.ts` file co-located inside its service directory. Global core coupling is strictly prohibited.
+
+### Submodule Endpoints (`my-feature.endpoints.ts`)
+```typescript
+import { V1 } from "@/core/config/api-endpoints/_shared";
+
+export const MY_FEATURE_ENDPOINTS = {
+  LIST: `${V1}/MyFeatures`,
+  BY_ID: (id: string) => `${V1}/MyFeatures/${id}`,
+  CREATE: `${V1}/MyFeatures`,
+  UPDATE: (id: string) => `${V1}/MyFeatures/${id}`,
+  DELETE: (id: string) => `${V1}/MyFeatures/${id}`,
+} as const;
+```
+
+### Submodule Service (`MyFeatureService.ts`)
 ```typescript
 import type { IApiService } from "@core/interfaces/api.interface";
-import { API_ENDPOINTS, buildUrl } from "@core/config/api-endpoints";
+import { buildUrl } from "@/core/config/api-endpoints/_shared";
+import { MY_FEATURE_ENDPOINTS } from "./my-feature.endpoints";
 
-export class MyService implements IMyService {
+export class MyFeatureService implements IMyFeatureService {
   constructor(private readonly api: IApiService) {}
 
   async getAll(params: ListParams): Promise<ListResult> {
-    const url = buildUrl(API_ENDPOINTS.MY_MODULE.LIST, params);
+    const url = buildUrl(MY_FEATURE_ENDPOINTS.LIST, params);
     return this.api.get<ListResult>(url);
+  }
+
+  async getById(id: string): Promise<MyFeatureDto> {
+    return this.api.get<MyFeatureDto>(MY_FEATURE_ENDPOINTS.BY_ID(id));
   }
 }
 ```

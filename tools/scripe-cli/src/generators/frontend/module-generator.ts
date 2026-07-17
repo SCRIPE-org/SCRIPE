@@ -148,6 +148,15 @@ export async function generateFrontendModule(
       );
       createFrontendFile(
             join(dataDir, "services"),
+            `${entityNaming.kebabName}.endpoints.ts`,
+            "frontend/module/EntityEndpoints.ts.hbs",
+            context,
+            templatesDir,
+            result,
+            dryRun
+      );
+      createFrontendFile(
+            join(dataDir, "services"),
             `${entityNaming.name}Service.ts`,
             "frontend/module/EntityService.ts.hbs",
             context,

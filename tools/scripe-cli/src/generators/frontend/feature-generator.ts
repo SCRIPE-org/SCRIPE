@@ -128,6 +128,12 @@ export async function generateFrontendFeature(
       );
       createFrontendFile(
             join(dataDir, "services"),
+            `${entityNaming.kebabName}.endpoints.ts`,
+            "frontend/feature/FeatureEndpoints.ts.hbs",
+            context, templatesDir, result, dryRun
+      );
+      createFrontendFile(
+            join(dataDir, "services"),
             `${entityNaming.name}Service.ts`,
             "frontend/feature/FeatureService.ts.hbs",
             context, templatesDir, result, dryRun
