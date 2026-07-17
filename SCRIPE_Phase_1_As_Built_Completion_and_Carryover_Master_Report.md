@@ -2,7 +2,7 @@
 
 > **Document role:** Post-execution audit authority, evidence register, residual-debt catalogue, and carryover gate for the completed Foundation Refactor phase.
 
-> **Administrative truth:** Phase 1 is closed as an executed phase. SCRIPE now has eight known platform modules: Identity, Entitlements, Compliance, Plugins, Marketplace, Communication, Integrations, and Media.
+> **Administrative truth:** Phase 1 is closed as an executed phase. Following the completion of Wave 2A, the workspace now comprises **12 baseline-active modules** (Identity, Entitlements, Compliance, Communication, Integrations, Media, Organization Core, Party Kernel, HRMS Core, Custom Fields, Work Management, and Analytics) along with **2 business-deferred modules** (Marketplace and Plugins) which possess substantial surface area but remain business-deferred and are not considered fully active or UI complete without direct runtime evidence.
 
 > **Critical limitation:** This document does not pretend that every planned file, endpoint, migration, test, permission, feature gate, UI screen, or operational control is complete. Only direct repository inspection and reproducible verification may promote an item to Verified Complete.
 
@@ -10,7 +10,7 @@
 
 ## 0. Executive Determination
 
-Phase 1 must not be executed again from the historical plan. It must be audited as an already-performed refactor, reconciled with the actual repository, and closed through targeted carryover work only. Communication, Integrations, and Media are existing modules—not future module proposals. The next agent must discover their real depth, preserve working behavior, repair incomplete boundaries, and avoid rebuilding completed features merely because the historical plan still uses future tense.
+Phase 1 must not be executed again from the historical plan. It must be audited as an already-performed refactor, reconciled with the actual repository, and closed through targeted carryover work only. Communication, Integrations, and Media are existing modules—not future module proposals. The next agent must discover their real depth, preserve working behavior, repair incomplete boundaries, and avoid rebuilding completed features merely because the historical plan still uses future tense. The active baseline consists of 12 baseline-active modules, with Marketplace and Plugins deferred.
 
 | Question | Binding answer |
 | --- | --- |

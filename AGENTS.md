@@ -138,24 +138,28 @@ Neither adapter defines product truth.
 
 # 2. Current Known Platform Baseline
 
-The current known module baseline is eight modules:
+The current known module baseline consists of **12 baseline-active modules**:
 
 1. Identity
 2. Entitlements
 3. Compliance
-4. Plugins
-5. Marketplace
-6. Communication
-7. Integrations
-8. Media
+4. Communication
+5. Integrations
+6. Media
+7. Organization Core
+8. Party Kernel
+9. HRMS Core
+10. Custom Fields
+11. Work Management
+12. Analytics
 
-Communication, Integrations, and Media were introduced through Phase 1.
+Marketplace and Plugins have existing substantial surfaces but remain business-deferred. Do not describe them as fully active or UI complete without direct runtime evidence.
 
 This is a known baseline, not a completion certificate.
 
 Verify actual registration, builds, migrations, tests, and runtime behavior before marking detailed capabilities complete.
 
-Never describe the current platform as having only five modules.
+Never describe the current platform as having only five or eight active modules.
 
 Never describe Organization, Party, HRMS, Booking, Finance, Academy, Sports Core, or Football Intelligence as production-complete without evidence.
 
@@ -1114,7 +1118,22 @@ Use the established server-state flow.
 
 Do not move API response state into Zustand to bypass TanStack Query/repositories.
 
-## 16.3 UI Components
+## 16.3 Dependency Rules & Canonical Layer Direction
+
+Follow these rules to prevent circular dependencies and layer violations:
+
+1. **Layer Dependency Flow:**
+   - **Domain (Innermost):** Zero external module/layer dependencies. Defines entities, values, and repository/service interfaces.
+   - **Data (Middle):** Depends on **Domain** (maps DTOs to entities, implements repository contracts) and relies on core network infrastructure.
+   - **Presentation (Outermost):** Depends on **Domain** (consumes entities) and resolved **Domain Interfaces** via DI.
+   - **No Circular Imports:** Module A must not depend on Module B if Module B depends on Module A. Within any submodule, presentation layers must not be imported by data or domain layers.
+   - **No Layer Bypassing (Pass-Through Compliance):** ViewModels/Hooks must never bypass the repository layer to talk directly to services, and services must never bypass `IApiService`.
+
+2. **Cross-Module Boundaries:**
+   - Submodules must interact only through public domain interfaces exported via root barrel files.
+   - Core provides shared cross-cutting concerns (UI, state, network, i18n) and must never depend on any business module.
+
+## 16.4 UI Components
 
 Use shared `@core/ui/*` components where an established component exists.
 
@@ -1122,7 +1141,7 @@ Native form controls are not the default.
 
 Document genuine exceptions.
 
-## 16.4 Required States
+## 16.5 Required States
 
 Handle where applicable:
 
@@ -1143,7 +1162,7 @@ Handle where applicable:
 - archived;
 - offline/stale.
 
-## 16.5 Permissions
+## 16.6 Permissions
 
 Frontend permissions are UX only.
 
@@ -1151,13 +1170,15 @@ Backend remains the security boundary.
 
 New permissions require backend and frontend parity plus positive/negative tests.
 
-## 16.6 Localization
+## 16.7 Localization
 
 Release 1 product surfaces require English and Arabic.
 
 Locale structures stay in parity.
 
 Arabic uses native UTF-8.
+
+RTL support must be verified visually.
 
 Visually verify RTL in:
 

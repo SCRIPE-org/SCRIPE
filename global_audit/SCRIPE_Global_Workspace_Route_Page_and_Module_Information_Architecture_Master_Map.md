@@ -47,24 +47,24 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(auth)/login/page.tsx` | `/login` | `(auth)` | Identity | `*Public / Anonymous*` |
 | `src/app/(auth)/magic-link/page.tsx` | `/magic-link` | `(auth)` | Identity | `*Public / Anonymous*` |
 | `src/app/(auth)/not-authorized/page.tsx` | `/not-authorized` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/privacy/page.tsx` | `/privacy` | `(auth)` | Identity | `*Authenticated Only (System Page)*` |
-| `src/app/(auth)/qr-approve/page.tsx` | `/qr-approve` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/reset-password/page.tsx` | `/reset-password` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/setup-account/page.tsx` | `/setup-account` | `(auth)` | Identity | `*Authenticated Only*` |
-| `src/app/(auth)/signup/page.tsx` | `/signup` | `(auth)` | Entitlements | `*Authenticated Only*` |
-| `src/app/(auth)/signup/complete/page.tsx` | `/signup/complete` | `(auth)` | Entitlements | `*Authenticated Only*` |
-| `src/app/(auth)/signup/finalize/page.tsx` | `/signup/finalize` | `(auth)` | Entitlements | `*Authenticated Only*` |
-| `src/app/(auth)/sso/callback/page.tsx` | `/sso/callback` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/sso/saml/callback/page.tsx` | `/sso/saml/callback` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/studio-preview/page.tsx` | `/studio-preview` | `(auth)` | Identity | `*Public / Anonymous*` |
-| `src/app/(auth)/terms/page.tsx` | `/terms` | `(auth)` | Identity | `*Authenticated Only (System Page)*` |
-| `src/app/(com-docs)/commercial/page.tsx` | `/commercial` | `(com-docs)` | Docs (Commercial) | `*Public / Anonymous*` |
-| `src/app/(com-docs)/commercial/[...slug]/page.tsx` | `/commercial/[...slug]` | `(com-docs)` | Docs (Commercial) | `*Public / Anonymous*` |
-| `src/app/(docs)/docs/page.tsx` | `/docs` | `(docs)` | Docs (Technical) | `*Public / Anonymous*` |
-| `src/app/(docs)/docs/[...slug]/page.tsx` | `/docs/[...slug]` | `(docs)` | Docs (Technical) | `*Public / Anonymous*` |
-| `src/app/(hub)/activate-workspace/page.tsx` | `/activate-workspace` | `(hub)` | Identity | `*Authenticated Only (System Page)*` |
-| `src/app/(hub)/hub/page.tsx` | `/hub` | `(hub)` | Identity | `*Authenticated Only (System Page)*` |
-| `src/app/(modules)/page.tsx` | `/` | `(modules)` | Identity | `*Authenticated Only*` |
+| `src/app/(auth)/privacy/page.tsx` | `/privacy` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/qr-approve/page.tsx` | `/qr-approve` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/reset-password/page.tsx` | `/reset-password` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/setup-account/page.tsx` | `/setup-account` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/signup/page.tsx` | `/signup` | `(auth)` | Entitlements | *Public / Anonymous* |
+| `src/app/(auth)/signup/complete/page.tsx` | `/signup/complete` | `(auth)` | Entitlements | *Public / Anonymous* |
+| `src/app/(auth)/signup/finalize/page.tsx` | `/signup/finalize` | `(auth)` | Entitlements | *Authenticated Only* |
+| `src/app/(auth)/sso/callback/page.tsx` | `/sso/callback` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/sso/saml/callback/page.tsx` | `/sso/saml/callback` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/studio-preview/page.tsx` | `/studio-preview` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(auth)/terms/page.tsx` | `/terms` | `(auth)` | Identity | *Public / Anonymous* |
+| `src/app/(com-docs)/commercial/page.tsx` | `/commercial` | `(com-docs)` | Docs (Commercial) | *Public / Anonymous* |
+| `src/app/(com-docs)/commercial/[...slug]/page.tsx` | `/commercial/[...slug]` | `(com-docs)` | Docs (Commercial) | *Public / Anonymous* |
+| `src/app/(docs)/docs/page.tsx` | `/docs` | `(docs)` | Docs (Technical) | *Public / Anonymous* |
+| `src/app/(docs)/docs/[...slug]/page.tsx` | `/docs/[...slug]` | `(docs)` | Docs (Technical) | *Public / Anonymous* |
+| `src/app/(hub)/activate-workspace/page.tsx` | `/activate-workspace` | `(hub)` | Identity | *Authenticated Only (System Page)* |
+| `src/app/(hub)/hub/page.tsx` | `/hub` | `(hub)` | Identity | *Authenticated Only (System Page)* |
+| `src/app/(modules)/page.tsx` | `/` | `(modules)` | Identity | *Authenticated Only* |
 | `src/app/(modules)/(workspace-admin)/admins/page.tsx` | `/admins` | `(modules) / (workspace-admin)` | Identity | `admins.view` |
 | `src/app/(modules)/(workspace-admin)/analytics/page.tsx` | `/analytics` | `(modules) / (workspace-admin)` | Analytics | `analytics.view` |
 | `src/app/(modules)/(workspace-admin)/analytics/events/page.tsx` | `/analytics/events` | `(modules) / (workspace-admin)` | Analytics | `analytics.view` |
@@ -92,7 +92,7 @@ The following catalog lists all physical directory routes, their corresponding p
 | `src/app/(modules)/(workspace-admin)/integrations/apikeys/[id]/page.tsx` | `/integrations/apikeys/[id]` | `(modules) / (workspace-admin)` | Integrations | `api_keys.view` |
 | `src/app/(modules)/(workspace-admin)/integrations/webhooks/page.tsx` | `/integrations/webhooks` | `(modules) / (workspace-admin)` | Integrations | `webhooks.view` |
 | `src/app/(modules)/(workspace-admin)/integrations/webhooks/[id]/page.tsx` | `/integrations/webhooks/[id]` | `(modules) / (workspace-admin)` | Integrations | `webhooks.view` |
-| `src/app/(modules)/(workspace-admin)/overview/page.tsx` | `/overview` | `(modules) / (workspace-admin)` | *Unknown* | `*Authenticated Only (System Page)*` |
+| `src/app/(modules)/(workspace-admin)/overview/page.tsx` | `/overview` | `(modules) / (workspace-admin)` | Identity | `*Authenticated Only (System Page)*` |
 | `src/app/(modules)/(workspace-admin)/recycle-bin/page.tsx` | `/recycle-bin` | `(modules) / (workspace-admin)` | Identity | `recycle_bin.view` |
 | `src/app/(modules)/(workspace-admin)/roles/page.tsx` | `/roles` | `(modules) / (workspace-admin)` | Identity | `roles.view` |
 | `src/app/(modules)/(workspace-admin)/roles/[id]/page.tsx` | `/roles/[id]` | `(modules) / (workspace-admin)` | Identity | `roles.view` |
@@ -193,3 +193,21 @@ The following catalog lists all physical directory routes, their corresponding p
 1. **Logical Separation**: Separate workspace groups (`(workspace-hrms)`, `(workspace-party-kernel)`, etc.) isolate feature areas completely. This allows developers to work inside independent directories and prevents CSS/Layout styling leakage between pages.
 2. **Global Admin Grouping**: Administrative tools (`admins`, `users`, `roles`, `tenants`, `compliance`, `integrations`) are grouped together under `(workspace-admin)` to share a unified layout rail.
 3. **Ecosystem Placement**: `Marketplace` and `Plugins` are grouped as independent workspaces (`(workspace-marketplace)` and `(workspace-plugins)` respectively) to support their deferred architecture rollout without cluttering administrative panels.
+
+---
+
+## 4. Route & Workspace Resolution Reference
+
+To resolve potential menu, routing, or layout configuration conflicts, follow this canonical specification:
+
+| Concept / Route | Primary Workspace / Layout | Module Owner | Access & Guard Behavior |
+| :--- | :--- | :--- | :--- |
+| **Communication Home Route** | `(workspace-admin)` / `/communication/notifications` | Communication | Requires `notifications.view`. Defaults to the user notifications view. There is no generic `/communication` route. |
+| **Integrations Home Route** | `(workspace-admin)` / `/integrations/apikeys` | Integrations | Requires `api_keys.view` (for developers/keys) or `webhooks.view` (for webhooks). There is no root `/integrations` page. |
+| **Analytics Routing** | `/analytics` maps to platform-wide metrics.<br>`/analytics/events` maps to raw event grids.<br>`/dashboard` maps to tenant dashboard. | Analytics | All routes require respective view permissions (`analytics.view` or `dashboard.view`). |
+| **Entitlements Billing Hub** | `(workspace-billing)` / `/entitlements/billing-hub` | Entitlements | The admin workspace is at `/entitlements/*`. Tenant billing and self-subscription management use `/my-subscription`, `/my-payment-methods`, and `/entitlements/billing-hub`. |
+| **Marketplace / Plugins** | `(workspace-marketplace)` and `(workspace-plugins)` | Marketplace / Plugins | Business-deferred. Their workspaces are kept isolated to avoid visual pollution of standard administrative layouts. |
+| **`/overview` page** | `(workspace-admin)` / `/overview` | Identity | Serves as the global tenant landing dashboard for authenticated actors. |
+| **`/setup-account` & `/signup`** | `(auth)` layout | Identity / Entitlements | Classified as **Public / Anonymous** in the `RouteGuard` configuration to permit self-service onboarding. |
+| **`/privacy` & `/terms`** | `(auth)` layout | Identity | Classified as **Public / Anonymous** to ensure policy compliance before registration. |
+| **`/activate-workspace` & `/hub`** | `(hub)` layout | Identity | Requires authenticated session. Guards handle redirection to complete onboarding or choose a workspace. |
