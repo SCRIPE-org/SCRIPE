@@ -399,6 +399,40 @@ function parseCSharpArguments(argString: string): string[] {
   return args;
 }
 
+function extractConstructorArguments(content: string, typeName: string): string[] {
+  const results: string[] = [];
+  const regex = new RegExp(`new\\s*(?:${typeName})?\\s*\\(`, "g");
+  let match;
+  while ((match = regex.exec(content)) !== null) {
+    const startIdx = regex.lastIndex - 1;
+    if (content[startIdx] !== '(') continue;
+
+    let parenDepth = 1;
+    let inQuotes = false;
+    let endIdx = startIdx + 1;
+
+    while (endIdx < content.length && parenDepth > 0) {
+      const char = content[endIdx];
+      if (char === '"' && content[endIdx - 1] !== '\\') {
+        inQuotes = !inQuotes;
+      } else if (!inQuotes) {
+        if (char === '(') {
+          parenDepth++;
+        } else if (char === ')') {
+          parenDepth--;
+        }
+      }
+      endIdx++;
+    }
+
+    if (parenDepth === 0) {
+      const argString = content.slice(startIdx + 1, endIdx - 1);
+      results.push(argString);
+    }
+  }
+  return results;
+}
+
 export function scanPermissions(backendRoot: string): PermissionDef[] {
   const modulesDir = join(backendRoot, "src", "Modules");
   const providerFiles = findFilesRecursive(modulesDir, (name) => name.endsWith("PermissionProvider.cs"));
@@ -408,9 +442,8 @@ export function scanPermissions(backendRoot: string): PermissionDef[] {
   for (const file of providerFiles) {
     try {
       const content = readFileSync(file, "utf-8");
-      const matches = content.matchAll(/new\s*(?:PermissionDefinition)?\s*\(([^)]+)\)/gs);
-      for (const match of matches) {
-        const argString = match[1];
+      const argStrings = extractConstructorArguments(content, "PermissionDefinition");
+      for (const argString of argStrings) {
         const parsedArgs = parseCSharpArguments(argString);
         if (parsedArgs.length < 2) continue;
 
@@ -471,9 +504,8 @@ export function scanFeatures(backendRoot: string): FeatureDef[] {
   for (const file of providerFiles) {
     try {
       const content = readFileSync(file, "utf-8");
-      const matches = content.matchAll(/new\s*(?:FeatureDefinition)?\s*\(([^)]+)\)/gs);
-      for (const match of matches) {
-        const argString = match[1];
+      const argStrings = extractConstructorArguments(content, "FeatureDefinition");
+      for (const argString of argStrings) {
         const parsedArgs = parseCSharpArguments(argString);
         if (parsedArgs.length < 3) continue;
 
