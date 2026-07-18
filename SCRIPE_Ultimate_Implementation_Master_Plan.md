@@ -190,7 +190,7 @@ Before implementation, the agent must produce a repository-grounded baseline art
 
 | Program Track | Purpose |
 | --- | --- |
-| Track A — Foundation Closure | Audit and stabilize the existing eight-module foundation. |
+| Track A — Foundation Closure | Audit and stabilize the existing 12-module foundation. |
 | Track B — Operating Model | Identity context, Organization, Party, HRMS, Entitlements, Compliance. |
 | Track C — Resource Commerce | Facility, Scheduling, Booking, Catalog/Pricing, Finance. |
 | Track D — Academy Operations | Sports Core, athletes, programs, enrollments, groups, sessions, attendance, fees. |

@@ -9,7 +9,7 @@
 
 ## GLOBAL GOAL
 
-Bring SCRIPE from its current eight-module as-built state through:
+Bring SCRIPE from its current 12-module as-built state through:
 1. Verified closure of all Release-relevant Phase 1 gaps and carryovers.
 2. Full execution of the revised Phase 2 Sports Operations Business and Product Kernel.
 3. Completion of mandatory Release 1 Facility, Booking, Multi-Sport Academy, Football Intelligence, Web, Flutter, Data, Security, Migration, Testing, Observability, and Pilot-readiness requirements.
@@ -40,7 +40,7 @@ Bring SCRIPE from its current eight-module as-built state through:
 | 2 | Verified build/test baseline artifact | IN PROGRESS | `scripe build backend` running (bg) | Collect exit codes |
 | 3 | Phase 1 as-built audit → carryover backlog | PENDING | — | After Stage 2 |
 | 4 | Close P0 carryovers | PENDING | — | After Stage 3 gate |
-| 5 | Revised Phase 2 (2A→2E) | IN PROGRESS | **Wave 2A COMPLETE + exit gate PASS (2026-07-14) + manual testing guide produced (2026-07-15)** | Begin Wave 2B (Facility/Booking) after founder review |
+| 5 | Revised Phase 2 (2A→2E) | IN PROGRESS | **Wave 2A CLOSED + exit gate PASS + forensic remediation pass complete (2026-07-18)** | Begin Wave 2B (Facility/Booking) |
 | 6 | Next-major-step plan + STOP | PENDING | — | After Phase 2 verified |
 
 ---

@@ -1,0 +1,1103 @@
+{
+  "generatedAt": "2026-07-18T19:23:41.152Z",
+  "browser": "system Chrome via Playwright",
+  "scenarios": [
+    {
+      "direction": "a",
+      "id": "01-login-dark",
+      "screen": "login",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\01-login-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 743
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "02-login-light",
+      "screen": "login",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\02-login-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 743
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "03-overview-dark",
+      "screen": "overview",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\03-overview-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1650
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "04-overview-light",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\04-overview-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1650
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "05-admins-dark",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\05-admins-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1249
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "06-tenant-wizard-light",
+      "screen": "tenant",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\06-tenant-wizard-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1311
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "07-api-key-dark",
+      "screen": "apikey",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\07-api-key-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1016
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "08-billing-light",
+      "screen": "billing",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\08-billing-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1334
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "09-edition-dark",
+      "screen": "edition",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\09-edition-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1342
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "10-overview-ar-rtl",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "ar",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\10-overview-ar-rtl.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "ar",
+        "dir": "rtl",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1650
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "11-admins-narrow",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\11-admins-narrow.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 941
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "12-admins-loading",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "loading",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\12-admins-loading.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 500
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "13-admins-empty",
+      "screen": "admins",
+      "theme": "light",
+      "locale": "en",
+      "state": "empty",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\13-admins-empty.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 617
+      },
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "id": "14-admins-error",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "error",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\a\\14-admins-error.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 613
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "01-login-dark",
+      "screen": "login",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\01-login-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 743
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "02-login-light",
+      "screen": "login",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\02-login-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 743
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "03-overview-dark",
+      "screen": "overview",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\03-overview-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1643
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "04-overview-light",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\04-overview-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1643
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "05-admins-dark",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\05-admins-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1230
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "06-tenant-wizard-light",
+      "screen": "tenant",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\06-tenant-wizard-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1133
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "07-api-key-dark",
+      "screen": "apikey",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\07-api-key-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 838
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "08-billing-light",
+      "screen": "billing",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\08-billing-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1156
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "09-edition-dark",
+      "screen": "edition",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\09-edition-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1164
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "10-overview-ar-rtl",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "ar",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\10-overview-ar-rtl.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "ar",
+        "dir": "rtl",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1641
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "11-admins-narrow",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\11-admins-narrow.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1100
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "12-admins-loading",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "loading",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\12-admins-loading.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 322
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "13-admins-empty",
+      "screen": "admins",
+      "theme": "light",
+      "locale": "en",
+      "state": "empty",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\13-admins-empty.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 439
+      },
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "id": "14-admins-error",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "error",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\b\\14-admins-error.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 435
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "01-login-dark",
+      "screen": "login",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\01-login-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 745
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "02-login-light",
+      "screen": "login",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\02-login-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 745
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "03-overview-dark",
+      "screen": "overview",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\03-overview-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1631
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "04-overview-light",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\04-overview-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1631
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "05-admins-dark",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\05-admins-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1230
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "06-tenant-wizard-light",
+      "screen": "tenant",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\06-tenant-wizard-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1292
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "07-api-key-dark",
+      "screen": "apikey",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\07-api-key-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 997
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "08-billing-light",
+      "screen": "billing",
+      "theme": "light",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\08-billing-light.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1315
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "09-edition-dark",
+      "screen": "edition",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\09-edition-dark.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1323
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "10-overview-ar-rtl",
+      "screen": "overview",
+      "theme": "light",
+      "locale": "ar",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\10-overview-ar-rtl.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "ar",
+        "dir": "rtl",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 1631
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "11-admins-narrow",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "default",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\11-admins-narrow.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 941
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "12-admins-loading",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "loading",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\12-admins-loading.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 481
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "13-admins-empty",
+      "screen": "admins",
+      "theme": "light",
+      "locale": "en",
+      "state": "empty",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\13-admins-empty.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 598
+      },
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "id": "14-admins-error",
+      "screen": "admins",
+      "theme": "dark",
+      "locale": "en",
+      "state": "error",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "docs\\design\\scripe-visual-workbench\\agent-output\\evidence\\directions\\c\\14-admins-error.png",
+      "runtimeErrors": [],
+      "checks": {
+        "lang": "en",
+        "dir": "ltr",
+        "mains": 1,
+        "duplicateIds": [],
+        "unnamedButtons": 0,
+        "unlabeledFields": 0,
+        "brokenImages": 0,
+        "horizontalOverflow": false,
+        "textLength": 594
+      },
+      "passed": true
+    }
+  ],
+  "summary": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0
+  }
+}

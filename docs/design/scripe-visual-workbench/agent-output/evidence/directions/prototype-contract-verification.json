@@ -1,0 +1,701 @@
+{
+  "generatedAt": "2026-07-18T19:24:06.242Z",
+  "browser": "system Chrome via Playwright",
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "results": [
+    {
+      "direction": "a",
+      "screen": "login",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "main.login-page",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "form.login-card",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=email]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=password]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "overview",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".metric-strip",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".activity-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".exception-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".occupancy",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "admins",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "tbody tr",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "selector": ".filter-bar",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button[aria-label^='Actions for']",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "tenant",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "form.wizard-content",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".step",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": ".choice",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "textarea",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "apikey",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=dialog][aria-modal=true]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".scope-option",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": "#key-expiry",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "billing",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".chart[role=img]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".bar",
+          "minimum": 12,
+          "actual": 12,
+          "passed": true
+        },
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "a",
+      "screen": "edition",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=tablist]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=tab]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section[open]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=switch]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "button.danger",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button.danger accessible text",
+          "expected": "Archive edition",
+          "actual": "Archive edition",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "login",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "main.login-page",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "form.login-card",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=email]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=password]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "overview",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".metric-strip",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".activity-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".exception-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".occupancy",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "admins",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "tbody tr",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "selector": ".filter-bar",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button[aria-label^='Actions for']",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "tenant",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "form.wizard-content",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".step",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": ".choice",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "textarea",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "apikey",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=dialog][aria-modal=true]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".scope-option",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": "#key-expiry",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "billing",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".chart[role=img]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".bar",
+          "minimum": 12,
+          "actual": 12,
+          "passed": true
+        },
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "b",
+      "screen": "edition",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=tablist]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=tab]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section[open]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=switch]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "button.danger",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button.danger accessible text",
+          "expected": "Archive edition",
+          "actual": "Archive edition",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "login",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "main.login-page",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "form.login-card",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=email]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "input[type=password]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "overview",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".metric-strip",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".activity-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".exception-list",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".occupancy",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "admins",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "tbody tr",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "selector": ".filter-bar",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button[aria-label^='Actions for']",
+          "minimum": 5,
+          "actual": 5,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "tenant",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "form.wizard-content",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".step",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": ".choice",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "textarea",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "apikey",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=dialog][aria-modal=true]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".scope-option",
+          "minimum": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "selector": "#key-expiry",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "billing",
+      "errors": [],
+      "checks": [
+        {
+          "selector": ".chart[role=img]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": ".bar",
+          "minimum": 12,
+          "actual": 12,
+          "passed": true
+        },
+        {
+          "selector": "table",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "direction": "c",
+      "screen": "edition",
+      "errors": [],
+      "checks": [
+        {
+          "selector": "[role=tablist]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=tab]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "details.config-section[open]",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "[role=switch]",
+          "minimum": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "selector": "button.danger",
+          "minimum": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "selector": "button.danger accessible text",
+          "expected": "Archive edition",
+          "actual": "Archive edition",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

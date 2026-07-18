@@ -14,7 +14,7 @@
 
 # 0. Executive Operating Rule
 
-SCRIPE is executing a controlled transition from an eight-module SaaS foundation into the first production-capable **SCRIPE Sports Operations OS** release.
+SCRIPE is executing a controlled transition from a 12-module SaaS foundation into the first production-capable **SCRIPE Sports Operations OS** release.
 
 ```text
 SCRIPE Sports Operations OS
@@ -479,7 +479,7 @@ Known consequences:
 - Communication exists;
 - Integrations exists;
 - Media exists;
-- the known baseline is eight modules.
+- the known baseline is 12 modules.
 
 This does not prove every planned capability is complete.
 
@@ -663,7 +663,7 @@ Every long-running execution agent adopts:
 ```text
 GLOBAL GOAL
 
-Bring SCRIPE from the verified current eight-module state through:
+Bring SCRIPE from the verified current 12-module state through:
 
 1. verified closure of Release-relevant Phase 1 gaps and carryovers;
 2. complete execution of revised Phase 2;

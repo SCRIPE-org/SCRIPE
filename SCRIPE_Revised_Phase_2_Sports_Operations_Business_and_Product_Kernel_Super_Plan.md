@@ -36,7 +36,7 @@ The complete reconciliation is defined in `SCRIPE_Module_Ownership_and_Roadmap_R
 
 # 0. Executive Decision
 
-Phase 2 is redefined as the integrated delivery phase that transforms the existing eight-module SCRIPE platform foundation into a usable, pilot-ready Sports Operations OS.
+Phase 2 is redefined as the integrated delivery phase that transforms the existing 12-module SCRIPE platform foundation into a usable, pilot-ready Sports Operations OS.
 
 The old plan was structurally useful but strategically obsolete because it:
 - treated Organization, HRMS, CustomFields, WorkManagement, and Analytics as a complete kernel that had to finish before product work;
@@ -266,7 +266,7 @@ Phase 2A establishes the shared model required by all product tracks. It closes 
 
 - No unresolved P0 findings.
 - All Release-blocking P1 items have owners and sequence positions.
-- The current eight-module inventory is verified.
+- The current 12-module inventory is verified.
 - The approved carryover backlog is attached to the implementation plan.
 
 ### 2A-02 — Identity Context and Scoped Authorization Extensions
