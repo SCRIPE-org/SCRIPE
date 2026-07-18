@@ -23,10 +23,10 @@
 | `subagent-driven-development` | Yes | Execute an approved implementation plan | Deferred |
 | `executing-plans` | Yes | Execute an approved implementation plan | Deferred |
 | `test-driven-development` | Yes | Behavior-affecting component/interaction or regression changes | Deferred; no production behavior is changing |
-| `systematic-debugging` | Yes | Unexpected runtime, theme, RTL, build, test, or rendering failure | Available on trigger |
+| `systematic-debugging` | Yes | Unexpected runtime, theme, RTL, build, test, or rendering failure | Used: traced the blank runtime to a stale `next start` process/build-chunk mismatch while preserving the owner process |
 | `requesting-code-review` | Yes | Approved design language and major implementation milestones | Deferred |
 | `receiving-code-review` | Yes | Process review feedback at implementation milestones | Deferred |
-| `verification-before-completion` | Yes | Before final discovery/direction completeness claims and every later implementation milestone | Required before handoff |
+| `verification-before-completion` | Yes | Before final discovery/direction completeness claims and every later implementation milestone | Used: the requirement audit caught and closed the edition-control and exact-matrix gaps before handoff |
 | `finishing-a-development-branch` | Yes | Integration/PR/cleanup after verified approved implementation | Deferred |
 
 ## First-party and preferred design/QA capability check

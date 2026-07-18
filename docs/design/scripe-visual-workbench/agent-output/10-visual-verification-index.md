@@ -3,7 +3,8 @@
 **Generated:** 2026-07-18  
 **Prototype source:** [`prototypes/index.html`](./prototypes/index.html)  
 **Automated structural report:** [`evidence/directions/prototype-verification.json`](./evidence/directions/prototype-verification.json)  
-**Result:** 42/42 prototype scenarios passed structural browser checks
+**Workflow contract report:** [`evidence/directions/prototype-contract-verification.json`](./evidence/directions/prototype-contract-verification.json)
+**Result:** 42/42 visual-matrix scenarios and 21/21 seed-workflow contract scenarios passed browser verification
 
 ## Current application evidence
 
@@ -106,6 +107,18 @@ Each direction contains the same 14 reference scenarios:
 - page-level horizontal-overflow check;
 - non-empty rendered text check.
 
+## Workflow contract assertions
+
+The separate contract verifier renders all seven seed workflows in all three directions and asserts:
+
+- login form, email, and password controls;
+- overview metrics, activity, exceptions, and utilization;
+- dense administrator table, filters, five rows, and uniquely named row actions;
+- four-step tenant wizard, capability choices, and long-form note;
+- API-key dialog/drawer, four scopes, and expiry control;
+- billing chart, 12 bars, and receivables table;
+- edition tablist, three tabs, open accordion, three switches, and the named destructive action.
+
 The generated report is evidence of prototype structure, not a substitute for axe, contrast analysis, keyboard interaction testing, screen-reader review, visual-regression approval, zoom/reflow testing, or production runtime evidence.
 
 ## Reproduction
@@ -114,6 +127,7 @@ From the repository root:
 
 ```powershell
 node docs\design\scripe-visual-workbench\agent-output\tools\capture-matrix.mjs
+node docs\design\scripe-visual-workbench\agent-output\tools\verify-prototype-contract.mjs
 ```
 
 The script uses the frontend's installed `@playwright/test` package and the system Chrome channel. It does not require or mutate the running SCRIPE application.

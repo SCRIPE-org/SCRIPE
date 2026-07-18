@@ -25,7 +25,7 @@ This audit does not assert that every physical left/right utility is defective. 
 | P2 | Visual state proof | Locale key parity exists, but no RTL visual regression or interaction suite exists | Forms, tables, calendars, charts, and overlays can break despite translation parity | Capture Arabic/RTL reference states at desktop and narrow widths |
 | P2 | Storybook coverage | One story despite 221 shared UI source files; preview lacks theme/i18n/RTL decorators | Shared states cannot be reviewed systematically | Add theme, density, locale, direction, reduced-motion, and state decorators plus foundation stories |
 | P3 | Toolchain reproducibility | No `packageManager`/`engines`; CI installs latest pnpm; Playwright webServer invokes npm | Local and CI behavior can drift | Pin Node/pnpm, use one package manager, and expose canonical browser-test scripts |
-| P2 | Locale usage integrity | Locale validation reported 10,780 registry keys with zero EN/AR parity gaps, but 22 undefined edition-comparison usages and 5,919 dead keys | The affected UI can expose untranslated keys or fallback copy; translator/review load remains high | Define the 22 used keys in both locales, classify generated/dynamic references, then remove genuinely dead keys in bounded batches |
+| P2 | Locale usage integrity | Locale validation reported 10,780 registry keys with zero EN/AR parity gaps, but 30 undefined edition-comparison usages and 5,919 dead keys | The affected UI can expose untranslated keys or fallback copy; translator/review load remains high | Define the 30 used keys in both locales, classify generated/dynamic references, then remove genuinely dead keys in bounded batches |
 
 ## Required keyboard behavior
 

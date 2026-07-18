@@ -53,7 +53,7 @@ Evidence:
 
 ### Localization and responsive foundations
 
-- Current locale validation found 78 EN/AR pairs and 10,780 registry keys with zero EN/AR parity gaps, 22 undefined edition-comparison usages, and 5,919 dead keys.
+- Current locale validation found 78 EN/AR pairs and 10,780 registry keys with zero EN/AR parity gaps, 30 undefined edition-comparison usages, and 5,919 dead keys.
 - Inter and Cairo are locally hosted at 400/500/600/700 weights.
 - Existing auth CSS includes 320 px reflow rules, short-height handling, coarse-pointer 44 px targets, mixed-direction OTP treatment, reduced data, reduced motion, and high-contrast hooks.
 - Many pages use shared loading, empty, retry, confirmation, and responsive table/card patterns rather than inventing them per route.

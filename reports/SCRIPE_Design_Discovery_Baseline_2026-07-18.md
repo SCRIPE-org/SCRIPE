@@ -30,7 +30,7 @@
 | Shared UI source files | Verified static | 221 |
 | Theme systems | Verified static | Four overlapping systems: semantic Tailwind/Radix variables, `next-themes`, 61-setting runtime customization, and separate `--sx-*` Auth/Vault variables |
 | Locale pairs | Verified static | 78 English/Arabic pairs |
-| Locale parity/usage | Automated evidence | `scripe validate-locales` reported 10,780 registry keys, zero EN/AR parity gaps, 22 undefined edition-comparison usages, and 5,919 dead keys; command exits nonzero |
+| Locale parity/usage | Automated evidence | `scripe validate-locales` reported 10,780 registry keys, zero EN/AR parity gaps, 30 undefined edition-comparison usages, and 5,919 dead keys; command exits nonzero |
 | Browser E2E inventory | Verified static/list evidence | Two Playwright spec files; seven scenarios multiplied across Chrome/Firefox; not currently a package/CI gate |
 | Unit/component tests | Verified static | Vitest/jsdom/Testing Library; 13 test files observed |
 | Storybook | Verified static | Storybook 10 with a11y/chromatic/vitest/docs addons; one story and no theme/RTL decorators |
@@ -80,7 +80,7 @@ These labels are intentionally honest. Design prototypes do not prove backend, m
 | Route/state inventory | Verified static evidence |
 | Skill/tool inventory | Verified artifact |
 | Three distinct directions | Implemented as isolated code-native prototypes |
-| Theme/RTL/narrow/non-happy matrix | 42 generated screenshots; 42 passed structural browser checks |
+| Theme/RTL/narrow/non-happy matrix | 42 regenerated screenshots passed structural browser checks; 21/21 direction × seed-workflow contract scenarios also passed |
 | Direction evaluation | Complete; owner decision pending |
 | Accessibility/RTL/responsive audit | Complete for current static evidence and prototype structure |
 | Production implementation plan | Intentionally not started until direction approval |
