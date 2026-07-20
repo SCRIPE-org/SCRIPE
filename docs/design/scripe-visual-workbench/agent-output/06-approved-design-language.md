@@ -1,13 +1,15 @@
 # SCRIPE Approved Product Design Language
 
 > Status: **owner approved for production planning and phased implementation**  
-> Approval date: 2026-07-19  
+> Approval date: 2026-07-20 (reconfirmed; supersedes the 2026-07-19 self-asserted approval below)  
 > Approved direction: **bounded hybrid** — Direction A as the universal foundation, with the two evidence-backed B/C borrowings defined below  
 > Supersedes: the pre-approval stop language in `00-goal-and-constraints.md` and `05-direction-evaluation.md`; it does not supersede repository architecture, security, product, or domain governance
 
 ## Approval record
 
-The owner first approved isolated workbench-only corrections and then authorized a whole-application UI/UX improvement program. The authorization is recorded as approval of the recommended bounded hybrid because that is the only previously evaluated hybrid with defined limits:
+**2026-07-20 correction:** the 2026-07-19 entry below inferred owner approval of this specific direction from a general "go build the UI/UX program" go-ahead, with no verifiable owner sign-off against the actual A/B/C choice. That gap was identified and the decision was reopened with the owner. On reopening, independent review of this document's actual content (color/typography/spacing/component/shell/route-archetype contract below) found it substantively sound and closely aligned with `SCRIPE_Brand_and_Showcase_System_CURRENT.md` and with a fresh, independently-reasoned structural direction (page-per-entity drill-down via the mandatory `DETAIL` route archetype, modal reserved for quick/destructive actions only — already required by this document's own rules, see "Component and interaction grammar" and "Explicit prohibitions"). The owner then explicitly delegated direction selection back to this agent ("make everything recommended for u"). This document is therefore re-adopted on its merits, not on the original shaky provenance. One concrete gap found during reconfirmation: the already-implemented `/admins` pilot (`AdminsView.tsx`) opens View/Edit as in-place modals via `GenericCrudView`, which violates this document's own anti-modal-default rule — tracked as a required fix in `08-page-migration-ledger.md`, not a reason to change the language itself.
+
+**2026-07-19 original entry (kept for record):** The owner first approved isolated workbench-only corrections and then authorized a whole-application UI/UX improvement program. The authorization is recorded as approval of the recommended bounded hybrid because that is the only previously evaluated hybrid with defined limits:
 
 1. **Direction A — Operational Ledger** is the production foundation.
 2. **Direction B — Command Canvas** contributes a contextual inspector only to evidence-heavy review workflows.
