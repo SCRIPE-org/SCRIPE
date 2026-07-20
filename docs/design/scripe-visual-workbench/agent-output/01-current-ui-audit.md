@@ -4,6 +4,10 @@
 > Scope: current frontend source, supplied `/admins` screenshot, repository tooling, route inventory, and attempted live capture  
 > Status: evidence-backed pre-approval audit; no production redesign performed
 
+> **Execution update (2026-07-20):** the pre-approval findings below remain historical input, but execution is now active in the isolated `codex/ui-ux-bounded-hybrid` worktree. Wave 0/shared foundations and `/settings/ui-review` are implemented and gated; 145 baseline routes are catalogued, not redesign-complete. The owner branch and backend remain untouched.
+
+> A deterministic port-3100 runtime now passes the 12-case public-login/authenticated-workbench matrix. The 2026-07-18 stale-server captures remain negative historical evidence rather than the current runtime state.
+
 ## Executive assessment
 
 SCRIPE is not starting from a failed or empty interface. It has a broad shared component library, recognizable brand, deep product coverage, bilingual infrastructure, theme persistence, route guards, responsive patterns, and reusable CRUD/form/dashboard systems.
@@ -22,6 +26,8 @@ The main visual problem is fragmentation and distribution of emphasis. Four over
 - Generated login capture attempt at dark/light desktop and dark narrow viewports.
 
 ### Runtime limitation
+
+> **2026-07-19 execution-baseline update:** no frontend server is currently listening on ports 3000, 3100, 6006, or 6100. The running Node processes are Chrome DevTools/MCP helpers rather than Next.js. The stale next start and .next mismatch below remains historical negative evidence from 2026-07-18, not the current live-runtime state. Production visual verification still requires an agent-owned deterministic server on an isolated port.
 
 The existing `next start` process is not a valid visual baseline. It began at 18:51, while `.next` was rewritten after 20:04 and now lacks the production `BUILD_ID`. `/login` returns HTML 200, but 17 referenced Next CSS/JS chunks return 500. The browser reports `Failed to load chunk ...`, and the DOM contains zero forms, inputs, buttons, or body text. The resulting dark/light/narrow captures are blank canvases.
 

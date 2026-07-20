@@ -3,6 +3,10 @@
 > Snapshot: 2026-07-18  
 > Rule: a skill is marked “used” only when its `SKILL.md` was read and its workflow was invoked in this program.
 
+> **Execution update (2026-07-20):** isolation is now selected at `codex/ui-ux-bounded-hybrid`; the plan is executing with test-first regression work, accessibility audit criteria, verification-before-completion, and bounded design subagents. The pre-approval/deferred rows below are retained as historical snapshots, not current blockers.
+
+> The accessibility skill directly shaped the single-main/skip-link, logical overlay, 320px reflow, keyboard semantics, 44px Workbench controls, and honest-evidence decisions. It does not justify a blanket WCAG claim.
+
 ## Skills used in the pre-approval phase
 
 | Exact skill | Source / installed location | Trigger and use in this program | Status | Repository conflict handling |
@@ -40,6 +44,27 @@
 | `figma-implement-design` | Not found; no approved Figma source of truth | Do not install or use |
 | `skill-installer` | Installed first-party system skill | Not invoked; the current installed stack is sufficient for discovery |
 | `skill-creator` | Installed first-party system skill | Not invoked; no evidence yet justifies a SCRIPE-specific reusable skill |
+
+## Post-approval skill disposition (2026-07-19)
+
+| Exact skill | Post-approval use | Status / constraint |
+|---|---|---|
+| writing-plans | Produced the executable TDD plan under docs/plans with exact files, RED/GREEN steps, commands, checkpoints, and final gates | Used |
+| using-git-worktrees | Checked existing directories, ignore policy, and repository preferences before implementation | Used; no convention exists, so owner location choice remains required |
+| executing-plans | Loaded to govern batched execution and review checkpoints | Ready; not invoked against production source until isolation is selected |
+| test-driven-development | Defines characterization, RED, GREEN, and refactor order for every behavior-affecting component change | Active contract; no production code has been written |
+| tailwind-design-system | Defined semantic token hierarchy, CSS-variable compatibility, component variants, density, theme, and responsive rules | Used; existing Tailwind 3 architecture retained |
+| radix-ui-design-system | Constrained Dialog, Drawer, Select, Tabs, menu, focus, portal, and keyboard behavior | Used; accessibility behavior may not be overridden |
+| nextjs-best-practices | Preserved App Router and server/client boundaries and avoided style-driven client expansion | Used |
+| redesign-existing-projects | Reinforced targeted migration of the current stack instead of a rewrite | Used |
+| ui-ux-pro-max | Design-system workflow loaded; its local search command was attempted | Search execution rejected by the safety reviewer as possible external metadata disclosure; no workaround or external disclosure performed |
+| impeccable | Loaded project context and product register; applied product hierarchy, restraint, density, state, and anti-pattern rules | Used; stale Football-only/glass clauses remain superseded |
+| accessibility-compliance-accessibility-audit | Supplied WCAG 2.2 AA automated/manual audit and remediation matrix | Used |
+| i18n-localization | Defined EN/AR key parity, Intl formatting, logical CSS, and mixed-direction rules | Used |
+| ui-visual-validator | Enforced rendered evidence, failure-seeking review, responsive/theme/state matrices, and no code-only success claims | Used; detailed playbook file was not installed |
+| verification-before-completion | Required fresh post-approval, discovery, and workflow-contract verifier runs before status claims | Used |
+
+The selected set is deliberately broad across the relevant UI lifecycle but not indiscriminate. Marketing, ad, game, mobile-native, CRM automation, novelty 3D, and unrelated integration skills were not loaded because they do not improve this authenticated Next.js enterprise product migration.
 
 ## Repository tools discovered
 

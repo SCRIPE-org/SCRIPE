@@ -45,6 +45,26 @@ Bring SCRIPE from its current 12-module as-built state through:
 
 ---
 
+## CROSS-CUTTING UI/UX MODERNIZATION PROGRAM (2026-07-19)
+
+| Item | Current evidence | Status | Next safe action |
+| --- | --- | --- | --- |
+| Approved direction | Direction A Operational Ledger foundation; Direction B inspector only for evidence-heavy review; Direction C comfortable density only for onboarding/configuration/reading | APPROVED | Preserve bounded hybrid contract |
+| Approved language | docs/design/scripe-visual-workbench/agent-output/06-approved-design-language.md | VERIFIED ARTIFACT | Use as visual authority |
+| Token/component plan | 07-token-and-component-plan.md; opt-in foundation before canonical promotion | VERIFIED ARTIFACT | Characterize shared contracts first |
+| Page/state coverage | 08-page-migration-ledger.md contains 145 route rows across 8 waves | VERIFIED: 145/145 | Update each row with route-level evidence |
+| Executable plan | docs/plans/2026-07-19-scripe-full-ui-ux-migration.md; TDD batches A through G | ACTIVE | Execute the eight approved Wave 1 route pilots |
+| Post-approval gate | verify-postapproval-output.mjs: 3 approval artifacts, 145 rows, 0 failures | PASS | Keep separate from historical pre-approval gate |
+| Prototype contracts | Fresh 2026-07-19 run: 21/21 passed | PASS: isolated prototypes only | Do not treat as production-route proof |
+| Current frontend source | Isolated outer branch `codex/ui-ux-bounded-hybrid`; frontend worktree based on detached `4286c7e3`; owner `feature/scale-up` and backend untouched | VERIFIED ISOLATION | Keep workbench-only changes isolated until owner review |
+| Current runtime | Deterministic agent-owned Next dev server on port 3100 during Playwright; no user-owned process interruption | E3 FIXTURE EVIDENCE | Add live-backend and route-specific evidence separately |
+| Toolchain | Node v26.2.0 and pnpm 11.9.0 locally; CI Node 22 and latest pnpm usage remain drift risks | VERIFIED DEVIATION | Record before pinning; do not change silently |
+| Current work package | Wave 0/shared foundation plus authenticated `/settings/ui-review` workbench | IMPLEMENTED AND GATED | Migrate and verify the eight approved Wave 1 routes |
+
+The visual program is cross-cutting and does not redefine Phase 2 product/domain completion. Frontend source has now changed only in the approved isolated worktree. No API contract, permission, tenant rule, state machine, module boundary, or backend behavior was changed. The review utility is unlinked and `noindex,nofollow`, but it has no dedicated permission: current `/settings` `SYSTEM_PAGES` semantics make it available to any authenticated admin, while embedded routes retain their own guards.
+
+---
+
 ## WAVE 2A — FOUNDATION CLOSURE & OPERATING MODEL
 
 | WP | Title | Status | Commit | Evidence |
@@ -101,6 +121,17 @@ All 2A work packages (2A-02 → 2A-11) AUDITED, VERIFIED, and documented in the 
 
 | Timestamp | Command | Exit | Interpretation |
 | --- | --- | --- | --- |
+| 2026-07-19 | node --version | 0 | v26.2.0; differs from CI Node 22 |
+| 2026-07-19 | pnpm --version | 0 | 11.9.0; repository does not pin a concrete package manager |
+| 2026-07-19 | verify-postapproval-output.mjs | 0 | 3 approval artifacts, 145 route rows, 0 failures |
+| 2026-07-19 | verify-discovery-output.mjs | 0 | 13 required discovery files, 0 failures |
+| 2026-07-19 | verify-prototype-contract.mjs | 0 | 21/21 isolated workflow contracts passed |
+| 2026-07-20 | focused Nexus/review Vitest | 0 | 13/13 responsive-shell and workbench regression tests passed |
+| 2026-07-20 | full frontend Vitest | 0 | 36 files, 209/209 tests passed |
+| 2026-07-20 | TypeScript + scoped ESLint + Prettier | 0 | TypeScript clean; lint 0 errors/9 pre-existing warnings; formatting clean |
+| 2026-07-20 | Playwright UI matrix | 0 | 12/12 public-login and authenticated-workbench cases passed at 1440, 390, and 320 |
+| 2026-07-20 | `scripe build frontend` | 0 | Next 16.2.9 production build; 124 static pages; `/settings/ui-review` included |
+| 2026-07-20 | `scripe validate-locales` | 1 | EN/AR parity 0 missing; 30 undefined Edition Comparison keys and 5,926 dead keys remain |
 | 2026-07-11 | `dotnet --version` | 0 | 10.0.301 |
 | 2026-07-11 | `node --version` | 0 | v26.2.0 |
 | 2026-07-11 | `pnpm --version` | 0 | 11.9.0 |
@@ -112,6 +143,8 @@ All 2A work packages (2A-02 → 2A-11) AUDITED, VERIFIED, and documented in the 
 
 | ID | Risk | Severity | Mitigation | Status |
 | --- | --- | --- | --- | --- |
+| L-04 | UI verification lacked an isolated production-route server and authenticated fixtures | High | Isolated port/config and deterministic authenticated fixtures now pass 12/12; live-backend and per-route visual evidence remain required | PARTIALLY MITIGATED |
+| L-05 | Local Node v26.2.0 and unpinned pnpm differ from CI Node 22/latest pnpm installation | Medium | Record drift; propose a separate verified pinning change rather than silently changing toolchains | OPEN |
 | L-01 | No Flutter app exists — Release 1 mandates offline-first coach app | Critical (scope) | Surface to user; Flutter is a whole workstream, not a carryover | OPEN |
 | L-02 | Historical plans (Enterprise Foundation, 11-phase) conflict with authoritative Sports-Ops-OS direction | High | Authority hierarchy: authoritative docs win; historical are non-binding | MANAGED |
 | L-03 | Submodule commits must be updated in parent repo when backend/frontend change | Medium | Commit submodule pointer bumps deliberately | OPEN |
@@ -122,4 +155,6 @@ All 2A work packages (2A-02 → 2A-11) AUDITED, VERIFIED, and documented in the 
 
 | ID | Decision | Rationale | Date |
 | --- | --- | --- | --- |
+| D-02 | Approve bounded-hybrid product design language | Operational Ledger is the universal foundation; inspectors and comfortable density are limited to evidence-backed use cases | 2026-07-19 |
+| D-03 | Start the UI migration opt-in, not with global primitive default changes | Button/Card/GenericCrudView fan-out is too broad for an unproven default flip; representative evidence must pass first | 2026-07-19 |
 | D-01 | Fan out doc reading + repo discovery to subagents | Authoritative docs ~38k+ lines; protect main context for implementation | 2026-07-11 |

@@ -1,8 +1,12 @@
 # Accessibility, RTL, and Responsive Audit
 
 **Scope:** Current production frontend static evidence plus isolated design-direction prototypes  
-**Runtime status:** Current application runtime blocked by stale server/build mismatch  
+**Runtime status:** Isolated production-worktree runtime and deterministic browser fixture available; live-backend E2E remains separate
 **Standard target:** WCAG 2.2 AA and equivalent keyboard/assistive behavior in English and Arabic
+
+**Execution update (2026-07-20):** shared dialog/drawer/form/table and Nexus landmark/skip-link contracts were repaired and regression tested. The browser matrix passes 12/12 at 1440, 390, and 320 in English/light and Arabic/dark. It caught a genuine 320px WCAG 1.4.10 reflow failure where an inline desktop-rail display override collapsed main content; that defect is fixed and locked by focused tests. This remains partial evidence, not WCAG certification.
+
+Open shell debt remains explicit: several breadcrumb dropdowns are about 20×20px and home/theme/language/notification controls about 33px, below the preferred 44px target. Only the Workbench/gallery controls currently carry the tested 44px contract.
 
 ## Executive finding
 
@@ -92,4 +96,4 @@ The 42-scenario browser report recorded zero runtime errors, duplicate IDs, unna
 5. Run manual NVDA + Chrome/Firefox and VoiceOver + Safari checks at wave gates.
 6. Add 200% zoom, text-spacing, reduced-motion, high-contrast/forced-colors, and RTL visual review.
 
-No production accessibility fix was applied during discovery because the owner approval gate prohibits broad refactoring before direction selection.
+The final sentence above described the 2026-07-18 discovery phase. Production-worktree fixes have since been applied in the approved isolated branch; manual screen-reader, zoom/text-spacing, forced-colors, live-backend, and route-specific evidence remain open gates.
