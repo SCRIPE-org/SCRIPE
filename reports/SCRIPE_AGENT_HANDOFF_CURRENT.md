@@ -4,6 +4,8 @@
 > It is written to be read by an agent with zero prior context.
 >
 > Last updated: 2026-07-22 · Branch `feature/scale-up` · All three repos clean.
+> Companion documents: `reports/SCRIPE_NEXUS_PARITY_SPEC.md` (the rebuild
+> checklist) and `reports/SCRIPE_DESIGN_REMASTER_BRIEF.md` (the Claude Design brief).
 
 ---
 
@@ -122,6 +124,38 @@ not repeat that. **No shell work is "done" until a human has used it.**
 | **Locked workspaces vanish.** The rail filters `!ws.isLocked`, so an unlicensed workspace silently disappears. Nexus shows it locked with an upgrade path — that is a *commercial* regression, not cosmetic. | `scripe-rail.tsx:80,86` |
 | **No workspace loader.** `nexus-workspace-loader.tsx` (237 lines) is unused by scripe. | import audit |
 
+### 🔴 A security/commercial hole this created
+
+The launcher button opens the **search palette**, and the search palette has
+**no licensing awareness at all** — it will navigate straight into a workspace
+the tenant is not licensed for. Nexus's launcher shows a lock badge and routes
+to an upgrade dialog instead. So on the scripe shell, `isLocked` was not merely
+unhandled — it was **bypassable**. Treat this as a P1 entitlement defect in the
+rebuild, not a UI nicety.
+
+### The full parity checklist
+
+**`reports/SCRIPE_NEXUS_PARITY_SPEC.md`** — produced by a 57-agent audit
+(734 tool calls). **262 capabilities catalogued, 175 missing or partial in
+scripe, 62 of those critical.** Every entry cites a `file:line`; every critical
+gap was re-verified by a second agent that had to open both files and confirm
+the gap was real and not overstated.
+
+| Area | Capabilities | Missing/partial | Critical |
+|---|---:|---:|---:|
+| App launcher | 43 | **40** | 16 |
+| Primary rail | 40 | 29 | 14 |
+| Secondary rail / topbar | 45 | 29 | 11 |
+| Transitions & loaders | 45 | 30 | 7 |
+| Shell composition | 44 | 26 | 10 |
+| Workspace colour & switching | 45 | 21 | 4 |
+
+**Work from that file.** Each row carries a `rebuildNote` saying how to *beat*
+nexus rather than match it — e.g. the launcher is mouse-only in nexus and has no
+exit animation; its copy is hardcoded `language === "ar" ? … : …` in ~14 places,
+which blocks a third locale; its z-indexes (80/90/100/110) collide with the
+tenant banner at z-70.
+
 ### How to fix it — do not patch, rebuild
 
 The shell was built by inheriting nexus's geometry and re-skinning it. That
@@ -133,13 +167,15 @@ Compose from what exists instead of reimplementing: `NexusAppLauncher`,
 read the workspace provider, not nexus internals — so the new shell should mount
 the real launcher, not a search box.
 
-### Recommend to the user, early
+### Already handled — the default is back to nexus
 
-`scripe` is currently the **platform default**, and a one-time migration
-actively cleared their stored `nexus` preference (`ededfb83`). So the user is
-pinned to a shell they have rejected. **Offer to set `defaults.ts` back to
-`nexus` until the rebuild lands.** They may decline — they wanted scripe
-default — but they should be asked rather than left stuck.
+`4a57f381` reverted `defaults.ts` to `nexus` and **removed** the one-time
+nexus → scripe migration and its storage key, since with the default back to
+nexus it would have cleared a preference only to reinstate the same value.
+Scripe stays selectable in Settings → Layouts → Workspace.
+
+**Do not flip the default again until the parity spec is satisfied AND the user
+has used the rebuilt shell.**
 
 ---
 
@@ -220,9 +256,14 @@ Branch `feature/scale-up` on all three. **All clean, nothing uncommitted.**
 
 | Repo | HEAD |
 |---|---|
-| superproject | `19f6ff3` chore(submodule): advance to the dependency patch and the invisible-colour fixes |
-| SCRIPE-Frontend | `24644549` fix(ui): repair 18 colour declarations that rendered nothing |
-| SCRIPE-Backend | `b67d1f0a` fix(deps): patch System.Security.Cryptography.Xml past five high-severity advisories |
+| superproject | `59a7a6d` chore(submodule): advance both submodules to the seed and preview fixes — **plus later `reports/` commits; re-check** |
+| SCRIPE-Frontend | `4a57f381` revert(settings): put the platform default back to nexus |
+| SCRIPE-Backend | `5867340f` fix(seeding): make the "SCRIPE Default" preset actually mirror SCRIPE's defaults |
+
+> The superproject pointer may lag the two submodule HEADs above — bump it if so.
+> Backend note: a local API process was holding the module DLLs at the time, so
+> only `Identity.Infrastructure` was built (0 errors). Run a full
+> `scripe build backend` with the API stopped to confirm the solution links.
 
 ### Last verified gate results
 
@@ -521,11 +562,6 @@ the app. User approved: audit every ad-hoc check and route it through them.
 
 Ordered. Do not skip ahead without saying why.
 
-### 7.0 — FIRST: offer to unset the scripe default
-The user is pinned to a shell they rejected (§1.4). Offer to put `defaults.ts`
-back to `nexus` until the rebuild lands. Their call, but ask in your first
-message.
-
 ### 7.1 — Sync the generated design system, then REBUILD the scripe shell
 The design system is **already generated** (§1.6) — 125 tokens, 37 components,
 25 cards, 1 template, clean. Brief that produced it:
@@ -625,9 +661,15 @@ Read §11 (narrative), §12 (decision log) and §13 (in flight) before writing i
 > preference, so you're pinned to it. Want me to put the default back to nexus
 > until the rebuild lands?
 >
-> Then I'd like to sync the generated design system and **rebuild** the shell
-> against it rather than patch it — and get it in front of you before it becomes
-> anyone's default again.
+> The default is already back to nexus, so you are not stuck on it.
+>
+> I have the parity spec — 262 nexus capabilities, 175 missing or partial in
+> scripe, 62 critical, including that the launcher-as-search-palette let users
+> navigate into workspaces they are not licensed for.
+>
+> I'd like to sync the generated design system and **rebuild** the shell against
+> it and against that checklist, rather than patch it — and get it in front of
+> you before it becomes anyone's default again.
 
 ---
 
