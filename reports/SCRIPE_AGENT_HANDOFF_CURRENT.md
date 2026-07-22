@@ -102,6 +102,25 @@ d:\01_PROJECTS\SCRIPE\            superproject (git submodules)
 
 ---
 
+## 1.5 How far to trust this file
+
+Everything here was produced by running a command in the previous session — the
+commit hashes, gate results, contrast ratios and counts are measured, not
+recalled. But be clear about the limits:
+
+- **Nothing has been visually confirmed in a browser.** Every claim is
+  computational: builds, tests, contrast arithmetic, import-graph analysis. The
+  colour work is verified by maths; how it *looks* is not verified at all.
+- **It is pinned to the commits in §2.** Re-run §10 and confirm the numbers
+  before trusting anything. **If the repo and this file disagree, the repo is
+  right.**
+- **The baselines are inherited debt, not audited.** 8 lint errors, 30 undefined
+  locale keys, 5,921 dead keys: recorded as "unchanged", never validated as
+  harmless.
+- It stops you repeating *known* mistakes. It cannot stop new ones.
+
+---
+
 ## 2. Exact state right now
 
 Branch `feature/scale-up` on all three. **All clean, nothing uncommitted.**
@@ -282,6 +301,22 @@ a dialog).
 - **4,278 raw palette sites → semantic tokens** across 3 waves / 15 agents.
 - `scripe` is now the **platform default** (`src/core/settings/defaults.ts`).
   Nexus stays selectable in Settings → Layouts → Workspace.
+
+  > ⚠ **"Default" does not mean "what an existing user sees."** `mergeSettings`
+  > composes `{ ...defaultSettings, ...tenantDefaults, ...adminOverrides }`, so
+  > the platform default is the **weakest** layer. Any user whose saved admin
+  > settings, or whose tenant `dashboardThemeJson`, already contains a
+  > `layoutTemplate` keeps that value forever — the flip only reaches someone who
+  > has never expressed a preference.
+  >
+  > If the user reports "it's still nexus", that is not a bug: tell them to pick
+  > it in **Settings → Layouts → Workspace**, which writes it to the layer that
+  > wins. Logging out clears `scr_dash_settings`, but `useAdminSettingsSync`
+  > re-fetches `adminSettingsJson` from the server on login and writes it back,
+  > so logout alone does not help.
+  >
+  > This tripped up the previous session: the flip was reported as though it
+  > would be immediately visible, and it was not.
 - EDGE tokens bridged into `tailwind.config.js`; semantic z-index ladder added.
 
 ### 5.2 Components
