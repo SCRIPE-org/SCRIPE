@@ -102,6 +102,47 @@ d:\01_PROJECTS\SCRIPE\            superproject (git submodules)
 
 ---
 
+## 1.4 ⛔ READ FIRST — the scripe shell is rejected
+
+**The user's verdict, verbatim: "the scripe layout is the worst layout ever in
+history, it does not work at least like nexus, the app launcher is not an app
+launcher like we discussed, all broken."**
+
+They are right, and the previous session's process is why. The shell was
+verified by build output, contrast arithmetic and import graphs — and **never
+once opened in a browser** — and was then made the platform default anyway. Do
+not repeat that. **No shell work is "done" until a human has used it.**
+
+### What is actually missing — measured, not guessed
+
+| Gap | Evidence |
+|---|---|
+| **There is no app launcher.** `nexus-app-launcher.tsx` is **809 lines** — a waffle-menu of workspace cards with licensing/lock states, an upgrade dialog, focus trap, `aria-modal`, active badges, router navigation. Scripe never imports it. The launcher button was wired to `NexusSearchPalette` (**157 lines, a search box**) and a comment was written calling that a deliberate design: *"two entry points, one behaviour"*. It was a shortcut. | `grep -c` on both files |
+| **Scripe reads ZERO settings.** `useSettings` is never called anywhere in `layout/scripe/`. All ~62 settings — sidebar position, header style, compact mode, card style, animation level, radius — do nothing. Nexus at least honours them in its topbar. This is why the user keeps saying "the settings provider that controls these components". | `grep useSettings src/core/ui/layout/scripe/*.tsx` → only a comment |
+| **Locked workspaces vanish.** The rail filters `!ws.isLocked`, so an unlicensed workspace silently disappears. Nexus shows it locked with an upgrade path — that is a *commercial* regression, not cosmetic. | `scripe-rail.tsx:80,86` |
+| **No workspace loader.** `nexus-workspace-loader.tsx` (237 lines) is unused by scripe. | import audit |
+
+### How to fix it — do not patch, rebuild
+
+The shell was built by inheriting nexus's geometry and re-skinning it. That
+produced something that looks adjacent to nexus while doing less. **Rebuild it
+from the design system** (§1.6) rather than patching these four gaps.
+
+Compose from what exists instead of reimplementing: `NexusAppLauncher`,
+`NexusWorkspaceLoader` and `NexusTransitionOverlay` are shell-agnostic — they
+read the workspace provider, not nexus internals — so the new shell should mount
+the real launcher, not a search box.
+
+### Recommend to the user, early
+
+`scripe` is currently the **platform default**, and a one-time migration
+actively cleared their stored `nexus` preference (`ededfb83`). So the user is
+pinned to a shell they have rejected. **Offer to set `defaults.ts` back to
+`nexus` until the rebuild lands.** They may decline — they wanted scripe
+default — but they should be asked rather than left stuck.
+
+---
+
 ## 1.5 How far to trust this file
 
 Everything here was produced by running a command in the previous session — the
@@ -118,6 +159,58 @@ recalled. But be clear about the limits:
   locale keys, 5,921 dead keys: recorded as "unchanged", never validated as
   harmless.
 - It stops you repeating *known* mistakes. It cannot stop new ones.
+
+---
+
+## 1.6 The Claude Design system — GENERATED, ready to use
+
+The user generated a design system in **Claude Design**, named
+**SCRIPE-Design-System**, with `SCRIPE`, `SCRIPE-Frontend` and `SCRIPE-Backend`
+attached. It reports **no issues found: 125 tokens · 37 components · 25 cards ·
+1 template — all clean.**
+
+It is a faithful, framework-agnostic recreation of the committed EDGE system, so
+it does **not** conflict with §3 — it is the same system expressed for design
+work. Its structure:
+
+| Group | Contents |
+|---|---|
+| Templates | Sports Ops Dashboard |
+| Academy | SCRIPE Academy — Multi-Sport |
+| Brand | The four laws · Logo lockup · The mark |
+| Colors | Accent — workspace-owned · Emit — the single discharge · Inks · Semantic status · Surfaces · Accent re-tints everything |
+| Components | Data Display · Feedback & Status · Forms & Controls · Navigation · Overlays · **EDGE Shell** |
+| Football Intelligence | Football Intelligence page |
+| Spacing | Radius & elevation · Spacing scale · Z-index ladder |
+| Type | Body & UI scale |
+
+Its README states the point of view and — importantly — **what it rejects**:
+the sports-SaaS reflex of energetic blue, gradient hero metrics, glowing CTAs,
+glassmorphic panels and a stadium photo behind everything. Its stated test is
+the same one this program has used: *"if you screenshotted an EDGE screen with
+the logo removed and could tell it was generated, it failed. If it is beautiful
+and an ops manager can't find the conflict, it also failed."*
+
+**Two details worth carrying over**, resolved during its generation:
+- A local `--pin-1` custom property was being treated as a stray token because
+  any custom property under a component selector reads as one. It was inlined as
+  two per-theme lightness values (**0.68 dark / 0.46 light**) instead — the same
+  worst-case-safe numbers as §3.
+- Seven superseded `@startingPoint` tags were dropped once the Sports Ops
+  Dashboard template covered that role.
+
+### What to do with it
+
+1. Ask the user to **publish** it in Claude Design (there is a Published
+   checkbox) if they have not already.
+2. Run **`/design-sync`** from Claude Code to pull it into the repo.
+3. Reconcile into `src/app/globals.css` and `tailwind.config.js`. **Do not blindly
+   overwrite the EDGE tokens** — the contrast floors in §3 are measured. If the
+   generated system proposes a value that fails one, the floor wins and you say
+   so out loud.
+4. **Then rebuild the scripe shell against it** (§1.4), including the EDGE Shell
+   component group, and have the user look at it *before* it becomes anyone's
+   default again.
 
 ---
 
@@ -428,14 +521,28 @@ the app. User approved: audit every ad-hoc check and route it through them.
 
 Ordered. Do not skip ahead without saying why.
 
-### 7.1 — IN FLIGHT: Claude Design system
-The user is generating a design system in **Claude Design** with `SCRIPE-Frontend`
-attached. Brief: `reports/SCRIPE_DESIGN_REMASTER_BRIEF.md`.
+### 7.0 — FIRST: offer to unset the scripe default
+The user is pinned to a shell they rejected (§1.4). Offer to put `defaults.ts`
+back to `nexus` until the rebuild lands. Their call, but ask in your first
+message.
 
-**When they say it's ready:** run `/design-sync` from Claude Code, then wire the
-output into `src/app/globals.css` and `tailwind.config.js`. Reconcile against the
-existing EDGE tokens — **do not blindly overwrite**; the contrast floors in §3
-are audited and must survive.
+### 7.1 — Sync the generated design system, then REBUILD the scripe shell
+The design system is **already generated** (§1.6) — 125 tokens, 37 components,
+25 cards, 1 template, clean. Brief that produced it:
+`reports/SCRIPE_DESIGN_REMASTER_BRIEF.md`.
+
+1. Confirm it is published in Claude Design.
+2. `/design-sync` from Claude Code.
+3. Reconcile into `globals.css` + `tailwind.config.js`. **Do not blindly
+   overwrite the EDGE tokens** — the contrast floors in §3 are measured and win
+   any conflict.
+4. **Rebuild the scripe shell against the system's EDGE Shell group.** Mount the
+   real `NexusAppLauncher` (809 lines, workspace cards + licensing + upgrade
+   path), not the search palette. Read the settings provider. Show locked
+   workspaces with an upgrade path instead of hiding them. Mount the workspace
+   loader.
+5. **Have the user look at it before it is anyone's default.** This is the step
+   that was skipped, and it is the reason for §1.4.
 
 ### 7.2 — Backend workspace colour model
 Add **secondary hue + chroma** to `Workspace`
@@ -507,16 +614,20 @@ Route every ad-hoc permission/feature check through `PermissionGate` /
 
 Read §11 (narrative), §12 (decision log) and §13 (in flight) before writing it.
 
-> I've read the handoff. State confirmed: superproject `19f6ff3`, frontend
-> `24644549`, backend `b67d1f0a`, all clean on `feature/scale-up`. I have the
-> decision log — including that switch-ON stays physically right in both
-> locales, that nexus is frozen for styling but not for bug fixes, and that we
-> do not store per-theme colour pairs in the database.
+> I've read the handoff, including that the scripe shell was rejected and why:
+> no real app launcher (it was wired to a 157-line search box instead of the
+> 809-line launcher), it reads none of the 62 settings, and it hides locked
+> workspaces instead of offering the upgrade path. It was verified by build
+> output and never opened in a browser, then made the default. I won't work that
+> way.
 >
-> Claude Design is mid-generation (§13). Unless you tell me it's ready for
-> `/design-sync`, I'll start on §7.2 — the backend workspace secondary colour —
-> since it touches no frontend token and can't conflict with whatever Design
-> returns.
+> First: scripe is still the default and a migration cleared your stored nexus
+> preference, so you're pinned to it. Want me to put the default back to nexus
+> until the rebuild lands?
+>
+> Then I'd like to sync the generated design system and **rebuild** the shell
+> against it rather than patch it — and get it in front of you before it becomes
+> anyone's default again.
 
 ---
 
@@ -655,20 +766,23 @@ These were explicit user decisions. **Do not silently reverse them.**
 
 ## 13. What is in flight right now
 
-**Claude Design is generating a design system** with `SCRIPE-Frontend` attached
-(the user was advised to detach `SCRIPE` and `SCRIPE-Backend` — the backend
-contributes nothing to design and dilutes what gets read).
+**The design system is GENERATED and clean — see §1.6 for its full contents.**
+It is no longer in flight; it is waiting to be published and synced.
 
 The setup copy that was handed over is in
 `reports/SCRIPE_DESIGN_REMASTER_BRIEF.md`, which contains the company blurb, the
 "Any other notes" text carrying the nine hard rules and the *every component, no
 sampling* mandate, and the main prompt.
 
-**Your job when it finishes:** run `/design-sync` from Claude Code, then
-reconcile the output into `src/app/globals.css` and `tailwind.config.js`.
+**Your job now:** run `/design-sync` from Claude Code, then reconcile the output
+into `src/app/globals.css` and `tailwind.config.js`.
 **Do not blindly overwrite the EDGE tokens** — the contrast floors in §3 are
 measured and must survive the merge. If the generated system proposes a value
 that fails one of them, the floor wins and you say so.
 
-Meanwhile §7.2 (backend workspace secondary colour) can proceed in parallel; it
-touches no frontend token.
+**Then rebuild the scripe shell against it (§1.4 / §7.1).** The shell is rejected
+and must not be patched into shape — it needs rebuilding from the system, with a
+human looking at it before it is default again.
+
+§7.2 (backend workspace secondary colour) can proceed in parallel; it touches no
+frontend token.
