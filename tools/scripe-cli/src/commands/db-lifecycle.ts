@@ -119,6 +119,13 @@ export async function dbResetCommand(opts: {
             }
       }
 
+      console.log(chalk.bold("\n  3. Running seeders..."));
+      await dbSeedCommand({
+            module: opts.module,
+            reset: true,
+            env: opts.env,
+      });
+
       print.done("Database reset complete");
 }
 

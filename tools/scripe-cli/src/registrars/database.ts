@@ -52,6 +52,13 @@ export function registerDatabaseCommands(program: Command): void {
     .option("-e, --env <environment>", "Target environment (production, development, local)")
     .action((opts) => dbSeedCommand(opts));
 
+  db.command("reseed").description("Reseed database (truncate tables first, then seed)")
+    .option("-m, --module <name>", "Module-specific seeders only")
+    .option("--dev", "Include DevSeeder (fake test data)")
+    .option("--dry-run", "Preview which seeders would run")
+    .option("-e, --env <environment>", "Target environment (production, development, local)")
+    .action((opts) => dbSeedCommand({ ...opts, reset: true }));
+
   db.command("reset").description("Drop + recreate + migrate + seed (destructive)")
     .option("-m, --module <name>", "Single module")
     .option("--all", "All modules")
