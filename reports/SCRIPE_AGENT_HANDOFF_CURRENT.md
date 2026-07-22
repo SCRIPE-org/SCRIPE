@@ -44,6 +44,34 @@ real defects:**
   dissatisfaction. Answer with evidence, not reassurance. When you are wrong,
   say so plainly and correct it — that has landed far better than hedging.
 
+### The previous session's transcript
+
+Everything summarised in this file happened in one long session. Its full
+transcript is on disk:
+
+```
+C:\Users\seifmoustafa\.claude\projects\d--01-PROJECTS-SCRIPE\58377d10-fbf7-435b-bae4-7c5b51b4921b.jsonl
+```
+
+> ⚠ **It is 28 MB. Never read it whole — it will destroy your context window.**
+> This handoff is the distillation; you should not normally need the transcript
+> at all. Reach for it only to answer a specific question, and extract
+> surgically:
+>
+> ```bash
+> # what the user actually asked for, in order
+> grep -o '"role":"user".\{0,400\}' <path> | head -50
+>
+> # find the discussion around one topic
+> grep -n "settings view" <path> | head -20
+>
+> # a decision you need the reasoning for
+> grep -o '.\{300\}destructive.\{300\}' <path> | head -5
+> ```
+>
+> Sections 11 and 12 below capture the narrative and every decision, so prefer
+> those first.
+
 ---
 
 ## 1. What SCRIPE is
@@ -442,12 +470,18 @@ Route every ad-hoc permission/feature check through `PermissionGate` /
 
 ## 9. Suggested first message to the user
 
+Read §11 (narrative), §12 (decision log) and §13 (in flight) before writing it.
+
 > I've read the handoff. State confirmed: superproject `19f6ff3`, frontend
-> `24644549`, backend `b67d1f0a`, all clean on `feature/scale-up`.
+> `24644549`, backend `b67d1f0a`, all clean on `feature/scale-up`. I have the
+> decision log — including that switch-ON stays physically right in both
+> locales, that nexus is frozen for styling but not for bug fixes, and that we
+> do not store per-theme colour pairs in the database.
 >
-> Top of the queue is [7.x]. Before I start — is the Claude Design system ready
-> for `/design-sync`, or should I proceed with [7.2 backend workspace colour]
-> while that generates?
+> Claude Design is mid-generation (§13). Unless you tell me it's ready for
+> `/design-sync`, I'll start on §7.2 — the backend workspace secondary colour —
+> since it touches no frontend token and can't conflict with whatever Design
+> returns.
 
 ---
 
@@ -470,3 +504,136 @@ scripe test backend        # expect: 556 passed, 1 env-blocked
 
 **Always `git -C <repo>`.** The Bash session's cwd drifts, and a commit has
 already been made in the wrong repo once in this program.
+
+---
+
+## 11. How we got here — the narrative
+
+Read this if you want to understand *why* things are the way they are. It also
+tells you which mistakes have already been made, so you don't repeat them.
+
+### Phase 1 — "is the UI good, or does it need work?"
+
+The user asked whether the current UI was good enough. Investigation found the
+app was incoherent by construction, not by neglect: **50 shell layouts, 23 accent
+themes, 34 background themes, 138 control variants, 47 dead CSS blocks, and 64
+settings fields of which ~90% were purely visual**, with ~18 dead `data-*`
+attributes. The accent pipeline the backend already supported was **dead at both
+ends** — `Workspace.ColorHue`/`ColorChroma` existed in the database and nothing
+read or wrote them, despite a code comment claiming otherwise.
+
+**Key architectural decision:** rather than re-skin `nexus` (the shell in use,
+carrying ~100 hardcoded colour literals), build **`scripe` as a sibling shell**.
+Reversible by one setting, zero regression risk, and nexus's literals stop
+mattering. This is why there are now two shells.
+
+### Phase 2 — the sweep
+
+4,278 raw palette sites converted to semantic tokens across three waves and 15
+parallel agents with strict disjoint file ownership. Semantic status tokens were
+created because their absence was the root cause: `destructive` was the only
+tokenised status, so every view had invented its own green.
+
+### Phase 3 — "nothing missed? all considered?"
+
+The user asked for a hard review. **It found nine real defects, several of them
+mine**, including the `--sx-` namespace collision that recoloured the sign-in
+page, `--destructive` failing WCAG in *both* duties at 1.99:1 across 606 usages,
+and 28 more invalid `rgba(var(--primary))` sites after a previous commit had
+claimed that class was finished.
+
+**Lesson that shaped everything after:** the answer to "is it perfect?" was *no*,
+and saying so with evidence was what the user wanted. Do not answer that question
+with reassurance.
+
+### Phase 4 — "80% of components have nothing applied"
+
+The user insisted most of `core/ui` was untouched. I measured: **26 of 198 unused
+(13%), not 80%** — but only **47 of 198 touched by the design work, so 76%
+untouched**. The user's instinct was right about the thing that mattered, and
+wrong about the metric. Both facts were reported.
+
+Two of my own measurements were **wrong** and had to be corrected publicly: the
+first census didn't understand the `@/` alias (so it called `NotAuthorizedView`
+dead when it is live behind a Next.js route file), and `@modules/*` doesn't map
+by prefix — it remaps to nested paths. The corrected script is the one described
+in §10.
+
+### Phase 5 — the 8-track discovery
+
+An eight-track audit (**79 agents, 1,147 tool calls, ~5.8M tokens**), every
+critical finding adversarially re-verified by independent skeptics. It produced
+two things that changed the plan:
+
+1. **The structural root cause** — `--edge-*` was CSS-only and never bridged into
+   `tailwind.config.js`, so no shadcn primitive could reach it from a class.
+   *That* is why the sweep stopped where it did: there was no token to migrate to.
+2. **A live cross-tenant attack chain** in the backend (§5.4).
+
+### Phase 6 — security stop
+
+Per `CLAUDE.md` §10 the design work was **paused mid-flight** and the six
+security defects fixed first. This was the right call and the user endorsed it.
+
+### Phase 7 — where we are now
+
+The primitive layer is unblocked, the stacking order is repaired, the defaults
+are de-glassed, the dependency is patched, and the invisible colours render.
+The user is generating a design system in **Claude Design** (§7.1) while backend
+colour-model work proceeds in parallel.
+
+---
+
+## 12. Decision log — what the user chose and why
+
+These were explicit user decisions. **Do not silently reverse them.**
+
+| # | Decision | Rationale |
+|---|---|---|
+| 1 | **`scripe` is a sibling shell, not a nexus re-skin** | Reversible by one setting; nexus's ~100 hardcoded literals stop mattering |
+| 2 | **`scripe` is the platform default** | User: "change the default to use our new things" |
+| 3 | **Nexus stays selectable** in Settings → Layouts → Workspace | Fallback if scripe regresses |
+| 4 | **Switch ON = physically RIGHT in both locales** | Explicit product decision: "the true is right and the false is left". **Do not RTL-mirror it.** |
+| 5 | **Keep + EDGE-ify all 13 unused shadcn primitives** | Chosen over deleting: re-adding later would reintroduce stock styling that violates the system and nobody would notice |
+| 6 | **Adopt the duplicated components EVERYWHERE** (~210 sites) | Chosen over a partial rollout. This is *the* consistency win |
+| 7 | **Delete only true duplicates** — `sonner`, `toaster`, `custom-status-badge`, `calendar` | Each verified zero-reference first. `custom-calendar` kept: `date-picker` uses it |
+| 8 | **Audit + adopt `PermissionGate`/`UserFeatureGate`** | Turns scattered inline checks into one auditable pattern; also makes the next access-control audit cheaper |
+| 9 | **Bump `System.Security.Cryptography.Xml`** | Approved after being asked; 5 high-severity advisories |
+| 10 | **Do NOT store per-theme colour pairs** in the backend | CSS already derives lightness per theme; storing pairs moves an audited contrast floor into unverifiable DB rows |
+| 11 | **Frozen ≠ broken** for `nexus/` | Restyling is banned; fixing genuine bugs is not — and two of its files are imported by the scripe shell |
+| 12 | **Don't "fix" working code** | `ThemeDetailModal`'s `${accentColor}20` is valid 8-digit hex because that value really is a hex. Left alone deliberately |
+
+### User preferences observed
+
+- Wants **exhaustive** work: "don't leave a thing", "every little tiny component".
+- Wants to be **consulted on deletions**: "we need to ask what to keep and what
+  not because there are things that might be used in future".
+- **Security is the top priority**, stated repeatedly.
+- Reacts badly to thin answers ("your response not as expected", "300% weaker").
+  What lands is: concrete measured findings, admitting error, and showing the
+  gate output.
+- Approves broad autonomy — "I approve all of your decisions" — but that does
+  **not** extend to the four ask-first categories in §0.
+- Uses `/loop`, `/goal`, DropPrompt, and Claude Design alongside this session.
+
+---
+
+## 13. What is in flight right now
+
+**Claude Design is generating a design system** with `SCRIPE-Frontend` attached
+(the user was advised to detach `SCRIPE` and `SCRIPE-Backend` — the backend
+contributes nothing to design and dilutes what gets read).
+
+The setup copy that was handed over is in
+`reports/SCRIPE_DESIGN_REMASTER_BRIEF.md`, which contains the company blurb, the
+"Any other notes" text carrying the nine hard rules and the *every component, no
+sampling* mandate, and the main prompt.
+
+**Your job when it finishes:** run `/design-sync` from Claude Code, then
+reconcile the output into `src/app/globals.css` and `tailwind.config.js`.
+**Do not blindly overwrite the EDGE tokens** — the contrast floors in §3 are
+measured and must survive the merge. If the generated system proposes a value
+that fails one of them, the floor wins and you say so.
+
+Meanwhile §7.2 (backend workspace secondary colour) can proceed in parallel; it
+touches no frontend token.
