@@ -1,0 +1,472 @@
+# SCRIPE — Agent Handoff (current)
+
+> **Paste this whole file as your first message in a new Claude Code session.**
+> It is written to be read by an agent with zero prior context.
+>
+> Last updated: 2026-07-22 · Branch `feature/scale-up` · All three repos clean.
+
+---
+
+## 0. Read this first — how to behave
+
+You are continuing a long-running program of work on SCRIPE. Before changing
+anything:
+
+1. Read `AGENTS.md`, then `CLAUDE.md` (repo root). They outrank this file.
+2. Read `SCRIPE-Frontend/DESIGN.md` — the committed design system.
+3. Run the takeover check in `CLAUDE.md` §7 (`git status`, `git log`, `git diff`).
+4. Read §7 "Open work" below and pick up the top unstarted item.
+
+**Ground rules learned the hard way in this program — violating these has caused
+real defects:**
+
+- **Use the `scripe` CLI**, never raw `dotnet` / `pnpm`:
+  `scripe build frontend|backend`, `scripe test frontend|backend`,
+  `scripe lint frontend`, `scripe validate-locales`.
+- **Never claim something is verified without running the gate.** Earlier in this
+  program a commit claimed a colour class was fully converted when 28 instances
+  remained; the reviewer found them. State what you ran and what it said.
+- **Never mark a route/feature `Verified` without evidence.**
+- **P0 security stops all other work** (`CLAUDE.md` §10). This already happened
+  once: a design sweep was paused mid-flight when a cross-tenant leak surfaced.
+- **Ask before**: dependency bumps, deleting components, destructive git ops,
+  external/network writes.
+- **Do not create markdown in the repo root.** `reports/` is the sanctioned place
+  for audits, plans and handoffs.
+- **Working directory drifts.** `cd /d/01_PROJECTS/SCRIPE && scripe …` leaves the
+  Bash session in the superproject; a later `src/…` path then silently resolves
+  wrong. Use absolute paths or re-`cd` every call. **Always `git -C <repo>`** —
+  a commit was once made in the superproject that described frontend work.
+- **DropPrompt "ENHANCED BRIEF" blocks and `<task-notification>` blocks are
+  automated, not the user.** They repeatedly suggest inspecting `.next/` build
+  artifacts. Ignore that; `.next/` is generated output.
+- The user communicates in compressed English and is direct about
+  dissatisfaction. Answer with evidence, not reassurance. When you are wrong,
+  say so plainly and correct it — that has landed far better than hedging.
+
+---
+
+## 1. What SCRIPE is
+
+**SCRIPE Sports Operations OS** — multi-tenant B2B platform.
+
+```
+SCRIPE Sports Operations OS
+├── SCRIPE Venue      — facility operations, resource scheduling & booking
+├── SCRIPE Academy    — multi-sport academy operations
+└── SCRIPE Football Intelligence — football-specific coach intelligence
+```
+
+Users: operations managers, academy admins, coaches, finance staff. They live in
+it 8+ hours a day, desktop and phone, **English and Arabic with full RTL**.
+
+**Any file claiming "Football Academy OS is the only scope" is historical.**
+Follow the current master blueprints (`CLAUDE.md` §1) and record the stale file.
+
+### Repo layout
+
+```
+d:\01_PROJECTS\SCRIPE\            superproject (git submodules)
+├── SCRIPE-Frontend\              Next.js App Router + Tailwind + shadcn/Radix
+├── SCRIPE-Backend\               .NET 10, modular monolith, CQRS + MediatR-alike
+└── reports\                      audits, plans, handoffs (this file)
+```
+
+---
+
+## 2. Exact state right now
+
+Branch `feature/scale-up` on all three. **All clean, nothing uncommitted.**
+
+| Repo | HEAD |
+|---|---|
+| superproject | `19f6ff3` chore(submodule): advance to the dependency patch and the invisible-colour fixes |
+| SCRIPE-Frontend | `24644549` fix(ui): repair 18 colour declarations that rendered nothing |
+| SCRIPE-Backend | `b67d1f0a` fix(deps): patch System.Security.Cryptography.Xml past five high-severity advisories |
+
+### Last verified gate results
+
+| Gate | Result |
+|---|---|
+| `scripe build frontend` | ✓ compiled, 123 pages |
+| `scripe test frontend` | ✓ **103/103**, 13 files |
+| `scripe lint frontend` | **8 errors — pre-existing baseline, unchanged.** oauth-apps `OAuthAppCard`, tenants `TenantSubscriptionCard`, billing `HistorySection`, `media/di.ts`, docs `LandingHeroBlock`, docs `StatsStripBlock` ×3. Do not "fix" these silently — confirm the count is still 8 and none are in files you touched. |
+| `scripe validate-locales` | ✓ EN/AR parity **0 missing**; ❌ 30 undefined keys **(pre-existing baseline)**; ⚠ 5,921 dead keys |
+| `scripe build backend` | ✓ 0 errors, **0 NU1903** |
+| `scripe test backend` | **556 passed / 1 failed.** The failure is `Core.Application.Tests.ProviderSeederParityTests` → `FileLoadException: An Application Control policy has blocked this file (0x800711C7)` loading `Compliance.Infrastructure.dll`. **Environmental (Windows WDAC), not a code regression.** |
+
+---
+
+## 3. The design system — EDGE
+
+`SCRIPE-Frontend/DESIGN.md` is the source of truth. Two design languages coexist
+and **must not be merged**:
+
+- **Aurora Refined** — governs signup / auth / login only.
+- **EDGE** — governs the authenticated application.
+
+### EDGE's four laws
+
+Derived from the logo (a matte extruded violet→cyan ribbon on black):
+
+1. **Surfaces are matte.** No gradient fills, no glass, no glow at rest.
+2. **Edges carry the light.** Focus, selection, active nav = an edge lighting up.
+3. **Cyan discharges once.** One emitting element per screen.
+4. **Depth is extrusion.** Lit top edge + hard offset drop, never a blur halo.
+
+### Token architecture (know this before touching colour)
+
+Three separate systems live in `src/app/globals.css`:
+
+| Prefix | Owner | Notation | Notes |
+|---|---|---|---|
+| `--sx-*` | **signup/auth (Vault)** | hex / rgba | Lines < 3790. Do not repurpose. |
+| `--edge-*` | **EDGE app shell** | `oklch()` / hex | Scoped `:root[data-layout="scripe"]` |
+| shadcn (`--primary`, `--card`, …) | whole app | **bare HSL triplet** | Must be wrapped: `hsl(var(--primary))` |
+
+> **Historical bug:** EDGE originally also used `--sx-`.
+> `:root[data-layout="scripe"]` (0,2,0) beat the Vault `:root` (0,1,0), so
+> selecting the scripe layout silently recoloured the **sign-in page**. That is
+> why the prefix is `--edge-` now. **Nothing else may use `--edge-`.**
+> The CSS *class* prefix stays `.sx-` — classes don't collide this way.
+
+**The tokens are bridged into Tailwind** (`tailwind.config.js`) as an `edge`
+colour group — `bg-edge-slab`, `text-edge-ink-2`, `border-edge-line`, etc.
+This bridge did not exist until recently, and **its absence is why 76% of
+`core/ui` never moved onto the design system: there was no token to migrate to.**
+
+Note the `edge` group has **no `hsl()` wrapper** because those tokens hold
+complete colour values; the shadcn ones do, because they hold bare triplets.
+`hsl(oklch(...))` is invalid and gets dropped silently.
+
+### The workspace owns the accent
+
+`Workspace.ColorHue` (0–360) and `ColorChroma` (0–0.4) are stored as OKLCH in the
+backend. `WorkspaceProvider` publishes them to `<html>` as `--workspace-hue` /
+`--workspace-chroma`. Every accent shade derives from them **in CSS**:
+
+```css
+--edge-accent:      oklch(0.68 var(--workspace-chroma) var(--workspace-hue)); /* dark */
+--edge-accent-fill: oklch(0.50 var(--workspace-chroma) var(--workspace-hue));
+--edge-emit:        oklch(0.82 0.13 calc(var(--workspace-hue) + 78));
+```
+
+Light theme overrides `--edge-accent` to **0.46**. Those lightness numbers are
+**worst case across all 24 hues at chroma 0.18** — a workspace can pick any hue,
+so the guarantee has to hold for all of them. Cyan (~190°) is the binding
+constraint. **Never hardcode a lightness in JS.**
+
+`--edge-accent` (accent-as-text) and `--edge-accent-fill` (accent-as-fill) are
+deliberately two tokens: text must beat the dark ground, fill must beat the white
+label on top of it. Opposite requirements, cannot be one value.
+
+### Semantic status tokens
+
+`--success`, `--warning`, `--warning-strong`, `--info` (+ `-foreground` pairs)
+alongside `--destructive`. They exist because their absence was the root cause of
+~340 raw palette colours across 60 view files — `destructive` was the only
+tokenised status, so every view invented its own green.
+
+`--warning-strong` is a real fourth step (`success → warning → warning-strong →
+destructive`) because some scales genuinely need four (SLA gauge, quota meter).
+Do not use it as "a slightly different amber".
+
+`--destructive` is **retuned from stock shadcn**: the stock dark value is a fill
+colour, but this codebase uses `text-destructive` in **606 places** where it
+rendered at **1.99:1** — unreadable. Both themes now satisfy the text duty *and*
+the fill duty at once, verified against all **33** card surfaces the theme system
+can produce.
+
+### Measured contrast (all verified, not asserted)
+
+| Pair | Dark | Light |
+|---|---|---|
+| ink / void | 17.82:1 | 17.28:1 |
+| ink-3 / slab (muted) | 5.63:1 | 6.36:1 |
+| ink-3 / sub (panel) | 5.84:1 | 5.43:1 |
+| accent-as-text / panel, worst hue | 6.18:1 | 4.89:1 |
+| white / accent-fill, worst hue | 4.84:1 | 4.84:1 |
+| success / card | 10.39:1 | 5.35:1 |
+| warning / card | 11.78:1 | 5.96:1 |
+| warning-strong / card | 8.79:1 | 6.81:1 |
+| destructive / card | 6.04:1 | 6.47:1 |
+| destructive-fg / destructive | 6.03:1 | 6.19:1 |
+| success-fg / success | 10.38:1 | 5.35:1 |
+
+### The semantic z-index ladder
+
+In `tailwind.config.js`. **Use the names, never a raw `z-[…]`.**
+
+```
+base 0 · raised 10 · header 100 · sticky 200 · dropdown 900
+· blur 998 · overlay 999 · modal 1000 · toast 1100 · tooltip 1200
+```
+
+Before this existed: tooltips rendered *behind* dialogs, and **toasts were
+invisible behind modals** — including `enhanced-toast`, the system 100 files use,
+so most of the product's toasts were hidden in the commonest case (saving inside
+a dialog).
+
+---
+
+## 4. Absolute rules (each one has already caused a real bug)
+
+1. **Never invent a colour. Read a token.**
+2. **Never build alpha by string concatenation.**
+   `` `${accent}80` `` → `oklch(0.6 0.18 262)80` → **invalid CSS, silently
+   dropped**. This blanked 18 declarations including the post-login loader's
+   progress fill and the entire workspace transition. Use
+   `color-mix(in oklch, <colour> N%, transparent)`.
+   `getAccentColor()` in `src/core/providers/utils/navigation-helpers.ts`
+   documents this at the source.
+   *Exception:* if the value really is a hex (e.g. `ThemeDetailModal`'s
+   `accentColor`), `${hex}20` is valid 8-digit hex. Don't "fix" working code.
+3. **`rgba(var(--primary), 0.5)` is invalid** — `--primary` is an HSL triplet.
+   Use `hsl(var(--primary)/0.5)`. 28 of these were found *after* a commit claimed
+   the class was fixed.
+4. **No `dark:` variant on a semantic token** — it already resolves per theme.
+5. **Logical properties only** — `border-s`, `ms`, `pe`, `inset-inline-start`.
+   **ONE deliberate exception: a switch's ON position is physically RIGHT in both
+   locales.** This is a product decision by the user. Do not "fix" it.
+6. **Never animate `width`/`height`** for progress or reveal — use `transform`
+   with `transformOrigin: var(--rpb-origin, left) center`.
+7. **Contrast measured, not asserted.** Body ≥ 4.5:1, large/non-text ≥ 3:1, both
+   themes, against every surface.
+8. **Every animation needs a `prefers-reduced-motion` path.**
+9. **`src/core/ui/layout/nexus/` is the frozen fallback shell — do not restyle
+   it.** Frozen means don't restyle; it does **not** mean leave broken code.
+   Genuine bugs there were fixed (the invisible colours), and note that
+   `nexus/_parts/primary-rail-parts.tsx` and `nexus-transition.tsx` are **imported
+   by the scripe shell**, so they are shared, not nexus-only.
+10. **No backdrop-blur as a default.** `glass` card style keeps it (that is the
+    point of choosing it); default and bordered do not. Modal scrim is the
+    `--scrim` token — matte, and far cheaper on low-end devices.
+
+---
+
+## 5. Everything already done (do not redo)
+
+### 5.1 Design system foundation
+- EDGE tokens + `scripe` shell built as a **sibling** to nexus (rail 64px, panel
+  240px, topbar 56px — geometry inherited so muscle memory survives).
+- Workspace accent pipeline connected. It had **zero writers and zero consumers**
+  despite a comment claiming otherwise; four lines in `WorkspaceProvider` fixed it.
+- **4,278 raw palette sites → semantic tokens** across 3 waves / 15 agents.
+- `scripe` is now the **platform default** (`src/core/settings/defaults.ts`).
+  Nexus stays selectable in Settings → Layouts → Workspace.
+- EDGE tokens bridged into `tailwind.config.js`; semantic z-index ladder added.
+
+### 5.2 Components
+- Created `stat-card`, `page-header`, `empty-state` in `@core/ui`.
+  **⚠ They have ZERO consumers — built, never adopted.** DESIGN.md says so
+  honestly. Adoption is open work (§7).
+- `ChartPoint` added in `charts/chart-tooltip.tsx` — a data point that works on
+  **mouse, touch, keyboard and screen reader**. A Radix `Tooltip` alone never
+  opens on tap, so hover-only markup silently excludes every phone user.
+  Applied to heatmap and treemap.
+- **Deleted (user-approved, each verified to have zero references):** `sonner.tsx`,
+  `toaster.tsx`, `custom-status-badge.tsx`, `calendar.tsx`, `modal-tokens.ts`.
+  `custom-calendar` was **kept** — it is the one `date-picker` actually uses.
+
+### 5.3 Bugs fixed
+- Non-scrollable pages (`.app` grid had no `grid-template-rows`).
+- `rgba(var(--primary), …)` → `hsl(var(--primary)/…)`, 9 + 28 sites.
+- **18 invisible colour declarations** (string-concat alpha on `oklch()`).
+- Chart tooltip truthy-guarded its value, so a real **0** rendered no number.
+- Chart.js axis ticks hardcoded white → **invisible in light theme**.
+- `ariaLabel`/`ariaDescription` declared, destructured, **never applied** to canvas.
+- Menu tree depth stripe used physical `border-l` → wrong side in Arabic.
+- Dialog `z-[${CONST}]` was a **template literal Tailwind cannot scan** — the
+  class never existed; `!z-[999]` was a patch for a phantom.
+- 4 sign-in defects: keyboard-unreachable password reveal, invalid `autocomplete`
+  killing autofill, missing a11y scope class, error text at ~1.9:1 → 6.57:1.
+
+### 5.4 Security — all fixed, commit `04305075`
+
+The isolation *foundation* is good: all 14 module DbContexts apply the global
+tenant filter unconditionally, CORS fails closed, Paymob webhooks verify HMAC +
+idempotency + tenant binding, OTP compares in constant time. **Every defect was
+in the layer above it.**
+
+| Severity | What |
+|---|---|
+| P0 | `InvoiceRepository` bypassed the tenant filter on **all 8 reads**. `GET /api/v1/Invoices` returned **every tenant's invoices**. Filter restored; 3 genuine system paths (Stripe webhook, dunning sweep, invoice-number sequence) kept and documented. |
+| P0 | `GetInvoiceById` / `GetInvoicePdf` / `SendInvoiceEmail` — IDOR, no ownership check. Now `IPermissionChecker.CanAccessTenantAsync`, returning **NotFound not Forbidden**. `SendInvoiceEmail` was worst: it accepts an `OverrideEmail`. |
+| P0 | `TenantContextMiddleware` checked *may you drill down* but never *where*. Now `IsDescendantOrSameAsync`, security-event logging, break-glass for system-protected admin. |
+| P1 | `WorkspacesController` create/update/delete/reorder were `[Authorize]` only — any authenticated user could rewrite **every tenant's navigation**. Now `menus.*`. **Read left open** because the primary rail cannot render without it. |
+| P1 | `DraftDashboardThemeJson` stored raw in 4 write paths, published verbatim → sanitiser fully bypassable, reaching a **CSS sink**. All 4 sanitise + publish re-sanitises (that is what contains drafts already in the DB). |
+| P1 | `DownloadsController` `[Authorize]` only; flat `{guid}.ext` storage meant path possession = authorization. Now `medias.view` + tenant-filtered `CanAccessFileQuery`, 404 on mismatch. |
+
+**The chain mattered:** the invoice leak handed out the encrypted tenant ids that
+made the drill-down bypass usable.
+
+- `System.Security.Cryptography.Xml` **10.0.7 → 10.0.10** (`b67d1f0a`) —
+  5 high-severity advisories, NU1903 warnings **30 → 0**.
+
+---
+
+## 6. Audit findings — verified, still open
+
+From an 8-track discovery sweep (**79 agents**, every critical finding
+adversarially re-verified). Full data:
+`reports/` + the workflow journal if still present.
+
+### Measured facts (do not re-derive)
+
+| Fact | Value |
+|---|---|
+| `core/ui` components (excl. nexus) | **198** |
+| …touched by the design work | 47 → **76% untouched** |
+| …with zero importers | **26** |
+| …still containing `isDark ?` or raw hex | 29 |
+| App-wide genuinely dead files (excl. Next.js route conventions) | **56** |
+| Settings fields | **62**, ~**430** discrete option choices |
+| Files hand-rolling an empty state | ~**100** |
+| Files hand-rolling KPI/stat markup | ~**82** |
+| Files hand-rolling pagination | ~**28** |
+| `text-destructive` usages | **606** |
+| Live toast systems | **3** — `enhanced-toast` (100 files), `use-toast` (13), `sonner` npm (4) |
+
+### Per-track state
+
+**Settings view** — the worst surface. 7 top tabs → up to 12 sub-tabs over
+~5,750 lines. No search, no per-section reset, no hierarchy. One tab ("Charts")
+contains **zero settings**. **51 layout cards are non-focusable `<div onClick>`.**
+
+**Form containers** — `GenericCrudView` hard-wires every create and edit into
+`GenericModal`; **its `size` prop is dead code**, so a 1-field form and a 30-field
+3-tab form render identically at 512px. `sheet` exists with only 3 callers.
+`GenericForm` has no section/two-column support.
+
+**Charts** — production Recharts tooltips are fine and touch-safe. Remaining:
+funnel and timeline have **no hover affordance**; gauge/funnel/heatmap/treemap
+still hold hardcoded hex; **no chart anywhere exposes data to a screen reader**
+(no `role="img"`, no table fallback) beyond the canvas aria now wired.
+
+**Loaders** — the weakest surface. `LoadingSpinner` (52 call sites, every
+`Button loading`) has three dead animations and five non-existent Tailwind delay
+classes. Skeletons are generic grey boxes rather than content-shaped.
+
+**Backend colour model** — `ColorHue` + `ColorChroma` only.
+**`Workspace.Icon` ALREADY EXISTS** (MaxLength 100, a Lucide name resolved by
+`DynamicIcon`). **Recommendation: do NOT store light/dark colour pairs** — the
+CSS already derives lightness per theme, and storing pairs would move an audited
+contrast floor into unverifiable DB rows. Store a **secondary hue+chroma** only,
+defaulting to the existing `hue + 78` derivation so every current row renders
+unchanged.
+
+**Security gates** — `PermissionGate` and `UserFeatureGate` exist as clean
+declarative components with **zero usages**; permission gating is ad-hoc across
+the app. User approved: audit every ad-hoc check and route it through them.
+
+---
+
+## 7. Open work — pick up here
+
+Ordered. Do not skip ahead without saying why.
+
+### 7.1 — IN FLIGHT: Claude Design system
+The user is generating a design system in **Claude Design** with `SCRIPE-Frontend`
+attached. Brief: `reports/SCRIPE_DESIGN_REMASTER_BRIEF.md`.
+
+**When they say it's ready:** run `/design-sync` from Claude Code, then wire the
+output into `src/app/globals.css` and `tailwind.config.js`. Reconcile against the
+existing EDGE tokens — **do not blindly overwrite**; the contrast floors in §3
+are audited and must survive.
+
+### 7.2 — Backend workspace colour model
+Add **secondary hue + chroma** to `Workspace`
+(`SCRIPE-Backend/src/Modules/Identity/Identity.Domain/Entities/Workspace.cs`).
+- `Icon` already exists — do not re-add.
+- **Do not** store per-theme values (see §6).
+- Additive nullable migration; default secondary to `hue + 78`.
+- Update DTOs, command handlers, validators (ranges: hue 0–360, chroma 0–0.4).
+- **Authorization is already fixed** (`menus.*` on the mutations) — but re-assert
+  in handlers, since commands are reachable through the mediator.
+- Publish to `<html>` from `WorkspaceProvider` as `--workspace-hue-2` /
+  `--workspace-chroma-2`; derive shades in CSS only.
+
+### 7.3 — Settings view IA rebuild
+Not a reskin. 62 settings / ~430 choices need a real information architecture.
+Fix the 51 non-focusable layout cards regardless of what else changes.
+
+### 7.4 — Form containers
+Design and apply the decision rule: **dialog** (few fields) / **sheet** (medium,
+or needs list context behind it) / **detail page** (many fields, sections,
+relations). Make `GenericModal`'s `size` prop real or delete it. Give
+`GenericForm` sections and two-column support.
+
+### 7.5 — Adoption waves (user approved "adopt everywhere")
+`empty-state` → ~100 sites · `stat-card` → ~82 · `pagination` → ~28 ·
+`page-header` · `multi-select` · `chart-tooltip`.
+**Run in verified waves with gates green at each wave**, disjoint file ownership
+if parallelising.
+
+### 7.6 — Remaining component work
+The 13 kept shadcn primitives need bringing onto EDGE (user chose "keep + EDGE-ify"
+over deleting). The 29 files still carrying `isDark ?` / raw hex. Every UI
+component outside `core/ui`.
+
+### 7.7 — Security gates adoption
+Route every ad-hoc permission/feature check through `PermissionGate` /
+`UserFeatureGate`. Makes the next access-control audit far cheaper.
+
+### 7.8 — Known debt, explicitly not yet addressed
+- 30 undefined locale keys (baseline).
+- 5,921 dead locale keys.
+- `rich-text-editor.tsx` shadows the TipTap directory barrel, so `generic-form.tsx`
+  silently uses the **legacy execCommand editor**.
+- 3 live toast systems.
+- 1 backend test blocked by Windows Application Control policy.
+
+---
+
+## 8. Skills to invoke
+
+| When | Skill |
+|---|---|
+| Any design/UI work | `impeccable:impeccable` (read `reference/product.md` — this is app UI, design SERVES the product) |
+| Aesthetic direction | `design-taste-frontend-v1`, `frontend-design` |
+| **Any chart work** | `dataviz` — mandatory before writing chart code |
+| Before building a feature | `superpowers:brainstorming` |
+| Debugging | `superpowers:systematic-debugging` |
+| Before claiming done | `superpowers:verification-before-completion` |
+| Backend / .NET | `dotnet-architect`, `engineering-skills:senior-backend` |
+| Security | `engineering-skills:senior-security`, `security-audit`, `pci-compliance` if payments |
+| A11y | `ui-a11y`, `wcag-audit-patterns`, `screen-reader-testing` |
+| i18n / RTL | `i18n-localization` |
+| Review | `code-review:code-review`, `caveman:cavecrew-reviewer` |
+| Large parallel audits | `Workflow` tool — **only with explicit user opt-in** |
+
+---
+
+## 9. Suggested first message to the user
+
+> I've read the handoff. State confirmed: superproject `19f6ff3`, frontend
+> `24644549`, backend `b67d1f0a`, all clean on `feature/scale-up`.
+>
+> Top of the queue is [7.x]. Before I start — is the Claude Design system ready
+> for `/design-sync`, or should I proceed with [7.2 backend workspace colour]
+> while that generates?
+
+---
+
+## 10. Verification commands
+
+```bash
+# state
+git -C d:/01_PROJECTS/SCRIPE log --oneline -3
+git -C d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend log --oneline -3
+git -C d:/01_PROJECTS/SCRIPE/SCRIPE-Backend log --oneline -3
+
+# gates  (run from d:/01_PROJECTS/SCRIPE)
+scripe build frontend      # expect: compiled, 123 pages
+scripe test frontend       # expect: 103/103
+scripe lint frontend       # expect: exactly 8 errors, the baseline set
+scripe validate-locales    # expect: EN/AR parity 0; 30 undefined (baseline)
+scripe build backend       # expect: 0 errors, 0 NU1903
+scripe test backend        # expect: 556 passed, 1 env-blocked
+```
+
+**Always `git -C <repo>`.** The Bash session's cwd drifts, and a commit has
+already been made in the wrong repo once in this program.
