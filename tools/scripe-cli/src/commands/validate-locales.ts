@@ -16,53 +16,15 @@
 
 import chalk from "chalk";
 import { loadConfig } from "../config/scripe-config.js";
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
 import {
-  discoverModuleLocales, extractDeepKeys, buildGlobalKeyMap, auditModule, validateDocsLocales,
+  discoverModuleLocales, extractDeepKeys, collectShardKeys, buildGlobalKeyMap, auditModule,
+  validateDocsLocales,
   type LocaleModuleRecord, type ModuleAuditResult,
 } from "../utils/locale-deep-validator.js";
-import { traverseObject } from "../utils/locale-validator-helpers.js";
 import { renderResults, applyFixes, renderWhatWouldFix, buildReport } from "./validate-locales-helpers.js";
-
-/**
- * Collect the keys declared by the core locale packs.
- *
- * A pack file declares BOTH languages side by side (`export const en = {…}` followed by
- * `export const ar = {…}`), which is why `extractDeepKeys` cannot be reused as-is: it slices from
- * the first `= {` and would silently return only the English half of every pack, reporting every
- * Arabic key as missing.
- *
- * @param packsDir Absolute path to `core/locales/packs`.
- * @returns The dot-path keys each language declares across all packs.
- */
-function collectPackKeys(packsDir: string): { en: Set<string>; ar: Set<string> } {
-  const en = new Set<string>();
-  const ar = new Set<string>();
-  if (!existsSync(packsDir)) return { en, ar };
-
-  for (const entry of readdirSync(packsDir)) {
-    // `index.ts` only re-exports and merges; the declarations live in the individual packs.
-    if (!entry.endsWith(".ts") || entry === "index.ts") continue;
-
-    let content: string;
-    try {
-      content = readFileSync(join(packsDir, entry), "utf-8");
-    } catch {
-      continue;
-    }
-
-    for (const [lang, out] of [["en", en], ["ar", ar]] as const) {
-      const marker = `export const ${lang} = {`;
-      const idx = content.indexOf(marker);
-      if (idx === -1) continue;
-      traverseObject(content.slice(idx + marker.length - 1), "", out);
-    }
-  }
-
-  return { en, ar };
-}
 
 // ── Command Entry Point ──
 
@@ -102,7 +64,7 @@ export async function validateLocalesCommand(opts?: {
   // object. Key extraction is static — it reads the source rather than evaluating it — so a
   // pack's keys are invisible unless we read the pack files too, and every one of them would
   // be reported as an undefined key while working perfectly at runtime. Read them.
-  const corePackKeys = collectPackKeys(join(coreLocalesDir, "packs"));
+  const corePackKeys = collectShardKeys(join(coreLocalesDir, "packs"));
 
   const coreRecord: LocaleModuleRecord = {
     name: "core",
