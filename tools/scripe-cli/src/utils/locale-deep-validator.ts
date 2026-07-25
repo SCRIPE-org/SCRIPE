@@ -124,50 +124,6 @@ export function scanUsedKeys(
 
 // ── walkForUsage, extractUsageFromFile  locale-validator-helpers.ts ──
 
-/**
- * Collect the keys declared by a module's locale shards.
- *
- * A shard declares BOTH languages side by side (`export const en = {…}` then
- * `export const ar = {…}`), so `extractDeepKeys` cannot be reused: it slices from the first
- * `= {` and would return only the English half, reporting every Arabic key as missing.
- *
- * @param shardsDir Absolute path to a module's `locales/shards` directory.
- * @returns The dot-path keys each language declares across all shards.
- */
-export function collectShardKeys(shardsDir: string): { en: Set<string>; ar: Set<string> } {
-  const en = new Set<string>();
-  const ar = new Set<string>();
-  if (!existsSync(shardsDir)) return { en, ar };
-
-  let entries: string[];
-  try {
-    entries = readdirSync(shardsDir);
-  } catch {
-    return { en, ar };
-  }
-
-  for (const entry of entries) {
-    // `index.ts` only re-exports and merges; declarations live in the shards themselves.
-    if (!entry.endsWith(".ts") || entry === "index.ts") continue;
-
-    let content: string;
-    try {
-      content = readFileSync(join(shardsDir, entry), "utf-8");
-    } catch {
-      continue;
-    }
-
-    for (const [lang, out] of [["en", en], ["ar", ar]] as const) {
-      const marker = `export const ${lang} = {`;
-      const idx = content.indexOf(marker);
-      if (idx === -1) continue;
-      traverseObject(content.slice(idx + marker.length - 1), "", out);
-    }
-  }
-
-  return { en, ar };
-}
-
 export function discoverModuleLocales(
   modulesDir: string,
   filterModule?: string
@@ -220,21 +176,12 @@ export function discoverModuleLocales(
         // Also include the module root for any top-level .ts files
         srcDirs.push(modPath);
 
-        // A module's copy is no longer necessarily one file. Modules that several
-        // work packages contribute to keep a `locales/shards/` directory whose
-        // members the barrel deep-merges, so that two packages adding copy never
-        // write the same lines. Key extraction is static — it reads sources rather
-        // than evaluating the barrel — so every shard key is invisible unless the
-        // shards are read directly, and each would be reported as an undefined key
-        // while resolving perfectly at runtime.
-        const shardKeys = collectShardKeys(join(locDir, "shards"));
-
         results.push({
           name: modName,
           enPath,
           arPath,
-          enKeys: new Set([...(enPath ? extractDeepKeys(enPath) : []), ...shardKeys.en]),
-          arKeys: new Set([...(arPath ? extractDeepKeys(arPath) : []), ...shardKeys.ar]),
+          enKeys: enPath ? extractDeepKeys(enPath) : new Set(),
+          arKeys: arPath ? extractDeepKeys(arPath) : new Set(),
           srcDirs,
         });
       }

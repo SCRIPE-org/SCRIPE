@@ -20,8 +20,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import * as print from "../utils/printer.js";
 import {
-  discoverModuleLocales, extractDeepKeys, collectShardKeys, buildGlobalKeyMap, auditModule,
-  validateDocsLocales,
+  discoverModuleLocales, extractDeepKeys, buildGlobalKeyMap, auditModule, validateDocsLocales,
   type LocaleModuleRecord, type ModuleAuditResult,
 } from "../utils/locale-deep-validator.js";
 import { renderResults, applyFixes, renderWhatWouldFix, buildReport } from "./validate-locales-helpers.js";
@@ -58,20 +57,12 @@ export async function validateLocalesCommand(opts?: {
   }
 
   // ── 2. Build core locale record ──
-  // Core copy no longer lives in one literal object. `core/locales/{en,ar}.ts` now export a
-  // deep-merge of a shared block with the locale packs in `core/locales/packs/`, so that
-  // several surfaces can own their own copy file instead of serialising on one 3,000-line
-  // object. Key extraction is static — it reads the source rather than evaluating it — so a
-  // pack's keys are invisible unless we read the pack files too, and every one of them would
-  // be reported as an undefined key while working perfectly at runtime. Read them.
-  const corePackKeys = collectShardKeys(join(coreLocalesDir, "packs"));
-
   const coreRecord: LocaleModuleRecord = {
     name: "core",
     enPath: existsSync(coreEnPath) ? coreEnPath : null,
     arPath: existsSync(coreArPath) ? coreArPath : null,
-    enKeys: new Set([...extractDeepKeys(coreEnPath), ...corePackKeys.en]),
-    arKeys: new Set([...extractDeepKeys(coreArPath), ...corePackKeys.ar]),
+    enKeys: extractDeepKeys(coreEnPath),
+    arKeys: extractDeepKeys(coreArPath),
     srcDirs: [coreUiDir],
   };
 
