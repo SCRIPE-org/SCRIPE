@@ -5,12 +5,15 @@
 `src/**` is now at the same `--nx-*` token/RTL/motion/a11y bar established
 by the core component rewrites (Switch/Select/Form). Commits:
 `66564fd5` (16a), `93f267a1` (17), `93ff6785` (18), `b2745b12` (19),
-`e304319b` (20), `6cbf33fe` (21), `f01793e3` (22, final).
+`e304319b` (20), `6cbf33fe` (21), `f01793e3` (22, final), `feac90b5`
+(post-sweep follow-up — resolves the ColorTheme-vs-workspace-hue open
+question below; see resolution note).
 
-Two items deliberately NOT touched, both pending explicit product-owner
+One item deliberately NOT touched, pending explicit product-owner
 authorization (see below) — not token-hygiene work:
-1. `appearance-group.tsx` / `layout-group.tsx` — the personal ColorTheme
-   picker vs. workspace-hue open question (unchanged from below).
+1. `layout-group.tsx` — genuinely un-audited for design-bar compliance.
+   This is a known gap, not a confirmed-clean file — do not treat its
+   absence from the wave list as a pass.
 2. `LoginPreviewShell.tsx` structural chrome — frozen-surface-adjacent
    (R15), needs the same sign-off as `src/modules/shared/auth/**`.
 
@@ -50,25 +53,44 @@ packages.**
 | `src/modules/shared/docs/src/data/content/**` | Documentation prose quoting code samples, not live styling. |
 | `src/core/ui/brand-icons.tsx` | Sanctioned `// COLOUR EXCEPTION` — real third-party brand marks. |
 | `src/core/ui/rich-text-editor/ColorPickerField.tsx`, `EditorToolbar.tsx` | Content-color pickers for user-authored email/template content — the chosen hex is exported into third-party mail clients, so `--nx-*` tokens (this app's own theme) would be actively wrong. Both already carry explanatory comments; `ColorPickerField.tsx` carries the literal `// COLOUR EXCEPTION` marker. |
+| `src/app/(auth)/terms/page.tsx`, `src/app/(auth)/privacy/page.tsx` | Frozen sign-in-mirror surface, out of design-bar scope per product owner order. Inside the frozen `src/app/(auth)/**` boundary — not opened, read, or modified for this exclusion entry. |
 | `src/core/settings/presentation/views/settings/groups/appearance-group.tsx`, `layout-group.tsx` | Same class of exemption — literal Tailwind swatch strings ARE the preview content for a personal-theme picker, not chrome. **See open question below.** |
 | `src/modules/admin/customization/branding/src/presentation/components/LoginPreviewShell.tsx` (structural chrome only — `backdrop-blur-xl`, `--login-border`) | Mirrors the frozen login page's real appearance; retokenizing needs the same product-owner sign-off as the frozen surface itself. Its `t()\|\|fallback` bugs are NOT exempt and should be fixed normally in whichever wave reaches it. |
 
-## Open question surfaced during triage — not yet resolved, flagged for the product owner
+## Open question — resolved (2026-07-26, commit `feac90b5`)
 
 `appearance-group.tsx`'s personal `ColorTheme` picker (scripe/purple/blue/...)
-sets `data-theme` → the legacy `--primary` HSL variable (the pre-`nx-*`
+set `data-theme` → the legacy `--primary` HSL variable (the pre-`nx-*`
 system, still defined in `globals.css` as a 14-preset engine). Real
-`--nx-accent` — what every migrated component now reads — is driven by
+`--nx-accent` — what every migrated component reads — is driven by
 `--workspace-hue`/`--workspace-chroma`, set by `WorkspaceProvider` from the
-tenant/workspace's own brand, **not** by this personal setting.
+tenant/workspace's own brand, not by this personal setting.
 
-**Not yet confirmed:** whether anything in the current, migrated UI still
-reads `--primary` at all. If nothing does, this entire personal
-accent-picker feature is silently dead — the user picks a color, sees no
-effect anywhere, and doesn't know why. This is a product/architecture
-question (keep as a real, wired personal-override feature? merge into the
-workspace-brand system? remove?), not a token-hygiene fix, and needs a
-decision before anyone touches `appearance-group.tsx`.
+Investigation found one real remaining `--primary` consumer in the migrated
+tree: `core/ui/layout/shared/nav-icons.tsx`'s 4 topbar panel-toggle SVGs
+(everywhere else already reads `--nx-accent` via the safe
+`var(--nx-accent, hsl(var(--primary)))` fallback chain, which never actually
+fires since `--nx-accent` is always defined).
+
+**Resolution (product-owner decision, "add a customized-flag"):** the
+personal ColorTheme picker stays wired, but only as an explicit opt-in
+override, not a silent one:
+- `Settings` gained `colorThemeCustomized: boolean` (default `false`).
+- `dom-applicator` only writes the `data-theme` attribute (and thus flips
+  `--primary`) once `colorThemeCustomized` is `true` — otherwise
+  `--workspace-hue`/`--workspace-chroma` remain the sole accent source, so
+  white-labeled tenants are never silently overridden by the `"blue"`
+  default.
+- `appearance-group.tsx`'s primary-color picker sets the flag on select and
+  exposes a "Reset to workspace brand color" action once set.
+- `nav-icons.tsx` migrated its 4 SVGs onto the standard
+  `var(--nx-accent, hsl(var(--primary)))` chain.
+
+Net effect: the studio/personal `colorTheme` setting is now preview-only
+until a user explicitly customizes it (gated by `colorThemeCustomized`,
+default `false`); it is not wired into the publish/tenant-brand pipeline.
+Workspace brand hue remains the only source of global `--primary` for every
+non-customizing user.
 
 ## Wave 17 — `core/ui` (32 files)
 
@@ -122,8 +144,10 @@ superproject submodule pointer.
 
 ## Not done, deliberately
 
-- `appearance-group.tsx` / `layout-group.tsx` — pending the product-owner
-  decision above.
+- `layout-group.tsx` — **known gap, not audited for design-bar compliance.**
+  Unlike `appearance-group.tsx` (resolved above, preview-only content per the
+  swatch-string exemption), this file was never actually triaged by any wave.
+  Do not assume it's clean; it still needs a pass.
 - `LoginPreviewShell.tsx`'s structural chrome — pending frozen-surface
   authorization, same as `src/modules/shared/auth/**` itself.
 - `Storybook`/`.storybook` config and any files outside `src/**` — out of the

@@ -1,7 +1,35 @@
 # SCRIPE — Agent Handoff (current)
 
-> Last updated: 2026-07-23 ~12:00 · Branch `feature/scale-up` · Session 5cea7d43-1aac-4874-b76e-88a4ab0821e2
-> **This supersedes the 2026-07-22 handoff entirely. The scripe/EDGE shell program is DEAD and reverted.**
+> Last updated: 2026-07-26 · Branch `feature/scale-up`
+> **This supersedes the 2026-07-23 handoff entirely.** Sections 0–2 and 4–5 below describe the
+> now-completed nexus enhance-in-place program (Fable 5 agent, waves 1/A–E) and are retained as
+> historical record. That program's baseline in section 1 is stale — see the box immediately below
+> for the real current HEAD. The app-wide design-bar sweep (task #25, waves 16a–22, plus the
+> ColorTheme-override fix) ran after this document was last current; see
+> `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md` and `reports/SCRIPE_FRONTEND_APP_WIDE_SWEEP_WAVES.md`
+> for that program's ledger.
+
+## Current baseline (2026-07-26 — supersedes section 1's table)
+
+| Repo | HEAD | Meaning |
+|---|---|---|
+| Superproject | `7aec337` | branch `feature/scale-up`; pointer for frontend `feac90b5` |
+| Frontend | `feac90b5` | last committed frontend work: ColorTheme-override fix (task #35 remediation), closing app-wide design-bar sweep waves 16a–22 |
+| Backend | not re-verified this session — no backend commits are recorded between the section-1 baseline and now |
+
+**Uncommitted frontend work present as of this check** (`git status --short` in `SCRIPE-Frontend`):
+modified `globals.css`, `utils.ts`, `ar.ts`/`en.ts` locales, `WorkspaceGroupMapper.ts`,
+`workspace-provider.tsx`, settings (`merge-engine.ts`, `appearance-group.tsx`, `settings-map.ts`,
+`types.ts`), deleted `core/ui/layout/nexus/_parts/nexus-theme-utils.ts`, `topbar-parts.tsx`,
+branding/customization-studio files, analytics/entitlements files, a rename in
+`commission-ledger`, plus new untracked test directories (`core/hooks/__tests__`,
+`core/settings/__tests__`, `core/ui/__tests__`). This is in-progress work from an active session —
+**do not discard it**; whoever picks this up next should read `git diff` directly rather than
+trusting this document for it, since it postdates this handoff's last edit.
+
+**Gates baseline below (section 1's original table) is unverified as of 2026-07-26** — it was
+recorded during the nexus program and has not been re-run since. Treat all pass/fail counts in
+this document as **unverified, needs fresh gate run**, not as current fact.
 
 ## 0. Direction of record (user-decided, do not re-litigate)
 
@@ -19,7 +47,7 @@ violet-cast near-black surfaces, hairline edges, light collects on the ACTIVE th
 workspace-owned accent (violet 262 default, cyan 192 secondary), 120–200ms motion.
 See memory: `feedback-nexus-enhance-in-place`.
 
-## 1. State
+## 1. State (historical — as of 2026-07-23, superseded by the box at the top of this file)
 
 | Repo | HEAD | Meaning |
 |---|---|---|
@@ -74,12 +102,16 @@ admin re-ran clean on Opus 4.8 as part 2. Insurance stashes `wave-E-partial` and
 `scripe-edge-shell-rebuild` still present, not dropped.
 
 ### Open follow-ups (need user approval)
-1. **Remove the `sonner` npm package** — zero code importers remain after Wave B; still in package.json.
-2. **Delete the 49 unused non-nexus layouts + the layout picker** — user decided "one shell: nexus" in
+1. **Delete the 49 unused non-nexus layouts + the layout picker** — user decided "one shell: nexus" in
    the brainstorm; execute as its own wave (big deletion; re-confirm scope at execution).
-3. Parked cleanups: `useNexusPalette` shim (0 consumers), inert `data-checkbox/radio-design` writes in
-   dom-applicator, loader "Launching" label EN-only, out-of-scope hand-rolled patterns in charts/kanban/
-   dialogs (RevenueTab, LeadsKanbanView, AssignLeadDialog, theme builder) noted by the E2/E3 audit.
+2. Parked cleanups: `useNexusPalette` shim (0 consumers), loader "Launching" label EN-only,
+   out-of-scope hand-rolled patterns in charts/kanban/dialogs (RevenueTab, LeadsKanbanView,
+   AssignLeadDialog, theme builder) noted by the E2/E3 audit.
+
+Closed since this list was written (verified 2026-07-26, removed from the list above):
+sonner npm package removal (no longer in package.json, no code importers — confirmed closed) and
+the inert `data-checkbox-design`/`data-radio-design` dom-applicator writes (confirmed removed,
+zero matches repo-wide).
 
 **Full worklist** (waves A–E, slots, briefs, verify-greps, dead-settings list):
 `C:\Users\SEIFMO~1\AppData\Local\Temp\claude\D--01-PROJECTS-SCRIPE\5cea7d43-1aac-4874-b76e-88a4ab0821e2\tasks\wtz8hp3d3.output`
@@ -99,8 +131,10 @@ admin re-ran clean on Opus 4.8 as part 2. Insurance stashes `wave-E-partial` and
 ## 5. Known post-wave cleanups (parked)
 
 - `useNexusPalette` shim now zero consumers (Wave 1) — delete in a cleanup pass.
-- dom-applicator still writes inert `data-checkbox-design`/`data-radio-design` attrs (readers removed in Wave A) — Wave C.
-- sonner dependency removal from package.json — awaiting user approval after B1 lands.
+- ~~dom-applicator inert `data-checkbox-design`/`data-radio-design` attrs~~ — **closed**: verified
+  2026-07-26, no references to either attribute remain anywhere in the frontend tree.
+- ~~sonner dependency removal from package.json~~ — **closed**: verified 2026-07-26, `sonner` is not
+  present in `package.json`.
 - 49 non-nexus layouts + layout picker: user decided "one shell: nexus, delete the rest" in the
   brainstorm — execute as its own wave AFTER the component system stabilises (big deletion; re-confirm scope at execution).
 - Loader "Launching" label English-only; inline bilingual ternaries in nexus shell → t() keys (locale wave).
