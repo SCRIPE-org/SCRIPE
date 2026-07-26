@@ -1,6 +1,31 @@
 # SCRIPE Frontend — App-Wide Design-Bar Sweep (Task #25, Waves 16+)
 
-**Status:** Active. Continuation of the 15-wave master remediation plan
+**Status:** COMPLETE (2026-07-26). Waves 16a-22 all executed, gated
+(tsc/eslint/build/locale-validate), and committed. Every package in
+`src/**` is now at the same `--nx-*` token/RTL/motion/a11y bar established
+by the core component rewrites (Switch/Select/Form). Commits:
+`66564fd5` (16a), `93f267a1` (17), `93ff6785` (18), `b2745b12` (19),
+`e304319b` (20), `6cbf33fe` (21), `f01793e3` (22, final).
+
+Two items deliberately NOT touched, both pending explicit product-owner
+authorization (see below) — not token-hygiene work:
+1. `appearance-group.tsx` / `layout-group.tsx` — the personal ColorTheme
+   picker vs. workspace-hue open question (unchanged from below).
+2. `LoginPreviewShell.tsx` structural chrome — frozen-surface-adjacent
+   (R15), needs the same sign-off as `src/modules/shared/auth/**`.
+
+Also excluded, confirmed false positives (not violations, no action
+needed): `src/modules/shared/docs/src/presentation/styles/commercial.css`
+and `docs.css` — their remaining grep hits are either the commercial
+page's own scoped `--com-*` token system or an already-correct
+`var(--nx-shadow-sm)` reference; `tenant-plans.en.ts`/`tenant-plans.ar.ts`
+— a `colorPlaceholder: "#3b82f6"` example value, not styling.
+
+**Original plan below, retained for history.**
+
+---
+
+**Status (superseded, see above):** Active. Continuation of the 15-wave master remediation plan
 (`reports/SCRIPE_FRONTEND_MASTER_REMEDIATION_PLAN.md`), extended to the rest
 of `src/**` per explicit product-owner confirmation (2026-07-26): "App-wide
 design-bar sweep... every package at the same bar as Switch/Select/Form."
