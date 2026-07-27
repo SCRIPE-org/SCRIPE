@@ -32,6 +32,8 @@
 | R-18 | Four modules in one wave is large scope | P2 | all | Slice sequencing |
 | R-19 | `AnalyticsRecorder` stamped raw `TenantId` instead of `EffectiveTenantId` | P1 | 0 | RESOLVED |
 | R-20 | `scripe new-feature` (a module's 2nd+ entity) never tenant-stamps, feature-gates, or searches correctly | **P1** | A | Mitigated by hand-audit; template unfixed |
+| R-21 | Every multi-word controller app-wide only matched PascalCase URLs; every frontend endpoint constant calls kebab-case | **P1** | A | RESOLVED |
+| R-22 | Slice A modules never wired into `ModuleRegistration.cs`, plus AFD301 mapper collision and missing permissions — none caught by build/unit tests | **P1** | A | RESOLVED |
 
 ---
 
@@ -334,6 +336,91 @@ templates themselves remain unfixed — out of Slice A's approved scope, mirrori
 module-template defects. **Recommend a dedicated fast-follow session fixing all four `feature/*.hbs`
 templates together with C-02**, since they are the same defect class and a future slice will
 otherwise hit this again.
+
+---
+
+### R-21 — App-wide controller route casing never matched the frontend's kebab-case convention
+
+**Evidence (VERIFIED, found live-testing Slice A against a running host):** every attribute-routed
+controller uses `[Route("api/v{version:apiVersion}/[controller]")]`. No
+`RouteTokenTransformerConvention`/slugifier was registered anywhere in `ServiceExtensions.cs`'s
+`AddControllers(...)` call, so ASP.NET's default `[controller]` token substitution resolved to the
+literal PascalCase class name. Confirmed live with `dotnet run` + curl against the real host, **not
+just the two new Slice A controllers** — the pre-existing, already-shipped `StaffMembersController`
+showed the identical symptom: `GET /api/v1/StaffMembers` → `401` (route exists), `GET
+/api/v1/staff-members` → `404` (route does not exist), while the frontend's own
+`staff-member.endpoints.ts` (and every other multi-word-controller endpoint constant across the
+entire frontend, including the newly generated `venue-profile.endpoints.ts` /
+`schedulable-resource.endpoints.ts`) calls the kebab-case path exclusively.
+
+**Impact:** application-wide, not Slice-A-specific — every multi-word controller in the shipped
+application was unreachable at the URL the frontend actually calls when hit outside whatever layer
+(if any) had been silently bridging the gap in prior manual testing. Direct `dotnet run` testing has
+no such bridge.
+
+**Fix (this pass):** added `src/Host/API/Extensions/SlugifyParameterTransformer.cs`
+(`IOutboundParameterTransformer`, PascalCase → kebab-case) and registered it globally via
+`options.Conventions.Add(new RouteTokenTransformerConvention(new SlugifyParameterTransformer()))` in
+`ServiceExtensions.AddInfrastructureServices`. This only transforms the `[controller]`/`[action]`
+route tokens — the ~40 controllers that already use an explicit literal kebab-case route segment
+(e.g. `"compliance/retention"`, `"onboarding/questions"`) are untouched, so there is no risk of a
+collision with an already-correct literal route.
+
+**Verification:** live curl before/after across every controller with a `[controller]` token
+(spot-checked `StaffMembersController`, `VenueProfilesController`, `FacilitiesController`,
+`FacilityResourceProfilesController`, `SchedulableResourcesController`) — kebab-case now returns
+`401` (route found, auth required), PascalCase now correctly `404`s (single canonical URL, no dual
+routing), `/health/ready` unaffected (`200`), app boot showed no duplicate-route-template exception
+(ASP.NET throws at startup on an ambiguous route, so a clean boot is itself proof no two controllers
+collided after slugification). `scripe build backend` 0 warnings/0 errors, `scripe test backend` all
+green, `scripe arch-check` unaffected. Commit `11e5af4b` (`SCRIPE-Backend`).
+
+**Not yet done:** no automated test pins this convention (e.g. an integration test asserting a known
+kebab-case route resolves). Recommend adding one in the next dedicated hardening pass so a future
+`[Route]` change can't silently regress this.
+
+---
+
+### R-22 — Slice A modules were never wired into the running host; AFD301 mapper collision; missing permissions
+
+**Evidence (VERIFIED, found by running the real `scripe db seed` against a live database, not from
+build or unit tests):**
+
+1. `ModuleRegistration.cs` had the `using FacilityOperations.Infrastructure;` /
+   `using ResourceSchedulingBooking.Infrastructure;` statements stranded inside an XML-doc comment
+   block, and the conditional `if (isMonolith || moduleName.Equals(...))` registration blocks that add
+   each module's mediator assembly and call `AddXModule(...)` were never added at all for either
+   module. Result: `dotnet build`/`dotnet test` both succeed (nothing in either path exercises DI
+   container composition or module registration), but a real app boot / `scripe db seed` throws
+   `Unable to resolve service for type 'ResourceSchedulingBooking.Domain.Interfaces.
+   ISchedulableResourceRepository'` (and 4 sibling exceptions, one per RSB handler) — with **zero**
+   equivalent errors for FacilityOperations, because its handlers were never even scanned into the
+   mediator assembly list to begin with.
+2. Both new modules' `Application/DependencyInjection.cs` had an explicit
+   `services.AddScoped<IObjectMappingRule, X>()` registration that duplicates what
+   `AddAstraFlowMapper`'s assembly scan already registers automatically — a pre-documented defect
+   class (confirmed via Hrms's own DI file, which carries an explicit warning comment about exactly
+   this). Result: `AstraFlowStartupDiagnostics` throws `AFD301` (duplicate mapping pair) at real boot,
+   again invisible to build/unit tests.
+3. `FacilityOperationsPermissionProvider` only declared the 4 `venue-profiles` permissions; the
+   `facilities` and `facility-resource-profiles` permissions that the controllers already reference via
+   `[PermissionRequired]` were never declared, so those endpoints could never be authorized by any role
+   — again invisible to build/unit tests, only surfaces by querying the seeded `Permissions` table.
+
+**Impact:** this is the exact failure mode Wave 2B's own start-order discipline exists to catch —
+"compilation is not full completion" — and all three gaps would have shipped past a build-and-unit-test
+gate undetected.
+
+**Fix (this pass):** added the missing usings + both conditional registration blocks to
+`ModuleRegistration.cs`; removed the redundant `IObjectMappingRule` registrations from both modules'
+`DependencyInjection.cs`; added the 8 missing permission definitions (`facilities` ×
+view/create/update/delete, `facility-resource-profiles` × view/create/update/delete) to
+`FacilityOperationsPermissionProvider`.
+
+**Verification:** live `scripe db seed` end-to-end with zero errors — `AstraFlow Diagnostics ...
+Findings: 214 (Warn: 213, Error: 0)` (was `Error: 1`), `Permission sync complete: 8 inserted`, both
+new module seeders logged `... seeding complete ✅`. Live SQL query confirmed all 16 expected
+`(Resource, Action)` permission rows exist. Commit `11e5af4b` (`SCRIPE-Backend`).
 
 ---
 
