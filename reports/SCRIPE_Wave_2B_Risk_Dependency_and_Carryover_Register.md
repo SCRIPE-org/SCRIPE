@@ -1,0 +1,359 @@
+# SCRIPE Wave 2B — Risk, Dependency, and Carryover Register
+
+> **Status:** Stage-2 planning artifact. Live document — update as risks close or emerge.
+> **Created:** 2026-07-27
+> **Priority classes** (Phase 1 report §17.1): **P0** critical (security, corruption, tenant leakage)
+> · **P1** release-blocking · **P2** near-critical, needed before the dependent slice ·
+> **P3** quality debt · **P4** deferred.
+
+---
+
+## 1. Risk register
+
+| ID | Risk | Class | Slice | Status |
+|---|---|---|---|---|
+| R-01 | No concurrency primitive exists | P1 | 0/B | Mitigated by design |
+| R-02 | Race tests unrunnable without Docker | P1 | B | Accepted, deferred |
+| R-03 | CLI generator emits cross-tenant-unsafe modules (CO-02) | **P0-class** | 0 | Fix approved |
+| R-04 | Background jobs silently lose tenant context | **P0-class** | B/D | Mitigation mandated |
+| R-05 | No generic idempotency | P1 | 0 | Fix in Slice 0 |
+| R-06 | No timezone layer in either repo | P1 | 0 | Fix in Slice 0 |
+| R-07 | No cross-module read contracts | P1 | 0 | Fix in Slice 0 |
+| R-08 | Feature-gate test silently skips new modules | P1 | 0 | Fix in Slice 0 |
+| R-09 | Seeder parity test hard-fails on new keys | P2 | A | Handled in Slice A |
+| R-10 | No scheduler UI primitive | P2 | B | Build cost accepted |
+| R-11 | Edge cases without resolution — 2 decided, 7 still blocking | P2 | C/E | **Partly open** |
+| R-12 | Cross-module ban unenforced in CI | P2 | 0 | Mitigation proposed |
+| R-13 | Phase 1 evidence register is empty | P2 | — | Recorded, not remediated |
+| R-14 | Wave 2A closure evidence deleted from working tree | P2 | — | Recovered, restore pending decision |
+| R-15 | `resource` name collision with RBAC vocabulary | P3 | B | Naming decision D-20 |
+| R-16 | Blueprint specification is largely boilerplate | P2 | all | Authored in these plans |
+| R-17 | No automated RTL or EN/AR visual check | P2 | all | Manual gate per slice |
+| R-18 | Four modules in one wave is large scope | P2 | all | Slice sequencing |
+
+---
+
+### R-01 — No concurrency primitive exists
+
+**Evidence (VERIFIED):** `Entity<TId>` and `AuditableEntity<TId>` declare no concurrency token. Only
+3 real `IsRowVersion()` mappings repo-wide (`SignupSessionConfiguration.cs:38`,
+`CommissionChargeAttemptConfiguration.cs:24`, `RecurringBillingAttemptConfiguration.cs:26`). ~60 DTOs
+carry an inert `RowVersion` that no handler reads. `ETagMiddleware` is GET-only.
+
+**Impact:** the atomic conflict engine — Wave 2B's central integrity guarantee — has nothing to build
+on.
+
+**Mitigation (D-08 as amended by D-24):** the CAS target is now concrete. `CapacityLedgerEntry` is
+append-only and cannot itself be a CAS target; the mutable versioned record is
+**`ResourceCapacityBucket`** keyed `(TenantId, ResourceId, BucketStartUtc)` with an int `Version`,
+30-minute buckets for locking only, deterministic lock ordering, a 3-attempt retry limit, and a
+CAS-guarded hold expiry. Provider-neutral: `UPDATE … WHERE Version = @observed` behaves identically
+on all three providers. Adding `RowVersion` to the shared base entity is explicitly rejected (would
+rewrite migrations for all 14 existing modules).
+
+**Residual:** correctness under real contention is unproven until R-02 clears. The protocol's *logic*
+(lock ordering, bucket decomposition, retry limit, stale-version handling) is unit-testable now; only
+true parallel execution is deferred.
+
+---
+
+### R-02 — Race and isolation tests unrunnable
+
+**Evidence (VERIFIED):** all persistence-level tests live in `API.IntegrationTests`, which requires
+Testcontainers. `TenantQueryFilterTests` and `RuntimeArchitectureTests` are inside it.
+
+**Impact:** Facility §8.2's bar — "100 parallel requests produce exactly one confirmed allocation" —
+cannot be executed. Neither can cross-tenant persistence denial.
+
+**Mitigation:** the conflict decision is a **pure function**, so the logic is provable in the runnable
+lane. Race tests are written, compiled, and reported `DEFERRED ENVIRONMENT VALIDATION`.
+
+**Residual, stated plainly:** Wave 2B can close with its central concurrency guarantee **logically
+proven but not empirically proven against a real database**. This is a required pilot gate, not a
+closed item. It must not be described as passing.
+
+---
+
+### R-03 — CLI generator emits cross-tenant-unsafe modules (CO-02)
+
+**Evidence (VERIFIED in template source):** `Entity.cs.hbs` has no `TenantId` and no
+`ITenantAwareEntity`; `CreateEntityCommandHandler.cs.hbs` never stamps `TenantId`;
+`EntityCommands.cs.hbs` declares no `IRequireFeature`. `DbContext.cs.hbs:43` **does** emit
+`ApplyTenantFilters`.
+
+**Compound failure:** `BaseDbContext.ApplyTenantFilters` selects entities **by presence of a
+`TenantId` property** (`BaseDbContext.cs:279`), so a generated entity is silently skipped by the
+filter and its writes are unstamped. No exception, no log.
+
+**Impact:** Wave 2B scaffolds four modules. Unremediated, this is cross-tenant exposure by
+construction.
+
+**Mitigation (D-07, approved):** fix the three templates in Slice 0 with focused generator tests,
+plus a hand-audit checklist (Implementation Plan §9) for the defects deliberately left unfixed.
+
+---
+
+### R-04 — Background jobs silently lose tenant context
+
+**Evidence (RECOVERED, `SCRIPE_Wave2A_TenantIsolation_Decision_And_Fix.md`):** jobs run in a bare
+`CreateScope()` with no `HttpContext`; `ICurrentUser.TenantId` is null; the filter degrades to
+`TenantId == null`. Historical damage: `PluginDataCleanupJob` **deleted rows nightly**;
+`PayoutBatchJob` excluded every tenant's purchases.
+
+**Wave 2B exposure:** hold-expiry job and occurrence-generation job run in exactly this context.
+
+**Mitigation (mandated):** explicit `IgnoreQueryFilters()` with an explicit tenant loop, plus
+compare-and-swap on status so a stale job cannot mutate an advanced state. A test asserts the expiry
+job cannot release a `Confirmed` allocation.
+
+**Note:** seeders were flagged but never deep-audited in Wave 2A. Carried as C-05.
+
+---
+
+### R-05 — No generic idempotency
+
+**Evidence (VERIFIED):** `InboxMessage` is mapped and DDL-provisioned but **nothing writes it**; the
+sole reader is `OutboxCleanupJob`. `IntegrationEventConsumer` has no dedupe. `AnalyticsRecorder` uses
+read-then-write on a deliberately non-unique index.
+
+**Impact:** Release 1 demands zero duplicate business effects from retries.
+
+**Mitigation (D-09):** command-level idempotency record with a unique `(TenantId, IdempotencyKey)`
+index, applied to six Wave 2B commands. Inbox activation is carried as C-01, not Wave 2B scope.
+
+---
+
+### R-06 — No timezone layer
+
+**Evidence (VERIFIED):** `Site.TimeZone` is an unvalidated `string?` (`Site.cs:18`). No
+`TimeZoneInfo` in domain code; no `date-fns-tz` in the frontend; frontend has UTC-only helpers.
+
+**Impact:** every booking interval, recurrence rule, and availability window depends on correct
+local↔UTC conversion. DST errors here corrupt bookings silently.
+
+**Mitigation (D-10):** Slice 0 time kernel with validated IANA ids, half-open intervals, and a
+declared, tested DST policy (ambiguous → earlier instant; nonexistent → rejected).
+
+---
+
+### R-07 — No cross-module read contracts
+
+**Evidence (VERIFIED):** `ISiteRepository`, `IPartyRepository`, `IStaffMemberRepository` are all
+module-internal. `IAnalyticsRecorder` lives in `Analytics.Application`, referenced by no module.
+
+**Impact:** Wave 2B cannot legally read Site, Party, or Staff, nor emit analytics events, without
+violating `AGENTS.md` §6.1.
+
+**Mitigation (D-12):** four Core abstractions with no-op defaults, following the `IFeatureChecker`
+precedent.
+
+---
+
+### R-08 — Feature-gate test silently skips new modules
+
+**Evidence (VERIFIED):** `FeatureGatePolicyTests.AssembliesToScan` is a hard-coded 14-assembly list
+(`FeatureGatePolicyTests.cs:18-34`). **`Analytics.Application` is already missing from it** — a
+pre-existing hole.
+
+**Impact:** unregistered Wave 2B assemblies would pass the gate policy without any gate.
+
+**Mitigation:** Slice 0 registers all four new assemblies **and** the missing Analytics one.
+
+**Secondary weakness (accepted):** the rule excludes by bare type name, so a Wave 2B command sharing
+a name with an excluded command is silently ungated. Naming is checked during hand-audit.
+
+---
+
+### R-11 — Edge cases without resolution *(PARTLY OPEN)*
+
+**Evidence (VERIFIED):** Facility §33 lists EC-001..EC-035; all 35 "resolutions" are one identical
+placeholder sentence. Real resolutions exist for ~15 cases in Part II §10.8, under different ids.
+
+**Decided 2026-07-27:** EC-023 → **D-21** (re-evaluate authorization at command execution; fail the
+confirm, keep the hold). EC-027 → **D-22** (reservation-based quota; the hold is the entitlement
+boundary, not the quote). Both were the Slice-B/C blockers.
+
+**Still unresolved and blocking:**
+
+| Edge case | Blocks | Question |
+|---|---|---|
+| EC-003 leap-day recurrence | D | Feb-29 in non-leap years: skip or move to Feb-28? |
+| EC-015 customer merge with open invoices | C/E | Merge behaviour for open receivables |
+| EC-021 wrong-currency manual payment | C | Reject or record with explicit conversion? |
+| EC-022 refund exceeds captured amount | E | Hard reject or approved-exception path? |
+| EC-033 deposit across several reservations | C | Allocation policy |
+| EC-034 credit used then booking cancelled | E | Credit restoration policy |
+| EC-035 maintenance shortened after rebooking | E | Auto-restore or leave rebooked? |
+
+**Recommendation:** decide the remaining seven before Slices C and E close. Each becomes a Decision
+Register entry. **A slice must not be declared complete while an edge case it owns is unresolved** —
+that would be a false completion claim.
+
+---
+
+### R-12 — Cross-module ban unenforced in CI
+
+**Evidence (VERIFIED):** `BE-021` exists only in the Node CLI scanner
+(`arch-check-scanner.ts:851`). Backend CI (`.github/workflows/backend-ci.yml`) runs `dotnet test`
+only. No NetArchTest or ArchUnitNET package exists anywhere.
+
+**Impact:** the currently-clean module graph can regress without CI noticing.
+
+**Mitigation (proposed, small):** run `scripe arch-check` in the Wave 2B verification loop every
+slice. Adding it to CI is a repo-wide change outside Wave 2B scope — carried as C-04.
+
+---
+
+### R-13 — Phase 1 evidence register is empty
+
+**Evidence (VERIFIED):** 1,099 `TBD` in 1,871 lines. All gates `G1..G10` and all DoD checkboxes are
+unfilled.
+
+**Impact:** the "zero blocking P0/P1" precondition cannot be evidenced from the authority document.
+Independently, discovery found the one named P0 already fixed and CO-02 as the only open carryover.
+
+**Position:** recorded honestly. Wave 2B proceeds on repository evidence, not on the empty register.
+No claim of "Phase 1 COMPLETE AND VERIFIED" will be made.
+
+---
+
+### R-14 — Wave 2A evidence deleted from the working tree
+
+**Evidence (VERIFIED):** commit `cb5f962` deleted 16 `reports/` files including all Wave-2A closure
+evidence, the Entitlements gates/quotas review, the Entitlements decomposition map, and the
+brand/design authority trio. All recoverable via `git show cb5f962^:<path>`.
+
+**Impact:** the current tree presents as if Wave 2A evidence never existed. The
+`reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md` at HEAD is a different, frontend-only ledger.
+
+**RESOLVED 2026-07-27.** Five load-bearing files restored to `reports/archive/wave-2a/`:
+`SCRIPE_Wave_2A_Final_Forensic_Closure_and_Pre_2B_Readiness_Report.md` ·
+`SCRIPE_Wave2A_TenantIsolation_Decision_And_Fix.md` ·
+`SCRIPE_Entitlements_Gates_Quotas_UI_Super_Review_2026-07-18.md` ·
+`SCRIPE_Entitlements_Boundary_And_Decomposition_Map.md` · `SCRIPE_Execution_Progress_Ledger.md`.
+
+Each carries a `RECOVERED HISTORICAL EVIDENCE` header stating it is **not** current implementation
+authority and that the Docker `NO-GO` verdict inside is historical, superseded by D-06. The other 11
+deleted files were **not** restored — restoring blindly would reintroduce superseded framing.
+
+---
+
+### R-16 — Blueprint specification is largely boilerplate
+
+**Evidence (VERIFIED):** Facility §18 and Appendix A field tables use one repeated sentence and
+enumerate **no** status enum members; §30.1's 250 test rows share one acceptance sentence; §31's 8
+slices share one checklist; §32's 140 stories are identical and self-declare replacement; §33's 35
+resolutions are identical; §25 repeats 5 of 7 rows across all screens; §29 has no numeric target.
+
+**Impact:** the blueprints cannot be executed literally. Roughly half of what looks like
+specification is a template.
+
+**Mitigation:** these seven planning documents author the missing specificity — state machine,
+transitions, invariants, index design, key strings, slice gates, test matrix. Where a product answer
+is genuinely absent, it is raised as R-11 rather than invented.
+
+---
+
+### R-18 — Four modules in one wave
+
+**Impact:** `FacilityOperations`, `ResourceSchedulingBooking`, `CatalogPricing`, `Finance` — plus a
+new frontend workspace and a bespoke scheduler primitive — is a large surface for one wave.
+
+**Mitigation:** vertical slices with independent exit gates; a checkpoint after each; `CatalogPricing`
+and `Finance` deferred to Slice C rather than built up front; Documents and Workflow deferred
+entirely (D-14).
+
+**Residual:** Slice B is the largest and highest-risk. If it overruns, Slices D–F are the natural
+scope-reduction candidates — that is the user's call, not the implementer's.
+
+---
+
+## 2. Dependencies
+
+### 2.1 Internal (Wave 2B)
+
+```text
+Slice 0 ──► A ──► B ──► C ──► D
+                   └──► E (money-dependent parts need C)
+                        └──► F
+```
+
+`FacilityOperations.FacilityResourceProfile` → `ResourceSchedulingBooking.SchedulableResource` (1:1
+at publish) · Booking → CatalogPricing (quote, snapshot) · Booking → Finance (invoice via event) ·
+FacilityOperations → Booking (check-in transition, closure blackout).
+
+### 2.2 External (existing modules)
+
+| Dependency | Module | Status |
+|---|---|---|
+| `SiteId`, timezone, branch scope | OrganizationCore | Exists; needs `ISiteReader` |
+| Customer/Booker/Payer party + roles | PartyKernel | Exists; `PartyRoleType` already correct |
+| Staff attribution | Hrms | Exists; needs `IStaffReader` |
+| Feature gates, quotas | Entitlements | Exists; `Venue.*` keys declared, unenforced |
+| Audit | Compliance | Exists |
+| Confirmations, reminders, notices | Communication | Exists |
+| Incident and agreement attachments | Media | Exists |
+| Projections | Analytics | Exists; needs `IAnalyticsRecorder` promotion |
+| Closure resolution follow-up | WorkManagement | Exists |
+
+### 2.3 Blocked-by
+
+| Item | Blocks | Owner |
+|---|---|---|
+| CO-02 template fix | All scaffolding | Slice 0 |
+| Time kernel | All interval logic | Slice 0 |
+| Idempotency store | All retry-safe commands | Slice 0 |
+| Core read contracts (fail-closed) | All cross-module reads | Slice 0 |
+| ~~EC-023, EC-027~~ | ~~Slice B/C closure~~ | **RESOLVED — D-21, D-22** |
+| EC-003, EC-015, EC-021, EC-022, EC-033, EC-034, EC-035 | Slice C/E closure | **User** |
+
+---
+
+## 3. Carryover register
+
+Items Wave 2B deliberately does **not** close.
+
+| ID | Item | Class | Rationale |
+|---|---|---|---|
+| C-01 | Activate the dormant Inbox for cross-module event dedupe | P2 | Wave 2B commands are protected by their own idempotency store; Inbox activation is repo-wide |
+| C-02 | Remaining CO-02 generator defects (search spec, `RegisterModules`, AFD301 mapping-rule collision, nullable dates, locale comma) | P2 | Out of the approved narrow scope; mitigated by hand-audit checklist |
+| C-03 | ~9 declared-but-unenforced quotas in existing modules (`Compliance.Regulations.MaxPerTenant`, `Identity.Users.MaxPerTenant`, `Media.MaxStorageMB`, …) | P2 | Pre-existing; Wave 2B fixes only the `Venue.*` keys it owns |
+| C-04 | Add `scripe arch-check` to backend CI | P2 | Repo-wide CI change |
+| C-05 | Seeder tenant-context audit (flagged in Wave 2A, never deep-dived) | P2 | Pre-existing; Wave 2B seeders written correctly |
+| C-06 | Feature-gate marker gaps in Entitlements/Identity/Marketplace | P2 | Pre-existing; recorded in the recovered gates review |
+| C-07 | The 11 remaining reports deleted in `cb5f962` (5 load-bearing ones restored to `reports/archive/wave-2a/`) | P3 | Deliberately not restored — would reintroduce superseded framing |
+| C-08 | Documentation drift: 8-module claims in Release 1 §22 and `CODEX.md` §1 | P3 | Recorded as stale (D-15); correcting governed files needs approval |
+| C-09 | Facility blueprint lives under a stale `football-academy-os/` path | P3 | Moving a governed file needs approval |
+| C-10 | Reservation state machine drift in Facility §7 and §10.3 | P3 | Superseded for Wave 2B by D-01; source correction needs approval |
+| C-11 | Documents and Workflow full foundations | P4 | Horizontal track H2/H3 |
+| C-12 | Entitlements fenced-entity extraction (`TenantPlan*`, commission entities) | P4 | Explicit FENCE NOW, EXTRACT LATER decision |
+| C-13 | Online payment gateway activation | P4 | ARCHITECTURE_READY; manual payment sufficient for R1 |
+| C-14 | Slice H — Academy ↔ Reservation link | P4 | Wave 2C |
+| C-15 | Live provider + Docker validation | **P1 for pilot** | D-06; required before pilot/production, not before Wave 2B |
+
+---
+
+## 4. Assumptions
+
+1. Wave 2A is complete to the standard its recovered evidence claims; not re-verified this session.
+2. The 12-active-module baseline is correct (`AGENTS.md` §2 + repository evidence).
+3. `Site`, `Party`, and `StaffMember` are stable enough to reference by id without schema change.
+4. The `Venue.*` pack keys already declared are the intended commercial packaging.
+5. Manual payment satisfies Release 1; no gateway activation is required.
+6. One `venue` workspace serves all four modules' operator surfaces.
+7. Migrations generate correctly for all three providers without a live connection.
+
+Any assumption proving false is a Decision Register entry, not a silent adjustment.
+
+---
+
+## 5. Escalation triggers
+
+Stop and raise, rather than proceeding:
+
+- A cross-tenant defect is found in generated or hand-written Wave 2B code.
+- The conflict engine cannot be made provably correct in the runnable lane.
+- A slice cannot close without an unresolved edge case it owns.
+- A migration would require a cross-module foreign key.
+- Booking state and payment state cannot be kept independent for a required journey.
+- Scope pressure suggests skipping EN/AR or RTL to hit a slice gate.
