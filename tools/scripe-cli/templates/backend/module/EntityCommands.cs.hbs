@@ -15,24 +15,16 @@ namespace {{module.name}}.Application.Commands;
 public sealed record Create{{entity.name}}Command(
 string Name,
 string? Description
-{{#if cacheable}}
-) : ICommand<string>, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand<string>, IRequireFeature{{#if cacheable}}, IInvalidatesCache{{/if}}{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
+    public string RequiredFeatureName => "{{module.name}}.Enabled";
+    {{#if cacheable}}
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+    {{/if}}
     {{#if withWebhooks}}
     public string WebhookEventType => "{{entity.kebabName}}.created";
     {{/if}}
 }
-{{else}}
-) : ICommand<string>{{#if withWebhooks}}, IWebhookEmitter{{/if}}
-{{#if withWebhooks}}
-{
-    public string WebhookEventType => "{{entity.kebabName}}.created";
-}
-{{else}}
-;
-{{/if}}
-{{/if}}
 
 /// <summary>
 /// Update an existing {{entity.camelName}}
@@ -42,43 +34,27 @@ string Id,
 string Name,
 string? Description,
 bool IsActive
-{{#if cacheable}}
-) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+) : ICommand, IRequireFeature{{#if cacheable}}, IInvalidatesCache{{/if}}{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
+    public string RequiredFeatureName => "{{module.name}}.Enabled";
+    {{#if cacheable}}
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+    {{/if}}
     {{#if withWebhooks}}
     public string WebhookEventType => "{{entity.kebabName}}.updated";
     {{/if}}
 }
-{{else}}
-) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
-{{#if withWebhooks}}
-{
-    public string WebhookEventType => "{{entity.kebabName}}.updated";
-}
-{{else}}
-;
-{{/if}}
-{{/if}}
 
 /// <summary>
 /// Delete a {{entity.camelName}} (soft delete)
 /// </summary>
-{{#if cacheable}}
-public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IInvalidatesCache{{#if withWebhooks}}, IWebhookEmitter{{/if}}
+public sealed record Delete{{entity.name}}Command(string Id) : ICommand, IRequireFeature{{#if cacheable}}, IInvalidatesCache{{/if}}{{#if withWebhooks}}, IWebhookEmitter{{/if}}
 {
+    public string RequiredFeatureName => "{{module.name}}.Enabled";
+    {{#if cacheable}}
     public string[] CachePrefixesToInvalidate => ["{{entity.namePlural}}:"];
+    {{/if}}
     {{#if withWebhooks}}
     public string WebhookEventType => "{{entity.kebabName}}.deleted";
     {{/if}}
 }
-{{else}}
-public sealed record Delete{{entity.name}}Command(string Id) : ICommand{{#if withWebhooks}}, IWebhookEmitter{{/if}}
-{{#if withWebhooks}}
-{
-    public string WebhookEventType => "{{entity.kebabName}}.deleted";
-}
-{{else}}
-;
-{{/if}}
-{{/if}}
