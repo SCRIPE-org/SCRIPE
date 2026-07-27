@@ -198,11 +198,15 @@ creates no empty assembly merely to satisfy this test.
 Slice 0 instead replaces `FeatureGatePolicyTests.AssembliesToScan`
 (`tests/Core.Application.Tests/FeatureGatePolicyTests.cs:18-34`) — a hand-maintained 14-assembly list
 that already silently omits `Analytics.Application` — with a **deterministic discovery mechanism**:
-enumerate the test assembly's own direct `ProjectReference` set
-(`Assembly.GetExecutingAssembly().GetReferencedAssemblies()`), load each, and keep those whose simple
-name ends in `.Application`. Every module's Application assembly is already a `ProjectReference` of
-`Core.Application.Tests` (required for the existing `IModuleFeatureProvider` scan), so this reuses
-information MSBuild already has instead of a second hand-kept list.
+read the test assembly's own `.deps.json` (always emitted next to the test DLL), keep the libraries
+marked `"type": "project"` whose name ends in `.Application`, and load each. `.deps.json` reflects
+the full MSBuild `ProjectReference` graph regardless of code usage — `Assembly.GetReferencedAssemblies()`
+was tried first but rejected: the compiler only lists an assembly in the compiled manifest when some
+type from it is actually referenced in code, so a `ProjectReference` nobody names directly would
+silently vanish from that API, which is exactly the failure mode this fix exists to close. Every
+module's Application assembly is already a `ProjectReference` of `Core.Application.Tests` (required
+for the existing `IModuleFeatureProvider` scan), so this reuses information MSBuild already has
+instead of a second hand-kept list.
 
 This closes both defects at once: `Analytics.Application` is included immediately because it is
 already referenced, and a future assembly can no longer be silently skipped by a forgotten manual
