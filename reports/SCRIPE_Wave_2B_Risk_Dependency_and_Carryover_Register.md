@@ -31,6 +31,7 @@
 | R-17 | No automated RTL or EN/AR visual check | P2 | all | Manual gate per slice |
 | R-18 | Four modules in one wave is large scope | P2 | all | Slice sequencing |
 | R-19 | `AnalyticsRecorder` stamped raw `TenantId` instead of `EffectiveTenantId` | P1 | 0 | RESOLVED |
+| R-20 | `scripe new-feature` (a module's 2nd+ entity) never tenant-stamps, feature-gates, or searches correctly | **P1** | A | Mitigated by hand-audit; template unfixed |
 
 ---
 
@@ -305,6 +306,34 @@ home-tenant fallback, fail-closed on a missing tenant, structural proof the requ
 95/95 `Core.Application.Tests` plus all other module suites green, `dotnet build -c Release` 0
 warnings/errors, `scripe arch-check` byte-identical to the pre-fix baseline (80/100, 20 Critical/145
 Warning/288 Info). Commit `f6734f23` (`SCRIPE-Backend`).
+
+---
+
+### R-20 — `scripe new-feature` never tenant-stamps/gates/searches correctly for a module's 2nd+ entity
+
+**Evidence (VERIFIED, found during Slice A scaffolding):** `scripe new-module`'s first entity uses
+`templates/backend/module/{Entity,CreateEntityCommandHandler,EntityCommands}.cs.hbs` — the three
+templates Slice 0 fixed (CO-02/D-07). Every entity added afterward via `scripe new-feature` uses a
+completely separate, never-fixed template set:
+`templates/backend/feature/{FeatureEntity,FeatureCreateHandler,FeatureCommands,FeatureSearchSpec}.cs.hbs`.
+Generating `Facility` and `FacilityResourceProfile` (FacilityOperations' 2nd/3rd entities) produced
+entities with no `ITenantAwareEntity`/`TenantId` at all, a create handler that never stamps a
+tenant, commands with no `IRequireFeature` gate, and a search spec built against whichever property
+happened to be first in the `-p` property list (here, the parent-id string) rather than a real
+Name/Description field.
+
+**Impact:** identical exposure class to R-03/CO-02 — a hand-audit-only mitigation, not a template
+fix, means every future module's 2nd+ entity is at risk of shipping tenant-unsafe by default unless
+whoever scaffolds it independently rediscovers this gap.
+
+**Mitigation (Slice A, this pass):** hand-fixed the concrete generated instances only (`Facility`,
+`FacilityResourceProfile`, `FacilityCommands.cs`, `FacilityResourceProfileCommands.cs`, both search
+specs) to the same standard the Slice-0-fixed module templates already meet. The four `feature/*.hbs`
+templates themselves remain unfixed — out of Slice A's approved scope, mirroring C-02's existing
+"out of the approved narrow scope; mitigated by hand-audit checklist" acceptance for the sibling
+module-template defects. **Recommend a dedicated fast-follow session fixing all four `feature/*.hbs`
+templates together with C-02**, since they are the same defect class and a future slice will
+otherwise hit this again.
 
 ---
 
