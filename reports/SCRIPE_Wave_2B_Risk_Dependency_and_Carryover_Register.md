@@ -25,7 +25,7 @@
 | R-11 | Edge cases without resolution — 2 decided, 7 still blocking | P2 | C/E | **Partly open** |
 | R-12 | Cross-module ban unenforced in CI | P2 | 0 | Mitigation proposed |
 | R-13 | Phase 1 evidence register is empty | P2 | — | Recorded, not remediated |
-| R-14 | Wave 2A closure evidence deleted from working tree | P2 | — | Recovered, restore pending decision |
+| R-14 | Wave 2A closure evidence deleted from working tree | P2 | — | RESOLVED |
 | R-15 | `resource` name collision with RBAC vocabulary | P3 | B | Naming decision D-20 |
 | R-16 | Blueprint specification is largely boilerplate | P2 | all | Authored in these plans |
 | R-17 | No automated RTL or EN/AR visual check | P2 | all | Manual gate per slice |
@@ -144,8 +144,11 @@ module-internal. `IAnalyticsRecorder` lives in `Analytics.Application`, referenc
 **Impact:** Wave 2B cannot legally read Site, Party, or Staff, nor emit analytics events, without
 violating `AGENTS.md` §6.1.
 
-**Mitigation (D-12):** four Core abstractions with no-op defaults, following the `IFeatureChecker`
-precedent.
+**Mitigation (D-12, tightened by D-25):** four Core abstractions — `ISiteReader`, `IPartyReader`,
+`IStaffReader` fail closed with no permissive no-op default; a missing mandatory registration fails
+composition or returns `ModuleDependencyUnavailable`, and a missing reader can never make a foreign
+reference appear valid. Only `IAnalyticsRecorder` may use the approved telemetry-degradation no-op
+fallback, since a missed analytics event has no correctness or tenant-isolation consequence.
 
 ---
 
@@ -157,7 +160,11 @@ pre-existing hole.
 
 **Impact:** unregistered Wave 2B assemblies would pass the gate policy without any gate.
 
-**Mitigation:** Slice 0 registers all four new assemblies **and** the missing Analytics one.
+**Mitigation:** Slice 0 replaces the hand-kept list with deterministic discovery over the test
+assembly's own `ProjectReference` set (filtered to `*.Application`), which already includes
+`Analytics.Application`, and adds a regression test asserting no currently known Application
+assembly is missing from the discovered set. The four Wave 2B assemblies do not exist yet — they
+are picked up automatically at their Slice A / Slice C creation checkpoints with no test-file edit.
 
 **Secondary weakness (accepted):** the rule excludes by bare type name, so a Wave 2B command sharing
 a name with an excluded command is silently ungated. Naming is checked during hand-audit.

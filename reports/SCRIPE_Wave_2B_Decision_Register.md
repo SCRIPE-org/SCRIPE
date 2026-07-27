@@ -49,7 +49,7 @@ consequences, and what must change downstream.
 
 ## D-01 — Reservation state machine reconciliation
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2, amended)
 
 ### Context
 
@@ -512,7 +512,7 @@ optional dates, frontend locale-spread trailing comma.
 
 ## D-08 — Concurrency strategy for allocation
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2, amended; superseded in detail by D-24)
 
 ### Context
 
@@ -559,7 +559,7 @@ compiled, and recorded as DEFERRED ENVIRONMENT VALIDATION**.
 
 ## D-09 — Idempotency mechanism
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -585,7 +585,7 @@ Activating the dormant Inbox for cross-module event dedupe is recorded as a **ca
 
 ## D-10 — Timezone and interval kernel
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -613,7 +613,7 @@ Frontend gains a matching timezone-aware display utility; browser-local time is 
 
 ## D-11 — Module folder and namespace names
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -636,7 +636,7 @@ Consistent with D-03 so module id, namespace, and gate-key prefix are the same t
 
 ## D-12 — Cross-module read contracts
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2, amended; tightened by D-25)
 
 ### Context
 
@@ -669,7 +669,7 @@ Each returns `Result<T>` over a minimal neutral DTO — never an owning module's
 
 ## D-13 — Entitlements fence: no migration in Wave 2B
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -697,7 +697,7 @@ Extraction remains a future work package with its own data-migration risk assess
 
 ## D-14 — Documents and Workflow minimum slices deferred
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -731,7 +731,7 @@ two modules to satisfy a checkbox is exactly the scope creep the kickoff forbids
 
 ## D-15 — Module baseline: 12 active, 2 business-deferred
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context — three-way conflict
 
@@ -767,7 +767,7 @@ in Wave 2A.
 
 ## D-16 — API route shape
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -791,7 +791,7 @@ a second scheme for four new modules would fragment the API surface for no domai
 
 ## D-17 — Integration event naming
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -814,7 +814,7 @@ list is a subset, not a contradiction of intent.
 
 ## D-18 — Capacity ledger interval representation
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2, superseded in detail by D-08/D-24)
 
 ### Context
 
@@ -834,7 +834,7 @@ bucket exists for lock determinism and index performance, not for truth.
 
 ## D-19 — Price snapshot storage form
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -860,7 +860,7 @@ recalculate.
 
 ## D-20 — Frontend workspace and route group
 
-**Status:** PROPOSED
+**Status:** APPROVED (Stage 2)
 
 ### Context
 
@@ -1201,3 +1201,4 @@ in either module and returns a typed error. There is no partial state to reconci
 |---|---|
 | 2026-07-27 | Register created. D-02..D-07 recorded as APPROVED from user Stage-1 close. D-01, D-08..D-20 proposed for Stage-2 plan approval. |
 | 2026-07-27 | **Stage-2 amendment.** D-01 corrected: state count 11→12; capacity invariant corrected (`CheckedIn` holds capacity; per-state release timing documented); generic `CheckedIn → Cancelled` removed; T16/T17 added. D-08 superseded in detail by D-24. D-12 tightened by D-25. D-05 detailed by D-26. Added D-21 (EC-023), D-22 (EC-027), D-23 (orchestration), D-24 (CAS record), D-25 (fail-closed readers), D-26 (check-in partial failure). D-01 and D-08..D-20 promoted to APPROVED. |
+| 2026-07-27 | **Plan approved for Slice-by-slice execution.** Documentation hygiene pass: D-01 and D-08..D-20 internal `**Status:**` lines corrected from `PROPOSED` to `APPROVED` to match this index (index was already correct; the per-decision sections were stale). Implementation Master Plan header changed from "Awaiting approval" to "APPROVED FOR SLICE-BY-SLICE EXECUTION". Commit-format rule stripped of the `Co-Authored-By: Claude Opus 5` trailer — normal repository commit conventions only, no AI model trailer. R-14 summary-table status corrected to `RESOLVED` to match its detailed section. R-07/R-08 mitigation wording corrected: fail-closed readers per D-25 (no permissive no-op default outside `IAnalyticsRecorder`); feature-gate coverage corrected to a deterministic discovery mechanism over the test project's own `ProjectReference` set rather than registering four assemblies that do not exist until Slice A/C. |

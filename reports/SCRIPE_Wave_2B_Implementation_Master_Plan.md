@@ -1,6 +1,6 @@
 # SCRIPE Wave 2B — Implementation Master Plan
 
-> **Status:** Stage-2 planning artifact. **Awaiting approval. No application code written.**
+> **Status:** **APPROVED FOR SLICE-BY-SLICE EXECUTION.**
 > **Created:** 2026-07-27 · Branch `Feature/scale-up`
 > **Companion documents:** Context & Delta Report · Architecture & Domain Context Map · Product
 > Journey & Experience Map · Test/Security/Migration Matrix · Decision Register · Risk Register.
@@ -20,7 +20,8 @@
 5. **Evidence before assertion.** Compilation is not completion. Agent claims are not evidence.
 6. **Preserve unrelated work.** Confinement check (`git status --short`) must match the slice's
    ownership list before every commit.
-7. **Commit format:** scope-prefixed message + gate evidence + `Co-Authored-By: Claude Opus 5`.
+7. **Commit format:** normal repository commit convention (scope-prefixed message + gate evidence
+   in the body). No AI model name or tool-specific co-author trailer.
 8. **Checkpoint after each slice** — stop for review.
 
 ### Gate command set
@@ -189,9 +190,36 @@ non-existent `SiteId`/`PartyId` is never reported valid.
 
 ### 0.5 Test-gate registration
 
-- Add the four new `*.Application` assemblies to `FeatureGatePolicyTests.AssembliesToScan`
-  (`tests/Core.Application.Tests/FeatureGatePolicyTests.cs:18-34`). **Also add the missing
-  `Analytics.Application`** — a pre-existing gap found during discovery.
+The four Wave 2B `*.Application` assemblies (`FacilityOperations`, `ResourceSchedulingBooking`,
+`CatalogPricing`, `Finance`) **do not exist in Slice 0** — they are created in Slice A
+(`FacilityOperations`, `ResourceSchedulingBooking`) and Slice C (`CatalogPricing`, `Finance`). Slice 0
+creates no empty assembly merely to satisfy this test.
+
+Slice 0 instead replaces `FeatureGatePolicyTests.AssembliesToScan`
+(`tests/Core.Application.Tests/FeatureGatePolicyTests.cs:18-34`) — a hand-maintained 14-assembly list
+that already silently omits `Analytics.Application` — with a **deterministic discovery mechanism**:
+enumerate the test assembly's own direct `ProjectReference` set
+(`Assembly.GetExecutingAssembly().GetReferencedAssemblies()`), load each, and keep those whose simple
+name ends in `.Application`. Every module's Application assembly is already a `ProjectReference` of
+`Core.Application.Tests` (required for the existing `IModuleFeatureProvider` scan), so this reuses
+information MSBuild already has instead of a second hand-kept list.
+
+This closes both defects at once: `Analytics.Application` is included immediately because it is
+already referenced, and a future assembly can no longer be silently skipped by a forgotten manual
+edit — there is no list left to forget.
+
+**Regression test:** asserts the discovered set is a superset of the 15 currently known module
+Application assembly names (14 previous + `Analytics.Application`). If a `ProjectReference` were ever
+removed, or a module's Application assembly stopped ending in `.Application`, this test fails
+immediately instead of the command silently escaping the gate scan.
+
+**Wave 2B checkpoint (no test-file edit required):** when `FacilityOperations.Application` and
+`ResourceSchedulingBooking.Application` are scaffolded in Slice A, and `CatalogPricing.Application`
+and `Finance.Application` in Slice C, each module's own test project takes a `ProjectReference` to
+`Core.Application.Tests`'s target the same way every existing module does; the discovery mechanism
+picks them up with no further change. The regression test's expected-name list is extended at each
+checkpoint as a documentation step, not a functional dependency of the scan itself.
+
 - Prepare (not yet populate) the base-edition matrix entries required by
   `ProviderSeederParityTests`; populated in Slice A when the first keys exist.
 
