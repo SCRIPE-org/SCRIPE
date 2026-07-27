@@ -30,6 +30,7 @@
 | R-16 | Blueprint specification is largely boilerplate | P2 | all | Authored in these plans |
 | R-17 | No automated RTL or EN/AR visual check | P2 | all | Manual gate per slice |
 | R-18 | Four modules in one wave is large scope | P2 | all | Slice sequencing |
+| R-19 | `AnalyticsRecorder` stamped raw `TenantId` instead of `EffectiveTenantId` | P1 | 0 | RESOLVED |
 
 ---
 
@@ -272,6 +273,38 @@ entirely (D-14).
 
 **Residual:** Slice B is the largest and highest-risk. If it overruns, Slices D–F are the natural
 scope-reduction candidates — that is the user's call, not the implementer's.
+
+---
+
+### R-19 — `AnalyticsRecorder` stamped raw `TenantId` instead of `EffectiveTenantId` — RESOLVED
+
+**Evidence (VERIFIED):** found during the Slice 0 `IAnalyticsRecorder` promotion (D-12): after moving
+the interface to `Core.Application.Abstractions`, `Analytics.Infrastructure/Recording/
+AnalyticsRecorder.cs:80` still read `_currentUser.TenantId` (the admin's raw JWT home-tenant claim)
+rather than `_currentUser.EffectiveTenantId` (`ContextTenantId ?? TenantId`) — the exact class of bug
+CO-02/D-07 fixed in the CLI generator templates, but pre-existing in shipped Analytics code. Deliberately
+left unfixed at the Slice 0 checkpoint (out of the approved narrow scope) and flagged as a new P1
+carryover for this pre-Slice-A pass.
+
+**Impact:** a system admin recording an analytics event while acting under an `X-Tenant-Context`
+drill-down would have the event mis-attributed to their own home tenant instead of the tenant they were
+actually operating on — an analytics correctness/attribution defect, not a cross-tenant read/write
+exposure (no P0; `IAnalyticsRecorder` is the one interface D-25 permits a degraded-telemetry posture
+for).
+
+**Fix (this pass, pre-Slice-A):** `RecordAsync` now resolves `EffectiveTenantId` once at entry and
+fails closed (`AUTH_NOT_AUTHENTICATED`) before any validation or idempotency lookup when it is absent;
+the persisted `TenantId` stamp uses that same resolved value. `RecordAnalyticsEvent` carries no
+`TenantId` property, so no caller can ever override the stamp. Regression tests added using a
+hand-written `ICurrentUser` double (not an NSubstitute mock) so the real `ContextTenantId ?? TenantId`
+default-interface-method precedence is exercised, not a stubbed value: context-tenant precedence,
+home-tenant fallback, fail-closed on a missing tenant, structural proof the request contract has no
+`TenantId` field, and proof the idempotency store is never consulted without a resolved tenant.
+
+**Verification:** `Analytics.Application.Tests` 14/14 (9 existing + 5 new), full `scripe test backend`
+95/95 `Core.Application.Tests` plus all other module suites green, `dotnet build -c Release` 0
+warnings/errors, `scripe arch-check` byte-identical to the pre-fix baseline (80/100, 20 Critical/145
+Warning/288 Info). Commit `f6734f23` (`SCRIPE-Backend`).
 
 ---
 
