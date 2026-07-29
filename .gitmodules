@@ -6,3 +6,8 @@
 	path = SCRIPE-Frontend
 	url = https://github.com/SCRIPE-org/SCRIPE-Frontend.git
 	branch = development
+[submodule "SCRIPE-Dev-Tools"]
+	path = SCRIPE-Dev-Tools
+	url = https://github.com/SCRIPE-org/SCRIPE-Dev-Tools.git
+	branch = development
+
