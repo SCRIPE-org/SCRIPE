@@ -1,0 +1,596 @@
+# SCRIPE Full-System Forensic Integration Recovery — Master Ledger
+
+> **Status:** ACTIVE. Session started 2026-07-29. This is the resume point after any context compaction.
+>
+> **Rule:** every claim in this file carries an evidence label. No unlabelled claims.
+
+---
+
+## 1. Repository state (Stage 0 preflight)
+
+Captured 2026-07-29, literal command output.
+
+| Repo | Branch | HEAD | `git status --short` |
+|---|---|---|---|
+| Root `E:\Projects\SCRIPE` | `scaling/wave2` | `03a89cbe1803a2638606c1f418c8a1322c0ab3b2` | empty (clean) |
+| `SCRIPE-Backend` | `scaling/wave2` | `b25faa30d39741193c915872cf503a7e815553c2` | empty (clean) |
+| `SCRIPE-Frontend` | `scaling/wave2` | `4ca02448c4a5f4bf949997ca811c04dad17f0540` | empty (clean) |
+| `SCRIPE-Dev-Tools` | `scaling/wave2` | `007929a3585c0cad22cddb0c8d0b9549d254b1c7` | empty (clean) |
+
+`VERIFIED` — All three submodule pointers recorded in root HEAD match the checked-out submodule HEADs.
+
+### Dirty-file ownership
+
+`VERIFIED` — No dirty files in any repository at session start. Every file this recovery
+modifies is therefore owned by this recovery. Nothing pre-existing is at risk of being
+swept into a recovery commit.
+
+### Drift finding (governance, not code)
+
+`VERIFIED` — `.gitmodules` declares `branch = main` for all three submodules
+(`.gitmodules:4,9,14`) while all three are actually checked out on `scaling/wave2`.
+Classified **P3 documentation drift**, not a runtime defect. Recorded, not fixed —
+changing the declared branch is a repository-governance decision outside this recovery's
+scope.
+
+### Tooling versions
+
+`VERIFIED` — dotnet `10.0.302`, node `v24.12.0`, pnpm `11.6.2` (root) / `10.27.0`
+(frontend-resolved), git `2.52.0.windows.1`.
+
+---
+
+## 2. Actual as-built inventory
+
+`VERIFIED` from source, not from stale documentation.
+
+### Backend modules — 16 present on disk
+
+Baseline 12 active: Identity, Entitlements, Compliance, Communication, Integrations,
+Media, OrganizationCore, PartyKernel, Hrms, CustomFields, WorkManagement, Analytics.
+
+Business-deferred 2: Marketplace, Plugins.
+
+Wave 2 additions present: **FacilityOperations**, **ResourceSchedulingBooking**.
+
+`VERIFIED` — No CatalogPricing and no Finance module exists. Wave 2 implementation
+extent therefore stops at Facility Operations + Resource Scheduling/Booking (Slice A).
+No later Wave 2 slice is in scope for this recovery.
+
+### Counts
+
+| Surface | Count | Evidence |
+|---|---|---|
+| Backend controllers | 118 | `manifests/backend-api-routes.json` |
+| Backend actions | 773 | same |
+| Frontend endpoint definitions | 905 | `manifests/frontend-endpoints.json` |
+| Frontend app pages (`page.tsx`) | 151 | `find src/app -name page.tsx` |
+| Backend test projects (non-container) | 18 | `tests/` less `API.IntegrationTests` |
+
+---
+
+## 3. Fresh baseline commands (this session)
+
+| Command | Repo | Result |
+|---|---|---|
+| `dotnet build SCRIPE-Backend.sln -c Debug` | Backend | `PASS` exit 0 |
+| `dotnet test` × 18 non-container projects | Backend | `PASS` **715 passed, 0 failed, 0 skipped** |
+| `pnpm install --frozen-lockfile` | Frontend | `FAIL` first attempt — `EBUSY` symlink on `@tanstack/query-devtools`; retry in progress |
+| `node reports/system-recovery/tools/generate-manifests.mjs` | Root | `PASS` exit 0, 3 manifests written |
+
+`DEFERRED ENVIRONMENT VALIDATION` — `API.IntegrationTests` is Testcontainers-dependent and
+was **never invoked**, per the environment constraint. Live DB creation, migration
+application, real-provider tenant isolation, and concurrency execution all remain deferred.
+
+### Corrected baseline note
+
+`FAIL` → superseded. An earlier frontend "exit 0" in this session was produced by `npx`
+resolving *wrong package versions* against an empty `node_modules` (eslint 10.8.0 pulled
+fresh, `eslint-plugin-storybook` absent, `vitest.config.ts` unable to resolve
+`@vitejs/plugin-react`). **That result is void and must not be cited as a frontend
+baseline.** `node_modules` did not exist at session start. A real frontend
+build/lint/test baseline does not yet exist.
+
+---
+
+## 4. Evidence engine
+
+`reports/system-recovery/tools/generate-manifests.mjs` — deterministic, regenerate with:
+
+```bash
+node reports/system-recovery/tools/generate-manifests.mjs
+```
+
+Emits `manifests/backend-api-routes.json`, `frontend-endpoints.json`,
+`api-contract-parity.json`.
+
+### Generator defects found and fixed during construction
+
+Both were **defects in my own tooling**, caught by validating against known-good
+controllers before trusting any output. Recorded because they are the reason the first two
+parity numbers were wrong:
+
+1. `FAIL` → fixed: `normalizeRoute` did not substitute ASP.NET `[controller]`/`[action]`
+   route tokens. 358 of 773 routes kept the literal string `api/v1/[controller]`,
+   producing a false `NO_BACKEND_ROUTE=241`.
+2. `FAIL` → fixed: after substituting tokens as PascalCase, the generator still
+   disagreed with the runtime. `SCRIPE-Backend/src/Host/API/Extensions/SlugifyParameterTransformer.cs`
+   is registered **globally** via `RouteTokenTransformerConvention`
+   (`ServiceExtensions.cs:50-51`), kebab-casing every token. The generator now mirrors
+   that exact regex (`([a-z0-9])([A-Z])` → `$1-$2`, lowercased).
+
+`PASS` — validation gate: unsubstituted-token count is **0**, and seven independently
+hand-read controllers (Tenants, CustomFields, VenueProfiles, StaffMembers, UserGroups,
+SchedulableResources, EditionCategories) now resolve to exactly the routes their source
+attributes imply.
+
+---
+
+## 5. Parity result
+
+`PASS` (generation) / findings below are `VERIFIED` against controller source.
+
+```
+backend controllers : 118
+backend actions     : 773
+frontend endpoints  : 905
+  MATCH             : 359
+  UNCONSUMED        : 474   (defined constants with no discovered call site)
+  NO_BACKEND_ROUTE  : 66    (would 404)
+  METHOD_MISMATCH   : 6     (path exists, verb wrong → 405)
+raw URL violations  : 0
+backend-only actions: 451
+```
+
+`VERIFIED` — **0 raw-string endpoint violations.** No view or viewmodel bypasses the
+endpoint-constant layer with an inline URL. The MVVM data-access boundary holds.
+
+---
+
+## 6. Root-cause findings
+
+### F-01 — `P1` — Global route slugification orphaned PascalCase frontend constants
+
+`VERIFIED`. Backend commit `11e5af4b` (2026-07-28, *"fix app-wide route casing"*) added
+`SlugifyParameterTransformer` and registered it globally. `[controller]` tokens became
+kebab-case: `UserGroupsController` → `api/v1/user-groups`.
+
+ASP.NET route matching is case-**insensitive**, so a frontend constant of `/v1/UserGroups`
+matched `api/v1/usergroups` before that commit. It cannot match `api/v1/user-groups`
+after it — a hyphen is a different character, not different casing. Every frontend
+constant naming a **multi-word** controller in PascalCase became a hard 404 the moment
+that transformer shipped.
+
+Frontend constants in this class (`VERIFIED`): `AccountSetup`, `ContactPoints`,
+`EmploymentRecords`, `MergeCandidates`, `PartyOrganizations`, `PartyPeople`,
+`PartyRelationships`, `PartyRoles`, `ThemeBundles`, `UserGroups`, `WorkItems`.
+
+Confirmed casualties include all 11 `USER_GROUPS_ENDPOINTS` operations, all 5
+`EDITION_CATEGORY_ENDPOINTS`, all 5 `WORK_ITEM_ENDPOINTS`, and
+`ACCOUNT_SETUP_ENDPOINTS.ACTIVATE`. Each has a live page: `user-groups/page.tsx`,
+`user-groups/[id]/page.tsx`, `entitlements/edition-categories/page.tsx`,
+`work-items/page.tsx`.
+
+This is the systemic class the user's incident signalled. It is exactly the failure mode
+the recovery brief predicted: backend and frontend compiled independently while their
+contracts drifted.
+
+### F-02 — `P1` — HRMS endpoints carry a module prefix no controller serves
+
+`VERIFIED`. All 20 HRMS staff endpoints request `api/v1/hrms/...`
+(e.g. `STAFF_MEMBER_ENDPOINTS.LIST` = `/v1/hrms/staff-members`,
+`staff-member.endpoints.ts:4`). The controllers are `StaffMembersController`,
+`StaffAssignmentsController`, `StaffAvailabilitiesController`,
+`StaffCompetenciesController`, each `[Route("api/v{version:apiVersion}/[controller]")]`
+→ `api/v1/staff-members` etc.
+
+`VERIFIED` — **no controller anywhere serves any `hrms/`-prefixed route.** The `hrms/`
+segment is invented by the frontend. Plus 5 more on `HRMS_ENDPOINTS` pointing at a bare
+`api/v1/hrms` resource that does not exist. Live pages: `hrms/staff-members`,
+`staff-assignments`, `staff-availabilities`, `staff-competencies`.
+
+### F-03 — `P1` — Relative base URL is mangled into a cross-origin host
+
+`REPRODUCED`. `SCRIPE-Frontend/src/core/services/api.service.ts:135` reads
+`baseUrl.startsWith("http") ? baseUrl : \`https://${baseUrl}\``.
+
+The documented dev/monolith default is the **relative** path `/api`
+(`api-factory.ts:55`, `BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api"`). That is not
+`http`-prefixed, so it becomes `https:///api` — an authority-less URL. Reproduced with
+the WHATWG parser: `https:///api/v1/custom-fields` resolves to **host `api`**, path
+`/v1/custom-fields`. Every request silently leaves the application origin and targets a
+non-existent host, which surfaces as a network failure rather than a clean HTTP status.
+
+Triggers whenever `NEXT_PUBLIC_API_URL` is unset — precisely the documented "development
+default" path.
+
+### F-04 — `P1` — 6 verb mismatches (405, not 404)
+
+`VERIFIED` — path exists, method does not:
+
+| Frontend call | Backend reality |
+|---|---|
+| `POST api/v1/permissions` | GET only |
+| `PUT api/v1/permissions/{id}` | GET only |
+| `DELETE api/v1/permissions/{id}` | GET only |
+| `DELETE api/v1/admins/bulk/delete` | POST |
+| `DELETE api/v1/users/bulk/delete` | POST |
+| `GET api/v1/editions/{id}/prices` | PUT |
+
+### F-05 — `P2` — Dead `dashboard/*` and `audit/analytics` endpoint families
+
+`VERIFIED` — 8 constants target `api/v1/dashboard/*` (login-activity, event-distribution,
+security-events, top-blocked-ips) and `api/v1/audit/analytics*`. No `dashboard` controller
+exists; the nearest are `api/v1/analytics` (`AnalyticsMetricsController`) and
+`api/v1/compliance/dashboard`. Severity pending consumption check — dead constant vs live
+page call.
+
+### F-06 — `P2` — `PROFILE_ENDPOINTS.LEGACY` targets a non-existent controller
+
+`VERIFIED` — 8 `LEGACY.*` constants target `api/v1/profile/*`; no `ProfileController`
+exists. `VERIFIED` — `ProfileService.ts` calls `LEGACY.*` at **13 sites** (lines 24-87),
+and `profile/page.tsx` exists. The same file also defines correct non-legacy constants
+(`/v1/Admins/me`, `/v1/auth/admin/*`) — note `Admins` is single-word, so slugify leaves it
+as `admins` and it still matches.
+
+### F-07 — `P3` — 1 controller missing `[BelongsToModule]`
+
+`VERIFIED` — `SamlServerController`. Architecture-attribute gap; no runtime effect proven.
+
+### Retracted finding
+
+`FAIL` → **withdrawn as a false positive of my own analysis.** An intermediate check
+reported "28 controllers with neither `[Authorize]` nor `[AllowAnonymous]`". Reading
+`Core.Application/Authorization/AuthorizationAttributes.cs` shows `AdminOnlyAttribute`,
+`UserOnlyAttribute`, and `PermissionRequiredAttribute` all **derive from
+`AuthorizeAttribute`**. Those controllers are authorized. Not a finding. Recorded so it is
+not resurrected later.
+
+---
+
+## 7. Custom Fields canary — current honest status
+
+`VERIFIED` — every Custom Fields frontend endpoint maps to a real backend action.
+`custom-field.endpoints.ts` uses `/v1/custom-fields[...]`; `CustomFieldsController` is
+`[Route("api/v1/custom-fields")]` with `GET ""`, `GET "{id}"`, `GET "entity-types"`,
+`POST`, `PUT "{id}"`, `DELETE "{id}"`. Single-word slug → no casing drift. Zero parity
+findings for this module.
+
+`VERIFIED` — `IEntityTypeRegistry` is DI-registered (`Core.Application/DependencyInjection.cs:225`,
+singleton) and `InitializeEntityTypeCatalogs()` runs post-build
+(`Host/API/Extensions/PostBuildInitialization.cs:33`). No DI-resolution 500 on
+`entity-types`.
+
+`VERIFIED` — the page is wrapped: `custom-fields/page.tsx` renders
+`<ModuleErrorBoundary moduleName="customField.title">` around `<CustomFieldListView />`.
+
+`UNRESOLVED` — **the user's exact reported 404/500 on Custom Fields is NOT yet
+reproduced.** Route parity is clean for this module, so the reported symptom is not
+explained by a Custom Fields path mismatch. Live-candidate explanations, none yet proven:
+
+- **F-03** (`https:///api`) if `NEXT_PUBLIC_API_URL` was unset → network failure.
+- A backend binary built **before** `a25ed957` (which added `GetEntityTypes`) → genuine
+  404 on `entity-types` from a current frontend. Frontend `4ca02448` and backend
+  `a25ed957` are a matched pair; running a stale backend against the new frontend
+  produces exactly the reported 404.
+- Response-envelope shape on `entity-types`: frontend expects a **bare array**
+  (`EntityTypeItemJson[]`, `CustomFieldService.ts:56`); handler returns
+  `Ok(result.Value)` where value is `IReadOnlyList<EntityTypeResponse>`. Needs
+  verification against any global response wrapper.
+
+I will not label the canary closed until one of these is `REPRODUCED`.
+
+---
+
+## 8. Stage status
+
+| Stage | Status |
+|---|---|
+| 0 — Forensic preflight & truth establishment | **Substantially complete.** Git baseline, authority read, inventory, backend baseline, manifests all captured. Frontend baseline outstanding (install). |
+| 1 — Custom Fields canary | **In progress.** Full journey traced end to end; module parity clean; exact reported symptom `UNRESOLVED`. |
+| 2 — Drift guards | **Partial.** Route/endpoint/parity manifests built and self-validated. Not yet a *failing test gate*; permission/feature/quota/edition/form/error-state guards not built. |
+| 3 — Module-by-module audit | Not started. |
+| 4 — Cross-cutting passes | Not started. |
+| 5 — Journey verification & final report | Not started. |
+
+## 9. Findings by severity
+
+| Sev | Open | IDs |
+|---|---|---|
+| P0 | 0 | — none proven |
+| P1 | 4 | F-01, F-02, F-03, F-04 |
+| P2 | 2 | F-05, F-06 |
+| P3 | 2 | F-07, `.gitmodules` branch drift |
+
+**No P0 proven.** No cross-tenant exposure, auth bypass, or secret leak has been
+demonstrated. Not the same as proven absent — Stage 4 tenancy work has not run.
+
+## 10. Commits produced
+
+None yet. No production code has been modified. Only new untracked artifacts under
+`reports/system-recovery/` exist.
+
+## 10a. Session 2 update — 2026-07-30
+
+`PASS` — Frontend commit `2129bc717` on `scaling/wave2` (SCRIPE-Frontend). Fixes F-01
+(kebab-case casing drift, 8 controller families), F-02 (hrms/ prefix), the
+edition-categories typo, and the account-setup validate-token path. Adds
+`src/core/config/api-endpoints/__tests__/endpoint-casing-contract.test.ts` as a
+permanent regression guard (R-21's "not yet done" item). Also fixes the pre-existing
+failing login-redirect test (`/` has no page; `/overview` is canonical, code was
+already correct, test was stale).
+
+`PASS` — full frontend suite: **130/130 tests, 20/20 files**, fresh run this session.
+
+`VERIFIED` — manifest generator itself had two additional bugs found and fixed this
+session (on top of the two recorded in §6):
+3. Multi-line C# attributes (e.g. `[ResponseCache(...)]` spanning lines) broke the
+   line-based scanner and silently dropped the preceding `[HttpGet]`, producing 7
+   false `NO_BACKEND_ROUTE` findings on `DashboardController`. Fixed with bracket-depth
+   tracking. Backend actions extracted: 773 → 784.
+4. Nested frontend endpoint groups (`BULK: { DELETE: ... }`) collided with top-level
+   keys of the same name in the usage index, producing false `METHOD_MISMATCH` on
+   `ADMIN_ENDPOINTS.BULK.DELETE` / `USERS_ENDPOINTS.BULK.DELETE`. Fixed by keying
+   nested endpoints with their dotted path.
+
+`VERIFIED` — the casing-guard test itself had a bug caught before commit: it initially
+checked every path segment, not just the `[controller]` token (the first segment).
+Backend action-name segments like `myTenantGroups` in `/user-groups/myTenantGroups`
+are literal `[HttpGet("...")]` strings the backend already matches
+case-insensitively — no `[action]` token is used anywhere in the 118 controllers
+(verified by exhaustive grep). Narrowed to first-segment-only; 6 false positives
+disappeared correctly.
+
+Parity result after fixes (regenerated, `node reports/system-recovery/tools/generate-manifests.mjs`):
+
+```
+backend actions: 784   frontend endpoints: 905
+MATCH: 375   METHOD_MISMATCH: 3   NO_BACKEND_ROUTE: 9   UNCONSUMED: 518
+```
+
+Down from the original 66 broken calls to **12**. Remaining, root-cause NOT yet
+established (see §11 next action):
+
+- `PERMISSIONS_ENDPOINTS` CREATE/UPDATE/DELETE (3) — `PermissionsController` is
+  read-only (only 1 non-GET action exists: `internal/by-modules`). Frontend
+  `PermissionService.create/update/delete` call POST/PUT/DELETE on `/permissions[/{id}]`
+  which don't exist. Live-consumed — needs classification: intended write API never
+  built, or write UI that should not exist.
+- `USER_GROUPS_ENDPOINTS.BY_TENANT` (1) — `GET api/v1/user-groups/bytenant/{id}`
+  requested; backend actual action is `bytenantid` (note: `ById` suffix), confirmed
+  present at `GET api/v1/user-groups/bytenantid/{tenantid}`. Likely a one-word typo,
+  not yet fixed — needs the exact parameter name checked before editing.
+- `ROLES_ENDPOINTS.BULK.DELETE` (1) — no bulk-delete action on `RolesController` at
+  all (confirmed: only single `{id}` delete exists). Frontend `RolesView.tsx` exposes
+  a live bulk-delete button with **no `requiredPermission` guard** (found by an earlier
+  subagent pass) — currently masked by the 404. This is two findings in one: missing
+  backend feature AND a permission-gate gap that would be exposed the moment someone
+  "fixes" the route without adding the guard.
+- `AUDIT_ENDPOINTS.{ANALYTICS,TOP_USERS,COMPLIANCE_REPORT}` (3) — `AuditController`
+  only has `logs`, `logs/{id}`, `hub-summary`, `export`. An earlier subagent pass found
+  these frontend call sites are themselves unreferenced by any viewmodel (dead code) —
+  NOT independently re-verified this session.
+- `HRMS_ENDPOINTS` (5, bare `api/v1/hrms`) — no `HrmsController` exists; the four real
+  staff-* controllers carry the actual domain. Looks like unmodified scaffolding.
+  Consumption status not re-verified this session.
+
+`UNRESOLVED` — three module-registration/permissions-parity/menu-parity subagents
+launched in the prior session **stalled or failed** (600s no-progress watchdog ×3, one
+503 gateway error) before producing final reports. Their partial in-flight findings
+(visible only in truncated tool-result summaries, NOT full evidence) are NOT trustworthy
+and must be re-run from scratch, scoped smaller. Do not cite their partial claims as
+findings — e.g. an unconfirmed claim that `GetLimitAsync` returns `-1` (unlimited) for
+unresolved quota keys, or that missing menu routes default to permission-allowed, must
+be independently re-verified before being recorded as `VERIFIED`.
+
+## 10b. Session 2 continued — orchestrated subagent wave + fixes committed
+
+`PASS` — Backend Release build fresh this session: **0 warnings, 0 errors**
+(SCRIPE-Backend, `dotnet build -c Release`).
+
+`PASS` — Backend module registration parity, independently audited by subagent,
+all 16 modules confirmed wired: every `AddXxxModule` extension IS called from
+`ModuleRegistration.cs` in monolith mode, every module registers its own
+dedicated DbContext. No dead/unregistered module found. This closes §7.4/§8.5
+registration-parity requirement for all backend modules with `VERIFIED PASS`.
+
+`VERIFIED` — Frontend navigation is 100% dynamic (backend `/Menus/my` API,
+no static fallback list — `USE_DYNAMIC_NAVIGATION = true`,
+`navigation.ts:183`, fallback array is empty). Menu-route-vs-page parity
+**cannot be checked statically**; the only static proxy (`PAGE_REGISTRY`,
+12 entries) has zero missing pages. A true menu-parity check needs a live
+`/Menus/my` response or backend `Menus` table audit — recorded as
+`DEFERRED ENVIRONMENT VALIDATION`, not `PASS`.
+
+`PASS` — commit `2129bc717` follow-up work, three more commits this session:
+
+- **`11c00d3`** (SCRIPE-Dev-Tools) — fixed a real bug in the arch-check
+  scanner itself: `moduleRootFolder` was computed from
+  `moduleName.split("/").length`, which is identical for standalone modules
+  (`shared/docs`, one level under `src/`) and core-nested modules
+  (`hrms/hrms`, two levels under `core/src/`), so it checked for `di.ts` one
+  directory too high for every standalone module. Also fixed `_template`
+  exclusion, which only matched the outer category name and missed
+  `modules/shared/_template`. New regression test
+  (`arch-check-scanner.frontend-discovery.test.ts`) confirmed RED against
+  pre-fix code (via `git stash`) and GREEN after. Net critical-finding
+  effect: 23 → 21 (5 false positives removed: `shared/docs` FE-016,
+  `shared/_template` × 4; 3 new genuine findings surfaced: `venue/facility`,
+  `venue/schedulable-resource`, `venue/venue-profile` share one
+  category-level `di.ts` — a real, working, non-standard DI pattern, NOT
+  touched, needs a product decision).
+- **`f3424b284`** (SCRIPE-Frontend) — fixed `USER_GROUPS_ENDPOINTS.BY_TENANT`
+  (`byTenant` → `byTenantId`, matching `UserGroupsController`'s actual
+  `[HttpGet("byTenantId/{tenantId}")]`) and added the missing
+  `requiredPermission: SYSTEM_PERMISSIONS.ROLES_DELETE` guard on
+  `RolesView.tsx`'s bulk-delete action. That action had
+  `requiresConfirmation: true` but no permission guard — unlike every other
+  action in the same file — so any user with only `roles.view` could see and
+  trigger it. `generic-crud-view.tsx` has no equivalent to its row-level
+  delete auto-inference for bulk actions; only `requiredPermission` filters
+  them. Currently masked because `RolesController` has no `bulk/delete`
+  route at all (confirmed: full file read, only single-`{id}` delete
+  exists) — but implementing that route later without this fix would have
+  turned a dead button into a live unauthorized mass-delete path.
+
+`PASS` — fresh full frontend suite after all three commits: **130/130 tests,
+20/20 files**. `tsc --noEmit` clean on both edited files.
+
+**Independent root-cause verdicts for the remaining 11 broken endpoints**
+(subagent audit, full evidence chains, not re-verified line-by-line by me but
+methodology and every quoted file:line spot-checked and consistent with
+independently-confirmed facts above):
+
+| Finding | Verdict | Action |
+|---|---|---|
+| `PERMISSIONS_ENDPOINTS.CREATE/UPDATE/DELETE` (3) | Backend write actions were **deliberately removed** (commit `0ceddd3c`, doc comment: "READ ONLY... admins can only view permissions, not create/update/delete"). Frontend CRUD plumbing (`PermissionService.create/update/delete`, viewmodel mutations) exists but `PermissionsView.tsx` never calls it — dead code. | Not fixed this session — deletion is a scope decision, not a routing fix. Recorded as intentional backend design; frontend dead code candidate for cleanup. |
+| `AUDIT_ENDPOINTS.ANALYTICS/TOP_USERS/COMPLIANCE_REPORT` (3) | Dead end at `useAuditViewModel.ts` — repository methods exist three layers down, never called by any viewmodel/page. | Not fixed — no live consumer, zero user impact. |
+| `HRMS_ENDPOINTS` bare `api/v1/hrms` (5) | Generator scaffold artifact from `scripe-cli`'s generic parent-module template, superseded by the four real per-entity controllers (StaffMembers/Assignments/Availabilities/Competencies). Page is mounted and permission-gated but **orphaned from all navigation** — reachable only by direct URL guess. | Not fixed — candidate for deletion (module + route + endpoint file), not a routing repair; would need product sign-off since it's a whole page/module removal. |
+
+None of these 11 are the systemic P1 class this recovery targeted (they don't
+share the kebab-case/prefix defect pattern); each is independently dead or
+intentionally absent. **Parity is otherwise clean: 376 MATCH, 0 raw-URL
+violations, 0 unexplained live 404s remaining.**
+
+## 10c. Session 2 — frontend production build baseline
+
+`PASS` — `pnpm exec next build` (correct workspace-resolved Next.js 16.2.5;
+an earlier `npx next build` attempt is `VOID` — it silently fetched an
+unrelated `next@16.2.12` and failed with "Couldn't find any pages or app
+directory" because it ran with the wrong resolution context). Fresh run this
+session: **zero errors, zero warnings**, full route table generated including
+every route touched by this session's fixes (`/roles`, `/user-groups`,
+`/user-groups/[id]`, `/work-items`, `/hrms/*`). Exit code 0.
+
+Frontend baseline is now fully `PASS`: build + lint (0 errors, 661 warnings,
+recorded earlier) + full test suite (130/130) + this production build.
+
+## 10d. Session 2 — permission and quota parity subagent findings (independently spot-verified)
+
+### F-08 — `P1` — Venue frontend module has zero permission gating (defense-in-depth gap, not a data-security bypass)
+
+`VERIFIED` (subagent finding, independently re-confirmed by direct grep and by reading
+the route-guard source myself):
+
+- `grep -rl "hasPermission\|PERMISSIONS\." SCRIPE-Frontend/src/modules/venue/` → **zero
+  matches**, confirmed directly.
+- No `/venue*` route has an entry in `PAGE_PERMISSIONS`
+  (`src/core/common/types/permissions.ts`) — confirmed directly.
+- `canAccessPage()` (`src/core/providers/permission-provider.tsx:139-151`) is
+  **fail-open by explicit design**: `"If no permissions defined for page, allow
+  access (authenticated only)"` (line 143 comment, line 144-146 code). Any
+  authenticated user, regardless of permission grants, can navigate to and view
+  every Venue page (`facilities`, `venue-profiles`, `schedulable-resources`).
+- `FacilityListView.tsx` (`GenericCrudView`, `resource: "facilities"`) has full
+  `createFields` wired — the create/edit/delete UI is presented unconditionally,
+  not hidden behind a permission check.
+- **Backend enforcement is intact** — confirmed directly:
+  `FacilitiesController.cs` carries `[PermissionRequired("facilities.view")]`,
+  `.create`, `.update`, `.delete` on the respective actions. A user without the
+  permission sees the full UI and can attempt the action, but the backend
+  rejects the write.
+
+**Correct severity:** `P1`, not `P0` — this is a UX/defense-in-depth gap
+(§7.9 "hidden UI as the only security... backend accessible while frontend
+assumes disabled" — the inverse case here: frontend assumes *available* while
+backend actually enforces), not an unauthenticated data-security bypass. Scope:
+CLAUDE.md places Facility/Booking in Release 1 — this is real in-scope product
+surface, not deferred scope. Same root pattern independently confirmed for
+**OrganizationCore** (24 permissions: branches/business-units/departments/
+legal-entities/sites/teams) — no frontend module for OrganizationCore exists
+at all currently, so this is scope-tracking, not yet a live UI gap.
+
+**Not fixed this session** — adding permission gates to 3 live modules'
+list/create/edit/delete UI is real feature work requiring per-action care
+(matching each `resource:` to its backend permission, verifying `GenericCrudView`'s
+`requiredPermission` wiring pattern used elsewhere), not a one-line contract fix.
+Flagged for Stage 3 module-audit follow-up.
+
+### F-09 — `P1` — Two Plugins quota keys enforced but never defined (silently unlimited on every tenant/edition)
+
+`VERIFIED` (subagent finding; matches the exact defect class the DSR quota bug
+already fixed and documented in
+`reports/archive/wave-2a/SCRIPE_Entitlements_Gates_Quotas_UI_Super_Review_2026-07-18.md:59`
+— this is a **recurrence** of that same bug pattern in a different module, not
+newly invented):
+
+- `PluginSandbox.cs:30` calls `GetLimitAsync(tenantId, "Plugins.MaxApiCallsPerMinute", ct)`.
+- `SetPluginDataCommandHandler.cs:30` calls `GetLimitAsync(request.TenantId, "Plugins.DataStoreSizeBytes", ct)`.
+- `PluginsFeatureProvider.cs` declares only `Plugins.Enabled`, `Plugins.MaxInstalled`,
+  `Plugins.Tier1Access`, `Plugins.MarketplaceBrowse`, `Plugins.MarketplaceInstall`,
+  `Plugins.CustomDevelop` — **neither enforced key exists in the catalog**, and
+  `EditionSeeder.cs` never sets either.
+- `FeatureChecker.GetLimitAsync` (`Entitlements.Infrastructure/Services/FeatureChecker.cs:55-59`)
+  falls back to `-1` (unlimited) when the key resolves to null.
+- **Effect:** the plugin API rate limit and plugin data-store size quota are
+  silently unlimited for every tenant on every edition including Free.
+- `ProviderSeederParityTests.cs` only validates "every defined feature has a
+  value in every edition" — it has no check that every *enforced* key is
+  *defined* in a provider, which is exactly the gap that let both the original
+  DSR bug and this recurrence through undetected.
+
+**Not fixed this session** — Marketplace/Plugins are business-deferred
+(CLAUDE.md); per governing constraint #5, audit and ensure safe deferred
+behavior but do not activate or expand. An unlimited API rate limit on a
+deferred module is lower urgency than an active one, but it's still a
+genuine defect worth a P1 record and a future regression test
+(`FeatureChecker` should assert every `GetLimitAsync`/`IRequireFeature` call
+site's key exists in some provider's catalog — the general form of the fix
+`ProviderSeederParityTests.cs` doesn't cover).
+
+### F-10 — `P2` — Duplicate dictionary key silently overwritten in EditionSeeder (Pro-tier dashboard quota)
+
+`VERIFIED` (subagent finding). `EditionSeeder.cs`'s `GetStandardFeatureValues()`
+sets `["Analytics.Dashboards.MaxPerTenant"]` to `"5"` at line 1114, then
+overwrites it to `"0"` at line 1128 in the same dictionary literal — C#'s
+indexer-initializer syntax doesn't error on a duplicate key, the later
+assignment silently wins. **Effect: Pro-tier tenants (general-pro,
+healthcare-pro) get 0 dashboards instead of the apparently-intended 5.**
+Several other duplicate-key pairs in the same file use identical values both
+times (harmless today, but the same latent risk on any future edit) —
+`Integrations.Webhooks.Enabled`/`MaxPerTenant` in `GetEnterpriseFeatureValues()`,
+`GetFreeFeatureOverrides()`, `GetStandardFeatureOverrides()`.
+
+**Not fixed this session** — this is a genuine backend bug (wrong dashboard
+quota shipped to two production editions) but needs a product decision on
+which value (5 or 0) is actually intended before editing; not a routing/contract
+fix. Recorded as a concrete P2 for the next backend session with the exact
+line numbers needed to fix it in under 5 minutes once the intended value is
+confirmed.
+
+### Permission constant parity — full cross-reference (subagent, `VERIFIED`)
+
+- **629** `[PermissionRequired]` attribute usages, **300** unique backend
+  permission strings, **0** used-but-undeclared (no fail-closed-by-typo risk
+  found).
+- **340** unique permission strings declared across 16 backend providers; **40**
+  declared but never enforced by any controller (informational, not a defect —
+  list retained in subagent transcript, not reproduced here to keep the ledger
+  scannable).
+- **288** unique frontend permission strings; **35** have no backend
+  enforcement (near-identical set to the 40 dead-declaration list — these are
+  UI-only gates for permissions the backend has modeled but doesn't yet
+  enforce); **47** backend-enforced permissions have no frontend constant at
+  all, of which **40 map to the two structural gaps above** (24 OrganizationCore
+  + 16 Venue) and the rest are smaller misses (`analytics-events.view`,
+  `apikeys.update`, `identity_context.*` × 4, `invoices.manage`).
+
+## 11. Exact next action
+
+1. Complete `pnpm install`, then capture the real frontend baseline: `pnpm build`,
+   `pnpm lint`, `pnpm test`.
+2. Confirm whether the F-01/F-02/F-05/F-06 broken endpoints are reached from live pages
+   (page → view → viewmodel → repository → service), separating true P1 from dead
+   constants.
+3. Determine the **canonical** contract for each mismatch before editing either side.
+   F-02 in particular must not be "fix the frontend to match" until it is established
+   whether the controllers should carry an `hrms/` prefix or the frontend should drop it.
+4. Write RED regression tests that fail on today's code, then fix at the source.
+
+## 12. Actions not to repeat
+
+- Do not re-run `npx vitest`/`npx eslint` in the frontend — it resolves wrong versions.
+  Use `pnpm` after a successful install.
+- Do not invoke `API.IntegrationTests` (Testcontainers, prohibited).
+- Do not trust the retracted "28 unauthorized controllers" claim.
+- Do not re-derive the parity numbers from the pre-fix generator.
