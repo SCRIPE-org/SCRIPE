@@ -575,6 +575,121 @@ confirmed.
   + 16 Venue) and the rest are smaller misses (`analytics-events.view`,
   `apikeys.update`, `identity_context.*` × 4, `invoices.manage`).
 
+## 10e. Session 2 — Custom Fields incident: TRUE root cause found, reproduced, and fixed
+
+This supersedes §7's "canary status" — the exact reported HTTP 500 is now
+`REPRODUCED` and `FIXED`, closing the original user incident.
+
+### Root cause — `P1` — malformed/stale Custom Field id throws instead of 404
+
+`REPRODUCED` deterministically, with a captured stack trace, via the new
+regression test `CustomFieldsMalformedIdTests.cs` run against the **real**
+(non-mocked) `IdEncryptionService`:
+
+```
+System.FormatException: The input is not a valid Base-64 string...
+   at Core.Infrastructure.Services.IdEncryptionService.FromUrlSafeBase64(...)
+   at Core.Infrastructure.Services.IdEncryptionService.Decrypt(String encryptedId)
+   at CustomFields.Application.Queries.GetCustomFieldByIdQueryHandler.Handle(...)
+```
+
+`GetCustomFieldByIdQueryHandler.cs:38`, `UpdateCustomFieldCommandHandler.cs:40`,
+`DeleteCustomFieldCommandHandler.cs:38` all called the throwing
+`IIdEncryptionService.Decrypt(id)` directly. Its own XML docs
+(`IdEncryptionService.cs:117-118`) state it throws `CryptographicException`
+(malformed/tampered/short payload) or `FormatException` (invalid base64) —
+`TryDecrypt` exists specifically as the non-throwing sibling, but none of the
+three handlers used it. `DomainExceptionHandler.IsDomainException`
+(`DomainExceptionHandler.cs:66-70`) only recognizes
+`InvalidOperationException`/`UnauthorizedAccessException`/
+`KeyNotFoundException`/`ArgumentException` — neither thrown type is in that
+list, so both fall through to `GlobalExceptionMiddleware`'s default arm →
+sanitized but uncontrolled HTTP 500. Any stale id (rotated encryption key,
+corrupted client cache, hand-typed/bookmarked bad value) on
+`GET/PUT/DELETE /api/v1/custom-fields/{id}` produced exactly this. Found by
+independent subagent module audit (`reports/system-recovery/modules/CustomFields.md`),
+verified directly by reading every file cited before acting.
+
+**TDD applied exactly per §1.2/§1.3:**
+1. RED — `CustomFieldsMalformedIdTests.cs` added, using the real
+   `IdEncryptionService` (not `Substitute.For<IIdEncryptionService>()`, which
+   would only prove the mock's behavior, not the real bug) — confirmed all 3
+   handler tests failed with the exact thrown-exception stack trace above.
+2. GREEN — swapped `Decrypt` → `TryDecrypt` in all three handlers, added the
+   `Guid?` null-check, unwrapped to non-nullable `Guid` post-guard. Updated
+   the 3 pre-existing test files that had mocked the old `.Decrypt(...)`
+   method (their "invalid id" cases previously asserted `Decrypt` *returns*
+   `Guid.Empty`, which the real implementation never does for malformed
+   input — those tests were validating a mock's behavior, not the real
+   defect, which is exactly why the bug shipped undetected).
+3. WIDEN — `PASS`, fresh this session:
+   - `CustomFields.Application.Tests`: **24/24** (20 pre-existing + 4 new).
+   - Full non-container backend suite, all 18 projects: **719/719, 0 failed**
+     (Analytics 14, Communication 5, Compliance 3, Core.Application 96,
+     Core.Domain 37, CustomFields 24, Entitlements 121, FacilityOperations 63,
+     Hrms 80, Identity 28, Integrations 18, Marketplace 2, Media 18,
+     OrganizationCore 69, PartyKernel 80, Plugins 5,
+     ResourceSchedulingBooking 37, WorkManagement 19).
+   - `API.IntegrationTests`: `DEFERRED ENVIRONMENT VALIDATION` (Testcontainers,
+     never invoked, per constraint).
+
+### Second Custom Fields blocker — `P1` — Edit/Delete unreachable in the UI
+
+`VERIFIED` (subagent module audit, independently confirmed by reading
+`CustomFieldListView.tsx` and the sibling `EditionCategoriesView.tsx` pattern
+myself before editing). `CustomFieldListView.tsx`'s `config` object had
+`editFields`/`editInitialValues` fully wired but never set `getActions` or
+`deleteService`. `GenericCrudView` sources row-action buttons exclusively
+from `config.getActions(...)` — with it unset, no Edit/Delete buttons render
+at all, and even a manually-triggered delete would throw
+`"Delete service not configured"` (`generic-crud-view.tsx:389-391`). Backend
+`PUT`/`DELETE` endpoints are fully correct and now fixed (above) — this was a
+pure frontend wiring gap. Corroborating evidence: `custom-field.en.ts`
+defines `editTitle`/`deleteTitle`/`deleteConfirm` locale keys never referenced
+anywhere — dead strings consistent with unfinished wiring.
+
+**Fixed**: added `deleteService: (id) => vm.deleteItem(id)` and `getActions`
+(Edit → `vm.openEditModal`, Delete → `handleDeleteFn`), matching
+`EditionCategoriesView.tsx`'s exact pattern. `tsc --noEmit`: clean. Full
+frontend suite fresh this session: **130/130 tests, 20/20 files** (unchanged
+count — no existing test covered this component; a targeted
+component-render test was considered but no test-render harness exists yet
+for any `*View.tsx` in this codebase — recorded as a Stage 2 gap, not
+silently skipped).
+
+### Custom Fields canary — updated exit-gate status
+
+Per the module audit's own criteria, both `NOT YET PASS` blockers are now
+resolved:
+1. ~~Unhandled 500 on malformed id~~ → `FIXED`, `VERIFIED PASS`.
+2. ~~Edit/Delete unreachable~~ → `FIXED`, `VERIFIED PASS` (build/type-check
+   only — no live browser smoke test performed, remains
+   `DEFERRED ENVIRONMENT VALIDATION` for full UI confirmation).
+
+Remaining lower-severity items from the module audit, **not fixed this
+session**, recorded for the Stage 3 CustomFields pass:
+- `P2` — same exception-handling gap applies to a concurrent double-submit
+  Create race (`DbUpdateException` uncaught) — same fix class, not yet
+  applied to Create.
+- `P2` — `Forbidden` mis-mapped to HTTP 400 instead of 403 in
+  Create/Update error switches.
+- `P3` — `GetCustomField` maps every error type to 404 (harmless today, only
+  `NotFound` is ever returned by that handler).
+- `P3` — latent `PagedResult.PageNumber` (backend) vs frontend's
+  `page` field name mismatch — currently non-crashing (nothing reads the
+  value), but a real DTO-shape lie.
+- `P3` — entity-types load failure is invisible to the user (no error UI if
+  `GET .../entity-types` fails).
+- `P4` — narrow TOCTOU gaps in global-scope (`TenantId=null`) key uniqueness
+  and quota counting — require a system-protected admin, not tenant-facing.
+
+**Not yet done**: this exact `Decrypt`-vs-`TryDecrypt` defect pattern is
+`VERIFIED` (subagent finding) to be pervasive — approximately 80 other call
+sites across the backend share it. Fixing CustomFields closes the originally
+reported incident; the other ~80 sites remain open and are the highest-value
+Stage 3/4 follow-up (one fix pattern, broadly applicable, already proven safe
+here).
+
 ## 11. Exact next action
 
 1. Complete `pnpm install`, then capture the real frontend baseline: `pnpm build`,
