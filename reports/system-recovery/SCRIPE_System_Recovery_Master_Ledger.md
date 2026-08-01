@@ -53,7 +53,7 @@ confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for full detai
 |---|---|---|---|
 | F-01 | P1 | `FIXED` (part of the kebab-case remediation, commit `2129bc717` in frontend history) | Kebab-case routing drift across 8 endpoint files |
 | F-02 | P1 | `FIXED` | HRMS invented `hrms/` prefix |
-| F-03 | P1 | `REPRODUCED`, **not fixed** | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
+| F-03 | P1 | `FIXED`, `VERIFIED` | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
 | F-04 | P1 | `VERIFIED`, **not fixed** | 6 HTTP verb mismatches (405s) |
 | F-05 | P2 | `VERIFIED`, **not fixed**, severity pending consumption check | Dead `dashboard/*`/`audit/analytics` endpoint families |
 | F-06 | P2 | `VERIFIED`, **not fixed** | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites |
@@ -65,7 +65,7 @@ confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for full detai
 | CustomFields Edit/Delete gap | P1 | `FIXED`, `VERIFIED` | `getActions`/`deleteService` unwired (§10e) |
 | CustomFields residual (5 items) | P2-P4 | `VERIFIED`, **not fixed** | Create-race 500, Forbidden→400 mis-map, PageNumber/page naming, silent entity-types load failure, narrow TOCTOU — see §10e |
 | Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` (subagent), **not audited call-by-call** | ~80 other backend call sites share the exact defect class fixed in CustomFields |
-| **3.1 Plugins TenantId trust boundary** | **unclassified — investigate first** | not yet investigated this session | Master prompt requires this be checked before continuing other Stage 3 work; see next action below |
+| 3.1 Plugins TenantId trust boundary | N/A — `VERIFIED` not exploitable | `RESOLVED`, no P0 | See below |
 
 **P0 count: 0 proven.** Not proven absent — tenancy/Stage 4 work has not run, and the
 3.1 Plugins TenantId check below is specifically flagged as a potential P0 by the
@@ -84,6 +84,56 @@ current mandate and has not yet been investigated this session.
 4. Fix F-03 with TDD (real URL-resolution tests).
 5. Begin Stage 3 module-by-module audits in the specified order (Identity next after
    CustomFields).
+
+### 3.1 investigation — Plugins TenantId trust boundary — `VERIFIED`, not exploitable
+
+Investigated first, per the current mandate's priority-before-other-Stage-3-work
+instruction. Read directly, not delegated:
+
+- `SetPluginDataCommand`/`DeletePluginDataCommand` (`Plugins.Application/Commands/
+  PluginDataStore/*.cs`) both carry a `TenantId` record property — confirmed.
+- `PluginDataStoreController.cs` (`Set`/`Delete`/`List` actions): `TenantId` passed
+  into every command is `currentUser.EffectiveTenantId.Value` — read from the
+  authenticated JWT-derived context, **never from the route or request body**.
+- `SetPluginDataRequest` (`[FromBody]` DTO, `PluginDTOs.cs:168`) is
+  `record SetPluginDataRequest(string ValueJson)` — **no `TenantId` field exists on
+  the client-supplied contract at all.** There is no code path by which a client can
+  set or override it.
+- `GetTotalSizeByTenantAsync` and the quota check correctly scope by this
+  server-derived `tenantId`.
+
+**Conclusion: not a P0. Not exploitable.** The command-level `TenantId` property is
+an internal-transport detail (mediator command shape), not a trust boundary — it is
+populated identically to the `EffectiveTenantId` pattern required elsewhere in the
+codebase. The word "reportedly" in the mandate's framing does not match the code;
+recorded as investigated-and-cleared rather than silently dropped.
+
+**Ancillary finding recorded, not fixed here** (belongs to the systemic §2.6/Stage 4
+Decrypt-audit, not this check): `PluginDataStoreController.cs` calls the **throwing**
+`idEncryption.Decrypt(installationId)` at 3 route-parameter boundaries (`List`,
+`Set`, `Delete` — lines 42, 60, 77) — untrusted external input, same defect class as
+the CustomFields root cause. Any malformed/stale `installationId` on these 3 routes
+currently produces an uncontrolled 500, not a clean 404. Added to the ~80-site
+Decrypt-vs-TryDecrypt worklist with exact locations now known for 3 of them.
+
+### F-03 — `FIXED`, `VERIFIED` — relative base URL no longer mangled into a cross-origin host
+
+`ApiService`'s constructor (`SCRIPE-Frontend/src/core/services/api.service.ts:134-135`)
+prepended `https://` to any base URL not starting with `"http"` — including the
+documented dev/monolith default `"/api"` (`NEXT_PUBLIC_API_URL` unset), producing the
+authority-less `https:///api`. Empirically re-verified with Node's real WHATWG URL
+parser before writing the test: `new URL("https:///api/v1/x")` → origin `https://api`,
+pathname `/v1/x` — confirms the earlier `REPRODUCED` claim exactly.
+
+**TDD applied:** RED — new test `src/core/services/__tests__/api-service-base-url.test.ts`
+asserted the resolved `axiosInstance.defaults.baseURL` stays `/api` and never starts
+with `https:///`; ran and confirmed 2/4 assertions failed with the exact buggy value
+(`"https:///api"`) before any fix. GREEN — added a `baseUrl.startsWith("/")`
+short-circuit so relative bases stay relative; absolute `http(s)` URLs and bare hosts
+(e.g. `api.scripe.org`, still coerced to `https://`) are unaffected; all 4 assertions
+pass. WIDEN — fresh this session: `tsc --noEmit` clean; full frontend suite
+**134/134 tests, 21/21 files** (up from 130/20 — the 4 new tests), 0 failures.
+Committed frontend `6bed9a1a5`.
 
 ### `.gitmodules` branch drift (P3, recorded but not re-verified this session)
 
