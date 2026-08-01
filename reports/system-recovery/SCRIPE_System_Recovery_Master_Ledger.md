@@ -6,6 +6,91 @@
 
 ---
 
+## 0. Current Recovery Snapshot — 2026-08-02 (Session 3 resume)
+
+This section is the authoritative current-truth resume point. Where it conflicts with
+any earlier section (notably §8 "Stage status" and §11 "Exact next action"), **this
+section wins** — those are marked `SUPERSEDED BY §0` below rather than rewritten, to
+preserve historical evidence.
+
+### Commits, `VERIFIED` fresh this session via `git show --stat` + author check
+
+| Repo | HEAD | Branch | Status |
+|---|---|---|---|
+| root | `aad50d21` | `scaling/wave2` | clean (`.next` empty stray dir from an earlier void `npx next build` run in the wrong directory — confirmed 0 files, removed; not tracked, not gitignored, root is not a Next.js project so no ignore rule needed) |
+| SCRIPE-Backend | `d0699e11` | `scaling/wave2` | clean |
+| SCRIPE-Frontend | `82f7f6b7e` | `scaling/wave2` | clean |
+| SCRIPE-Dev-Tools | `11c00d3` | `scaling/wave2` | clean |
+
+Root submodule pointers (`git ls-tree HEAD`) match each submodule's actual checked-out
+HEAD exactly — `VERIFIED`, no drift. Each of the 4 commits reviewed via `git show --stat`
++ `git log -1 --format='%an <%ae>'`: correct author (Seif Moustafa), file lists match
+the intended change scope exactly (backend: 3 handlers + 3 test files + csproj + 1 new
+test file; frontend: 1 view file; dev-tools: 2 scanner files + 1 new test file; root:
+ledger + 6 manifests + generator tool), no unrelated files captured. No rewrite/reset/
+amend performed — accepted as-is per git safety protocol.
+
+### Custom Fields incident — original user-reported symptom
+
+`REPRODUCED`, `FIXED`, `VERIFIED` in non-container tests (backend 719/719, frontend
+130/130, fresh this session's predecessor). Live-browser/authenticated-database
+confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for full detail.
+
+### Stage status (current truth — supersedes §8 table below)
+
+| Stage | Status |
+|---|---|
+| 0 — Forensic preflight | **Complete** to the approved non-Docker standard. |
+| 1 — Custom Fields canary | **Complete.** Root cause reproduced and fixed; reported symptom closed. Live-browser/DB confirmation deferred. |
+| 2 — Drift guards | **Partial.** Manifests exist and are self-validated (route/endpoint parity, architecture-check, frontend pages/forms inventories). None of the 8 required guards (§Part 1 of the current mandate: contract parity classification upgrade, DTO-shape parity, permission parity gate, feature/quota parity gate, edition-seeder duplicate-key guard, encrypted-id safety guard, form/action wiring guard, menu/workspace/page parity) exist yet as **executable failing gates**. F-03 (relative base URL) is `REPRODUCED` only, not fixed/tested. |
+| 3 — Module-by-module audit | **Not started.** Only `reports/system-recovery/modules/CustomFields.md` exists (produced as part of Stage 1). 15 modules remain unaudited. |
+| 4 — Cross-cutting passes | Not started. |
+| 5 — Journey verification & final report | Not started. |
+
+### Open findings ledger (current truth — supersedes §9 table below)
+
+| ID | Sev | Status | One-line |
+|---|---|---|---|
+| F-01 | P1 | `FIXED` (part of the kebab-case remediation, commit `2129bc717` in frontend history) | Kebab-case routing drift across 8 endpoint files |
+| F-02 | P1 | `FIXED` | HRMS invented `hrms/` prefix |
+| F-03 | P1 | `REPRODUCED`, **not fixed** | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
+| F-04 | P1 | `VERIFIED`, **not fixed** | 6 HTTP verb mismatches (405s) |
+| F-05 | P2 | `VERIFIED`, **not fixed**, severity pending consumption check | Dead `dashboard/*`/`audit/analytics` endpoint families |
+| F-06 | P2 | `VERIFIED`, **not fixed** | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites |
+| F-07 | P3 | `VERIFIED`, **not fixed** | `SamlServerController` missing `[BelongsToModule]` |
+| F-08 | P1 | `VERIFIED`, **not fixed** | Venue frontend has zero permission gating (backend enforcement intact — UX/defense-in-depth gap) |
+| F-09 | P1 | `VERIFIED`, **not fixed** | 2 Plugins quota keys enforced but undeclared → silently unlimited |
+| F-10 | P2 | `VERIFIED`, **not fixed** | Duplicate dictionary key in `EditionSeeder.cs` silently zeroes Pro-tier dashboard quota |
+| CustomFields root cause | P1 | `FIXED`, `VERIFIED` | Decrypt-vs-TryDecrypt 500 (§10e) |
+| CustomFields Edit/Delete gap | P1 | `FIXED`, `VERIFIED` | `getActions`/`deleteService` unwired (§10e) |
+| CustomFields residual (5 items) | P2-P4 | `VERIFIED`, **not fixed** | Create-race 500, Forbidden→400 mis-map, PageNumber/page naming, silent entity-types load failure, narrow TOCTOU — see §10e |
+| Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` (subagent), **not audited call-by-call** | ~80 other backend call sites share the exact defect class fixed in CustomFields |
+| **3.1 Plugins TenantId trust boundary** | **unclassified — investigate first** | not yet investigated this session | Master prompt requires this be checked before continuing other Stage 3 work; see next action below |
+
+**P0 count: 0 proven.** Not proven absent — tenancy/Stage 4 work has not run, and the
+3.1 Plugins TenantId check below is specifically flagged as a potential P0 by the
+current mandate and has not yet been investigated this session.
+
+### Exact next action (supersedes §11 below)
+
+1. Investigate §Part 2/3.1 of the current mandate — `SetPluginDataCommandHandler`
+   trusting `request.TenantId` — immediately, before further Stage 3 work, because it
+   is explicitly flagged as a possible P0.
+2. Close bounded known findings from Part 2 of the current mandate (F-09, F-10, F-07)
+   with TDD.
+3. Build the Stage 2 executable drift guards (Part 1 of the current mandate), starting
+   with 2.5 (edition-seeder duplicate-key guard — directly proves F-10) and 2.6
+   (encrypted-id safety guard — directly generalizes the CustomFields fix).
+4. Fix F-03 with TDD (real URL-resolution tests).
+5. Begin Stage 3 module-by-module audits in the specified order (Identity next after
+   CustomFields).
+
+### `.gitmodules` branch drift (P3, recorded but not re-verified this session)
+
+Carried forward from §1 below — not re-checked in this snapshot; do not assume fixed.
+
+---
+
 ## 1. Repository state (Stage 0 preflight)
 
 Captured 2026-07-29, literal command output.
@@ -284,6 +369,9 @@ I will not label the canary closed until one of these is `REPRODUCED`.
 
 ## 8. Stage status
 
+`SUPERSEDED BY §0 CURRENT RECOVERY SNAPSHOT` — retained for historical evidence of
+Session 2's end-of-session view; do not treat as current truth.
+
 | Stage | Status |
 |---|---|
 | 0 — Forensic preflight & truth establishment | **Substantially complete.** Git baseline, authority read, inventory, backend baseline, manifests all captured. Frontend baseline outstanding (install). |
@@ -294,6 +382,9 @@ I will not label the canary closed until one of these is `REPRODUCED`.
 | 5 — Journey verification & final report | Not started. |
 
 ## 9. Findings by severity
+
+`SUPERSEDED BY §0 CURRENT RECOVERY SNAPSHOT` — F-01/F-02 are now `FIXED`; F-08/F-09/F-10
+were found after this table was written. See §0's findings table for current truth.
 
 | Sev | Open | IDs |
 |---|---|---|
@@ -691,6 +782,10 @@ Stage 3/4 follow-up (one fix pattern, broadly applicable, already proven safe
 here).
 
 ## 11. Exact next action
+
+`SUPERSEDED BY §0 CURRENT RECOVERY SNAPSHOT` — this list is from Session 2's start and
+is now entirely done (pnpm baseline captured, F-01/F-02 fixed and their canonical
+contract determined). See §0 for the current next action.
 
 1. Complete `pnpm install`, then capture the real frontend baseline: `pnpm build`,
    `pnpm lint`, `pnpm test`.
