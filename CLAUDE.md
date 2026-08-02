@@ -480,7 +480,47 @@ Do not substitute old five-horizontal-modules-only Phase 2.
 
 ---
 
-# 18. Final Claude Instruction
+# 18. Commit & Code Security Rules
+
+**Hard rules. No exceptions.**
+
+### Commits
+
+- Never reference Claude, Anthropic, or any AI tool in commit messages
+- Never use `Co-Authored-By` footer with AI tool names
+- No vendor lock-in language
+- Commits are team work only
+
+Example ❌:
+```
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+Example ✓:
+```
+feat: add booking validation
+```
+
+### Codebase
+
+- Zero Claude/Anthropic references anywhere in app
+- No comments crediting Anthropic
+- No docs mentioning AI tool build
+- App is team property, stands alone
+
+### Security
+
+- Never commit API keys, secrets, tokens
+- No hardcoded credentials
+- No environment secrets in code
+- Use env vars / secrets vault only
+- Assume code could be public or audited
+
+P0 if violated. Fix before merge.
+
+---
+
+# 19. Final Claude Instruction
 
 Read authority.
 
