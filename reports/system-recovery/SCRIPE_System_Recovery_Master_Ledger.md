@@ -70,8 +70,8 @@ claim was recorded.
 | F-01 | P1 | `FIXED` | Kebab-case routing drift across 8 endpoint files |
 | F-02 | P1 | `FIXED` | HRMS invented `hrms/` prefix |
 | F-03 | P1 | `FIXED`, `VERIFIED` | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
-| F-04 | P1 | `VERIFIED`, **not fixed** — investigation subagent failed mid-stream, not yet re-run | 6 HTTP verb mismatches (405s) |
-| F-05 | P2 | `VERIFIED`, **not fixed** — same failed subagent | Dead `dashboard/*`/`audit/analytics` endpoint families |
+| F-04 | P1 (corrected: 4 of 6 real, 2 false-positive) | `VERIFIED` live-vs-dead, **not fixed** | 3 Permissions CRUD actions (405, backend is GET-only) + 1 Editions-prices verb mismatch are real live bugs; the 2 bulk-delete items are a manifest-generator false positive — frontend already calls POST, matching the backend, the constant is just named `BULK.DELETE` |
+| F-05 | P2 (corrected: 1 of 8 real) | `VERIFIED` live-vs-dead, **not fixed** | Only `audit/analytics`+`audit/analytics/top-users` are genuinely dead (defined, wired to a repository, but never called from any viewmodel/component). All 7 `dashboard/*` constants ARE live — despite "no dashboard controller" being true, they resolve to `Analytics`/`Security`/`Compliance` controllers' actual live endpoints and are rendered on real pages |
 | F-06 | P2 | `FIXED`, `VERIFIED` | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites rewired to real endpoints |
 | F-07 | P3→N/A | `RESOLVED` — false positive of our own tooling, `FIXED` anyway for cleanliness | `SamlServerController` missing `[BelongsToModule]` |
 | F-08 | P1 | `VERIFIED`, **not fixed** | Venue frontend has zero permission gating (backend enforcement intact — UX/defense-in-depth gap) |
@@ -84,7 +84,8 @@ claim was recorded.
 | CustomFields: Forbidden→400/404 mis-map | P2 | `FIXED`, `VERIFIED` | Controller-local switch expressions now map `ErrorType.Forbidden` → 403 |
 | CustomFields: PageNumber/page naming | P3 | `FIXED`, `VERIFIED` | Frontend now reads the backend's actual `pageNumber` wire key |
 | CustomFields: silent entity-types load failure | P3 | `FIXED`, `VERIFIED` | `isEntityTypesError`/`refetchEntityTypes` now surfaced via `ErrorMessage` + retry |
-| CustomFields: Create-race 500 | P2 | `VERIFIED`, **not fixed** — subagent stalled before reaching this item | Concurrent duplicate-key Create can still surface as an uncontrolled 500 |
+| CustomFields: Create-race 500 | P2 | `FIXED`, `VERIFIED` | `DbUpdateException` from a TOCTOU race past the pre-check now caught and translated to Conflict (commit `1e5ed701`) |
+| Identity: encrypted-id defect class (20/81 classified) | P1 | `VERIFIED`, **not fixed** | Same Decrypt-vs-TryDecrypt pattern as CustomFields; several sites reachable **pre-authentication** (login, password reset, magic link, 2FA) — see `reports/system-recovery/modules/Identity.md` |
 | CustomFields: P4 TOCTOU | P4 | `VERIFIED`, **not fixed**, intentionally deferred | Narrow global-scope key-uniqueness/quota-counting race, needs system-protected-admin test harness |
 | Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` by direct grep, **not audited call-by-call** | 442 call sites / 313 files (281 in `*Handler.cs`) share the exact defect class fixed in CustomFields — corrected from the prior "~80" estimate; 3 more concrete instances found this round in `PluginDataStoreController.cs` (List/Set/Delete), not yet fixed |
 | 3.1 Plugins TenantId trust boundary | N/A — `VERIFIED` not exploitable | `RESOLVED`, no P0 | `TenantId` is server-derived from `EffectiveTenantId` only; client body carries no `TenantId` field at all |
