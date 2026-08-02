@@ -1,4 +1,4 @@
-# Identity Module — Forensic Audit (PARTIAL)
+# Identity Module — Forensic Audit (PARTIAL — encrypted-id dimension CLOSED)
 
 **Scope:** `SCRIPE-Backend/src/Modules/Identity/` (Domain, Application, Infrastructure),
 `SCRIPE-Backend/src/Host/API/Controllers/Identity/` and `Controllers/Auth/`,
@@ -95,19 +95,32 @@ RED confirmed via `git stash` isolation, GREEN after). See
 `reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md` §0.8 for full
 evidence.
 
+**Update (Session 4, continued): all remaining 93 sites are now `FIXED`,
+`VERIFIED` too — 101/101 sites closed.** The authenticated admin-tooling surface
+(Admin CRUD, Role, UserGroup, Tenant/TenantDomain, IdentityProvider/
+OAuthApplication, DashboardPreset/IdentityContext/RecycleBin, 2 controller-layer
+sites) is fixed with the same `TryDecrypt` pattern. The one `UNCERTAIN`
+persisted-secret site (`OidcClientService.cs`, `DecryptString` — no
+non-throwing sibling exists) is wrapped in a local try/catch converting the
+throw into the same `InvalidOperationException` the caller already handles,
+and recorded as a justified `SAFE_INTERNAL` allowlist entry in
+`manifests/encrypted-id-allowlist.json`. Two of the no-guard sites found during
+this pass (`InitiateOidcChallengeCommand`, `ProcessOidcCallbackCommand`) are
+themselves pre-authentication SSO login/callback endpoints — same severity
+tier as the original 7 pre-auth sites, caught in this later pass rather than
+the earlier one. Full evidence in
+`reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md` §0.9.
+Committed `9b551225`.
+
 **Not yet done:**
-- **93 of 101 sites remain** — the authenticated admin-tooling surface (Admin
-  CRUD beyond the pre-auth set, Role, UserGroup, Tenant/TenantDomain,
-  IdentityProvider/OAuthApplication, DashboardPreset/IdentityContext/RecycleBin,
-  2 controller-layer sites, 1 `UNCERTAIN` persisted-secret site in
-  `OidcClientService.cs:140`).
 - All 6 other required audit dimensions (backend inventory beyond this one defect
   class; frontend inventory and page-chain tracing; permission parity; tenant
   isolation; security beyond encrypted-ids; module architecture).
 
 ## Module classification
 
-**NOT YET PASS.** Real P1 findings confirmed (encrypted-id defect class, pre-auth
-reachable) — the 7 pre-auth sites are now `FIXED`, `VERIFIED`; 93 authenticated
-sites remain open. 6 of 7 audit dimensions not yet covered. Do not treat this
-module as audited beyond the one dimension above.
+**NOT YET PASS overall** (6 of 7 audit dimensions not yet covered) **— the
+encrypted-id dimension itself is CLOSED: 101/101 sites (100 fixed, 1 justified
+SAFE_INTERNAL allowlist entry).** This is the first of the 12 originally-affected
+baseline-active modules to reach full closure on this dimension. Do not treat
+any other dimension of this module as audited.

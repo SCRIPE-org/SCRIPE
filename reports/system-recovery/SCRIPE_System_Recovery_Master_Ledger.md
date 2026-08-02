@@ -80,7 +80,7 @@ Counts are `disposition` counts from the manifest (unsafe / safe / uncertain), n
 | Communication | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Communication.md` |
 | Analytics | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Analytics.md` |
 | Entitlements | **FAIL** | 174 | 0 | 12 | 2/1 | 181/122 | 3 | 124 | OPEN — Batch 3 | `modules/Entitlements.md` |
-| Identity | **FAIL** | 100 | 0 | 1 | 2/2 | 98/84 | 1 | 87 | OPEN — Batch 1 | `modules/Identity.md` |
+| Identity | **PASS** (remediated Session 4) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` — 100 fixed + 1 allowlisted (`OidcClientService`) | `modules/Identity.md` |
 | Marketplace | **FAIL** | 36 | 0 | 0 | 36/6 | 0/0 | 0 | 6 | OPEN — Batch 5 | `modules/Marketplace.md` |
 | Hrms | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/Hrms.md` |
 | PartyKernel | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/PartyKernel.md` |
@@ -307,16 +307,93 @@ Docker/Testcontainers activity is possible with zero selected tests. This is the
 expected, safe shape of "filtered out entirely," not the process-only mistake
 recorded in §0-prev (which was an *unfiltered* invocation).
 
-### 0.9 Exact next action
+### 0.9 Identity module — FULLY CLOSED for the encrypted-id dimension (101/101)
 
-`RESUME FROM:` Stage 3/4 encrypted-id remediation, **Identity remainder (93 sites)**
-— same mechanical `Decrypt`→`TryDecrypt` + `is null`-check pattern, grouped by
-sub-area (Admin CRUD, Role, UserGroup, Tenant/TenantDomain, IdentityProvider/
-OAuthApplication, DashboardPreset/IdentityContext/RecycleBin, the 2
-controller-layer sites in `AdminsController.cs:259`/`UserGroupsController.cs:139`).
-Exact file:line list is in `manifests/encrypted-id-boundaries.json` (`module ==
-"Identity"`). Then Batch 2 (OrganizationCore, PartyKernel, Hrms — the
-reference-reassignment modules), Batch 3 (Entitlements — largest single
+`FIXED`, `VERIFIED` — the remaining 93 sites (8 pre-auth sites were already closed
+in §0.8) are now remediated, grouped by shape per
+`reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md`:
+
+- **~55 single-required-id sites** (Admin, Role, UserGroup, Tenant, TenantDomain,
+  IdentityProvider, OAuthApplication, DashboardPreset, IdentityContext,
+  RecycleBin, User Command/Query handlers): `Decrypt`→`TryDecrypt` with an
+  explicit `is null || == Guid.Empty` guard before `.Value` extraction,
+  preserving every handler's existing error code/message exactly. Applied via
+  a verified-per-file mechanical script (not blind search/replace — each file's
+  exact shape was regex-matched before editing, any non-matching file was
+  routed to manual inspection instead of being forced).
+- **Optional filter parameters** (`GetRolesQueryHandler`, `GetTenantsQueryHandler`,
+  `GetTenantHierarchyQueryHandler`, `CreateTenantCommandHandler`'s parent tenant,
+  `CompleteOidcWorkspaceSelectionCommand`'s tenant hint): swapped to `TryDecrypt`;
+  malformed now falls back to "unscoped" — matches each handler's existing
+  null-tenant-hint semantics, still bounded by the caller's authorization scope.
+- **No-guard sites** (`ImpersonateAdminCommandHandler`, `TransferAdminCommandHandler`
+  ×3, `InitiateOidcChallengeCommand`, `ProcessOidcCallbackCommand`): a guard
+  was added where none existed. **`InitiateOidcChallengeCommand`/
+  `ProcessOidcCallbackCommand` are themselves pre-auth SSO login/callback
+  endpoints** — same severity tier as §0.8's pre-auth batch, caught during this
+  pass rather than the earlier one.
+- **Bulk/list decrypts** (`AddMembersToGroupCommandHandler`,
+  `CreateUserGroupCommandHandler`, `CreateUserGroupForMyTenantCommandHandler`,
+  `SetGroupRolesCommandHandler`, `UpdateUserGroupCommandHandler`,
+  `BulkRestoreDeletedItemsCommandHandler`,
+  `UpdateTenantPermissionsCommandHandler`'s `PermissionIds`): malformed entries
+  excluded from the working set rather than crashing the whole request — safe
+  because each already either filtered on `Guid.Empty` (unchanged semantic,
+  now non-throwing) or feeds a count-based existence check that still catches
+  the dropped entry (`CreateAdminCommandHandler`'s `RoleIds`/`UserGroupIds`: a
+  malformed entry becomes `Guid.Empty`, which still fails the existing
+  `existingIds.Count != requestedIds.Count` check instead of silently
+  vanishing).
+- **Two-value combined guards** (`RemovePermissionFromRoleCommandHandler`,
+  `RemoveTenantDomainCommandHandler`, `SetPrimaryDomainCommandHandler`,
+  `VerifyTenantDomainCommandHandler`, `RemoveMemberFromGroupCommandHandler`):
+  both decrypts converted, combined guard extended to check both.
+- **Controller-layer** (`AdminsController.CreateAdmin`,
+  `UserGroupsController.CreateUserGroup`): same pattern on the optional
+  `TenantId` parameter.
+- **`OidcClientService.HandleCallbackAsync`** (persisted client secret,
+  `DecryptString` — no non-throwing sibling exists on `IIdEncryptionService`):
+  wrapped in a local `try/catch` converting `CryptographicException`/
+  `FormatException` into the same `InvalidOperationException` the caller
+  already catches for other provider-misconfiguration cases. Recorded as a
+  `SAFE_INTERNAL` allowlist entry in
+  `manifests/encrypted-id-allowlist.json` with the full required justification
+  (`reason`, `trustedSource`, `invariant`, `owner`, `removalCondition`) —
+  **not** silently exempted; the guard fails if any required field is missing.
+
+`VERIFIED` — updated the 2 pre-existing test files that mocked the old
+`Decrypt(...)` shape (`CreateAdminCommandHandlerTests.cs`,
+`UpdateTenantPermissionsCommandHandlerTests.cs`) to mock `TryDecrypt` instead.
+Ran `dotnet format` on the touched projects afterward (mechanical-edit
+indentation cleanup only); `git status`/diff reviewed to confirm no file
+outside this session's scope was reformatted.
+
+`VERIFIED` — fresh, complete evidence this round:
+```
+dotnet build SCRIPE-Backend.sln -c Debug           → 0 Warning(s), 0 Error(s)
+dotnet test SCRIPE-Backend.sln --filter "FullyQualifiedName!~API.IntegrationTests"
+  → 777 passed, 0 failed, across all 18 non-container projects, EXITCODE:0
+node reports/system-recovery/tools/encrypted-id-guard.mjs
+  → 348 unproven sites remain (down from 441 at the start of this Identity pass,
+    454 at the Session 4 baseline); 1 allowlisted (OidcClientService above)
+```
+Directly queried the guard's violation list (not just the aggregate count) for
+any row whose file path contains `Identity` — **zero**. Identity is the second
+fully-closed product module for this dimension (after CustomFields), and the
+first of the 12 originally-affected baseline-active modules to go from
+"partially classified" all the way to zero.
+
+Committed: `9b551225` (backend), pointer bump pending in the next root commit.
+
+### 0.10 Exact next action
+
+`RESUME FROM:` Stage 3/4 encrypted-id remediation, **Batch 2 — OrganizationCore
+(18 sites/18 files), PartyKernel (21/21), Hrms (21/21)**, the three modules
+already flagged for the reference-reassignment secondary pattern (§0 `OrganizationCore:
+possible cross-tenant re-parenting gap` / `PartyKernel: possible cross-tenant
+reference gap` in the historical findings above — re-verify those specific
+findings per §7 of the recovery mandate while doing the encrypted-id pass, since
+both need the same file reads). Then Batch 3 (Entitlements — largest single
 concentration at 186 sites/124 files, Integrations, WorkManagement, the
 `Host/API/Controllers/System` 17 sites), Batch 4 (FacilityOperations,
 ResourceSchedulingBooking), Batch 5 (Marketplace, Plugins — business-deferred,

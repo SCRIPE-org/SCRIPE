@@ -2,5 +2,15 @@
   "_readme": "Allowlist for reports/system-recovery/tools/encrypted-id-guard.mjs. An entry exempts exactly one <file>::<Type.Member> from the guard. EVERY field in `required` is mandatory; an entry missing any of them grants nothing AND is reported as an allowlist error, so allowlisting is deliberately more expensive than fixing. Only SAFE_INTERNAL sites per section 2.F of SCRIPE_Encrypted_Id_Safe_Decode_Contract.md may be listed here.",
   "required": ["file", "member", "reason", "trustedSource", "invariant", "owner"],
   "optional": ["removalCondition"],
-  "entries": []
+  "entries": [
+    {
+      "file": "src/Modules/Identity/Identity.Infrastructure/Services/OidcClientService.cs",
+      "member": "OidcClientService.HandleCallbackAsync",
+      "reason": "DecryptString has no non-throwing sibling (IIdEncryptionService exposes DecryptString but no TryDecryptString); the call site itself now wraps it in a local try/catch that converts CryptographicException/FormatException into the same InvalidOperationException the caller (ProcessOidcCallbackCommandHandler) already catches for other provider-misconfiguration cases -- so a stale/corrupted persisted client secret produces a clean typed error, not an uncontrolled 500. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "idp.ClientSecretEncrypted is a persisted IdentityProvider configuration value written only by the provider-admin CRUD flow, not by the OIDC callback request itself",
+      "invariant": "the local try/catch (added in the same change as this allowlist entry) guarantees the decode failure surfaces as a caught, typed InvalidOperationException -> Error.Validation, never an unhandled 500",
+      "owner": "recovery-batch-1-identity",
+      "removalCondition": "remove once IIdEncryptionService gains a TryDecryptString method and this call site is switched to it, eliminating the need for the local try/catch"
+    }
+  ]
 }
