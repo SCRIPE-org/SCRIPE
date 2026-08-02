@@ -80,16 +80,34 @@ defect (malformed input → 500), not a cross-tenant data exposure, auth bypass,
 secret leak — but it is real, `VERIFIED` reachable by any unauthenticated request, and
 is the highest-priority concrete Identity fix once Stage 3 remediation begins.
 
+**Update (Session 4, recovery Batch 1): the 7 pre-authentication sites above are
+now `FIXED`, `VERIFIED`.** The corrected total scope (machine-scanned, not
+grep-estimated) is **101 sites across 87 files**, not "81 files" — see
+`reports/system-recovery/manifests/encrypted-id-boundaries.json`
+(`module == "Identity"`) for the authoritative current list. All 7 pre-auth
+handlers named in the table above (`AdminLoginCommandHandler`,
+`AdminRequestPasswordResetCommandHandler`,
+`AdminResetPasswordWithOtpCommandHandler`, `RequestMagicLinkLoginCommandHandler`,
+`VerifyMagicLinkLoginCommandHandler`, `Verify2FACommandHandler`,
+`ResendAccountSetupEmailCommandHandler`) are fixed and covered by
+`tests/Identity.Application.Tests/IdentityPreAuthEncryptedIdTests.cs` (16 tests,
+RED confirmed via `git stash` isolation, GREEN after). See
+`reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md` §0.8 for full
+evidence.
+
 **Not yet done:**
-- Classify the remaining 61 of 81 `.Decrypt(` handler files in Identity.
+- **93 of 101 sites remain** — the authenticated admin-tooling surface (Admin
+  CRUD beyond the pre-auth set, Role, UserGroup, Tenant/TenantDomain,
+  IdentityProvider/OAuthApplication, DashboardPreset/IdentityContext/RecycleBin,
+  2 controller-layer sites, 1 `UNCERTAIN` persisted-secret site in
+  `OidcClientService.cs:140`).
 - All 6 other required audit dimensions (backend inventory beyond this one defect
   class; frontend inventory and page-chain tracing; permission parity; tenant
   isolation; security beyond encrypted-ids; module architecture).
-- No fix has been applied yet for any of the 20 sites above — this file is
-  investigation-only, per its scope.
 
 ## Module classification
 
 **NOT YET PASS.** Real P1 findings confirmed (encrypted-id defect class, pre-auth
-reachable), 6 of 7 audit dimensions not yet covered, no fixes applied. Do not treat
-this module as audited beyond the one dimension above.
+reachable) — the 7 pre-auth sites are now `FIXED`, `VERIFIED`; 93 authenticated
+sites remain open. 6 of 7 audit dimensions not yet covered. Do not treat this
+module as audited beyond the one dimension above.

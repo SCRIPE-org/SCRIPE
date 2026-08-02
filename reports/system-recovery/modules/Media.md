@@ -23,9 +23,21 @@ grep -rlP "(?<!Try)\.Decrypt\(" --include="*Handler.cs" src/Modules/Media/Media.
 | 3 | `Commands/DeleteMediasCommandHandler.cs` | 35 | `Handle` | A | `request.Id` from route param `id` (`MediasController.cs:149-151`) |
 
 **Result: 3 Category A, 0 B, 0 C, 0 D — full coverage.** Same `Decrypt` + dead
-`Guid.Empty`-check pattern as every other confirmed module. **Not fixed this
-session** — recorded for the same follow-up wave as CustomFields' original fix
-pattern.
+`Guid.Empty`-check pattern as every other confirmed module.
+
+**`FIXED`, `VERIFIED` (Session 4, recovery Batch 1).** All 3 sites swapped
+`Decrypt`→`TryDecrypt` with an explicit `is null || == Guid.Empty` guard, matching the
+canonical CustomFields shape. TDD: new
+`tests/Media.Application.Tests/MediaMalformedIdTests.cs` (16 tests using the REAL
+`IdEncryptionService`, not a mock — malformed base64, `"undefined"`, empty string,
+valid-base64/invalid-payload, an id encrypted under a **rotated key**, and a
+well-formed encrypted `Guid.Empty`) — RED confirmed 13 failures pre-fix (uncaught
+exception instead of the typed `InvalidId` result), GREEN after. The 3 pre-existing
+test files (`DeleteMediasCommandHandlerTests.cs`, `UpdateMediasCommandHandlerTests.cs`,
+`GetMediasByIdQueryHandlerTests.cs`) mocked the old `.Decrypt(...) → Guid.Empty` shape
+— the same "tests the mock, not the bug" trap already documented for CustomFields —
+updated to mock `TryDecrypt` instead. Full `Media.Application.Tests`: **36/36**,
+fresh. See `reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md` §0.7.
 
 ## Finding: `FIXED` — `CreateSession` existence-oracle gap on protected downloads
 (P2/P3, closed this session)
@@ -82,6 +94,7 @@ such surface, but hasn't had its own dedicated security-dimension pass either).
 
 ## Module classification
 
-**NOT YET PASS overall** (6 of 7 dimensions unaudited). One real P1 (encrypted-id,
-not yet fixed) and one real P2/P3 (existence-oracle, fixed and verified this
-session) confirmed.
+**NOT YET PASS overall** (6 of 7 dimensions unaudited — encrypted-id is now closed).
+Two real defects found and fixed across two sessions: the encrypted-id class (P1,
+3/3 sites, fixed Session 4) and the `CreateSession` existence-oracle gap (P2/P3,
+fixed Session 3).

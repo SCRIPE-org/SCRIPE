@@ -89,10 +89,10 @@ Counts are `disposition` counts from the manifest (unsafe / safe / uncertain), n
 | Integrations | **FAIL** | 11 | 0 | 0 | 0/0 | 11/11 | 0 | 11 | OPEN — Batch 3 | `modules/Integrations.md` |
 | FacilityOperations | **FAIL** | 9 | 0 | 0 | 0/0 | 9/9 | 0 | 9 | OPEN — Batch 4 | `modules/FacilityOperations.md` |
 | ResourceSchedulingBooking | **FAIL** | 5 | 0 | 0 | 0/0 | 5/5 | 0 | 5 | OPEN — Batch 4 | `modules/ResourceSchedulingBooking.md` |
-| Media | **FAIL** | 3 | 0 | 0 | 0/0 | 3/3 | 0 | 3 | OPEN — Batch 1 | `modules/Media.md` |
+| Media | **PASS** (remediated this session) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` (Session 4) | `modules/Media.md` |
 | WorkManagement | **FAIL** | 3 | 0 | 0 | 0/0 | 3/3 | 0 | 3 | OPEN — Batch 3 | `modules/WorkManagement.md` |
 | *(non-module)* `Host/API/Controllers/System` | **FAIL** | 17 | 0 | 0 | 17/3 | 0/0 | 0 | 3 | OPEN — Batch 3 | this section |
-| *(non-module)* `Host` middleware/model-binding | **FAIL** | 2 | 0 | 0 | 0/0 | 0/0 | 2 | 2 | OPEN — Batch 1 (security-critical) | this section |
+| *(non-module)* `Host` middleware/model-binding | **PASS** (remediated this session) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` (F-13, F-15; F-14 recorded not fixed) | this section, §0.7 |
 
 Corrections to prior per-module numbers, all caused by the old `*Handler.cs`-only grep:
 Integrations **11, not 3**; Entitlements **186 sites / 124 files, not "117 files"**;
@@ -159,11 +159,170 @@ logging rules, layer placement, and the per-site test obligations. Built on the 
 system**. Canonical primitive is the already-shipped CustomFields shape
 (`TryDecrypt` + `Error.NotFound(ErrorCodes.InvalidId, …)`).
 
-### 0.7 Exact next action
+### 0.7 Batch 1 progress — Media + both `Host` sites remediated this session
 
-`RESUME FROM:` Stage 3/4 encrypted-id remediation, **Batch 1 (Identity + Media + the two
-`Host` middleware/model-binder sites)**, starting with F-13 (`TenantContextMiddleware`) as
-the smallest security-critical unit, TDD per §5 of the contract.
+`FIXED`, `VERIFIED` — TDD per contract §5, real `IdEncryptionService` (never a mock
+configured to return the desired value):
+
+- **Media (3/3 sites, full module closure):** `GetMediasByIdQueryHandler.cs:38`,
+  `UpdateMediasCommandHandler.cs:35`, `DeleteMediasCommandHandler.cs:35` — same
+  dead-`Guid.Empty`-guard shape as CustomFields. RED:
+  `tests/Media.Application.Tests/MediaMalformedIdTests.cs` (new, 16 tests: malformed
+  base64, `"undefined"`, empty, valid-base64-invalid-payload, id encrypted under a
+  **rotated key**, and a well-formed encrypted `Guid.Empty`) — 13 failed pre-fix,
+  exact predicted set (uncaught exception instead of typed `InvalidId`). GREEN: swapped
+  `Decrypt`→`TryDecrypt` in all three handlers; updated the 3 pre-existing test files
+  that mocked the old `.Decrypt(...)→Guid.Empty` shape (same "tests the mock, not the
+  bug" trap already documented for CustomFields) to mock `TryDecrypt`. Full
+  `Media.Application.Tests`: **36/36**, fresh.
+- **F-13 (`TenantContextMiddleware.cs:85`):** the client-supplied `X-Tenant-Context`
+  header was decoded with the throwing `Decrypt`, so a malformed header crashed with
+  500 before reaching the middleware's own already-written 403 branch. Not
+  scope-widening (fails closed either way — the request just never proceeds), but a
+  §2.E contract violation. RED: new
+  `tests/Core.Application.Tests/TenantContextMiddlewareTests.cs` (7 tests covering
+  malformed/empty/rotated-key headers plus the existing valid-descendant and
+  valid-non-descendant paths) — 4 failed pre-fix (3 malformed-header cases + the
+  rotated-key case), 3 already passed (the two valid-path tests plus the empty-header
+  short-circuit, which was already correct). GREEN: `Decrypt`→`TryDecrypt` +
+  `is null` check.
+- **F-15 (`EncryptedGuidModelBinder.cs`):** on a **nullable** parameter, a failed
+  decode silently bound `null` (= "no filter") and reported binding *success* —
+  a scope-widening gap (14 parameters affected: `AdminsController:730`,
+  `OidcClientController:42,60`, `SamlClientController:51`, `OnboardingController:58,118`,
+  `AnalyticsController` ×6, `RolesController:353`). RED: new
+  `tests/Core.Application.Tests/EncryptedGuidModelBinderTests.cs` (5 tests, built on a
+  real `DefaultModelBindingContext`/`EmptyModelMetadataProvider` harness — no prior
+  precedent in this repo for unit-testing a model binder directly, so this harness is
+  itself new infrastructure) — the nullable-malformed case failed pre-fix (0 model
+  errors reported instead of ≥1), the other 4 already passed. GREEN: swapped the
+  try/catch + `Decrypt` for `TryDecrypt`, and always add a model error on failure
+  regardless of nullability (removes the `isNullable` early-out that caused F-15).
+- **F-14 (same file, plain-unencrypted-Guid fallback):** **recorded, NOT fixed.**
+  `Guid.TryParse` runs before any decrypt, so a raw internal guid is accepted as valid
+  input on all 14 parameters — an opacity-guarantee bypass, not a crash. Removing it
+  is a public-contract change (any caller currently sending a raw guid would break)
+  with no way to distinguish "legitimate internal/testing caller" from "attacker
+  probing for raw ids" from the code alone — this is exactly the ambiguous-tradeoff
+  shape recorded rather than guessed, matching how F-08 was handled. A test
+  (`BindModelAsync_PlainUnencryptedGuid_IsCurrentlyAccepted`) pins the CURRENT
+  behavior so a future change to it is a deliberate, visible diff either way.
+
+`VERIFIED` — encrypted-id guard re-run after these fixes:
+`node reports/system-recovery/tools/encrypted-id-guard.mjs` →
+**449 unproven sites** (down from the 454 RED baseline in §0.5), 0 allowlisted.
+Manifest regenerated (`762`→`749` total inventoried sites; the 13-site drop is 5 src
+sites remediated + a net 8 fewer test-side `Decrypt(` occurrences from updating 3
+pre-existing Media test files' mocks, partially offset by new precondition tests in
+the 3 new test files added this session).
+
+`PASS` — full `Core.Application.Tests` (which now also carries the
+`TenantContextMiddleware`/`EncryptedGuidModelBinder` tests, added via a documented
+Host/API + Core.Infrastructure test-only reference, same precedent as
+CustomFields.Application.Tests → Host/API): **103/103** after the middleware fix,
+**108/108** after the model-binder fix (both fresh runs, filtered and unfiltered).
+Backend Debug build: fresh run in progress at session-end, not yet confirmed — do not
+claim `PASS` for it until independently re-run.
+
+### 0.8 Batch 1 continued — Identity pre-authentication handlers (8/101 sites fixed)
+
+`FIXED`, `VERIFIED` — the 7 handlers reachable **before authentication completes**
+(the highest-severity Identity finding — see `modules/Identity.md`), TDD per
+contract §5, real `IdEncryptionService`:
+
+- **`AdminLoginCommandHandler.cs:114`**, **`AdminRequestPasswordResetCommandHandler.cs:62`**,
+  **`RequestMagicLinkLoginCommandHandler.cs:69`**, **`VerifyMagicLinkLoginCommandHandler.cs:86`**,
+  **`Verify2FACommandHandler.cs:81`** — identical shape:
+  `tenantId = Decrypt(request.TenantId); if (tenantId == Guid.Empty) tenantId = null;`
+  on an **optional** client-supplied tenant hint on public/pre-auth endpoints. The
+  existing design already treats "hint absent or a well-formed-but-zero guid" as
+  "proceed unscoped" — the fix preserves that exact semantic (`TryDecrypt` +
+  the same `== Guid.Empty` fallback), it only stops the malformed case from
+  throwing before that fallback can run. Not scope-widening (malformed still
+  resolves to "no tenant scope", same as today's explicit `Guid.Empty` branch) —
+  a §2.E availability defect, same severity class as F-13.
+- **`AdminResetPasswordWithOtpCommandHandler.cs:90,96`** — bulk `TenantIds[]` from
+  an OTP-gated (not fully authenticated) password-reset completion request. Fixed
+  per contract §2.D: a malformed entry is excluded from the decrypt result rather
+  than crashing the whole request — safe here because this list only ever
+  *narrows* which of the OTP-verified caller's own admin records get reset, it
+  can never widen scope to another account.
+- **`ResendAccountSetupEmailCommandHandler.cs:57`** — already non-crashing (local
+  try/catch), modernized to `TryDecrypt` for consistency; behavior unchanged,
+  confirmed no existing test regressed.
+
+RED: new `tests/Identity.Application.Tests/IdentityPreAuthEncryptedIdTests.cs`
+(16 tests — malformed base64/`"undefined"`/valid-base64-invalid-payload × 5
+handlers, plus a dedicated bulk test with one malformed id alongside one valid
+id) — **all 16 failed pre-fix** (confirmed via `git stash` isolating the source
+fix from the new test file, since the fix had been written before the test in
+this session — caught and corrected mid-session rather than silently kept).
+GREEN after: **16/16**. Full `Identity.Application.Tests`: **44/44** (28
+pre-existing + 16 new), fresh.
+
+`VERIFIED` — guard re-run: `node reports/system-recovery/tools/encrypted-id-guard.mjs`
+→ **441 unproven sites** (down from 449 after Batch 1's Media/Host fixes, 454 at
+the Session 4 baseline). Manifest regenerated: 749→741 total inventoried.
+
+**Identity remaining: 93 of 101 sites** — the authenticated admin-tooling surface
+(Admin/Role/UserGroup/Tenant/TenantDomain/IdentityProvider/OAuthApplication/
+DashboardPreset/IdentityContext/RecycleBin CRUD + Query handlers, plus 2
+controller-layer sites and 1 `UNCERTAIN` persisted-secret site in
+`OidcClientService.cs:140`). Deliberately deferred past the pre-auth set this
+session: the mandate's per-batch discipline ("finish the current smallest
+coherent test-and-fix unit... run its focused verification... commit") argues
+for landing the highest-severity, fully-tested slice now rather than rushing
+87 files' worth of edits without matching test coverage in the same turn.
+
+### 0.8b Fresh full-suite evidence (this round, complete capture)
+
+Earlier in this round a `dotnet test SCRIPE-Backend.sln --filter
+"FullyQualifiedName!~API.IntegrationTests"` run produced a **truncated capture**
+(50 lines, several projects missing, no final summary) — treated as
+`INCONCLUSIVE`, not cited as evidence, and re-run cleanly to a file with an
+explicit exit-code echo before drawing any conclusion from it.
+
+`PASS` — re-run, complete capture, `EXITCODE:0`:
+
+```
+dotnet build SCRIPE-Backend.sln -c Debug --nologo   → Build succeeded, 0 Warning(s), 0 Error(s)
+dotnet test SCRIPE-Backend.sln --filter "FullyQualifiedName!~API.IntegrationTests"
+  → 777 passed, 0 failed, 0 skipped, across all 18 non-container projects, EXITCODE:0
+```
+
+Per-project (all 18, none missing this time): Entitlements 123, PartyKernel 80,
+Hrms 80, OrganizationCore 69, FacilityOperations 63, CustomFields 29,
+ResourceSchedulingBooking 37, Core.Domain 37, Media 36, Identity 44 (28
+pre-existing + 16 new), WorkManagement 19, Integrations 18, Analytics 14,
+Plugins 10, Communication 5, Compliance 3, Marketplace 2, Core.Application 108
+(93 pre-existing + 7 `TenantContextMiddlewareTests` + 5
+`EncryptedGuidModelBinderTests`).
+
+`VERIFIED` — `API.IntegrationTests.dll` is loaded by the test host (line "Test
+run for .../API.IntegrationTests.dll" appears) but emits **no pass/fail summary
+line**, confirming the `!~API.IntegrationTests` filter correctly matched **zero**
+of its tests (every test class in that project is namespaced
+`API.IntegrationTests.*`) — the assembly loads, nothing runs, no
+Docker/Testcontainers activity is possible with zero selected tests. This is the
+expected, safe shape of "filtered out entirely," not the process-only mistake
+recorded in §0-prev (which was an *unfiltered* invocation).
+
+### 0.9 Exact next action
+
+`RESUME FROM:` Stage 3/4 encrypted-id remediation, **Identity remainder (93 sites)**
+— same mechanical `Decrypt`→`TryDecrypt` + `is null`-check pattern, grouped by
+sub-area (Admin CRUD, Role, UserGroup, Tenant/TenantDomain, IdentityProvider/
+OAuthApplication, DashboardPreset/IdentityContext/RecycleBin, the 2
+controller-layer sites in `AdminsController.cs:259`/`UserGroupsController.cs:139`).
+Exact file:line list is in `manifests/encrypted-id-boundaries.json` (`module ==
+"Identity"`). Then Batch 2 (OrganizationCore, PartyKernel, Hrms — the
+reference-reassignment modules), Batch 3 (Entitlements — largest single
+concentration at 186 sites/124 files, Integrations, WorkManagement, the
+`Host/API/Controllers/System` 17 sites), Batch 4 (FacilityOperations,
+ResourceSchedulingBooking), Batch 5 (Marketplace, Plugins — business-deferred,
+safe-deferred rules apply, do not expand scope). After each batch: regenerate
+the manifest, re-run the guard, update this ledger's §0.3 table and §0.4/finding
+list, commit.
 
 ---
 
