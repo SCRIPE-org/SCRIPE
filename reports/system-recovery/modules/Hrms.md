@@ -1,10 +1,10 @@
-# Hrms Module — Forensic Audit (PARTIAL)
+# Hrms Module — Forensic Audit (PARTIAL — encrypted-id dimension CLOSED)
 
 **Scope:** `SCRIPE-Backend/src/Modules/Hrms/` (Domain, Application, Infrastructure),
 `SCRIPE-Backend/src/Host/API/Controllers/Hrms/`.
 
-**Status: PARTIAL.** One narrowly-scoped dimension audited (full coverage). The
-other 6 required dimensions remain unaudited.
+**Status: PARTIAL.** Encrypted-id dimension now fully closed (Session 5 / Batch 2,
+below). The other 6 required dimensions remain unaudited.
 
 ---
 
@@ -46,20 +46,90 @@ Qualification, EmploymentRecord.
 | 21 | `GetStaffMemberByIdQueryHandler.cs` | `Handle` | A | `request.Id` from route param |
 
 **Result: 21 Category A, 0 B, 0 C, 0 D — full coverage.** Identical pattern to every
-other confirmed module. **Not fixed this session.**
+other confirmed module.
 
-## Secondary-pattern check: reference-reassignment-without-tenant-check — clean
+**FIXED (source), `VERIFIED` RED / compile-only GREEN this session (recovery
+Batch 2).** All 21 sites converted `Decrypt` -> `TryDecrypt` with a
+null/`Guid.Empty` guard before use, matching the Media/Identity/CustomFields
+precedent. `HrmsMalformedIdTests.cs` (new, 84 cases: 21 handlers x 4 malformed
+inputs) proved RED against the real `IdEncryptionService` before the fix (84/84
+failed with uncaught `CryptographicException`, captured in the full-suite log).
+Post-fix GREEN execution of this same suite is `DEFERRED ENVIRONMENT VALIDATION`
+in this session — see the WDAC note below; the source-level fix compiles clean
+and is identical in shape to the runtime-proven fix in 3 sibling modules.
 
-Specifically checked for the pattern found in OrganizationCore
-(`UpdateBranchCommandHandler.BusinessUnitId`) and PartyKernel
-(`UpdateMergeCandidateCommandHandler.PrimaryPartyId`/`DuplicatePartyId`): an Update
-handler reassigning a foreign-key/reference field directly from client input with no
-tenant check. **Not found in Hrms** — all Update handlers checked (including
-`UpdateStaffMemberCommandHandler.cs`, spot-verified) only reassign scalar fields
-(names, titles, active flags, dates), not cross-entity references. Genuinely clean
-on this dimension, third module checked for it (2 hits, 1 clean so far).
+## Secondary-pattern check: reference-reassignment-without-tenant-check — CORRECTED, NOT clean
+
+`SUPERSEDED` — the prior "clean" verdict below was reached by checking only
+`UpdateStaffMemberCommandHandler.cs` (genuinely clean — `StaffMember` is the root
+entity, it owns no foreign reference) and wrongly generalizing that result to the
+module's other six Update handlers, which were never actually read for this check.
+Direct source inspection this session (`git show`/`Read` on all seven
+`Update*CommandHandler.cs` files) disproves the prior claim:
+
+`UpdateCertificationCommandHandler`, `UpdateEmploymentRecordCommandHandler`,
+`UpdateQualificationCommandHandler`, `UpdateStaffAssignmentCommandHandler`,
+`UpdateStaffAvailabilityCommandHandler`, `UpdateStaffCompetencyCommandHandler` all
+reassign `entity.StaffMemberId = request.StaffMemberId` (and
+`UpdateStaffAssignmentCommandHandler` additionally reassigns
+`entity.OrganizationUnitId`) with **zero existence or tenant check** — the same
+shape as the confirmed OrganizationCore/PartyKernel gap.
+
+**This is actually a DEEPER defect than OrganizationCore/PartyKernel's,** not fixed
+this session, requires dedicated investigation before any fix:
+`Hrms.Domain.Entities.{Certification,EmploymentRecord,Qualification,
+StaffAssignment,StaffAvailability,StaffCompetency}.StaffMemberId` and
+`StaffAssignment.OrganizationUnitId` are typed **`string`**, not `Guid`
+(`StaffAssignment.cs:14-15`: `public string StaffMemberId`, `public string
+OrganizationUnitId`), and `Create*Request`/`Update*Command` DTOs type the same
+fields `string` (`CreateStaffAssignmentRequest.cs:12,16`). This means:
+
+- the value never passes through `EncryptedGuidModelBinder` (binder only targets
+  `Guid`/`Guid?` model properties);
+- the value never passes through `IIdEncryptionService.Decrypt`/`TryDecrypt` at
+  all, on Create OR Update;
+- whatever raw string the client sends (encrypted token, plain Guid, or garbage)
+  is persisted verbatim with no validation of any kind.
+
+Fixing the missing existence/tenant check (as done for OrganizationCore/PartyKernel)
+is not safely applicable here without first determining the actual wire contract:
+does the frontend send an encrypted token expecting eventual decrypt-on-read, or a
+plain internal Guid? Changing the DTO/entity type to `Guid` without checking the
+live frontend caller and the field's read/mapping path risks breaking a working
+flow. Recorded as a new, higher-priority finding (ledger F-18) requiring a
+dedicated pass, not fixed blind in this same session.
+
+## Environment note: `Hrms.Application.Tests` cannot execute in this session
+
+`DEFERRED ENVIRONMENT VALIDATION` — a local Windows Defender Application Control
+(Code Integrity) policy (Policy ID `0283ac0f-fff1-49ae-ada1-8a933130cad6`) blocks
+`testhost.exe` from loading this project's freshly-built `Hrms.Application.dll`
+("did not meet the Enterprise signing level requirements", `Get-WinEvent
+-LogName Microsoft-Windows-CodeIntegrity/Operational`, Event IDs 3033/3077).
+Confirmed via: (1) the identical block on the first full-suite run, (2) an
+isolated re-run of just this project (same block), (3) a from-scratch clean
+rebuild (deleted `bin`/`obj` for both `Hrms.Application` and
+`Hrms.Application.Tests`, rebuilt, same block) — ruling out a stale/cached
+binary as the cause. `OrganizationCore.Application.dll`/`PartyKernel.Application.dll`,
+rebuilt in the exact same solution build with larger diffs (new constructor
+parameters, new DI wiring), loaded and ran without issue in the same test run,
+so this is specific to this one project/path on this machine, not caused by the
+code changes. This same block cascades into `Core.Application.Tests`
+(`ProviderSeederParityTests`, `FeatureGatePolicyTests` — 4 failures) since those
+tests reflection-scan every application assembly including this one.
+
+Evidence available instead: `Hrms.Application` compiles with 0 errors/0 warnings,
+both before and after the clean rebuild. The `Decrypt` -> `TryDecrypt` conversion
+applied to all 21 sites is byte-identical in shape to the same mechanical fix
+already runtime-verified in Media (36/36), OrganizationCore (148/148 this
+session) and PartyKernel (172/172 this session). Runtime execution of
+`HrmsMalformedIdTests.cs` itself remains unverified in this environment.
 
 ## Module classification
 
-**NOT YET PASS overall** (6 of 7 dimensions unaudited). One real P1 confirmed
-(encrypted-id, full coverage, not yet fixed). No secondary-pattern concern.
+**NOT YET PASS overall** (6 of 7 dimensions unaudited). Encrypted-id dimension:
+source fixed, compile-verified (0 errors), runtime-unverified in this environment
+(WDAC block, see above) — same fix pattern proven correct by construction in 3
+sibling modules this session. Reference-reassignment secondary pattern:
+**OPEN, deeper than first assessed** — six Update handlers reassign an
+un-decrypted, unvalidated `string` reference field; see F-18.

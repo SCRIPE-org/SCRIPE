@@ -1,11 +1,12 @@
-# OrganizationCore Module — Forensic Audit (PARTIAL)
+# OrganizationCore Module — Forensic Audit (PARTIAL — encrypted-id + reference-validation CLOSED)
 
 **Scope:** `SCRIPE-Backend/src/Modules/OrganizationCore/` (Domain, Application, Infrastructure),
 `SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/`.
 
-**Status: PARTIAL.** One narrowly-scoped dimension audited (full coverage), plus a
-data-integrity side-observation flagged for follow-up. The other 6 required
-dimensions remain unaudited.
+**Status: PARTIAL.** Two dimensions now fully closed (Session 5 / Batch 2, below):
+encrypted-id call-site classification, and the reference-reassignment gap flagged
+below (upgraded from "side-observation" to confirmed-and-fixed). The other 5
+required dimensions remain unaudited.
 
 ---
 
@@ -44,11 +45,17 @@ owns: Branch, BusinessUnit, Department, LegalEntity, Site, Team.
 
 **Result: 18 Category A, 0 B, 0 C, 0 D — full coverage, this module is small enough
 that all files were classified.** Identical pattern to every other confirmed
-module: `Decrypt` + dead `Guid.Empty` check instead of `TryDecrypt`. **Not fixed
-this session.**
+module: `Decrypt` + dead `Guid.Empty` check instead of `TryDecrypt`.
 
-## Side-observation flagged for follow-up (not deep-dived, not fixed): possible
-cross-tenant re-parenting gap in `UpdateBranchCommandHandler`
+**FIXED, `VERIFIED` this session (recovery Batch 2).** All 18 sites converted to
+`TryDecrypt` with a null/`Guid.Empty` guard. `OrganizationCoreMalformedIdTests.cs`
+(new, 72 cases: 18 handlers x 4 malformed inputs) proved RED against the real
+`IdEncryptionService` before the fix, GREEN after.
+Fresh evidence this round: `dotnet test tests/OrganizationCore.Application.Tests`
+-> **148 passed, 0 failed, 0 skipped, Total 148**.
+
+## Side-observation — CONFIRMED and FIXED this session: cross-tenant re-parenting
+gap in `UpdateBranchCommandHandler` and 4 sibling handlers
 
 **Spot-verified directly** (`UpdateBranchCommandHandler.cs:50`):
 ```csharp
@@ -64,14 +71,31 @@ unintended cross-tenant reference — the actual consequence depends on how
 DB level, or a query filter may hide/orphan it, or it may silently create a dangling
 reference — not yet determined).
 
-**This is a flagged concern for a dedicated tenant-isolation/data-integrity
-follow-up, not a confirmed P0/P1.** It needs: (1) checking whether the repository
-layer or entity configuration enforces same-tenant FK constraints, (2) checking
-whether other Update*CommandHandlers in this module have the same pattern for their
-own parent-reference fields, (3) a reproduction attempt before any severity claim.
+**CONFIRMED and FIXED this session.** Checked the DbContext (`BaseDbContext.
+ApplyTenantFilters`/`HasQueryFilter`) — the global tenant filter applies to
+queries, not to raw scalar FK writes, so this was a genuine gap: the entity
+fetch was tenant-scoped, but the reassigned `BusinessUnitId` itself was never
+checked for existence or tenant ownership. All 5 same-module instances found and
+fixed (same-module sibling repository injected, existence check added, fails
+closed with `Error.NotFound` before persisting — no cross-module dependency
+introduced, matches architecture rule 9/10):
+
+- `UpdateBranchCommandHandler.BusinessUnitId` -> `IBusinessUnitRepository`
+- `UpdateBusinessUnitCommandHandler.LegalEntityId` -> `ILegalEntityRepository`;
+  `.ParentBusinessUnitId` -> self `IBusinessUnitRepository`
+- `UpdateDepartmentCommandHandler.BranchId` -> `IBranchRepository`;
+  `.ParentDepartmentId` -> self `IDepartmentRepository`
+- `UpdateSiteCommandHandler.BranchId` -> `IBranchRepository`
+- `UpdateTeamCommandHandler.DepartmentId` -> `IDepartmentRepository`
+
+New regression tests added per handler (`Handle_ShouldReturnNotFound_When*
+DoesNotExist`), included in the 148/148 passing count above.
+`UpdateLegalEntityCommandHandler` has no FK field (top of hierarchy) — confirmed
+clean, no fix needed.
 
 ## Module classification
 
-**NOT YET PASS overall** (6 of 7 dimensions unaudited). One real P1 confirmed
-(encrypted-id, full coverage, not yet fixed), one unconfirmed concern flagged for
-follow-up (re-parenting validation).
+**NOT YET PASS overall** (5 of 7 dimensions unaudited). Encrypted-id dimension:
+**CLOSED, FIXED, VERIFIED** (18/18, 148/148 tests passing). Reference-reassignment
+dimension (partial — same-module FK fields only): **CLOSED, FIXED, VERIFIED**
+for all 5 confirmed instances.

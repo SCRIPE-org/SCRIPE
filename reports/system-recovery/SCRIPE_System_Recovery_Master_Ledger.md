@@ -6,10 +6,12 @@
 
 ---
 
-## 0. Current Recovery Snapshot — 2026-08-02 (Session 4)
+## 0. Current Recovery Snapshot — 2026-08-02 (Session 4, extended Session 5 / Batch 2)
 
 **This section is the authoritative current-truth resume point. It supersedes §0-prev
 and everything below it.** Historical sections are retained, not rewritten.
+Session 5 additions are in §0.11 onward; §0.1-§0.10 are Session 4 as originally
+written except where a table row is explicitly marked updated.
 
 ### 0.1 Repository state — four scopes, literal command output, captured this session
 
@@ -82,10 +84,10 @@ Counts are `disposition` counts from the manifest (unsafe / safe / uncertain), n
 | Entitlements | **FAIL** | 174 | 0 | 12 | 2/1 | 181/122 | 3 | 124 | OPEN — Batch 3 | `modules/Entitlements.md` |
 | Identity | **PASS** (remediated Session 4) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` — 100 fixed + 1 allowlisted (`OidcClientService`) | `modules/Identity.md` |
 | Marketplace | **FAIL** | 36 | 0 | 0 | 36/6 | 0/0 | 0 | 6 | OPEN — Batch 5 | `modules/Marketplace.md` |
-| Hrms | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/Hrms.md` |
-| PartyKernel | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/PartyKernel.md` |
+| Hrms | **FIXED (source), env-blocked (runtime)** | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 21 | `FIXED` (Session 5), compile-`VERIFIED`, runtime `DEFERRED ENVIRONMENT VALIDATION` (WDAC) | `modules/Hrms.md` |
+| PartyKernel | **PASS** (remediated Session 5) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 21 | `FIXED`, `VERIFIED` — 21/21 sites, 172/172 tests passing | `modules/PartyKernel.md` |
 | Plugins | **FAIL** | 21 | 0 | 0 | 21/4 | 0/0 | 0 | 4 | OPEN — Batch 5 | `modules/Plugins.md` |
-| OrganizationCore | **FAIL** | 18 | 0 | 0 | 0/0 | 18/18 | 0 | 18 | OPEN — Batch 2 | `modules/OrganizationCore.md` |
+| OrganizationCore | **PASS** (remediated Session 5) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 18 | `FIXED`, `VERIFIED` — 18/18 sites, 148/148 tests passing | `modules/OrganizationCore.md` |
 | Integrations | **FAIL** | 11 | 0 | 0 | 0/0 | 11/11 | 0 | 11 | OPEN — Batch 3 | `modules/Integrations.md` |
 | FacilityOperations | **FAIL** | 9 | 0 | 0 | 0/0 | 9/9 | 0 | 9 | OPEN — Batch 4 | `modules/FacilityOperations.md` |
 | ResourceSchedulingBooking | **FAIL** | 5 | 0 | 0 | 0/0 | 5/5 | 0 | 5 | OPEN — Batch 4 | `modules/ResourceSchedulingBooking.md` |
@@ -107,6 +109,9 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-15 | P2 | `VERIFIED`, not fixed | `EncryptedGuidModelBinder.cs:84-87` — when decryption fails on a **nullable** parameter the binder binds `null` and reports success. An invalid `?tenantId=` / `?categoryId=` therefore silently becomes "no filter" rather than a model error, which can **widen** a query's scope. Affects `AdminsController:730`, `OidcClientController:42,60`, `SamlClientController:51`, `OnboardingController:58,118`. |
 | F-16 | P2 | `VERIFIED`, not fixed | 13 `DecryptString` sites decode **persisted secrets** (PayPal/Paymob gateway API key, secret key, webhook secret; OIDC IdP client secret) with the throwing overload. A key rotation or a stale row turns a webhook receipt (`ProcessPayPalWebhookCommandHandler:71-75`, `ProcessPaymobWebhookCommandHandler:96-100`), a gateway resolution (`PaymentGatewayResolver:123-127`) or an OIDC callback (`OidcClientService:140`) into an uncontrolled 500. Contract §2.G. |
 | F-17 | P3 | `VERIFIED`, not fixed | `CurrentUserService.ContextTenantId` logs the raw supplied header value on decrypt failure (`"ContextTenantId failed to decrypt: {HeaderValue}"`). Contract §3 permits this only reluctantly; prefer logging shape/length. **Positive finding recorded alongside it:** this property already uses `TryDecrypt` and fails *closed* to the home tenant — decode failure does **not** widen scope. |
+| F-18 | P1 (new, Session 5) | `VERIFIED`, not fixed | `Hrms.Domain.Entities.{Certification,EmploymentRecord,Qualification,StaffAssignment,StaffAvailability,StaffCompetency}.StaffMemberId` and `StaffAssignment.OrganizationUnitId` are typed `string`, not `Guid`, and are assigned verbatim from client input on Create AND Update with **zero decryption, zero existence check, zero tenant check** — the value never enters the `IIdEncryptionService`/`EncryptedGuidModelBinder` boundary at all. Corrects a disproven Session 4 claim ("Hrms clean on this pattern") that only checked the one handler (`UpdateStaffMemberCommandHandler`) that genuinely has no such field. Needs a dedicated wire-contract investigation (frontend caller) before any fix — see §0.11. |
+| F-18b | P2 (new, Session 5) | `VERIFIED`, not fixed | `PartyKernel.UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` reassigned with zero existence/tenant check, same shape as the 6 same-module `PartyId` fixes done this session — but these reference Identity module entities, so a same-module repository injection is architecturally forbidden. Needs a new `IAdminReader`/`IUserReader`-style adapter (matching the existing `IPartyReader`/`ISiteReader`/`IStaffReader` precedent) before it can be fixed. |
+| F-19 | P1 (5 OrganizationCore + 6 PartyKernel instances), `FIXED` this session (Session 5) | `VERIFIED` | Confirmed and fixed the reference-reassignment gap flagged unconfirmed in Session 4 (`UpdateBranchCommandHandler.BusinessUnitId`, `UpdateMergeCandidateCommandHandler.PrimaryPartyId`/`DuplicatePartyId`): `BaseDbContext`'s global tenant query filter does not cover raw scalar FK writes, so these were genuine unvalidated cross-tenant reference risks. Same-module sibling repository injected per site, existence check added, fails closed. Full list in §0.11. |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
 
@@ -387,6 +392,8 @@ Committed: `9b551225` (backend), pointer bump pending in the next root commit.
 
 ### 0.10 Exact next action
 
+`SUPERSEDED BY §0.12` — Batch 2 (below) is now done. Retained verbatim for history.
+
 `RESUME FROM:` Stage 3/4 encrypted-id remediation, **Batch 2 — OrganizationCore
 (18 sites/18 files), PartyKernel (21/21), Hrms (21/21)**, the three modules
 already flagged for the reference-reassignment secondary pattern (§0 `OrganizationCore:
@@ -400,6 +407,162 @@ ResourceSchedulingBooking), Batch 5 (Marketplace, Plugins — business-deferred,
 safe-deferred rules apply, do not expand scope). After each batch: regenerate
 the manifest, re-run the guard, update this ledger's §0.3 table and §0.4/finding
 list, commit.
+
+### 0.11 Batch 2 — OrganizationCore, PartyKernel, Hrms (Session 5)
+
+**Preflight reconciliation (`VERIFIED`, fresh this round):** all four repo scopes
+re-checked from a clean context before any edit. Root HEAD `a0a26a4` (one commit
+ahead of the Session 4 checkpoint — `style: document strict commit standards...`,
+authored by the user directly, not this session; unrelated, not touched).
+Backend/Dev-Tools submodule pointers in sync. Manifest regenerated fresh before
+trusting any prior count: **645 sites/313 files, 336 `UNSAFE_EXTERNAL` + 12
+`UNCERTAIN` = 348 unproven — identical to the Session 4 figure, zero drift.**
+
+**Encrypted-id fix — all 60 Batch 2 sites, `FIXED`:**
+- OrganizationCore: 18/18 (`Decrypt` -> `TryDecrypt`, null/`Guid.Empty` guard).
+- PartyKernel: 21/21, same pattern.
+- Hrms: 21/21, same pattern.
+
+TDD: one dedicated `<Module>MalformedIdTests.cs` per module (72/84/84 cases:
+handlers x 4 malformed-input variants), real `IdEncryptionService` (not mocks),
+added `Core.Infrastructure` project reference to all 3 test csproj files
+(existing precedent). RED confirmed for Hrms (84/84 failed, real
+`CryptographicException`, captured in the first full-suite run before the fix
+completed everywhere). Mechanical fix applied via a script for the 49 sites with
+no same-module FK field (identical shape to the Session 4 Media/Identity fix);
+11 sites with a same-module `Guid` FK field hand-edited together with the
+reference-validation fix below, in the same pass, since both touch the exact
+same lines.
+
+**Reference-reassignment secondary pattern — re-verified per the resume marker,
+found to be SYSTEMIC not isolated, 11 of 13 confirmed instances FIXED:**
+
+Investigated further than the bare re-verification the resume marker asked for,
+because the first two files read (`UpdateBranchCommandHandler`,
+`UpdateMergeCandidateCommandHandler`) confirmed the historical flag immediately,
+and both `Create*` siblings showed the identical gap — meaning this was never an
+Update-only issue. Read every Update (and relevant Create) handler in both
+modules to get an exact count rather than stopping at the two originally flagged.
+
+`VERIFIED` — checked `BaseDbContext.ApplyTenantFilters`/`HasQueryFilter`: the
+global tenant filter runs on queries, not on a raw scalar property assignment, so
+`entity.SomeId = request.SomeId` followed by `SaveChangesAsync` was never
+tenant-checked regardless of the entity fetch itself being correctly scoped.
+Real gap, not a false alarm.
+
+Fixed (same-module sibling repository injected, existence check added, fails
+closed with `Error.NotFound`, new regression test per field):
+- OrganizationCore (5 handlers): `UpdateBranch.BusinessUnitId`,
+  `UpdateBusinessUnit.LegalEntityId`+`.ParentBusinessUnitId`,
+  `UpdateDepartment.BranchId`+`.ParentDepartmentId`, `UpdateSite.BranchId`,
+  `UpdateTeam.DepartmentId`.
+- PartyKernel (6 handlers): `UpdateContactPoint.PartyId`,
+  `UpdateMergeCandidate.PrimaryPartyId`+`.DuplicatePartyId`,
+  `UpdatePartyOrganization.PartyId`, `UpdatePartyPerson.PartyId`,
+  `UpdatePartyRole.PartyId`, `UpdatePartyRelationship.SourcePartyId`+`.TargetPartyId`.
+
+**F-18b (not fixed, recorded):** `UpdatePartyCommandHandler.LinkedAdminId`/
+`.LinkedUserId` have the same gap but reference Identity module entities —
+cross-module repository injection is architecturally forbidden (rule 9). No
+`IAdminReader`/`IUserReader` adapter exists yet (the precedent —
+`IPartyReader`/`ISiteReader`/`IStaffReader` in `Core.Application.Abstractions` —
+covers other entities, not Admin/User). Needs a new adapter designed, not wired
+blind. Stage 4 item.
+
+**F-18 (not fixed, recorded, HIGHER severity than the pattern above):** while
+checking Hrms for the same reference-reassignment shape, disproved the Session 4
+ledger's own claim that Hrms was "checked clean, third module checked, 2 hits, 1
+clean." That check only read `UpdateStaffMemberCommandHandler.cs` (genuinely
+clean — `StaffMember` is the root entity) and wrongly generalized to the
+module's other 6 Update handlers, which were never actually opened for this
+check. Direct read this session of all 7 `Update*CommandHandler.cs` files in
+Hrms disproves the prior claim: `Certification`, `EmploymentRecord`,
+`Qualification`, `StaffAssignment`, `StaffAvailability`, `StaffCompetency` all
+reassign `entity.StaffMemberId = request.StaffMemberId` (and `StaffAssignment`
+also `.OrganizationUnitId`) with zero check. **Worse than OrganizationCore/
+PartyKernel's version of this gap:** `Hrms.Domain.Entities.*.StaffMemberId` and
+`StaffAssignment.OrganizationUnitId` are typed **`string`**, not `Guid`
+(`StaffAssignment.cs:14-15`), and so are the `Create*Request`/`Update*Command`
+DTOs (`CreateStaffAssignmentRequest.cs:12,16`) — the value never passes through
+`EncryptedGuidModelBinder` (binder only targets `Guid`/`Guid?`) or
+`IIdEncryptionService` at all, on Create or Update. Whatever raw string a client
+sends is persisted verbatim with zero validation of any kind. Not fixed this
+session — changing the DTO/entity type without first checking the live frontend
+contract (does it send an encrypted token expecting eventual decrypt-on-read, or
+a plain Guid?) risks breaking a working flow. Needs a dedicated investigation
+pass before any fix, recorded as the single highest-priority item to look at
+next after Batch 3-5 close the remaining encrypted-id sweep.
+
+**Environment blocker encountered and diagnosed (not a code defect):**
+`Hrms.Application.Tests` cannot execute in this session. A local Windows
+Defender Application Control (Code Integrity) policy (Policy ID
+`0283ac0f-fff1-49ae-ada1-8a933130cad6`) blocks `testhost.exe` from loading the
+freshly-built `Hrms.Application.dll` ("did not meet the Enterprise signing level
+requirements", confirmed via `Get-WinEvent -LogName Microsoft-Windows-
+CodeIntegrity/Operational`, Event IDs 3033/3077). Diagnosed as environment, not
+code, by process of elimination:
+1. Same block on the first full-suite run and an isolated single-project re-run.
+2. Same block after a from-scratch clean rebuild (deleted `bin`/`obj` for both
+   `Hrms.Application` and `Hrms.Application.Tests`, rebuilt) — rules out a
+   stale/cached binary hash as the cause.
+3. `OrganizationCore.Application.dll`/`PartyKernel.Application.dll`, rebuilt in
+   the exact same solution build with larger diffs than Hrms (new constructor
+   parameters, new DI wiring), loaded and ran without issue in the same run —
+   rules out "any freshly-built local DLL gets blocked."
+
+This is specific to this one project/path on this machine, not caused by the
+code changes, and not something this recovery should attempt to work around by
+modifying system security policy (out of scope, requires the user's own IT/
+security action). It also cascades into `Core.Application.Tests`
+(`ProviderSeederParityTests`, `FeatureGatePolicyTests` — 4 failures, all
+`ReflectionTypeLoadException`/`FileLoadException` on the same blocked DLL, since
+those tests reflection-scan every application assembly). Both are recorded as
+`DEFERRED ENVIRONMENT VALIDATION`, not counted as regressions.
+
+`VERIFIED` — fresh, complete evidence this round:
+```
+dotnet build SCRIPE-Backend.sln -c Debug           -> 0 Warning(s), 0 Error(s)
+dotnet test SCRIPE-Backend.sln --filter "FullyQualifiedName!~API.IntegrationTests"
+  OrganizationCore.Application.Tests -> 148 passed, 0 failed, Total 148
+  PartyKernel.Application.Tests      -> 172 passed, 0 failed, Total 172
+  Hrms.Application.Tests             -> BLOCKED (WDAC, see above), not executable
+  Core.Application.Tests             -> 104 passed, 4 failed (same WDAC cascade)
+  every other one of ~15 remaining non-container projects -> all passed
+```
+Directly queried the guard's violation list for any row whose file path contains
+`OrganizationCore` or `PartyKernel` — zero. `Hrms` source sites also drop to zero
+in the manifest (static scan, unaffected by the WDAC runtime block) — see the
+regenerated manifest count below.
+
+Committed: pending (this section written before the commit step; see command
+log for final hashes).
+
+### 0.12 Exact next action
+
+`RESUME FROM:` Batch 3 — **Entitlements (186 sites/124 files — largest single
+concentration, includes 12 `UNCERTAIN` persisted-secret sites), Integrations
+(11/11), WorkManagement (3/3), `Host/API/Controllers/System` (17/3)**. Same
+TDD/TryDecrypt pattern. While in Entitlements, also resolve F-16 (13
+`DecryptString` persisted-secret sites) since it's the same module and same
+defect class.
+
+Then Batch 4 (FacilityOperations 9/9, ResourceSchedulingBooking 5/5), Batch 5
+(Marketplace 36/6, Plugins 21/4 — business-deferred, safe-deferred rules apply,
+do not expand scope).
+
+**Carried-forward items not part of the batch sequence, needing a dedicated
+pass of their own before Wave 2 GO:**
+- F-18: Hrms `StaffMemberId`/`OrganizationUnitId` string-typed, fully outside the
+  id-encryption boundary — investigate the live frontend contract before any fix.
+- F-18b: `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` — needs a new
+  `IAdminReader`/`IUserReader`-style cross-module adapter before it can be fixed.
+- Hrms WDAC environment block — cannot be resolved by this recovery; flag to the
+  user directly, since it blocks ALL future `Hrms.Application.Tests` runs
+  (pre-existing on this machine, not introduced this session), not just this
+  session's new tests.
+
+After each remaining batch: regenerate the manifest, re-run the guard, update
+this ledger's §0.3 table and finding list, commit.
 
 ---
 
@@ -492,11 +655,11 @@ claim was recorded.
 | Integrations: encrypted-id defect class (3/3, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern, small module — all 3 files classified (not a sample); Get/Update/Delete-by-Id triplet — see `reports/system-recovery/modules/Integrations.md` |
 | Media: encrypted-id defect class (3/3, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern — see `reports/system-recovery/modules/Media.md` |
 | Media: `CreateSession` existence-oracle gap | P2/P3 | `FIXED`, `VERIFIED` (commit `6d2628c3`) | `CreateSession` never checked `CanAccessFileQuery` before minting a download session — any authenticated user of any tenant could learn whether another tenant's file exists (200+sessionId vs 404). Full exploit chain traced: actual file content was never disclosable (anonymous redemption path's tenant filter fails closed), so P2/P3 not P0. Fixed by unifying both failure modes into one indistinguishable `NotFound()` |
-| OrganizationCore: encrypted-id defect class (18/18, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern across Branch/BusinessUnit/Department/LegalEntity/Site/Team Get/Update/Delete — see `reports/system-recovery/modules/OrganizationCore.md` |
-| OrganizationCore: possible cross-tenant re-parenting gap | unconfirmed | flagged for follow-up, **not investigated further** | `UpdateBranchCommandHandler.cs:50` assigns `entity.BusinessUnitId = request.BusinessUnitId` from client input with no visible same-tenant/existence validation — spot-verified the line exists, but downstream consequence (FK rejection vs silent corruption) not yet determined |
-| PartyKernel: encrypted-id defect class (21/21, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern across Party/PartyPerson/PartyOrganization/PartyRole/PartyRelationship/ContactPoint/MergeCandidate — see `reports/system-recovery/modules/PartyKernel.md` |
-| PartyKernel: possible cross-tenant reference gap (2nd instance of the pattern) | unconfirmed | flagged for follow-up, **not investigated further** | `UpdateMergeCandidateCommandHandler.cs:49-50` assigns `PrimaryPartyId`/`DuplicatePartyId` from client input with no visible tenant check — same shape as the OrganizationCore finding; now recurring, worth a dedicated Stage 4 cross-module sweep rather than module-by-module |
-| Hrms: encrypted-id defect class (21/21, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern across StaffMember/StaffAssignment/StaffAvailability/StaffCompetency/Certification/Qualification/EmploymentRecord — see `reports/system-recovery/modules/Hrms.md`. Specifically checked and clean on the reference-reassignment secondary pattern (3rd module checked, 2 hits elsewhere, this one clean) |
+| OrganizationCore: encrypted-id defect class (18/18, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED`, `VERIFIED` (Session 5, 148/148 tests) | Same pattern across Branch/BusinessUnit/Department/LegalEntity/Site/Team Get/Update/Delete — see `reports/system-recovery/modules/OrganizationCore.md` |
+| OrganizationCore: possible cross-tenant re-parenting gap | `SUPERSEDED BY §0.11/F-19` — confirmed real, `FIXED`, `VERIFIED` (Session 5) | `FIXED` | `UpdateBranchCommandHandler.cs:50` and 4 sibling handlers assigned a foreign-key field from client input with no existence/tenant check; `BaseDbContext`'s tenant filter does not cover raw scalar writes, so this was a real gap. Fixed via same-module repository existence check — see §0.11/F-19 |
+| PartyKernel: encrypted-id defect class (21/21, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED`, `VERIFIED` (Session 5, 172/172 tests) | Same pattern across Party/PartyPerson/PartyOrganization/PartyRole/PartyRelationship/ContactPoint/MergeCandidate — see `reports/system-recovery/modules/PartyKernel.md` |
+| PartyKernel: possible cross-tenant reference gap (2nd instance of the pattern) | `SUPERSEDED BY §0.11/F-19` — confirmed real, `FIXED`, `VERIFIED` for 6/7 instances (Session 5) | `FIXED` (6/7), `OPEN` (1/7, see F-18b) | `UpdateMergeCandidateCommandHandler.cs:49-50` and 5 sibling handlers had the same gap as OrganizationCore's. Fixed for all same-module `PartyId` instances; `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (cross-module, references Identity) not fixed — see F-18b |
+| Hrms: encrypted-id defect class (21/21, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED` (source), compile-`VERIFIED`, runtime `DEFERRED ENVIRONMENT VALIDATION` (Session 5, WDAC block) | Same pattern across StaffMember/StaffAssignment/StaffAvailability/StaffCompetency/Certification/Qualification/EmploymentRecord — see `reports/system-recovery/modules/Hrms.md`. **The "clean on reference-reassignment" claim on this row was WRONG** — disproven Session 5, see F-18: only `UpdateStaffMemberCommandHandler` was actually checked, the other 6 Update handlers were never opened and do have the gap, in a worse form (un-decrypted `string` field, not just unvalidated `Guid`) |
 | WorkManagement: encrypted-id defect class (3/3, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern — see `reports/system-recovery/modules/WorkManagement.md`. Clean on the secondary reference-reassignment pattern, and spot-verified an explicit tenant-ownership guard present on the mutating handler checked (good practice) |
 | Analytics: encrypted-id defect class | N/A | `VERIFIED` clean, **PASS** for this dimension | No id-decryption surface exists at all (read-only event/metrics module, no encrypted-id params) — independently re-confirmed zero matches repo-wide in the module — see `reports/system-recovery/modules/Analytics.md`. **Milestone: all 12 baseline-active modules now have the encrypted-id dimension checked** (full detail in Analytics.md) |
 | FacilityOperations (Wave 2): encrypted-id defect class (9/9, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern across Facility/FacilityResourceProfile/VenueProfile — first Wave 2 module checked, exhibits the identical defect class as baseline modules — see `reports/system-recovery/modules/FacilityOperations.md`. Clean on the secondary reference-reassignment pattern |
