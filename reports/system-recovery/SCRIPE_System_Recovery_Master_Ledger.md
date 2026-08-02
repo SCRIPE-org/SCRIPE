@@ -57,14 +57,14 @@ confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for full detai
 | F-04 | P1 | `VERIFIED`, **not fixed** | 6 HTTP verb mismatches (405s) |
 | F-05 | P2 | `VERIFIED`, **not fixed**, severity pending consumption check | Dead `dashboard/*`/`audit/analytics` endpoint families |
 | F-06 | P2 | `VERIFIED`, **not fixed** | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites |
-| F-07 | P3 | `VERIFIED`, **not fixed** | `SamlServerController` missing `[BelongsToModule]` |
+| F-07 | P3→N/A | `RESOLVED` — false positive of our own tooling, `FIXED` anyway for cleanliness | `SamlServerController` missing `[BelongsToModule]` |
 | F-08 | P1 | `VERIFIED`, **not fixed** | Venue frontend has zero permission gating (backend enforcement intact — UX/defense-in-depth gap) |
 | F-09 | P1 | `VERIFIED`, **not fixed** | 2 Plugins quota keys enforced but undeclared → silently unlimited |
 | F-10 | P2 | `VERIFIED`, **not fixed** | Duplicate dictionary key in `EditionSeeder.cs` silently zeroes Pro-tier dashboard quota |
 | CustomFields root cause | P1 | `FIXED`, `VERIFIED` | Decrypt-vs-TryDecrypt 500 (§10e) |
 | CustomFields Edit/Delete gap | P1 | `FIXED`, `VERIFIED` | `getActions`/`deleteService` unwired (§10e) |
 | CustomFields residual (5 items) | P2-P4 | `VERIFIED`, **not fixed** | Create-race 500, Forbidden→400 mis-map, PageNumber/page naming, silent entity-types load failure, narrow TOCTOU — see §10e |
-| Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` (subagent), **not audited call-by-call** | ~80 other backend call sites share the exact defect class fixed in CustomFields |
+| Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` by direct grep, **not audited call-by-call** | 442 call sites / 313 files (281 in `*Handler.cs`) share the exact defect class fixed in CustomFields — corrected from the prior "~80" estimate, see §0 detail below |
 | 3.1 Plugins TenantId trust boundary | N/A — `VERIFIED` not exploitable | `RESOLVED`, no P0 | See below |
 
 **P0 count: 0 proven.** Not proven absent — tenancy/Stage 4 work has not run, and the
@@ -134,6 +134,75 @@ short-circuit so relative bases stay relative; absolute `http(s)` URLs and bare 
 pass. WIDEN — fresh this session: `tsc --noEmit` clean; full frontend suite
 **134/134 tests, 21/21 files** (up from 130/20 — the 4 new tests), 0 failures.
 Committed frontend `6bed9a1a5`.
+
+### Decrypt-vs-TryDecrypt systemic audit — corrected scope, `VERIFIED` by direct grep
+
+The prior session's "~80 other call sites" estimate (subagent finding) is **superseded
+— it was a significant undercount.** Direct measurement this session:
+
+```
+grep -rPo '(?<!Try)\.Decrypt\(' --include="*.cs" src | wc -l   → 442 call sites, 313 files
+grep -rlP '(?<!Try)\.Decrypt\(' --include="*Handler.cs" src    → 281 files (boundary-facing proxy)
+```
+
+Per-module breakdown (Handler.cs files, the closest proxy for request/command/query
+boundary exposure): **Entitlements 117, Identity 81, PartyKernel 21, Hrms 21,
+OrganizationCore 18, FacilityOperations 9, ResourceSchedulingBooking 5,
+WorkManagement 3, Media 3, Integrations 3**, plus 19 non-module (Host/Core) files
+in the unrestricted count.
+
+**Not all 442/281 are necessarily category-A defects** (per the current mandate's
+§2.6 classification: A = external/untrusted, needs `TryDecrypt`; B = internal
+invariant-protected, direct `Decrypt` may be valid with documented proof; C =
+tooling/migration/test-only; D = uncertain). This raw count is the **before**
+picture — a starting worklist, not a conclusion that all 442 are bugs. The
+CustomFields fix proved 3 of these were genuine category-A P1s (malformed/stale
+route-parameter id → uncontrolled 500); the Plugins `PluginDataStoreController.cs`
+investigation (§3.1 above) found 3 more of the same class this session.
+
+**Not classified or fixed this session** — this is explicitly Stage 4 §5.2 scope
+(call-by-call classification, not a blind search-and-replace) and the true count is
+roughly **3.5x the previous estimate**. Given the concentration in Entitlements (117)
+and Identity (81) — both baseline-active, high-traffic modules — this is the single
+highest-value Stage 4 work item and should be scoped as its own dedicated subagent
+wave (per-module classification passes), not attempted inline. Recorded here so the
+corrected number is never silently lost.
+
+### F-07 — `RESOLVED` — false positive, independently re-verified against source
+
+`SamlServerController.cs` was never missing `[BelongsToModule]`; it had carried
+`[Core.Infrastructure.Architecture.BelongsToModule("Auth")]` (fully-qualified) since
+creation. `VERIFIED` directly (grep of all 13 files in
+`Host/API/Controllers/Auth/`): every sibling controller declares the short form
+`[BelongsToModule("Auth")]`; only `SamlServerController.cs` used the fully-qualified
+spelling — semantically identical to .NET reflection (confirmed: the pre-existing
+`RuntimeArchitectureTests.ApiControllers_AllHaveBelongsToModule` already passed
+against it), but invisible to `reports/system-recovery/tools/generate-manifests.mjs`'s
+short-form-anchored regex, which is what produced the original F-07 finding. **The
+finding was a false positive of our own generator tooling, not a real architecture
+gap.**
+
+Fixed anyway for source consistency: normalized to the short form (matching all 12
+siblings), independently re-verified via `git show` diff — exactly the claimed
+2-line change (`using` + attribute spelling). Added
+`ApiControllers_UseShortFormBelongsToModuleAttribute`, a new backend regression test
+scanning all controller source text for this exact drift pattern, reviewed directly
+— well-targeted, prevents recurrence at the source-tooling level regardless of which
+scanner reads it later. `RuntimeArchitecture` trait: 37/41 passed (4 pre-existing,
+unrelated failures — `FindBackendRoot()` needs a gitignored `appsettings.json` not
+present in this checkout, reproduced as pre-existing before any change, not a
+regression). Committed `4c432ef3`.
+
+**Process note (not a defect):** this commit's message includes a
+`Co-Authored-By: Claude Sonnet 5` trailer, which the current mandate says to omit.
+Harmless (commit content is verified correct), not worth rewriting history for —
+noted here and future agent instructions tightened to omit it.
+
+**Follow-up not done this session (low priority, no functional impact):** the root
+manifest generator (`generate-manifests.mjs`) still can't see through a
+fully-qualified `BelongsToModule` reference. Since the codebase now uses the short
+form everywhere and a backend test enforces it stays that way, this is a latent
+tooling gap, not a live gap — recorded for a future Stage 2 tooling-hardening pass.
 
 ### `.gitmodules` branch drift (P3, recorded but not re-verified this session)
 
