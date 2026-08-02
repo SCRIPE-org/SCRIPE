@@ -13,9 +13,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = path.resolve(import.meta.dirname, "../../..");
-const BACKEND = path.join(ROOT, "SCRIPE-Backend");
-const FRONTEND = path.join(ROOT, "SCRIPE-Frontend");
+export const ROOT = path.resolve(import.meta.dirname, "../../..");
+export const BACKEND = path.join(ROOT, "SCRIPE-Backend");
+export const FRONTEND = path.join(ROOT, "SCRIPE-Frontend");
 const OUT = path.join(ROOT, "reports/system-recovery/manifests");
 
 const SKIP_DIRS = new Set(["node_modules", "bin", "obj", ".next", ".git", "dist", "coverage"]);
@@ -72,8 +72,8 @@ function normalizeRoute(route, version, controller, action) {
 const VERB_RE =
   /\[Http(Get|Post|Put|Patch|Delete|Head|Options)(?:\(\s*"([^"]*)"\s*\))?(?:\(\s*\))?\]/;
 
-function parseControllers() {
-  const files = walk(path.join(BACKEND, "src/Host/API/Controllers"), (n) => n.endsWith(".cs"));
+export function parseControllers(backendRoot = BACKEND) {
+  const files = walk(path.join(backendRoot, "src/Host/API/Controllers"), (n) => n.endsWith(".cs"));
   const routes = [];
   const controllers = [];
 
@@ -189,8 +189,8 @@ function normalizeEndpointTemplate(raw) {
   return t.toLowerCase();
 }
 
-function parseEndpointFiles() {
-  const files = walk(path.join(FRONTEND, "src"), (n) => n.endsWith(".endpoints.ts"));
+export function parseEndpointFiles(frontendRoot = FRONTEND) {
+  const files = walk(path.join(frontendRoot, "src"), (n) => n.endsWith(".endpoints.ts"));
   const endpoints = [];
   for (const file of files) {
     const text = fs.readFileSync(file, "utf8");
@@ -219,8 +219,8 @@ function parseEndpointFiles() {
 }
 
 /** Find which HTTP verb each endpoint key is invoked with, from sibling service files. */
-function parseServiceUsages() {
-  const files = walk(path.join(FRONTEND, "src"), (n) => /\.(ts|tsx)$/.test(n) && !n.endsWith(".d.ts"));
+export function parseServiceUsages(frontendRoot = FRONTEND) {
+  const files = walk(path.join(frontendRoot, "src"), (n) => /\.(ts|tsx)$/.test(n) && !n.endsWith(".d.ts"));
   const usages = [];
   const VERB_MAP = {
     get: "GET", getPublic: "GET", getBlob: "GET", getWithRetry: "GET",
@@ -261,8 +261,8 @@ function parseServiceUsages() {
 }
 
 /** Raw string URLs bypassing the endpoint-constant convention. */
-function findRawUrlCalls() {
-  const files = walk(path.join(FRONTEND, "src"), (n) => /\.(ts|tsx)$/.test(n));
+export function findRawUrlCalls(frontendRoot = FRONTEND) {
+  const files = walk(path.join(frontendRoot, "src"), (n) => /\.(ts|tsx)$/.test(n));
   const out = [];
   for (const file of files) {
     const text = fs.readFileSync(file, "utf8");
@@ -290,7 +290,7 @@ function backendComparable(route) {
   return route.replace(/\{\w+\}/g, "{id}");
 }
 
-function buildParity(backendRoutes, endpoints, usages) {
+export function buildParity(backendRoutes, endpoints, usages) {
   const byKey = new Map();
   for (const u of usages) byKey.set(`${u.constant}.${u.key}`, u);
 
@@ -353,49 +353,56 @@ function buildParity(backendRoutes, endpoints, usages) {
 }
 
 // ─────────────────────────── MAIN ───────────────────────────
-fs.mkdirSync(OUT, { recursive: true });
-const stamp = new Date().toISOString();
+// Guarded so `import ... from "./generate-manifests.mjs"` (the contract-parity
+// guard reuses these parse/join functions live, same convention as
+// encrypted-id-guard.mjs importing scan-encrypted-id-boundaries.mjs) never
+// triggers this disk-writing report generation as a side effect of the import.
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
+if (isMain) {
+  fs.mkdirSync(OUT, { recursive: true });
+  const stamp = new Date().toISOString();
 
-const { controllers, routes } = parseControllers();
-const endpoints = parseEndpointFiles();
-const usages = parseServiceUsages();
-const rawUrls = findRawUrlCalls();
-const { rows, backendOnly } = buildParity(routes, endpoints, usages);
+  const { controllers, routes } = parseControllers();
+  const endpoints = parseEndpointFiles();
+  const usages = parseServiceUsages();
+  const rawUrls = findRawUrlCalls();
+  const { rows, backendOnly } = buildParity(routes, endpoints, usages);
 
-const write = (name, obj) => {
-  fs.writeFileSync(path.join(OUT, name), JSON.stringify(obj, null, 2) + "\n", "utf8");
-  console.log(`  wrote manifests/${name}`);
-};
+  const write = (name, obj) => {
+    fs.writeFileSync(path.join(OUT, name), JSON.stringify(obj, null, 2) + "\n", "utf8");
+    console.log(`  wrote manifests/${name}`);
+  };
 
-write("backend-api-routes.json", {
-  generatedAtUtc: stamp, source: "SCRIPE-Backend/src/Host/API/Controllers/**/*.cs",
-  controllerCount: controllers.length, actionCount: routes.length,
-  controllers, routes,
-});
-write("frontend-endpoints.json", {
-  generatedAtUtc: stamp, source: "SCRIPE-Frontend/src/**/*.endpoints.ts",
-  endpointFileCount: new Set(endpoints.map((e) => e.file)).size,
-  endpointCount: endpoints.length, usageCount: usages.length,
-  rawUrlViolations: rawUrls, endpoints, usages,
-});
+  write("backend-api-routes.json", {
+    generatedAtUtc: stamp, source: "SCRIPE-Backend/src/Host/API/Controllers/**/*.cs",
+    controllerCount: controllers.length, actionCount: routes.length,
+    controllers, routes,
+  });
+  write("frontend-endpoints.json", {
+    generatedAtUtc: stamp, source: "SCRIPE-Frontend/src/**/*.endpoints.ts",
+    endpointFileCount: new Set(endpoints.map((e) => e.file)).size,
+    endpointCount: endpoints.length, usageCount: usages.length,
+    rawUrlViolations: rawUrls, endpoints, usages,
+  });
 
-const counts = rows.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
-write("api-contract-parity.json", {
-  generatedAtUtc: stamp,
-  summary: {
-    frontendEndpointsTotal: rows.length, ...counts,
-    backendActionsTotal: routes.length,
-    backendActionsWithNoFrontendConsumer: backendOnly.length,
-    rawUrlViolations: rawUrls.length,
-  },
-  brokenCalls: rows.filter((r) => r.status === "NO_BACKEND_ROUTE" || r.status === "METHOD_MISMATCH"),
-  all: rows, backendOnly,
-});
+  const counts = rows.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
+  write("api-contract-parity.json", {
+    generatedAtUtc: stamp,
+    summary: {
+      frontendEndpointsTotal: rows.length, ...counts,
+      backendActionsTotal: routes.length,
+      backendActionsWithNoFrontendConsumer: backendOnly.length,
+      rawUrlViolations: rawUrls.length,
+    },
+    brokenCalls: rows.filter((r) => r.status === "NO_BACKEND_ROUTE" || r.status === "METHOD_MISMATCH"),
+    all: rows, backendOnly,
+  });
 
-console.log("\n─── PARITY SUMMARY ───");
-console.log(`backend controllers : ${controllers.length}`);
-console.log(`backend actions     : ${routes.length}`);
-console.log(`frontend endpoints  : ${rows.length}`);
-for (const [k, v] of Object.entries(counts).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(18)}: ${v}`);
-console.log(`raw URL violations  : ${rawUrls.length}`);
-console.log(`backend-only actions: ${backendOnly.length}`);
+  console.log("\n─── PARITY SUMMARY ───");
+  console.log(`backend controllers : ${controllers.length}`);
+  console.log(`backend actions     : ${routes.length}`);
+  console.log(`frontend endpoints  : ${rows.length}`);
+  for (const [k, v] of Object.entries(counts).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(18)}: ${v}`);
+  console.log(`raw URL violations  : ${rawUrls.length}`);
+  console.log(`backend-only actions: ${backendOnly.length}`);
+}

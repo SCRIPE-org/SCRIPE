@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-07-30T08:11:10.417Z",
+  "generatedAtUtc": "2026-08-02T23:41:49.288Z",
   "source": "SCRIPE-Backend/src/Host/API/Controllers/**/*.cs",
   "controllerCount": 118,
   "actionCount": 784,
@@ -141,12 +141,12 @@
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs",
       "baseRoute": "api/v{version:apiVersion}/auth/saml",
       "version": "1.0",
-      "module": null,
+      "module": "Auth",
       "authorize": false,
       "allowAnonymous": false,
       "adminOnly": false,
       "rateLimiting": null,
-      "belongsToModuleMissing": true
+      "belongsToModuleMissing": false
     },
     {
       "controller": "SelfServiceSignupController",
@@ -2477,7 +2477,7 @@
       "line": 73
     },
     {
-      "module": null,
+      "module": "Auth",
       "controller": "SamlServerController",
       "action": "SingleSignOnService",
       "method": "GET",
@@ -2494,10 +2494,10 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs",
-      "line": 41
+      "line": 42
     },
     {
-      "module": null,
+      "module": "Auth",
       "controller": "SamlServerController",
       "action": "Metadata",
       "method": "GET",
@@ -2514,7 +2514,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs",
-      "line": 112
+      "line": 113
     },
     {
       "module": "Auth",
@@ -4580,7 +4580,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 131
+      "line": 132
     },
     {
       "module": "CustomFields",
@@ -4602,7 +4602,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 168
+      "line": 170
     },
     {
       "module": "Customization",
@@ -5444,7 +5444,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 316
+      "line": 318
     },
     {
       "module": "Entitlements",
@@ -13397,7 +13397,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 54
+      "line": 56
     },
     {
       "module": "Marketplace",
@@ -13419,7 +13419,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 64
+      "line": 66
     },
     {
       "module": "Marketplace",
@@ -13439,7 +13439,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 77
+      "line": 81
     },
     {
       "module": "Marketplace",
@@ -13461,7 +13461,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 107
+      "line": 118
     },
     {
       "module": "Marketplace",
@@ -13483,7 +13483,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 124
+      "line": 137
     },
     {
       "module": "Marketplace",
@@ -13505,7 +13505,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 137
+      "line": 152
     },
     {
       "module": "Marketplace",
@@ -13527,7 +13527,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 150
+      "line": 167
     },
     {
       "module": "Marketplace",
@@ -13549,7 +13549,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 163
+      "line": 182
     },
     {
       "module": "Marketplace",
@@ -13571,7 +13571,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 176
+      "line": 197
     },
     {
       "module": "Marketplace",
@@ -13633,7 +13633,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 54
+      "line": 56
     },
     {
       "module": "Marketplace",
@@ -13655,7 +13655,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 71
+      "line": 73
     },
     {
       "module": "Marketplace",
@@ -13677,7 +13677,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 88
+      "line": 92
     },
     {
       "module": "Marketplace",
@@ -13717,7 +13717,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 64
+      "line": 66
     },
     {
       "module": "Marketplace",
@@ -13737,7 +13737,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 84
+      "line": 89
     },
     {
       "module": "Marketplace",
@@ -13759,7 +13759,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 104
+      "line": 111
     },
     {
       "module": "Marketplace",
@@ -13799,7 +13799,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs",
-      "line": 42
+      "line": 44
     },
     {
       "module": "Marketplace",
@@ -13821,7 +13821,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs",
-      "line": 63
+      "line": 69
     },
     {
       "module": "Marketplace",
@@ -13883,7 +13883,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 60
+      "line": 62
     },
     {
       "module": "Marketplace",
@@ -13905,7 +13905,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 77
+      "line": 82
     },
     {
       "module": "Marketplace",
@@ -13927,7 +13927,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 90
+      "line": 97
     },
     {
       "module": "Marketplace",
@@ -13949,7 +13949,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 103
+      "line": 112
     },
     {
       "module": "Marketplace",
@@ -14013,7 +14013,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 59
+      "line": 61
     },
     {
       "module": "Marketplace",
@@ -14033,7 +14033,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 72
+      "line": 76
     },
     {
       "module": "Marketplace",
@@ -14055,7 +14055,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 90
+      "line": 96
     },
     {
       "module": "Marketplace",
@@ -14077,7 +14077,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 107
+      "line": 115
     },
     {
       "module": "Media",
@@ -14139,7 +14139,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs",
-      "line": 137
+      "line": 142
     },
     {
       "module": "Media",
@@ -15849,7 +15849,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 67
+      "line": 69
     },
     {
       "module": "Plugins",
@@ -15869,7 +15869,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 81
+      "line": 83
     },
     {
       "module": "Plugins",
@@ -15891,7 +15891,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 101
+      "line": 105
     },
     {
       "module": "Plugins",
@@ -15913,7 +15913,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 118
+      "line": 124
     },
     {
       "module": "Plugins",
@@ -15935,7 +15935,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 135
+      "line": 143
     },
     {
       "module": "Plugins",
@@ -15957,7 +15957,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 152
+      "line": 162
     },
     {
       "module": "Plugins",
@@ -15979,7 +15979,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 170
+      "line": 183
     },
     {
       "module": "Plugins",
@@ -16001,7 +16001,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 186
+      "line": 201
     },
     {
       "module": "Plugins",
@@ -16021,7 +16021,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 203
+      "line": 220
     },
     {
       "module": "Plugins",
@@ -16043,7 +16043,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 214
+      "line": 231
     },
     {
       "module": "Plugins",
@@ -16063,7 +16063,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 228
+      "line": 247
     },
     {
       "module": "Plugins",
@@ -16085,7 +16085,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 255
+      "line": 276
     },
     {
       "module": "Plugins",
@@ -16107,7 +16107,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 278
+      "line": 301
     },
     {
       "module": "Plugins",
@@ -16129,7 +16129,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 295
+      "line": 320
     },
     {
       "module": "Plugins",
@@ -16151,7 +16151,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 312
+      "line": 339
     },
     {
       "module": "Plugins",
@@ -16258,7 +16258,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs",
-      "line": 48
+      "line": 50
     },
     {
       "module": "Plugins",
@@ -16282,7 +16282,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs",
-      "line": 68
+      "line": 72
     },
     {
       "module": "Plugins",
@@ -16304,7 +16304,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginGatewayController.cs",
-      "line": 44
+      "line": 45
     },
     {
       "module": "Plugins",
@@ -16346,7 +16346,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginWebhookController.cs",
-      "line": 46
+      "line": 48
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16578,7 +16578,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/AuditController.cs",
-      "line": 119
+      "line": 121
     },
     {
       "module": "System",
@@ -16942,7 +16942,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 263
+      "line": 271
     },
     {
       "module": "System",
@@ -16964,7 +16964,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 313
+      "line": 333
     },
     {
       "module": "System",
@@ -16984,7 +16984,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 338
+      "line": 360
     },
     {
       "module": "System",
@@ -17004,7 +17004,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 369
+      "line": 401
     },
     {
       "module": "System",
@@ -17024,7 +17024,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 406
+      "line": 441
     },
     {
       "module": "System",
@@ -17046,7 +17046,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 465
+      "line": 506
     },
     {
       "module": "Identity",
@@ -17213,7 +17213,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 164
+      "line": 166
     },
     {
       "module": "System",
@@ -17233,7 +17233,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 195
+      "line": 199
     },
     {
       "module": "Identity",

@@ -1,9 +1,9 @@
 {
-  "generatedAtUtc": "2026-07-30T08:11:10.417Z",
+  "generatedAtUtc": "2026-08-02T23:41:49.288Z",
   "source": "SCRIPE-Frontend/src/**/*.endpoints.ts",
-  "endpointFileCount": 81,
-  "endpointCount": 905,
-  "usageCount": 548,
+  "endpointFileCount": 80,
+  "endpointCount": 888,
+  "usageCount": 541,
   "rawUrlViolations": [],
   "endpoints": [
     {
@@ -3419,39 +3419,12 @@
     },
     {
       "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "CREATE",
-      "raw": "${V1}/Permissions",
-      "template": "v1/permissions",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 7
-    },
-    {
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "UPDATE",
-      "raw": "${V1}/Permissions/${id}",
-      "template": "v1/permissions/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 8
-    },
-    {
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "DELETE",
-      "raw": "${V1}/Permissions/${id}",
-      "template": "v1/permissions/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 9
-    },
-    {
-      "constant": "PERMISSIONS_ENDPOINTS",
       "key": "CATEGORIES",
       "raw": "${V1}/Permissions/categories",
       "template": "v1/permissions/categories",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 10
+      "line": 7
     },
     {
       "constant": "PERMISSIONS_ENDPOINTS",
@@ -3460,7 +3433,7 @@
       "template": "v1/permissions/grouped",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 11
+      "line": 8
     },
     {
       "constant": "PERMISSIONS_ENDPOINTS",
@@ -3469,7 +3442,7 @@
       "template": "v1/tenants/{param}/permissions",
       "isFunction": true,
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 13
+      "line": 10
     },
     {
       "constant": "PERMISSIONS_ENDPOINTS",
@@ -3478,7 +3451,7 @@
       "template": "v1/tenants/{param}/permissions/grouped",
       "isFunction": true,
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts",
-      "line": 14
+      "line": 11
     },
     {
       "constant": "ROLES_ENDPOINTS",
@@ -6298,51 +6271,6 @@
       "line": 8
     },
     {
-      "constant": "HRMS_ENDPOINTS",
-      "key": "LIST",
-      "raw": "${V1}/Hrms",
-      "template": "v1/hrms",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts",
-      "line": 4
-    },
-    {
-      "constant": "HRMS_ENDPOINTS",
-      "key": "BY_ID",
-      "raw": "${V1}/Hrms/${id}",
-      "template": "v1/hrms/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts",
-      "line": 5
-    },
-    {
-      "constant": "HRMS_ENDPOINTS",
-      "key": "CREATE",
-      "raw": "${V1}/Hrms",
-      "template": "v1/hrms",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts",
-      "line": 6
-    },
-    {
-      "constant": "HRMS_ENDPOINTS",
-      "key": "UPDATE",
-      "raw": "${V1}/Hrms/${id}",
-      "template": "v1/hrms/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts",
-      "line": 7
-    },
-    {
-      "constant": "HRMS_ENDPOINTS",
-      "key": "DELETE",
-      "raw": "${V1}/Hrms/${id}",
-      "template": "v1/hrms/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts",
-      "line": 8
-    },
-    {
       "constant": "EMPLOYMENT_RECORD_ENDPOINTS",
       "key": "LIST",
       "raw": "${V1}/employment-records",
@@ -7873,87 +7801,6 @@
       "line": 19
     },
     {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.ME",
-      "raw": "${V1}/profile",
-      "template": "v1/profile",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 22
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.AVATAR",
-      "raw": "${V1}/profile/avatar",
-      "template": "v1/profile/avatar",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 23
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.CHANGE_PASSWORD",
-      "raw": "${V1}/profile/change-password",
-      "template": "v1/profile/change-password",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 24
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.SESSIONS",
-      "raw": "${V1}/profile/sessions",
-      "template": "v1/profile/sessions",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 25
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.REVOKE_SESSION",
-      "raw": "${V1}/profile/sessions/${tokenId}",
-      "template": "v1/profile/sessions/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 26
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.BACKUP_CODES",
-      "raw": "${V1}/profile/2fa/backup-codes",
-      "template": "v1/profile/2fa/backup-codes",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 27
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.SECURITY_LOG",
-      "raw": "${V1}/profile/security-log",
-      "template": "v1/profile/security-log",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 28
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.EXTERNAL_LOGINS",
-      "raw": "${V1}/profile/external-logins",
-      "template": "v1/profile/external-logins",
-      "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 29
-    },
-    {
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.UNLINK_EXTERNAL_LOGIN",
-      "raw": "${V1}/profile/external-logins/${id}",
-      "template": "v1/profile/external-logins/{param}",
-      "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts",
-      "line": 30
-    },
-    {
       "constant": "FACILITY_ENDPOINTS",
       "key": "LIST",
       "raw": "${V1}/facilities",
@@ -9191,7 +9038,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 35
+      "line": 33
     },
     {
       "method": "GET",
@@ -9199,7 +9046,7 @@
       "key": "MY",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 44
+      "line": 42
     },
     {
       "method": "GET",
@@ -9207,7 +9054,7 @@
       "key": "TENANTS",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 53
+      "line": 51
     },
     {
       "method": "GET",
@@ -9215,7 +9062,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 61
+      "line": 59
     },
     {
       "method": "GET",
@@ -9223,7 +9070,7 @@
       "key": "CATEGORIES",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 66
+      "line": 64
     },
     {
       "method": "GET",
@@ -9231,7 +9078,7 @@
       "key": "GROUPED",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 70
+      "line": 68
     },
     {
       "method": "GET",
@@ -9239,31 +9086,7 @@
       "key": "TENANTS",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 78
-    },
-    {
-      "method": "POST",
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "CREATE",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 83
-    },
-    {
-      "method": "PUT",
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "UPDATE",
-      "via": "put",
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 87
-    },
-    {
-      "method": "DELETE",
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "DELETE",
-      "via": "delete",
-      "file": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts",
-      "line": 91
+      "line": 76
     },
     {
       "method": "GET",
@@ -11299,46 +11122,6 @@
     },
     {
       "method": "GET",
-      "constant": "HRMS_ENDPOINTS",
-      "key": "LIST",
-      "via": "buildUrl+get",
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts",
-      "line": 21
-    },
-    {
-      "method": "GET",
-      "constant": "HRMS_ENDPOINTS",
-      "key": "BY_ID",
-      "via": "get",
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts",
-      "line": 41
-    },
-    {
-      "method": "POST",
-      "constant": "HRMS_ENDPOINTS",
-      "key": "CREATE",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts",
-      "line": 46
-    },
-    {
-      "method": "PUT",
-      "constant": "HRMS_ENDPOINTS",
-      "key": "UPDATE",
-      "via": "put",
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts",
-      "line": 50
-    },
-    {
-      "method": "DELETE",
-      "constant": "HRMS_ENDPOINTS",
-      "key": "DELETE",
-      "via": "delete",
-      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts",
-      "line": 54
-    },
-    {
-      "method": "GET",
       "constant": "STAFF_ASSIGNMENT_ENDPOINTS",
       "key": "LIST",
       "via": "buildUrl+get",
@@ -12244,7 +12027,7 @@
     {
       "method": "GET",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "ME",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
       "line": 24
@@ -12252,7 +12035,7 @@
     {
       "method": "PUT",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "UPDATE_ME",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
       "line": 28
@@ -12260,7 +12043,7 @@
     {
       "method": "POST",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "AVATAR",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
       "line": 34
@@ -12268,106 +12051,114 @@
     {
       "method": "DELETE",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "AVATAR",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
       "line": 38
     },
     {
-      "method": "POST",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 42
-    },
-    {
       "method": "GET",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "ME",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 46
-    },
-    {
-      "method": "DELETE",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
-      "via": "delete",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 50
-    },
-    {
-      "method": "DELETE",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
-      "via": "delete",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 54
+      "line": 47
     },
     {
       "method": "POST",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "TWO_FA",
+      "key": "CHANGE_PASSWORD",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 58
-    },
-    {
-      "method": "POST",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "TWO_FA",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 62
-    },
-    {
-      "method": "POST",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "TWO_FA",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 66
-    },
-    {
-      "method": "POST",
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
-      "via": "post",
-      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 70
+      "line": 48
     },
     {
       "method": "GET",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "SESSIONS",
+      "via": "get",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 52
+    },
+    {
+      "method": "DELETE",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "REVOKE_SESSION",
+      "via": "delete",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 56
+    },
+    {
+      "method": "POST",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "REVOKE_ALL_SESSIONS",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 65
+    },
+    {
+      "method": "POST",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "TWO_FA",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 69
+    },
+    {
+      "method": "POST",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "TWO_FA",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 73
+    },
+    {
+      "method": "POST",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "TWO_FA",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 77
+    },
+    {
+      "method": "POST",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "BACKUP_CODES_REGENERATE",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
+      "line": 81
+    },
+    {
+      "method": "GET",
+      "constant": "PROFILE_ENDPOINTS",
+      "key": "SECURITY_LOG",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 74
+      "line": 85
     },
     {
       "method": "GET",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "EXTERNAL_LOGINS",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 79
+      "line": 90
     },
     {
       "method": "POST",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "LINK_EXTERNAL_LOGIN",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 83
+      "line": 94
     },
     {
       "method": "DELETE",
       "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY",
+      "key": "UNLINK_EXTERNAL_LOGIN",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts",
-      "line": 87
+      "line": 98
     },
     {
       "method": "GET",

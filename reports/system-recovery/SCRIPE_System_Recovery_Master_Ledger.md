@@ -112,6 +112,7 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-18 | P1 (new, Session 5) | `VERIFIED`; wire-contract investigation `COMPLETE` (later session), fix `NOT SAFE TO APPLY BLIND` | `Hrms.Domain.Entities.{Certification,EmploymentRecord,Qualification,StaffAssignment,StaffAvailability,StaffCompetency}.StaffMemberId` and `StaffAssignment.OrganizationUnitId` are typed `string`, not `Guid`, and are assigned verbatim from client input on Create AND Update with **zero decryption, zero existence check, zero tenant check** — confirmed by direct read of every Create/Update handler and every response mapping rule: the value never enters the `IIdEncryptionService` boundary anywhere, front-to-back. Frontend confirmed as plain-text operator entry (`type: "text"` form fields, no round-tripped token, no legitimate in-app way to even discover a valid id — `StaffMemberListView.tsx` never surfaces `StaffMember.id`). A ready-built `IStaffReader` cross-module adapter already exists with **zero consumers**. **Not an active security vulnerability** — nothing downstream ever dereferences these fields for a lookup or authorization decision, so it fails no P0 bar. Full fix requires an EF migration (string→Guid on 6 tables, with pre-existing unvalidated data needing cleanup first), 12 handler rewrites, 6 mapping-rule updates, and a frontend UX change (6 modules' plain-text boxes → `"server-select"`, precedent already used elsewhere in the app) — a dedicated work package, deliberately not executed blind. Full recommended design in `reports/system-recovery/modules/Hrms.md`. |
 | F-18b | P2 (new, Session 5) | `FIXED`, `VERIFIED` (later session, 179/179 PartyKernel + 51/51 Identity tests) | `PartyKernel.UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (and the same-shape gap in `CreatePartyCommandHandler`, found during this fix — not called out in the original finding) reassigned with zero existence/tenant check, referencing Identity module entities. Fixed by adding a new `IAdminReader`/`IUserReader` cross-module read adapter in `Core.Application.Abstractions` (matching the existing `IPartyReader`/`ISiteReader`/`IStaffReader` precedent exactly), implemented in `Identity.Infrastructure/CrossModule/{AdminReader,UserReader}.cs` delegating to `IAdminRepository`/`IUserRepository`, registered in `Identity.Infrastructure`'s DI. Both PartyKernel handlers now validate `LinkedAdminId`/`LinkedUserId` (when provided) against the party's own tenant before assignment; a null-tenant (system-level) party skips the check rather than inventing new behavior for that pre-existing edge case. New dedicated reader unit tests added (`AdminReaderTests.cs`/`UserReaderTests.cs`, 7 tests) plus handler-level regression tests for both the success and foreign-reference-rejection paths. |
 | F-19 | P1 (5 OrganizationCore + 6 PartyKernel instances), `FIXED` this session (Session 5) | `VERIFIED` | Confirmed and fixed the reference-reassignment gap flagged unconfirmed in Session 4 (`UpdateBranchCommandHandler.BusinessUnitId`, `UpdateMergeCandidateCommandHandler.PrimaryPartyId`/`DuplicatePartyId`): `BaseDbContext`'s global tenant query filter does not cover raw scalar FK writes, so these were genuine unvalidated cross-tenant reference risks. Same-module sibling repository injected per site, existence check added, fails closed. Full list in §0.11. |
+| F-20 | P2, `FIXED` this session (Stage 2.1, later session) | `VERIFIED` | Discovered building the new `api-contract-guard.mjs` (§0.5c), not from any prior report: the frontend's generic `Hrms` CLI-scaffold vertical slice (`modules/hrms/hrms/core/**` — entity, model, service, repository, viewmodel, view) was live and reachable at the real route `/hrms` (`app/(modules)/(workspace-hrms)/hrms/page.tsx`, permission-gated by `STAFF_MEMBER_VIEW` in `permissions.ts:372`), but its every CRUD call targeted bare `api/v1/hrms`, and the backend Hrms module never implemented that generic entity — only 7 specific ones (StaffMember, EmploymentRecord, StaffAssignment, StaffCompetency, Qualification, Certification, StaffAvailability), each fully built with its own controller. Any visit to `/hrms` 404s on load. Not dead code like the Audit case below — a live, reachable, broken page. Fixed by following this exact codebase's own established convention for a bare module-root landing route (`(workspace-venue)/venue/page.tsx` already does `redirect("/venue/venue-setup")`): rewrote `hrms/page.tsx` to `redirect("/hrms/staff-members")` (title/permission-consistent with the page's own "Staff Management" metadata), deleted the entire dead `core/` scaffold slice (14 files, including its isolated `core/locales/`), and removed its 3 remaining registrations (`hrms/di.ts` container wiring, `hrms/index.ts` barrel re-export, `core/locales/module-registry.ts` eager-locale registration). `VERIFIED`: repo-wide grep for every deleted symbol returns zero hits, full `tsc --noEmit` clean (caught one real break — `hrms/index.ts`'s `export * from "./core"` — the initial grep-only pass missed it since a relative `"./core"` import path contains no `hrms`-qualifying substring; only the real compiler caught it), targeted `eslint` clean. |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
 
@@ -204,6 +205,88 @@ parity classification upgrade), 2.2 (DTO-shape parity), 2.3 (permission parity g
 (form/action wiring guard), 2.8 (menu/workspace/page parity — needs live-environment
 validation per its own prior investigation, see below). 2.5 (edition-seeder duplicate-key)
 and 2.6 (encrypted-id) were already built earlier this session — see above.
+
+### 0.5c Stage 2.1 — API contract-parity guard (later session)
+
+`PASS` — built and `VERIFIED` (later session, after §0.5b).
+
+F-07 (the `SamlServerController` `[BelongsToModule]` finding this guard's classification
+work traces back to) was independently re-confirmed as already `RESOLVED` — false positive
+of `generate-manifests.mjs`'s own regex, already fixed at the source (short-form attribute
++ a dedicated regression test, commit `4c432ef3`, prior session) — so there was no residual
+regex bug left to fix here; this stage's actual scope was building the missing permanent
+**gate**, since until now `api-contract-parity.json` was a report nobody was forced to act
+on.
+
+Built:
+
+- Refactored `generate-manifests.mjs` to `export` its parse/join functions
+  (`parseControllers`, `parseEndpointFiles`, `parseServiceUsages`, `buildParity`) with
+  parameterized roots, and wrapped its disk-writing MAIN block in a
+  `process.argv[1] === import.meta.filename` CLI-entrypoint guard — same reasoning as
+  `scan-encrypted-id-boundaries.mjs`: importing it for its functions must never also run
+  the report generator as a side effect.
+- `reports/system-recovery/tools/api-contract-guard.mjs` — the guard. Calls those functions
+  live (never trusts the checked-in manifest JSON) and fails on any `METHOD_MISMATCH` or
+  `NO_BACKEND_ROUTE` row unless a **complete** allowlist entry exists. `UNCONSUMED` and
+  backend-only actions are deliberately informational, not gated — unused surface area is
+  not a broken call, and gating on it would make allowlisting cheaper than deleting dead
+  code. Required allowlist fields: `constant`, `key`, `classification`, `reason`, `owner`.
+- `reports/system-recovery/tools/fixtures/api-contract/{good,bad}/` — fixture backend +
+  frontend pairs (a `WidgetController`/`WIDGET_ENDPOINTS`/`WidgetService` triple) modelling
+  an exact match, a parameterized-route match, a `METHOD_MISMATCH` (POST called where only
+  GET exists), and a `NO_BACKEND_ROUTE` (called path served by no action at all).
+- `reports/system-recovery/tools/__tests__/api-contract-guard.test.mjs` — **6/6 passing**.
+- `reports/system-recovery/manifests/api-contract-allowlist.json` — 3 entries (see below).
+
+Repeatable commands:
+
+```bash
+node --test reports/system-recovery/tools/__tests__/*.test.mjs
+node reports/system-recovery/tools/generate-manifests.mjs
+node reports/system-recovery/tools/api-contract-guard.mjs
+```
+
+RED/GREEN evidence, captured literally:
+
+- **RED (real repository, first run against the freshly-regenerated manifest — the prior
+  checked-in `api-contract-parity.json` was stale, dated before F-06's rewire):**
+  `node reports/system-recovery/tools/api-contract-guard.mjs` →
+  `FAIL — 3 unjustified broken call(s)`, exit code **1**, `0 allowlisted`:
+  `AUDIT_ENDPOINTS.ANALYTICS`, `.TOP_USERS`, `.COMPLIANCE_REPORT` — all three `GET`,
+  all three `NO_BACKEND_ROUTE`.
+- **Investigated, not guessed:** direct grep confirmed all three are the exact F-05 shape
+  (service → repository → mapper fully wired, zero presentation-layer callers anywhere in
+  the frontend — the only live consumer of `AuditRepository`, `useExportAudit.ts`, calls
+  `exportLogs` only). **Correction to F-05:** the prior finding (§0-prev historical
+  narrative) named only `ANALYTICS`/`TOP_USERS` as confirmed-dead; this fresh verification
+  confirms `COMPLIANCE_REPORT` is a third, previously-uncalled-out confirmed-dead endpoint
+  of the same shape (and is unrelated to the live, real `ConsentService.getComplianceReport`
+  in the compliance/consent module, which resolves to its own existing backend route — the
+  two share a method name, not a code path). All three are now recorded in
+  `api-contract-allowlist.json` as `dead-frontend-code`, with the regenerated manifest and
+  guard as the living, re-checked evidence rather than a frozen claim.
+- **A fourth apparent finding was not dead code — it was a live bug, fixed, not
+  allowlisted:** the pre-refresh manifest also showed 5 `HRMS_ENDPOINTS` `NO_BACKEND_ROUTE`
+  rows. Investigation found the opposite shape from Audit: a real, permission-gated,
+  routable page (`/hrms`) with a live viewmodel calling all 5. Allowlisting a live broken
+  page would have been exactly backwards for what this guard exists to prevent. Fixed
+  instead — see finding **F-20** in §0.4.
+- **GREEN (real repository, post-fix):** manifest regenerated
+  (`NO_BACKEND_ROUTE` **8 → 3**, the F-20 fix accounting for the drop of 5); guard run →
+  `PASS — no unjustified METHOD_MISMATCH/NO_BACKEND_ROUTE frontend call`, exit code **0**,
+  `3 allowlisted`, `0` invalid allowlist entries.
+- **GREEN (fixtures):** `node --test reports/system-recovery/tools/__tests__/*.test.mjs` →
+  **15/15** (6 new `api-contract-guard.test.mjs` + the pre-existing 9
+  `encrypted-id-guard.test.mjs`, unaffected by this change).
+- Frontend: full `npx tsc --noEmit` clean and targeted `eslint` clean on all 4 files
+  F-20 touched, after fixing the one real break `tsc` caught (`hrms/index.ts`'s dangling
+  `export * from "./core"`).
+
+This closes Stage 2 guard **2.1** (contract parity gate). Remaining: 2.2 (DTO-shape
+parity), 2.3 (permission parity gate), 2.7 (form/action wiring guard), 2.8
+(menu/workspace/page parity — needs live-environment validation per its own prior
+investigation, see below).
 
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
@@ -655,11 +738,13 @@ this ledger's §0.3 table and finding list, commit.
 (including F-16), Integrations, WorkManagement, Host/API/Controllers/System,
 FacilityOperations, ResourceSchedulingBooking, Marketplace, and Plugins are all fixed and
 committed. F-18/F-18b are both closed (see above). Stage 2 guard 2.4 is also now built
-(§0.5b). `RESUME FROM:` Stage 2's remaining guards — 2.1 (contract parity), 2.2
-(DTO-shape parity), 2.3 (permission parity), 2.7 (form/action wiring), 2.8
-(menu/workspace/page parity, live-environment-dependent) — then Stage 3 (full
-7-dimension module audits), Stage 4 (cross-cutting passes), Stage 5 (journey
-verification + final GO/NO-GO).
+(§0.5b). Stage 2 guard 2.1 is also now built (§0.5c) — closing F-07 (already resolved,
+independently re-confirmed) and discovering/fixing F-20 (live broken `/hrms` route, not
+allowlisted) plus a correction to F-05 (`COMPLIANCE_REPORT` is a third confirmed-dead Audit
+endpoint) along the way. `RESUME FROM:` Stage 2's remaining guards — 2.2 (DTO-shape
+parity), 2.3 (permission parity), 2.7 (form/action wiring), 2.8 (menu/workspace/page
+parity, live-environment-dependent) — then Stage 3 (full 7-dimension module audits),
+Stage 4 (cross-cutting passes), Stage 5 (journey verification + final GO/NO-GO).
 
 ---
 

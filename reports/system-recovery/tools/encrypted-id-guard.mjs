@@ -17,8 +17,8 @@
  * guard fails on an incomplete entry, so "allowlisting" costs more than fixing.
  *
  * Usage:
- *   node reports/system-recovery/tools/encrypted-id-guard.mjs           # guard the repo
- *   node --test reports/system-recovery/tools/__tests__/               # guard's own tests
+ *   node reports/system-recovery/tools/encrypted-id-guard.mjs             # guard the repo
+ *   node --test reports/system-recovery/tools/__tests__/*.test.mjs        # guard's own tests
  */
 
 import fs from "node:fs";

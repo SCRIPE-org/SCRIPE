@@ -1,58 +1,15 @@
 {
-  "generatedAtUtc": "2026-07-30T08:11:10.417Z",
+  "generatedAtUtc": "2026-08-02T23:41:49.288Z",
   "summary": {
-    "frontendEndpointsTotal": 905,
-    "UNCONSUMED": 518,
-    "MATCH": 376,
-    "METHOD_MISMATCH": 3,
-    "NO_BACKEND_ROUTE": 8,
+    "frontendEndpointsTotal": 888,
+    "UNCONSUMED": 508,
+    "MATCH": 377,
+    "NO_BACKEND_ROUTE": 3,
     "backendActionsTotal": 784,
-    "backendActionsWithNoFrontendConsumer": 417,
+    "backendActionsWithNoFrontendConsumer": 416,
     "rawUrlViolations": 0
   },
   "brokenCalls": [
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "CREATE",
-      "method": "POST",
-      "frontendTemplate": "v1/permissions",
-      "comparedAs": "api/v1/permissions",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:7",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:83",
-      "usageVia": "post"
-    },
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "UPDATE",
-      "method": "PUT",
-      "frontendTemplate": "v1/permissions/{param}",
-      "comparedAs": "api/v1/permissions/{id}",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:8",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:87",
-      "usageVia": "put"
-    },
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "DELETE",
-      "method": "DELETE",
-      "frontendTemplate": "v1/permissions/{param}",
-      "comparedAs": "api/v1/permissions/{id}",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:9",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:91",
-      "usageVia": "delete"
-    },
     {
       "status": "NO_BACKEND_ROUTE",
       "module": null,
@@ -94,76 +51,6 @@
       "frontendFile": "SCRIPE-Frontend/src/modules/analytics/monitoring/audit/src/data/services/audit.endpoints.ts:9",
       "usageFile": "SCRIPE-Frontend/src/modules/analytics/monitoring/audit/src/data/services/AuditService.ts:56",
       "usageVia": "buildUrl+get"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "LIST",
-      "method": "GET",
-      "frontendTemplate": "v1/hrms",
-      "comparedAs": "api/v1/hrms",
-      "backend": null,
-      "detail": "No backend action serves GET api/v1/hrms (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:4",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:21",
-      "usageVia": "buildUrl+get"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "BY_ID",
-      "method": "GET",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves GET api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:5",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:41",
-      "usageVia": "get"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "CREATE",
-      "method": "POST",
-      "frontendTemplate": "v1/hrms",
-      "comparedAs": "api/v1/hrms",
-      "backend": null,
-      "detail": "No backend action serves POST api/v1/hrms (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:6",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:46",
-      "usageVia": "post"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "UPDATE",
-      "method": "PUT",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves PUT api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:7",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:50",
-      "usageVia": "put"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "DELETE",
-      "method": "DELETE",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves DELETE api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:8",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:54",
-      "usageVia": "delete"
     }
   ],
   "all": [
@@ -5837,7 +5724,7 @@
       },
       "detail": "Identity/PermissionsController.GetPermissions",
       "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:4",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:35",
+      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:33",
       "usageVia": "buildUrl+get"
     },
     {
@@ -5856,7 +5743,7 @@
       },
       "detail": "Identity/PermissionsController.GetMyPermissions",
       "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:5",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:44",
+      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:42",
       "usageVia": "buildUrl+get"
     },
     {
@@ -5875,50 +5762,8 @@
       },
       "detail": "Identity/PermissionsController.GetPermission",
       "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:6",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:61",
+      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:59",
       "usageVia": "get"
-    },
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "CREATE",
-      "method": "POST",
-      "frontendTemplate": "v1/permissions",
-      "comparedAs": "api/v1/permissions",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:7",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:83",
-      "usageVia": "post"
-    },
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "UPDATE",
-      "method": "PUT",
-      "frontendTemplate": "v1/permissions/{param}",
-      "comparedAs": "api/v1/permissions/{id}",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:8",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:87",
-      "usageVia": "put"
-    },
-    {
-      "status": "METHOD_MISMATCH",
-      "module": null,
-      "constant": "PERMISSIONS_ENDPOINTS",
-      "key": "DELETE",
-      "method": "DELETE",
-      "frontendTemplate": "v1/permissions/{param}",
-      "comparedAs": "api/v1/permissions/{id}",
-      "backend": null,
-      "detail": "Path exists but only for: GET",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:9",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:91",
-      "usageVia": "delete"
     },
     {
       "status": "MATCH",
@@ -5935,8 +5780,8 @@
         "route": "api/v1/permissions/categories"
       },
       "detail": "Identity/PermissionsController.GetCategories",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:10",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:66",
+      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:7",
+      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:64",
       "usageVia": "get"
     },
     {
@@ -5954,8 +5799,8 @@
         "route": "api/v1/permissions/grouped"
       },
       "detail": "Identity/PermissionsController.GetGroupedPermissions",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:11",
-      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:70",
+      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:8",
+      "usageFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/PermissionService.ts:68",
       "usageVia": "buildUrl+get"
     },
     {
@@ -5968,7 +5813,7 @@
       "comparedAs": "api/v1/tenants/{id}/permissions",
       "backend": null,
       "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:13",
+      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:10",
       "usageFile": null,
       "usageVia": null
     },
@@ -5982,7 +5827,7 @@
       "comparedAs": "api/v1/tenants/{id}/permissions/grouped",
       "backend": null,
       "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:14",
+      "frontendFile": "SCRIPE-Frontend/src/modules/admin/identity/permissions/src/data/services/permissions.endpoints.ts:11",
       "usageFile": null,
       "usageVia": null
     },
@@ -11309,76 +11154,6 @@
       "usageVia": null
     },
     {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "LIST",
-      "method": "GET",
-      "frontendTemplate": "v1/hrms",
-      "comparedAs": "api/v1/hrms",
-      "backend": null,
-      "detail": "No backend action serves GET api/v1/hrms (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:4",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:21",
-      "usageVia": "buildUrl+get"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "BY_ID",
-      "method": "GET",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves GET api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:5",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:41",
-      "usageVia": "get"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "CREATE",
-      "method": "POST",
-      "frontendTemplate": "v1/hrms",
-      "comparedAs": "api/v1/hrms",
-      "backend": null,
-      "detail": "No backend action serves POST api/v1/hrms (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:6",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:46",
-      "usageVia": "post"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "UPDATE",
-      "method": "PUT",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves PUT api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:7",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:50",
-      "usageVia": "put"
-    },
-    {
-      "status": "NO_BACKEND_ROUTE",
-      "module": null,
-      "constant": "HRMS_ENDPOINTS",
-      "key": "DELETE",
-      "method": "DELETE",
-      "frontendTemplate": "v1/hrms/{param}",
-      "comparedAs": "api/v1/hrms/{id}",
-      "backend": null,
-      "detail": "No backend action serves DELETE api/v1/hrms/{id} (would 404).",
-      "frontendFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/hrms.endpoints.ts:8",
-      "usageFile": "SCRIPE-Frontend/src/modules/hrms/hrms/core/src/data/services/HrmsService.ts:54",
-      "usageVia": "delete"
-    },
-    {
       "status": "UNCONSUMED",
       "module": null,
       "constant": "EMPLOYMENT_RECORD_ENDPOINTS",
@@ -13929,7 +13704,7 @@
       },
       "detail": "Identity/AdminsController.GetMe",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:4",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:40",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:47",
       "usageVia": "get"
     },
     {
@@ -13948,7 +13723,7 @@
       },
       "detail": "Identity/AdminsController.UpdateMyProfile",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:5",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:45",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:28",
       "usageVia": "put"
     },
     {
@@ -13967,7 +13742,7 @@
       },
       "detail": "Identity/AdminsController.RemoveAvatar",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:6",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:59",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:38",
       "usageVia": "delete"
     },
     {
@@ -13986,7 +13761,7 @@
       },
       "detail": "Identity/AdminsController.ChangePassword",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:7",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:70",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:48",
       "usageVia": "post"
     },
     {
@@ -14005,7 +13780,7 @@
       },
       "detail": "Auth/AdminAuthController.GetSessions",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:8",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:80",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:52",
       "usageVia": "get"
     },
     {
@@ -14024,7 +13799,7 @@
       },
       "detail": "Auth/AdminAuthController.RevokeSession",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:9",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:85",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:56",
       "usageVia": "delete"
     },
     {
@@ -14043,22 +13818,27 @@
       },
       "detail": "Auth/AdminAuthController.RevokeAllSessions",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:10",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:89",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:65",
       "usageVia": "post"
     },
     {
-      "status": "UNCONSUMED",
-      "module": null,
+      "status": "MATCH",
+      "module": "Auth",
       "constant": "PROFILE_ENDPOINTS",
       "key": "BACKUP_CODES_REGENERATE",
-      "method": null,
+      "method": "POST",
       "frontendTemplate": "v1/auth/admin/2fa/backup-codes/regenerate",
       "comparedAs": "api/v1/auth/admin/2fa/backup-codes/regenerate",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
+      "backend": {
+        "controller": "AdminAuthController",
+        "action": "RegenerateBackupCodes",
+        "permission": null,
+        "route": "api/v1/auth/admin/2fa/backup-codes/regenerate"
+      },
+      "detail": "Auth/AdminAuthController.RegenerateBackupCodes",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:11",
-      "usageFile": null,
-      "usageVia": null
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:81",
+      "usageVia": "post"
     },
     {
       "status": "MATCH",
@@ -14076,7 +13856,7 @@
       },
       "detail": "Auth/AdminAuthController.GetSecurityLog",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:12",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:123",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:85",
       "usageVia": "buildUrl+get"
     },
     {
@@ -14095,7 +13875,7 @@
       },
       "detail": "Auth/AdminAuthController.GetExternalLogins",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:13",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:134",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:90",
       "usageVia": "get"
     },
     {
@@ -14114,7 +13894,7 @@
       },
       "detail": "Auth/AdminAuthController.LinkExternalAccount",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:14",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:139",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:94",
       "usageVia": "post"
     },
     {
@@ -14133,7 +13913,7 @@
       },
       "detail": "Auth/AdminAuthController.UnlinkExternalAccount",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:15",
-      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/repositories/ProfileRepository.ts:144",
+      "usageFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/ProfileService.ts:98",
       "usageVia": "delete"
     },
     {
@@ -14175,132 +13955,6 @@
       "backend": null,
       "detail": "Endpoint constant declared but no HTTP call found in any service.",
       "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:19",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.ME",
-      "method": null,
-      "frontendTemplate": "v1/profile",
-      "comparedAs": "api/v1/profile",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:22",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.AVATAR",
-      "method": null,
-      "frontendTemplate": "v1/profile/avatar",
-      "comparedAs": "api/v1/profile/avatar",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:23",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.CHANGE_PASSWORD",
-      "method": null,
-      "frontendTemplate": "v1/profile/change-password",
-      "comparedAs": "api/v1/profile/change-password",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:24",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.SESSIONS",
-      "method": null,
-      "frontendTemplate": "v1/profile/sessions",
-      "comparedAs": "api/v1/profile/sessions",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:25",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.REVOKE_SESSION",
-      "method": null,
-      "frontendTemplate": "v1/profile/sessions/{param}",
-      "comparedAs": "api/v1/profile/sessions/{id}",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:26",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.BACKUP_CODES",
-      "method": null,
-      "frontendTemplate": "v1/profile/2fa/backup-codes",
-      "comparedAs": "api/v1/profile/2fa/backup-codes",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:27",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.SECURITY_LOG",
-      "method": null,
-      "frontendTemplate": "v1/profile/security-log",
-      "comparedAs": "api/v1/profile/security-log",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:28",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.EXTERNAL_LOGINS",
-      "method": null,
-      "frontendTemplate": "v1/profile/external-logins",
-      "comparedAs": "api/v1/profile/external-logins",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:29",
-      "usageFile": null,
-      "usageVia": null
-    },
-    {
-      "status": "UNCONSUMED",
-      "module": null,
-      "constant": "PROFILE_ENDPOINTS",
-      "key": "LEGACY.UNLINK_EXTERNAL_LOGIN",
-      "method": null,
-      "frontendTemplate": "v1/profile/external-logins/{param}",
-      "comparedAs": "api/v1/profile/external-logins/{id}",
-      "backend": null,
-      "detail": "Endpoint constant declared but no HTTP call found in any service.",
-      "frontendFile": "SCRIPE-Frontend/src/modules/shared/profile/core/src/data/services/profile.endpoints.ts:30",
       "usageFile": null,
       "usageVia": null
     },
@@ -14812,16 +14466,6 @@
     {
       "module": "Auth",
       "controller": "AdminAuthController",
-      "action": "RegenerateBackupCodes",
-      "method": "POST",
-      "route": "api/v1/auth/admin/2fa/backup-codes/regenerate",
-      "permission": null,
-      "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs:273"
-    },
-    {
-      "module": "Auth",
-      "controller": "AdminAuthController",
       "action": "Impersonate",
       "method": "POST",
       "route": "api/v1/auth/admin/impersonate/{id}",
@@ -15100,24 +14744,24 @@
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlClientController.cs:73"
     },
     {
-      "module": null,
+      "module": "Auth",
       "controller": "SamlServerController",
       "action": "SingleSignOnService",
       "method": "GET",
       "route": "api/v1/auth/saml/sso",
       "permission": null,
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs:41"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs:42"
     },
     {
-      "module": null,
+      "module": "Auth",
       "controller": "SamlServerController",
       "action": "Metadata",
       "method": "GET",
       "route": "api/v1/auth/saml/metadata",
       "permission": null,
       "allowAnonymous": true,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs:112"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs:113"
     },
     {
       "module": "Auth",
@@ -17547,7 +17191,7 @@
       "route": "api/v1/marketplace/catalog/{id}",
       "permission": "applistings.view",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs:64"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs:66"
     },
     {
       "module": "Marketplace",
@@ -17557,7 +17201,7 @@
       "route": "api/v1/marketplace/catalog/{id}",
       "permission": "applistings.update",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs:107"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs:118"
     },
     {
       "module": "Marketplace",
@@ -17587,7 +17231,7 @@
       "route": "api/v1/marketplace/categories/{id}",
       "permission": "applistings.update",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs:71"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs:73"
     },
     {
       "module": "Marketplace",
@@ -17607,7 +17251,7 @@
       "route": "api/v1/marketplace/reviews",
       "permission": "appreviews.create",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs:42"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs:44"
     },
     {
       "module": "Marketplace",
@@ -17627,7 +17271,7 @@
       "route": "api/v1/marketplace/submissions/{id}/request-revisions",
       "permission": "appsubmissions.update",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs:103"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs:112"
     },
     {
       "module": "Marketplace",
@@ -17677,7 +17321,7 @@
       "route": "api/v1/downloads/session/{sessionid}",
       "permission": null,
       "allowAnonymous": true,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs:137"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs:142"
     },
     {
       "module": "Media",
@@ -18487,7 +18131,7 @@
       "route": "api/v1/plugins/installed",
       "permission": "plugins_installed.view",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:67"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:69"
     },
     {
       "module": "Plugins",
@@ -18497,7 +18141,7 @@
       "route": "api/v1/plugins/installed/{installationid}",
       "permission": "plugins_catalog.uninstall",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:101"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:105"
     },
     {
       "module": "Plugins",
@@ -18507,7 +18151,7 @@
       "route": "api/v1/plugins/installed/{installationid}/activate",
       "permission": "plugins_installed.manage",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:118"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:124"
     },
     {
       "module": "Plugins",
@@ -18517,7 +18161,7 @@
       "route": "api/v1/plugins/installed/{installationid}/deactivate",
       "permission": "plugins_installed.manage",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:135"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:143"
     },
     {
       "module": "Plugins",
@@ -18527,7 +18171,7 @@
       "route": "api/v1/plugins/installed/{installationid}/logs",
       "permission": "plugins_execution_logs.view",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:170"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:183"
     },
     {
       "module": "Plugins",
@@ -18537,7 +18181,7 @@
       "route": "api/v1/plugins/installed/{installationid}/settings",
       "permission": "plugins_installed.manage",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:186"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs:201"
     },
     {
       "module": "Plugins",
@@ -18587,7 +18231,7 @@
       "route": "plugin-api/v1/data/{installationid}/{ns}/{key}",
       "permission": null,
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs:48"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs:50"
     },
     {
       "module": "Plugins",
@@ -18597,7 +18241,7 @@
       "route": "plugin-api/v1/data/{installationid}/{ns}/{key}",
       "permission": null,
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs:68"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs:72"
     },
     {
       "module": "Plugins",
@@ -18607,7 +18251,7 @@
       "route": "api/v1/plugin-gateway/{installationid}/{**path}",
       "permission": null,
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginGatewayController.cs:44"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginGatewayController.cs:45"
     },
     {
       "module": "Plugins",
@@ -18627,7 +18271,7 @@
       "route": "plugin-api/v1/events/{subscriptionid}",
       "permission": null,
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginWebhookController.cs:46"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginWebhookController.cs:48"
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -18797,7 +18441,7 @@
       "route": "api/v1/workspaces/{id}",
       "permission": "menus.delete",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs:164"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs:166"
     },
     {
       "module": "System",
@@ -18807,7 +18451,7 @@
       "route": "api/v1/workspaces/reorder",
       "permission": "menus.update",
       "allowAnonymous": false,
-      "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs:195"
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs:199"
     },
     {
       "module": "Identity",
