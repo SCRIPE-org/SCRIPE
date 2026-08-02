@@ -99,6 +99,96 @@ live frontend caller and the field's read/mapping path risks breaking a working
 flow. Recorded as a new, higher-priority finding (ledger F-18) requiring a
 dedicated pass, not fixed blind in this same session.
 
+## F-18 investigation (later session): wire contract confirmed, NOT safe to fix blind
+
+Full investigation completed via dedicated Explore agent — read every Create/Update
+handler for all 6 entities, all 6 response mapping rules, the frontend module
+(`SCRIPE-Frontend/src/modules/hrms/hrms/{staff-assignment,certification,...}`), and
+the sibling `StaffMember` module. Findings, with concrete evidence:
+
+**Backend — confirmed zero touch anywhere.** All 6 entities' `StaffMemberId` (and
+`StaffAssignment.OrganizationUnitId`) are copied verbatim from request DTO to entity
+on Create, and from request DTO to entity on Update — no `Guid.Parse`/`TryParse`
+anywhere in `src/Modules/Hrms` (repo-wide grep, zero matches), no FluentValidation
+validator classes exist for these DTOs (zero `class.*Validator` matches), and the
+`_idEncryption` field present in every one of these handlers is used **only** on the
+entity's own `Id`, never on `StaffMemberId`. All 6 response mapping rules
+(`{Certification,EmploymentRecord,Qualification,StaffAssignment,StaffAvailability,
+StaffCompetency}MappingRule.cs`) call `_ids.Encrypt(entity.Id)` for the row's own id
+but pass `entity.StaffMemberId` straight through unencrypted. So the value is
+write-raw, read-raw, front-to-back — never touches the encrypted-id boundary at any
+point in the request/response cycle.
+
+**A canonical Guid identity already exists and is already wired for exactly this use
+case — with zero consumers.** `Hrms.Domain.Entities.StaffMember.Id` is the real
+`Guid` primary key these 6 fields are supposed to reference. `Core.Application.
+Abstractions.IStaffReader` (cross-module read adapter, `GetByIdAsync(Guid tenantId,
+Guid staffId, ...)`) already exists and is already registered in Hrms.Infrastructure's
+DI (`DependencyInjection.cs:58`) — but a repo-wide search found **no consumer of it
+anywhere in `src/Modules`**. It was built as forward-looking infrastructure and never
+wired to these 6 entities.
+
+**Frontend — confirmed plain-text operator entry, not a round-tripped token.**
+`StaffAssignmentListView.tsx:65-79` (and identical shape in the other 5 modules)
+defines `staffMemberId`/`organizationUnitId` as `type: "text"` form fields with
+placeholder `"Enter the staff member's ID"` — free-text manual entry, no dropdown,
+no autocomplete, no fetch-and-select. `useStaffAssignmentViewModel.ts` /
+`StaffAssignmentService.ts` confirm the value is passed straight through with zero
+transformation before `POST/PUT`. The generic form framework already has a
+`"server-select"` field type used elsewhere in the app (`UserSubscriptionsView.tsx`,
+`TenantDialogs.tsx`) that could bind to a live `GET /api/v1/staff-members` list — the
+Hrms module simply doesn't use it here.
+
+**There is no legitimate UI path for an operator to obtain a correct value.** The
+`StaffMember` list view (`StaffMemberListView.tsx:30-69`) never displays the
+StaffMember's own `id` field in its columns, and the edit form marks `id` as
+`type: "hidden"`. So whatever a user types into these 6 modules' `staffMemberId` box
+has to come from outside the app entirely — there is no copy-paste source inside the
+product itself. The **only** value that gets round-tripped through the UI is on
+*edit*, where the box is pre-filled with whatever raw string a prior create/update
+call happened to store.
+
+**Verdict: this is a genuine, deep feature gap — but not an active security
+vulnerability today.** No Hrms handler ever dereferences these 6 `StaffMemberId`
+fields for a lookup, join, or authorization decision (confirmed: no `StaffMember`
+lookup keyed by these fields anywhere). The value is inert, denormalized text as far
+as the application layer is concerned. It does not gate access to data, so it does
+not meet the P0 bar (no active cross-tenant read/write is possible through it).
+
+**Recommended fix design for a dedicated future work package (NOT executed this
+session):**
+1. Change `Certification.StaffMemberId`, `EmploymentRecord.StaffMemberId`,
+   `Qualification.StaffMemberId`, `StaffAssignment.{StaffMemberId,
+   OrganizationUnitId}`, `StaffAvailability.StaffMemberId`,
+   `StaffCompetency.StaffMemberId` from `string` to `Guid`/`Guid?`, matching
+   `StaffMember.Id`'s real type. Requires an EF Core migration changing the column
+   type on 6 tables — existing data must be validated/backfilled first (any
+   non-Guid-parseable garbage currently stored, given zero validation ever existed,
+   must be resolved before the column type change, not discovered by a failed
+   migration in production).
+2. Update the 6 `Create*Request`/`Update*Command` DTOs to carry the encrypted-id
+   `string` wire type (matching every other module's convention), decrypt via
+   `TryDecrypt` + guard in each of the 12 Create/Update handlers, and — for
+   `StaffMemberId` specifically — validate existence/tenant-ownership by finally
+   wiring up the already-built `IStaffReader` (inject it, call
+   `GetByIdAsync(tenantId, staffMemberId, ct)`, reject on failure). `OrganizationUnitId`
+   needs the equivalent same-module or cross-module reader depending on where the
+   referenced "organization unit" concept actually lives (not yet confirmed which
+   module owns it — a follow-up check, not assumed here).
+3. Update the 6 mapping rules to `_ids.Encrypt(entity.StaffMemberId)` (and
+   `OrganizationUnitId`) on the way out, matching every other FK field in the
+   codebase.
+4. Frontend: replace the 6 modules' plain `"text"` fields with `"server-select"`
+   bound to `GET /api/v1/staff-members` (precedent already proven elsewhere in the
+   app), and surface `StaffMember.id` in `StaffMemberListView.tsx` so it's at least
+   inspectable/copyable as a fallback.
+
+This spans a schema migration (data-risk), 12 handler rewrites, 6 mapping-rule
+updates, a new/reused cross-module reader, and a multi-module frontend UX change —
+a full dedicated work package, not a fix applicable "blind" within an audit pass.
+Per the master mandate's own migration-risk discipline, this is deliberately NOT
+executed in this session; it is fully scoped and ready for a dedicated pass.
+
 ## Environment note: `Hrms.Application.Tests` cannot execute in this session
 
 `DEFERRED ENVIRONMENT VALIDATION` — a local Windows Defender Application Control

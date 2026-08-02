@@ -109,8 +109,8 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-15 | P2 | `VERIFIED`, not fixed | `EncryptedGuidModelBinder.cs:84-87` — when decryption fails on a **nullable** parameter the binder binds `null` and reports success. An invalid `?tenantId=` / `?categoryId=` therefore silently becomes "no filter" rather than a model error, which can **widen** a query's scope. Affects `AdminsController:730`, `OidcClientController:42,60`, `SamlClientController:51`, `OnboardingController:58,118`. |
 | F-16 | P2 | `VERIFIED`, not fixed | 13 `DecryptString` sites decode **persisted secrets** (PayPal/Paymob gateway API key, secret key, webhook secret; OIDC IdP client secret) with the throwing overload. A key rotation or a stale row turns a webhook receipt (`ProcessPayPalWebhookCommandHandler:71-75`, `ProcessPaymobWebhookCommandHandler:96-100`), a gateway resolution (`PaymentGatewayResolver:123-127`) or an OIDC callback (`OidcClientService:140`) into an uncontrolled 500. Contract §2.G. |
 | F-17 | P3 | `VERIFIED`, not fixed | `CurrentUserService.ContextTenantId` logs the raw supplied header value on decrypt failure (`"ContextTenantId failed to decrypt: {HeaderValue}"`). Contract §3 permits this only reluctantly; prefer logging shape/length. **Positive finding recorded alongside it:** this property already uses `TryDecrypt` and fails *closed* to the home tenant — decode failure does **not** widen scope. |
-| F-18 | P1 (new, Session 5) | `VERIFIED`, not fixed | `Hrms.Domain.Entities.{Certification,EmploymentRecord,Qualification,StaffAssignment,StaffAvailability,StaffCompetency}.StaffMemberId` and `StaffAssignment.OrganizationUnitId` are typed `string`, not `Guid`, and are assigned verbatim from client input on Create AND Update with **zero decryption, zero existence check, zero tenant check** — the value never enters the `IIdEncryptionService`/`EncryptedGuidModelBinder` boundary at all. Corrects a disproven Session 4 claim ("Hrms clean on this pattern") that only checked the one handler (`UpdateStaffMemberCommandHandler`) that genuinely has no such field. Needs a dedicated wire-contract investigation (frontend caller) before any fix — see §0.11. |
-| F-18b | P2 (new, Session 5) | `VERIFIED`, not fixed | `PartyKernel.UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` reassigned with zero existence/tenant check, same shape as the 6 same-module `PartyId` fixes done this session — but these reference Identity module entities, so a same-module repository injection is architecturally forbidden. Needs a new `IAdminReader`/`IUserReader`-style adapter (matching the existing `IPartyReader`/`ISiteReader`/`IStaffReader` precedent) before it can be fixed. |
+| F-18 | P1 (new, Session 5) | `VERIFIED`; wire-contract investigation `COMPLETE` (later session), fix `NOT SAFE TO APPLY BLIND` | `Hrms.Domain.Entities.{Certification,EmploymentRecord,Qualification,StaffAssignment,StaffAvailability,StaffCompetency}.StaffMemberId` and `StaffAssignment.OrganizationUnitId` are typed `string`, not `Guid`, and are assigned verbatim from client input on Create AND Update with **zero decryption, zero existence check, zero tenant check** — confirmed by direct read of every Create/Update handler and every response mapping rule: the value never enters the `IIdEncryptionService` boundary anywhere, front-to-back. Frontend confirmed as plain-text operator entry (`type: "text"` form fields, no round-tripped token, no legitimate in-app way to even discover a valid id — `StaffMemberListView.tsx` never surfaces `StaffMember.id`). A ready-built `IStaffReader` cross-module adapter already exists with **zero consumers**. **Not an active security vulnerability** — nothing downstream ever dereferences these fields for a lookup or authorization decision, so it fails no P0 bar. Full fix requires an EF migration (string→Guid on 6 tables, with pre-existing unvalidated data needing cleanup first), 12 handler rewrites, 6 mapping-rule updates, and a frontend UX change (6 modules' plain-text boxes → `"server-select"`, precedent already used elsewhere in the app) — a dedicated work package, deliberately not executed blind. Full recommended design in `reports/system-recovery/modules/Hrms.md`. |
+| F-18b | P2 (new, Session 5) | `FIXED`, `VERIFIED` (later session, 179/179 PartyKernel + 51/51 Identity tests) | `PartyKernel.UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (and the same-shape gap in `CreatePartyCommandHandler`, found during this fix — not called out in the original finding) reassigned with zero existence/tenant check, referencing Identity module entities. Fixed by adding a new `IAdminReader`/`IUserReader` cross-module read adapter in `Core.Application.Abstractions` (matching the existing `IPartyReader`/`ISiteReader`/`IStaffReader` precedent exactly), implemented in `Identity.Infrastructure/CrossModule/{AdminReader,UserReader}.cs` delegating to `IAdminRepository`/`IUserRepository`, registered in `Identity.Infrastructure`'s DI. Both PartyKernel handlers now validate `LinkedAdminId`/`LinkedUserId` (when provided) against the party's own tenant before assignment; a null-tenant (system-level) party skips the check rather than inventing new behavior for that pre-existing edge case. New dedicated reader unit tests added (`AdminReaderTests.cs`/`UserReaderTests.cs`, 7 tests) plus handler-level regression tests for both the success and foreign-reference-rejection paths. |
 | F-19 | P1 (5 OrganizationCore + 6 PartyKernel instances), `FIXED` this session (Session 5) | `VERIFIED` | Confirmed and fixed the reference-reassignment gap flagged unconfirmed in Session 4 (`UpdateBranchCommandHandler.BusinessUnitId`, `UpdateMergeCandidateCommandHandler.PrimaryPartyId`/`DuplicatePartyId`): `BaseDbContext`'s global tenant query filter does not cover raw scalar FK writes, so these were genuine unvalidated cross-tenant reference risks. Same-module sibling repository injected per site, existence check added, fails closed. Full list in §0.11. |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
@@ -461,13 +461,24 @@ closed with `Error.NotFound`, new regression test per field):
   `UpdatePartyOrganization.PartyId`, `UpdatePartyPerson.PartyId`,
   `UpdatePartyRole.PartyId`, `UpdatePartyRelationship.SourcePartyId`+`.TargetPartyId`.
 
-**F-18b (not fixed, recorded):** `UpdatePartyCommandHandler.LinkedAdminId`/
-`.LinkedUserId` have the same gap but reference Identity module entities —
-cross-module repository injection is architecturally forbidden (rule 9). No
-`IAdminReader`/`IUserReader` adapter exists yet (the precedent —
-`IPartyReader`/`ISiteReader`/`IStaffReader` in `Core.Application.Abstractions` —
-covers other entities, not Admin/User). Needs a new adapter designed, not wired
-blind. Stage 4 item.
+**F-18b (FIXED, later session):** `UpdatePartyCommandHandler.LinkedAdminId`/
+`.LinkedUserId` had the same gap but reference Identity module entities —
+cross-module repository injection is architecturally forbidden (rule 9). Fixed by
+designing the missing adapter: `IAdminReader`/`IUserReader` (+ `AdminSummary`/
+`UserSummary` records) added to `Core.Application.Abstractions`, matching the
+existing `IPartyReader`/`ISiteReader`/`IStaffReader` precedent exactly (same
+`GetByIdAsync(Guid tenantId, Guid id, ct)` shape, same enumeration-safe
+"foreign == absent" contract). Implemented as `Identity.Infrastructure.CrossModule.
+{AdminReader,UserReader}`, delegating to `IAdminRepository`/`IUserRepository` with
+a defense-in-depth tenant check, registered in `Identity.Infrastructure`'s DI
+alongside the repositories. `UpdatePartyCommandHandler` now validates both fields
+against the party's own `TenantId` before assignment; `CreatePartyCommandHandler`
+had the **identical unvalidated gap** (not called out in the original finding —
+found while building this fix) and got the same treatment, validating against
+`ICurrentUser.TenantId`. Both skip the check when there's no tenant context
+(system-level party) rather than inventing new behavior for that edge case. 7 new
+dedicated reader tests + regression tests on both handlers' success/failure paths.
+179/179 PartyKernel + 51/51 Identity tests passing.
 
 **F-18 (not fixed, recorded, HIGHER severity than the pattern above):** while
 checking Hrms for the same reference-reassignment shape, disproved the Session 4
@@ -492,6 +503,28 @@ contract (does it send an encrypted token expecting eventual decrypt-on-read, or
 a plain Guid?) risks breaking a working flow. Needs a dedicated investigation
 pass before any fix, recorded as the single highest-priority item to look at
 next after Batch 3-5 close the remaining encrypted-id sweep.
+
+**F-18 wire-contract investigation (COMPLETE, later session):** dispatched a
+dedicated read-only investigation covering every Create/Update handler and
+response mapping rule for all 6 entities, plus the live frontend (`SCRIPE-Frontend/
+src/modules/hrms/hrms/*`). Confirmed: (1) the field never touches
+`IIdEncryptionService` anywhere, front-to-back, in either layer; (2) a canonical
+Guid identity (`StaffMember.Id`) and a ready-built cross-module reader
+(`IStaffReader`) already exist for exactly this purpose, with **zero consumers**
+anywhere in the codebase; (3) the frontend renders `staffMemberId`/
+`organizationUnitId` as plain `type: "text"` operator-entry boxes — not a
+round-tripped encrypted token, and there is **no legitimate in-app way** for an
+operator to even discover a correct value (`StaffMemberListView.tsx` never
+surfaces the StaffMember's own `id`); (4) no Hrms handler ever dereferences these
+fields for a lookup or authorization decision, so **this is not an active
+security vulnerability** — it fails no P0 bar, unlike F-19's confirmed cross-
+tenant risk. **Verdict: real, deep feature gap; genuinely not safe to fix
+blind.** A full fix needs an EF migration (string→Guid on 6 tables, with
+existing unvalidated data needing cleanup first since zero validation ever
+existed), 12 handler rewrites reusing `IStaffReader`, 6 mapping-rule updates, and
+a frontend UX change (plain-text → `"server-select"`, a pattern already proven
+elsewhere in the app). Deliberately scoped as a dedicated future work package,
+not executed in this pass. Full detail: `reports/system-recovery/modules/Hrms.md`.
 
 **Environment blocker encountered and diagnosed (not a code defect):**
 `Hrms.Application.Tests` cannot execute in this session. A local Windows
@@ -553,9 +586,12 @@ do not expand scope).
 **Carried-forward items not part of the batch sequence, needing a dedicated
 pass of their own before Wave 2 GO:**
 - F-18: Hrms `StaffMemberId`/`OrganizationUnitId` string-typed, fully outside the
-  id-encryption boundary — investigate the live frontend contract before any fix.
-- F-18b: `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` — needs a new
-  `IAdminReader`/`IUserReader`-style cross-module adapter before it can be fixed.
+  id-encryption boundary. Wire-contract investigation now COMPLETE (see above) —
+  confirmed not an active security vulnerability, but a real feature gap needing
+  a dedicated migration + backend + frontend work package. Not fixed blind.
+- F-18b: `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (and the
+  same-shape gap in `CreatePartyCommandHandler`) — FIXED. `IAdminReader`/
+  `IUserReader` adapter designed and wired; see above.
 - Hrms WDAC environment block — cannot be resolved by this recovery; flag to the
   user directly, since it blocks ALL future `Hrms.Application.Tests` runs
   (pre-existing on this machine, not introduced this session), not just this
@@ -658,7 +694,7 @@ claim was recorded.
 | OrganizationCore: encrypted-id defect class (18/18, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED`, `VERIFIED` (Session 5, 148/148 tests) | Same pattern across Branch/BusinessUnit/Department/LegalEntity/Site/Team Get/Update/Delete — see `reports/system-recovery/modules/OrganizationCore.md` |
 | OrganizationCore: possible cross-tenant re-parenting gap | `SUPERSEDED BY §0.11/F-19` — confirmed real, `FIXED`, `VERIFIED` (Session 5) | `FIXED` | `UpdateBranchCommandHandler.cs:50` and 4 sibling handlers assigned a foreign-key field from client input with no existence/tenant check; `BaseDbContext`'s tenant filter does not cover raw scalar writes, so this was a real gap. Fixed via same-module repository existence check — see §0.11/F-19 |
 | PartyKernel: encrypted-id defect class (21/21, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED`, `VERIFIED` (Session 5, 172/172 tests) | Same pattern across Party/PartyPerson/PartyOrganization/PartyRole/PartyRelationship/ContactPoint/MergeCandidate — see `reports/system-recovery/modules/PartyKernel.md` |
-| PartyKernel: possible cross-tenant reference gap (2nd instance of the pattern) | `SUPERSEDED BY §0.11/F-19` — confirmed real, `FIXED`, `VERIFIED` for 6/7 instances (Session 5) | `FIXED` (6/7), `OPEN` (1/7, see F-18b) | `UpdateMergeCandidateCommandHandler.cs:49-50` and 5 sibling handlers had the same gap as OrganizationCore's. Fixed for all same-module `PartyId` instances; `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (cross-module, references Identity) not fixed — see F-18b |
+| PartyKernel: possible cross-tenant reference gap (2nd instance of the pattern) | `SUPERSEDED BY §0.11/F-19` — confirmed real, `FIXED`, `VERIFIED` for 7/7 instances (Session 5 + later session) | `FIXED` (7/7) | `UpdateMergeCandidateCommandHandler.cs:49-50` and 5 sibling handlers had the same gap as OrganizationCore's. Fixed for all same-module `PartyId` instances; `UpdatePartyCommandHandler.LinkedAdminId`/`.LinkedUserId` (cross-module, references Identity) and the same-shape gap in `CreatePartyCommandHandler` fixed via the new `IAdminReader`/`IUserReader` adapter — see F-18b |
 | Hrms: encrypted-id defect class (21/21, full coverage) | P1 | `SUPERSEDED BY §0.11` — `FIXED` (source), compile-`VERIFIED`, runtime `DEFERRED ENVIRONMENT VALIDATION` (Session 5, WDAC block) | Same pattern across StaffMember/StaffAssignment/StaffAvailability/StaffCompetency/Certification/Qualification/EmploymentRecord — see `reports/system-recovery/modules/Hrms.md`. **The "clean on reference-reassignment" claim on this row was WRONG** — disproven Session 5, see F-18: only `UpdateStaffMemberCommandHandler` was actually checked, the other 6 Update handlers were never opened and do have the gap, in a worse form (un-decrypted `string` field, not just unvalidated `Guid`) |
 | WorkManagement: encrypted-id defect class (3/3, full coverage) | P1 | `VERIFIED`, **not fixed** | Same pattern — see `reports/system-recovery/modules/WorkManagement.md`. Clean on the secondary reference-reassignment pattern, and spot-verified an explicit tenant-ownership guard present on the mutating handler checked (good practice) |
 | Analytics: encrypted-id defect class | N/A | `VERIFIED` clean, **PASS** for this dimension | No id-decryption surface exists at all (read-only event/metrics module, no encrypted-id params) — independently re-confirmed zero matches repo-wide in the module — see `reports/system-recovery/modules/Analytics.md`. **Milestone: all 12 baseline-active modules now have the encrypted-id dimension checked** (full detail in Analytics.md) |
