@@ -154,6 +154,57 @@ RED/GREEN evidence, captured literally:
   `FAIL — 454 unproven throwing decode sites across 317 files`, exit code **1**,
   `0 allowlisted`.
 
+### 0.5b Stage 2.4 — feature/quota enforcement-catalog parity guard (later session)
+
+`PASS` — built and `VERIFIED` (later session, after Batches 3-5 and F-18/F-18b closed).
+
+Generalizes `Entitlements.Application.Tests.PluginsFeatureEnforcementCatalogParityTests`
+(kept as-is, Plugins-only, the original proof of this mechanism) to all 16 modules via
+a new `Core.Application.Tests.AllModulesFeatureEnforcementCatalogParityTests`. Modules
+are discovered from `src/Modules/` itself (one xUnit `[Theory]` case per folder found at
+test run time), not a hand-kept list. Both "enforced" (`GetLimitAsync`/`IsEnabledAsync`/
+`RequiredFeatureName` call sites) and "declared" (`IModuleFeatureProvider` catalog
+entries) are found by scanning module SOURCE TEXT, not reflection — same reasoning as
+the original: this also catches keys enforced in plain classes awkward to construct via
+DI-free reflection, and declared keys without needing to instantiate a provider whose
+constructor requires dependencies.
+
+**RED → investigated → GREEN, evidence captured literally:** the first version compared
+each module only against its OWN declared catalog and found 3 apparent violations:
+`Venue.Enabled`/`Venue.MaxFacilities` (`FacilityOperations/Commands/FacilityCommands.cs:15`,
+`CreateFacilityCommandHandler.cs:64`), `Venue.MaxBookableResources`
+(`ResourceSchedulingBooking/Commands/CreateSchedulableResourceCommandHandler.cs:63`), and
+`Tenancy.MaxRetailEditions`/`Tenancy.RetailerEditions`
+(`Entitlements/Commands/Editions/CreateEdition/CreateEditionCommandHandler.cs:71,56`).
+Direct grep confirmed all 5 keys ARE correctly declared and seeded in every edition
+(`Entitlements.Infrastructure/Persistence/Seeding/EditionSeeder.cs`, 5 occurrences each) —
+just owned by a DIFFERENT module's provider than the one enforcing them: `Venue.*` is a
+cross-module "pack" concept declared in `Entitlements.Infrastructure/Providers/
+SportsOperationsPacksFeatureProvider.cs` (Venue spans FacilityOperations +
+ResourceSchedulingBooking by product design — see CLAUDE.md's product framing),
+`Tenancy.*` is declared in `Identity.Infrastructure/Providers/IdentityFeatureProvider.cs`.
+Both are legitimate, intentional cross-module declarations, not defects — the test's
+per-module-scoped design was the bug, not the source code. Fixed by collecting declared
+keys repo-wide (`AllDeclaredKeysRepoWide`, a `Lazy<HashSet<string>>` computed once) instead
+of per-module.
+
+**GREEN:** all 16 modules pass cleanly — no genuine F-09-class violation exists in the
+repository today. `Core.Application.Tests` full suite: **124/124** (108 pre-existing + 16
+new), fresh run, confirmed post-format.
+
+Repeatable command:
+
+```bash
+dotnet test tests/Core.Application.Tests/Core.Application.Tests.csproj \
+  --filter "FullyQualifiedName~AllModulesFeatureEnforcementCatalogParityTests"
+```
+
+This closes Stage 2 guard **2.4** (feature/quota parity gate). Remaining: 2.1 (contract
+parity classification upgrade), 2.2 (DTO-shape parity), 2.3 (permission parity gate), 2.7
+(form/action wiring guard), 2.8 (menu/workspace/page parity — needs live-environment
+validation per its own prior investigation, see below). 2.5 (edition-seeder duplicate-key)
+and 2.6 (encrypted-id) were already built earlier this session — see above.
+
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
 `reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md` — cases A–H
@@ -599,6 +650,16 @@ pass of their own before Wave 2 GO:**
 
 After each remaining batch: regenerate the manifest, re-run the guard, update
 this ledger's §0.3 table and finding list, commit.
+
+**Update (later session): Batches 3, 4, and 5 above are now all COMPLETE.** Entitlements
+(including F-16), Integrations, WorkManagement, Host/API/Controllers/System,
+FacilityOperations, ResourceSchedulingBooking, Marketplace, and Plugins are all fixed and
+committed. F-18/F-18b are both closed (see above). Stage 2 guard 2.4 is also now built
+(§0.5b). `RESUME FROM:` Stage 2's remaining guards — 2.1 (contract parity), 2.2
+(DTO-shape parity), 2.3 (permission parity), 2.7 (form/action wiring), 2.8
+(menu/workspace/page parity, live-environment-dependent) — then Stage 3 (full
+7-dimension module audits), Stage 4 (cross-cutting passes), Stage 5 (journey
+verification + final GO/NO-GO).
 
 ---
 
