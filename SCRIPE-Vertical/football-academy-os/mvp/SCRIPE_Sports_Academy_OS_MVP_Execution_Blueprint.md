@@ -1,5 +1,12 @@
 # SCRIPE Sports Academy OS — MVP / Release 1 Execution Blueprint
 
+
+> [!CAUTION]
+> **SUPERSEDED FOR CURRENT EXECUTION — 2026-07-16.**  
+> This file is retained for historical architecture/migration archaeology. Its old phase sequence does not govern the current Sports Operations OS roadmap. Any migration decision is valid only where restated by `SCRIPE_Module_Ownership_and_Roadmap_Reconciliation_2026-07-16.md` and the current authority stack.  
+> In particular, the current canonical model separates **Party & Relationship Kernel** from **CRM**, preserves `CRM.PlatformSales` and `CRM.TenantCRM`, keeps SCRIPE platform subscriptions in **Entitlements**, places tenant sellable plans/prices in **Catalog & Pricing**, and places tenant-business money in **Finance**.
+
+
 **Version:** 1.0  
 **Date:** 2026-07-02  
 **Status:** MVP execution source of truth  
@@ -2337,4 +2344,3 @@ The original Pitchmark spec contains many detailed concepts that should be recon
 - Reports are internal only in MVP
 - Manual finance works without payment gateway
 - No FIFA-certified copy appears anywhere
-

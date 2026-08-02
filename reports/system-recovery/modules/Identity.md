@@ -1,0 +1,95 @@
+# Identity Module — Forensic Audit (PARTIAL)
+
+**Scope:** `SCRIPE-Backend/src/Modules/Identity/` (Domain, Application, Infrastructure),
+`SCRIPE-Backend/src/Host/API/Controllers/Identity/` and `Controllers/Auth/`,
+`SCRIPE-Frontend/src/modules/admin/identity/`.
+
+**Status: PARTIAL, NOT YET PASS.** Two attempts at a full 7-dimension audit (backend
+inventory, frontend inventory, encrypted-id classification, permission parity, tenant
+isolation, security, module architecture) stalled at the 600-second subagent watchdog
+with zero output — no `Identity.md` existed before this file, and neither attempt
+produced any file changes or findings to recover. A third, deliberately narrow attempt
+scoped to a single dimension (encrypted-id classification only, capped at ~40 tool
+calls) succeeded and is recorded below. **The other 6 dimensions remain unaudited.**
+This file exists so the one genuine result isn't lost, and so a resuming session sees
+an honest "partial" state rather than either a missing file or a false completion
+claim.
+
+---
+
+## Dimension: Encrypted-id call-site classification (§Stage-4/§5.2 of the current
+mandate) — `VERIFIED`, partial (20 of 81 files)
+
+Identity has the second-largest concentration of the systemic Decrypt-vs-TryDecrypt
+defect class after Entitlements: **81 `*Handler.cs` files** under
+`Identity.Application` contain a direct (throwing) `.Decrypt(` call, found via:
+
+```
+grep -rlP "(?<!Try)\.Decrypt\(" --include="*Handler.cs" src/Modules/Identity/Identity.Application
+```
+
+The first 20 (alphabetically, under `Commands/Admin`, `Commands/Auth`,
+`Commands/DashboardPreset`, `Commands/IdentityContext`) were read and classified
+individually (not sampled by filename — the actual `.Decrypt(` call site and ~20
+surrounding lines were read for each):
+
+| File | Line | Handler method | Class | Reason |
+|---|---|---|---|---|
+| `Commands/Admin/ChangeAdminPasswordCommandHandler.cs` | 56 | `Handle` | A | `request.AdminId` is a Command DTO field from controller input; followed by a `Guid.Empty` check (not try/catch) — matches the exact broken pattern from CustomFields. |
+| `Commands/Admin/CreateAdminCommandHandler.cs` | 141, 160 | `Handle` | A | Decrypts every entry of external `request.RoleIds`/`request.UserGroupIds` in a loop with **no** `Guid.Empty` or try/catch guard at all — worst instance found in this sample. |
+| `Commands/Admin/DeleteAdminCommandHandler.cs` | 48 | `Handle` | A | `request.Id` external Command field. |
+| `Commands/Admin/ImpersonateAdminCommandHandler.cs` | 68 | `Handle` | A | `request.AdminId` external; decrypted value passed straight to repo lookup, no guard at all. |
+| `Commands/Admin/ResetAdminPasswordCommandHandler.cs` | 49 | `Handle` | A | `request.AdminId` external Command field. |
+| `Commands/Admin/SetAdminActiveCommandHandler.cs` | 46 | `Handle` | A | `request.Id` external Command field. |
+| `Commands/Admin/TransferAdminCommandHandler.cs` | 57, 85 | `Handle` | A | Both `request.AdminId` and `request.TargetTenantId` are external Command fields decrypted directly. |
+| `Commands/Admin/TransferProtectionCommandHandler.cs` | 49 | `Handle` | A | `request.ToAdminId` external Command field. |
+| `Commands/Admin/UpdateAdminCommandHandler.cs` | 39 | `Handle` | A | `request.Id` external Command field. |
+| `Commands/Auth/AdminLoginCommandHandler.cs` | 114 | `Handle` | A | `request.TenantId` from an **unauthenticated** login request — a malformed value throws pre-auth. |
+| `Commands/Auth/AdminRequestPasswordResetCommandHandler.cs` | 62 | `Handle` | A | `request.TenantId` from an unauthenticated password-reset request. |
+| `Commands/Auth/AdminResetPasswordWithOtpCommandHandler.cs` | 90, 96 | `Handle` | A | LINQ `.Select` decrypts every entry of external `request.TenantIds` twice, no guard. |
+| `Commands/Auth/RequestMagicLinkLoginCommandHandler.cs` | 69 | `Handle` | A | `request.TenantId` from an unauthenticated magic-link request. |
+| `Commands/Auth/ResendAccountSetupEmailCommandHandler.cs` | 57 | `Handle` | A (mitigated) | `request.AdminId` external, but the call sits inside a local try/catch (lines 55-63) that already returns a clean Validation error — no live 500 today, but it hand-rolls what `TryDecrypt` exists for. |
+| `Commands/Auth/RevokeSessionCommandHandler.cs` | 41 | `Handle` | A | `request.TokenId` external Command field. |
+| `Commands/Auth/Verify2FACommandHandler.cs` | 81 | `Handle` | A | `request.TenantId` from a pre-completion 2FA request (still unauthenticated context). |
+| `Commands/Auth/VerifyMagicLinkLoginCommandHandler.cs` | 86 | `Handle` | A | `request.TenantId` from a magic-link verification request. |
+| `Commands/DashboardPreset/ApplyDashboardPresetCommandHandler.cs` | 50 | `Handle` | A | `request.PresetId` external Command field. |
+| `Commands/DashboardPreset/DeleteDashboardPresetCommandHandler.cs` | 47 | `Handle` | A | `request.PresetId` external Command field. |
+| `Commands/IdentityContext/GrantScopedAccessCommandHandler.cs` | 56 | `Handle` | A | `request.AdminId` external Command field. |
+
+**Result: 20 Category A (external/untrusted), 19 completely unmitigated, 1 already
+locally mitigated (`ResendAccountSetupEmailCommandHandler.cs`), 0 B, 0 C, 0 D.**
+
+**Pattern note (`VERIFIED`).** Nearly every A-case follows
+`var id = _idEncryption.Decrypt(request.X); if (id == Guid.Empty) return NotFound/Validation(...)`
+— the exact same authoring mistake found and fixed in CustomFields: the author
+believed `Decrypt` returns `Guid.Empty` on failure (i.e., behaves like `TryDecrypt`),
+but it actually throws `CryptographicException`/`FormatException` on malformed/stale
+input, so the `Guid.Empty` branch is dead code.
+
+**Severity, elevated above the CustomFields precedent (`P1`, not yet fixed):** several
+of these 20 are reachable from **pre-authentication** endpoints — login
+(`AdminLoginCommandHandler`), password reset request
+(`AdminRequestPasswordResetCommandHandler`), password reset completion
+(`AdminResetPasswordWithOtpCommandHandler`), magic-link request/verify, and 2FA
+verification. An unauthenticated caller sending a malformed encrypted `TenantId` (or
+similar) to any of these public endpoints can trigger an uncontrolled HTTP 500 before
+any authentication occurs — the same defect class as the original user-reported
+CustomFields incident, but on unauthenticated public surface rather than
+authenticated admin tooling. Not classified P0: this is a crash/availability-noise
+defect (malformed input → 500), not a cross-tenant data exposure, auth bypass, or
+secret leak — but it is real, `VERIFIED` reachable by any unauthenticated request, and
+is the highest-priority concrete Identity fix once Stage 3 remediation begins.
+
+**Not yet done:**
+- Classify the remaining 61 of 81 `.Decrypt(` handler files in Identity.
+- All 6 other required audit dimensions (backend inventory beyond this one defect
+  class; frontend inventory and page-chain tracing; permission parity; tenant
+  isolation; security beyond encrypted-ids; module architecture).
+- No fix has been applied yet for any of the 20 sites above — this file is
+  investigation-only, per its scope.
+
+## Module classification
+
+**NOT YET PASS.** Real P1 findings confirmed (encrypted-id defect class, pre-auth
+reachable), 6 of 7 audit dimensions not yet covered, no fixes applied. Do not treat
+this module as audited beyond the one dimension above.
