@@ -70,7 +70,7 @@ claim was recorded.
 | F-01 | P1 | `FIXED` | Kebab-case routing drift across 8 endpoint files |
 | F-02 | P1 | `FIXED` | HRMS invented `hrms/` prefix |
 | F-03 | P1 | `FIXED`, `VERIFIED` | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
-| F-04 | P1 (corrected: 4 of 6 real, 2 false-positive) | `VERIFIED` live-vs-dead, **not fixed** | 3 Permissions CRUD actions (405, backend is GET-only) + 1 Editions-prices verb mismatch are real live bugs; the 2 bulk-delete items are a manifest-generator false positive — frontend already calls POST, matching the backend, the constant is just named `BULK.DELETE` |
+| F-04 | P1→`FIXED`; corrected to 1 of 6 real | `FIXED`, `VERIFIED` (commit `227e3facc`) | Only the 3 Permissions CRUD items were real: `PermissionsController.cs` is explicitly documented "READ ONLY... Per RBAC design, admins can only view permissions" — the frontend had a full create/update/delete chain wired through the ViewModel that `PermissionsView.tsx` never actually invoked (confirmed dead, zero consumers repo-wide). Removed rather than allowlisted, since the backend's read-only design is permanent. The other 3 items (2 bulk-delete, 1 Editions-prices) are confirmed manifest-generator false positives requiring no code change — bulk-delete frontend already calls POST matching the backend; Editions has both a live GET (read prices) and live PUT (`setEditionPrices`) on the same path, which the generator's naive one-path-one-method model couldn't represent |
 | F-05 | P2 (corrected: 1 of 8 real) | `VERIFIED` live-vs-dead, **not fixed** | Only `audit/analytics`+`audit/analytics/top-users` are genuinely dead (defined, wired to a repository, but never called from any viewmodel/component). All 7 `dashboard/*` constants ARE live — despite "no dashboard controller" being true, they resolve to `Analytics`/`Security`/`Compliance` controllers' actual live endpoints and are rendered on real pages |
 | F-06 | P2 | `FIXED`, `VERIFIED` | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites rewired to real endpoints |
 | F-07 | P3→N/A | `RESOLVED` — false positive of our own tooling, `FIXED` anyway for cleanliness | `SamlServerController` missing `[BelongsToModule]` |
@@ -234,6 +234,18 @@ manifest generator (`generate-manifests.mjs`) still can't see through a
 fully-qualified `BelongsToModule` reference. Since the codebase now uses the short
 form everywhere and a backend test enforces it stays that way, this is a latent
 tooling gap, not a live gap — recorded for a future Stage 2 tooling-hardening pass.
+
+### Subagent classification error caught and corrected (F-04 Permissions)
+
+The F-04/F-05 classification subagent traced `PermissionService.create()` →
+`usePermissionsViewModel.ts` (`createMutation`) → `PermissionsView.tsx` → a rendered
+page, and called it "Live." Independent verification (reading `PermissionsView.tsx`
+directly) found the view never actually destructures or calls `handleCreate`/
+`handleUpdate`/`handleDelete`/`isCreating`/`isUpdating`/`isDeleting` — the subagent
+confirmed proximity (same file imports the hook) but not actual invocation. This is
+exactly the "verify the call chain, don't trust proximity" trap the current mandate
+warns about. Recorded as a concrete example of why subagent findings are hypotheses,
+not facts, until independently re-checked against source.
 
 ### `.gitmodules` branch drift (P3, recorded but not re-verified this session)
 
