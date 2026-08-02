@@ -6,9 +6,173 @@
 
 ---
 
-## 0. Current Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
+## 0. Current Recovery Snapshot — 2026-08-02 (Session 4)
 
-This section is the authoritative current-truth resume point. Where it conflicts with
+**This section is the authoritative current-truth resume point. It supersedes §0-prev
+and everything below it.** Historical sections are retained, not rewritten.
+
+### 0.1 Repository state — four scopes, literal command output, captured this session
+
+| Scope | Branch | HEAD | `git status --short` | Root-recorded pointer |
+|---|---|---|---|---|
+| root `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | `6996bca0b9714f065856c9f20548f55db18ce8b8` | clean at session start | n/a |
+| `SCRIPE-Backend` | `scaling/wave2` | `6d2628c38a5cbb0a58b3e2ee8698e7d163c4d783` | clean | `6d2628c3…` — **matches** |
+| `SCRIPE-Frontend` | `scaling/wave2` | `1801ae899620fe65dc46980be9c2b3933f50fe2f` | clean | `1801ae89…` — **matches** |
+| `SCRIPE-Dev-Tools` | detached at `origin/scaling/wave2` | `11c00d3412dbf3f20286fe762bd5be86e8b7a917` | clean | `11c00d34…` — **matches** |
+
+`VERIFIED` — the previous sessions' "all three repos" wording is resolved: there are
+**four repository scopes** (root + three submodules). All four are accounted for above.
+
+`VERIFIED` — no unexpected commits. Every commit in `git log` since the recovery began is
+a `docs(recovery):` or `fix(...)` commit named in §0-prev; the 16 most recent were listed
+and matched. No dirty-file ownership conflict. Nothing was reset, amended, rebased or
+squashed.
+
+`P3, unchanged` — `SCRIPE-Dev-Tools` is checked out **detached** at `origin/scaling/wave2`
+rather than on a local branch. Recorded, not changed (changing it is a repository-governance
+decision, same class as the `.gitmodules branch = main` drift already recorded in §1).
+
+### 0.2 Encrypted-id scope — CORRECTED, machine-generated, replaces every prior estimate
+
+Prior estimates `~80` → `442/313` → `~520 sites / ~329 files` are all **superseded**. They
+were produced by `grep` over `*Handler.cs` (undercount) then grep + a second grep over
+controllers (double-counting risk, never deduplicated). None of them resolved the receiver,
+so all of them **missed the `_enc` alias entirely** (55 sites) while counting nothing that
+proves a call is on `IIdEncryptionService`.
+
+Authoritative figures now come from
+`reports/system-recovery/tools/scan-encrypted-id-boundaries.mjs` →
+`reports/system-recovery/manifests/encrypted-id-boundaries.json`, which resolves the
+receiver from the actual `IIdEncryptionService` declaration in each file, spans multi-line
+invocations, blanks comments/strings, and resolves `foreach`/`var`/LINQ-lambda bindings to
+the expression that introduced them.
+
+```
+production source (src/) : 454 sites across 317 files
+  UNSAFE_EXTERNAL        : 441
+  SAFE_INTERNAL          : 0     (none proven yet — proof requires an allowlist entry)
+  UNCERTAIN              : 13    (persisted-secret DecryptString + one OIDC secret)
+  TEST_TOOLING           : 0
+test projects (tests/)   : 308 sites across 91 files   (TEST_TOOLING)
+TOTAL inventoried        : 762 sites across 408 files
+```
+
+Cross-checked independently against a PowerShell census of every
+`X.Decrypt|DecryptInt|DecryptString(` occurrence in `src`: **455 raw**, of which exactly one
+(`aesGcm.Decrypt(...)` inside `IdEncryptionService` itself — the real AES primitive, not an
+id decode) is correctly excluded. 455 − 1 = **454**. The scanner and the independent census
+agree exactly.
+
+### 0.3 Affected-module reconciliation — all 16 modules, exact counts
+
+The previous summary's "9 affected modules" vs its own list of 12 is resolved: the correct
+count of **product modules with at least one throwing decode site is 12**, and the previous
+list of 12 names was right while its "9" headline was wrong. Two non-module scopes
+(`Host/API/Controllers/System`, `Host` middleware) also carry sites and were missing from
+both numbers.
+
+Counts are `disposition` counts from the manifest (unsafe / safe / uncertain), not estimates.
+
+| Module | Encrypted-id status | Unsafe | Safe | Uncertain | Controller sites/files | Application sites/files | Infra+bg+host | Files | Remediation | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CustomFields | **PASS** (remediated) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED` (Session 2) | `modules/CustomFields.md` |
+| Compliance | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Compliance.md` |
+| Communication | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Communication.md` |
+| Analytics | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Analytics.md` |
+| Entitlements | **FAIL** | 174 | 0 | 12 | 2/1 | 181/122 | 3 | 124 | OPEN — Batch 3 | `modules/Entitlements.md` |
+| Identity | **FAIL** | 100 | 0 | 1 | 2/2 | 98/84 | 1 | 87 | OPEN — Batch 1 | `modules/Identity.md` |
+| Marketplace | **FAIL** | 36 | 0 | 0 | 36/6 | 0/0 | 0 | 6 | OPEN — Batch 5 | `modules/Marketplace.md` |
+| Hrms | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/Hrms.md` |
+| PartyKernel | **FAIL** | 21 | 0 | 0 | 0/0 | 21/21 | 0 | 21 | OPEN — Batch 2 | `modules/PartyKernel.md` |
+| Plugins | **FAIL** | 21 | 0 | 0 | 21/4 | 0/0 | 0 | 4 | OPEN — Batch 5 | `modules/Plugins.md` |
+| OrganizationCore | **FAIL** | 18 | 0 | 0 | 0/0 | 18/18 | 0 | 18 | OPEN — Batch 2 | `modules/OrganizationCore.md` |
+| Integrations | **FAIL** | 11 | 0 | 0 | 0/0 | 11/11 | 0 | 11 | OPEN — Batch 3 | `modules/Integrations.md` |
+| FacilityOperations | **FAIL** | 9 | 0 | 0 | 0/0 | 9/9 | 0 | 9 | OPEN — Batch 4 | `modules/FacilityOperations.md` |
+| ResourceSchedulingBooking | **FAIL** | 5 | 0 | 0 | 0/0 | 5/5 | 0 | 5 | OPEN — Batch 4 | `modules/ResourceSchedulingBooking.md` |
+| Media | **FAIL** | 3 | 0 | 0 | 0/0 | 3/3 | 0 | 3 | OPEN — Batch 1 | `modules/Media.md` |
+| WorkManagement | **FAIL** | 3 | 0 | 0 | 0/0 | 3/3 | 0 | 3 | OPEN — Batch 3 | `modules/WorkManagement.md` |
+| *(non-module)* `Host/API/Controllers/System` | **FAIL** | 17 | 0 | 0 | 17/3 | 0/0 | 0 | 3 | OPEN — Batch 3 | this section |
+| *(non-module)* `Host` middleware/model-binding | **FAIL** | 2 | 0 | 0 | 0/0 | 0/0 | 2 | 2 | OPEN — Batch 1 (security-critical) | this section |
+
+Corrections to prior per-module numbers, all caused by the old `*Handler.cs`-only grep:
+Integrations **11, not 3**; Entitlements **186 sites / 124 files, not "117 files"**;
+Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
+
+### 0.4 New findings this session (not in any prior section)
+
+| ID | Sev | Status | Finding |
+|---|---|---|---|
+| F-13 | P1 | `VERIFIED`, not fixed | `TenantContextMiddleware.cs:85` calls the **throwing** `Decrypt` on the client-supplied `X-Tenant-Context` header. A malformed header from a drill-down-capable admin produces an uncontrolled 500 instead of the endpoint's own already-written `403 TENANT_CONTEXT_INVALID`. Fails closed (the request never proceeds), so **not** a scope-widening bug — but it is a §2.E authorization-identifier contract violation and the `if (targetTenantId == Guid.Empty)` branch beneath it is the same dead guard as everywhere else. |
+| F-14 | P2 | `VERIFIED`, not fixed | `EncryptedGuidModelBinder.cs:56` accepts a **plain, unencrypted `Guid`** as a valid bound value (`Guid.TryParse` before any decrypt). Any client can bypass the id-encryption boundary by sending raw internal guids on the 14 parameters using this binder. Tenant filters still apply, so it is not a cross-tenant read — it is the loss of the opacity guarantee the whole `IIdEncryptionService` layer exists to provide. |
+| F-15 | P2 | `VERIFIED`, not fixed | `EncryptedGuidModelBinder.cs:84-87` — when decryption fails on a **nullable** parameter the binder binds `null` and reports success. An invalid `?tenantId=` / `?categoryId=` therefore silently becomes "no filter" rather than a model error, which can **widen** a query's scope. Affects `AdminsController:730`, `OidcClientController:42,60`, `SamlClientController:51`, `OnboardingController:58,118`. |
+| F-16 | P2 | `VERIFIED`, not fixed | 13 `DecryptString` sites decode **persisted secrets** (PayPal/Paymob gateway API key, secret key, webhook secret; OIDC IdP client secret) with the throwing overload. A key rotation or a stale row turns a webhook receipt (`ProcessPayPalWebhookCommandHandler:71-75`, `ProcessPaymobWebhookCommandHandler:96-100`), a gateway resolution (`PaymentGatewayResolver:123-127`) or an OIDC callback (`OidcClientService:140`) into an uncontrolled 500. Contract §2.G. |
+| F-17 | P3 | `VERIFIED`, not fixed | `CurrentUserService.ContextTenantId` logs the raw supplied header value on decrypt failure (`"ContextTenantId failed to decrypt: {HeaderValue}"`). Contract §3 permits this only reluctantly; prefer logging shape/length. **Positive finding recorded alongside it:** this property already uses `TryDecrypt` and fails *closed* to the home tenant — decode failure does **not** widen scope. |
+
+### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
+
+`PASS` — built this session:
+
+- `reports/system-recovery/tools/scan-encrypted-id-boundaries.mjs` — the shared scanner
+  (also the manifest generator). Importing it has no side effects; only the CLI writes.
+- `reports/system-recovery/tools/encrypted-id-guard.mjs` — the guard. Fails on any
+  throwing decode at a guarded layer (`controller`, `application`, `host`, `background`,
+  `infrastructure`) whose disposition is not proven, unless a **complete** allowlist entry
+  exists. Required allowlist fields: `file`, `member`, `reason`, `trustedSource`,
+  `invariant`, `owner`. An entry missing any field grants nothing **and** is itself
+  reported — allowlisting is deliberately more expensive than fixing.
+- `reports/system-recovery/tools/fixtures/encrypted-id/{good,bad}/` — fixture backends.
+- `reports/system-recovery/tools/__tests__/encrypted-id-guard.test.mjs` — **9/9 passing**.
+
+Repeatable commands:
+
+```bash
+node --test reports/system-recovery/tools/__tests__/encrypted-id-guard.test.mjs
+node reports/system-recovery/tools/scan-encrypted-id-boundaries.mjs
+node reports/system-recovery/tools/encrypted-id-guard.mjs
+```
+
+RED/GREEN evidence, captured literally:
+
+- **RED (fixtures):** the known-bad fixture backend models 9 real defect shapes (route
+  param, query param, aliased `_enc` receiver, body DTO, multi-line invocation, bulk
+  collection element, `this.`-qualified receiver, command field + nested reference in a
+  handler, background job decoding a persisted value). Before the corresponding scanner
+  capabilities existed, the multi-line case was **not detected** — the test failed with
+  `multi-line Decrypt( was not inventoried`; receiver-alias `_enc` was likewise invisible
+  to the name-heuristic version and to every prior grep. Both were then implemented.
+- **GREEN (fixtures):** 9/9 tests pass, including explicit false-positive tests
+  (`TryDecrypt`, a `.Decrypt(` inside a string literal, a commented-out `.Decrypt(`, a
+  `.Decrypt(` on a non-`IIdEncryptionService` receiver, a decode inside a test project) and
+  explicit false-negative tests (multi-line, `this.`-qualified, aliased receiver).
+- **RED (real repository, the baseline this remediation must drive to zero):**
+  `node reports/system-recovery/tools/encrypted-id-guard.mjs` →
+  `FAIL — 454 unproven throwing decode sites across 317 files`, exit code **1**,
+  `0 allowlisted`.
+
+### 0.6 Canonical safe-decode contract — written before mass remediation
+
+`reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md` — cases A–H
+(singular lookup, reference fields, destructive, bulk, authorization/tenant-context,
+internal invariant-protected, persisted references/secrets, reference reassignment), plus
+logging rules, layer placement, and the per-site test obligations. Built on the existing
+`Result`/`Error`/`ErrorCodes`/localizer/controller-switch conventions; **no parallel error
+system**. Canonical primitive is the already-shipped CustomFields shape
+(`TryDecrypt` + `Error.NotFound(ErrorCodes.InvalidId, …)`).
+
+### 0.7 Exact next action
+
+`RESUME FROM:` Stage 3/4 encrypted-id remediation, **Batch 1 (Identity + Media + the two
+`Host` middleware/model-binder sites)**, starting with F-13 (`TenantContextMiddleware`) as
+the smallest security-critical unit, TDD per §5 of the contract.
+
+---
+
+## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
+
+`SUPERSEDED BY §0 (Session 4)` for all counts, module classifications and stage status.
+Retained verbatim for historical evidence.
+
+This section was the authoritative current-truth resume point. Where it conflicts with
 any earlier section (notably §8 "Stage status" and §11 "Exact next action"), **this
 section wins** — those are marked `SUPERSEDED BY §0` below rather than rewritten, to
 preserve historical evidence.

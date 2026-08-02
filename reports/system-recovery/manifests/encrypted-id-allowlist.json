@@ -1,0 +1,6 @@
+{
+  "_readme": "Allowlist for reports/system-recovery/tools/encrypted-id-guard.mjs. An entry exempts exactly one <file>::<Type.Member> from the guard. EVERY field in `required` is mandatory; an entry missing any of them grants nothing AND is reported as an allowlist error, so allowlisting is deliberately more expensive than fixing. Only SAFE_INTERNAL sites per section 2.F of SCRIPE_Encrypted_Id_Safe_Decode_Contract.md may be listed here.",
+  "required": ["file", "member", "reason", "trustedSource", "invariant", "owner"],
+  "optional": ["removalCondition"],
+  "entries": []
+}
