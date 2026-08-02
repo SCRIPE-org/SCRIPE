@@ -1,0 +1,87 @@
+# Media Module — Forensic Audit (PARTIAL)
+
+**Scope:** `SCRIPE-Backend/src/Modules/Media/` (Domain, Application, Infrastructure),
+`SCRIPE-Backend/src/Host/API/Controllers/Media/`.
+
+**Status: PARTIAL.** One narrowly-scoped dimension audited (full coverage), plus a
+security side-observation that turned into a real, fixed P2/P3. The other 6 required
+dimensions remain unaudited.
+
+---
+
+## Dimension: Encrypted-id call-site classification — `VERIFIED` (3 of 3 files, full
+coverage)
+
+```
+grep -rlP "(?<!Try)\.Decrypt\(" --include="*Handler.cs" src/Modules/Media/Media.Application
+```
+
+| # | File | Line | Handler method | Class | Reason |
+|---|---|---|---|---|---|
+| 1 | `Queries/GetMediasByIdQueryHandler.cs` | 38 | `Handle` | A | `request.Id` from route param `id` (`MediasController.cs:67-69`) |
+| 2 | `Commands/UpdateMediasCommandHandler.cs` | 35 | `Handle` | A | `request.Id` from route param `id` (`MediasController.cs:115-120`) |
+| 3 | `Commands/DeleteMediasCommandHandler.cs` | 35 | `Handle` | A | `request.Id` from route param `id` (`MediasController.cs:149-151`) |
+
+**Result: 3 Category A, 0 B, 0 C, 0 D — full coverage.** Same `Decrypt` + dead
+`Guid.Empty`-check pattern as every other confirmed module. **Not fixed this
+session** — recorded for the same follow-up wave as CustomFields' original fix
+pattern.
+
+## Finding: `FIXED` — `CreateSession` existence-oracle gap on protected downloads
+(P2/P3, closed this session)
+
+While reviewing `DownloadsController.cs` (surfaced as a side-observation during the
+encrypted-id sweep), found and closed a real gap:
+
+`Download` (`GET /api/v1/downloads/{*filePath}`) enforces tenant ownership via
+`CanAccessFileQuery` — the global EF Core tenant query filter denies rows outside the
+caller's tenant, and the controller deliberately maps a denial to a **bare** 404 (not
+403) specifically so the response doesn't confirm the path exists. This matters
+because Media files are stored flat as `{guid}.{ext}` with no per-tenant folder — an
+unguessable name is the only thing protecting a download.
+
+`CreateSession` (`POST /api/v1/downloads/session`) — which mints a session token
+later redeemable **anonymously** via `DownloadBySession` — never called
+`CanAccessFileQuery` at all. It only checked file existence on disk via
+`GetDownloadInfoQuery` → `DownloadService.GetDownloadInfoAsync` (a pure filesystem
+`File.Exists` check, no tenant awareness whatsoever). **Any authenticated user of any
+tenant** (no specific `medias.*` permission required — `CreateSession` has no
+`[PermissionRequired]`, only the controller-level `[Authorize]`) could learn whether
+an arbitrary guessed/leaked file path exists on the server (200+`sessionId` vs 404)
+for a file belonging to **another tenant** — reopening exactly the existence-oracle
+`Download()`'s own doc comment says was deliberately closed.
+
+**Severity determination — traced the full exploit chain before classifying, not
+just the entry point:**
+- Confirmed `BaseDbContext.CurrentTenantId => _currentUser?.TenantId` (null-safe,
+  resolves to `null` for an anonymous/unauthenticated request, does not throw).
+- Confirmed the global tenant filter is `entity.TenantId == null || entity.TenantId
+  == CurrentTenantId`.
+- Therefore: for the anonymous `DownloadBySession → Download` redemption path,
+  `CurrentTenantId` is `null`, so the filter only admits `TenantId == null` (globally-
+  owned) rows — a stolen/leaked session token for another tenant's file would still
+  hit `CanAccessFileQuery` = false at redemption time and 404.
+- **Conclusion: the actual file CONTENT of another tenant was never disclosable
+  through this gap** — only its *existence*, and only to an already-authenticated
+  user of some tenant (not a fully anonymous attacker). Classified P2/P3, not P0.
+
+**Fix:** merged the file-existence check and a new `CanAccessFileQuery` check into
+one indistinguishable bare `NotFound()` — matching `Download()`'s own pattern
+exactly, so "file doesn't exist" and "file exists but you can't access it" remain
+genuinely unified responses, not just a relocated distinguishable-response oracle.
+
+**TDD evidence:** RED confirmed against the real defect (`OkObjectResult` returned
+for a file the caller's tenant can't access) before the fix; GREEN after
+(`NotFoundResult`, matching `Download()`'s bare-`NotFound()` convention). Full
+non-container backend suite: 733/733 passing across 18 projects (up from 731/731).
+Committed `6d2628c3`.
+
+**Not yet done:** all 6 other required audit dimensions, including the deferred
+webhook/OAuth/credential-storage security pass flagged in Integrations (Media has no
+such surface, but hasn't had its own dedicated security-dimension pass either).
+
+## Module classification
+
+**NOT YET PASS overall** (6 of 7 dimensions unaudited). One real P1 (encrypted-id,
+not yet fixed) and one real P2/P3 (existence-oracle, fixed and verified this
+session) confirmed.
