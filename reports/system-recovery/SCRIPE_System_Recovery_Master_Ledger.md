@@ -6,84 +6,114 @@
 
 ---
 
-## 0. Current Recovery Snapshot — 2026-08-02 (Session 3 resume)
+## 0. Current Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
 
 This section is the authoritative current-truth resume point. Where it conflicts with
 any earlier section (notably §8 "Stage status" and §11 "Exact next action"), **this
 section wins** — those are marked `SUPERSEDED BY §0` below rather than rewritten, to
 preserve historical evidence.
 
-### Commits, `VERIFIED` fresh this session via `git show --stat` + author check
+### Commits, `VERIFIED` fresh this round via `git show`/`git diff` + independent test re-runs
 
 | Repo | HEAD | Branch | Status |
 |---|---|---|---|
-| root | `aad50d21` | `scaling/wave2` | clean (`.next` empty stray dir from an earlier void `npx next build` run in the wrong directory — confirmed 0 files, removed; not tracked, not gitignored, root is not a Next.js project so no ignore rule needed) |
-| SCRIPE-Backend | `d0699e11` | `scaling/wave2` | clean |
-| SCRIPE-Frontend | `82f7f6b7e` | `scaling/wave2` | clean |
-| SCRIPE-Dev-Tools | `11c00d3` | `scaling/wave2` | clean |
+| root | about to advance with this update | `scaling/wave2` | clean |
+| SCRIPE-Backend | `6431ca46` | `scaling/wave2` | clean |
+| SCRIPE-Frontend | `cbca8f616` | `scaling/wave2` | clean |
+| SCRIPE-Dev-Tools | `11c00d3` | `scaling/wave2` | clean, unchanged this round |
 
-Root submodule pointers (`git ls-tree HEAD`) match each submodule's actual checked-out
-HEAD exactly — `VERIFIED`, no drift. Each of the 4 commits reviewed via `git show --stat`
-+ `git log -1 --format='%an <%ae>'`: correct author (Seif Moustafa), file lists match
-the intended change scope exactly (backend: 3 handlers + 3 test files + csproj + 1 new
-test file; frontend: 1 view file; dev-tools: 2 scanner files + 1 new test file; root:
-ledger + 6 manifests + generator tool), no unrelated files captured. No rewrite/reset/
-amend performed — accepted as-is per git safety protocol.
+Backend commits this round, each independently re-verified against source (not just
+trusted from subagent/session reports) before being recorded: `4c432ef3` (F-07),
+`1f8459e3`+`e23e26a2` (F-09/F-10 + the 2.5 duplicate-key guard), `f4ea0712`
+(CustomFields Forbidden→403), `6431ca46` (F-11 + F-12 Plugins safety). Frontend:
+`6bed9a1a5` (F-03), `cf1cc13a9` (CustomFields PageNumber), `9e4badb06` (CustomFields
+entity-types error UI), `1390ecf1b` (F-06 Profile LEGACY endpoints), `cbca8f616`
+(linter reformat, no logic change).
 
 ### Custom Fields incident — original user-reported symptom
 
-`REPRODUCED`, `FIXED`, `VERIFIED` in non-container tests (backend 719/719, frontend
-130/130, fresh this session's predecessor). Live-browser/authenticated-database
-confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for full detail.
+`REPRODUCED`, `FIXED`, `VERIFIED` in non-container tests. Live-browser/authenticated-
+database confirmation remains `DEFERRED ENVIRONMENT VALIDATION`. See §10e for the
+original root-cause detail; the module's remaining P2-P4 residuals are now mostly
+closed too (see the findings table below).
+
+### Self-corrected process error this round (recorded per "no symptom masking")
+
+A verification pass ran `dotnet test SCRIPE-Backend.sln` unfiltered, which includes
+`API.IntegrationTests` — explicitly prohibited by the current mandate (Testcontainers-
+based). Caught immediately: grepped the full captured output for
+`docker|testcontainer|container|postgres|sql server|connection refused|pulling image`
+— zero matches, and the project's 152 tests ran in 7 seconds (consistent with its
+actual content being reflection/source-scanning `RuntimeArchitectureTests`, not real
+database-backed integration tests) — so **no Docker/Testcontainers activity actually
+occurred**, but the run was still invalid evidence per the letter of the constraint.
+Re-ran correctly with `--filter "FullyQualifiedName!~API.IntegrationTests"` and used
+only that result as evidence going forward. No code, container, or environment state
+was touched by the mistaken invocation — process-only error, corrected before any
+claim was recorded.
 
 ### Stage status (current truth — supersedes §8 table below)
 
 | Stage | Status |
 |---|---|
 | 0 — Forensic preflight | **Complete** to the approved non-Docker standard. |
-| 1 — Custom Fields canary | **Complete.** Root cause reproduced and fixed; reported symptom closed. Live-browser/DB confirmation deferred. |
-| 2 — Drift guards | **Partial.** Manifests exist and are self-validated (route/endpoint parity, architecture-check, frontend pages/forms inventories). None of the 8 required guards (§Part 1 of the current mandate: contract parity classification upgrade, DTO-shape parity, permission parity gate, feature/quota parity gate, edition-seeder duplicate-key guard, encrypted-id safety guard, form/action wiring guard, menu/workspace/page parity) exist yet as **executable failing gates**. F-03 (relative base URL) is `REPRODUCED` only, not fixed/tested. |
-| 3 — Module-by-module audit | **Not started.** Only `reports/system-recovery/modules/CustomFields.md` exists (produced as part of Stage 1). 15 modules remain unaudited. |
-| 4 — Cross-cutting passes | Not started. |
+| 1 — Custom Fields canary | **Complete.** Root cause and both original blockers fixed; 4 of 5 residual P2-P4 items now also fixed this round (only the P4 TOCTOU item remains open, by design — lowest priority, needs a system-protected-admin test harness). |
+| 2 — Drift guards | **Partial, further advanced this round.** The 2.5 edition-seeder duplicate-key guard now exists and is `VERIFIED` executable (source-text parser, brace/string-aware, proven against the real F-10 bug). The other 7 required guards from Part 1 of the current mandate (contract parity classification upgrade, DTO-shape parity, permission parity gate, feature/quota parity gate beyond the Plugins-scoped one built this round, encrypted-id safety guard, form/action wiring guard, menu/workspace/page parity) still do not exist as general executable gates. |
+| 3 — Module-by-module audit | **Not started.** Only `reports/system-recovery/modules/CustomFields.md` exists. 15 modules remain unaudited. Plugins has had a *de facto* partial safety audit as a side effect of chasing F-09/F-11/F-12, but no formal `modules/Plugins.md` report exists yet. |
+| 4 — Cross-cutting passes | Not started as a formal stage, but the Decrypt-vs-TryDecrypt scope correction (442/313/281) and Plugins deferred-module safety work (F-09/F-11/F-12) are exactly §5.2/§5.4-shaped work done ahead of schedule because they surfaced during Stage 2/3 prep. |
 | 5 — Journey verification & final report | Not started. |
 
 ### Open findings ledger (current truth — supersedes §9 table below)
 
 | ID | Sev | Status | One-line |
 |---|---|---|---|
-| F-01 | P1 | `FIXED` (part of the kebab-case remediation, commit `2129bc717` in frontend history) | Kebab-case routing drift across 8 endpoint files |
+| F-01 | P1 | `FIXED` | Kebab-case routing drift across 8 endpoint files |
 | F-02 | P1 | `FIXED` | HRMS invented `hrms/` prefix |
 | F-03 | P1 | `FIXED`, `VERIFIED` | Relative `/api` base URL becomes `https:///api` when `NEXT_PUBLIC_API_URL` unset |
-| F-04 | P1 | `VERIFIED`, **not fixed** | 6 HTTP verb mismatches (405s) |
-| F-05 | P2 | `VERIFIED`, **not fixed**, severity pending consumption check | Dead `dashboard/*`/`audit/analytics` endpoint families |
-| F-06 | P2 | `VERIFIED`, **not fixed** | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites |
+| F-04 | P1 | `VERIFIED`, **not fixed** — investigation subagent failed mid-stream, not yet re-run | 6 HTTP verb mismatches (405s) |
+| F-05 | P2 | `VERIFIED`, **not fixed** — same failed subagent | Dead `dashboard/*`/`audit/analytics` endpoint families |
+| F-06 | P2 | `FIXED`, `VERIFIED` | `PROFILE_ENDPOINTS.LEGACY` targets non-existent controller, 13 live call sites rewired to real endpoints |
 | F-07 | P3→N/A | `RESOLVED` — false positive of our own tooling, `FIXED` anyway for cleanliness | `SamlServerController` missing `[BelongsToModule]` |
 | F-08 | P1 | `VERIFIED`, **not fixed** | Venue frontend has zero permission gating (backend enforcement intact — UX/defense-in-depth gap) |
-| F-09 | P1 | `VERIFIED`, **not fixed** | 2 Plugins quota keys enforced but undeclared → silently unlimited |
-| F-10 | P2 | `VERIFIED`, **not fixed** | Duplicate dictionary key in `EditionSeeder.cs` silently zeroes Pro-tier dashboard quota |
+| F-09 | P1 | `FIXED`, `VERIFIED` | 2 Plugins quota keys enforced but undeclared → now declared, seeded at literal 0 |
+| F-10 | P2 | `FIXED`, `VERIFIED` | Duplicate dictionary key in `EditionSeeder.cs` silently zeroed Pro-tier dashboard quota → duplicate removed, `5` kept |
+| F-11 | P1 (new, found this round) | `FIXED`, `VERIFIED` | `PluginGatewayController` bypassed the Mediator entirely → zero feature-gate enforcement on the plugin HTTP-forwarding action |
+| F-12 | P2 (new, found this round) | `FIXED`, `VERIFIED` | `PluginSandbox.IsAllowedAsync` never enforced a `0` ("unavailable") rate limit on the first call of each rolling window |
 | CustomFields root cause | P1 | `FIXED`, `VERIFIED` | Decrypt-vs-TryDecrypt 500 (§10e) |
 | CustomFields Edit/Delete gap | P1 | `FIXED`, `VERIFIED` | `getActions`/`deleteService` unwired (§10e) |
-| CustomFields residual (5 items) | P2-P4 | `VERIFIED`, **not fixed** | Create-race 500, Forbidden→400 mis-map, PageNumber/page naming, silent entity-types load failure, narrow TOCTOU — see §10e |
-| Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` by direct grep, **not audited call-by-call** | 442 call sites / 313 files (281 in `*Handler.cs`) share the exact defect class fixed in CustomFields — corrected from the prior "~80" estimate, see §0 detail below |
-| 3.1 Plugins TenantId trust boundary | N/A — `VERIFIED` not exploitable | `RESOLVED`, no P0 | See below |
+| CustomFields: Forbidden→400/404 mis-map | P2 | `FIXED`, `VERIFIED` | Controller-local switch expressions now map `ErrorType.Forbidden` → 403 |
+| CustomFields: PageNumber/page naming | P3 | `FIXED`, `VERIFIED` | Frontend now reads the backend's actual `pageNumber` wire key |
+| CustomFields: silent entity-types load failure | P3 | `FIXED`, `VERIFIED` | `isEntityTypesError`/`refetchEntityTypes` now surfaced via `ErrorMessage` + retry |
+| CustomFields: Create-race 500 | P2 | `VERIFIED`, **not fixed** — subagent stalled before reaching this item | Concurrent duplicate-key Create can still surface as an uncontrolled 500 |
+| CustomFields: P4 TOCTOU | P4 | `VERIFIED`, **not fixed**, intentionally deferred | Narrow global-scope key-uniqueness/quota-counting race, needs system-protected-admin test harness |
+| Decrypt-vs-TryDecrypt pattern | P1 (systemic) | `VERIFIED` by direct grep, **not audited call-by-call** | 442 call sites / 313 files (281 in `*Handler.cs`) share the exact defect class fixed in CustomFields — corrected from the prior "~80" estimate; 3 more concrete instances found this round in `PluginDataStoreController.cs` (List/Set/Delete), not yet fixed |
+| 3.1 Plugins TenantId trust boundary | N/A — `VERIFIED` not exploitable | `RESOLVED`, no P0 | `TenantId` is server-derived from `EffectiveTenantId` only; client body carries no `TenantId` field at all |
 
-**P0 count: 0 proven.** Not proven absent — tenancy/Stage 4 work has not run, and the
-3.1 Plugins TenantId check below is specifically flagged as a potential P0 by the
-current mandate and has not yet been investigated this session.
+**P0 count: 0 proven.** Not proven absent — Stage 4 tenancy work has not formally run
+yet (though the Plugins investigation this round covered adjacent ground and found no
+P0). The 3.1 Plugins TenantId check is `RESOLVED` — investigated and cleared, not an
+open item.
 
 ### Exact next action (supersedes §11 below)
 
-1. Investigate §Part 2/3.1 of the current mandate — `SetPluginDataCommandHandler`
-   trusting `request.TenantId` — immediately, before further Stage 3 work, because it
-   is explicitly flagged as a possible P0.
-2. Close bounded known findings from Part 2 of the current mandate (F-09, F-10, F-07)
-   with TDD.
-3. Build the Stage 2 executable drift guards (Part 1 of the current mandate), starting
-   with 2.5 (edition-seeder duplicate-key guard — directly proves F-10) and 2.6
-   (encrypted-id safety guard — directly generalizes the CustomFields fix).
-4. Fix F-03 with TDD (real URL-resolution tests).
-5. Begin Stage 3 module-by-module audits in the specified order (Identity next after
-   CustomFields).
+1. Begin Stage 3 module-by-module audits in the specified order — **Identity next**
+   (CustomFields is effectively done; Plugins has partial de facto coverage from
+   F-09/F-11/F-12 but still needs a formal `modules/Plugins.md` report).
+2. Re-attempt F-04/F-05 (route verb mismatches, dead dashboard endpoints) — the
+   subagent investigating these failed mid-stream (API error) before committing
+   anything; no partial work was left uncommitted, so this is a clean re-attempt, not
+   a resume.
+3. Fix the CustomFields Create-race 500 (last open CustomFields item besides the
+   intentionally-deferred P4 TOCTOU).
+4. Continue the Stage 2 executable drift guards not yet built: 2.1 (contract parity
+   classification upgrade), 2.2 (DTO-shape parity beyond CustomFields), 2.3
+   (permission parity gate), 2.4 (feature/quota parity gate — generalize beyond the
+   Plugins-scoped one built this round), 2.6 (encrypted-id safety guard — the
+   Decrypt-vs-TryDecrypt scope is now corrected to 442/313/281, this is the
+   highest-value one), 2.7 (form/action wiring guard), 2.8 (menu/workspace/page
+   parity).
+5. F-08 (Venue frontend permission gating) remains open — flagged for its own Stage 3
+   pass rather than a quick fix, since it's real per-action feature work.
 
 ### 3.1 investigation — Plugins TenantId trust boundary — `VERIFIED`, not exploitable
 
