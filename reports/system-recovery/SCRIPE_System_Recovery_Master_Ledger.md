@@ -1196,6 +1196,48 @@ complete or recorded across all 16 modules; what remains is each module's other 
 dimensions (backend/frontend inventory, security beyond quota/dup-key/this dimension, module
 architecture), still almost entirely unstarted outside CustomFields.
 
+**Update (later session): two independent background audit passes launched, both still
+in flight as of this write.** (1) `wf_523e366d-823` — adversarial review of the entire
+F-25 through F-36 batch (8 commits, `589555ea~1..a916b22d`, 44 files) that shipped this
+whole tenant-isolation sweep, none of which had had an independent reviewer beyond the
+implementer's own verification: 5 reviewers split by fix group (Entitlements;
+OrganizationCore+PartyKernel Create-handler guards; Identity OAuth cross-tenant fix;
+Identity SYSTEM_SUPER_ADMIN privilege-escalation fix, highest scrutiny; Compliance
+global-row fix), each finding piped into an adversarial refute-verify pass. (2)
+`wf_308fda43-384` — a fresh Stage 3 dimension, not generic "check tenant isolation again"
+but targeted at this project's own named P0 risk categories (`CLAUDE.md` §10): booking
+double-allocation (ResourceSchedulingBooking, FacilityOperations), youth-data/protected-
+media exposure (Media), webhook signature/replay (Integrations, scoped to exclude the
+PayPal/Paymob webhooks already covered under Entitlements' encrypted-id pass), financial
+corruption/double-payout (Marketplace `ProcessPayoutCommandHandler`), and folding Hrms's
+long-open `StaffMember.IdentityUserId` loose end into a definitive plaintext-vs-FK-gap
+ruling plus a compensation/PII access-granularity check. Both workflows are tracked as
+task #27/#28 in the session task list; each returns `{totalCandidates, confirmed,
+allFindings}` — act on every `confirmed` finding as a real defect (fix + test + commit,
+same discipline as F-25 through F-36), and fold any Hrms IdentityUserId ruling into F-18's
+field list either way (defect or confirmed-clean design). If a workflow's result is not
+yet visible when this ledger is next read, check `/workflows` or the run IDs above before
+assuming either one failed silently — `Workflow` runs detached in the background and
+notifies on completion; it does not block the session that launched it.
+
+Also this round: confirmed `/goal`, `/find-skills`, `/find-bugs`, `/subagent-orchestrator`
+do not exist as skills, commands, or agents anywhere in this machine's Claude Code plugin
+install (checked via direct filesystem grep across `~/.claude/plugins`, not guessed) — if
+a future session is asked to invoke them again, don't re-search blind, they are not
+present. `superpowers:subagent-driven-development` and `grill-me:grill-me` ARE real and
+were loaded; grill-me's own interrogation loop was deliberately not engaged for this step
+because its own rule ("refuse to ask what the codebase can answer") was already satisfied
+— the ledger's existing resume pointer fully specified the next unit of work, and this
+session's own evidence (F-32/F-33, the two worst findings of the whole recovery, both
+surfaced by a breadth-first-across-modules sweep rather than a depth-first single-module
+grind) already settled the sequencing question in favor of breadth-first-by-dimension,
+which is what both workflows above execute.
+`RESUME FROM:` read back `wf_523e366d-823` and `wf_308fda43-384` results (task #27/#28);
+fix/test/commit every confirmed finding; then continue Stage 3's remaining dimensions
+(backend/frontend inventory, module architecture) — still unstarted for every module
+including CustomFields' peers, and Entitlements' own remaining 6 dimensions beyond
+tenant-isolation/encrypted-id/permission-parity.
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
