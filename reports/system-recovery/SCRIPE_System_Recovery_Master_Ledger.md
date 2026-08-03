@@ -1602,6 +1602,16 @@ converted on Oracle/Postgres (pre-existing since the 2026-07-27 baseline, likely
 `DatabaseConventions.ApplyConventions` and overwrite its output) — zero migration diff either
 way, unrelated to Findings A/B/C, flagged for a possible separate look later.
 
+**Closing verification for the migration-regen wave**: full-solution build (`scripe build
+backend`, 0/0) and full-solution test run (`dotnet test SCRIPE-Backend.sln --filter
+"FullyQualifiedName!~API.IntegrationTests"`) both clean after all 10 module-group commits landed
+-- same zero-failure counts across all 18 test projects as the prior closing verification
+(Entitlements 166, PartyKernel 195, OrganizationCore 155, Identity 100, Compliance 12, Media 37,
+Hrms 174, FacilityOperations 65, WorkManagement 19, Core.Application 125, CustomFields 29,
+Analytics 14, Marketplace 9, Communication 5, Plugins 10, Integrations 18,
+ResourceSchedulingBooking 37, Core.Domain.Tests 37) -- confirms the migration regeneration wave
+introduced zero regressions anywhere.
+
 **All 6 dispatched migration-regeneration agents are now done and independently re-verified.**
 Finding A (naming-convention catchup) and Finding B (the 2 pending renames) are closed across
 all 16 modules and all 3 providers. Only Finding C's broader implication (the
