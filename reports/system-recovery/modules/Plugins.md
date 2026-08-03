@@ -60,6 +60,28 @@ gates on commands (`SubscribePluginWebhookCommand`, `UpdatePluginSettingsCommand
 controller has already called the throwing `Decrypt`. `Plugins.Enabled` being false
 does not prevent these specific 500s.
 
+## Stage 2 repo-wide guard update
+
+Two of the 7 audit dimensions are now covered by repo-wide Stage 2 automated
+drift guards (the 5 dimensions in the classification below are unchanged and
+still pending):
+
+- **Encrypted-id classification:** guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) now `PASS`es
+  repo-wide except for 10 open sites, all inside Entitlements (see
+  `Entitlements.md`) — this module contributes none of them. The 24
+  controller-layer sites documented above as "not fixed this session" were
+  subsequently converted to `TryDecrypt` and committed
+  (`fix(marketplace,plugins): Decrypt to TryDecrypt, closes Batch 5`, commit
+  `c68ead4b` in the backend submodule).
+- **Permission parity:** guard 2.3 — both the backend-internal half
+  (`tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`)
+  and the backend-vs-frontend half
+  (`reports/system-recovery/tools/permission-parity-guard.mjs`) — now `PASS`es
+  repo-wide, including this module, with one documented exception elsewhere
+  (finding F-08: Venue + OrganizationCore have zero frontend permission
+  gating), not applicable here.
+
 ## Module classification
 
 **NOT YET PASS; not `SAFE-DEFERRED` yet** — three real defects fixed this session

@@ -98,6 +98,31 @@ Abstractions`, matching the existing `IPartyReader`/`ISiteReader`/`IStaffReader`
 precedent) that does not yet exist for Admin/User. Not designed or wired blind
 in this pass — recorded as a Stage 4 item.
 
+## Stage 2 repo-wide guard update
+
+- **Encrypted-id classification:** guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) now `PASS`es
+  repo-wide except for 10 open sites, all inside Entitlements (see
+  `Entitlements.md`) — unrelated to this module's own fixed-and-verified
+  result above.
+- **Permission parity:** guard 2.3 — both the backend-internal half
+  (`tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`)
+  and the backend-vs-frontend half
+  (`reports/system-recovery/tools/permission-parity-guard.mjs`) — now `PASS`es
+  repo-wide, including this module, with one documented exception elsewhere
+  (finding F-08: Venue + OrganizationCore have zero frontend permission
+  gating), not applicable here.
+
+**Clarification on tenant isolation:** the reference-reassignment fix above
+(F-19, and the related cross-module F-18b note) closes a narrow, same-module
+or adapter-based reference-reassignment pattern only — it is not the full
+tenant-isolation dimension (cross-tenant access, query-filter, and
+isolation-boundary review), which remains open and unaudited for this
+module, the same as the other 14 modules in this batch. Read the
+"Reference-reassignment dimension ... CLOSED" language above with that
+narrower scope in mind — it does not mean tenant isolation as a whole has
+been audited.
+
 ## Module classification
 
 **NOT YET PASS overall** (5 of 7 dimensions unaudited). Encrypted-id dimension:

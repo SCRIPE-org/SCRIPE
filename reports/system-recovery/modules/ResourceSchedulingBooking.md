@@ -60,6 +60,24 @@ PartyKernel findings (which have no visible lookup/validation step at all before
 blind assignment). Does not change those two findings' status; they remain open
 concerns since they don't share this module's lookup-then-assign pattern.
 
+## Stage 2 repo-wide guard update
+
+- **Encrypted-id classification:** guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) now `PASS`es
+  repo-wide except for 10 open sites, all inside Entitlements (see
+  `Entitlements.md`) — this module contributes none of them. The 5 sites
+  documented above as "not fixed this session" were subsequently converted
+  to `TryDecrypt` and committed
+  (`fix(facilityoperations,resourceschedulingbooking): Decrypt to
+  TryDecrypt`, commit `af04cd95` in the backend submodule).
+- **Permission parity: guard 2.3 now `PASS`es repo-wide for every module
+  EXCEPT this one.** This module (part of Venue) is the exact tracked scope
+  of finding F-08 (zero frontend permission gating) — a real, tracked
+  feature-build gap, not a guard failure — so this dimension remains open
+  here. See `reports/system-recovery/tools/permission-parity-guard.mjs` and
+  `tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`
+  for the guard mechanism.
+
 ## Module classification
 
 **NOT YET PASS overall** (6 of 7 dimensions unaudited). One real P1 confirmed

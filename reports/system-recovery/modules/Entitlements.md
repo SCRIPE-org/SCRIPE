@@ -75,6 +75,32 @@ handlers), but not elevated to the pre-auth severity Identity carries.
 - No fix has been applied yet for any of the 20 sites above — this file is
   investigation-only, per its scope, matching the Identity.md precedent.
 
+## Stage 2 repo-wide guard update
+
+- **Permission parity:** guard 2.3 (backend-internal half:
+  `tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`;
+  backend-vs-frontend half:
+  `reports/system-recovery/tools/permission-parity-guard.mjs`) now `PASS`es
+  repo-wide, including this module, with one documented exception elsewhere
+  (finding F-08: Venue + OrganizationCore), not applicable here.
+- **Encrypted-id classification is now a repo-wide `PASS`, this module
+  included.** A direct re-run of guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) briefly returned
+  `FAIL — 10 unproven throwing decode sites across 4 files`, all inside this
+  module — proof that an earlier Master Ledger note claiming Batches 3-5
+  (including F-16) were complete was wrong when written: only 4 of F-16's
+  original 13 persisted-secret sites had ever actually been allowlisted. This
+  has since been reconciled (ledger findings F-16, F-25, F-26): the 9
+  payment-gateway sites (`ProcessPayPalWebhookCommandHandler.Handle`,
+  `ProcessPaymobWebhookCommandHandler.Handle`,
+  `PaymentGatewayResolver.ResolveForTenantAsync`, 3 each) were already
+  behaviorally safe — each wraps its decode calls in the established
+  `try/catch (Exception ex) when (ex is CryptographicException or
+  FormatException)` pattern — and are now formally allowlisted rather than
+  fixed blind; the 10th, `GetLeadCommunicationLogsQueryHandler.Handle`, used a
+  bare catch around a throwing `Decrypt` and was modernized to `TryDecrypt`.
+  `encrypted-id-guard.mjs` now reports `PASS — 16 scanned, 13 allowlisted`.
+
 ## Module classification
 
 **NOT YET PASS.** Real P1 findings confirmed (largest encrypted-id defect

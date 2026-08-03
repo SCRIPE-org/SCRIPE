@@ -32,6 +32,25 @@ doesn't touch encrypted ids rather than because it correctly uses `TryDecrypt`.
 
 **Not yet done:** all 6 other required audit dimensions.
 
+## Stage 2 repo-wide guard update
+
+Two of the 7 audit dimensions are now covered by repo-wide Stage 2 automated
+drift guards (the 5 dimensions in the classification below are unchanged and
+still pending):
+
+- **Encrypted-id classification:** guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) now `PASS`es
+  repo-wide except for 10 open sites, all inside Entitlements (see
+  `Entitlements.md`); this module's own structural clean result (no
+  id-decryption surface at all) above is unaffected.
+- **Permission parity:** guard 2.3 — both the backend-internal half
+  (`tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`)
+  and the backend-vs-frontend half
+  (`reports/system-recovery/tools/permission-parity-guard.mjs`) — now `PASS`es
+  repo-wide, including this module, with one documented exception elsewhere
+  (finding F-08: Venue + OrganizationCore have zero frontend permission
+  gating), not applicable here.
+
 ## Module classification
 
 **NOT YET PASS overall** (6 of 7 dimensions unaudited), but the one dimension

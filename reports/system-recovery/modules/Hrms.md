@@ -215,6 +215,28 @@ already runtime-verified in Media (36/36), OrganizationCore (148/148 this
 session) and PartyKernel (172/172 this session). Runtime execution of
 `HrmsMalformedIdTests.cs` itself remains unverified in this environment.
 
+## Stage 2 repo-wide guard update
+
+Two of the 7 audit dimensions are now covered by repo-wide Stage 2 automated
+drift guards (the 5 dimensions in the classification below are unchanged and
+still pending):
+
+- **Encrypted-id classification:** guard 2.6
+  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) now `PASS`es
+  repo-wide except for 10 open sites, all inside Entitlements (see
+  `Entitlements.md`) — this module contributes none of them. This guard is
+  static analysis, not a test run — its clean result for this module is
+  independent confirmation that the `Decrypt`→`TryDecrypt` fix documented
+  above is structurally sound, even though `HrmsMalformedIdTests.cs` itself
+  remains runtime-unverified in this environment (WDAC block, see above).
+- **Permission parity:** guard 2.3 — both the backend-internal half
+  (`tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`)
+  and the backend-vs-frontend half
+  (`reports/system-recovery/tools/permission-parity-guard.mjs`) — now `PASS`es
+  repo-wide, including this module, with one documented exception elsewhere
+  (finding F-08: Venue + OrganizationCore have zero frontend permission
+  gating), not applicable here.
+
 ## Module classification
 
 **NOT YET PASS overall** (6 of 7 dimensions unaudited). Encrypted-id dimension:
