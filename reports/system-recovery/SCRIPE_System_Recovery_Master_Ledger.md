@@ -1248,18 +1248,19 @@ has no booking-creation code path at all yet, so the double-allocation risk is a
 for when Phase 2B builds it, not a live bug; a raw-Guid `MediaFileResponse.Id` is a stylistic
 convention deviation with zero current consumer). New findings, numbered from F-37:**
 
-- **F-37** (Critical, fix dispatched) — `DeleteOAuthApplicationCommandHandler` never got
+- **F-37** (Critical, **FIXED**, commit `279e16ff`, personally re-verified via `git show`
+  against the actual diff, not just the agent's own report) — `DeleteOAuthApplicationCommandHandler` never got
   F-32's fix: calls the unfiltered OpenIddict manager and deletes authorizations/tokens/the
   application unconditionally, with the tenant-safe repository check only gating the local
   mirror row afterward. Any admin with `oauth_apps.delete` holding a foreign tenant's
   application id can permanently delete it and revoke all its tokens.
-- **F-38** (Critical, fix dispatched, most severe of the OAuth batch) —
+- **F-38** (Critical, **FIXED**, commit `279e16ff`, re-verified, most severe of the OAuth batch) —
   `RegenerateOAuthSecretCommandHandler` has the same gap, worse: the tenant-safe check gates
   only a cosmetic local hint-field sync, not the actual secret rotation or the plaintext
   secret returned to the caller. Any admin with `oauth_apps.update` holding a foreign
   tenant's application id gets that tenant's live `client_secret` back in the response
   (full credential theft) while invalidating the victim's existing secret (DoS).
-- **F-39** (Important, fix dispatched, same agent as F-37/F-38) — the already-fixed
+- **F-39** (Important, **FIXED**, commit `279e16ff`, same commit as F-37/F-38) — the already-fixed
   `UpdateOAuthApplicationCommandHandler` has a separate bug: a scopes-only update (no
   `AllowedGrantTypes` in the request) hardcodes a `"authorization_code"` fallback instead of
   reading the tenant-verified entity's real current `AllowedGrantTypes` (in scope since the
