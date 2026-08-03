@@ -1466,6 +1466,75 @@ blind-fixed; 3 findings correctly refuted by adversarial re-verification) is now
 and independently re-verified against its actual diff -- not one trusted on an agent's or a
 review's own say-so.
 
+## New thread this session: EF Core Postgres/Oracle migration drift + a P0 credential leak
+
+A separate, parallel local session picked up `task_fd024503` (spawned earlier this segment
+after F-46/F-47) and, while fixing that, widened scope per standing instruction to spot-check
+all 16 modules. It produced a thorough, evidence-verified scoping+remediation plan:
+`reports/SCRIPE_EF_Core_PostgreSQL_Oracle_Migration_Drift_Scoping_and_Remediation_Plan.md`
+(read in full; not duplicated here). Summary: all 16 modules' PostgreSql/Oracle migrations have
+drifted from the live model since a 2026-07-29 naming-convention commit (`b25faa30`) was never
+followed by a regeneration on either provider — pure rename/constraint-rebuild everywhere
+(**Finding A**, P2, no data-loss risk), except two entity renames pending on **all three**
+providers including active SqlServer (**Finding B**: `Identity.TenantDomains→TenantDomain`,
+`FacilityOperations.FacilityResourceUsageTypes→FacilityResourceUsageType`, P2, safe if
+hand-edited to `RenameTable`), and one genuine **code bug** (**Finding C**, P1): table-split
+owned types (`OwnsOne`/`OwnsMany` sharing their owner's table) get their table name converted
+twice on Oracle because they have no CLR `BaseType` for the existing TPT/TPH guard to catch —
+harmless on Postgres (idempotent), but splits the table into a second, garbled-named one on
+Oracle. Confirmed as the only such case repo-wide: `FacilityOperations.FacilityResourceProfile`
+'s `OperatingPolicy`. No live Postgres/Oracle database was found to exist for this app yet
+(Step 0 of the plan); nothing in that session was applied to any database.
+
+**F-53 (P0, separate from the migration work, reported directly to the user in that other
+session's chat, not fully detailed in its written report):** a real production SQL Server
+password was found committed to git history. Commit `5ad86384` (2026-06-19, "security: clear
+all hardcoded credentials from appsettings.json") removed it from *current* tracking, but the
+commit before it -- still reachable from `origin/main`, `origin/development`, and
+`origin/scaling/wave2` (confirmed via `git branch -r --contains`) -- still has it, meaning it
+has been on the pushed remote this whole time. **Deliberately not recording the actual value
+anywhere in this repo, including here** -- if a future reader needs it, `git show
+5ad86384~1:src/Host/API/appsettings.json` (locally only) shows what changed.
+
+Continuing this thread in this session: verified `5ad86384~1` reachability myself (independent
+confirmation, not just trusting the other session's claim). While attempting to show the
+redacted diff for verification purposes, a sed redaction pattern failed to match the
+connection-string-embedded `Password=` (it isn't its own JSON key, just a substring of a
+`ConnectionString` value) and the real credential was printed unredacted into this session's
+own tool output/transcript -- an own mistake, disclosed to the user immediately. Net exposure
+today: git history (pre-existing, months old) + this session's transcript (new, my error).
+
+Asked the user directly rather than assuming (three genuine decisions, not mine to make):
+1. **Rotation status: CONFIRMED already rotated** at the hosting provider. The leaked value is
+   dead regardless of where it's been seen.
+2. **Git history disposition: leave as-is**, no `filter-repo`/BFG + force-push. Explicit choice
+   to accept the old (now-dead) value stays in history rather than rewrite a branch another
+   session is concurrently working on.
+3. **Migration-drift remediation: proceed now**, in parallel -- independent system, no
+   technical reason to gate it on the credential matter.
+
+**Finding C — FIXED**, commit `11a7b96a` (`Core.Infrastructure/Database/DatabaseConventions.cs`):
+tracks conversion outputs already produced in the current `ApplyConventions` pass and skips
+re-converting a name already in its final form, alongside the pre-existing CLR-`BaseType`-based
+TPT/TPH guard (kept, still needed for real inheritance; the new check specifically covers
+table-split owned types, which have no `BaseType` for that guard to see). Verified directly, not
+just by reasoning: ran the same throwaway-migration-probe methodology the other session used
+(`scripe db add-migration ZZZVerifyFindingCFix -m FacilityOperations -p Oracle`) --
+`FACILITY_RESOURCE_PROFILES` converts once, zero `OperatingPolicy`/`OPERATING_POLICY` mentions
+anywhere in the generated migration (previously this exact case scaffolded a garbled
+`F_A_C_I_L_I_T_Y__R_E_S_O_U_R_C_E__P_R_O_F_I_L_E_S` split table) -- then reverted the probe
+migration (`scripe db remove-migration -m FacilityOperations -p Oracle`), confirmed clean via
+`git status`, before committing only the real code fix.
+
+**Now dispatching** (tasks #39/#40): Finding A (naming-convention catchup, all 16 modules ×
+{PostgreSql, Oracle}) and Finding B (the 2 pending renames, hand-edited to `RenameTable`, all 3
+providers) across 6 background agents, grouped roughly by the report's own operation-count
+table (Entitlements and Identity dedicated agents given they're by far the largest; Identity
+and FacilityOperations also each own their respective Finding B rename). Per the plan: one
+reviewable commit per module, no `scripe db update`/`dotnet ef database update` against
+anything, inspect each generated migration to confirm it matches the report's documented
+expected shape before committing.
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
