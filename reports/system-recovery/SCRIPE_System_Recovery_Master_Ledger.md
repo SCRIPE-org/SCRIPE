@@ -1324,7 +1324,8 @@ convention deviation with zero current consumer). New findings, numbered from F-
   same-tenant membership; no file can be restricted narrower than "entire tenant with
   `medias.view`" today despite the schema existing for exactly that. Needs a decision on
   whether/how to wire it in, not a mechanical fix.
-- **F-46** (**P0**, fix dispatched) — `ProcessPayoutCommandHandler`'s Pending→Processing→Paid
+- **F-46** (**P0**, **FIXED**, commit `6b34a04f`, personally re-verified via `git show`) —
+  `ProcessPayoutCommandHandler`'s Pending→Processing→Paid
   guard is a TOCTOU race with zero DB-level protection (no concurrency token, no unique
   constraint, no transaction) — contrast with this same module's `PurchaseAppCommandHandler`
   (closed via a DB unique index, "H-08") and `PayoutBatchJob` (closed via `IDistributedLock`,
@@ -1333,7 +1334,7 @@ convention deviation with zero current consumer). New findings, numbered from F-
   contradicting the handler's own doc comment ("prevents double-processing"). Not yet a live
   double bank transfer only because the Stripe call is still a stub; this is a landmine
   sitting directly in the path of that integration.
-- **F-47** (Important, fix dispatched, same agent/file as F-46) — `PayoutStatus.Failed` is
+- **F-47** (Important, **FIXED**, commit `6b34a04f`, same commit as F-46) — `PayoutStatus.Failed` is
   never assigned anywhere in the backend (repo-wide grep, zero matches), so any mid-sequence
   failure (transient DB error today; a declined Stripe transfer once implemented) leaves a
   payout permanently stuck at `Processing` with no retry/reconciliation path, contradicting
@@ -1392,22 +1393,35 @@ CreateAdminCommandHandler). `5ed2073c` (F-52) is my own direct follow-up fix, on
 out of its explicit scope) and spawned as `task_e9d684bf`, which I then withdrew via
 `dismiss_task` since I took it on directly in this same session instead, to avoid a separate
 spawned session editing `RoleAssignabilityGuard.cs`/`CreateAdminCommandHandler.cs` concurrently
-with anything else still in flight. **Still dispatched and in flight as of this write** (tracked
-as tasks #33-#34): F-46/F-47 (Marketplace `ProcessPayoutCommandHandler`, one agent -- observed
-mid-flight to have added a `DeveloperPayout` concurrency-stamp migration, i.e. it chose the EF
-optimistic-concurrency-token option rather than raw conditional SQL or a distributed lock; not
-yet verified) and F-48 (Hrms `StaffMember.IdentityUserId`, one agent -- observed mid-flight to
-be generating a `ConvertStaffMemberIdentityUserIdToGuid` migration across all 3 providers; not
-yet verified). Both were still actively writing/building when F-37 through F-41/F-52 were
-verified, which is why those verifications used isolated per-project builds rather than a full
-solution build -- a transient full-build failure at that moment was conclusively traced to the
-Hrms agent's own in-progress migration (`BuildTargetModel` override mismatch), not to anything
-in this ledger's already-verified fixes.
-`RESUME FROM:` reconcile F-46/F-47 and F-48 (verify each independently against `git log`/`git
-show`, don't trust-report, per this whole recovery's standing rule) once both dispatched agents
-report done; then continue Stage 3's remaining dimensions per module, and open a dedicated
-Stage 4 item for the ~19-handler count-then-insert quota-race pattern (F-50's broader half) and
-F-45/F-49 (both need a product/architecture decision, not a blind fix).
+with anything else still in flight. F-46/F-47's fix (`6b34a04f`, re-verified) chose an app-managed EF Core optimistic-concurrency
+token (`DeveloperPayout.ConcurrencyStamp`, a `Guid` set fresh on every write) over
+`IDistributedLock` (wrong tool -- guards whole-job execution, not a single row transition) or a
+serializable transaction (heavier; this codebase's own `IUnitOfWork` doc warns off
+`Serializable` for Oracle/ORA-08177) -- and matched an EXISTING precedent already in this
+codebase (`Entitlements.CommissionChargeAttempt.ConcurrencyStamp`) rather than inventing a new
+pattern. Since `Marketplace.Application` deliberately has no compile-time EF Core reference, the
+concurrency exception is caught by type NAME (mirroring `Identity.Application`'s
+`TransferAdminCommandHandler`), not the concrete type. While generating the Postgres/Oracle
+migrations, the agent found (and did NOT fix, correctly out of scope) a **pre-existing, unrelated
+schema-naming drift**: the entire Marketplace schema was apparently never brought in line with
+`DatabaseConventions.ApplyConventions`' snake_case convention for those two providers (only
+SqlServer's migration history is clean) -- flagged separately (spawned `task_fd024503`), recorded
+here as a new open item, not yet triaged.
+
+**Still dispatched and in flight as of this write** (tracked as task #34): F-48 (Hrms
+`StaffMember.IdentityUserId`) -- observed mid-flight to be generating a
+`ConvertStaffMemberIdentityUserIdToGuid` migration across all 3 providers; not yet verified. It
+was still actively writing/building when F-37 through F-52 above were verified, which is why
+those verifications used isolated per-project builds rather than a full solution build -- a
+transient full-build failure at that moment was conclusively traced to this same agent's own
+in-progress migration (`BuildTargetModel` override mismatch), not to anything in this ledger's
+already-verified fixes.
+`RESUME FROM:` reconcile F-48 (verify independently against `git log`/`git show`, don't
+trust-report, per this whole recovery's standing rule) once it reports done; triage the new
+Marketplace schema-naming-drift finding (`task_fd024503`); then continue Stage 3's remaining
+dimensions per module, and open a dedicated Stage 4 item for the ~19-handler count-then-insert
+quota-race pattern (F-50's broader half) and F-45/F-49 (both need a product/architecture
+decision, not a blind fix).
 
 ---
 
