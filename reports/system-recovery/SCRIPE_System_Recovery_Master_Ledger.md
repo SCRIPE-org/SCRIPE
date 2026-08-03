@@ -1266,7 +1266,8 @@ convention deviation with zero current consumer). New findings, numbered from F-
   reading the tenant-verified entity's real current `AllowedGrantTypes` (in scope since the
   F-32 reordering, but never wired up) — silently strips other grant types from the live
   OpenIddict application.
-- **F-40** (Critical, fix dispatched) — `RoleAssignabilityGuard` (F-33) only replicates 2 of
+- **F-40** (Critical, **FIXED**, commit `d792d367`, personally re-verified via `git show`) —
+  `RoleAssignabilityGuard` (F-33) only replicates 2 of
   the 3 checks `AssignRoleToAdminCommandHandler`'s vetted pattern enforces: SYSTEM_SUPER_ADMIN
   exclusivity and tenant compatibility, but not the priority/permission-subset
   privilege-escalation check. A tenant admin holding only `user_groups.update` (not the
@@ -1274,7 +1275,7 @@ convention deviation with zero current consumer). New findings, numbered from F-
   regardless of its priority or permissions relative to their own — to a group via
   SetGroupRoles/CreateUserGroup/UpdateUserGroup, then add any admin (including themselves) to
   that group, fully bypassing the dedicated escalation boundary.
-- **F-41** (Critical, fix dispatched, same agent as F-40 — shares a file with it) —
+- **F-41** (Critical, **FIXED**, commit `d792d367`, re-verified) —
   `CreateAdminCommandHandler`'s scope-restriction check only runs `if (request.TenantId.HasValue)`
   with no else branch, unlike its own sibling `CreateUserGroupCommandHandler` (fixed under
   F-34 this same session) and `CreateRoleCommandHandler`, both of which already reject a
@@ -1364,22 +1365,49 @@ convention deviation with zero current consumer). New findings, numbered from F-
 - **F-51** (Minor, **FIXED**, commit `8ad84fac`) — `GetLeadCommunicationLogsQueryHandler`'s
   F-26 fix (TryDecrypt) shipped with zero test coverage, unlike its two sibling fixes in the
   same batch. Added.
+- **F-52** (Critical, **FIXED**, commit `5ed2073c`) — follow-up gap self-flagged by the F-40/
+  F-41 agent rather than fixed blind (correct call, out of that task's explicit scope):
+  `RoleAssignabilityGuard.ValidateUserGroupIdsAsync` (used only by `CreateAdminCommandHandler`
+  for `request.UserGroupIds`) still checked only group existence + tenant compatibility, not
+  the priority/permission-subset escalation check F-40 just added to `ValidateRoleIdsAsync`. A
+  caller holding only `admins.create` (not `admins.assign_roles`) could attach a brand-new
+  admin straight to a pre-existing, more-privileged `UserGroup` and inherit its linked roles'
+  permissions indirectly — the same escalation boundary F-40 closed for direct role ids,
+  reopened one hop away through group membership. Fixed by extracting the shared priority/
+  permission check into a private `ValidateAgainstCallerPrivilegeAsync` helper and applying it
+  to both id-list validators. Verified in isolation (`Identity.Application` +
+  `Identity.Application.Tests` built/tested standalone, 100/100 passing) rather than via a
+  full solution build, since the Marketplace and Hrms agents (F-46/F-47, F-48) were both
+  mid-edit on their own EF migrations at verification time and a full build would have been
+  an unstable target through no fault of this change (confirmed: the transient full-build
+  failure at that moment was a `BuildTargetModel` override mismatch in Hrms's own in-progress
+  migration, zero relation to Identity).
 
 **Direct-fix commits this round:** `3ab57e92` (F-42, F-43, F-44, F-50 — media/compliance/facility
-batch) and `8ad84fac` (F-51, test-only). **Dispatched, still in flight as of this write** (each a
-background `general-purpose` agent, tracked as tasks #31-#34): F-37/F-38/F-39 (one agent, OAuth
-folder), F-40/F-41 (one agent, shares `CreateAdminCommandHandler.cs` with nothing else in flight),
-F-46/F-47 (one agent, Marketplace), F-48 (one agent, Hrms). Each was given the vetted pattern to
-mirror (F-32's reorder, `AssignRoleToAdminCommandHandler`'s escalation checks, `PayoutBatchJob`'s
-lock precedent, F-18b's reader-adapter pattern respectively), told to add tests, run the full
-module test project (not just the touched file), and commit in this project's plain
-conventional-commit style with no AI-tool attribution. Their commits are NOT yet in this ledger's
-commit list below — verify each independently against `git log`/`git show` when they land, per
-this whole recovery's standing rule, before trusting any agent's own completion claim.
-`RESUME FROM:` reconcile all 4 dispatched agents' actual commits (verify, don't trust-report);
-then continue Stage 3's remaining dimensions per module, and open a dedicated Stage 4 item for
-the ~19-handler count-then-insert quota-race pattern (F-50's broader half) and F-45/F-49 (both
-need a product/architecture decision, not a blind fix).
+batch), `8ad84fac` (F-51, test-only). **Dispatched-agent commits, independently re-verified via
+`git show` against the actual diff before being marked fixed here (not trust-reported):**
+`279e16ff` (F-37/F-38/F-39, OAuth folder), `d792d367` (F-40/F-41, RoleAssignabilityGuard +
+CreateAdminCommandHandler). `5ed2073c` (F-52) is my own direct follow-up fix, on top of
+`d792d367`, for a gap that agent self-flagged rather than fixing blind (correct call --
+out of its explicit scope) and spawned as `task_e9d684bf`, which I then withdrew via
+`dismiss_task` since I took it on directly in this same session instead, to avoid a separate
+spawned session editing `RoleAssignabilityGuard.cs`/`CreateAdminCommandHandler.cs` concurrently
+with anything else still in flight. **Still dispatched and in flight as of this write** (tracked
+as tasks #33-#34): F-46/F-47 (Marketplace `ProcessPayoutCommandHandler`, one agent -- observed
+mid-flight to have added a `DeveloperPayout` concurrency-stamp migration, i.e. it chose the EF
+optimistic-concurrency-token option rather than raw conditional SQL or a distributed lock; not
+yet verified) and F-48 (Hrms `StaffMember.IdentityUserId`, one agent -- observed mid-flight to
+be generating a `ConvertStaffMemberIdentityUserIdToGuid` migration across all 3 providers; not
+yet verified). Both were still actively writing/building when F-37 through F-41/F-52 were
+verified, which is why those verifications used isolated per-project builds rather than a full
+solution build -- a transient full-build failure at that moment was conclusively traced to the
+Hrms agent's own in-progress migration (`BuildTargetModel` override mismatch), not to anything
+in this ledger's already-verified fixes.
+`RESUME FROM:` reconcile F-46/F-47 and F-48 (verify each independently against `git log`/`git
+show`, don't trust-report, per this whole recovery's standing rule) once both dispatched agents
+report done; then continue Stage 3's remaining dimensions per module, and open a dedicated
+Stage 4 item for the ~19-handler count-then-insert quota-race pattern (F-50's broader half) and
+F-45/F-49 (both need a product/architecture decision, not a blind fix).
 
 ---
 
