@@ -114,6 +114,7 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-19 | P1 (5 OrganizationCore + 6 PartyKernel instances), `FIXED` this session (Session 5) | `VERIFIED` | Confirmed and fixed the reference-reassignment gap flagged unconfirmed in Session 4 (`UpdateBranchCommandHandler.BusinessUnitId`, `UpdateMergeCandidateCommandHandler.PrimaryPartyId`/`DuplicatePartyId`): `BaseDbContext`'s global tenant query filter does not cover raw scalar FK writes, so these were genuine unvalidated cross-tenant reference risks. Same-module sibling repository injected per site, existence check added, fails closed. Full list in §0.11. |
 | F-20 | P2, `FIXED` this session (Stage 2.1, later session) | `VERIFIED` | Discovered building the new `api-contract-guard.mjs` (§0.5c), not from any prior report: the frontend's generic `Hrms` CLI-scaffold vertical slice (`modules/hrms/hrms/core/**` — entity, model, service, repository, viewmodel, view) was live and reachable at the real route `/hrms` (`app/(modules)/(workspace-hrms)/hrms/page.tsx`, permission-gated by `STAFF_MEMBER_VIEW` in `permissions.ts:372`), but its every CRUD call targeted bare `api/v1/hrms`, and the backend Hrms module never implemented that generic entity — only 7 specific ones (StaffMember, EmploymentRecord, StaffAssignment, StaffCompetency, Qualification, Certification, StaffAvailability), each fully built with its own controller. Any visit to `/hrms` 404s on load. Not dead code like the Audit case below — a live, reachable, broken page. Fixed by following this exact codebase's own established convention for a bare module-root landing route (`(workspace-venue)/venue/page.tsx` already does `redirect("/venue/venue-setup")`): rewrote `hrms/page.tsx` to `redirect("/hrms/staff-members")` (title/permission-consistent with the page's own "Staff Management" metadata), deleted the entire dead `core/` scaffold slice (14 files, including its isolated `core/locales/`), and removed its 3 remaining registrations (`hrms/di.ts` container wiring, `hrms/index.ts` barrel re-export, `core/locales/module-registry.ts` eager-locale registration). `VERIFIED`: repo-wide grep for every deleted symbol returns zero hits, full `tsc --noEmit` clean (caught one real break — `hrms/index.ts`'s `export * from "./core"` — the initial grep-only pass missed it since a relative `"./core"` import path contains no `hrms`-qualifying substring; only the real compiler caught it), targeted `eslint` clean. |
 | F-21 | P1/P2 (27 entities, 53 files), `FIXED` this session (scoping Stage 2.2, later session) | `VERIFIED` | Discovered while scoping Stage 2.2 (DTO-shape parity guard) by investigating the already-known CustomFields `PageNumber`/`page` precedent (§11, the module's own P3 residual) to see whether it recurs elsewhere: it does, systemically. Backend's canonical `PagedResult<T>` (camelCase-serialized) always sends `pageNumber`, never `page`, but 27 frontend wire-shape interfaces (`XxxListResponseJson` in `data/models/*Model.ts`) instead declared `page: number`, and their paired Service/Repository read `response.page`/`json.page` off the raw HTTP response to populate the returned result — always `undefined` at runtime despite TypeScript believing it valid (a hand-written interface can't be checked against real JSON). In 2 files (`MessageTemplateRepository.ts`, `CustomizationRepository.ts`/`BrandingModel.ts`'s audit log) `hasNextPage`/`hasPreviousPage` were independently RECOMPUTED from that same broken value, so Next/Previous pagination itself was silently wrong, not just the displayed page number. Scoped precisely before touching anything: a first broad grep hit 90 files, but 64 of those are legitimate internal/output types (`IXxxService.ts`/`IXxxRepository.ts`'s `XxxListResult`, `core/interfaces/common.interface.ts`'s generic `PagedResult<T>`, `AnalyticsEntities.ts` explicitly documented as non-DTO, a hook return type) that coincidentally match the same `totalCount`/`page`/`pageSize` textual adjacency and must never be renamed — confirmed by reading `IPartyService.ts`, whose `PartyListResult.page` is the correct OUTPUT field name. Fixed via 3 parallel background agents, each owning a non-overlapping entity group (Venue/Admin/Analytics — 9 entities; PartyKernel family — 8 entities; Hrms family + the 2 special recompute sites — 9 entities/files), with explicit "rename only the wire type, never the output type, verify via `tsc --noEmit`" instructions. Two additional non-mechanical fixes surfaced and closed directly (not delegated): (1) a THIRD independent duplicate of the exact same lie in shared `core/domain/entities/CustomizationTypes.ts`, invisible until the first copy's fix broke the coincidental structural match and produced 6 real compile errors in `useCustomizationViewModel.ts`/`CustomizationSection.tsx`; (2) `TenantService.getMyChildren` typed its raw response as the OUTPUT contract type `TenantTreeListResult` (imported from `ITenantService.ts`) instead of any wire type, so its pre-existing `(response as any).pageNumber \|\| response.page \|\| 1` defensive workaround couldn't be simplified by the standard rename — fixed by adding a proper `TenantTreeListResponseJson` wire interface and retyping the call site (which also let the `(json: any)` cast on its `.map()` drop away). Every occurrence was ultimately found via the compiler, not grep alone: renaming a wire type's field turns any remaining wrong reader into a hard compile error, so a clean `tsc --noEmit` is a completeness proof. `VERIFIED`: full `npx tsc --noEmit` clean (0 errors) after all fixes; targeted `eslint` on all 53 touched files, 0 errors (3 pre-existing `no-explicit-any` warnings in `RoleService.ts`, confirmed via diff to be nowhere near the touched lines). |
+| F-22 | P1/P2 (9 entities/files), `FIXED` this session (Stage 2.2 build, later session) | `VERIFIED` | Found by the new `scan-pagination-dto-shape.mjs` (built for Stage 2.2 itself, see §0.5d) — not by grep, which had already missed all 9 despite the hand-driven F-21 pass: each reads the raw response through a differently-named local variable (`result`/`dto`/`model`, not `response`/`res`/`json`) and uses a distinct interface-naming convention per module (`ThemeBundlePagedResult`, `ThemePagedResult`, `PagedEditionResult`, `TenantHealthScoresResponseModel`, `PagedLeadsModel`, `PagedAssignableAdminsModel`, `PagedOnboardingQuestionsModel`, `PagedRecommendationRulesModel`, `NotificationListResponse`) rather than F-21's shared `XxxListResponseJson` pattern — direct, empirical proof that a structural/compiler-driven scan finds what name-pattern grep cannot. `OnboardingQuestionRepository.ts` is a 4th confirmed instance (after 2 in F-21) of `hasNextPage`/`hasPreviousPage` being independently recomputed from the broken value — Next/Previous navigation itself silently wrong there too. Same fix discipline as F-21: rename each wire interface's field first, then let a full `tsc --noEmit` surface every remaining wrong reader as a hard compile error (7 errors across 5 files this round), fix each, re-verify. `VERIFIED`: full `tsc --noEmit` clean; `scan-pagination-dto-shape.mjs` confirms 0 wire-type `page`/`pageNumber` mismatches repo-wide (was 9); targeted `eslint` on all 13 touched files, 0 errors (1 pre-existing unrelated warning, confirmed via diff). |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
 
@@ -288,6 +289,90 @@ This closes Stage 2 guard **2.1** (contract parity gate). Remaining: 2.2 (DTO-sh
 parity), 2.3 (permission parity gate), 2.7 (form/action wiring guard), 2.8
 (menu/workspace/page parity — needs live-environment validation per its own prior
 investigation, see below).
+
+### 0.5d Stage 2.2 — pagination DTO-shape guard (later session)
+
+`PASS` — built and `VERIFIED` (later session, after §0.5c, F-20).
+
+Scoped from the CustomFields `PageNumber`/`page` P3 residual (§11) — the ledger's own
+prior, narrower record of this defect shape — which turned out to be the tip of a
+repo-wide pattern (F-21, F-22: 36 confirmed live instances across 2 discovery passes).
+A **general** DTO-shape parity guard (matching arbitrary backend DTOs against arbitrary
+frontend interfaces field-by-field) was considered and rejected as out of scope: it would
+require parsing C# response-DTO property names plus their `JsonNamingPolicy`, parsing every
+TypeScript interface repo-wide, and reliably pairing each backend type with its frontend
+counterpart with no naming convention guaranteeing that pairing — a much larger, fuzzier
+undertaking than this recovery's other guards, for a class of bug with exactly one proven
+concrete shape so far (the pagination envelope). Built the guard for **that proven shape**
+instead, following the same "mechanize the exact distinction a human just made by hand"
+principle every other guard here follows.
+
+Built:
+
+- `reports/system-recovery/tools/scan-pagination-dto-shape.mjs` — the scanner. Finds every
+  TypeScript interface matching the wire-shape adjacency (`totalCount: number;` immediately
+  followed by `page: number;` or `pageNumber: number;` immediately followed by
+  `pageSize: number;`, tolerant of an intervening JSDoc comment), then determines whether
+  each is actually consumed as a **wire type** — its name appears as the generic type
+  argument to `api.get<T>`/`.post<T>`/`.put<T>`/`.patch<T>`/`.delete<T>` somewhere in the
+  frontend — versus a legitimate internal/output type (`IXxxService.ts`'s `XxxListResult`,
+  `common.interface.ts`'s generic `PagedResult<T>`, a hook return type) that happens to
+  share the same textual shape and must never be flagged. This exact distinction is how
+  F-21's fix was scoped by hand (confirmed via `IPartyService.ts`); this scanner mechanizes
+  it structurally instead of relying on interface-naming conventions.
+- `reports/system-recovery/tools/pagination-dto-shape-guard.mjs` — the guard. Calls the
+  scanner live and fails on any wire-type interface declaring `page` instead of
+  `pageNumber`, unless a complete allowlist entry exists. Required allowlist fields:
+  `interfaceName`, `file`, `classification`, `reason`, `owner`.
+- `reports/system-recovery/tools/fixtures/pagination-dto-shape/{good,bad}/` — fixtures
+  covering a correct wire type, a JSDoc-commented correct wire type (proves the
+  comment-tolerant regex), a legitimate `page`-named output-only type (proves it is never
+  flagged), a wrong wire type, and a JSDoc-commented wrong wire type.
+- `reports/system-recovery/tools/__tests__/pagination-dto-shape-guard.test.mjs` —
+  **5/5 passing**, including a live-repo test that locks in F-21/F-22's fix as a permanent
+  regression guard (fails if the mismatch ever reappears anywhere in the frontend).
+- `reports/system-recovery/manifests/pagination-dto-shape-allowlist.json` — 0 entries.
+  Expected to stay empty: every paginated endpoint in this codebase shares the one
+  canonical `PagedResult<T>` envelope, so unlike encrypted-id's allowlist (which has real
+  `SAFE_INTERNAL` cases), an entry here would mean a genuinely different backend serializer
+  for that one endpoint — worth independent verification before ever adding one.
+
+RED/GREEN evidence, captured literally:
+
+- **RED (real repository, first scanner run, immediately after F-21 was believed
+  complete):** `node reports/system-recovery/tools/scan-pagination-dto-shape.mjs` →
+  106 pagination-shaped interfaces found, 42 used as wire types, **9 declaring the wrong
+  field** — `NotificationListResponse`, `ThemeBundlePagedResult`, `ThemePagedResult`,
+  `PagedEditionResult`, `TenantHealthScoresResponseModel`, `PagedLeadsModel`,
+  `PagedAssignableAdminsModel`, `PagedOnboardingQuestionsModel`,
+  `PagedRecommendationRulesModel`. F-21's own hand-driven grep (`response\.page\b|res\.
+  page\b|json\.page\b`) had missed every one of these 9 — direct proof that the guard,
+  once built, finds real live bugs a careful manual pass does not. Recorded as **F-22**
+  (§0.4).
+- **GREEN (real repository, post-fix):** all 9 interfaces renamed; a full `tsc --noEmit`
+  surfaced 7 real compile errors across 5 downstream reader files (`ThemeBundleRepository.
+  ts`, `AnalyticsMapper.ts`, `LeadsRepository.ts`, `OnboardingQuestionRepository.ts` ×3,
+  `RecommendationRuleRepository.ts`), each fixed the same way as F-21 (rename the read,
+  never the returned field name). Re-run: `tsc --noEmit` clean, scanner →
+  **0 of 42 wire-type interfaces** declaring the wrong field.
+- **GREEN (fixtures):** `node --test reports/system-recovery/tools/__tests__/*.test.mjs` →
+  **20/20** (5 new pagination-dto-shape + 6 api-contract + 9 encrypted-id, all
+  unaffected by each other).
+
+Repeatable commands:
+
+```bash
+node --test reports/system-recovery/tools/__tests__/*.test.mjs
+node reports/system-recovery/tools/scan-pagination-dto-shape.mjs
+node reports/system-recovery/tools/pagination-dto-shape-guard.mjs
+```
+
+This closes Stage 2 guard **2.2** (pagination DTO-shape parity). Remaining: 2.3
+(permission parity gate), 2.7 (form/action wiring guard), 2.8 (menu/workspace/page
+parity — needs live-environment validation per its own prior investigation, see below).
+The broader "arbitrary DTO shape parity" problem this guard's name originally implied
+remains explicitly out of scope — see the rejection rationale above — and is not claimed
+solved by this guard.
 
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
@@ -744,12 +829,13 @@ independently re-confirmed) and discovering/fixing F-20 (live broken `/hrms` rou
 allowlisted) plus a correction to F-05 (`COMPLIANCE_REPORT` is a third confirmed-dead Audit
 endpoint) along the way. While scoping Stage 2.2 (DTO-shape parity), also discovered and
 fixed F-21 — the `page`/`pageNumber` pagination DTO-shape lie, systemic across 27 entities
-(53 files) repo-wide, not the one-off the existing CustomFields precedent suggested.
-`RESUME FROM:` Stage 2.2 itself (build the guard proper, now with F-21 as a fully-worked
-real case study and fixture material) — then 2.3 (permission parity), 2.7 (form/action
-wiring), 2.8 (menu/workspace/page parity, live-environment-dependent) — then Stage 3 (full
-7-dimension module audits), Stage 4 (cross-cutting passes), Stage 5 (journey verification +
-final GO/NO-GO).
+(53 files) repo-wide, not the one-off the existing CustomFields precedent suggested. Stage
+2.2 guard is also now built (§0.5d) — its own first real run immediately found F-22 (9 more
+instances F-21's hand-driven grep had missed), now also fixed; the guard's live-repo test
+locks both fixes in as a permanent regression check. `RESUME FROM:` Stage 2.3 (permission
+parity gate) — then 2.7 (form/action wiring), 2.8 (menu/workspace/page parity,
+live-environment-dependent) — then Stage 3 (full 7-dimension module audits), Stage 4
+(cross-cutting passes), Stage 5 (journey verification + final GO/NO-GO).
 
 ---
 
