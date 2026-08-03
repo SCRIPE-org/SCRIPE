@@ -1450,6 +1450,22 @@ complete for every module touched this round; the other 15 modules' P0-risk-cate
 (booking/media/webhook/financial/PII-granularity, matching this round's method) has not yet
 been swept.
 
+**Closing verification for this whole round**: with all 4 dispatched agents settled (no more
+concurrent edits), ran a genuinely clean full-solution build (`scripe build backend`, 0/0) and a
+full-solution test run (`dotnet test SCRIPE-Backend.sln --filter
+"FullyQualifiedName!~API.IntegrationTests"`, the standing safe-filter convention) covering every
+module's test project at once, not just the ones touched this round: **zero failures across the
+board** -- Entitlements 166, PartyKernel 195+37, OrganizationCore 155, Identity 100, Compliance
+12, Media 37, Hrms 174, FacilityOperations 65, WorkManagement 19, Core.Application 125,
+CustomFields 29, Analytics 14, Marketplace 9, Communication 5, Plugins 10, Integrations 18,
+ResourceSchedulingBooking 37, Core.Domain.Tests 37 -- every one green, no regressions anywhere
+from this round's 11 backend commits. This closes the loop this round opened: two review
+workflows found 14 real candidate findings across the F-25..F-36 batch plus 6 fresh modules;
+every genuinely-real one (F-37 through F-52, 14 total; F-45/F-49 recorded by design, not
+blind-fixed; 3 findings correctly refuted by adversarial re-verification) is now fixed, tested,
+and independently re-verified against its actual diff -- not one trusted on an agent's or a
+review's own say-so.
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
