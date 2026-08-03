@@ -1526,6 +1526,20 @@ anywhere in the generated migration (previously this exact case scaffolded a gar
 migration (`scripe db remove-migration -m FacilityOperations -p Oracle`), confirmed clean via
 `git status`, before committing only the real code fix.
 
+**Cross-cutting guard re-run (later same session)**: per the user's push to confirm whether
+frontend/UI-UX/architecture work is actually done — it wasn't (frontend had zero attention this
+whole session until now). Before dispatching a fresh frontend audit, re-ran all 6 established
+Stage-2 drift guards fresh, repo-wide: `crud-action-wiring-guard.mjs` (PASS, 0 unwired),
+`pagination-dto-shape-guard.mjs` (PASS, 106 scanned, 0 unjustified), `permission-parity-guard.mjs`
+(PASS, 40 allowlisted/justified), `menu-route-parity-guard.mjs` (PASS, 7 allowlisted), `encrypted-id-guard.mjs`
+(PASS, 16 decode sites scanned, 13 allowlisted), `api-contract-guard.mjs` (PASS, 888 frontend call
+sites scanned, 3 allowlisted). All six genuinely re-scan live, not from stale cache — this is
+current, not historical, evidence these 6 dimensions have zero regression right now. Also
+reconciled `reports/system-recovery/modules/CustomFields.md` (stale — 3 of its blocking findings
+were already fixed by later sweeps this session but the doc was never updated; verified each
+directly before marking resolved, 4 lower-priority ones left as presumed-still-open, not
+reverified).
+
 **Now dispatching** (tasks #39/#40): Finding A (naming-convention catchup, all 16 modules ×
 {PostgreSql, Oracle}) and Finding B (the 2 pending renames, hand-edited to `RenameTable`, all 3
 providers) across 6 background agents, grouped roughly by the report's own operation-count
