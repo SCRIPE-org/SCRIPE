@@ -1540,14 +1540,54 @@ were already fixed by later sweeps this session but the doc was never updated; v
 directly before marking resolved, 4 lower-priority ones left as presumed-still-open, not
 reverified).
 
-**Now dispatching** (tasks #39/#40): Finding A (naming-convention catchup, all 16 modules ×
+**Dispatched** (tasks #39/#40): Finding A (naming-convention catchup, all 16 modules ×
 {PostgreSql, Oracle}) and Finding B (the 2 pending renames, hand-edited to `RenameTable`, all 3
 providers) across 6 background agents, grouped roughly by the report's own operation-count
-table (Entitlements and Identity dedicated agents given they're by far the largest; Identity
-and FacilityOperations also each own their respective Finding B rename). Per the plan: one
-reviewable commit per module, no `scripe db update`/`dotnet ef database update` against
-anything, inspect each generated migration to confirm it matches the report's documented
-expected shape before committing.
+table. Per the plan: one reviewable commit per module, no `scripe db update`/`dotnet ef database
+update` against anything, inspect each generated migration to confirm it matches the report's
+documented expected shape before committing.
+
+**Landed so far, each independently re-verified via `git show --stat` against the actual
+commit** (not trust-reported): Entitlements (`aa73388b` — exact match to predicted shape, plus 2
+honestly-explained minor discrepancies: 2 extra Oracle-only table renames, and 4 filtered-index
+Drop+Create pairs EF needs when a renamed column is embedded in an index filter predicate,
+neither a data-loss operation); Marketplace/OrganizationCore/Integrations/Hrms (`b52dce47`/
+`d642a062`/`c9f333d2`/`c5428abb` — all exact-match or explained); Compliance/PartyKernel/Plugins
+(`bc02b5d4`/`bbe93469`/`c7556e7b` — all exact-match or explained, including a verified-cosmetic
+Oracle `DECIMAL(18,2)` vs `DECIMAL(18, 2)` whitespace-only AlterColumn on PartyKernel); Identity
+(`125635b4` — Finding A/B could not stay separate here: EF's model differ matched
+`TenantDomain` by CLR identity across snapshots, not by table/DbSet name, so Finding B alone
+scaffolded as a clean `RenameTable` with no hand-editing needed on any provider, and running
+Finding A afterward came back genuinely empty for Postgres and Oracle both — the scoping
+report's predicted Identity/Postgres shape, ~6 RenameIndex/2 RenameTable/2 DropPK/2 DropFK,
+**did not hold** against the current codebase state; Oracle's prediction (1414 RenameColumn,
+108 DropFK/AddFK, 74 RenameTable/DropPK/AddPK, 298 RenameIndex, note: 298 not ~1414+108+74's
+naive sum since Finding A's would-be-separate operations were fully absorbed into Finding B's
+single migration) landed exactly. Both empty no-op follow-up migrations were generated,
+confirmed empty, then removed rather than committed as dead code — good discipline. Also noted,
+not acted on: a stray, out-of-scope duplicate `Identity.Infrastructure/Persistence/Migrations/`
+folder (differently namespaced, doesn't conflict since EF discovers by assembly reflection, but
+worth consolidating someday).
+
+Two of six agents also independently hit and correctly self-resolved the same operational risk
+flagged by the very first one to notice it: the working tree's git INDEX is shared across
+concurrently-running background agents (file-level disjointness does not extend to the shared
+staging area) — a plain `git add <path> && git commit` can pick up another agent's
+concurrently-staged files in the race window. All recovered cleanly (pathspec-scoped commits,
+or `git reset --soft` + `git restore --staged` surgery, never touching file content or force-
+pushing), and all verified their own final commits were correctly scoped afterward. Still
+outstanding: FacilityOperations (dedicated agent, Finding A+B+verifying Finding C holds) and the
+6-small-module batch (Analytics/Communication/CustomFields/Media/ResourceSchedulingBooking/
+WorkManagement).
+
+**Also this session, at the user's explicit push to confirm whether frontend/UI-UX work is
+actually done (it wasn't — zero attention all session until now)**: re-ran all 6 established
+Stage-2 drift guards fresh, repo-wide — all PASS, zero regressions. Reconciled the stale
+CustomFields module doc (3 of its blocking findings were already fixed by earlier same-session
+sweeps but never marked done). Launched the first-ever frontend bug/security/UI-UX sweep this
+recovery effort, across the 8 highest-blast-radius module areas (mirroring exactly where the
+worst backend bugs concentrated this session): shared/auth, admin/identity, billing/entitlements,
+marketplace, admin/compliance, venue, media, hrms. Not yet landed.
 
 ---
 
