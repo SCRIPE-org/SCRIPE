@@ -1096,6 +1096,23 @@ original Stage 2 drift guards are now built and VERIFIED — Stage 2 is COMPLETE
 so far) — then Stage 4 (cross-cutting passes), Stage 5 (journey verification + final
 GO/NO-GO).
 
+**Update (later session): the "Batches 3-5 complete, including F-16" claim two
+paragraphs up was wrong.** Caught by a background agent tasked only with crediting
+Stage 2's guards in the 15 module docs, which ran guard 2.6 itself instead of trusting
+that claim and got `FAIL — 10 unproven throwing decode sites`. Reconciled: 9 sites
+(PayPal/Paymob webhook handlers, `PaymentGatewayResolver`) were already behaviorally
+safe and are now formally allowlisted (see F-16); the 10th
+(`GetLeadCommunicationLogsQueryHandler`) was a genuinely new, distinct finding, fixed
+(see F-26). `encrypted-id-guard.mjs` now reports `PASS — 16 scanned, 13 allowlisted`,
+a true repo-wide pass. Separately, F-25 (Entitlements `TenantPlanFeature` cross-tenant
+reference gap in the Create/Update handlers) is fixed and verified — the first concrete
+finding from Stage 3's tenant-isolation dimension, which has zero guard coverage and
+needs genuine manual review; only 3 of Entitlements' ~19 Update handlers have been
+checked so far, and the other 15 modules are entirely unstarted for this dimension.
+`RESUME FROM:` continue the Stage 3 tenant-isolation review in Entitlements (remaining
+Update/Create handlers), then proceed module-by-module through the other 7 audit
+dimensions per module.
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
