@@ -2610,4 +2610,90 @@ contract determined). See §0 for the current next action.
   Use `pnpm` after a successful install.
 - Do not invoke `API.IntegrationTests` (Testcontainers, prohibited).
 - Do not trust the retracted "28 unauthorized controllers" claim.
+
+## 13. Frontend bug/security/UI-UX sweep — F-54 through F-97 (workflow `wf_f5656b16-8e9`)
+
+Dispatched Workflow ran a multi-dimension frontend sweep (security, bugs, UI/UX,
+accessibility) over `SCRIPE-Frontend/` with adversarial re-verification per finding.
+Result: `totalCandidates: 50`, `confirmed: 44` (all `refuted: false`), `6` refuted.
+Raw output archived at
+`C:\Users\SEIFMO~1\AppData\Local\Temp\claude\D--01-PROJECTS-SCRIPE\c15c88b3-473a-45ad-9466-0621f7aba42b\tasks\wg537zy12.output`
+(2460 lines; `confirmed` array = lines 10-583, `allFindings` = lines 584-1232 duplicate
+listing, remainder is workflow telemetry, no separate synthesis section). All 44 were
+read in full via a dedicated extraction subagent (not spot-checked) — see table below.
+Assigned F-54 through F-97 in the same finding order the extraction returned them
+(Critical block first, then Important, then Minor). Status column updated as fixes land
+and are independently re-verified against the actual diff, per this ledger's standing
+practice — a "FIXED" entry here always means I (or a dispatched agent, re-verified by
+me) confirmed the diff, never a self-report taken on trust.
+
+### Critical (F-54 – F-63)
+
+| # | File:line | One-liner | Status |
+|---|---|---|---|
+| F-54 | `signin/.../use-login-viewmodel.ts:85` (+`use2FAHandler.ts`, `useWorkspaceSelector.ts`) | Open redirect: unchecked `?redirect=` param navigated via `window.location.href`, reachable pre-auth | OPEN |
+| F-55 | `signin/.../useSsoCallbackHandlers.ts:254` + backend `SamlClientController.cs` | SAML callback puts live access_token + 7-day refresh_token in URL query string | OPEN |
+| F-56 | `entitlements/stripe-connect/.../PayoutsKpiRow.tsx:10` (+`CommissionHistoryCard.tsx`) | Double cents→dollars conversion: tenant payouts/commissions shown at 1/100th real value | OPEN |
+| F-57 | `marketplace/app-listings/.../AppListingMapper.ts:8` | Mapper assumes fields backend list/detail DTOs never send (description, currency, tags, screenshots, publishedAt all blank/wrong) | OPEN |
+| F-58 | `marketplace/financials/.../useFinancialsViewModel.ts:30` | Payouts tab query gated on `developerProfileId` that's never set — tab permanently, silently empty | OPEN |
+| F-59 | `marketplace/financials/.../FinancialsRepository.ts:50` | Purchase mapper reads fields that don't exist on real DTO (correct `FinancialMapper.toPurchase()` exists unused nearby) — every row shows $0.00/wrong date/blank tenant | OPEN |
+| F-60 | `marketplace/submissions/.../SubmissionsRepository.ts:60` | Raw backend enum passed through instead of via existing unwired `SubmissionMapper` — moderation action buttons never appear for new submissions | OPEN |
+| F-61 | `admin/compliance/inventory/.../useInventoryViewModel.ts:172` | `deleteService` never set in CrudConfig — Data Inventory Delete can never succeed | OPEN |
+| F-62 | `venue/venue-profile/.../VenueProfileListView.tsx:44` (+Resource Builder's Facility Resource Profile ID field) | Required encrypted Site ID is a hand-typed free-text box, zero lookup UI, no Sites page exists — form is uncompletable via product UI | OPEN |
+| F-63 | `core/common/utils.ts:165` (`resolveFileUrl`) | `<img>`/`<video>` tags can't carry JWT (Axios-only interceptor); new `/api/files` auth gate (F-43) now 401s them app-wide — breaks logos/avatars/previews/SSO icons at ~10 call sites | OPEN |
+
+### Important (F-64 – F-86)
+
+| # | File:line | One-liner | Status |
+|---|---|---|---|
+| F-64 | `venue/di.ts:47` | Per-module `ApiService` instances never get refresh/logout handlers wired — silent 401s on Venue/Facility/Booking | OPEN |
+| F-65 | `signin/.../useMagicLinkCallbackViewModel.ts:92` | Multi-workspace magic-link redirects to protected `/hub` pre-auth — RouteGuard bounces to `/login`, params discarded | OPEN |
+| F-66 | `signin/.../useTokenLogin.ts:30` | Phone-OTP/Passkey/QR login skip `mustChangePassword` gate — forced password-change bypassed via 3 passwordless methods | OPEN |
+| F-67 | `core/providers/route-guard.tsx:300` | Two unlocked, uncoordinated token-refresh paths race across tabs — losing tab force-logs-out a valid session | OPEN |
+| F-68 | `admin/identity/admin/.../ManageRolesDialog.tsx:85` | Role picker hardcodes `pageSize: 100`, no server-search — "nuke & pave" sync silently strips roles beyond page 1 in tenants with >100 roles | OPEN |
+| F-69 | `admin/identity/admin/.../AdminRoleDialogs.tsx:60` | Role-assignment dialogs commit instantly, no confirmation step, unused `priorityHint` string | OPEN |
+| F-70 | `admin/identity/roles/.../RolesView.tsx:244` | Fully-built `RoleDeleteDialog` (admin-impact warning) dead code, never wired — real delete uses bare generic confirm | OPEN |
+| F-71 | `entitlements/editions/.../EditionComparisonView.tsx:63` | `formatPrice`/`formatAmount` hardcode `maximumFractionDigits: 0` — cents silently rounded away vs actual checkout charge | OPEN |
+| F-72 | `core/common/utils.ts:16` (`resolveIntlLocale`) | Arabic pricing renders Eastern Arabic-Indic digits in some components, Western digits hardcoded in most siblings — inconsistent within one screen | OPEN |
+| F-73 | `marketplace/developers/.../DevelopersRepository.ts:62` | Developer list endpoint has no revenue field; mapper defaults to 0 instead of "unavailable" — every developer shows $0.00 | OPEN |
+| F-74 | `marketplace/reviews/.../ReviewsRepository.ts:42` | Mapper reads `d.body`/`d.tenantName`; backend sends `Content`, no tenant-name field — review text never shown to moderators | OPEN |
+| F-75 | `marketplace/app-listings/.../AppListingCard.tsx:138` | `isTogglingFeatured` computed but never passed to card — no double-click guard, unlike every other action on the same card | OPEN |
+| F-76 | `marketplace/submissions/.../SubmissionsView.tsx:164` | "Request Revisions" has no pending-state guard on button or `ConfirmationDialog` — double-submit fires 2 conflicting requests | OPEN |
+| F-77 | `admin/compliance/inventory/.../InventoryItem.ts:5` | No `tenantId`/`isGlobal` field anywhere (entity/DTO/UI) despite backend intentionally mixing tenant + platform-global rows in one list | OPEN |
+| F-78 | `core/crud/hooks/useGenericMutations.ts:81` | `operationError(operation, itemName?, error?)` called with single string arg — backend error message mangled into toast title across ~58 view models | OPEN |
+| F-79 | `venue/facility/.../FacilityListView.tsx:34` | Facility creation's "Venue" field is free-text ID box (sibling picker pattern + VenueProfile list endpoint both already exist, unused); table shows raw GUID, no `render` | OPEN |
+| F-80 | `venue/schedulable-resource/.../ResourceBuilderView.tsx:256` | Delete-resource `AlertDialogAction` closes synchronously before async `remove()` resolves — no loading state, failures only `console.error`'d, double-DELETE possible | OPEN |
+| F-81 | `venue/schedulable-resource/.../ResourceBuilderView.tsx:325` | Publish button: no loading guard, no try/catch — double-POST + unhandled rejection possible | OPEN |
+| F-82 | `core/config/api-endpoints/system.endpoints.ts:32` | Backend's anonymous-session media download flow (built specifically for `<img>`/`<video>` auth) has zero frontend integration — root architectural gap behind F-63 | OPEN |
+| F-83 | `admin/communication/message-composer/.../AttachmentUploader.tsx:95` | Oversized/excess-count attachments silently dropped, no toast — unlike 2 sibling uploaders | OPEN |
+| F-84 | `admin/communication/message-composer/.../AttachmentUploader.tsx:118` | Attachment drop zone: plain `<div onClick>`, no `role`/`tabIndex`/`onKeyDown`, hidden input unreachable — keyboard-inaccessible | OPEN |
+| F-85 | `hrms/hrms/staff-member/.../useStaffMemberViewModel.ts:17` | Shared `useCrudViewModel` query never sends a sort param — all "sortable" columns across 7 HRMS list views only reorder the current page client-side | OPEN |
+| F-86 | `hrms/hrms/staff-member/.../StaffMemberListView.tsx:61` | "Linked User Account" still a free-text box showing raw ciphertext after backend F-48 encrypted this ID — value can't practically be filled in to pass new validation | OPEN |
+
+### Minor (F-87 – F-97)
+
+| # | File:line | One-liner | Status |
+|---|---|---|---|
+| F-87 | `signin/.../FormOptions.tsx:22` | "Stay signed in" label text doesn't toggle checkbox (`div role="checkbox"`, not natively labelable) | OPEN |
+| F-88 | `signin/.../WorkspaceCard.tsx:238` | Workspace-unlock password show/hide toggle has `tabIndex={-1}` — keyboard-unreachable (main login field already fixed for this) | OPEN |
+| F-89 | `admin/identity/roles/.../RolesView.tsx:166` | Translated `priorityHint`/`codeHint` never wired via `description` on form fields | OPEN |
+| F-90 | `admin/identity/roles/.../RoleDetailHeader.tsx:57` | Permission-matrix editor tracks no dirty state — navigating away silently discards unsaved edits, no warning | OPEN |
+| F-91 | `entitlements/payment-gateways/.../usePaymentGatewaysViewModel.ts:151` | Single hook-level `isTogglingStatus` flag disables every unrelated gateway card, not just the one being toggled (also in Commission Ledger, Tenant Gateways) | OPEN |
+| F-92 | `entitlements/tenant-plans/.../PricingTab.tsx:440` | Currency override input shows native symbol; adjacent Live Preview table shows bare ISO code for same currency | OPEN |
+| F-93 | `marketplace/financials/.../FinancialsView.tsx:33` | Revenue chart sums purchase amounts across different currencies under one hardcoded "$" | OPEN |
+| F-94 | `venue/schedulable-resource/.../ResourceBuilderView.tsx:32` | Parent-resource picker excludes only self, not descendants — lets user pick a selection backend always rejects as a cycle | OPEN |
+| F-95 | `venue/schedulable-resource/.../ResourceBuilderView.tsx:237` | No loading indicator on first load — page looks half-broken | OPEN |
+| F-96 | `core/ui/rich-text-editor/ImageInsert.tsx:39` | No client-side size/type check before upload (`accept=` is a no-op); currently unwired to any live consumer | OPEN |
+| F-97 | `media/media/locales/media.en.ts:8` | Copy claims Media backend "doesn't exist yet" — backend is complete; real gap is just a browse/organize UI | OPEN |
+
+**Fix dispatch plan**: grouped by disjoint file ownership to allow safe parallel
+dispatch per this ledger's "Subagent Use" discipline (never two builders on the same
+file concurrently). Two Critical/Important findings (F-63, F-72) both touch
+`core/common/utils.ts` on different functions (`resolveFileUrl` vs `resolveIntlLocale`)
+— serialized onto the same agent rather than parallelized, to avoid a concurrent-edit
+race on that one shared file. F-55's fix requires a backend change to
+`SamlClientController.cs` (switch to code+state exchange matching the existing OIDC
+path) — treated as its own dedicated group given the architectural weight.
+Status column above will move OPEN → FIXED (commit `<hash>`) as each group lands and is
+independently re-verified.
 - Do not re-derive the parity numbers from the pre-fix generator.
