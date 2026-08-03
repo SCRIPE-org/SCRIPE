@@ -1339,7 +1339,8 @@ convention deviation with zero current consumer). New findings, numbered from F-
   failure (transient DB error today; a declined Stripe transfer once implemented) leaves a
   payout permanently stuck at `Processing` with no retry/reconciliation path, contradicting
   the handler's doc comment ("On failure, transitions to Failed").
-- **F-48** (Important, fix dispatched, folds into F-18) — `StaffMember.IdentityUserId`
+- **F-48** (Important, **FIXED**, commit `7dceb93c`, personally re-verified via `git show`,
+  folds into F-18) — `StaffMember.IdentityUserId`
   confirmed a real gap, not deliberate design (unlike `WorkManagement`'s documented
   polymorphic-reference pattern): wrongly `string`-typed, zero validation, zero tenant check,
   unbounded length, returned unencrypted while the entity's own `Id` is encrypted. Matches
@@ -1408,20 +1409,46 @@ schema-naming drift**: the entire Marketplace schema was apparently never brough
 SqlServer's migration history is clean) -- flagged separately (spawned `task_fd024503`), recorded
 here as a new open item, not yet triaged.
 
-**Still dispatched and in flight as of this write** (tracked as task #34): F-48 (Hrms
-`StaffMember.IdentityUserId`) -- observed mid-flight to be generating a
-`ConvertStaffMemberIdentityUserIdToGuid` migration across all 3 providers; not yet verified. It
-was still actively writing/building when F-37 through F-52 above were verified, which is why
-those verifications used isolated per-project builds rather than a full solution build -- a
-transient full-build failure at that moment was conclusively traced to this same agent's own
-in-progress migration (`BuildTargetModel` override mismatch), not to anything in this ledger's
-already-verified fixes.
-`RESUME FROM:` reconcile F-48 (verify independently against `git log`/`git show`, don't
-trust-report, per this whole recovery's standing rule) once it reports done; triage the new
-Marketplace schema-naming-drift finding (`task_fd024503`); then continue Stage 3's remaining
-dimensions per module, and open a dedicated Stage 4 item for the ~19-handler count-then-insert
-quota-race pattern (F-50's broader half) and F-45/F-49 (both need a product/architecture
-decision, not a blind fix).
+F-48's fix (`7dceb93c`, re-verified) mirrors PartyKernel's F-18b shape exactly (tries
+`IAdminReader` first, falls back to `IUserReader`, fails closed if neither matches, skips the
+check only when there's no ambient tenant context -- i.e. system-level creation, matching that
+same edge-case behavior already established by F-18b rather than inventing new handling for
+it) and went further than every prior fix this recovery on migration verification: spun up a
+scratch LocalDB, applied the SqlServer migration against real rows including malformed/null/
+empty values, confirmed the defensive conversion nulls bad data rather than throwing, and
+confirmed the Down() migration rolls back cleanly -- Postgres verified via `dotnet ef migrations
+script` output inspection; Oracle's RAW(16) byte-reordering could NOT be empirically round-trip
+tested (no live Oracle instance in this environment) and is flagged as the one unverified
+assumption, acceptably low-risk given this system is pre-pilot with zero existing consumers of
+this field.
+
+**All 4 dispatched agents are now done and independently re-verified against their actual
+diffs** (not trust-reported): F-37/F-38/F-39 (`279e16ff`), F-40/F-41 (`d792d367`), F-46/F-47
+(`6b34a04f`), F-48 (`7dceb93c`) -- plus F-52 (`5ed2073c`, my own direct follow-up). **Notable
+cross-cutting discovery, found independently by two different agents in two different
+modules**: both the Marketplace agent (F-46/F-47) and this Hrms agent (F-48) hit the identical
+problem while generating their migrations -- a July 29 commit (`b25faa30`, "enforce EF Core
+dynamic multi-provider naming conventions") changed the Postgres/Oracle snake_case naming
+convention but was **never followed by an actual migration for any module** on those two
+providers, so `dotnet ef migrations add`/`scripe db add-migration` tries to bundle in a huge,
+unrelated mass-rename of every existing table/column the moment anyone touches Postgres/Oracle
+migrations for ANY module. Both agents correctly declined to ship that churn and hand-wrote
+minimal migrations instead, flagging the drift separately (`task_fd024503` for Marketplace).
+This is very likely a repo-wide, not module-specific, issue sitting latent since July 29 --
+worth a dedicated Stage 4 audit (which other modules' Postgres/Oracle migration history is
+similarly out of sync with the current naming convention, and what the safe remediation path
+is) rather than leaving it to surface piecemeal every time a future change happens to touch a
+Postgres/Oracle migration in some other module.
+`RESUME FROM:` triage the new repo-wide Postgres/Oracle naming-convention migration drift
+(spans at least Marketplace + Hrms, likely more modules -- new Stage 4 item, not yet started);
+triage `task_fd024503`; then continue Stage 3's remaining dimensions per module (backend/
+frontend inventory, module architecture -- unstarted for every module including CustomFields'
+peers), and open dedicated Stage 4 items for the ~19-handler count-then-insert quota-race
+pattern (F-50's broader half) and F-45/F-49 (both need a product/architecture decision, not a
+blind fix). This session's tenant-isolation + P0-risk-sweep dimensions are now genuinely
+complete for every module touched this round; the other 15 modules' P0-risk-category dimension
+(booking/media/webhook/financial/PII-granularity, matching this round's method) has not yet
+been swept.
 
 ---
 
