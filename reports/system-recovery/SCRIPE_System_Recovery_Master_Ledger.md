@@ -115,6 +115,7 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-20 | P2, `FIXED` this session (Stage 2.1, later session) | `VERIFIED` | Discovered building the new `api-contract-guard.mjs` (§0.5c), not from any prior report: the frontend's generic `Hrms` CLI-scaffold vertical slice (`modules/hrms/hrms/core/**` — entity, model, service, repository, viewmodel, view) was live and reachable at the real route `/hrms` (`app/(modules)/(workspace-hrms)/hrms/page.tsx`, permission-gated by `STAFF_MEMBER_VIEW` in `permissions.ts:372`), but its every CRUD call targeted bare `api/v1/hrms`, and the backend Hrms module never implemented that generic entity — only 7 specific ones (StaffMember, EmploymentRecord, StaffAssignment, StaffCompetency, Qualification, Certification, StaffAvailability), each fully built with its own controller. Any visit to `/hrms` 404s on load. Not dead code like the Audit case below — a live, reachable, broken page. Fixed by following this exact codebase's own established convention for a bare module-root landing route (`(workspace-venue)/venue/page.tsx` already does `redirect("/venue/venue-setup")`): rewrote `hrms/page.tsx` to `redirect("/hrms/staff-members")` (title/permission-consistent with the page's own "Staff Management" metadata), deleted the entire dead `core/` scaffold slice (14 files, including its isolated `core/locales/`), and removed its 3 remaining registrations (`hrms/di.ts` container wiring, `hrms/index.ts` barrel re-export, `core/locales/module-registry.ts` eager-locale registration). `VERIFIED`: repo-wide grep for every deleted symbol returns zero hits, full `tsc --noEmit` clean (caught one real break — `hrms/index.ts`'s `export * from "./core"` — the initial grep-only pass missed it since a relative `"./core"` import path contains no `hrms`-qualifying substring; only the real compiler caught it), targeted `eslint` clean. |
 | F-21 | P1/P2 (27 entities, 53 files), `FIXED` this session (scoping Stage 2.2, later session) | `VERIFIED` | Discovered while scoping Stage 2.2 (DTO-shape parity guard) by investigating the already-known CustomFields `PageNumber`/`page` precedent (§11, the module's own P3 residual) to see whether it recurs elsewhere: it does, systemically. Backend's canonical `PagedResult<T>` (camelCase-serialized) always sends `pageNumber`, never `page`, but 27 frontend wire-shape interfaces (`XxxListResponseJson` in `data/models/*Model.ts`) instead declared `page: number`, and their paired Service/Repository read `response.page`/`json.page` off the raw HTTP response to populate the returned result — always `undefined` at runtime despite TypeScript believing it valid (a hand-written interface can't be checked against real JSON). In 2 files (`MessageTemplateRepository.ts`, `CustomizationRepository.ts`/`BrandingModel.ts`'s audit log) `hasNextPage`/`hasPreviousPage` were independently RECOMPUTED from that same broken value, so Next/Previous pagination itself was silently wrong, not just the displayed page number. Scoped precisely before touching anything: a first broad grep hit 90 files, but 64 of those are legitimate internal/output types (`IXxxService.ts`/`IXxxRepository.ts`'s `XxxListResult`, `core/interfaces/common.interface.ts`'s generic `PagedResult<T>`, `AnalyticsEntities.ts` explicitly documented as non-DTO, a hook return type) that coincidentally match the same `totalCount`/`page`/`pageSize` textual adjacency and must never be renamed — confirmed by reading `IPartyService.ts`, whose `PartyListResult.page` is the correct OUTPUT field name. Fixed via 3 parallel background agents, each owning a non-overlapping entity group (Venue/Admin/Analytics — 9 entities; PartyKernel family — 8 entities; Hrms family + the 2 special recompute sites — 9 entities/files), with explicit "rename only the wire type, never the output type, verify via `tsc --noEmit`" instructions. Two additional non-mechanical fixes surfaced and closed directly (not delegated): (1) a THIRD independent duplicate of the exact same lie in shared `core/domain/entities/CustomizationTypes.ts`, invisible until the first copy's fix broke the coincidental structural match and produced 6 real compile errors in `useCustomizationViewModel.ts`/`CustomizationSection.tsx`; (2) `TenantService.getMyChildren` typed its raw response as the OUTPUT contract type `TenantTreeListResult` (imported from `ITenantService.ts`) instead of any wire type, so its pre-existing `(response as any).pageNumber \|\| response.page \|\| 1` defensive workaround couldn't be simplified by the standard rename — fixed by adding a proper `TenantTreeListResponseJson` wire interface and retyping the call site (which also let the `(json: any)` cast on its `.map()` drop away). Every occurrence was ultimately found via the compiler, not grep alone: renaming a wire type's field turns any remaining wrong reader into a hard compile error, so a clean `tsc --noEmit` is a completeness proof. `VERIFIED`: full `npx tsc --noEmit` clean (0 errors) after all fixes; targeted `eslint` on all 53 touched files, 0 errors (3 pre-existing `no-explicit-any` warnings in `RoleService.ts`, confirmed via diff to be nowhere near the touched lines). |
 | F-22 | P1/P2 (9 entities/files), `FIXED` this session (Stage 2.2 build, later session) | `VERIFIED` | Found by the new `scan-pagination-dto-shape.mjs` (built for Stage 2.2 itself, see §0.5d) — not by grep, which had already missed all 9 despite the hand-driven F-21 pass: each reads the raw response through a differently-named local variable (`result`/`dto`/`model`, not `response`/`res`/`json`) and uses a distinct interface-naming convention per module (`ThemeBundlePagedResult`, `ThemePagedResult`, `PagedEditionResult`, `TenantHealthScoresResponseModel`, `PagedLeadsModel`, `PagedAssignableAdminsModel`, `PagedOnboardingQuestionsModel`, `PagedRecommendationRulesModel`, `NotificationListResponse`) rather than F-21's shared `XxxListResponseJson` pattern — direct, empirical proof that a structural/compiler-driven scan finds what name-pattern grep cannot. `OnboardingQuestionRepository.ts` is a 4th confirmed instance (after 2 in F-21) of `hasNextPage`/`hasPreviousPage` being independently recomputed from the broken value — Next/Previous navigation itself silently wrong there too. Same fix discipline as F-21: rename each wire interface's field first, then let a full `tsc --noEmit` surface every remaining wrong reader as a hard compile error (7 errors across 5 files this round), fix each, re-verify. `VERIFIED`: full `tsc --noEmit` clean; `scan-pagination-dto-shape.mjs` confirms 0 wire-type `page`/`pageNumber` mismatches repo-wide (was 9); targeted `eslint` on all 13 touched files, 0 errors (1 pre-existing unrelated warning, confirmed via diff). |
+| F-23 | P1/P2 (20 views), `FIXED` this session (scoping Stage 2.7, later session) | `VERIFIED` | Discovered while scoping Stage 2.7 (form/action wiring guard) by generalizing the already-known CustomFields Stage-1 finding ("`getActions`/`editFields` fully wired but never set `getActions` or `deleteService`", §10e) to check whether it recurs elsewhere: it does, across 20 more `GenericCrudView`-based list views. Each rendered `<GenericCrudView viewModel={vm} config={config} />` with `createFields`/`editFields` fully built (Create demonstrably works) but `config` never set `getActions` and no `actions=` prop was passed either, so `generic-crud-view.tsx`'s `config?.getActions ? config.getActions(...) : propActions` fallback resolved to `undefined` — zero row-action buttons rendered, meaning Edit and Delete were completely unreachable from the UI despite the edit form and the viewmodel's update/delete plumbing already being fully built and functional. Confirmed NOT a viewmodel gap: every affected view is built on the shared `useCrudViewModel` hook, which always exposes `vm.openEditModal(item)`/`vm.deleteItem(id)` (read directly, not assumed) — this is purely missing UI wiring, safely additive to fix. Verified real via a full read of `PartyListView.tsx` (not just a grep-count heuristic) before trusting the other 19 matches, and separately confirmed none of the 20 use the alternate `actions=` prop path that would make the heuristic a false positive. Affected: 7 Hrms entities (Certification, EmploymentRecord, Qualification, StaffAssignment, StaffAvailability, StaffCompetency, StaffMember), 8 PartyKernel entities (Party, ContactPoint, PartyKernel-core, MergeCandidate, PartyOrganization, PartyPerson, PartyRelationship, PartyRole), Facility, VenueProfile, WorkItem, RecommendationRulesCatalogView. Fixed via 3 parallel background agents matching `EditionCategoriesView.tsx`'s established `deleteService`/`getActions` pattern (Pencil/Trash2 icons, `t("common.edit")`/`t("common.delete")` labels). One file, `OnboardingQuestionsCatalogView.tsx`, was correctly flagged by its assigned agent as structurally different rather than force-fixed: it already set `config.renderActions` for a "manage options" button, which fully REPLACES (not adds to) the actions-dropdown `getActions` would otherwise produce — bolting `getActions` on top would have compiled clean but had zero visible effect. Fixed by hand instead: folded "manage options" into the `getActions` array as a third action alongside Edit/Delete and removed `renderActions` entirely. `VERIFIED`: full `tsc --noEmit` clean across all 20 files together; targeted `eslint` 0 errors (1 pre-existing unrelated warning, confirmed via diff). |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
 
@@ -453,6 +454,76 @@ node reports/system-recovery/tools/permission-parity-guard.mjs
 This closes Stage 2 guard **2.3** (permission parity, both halves). Remaining: 2.7
 (form/action wiring guard), 2.8 (menu/workspace/page parity — needs live-environment
 validation per its own prior investigation, see below).
+
+### 0.5f Stage 2.7 — CRUD action-wiring guard (later session)
+
+`PASS` — built and `VERIFIED` (later session, after §0.5e).
+
+Scoped from the original CustomFields Stage-1 finding (§10e, "Second Custom Fields
+blocker — Edit/Delete unreachable in the UI") by checking whether that exact defect shape
+recurs elsewhere in the app's many `GenericCrudView`-based list views — it does, across 20
+more views, recorded as **F-23** (§0.4).
+
+Built:
+
+- `reports/system-recovery/tools/scan-crud-action-wiring.mjs` — the scanner. Finds every
+  `.tsx` file using `<GenericCrudView>` with `createFields`/`editFields` set (create and/or
+  edit forms exist) and checks for all three ways `GenericCrudView` can expose row-action
+  buttons: `config.getActions`, `config.renderActions`, or a direct `actions={...}` prop.
+  All three count as legitimate wiring — `renderActions` is a genuine alternate pattern
+  (confirmed by reading `OnboardingQuestionsCatalogView.tsx`, which used it for a
+  "manage options" button), not itself a violation. A file with none of the three is
+  flagged: the edit form exists in code but nothing can ever open it.
+- `reports/system-recovery/tools/crud-action-wiring-guard.mjs` — the guard, with the same
+  allowlist discipline as every other guard here. Required fields: `file`, `classification`,
+  `reason`, `owner`.
+- `reports/system-recovery/tools/fixtures/crud-action-wiring/{good,bad}/` — fixtures
+  covering all three legitimate wiring paths plus a legitimately read-only view (no
+  `createFields`/`editFields` at all — nothing to gate) and the real bug shape.
+- `reports/system-recovery/tools/__tests__/crud-action-wiring-guard.test.mjs` —
+  **5/5 passing**, including a live-repo test locking F-23's fix in as a permanent
+  regression guard.
+- `reports/system-recovery/manifests/crud-action-wiring-allowlist.json` — 0 entries.
+
+RED/GREEN evidence, captured literally:
+
+- **RED (real repository, first heuristic pass, before the scanner existed):** a manual
+  grep-count check across all 74 files referencing `GenericCrudView` found 20 files with
+  `editFields`/`createFields` set and zero `getActions` occurrences. Each treated as a
+  hypothesis, not a fact, until verified: read `PartyListView.tsx` in full to confirm the
+  first one is a genuine bug (confirmed: no `actions=` prop either, zero row buttons would
+  render), then confirmed via targeted grep that none of the remaining 19 use the
+  alternate `actions=` prop path that would make the heuristic a false positive.
+- **Fixed via 3 parallel background agents** (7 Hrms entities; 8 PartyKernel entities;
+  Facility/VenueProfile/WorkItem/RecommendationRulesCatalogView), each given the confirmed
+  `EditionCategoriesView.tsx` reference pattern and instructed to verify `useCrudViewModel`
+  exposes `openEditModal`/`deleteItem` before assuming it, not just copy the pattern blind.
+  One assigned file, `OnboardingQuestionsCatalogView.tsx`, was correctly held back by its
+  agent rather than force-fixed: it already used `config.renderActions` for an unrelated
+  "manage options" button, which fully replaces the actions-dropdown `getActions` would
+  otherwise produce — the prescribed fix would have compiled clean but silently done
+  nothing. Fixed by hand: folded "manage options" into `getActions` as a third action
+  alongside Edit/Delete, removed `renderActions`.
+- **GREEN (real repository, post-fix):** `scan-crud-action-wiring.mjs` → **0 files** with
+  `createFields`/`editFields` set and no action wiring (was 20). Full `tsc --noEmit` clean
+  across all 20 touched files together.
+- **GREEN (fixtures, full suite):** `node --test reports/system-recovery/tools/__tests__/
+*.test.mjs` → **31/31** (5 new crud-action-wiring + 6 permission-parity + 5
+  pagination-dto-shape + 6 api-contract + 9 encrypted-id).
+
+Repeatable commands:
+
+```bash
+node --test reports/system-recovery/tools/__tests__/*.test.mjs
+node reports/system-recovery/tools/scan-crud-action-wiring.mjs
+node reports/system-recovery/tools/crud-action-wiring-guard.mjs
+```
+
+This closes Stage 2 guard **2.7** (CRUD action-wiring parity). Remaining: 2.8
+(menu/workspace/page parity — needs live-environment validation per its own prior
+investigation, see below). With 2.7 closed, **7 of 8 Stage 2 drift guards are now built**;
+2.8 is the only one explicitly documented (§0-prev) as needing live-DB/live-environment
+validation and may not be fully buildable as a static source-only check.
 
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
@@ -917,10 +988,13 @@ locks both fixes in as a permanent regression check. Stage 2.3 guard is also now
 found) and a backend-vs-frontend permission-constant-existence check, which independently
 reconfirmed F-08's exact scope (40 permissions, still open, still allowlisted rather than
 fixed blind) and found+fixed 8 smaller, genuinely-fixable misses plus one false positive in
-the scanner itself. `RESUME FROM:` Stage 2.7 (form/action wiring guard) — then 2.8
-(menu/workspace/page parity, live-environment-dependent) — then Stage 3 (full 7-dimension
-module audits), Stage 4 (cross-cutting passes), Stage 5 (journey verification + final
-GO/NO-GO).
+the scanner itself. Stage 2.7 guard is also now built (§0.5f) — scoping from the original
+CustomFields Edit/Delete-unreachable finding found it recurs across 20 more `GenericCrudView`
+list views (F-23), now fixed, with a permanent regression guard locking it in. 7 of 8 Stage
+2 guards are now built. `RESUME FROM:` Stage 2.8 (menu/workspace/page parity —
+live-environment-dependent, may not be fully buildable statically; if not, record why and
+move on) — then Stage 3 (full 7-dimension module audits), Stage 4 (cross-cutting passes),
+Stage 5 (journey verification + final GO/NO-GO).
 
 ---
 
