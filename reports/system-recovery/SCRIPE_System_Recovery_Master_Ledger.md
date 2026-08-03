@@ -1238,6 +1238,148 @@ fix/test/commit every confirmed finding; then continue Stage 3's remaining dimen
 including CustomFields' peers, and Entitlements' own remaining 6 dimensions beyond
 tenant-isolation/encrypted-id/permission-parity.
 
+**Update (later session): both workflows landed. `wf_523e366d-823` confirmed 6 of 8
+candidate findings (2 refuted correctly — an unreachable empty-RoleIds path blocked by
+upstream DTO validation, and a Compliance Delete finding whose "permanent hard-delete"
+claim was disproven by `BaseDbContext`'s universal soft-delete interceptor, though its
+narrower real gap was still worth fixing, see F-42). `wf_308fda43-384` confirmed 8 of 10
+(2 refuted correctly as forward-looking, nothing-to-exploit-yet notes — ResourceSchedulingBooking
+has no booking-creation code path at all yet, so the double-allocation risk is a design note
+for when Phase 2B builds it, not a live bug; a raw-Guid `MediaFileResponse.Id` is a stylistic
+convention deviation with zero current consumer). New findings, numbered from F-37:**
+
+- **F-37** (Critical, fix dispatched) — `DeleteOAuthApplicationCommandHandler` never got
+  F-32's fix: calls the unfiltered OpenIddict manager and deletes authorizations/tokens/the
+  application unconditionally, with the tenant-safe repository check only gating the local
+  mirror row afterward. Any admin with `oauth_apps.delete` holding a foreign tenant's
+  application id can permanently delete it and revoke all its tokens.
+- **F-38** (Critical, fix dispatched, most severe of the OAuth batch) —
+  `RegenerateOAuthSecretCommandHandler` has the same gap, worse: the tenant-safe check gates
+  only a cosmetic local hint-field sync, not the actual secret rotation or the plaintext
+  secret returned to the caller. Any admin with `oauth_apps.update` holding a foreign
+  tenant's application id gets that tenant's live `client_secret` back in the response
+  (full credential theft) while invalidating the victim's existing secret (DoS).
+- **F-39** (Important, fix dispatched, same agent as F-37/F-38) — the already-fixed
+  `UpdateOAuthApplicationCommandHandler` has a separate bug: a scopes-only update (no
+  `AllowedGrantTypes` in the request) hardcodes a `"authorization_code"` fallback instead of
+  reading the tenant-verified entity's real current `AllowedGrantTypes` (in scope since the
+  F-32 reordering, but never wired up) — silently strips other grant types from the live
+  OpenIddict application.
+- **F-40** (Critical, fix dispatched) — `RoleAssignabilityGuard` (F-33) only replicates 2 of
+  the 3 checks `AssignRoleToAdminCommandHandler`'s vetted pattern enforces: SYSTEM_SUPER_ADMIN
+  exclusivity and tenant compatibility, but not the priority/permission-subset
+  privilege-escalation check. A tenant admin holding only `user_groups.update` (not the
+  dedicated `admins.assign_roles`) can attach any non-SYSTEM_SUPER_ADMIN, same-tenant role —
+  regardless of its priority or permissions relative to their own — to a group via
+  SetGroupRoles/CreateUserGroup/UpdateUserGroup, then add any admin (including themselves) to
+  that group, fully bypassing the dedicated escalation boundary.
+- **F-41** (Critical, fix dispatched, same agent as F-40 — shares a file with it) —
+  `CreateAdminCommandHandler`'s scope-restriction check only runs `if (request.TenantId.HasValue)`
+  with no else branch, unlike its own sibling `CreateUserGroupCommandHandler` (fixed under
+  F-34 this same session) and `CreateRoleCommandHandler`, both of which already reject a
+  scope-restricted caller creating a global resource. A scope-restricted admin holding
+  `admins.create` can submit `TenantId: null` and create a fully-functional global
+  (`IsSuperAdmin=true`, `TenantId=null`) admin account with a password they set.
+- **F-42** (Important, **FIXED**, commit `3ab57e92`) — `DeleteDataInventoryCommandHandler`
+  had zero tenant-ownership check (no `ICurrentUser` even injected), the same gap
+  `UpdateDataInventoryCommandHandler` had before F-35. The reviewer's "permanent hard-delete"
+  framing was disproven (this project's `BaseDbContext.SaveChangesAsync` universally converts
+  a tracked `Deleted` entity implementing `ISoftDeletable` into a soft-delete `Update`, and
+  `DataInventoryItem` inherits that interface) — but the real, narrower gap survives: a
+  tenant-scoped caller could soft-delete/hide a shared/global or foreign-tenant compliance
+  record with zero check. Fixed with the identical guard F-35 added to Update.
+- **F-43** (**P0**, **FIXED**, commit `3ab57e92`, the most severe finding of this whole
+  recovery effort) — `MiddlewarePipeline.cs` registered `UseStaticFiles` for `/api/files`
+  (serving the entire local `FileHost` tree) at pipeline step 9, well before
+  `UseAuthentication`/`UseAuthorization` (steps 15/18). ASP.NET Core's static-file middleware
+  short-circuits the request before those (or MVC) ever run, so **every** locally-stored file
+  — including the "private/sensitive" local-only `pdf`/`document` schemes and, in this
+  project's default/dev `BlobStorage:Provider=Local` configuration, live profile/admin avatar
+  images — was served to a **fully unauthenticated** caller with no permission or tenant check
+  of any kind, regardless of what the corresponding upload/view controller enforced. This is
+  qualitatively worse than every per-module finding this whole recovery found: it is app-wide,
+  not module-scoped, and confirmed already live (avatar photos). Fixed narrowly: wrapped only
+  the `/api/files` route in an ad-hoc `AuthenticateAsync`/`ChallengeAsync` gate (CORS preflight
+  exempted), leaving the rest of the pipeline's documented, dependency-sensitive ordering
+  (CORS → Cloudflare fail-closed verification → rate limiting → auth) completely untouched
+  rather than risking a much larger reorder. This closes unauthenticated access; it does not
+  yet add per-file/per-permission granularity (see F-45).
+- **F-44** (Critical, **FIXED**, commit `3ab57e92`) — `DownloadsController.CreateSession`
+  carried only the controller's bare class-level `[Authorize]` (→ "any authenticated
+  principal") where its sibling `Download` requires `[PermissionRequired("medias.view")]`.
+  Since a minted session is redeemable via the `[AllowAnonymous]` `DownloadBySession` route,
+  any authenticated caller — regardless of `medias.view` — could fully bypass `Download`'s
+  permission gate one route over (same-tenant only; the anonymous redemption path was
+  independently re-verified still safe against cross-tenant content per the existing
+  `DownloadsControllerTests.cs` doc comment). Fixed by adding the same attribute; added a
+  reflection-based test asserting both actions require the same permission (this is enforced
+  by the ASP.NET Core filter pipeline, not the method body, so a body-level test can't catch
+  a missing attribute).
+- **F-45** (Important, **recorded, not fixed blind** — needs a product decision) —
+  `MediaAccessGrant` (per-user, time-limited file access grant, full EF config + migrations in
+  all 3 providers) is dead code: zero producers, zero consumers, repo-wide. `CanAccessFileQuery`
+  — the sole authorization check for both `Download` and `CreateSession` — only checks blanket
+  same-tenant membership; no file can be restricted narrower than "entire tenant with
+  `medias.view`" today despite the schema existing for exactly that. Needs a decision on
+  whether/how to wire it in, not a mechanical fix.
+- **F-46** (**P0**, fix dispatched) — `ProcessPayoutCommandHandler`'s Pending→Processing→Paid
+  guard is a TOCTOU race with zero DB-level protection (no concurrency token, no unique
+  constraint, no transaction) — contrast with this same module's `PurchaseAppCommandHandler`
+  (closed via a DB unique index, "H-08") and `PayoutBatchJob` (closed via `IDistributedLock`,
+  "G26"). Two near-simultaneous calls for the same Pending payout both pass the guard and both
+  drive it through Processing→Paid, both publishing `PayoutProcessedEvent` — directly
+  contradicting the handler's own doc comment ("prevents double-processing"). Not yet a live
+  double bank transfer only because the Stripe call is still a stub; this is a landmine
+  sitting directly in the path of that integration.
+- **F-47** (Important, fix dispatched, same agent/file as F-46) — `PayoutStatus.Failed` is
+  never assigned anywhere in the backend (repo-wide grep, zero matches), so any mid-sequence
+  failure (transient DB error today; a declined Stripe transfer once implemented) leaves a
+  payout permanently stuck at `Processing` with no retry/reconciliation path, contradicting
+  the handler's doc comment ("On failure, transitions to Failed").
+- **F-48** (Important, fix dispatched, folds into F-18) — `StaffMember.IdentityUserId`
+  confirmed a real gap, not deliberate design (unlike `WorkManagement`'s documented
+  polymorphic-reference pattern): wrongly `string`-typed, zero validation, zero tenant check,
+  unbounded length, returned unencrypted while the entity's own `Id` is encrypted. Matches
+  F-18b's already-fixed `PartyKernel.LinkedAdminId`/`LinkedUserId` shape exactly; fix
+  dispatched to apply the identical `IAdminReader`/`IUserReader` pattern.
+- **F-49** (Important, **recorded, not fixed blind** — systemic, project-wide, not a Hrms bug)
+  — Hrms has zero compensation/salary fields today, so no financial PII is exposed yet, but
+  its `[PermissionRequired("{resource}.view")]` gates (and confirmed, every other module's
+  same pattern) are flat resource-wide grants with no self/manager/hierarchy tier — a tenant
+  granting `staff-members.view` to a low-trust role gets "every employee's full record,
+  tenant-wide" with no narrower option, and any future compensation field would inherit the
+  same all-or-nothing gate by default. This is an RBAC-granularity architecture question for
+  Stage 4, not a fixable line of code.
+- **F-50** (Important, **FIXED**, commit `3ab57e92`) — `CreateFacilityCommandHandler`'s
+  `Venue.MaxFacilities` quota check (count-then-insert) was a TOCTOU race with no DB-level
+  protection — the reviewer confirmed the identical unguarded count-then-insert shape
+  **recurs in ~19 other `Create*CommandHandlers` project-wide**. Fixed this one instance with
+  a per-tenant `IDistributedLock` serializing the whole check-then-insert section (mirroring
+  this project's own `PayoutBatchJob` precedent rather than introducing a new mechanism). The
+  broader ~19-handler pattern is NOT fixed — it needs its own dedicated inventory-and-triage
+  pass (most are almost certainly low-traffic admin actions where the race is theoretical, but
+  each needs to be actually looked at, not assumed) — recorded here as a new Stage 4 work item,
+  not silently fixed piecemeal.
+- **F-51** (Minor, **FIXED**, commit `8ad84fac`) — `GetLeadCommunicationLogsQueryHandler`'s
+  F-26 fix (TryDecrypt) shipped with zero test coverage, unlike its two sibling fixes in the
+  same batch. Added.
+
+**Direct-fix commits this round:** `3ab57e92` (F-42, F-43, F-44, F-50 — media/compliance/facility
+batch) and `8ad84fac` (F-51, test-only). **Dispatched, still in flight as of this write** (each a
+background `general-purpose` agent, tracked as tasks #31-#34): F-37/F-38/F-39 (one agent, OAuth
+folder), F-40/F-41 (one agent, shares `CreateAdminCommandHandler.cs` with nothing else in flight),
+F-46/F-47 (one agent, Marketplace), F-48 (one agent, Hrms). Each was given the vetted pattern to
+mirror (F-32's reorder, `AssignRoleToAdminCommandHandler`'s escalation checks, `PayoutBatchJob`'s
+lock precedent, F-18b's reader-adapter pattern respectively), told to add tests, run the full
+module test project (not just the touched file), and commit in this project's plain
+conventional-commit style with no AI-tool attribution. Their commits are NOT yet in this ledger's
+commit list below — verify each independently against `git log`/`git show` when they land, per
+this whole recovery's standing rule, before trusting any agent's own completion claim.
+`RESUME FROM:` reconcile all 4 dispatched agents' actual commits (verify, don't trust-report);
+then continue Stage 3's remaining dimensions per module, and open a dedicated Stage 4 item for
+the ~19-handler count-then-insert quota-race pattern (F-50's broader half) and F-45/F-49 (both
+need a product/architecture decision, not a blind fix).
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
