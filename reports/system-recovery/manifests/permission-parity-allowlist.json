@@ -1,0 +1,294 @@
+{
+  "_readme": "Allowlist for reports/system-recovery/tools/permission-parity-guard.mjs. An entry exempts exactly one backend-enforced permission string from the frontend-constant-existence gate. EVERY field in required is mandatory. All 40 current entries are the exact scope of finding F-08 (Venue + OrganizationCore modules never had frontend permission-gating built) -- a real, tracked, not-yet-fixed feature gap, not a false positive. Allowlisting here means tracked elsewhere, not silently forgotten, not safe forever.",
+  "required": [
+    "permission",
+    "classification",
+    "reason",
+    "owner"
+  ],
+  "optional": [
+    "removalCondition"
+  ],
+  "entries": [
+    {
+      "permission": "branches.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "branches.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "branches.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "branches.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "business-units.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "business-units.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "business-units.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "business-units.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "departments.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "departments.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "departments.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "departments.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facilities.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facilities.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facilities.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facilities.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facility-resource-profiles.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facility-resource-profiles.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facility-resource-profiles.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "facility-resource-profiles.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "legal-entities.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "legal-entities.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "legal-entities.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "legal-entities.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "schedulable-resources.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "schedulable-resources.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "schedulable-resources.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "schedulable-resources.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "sites.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "sites.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "sites.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "sites.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "teams.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "teams.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "teams.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "teams.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "OrganizationCore has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "venue-profiles.create",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "venue-profiles.delete",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "venue-profiles.update",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    },
+    {
+      "permission": "venue-profiles.view",
+      "classification": "known-tracked-gap-F-08",
+      "reason": "Venue (FacilityOperations/ResourceSchedulingBooking) has zero frontend permission gating -- an existing feature-build gap, not a quick constant addition. Recorded and VERIFIED as finding F-08 in the recovery ledger (SCRIPE_System_Recovery_Master_Ledger.md); tracked there as its own dedicated work package (new permission-constants.ts files + actual UI-gating wiring across every list/create/update/delete view in both module families), not fixed blind as a side effect of building this guard.",
+      "owner": "recovery-stage-2.3",
+      "removalCondition": "remove this entry once F-08 is fixed: frontend permission-constants.ts files exist for Venue and OrganizationCore and this permission has a declared constant"
+    }
+  ]
+}

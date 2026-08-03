@@ -374,6 +374,86 @@ The broader "arbitrary DTO shape parity" problem this guard's name originally im
 remains explicitly out of scope — see the rejection rationale above — and is not claimed
 solved by this guard.
 
+### 0.5e Stage 2.3 — permission parity (backend-internal + frontend-constant), two guards
+
+`PASS` — both built and `VERIFIED` (later session, after §0.5d).
+
+Built as two independent guards, matching the two distinct risk shapes permission parity
+covers:
+
+**(a) Backend-internal — `tests/Core.Application.Tests/
+AllControllersPermissionEnforcementCatalogParityTests.cs`.** Every `[PermissionRequired]`
+enforced on a controller must be declared in some module's `IModulePermissionProvider`
+catalog, mirroring Stage 2.4's feature/quota check exactly (same "enforced vs. declared,
+repo-wide" shape, same lesson about cross-module ownership applied proactively this time).
+**RED → investigated → GREEN:** the first version's catalog-entry regex only matched
+named-argument construction (`new(Resource: "x", Action: "y", ...)`, as written in
+`FacilityOperationsPermissionProvider.cs`) and produced an implausible "every Identity/
+Marketplace/Entitlements/Communication/System/Customization permission is undeclared"
+result. Investigated by reading `IdentityPermissionProvider.cs` directly rather than
+trusting the test's own output — it uses positional arguments instead
+(`new PermissionDefinition("admins", "view", ...)`). Fixed with one regex handling both
+styles, since `PermissionDefinition`'s fixed constructor parameter order means Resource is
+always the first string literal and Action the second, labeled or not.
+**GREEN:** 1/1 passing, 0 enforced-but-undeclared permissions repo-wide. Verified via
+targeted `dotnet test` plus a full `scripe build backend` (0 warnings, 0 errors) and
+`dotnet format --verify-no-changes` (clean).
+
+**(b) Backend-vs-frontend — `reports/system-recovery/tools/scan-permission-parity.mjs` +
+`permission-parity-guard.mjs`.** Reuses `generate-manifests.mjs`'s `parseControllers` (which
+already extracts one permission per action) against every permission string literal
+declared in a frontend `permission-constants.ts` file (one per parent module, aggregated
+into `SYSTEM_PERMISSIONS` by `core/common/types/permissions.ts`). A backend-enforced
+permission with no frontend constant anywhere is a defense-in-depth/UX gap, not a security
+hole — the backend still enforces it — matching finding **F-08**'s exact shape (Venue has
+zero permission gating).
+**RED (first run):** 48 backend-enforced permissions with no frontend constant.
+Investigated each rather than allowlisting or fixing blind:
+- **40 are F-08's exact, already-recorded scope** — 24 OrganizationCore
+  (`branches`/`business-units`/`departments`/`legal-entities`/`sites`/`teams` × 4 CRUD
+  actions) + 16 Venue (`facilities`/`facility-resource-profiles`/`schedulable-resources`/
+  `venue-profiles` × 4). Confirms F-08's scope is unchanged and still accurate today —
+  independently reproduced by a structural regex tool, not a manual subagent pass this
+  time. **Allowlisted, not fixed**: both module families genuinely have zero
+  `permission-constants.ts` file at all, and building one requires actual UI-gating wiring
+  across every list/create/update/delete view — F-08's own dedicated work package, not a
+  quick constant addition.
+- **8 were small, scattered, genuinely fixable misses** in modules that already have their
+  file: `identity_context.switch`/`scopes_view`/`scopes_manage`/`devices_manage` (no
+  section existed at all), `invoices.manage`, `apikeys.update`, and `analytics-events.view`
+  (no `permission-constants.ts` existed for this module — created one matching the
+  established per-parent-module convention, wired into the aggregator). **Fixed directly**
+  — purely additive, zero behavior change, safe.
+- **`tenants.view_subTenants`** was a **false positive of the scanner itself**: its
+  constant-matching regex was lowercase-only and missed the real, already-declared
+  `"tenants.view_subTenants"` value (mixed case). Caught by reading
+  `identity/permission-constants.ts` directly. Fixed the regex, not the source.
+- **Noted in passing, not fixed** (flagged as a separate follow-up, out of this stage's
+  scope): `BILLING_DASHBOARD_VIEW` and `BILLING_MANAGE` both map to the identical string
+  `"billing.manage"` in `entitlements/permission-constants.ts` — looks like a copy-paste
+  bug; needs its own investigation into what `BILLING_DASHBOARD_VIEW` should reference.
+**GREEN (post-fix):** 40 remaining (all allowlisted, referencing F-08), 0 unjustified
+violations. `reports/system-recovery/manifests/permission-parity-allowlist.json` — 40
+entries. `reports/system-recovery/tools/__tests__/permission-parity-guard.test.mjs` —
+**6/6 passing**.
+**GREEN (fixtures, full suite):** `node --test reports/system-recovery/tools/__tests__/
+*.test.mjs` → **26/26** (6 new permission-parity + 5 pagination-dto-shape + 6 api-contract
++ 9 encrypted-id).
+
+Repeatable commands:
+
+```bash
+dotnet test tests/Core.Application.Tests/Core.Application.Tests.csproj \
+  --filter "FullyQualifiedName~AllControllersPermissionEnforcementCatalogParityTests"
+node --test reports/system-recovery/tools/__tests__/*.test.mjs
+node reports/system-recovery/tools/scan-permission-parity.mjs
+node reports/system-recovery/tools/permission-parity-guard.mjs
+```
+
+This closes Stage 2 guard **2.3** (permission parity, both halves). Remaining: 2.7
+(form/action wiring guard), 2.8 (menu/workspace/page parity — needs live-environment
+validation per its own prior investigation, see below).
+
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
 `reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md` — cases A–H
@@ -832,10 +912,15 @@ fixed F-21 — the `page`/`pageNumber` pagination DTO-shape lie, systemic across
 (53 files) repo-wide, not the one-off the existing CustomFields precedent suggested. Stage
 2.2 guard is also now built (§0.5d) — its own first real run immediately found F-22 (9 more
 instances F-21's hand-driven grep had missed), now also fixed; the guard's live-repo test
-locks both fixes in as a permanent regression check. `RESUME FROM:` Stage 2.3 (permission
-parity gate) — then 2.7 (form/action wiring), 2.8 (menu/workspace/page parity,
-live-environment-dependent) — then Stage 3 (full 7-dimension module audits), Stage 4
-(cross-cutting passes), Stage 5 (journey verification + final GO/NO-GO).
+locks both fixes in as a permanent regression check. Stage 2.3 guard is also now built
+(§0.5e), as two halves — a backend-internal permission enforced-vs-declared check (0 gaps
+found) and a backend-vs-frontend permission-constant-existence check, which independently
+reconfirmed F-08's exact scope (40 permissions, still open, still allowlisted rather than
+fixed blind) and found+fixed 8 smaller, genuinely-fixable misses plus one false positive in
+the scanner itself. `RESUME FROM:` Stage 2.7 (form/action wiring guard) — then 2.8
+(menu/workspace/page parity, live-environment-dependent) — then Stage 3 (full 7-dimension
+module audits), Stage 4 (cross-cutting passes), Stage 5 (journey verification + final
+GO/NO-GO).
 
 ---
 
