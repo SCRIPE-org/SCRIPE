@@ -88,6 +88,29 @@ Checked every place a custom-field id is resolved server-side, per the task's re
 
 ## Exit Gate
 
+**RECONCILED (later session, 2026-08-03) — 3 of the blocking findings below are now confirmed
+RESOLVED, superseded by broader same-session sweeps that were never reflected back into this
+doc.** Verified directly against current code, not assumed from commit messages:
+- §4's malformed-`{id}` 500 (line 54): `GetCustomFieldByIdQueryHandler.cs`/`UpdateCustomFieldCommandHandler.cs`/`DeleteCustomFieldCommandHandler.cs`
+  all now call `_idEncryption.TryDecrypt(request.Id)` with an explicit
+  `decrypted is null || decrypted == Guid.Empty` guard returning a clean `NotFound`, not a
+  throw — part of this session's repo-wide Decrypt→TryDecrypt sweep (F-16/Batches 1-5).
+- §5's Edit/Delete-unreachable finding (line 71): `CustomFieldListView.tsx` now wires
+  `getActions`/`deleteService` — part of F-23 (repo-wide CRUD-action-wiring fix, 20 views).
+- §5's `page`/`pageNumber` DTO-shape lie (line 76): `CustomFieldModel.ts` now declares
+  `pageNumber: number` (with a comment explaining the camelCase wire-name match), not `page` —
+  part of F-21/F-22 (repo-wide pagination DTO-shape sweep).
+
+**Not reverified this pass, presumed still open**: §4's race-condition duplicate-key create
+(line 59), the `Forbidden`→400 mismapping (line 60), `GetCustomField`'s catch-all-404 pattern
+(line 61), and §5's invisible entity-types-load-failure UX gap (line 70) — none of these were
+in scope for the sweeps above, and none were specifically re-checked in this reconciliation
+pass. Do not assume PASS on the strength of the three confirmed items alone.
+
+---
+
+*(Original exit-gate assessment below, prior to the above reconciliation — kept for history.)*
+
 **NOT YET PASS.**
 
 Tenant isolation itself is solid (§3, §6) — no P0 cross-tenant data leakage was found. The module compiles and its "happy path" (list, search, paginate, create, view distinct loading/empty/error states) is correctly implemented end-to-end with matching DTOs. However, the following block PASS:
