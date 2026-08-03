@@ -116,6 +116,7 @@ Identity **101 sites / 87 files, not "81 files"**; Marketplace **36, not 35**.
 | F-21 | P1/P2 (27 entities, 53 files), `FIXED` this session (scoping Stage 2.2, later session) | `VERIFIED` | Discovered while scoping Stage 2.2 (DTO-shape parity guard) by investigating the already-known CustomFields `PageNumber`/`page` precedent (§11, the module's own P3 residual) to see whether it recurs elsewhere: it does, systemically. Backend's canonical `PagedResult<T>` (camelCase-serialized) always sends `pageNumber`, never `page`, but 27 frontend wire-shape interfaces (`XxxListResponseJson` in `data/models/*Model.ts`) instead declared `page: number`, and their paired Service/Repository read `response.page`/`json.page` off the raw HTTP response to populate the returned result — always `undefined` at runtime despite TypeScript believing it valid (a hand-written interface can't be checked against real JSON). In 2 files (`MessageTemplateRepository.ts`, `CustomizationRepository.ts`/`BrandingModel.ts`'s audit log) `hasNextPage`/`hasPreviousPage` were independently RECOMPUTED from that same broken value, so Next/Previous pagination itself was silently wrong, not just the displayed page number. Scoped precisely before touching anything: a first broad grep hit 90 files, but 64 of those are legitimate internal/output types (`IXxxService.ts`/`IXxxRepository.ts`'s `XxxListResult`, `core/interfaces/common.interface.ts`'s generic `PagedResult<T>`, `AnalyticsEntities.ts` explicitly documented as non-DTO, a hook return type) that coincidentally match the same `totalCount`/`page`/`pageSize` textual adjacency and must never be renamed — confirmed by reading `IPartyService.ts`, whose `PartyListResult.page` is the correct OUTPUT field name. Fixed via 3 parallel background agents, each owning a non-overlapping entity group (Venue/Admin/Analytics — 9 entities; PartyKernel family — 8 entities; Hrms family + the 2 special recompute sites — 9 entities/files), with explicit "rename only the wire type, never the output type, verify via `tsc --noEmit`" instructions. Two additional non-mechanical fixes surfaced and closed directly (not delegated): (1) a THIRD independent duplicate of the exact same lie in shared `core/domain/entities/CustomizationTypes.ts`, invisible until the first copy's fix broke the coincidental structural match and produced 6 real compile errors in `useCustomizationViewModel.ts`/`CustomizationSection.tsx`; (2) `TenantService.getMyChildren` typed its raw response as the OUTPUT contract type `TenantTreeListResult` (imported from `ITenantService.ts`) instead of any wire type, so its pre-existing `(response as any).pageNumber \|\| response.page \|\| 1` defensive workaround couldn't be simplified by the standard rename — fixed by adding a proper `TenantTreeListResponseJson` wire interface and retyping the call site (which also let the `(json: any)` cast on its `.map()` drop away). Every occurrence was ultimately found via the compiler, not grep alone: renaming a wire type's field turns any remaining wrong reader into a hard compile error, so a clean `tsc --noEmit` is a completeness proof. `VERIFIED`: full `npx tsc --noEmit` clean (0 errors) after all fixes; targeted `eslint` on all 53 touched files, 0 errors (3 pre-existing `no-explicit-any` warnings in `RoleService.ts`, confirmed via diff to be nowhere near the touched lines). |
 | F-22 | P1/P2 (9 entities/files), `FIXED` this session (Stage 2.2 build, later session) | `VERIFIED` | Found by the new `scan-pagination-dto-shape.mjs` (built for Stage 2.2 itself, see §0.5d) — not by grep, which had already missed all 9 despite the hand-driven F-21 pass: each reads the raw response through a differently-named local variable (`result`/`dto`/`model`, not `response`/`res`/`json`) and uses a distinct interface-naming convention per module (`ThemeBundlePagedResult`, `ThemePagedResult`, `PagedEditionResult`, `TenantHealthScoresResponseModel`, `PagedLeadsModel`, `PagedAssignableAdminsModel`, `PagedOnboardingQuestionsModel`, `PagedRecommendationRulesModel`, `NotificationListResponse`) rather than F-21's shared `XxxListResponseJson` pattern — direct, empirical proof that a structural/compiler-driven scan finds what name-pattern grep cannot. `OnboardingQuestionRepository.ts` is a 4th confirmed instance (after 2 in F-21) of `hasNextPage`/`hasPreviousPage` being independently recomputed from the broken value — Next/Previous navigation itself silently wrong there too. Same fix discipline as F-21: rename each wire interface's field first, then let a full `tsc --noEmit` surface every remaining wrong reader as a hard compile error (7 errors across 5 files this round), fix each, re-verify. `VERIFIED`: full `tsc --noEmit` clean; `scan-pagination-dto-shape.mjs` confirms 0 wire-type `page`/`pageNumber` mismatches repo-wide (was 9); targeted `eslint` on all 13 touched files, 0 errors (1 pre-existing unrelated warning, confirmed via diff). |
 | F-23 | P1/P2 (20 views), `FIXED` this session (scoping Stage 2.7, later session) | `VERIFIED` | Discovered while scoping Stage 2.7 (form/action wiring guard) by generalizing the already-known CustomFields Stage-1 finding ("`getActions`/`editFields` fully wired but never set `getActions` or `deleteService`", §10e) to check whether it recurs elsewhere: it does, across 20 more `GenericCrudView`-based list views. Each rendered `<GenericCrudView viewModel={vm} config={config} />` with `createFields`/`editFields` fully built (Create demonstrably works) but `config` never set `getActions` and no `actions=` prop was passed either, so `generic-crud-view.tsx`'s `config?.getActions ? config.getActions(...) : propActions` fallback resolved to `undefined` — zero row-action buttons rendered, meaning Edit and Delete were completely unreachable from the UI despite the edit form and the viewmodel's update/delete plumbing already being fully built and functional. Confirmed NOT a viewmodel gap: every affected view is built on the shared `useCrudViewModel` hook, which always exposes `vm.openEditModal(item)`/`vm.deleteItem(id)` (read directly, not assumed) — this is purely missing UI wiring, safely additive to fix. Verified real via a full read of `PartyListView.tsx` (not just a grep-count heuristic) before trusting the other 19 matches, and separately confirmed none of the 20 use the alternate `actions=` prop path that would make the heuristic a false positive. Affected: 7 Hrms entities (Certification, EmploymentRecord, Qualification, StaffAssignment, StaffAvailability, StaffCompetency, StaffMember), 8 PartyKernel entities (Party, ContactPoint, PartyKernel-core, MergeCandidate, PartyOrganization, PartyPerson, PartyRelationship, PartyRole), Facility, VenueProfile, WorkItem, RecommendationRulesCatalogView. Fixed via 3 parallel background agents matching `EditionCategoriesView.tsx`'s established `deleteService`/`getActions` pattern (Pencil/Trash2 icons, `t("common.edit")`/`t("common.delete")` labels). One file, `OnboardingQuestionsCatalogView.tsx`, was correctly flagged by its assigned agent as structurally different rather than force-fixed: it already set `config.renderActions` for a "manage options" button, which fully REPLACES (not adds to) the actions-dropdown `getActions` would otherwise produce — bolting `getActions` on top would have compiled clean but had zero visible effect. Fixed by hand instead: folded "manage options" into the `getActions` array as a third action alongside Edit/Delete and removed `renderActions` entirely. `VERIFIED`: full `tsc --noEmit` clean across all 20 files together; targeted `eslint` 0 errors (1 pre-existing unrelated warning, confirmed via diff). |
+| F-24 | P2/P3 (2 dead-end routes; 7 more reconfirming F-08), `FIXED` this session (Stage 2.8 build, later session) | `VERIFIED` | Found by the new `scan-menu-route-parity.mjs` (built for Stage 2.8) — every backend `IModuleMenuProvider`'s `MenuItemDefinition.Route`/`WorkspaceDefinition.HomeRoute` cross-referenced against real Next.js `page.tsx` files, the same route-group-stripping resolution F-20 already needed for `/hrms`. A first run found 11 apparent gaps, later collapsed to 8 after fixing a real double-counting bug in the scanner itself: the `Route:` regex also matched the literal substring inside `HomeRoute:`/`PlatformHomeRoute:`, caught by the guard's own bad-fixture test asserting an exact violation list rather than just a count. Of the real 8 (7 distinct routes): **7 are OrganizationCore** — independently reconfirmed (a third time this recovery, after Stage 2.3's permission-constant check and a direct filesystem check finding no `src/modules/*organization*` directory at all) as the same F-08 gap, allowlisted rather than fixed blind. **The other 2 are genuinely new, fixed directly**: `MediaMenuProvider.cs`'s "medias" menu item declared `Route: "/medias"` (plural) while the real page is `/media` (singular) — the workspace's own `HomeRoute` already correctly said `/media`, only the one child item didn't match; fixed. `IdentityMenuProvider.cs`'s "my-sessions"/"notifications" items declared `Route: "/profile/sessions"`/`"/profile/notifications"`, but `/profile` renders a single `ProfileSettingsView` covering both as in-page sections, not separate routes — confirmed by checking the `profile/` directory contains only one `page.tsx`, no sub-routes or catch-all. Fixed both to `Route: "/profile"`, the same "point at where the content really lives" pattern already used for F-20's `/hrms` redirect. `VERIFIED`: full `scripe build backend` 0 warnings/0 errors; `dotnet format --verify-no-changes` clean on both touched files; `scan-menu-route-parity.mjs` confirms exactly the 7 F-08-scoped routes remain. |
 
 ### 0.5 Stage 2 — encrypted-id drift guard is now COMPLETE and executable
 
@@ -524,6 +525,98 @@ This closes Stage 2 guard **2.7** (CRUD action-wiring parity). Remaining: 2.8
 investigation, see below). With 2.7 closed, **7 of 8 Stage 2 drift guards are now built**;
 2.8 is the only one explicitly documented (§0-prev) as needing live-DB/live-environment
 validation and may not be fully buildable as a static source-only check.
+
+### 0.5g Stage 2.8 — menu/workspace route-parity guard (later session) — **ALL 8 GUARDS NOW BUILT**
+
+`PASS` — built and `VERIFIED` (later session, after §0.5f).
+
+§0-prev's claim that this guard "needs live-environment validation" and "may not be fully
+buildable as a static source-only check" was carried forward across this entire session's
+resume pointers **without ever being independently re-verified** — the same pattern this
+recovery caught itself on twice before (Stage 2.1's contract-parity and Stage 2.4's
+feature-parity were also assumed hard before being built). Investigated directly instead of
+trusted: `IModuleMenuProvider.GetMenuItems()` declares `MenuItemDefinition.Route` (e.g.
+`"/venue/facilities"`) and `WorkspaceDefinition.HomeRoute`/`PlatformHomeRoute` — these are
+plain Next.js URL paths, exactly the kind of frontend route Stage 2.1 already resolves from
+`src/app/**` `page.tsx` files. **The route-to-page-existence half of this check is 100%
+static** — no live database needed. What genuinely DOES need a live environment (and stays
+explicitly out of scope) is verifying the `MenuItemSeeder`'s smart-sync/upsert behavior
+actually produces the expected database rows at runtime; this guard proves the declared
+route resolves to a real page, not that the menu row exists in a live database.
+
+Built:
+
+- `reports/system-recovery/tools/scan-menu-route-parity.mjs` — the scanner. Collects every
+  `Route:`/`HomeRoute:`/`PlatformHomeRoute:` string literal from files implementing
+  `IModuleMenuProvider` under `src/Modules/**`, and every real URL servable by a
+  `page.tsx`/`page.ts` under the frontend's `src/app/**` (stripping parenthetical
+  route-group folders — the same resolution F-20 needed to understand `/hrms`). A declared
+  route with no matching page is flagged.
+- `reports/system-recovery/tools/menu-route-parity-guard.mjs` — the guard, same allowlist
+  discipline as every other guard here. Required fields: `route`, `classification`,
+  `reason`, `owner`.
+- `reports/system-recovery/tools/fixtures/menu-route-parity/{good,bad}/` — fixtures
+  covering a matching `MenuItem.Route`, a matching `Workspace.HomeRoute`, route-group
+  stripping specifically (a nested `(modules)/(workspace-widgets)` folder proven invisible
+  to the resolved URL), and the real bug shape.
+- `reports/system-recovery/tools/__tests__/menu-route-parity-guard.test.mjs` —
+  **6/6 passing**, including a live-repo test locking F-24's fix in as a permanent
+  regression guard.
+- `reports/system-recovery/manifests/menu-route-parity-allowlist.json` — 7 entries, all
+  OrganizationCore, referencing F-08.
+
+RED/GREEN evidence, captured literally:
+
+- **RED (real repository, first scanner run):** 11 declared routes with no matching page.
+- **A design bug in the scanner itself, not a real finding:** `/organizationcore` appeared
+  as both a `MenuItem.Route` AND a `Workspace.HomeRoute` violation at the identical source
+  line — investigated rather than assumed correct, and found to be a genuine double-count:
+  the `Route:` regex has no guard against matching inside `HomeRoute:`/`PlatformHomeRoute:`,
+  since `"Route:"` is a literal substring of both. Fixed with the same non-letter
+  prefix-guard already used for `HomeRoute:` (added it to `Route:` and
+  `PlatformHomeRoute:` too). Caught by the guard's own bad-fixture test, which asserts the
+  exact violation list, not just a count — re-run after the fix collapsed 11 → 8 real gaps
+  (7 distinct routes).
+- **7 of 8 are F-08, allowlisted, not fixed blind:** OrganizationCore's menu declares
+  routes for `branches`/`business-units`/`departments`/`legal-entities`/`sites`/`teams` plus
+  its own workspace home route — none resolve to a real page because, independently
+  reconfirmed via `find`, **no `src/modules/*organization*` frontend directory exists at
+  all**. Third independent confirmation of F-08's exact scope this session (after Stage
+  2.3's permission-constant check and this direct filesystem check).
+- **2 of 8 were genuinely new, fixed directly (F-24):** `MediaMenuProvider.cs`'s child menu
+  item said `/medias` (plural) against a real `/media` (singular) page — the workspace's
+  own `HomeRoute` already had it right, confirming this was a one-item typo, not a missing
+  page. `IdentityMenuProvider.cs`'s "Sessions"/"Notifications" sub-items pointed at
+  `/profile/sessions`/`/profile/notifications`, neither of which exist — `/profile` is a
+  single consolidated `ProfileSettingsView` covering both as in-page sections (confirmed:
+  the `profile/` directory contains only one `page.tsx`, no sub-routes). Fixed both to
+  `Route: "/profile"`.
+- **GREEN (real repository, post-fix):** `scan-menu-route-parity.mjs` → exactly **7**
+  declared routes with no matching page (all OrganizationCore, all allowlisted). Full
+  `scripe build backend`: 0 warnings, 0 errors.
+- **GREEN (fixtures, full suite):** `node --test reports/system-recovery/tools/__tests__/
+*.test.mjs` → **37/37** (6 new menu-route-parity + 5 crud-action-wiring + 6
+  permission-parity + 5 pagination-dto-shape + 6 api-contract + 9 encrypted-id).
+
+Repeatable commands:
+
+```bash
+node --test reports/system-recovery/tools/__tests__/*.test.mjs
+node reports/system-recovery/tools/scan-menu-route-parity.mjs
+node reports/system-recovery/tools/menu-route-parity-guard.mjs
+```
+
+**This closes Stage 2 guard 2.8 — all 8 of the original Stage 2 drift guards are now
+built and VERIFIED**: 2.1 (contract parity), 2.2 (pagination DTO-shape parity), 2.3
+(permission parity, both halves), 2.4 (feature/quota parity, all 16 modules), 2.5
+(edition-seeder duplicate-key), 2.6 (encrypted-id safety), 2.7 (CRUD action-wiring
+parity), 2.8 (menu/workspace route parity). Stage 2 is `COMPLETE`. Along the way this
+stage's own guard-building work discovered and fixed 6 real findings never previously
+recorded (F-20 through F-24, one of which — F-21 — expanded to F-22 on its own guard's
+first run) affecting a total of **~100 files** across nearly every module in the app, plus
+independently reconfirmed F-08 from three separate angles without ever needing to attempt
+its actual fix (a real feature-build work package, correctly left for its own dedicated
+pass rather than rushed).
 
 ### 0.6 Canonical safe-decode contract — written before mass remediation
 
@@ -990,11 +1083,16 @@ reconfirmed F-08's exact scope (40 permissions, still open, still allowlisted ra
 fixed blind) and found+fixed 8 smaller, genuinely-fixable misses plus one false positive in
 the scanner itself. Stage 2.7 guard is also now built (§0.5f) — scoping from the original
 CustomFields Edit/Delete-unreachable finding found it recurs across 20 more `GenericCrudView`
-list views (F-23), now fixed, with a permanent regression guard locking it in. 7 of 8 Stage
-2 guards are now built. `RESUME FROM:` Stage 2.8 (menu/workspace/page parity —
-live-environment-dependent, may not be fully buildable statically; if not, record why and
-move on) — then Stage 3 (full 7-dimension module audits), Stage 4 (cross-cutting passes),
-Stage 5 (journey verification + final GO/NO-GO).
+list views (F-23), now fixed, with a permanent regression guard locking it in. Stage 2.8
+guard is also now built (§0.5g) — the "needs live-environment validation, may not be
+buildable statically" claim carried forward across this session's own resume pointers was
+never independently re-verified until now; it turned out 100% buildable statically (menu/
+workspace routes are plain frontend URLs, resolved the same way F-20 resolved `/hrms`),
+found+fixed F-24 (2 dead-end routes) and reconfirmed F-08 a third time. **All 8 of the
+original Stage 2 drift guards are now built and VERIFIED — Stage 2 is COMPLETE.**
+`RESUME FROM:` Stage 3 (full 7-dimension module audits, only CustomFields fully closed out
+so far) — then Stage 4 (cross-cutting passes), Stage 5 (journey verification + final
+GO/NO-GO).
 
 ---
 
@@ -1053,7 +1151,7 @@ claim was recorded.
 |---|---|
 | 0 — Forensic preflight | **Complete** to the approved non-Docker standard. |
 | 1 — Custom Fields canary | **Complete.** Root cause and both original blockers fixed; 4 of 5 residual P2-P4 items now also fixed this round (only the P4 TOCTOU item remains open, by design — lowest priority, needs a system-protected-admin test harness). |
-| 2 — Drift guards | **6 of 8 built and VERIFIED (later sessions — see §0.5-§0.5e for full detail; this row was stale, describing an earlier 1-of-8 state before 2.1/2.2/2.3/2.4/2.6 were built).** Done: 2.1 contract parity, 2.2 pagination DTO-shape parity, 2.3 permission parity (both halves), 2.4 feature/quota parity (all 16 modules), 2.5 edition-seeder duplicate-key, 2.6 encrypted-id safety. Remaining: 2.7 (form/action wiring guard), 2.8 (menu/workspace/page parity — needs live-environment validation, may not be fully buildable statically). |
+| 2 — Drift guards | **COMPLETE — 8 of 8 built and VERIFIED (later sessions — see §0.5-§0.5g for full detail).** 2.1 contract parity, 2.2 pagination DTO-shape parity, 2.3 permission parity (both halves), 2.4 feature/quota parity (all 16 modules), 2.5 edition-seeder duplicate-key, 2.6 encrypted-id safety, 2.7 CRUD action-wiring parity, 2.8 menu/workspace route parity (the "needs live-environment validation, may not be buildable statically" claim in this same table's earlier draft was never independently re-verified until built — turned out fully static). Findings F-20 through F-24 discovered and fixed along the way (~100 files, nearly every module), plus F-08 independently reconfirmed three separate ways without being fixed blind (its own dedicated work package). |
 | 3 — Module-by-module audit | **In progress. Milestone: encrypted-id dimension now complete across all 16 modules present on disk** (12 baseline-active + FacilityOperations + ResourceSchedulingBooking (Wave 2) + Marketplace + Plugins (business-deferred)). `reports/system-recovery/modules/*.md` exists for all 16 — CustomFields is the only one with a full close-out (root cause fixed + residuals fixed); every other module has only this ONE of the 7 required dimensions covered. Real findings fixed along the way: Media existence-oracle (P2/P3), and 3 Plugins findings (F-09/F-11/F-12, P1/P2). Findings flagged-not-fixed: OrganizationCore/PartyKernel reference-reassignment pattern (recommended Stage 4 cross-module sweep); the corrected systemic Decrypt-defect scope is now ~520 sites/~329 files (up from the "442/313" estimate, which itself superseded "~80" — the correction found the SAME defect class also exists at the Host/API controller layer in Marketplace/Plugins/Entitlements/Identity/System, not just Application handlers). **Next:** either begin full 7-dimension audits on the highest-priority modules (Identity — pre-auth-reachable findings), or pivot to Stage 2's remaining drift guards, or begin the encrypted-id remediation wave now that the true scope is fully mapped. |
 | 4 — Cross-cutting passes | Not started as a formal stage, but the Decrypt-vs-TryDecrypt scope correction (442/313/281) and Plugins deferred-module safety work (F-09/F-11/F-12) are exactly §5.2/§5.4-shaped work done ahead of schedule because they surfaced during Stage 2/3 prep. |
 | 5 — Journey verification & final report | Not started. |
