@@ -1183,6 +1183,19 @@ whose Create/Update handler count returned 0 under the naming-pattern search use
 batch — worth a second pass with a broader handler-naming search before declaring those modules
 clean by omission).
 
+**Update (same session, immediately after): the broader-naming-search gap above is now closed.**
+Marketplace (1 handler, `ProcessPayoutCommandHandler` — verb `Process`, not `Create`/`Update`)
+and Communication (5 handlers — verbs `Send`/`Archive`/`Publish`) both have real command
+handlers the original naming-pattern search missed; read all 6 directly. All clean: no
+FK-reassignment pattern in any of them (scalar-only mutations, or ids used only to re-reference
+an entity already loaded/verified in the same handler, never a fresh cross-entity write from
+unvalidated client input). Analytics genuinely has zero `*CommandHandler.cs` files at all
+(consistent with its existing "PASS, no surface" encrypted-id classification) — confirmed, not
+an artifact of the search pattern. Tenant-isolation FK-reassignment coverage is now genuinely
+complete or recorded across all 16 modules; what remains is each module's other 6 Stage 3
+dimensions (backend/frontend inventory, security beyond quota/dup-key/this dimension, module
+architecture), still almost entirely unstarted outside CustomFields.
+
 ---
 
 ## 0-prev. Recovery Snapshot — 2026-08-02 (Session 3, updated mid-session)
