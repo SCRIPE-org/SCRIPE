@@ -1578,7 +1578,36 @@ or `git reset --soft` + `git restore --staged` surgery, never touching file cont
 pushing), and all verified their own final commits were correctly scoped afterward. Still
 outstanding: FacilityOperations (dedicated agent, Finding A+B+verifying Finding C holds) and the
 6-small-module batch (Analytics/Communication/CustomFields/Media/ResourceSchedulingBooking/
-WorkManagement).
+WorkManagement) — all independently re-verified via `git show --stat`: exact-match to
+predicted shape, exactly 6 files each, no cross-contamination
+(`cd592df6`/`638d4002`/`b2ba2216`/`ff5f3eed`/`655b2caf`/`3179cec4`). That agent also hit and
+self-corrected the same shared-git-index race (its staged Analytics files got swept into
+another agent's Compliance commit; that other agent independently self-corrected via
+`git reset` + clean re-commit, which put Analytics back as uncommitted; this agent then noticed
+and re-committed it properly) — third independent instance of the same class of incident,
+every one self-healed without file-content loss or a force-push.
+
+**FacilityOperations (dedicated agent) — the last of the 6 dispatched groups — also DONE and
+re-verified**, commit `2d2ffa7f` (9 files, exact match). Confirmed directly, not by inference,
+that Finding C's fix holds under real regeneration: grepped every Oracle migration operation
+for `OperatingPolicy` (appears only in baseline/Designer descriptions, never inside a
+Drop/Create/RenameColumn op) and for the historical garbled-name signature
+(`[A-Z]_[A-Z]_[A-Z]...`) — zero matches either way; read the final Oracle snapshot directly,
+confirmed `OperatingPolicy` converts cleanly to `FACILITY_RESOURCE_PROFILES`, matching its owner,
+not a second garbled table. `FacilityResourceUsageTypes→FacilityResourceUsageType` confirmed a
+true `RenameTable` in all 3 final files (zero `DropTable`/`CreateTable`). New minor,
+out-of-scope finding, not fixed: `OperatingPolicy`'s own 6 columns never got snake_case-
+converted on Oracle/Postgres (pre-existing since the 2026-07-27 baseline, likely because
+`FacilityResourceProfileConfiguration.cs`'s explicit `.HasColumnName(...)` calls run after
+`DatabaseConventions.ApplyConventions` and overwrite its output) — zero migration diff either
+way, unrelated to Findings A/B/C, flagged for a possible separate look later.
+
+**All 6 dispatched migration-regeneration agents are now done and independently re-verified.**
+Finding A (naming-convention catchup) and Finding B (the 2 pending renames) are closed across
+all 16 modules and all 3 providers. Only Finding C's broader implication (the
+`OperatingPolicy` column-naming gap just found) and the still-untriaged repo-wide Postgres/
+Oracle schema-naming-convention debt this whole thread started from (`task_fd024503`) remain
+open follow-ups, not blocking.
 
 **Also this session, at the user's explicit push to confirm whether frontend/UI-UX work is
 actually done (it wasn't — zero attention all session until now)**: re-ran all 6 established
