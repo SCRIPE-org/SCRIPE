@@ -1,108 +1,372 @@
-# Entitlements Module — Forensic Audit (PARTIAL)
+# Entitlements Module — Forensic Audit
 
-**Scope:** `SCRIPE-Backend/src/Modules/Entitlements/` (Domain, Application, Infrastructure),
-`SCRIPE-Backend/src/Host/API/Controllers/Entitlements/`,
-`SCRIPE-Frontend/src/modules/billing/entitlements/`.
+**Scope:** `SCRIPE-Backend/src/Modules/Entitlements/` (Entitlements.Domain, Entitlements.Application, Entitlements.Infrastructure), `SCRIPE-Backend/src/Host/API/Controllers/Entitlements/` (34 controllers), `SCRIPE-Frontend/src/modules/billing/entitlements/` (22 sub-areas).
 
-**Status: PARTIAL, NOT YET PASS.** Following the pattern established for Identity
-(see `Identity.md`): broad multi-dimension audit attempts on large modules stall at
-the subagent watchdog, so this module is being audited one narrowly-scoped dimension
-at a time. Only the encrypted-id classification dimension has been covered so far.
-The other 6 required dimensions (full backend inventory, frontend inventory/page-chain
-tracing, permission parity, tenant isolation, security beyond encrypted-ids, module
-architecture) remain unaudited.
+**Method:** Largest module in the codebase (67 Domain entity/enum files, 45 repository interfaces, 47 EF configurations, 41 repository implementations, 34 Host controllers, 22 frontend sub-areas). Covered via 4 parallel focused subagents (one per major layer: Domain, Infrastructure-persistence, Host, Frontend) plus extensive direct, personal verification of every money-handling path (payment gateways, payouts, commissions, subscription billing, quota/TOCTOU races, idempotency, concurrency tokens) by the orchestrating session itself, per explicit task instruction. Claims below tagged `[spot-verified]` were independently re-read against current source by the orchestrator, not trusted blind from a subagent report — this caught and corrected one stale sub-claim (§3.3) and independently reproduced several of the highest-stakes claims from scratch before they were written down here.
+
+**Supersedes:** the prior `Entitlements.md` (108 lines), which covered only a 20-of-117-file sample of one dimension (encrypted-id classification) and explicitly stated 6 of 7 dimensions were unaudited. That prior doc's central claim — "117 handler files use the throwing `Decrypt` overload, only 20 classified, zero fixes applied" — is **now confirmed STALE/WRONG** (§2.1): a repo-wide sweep completed sometime after that doc was last edited (matching the Master Ledger's own "Batches 3, 4, 5 are now all COMPLETE" note), but the module doc was never updated to reflect it. This rewrite corrects that record and completes the remaining 6 dimensions.
+
+**Ledger cross-references used as starting context (not re-derived from scratch):** F-16 (payment-gateway `DecryptString` sites, reconfirmed independently, still safe — §2.1), F-25 (`TenantPlanFeature` cross-tenant FK gap, fixed — §6), F-26 (`GetLeadCommunicationLogsQueryHandler`, fixed — §2.1), F-27 (`CommissionsController.UpdateGlobalCommissionRate` permission-granularity gap, reconfirmed still open — §4.2), F-28 (`CreateUserSubscriptionCommandHandler` cross-tenant `UserId` injection, fixed — §6), F-46/F-47/F-50 precedent (`CommissionChargeAttempt.ConcurrencyStamp` as the established optimistic-concurrency pattern; the ~19-handler count-then-insert TOCTOU class never triaged for this module — confirmed present here, §2.3), F-56/F-71/F-91/F-92 (frontend money-display bugs fixed in commit `bdb23cb3` — reconfirmed fixed, and the same bug classes found recurring unfixed elsewhere — §5).
 
 ---
 
-## Dimension: Encrypted-id call-site classification — `VERIFIED`, partial (20 of 117
-files)
+## 1. Domain Layer
 
-Entitlements has the **largest concentration** of the systemic Decrypt-vs-TryDecrypt
-defect class of any module: **117 `*Handler.cs` files** under
-`Entitlements.Application` contain a direct (throwing) `.Decrypt(` call, found via:
+Full read of all 67 files in `Entitlements.Domain/Entities/` (this module colocates enums with entities — there is no separate `Enums/` folder), all 45 repository interfaces in `Interfaces/`, all 4 files in `Specifications/`, both files in `Events/`, plus shared base types (`Entity.cs`, `AuditableEntity.cs`, `ITenantAwareEntity.cs`, `IRepository.cs`).
 
-```
-grep -rlP "(?<!Try)\.Decrypt\(" --include="*Handler.cs" src/Modules/Entitlements/Entitlements.Application
-```
+### 1.1 Tenant-awareness
 
-The first 20 (alphabetically, spanning Billing, EditionCategory, Edition,
-EditionFeature, EditionVersion, and Feature commands) were read and classified
-individually:
+**VERIFIED.** Zero entities implement `ITenantAwareEntity` explicitly — all rely entirely on `BaseDbContext.ApplyTenantFilters`'s reflection match on a property literally named `TenantId` of type `Guid`/`Guid?` (the same methodological point independently established elsewhere in this recovery, e.g. F-32). 21 entities carry non-nullable `Guid TenantId`; **zero** use the nullable `Guid?` shape `ITenantAwareEntity` itself documents for "global" rows — none of this module's tenant-scoped entities can express "global" via `TenantId == null`.
 
-| # | File | Line(s) | Handler method | Class | Reason |
-|---|---|---|---|---|---|
-| 1 | `Commands/Billing/CreatePaymentLink/CreatePaymentLinkCommandHandler.cs` | 55, 56 | `Handle` | A | `request.TenantId`/`request.EditionId` from request DTO — **spot-verified directly**, read the actual handler code (lines 40-69): confirmed exact `_idEncryption.Decrypt(request.TenantId)`/`.Decrypt(request.EditionId)` calls followed by the same dead `Guid.Empty` check pattern. This is a payment-flow handler — a malformed id in a payment-link creation request crashes with 500 instead of a clean validation error. |
-| 2 | `Commands/Billing/SendInvoiceEmailCommandHandler.cs` | 56 | `Handle` | A | `request.InvoiceId` from request DTO |
-| 3 | `Commands/Billing/CreateConnectAccountCommandHandler.cs` | 52 | `Handle` | A | `request.TenantId` from request DTO |
-| 4 | `Commands/Billing/RefreshOnboardingLinkCommandHandler.cs` | 52 | `Handle` | A | `request.TenantId` from request DTO |
-| 5 | `Commands/Billing/SyncMyAccountCommandHandler.cs` | 69 | `Handle` | A | `request.TenantId` from request DTO |
-| 6 | `Commands/Billing/UpdateTenantCommissionRateCommandHandler.cs` | 49 | `Handle` | A | `request.TenantId` from request DTO |
-| 7 | `Commands/EditionCategory/DeleteEditionCategoryCommandHandler.cs` | 39 | `Handle` | A | `request.Id` (route-bound) |
-| 8 | `Commands/EditionCategory/UpdateEditionCategoryCommandHandler.cs` | 35 | `Handle` | A | `request.Id` from request DTO |
-| 9 | `Commands/Editions/CreateEdition/CreateEditionCommandHandler.cs` | 104, 154, 166, 185 | `Handle` | A | `request.EditionCategoryId`/`FallbackEditionId`/`Features[].FeatureId` — 4 separate client-supplied decrypt sites in one handler |
-| 10 | `Commands/Editions/DeleteEditionCommandHandler.cs` | 39 | `Handle` | A | `request.Id` from request DTO |
-| 11 | `Commands/EditionFeature/RemoveEditionFeatureCommandHandler.cs` | 51, 52 | `Handle` | A | `request.EditionId`/`FeatureId` from request DTO |
-| 12 | `Commands/EditionFeature/SetEditionFeatureCommandHandler.cs` | 42, 43 | `Handle` | A | `request.EditionId`/`FeatureId` from request DTO |
-| 13 | `Commands/Editions/SetEditionPricesCommandHandler.cs` | 46 | `Handle` | A | `request.EditionId` from request DTO |
-| 14 | `Commands/Editions/UpdateEditionCommandHandler.cs` | 36, 64, 121, 192 | `Handle` | A | `request.Id`/`EditionCategoryId`/`FallbackEditionId` — 4 separate sites |
-| 15 | `Commands/EditionVersion/CancelEditionVersionCommandHandler.cs` | 40, 41 | `Handle` | A | `request.EditionId`/`VersionId` from request DTO |
-| 16 | `Commands/EditionVersion/CreateEditionVersionCommandHandler.cs` | 46 | `Handle` | A | `request.EditionId` from request DTO |
-| 17 | `Commands/EditionVersion/PublishEditionVersionCommandHandler.cs` | 66, 67 | `Handle` | A | `request.EditionId`/`VersionId` from request DTO |
-| 18 | `Commands/Feature/DeleteFeatureCommandHandler.cs` | 37 | `Handle` | A | `request.Id` from request DTO |
-| 19 | `Commands/Editions/DirectApplyEditionFeaturesCommandHandler.cs` | 68 | `Handle` | A | `request.EditionId` from request DTO |
-| 20 | `Commands/Feature/UpdateFeatureCommandHandler.cs` | 38 | `Handle` | A | `request.Id` from request DTO |
+- **P2 — `PendingSignupSession.TenantId` is `string?`, not `Guid?`** (`PendingSignupSession.cs:38`). Because the reflection filter matches on type as well as name, this property is silently skipped by `ApplyTenantFilters` despite being named exactly `TenantId` — the entity is never DB-tenant-filtered regardless of value. Plausibly intentional (pre-tenant signup bridge row), but an undocumented naming trap.
+- **UNRESOLVED — `AnalyticsSnapshot.TenantId` uses a `Guid.Empty` sentinel for "platform aggregate" instead of the module's null-based convention** (`AnalyticsSnapshot.cs:22-23`, corroborated by `IAnalyticsSnapshotRepository.cs:14-16`'s `GetPlatformAggregatesAsync` doc). Since the field is non-nullable, the standard `TenantId IS NULL OR TenantId = CurrentTenantId` filter shape can never match this sentinel row for any tenant context — it's reachable only through a filter-bypass path, which is an Infrastructure-layer question this dimension can't independently resolve.
+- **VERIFIED — `Edition` uses `CreatedByTenantId` (`Guid?`, `Edition.cs:70`), not `TenantId`**, so Editions (system or reseller-created) are never DB-tenant-filtered at all — plausibly correct for a shared catalog, but means Edition tenant-scoping is 100% an application-layer discipline with zero DB-layer guarantee.
+- 30 entities carry no `TenantId` at all, each for one of three confirmed-legitimate reasons: genuinely platform/global/singleton data; scoped transitively via a parent FK whose own entity carries `TenantId` (e.g. `InvoiceLineItem`→`Invoice`, `EditionFeature`/`EditionPrice`/`EditionPromotion`/`EditionVersion`→`Edition`, `TenantPlanFeature`/`TenantPlanPrice`/`TenantPlanVersion`→`TenantPlan`); or `Edition`'s own special case above. Full per-entity table available in the underlying audit pass; omitted here for length since none of the 30 showed an anomaly.
 
-**Result: 20 Category A (external/untrusted), 0 B, 0 C, 0 D.** One entry (#1)
-independently re-verified by direct code read rather than trusting the subagent
-report; matched exactly.
+### 1.2 Invariant enforcement
 
-**Pattern note (`VERIFIED`, identical to Identity and CustomFields).** Every one of
-these 20 follows `var id = _idEncryption.Decrypt(request.X); if (id == Guid.Empty) return NotFound(...)`.
-The exception path — `CryptographicException`/`FormatException` on malformed/tampered
-input — is never caught; the `Guid.Empty` check only fires on a successful decrypt
-that happens to yield the zero guid, which never happens for genuinely malformed
-input (the decrypt throws before returning anything).
+**VERIFIED — anemic-domain convention holds, no novel deviation**, matching the repo-wide pattern already established via CustomFields. `[Range]`/`[Required]`/`[MaxLength]` data annotations exist throughout as declarative metadata (e.g. `EditionPrice.Amount` — `[Range(0, 999_999_999)]`) but are not constructor-enforced invariants; a few pure derived-value getters exist (`Edition.IsFree`, `UserSubscription.IsActive`/`DaysRemaining`) but these compute, they don't validate.
 
-**Severity note:** unlike Identity's sample (which included several
-pre-authentication-reachable sites), this Entitlements sample is entirely
-authenticated admin/billing surface (Editions/Features/Billing management) — still
-`P1` (real uncontrolled-500 defect, live production code path, includes payment-flow
-handlers), but not elevated to the pre-auth severity Identity carries.
+### 1.3 Soft-delete correctness
 
-**Not yet done:**
-- Classify the remaining 97 of 117 `.Decrypt(` handler files in Entitlements.
-- All 6 other required audit dimensions.
-- No fix has been applied yet for any of the 20 sites above — this file is
-  investigation-only, per its scope, matching the Identity.md precedent.
+**VERIFIED** for the overwhelming majority via `AuditableEntity<Guid>`/`Entity<Guid>`. Three deliberate/semi-deliberate deviations:
+- **`LeadActivity` doesn't inherit the base type at all** — a bare class with its own hand-rolled `Id`, no `IsDeleted`/audit fields. Explicitly intentional ("Never update or delete activity rows — they are the permanent audit trail," `LeadActivity.cs:9-10`); `ILeadActivityRepository` exposes no `Update`/`Delete` either. Internally consistent.
+- **`PromotionRedemption : Entity<Guid>` (not `AuditableEntity<Guid>`) — genuine doc-vs-inheritance contradiction.** Its own doc comment states *"hard-delete after 12 months (not soft-deleted — ephemeral compliance data)"* (`PromotionRedemption.cs:17`), yet it still inherits `Entity<Guid>`'s full soft-delete capability (`IsDeleted`/`DeletedAt`/`DeletedBy`). Per this codebase's own established mechanism (`BaseDbContext.HandleAuditableEntities()` intercepts `EntityState.Deleted` for *any* `ISoftDeletable` entity and converts it to a soft-delete write), if this entity is ever deleted through the generic repository `Delete()` path rather than a dedicated hard-delete/purge job, it will be **soft-deleted, not hard-deleted** — directly contradicting its own comment. Whether the actual purge path uses raw hard-delete is an Infrastructure-layer question; the Domain-layer contradiction itself is real and citable.
+- **`TenantPlanFeature : Entity<Guid>`** — same partial-deviation shape (soft-delete fields present, no audit timestamps), unexplained inconsistency with its Tier-1 mirror `EditionFeature` (full `AuditableEntity<Guid>`).
+- **VERIFIED — `IEditionPromotionRepository` documents the same soft-delete-vs-unique-index conflict-resolution pattern already established by CustomFields**: `GetByPromoCodeIncludingDeletedAsync` + a separate `HardDeleteAsync` "used to clear soft-deleted conflicts" (`:31-38`) — strong evidence the promo-code unique index also covers soft-deleted rows (cross-references §3.5's systemic finding on the *opposite*, buggy version of this pattern recurring 8 times elsewhere).
 
-## Stage 2 repo-wide guard update
+### 1.4 Uniqueness contracts
 
-- **Permission parity:** guard 2.3 (backend-internal half:
-  `tests/Core.Application.Tests/AllControllersPermissionEnforcementCatalogParityTests.cs`;
-  backend-vs-frontend half:
-  `reports/system-recovery/tools/permission-parity-guard.mjs`) now `PASS`es
-  repo-wide, including this module, with one documented exception elsewhere
-  (finding F-08: Venue + OrganizationCore), not applicable here.
-- **Encrypted-id classification is now a repo-wide `PASS`, this module
-  included.** A direct re-run of guard 2.6
-  (`reports/system-recovery/tools/encrypted-id-guard.mjs`) briefly returned
-  `FAIL — 10 unproven throwing decode sites across 4 files`, all inside this
-  module — proof that an earlier Master Ledger note claiming Batches 3-5
-  (including F-16) were complete was wrong when written: only 4 of F-16's
-  original 13 persisted-secret sites had ever actually been allowlisted. This
-  has since been reconciled (ledger findings F-16, F-25, F-26): the 9
-  payment-gateway sites (`ProcessPayPalWebhookCommandHandler.Handle`,
-  `ProcessPaymobWebhookCommandHandler.Handle`,
-  `PaymentGatewayResolver.ResolveForTenantAsync`, 3 each) were already
-  behaviorally safe — each wraps its decode calls in the established
-  `try/catch (Exception ex) when (ex is CryptographicException or
-  FormatException)` pattern — and are now formally allowlisted rather than
-  fixed blind; the 10th, `GetLeadCommunicationLogsQueryHandler.Handle`, used a
-  bare catch around a throwing `Decrypt` and was modernized to `TryDecrypt`.
-  `encrypted-id-guard.mjs` now reports `PASS — 16 scanned, 13 allowlisted`.
+Explicit `XxxExistsAsync`/`GetByXxx` contracts confirmed present and correctly scoped on: `IEditionRepository.NameExistsAsync`, `IFeatureRepository.NameExistsAsync` (global), `IEditionCategoryRepository.NameExistsAsync` (global), `IOnboardingQuestionRepository.KeyExistsAsync` (global), `ITenantFeatureDefinitionRepository.KeyExistsAsync(tenantId, key, excludeId)` (tenant+key), `ITenantPlanPromotionRepository.CodeExistsAsync(tenantId, code, excludeId)` (tenant+code), `ITenantPlanRepository.NameExistsAsync(tenantId, name, excludeId)` (tenant+name), `IStripeEventLogRepository.ExistsAsync` (global webhook idempotency), `IDunningNotificationRepository`/`ITrialNotificationRepository.ExistsAsync(subscriptionId, stage)`, `IEditionPromotionRepository.GetByPromoCodeAsync(editionId, promoCode)`, `IPlatformLeadRepository.FindDuplicateAsync` (business-level dedup, matches entity doc), `IRecurringBillingAttemptRepository.GetByIdempotencyKeyAsync`.
 
-## Module classification
+- **UNRESOLVED — `ICommissionChargeAttemptRepository` has NO idempotency-key lookup method at all**, despite `CommissionChargeAttempt.IdempotencyKey` being `[Required][MaxLength(200)]` and documented as the field guarding against duplicate remote charges — a direct, structural contrast with its near-identical sibling `IRecurringBillingAttemptRepository`, which does expose `GetByIdempotencyKeyAsync`. Cross-referenced against §2.4's direct read of `CommissionChargeProcessor.cs`: in practice this doesn't matter for that specific processor, because it never looks up by idempotency key — it relies on `GetLatestAsync` plus the DB-level unique index/`DbUpdateException` catch instead (§2.4) — but the interface-contract asymmetry with `RecurringBillingAttempt` is real and worth normalizing.
+- **UNRESOLVED, minor — `IInvoiceRepository`/`IPaymentTransactionRepository` expose `AddAsync` but no explicit `Update` method**, unlike nearly every other bespoke financial repository in the module (`IPlatformCommissionRepository.Update`, `ICommissionInvoiceRepository.Update`, `ITenantStripeAccountRepository.Update`, etc.). Status transitions on these two state-machine-driven entities presumably rely on implicit EF change-tracking rather than a discoverable repository method.
+- **VERIFIED — architecture inconsistency, not a functional defect: only 20 of 45 interfaces extend the shared `IRepository<TEntity,Guid>`.** The remaining 25 (including nearly every high-stakes financial repository: `CommissionChargeAttempt`, `RecurringBillingAttempt`, `Invoice`, `PlatformCommission`, `CommissionInvoice`, `CommissionLedger`, `PaymentTransaction`, `TenantStripeAccount`, `GatewayPriceMapping`) are bespoke and don't get `AsQueryableIgnoreFilters`/`AsNoTrackingIgnoreFilters` "for free" — which is very likely why `ICommissionInvoiceRepository.GetForSystemChargeAsync` needed its own hand-written doc comment ("tracked invoice for trusted cross-tenant background processing") to explain a cross-tenant-filter-bypass need the generic interface would otherwise have provided uniformly.
 
-**NOT YET PASS.** Real P1 findings confirmed (largest encrypted-id defect
-concentration of any module, including payment-flow handlers), 6 of 7 audit
-dimensions not yet covered, no fixes applied.
+### 1.5 Money/currency fields — highest-priority Domain check
+
+**VERIFIED CLEAN — zero `float`/`double` anywhere.** Every monetary/rate field across all 67 files is `decimal`/`decimal?`. Deep-inspection table for the entities named in the task brief, plus every entity newly checked for `ConcurrencyStamp`:
+
+| Entity | Amount field(s) | Currency? | Verdict |
+|---|---|---|---|
+| `Invoice` | `SubTotal`,`DiscountAmount`,`TaxAmount`,`Total` (`decimal(18,2)`) | `Currency` enum | Clean |
+| `InvoiceLineItem` | `UnitPrice`,`Total` | **none on this entity** — relies on parent `Invoice.Currency` by convention | P2 — no row-level enforcement of the assumption |
+| `EditionPrice` | `Amount` | `Currency` enum | Clean |
+| `TenantPlanPrice` | `Amount` | `Currency` — **typed `string`**, not the enum | P2 — type inconsistency vs. its Tier-1 mirror |
+| `PaymentTransaction` | `Amount` | `Currency` enum | Clean; no `ConcurrencyStamp` |
+| `CommissionChargeAttempt` | `Amount` (no explicit `[Column(TypeName)]`, unlike almost every other money field in the module) | `Currency` enum | Clean on type/currency. `ConcurrencyStamp` **[spot-verified present]**, `CommissionChargeAttempt.cs:61-65` |
+| `CommissionInvoice` | `TotalCommission` | `Currency` enum | Clean; **no `ConcurrencyStamp`** confirmed absent |
+| `CommissionLedgerEntry` | `GrossAmount`,`CommissionAmount`,`CommissionRate(5,4)` | `Currency` enum | Clean; **no `ConcurrencyStamp`** |
+| `PlatformCommission` | `GrossAmount`,`CommissionAmount`,`NetAmount`,`RefundedAmount`,`CommissionRate(5,4)` | `Currency` — **typed `string`**, default `"usd"` | P2 — type inconsistency; **no `ConcurrencyStamp`** |
+| `GatewayPriceMapping` | none (stores gateway IDs, not amounts) | n/a | Not applicable |
+| `OverrideCostAdjustment` | `AmountUsd` | none — but self-documenting: doc comment states "always stored in USD," field name hard-codes it | Deliberate design, not flagged |
+| `RecurringBillingAttempt` | `Amount` | `Currency` enum | Clean. `ConcurrencyStamp` **[spot-verified present]**, `:44-45` |
+| `PromotionRedemption` | none | n/a | Not applicable; no `ConcurrencyStamp` |
+| `EditionPromotion` | `DiscountValue` | `DiscountCurrency Currency?` — correctly conditional (required only when `Type=FixedAmount`) | Clean, correctly conditional |
+| `TenantPlanPromotion` | `DiscountValue`,`MinimumAmount` | **[spot-verified] NONE — zero currency field anywhere on this entity** | **P1 — genuine gap** |
+| `DunningNotification`/`TrialSnapshot`/`TrialNotification` | none | n/a | Not applicable; no `ConcurrencyStamp` on any |
+
+- **P1 — `TenantPlanPromotion.DiscountValue` can represent a `FixedAmount` discount ("$10 off") with zero currency information anywhere in its own graph, independently confirmed via a direct grep of the entity file (zero matches for "Currency").** `TenantPlan` itself has no single currency either (pricing is multi-currency via `TenantPlanPrice`, one row per currency/cycle), so for a multi-currency plan a fixed-amount promotion's currency is genuinely ambiguous at the domain level — there is no field anywhere in the `TenantPlanId → TenantPlanPromotion` graph that pins it down.
+- **P1 — `UserSubscription.DiscountAmount`/`.OriginalPrice` have zero currency information anywhere on the entity, independently confirmed via direct grep (zero matches for "Currency").** Unlike its Tier-1 mirror `TenantSubscription` (single `Currency` field covering all its amounts), `UserSubscription` has no fallback: the only path to a currency is transitively via `TenantPlanId → TenantPlan → TenantPlanPrice`, and `TenantPlanPrice` is itself multi-currency per plan — there is no deterministic single currency reachable even transitively. The strongest money/currency finding in the module.
+- **Currency-as-string vs Currency-as-enum — module-wide inconsistency, not a single-entity defect.** The real `Core.Domain.Enums.Currency` enum is used correctly by `Invoice`, `EditionPrice`, `PaymentTransaction`, `CommissionChargeAttempt`, `CommissionInvoice`, `CommissionLedgerEntry`, `RecurringBillingAttempt`, `TenantSubscription`, `EditionPromotion.DiscountCurrency`. A raw, DB/compiler-unconstrained `string` is used for the identical concept in `TenantPlanPrice.Currency`, `PlatformCommission.Currency`, `AnalyticsSnapshot.Currency`, `AnalyticsReportPreference.Currency`, `PendingSignupSession.Currency`, `TenantStripeAccount.DefaultCurrency`. None of these are "missing" currency — all have a value — but the string-typed half has no ISO-4217 enforcement of any kind.
+- **Secondary — `Events/BillingEvents.cs`: `InvoiceCreatedEvent`/`InvoicePaidEvent` carry a raw `decimal` with no paired `Currency` field**, unlike every other money-carrying event in the same file (`UserSubscriptionActivatedByPaymentEvent`, `CommissionInvoiceCreatedEvent`/`PaidEvent`/`OverdueEvent` all correctly pair amount+currency). Any consumer subscribing only to the two Invoice events must assume USD or re-fetch the entity.
+- **`ConcurrencyStamp` — full-module re-confirmation via direct grep: exactly 3 matches module-wide** (`CommissionChargeAttempt`, `RecurringBillingAttempt`, `TenantSubscription`), independently reproducing §2.4/§3.9's finding from the Domain-layer side. Of the newly-checked set, `CommissionLedgerEntry` and `TenantPlanPromotion` stand out as the most concurrency-risk-relevant absences (both are financial state machines that could plausibly race under concurrent webhook/job processing).
+
+### 1.6 State-machine enum enumeration
+
+`InvoiceStatus` (`Draft,Pending,Paid,Void,Refunded,Overdue` — no `Failed` member), `CommissionChargeAttemptStatus` (`Reserved,OrderCreated,Charging,Succeeded,Declined,RequiresReview` — failure-terminal state is named `Declined`, not `Failed`), `SubscriptionStatus` (`...,Canceled,...` — one L), `UserSubscriptionStatus` (`...,Cancelled,...` — two Ls, **inconsistent spelling vs. `SubscriptionStatus` in the same module**, cosmetic only since they're unrelated types), `TransactionStatus` (has explicit `Failed`), `RecurringBillingAttemptStatus` (`Reserved,OrderCreated,Charging,Succeeded,Failed,RequiresReview` — **uses `Failed`, not `Declined`, despite being structurally identical to `CommissionChargeAttemptStatus`** — a direct naming inconsistency between two nearly-identical state machines), `CommissionLedgerStatus`, `CommissionInvoiceStatus`, `CommissionStatus` (no `Failed`/`Declined` member — by design, only created for already-successful payments), `PlanStatus`/`PlanVersionStatus` (`Draft,Published,Archived`, documented one-way `Archived` lock). Several idempotency/notification-log entities use free-text `string` "status" fields instead of real enums (`PaymobEventLog.Status`, `StripeEventLog.Status`, `PendingSignupSession.Status`, `DunningNotification.Stage`, `TrialNotification.Stage`) — a deliberate, consistent convention distinct from the real business-state-machine entities, but it means a future state-machine-completeness pass can't mechanically enumerate these the same way. `RefundType` (`TenantSubscription.RefundType`) and `EmailSenderRole` (`LeadCommunicationLog.SenderRole`) are referenced but not defined anywhere within `Entitlements.Domain` — presumably `Core.Domain`, out of this dimension's file scope to enumerate.
+
+### 1.7 Specifications & Events
+
+**VERIFIED** — `Specification<T>` pattern used consistently; `PromotionByCodeSpec` correctly uses `StringComparison.OrdinalIgnoreCase` for promo-code matching.
+
+- **UNRESOLVED, minor defense-in-depth inconsistency** — all 5 specs in `SubscriptionSpecifications.cs` (`SubscriptionByTenantSpec`, `SubscriptionByStatusSpec`, `SubscriptionActiveSpec`, `SubscriptionByEditionSpec`, `SubscriptionExpiringBeforeSpec`) omit an explicit `!IsDeleted` filter, unlike nearly every spec in `EntitlementsSpecifications.cs` (9 of 10 specs there do AND it in; `TrialSnapshotBySubscriptionSpec` is the one exception even within that file). Whether this is exploitable depends on whether the DbContext's own global filter independently excludes these rows regardless of the spec — an Infrastructure-layer question this dimension can't resolve alone.
+
+---
+
+## 2. Application Layer
+
+Full personal review by the orchestrating session (not delegated), prioritizing every money-handling command/query per the task's explicit instruction to go deep here. Covers all `Commands/`/`Queries/` subfolders plus the money-critical `Entitlements.Infrastructure/Payment/` and `Entitlements.Infrastructure/Services/` folders (architecturally Infrastructure, reviewed here because they implement Application-level financial business logic).
+
+### 2.1 Encrypted-id classification — MAJOR CORRECTION: now a clean PASS, not the "largest defect concentration of any module"
+
+**VERIFIED, repo-wide, exhaustive (not a sample) — zero throwing `.Decrypt(` calls remain anywhere in `Entitlements.Domain`, `Entitlements.Application`, `Entitlements.Infrastructure`, or `Host/API/Controllers/Entitlements`.** Personally reran the same class of scan the prior partial doc used — zero matches, module-wide, in a fresh pass. Independently re-read the actual current content of the exact file:line the prior doc cited as its first classified example, `CreatePaymentLinkCommandHandler.cs:55-56` — it now reads `_idEncryption.TryDecrypt(request.TenantId)`/`TryDecrypt(request.EditionId)` with the correct `is null || == Guid.Empty` guard, **not** the throwing overload the prior doc described. The prior doc's "20 classified, 97 unclassified, zero fixes" claim is confirmed stale: this module's sweep completed after that doc was last written, matching the Master Ledger's "Batches 3, 4, and 5 above are now all COMPLETE. Entitlements (including F-16)... are all fixed and committed" note — the code changed, the module doc simply was never updated.
+
+**VERIFIED — exactly 4 files use `.DecryptString(` (the persisted-secret variant), all four independently re-confirmed safe by direct read:**
+- `PaymentGatewayResolver.cs:119-149` — `try { ... } catch (Exception ex) when (ex is CryptographicException or FormatException) { ...fall back to platform default gateway... }`.
+- `ProcessPaymobWebhookCommandHandler.cs:95-118` — identical pattern.
+- `ProcessPayPalWebhookCommandHandler.cs:71-92` — identical pattern (this handler also correctly uses `TryDecrypt`, not throwing `Decrypt`, for `ExtractSubscriptionId` — F-26's fix confirmed intact).
+- `VerifyTenantGatewayCommandHandler.cs:49-88` — broader `try { ... } catch (Exception ex) { LogWarning; return Success(false); } finally { Clear(); }` — intentionally broader than the Crypto/Format-specific pattern, correct semantic for "verification failed for any reason."
+
+Exactly matches the Master Ledger's F-16 resolution and the `encrypted-id-guard.mjs` "PASS — 16 scanned, 13 allowlisted" result. **This dimension is now a genuine, independently-reconfirmed PASS for this module — the single largest correction this audit makes to the existing record.**
+
+Extended personal spot-sample beyond the prior 20/117 (all confirmed using `TryDecrypt`): `AssignEditionCommandHandler.cs:88-89`, `CreateUserSubscriptionCommandHandler.cs:54-56`, `ChangeUserPlanCommandHandler.cs:51-53`, `RenewUserSubscriptionCommandHandler.cs:48-49`. One new, distinct exception carved out in §2.5 below (not the throwing-Decrypt class at all).
+
+### 2.2 `_currentUser.TenantId` vs `EffectiveTenantId` / no trusted client-supplied TenantId
+
+Consistent with the CustomFields-established finding that these two properties are mathematically identical in the shipped implementation. Spot-checked across every money-critical handler read in this pass — none trust a client-supplied `TenantId` for a security decision; self-service endpoints (`SelfServiceSubscribeCommandHandler`, `UserSubscriptionsController.SelfSubscribe`) resolve tenant/user from the JWT server-side (confirmed via §4).
+
+### 2.3 Quota/limit TOCTOU races — CONFIRMED PRESENT, 4 distinct instances plus 1 total-bypass
+
+This module has its own local instances of the repo-wide, never-fully-triaged "~19-handler count-then-insert" class the Master Ledger recorded against F-50 (`Venue.MaxFacilities`, fixed elsewhere via `IDistributedLock`). None of the instances below have that or any other mitigation.
+
+- **P1/P2 — FINANCIAL — `CreateUserSubscriptionCommandHandler.cs:100-108` → `:162-163`.** Check-then-insert: `var activeCount = await _subs.CountActiveByPlanAsync(planId, ct); if (activeCount >= effectiveMax) return Conflict(...);` then, with no lock in between, `await _subs.AddAsync(sub, ct); await _uow.SaveChangesAsync(ct);`. `CountActiveByPlanAsync` (`UserSubscriptionRepository.cs:123-131`) is a plain `AsNoTracking().CountAsync(...)` — no row lock, no atomic UPDATE. Two concurrent admin-assign requests for a near-full `TenantPlan` can both pass and both insert, overselling `MaxSubscribers`/`MaxUsers`. No DB-level backstop is possible for a pure seat-count invariant.
+- **P1/P2 — FINANCIAL, HIGHER LIKELIHOOD — `SelfServiceSubscribeCommandHandler.cs:96-104` → `:124-125`.** Identical shape, but the end-user self-service path (higher concurrency exposure). **Compounding factor, personally traced:** the new subscription is created `PendingPayment` (`:115`), but `CountActiveByPlanAsync` only counts `Active|Trial|Free` — `PendingPayment` rows never count against the quota, and activation (`ProcessConnectWebhookCommandHandler.HandlePaymentIntentSucceeded`, `WebhookOrchestrator.ActivateUserSubscriptionAsync`) never re-checks the seat limit either. The real "spent" window for a nearly-full plan is the entire payment-completion time (seconds to minutes), not a narrow simultaneous-request race — N concurrent signups for the last seat can all pass, all reach checkout, and all eventually activate.
+- **P1 — FINANCIAL, MISSING CHECK ENTIRELY (not just racy) — `ChangeUserPlanCommandHandler.cs:96-123`.** Creates a brand-new `UserSubscription` (`Status = Active` immediately) on the target plan with **zero call to any quota check** — confirmed via full read; no seat-limit logic exists anywhere in the file. Not a race — a 100%-reproducible bypass on every single invocation, regardless of timing.
+- **P2, lower business impact, same shape — `CreateEditionCommandHandler.cs:69-81`.** `Tenancy.MaxRetailEditions` checked via `GetLimitAsync` then a plain `.Count()` then create — same shape, no lock. Lower real-world risk (platform-catalog admin action).
+- **VERIFIED correct, checked to rule out — `RenewUserSubscriptionCommandHandler.cs` (`:46-128`).** Extends the caller's own existing subscription in place; does not consume a new seat, correctly has no quota re-check.
+- **Related — `QuotaCounterRepository.TryReserveSlotAsync` is NOT actually atomic despite its own doc comment's claim, but is currently dead code.** `QuotaCounterRepository.cs:13`'s class doc claims *"Uses atomic SQL updates for reservation pattern to prevent race conditions."* The implementation (`:79-124`) is a plain SELECT → in-memory check → in-memory `Reserved++` → `SaveChangesAsync()` — no atomic `UPDATE...WHERE`, and `QuotaCounter` has no `[ConcurrencyCheck]`/row-version property anywhere (confirmed absent in both the entity and its EF config), so not even an EF optimistic-concurrency exception can fire here. Same unmitigated shape as the items above, dressed in reservation-pattern naming that implies more safety than exists. **However:** a repo-wide grep for callers of `TryReserveSlotAsync`/`ConfirmReservationAsync`/`ReleaseReservationAsync` found **zero** call sites in any Application-layer handler across the entire backend (only `IncrementUsedAsync`/`DecrementUsedAsync`/`GetPoolStatusAsync` are actually consumed, by `Identity.Infrastructure.TenantQuotaService`) — currently unreachable in production. Flagged because the doc comment is actively misleading for whoever eventually wires it up to close the gaps above (its own "Reserve → Create → Confirm" language implies this is exactly the intended fix mechanism, never actually connected).
+
+### 2.4 Idempotency on payment/payout state transitions
+
+**The module's strongest area — genuinely excellent in its best examples, inconsistent in its weaker ones.**
+
+- **VERIFIED EXCELLENT — `CommissionChargeProcessor.cs` (Infrastructure/Payment, reviewed here for its financial-logic role).** Full read. The gold-standard pattern in the module: `ReserveAttemptAsync` (`:127-161`) inserts a new `CommissionChargeAttempt` with a deterministic idempotency key (`$"scripe-commission-{invoice.Id:N}-{sequence}"`) backed by a real DB unique index (plus a separate unique `(CommissionInvoiceId, Sequence)` index) and explicitly catches `DbUpdateException` on a losing race (`:152-160`, returns `null` → caller treats as "another worker reserved this"). `FinalizePaidAsync` (`:179-215`) wraps the terminal transition in a real DB transaction and catches `DbUpdateConcurrencyException` (leveraging `ConcurrencyStamp`, bumped on every mutating method) for a genuinely safe reload-and-retry. Amount validation even checks currency-specific minor-unit precision before ever attempting a charge. Reference implementation for the rest of the module.
+- **VERIFIED EXCELLENT — `ProcessStripeWebhookCommandHandler.cs`.** Full read. Signature verification before any processing; `TryRegisterStripeEventAsync` (`:73-162`) is a durable, DB-unique-indexed idempotency gate with terminal/in-flight/stale-processing handling and an explicit catch-and-recheck around the insert race — nearly identical discipline to `CommissionChargeProcessor`.
+- **VERIFIED GOOD, one hygiene gap, one claim corrected — `WebhookOrchestrator.cs` (the PayPal/generic-tenant-activation path).** All 5 methods rely on `PaymentTransaction.GatewayTransactionId` being DB-unique as their sole backstop, with no explicit try/catch-and-recover the way the Stripe handler has. **The underlying DB constraint was independently confirmed real and current** — see §3.3's corrected finding (an initial claim that it was missing from the live schema was traced to a stale Init-migration-only check; a later corrective migration, present and correct across all 3 providers, actually adds it). Net: a genuine race self-heals via the calling gateway's retry-on-non-2xx semantics, but surfaces as a noisy, unexplained 500 rather than a clean logged "duplicate skipped" the way Stripe's own path does — a hygiene/observability gap, not a correctness gap.
+- **CONFIRMED REAL GAP — `ProcessConnectWebhookCommandHandler.HandlePayoutPaid` (`:144-169`) has NO idempotency mechanism of any kind.** `tracked.TotalPayoutsAmount += payoutEvent.AmountInCents / 100m; tracked.TotalPayoutsCount += 1;` — a pure blind accumulator with no keyed record to dedupe against (unlike its sibling `HandlePaymentIntentSucceeded`, `:177-317`, which correctly checks `_commissionRepo.GetByPaymentIntentIdAsync` first, backed by a real unique index on `PlatformCommission.StripePaymentIntentId`). Stripe explicitly documents at-least-once delivery for `payout.paid`; a retried delivery **will** double-count the tenant's lifetime payout total/count, silently, with no exception and no log warning. Real, live, financial-reporting data-integrity defect.
+- **CONFIRMED — `RetryCommissionInvoiceChargeCommandHandler`/`WaiveCommissionInvoiceCommandHandler` are correctly idempotent by construction** (status-guarded single-shot admin transitions, not concurrent-by-nature flows) — **but see §2.5, both bypass the id-encryption boundary entirely, a distinct finding.**
+- **CONFIRMED — `CommissionInvoiceEnforcementService.EnforceIfExhaustedAsync` (`:26-67`) has a concurrency guard that cannot actually fire.** Wraps `invoice.Status = Overdue` in `try { ... } catch (DbUpdateConcurrencyException) { ignore, log } ` (`:39-51`), clearly intending to guard against two concurrent processes (e.g. the daily `CommissionAutoChargeJob` racing a manual admin retry) both transitioning the same invoice and both firing the overdue event/notification. **But `CommissionInvoice` has no `ConcurrencyStamp` anywhere** (§1.5/§3.9) — EF has nothing to compare on save, so `DbUpdateConcurrencyException` can only fire here if the row was physically deleted between fetch and save (never happens for this entity), not for the concurrent-field-update scenario the code clearly defends against. **Net effect: a genuine race can publish the overdue event and send the overdue notification twice for the same invoice** — the intended guard is a no-op for its actual purpose. Lower severity than a double-charge (no money moves), but a concrete, traced consequence of the missing `ConcurrencyStamp`.
+- **Related, unresolved — `CommissionAutoChargeJob.cs`** runs daily (`"0 6 * * *"`), processes due invoices sequentially with per-invoice try/catch, but **no `IDistributedLock`/scheduler-singleton-run guard around the whole job** — if the host ever runs multi-instance without an external scheduler-level "only one instance runs this job" guarantee, two full runs could race each other across every invoice simultaneously. Not verified against the actual job-scheduling infrastructure — an open question, not a confirmed defect.
+
+### 2.5 NEW FINDING — `CommissionInvoice.Id`/`TenantId` bypass the id-encryption opacity boundary entirely
+
+**CONFIRMED, personally traced end-to-end, a genuinely new finding not in any prior record.** Every other entity id in this module (117+ handler files, §2.1) is encrypted before leaving the server. `CommissionInvoice` is the sole exception found:
+- `GetCommissionInvoicesQueryHandler.cs:38-39`: `new CommissionInvoiceResponse(x.Id, x.TenantId, ...)` — raw `Guid` primary key and tenant id, never passed through `IIdEncryptionService.Encrypt(...)`.
+- `CommissionInvoiceResponse` DTO (`DTOs/Commissions/CommissionInvoiceResponse.cs:10-11`): `Guid Id, Guid TenantId` — typed as raw `Guid`, not `string`, confirming this is deliberate at the DTO-contract level.
+- `RetryCommissionInvoiceChargeCommandHandler.cs:26`/`WaiveCommissionInvoiceCommandHandler.cs:33`: both parse via plain `Guid.TryParse(request.InvoiceId, ...)` — never `_idEncryption.Decrypt`/`TryDecrypt`.
+- `CommissionInvoicesController.cs`: the `{id}` route flows straight through as a `string`, no `EncryptedGuidModelBinder`, no manual decrypt anywhere in the chain.
+
+**Net effect:** internally self-consistent end-to-end (not a broken feature), but a genuine, distinct violation of the codebase-wide "every internal id exposed to a client must be opaque" convention — the same defect class as the Master Ledger's F-14, but a brand-new call site, not part of F-14's original catalog. Both endpoints are `[AdminOnly]` + permission-gated (`commissions.manage`/`commissions.waive`, §4.2), so not a cross-tenant hole on its own, but `CommissionInvoice`'s real, stable internal primary key is directly observable/acceptable to any client with commission-invoice list access, unlike every other entity in the module.
+
+### 2.6 Dead code found while tracing the money paths
+
+**`WebhookOrchestrator.ActivateUserSubscriptionAsync` (`:286-330`) and `.RecordPostBillingCommissionAsync` (`:332-358`) — zero callers anywhere in the codebase**, confirmed via repo-wide grep. These implement "Flow B: User ↔ Tenant" webhook activation/commission-recording, but the actual production path (`ProcessConnectWebhookCommandHandler.HandlePaymentIntentSucceeded`) independently re-implements the same logic inline — and does it *better* (with a real idempotency check the dead orchestrator methods lack). Not a security issue, but real maintenance-hazard dead code: two divergent implementations of the same business operation exist, only one is live, and editing the wrong one silently has no effect.
+
+### 2.7 Pagination capping
+
+**VERIFIED** — consistent `pageSize = Math.Min(pageSize, 100)` at the Host-controller layer across every list endpoint checked (§4); Application-layer handlers receive the already-capped value.
+
+---
+
+## 3. Infrastructure Layer
+
+Covers `Entitlements.Infrastructure/Persistence/` (DbContext, UnitOfWork, ProviderDbContexts, 47 EF configurations, 41 repositories, seeders), `Migrations/{SqlServer,PostgreSql,Oracle}/`, `Providers/` (5 files), `EntitlementsSoftDeleteCleanupJob`. (Money-critical `BackgroundJobs`/`Payment`/`Services` files reviewed in §2.4.) 3 of the highest-stakes claims below independently re-verified by the orchestrator directly against source (`[spot-verified]`), catching and correcting one stale sub-claim.
+
+### 3.1 Tenant global query filter — VERIFIED
+
+`EntitlementsDbContext.OnModelCreating` calls `ApplyTenantFilters(modelBuilder)` (`:101`). Filter-merging with entity-specific extra filters (e.g. `TenantPaymentGatewayConfiguration.cs:18`'s own `!IsDeleted` filter) confirmed to AND correctly rather than being overwritten.
+
+### 3.2 TenantId indexing — VERIFIED
+
+Every entity carrying a real `Guid`/`Guid?` `TenantId` has a covering index. `PendingSignupSession.TenantId` (string-typed, §1.1) is the one confirmed exception.
+
+### 3.3 Uniqueness index correctness across 3 providers — HIGH PRIORITY, 1 CONFIRMED CROSS-PROVIDER BUG, 1 CORRECTED CLAIM
+
+**CONFIRMED, HIGH SEVERITY, `[spot-verified]` — `GatewayPriceMapping` and `TenantPaymentGateway`'s filtered unique indexes use SQL-Server-only bracket/quote syntax hardcoded into the shared, provider-agnostic Fluent configuration, and will not work correctly on PostgreSQL (and very likely not on Oracle).**
+- `CommissionConfigurations.cs:108-110` (`GatewayPriceMappingConfiguration`): `.HasFilter("[IsActive] = 1").IsUnique()` — **personally re-read and confirmed**.
+- `TenantPaymentGatewayConfiguration.cs:21-23`: `.IsUnique().HasFilter("\"IsDeleted\" = 0")` — **personally re-read and confirmed**; the inline comment on this exact line self-admits the risk: *"SQL Server syntax. For multi-provider, migrations might need adjustments, but EF Core usually handles this if we just use IsUnique."* It does not, and the adjustment was apparently never made.
+
+`HasFilter(string)` is a raw SQL predicate passed through verbatim per-provider — not reinterpreted per provider's identifier-quoting/boolean-literal rules. PostgreSQL's actual columns are `is_active`/`is_deleted` (native `boolean`, snake_case) and Oracle's are `IS_ACTIVE`/`IS_DELETED` (`NUMBER(1)`) — the hardcoded predicate text matches neither provider's real column name, quoting convention, or boolean representation (Postgres does not accept `[...]` bracket syntax at all — very likely a migration-apply-time parse error there). **Effect:** the "one active gateway-price mapping per (edition price, gateway)" and "one non-deleted payment-gateway config per (tenant, gateway type)" invariants are effectively unenforced at the DB level on at least PostgreSQL — and `TenantPaymentGateway` directly governs which gateway credentials a tenant's charges route through, so this is a real payment-routing-integrity risk, not cosmetic. **Not reproduced against a live Postgres/Oracle instance** — cheapest confirmation would be `dotnet ef database update`/`script` against a scratch Postgres DB. The team demonstrably knows the correct per-provider pattern elsewhere in this same module (see below), making this an oversight in 2 specific spots, not a knowledge gap.
+
+**CORRECTED CLAIM, `[spot-verified and corrected by the orchestrator]` — `PaymentTransactions.GatewayTransactionId`'s unique index IS fully live and correct on all 3 providers; an initial subagent finding to the contrary was stale.** The subagent first reviewing this flagged the *Init* migration's index as non-unique (`Migrations/SqlServer/20260608212545_Init.cs:1498-1501` — true, confirmed, no `unique: true`). **The orchestrator checked for a superseding migration before accepting this as a live defect, and found one**: `Migrations/SqlServer/20260617162446_AddPaymentTransactionGatewayIdUniqueIndex.cs` (9 days after Init) explicitly drops and recreates the index `unique: true, filter: "[GatewayTransactionId] IS NOT NULL"`. **Confirmed this exact corrective migration exists, correctly localized, for all 3 providers**: PostgreSQL's version uses no filter (correct — Postgres treats NULLs as distinct natively), Oracle's uses the correctly-cased `"GATEWAYTRANSACTIONID" IS NOT NULL`. **Current cumulative schema is correct on all 3 providers — this is NOT a live gap.** Directly matters for §2.4's `WebhookOrchestrator` idempotency analysis: the DB backstop those methods rely on is real, exactly as §2.4 independently concluded from the C#-source side alone before this migration-history check confirmed it.
+
+**`[spot-verified]` — Fluent-config/migration drift on that SAME `PaymentTransactions.GatewayTransactionId` index.** The current `PaymentTransactionConfiguration.cs:24` reads only `.IsUnique()` — **no `.HasFilter(...)` call** (personally confirmed via direct read, independent of the subagent). But the actual applied schema (all 3 `ModelSnapshot.cs` files) carries the filter from the corrective migration. **The Fluent config (the source `dotnet ef migrations add` diffs against) no longer matches the real schema** — someone added the filter directly to a migration without updating the source config. Real risk: the next `migrations add` touching this `DbContext` will see config-says-no-filter vs. snapshot-says-filter and generate a migration that **removes** the NULL-safety filter, silently reintroducing the original bug (`PaymentTransaction.GatewayTransactionId` is nullable).
+
+**UNRESOLVED, MEDIUM — `EditionPromotionConfiguration.cs:50-54`'s no-filter rationale is likely wrong for SQL Server.** Unique index on `(EditionId, PromoCode)` with no filter, with a comment claiming "NULL values are inherently distinct... across all 3 providers" — SQL Server does not follow this rule (repeated NULLs ARE duplicate keys there, unlike Postgres/Oracle). `PromoCode` is nullable (automatic/no-code promotions); since soft-deleted rows also occupy this index, the realistic failure: create an automatic promotion for Edition X → soft-delete → create a second automatic promotion for Edition X → SQL Server rejects as duplicate. Not reproduced live.
+
+**UNRESOLVED, LOW — `PromotionRedemptionConfiguration.cs:23` has no DB-level uniqueness for "one redemption per email per promo."** Index on `(PromotionId, EmailHash)` exists but is not `.IsUnique()`, despite an adjacent comment describing it as the `FirstTimeOnly` dedup lookup. Application-layer-only enforcement if intended to be non-repeatable, with a TOCTOU window.
+
+**VERIFIED clean:** `Feature.Name`, `Edition.Name`, `EditionPrice`/`TenantPlanPrice` composite uniqueness, `TenantPlan(TenantId,Name)`, `TenantPlanPromotion(TenantId,Code)`, `TenantStripeAccount.{TenantId,StripeAccountId}`, `StripeEventLog`/`PaymobEventLog` event-id uniqueness, `CommissionChargeAttempt.{IdempotencyKey,(CommissionInvoiceId,Sequence)}`, `RecurringBillingAttempt.IdempotencyKey`, `CommissionLedgerEntry.GatewayTransactionId`, `CommissionInvoice.InvoiceNumber`, `Invoice.InvoiceNumber`, `OverrideCostAdjustment.OverrideId`, `PlatformCommission.StripePaymentIntentId`.
+
+### 3.4 Cross-module FK/navigation — VERIFIED NONE
+
+Zero compile-time couplings found across all 47 configurations and every entity's own navigation properties. The only cross-module-*looking* hits are string dictionary keys in `EditionSeeder.cs` (e.g. `["PartyKernel.Access"] = "true"`) — edition feature-bundle seed values referencing other modules' feature-flag keys by string, not an EF navigation/FK.
+
+### 3.5 Repository dup-key-check soft-delete handling — HIGH SEVERITY, SYSTEMIC (8 confirmed instances)
+
+The CustomFields precedent established the correct pattern: an app-level uniqueness check must not filter `!IsDeleted` when the DB's own unique index has no matching filter (else the app check passes for a value "freed" by a soft-delete the DB index still considers occupied, and `SaveChangesAsync` throws an unhandled `DbUpdateException`). **This exact defect class recurs 8 times in this module** (2 of 8 personally `[spot-verified]` directly against source, both confirmed exactly as described):
+
+| Entity | Repo method (filters `!IsDeleted`) | DB unique index (does NOT filter) |
+|---|---|---|
+| `Feature` | `FeatureRepository.NameExistsAsync` (`:46-54`) `[spot-verified]` | `FeatureConfiguration.cs:26` `[spot-verified]` |
+| `Edition` | `EditionRepository.NameExistsAsync` (`:87-101`) | `EditionConfiguration.cs:28` |
+| `EditionCategory` | `EditionCategoryRepository.NameExistsAsync` (`:48-59`) | `EditionCategoryConfiguration.cs:24` |
+| `TenantPlan` | `TenantPlanRepository.NameExistsAsync` (`:104-119`) | `TenantPlanConfiguration.cs:27` |
+| `TenantPlanPromotion` | `TenantPlanPromotionRepository.CodeExistsAsync` (`:44-52`) | `TenantPlanPromotionConfiguration.cs:25` |
+| `TenantFeatureDefinition` | `TenantFeatureDefinitionRepository.KeyExistsAsync` (`:73-88`) | `TenantFeatureDefinitionConfiguration.cs:26` |
+| `OnboardingQuestion` | `OnboardingQuestionRepository.KeyExistsAsync` (`:52-56`) | `OnboardingQuestionConfiguration.cs:27` |
+| `TrialNotification` | `TrialNotificationRepository.ExistsAsync` via `TrialNotificationByStageSpec` | `TrialNotificationConfiguration.cs:21` |
+
+**Correct pattern confirmed present in exactly one place:** `StripeEventLogRepository.ExistsAsync` (no `IsDeleted` filter, matching its own unfiltered index).
+
+**Adjacent, distinct — zero DB backing at all (no unique constraint exists to protect against a race in the first place):** `RecommendationRuleRepository.NameExistsAsync` (`:67-74`) has no corresponding unique index anywhere; `DunningNotification` has no EF configuration file at all (confirmed absent) and relies purely on conventions. Both are purely app-enforced, unmitigated-TOCTOU — arguably worse than the 8-item table (silent duplicate acceptance under concurrency, no crash to even signal the conflict).
+
+### 3.6 Soft-delete cleanup job — VERIFIED
+
+`EntitlementsSoftDeleteCleanupJob : SoftDeleteCleanupJob<EntitlementsDbContext>` (`:21`), registered `IAutoRegisteredJob`, standard base-class pattern.
+
+### 3.7 Feature/permission/menu provider self-consistency — VERIFIED, cross-referenced against §4/§5
+
+Full enumeration extracted from `EntitlementsPermissionProvider.cs` (22 resource groups, ~65 permission strings), `EntitlementsFeatureProvider.cs`/`SportsOperationsPacksFeatureProvider.cs` (feature/quota keys), `EntitlementsMenuProvider.cs` (workspace `Key: "billing"`, 6 menu groups) — cross-checked against §4.2's Host controller table and §5's frontend `permission-constants.ts`, with **100% string-for-string match** on every permission used by both layers. One declared-but-unattached permission: `editions.assign` exists in both backend catalog and frontend constants but no controller action requires it — not necessarily a bug, flagged for completeness. `signup_content.*` permissions exist with no corresponding menu item — plausibly managed via a route outside this workspace's nav.
+
+**UNRESOLVED, cosmetic** — `EntitlementsMenuProvider.cs`'s class doc-comment claims the workspace shares `Key: "admin"` with Identity/Compliance; the actual code returns `Key: "billing"` (`:25`). Comment contradicts code, no functional impact.
+
+### 3.8 Money-relevant: decimal precision/scale — VERIFIED comprehensive, 1 cross-entity inconsistency found
+
+Every monetary column has an explicit `.HasPrecision(p,s)`/`.HasColumnType("decimal(p,s)")` — none rely on EF's silent default. `decimal(p,s)` portability confirmed across Oracle/Postgres (native ANSI synonym) — not a defect, unlike §3.3's identifier-quoting bug which is a different kind of portability failure.
+
+**UNRESOLVED, MEDIUM — precision-family mismatch within the commission money pipeline.** `CommissionChargeAttempt.Amount` is `(18,3)` while the value it's meant to charge, `CommissionInvoice.TotalCommission`, is `(18,4)`, and `CommissionLedgerEntry.{GrossAmount,CommissionAmount}` are also `(18,4)`. A third, unique precision level matching neither the module's "standard billing" family (`(18,2)`) nor its own "commission" family (`(18,4)`). Personally traced: `CommissionChargeProcessor.ReserveAttemptAsync` sets `Amount = invoice.TotalCommission` directly (`Payment/CommissionChargeProcessor.cs:141`) — so any 4-decimal commission value silently loses its 4th digit at the moment of persistence into the charge-attempt record.
+
+### 3.9 Optimistic-concurrency tokens on financial state machines
+
+Only 3 entities module-wide have `ConcurrencyStamp`: `CommissionChargeAttempt`/`RecurringBillingAttempt` (Fluent `.IsConcurrencyToken()`), `TenantSubscription` (via `[ConcurrencyCheck]` Data Annotation only — never referenced in its Fluent config, but EF Core's convention-based model building honors it automatically since nothing conflicts; functionally equivalent, just less discoverable than its two Fluent-configured siblings). **`Invoice`, `UserSubscription`, `CommissionInvoice`, `CommissionLedgerEntry`, `PlatformCommission` have none** (cross-referenced from §1.5). The concrete, traced consequence for `CommissionInvoice` is documented in §2.4. `CommissionInvoice` is written by two independent scheduled processes (`CommissionInvoicingJob` — monthly rollup, `CommissionAutoChargeJob` — daily retry) with no concurrency protection between them.
+
+---
+
+## 4. Host Layer
+
+All 34 controllers in `Host/API/Controllers/Entitlements/` read in full. 2 independent re-verifications by the orchestrator directly against `DomainExceptionHandler.cs`/`ICommand`/`IQuery` source, both confirmed accurate.
+
+### 4.1 Exception-propagation baseline — confirmed, plus one significant, independently-reverified architectural finding
+
+**VERIFIED, `[spot-verified independently, not just trusted]` — `DomainExceptionHandler` can structurally never apply to any Command handler in this codebase, not just this module.** `DomainExceptionHandler<TRequest,TResponse,TException>` is constrained `where TRequest : IQuery<TResponse>` (personally re-read, `Core.Application/Behaviors/DomainExceptionHandler.cs:29`). `IQuery<out TResponse> : IRequest<TResponse>` and `ICommand<TResult> : IRequest<Result<TResult>>`/`ICommand : IRequest<Result>` (both personally re-read) are **sibling interfaces with no inheritance relationship** — confirmed directly from source, not inferred. Consequence: .NET's generic resolution can never construct `DomainExceptionHandler<TCommand,...>` for any Command, so `IEnumerable<IRequestExceptionHandler<...>>` resolves **empty** for every Command handler repo-wide — not just for the two "unrecognized" exception types already known from the CustomFields precedent, but for **all four** of `DomainExceptionHandler`'s "recognized" types (`InvalidOperationException`, `UnauthorizedAccessException`, `KeyNotFoundException`, `ArgumentException`) when thrown inside a Command handler.
+
+**Precise, independently-checked net consequence** (orchestrator read `GlobalExceptionMiddleware.HandleExceptionAsync`'s exact switch directly, `:58-82`): the middleware's own last-resort switch recognizes `ValidationException`→400, `UnauthorizedAccessException`→401, `KeyNotFoundException`→404, default→500. For `UnauthorizedAccessException`/`KeyNotFoundException`, a Command handler still ends up with a reasonable status code via the middleware directly (just losing whatever contextual/localized message the mediator-pipeline path would provide). But `InvalidOperationException`/`ArgumentException` — recognized by `DomainExceptionHandler` but **not** independently recognized by the middleware's own switch — fall all the way through to the generic 500 arm for a Command handler, with zero clean-error translation at any layer, whereas a Query handler throwing the identical exception gets proper treatment. **Repo-wide architectural gap, not Entitlements-specific**, but Entitlements' write-heavy controller surface (34 controllers, the large majority of mutating actions are Commands) absorbs it in full force, and it materially deepens the module's already-known encrypted-id-500 exposure into a total-exception-translation gap for the write side.
+
+### 4.2 Full authorization table — all 34 controllers, cross-referenced against §3.7/§5
+
+Every action/verb/route/permission enumerated by the subagent and cross-checked 1:1 against §3.7's backend permission catalog and §5's frontend constants — clean match on every string used by both layers.
+
+- **VERIFIED, F-27 reconfirmed unchanged.** `CommissionsController.cs:162` — `[PermissionRequired("commissions.view")]` still gates `UpdateGlobalCommissionRate`, a platform-wide financial-config mutation, with the same permission every read-only action in the controller uses. Its sibling `CommissionInvoicesController` in the same domain area correctly uses dedicated `commissions.manage`/`commissions.waive` for its own mutations — proof the correct pattern exists in this module, making this a real oversight. **Recurrence scan across all other 33 controllers: no second instance of this exact shape found.**
+- **Related, weaker granularity findings (coarse write-permission, not F-27-shaped):** `PromotionsController.CreatePromotion`/`DeletePromotion` use `editions.update` rather than dedicated permissions; `SubscriptionsController` gates 11 distinct mutating actions (assign/change/renew/convert/suspend/resume/cancel/resync/revoke/change-currency/override-cost) behind one `subscriptions.assign`; `SignupContentController` gates 10 actions behind one `signup_content.manage`; `PaymentGatewaySettingsController` gates all 4 actions (2 pure reads) behind one class-level `payment_gateways.manage` (fails safe, not open, but no read-only tier exists).
+- **VERIFIED, real code-level inconsistency — `LeadsController.SendLeadEmail` (`:296`) and `GetLeadCommunications` (`:322`) are the only 2 of 16 actions in that controller missing `[AdminOnly]`.** Every other action pairs `[AdminOnly]` + `[PermissionRequired(...)]`; these two rely on class-level `[Authorize]` + their own permission only. Confirmed `[AdminOnly]` is a real, additive authorization policy, not redundant with `[PermissionRequired]`. Exploitability depends on whether Identity's role/permission system ever grants `leads.*` to a non-admin principal — outside this dimension's visibility, UNRESOLVED.
+- **VERIFIED — `[InternalServiceOnly]` (`FeaturesController`'s 3 `internal/*` endpoints) is a real, independently-enforced HMAC-signed gate**, not a decorative no-op — traced through `InternalServiceOnlyFilter` (constant-time comparison, ±5 min anti-replay). Shared-infrastructure note (not Entitlements-specific): an unset `Security:InternalApiKey` falls back to a hardcoded dev-default secret with only a log warning.
+
+### 4.3 Payment-gateway secret leakage — dedicated check, PASS
+
+**Every response DTO across all 9 mandated payment/gateway controllers plus 1 bonus check traced field-by-field. Zero secret-leakage findings.** No raw API keys, secret keys, webhook signing secrets, client secrets, tokens, or card numbers found in any response DTO. `TenantGatewayResponse` explicitly confirmed to omit `ApiKey`/`SecretKey`/`WebhookSecret`; the request DTO carries those fields input-only, never echoed back.
+
+### 4.4 Webhook signature verification & replay protection
+
+All 4 webhook handlers verified to perform real signature verification before any processing.
+
+- **Stripe, Paymob** — durable, DB-unique-indexed event logs with explicit race-retry handling. Strong.
+- **PayPal** — check-then-insert against `PaymentTransaction.GatewayTransactionId`, no explicit try/catch. **The underlying unique index IS live and correct on all 3 providers (§3.3's corrected finding).** Self-healing via gateway retry on the rare race, noisier than its siblings but not silently unsafe.
+- **Stripe Connect** — `HandleAccountUpdated` naturally idempotent; `HandlePaymentIntentSucceeded` correctly checked; **`HandlePayoutPaid` has zero idempotency mechanism — confirmed independently by both the subagent and the orchestrator's own direct read of the same file (§2.4).**
+- **Minor, cross-cutting DoS-hardening inconsistency:** `StripeConnectWebhooksController` has no `[EnableRateLimiting(...)]` (its 3 siblings all do); `PayPalWebhooksController` has no `[RequestSizeLimit(...)]` (its 3 siblings all cap at 1 MB).
+
+### 4.5 HTTP status correctness — spot-checked across 14 of 34 controllers
+
+Same two systemic patterns already established by the CustomFields precedent, confirmed at wider scale:
+- **`Forbidden` mis-mapped to 400** in the large majority of controllers checked — only 2 of 14 spot-checked correctly map `Forbidden`→403 (`FeaturesController.GetEffectiveFeatures`, `UserSubscriptionsController.ChangePlan`).
+- **Catch-all-to-404** recurs across 10+ actions in 9 different controllers. `LeadsController` is the one controller using a materially better pattern (checks the actual error code string first).
+- Money-handling controllers specifically checked clean of anything worse than these two patterns — no raw uncontrolled 500s from controller-level catches beyond §4.1's systemic gap and deliberate, explicit `StatusCode(...)` calls.
+
+### 4.6 Race-condition windows visible at the controller level
+
+One instance across all 34 controllers: `UserSubscriptionsController.CancelMySubscription` (`:140-170`) issues a read (resolve caller's own subscription id) then a separate write (cancel it) as two independent mediator calls. Exploitability depends on Application-layer state re-validation inside `CancelUserSubscriptionCommandHandler`, not independently re-verified — UNRESOLVED, shape only confirmed.
+
+---
+
+## 5. Frontend
+
+Full read of every `GenericCrudView`/`useCrudViewModel` usage plus bespoke card-based lists across all 22 sub-areas under `SCRIPE-Frontend/src/modules/billing/entitlements/` (the task briefing estimated ~30; the actual count is 22, confirmed via directory listing — activate-workspace, analytics, billing, billing-hub, commission-ledger, core, edition-categories, editions, features, leads, onboarding-questions, overrides, payment-gateways, payment-hub, platform-stripe, recommendation-rules, signup-content, stripe-connect, subscriptions, tenant-gateways, tenant-plans, user-subscriptions).
+
+### 5.1 `bdb23cb3` scope-verification — highest priority
+
+**VERIFIED — all 4 original findings genuinely fixed in current code** (read current file content directly, not the commit message): F-56 (`PayoutsKpiRow.tsx`/`CommissionHistoryCard.tsx` — no more `/100`, explicit comment "backend already returns dollar-denominated decimals"), F-71 (`EditionPricingCard.tsx`/`EditionComparisonView.tsx` — now `minimumFractionDigits: 2, maximumFractionDigits: 2`), F-91 (per-row `Set<string>` pending-tracking confirmed in all 3 originally-claimed viewmodels: `usePaymentGatewaysViewModel.ts`, `useCommissionLedgerViewModel.tsx`, `useTenantGatewaysViewModel.ts`), F-92 (`PricingTab.tsx` — Live Preview now uses `getCurrencyInfo()?.symbol`, matching the override input). No commit landed between `bdb23cb3` and current HEAD touching any of these files in a way that reverts the fix.
+
+**CONFIRMED — the F-91 "shared pending-flag disables every unrelated row" bug class recurs UNFIXED in 8 more locations, independently found by re-scanning every sub-area, not just the 4 originally touched.** Verified `Button`'s `loading` prop is functionally blocking, not cosmetic (`core/ui/button.tsx:95-106`: `isInert = disabled || loading`), so every instance below is a real, reachable defect:
+
+1. **HIGH — `leads/LeadsView.tsx:305`/`LeadsKanbanView.tsx:74,113`** — one `vm.isUpdatingStatus` boolean disables drag-and-drop on **every** Kanban card while any single lead's status update is in flight.
+2. **HIGH — `signup-content/TrustMarksSection.tsx:25-26,71,81,112,122`** — one `isTrustMarkBusy` flag disables move/edit/delete on every trust-mark row while any one save/delete/reorder is pending.
+3. **HIGH — `signup-content/CustomerLogosSection.tsx:26,71,81,114,124`** — identical pattern for customer logos.
+4. **MEDIUM — `overrides/OverridesView.tsx:325`** — one `vm.isRemoving` disables Remove on every override row on the page.
+5. **MEDIUM — `tenant-plans/PromotionsTab.tsx:404`** — one `vm.isDeleting` disables delete on every promotion row.
+6. **LOW/MEDIUM — `onboarding-questions/OptionsEditorDialog.tsx:60,206,216,228,246,258,270`** — one `isBusy` disables move/edit/delete for every answer option (smaller lists, briefer window — lower severity, same shape).
+7. **MEDIUM — `editions/VersionsTab.tsx:135`** — canceling one edition version disables the Cancel button on every other version of the same edition.
+8. **MEDIUM — `editions/FeaturesTab.tsx:292`** — removing one feature from an edition disables Remove on every other feature in that edition's matrix.
+
+**Correctly ruled out after direct verification (not the bug):** `subscriptions/useSubscriptionsViewModel.ts` (single-tenant-scoped page, not a list); `tenant-gateways`'s `isRemoving` and `tenant-plans`'s `isPublishing/isArchiving` (both confirm-dialog-scoped to one target, architecturally different from an always-visible per-row button); `leads`'s `isAnyBulkPending` (gates the bulk-action button for the selected set, not per-row) and drawer-scoped flags. `user-subscriptions`'s `isCancelling`/`isRenewing` are not wired to any row's `disabled` at all — a different, milder gap (no guard against a double-click on the *same* row), not this bug class.
+
+**Cents/dollars double-conversion (F-56 class) — swept across every remaining `*100`/`/100`/"cents" hit module-wide, no new instance found.** `platform-stripe`'s two formatters (`formatStripeCurrency` ÷100 for raw Stripe API amounts vs. `formatMajorCurrency` for our own backend's already-dollar aggregates) are internally consistent and correctly applied, traced end-to-end through the mapper. All other hits are commission-rate percentage math or standard post-multiplication cents-rounding, not unit-conversion bugs.
+
+**Fraction-digit sweep beyond the 2 originally-fixed files — no new instance at F-71's severity, some lower-severity cousins noted.** Several admin-KPI/chart-axis displays (`BillingDashboardView.tsx`, `analytics/OverviewTab.tsx`/`LtvTab.tsx`, `stripe-connect/CommissionChart.tsx`) round revenue aggregates to whole dollars — a materially different, lower-risk pattern than F-71 (which rounded a specific customer-facing checkout price), flagged as a stylistic inconsistency only.
+
+### 5.2 Edit/Delete reachability
+
+**VERIFIED reachable and correctly wired** across every `GenericCrudView` list checked (`editions`, `edition-categories`, `tenant-plans`, `TenantFeatureDefinitionsView`, `onboarding-questions`, `recommendation-rules` — matching the task's given F-23 context — `user-subscriptions`, `features`, `overrides`, `stripe-connect`). **No instance of the CustomFields-class defect (backend supports Edit/Delete, frontend structurally cannot reach it) found anywhere in this module.** `commission-ledger`/`CommissionInvoicesView`/`billing/InvoiceListView` correctly have no generic Edit/Delete (immutable financial records) but each has its own domain-appropriate inline actions (Retry-Charge/Waive, Download-PDF/Send-Email) instead — a deliberate, correct design, not a gap.
+
+### 5.3 `page`/`pageNumber` wire-shape naming
+
+**VERIFIED correct** on 4 spot-checked areas (`leads`, `onboarding-questions`, `recommendation-rules`, `analytics`). **UNRESOLVED, LOW/LATENT, same class as the CustomFields precedent — `stripe-connect/src/data/models/ConnectModels.ts:6-11`** still declares `page: number` (not `pageNumber`) in its `PagedResultModel<T>`, with a comment claiming it "matches backend DTOs exactly" that is very likely no longer true given the repo-wide F-21/F-22 `pageNumber` sweep. Traced every consumer in the `stripe-connect` tree — zero call sites actually read `result.page`, so currently non-crashing, exactly the same latent-lie shape CustomFields flagged.
+
+### 5.4 Dead/unwired locale strings
+
+**UNRESOLVED, MEDIUM — `overrides/locales/overrides.en.ts`/`.ar.ts` (159 lines each, `entOverrides.*` namespace) are fully registered into the i18n bundle but never referenced by any `t()` call in `overrides/src/`** — every actual usage calls `t("entitlements.overrides.*")`, resolving from the shared `entitlements/core/locales/entitlements.en.ts` instead. Genuinely dead weight (loaded for every user, never read), not a functional bug. Other spot-checked locale files (`tenant-plans`, `signup-content`, `payment-gateways`'s shared-namespace reliance) confirmed correctly wired.
+
+### 5.5 Dangling query / missing error handling
+
+**UNRESOLVED, MEDIUM, same defect shape as CustomFields' entity-types dropdown — `editions/useEditionsViewModel.ts:30-35`.** A `useQuery` fetching all editions for dropdown selects destructures only `data`, with no `error`/`isError`/`isLoading` — silent `[]` on failure, no visible error, identical shape to the CustomFields precedent. Additionally, the returned `allEditionsForSelect` has zero consumers found anywhere within this module's scope (either genuinely dead, or consumed outside `entitlements/` — flagged as unresolved rather than asserted either way).
+
+### 5.6 Loading/empty/error states
+
+**VERIFIED distinct, not a single catch-all**, on every spot-checked view — matches the CustomFields-established three-way-split pattern (`GenericCrudView`'s shared machinery) plus module-specific implementations (`OverridesView.tsx`, `PromotionsTab.tsx`'s `SectionState`) that further distinguish "no results" from "no results for search."
+
+### 5.7 Permission constants — VERIFIED, cross-referenced from §3.7/§4.2
+
+`permission-constants.ts` (module root, single file, no per-sub-area duplication) — 60 entries, 100% string match against the backend catalog. One internal note: `BILLING_MANAGE` and `BILLING_DASHBOARD_VIEW` both resolve to the identical `"billing.manage"` string (lines 33-34) — independently corroborates §4.2's `BillingController.GetDashboard` finding (a read gated by the manage permission) from the frontend side; the frontend's own naming shows this coarse gate is a known, not-silently-accidental tradeoff.
+
+### 5.8 Coverage
+
+Thoroughly checked (money-correctness + ≥1 other rubric item, multiple files read): stripe-connect, editions, payment-gateways, commission-ledger, tenant-gateways, tenant-plans, billing, leads, signup-content, overrides, onboarding-questions, user-subscriptions, subscriptions, analytics, platform-stripe, features, core. Lightly checked (inventory + targeted grep): edition-categories, recommendation-rules, billing-hub. **Not examined beyond a directory listing: `activate-workspace`, `payment-hub`** — neither surfaced in any of the cross-cutting greps run across the whole module, so there's no positive signal either contains either bug class, but this was not independently confirmed by opening their files.
+
+---
+
+## 6. Non-existent / foreign-tenant id handling
+
+Traced for every id-scoped Application-layer handler read during this pass, rather than assumed:
+
+- **`GetSubscriptionByIdQueryHandler.cs`** — deliberately platform-admin-scoped (`SubscriptionsController`'s `[AdminOnly]` + `subscriptions.view`, §4.2): no tenant-ownership re-check after `GetByIdAsync`, by design — platform staff are meant to view *any* tenant's subscription. Confirmed intentional via the controller's own permission scope.
+- **`CreateUserSubscriptionCommandHandler.cs:74-80`** — F-28's fix confirmed still in place: `_userReader.GetByIdAsync(tenantId, userId, ct)` cross-module read via the `IUserReader` adapter, rejecting a foreign-tenant or nonexistent `UserId` with a clean `NotFound` before any write.
+- **`ChangeUserPlanCommandHandler.cs:67-68,72-73`** — explicit `if (currentSub.TenantId != tenantId) return Forbidden(...)` and a matching re-check on the target plan's `TenantId`. Correct.
+- **`RenewUserSubscriptionCommandHandler.cs:57-58`** — explicit `if (sub == null || sub.TenantId != tenantId) return NotFound(...)`, collapsing "doesn't exist" and "belongs to another tenant" into the identical response (no existence leakage). Matches the CustomFields-established best-practice pattern exactly.
+- **`GetCommissionInvoicesQueryHandler`/`RetryCommissionInvoiceChargeCommandHandler`/`WaiveCommissionInvoiceCommandHandler`** — no tenant re-check needed or present, consistent with these being `[AdminOnly]` platform-wide management actions (§4.2). The tenant-isolation posture here is fine (platform admin, no boundary to violate); the *id-opacity* posture is the separate, already-documented gap in §2.5.
+- **F-25 (Master Ledger)** — `TenantPlanFeature.TenantFeatureDefinitionId` cross-tenant FK-injection gap in `CreateTenantPlanCommandHandler`/`UpdateTenantPlanCommandHandler`, recorded as fixed and test-covered (6/6 new tests); cited as given per the task's instructions, not re-derived.
+
+**No new cross-tenant or existence-leakage defect found in this pass's sample.** This module's Update/Delete/mutation handlers consistently follow the "filtered fetch + explicit ownership re-check, identical error for not-found and foreign-tenant" pattern established as best practice elsewhere in this recovery.
+
+---
+
+## 7. Exit Gate
+
+**NOT YET PASS.** No P0 findings (no cross-tenant data leakage, no auth bypass, no raw secret exposure — confirmed via §4.3's exhaustive DTO trace). The module's best-engineered financial code (`CommissionChargeProcessor`, `ProcessStripeWebhookCommandHandler`) is genuinely excellent and should be the template for the rest. Real, well-evidenced P1/P2 findings block PASS, concentrated in quota enforcement, cross-provider schema correctness, a few idempotency/concurrency gaps, and a recurring frontend per-row mutation-state bug.
+
+**Blocking / high-significance findings, file:line cited:**
+
+1. **`SCRIPE-Backend/.../Configurations/CommissionConfigurations.cs:108-110`** and **`TenantPaymentGatewayConfiguration.cs:21-23`** — SQL-Server-only bracket/quote filter syntax in shared multi-provider EF config; unique constraints very likely broken on PostgreSQL and probably Oracle. §3.3.
+2. **`SCRIPE-Backend/.../Repositories/{Feature,Edition,EditionCategory,TenantPlan,TenantPlanPromotion,TenantFeatureDefinition,OnboardingQuestion,TrialNotification}Repository.cs`** (8 files) — dup-key-check filters `!IsDeleted` while the backing DB unique index does not, an unhandled-`DbUpdateException` crash risk on undelete-and-reuse. §3.5.
+3. **`SCRIPE-Backend/.../Commands/UserSubscriptions/{CreateUserSubscription,SelfServiceSubscribe}CommandHandler.cs`** and **`ChangeUserPlanCommandHandler.cs`** — unmitigated TOCTOU seat-limit races (two racy, one has no check at all), the exact defect class the task briefing flagged. §2.3.
+4. **`SCRIPE-Backend/.../Commands/Connect/ProcessConnectWebhook/ProcessConnectWebhookCommandHandler.cs:144-169`** (`HandlePayoutPaid`) — zero idempotency mechanism; a retried Stripe `payout.paid` delivery double-counts payout totals. §2.4/§4.4.
+5. **`SCRIPE-Backend/.../Host/API/Controllers/Entitlements/CommissionsController.cs:162`** — F-27, reconfirmed still open: platform-wide commission-rate mutation gated by a view-only permission.
+6. **`SCRIPE-Backend/.../Core.Application/Behaviors/DomainExceptionHandler.cs:29`** — repo-wide (not Entitlements-specific) architectural gap: structurally inapplicable to all Command handlers, independently re-verified via the `ICommand`/`IQuery` interface hierarchy; deepens this module's exception-to-HTTP-status exposure across its write-heavy controller surface. §4.1.
+7. **`SCRIPE-Backend/.../Services/CommissionInvoiceEnforcementService.cs:39-51`** and **`SCRIPE-Backend/.../DTOs/Commissions/CommissionInvoiceResponse.cs:10-11`** — a `DbUpdateConcurrencyException` catch that can't fire (no concurrency token on `CommissionInvoice`) and an id-encryption-boundary bypass unique to this one entity, respectively. §2.4/§2.5.
+8. **`SCRIPE-Backend/.../Host/API/Controllers/Entitlements/LeadsController.cs:296,322`** — 2 of 16 actions missing the `[AdminOnly]` gate every sibling action carries.
+9. **`SCRIPE-Frontend/.../leads/LeadsView.tsx:305`, `signup-content/{TrustMarksSection,CustomerLogosSection}.tsx`, `overrides/OverridesView.tsx:325`, `tenant-plans/PromotionsTab.tsx:404`, `editions/{VersionsTab,FeaturesTab}.tsx`, `onboarding-questions/OptionsEditorDialog.tsx`** — the F-91 per-row-mutation-isolation bug class recurring in 8 locations `bdb23cb3` didn't cover. §5.1.
+10. **`SCRIPE-Backend/.../Entities/{TenantPlanPromotion,UserSubscription}.cs`** — two monetary fields with zero currency information anywhere in their reachable domain graph. §1.5.
+
+**FINANCIAL / MONEY-CORRECTNESS category (called out separately, per task instruction), in priority order:**
+
+- **TOCTOU seat-limit races / missing check** on `UserSubscription` creation, self-service signup, and plan-change (item 3) — the highest-priority money-adjacent finding, directly matching the task's explicit ask.
+- **Cross-provider unique-constraint failure** on `TenantPaymentGateway`/`GatewayPriceMapping` (item 1) — a broken gateway-config-uniqueness invariant is a direct payment-routing-integrity risk.
+- **`HandlePayoutPaid` double-counting** (item 4) — real financial-reporting corruption on webhook retry, confirmed via direct code read from two independent angles.
+- **`TenantPlanPromotion`/`UserSubscription` missing currency fields** (item 10, §1.5) — genuine domain-level ambiguity for real dollar amounts, independently `[spot-verified]` by the orchestrator via direct grep.
+- **`CommissionInvoice` missing `ConcurrencyStamp`** and its concrete dead-catch-block consequence (item 7) — narrower (notification duplication, not fund movement) but a real, traced gap in an otherwise well-protected commission pipeline.
+- **`CommissionChargeAttempt.Amount (18,3)` vs `CommissionInvoice.TotalCommission (18,4)`** precision-family mismatch (§3.8) — a latent silent-truncation risk on the actual charge amount, traced to its exact assignment site.
+- **Frontend per-row mutation-state isolation bug recurring 8x** (item 9) — not a data-corruption risk, but a real, reachable UX defect blocking legitimate concurrent admin actions on unrelated rows, in the same bug family the task explicitly asked to be reconfirmed as fully covered.
+- **Positive finding, not a defect:** `CommissionChargeProcessor` and `ProcessStripeWebhookCommandHandler` are genuinely excellent, idempotent, concurrency-safe reference implementations — the module is not systemically weak on money-correctness; the gaps above are localized to specific handlers/entities that didn't receive the same treatment as the module's best code. Every `float`/`double` check (Domain §1.5, Infrastructure §3.8) came back clean.
+
+**Also independently corrected in this pass (not a current defect, but worth recording so it isn't re-flagged from a stale trail):** the prior partial doc's headline claim (largest encrypted-id defect concentration of any module, 117 unclassified sites) is now a confirmed, exhaustively-verified **PASS** — §2.1. A subagent's initial claim that `PaymentTransactions.GatewayTransactionId`'s unique index was missing from the live schema was traced to a stale Init-migration-only check and corrected against the real, current, cross-provider-verified schema — §3.3.
+
+**Path to PASS:** fix items 1-4 and 9 above (all mechanically bounded — 2 filter-syntax corrections, 8 repository-method soft-delete-filter removals, a distributed-lock or DB-level atomic-counter fix for the 3 UserSubscription quota handlers, one idempotency check added to `HandlePayoutPaid`, 8 per-row pending-state fixes following the already-established `bdb23cb3` pattern); resolve F-27 (permission catalog addition, a role/seeding decision per its original recording); decide whether `CommissionInvoice.Id` should join the encryption boundary (item 7) or be formally documented as an intentional exception; decide the intended currency semantics for `TenantPlanPromotion`/`UserSubscription` (item 10); then re-verify Postgres/Oracle migration behavior live before declaring §3.3 closed.
