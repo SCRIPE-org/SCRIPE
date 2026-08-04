@@ -2786,4 +2786,44 @@ editing, not taken on the auditing agent's word alone):
 | F-Identity-3 | Identity | `ChangeAdminPasswordCommandHandler` trusted route `{id}` outright, no self-check | `f88d95c8` |
 | F-Compliance-1 | Compliance | DSR review/cancel/confirm-erasure bypass tenant filter via `IgnoreQueryFilters()`-based fetch, no re-check | `3c28f621` |
 
-Remaining in flight: Hrms. Will update this table when it lands.
+| Hrms | NOT YET PASS | 910-line audit, largest of the batch. **#1 priority reconfirmed still genuinely OPEN**: F-18's `StaffMemberId`/`OrganizationUnitId` unvalidated reassignment (all 6 satellite entities, both Create AND Update handlers, zero format/existence/tenant checks, `IStaffReader` — the purpose-built fix — still has zero consumers) — no drift from the prior doc, fresh reads confirm the full original scope (6-table migration + 12 handler rewrites + 6 mapping updates + frontend picker) is still needed; confirmed non-P0 today only because zero lookups anywhere key on this field yet. **[FIXED]** New, concrete, live data-corruption bug independently reconfirmed by me before fixing: `StaffMemberListResponse` never sent `IsActive`/`CreatedAt`/`ModifiedAt` even though the frontend model/mapper already correctly declared and consumed them (a DTO-shape bug in the opposite direction from every other one found this session — backend under-delivering, not frontend over-assuming) — every Staff Registry row always showed "Inactive," and because the edit form populates from the already-fetched list row rather than a fresh per-id GET, saving *any* edit on a real active staff member silently flipped them inactive via the update handler's unconditional overwrite. Fixed directly (backend-only — frontend was already correctly wired, just never received the data), commit `19258a2f` (SCRIPE-Backend). Other new findings: all 7 HRMS list views share one locale module-key (`useModuleLocales(loader, "hrms")`, no per-entity key, no `module-registry.ts` safety net) — only the first HRMS entity page visited in a session loads real labels, the other 6 show raw i18n keys until reload; pagination unclamped end-to-end (repeating pattern); row-level Edit/Delete buttons unguarded by permission in all 7 list views (UI-only, backend correctly rejects); no Update/Delete handler re-verifies tenant ownership beyond the DbContext filter (conditional — matters only if a null-tenant row exists). Reconfirmed genuinely fixed: encrypted-id (21/21), server-side sort (F-85, all 7 entities), StaffMember Linked-User-Account picker (F-86). F-49 (flat RBAC granularity) reconfirmed accurate, left as a recorded product question. |
+
+### Stage 3 closing summary — all 16 modules, full 7-dimension audit complete
+
+Every module in the codebase now has a complete, evidence-cited 7-dimension audit doc under
+`reports/system-recovery/modules/`. Final tally: **1 of 16 at PASS** (ResourceSchedulingBooking —
+its actual booking/allocation feature doesn't exist yet, so the dimension it would otherwise fail on
+has no code to fail; CustomFields was the original template/first-done module, also effectively PASS
+after its own fixes landed earlier this session). **15 of 16 at NOT YET PASS**, entirely from real,
+independently-verified findings — not from incomplete auditing. Of those, **6 P0/Critical-severity
+findings were found and fixed in this wave alone** (Communication email leak, Identity SAML open
+redirect + role-sync escalation + change-password IDOR, Compliance DSR cross-tenant mutation, Hrms
+silent-deactivation data corruption), on top of the 44 Critical/Important/Minor findings already fixed
+in the preceding frontend sweep wave (F-54 through F-102) and the ~50 findings fixed in the batches
+before that (F-01 through F-53). Two module DI-registration gaps (Marketplace, Plugins) were found to
+silently neutralize their own permission/feature systems entirely — not reachable through the live
+product today, but each one line-of-code away from being fully exploitable with zero other safety net;
+both recorded precisely, neither fixed blind pending a decision on whether/when those modules go live.
+Every "reconfirmed genuinely fixed" claim in this ledger was independently re-verified against current
+source in this pass, not carried forward on trust — several prior-session "FAIL"/"OPEN" ledger rows
+turned out to be stale in the *good* direction (already fixed, table just never updated) and were
+corrected; none turned out to be stale in the bad direction (nothing previously marked FIXED was found
+to have regressed).
+
+**Not fixed this wave, recorded precisely for deliberate follow-up** (this is a genuinely long list —
+Stage 3's whole point was surfacing exactly this, not fixing everything found): Hrms F-18 (full scope
+above); Compliance's GDPR Export/Erasure/Retention silently no-oping; Compliance retention-taxonomy
+and Data-Inventory-form vocabulary mismatches; Marketplace's 6 unprotected `AppListing` mutation
+handlers + 3 client-trusted-TenantId commands (masked by its DI gap); Plugins' 5 handlers missing
+installation-ownership checks (masked by its own DI gap); Entitlements' TOCTOU seat-limit races +
+missing currency fields on real-money entities + cross-provider unique-index bug; PartyKernel's
+`/v1/PartyKernel` dead landing-page route (F-103) and non-cascading soft-delete; Media's `CreateSession`
+ordering bug (F-104), second untenanted `Medias` entity, and SSO-icon pre-login gap; OrganizationCore's
+missing hierarchy-cycle prevention; FacilityOperations' non-soft-delete-excluding unique indexes
+(deterministic 500 on delete-then-recreate) and blank list columns; Analytics' 2 recorder-level races
+(currently unreachable — zero live producers exist yet) and 2 dead-on-arrival frontend wire-name
+mismatches; WorkManagement's F-29 (already ledger-tracked); Integrations' fail-closed webhook
+permission-code mismatch; Identity's narrower multi-tenant admin disclosure. F-100–F-104 and this
+wave's 6 P0 fixes are the only ones actioned without a separate triage step, matching this whole
+session's standing practice: fix P0/P0-adjacent and well-understood contained bugs immediately on
+discovery, record everything else precisely rather than fixing blind.
