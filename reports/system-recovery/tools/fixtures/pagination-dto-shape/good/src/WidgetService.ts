@@ -1,4 +1,10 @@
-import type { WidgetListResponseJson, WidgetPagedResult, WidgetListResult } from "./WidgetModel";
+import type {
+  WidgetListResponseJson,
+  WidgetPagedResult,
+  WidgetListResult,
+  WidgetPagedWrapper,
+  WidgetJson,
+} from "./WidgetModel";
 
 export class WidgetService {
   constructor(private readonly api: { get: <T>(url: string) => Promise<T> }) {}
@@ -15,5 +21,9 @@ export class WidgetService {
 
   async getFeatured(url: string): Promise<WidgetPagedResult> {
     return this.api.get<WidgetPagedResult>(url);
+  }
+
+  async getWrapped(url: string): Promise<WidgetPagedWrapper<WidgetJson>> {
+    return this.api.get<WidgetPagedWrapper<WidgetJson>>(url);
   }
 }

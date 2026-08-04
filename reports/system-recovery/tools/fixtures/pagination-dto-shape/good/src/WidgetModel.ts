@@ -31,3 +31,16 @@ export interface WidgetListResult {
   page: number;
   pageSize: number;
 }
+
+/**
+ * Correctly-named generic wrapper, called through a NESTED generic wire call
+ * (`.get<WidgetPagedWrapper<WidgetJson>>(url)`) — proves the wire-usage regex
+ * resolving the outer name through nesting doesn't itself cause false
+ * positives on a type that is actually named correctly.
+ */
+export interface WidgetPagedWrapper<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
