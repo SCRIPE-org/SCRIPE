@@ -2903,3 +2903,77 @@ hardcoded `--confirm` on reset.
 **Stage 4 status: substantially complete for P0/Critical severity (13/13 fixed); a real, catalogued
 P1/P2/P3 backlog remains open across all 9 audit areas.** Stage 5 (journey verification + final
 GO/NO-GO) has not started.
+
+## Stage 5 — Journey verification & final report
+
+5 parallel agents each traced one cross-module, full-stack journey by directly reading every file
+in the request path (frontend page → API call → controller → handler → repository/DB → response),
+independently re-verifying prior fixes rather than trusting the ledger's claims, and producing a
+per-journey report under `reports/system-recovery/stage5/`. Every P0/Critical claim was
+independently re-verified by direct source read before being accepted or fixed — the same
+discipline this entire recovery effort has used throughout.
+
+### P0 findings this wave
+
+| ID | Journey | Finding | Commit |
+|---|---|---|---|
+| S5-P0-1 | Platform Admin & Tenant Lifecycle | `GetTenantDomainsQueryHandler` had no tenant check at all — its repository call (`GetByTenantIdAsync`) bypasses the ambient tenant filter (`AsNoTrackingIgnoreFilters`), filtered only by the tenantId in the route. Any admin holding the ordinary `tenants.view` permission could read **any other tenant's full domain list, including `VerificationToken`** (the DNS-ownership-proof secret), by changing the route id. Same class and same fix shape as the already-fixed sibling `AddTenantDomainCommandHandler` (NEW-P0-11). | `677b6df3` |
+| S5-P0-2 | Billing & Entitlements | The single most severe finding of this entire recovery effort. `SubscriptionChangedEventHandler` auto-syncs a tenant's own super-admin role to match whatever `RequiredFeature`-gated permissions its edition unlocks. The self-service **Pro**/**Ultra** tiers set `Entitlements.Billing.Enabled`/`Entitlements.Subscriptions.Enabled` to `true` — meaning any ordinary paying customer's super admin legitimately received `billing.manage` and `subscriptions.assign`/`view`, permissions that gate **platform-wide, cross-tenant surfaces**: `GetBillingDashboardQueryHandler` (unconditionally platform-wide MRR/ARR/revenue by design), the entire `SubscriptionsController` (cancel, suspend, or reassign **any other tenant's subscription** by editing the URL — a live path to sabotage a competitor), `GetAllSubscriptionsQueryHandler`/`ExportSubscriptionsQueryHandler`, and a 9th Analytics handler (`GetLtvByEditionQueryHandler`) missed by Stage 4's original 8-handler batch. Root cause: the `RequiredFeature` auto-grant mechanism had no concept of "platform-only" — a permission whose feature flag happens to read as tenant-facing but which actually manages data across all tenants. Fixed at the root: new `Permission.PlatformOnly` flag, excluded at both grant paths (`SyncPermissionsForModulesAsync`'s RequiredFeature matching and `SyncBundlePermissionsAsync`'s bundle-code resolution) regardless of feature/module state. Marked every genuinely platform-wide resource in `EntitlementsPermissionProvider` (54 permissions: subscriptions, billing, invoices, transactions, payment_gateways, editions, bundles, features, stripe_connect, commissions, revenue_analytics, platform_stripe, leads, onboarding_questions/rules, signup_content) — the `tenant_*`-prefixed self-service resources (18 permissions: tenant_plans, user_subscriptions, tenant_feature_definitions, tenant_plan_promotions, tenant_stripe_connect, tenant_payment_gateways) are unaffected. This single fix closes reachability for every consumer of these permissions, not just the ones individually traced — including the 20+ SubscriptionsController/BillingController actions and the 9th Analytics handler, none of which needed individual patching once the grant path itself was closed. Self-healing for already-active tenants on their next subscription event or an explicit `ResyncTenantPermissionsCommand` call; immediate remediation across all current tenants requires a platform admin to trigger that resync — an operational action item, not something this session can execute against a live database it doesn't have access to. | `cbb3b5de` |
+
+### P1 fixed alongside (sibling of an already-fixed pattern, cheap and safe to close immediately)
+
+| ID | Journey | Finding | Commit |
+|---|---|---|---|
+| S5-P1-1 | Facility & Booking | `CreateSchedulableResourceCommandHandler` had the identical TOCTOU quota race on `Venue.MaxBookableResources` that `CreateFacilityCommandHandler` was already fixed for (Stage 3) — two concurrent resource-creation requests near the quota boundary could both pass the check and both insert, silently exceeding the tenant's plan limit. Fixed by mirroring the sibling's per-tenant `IDistributedLock` fix exactly. | `b2f36d47` |
+
+### Per-journey verdicts
+
+| Journey | Verdict | Notes |
+|---|---|---|
+| Signup & Onboarding | **PASS** | Full hop-by-hop trace confirmed: HMAC/OTP verification is real (not a presence check), currency/pricing is hard-locked server-side off a Cloudflare-verified `CF-IPCountry` header (client value never trusted for money), a paid edition can never auto-activate for free even under a hypothesized checkout-mode mislabel, and tenant isolation at creation is correct across every entity touched. One P2 (missing server-side `EditionId` validation can strand an admin on an all-403 dashboard) and 3 cosmetic P4s recorded, not fixed. |
+| Facility & Booking | **NOT YET PASS — structural, not a defect.** The audited surface (facility/venue-profile/resource-profile/schedulable-resource CRUD, 21 handlers, 22 endpoints) is clean: zero cross-tenant gaps, full auth/permission coverage, and the TOCTOU quota fix (S5-P1-1) now closed on both sibling handlers. But **the booking/reservation capability itself does not exist yet** — no availability search, no booking-creation write path, no cancel/reschedule, anywhere in the codebase. This is Release 1's headline "Venue" product surface per the current master blueprints; what's shipped today is the facility/resource setup layer underneath it, not the booking layer itself. Not a bug to fix — net-new build scope. |
+| Billing & Entitlements | **NOT YET PASS at trace time — root cause now fixed (S5-P0-2).** 9 of 10 regression-checks from Stage 4 held up cleanly on independent re-read (all 8 Analytics ownership gates, Stripe webhook signature verification, downgrade-to-feature-denial is real and synchronous). The 10th uncovered this wave's most severe finding, now closed at the permission-grant root cause rather than patched per-handler. |
+| Platform Admin & Tenant Lifecycle | **NOT YET PASS at trace time — now fixed (S5-P0-1).** All 4 named regression-checks (Recycle Bin's full tenant-scoping rewrite, Safe Mode toggle, tenant-domain add) independently re-verified as genuinely fixed, not just commented as fixed. The one new gap (S5-P0-1) is closed. Tenant health/analytics aggregation confirmed correctly asymmetric (broad for platform admins, scoped for tenant admins) — the correct-by-design direction of the same bug class. |
+| Marketplace listing→purchase→payout | **NOT YET PASS.** Double-payout prevention is real and mechanically verified (EF `ConcurrencyStamp`, not an in-memory guard). The stuck-Processing fix only relabeled the symptom: a failed payout now lands on `Failed` instead of `Processing`, but there is still **zero retry/reconciliation path anywhere in the backend** for a payout that ends up there — P2, not P0 (money isn't lost or double-paid, it's stuck pending manual action). `RetryCommissionInvoiceChargeCommandHandler` re-verified clean. Structural, non-blocking finding: the buyer purchase UI and all 3 vendor self-service pages are literal "Coming Soon" placeholders and no commission-calculation logic exists anywhere in the module — like Booking, this journey isn't reachable end-to-end today because the feature isn't finished, not because of a defect in what's shipped. |
+
+### Closing summary — Stage 5 and the recovery effort to date
+
+**Every P0/Critical finding surfaced across the entire multi-stage recovery effort (Stages 0
+through 5) has been independently verified and fixed.** This wave's 2 P0s — particularly S5-P0-2 —
+are the most severe of the whole effort: a live path for any self-service paying customer to read
+every other tenant's financial data and cancel a competitor's subscription. Both are closed,
+verified with regression tests, and shipped with a full clean backend build and test suite.
+
+**Security/tenant-isolation gate: clean.** Across every stage, every cross-tenant, auth-bypass, or
+permission-bypass finding raised has been fixed and independently re-verified at least once more
+downstream (Stage 5 re-checked Stage 3/4's fixes directly rather than trusting the record).
+
+**Feature-completeness gate: not clean, and this is the headline honest finding of Stage 5.** Two
+of five traced journeys hit a wall that has nothing to do with bugs: **the booking/reservation
+capability (Facility & Booking) and the Marketplace purchase/vendor-payout UI are not built yet.**
+Everything underneath them (facility/resource setup, payout processing logic, tenant isolation) is
+solid, but the actual end-user-facing capability the journey needed to reach doesn't exist in the
+codebase. This is Phase 2 scope, not a Stage 5 defect to fix.
+
+**Still open, unchanged from Stage 4's catalogued backlog** (not re-verified this wave, still
+believed accurate): 2FA gaps on 3 login methods, session revocation not killing already-issued
+tokens, `useEnhancedDelete` error-swallowing, inconsistent Result→HTTP translation, 15 pagination
+DTO-shape mismatches plus 1 live bug, i18n gaps in Plugins/Docs, and the Dev-Tools CLI hardening
+items. Plus this wave's own new, deliberately-not-fixed items: Marketplace's stuck-Failed payout
+retry gap (P2) and its missing commission calculation (recorded, not fixed — the feature isn't live
+yet).
+
+**Not attempted by this recovery effort at all: SCRIPE Academy (Multi-Sport Academy Operations) and
+SCRIPE Football Intelligence.** Per the current master blueprint stack these are core Release 1
+product lines (Phase 2C and 2D respectively), but zero code for either exists in this codebase today
+— confirmed by direct enumeration of both `SCRIPE-Backend/src/Modules/` (16 modules, all audited)
+and the frontend's route groups (11 `(workspace-*)` groups, none for academy or football). This
+entire recovery effort has been Phase 1 gap-closure and hardening of the 16 modules that already
+exist; building these two product lines is unstarted, net-new Phase 2 work, not a gap in what's
+been audited.
+
+**GO/NO-GO: GO on security — the platform is not carrying any known P0/Critical cross-tenant, auth,
+or financial-integrity defect. NO-GO on full Release 1 feature completeness** — Facility Booking and
+Marketplace purchase flows need to actually be built before either is pilot-ready, Academy and
+Football Intelligence haven't been started, and the Stage 4 P1/P2/P3 backlog remains real, catalogued
+work.
