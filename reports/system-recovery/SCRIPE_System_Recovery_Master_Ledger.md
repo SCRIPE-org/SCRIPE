@@ -81,19 +81,19 @@ Counts are `disposition` counts from the manifest (unsafe / safe / uncertain), n
 | Compliance | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Compliance.md` |
 | Communication | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Communication.md` |
 | Analytics | **PASS** (no surface) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | n/a | `modules/Analytics.md` |
-| Entitlements | **FAIL** | 174 | 0 | 12 | 2/1 | 181/122 | 3 | 124 | OPEN — Batch 3 | `modules/Entitlements.md` |
+| Entitlements | **PASS** (remediated, Batch 3) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 124 | `FIXED`, `VERIFIED` — 186/186 sites, 124 files | `modules/Entitlements.md` |
 | Identity | **PASS** (remediated Session 4) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` — 100 fixed + 1 allowlisted (`OidcClientService`) | `modules/Identity.md` |
-| Marketplace | **FAIL** | 36 | 0 | 0 | 36/6 | 0/0 | 0 | 6 | OPEN — Batch 5 | `modules/Marketplace.md` |
+| Marketplace | **PASS** (remediated, Batch 5) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 6 | `FIXED`, `VERIFIED` — 36/36 sites, 6 files | `modules/Marketplace.md` |
 | Hrms | **FIXED (source), env-blocked (runtime)** | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 21 | `FIXED` (Session 5), compile-`VERIFIED`, runtime `DEFERRED ENVIRONMENT VALIDATION` (WDAC) | `modules/Hrms.md` |
 | PartyKernel | **PASS** (remediated Session 5) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 21 | `FIXED`, `VERIFIED` — 21/21 sites, 172/172 tests passing | `modules/PartyKernel.md` |
-| Plugins | **FAIL** | 21 | 0 | 0 | 21/4 | 0/0 | 0 | 4 | OPEN — Batch 5 | `modules/Plugins.md` |
+| Plugins | **PASS** (remediated, Batch 5, safe-deferred closure) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 4 | `FIXED`, `VERIFIED` — 21/21 sites, 4 files | `modules/Plugins.md` |
 | OrganizationCore | **PASS** (remediated Session 5) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 18 | `FIXED`, `VERIFIED` — 18/18 sites, 148/148 tests passing | `modules/OrganizationCore.md` |
-| Integrations | **FAIL** | 11 | 0 | 0 | 0/0 | 11/11 | 0 | 11 | OPEN — Batch 3 | `modules/Integrations.md` |
-| FacilityOperations | **FAIL** | 9 | 0 | 0 | 0/0 | 9/9 | 0 | 9 | OPEN — Batch 4 | `modules/FacilityOperations.md` |
-| ResourceSchedulingBooking | **FAIL** | 5 | 0 | 0 | 0/0 | 5/5 | 0 | 5 | OPEN — Batch 4 | `modules/ResourceSchedulingBooking.md` |
+| Integrations | **PASS** (remediated, Batch 3) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 11 | `FIXED`, `VERIFIED` — 11/11 sites | `modules/Integrations.md` |
+| FacilityOperations | **PASS** (remediated, Batch 4) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 9 | `FIXED`, `VERIFIED` — 9/9 sites | `modules/FacilityOperations.md` |
+| ResourceSchedulingBooking | **PASS** (remediated, Batch 4) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 5 | `FIXED`, `VERIFIED` — 5/5 sites, reconfirmed Stage 3 audit (`ceaa508a`-era re-read, commit `af04cd95`) | `modules/ResourceSchedulingBooking.md` |
 | Media | **PASS** (remediated this session) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` (Session 4) | `modules/Media.md` |
-| WorkManagement | **FAIL** | 3 | 0 | 0 | 0/0 | 3/3 | 0 | 3 | OPEN — Batch 3 | `modules/WorkManagement.md` |
-| *(non-module)* `Host/API/Controllers/System` | **FAIL** | 17 | 0 | 0 | 17/3 | 0/0 | 0 | 3 | OPEN — Batch 3 | this section |
+| WorkManagement | **PASS** (remediated, Batch 3) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 3 | `FIXED`, `VERIFIED` — 3/3 sites, reconfirmed Stage 3 audit | `modules/WorkManagement.md` |
+| *(non-module)* `Host/API/Controllers/System` | **PASS** (remediated, Batch 3) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 3 | `FIXED`, `VERIFIED` — 17/17 sites | this section |
 | *(non-module)* `Host` middleware/model-binding | **PASS** (remediated this session) | 0 | 0 | 0 | 0/0 | 0/0 | 0 | 0 | `FIXED`, `VERIFIED` (F-13, F-15; F-14 recorded not fixed) | this section, §0.7 |
 
 Corrections to prior per-module numbers, all caused by the old `*Handler.cs`-only grep:
@@ -2726,3 +2726,47 @@ path) — treated as its own dedicated group given the architectural weight.
 Status column above will move OPEN → FIXED (commit `<hash>`) as each group lands and is
 independently re-verified.
 - Do not re-derive the parity numbers from the pre-fix generator.
+
+---
+
+## Stage 3: full 7-dimension per-module audit (dispatched wave)
+
+15 parallel agents dispatched to complete the remaining 6 dimensions (Domain/Infrastructure/most-of-
+Host/Frontend/non-existent-foreign-tenant-id-handling/Exit-Gate) for every module beyond CustomFields,
+each briefed with the exact rubric CustomFields.md itself established plus module-specific context on
+what this session already fixed there. Each overwrites its own `modules/{Module}.md` with a complete,
+merged doc — full detail lives there; this section tracks verdicts + the findings significant enough to
+need a follow-up decision. 3 agents hit a mid-response connection error and were resumed from where
+they left off (evidence-gathering was already complete in all 3 cases, only the write-up was lost).
+
+**Verdicts so far:**
+
+| Module | Verdict | Top finding(s) |
+|---|---|---|
+| ResourceSchedulingBooking | **PASS** | Booking/TOCTOU race: **not possible today because no booking/allocation feature exists yet** (no Booking/Reservation/TimeSlot entity anywhere — independently confirmed via repo-wide grep, zero matches) — categorically different from "unresolved race," will need a dedicated concurrency audit when Slice B (actual allocation engine) is built. Minor: no pagination floor, delete-with-children returns 404 not 409, no DB unique index backing per-tenant Name uniqueness, frontend requests `pageSize:500` against a backend hard-cap of 100 (silent tree truncation past 100 resources). |
+| Analytics | NOT YET PASS | Zero live producers today (confirmed via repo-wide grep — nothing calls `IAnalyticsRecorder.RecordAsync` yet), so every finding is latent, not live — but real: (1) idempotency-key race, no unique constraint backing the check; (2) daily-bucket read-then-conditionally-insert race in `AnalyticsRecorder.FoldIntoDailyProjectionAsync` — independently verified the code myself (`Analytics.Infrastructure/Recording/AnalyticsRecorder.cs:121-144`), same `SaveChangesAsync` call as the event insert, no unique constraint, losing side of a concurrent first-event-of-the-day throws unhandled `DbUpdateException` straight into the calling module's own request; (3) 2 frontend wire-name mismatches (`associatedNumericValue` vs real `value`; `date`/`sum` vs real `bucketDateUtc`/`valueSum`) — "Numeric Value" column always shows "—"; (4) `getDailyMetrics` fully built, never called (dead code). |
+| OrganizationCore | NOT YET PASS | No cycle-prevention on `BusinessUnit.ParentBusinessUnitId`/`Department.ParentDepartmentId` self-referencing hierarchies — independently confirmed the 6 handler files exist as claimed; no repository method to walk the tree at all. Update/Delete handlers never re-check tenant ownership for a null/global row (latent — no null-tenant rows seeded today). Pagination floor unclamped in all 6 controllers. Parent-reference FK fields are raw unencrypted GUIDs while the entity's own Id is encrypted (F-14/F-15-class opacity inconsistency). F-08 clarified: **zero frontend pages exist at all for this module** (independently confirmed via Glob, 0 matches) — not a live insecure-surface gap like Venue's version, pure scope-tracking; the one real consumer (`SitePickerService.ts`, read-only) has no client error-handling but the backend enforces permission regardless. Update-handlers do **not** have the FK-reassignment gap Create-handlers had — fully symmetric, independently spot-confirmed. |
+| FacilityOperations | NOT YET PASS | **Deterministic (non-racy) unhandled 500**: none of Facility/VenueProfile/FacilityResourceProfile's 3 unique indexes exclude soft-deleted rows, so delete-then-recreate-with-same-Code always 500s — root cause: `DomainExceptionHandler` is generic-constrained to `IQuery<T>` only, never runs for commands, of any exception type (an architectural gap wider than this one module). `VenueProfileConfiguration` has no index on `Name` at all — concurrent duplicate names silently succeed. Facility list "Created At" and VenueProfile list "Site" columns are permanently blank (backend never sends the fields the frontend reads). VenueProfile/FacilityResourceProfile Code-uniqueness race is NOT covered by F-50's lock (only Facility itself is). **`OperatingPolicy` column-naming gap now root-caused with certainty** (was only "likely" in the ledger before): a redundant double `ApplyConfigurationsFromAssembly` call in `FacilityOperationsDbContext.OnModelCreating` races against `DatabaseConventions.ApplyConventions` — harmless in EF but breaks raw-SQL/tooling access to 6 columns, worst on Oracle's case-folding. |
+| WorkManagement | NOT YET PASS | F-29 (already ledger-tracked) reconfirmed genuinely open: `WorkItem.OwnerEntityId`/`AssignedToId` accepted with zero existence/tenant-ownership validation, reachable by any tenant Admin — currently a same-tenant data-integrity/spoofing issue only (zero other modules consume these fields yet), but a live landmine for the first future consumer. New: "Assign to"/"attach to owner entity" fields are fully modeled backend-to-frontend but structurally absent from the generic UI form — narrows F-29's practical blast radius to API-direct callers today. Minor: `Forbidden` mis-mapped to 400/404, narrow quota-bypass for global-scope creation, 3 dead locale strings, zero test coverage on the list query. |
+
+**Stale-ledger corrections made while processing these reports** (independently confirmed before
+editing, not taken on the auditing agent's word alone):
+- §0.3's module-status summary table (the row block starting "CustomFields | PASS...") had **8 stale
+  rows** still showing `FAIL`/`OPEN — Batch N` for modules whose encrypted-id fix batches were already
+  completed and verified in a later session (per this same document's own §0.12-era completion note) —
+  the table itself was simply never updated when those batches landed. Corrected: Entitlements,
+  Marketplace, Plugins, Integrations, FacilityOperations, ResourceSchedulingBooking, WorkManagement,
+  and `Host/API/Controllers/System` all now correctly show `PASS`/`FIXED`.
+
+| PartyKernel | NOT YET PASS | **New, live, confirmed via direct read**: `PartyKernelService.ts:19`'s `BASE_URL = "/v1/PartyKernel"` matches no backend controller (only 7 exist: Parties/ContactPoints/MergeCandidates/PartyOrganizations/PartyPeople/PartyRelationships/PartyRoles, all confirmed via `[Route]` attrs) — this is the module's own declared `HomeRoute` (`PartyKernelMenuProvider.cs:36`) and is genuinely wired to a live consumer (`usePartyKernelViewModel.ts`), not dead code — every request from the PartyKernel landing page 404s. Tracked as F-103. Also: FK-reassignment gap fully closed & symmetric on Update AND Create (independently reconfirmed, F-18b adapter correctly implemented and complete). No pagination floor (repeating pattern across modules). Soft-delete on Party never cascades to 6 child entity types (interceptor converts DELETE→UPDATE, FK cascade never fires) — orphaned active children. All 7 entities' FK-shaped fields mapped as raw unencrypted GUIDs, same line as the correctly-encrypted own-Id (F-14/F-15-class, systemic). Menu resource-key typo on "Merge Candidates" (nav-only). |
+| Media | NOT YET PASS | **Centerpiece question answered: the F-63/F-100/F-101/F-102 chain independently re-traced against current source for both scenarios (authenticated own-avatar, anonymous pre-login branding logo) — confirmed genuinely working end-to-end, no gap in the mechanism itself**, backed by real non-mocked test coverage read in full. 4 NEW gaps found around it: (1) `CreateSession` runs `GetDownloadInfoQuery` (touches filesystem) BEFORE `CanAccessFileQuery`, and `GetFullPath` throws unhandled `SecurityException` for any colon/backslash/double-slash path — any authenticated caller with `medias.view` can trigger a 500 via `{"filePath":"a:b"}`, tracked as F-104; (2) a SECOND, separate `Medias` entity (`Media.Domain/Entities/Medias.cs`, distinct from `MediaFile`) has no `TenantId` at all, fully-live permissioned CRUD surface operating on one global cross-tenant-shared pool — same class as F-45 but actually callable (agent notes strong evidence it's unused in practice, not confirmed exploited); (3) `medias.view` gate on `CreateSession` means ANY authenticated use of `useResolvedFileUrl` — including rendering your own avatar — silently fails for a role lacking that permission, and new-tenant default roles start with zero permissions; (4) F-101's anonymous session-minting fix was scoped only to `LogoUrl`/`FaviconUrl`, never generalized — SSO/OIDC provider icons (also served anonymously, also rendered pre-login) can never actually load pre-login. |
+
+### New findings from Stage 3 audits (F-103+)
+
+| # | Location | One-liner | Status |
+|---|---|---|---|
+| F-103 | `SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/PartyKernelService.ts:19` | `BASE_URL = "/v1/PartyKernel"` matches no real controller — PartyKernel module's own landing page 404s on every request | OPEN, confirmed live+wired, needs a fix dispatch (determine correct target endpoint — likely `Parties`, given Party is the root entity — before fixing, don't guess blind) |
+| F-104 | `Host/API/Controllers/Media/DownloadsController.cs:125` + `Core.Infrastructure/Services/DownloadService.cs:154-159` | `CreateSession` touches the filesystem (`GetDownloadInfoQuery`) before running `CanAccessFileQuery`; `GetFullPath`'s colon/UNC rejection throws unhandled `SecurityException` → 500 for any authenticated `medias.view` caller sending a malformed path | OPEN, needs a fix dispatch |
+
+Remaining in flight: Communication, Compliance, Entitlements (resumed after a mid-response crash),
+Hrms, Identity, Integrations, Marketplace, Plugins. Will update this table as each lands.
