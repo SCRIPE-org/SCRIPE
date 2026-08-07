@@ -1,3 +1,23 @@
+> **SUPERSEDED — RECOVERED HISTORICAL EVIDENCE.** This document is not current-truth. It is
+> preserved as historical evidence from the original Phase 1 execution attempt, written before
+> — and with no knowledge of — the later system-recovery effort that audited and closed the
+> real gaps behind this report's 1,099 unresolved "TBD" lines despite its own text declaring
+> Phase 1 closed.
+>
+> **Current Phase 1 / system status is tracked in:**
+> - `reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md` — Stage 0 through Stage 5, complete.
+> - `reports/SCRIPE_WAVE2_TOTAL_COMPLETENESS_SWEEP.md` — the completeness-sweep execution log.
+>
+> **A reader who wants current truth should follow, in this order:** current code → the Master
+> Ledger above → the completeness-sweep doc above → the current Wave 2B authority stack (e.g.
+> `reports/SCRIPE_Wave_2B_Implementation_Master_Plan.md`) — **not this file.**
+>
+> This banner is a forward pointer added after the fact; it marks supersession only. Everything
+> below it is the original, unmodified as-built report and should be read as historical record,
+> not present-tense fact.
+>
+> ---
+
 # SCRIPE Phase 1 — As-Built Completion & Carryover Master Report
 
 > **Document role:** Post-execution audit authority, evidence register, residual-debt catalogue, and carryover gate for the completed Foundation Refactor phase.
