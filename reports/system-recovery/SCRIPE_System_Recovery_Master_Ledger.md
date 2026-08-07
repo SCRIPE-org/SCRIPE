@@ -1,6 +1,6 @@
 # SCRIPE Full-System Forensic Integration Recovery — Master Ledger
 
-> **Status:** ACTIVE. Session started 2026-07-29. This is the resume point after any context compaction.
+> **Status:** GO — RESUME WAVE 2B SLICE B. Recovery closed 2026-08-07. See §FINAL below. This is the resume point after any context compaction.
 >
 > **Rule:** every claim in this file carries an evidence label. No unlabelled claims.
 
@@ -67,6 +67,158 @@ Dispatch targeted closure passes for §3 (F-08), §6 (SF-2..8 verification), §7
 final count + `DomainExceptionHandler`), §8 (frontend functional-resilience bugs), in parallel
 with fresh guard re-runs for §9/§11/§12 — file-ownership-separated per `CLAUDE.md` §8. Then
 §13/§14 (docs/pointers, cheap). Then §15-18 (final verification and the gate itself).
+
+---
+
+## §FINAL. GO / NO-GO — 2026-08-07
+
+# GO — RESUME WAVE 2B SLICE B
+
+### Final repository HEADs
+
+| Scope | Branch | HEAD |
+|---|---|---|
+| root | `scaling/wave2` | `1cda931` |
+| `SCRIPE-Backend` | `scaling/wave2` | `0432bd56` |
+| `SCRIPE-Frontend` | `scaling/wave2` | `72e91a58` |
+| `SCRIPE-Dev-Tools` | detached @ `origin/scaling/wave2` | `0ddcb36` (3 files uncommitted — a separate concurrent session's in-progress fix for the `arch-check` finding below; not touched by this closure) |
+
+Nothing pushed anywhere, per standing instruction.
+
+### Final P0/P1 count
+
+**Current active P0 = 0. Current active P1 = 0.**
+
+Every P0 found across the full recovery (13 in Stage 4, 2 in Stage 5, plus this closure round's
+own findings) is fixed and independently re-verified against source — not trusted on a doc's or
+an agent's say-so. F-08, the last confirmed-open P1, is closed. SF-2 through SF-8 are closed.
+Remaining known items are P2-or-lower residuals, explicitly not blocking per the gate's own P1=0
+bar: Entitlements F-27 (permission-catalog granularity), Media F-45 (no sub-tenant file-access
+granularity, product decision), Marketplace's stuck-Failed payout retry path (deferred module,
+non-blocking by design), PartyKernel's soft-delete cascade and Analytics' 2 unreachable recorder
+races (both inherited from Stage 3-5, not independently reconfirmed this round — stated honestly
+as unconfirmed rather than silently marked resolved).
+
+### Module verdicts
+
+See §0-NEW2 below: **16/16 modules PASS** (Marketplace and Plugins correctly SAFE-DEFERRED, not
+PASS/FAIL, since they are intentionally not live). Hrms's runtime test execution is the one
+`CONDITIONAL PASS — DEFERRED ENVIRONMENT VALIDATION` on the board, blocked by a local machine-level
+WDAC Code Integrity policy having nothing to do with the code.
+
+### Verification evidence (fresh this round, not copied from old reports)
+
+- Backend: Debug build 0/0, Release build 0/0, full non-container test suite **1519/1519 passed**
+  across 18 projects, `dotnet format --verify-no-changes` clean solution-wide (one real gap found
+  and fixed this round — 849 pre-existing whitespace violations across 22 files, only 1 touched by
+  today's own chain — commit `0432bd56`).
+- Frontend: production build clean (0 errors/warnings), full lint clean, full test suite
+  **169/169 passed** across 28 files, locale validation clean (0 missing/undefined keys).
+- SCRIPE-Dev-Tools: **37/37** its own suite passing.
+- Recovery guard-tool suite: **37/37** passing. All 8 Stage-2 drift guards re-run fresh: encrypted-id
+  (16 scanned, 13 allowlisted, PASS), permission-parity (24 allowlisted, 0 unjustified, PASS),
+  menu-route-parity (0 allowlisted, PASS), CRUD-action-wiring (0/0, PASS), pagination-DTO-shape
+  (0 of 46 wire types wrong, PASS), api-contract (3 allowlisted, 0 unjustified, PASS).
+  Feature/permission enforcement-catalog parity tests: 16/16, 1/1, PASS. Generator dry-run
+  independently confirmed the encrypted-id safe-decode fix holds in real generated output.
+- `git diff --check` clean across all four repos.
+
+**Known reporting-layer inconsistency, investigated and judged non-blocking**: the raw
+encrypted-id disposition manifest (`encrypted-id-boundaries.json`) shows `UNCERTAIN=10` in its
+scan-level breakdown, which reads as contradicting the gate's "uncertain boundaries = 0"
+requirement at a glance. The actual pass/fail authority — `encrypted-id-guard.mjs` — reports a
+clean `PASS` (13/16 sites justified via a complete allowlist entry; the remaining 3 are
+`SAFE_INTERNAL`/`TEST_TOOLING` sites the guard doesn't gate at all, not unresolved risk). The
+disposition manifest's own default-classification labeling versus the allowlist's actual proof
+are two different layers that were never reconciled to read consistently — worth a cheap
+documentation/tooling cleanup, not a live security gap. Recorded here so it is never silently
+lost or mistaken for drift by a future reader.
+
+### Journey re-confirmation
+
+Stage 5's original 5-journey full-stack trace (Signup & Onboarding, Facility & Booking, Billing &
+Entitlements, Platform Admin & Tenant Lifecycle, Marketplace listing→purchase→payout) stands —
+none of those journeys' core mechanics were touched by this closure round. The one journey this
+round's changes actually reach — Venue/Facility permission-gated access — was re-confirmed at the
+code level (direct read of the actual gated views) and the test/guard level (full suite green,
+permission-parity guard green with the exact 16 new permission strings resolved), not via a live
+browser click-through: standing up a live authenticated session would need a running database,
+which this whole effort has deliberately kept out of scope (`DEFERRED ENVIRONMENT VALIDATION`).
+Stated plainly rather than implied.
+
+### DEFERRED ENVIRONMENT VALIDATION (never claimed PASS)
+
+- `API.IntegrationTests` (Testcontainers-based) — not invoked, this or any prior session.
+- Live SQL Server / PostgreSQL / Oracle validation — no live database exists for this app in any
+  environment reachable from this session.
+- `Hrms.Application.Tests` runtime execution — blocked by a local WDAC policy on this machine,
+  pre-existing, unrelated to code changes; compile-verified instead.
+
+### Roadmap items correctly excluded from this gate (not recovery defects)
+
+Booking/Reservation (Wave 2B Slice B), CatalogPricing, Finance, Academy, Football Intelligence —
+zero code exists for any of these; building them is exactly what this GO unblocks, not something
+this recovery was ever scoped to close.
+
+### Exact Wave 2B checkpoint to resume from
+
+`reports/SCRIPE_Wave_2B_Implementation_Master_Plan.md` — Slice 0 + Slice A (topology skeleton)
+were delivered 2026-07-27. Slices B-F (the booking engine itself: availability, holds, conflict
+resolution, pricing/finance, and the rest) have zero code anywhere in the repository — confirmed
+by this recovery, not assumed. Next work begins at **Slice B**, per that plan's own sequencing.
+Do not begin it in this pass — this GO is the stop condition the directive specified.
+
+---
+
+## 0-NEW2. Closure Round Results + Final Module Verdicts — 2026-08-07
+
+**Status: closure round complete.** Every item §0-NEW's reconciliation table marked "still open" or
+"needs verification" has now been closed or independently re-confirmed by 5 parallel, file-disjoint
+agents plus direct work in this session. Summary per directive section:
+
+| § | Result |
+|---|---|
+| 3 (F-08) | **Closed.** Venue frontend (Facility/VenueProfile/SchedulableResource) permission-gated, 16 permission strings matching backend exactly. OrganizationCore's dead menu/workspace navigation removed (not built — no current authority requires a frontend yet; classified `INTENTIONAL_CURRENT_DESIGN`). `permission-parity-allowlist.json` 40→24 (Venue's 16 removed, 24 legitimate OrganizationCore entries remain). `menu-route-parity-allowlist.json` 7→0. Commits: `ddd1a6f6` (frontend), `fd2732f9` (backend), `b0423a3`/`b91cfd8` (root). |
+| 4 (Dev-Tools) | **Closed**, re-verified fresh. 4A/4B/4C/4D all hold (`71fbcf6`, `0ddcb36`). One NEW gap surfaced by this round's fresh guard run, unrelated to the original 4A-4D: `arch-check-scanner.ts`'s frontend-module discovery has a blind spot for a 3rd folder shape (`mod/entity/src`, not just `mod/src`/`mod/core/src`), silently skipping ~16 of the frontend's module groups. **Not fixed by this closure round** — flagged precisely (`task_8dcf5ad9`) rather than fixed blind; a separate session has since picked it up (uncommitted in-progress edits observed in `SCRIPE-Dev-Tools`, left untouched). |
+| 5 (module reconciliation) | **Closed** — see the final verdict table below. |
+| 6 (SF-2..SF-8) | **Closed.** All independently re-verified against current source (not doc claims): SF-2, SF-4, SF-5, SF-7 fixed via `2e4e86dc`; SF-3 via `bfee78cc`; SF-6 has real infrastructure (`IAccountRevocationCache` + JWT `iat` + `OnTokenValidated`, wired into all 5 session-invalidating paths, 30-min access-token lifetime confirmed) via `ebce239d`/`216cd9a9`/`fcf4f6d1`; SF-8 confirmed a non-issue (replay has no attacker value, reasoning re-checked). One adjacent gap found (`ChangeAdminPasswordCommandHandler`/`ResetAdminPasswordCommandHandler` missing the same `MarkRevoked` call) — claimed by a separate concurrently-running session before this one could act on it; left untouched, not yet confirmed landed. |
+| 7 (error/HTTP pipeline) | **Closed.** `DomainExceptionHandler` was already fixed 2 days prior (`0763406e`) — the ledger's own "dead code" note was stale. 110/118 controllers now on the shared `this.ErrorResult` mapping; all 8 remaining are confirmed legitimate exceptions (protocol/redirect controllers, non-`Result` controllers, reverse-proxy passthrough), not stragglers. One real latent gap found+fixed (`DownloadsController.CreateSession`, commit `c34a4fb6`). |
+| 8 (frontend resilience) | **Closed.** `useEnhancedDelete`, `EditionCategoriesView`/`TenantGatewayModel`/Communication/`TenantHealthScoresPagedResponse` DTO shapes, Plugins locale-loading — all confirmed already fixed by `ed7c7553`/`2d07aa8c`/`86c7f8e6`/`57422205` (2026-08-04/05, before this session). One real gap closed this round: `SetupAccountView.tsx`'s RTL fix used a physical class fought with inline-style overrides instead of the established logical-property convention — corrected (`72e91a58`). Regression tests added where precedent existed (`4f0e3dae`, `581d67e0`). |
+| 9, 11, 12 (guard/encrypted-id/tenant-quota re-runs) | **Closed, all PASS, fresh.** Encrypted-id: 16 scanned, 13 allowlisted. Permission-parity: 24 allowlisted (post-F-08), 0 unjustified. Menu-route-parity: 0 allowlisted (post-F-08), 0 unjustified. CRUD-action-wiring: 0/0. Pagination-DTO-shape: 0 of 46 wire types wrong. API-contract: 3 allowlisted, 0 unjustified. All 37 guard unit tests pass. Feature/permission enforcement-catalog parity tests pass (16/16, 1/1). Generator dry-run independently confirmed the `TryDecrypt` fix holds in real generated output, zero trace left. |
+| 13 (doc authority) | **Closed.** `SCRIPE_Phase_1_As_Built_Completion_and_Carryover_Master_Report.md` now carries a SUPERSEDED banner pointing to this ledger → the completeness sweep doc → the current Wave 2B plan. Commit `7332f2b`. |
+| 14 (root/submodule) | **Closed.** Backend/Frontend pointers bumped to final HEADs (`b91cfd8`). Dev-Tools pointer unchanged (no new commits there this round; its 3 uncommitted files belong to the separate concurrent session noted above, not touched). |
+
+### Final module verdicts (12 baseline + 2 Wave-2 + 2 business-deferred)
+
+Confidence is stated per row: `VERIFIED` rows were independently re-checked against current source
+by an agent in this closure round or by me directly; `per Stage 3-5 + sweep` rows are inherited from
+prior evidence in this ledger / `WAVE2_TOTAL_COMPLETENESS_SWEEP.md` and were not independently
+re-opened this round — stated plainly rather than silently upgraded to `VERIFIED`.
+
+| Module | Verdict | Confidence | Residual (if any) |
+|---|---|---|---|
+| Identity | **PASS** | VERIFIED (SF-2..8 + encrypted-id + guard reruns this round) | None known |
+| Entitlements | **PASS** | per Stage 3-5 + sweep | F-27: `commissions.view` also gates a mutating action — permission-catalog granularity gap, P2, needs a role/seeding decision, not fixed blind |
+| Compliance | **PASS** | per Stage 3-5 + sweep | None known |
+| Communication | **PASS** | per Stage 3-5 + sweep | None known |
+| Integrations | **PASS** | per Stage 3-5 + sweep | None known |
+| Media | **PASS** | VERIFIED (error-pipeline pass this round touched `DownloadsController`) | F-45: `MediaAccessGrant` dead code / no sub-tenant file-access granularity — product decision, not a defect |
+| OrganizationCore | **PASS** | VERIFIED (F-08 half this round) | None known |
+| PartyKernel | **PASS** | per Stage 3-5 + sweep | Non-cascading soft-delete (Stage 3 backlog item) — not independently reconfirmed this round, status unconfirmed either way |
+| Hrms | **PASS** (source) / **CONDITIONAL PASS — DEFERRED ENVIRONMENT VALIDATION** (runtime tests) | VERIFIED (F-18 both halves closed this session: `5419230a` + `c693f6e7`) | `Hrms.Application.Tests` blocked by a local WDAC Code Integrity policy on this machine — environment-specific, not a code defect, pre-existing |
+| CustomFields | **PASS** | per Stage 1-3 + sweep | None known |
+| WorkManagement | **PASS** | VERIFIED (F-29 both halves closed this session: `3034d9b1` + `46334328`) | None known |
+| Analytics | **PASS** | per Stage 3-5 + sweep | 2 recorder-level races, currently unreachable (zero live producers) — not independently reconfirmed this round |
+| FacilityOperations (Wave 2) | **PASS** | per Stage 3-5 + sweep | None known |
+| ResourceSchedulingBooking (Wave 2) | **PASS** for what exists | per Stage 3-5 + sweep | Booking/reservation capability itself is `ROADMAP_NOT_IMPLEMENTED` (Wave 2B Slice B) — correctly excluded from this gate, not a recovery defect |
+| Marketplace | **SAFE-DEFERRED** | VERIFIED (go-live commit reverted this session, confirmed still commented out) | Payout stuck-Failed has no retry/reconciliation path — P2, recorded, not blocking while deferred |
+| Plugins | **SAFE-DEFERRED** | VERIFIED (locale-loading gap confirmed fixed this round) | None known |
+
+**SCRIPE-Dev-Tools** (not a product module, its own recovery scope): **PASS** for everything closed
+this recovery (generator safe-decode, `db update`/Studio-reset confirmation, shell-injection,
+secret-redaction, path-containment) — with one newly-discovered, unrelated gap
+(`arch-check-scanner.ts`'s frontend-discovery blind spot) currently being fixed by a separate
+concurrent session, not yet landed as of this write.
 
 ---
 
