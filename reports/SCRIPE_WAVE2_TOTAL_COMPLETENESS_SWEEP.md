@@ -87,3 +87,44 @@ Known still-open items from batch 2, explicitly flagged not fixed (out of scope 
 Each briefed with the raw-Error-constructor-defaults-to-500 trap explicitly, told to check for and preserve any pre-existing partial work, not to commit (I verify+commit on return).
 
 (table grows as waves complete — see bottom entry for latest state if this doc is being read cold)
+
+---
+
+## Total-System Recovery Closure directive (2026-08-07, opened mid-session)
+
+**Status: IN PROGRESS — NO-GO (expected; most of the 17-section gate hasn't been attempted yet).**
+
+A new, much stricter directive superseded the informal "reach 100%" framing this doc was tracking under. Full text not reproduced here (see chat transcript) — summary of intent: the 2026-08-07 status report artifact is accepted as a progress snapshot, **not** final recovery closure. Goal is now singular: close the entire existing-system recovery to an evidence-backed final state, then stop with an explicit GO/NO-GO for resuming Wave 2B Slice B. Explicitly prohibited until GO: Booking/Reservation Slice B, CatalogPricing/Finance, Academy, Football Intelligence, and **activating Marketplace or Plugins** (must stay SAFE-DEFERRED, not live).
+
+**Immediate contradiction found and resolved:** this directive arrived ~15 minutes after the user explicitly answered "go live now" to an AskUserQuestion about Marketplace/Plugins, which I had already executed and committed (`26fefac5`). The new directive is unambiguous and repeated ("Marketplace and Plugins remain business-deferred... must be SAFE-DEFERRED, not activated") — treated as the superseding, more recent instruction and reverted immediately: `2684a703` (`git revert 26fefac5`, clean, no conflicts).
+
+### §2 — Close all active-scope P1 findings: DONE (3/3)
+
+- **§2A Compliance Retention PUT** — already closed earlier this same session (commit `d0ea073e`), found via full chain trace (page→view→viewmodel→repository→service→endpoint→controller→handler→response) *before* this directive arrived. The suspected route/method mismatch didn't hold up — route matches exactly on both sides. Real bug found one hop earlier: `CreateRetentionPolicy` returned the raw unencrypted Guid instead of the encrypted-id convention every sibling Create endpoint uses. Swept for the same pattern repo-wide, found + fixed 2 more instances (`TenantPaymentGatewaysController`, `RolesController`'s `Created()` Location header). No RED test was written proving the original suspected-bug hypothesis (there wasn't one to prove — investigation disproved it before a test would have been written); the real fix has build verification but not yet a dedicated regression test. **Flagged as a small residual gap for this section, not re-opened as a P1.**
+- **§2C WorkManagement OwnerEntityId** — commit `46334328`. Built the neutral `Core.Application` entity-reference validation contract the directive prescribed almost verbatim (`IEntityExistenceChecker` per owning module, `IEntityExistenceRegistry` dispatcher, scoped not singleton, no cross-module `ProjectReference`, no foreign `DbContext`, no shared repository). 3 checkers cover all 20 currently-registered entity-type keys (OrganizationCore 6, PartyKernel 7, Hrms 7). `CreateWorkItemCommandHandler` now existence-checks `OwnerEntityId` using `ICurrentUser.EffectiveTenantId` (not raw `TenantId` — respects platform-admin drill-down). 3 new architecture tests (registration-completeness, no-duplicate-claims, fails-closed-for-unknown-key), no Docker/DB needed. 31/31 + 3/3 pass.
+- **§2B Hrms OrganizationUnitId** — commit `5419230a`. Researched before implementing (git history: unvalidated since its one introducing commit; frontend: a bare free-text input, never a type-aware picker; OrganizationCore model: 6 entities, none more canonical than another). Evidence-driven outcome: "typed set of OrganizationCore entities" — validated via the same existence registry built for §2C, querying `IEntityTypeRegistry.GetAll()` for whichever keys `OrganizationCore` currently owns (not a hardcoded 6, so it survives a future 7th type). **No schema change, no migration, no frontend change** — the existing string field and free-text input both keep working exactly as before; only the backend gained real validation. Found and fixed a small pre-existing gap along the way: `entities.staffMember` had no translated display name anywhere either. 208/208 tests pass.
+
+### §3–§17: NOT STARTED
+
+Sections not yet attempted (encrypted-id manifest regeneration, the 10 permanent drift guards, full page/form integration manifest, HTTP pipeline contract layer, tenant-boundary sweep, permissions parity sweep, features/quotas/editions sweep, seeders/DI/migrations audit, SCRIPE-Dev-Tools audit, root/submodule integration check, Phase-1 doc authority resolution, module-by-module final PASS/CONDITIONAL-PASS classification, user-journey verification, final 4-scope verification, the GO/NO-GO gate itself) are each substantial standalone investigations per the directive's own text — none started. This is the honest, current NO-GO state; do not read the §2 closure above as implying more of the gate is satisfied than it is.
+
+### Resume checkpoint (per directive §18 format)
+
+```
+RESUME FROM:
+Stage: Total-System Recovery Closure directive, section §3 (encrypted-id manifest regeneration)
+Pass: N/A (§3 not yet started)
+Module/scope: N/A
+Last completed finding: §2 close-out (all 3 active-scope P1s closed: §2A d0ea073e pre-dates
+  directive, §2C 46334328, §2B 5419230a)
+Last commit: 5419230a (backend), 565f759d (frontend, unrelated ResourceBuilderView fix from
+  before this directive arrived)
+Next failing test: none currently red -- §3 has not been started, no test written yet
+Next exact command: begin §3 — regenerate the authoritative encrypted-id manifest/guard from
+  current HEAD, report exact current UNSAFE_EXTERNAL / UNCERTAIN / SAFE_INTERNAL / ALLOWLISTED
+  / REMEDIATED / test-tooling-only counts. Locate the existing manifest/guard tooling first
+  (likely under reports/system-recovery/tools/ or SCRIPE-Dev-Tools) rather than building new
+  tooling from scratch.
+```
+
+Superproject/frontend pointer bump not yet done this directive (frontend HEAD `565f759d` predates this directive; backend has moved well past its last superproject-recorded pointer). Not committed/pushed anywhere beyond local commits on `scaling/wave2`.

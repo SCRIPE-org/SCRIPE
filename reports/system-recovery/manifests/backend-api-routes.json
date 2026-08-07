@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-08-02T23:41:49.288Z",
+  "generatedAtUtc": "2026-08-07T14:19:36.916Z",
   "source": "SCRIPE-Backend/src/Host/API/Controllers/**/*.cs",
   "controllerCount": 118,
-  "actionCount": 784,
+  "actionCount": 791,
   "controllers": [
     {
       "controller": "AnalyticsMetricsController",
@@ -1440,7 +1440,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Analytics/AnalyticsMetricsController.cs",
-      "line": 41
+      "line": 42
     },
     {
       "module": "Analytics",
@@ -1460,7 +1460,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Analytics/AnalyticsMetricsController.cs",
-      "line": 63
+      "line": 64
     },
     {
       "module": "Auth",
@@ -1480,7 +1480,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AccountSetupController.cs",
-      "line": 38
+      "line": 40
     },
     {
       "module": "Auth",
@@ -1500,7 +1500,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AccountSetupController.cs",
-      "line": 57
+      "line": 59
     },
     {
       "module": "Auth",
@@ -1511,7 +1511,7 @@
       "route": "api/v1/account-setup/resend",
       "routeParams": [],
       "segments": 4,
-      "permission": null,
+      "permission": "admins.update",
       "requireFeature": null,
       "allowAnonymous": false,
       "authorize": false,
@@ -1520,7 +1520,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AccountSetupController.cs",
-      "line": 86
+      "line": 93
     },
     {
       "module": "Auth",
@@ -1540,7 +1540,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Auth",
@@ -1560,7 +1560,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 64
+      "line": 65
     },
     {
       "module": "Auth",
@@ -1580,7 +1580,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 89
+      "line": 90
     },
     {
       "module": "Auth",
@@ -1600,7 +1600,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 107
+      "line": 108
     },
     {
       "module": "Auth",
@@ -1620,7 +1620,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 122
+      "line": 123
     },
     {
       "module": "Auth",
@@ -1642,7 +1642,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 149
+      "line": 150
     },
     {
       "module": "Auth",
@@ -1662,7 +1662,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 167
+      "line": 170
     },
     {
       "module": "Auth",
@@ -1682,7 +1682,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 191
+      "line": 194
     },
     {
       "module": "Auth",
@@ -1702,7 +1702,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 212
+      "line": 216
     },
     {
       "module": "Auth",
@@ -1722,7 +1722,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 233
+      "line": 239
     },
     {
       "module": "Auth",
@@ -1742,7 +1742,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 252
+      "line": 259
     },
     {
       "module": "Auth",
@@ -1762,7 +1762,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 273
+      "line": 282
     },
     {
       "module": "Auth",
@@ -1782,7 +1782,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 298
+      "line": 308
     },
     {
       "module": "Auth",
@@ -1804,7 +1804,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 328
+      "line": 338
     },
     {
       "module": "Auth",
@@ -1824,7 +1824,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 350
+      "line": 360
     },
     {
       "module": "Auth",
@@ -1844,7 +1844,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 382
+      "line": 389
     },
     {
       "module": "Auth",
@@ -1864,7 +1864,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 413
+      "line": 420
     },
     {
       "module": "Auth",
@@ -1886,7 +1886,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 483
+      "line": 490
     },
     {
       "module": "Auth",
@@ -1906,7 +1906,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 515
+      "line": 522
     },
     {
       "module": "Auth",
@@ -1926,7 +1926,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 557
+      "line": 564
     },
     {
       "module": "Auth",
@@ -1946,7 +1946,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/AdminAuthController.cs",
-      "line": 576
+      "line": 583
     },
     {
       "module": "Auth",
@@ -1966,7 +1966,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/MagicLinkController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Auth",
@@ -1986,7 +1986,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/MagicLinkController.cs",
-      "line": 58
+      "line": 59
     },
     {
       "module": "Auth",
@@ -2186,7 +2186,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 47
+      "line": 48
     },
     {
       "module": "Auth",
@@ -2206,7 +2206,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 67
+      "line": 68
     },
     {
       "module": "Auth",
@@ -2226,7 +2226,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 96
+      "line": 97
     },
     {
       "module": "Auth",
@@ -2246,7 +2246,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 119
+      "line": 120
     },
     {
       "module": "Auth",
@@ -2266,7 +2266,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 155
+      "line": 156
     },
     {
       "module": "Auth",
@@ -2288,7 +2288,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 167
+      "line": 170
     },
     {
       "module": "Auth",
@@ -2310,7 +2310,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PasskeyController.cs",
-      "line": 184
+      "line": 187
     },
     {
       "module": "Auth",
@@ -2330,7 +2330,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PhoneOtpLoginController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "Auth",
@@ -2350,7 +2350,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/PhoneOtpLoginController.cs",
-      "line": 56
+      "line": 57
     },
     {
       "module": "Auth",
@@ -2370,7 +2370,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/QrLoginController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Auth",
@@ -2392,7 +2392,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/QrLoginController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Auth",
@@ -2432,7 +2432,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/QrLoginController.cs",
-      "line": 110
+      "line": 112
     },
     {
       "module": "Auth",
@@ -2452,7 +2452,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlClientController.cs",
-      "line": 45
+      "line": 54
     },
     {
       "module": "Auth",
@@ -2474,7 +2474,27 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlClientController.cs",
-      "line": 73
+      "line": 90
+    },
+    {
+      "module": "Auth",
+      "controller": "SamlClientController",
+      "action": "Callback",
+      "method": "POST",
+      "version": "1.0",
+      "route": "api/v1/auth/saml/callback",
+      "routeParams": [],
+      "segments": 5,
+      "permission": null,
+      "requireFeature": null,
+      "allowAnonymous": true,
+      "authorize": false,
+      "adminOnly": false,
+      "rateLimiting": null,
+      "fromQuery": false,
+      "fromBody": true,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlClientController.cs",
+      "line": 206
     },
     {
       "module": "Auth",
@@ -2494,7 +2514,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs",
-      "line": 42
+      "line": 46
     },
     {
       "module": "Auth",
@@ -2514,7 +2534,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SamlServerController.cs",
-      "line": 113
+      "line": 122
     },
     {
       "module": "Auth",
@@ -2534,7 +2554,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 79
+      "line": 80
     },
     {
       "module": "Auth",
@@ -2554,7 +2574,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 101
+      "line": 102
     },
     {
       "module": "Auth",
@@ -2574,7 +2594,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 127
+      "line": 128
     },
     {
       "module": "Auth",
@@ -2594,7 +2614,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 154
+      "line": 155
     },
     {
       "module": "Auth",
@@ -2614,7 +2634,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 173
+      "line": 174
     },
     {
       "module": "Auth",
@@ -2674,7 +2694,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 268
+      "line": 278
     },
     {
       "module": "Auth",
@@ -2694,7 +2714,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 287
+      "line": 297
     },
     {
       "module": "Auth",
@@ -2714,7 +2734,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 316
+      "line": 327
     },
     {
       "module": "Auth",
@@ -2734,7 +2754,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 341
+      "line": 352
     },
     {
       "module": "Auth",
@@ -2754,7 +2774,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 374
+      "line": 385
     },
     {
       "module": "Auth",
@@ -2774,7 +2794,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 416
+      "line": 431
     },
     {
       "module": "Auth",
@@ -2794,7 +2814,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/SelfServiceSignupController.cs",
-      "line": 468
+      "line": 485
     },
     {
       "module": "Auth",
@@ -2814,7 +2834,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Auth",
@@ -2836,7 +2856,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 62
+      "line": 63
     },
     {
       "module": "Auth",
@@ -2856,7 +2876,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 90
+      "line": 92
     },
     {
       "module": "Auth",
@@ -2876,7 +2896,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 122
+      "line": 120
     },
     {
       "module": "Auth",
@@ -2896,7 +2916,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 139
+      "line": 138
     },
     {
       "module": "Auth",
@@ -2996,7 +3016,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 289
+      "line": 290
     },
     {
       "module": "Auth",
@@ -3016,7 +3036,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 313
+      "line": 314
     },
     {
       "module": "Auth",
@@ -3036,7 +3056,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 328
+      "line": 329
     },
     {
       "module": "Auth",
@@ -3056,7 +3076,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 356
+      "line": 359
     },
     {
       "module": "Auth",
@@ -3076,7 +3096,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 384
+      "line": 387
     },
     {
       "module": "Auth",
@@ -3096,7 +3116,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 403
+      "line": 407
     },
     {
       "module": "Auth",
@@ -3116,7 +3136,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 435
+      "line": 439
     },
     {
       "module": "Auth",
@@ -3136,7 +3156,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 465
+      "line": 469
     },
     {
       "module": "Auth",
@@ -3158,7 +3178,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Auth/UserAuthController.cs",
-      "line": 533
+      "line": 537
     },
     {
       "module": "Communication",
@@ -3178,7 +3198,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 70
+      "line": 71
     },
     {
       "module": "Communication",
@@ -3198,7 +3218,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 86
+      "line": 87
     },
     {
       "module": "Communication",
@@ -3218,7 +3238,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 105
+      "line": 106
     },
     {
       "module": "Communication",
@@ -3238,7 +3258,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 119
+      "line": 120
     },
     {
       "module": "Communication",
@@ -3260,7 +3280,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 143
+      "line": 144
     },
     {
       "module": "Communication",
@@ -3280,7 +3300,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 156
+      "line": 157
     },
     {
       "module": "Communication",
@@ -3302,7 +3322,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 170
+      "line": 171
     },
     {
       "module": "Communication",
@@ -3324,7 +3344,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 193
+      "line": 188
     },
     {
       "module": "Communication",
@@ -3344,7 +3364,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 218
+      "line": 207
     },
     {
       "module": "Communication",
@@ -3364,7 +3384,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/EmailsController.cs",
-      "line": 253
+      "line": 242
     },
     {
       "module": "Communication",
@@ -3384,7 +3404,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 41
+      "line": 42
     },
     {
       "module": "Communication",
@@ -3406,7 +3426,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 73
+      "line": 74
     },
     {
       "module": "Communication",
@@ -3426,7 +3446,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 86
+      "line": 87
     },
     {
       "module": "Communication",
@@ -3448,7 +3468,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 106
+      "line": 107
     },
     {
       "module": "Communication",
@@ -3470,7 +3490,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 127
+      "line": 128
     },
     {
       "module": "Communication",
@@ -3492,7 +3512,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 140
+      "line": 141
     },
     {
       "module": "Communication",
@@ -3514,7 +3534,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 160
+      "line": 161
     },
     {
       "module": "Communication",
@@ -3536,7 +3556,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 173
+      "line": 174
     },
     {
       "module": "Communication",
@@ -3556,7 +3576,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/MessageTemplatesController.cs",
-      "line": 187
+      "line": 188
     },
     {
       "module": "Communication",
@@ -3576,7 +3596,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 49
+      "line": 50
     },
     {
       "module": "Communication",
@@ -3596,7 +3616,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 78
+      "line": 79
     },
     {
       "module": "Communication",
@@ -3616,7 +3636,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 90
+      "line": 91
     },
     {
       "module": "Communication",
@@ -3636,7 +3656,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 107
+      "line": 108
     },
     {
       "module": "Communication",
@@ -3656,7 +3676,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 121
+      "line": 122
     },
     {
       "module": "Communication",
@@ -3678,7 +3698,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 150
+      "line": 151
     },
     {
       "module": "Communication",
@@ -3698,7 +3718,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 163
+      "line": 165
     },
     {
       "module": "Communication",
@@ -3720,7 +3740,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 175
+      "line": 177
     },
     {
       "module": "Communication",
@@ -3740,7 +3760,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Communication/NotificationsController.cs",
-      "line": 188
+      "line": 191
     },
     {
       "module": "Compliance",
@@ -3760,7 +3780,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceConsentController.cs",
-      "line": 30
+      "line": 31
     },
     {
       "module": "Compliance",
@@ -3780,7 +3800,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceConsentController.cs",
-      "line": 62
+      "line": 65
     },
     {
       "module": "Compliance",
@@ -3802,7 +3822,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceConsentController.cs",
-      "line": 74
+      "line": 77
     },
     {
       "module": "Compliance",
@@ -3822,7 +3842,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceConsentController.cs",
-      "line": 89
+      "line": 92
     },
     {
       "module": "Compliance",
@@ -3842,7 +3862,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDashboardController.cs",
-      "line": 29
+      "line": 30
     },
     {
       "module": "Compliance",
@@ -3862,7 +3882,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDashboardController.cs",
-      "line": 40
+      "line": 41
     },
     {
       "module": "Compliance",
@@ -3882,7 +3902,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDataInventoryController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Compliance",
@@ -3902,7 +3922,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDataInventoryController.cs",
-      "line": 56
+      "line": 57
     },
     {
       "module": "Compliance",
@@ -3924,7 +3944,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDataInventoryController.cs",
-      "line": 73
+      "line": 75
     },
     {
       "module": "Compliance",
@@ -3946,7 +3966,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDataInventoryController.cs",
-      "line": 89
+      "line": 94
     },
     {
       "module": "Compliance",
@@ -3966,7 +3986,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 30
+      "line": 31
     },
     {
       "module": "Compliance",
@@ -3986,7 +4006,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 48
+      "line": 49
     },
     {
       "module": "Compliance",
@@ -4006,7 +4026,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 72
+      "line": 75
     },
     {
       "module": "Compliance",
@@ -4028,7 +4048,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 100
+      "line": 105
     },
     {
       "module": "Compliance",
@@ -4050,7 +4070,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 113
+      "line": 119
     },
     {
       "module": "Compliance",
@@ -4072,7 +4092,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 127
+      "line": 135
     },
     {
       "module": "Compliance",
@@ -4094,7 +4114,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 140
+      "line": 150
     },
     {
       "module": "Compliance",
@@ -4116,7 +4136,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceDsrController.cs",
-      "line": 155
+      "line": 165
     },
     {
       "module": "Compliance",
@@ -4136,7 +4156,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 33
+      "line": 34
     },
     {
       "module": "Compliance",
@@ -4158,7 +4178,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 43
+      "line": 44
     },
     {
       "module": "Compliance",
@@ -4178,7 +4198,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 54
+      "line": 56
     },
     {
       "module": "Compliance",
@@ -4200,7 +4220,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 69
+      "line": 72
     },
     {
       "module": "Compliance",
@@ -4222,7 +4242,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 85
+      "line": 90
     },
     {
       "module": "Compliance",
@@ -4244,7 +4264,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 98
+      "line": 104
     },
     {
       "module": "Compliance",
@@ -4267,7 +4287,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 114
+      "line": 122
     },
     {
       "module": "Compliance",
@@ -4290,7 +4310,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRegulationsController.cs",
-      "line": 130
+      "line": 140
     },
     {
       "module": "Compliance",
@@ -4310,7 +4330,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceReportsController.cs",
-      "line": 30
+      "line": 31
     },
     {
       "module": "Compliance",
@@ -4332,7 +4352,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceReportsController.cs",
-      "line": 45
+      "line": 46
     },
     {
       "module": "Compliance",
@@ -4354,7 +4374,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceReportsController.cs",
-      "line": 63
+      "line": 65
     },
     {
       "module": "Compliance",
@@ -4394,7 +4414,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRetentionController.cs",
-      "line": 30
+      "line": 31
     },
     {
       "module": "Compliance",
@@ -4402,9 +4422,11 @@
       "action": "UpdateRetentionPolicy",
       "method": "PUT",
       "version": "1.0",
-      "route": "api/v1/compliance/retention",
-      "routeParams": [],
-      "segments": 4,
+      "route": "api/v1/compliance/retention/{id}",
+      "routeParams": [
+        "id"
+      ],
+      "segments": 5,
       "permission": "compliance_retention.manage",
       "requireFeature": null,
       "allowAnonymous": false,
@@ -4414,7 +4436,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRetentionController.cs",
-      "line": 41
+      "line": 42
     },
     {
       "module": "Compliance",
@@ -4434,7 +4456,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRetentionController.cs",
-      "line": 60
+      "line": 64
     },
     {
       "module": "Compliance",
@@ -4454,7 +4476,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRetentionController.cs",
-      "line": 75
+      "line": 79
     },
     {
       "module": "Compliance",
@@ -4476,7 +4498,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Compliance/ComplianceRetentionController.cs",
-      "line": 89
+      "line": 94
     },
     {
       "module": "CustomFields",
@@ -4496,7 +4518,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "CustomFields",
@@ -4516,7 +4538,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 53
+      "line": 52
     },
     {
       "module": "CustomFields",
@@ -4538,7 +4560,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 77
+      "line": 74
     },
     {
       "module": "CustomFields",
@@ -4558,7 +4580,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 94
+      "line": 89
     },
     {
       "module": "CustomFields",
@@ -4580,7 +4602,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 132
+      "line": 120
     },
     {
       "module": "CustomFields",
@@ -4602,7 +4624,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs",
-      "line": 170
+      "line": 149
     },
     {
       "module": "Customization",
@@ -4622,7 +4644,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 50
+      "line": 57
     },
     {
       "module": "Customization",
@@ -4642,7 +4664,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 83
+      "line": 135
     },
     {
       "module": "Customization",
@@ -4662,7 +4684,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 99
+      "line": 151
     },
     {
       "module": "Customization",
@@ -4682,7 +4704,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 117
+      "line": 169
     },
     {
       "module": "Customization",
@@ -4702,7 +4724,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 176
+      "line": 228
     },
     {
       "module": "Customization",
@@ -4722,7 +4744,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 196
+      "line": 247
     },
     {
       "module": "Customization",
@@ -4744,7 +4766,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 209
+      "line": 260
     },
     {
       "module": "Customization",
@@ -4766,7 +4788,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 225
+      "line": 276
     },
     {
       "module": "Customization",
@@ -4786,7 +4808,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 239
+      "line": 290
     },
     {
       "module": "Customization",
@@ -4806,7 +4828,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 264
+      "line": 316
     },
     {
       "module": "Customization",
@@ -4826,7 +4848,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 287
+      "line": 339
     },
     {
       "module": "Customization",
@@ -4846,7 +4868,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 302
+      "line": 354
     },
     {
       "module": "Customization",
@@ -4866,7 +4888,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 320
+      "line": 372
     },
     {
       "module": "Customization",
@@ -4886,7 +4908,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 333
+      "line": 385
     },
     {
       "module": "Customization",
@@ -4906,7 +4928,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 350
+      "line": 402
     },
     {
       "module": "Customization",
@@ -4926,7 +4948,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 366
+      "line": 418
     },
     {
       "module": "Customization",
@@ -4946,7 +4968,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 392
+      "line": 445
     },
     {
       "module": "Customization",
@@ -4968,7 +4990,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/CustomizationController.cs",
-      "line": 427
+      "line": 471
     },
     {
       "module": "Customization",
@@ -4988,7 +5010,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 39
+      "line": 40
     },
     {
       "module": "Customization",
@@ -5008,7 +5030,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 73
+      "line": 74
     },
     {
       "module": "Customization",
@@ -5030,7 +5052,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 85
+      "line": 86
     },
     {
       "module": "Customization",
@@ -5050,7 +5072,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 97
+      "line": 98
     },
     {
       "module": "Customization",
@@ -5072,7 +5094,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 117
+      "line": 118
     },
     {
       "module": "Customization",
@@ -5094,7 +5116,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 147
+      "line": 138
     },
     {
       "module": "Customization",
@@ -5114,7 +5136,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 164
+      "line": 155
     },
     {
       "module": "Customization",
@@ -5136,7 +5158,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 202
+      "line": 186
     },
     {
       "module": "Customization",
@@ -5158,7 +5180,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 230
+      "line": 215
     },
     {
       "module": "Customization",
@@ -5180,7 +5202,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 257
+      "line": 232
     },
     {
       "module": "Customization",
@@ -5202,7 +5224,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 274
+      "line": 250
     },
     {
       "module": "Customization",
@@ -5222,7 +5244,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Customization/ThemesController.cs",
-      "line": 304
+      "line": 271
     },
     {
       "module": "Entitlements",
@@ -5262,7 +5284,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 69
+      "line": 71
     },
     {
       "module": "Entitlements",
@@ -5282,7 +5304,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 93
+      "line": 97
     },
     {
       "module": "Entitlements",
@@ -5302,7 +5324,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 120
+      "line": 125
     },
     {
       "module": "Entitlements",
@@ -5322,7 +5344,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 142
+      "line": 147
     },
     {
       "module": "Entitlements",
@@ -5342,7 +5364,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 165
+      "line": 172
     },
     {
       "module": "Entitlements",
@@ -5364,7 +5386,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 199
+      "line": 207
     },
     {
       "module": "Entitlements",
@@ -5384,7 +5406,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 218
+      "line": 226
     },
     {
       "module": "Entitlements",
@@ -5404,7 +5426,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 233
+      "line": 241
     },
     {
       "module": "Entitlements",
@@ -5424,7 +5446,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 265
+      "line": 273
     },
     {
       "module": "Entitlements",
@@ -5444,7 +5466,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/AnalyticsController.cs",
-      "line": 318
+      "line": 329
     },
     {
       "module": "Entitlements",
@@ -5466,7 +5488,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/BillingController.cs",
-      "line": 41
+      "line": 42
     },
     {
       "module": "Entitlements",
@@ -5510,7 +5532,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/BillingController.cs",
-      "line": 121
+      "line": 119
     },
     {
       "module": "Entitlements",
@@ -5532,7 +5554,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/BillingController.cs",
-      "line": 146
+      "line": 142
     },
     {
       "module": "Entitlements",
@@ -5554,7 +5576,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/BillingController.cs",
-      "line": 162
+      "line": 158
     },
     {
       "module": "Entitlements",
@@ -5574,7 +5596,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/BillingController.cs",
-      "line": 194
+      "line": 188
     },
     {
       "module": "Entitlements",
@@ -5594,7 +5616,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionInvoicesController.cs",
-      "line": 39
+      "line": 40
     },
     {
       "module": "Entitlements",
@@ -5616,7 +5638,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionInvoicesController.cs",
-      "line": 72
+      "line": 71
     },
     {
       "module": "Entitlements",
@@ -5658,7 +5680,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionLedgerController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Entitlements",
@@ -5678,7 +5700,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 47
+      "line": 48
     },
     {
       "module": "Entitlements",
@@ -5698,7 +5720,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Entitlements",
@@ -5720,7 +5742,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 89
+      "line": 90
     },
     {
       "module": "Entitlements",
@@ -5740,7 +5762,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 118
+      "line": 119
     },
     {
       "module": "Entitlements",
@@ -5760,7 +5782,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 137
+      "line": 138
     },
     {
       "module": "Entitlements",
@@ -5771,7 +5793,7 @@
       "route": "api/v1/commissions/global-rate",
       "routeParams": [],
       "segments": 4,
-      "permission": "commissions.view",
+      "permission": "commissions.manage",
       "requireFeature": null,
       "allowAnonymous": false,
       "authorize": true,
@@ -5780,7 +5802,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CommissionsController.cs",
-      "line": 161
+      "line": 162
     },
     {
       "module": "Entitlements",
@@ -5800,7 +5822,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CurrencyController.cs",
-      "line": 35
+      "line": 36
     },
     {
       "module": "Entitlements",
@@ -5820,7 +5842,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CurrencyController.cs",
-      "line": 51
+      "line": 52
     },
     {
       "module": "Entitlements",
@@ -5840,7 +5862,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CurrencyController.cs",
-      "line": 62
+      "line": 63
     },
     {
       "module": "Entitlements",
@@ -5860,7 +5882,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/CurrencyController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Entitlements",
@@ -5880,7 +5902,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionCategoriesController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Entitlements",
@@ -5902,7 +5924,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionCategoriesController.cs",
-      "line": 61
+      "line": 60
     },
     {
       "module": "Entitlements",
@@ -5922,7 +5944,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionCategoriesController.cs",
-      "line": 74
+      "line": 73
     },
     {
       "module": "Entitlements",
@@ -5944,7 +5966,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionCategoriesController.cs",
-      "line": 103
+      "line": 102
     },
     {
       "module": "Entitlements",
@@ -5966,7 +5988,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionCategoriesController.cs",
-      "line": 128
+      "line": 127
     },
     {
       "module": "Entitlements",
@@ -5986,7 +6008,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 49
+      "line": 50
     },
     {
       "module": "Entitlements",
@@ -6008,7 +6030,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 70
+      "line": 71
     },
     {
       "module": "Entitlements",
@@ -6028,7 +6050,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 83
+      "line": 84
     },
     {
       "module": "Entitlements",
@@ -6050,7 +6072,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 132
+      "line": 130
     },
     {
       "module": "Entitlements",
@@ -6073,7 +6095,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 183
+      "line": 178
     },
     {
       "module": "Entitlements",
@@ -6095,7 +6117,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 204
+      "line": 199
     },
     {
       "module": "Entitlements",
@@ -6117,7 +6139,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 219
+      "line": 215
     },
     {
       "module": "Entitlements",
@@ -6139,7 +6161,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 231
+      "line": 228
     },
     {
       "module": "Entitlements",
@@ -6162,7 +6184,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 257
+      "line": 255
     },
     {
       "module": "Entitlements",
@@ -6207,7 +6229,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 296
+      "line": 298
     },
     {
       "module": "Entitlements",
@@ -6229,7 +6251,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 322
+      "line": 324
     },
     {
       "module": "Entitlements",
@@ -6251,7 +6273,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 340
+      "line": 343
     },
     {
       "module": "Entitlements",
@@ -6273,7 +6295,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/EditionsController.cs",
-      "line": 370
+      "line": 374
     },
     {
       "module": "Entitlements",
@@ -6293,7 +6315,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 45
+      "line": 46
     },
     {
       "module": "Entitlements",
@@ -6313,7 +6335,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 65
+      "line": 66
     },
     {
       "module": "Entitlements",
@@ -6335,7 +6357,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 92
+      "line": 88
     },
     {
       "module": "Entitlements",
@@ -6355,7 +6377,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 105
+      "line": 101
     },
     {
       "module": "Entitlements",
@@ -6377,7 +6399,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 144
+      "line": 136
     },
     {
       "module": "Entitlements",
@@ -6399,7 +6421,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 185
+      "line": 174
     },
     {
       "module": "Entitlements",
@@ -6419,7 +6441,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 202
+      "line": 191
     },
     {
       "module": "Entitlements",
@@ -6439,7 +6461,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 220
+      "line": 209
     },
     {
       "module": "Entitlements",
@@ -6459,7 +6481,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 230
+      "line": 219
     },
     {
       "module": "Entitlements",
@@ -6479,7 +6501,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/FeaturesController.cs",
-      "line": 240
+      "line": 229
     },
     {
       "module": "Entitlements",
@@ -6499,7 +6521,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/InvoicesController.cs",
-      "line": 44
+      "line": 45
     },
     {
       "module": "Entitlements",
@@ -6521,7 +6543,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/InvoicesController.cs",
-      "line": 65
+      "line": 66
     },
     {
       "module": "Entitlements",
@@ -6541,7 +6563,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/InvoicesController.cs",
-      "line": 81
+      "line": 80
     },
     {
       "module": "Entitlements",
@@ -6563,7 +6585,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/InvoicesController.cs",
-      "line": 101
+      "line": 100
     },
     {
       "module": "Entitlements",
@@ -6585,7 +6607,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/InvoicesController.cs",
-      "line": 118
+      "line": 117
     },
     {
       "module": "Entitlements",
@@ -6605,7 +6627,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 66
+      "line": 67
     },
     {
       "module": "Entitlements",
@@ -6625,7 +6647,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 98
+      "line": 99
     },
     {
       "module": "Entitlements",
@@ -6647,7 +6669,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 129
+      "line": 130
     },
     {
       "module": "Entitlements",
@@ -6669,7 +6691,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 156
+      "line": 153
     },
     {
       "module": "Entitlements",
@@ -6691,7 +6713,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 201
+      "line": 194
     },
     {
       "module": "Entitlements",
@@ -6713,7 +6735,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 230
+      "line": 219
     },
     {
       "module": "Entitlements",
@@ -6735,7 +6757,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 272
+      "line": 253
     },
     {
       "module": "Entitlements",
@@ -6757,7 +6779,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 295
+      "line": 272
     },
     {
       "module": "Entitlements",
@@ -6779,7 +6801,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 321
+      "line": 295
     },
     {
       "module": "Entitlements",
@@ -6801,7 +6823,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 340
+      "line": 314
     },
     {
       "module": "Entitlements",
@@ -6821,7 +6843,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 370
+      "line": 340
     },
     {
       "module": "Entitlements",
@@ -6843,7 +6865,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 398
+      "line": 368
     },
     {
       "module": "Entitlements",
@@ -6863,7 +6885,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 422
+      "line": 388
     },
     {
       "module": "Entitlements",
@@ -6885,7 +6907,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 438
+      "line": 404
     },
     {
       "module": "Entitlements",
@@ -6907,7 +6929,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 456
+      "line": 422
     },
     {
       "module": "Entitlements",
@@ -6929,7 +6951,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/LeadsController.cs",
-      "line": 484
+      "line": 446
     },
     {
       "module": "Entitlements",
@@ -6949,7 +6971,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/MyTenantSubscriptionController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Entitlements",
@@ -7049,7 +7071,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 40
+      "line": 41
     },
     {
       "module": "Entitlements",
@@ -7071,7 +7093,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 58
+      "line": 59
     },
     {
       "module": "Entitlements",
@@ -7091,7 +7113,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 71
+      "line": 72
     },
     {
       "module": "Entitlements",
@@ -7113,7 +7135,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 86
+      "line": 88
     },
     {
       "module": "Entitlements",
@@ -7135,7 +7157,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 106
+      "line": 107
     },
     {
       "module": "Entitlements",
@@ -7157,7 +7179,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 124
+      "line": 123
     },
     {
       "module": "Entitlements",
@@ -7179,7 +7201,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 137
+      "line": 136
     },
     {
       "module": "Entitlements",
@@ -7225,7 +7247,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 198
+      "line": 199
     },
     {
       "module": "Entitlements",
@@ -7247,7 +7269,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 214
+      "line": 217
     },
     {
       "module": "Entitlements",
@@ -7270,7 +7292,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingQuestionsController.cs",
-      "line": 227
+      "line": 234
     },
     {
       "module": "Entitlements",
@@ -7290,7 +7312,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingRulesController.cs",
-      "line": 35
+      "line": 36
     },
     {
       "module": "Entitlements",
@@ -7312,7 +7334,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingRulesController.cs",
-      "line": 53
+      "line": 55
     },
     {
       "module": "Entitlements",
@@ -7332,7 +7354,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingRulesController.cs",
-      "line": 66
+      "line": 68
     },
     {
       "module": "Entitlements",
@@ -7354,7 +7376,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingRulesController.cs",
-      "line": 81
+      "line": 84
     },
     {
       "module": "Entitlements",
@@ -7376,7 +7398,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/OnboardingRulesController.cs",
-      "line": 101
+      "line": 103
     },
     {
       "module": "Entitlements",
@@ -7502,7 +7524,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PayPalWebhooksController.cs",
-      "line": 43
+      "line": 44
     },
     {
       "module": "Entitlements",
@@ -7522,7 +7544,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PlatformStripeController.cs",
-      "line": 40
+      "line": 41
     },
     {
       "module": "Entitlements",
@@ -7544,7 +7566,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PromotionsController.cs",
-      "line": 38
+      "line": 39
     },
     {
       "module": "Entitlements",
@@ -7566,7 +7588,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PromotionsController.cs",
-      "line": 49
+      "line": 51
     },
     {
       "module": "Entitlements",
@@ -7589,7 +7611,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PromotionsController.cs",
-      "line": 87
+      "line": 92
     },
     {
       "module": "Entitlements",
@@ -7612,7 +7634,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PromotionsController.cs",
-      "line": 109
+      "line": 115
     },
     {
       "module": "Entitlements",
@@ -7634,7 +7656,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PromotionsController.cs",
-      "line": 123
+      "line": 130
     },
     {
       "module": "Entitlements",
@@ -7656,7 +7678,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/PublicStorefrontController.cs",
-      "line": 53
+      "line": 54
     },
     {
       "module": "Auth",
@@ -7676,7 +7698,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupCheckoutController.cs",
-      "line": 39
+      "line": 40
     },
     {
       "module": "Auth",
@@ -7696,7 +7718,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupCheckoutController.cs",
-      "line": 62
+      "line": 63
     },
     {
       "module": "Entitlements",
@@ -7716,7 +7738,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 54
+      "line": 55
     },
     {
       "module": "Entitlements",
@@ -7736,7 +7758,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 65
+      "line": 66
     },
     {
       "module": "Entitlements",
@@ -7756,7 +7778,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 78
+      "line": 79
     },
     {
       "module": "Entitlements",
@@ -7776,7 +7798,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 101
+      "line": 102
     },
     {
       "module": "Entitlements",
@@ -7798,7 +7820,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 123
+      "line": 124
     },
     {
       "module": "Entitlements",
@@ -7820,7 +7842,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 150
+      "line": 148
     },
     {
       "module": "Entitlements",
@@ -7840,7 +7862,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 165
+      "line": 160
     },
     {
       "module": "Entitlements",
@@ -7860,7 +7882,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 179
+      "line": 174
     },
     {
       "module": "Entitlements",
@@ -7882,7 +7904,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 198
+      "line": 193
     },
     {
       "module": "Entitlements",
@@ -7904,7 +7926,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 222
+      "line": 214
     },
     {
       "module": "Entitlements",
@@ -7924,7 +7946,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SignupContentController.cs",
-      "line": 237
+      "line": 226
     },
     {
       "module": "Entitlements",
@@ -7946,7 +7968,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 55
+      "line": 56
     },
     {
       "module": "Entitlements",
@@ -7966,7 +7988,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 66
+      "line": 68
     },
     {
       "module": "Entitlements",
@@ -7986,7 +8008,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 91
+      "line": 93
     },
     {
       "module": "Entitlements",
@@ -8006,7 +8028,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 104
+      "line": 106
     },
     {
       "module": "Entitlements",
@@ -8050,7 +8072,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 154
+      "line": 149
     },
     {
       "module": "Entitlements",
@@ -8072,7 +8094,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 177
+      "line": 167
     },
     {
       "module": "Entitlements",
@@ -8094,7 +8116,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectController.cs",
-      "line": 210
+      "line": 198
     },
     {
       "module": "Entitlements",
@@ -8114,7 +8136,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/StripeConnectWebhooksController.cs",
-      "line": 49
+      "line": 50
     },
     {
       "module": "Entitlements",
@@ -8156,7 +8178,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 62
+      "line": 63
     },
     {
       "module": "Entitlements",
@@ -8178,7 +8200,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 108
+      "line": 99
     },
     {
       "module": "Entitlements",
@@ -8200,7 +8222,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 152
+      "line": 133
     },
     {
       "module": "Entitlements",
@@ -8222,7 +8244,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 177
+      "line": 157
     },
     {
       "module": "Entitlements",
@@ -8244,7 +8266,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 202
+      "line": 181
     },
     {
       "module": "Entitlements",
@@ -8266,7 +8288,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 229
+      "line": 207
     },
     {
       "module": "Entitlements",
@@ -8288,7 +8310,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 250
+      "line": 227
     },
     {
       "module": "Entitlements",
@@ -8310,7 +8332,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 281
+      "line": 257
     },
     {
       "module": "Entitlements",
@@ -8332,7 +8354,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 305
+      "line": 277
     },
     {
       "module": "Entitlements",
@@ -8354,7 +8376,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 322
+      "line": 296
     },
     {
       "module": "Entitlements",
@@ -8376,7 +8398,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 343
+      "line": 317
     },
     {
       "module": "Entitlements",
@@ -8398,7 +8420,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 358
+      "line": 333
     },
     {
       "module": "Entitlements",
@@ -8418,7 +8440,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 371
+      "line": 346
     },
     {
       "module": "Entitlements",
@@ -8438,7 +8460,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 385
+      "line": 360
     },
     {
       "module": "Entitlements",
@@ -8460,7 +8482,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 423
+      "line": 399
     },
     {
       "module": "Entitlements",
@@ -8482,7 +8504,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 443
+      "line": 417
     },
     {
       "module": "Entitlements",
@@ -8504,7 +8526,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 460
+      "line": 434
     },
     {
       "module": "Entitlements",
@@ -8526,7 +8548,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/SubscriptionsController.cs",
-      "line": 475
+      "line": 450
     },
     {
       "module": "Entitlements",
@@ -8546,7 +8568,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 57
+      "line": 58
     },
     {
       "module": "Entitlements",
@@ -8566,7 +8588,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 71
+      "line": 73
     },
     {
       "module": "Entitlements",
@@ -8586,7 +8608,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 85
+      "line": 88
     },
     {
       "module": "Entitlements",
@@ -8608,7 +8630,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 96
+      "line": 100
     },
     {
       "module": "Entitlements",
@@ -8628,7 +8650,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 107
+      "line": 112
     },
     {
       "module": "Entitlements",
@@ -8650,7 +8672,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 129
+      "line": 135
     },
     {
       "module": "Entitlements",
@@ -8672,7 +8694,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeatureDefinitionsController.cs",
-      "line": 155
+      "line": 159
     },
     {
       "module": "Entitlements",
@@ -8694,7 +8716,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeaturesController.cs",
-      "line": 39
+      "line": 40
     },
     {
       "module": "Entitlements",
@@ -8716,7 +8738,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeaturesController.cs",
-      "line": 51
+      "line": 53
     },
     {
       "module": "Entitlements",
@@ -8739,7 +8761,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeaturesController.cs",
-      "line": 66
+      "line": 69
     },
     {
       "module": "Entitlements",
@@ -8762,7 +8784,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantFeaturesController.cs",
-      "line": 101
+      "line": 97
     },
     {
       "module": "Entitlements",
@@ -8782,7 +8804,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPaymentGatewaysController.cs",
-      "line": 52
+      "line": 55
     },
     {
       "module": "Entitlements",
@@ -8802,7 +8824,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPaymentGatewaysController.cs",
-      "line": 66
+      "line": 69
     },
     {
       "module": "Entitlements",
@@ -8824,7 +8846,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPaymentGatewaysController.cs",
-      "line": 93
+      "line": 96
     },
     {
       "module": "Entitlements",
@@ -8846,7 +8868,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPaymentGatewaysController.cs",
-      "line": 112
+      "line": 115
     },
     {
       "module": "Entitlements",
@@ -8866,7 +8888,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 55
+      "line": 56
     },
     {
       "module": "Entitlements",
@@ -8888,7 +8910,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 68
+      "line": 70
     },
     {
       "module": "Entitlements",
@@ -8908,7 +8930,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 79
+      "line": 82
     },
     {
       "module": "Entitlements",
@@ -8930,7 +8952,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 104
+      "line": 108
     },
     {
       "module": "Entitlements",
@@ -8952,7 +8974,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 131
+      "line": 133
     },
     {
       "module": "Entitlements",
@@ -8972,7 +8994,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlanPromotionsController.cs",
-      "line": 153
+      "line": 152
     },
     {
       "module": "Entitlements",
@@ -8992,7 +9014,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 69
+      "line": 70
     },
     {
       "module": "Entitlements",
@@ -9014,7 +9036,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 91
+      "line": 93
     },
     {
       "module": "Entitlements",
@@ -9034,7 +9056,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 110
+      "line": 112
     },
     {
       "module": "Entitlements",
@@ -9056,7 +9078,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 167
+      "line": 164
     },
     {
       "module": "Entitlements",
@@ -9078,7 +9100,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 227
+      "line": 218
     },
     {
       "module": "Entitlements",
@@ -9100,7 +9122,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 258
+      "line": 242
     },
     {
       "module": "Entitlements",
@@ -9122,7 +9144,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantPlansController.cs",
-      "line": 290
+      "line": 267
     },
     {
       "module": "Entitlements",
@@ -9142,7 +9164,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 64
+      "line": 65
     },
     {
       "module": "Entitlements",
@@ -9162,7 +9184,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 76
+      "line": 78
     },
     {
       "module": "Entitlements",
@@ -9182,7 +9204,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 87
+      "line": 89
     },
     {
       "module": "Entitlements",
@@ -9202,7 +9224,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 99
+      "line": 104
     },
     {
       "module": "Entitlements",
@@ -9222,7 +9244,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 115
+      "line": 123
     },
     {
       "module": "Entitlements",
@@ -9242,7 +9264,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/TenantStripeConnectController.cs",
-      "line": 148
+      "line": 157
     },
     {
       "module": "Entitlements",
@@ -9262,7 +9284,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 73
+      "line": 74
     },
     {
       "module": "Entitlements",
@@ -9282,7 +9304,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 118
+      "line": 113
     },
     {
       "module": "Entitlements",
@@ -9302,7 +9324,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 140
+      "line": 137
     },
     {
       "module": "Entitlements",
@@ -9322,7 +9344,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 177
+      "line": 169
     },
     {
       "module": "Entitlements",
@@ -9344,7 +9366,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 201
+      "line": 194
     },
     {
       "module": "Entitlements",
@@ -9364,7 +9386,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 221
+      "line": 214
     },
     {
       "module": "Entitlements",
@@ -9386,7 +9408,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 262
+      "line": 249
     },
     {
       "module": "Entitlements",
@@ -9408,7 +9430,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 295
+      "line": 276
     },
     {
       "module": "Entitlements",
@@ -9430,7 +9452,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Entitlements/UserSubscriptionsController.cs",
-      "line": 326
+      "line": 301
     },
     {
       "module": "FacilityOperations",
@@ -9450,7 +9472,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilitiesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "FacilityOperations",
@@ -9472,7 +9494,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilitiesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "FacilityOperations",
@@ -9492,7 +9514,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilitiesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "FacilityOperations",
@@ -9514,7 +9536,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilitiesController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "FacilityOperations",
@@ -9536,7 +9558,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilitiesController.cs",
-      "line": 133
+      "line": 121
     },
     {
       "module": "FacilityOperations",
@@ -9556,7 +9578,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilityResourceProfilesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "FacilityOperations",
@@ -9578,7 +9600,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilityResourceProfilesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "FacilityOperations",
@@ -9598,7 +9620,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilityResourceProfilesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "FacilityOperations",
@@ -9620,7 +9642,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilityResourceProfilesController.cs",
-      "line": 110
+      "line": 103
     },
     {
       "module": "FacilityOperations",
@@ -9642,7 +9664,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/FacilityResourceProfilesController.cs",
-      "line": 149
+      "line": 137
     },
     {
       "module": "FacilityOperations",
@@ -9662,7 +9684,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/VenueProfilesController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "FacilityOperations",
@@ -9684,7 +9706,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/VenueProfilesController.cs",
-      "line": 60
+      "line": 59
     },
     {
       "module": "FacilityOperations",
@@ -9704,7 +9726,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/VenueProfilesController.cs",
-      "line": 77
+      "line": 74
     },
     {
       "module": "FacilityOperations",
@@ -9726,7 +9748,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/VenueProfilesController.cs",
-      "line": 110
+      "line": 103
     },
     {
       "module": "FacilityOperations",
@@ -9748,7 +9770,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/FacilityOperations/VenueProfilesController.cs",
-      "line": 145
+      "line": 133
     },
     {
       "module": "Hrms",
@@ -9768,7 +9790,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/CertificationsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -9790,7 +9812,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/CertificationsController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -9810,7 +9832,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/CertificationsController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -9832,7 +9854,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/CertificationsController.cs",
-      "line": 103
+      "line": 100
     },
     {
       "module": "Hrms",
@@ -9854,7 +9876,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/CertificationsController.cs",
-      "line": 137
+      "line": 129
     },
     {
       "module": "Hrms",
@@ -9874,7 +9896,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/EmploymentRecordsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -9896,7 +9918,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/EmploymentRecordsController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -9916,7 +9938,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/EmploymentRecordsController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -9938,7 +9960,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/EmploymentRecordsController.cs",
-      "line": 102
+      "line": 99
     },
     {
       "module": "Hrms",
@@ -9960,7 +9982,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/EmploymentRecordsController.cs",
-      "line": 135
+      "line": 127
     },
     {
       "module": "Hrms",
@@ -9980,7 +10002,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/QualificationsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -10002,7 +10024,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/QualificationsController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -10022,7 +10044,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/QualificationsController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -10044,7 +10066,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/QualificationsController.cs",
-      "line": 102
+      "line": 99
     },
     {
       "module": "Hrms",
@@ -10066,7 +10088,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/QualificationsController.cs",
-      "line": 135
+      "line": 127
     },
     {
       "module": "Hrms",
@@ -10086,7 +10108,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAssignmentsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -10108,7 +10130,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAssignmentsController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -10128,7 +10150,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAssignmentsController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -10150,7 +10172,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAssignmentsController.cs",
-      "line": 103
+      "line": 100
     },
     {
       "module": "Hrms",
@@ -10172,7 +10194,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAssignmentsController.cs",
-      "line": 137
+      "line": 129
     },
     {
       "module": "Hrms",
@@ -10192,7 +10214,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAvailabilitiesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -10214,7 +10236,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAvailabilitiesController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -10234,7 +10256,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAvailabilitiesController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -10256,7 +10278,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAvailabilitiesController.cs",
-      "line": 103
+      "line": 100
     },
     {
       "module": "Hrms",
@@ -10278,7 +10300,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffAvailabilitiesController.cs",
-      "line": 137
+      "line": 129
     },
     {
       "module": "Hrms",
@@ -10298,7 +10320,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffCompetenciesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Hrms",
@@ -10320,7 +10342,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffCompetenciesController.cs",
-      "line": 59
+      "line": 60
     },
     {
       "module": "Hrms",
@@ -10340,7 +10362,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffCompetenciesController.cs",
-      "line": 72
+      "line": 73
     },
     {
       "module": "Hrms",
@@ -10362,7 +10384,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffCompetenciesController.cs",
-      "line": 101
+      "line": 98
     },
     {
       "module": "Hrms",
@@ -10384,7 +10406,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffCompetenciesController.cs",
-      "line": 133
+      "line": 125
     },
     {
       "module": "Hrms",
@@ -10468,7 +10490,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffMembersController.cs",
-      "line": 104
+      "line": 100
     },
     {
       "module": "Hrms",
@@ -10490,7 +10512,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Hrms/StaffMembersController.cs",
-      "line": 139
+      "line": 130
     },
     {
       "module": "Identity",
@@ -10530,7 +10552,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 77
+      "line": 66
     },
     {
       "module": "Identity",
@@ -10550,7 +10572,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 101
+      "line": 90
     },
     {
       "module": "Identity",
@@ -10570,7 +10592,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 127
+      "line": 117
     },
     {
       "module": "Identity",
@@ -10590,7 +10612,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 144
+      "line": 134
     },
     {
       "module": "Identity",
@@ -10612,7 +10634,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 166
+      "line": 154
     },
     {
       "module": "Identity",
@@ -10632,7 +10654,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 195
+      "line": 177
     },
     {
       "module": "Identity",
@@ -10654,7 +10676,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 218
+      "line": 198
     },
     {
       "module": "Identity",
@@ -10676,7 +10698,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 233
+      "line": 213
     },
     {
       "module": "Identity",
@@ -10696,7 +10718,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 248
+      "line": 228
     },
     {
       "module": "Identity",
@@ -10716,7 +10738,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 301
+      "line": 277
     },
     {
       "module": "Identity",
@@ -10738,7 +10760,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 347
+      "line": 319
     },
     {
       "module": "Identity",
@@ -10760,7 +10782,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 371
+      "line": 343
     },
     {
       "module": "Identity",
@@ -10782,7 +10804,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 395
+      "line": 358
     },
     {
       "module": "Identity",
@@ -10804,7 +10826,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 420
+      "line": 374
     },
     {
       "module": "Identity",
@@ -10826,7 +10848,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 452
+      "line": 402
     },
     {
       "module": "Identity",
@@ -10848,7 +10870,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 470
+      "line": 420
     },
     {
       "module": "Identity",
@@ -10871,7 +10893,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 503
+      "line": 448
     },
     {
       "module": "Identity",
@@ -10893,7 +10915,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 523
+      "line": 468
     },
     {
       "module": "Identity",
@@ -10913,7 +10935,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 559
+      "line": 497
     },
     {
       "module": "Identity",
@@ -10933,7 +10955,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 574
+      "line": 510
     },
     {
       "module": "Identity",
@@ -10953,7 +10975,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 589
+      "line": 523
     },
     {
       "module": "Identity",
@@ -10973,7 +10995,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 604
+      "line": 536
     },
     {
       "module": "Identity",
@@ -10993,7 +11015,49 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 619
+      "line": 549
+    },
+    {
+      "module": "Identity",
+      "controller": "AdminsController",
+      "action": "BulkDeleteAll",
+      "method": "POST",
+      "version": "1.0",
+      "route": "api/v1/admins/bulk/delete-all",
+      "routeParams": [],
+      "segments": 5,
+      "permission": "admins.delete",
+      "requireFeature": null,
+      "allowAnonymous": false,
+      "authorize": false,
+      "adminOnly": true,
+      "rateLimiting": null,
+      "fromQuery": false,
+      "fromBody": true,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
+      "line": 567
+    },
+    {
+      "module": "Identity",
+      "controller": "AdminsController",
+      "action": "Impersonate",
+      "method": "POST",
+      "version": "1.0",
+      "route": "api/v1/admins/{id}/impersonate",
+      "routeParams": [
+        "id"
+      ],
+      "segments": 5,
+      "permission": "admins.impersonate",
+      "requireFeature": null,
+      "allowAnonymous": false,
+      "authorize": false,
+      "adminOnly": true,
+      "rateLimiting": null,
+      "fromQuery": false,
+      "fromBody": false,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
+      "line": 587
     },
     {
       "module": "Identity",
@@ -11015,7 +11079,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 677
+      "line": 602
     },
     {
       "module": "Identity",
@@ -11035,7 +11099,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/AdminsController.cs",
-      "line": 690
+      "line": 615
     },
     {
       "module": "Identity",
@@ -11055,7 +11119,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 33
+      "line": 34
     },
     {
       "module": "Identity",
@@ -11075,7 +11139,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 43
+      "line": 42
     },
     {
       "module": "Identity",
@@ -11095,7 +11159,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 53
+      "line": 52
     },
     {
       "module": "Identity",
@@ -11115,7 +11179,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 67
+      "line": 64
     },
     {
       "module": "Identity",
@@ -11135,7 +11199,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 77
+      "line": 72
     },
     {
       "module": "Identity",
@@ -11155,7 +11219,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 87
+      "line": 80
     },
     {
       "module": "Identity",
@@ -11177,7 +11241,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 98
+      "line": 91
     },
     {
       "module": "Identity",
@@ -11197,7 +11261,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 110
+      "line": 103
     },
     {
       "module": "Identity",
@@ -11217,7 +11281,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 120
+      "line": 111
     },
     {
       "module": "Identity",
@@ -11239,7 +11303,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityContextController.cs",
-      "line": 131
+      "line": 122
     },
     {
       "module": "Identity",
@@ -11259,7 +11323,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 34
+      "line": 35
     },
     {
       "module": "Identity",
@@ -11281,7 +11345,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 59
+      "line": 58
     },
     {
       "module": "Identity",
@@ -11301,7 +11365,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 74
+      "line": 73
     },
     {
       "module": "Identity",
@@ -11323,7 +11387,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 129
+      "line": 124
     },
     {
       "module": "Identity",
@@ -11345,7 +11409,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 183
+      "line": 173
     },
     {
       "module": "Identity",
@@ -11367,7 +11431,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/IdentityProvidersController.cs",
-      "line": 198
+      "line": 188
     },
     {
       "module": "Identity",
@@ -11387,7 +11451,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 34
+      "line": 35
     },
     {
       "module": "Identity",
@@ -11409,7 +11473,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 59
+      "line": 58
     },
     {
       "module": "Identity",
@@ -11429,7 +11493,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 75
+      "line": 74
     },
     {
       "module": "Identity",
@@ -11451,7 +11515,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 114
+      "line": 113
     },
     {
       "module": "Identity",
@@ -11473,7 +11537,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 160
+      "line": 155
     },
     {
       "module": "Identity",
@@ -11495,7 +11559,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/OAuthApplicationsController.cs",
-      "line": 176
+      "line": 171
     },
     {
       "module": "Identity",
@@ -11515,7 +11579,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 44
+      "line": 45
     },
     {
       "module": "Identity",
@@ -11535,7 +11599,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 63
+      "line": 62
     },
     {
       "module": "Identity",
@@ -11557,7 +11621,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 81
+      "line": 78
     },
     {
       "module": "Identity",
@@ -11577,7 +11641,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 96
+      "line": 93
     },
     {
       "module": "Identity",
@@ -11597,7 +11661,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 114
+      "line": 109
     },
     {
       "module": "Identity",
@@ -11619,7 +11683,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 129
+      "line": 122
     },
     {
       "module": "Identity",
@@ -11639,7 +11703,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 142
+      "line": 135
     },
     {
       "module": "Identity",
@@ -11661,7 +11725,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 155
+      "line": 148
     },
     {
       "module": "Identity",
@@ -11683,7 +11747,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 165
+      "line": 158
     },
     {
       "module": "Identity",
@@ -11705,7 +11769,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 175
+      "line": 168
     },
     {
       "module": "Identity",
@@ -11727,7 +11791,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 185
+      "line": 178
     },
     {
       "module": "Identity",
@@ -11749,7 +11813,27 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
-      "line": 195
+      "line": 188
+    },
+    {
+      "module": "Identity",
+      "controller": "PermissionsController",
+      "action": "GetPlatformOnlyCodes",
+      "method": "GET",
+      "version": "1.0",
+      "route": "api/v1/permissions/internal/platform-only-codes",
+      "routeParams": [],
+      "segments": 5,
+      "permission": null,
+      "requireFeature": null,
+      "allowAnonymous": true,
+      "authorize": false,
+      "adminOnly": true,
+      "rateLimiting": null,
+      "fromQuery": false,
+      "fromBody": false,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/PermissionsController.cs",
+      "line": 198
     },
     {
       "module": "Identity",
@@ -11789,7 +11873,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 73
+      "line": 71
     },
     {
       "module": "Identity",
@@ -11809,7 +11893,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 97
+      "line": 93
     },
     {
       "module": "Identity",
@@ -11829,7 +11913,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 119
+      "line": 113
     },
     {
       "module": "Identity",
@@ -11851,7 +11935,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 137
+      "line": 129
     },
     {
       "module": "Identity",
@@ -11873,7 +11957,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 153
+      "line": 145
     },
     {
       "module": "Identity",
@@ -11895,7 +11979,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 166
+      "line": 158
     },
     {
       "module": "Identity",
@@ -11915,7 +11999,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 181
+      "line": 173
     },
     {
       "module": "Identity",
@@ -11935,7 +12019,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 216
+      "line": 204
     },
     {
       "module": "Identity",
@@ -11957,7 +12041,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 256
+      "line": 240
     },
     {
       "module": "Identity",
@@ -11979,7 +12063,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 288
+      "line": 268
     },
     {
       "module": "Identity",
@@ -12001,7 +12085,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 313
+      "line": 289
     },
     {
       "module": "Identity",
@@ -12024,7 +12108,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 331
+      "line": 307
     },
     {
       "module": "Identity",
@@ -12046,7 +12130,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/RolesController.cs",
-      "line": 347
+      "line": 323
     },
     {
       "module": "Identity",
@@ -12066,7 +12150,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 46
+      "line": 47
     },
     {
       "module": "Identity",
@@ -12086,7 +12170,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 69
+      "line": 68
     },
     {
       "module": "Identity",
@@ -12108,7 +12192,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 91
+      "line": 88
     },
     {
       "module": "Identity",
@@ -12130,7 +12214,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 106
+      "line": 103
     },
     {
       "module": "Identity",
@@ -12150,7 +12234,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 129
+      "line": 124
     },
     {
       "module": "Identity",
@@ -12170,7 +12254,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 175
+      "line": 166
     },
     {
       "module": "Identity",
@@ -12192,7 +12276,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 212
+      "line": 199
     },
     {
       "module": "Identity",
@@ -12214,7 +12298,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 239
+      "line": 226
     },
     {
       "module": "Identity",
@@ -12236,7 +12320,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 261
+      "line": 248
     },
     {
       "module": "Identity",
@@ -12259,7 +12343,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 279
+      "line": 266
     },
     {
       "module": "Identity",
@@ -12281,7 +12365,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 298
+      "line": 285
     },
     {
       "module": "Identity",
@@ -12303,7 +12387,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 320
+      "line": 307
     },
     {
       "module": "Identity",
@@ -12323,7 +12407,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 348
+      "line": 335
     },
     {
       "module": "Identity",
@@ -12343,7 +12427,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 362
+      "line": 349
     },
     {
       "module": "Identity",
@@ -12363,7 +12447,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 376
+      "line": 363
     },
     {
       "module": "Identity",
@@ -12383,7 +12467,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 390
+      "line": 377
     },
     {
       "module": "Identity",
@@ -12403,7 +12487,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 404
+      "line": 391
     },
     {
       "module": "Identity",
@@ -12423,7 +12507,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UserGroupsController.cs",
-      "line": 420
+      "line": 407
     },
     {
       "module": "Identity",
@@ -12443,7 +12527,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 35
+      "line": 36
     },
     {
       "module": "Identity",
@@ -12463,7 +12547,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 60
+      "line": 52
     },
     {
       "module": "Identity",
@@ -12485,7 +12569,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 83
+      "line": 73
     },
     {
       "module": "Identity",
@@ -12507,7 +12591,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 99
+      "line": 89
     },
     {
       "module": "Identity",
@@ -12529,7 +12613,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 127
+      "line": 117
     },
     {
       "module": "Identity",
@@ -12551,7 +12635,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 143
+      "line": 133
     },
     {
       "module": "Identity",
@@ -12573,7 +12657,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 159
+      "line": 149
     },
     {
       "module": "Identity",
@@ -12593,7 +12677,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 175
+      "line": 165
     },
     {
       "module": "Identity",
@@ -12613,7 +12697,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 191
+      "line": 179
     },
     {
       "module": "Identity",
@@ -12633,7 +12717,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 207
+      "line": 193
     },
     {
       "module": "Identity",
@@ -12653,7 +12737,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 223
+      "line": 207
     },
     {
       "module": "Identity",
@@ -12673,7 +12757,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 239
+      "line": 221
     },
     {
       "module": "Identity",
@@ -12693,7 +12777,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Identity/UsersController.cs",
-      "line": 255
+      "line": 235
     },
     {
       "module": "Integrations",
@@ -12713,7 +12797,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 40
+      "line": 41
     },
     {
       "module": "Integrations",
@@ -12735,7 +12819,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 64
+      "line": 63
     },
     {
       "module": "Integrations",
@@ -12755,7 +12839,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 79
+      "line": 78
     },
     {
       "module": "Integrations",
@@ -12777,7 +12861,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 108
+      "line": 102
     },
     {
       "module": "Integrations",
@@ -12799,7 +12883,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 143
+      "line": 133
     },
     {
       "module": "Integrations",
@@ -12819,7 +12903,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 158
+      "line": 148
     },
     {
       "module": "Integrations",
@@ -12839,7 +12923,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 180
+      "line": 168
     },
     {
       "module": "Integrations",
@@ -12861,7 +12945,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 210
+      "line": 198
     },
     {
       "module": "Integrations",
@@ -12883,7 +12967,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 226
+      "line": 215
     },
     {
       "module": "Integrations",
@@ -12905,7 +12989,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 245
+      "line": 234
     },
     {
       "module": "Integrations",
@@ -12927,7 +13011,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 261
+      "line": 250
     },
     {
       "module": "Integrations",
@@ -12949,7 +13033,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 303
+      "line": 289
     },
     {
       "module": "Integrations",
@@ -12971,7 +13055,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 319
+      "line": 306
     },
     {
       "module": "Integrations",
@@ -12993,7 +13077,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 334
+      "line": 322
     },
     {
       "module": "Integrations",
@@ -13015,7 +13099,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/IntegrationsController.cs",
-      "line": 372
+      "line": 359
     },
     {
       "module": "Integrations",
@@ -13035,7 +13119,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "Integrations",
@@ -13057,7 +13141,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 57
+      "line": 58
     },
     {
       "module": "Integrations",
@@ -13079,7 +13163,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 70
+      "line": 71
     },
     {
       "module": "Integrations",
@@ -13099,7 +13183,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 91
+      "line": 92
     },
     {
       "module": "Integrations",
@@ -13119,7 +13203,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 106
+      "line": 107
     },
     {
       "module": "Integrations",
@@ -13141,7 +13225,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 130
+      "line": 131
     },
     {
       "module": "Integrations",
@@ -13163,7 +13247,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 155
+      "line": 156
     },
     {
       "module": "Integrations",
@@ -13185,7 +13269,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 167
+      "line": 168
     },
     {
       "module": "Integrations",
@@ -13207,7 +13291,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 179
+      "line": 180
     },
     {
       "module": "Integrations",
@@ -13229,7 +13313,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 192
+      "line": 193
     },
     {
       "module": "Integrations",
@@ -13249,7 +13333,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 207
+      "line": 208
     },
     {
       "module": "Integrations",
@@ -13271,7 +13355,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 220
+      "line": 221
     },
     {
       "module": "Integrations",
@@ -13293,7 +13377,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 235
+      "line": 236
     },
     {
       "module": "Integrations",
@@ -13315,7 +13399,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 253
+      "line": 254
     },
     {
       "module": "Integrations",
@@ -13337,7 +13421,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 265
+      "line": 266
     },
     {
       "module": "Integrations",
@@ -13357,7 +13441,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Integrations/WebhooksController.cs",
-      "line": 279
+      "line": 280
     },
     {
       "module": "Marketplace",
@@ -13377,7 +13461,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 31
+      "line": 33
     },
     {
       "module": "Marketplace",
@@ -13397,7 +13481,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 56
+      "line": 60
     },
     {
       "module": "Marketplace",
@@ -13419,7 +13503,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 66
+      "line": 70
     },
     {
       "module": "Marketplace",
@@ -13439,7 +13523,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 81
+      "line": 85
     },
     {
       "module": "Marketplace",
@@ -13461,7 +13545,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 118
+      "line": 124
     },
     {
       "module": "Marketplace",
@@ -13483,7 +13567,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 137
+      "line": 146
     },
     {
       "module": "Marketplace",
@@ -13505,7 +13589,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 152
+      "line": 164
     },
     {
       "module": "Marketplace",
@@ -13527,7 +13611,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 167
+      "line": 181
     },
     {
       "module": "Marketplace",
@@ -13549,7 +13633,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 182
+      "line": 198
     },
     {
       "module": "Marketplace",
@@ -13571,7 +13655,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCatalogController.cs",
-      "line": 197
+      "line": 215
     },
     {
       "module": "Marketplace",
@@ -13591,7 +13675,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 31
+      "line": 32
     },
     {
       "module": "Marketplace",
@@ -13613,7 +13697,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 41
+      "line": 42
     },
     {
       "module": "Marketplace",
@@ -13633,7 +13717,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 56
+      "line": 57
     },
     {
       "module": "Marketplace",
@@ -13655,7 +13739,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 73
+      "line": 75
     },
     {
       "module": "Marketplace",
@@ -13677,7 +13761,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppCategoryController.cs",
-      "line": 92
+      "line": 97
     },
     {
       "module": "Marketplace",
@@ -13697,7 +13781,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 39
+      "line": 44
     },
     {
       "module": "Marketplace",
@@ -13717,7 +13801,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 66
+      "line": 71
     },
     {
       "module": "Marketplace",
@@ -13737,7 +13821,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 89
+      "line": 98
     },
     {
       "module": "Marketplace",
@@ -13759,7 +13843,69 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
-      "line": 111
+      "line": 120
+    },
+    {
+      "module": "Marketplace",
+      "controller": "AppFinancialsController",
+      "action": "RetryPayout",
+      "method": "POST",
+      "version": "1.0",
+      "route": "api/v1/marketplace/financials/payouts/{id}/retry",
+      "routeParams": [
+        "id"
+      ],
+      "segments": 7,
+      "permission": "developerpayouts.process",
+      "requireFeature": null,
+      "allowAnonymous": false,
+      "authorize": true,
+      "adminOnly": false,
+      "rateLimiting": "per-user",
+      "fromQuery": false,
+      "fromBody": true,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
+      "line": 144
+    },
+    {
+      "module": "Marketplace",
+      "controller": "AppFinancialsController",
+      "action": "GetCommissionSettings",
+      "method": "GET",
+      "version": "1.0",
+      "route": "api/v1/marketplace/financials/commission-settings",
+      "routeParams": [],
+      "segments": 5,
+      "permission": "marketplacesettings.manage",
+      "requireFeature": null,
+      "allowAnonymous": false,
+      "authorize": true,
+      "adminOnly": false,
+      "rateLimiting": "per-user",
+      "fromQuery": false,
+      "fromBody": false,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
+      "line": 165
+    },
+    {
+      "module": "Marketplace",
+      "controller": "AppFinancialsController",
+      "action": "UpdateCommissionSettings",
+      "method": "PUT",
+      "version": "1.0",
+      "route": "api/v1/marketplace/financials/commission-settings",
+      "routeParams": [],
+      "segments": 5,
+      "permission": "marketplacesettings.manage",
+      "requireFeature": null,
+      "allowAnonymous": false,
+      "authorize": true,
+      "adminOnly": false,
+      "rateLimiting": "per-user",
+      "fromQuery": false,
+      "fromBody": true,
+      "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppFinancialsController.cs",
+      "line": 179
     },
     {
       "module": "Marketplace",
@@ -13779,7 +13925,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs",
-      "line": 27
+      "line": 28
     },
     {
       "module": "Marketplace",
@@ -13799,7 +13945,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs",
-      "line": 44
+      "line": 45
     },
     {
       "module": "Marketplace",
@@ -13821,7 +13967,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppReviewController.cs",
-      "line": 69
+      "line": 74
     },
     {
       "module": "Marketplace",
@@ -13841,7 +13987,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 32
+      "line": 33
     },
     {
       "module": "Marketplace",
@@ -13863,7 +14009,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 47
+      "line": 48
     },
     {
       "module": "Marketplace",
@@ -13883,7 +14029,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 62
+      "line": 63
     },
     {
       "module": "Marketplace",
@@ -13905,7 +14051,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 82
+      "line": 86
     },
     {
       "module": "Marketplace",
@@ -13927,7 +14073,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 97
+      "line": 103
     },
     {
       "module": "Marketplace",
@@ -13949,7 +14095,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/AppSubmissionController.cs",
-      "line": 112
+      "line": 120
     },
     {
       "module": "Marketplace",
@@ -13969,7 +14115,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 31
+      "line": 32
     },
     {
       "module": "Marketplace",
@@ -13991,7 +14137,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 46
+      "line": 47
     },
     {
       "module": "Marketplace",
@@ -14013,7 +14159,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 61
+      "line": 62
     },
     {
       "module": "Marketplace",
@@ -14033,7 +14179,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 76
+      "line": 77
     },
     {
       "module": "Marketplace",
@@ -14055,7 +14201,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 96
+      "line": 100
     },
     {
       "module": "Marketplace",
@@ -14077,7 +14223,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Marketplace/DeveloperProfileController.cs",
-      "line": 115
+      "line": 121
     },
     {
       "module": "Media",
@@ -14088,7 +14234,7 @@
       "route": "api/v1/downloads/{*filepath}",
       "routeParams": [],
       "segments": 4,
-      "permission": "medias.view",
+      "permission": null,
       "requireFeature": null,
       "allowAnonymous": false,
       "authorize": true,
@@ -14097,7 +14243,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs",
-      "line": 48
+      "line": 71
     },
     {
       "module": "Media",
@@ -14117,7 +14263,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs",
-      "line": 108
+      "line": 173
     },
     {
       "module": "Media",
@@ -14139,7 +14285,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/DownloadsController.cs",
-      "line": 142
+      "line": 238
     },
     {
       "module": "Media",
@@ -14159,7 +14305,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 40
+      "line": 41
     },
     {
       "module": "Media",
@@ -14181,7 +14327,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 63
+      "line": 64
     },
     {
       "module": "Media",
@@ -14201,7 +14347,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 80
+      "line": 81
     },
     {
       "module": "Media",
@@ -14223,7 +14369,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 111
+      "line": 107
     },
     {
       "module": "Media",
@@ -14245,7 +14391,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 145
+      "line": 136
     },
     {
       "module": "Media",
@@ -14265,7 +14411,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 162
+      "line": 153
     },
     {
       "module": "Media",
@@ -14285,7 +14431,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/MediasController.cs",
-      "line": 188
+      "line": 179
     },
     {
       "module": "Media",
@@ -14305,7 +14451,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/UploadsController.cs",
-      "line": 63
+      "line": 71
     },
     {
       "module": "Media",
@@ -14325,7 +14471,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/UploadsController.cs",
-      "line": 98
+      "line": 121
     },
     {
       "module": "Media",
@@ -14345,7 +14491,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/UploadsController.cs",
-      "line": 131
+      "line": 166
     },
     {
       "module": "Media",
@@ -14367,7 +14513,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/UploadsController.cs",
-      "line": 150
+      "line": 185
     },
     {
       "module": "Media",
@@ -14389,7 +14535,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Media/UploadsController.cs",
-      "line": 169
+      "line": 204
     },
     {
       "module": "OrganizationCore",
@@ -14409,7 +14555,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BranchesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14431,7 +14577,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BranchesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14451,7 +14597,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BranchesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -14473,7 +14619,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BranchesController.cs",
-      "line": 101
+      "line": 94
     },
     {
       "module": "OrganizationCore",
@@ -14495,7 +14641,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BranchesController.cs",
-      "line": 132
+      "line": 120
     },
     {
       "module": "OrganizationCore",
@@ -14515,7 +14661,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BusinessUnitsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14537,7 +14683,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BusinessUnitsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14557,7 +14703,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BusinessUnitsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -14579,7 +14725,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BusinessUnitsController.cs",
-      "line": 101
+      "line": 94
     },
     {
       "module": "OrganizationCore",
@@ -14601,7 +14747,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/BusinessUnitsController.cs",
-      "line": 132
+      "line": 120
     },
     {
       "module": "OrganizationCore",
@@ -14621,7 +14767,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/DepartmentsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14643,7 +14789,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/DepartmentsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14663,7 +14809,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/DepartmentsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -14685,7 +14831,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/DepartmentsController.cs",
-      "line": 101
+      "line": 94
     },
     {
       "module": "OrganizationCore",
@@ -14707,7 +14853,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/DepartmentsController.cs",
-      "line": 132
+      "line": 120
     },
     {
       "module": "OrganizationCore",
@@ -14727,7 +14873,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/LegalEntitiesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14749,7 +14895,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/LegalEntitiesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14769,7 +14915,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/LegalEntitiesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -14791,7 +14937,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/LegalEntitiesController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "OrganizationCore",
@@ -14813,7 +14959,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/LegalEntitiesController.cs",
-      "line": 134
+      "line": 122
     },
     {
       "module": "OrganizationCore",
@@ -14833,7 +14979,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/SitesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14855,7 +15001,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/SitesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14875,7 +15021,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/SitesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -14897,7 +15043,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/SitesController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "OrganizationCore",
@@ -14919,7 +15065,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/SitesController.cs",
-      "line": 134
+      "line": 122
     },
     {
       "module": "OrganizationCore",
@@ -14939,7 +15085,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/TeamsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "OrganizationCore",
@@ -14961,7 +15107,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/TeamsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "OrganizationCore",
@@ -14981,7 +15127,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/TeamsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "OrganizationCore",
@@ -15003,7 +15149,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/TeamsController.cs",
-      "line": 100
+      "line": 93
     },
     {
       "module": "OrganizationCore",
@@ -15025,7 +15171,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/OrganizationCore/TeamsController.cs",
-      "line": 130
+      "line": 118
     },
     {
       "module": "PartyKernel",
@@ -15045,7 +15191,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/ContactPointsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15067,7 +15213,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/ContactPointsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15087,7 +15233,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/ContactPointsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15109,7 +15255,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/ContactPointsController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "PartyKernel",
@@ -15131,7 +15277,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/ContactPointsController.cs",
-      "line": 134
+      "line": 122
     },
     {
       "module": "PartyKernel",
@@ -15151,7 +15297,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/MergeCandidatesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15173,7 +15319,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/MergeCandidatesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15193,7 +15339,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/MergeCandidatesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15215,7 +15361,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/MergeCandidatesController.cs",
-      "line": 103
+      "line": 96
     },
     {
       "module": "PartyKernel",
@@ -15237,7 +15383,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/MergeCandidatesController.cs",
-      "line": 136
+      "line": 124
     },
     {
       "module": "PartyKernel",
@@ -15257,7 +15403,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartiesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15279,7 +15425,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartiesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15299,7 +15445,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartiesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15321,7 +15467,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartiesController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "PartyKernel",
@@ -15343,7 +15489,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartiesController.cs",
-      "line": 134
+      "line": 122
     },
     {
       "module": "PartyKernel",
@@ -15363,7 +15509,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyOrganizationsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15385,7 +15531,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyOrganizationsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15405,7 +15551,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyOrganizationsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15427,7 +15573,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyOrganizationsController.cs",
-      "line": 101
+      "line": 94
     },
     {
       "module": "PartyKernel",
@@ -15449,7 +15595,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyOrganizationsController.cs",
-      "line": 132
+      "line": 120
     },
     {
       "module": "PartyKernel",
@@ -15469,7 +15615,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyPeopleController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15491,7 +15637,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyPeopleController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15511,7 +15657,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyPeopleController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15533,7 +15679,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyPeopleController.cs",
-      "line": 103
+      "line": 96
     },
     {
       "module": "PartyKernel",
@@ -15555,7 +15701,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyPeopleController.cs",
-      "line": 136
+      "line": 124
     },
     {
       "module": "PartyKernel",
@@ -15575,7 +15721,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRelationshipsController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15597,7 +15743,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRelationshipsController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15617,7 +15763,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRelationshipsController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15639,7 +15785,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRelationshipsController.cs",
-      "line": 103
+      "line": 96
     },
     {
       "module": "PartyKernel",
@@ -15661,7 +15807,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRelationshipsController.cs",
-      "line": 136
+      "line": 124
     },
     {
       "module": "PartyKernel",
@@ -15681,7 +15827,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRolesController.cs",
-      "line": 36
+      "line": 37
     },
     {
       "module": "PartyKernel",
@@ -15703,7 +15849,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRolesController.cs",
-      "line": 58
+      "line": 57
     },
     {
       "module": "PartyKernel",
@@ -15723,7 +15869,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRolesController.cs",
-      "line": 73
+      "line": 70
     },
     {
       "module": "PartyKernel",
@@ -15745,7 +15891,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRolesController.cs",
-      "line": 102
+      "line": 95
     },
     {
       "module": "PartyKernel",
@@ -15767,7 +15913,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/PartyKernel/PartyRolesController.cs",
-      "line": 134
+      "line": 122
     },
     {
       "module": "Plugins",
@@ -15787,7 +15933,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginAuthController.cs",
-      "line": 32
+      "line": 33
     },
     {
       "module": "Plugins",
@@ -15891,7 +16037,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 105
+      "line": 108
     },
     {
       "module": "Plugins",
@@ -15913,7 +16059,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 124
+      "line": 130
     },
     {
       "module": "Plugins",
@@ -15935,7 +16081,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 143
+      "line": 152
     },
     {
       "module": "Plugins",
@@ -15957,7 +16103,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 162
+      "line": 174
     },
     {
       "module": "Plugins",
@@ -15979,7 +16125,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 183
+      "line": 198
     },
     {
       "module": "Plugins",
@@ -16001,7 +16147,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 201
+      "line": 217
     },
     {
       "module": "Plugins",
@@ -16021,7 +16167,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 220
+      "line": 238
     },
     {
       "module": "Plugins",
@@ -16043,7 +16189,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 231
+      "line": 249
     },
     {
       "module": "Plugins",
@@ -16063,7 +16209,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 247
+      "line": 265
     },
     {
       "module": "Plugins",
@@ -16085,7 +16231,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 276
+      "line": 296
     },
     {
       "module": "Plugins",
@@ -16107,7 +16253,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 301
+      "line": 319
     },
     {
       "module": "Plugins",
@@ -16129,7 +16275,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 320
+      "line": 337
     },
     {
       "module": "Plugins",
@@ -16151,7 +16297,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginCatalogController.cs",
-      "line": 339
+      "line": 355
     },
     {
       "module": "Plugins",
@@ -16231,10 +16377,10 @@
       "authorize": true,
       "adminOnly": false,
       "rateLimiting": "per-user",
-      "fromQuery": false,
+      "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs",
-      "line": 34
+      "line": 39
     },
     {
       "module": "Plugins",
@@ -16258,7 +16404,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs",
-      "line": 50
+      "line": 62
     },
     {
       "module": "Plugins",
@@ -16282,7 +16428,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginDataStoreController.cs",
-      "line": 72
+      "line": 88
     },
     {
       "module": "Plugins",
@@ -16324,7 +16470,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginWebhookController.cs",
-      "line": 28
+      "line": 29
     },
     {
       "module": "Plugins",
@@ -16346,7 +16492,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Plugins/PluginWebhookController.cs",
-      "line": 48
+      "line": 53
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16366,7 +16512,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16388,7 +16534,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 60
+      "line": 61
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16408,7 +16554,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 77
+      "line": 78
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16430,7 +16576,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 115
+      "line": 113
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16452,7 +16598,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 154
+      "line": 147
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16474,7 +16620,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 170
+      "line": 163
     },
     {
       "module": "ResourceSchedulingBooking",
@@ -16496,7 +16642,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/ResourceSchedulingBooking/SchedulableResourcesController.cs",
-      "line": 185
+      "line": 178
     },
     {
       "module": "System",
@@ -16516,7 +16662,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/AuditController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "System",
@@ -16536,7 +16682,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/AuditController.cs",
-      "line": 85
+      "line": 84
     },
     {
       "module": "System",
@@ -16558,7 +16704,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/AuditController.cs",
-      "line": 98
+      "line": 95
     },
     {
       "module": "System",
@@ -16578,7 +16724,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/AuditController.cs",
-      "line": 121
+      "line": 114
     },
     {
       "module": "System",
@@ -16598,7 +16744,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 35
+      "line": 36
     },
     {
       "module": "System",
@@ -16618,7 +16764,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 50
+      "line": 51
     },
     {
       "module": "System",
@@ -16638,7 +16784,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 73
+      "line": 74
     },
     {
       "module": "System",
@@ -16658,7 +16804,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 91
+      "line": 92
     },
     {
       "module": "System",
@@ -16678,7 +16824,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 114
+      "line": 115
     },
     {
       "module": "System",
@@ -16698,7 +16844,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 137
+      "line": 138
     },
     {
       "module": "System",
@@ -16718,7 +16864,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 166
+      "line": 167
     },
     {
       "module": "System",
@@ -16738,7 +16884,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 189
+      "line": 191
     },
     {
       "module": "System",
@@ -16758,7 +16904,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 212
+      "line": 215
     },
     {
       "module": "System",
@@ -16778,7 +16924,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/DashboardController.cs",
-      "line": 240
+      "line": 244
     },
     {
       "module": "System",
@@ -16798,7 +16944,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 39
+      "line": 40
     },
     {
       "module": "System",
@@ -16818,7 +16964,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 67
+      "line": 68
     },
     {
       "module": "System",
@@ -16838,7 +16984,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 97
+      "line": 98
     },
     {
       "module": "System",
@@ -16860,7 +17006,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 126
+      "line": 127
     },
     {
       "module": "System",
@@ -16880,7 +17026,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 164
+      "line": 167
     },
     {
       "module": "System",
@@ -16900,7 +17046,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 189
+      "line": 192
     },
     {
       "module": "System",
@@ -16920,7 +17066,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 213
+      "line": 216
     },
     {
       "module": "System",
@@ -16942,7 +17088,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 271
+      "line": 276
     },
     {
       "module": "System",
@@ -16964,7 +17110,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 333
+      "line": 341
     },
     {
       "module": "System",
@@ -16984,7 +17130,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 360
+      "line": 370
     },
     {
       "module": "System",
@@ -17004,7 +17150,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 401
+      "line": 413
     },
     {
       "module": "System",
@@ -17024,7 +17170,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 441
+      "line": 454
     },
     {
       "module": "System",
@@ -17046,7 +17192,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/MenusController.cs",
-      "line": 506
+      "line": 518
     },
     {
       "module": "Identity",
@@ -17066,7 +17212,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/PublicPlatformStatsController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "System",
@@ -17086,7 +17232,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/RecycleBinController.cs",
-      "line": 33
+      "line": 34
     },
     {
       "module": "System",
@@ -17109,7 +17255,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/RecycleBinController.cs",
-      "line": 50
+      "line": 51
     },
     {
       "module": "System",
@@ -17129,7 +17275,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/RecycleBinController.cs",
-      "line": 69
+      "line": 70
     },
     {
       "module": "System",
@@ -17149,7 +17295,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 54
+      "line": 55
     },
     {
       "module": "System",
@@ -17169,7 +17315,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 80
+      "line": 81
     },
     {
       "module": "System",
@@ -17191,7 +17337,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 124
+      "line": 121
     },
     {
       "module": "System",
@@ -17213,7 +17359,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 166
+      "line": 160
     },
     {
       "module": "System",
@@ -17233,7 +17379,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/System/WorkspacesController.cs",
-      "line": 199
+      "line": 185
     },
     {
       "module": "Identity",
@@ -17255,7 +17401,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 54
+      "line": 55
     },
     {
       "module": "Identity",
@@ -17277,7 +17423,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 66
+      "line": 68
     },
     {
       "module": "Identity",
@@ -17300,7 +17446,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 80
+      "line": 86
     },
     {
       "module": "Identity",
@@ -17323,7 +17469,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 92
+      "line": 100
     },
     {
       "module": "Identity",
@@ -17346,7 +17492,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 104
+      "line": 114
     },
     {
       "module": "Identity",
@@ -17366,7 +17512,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 116
+      "line": 127
     },
     {
       "module": "Identity",
@@ -17386,7 +17532,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 138
+      "line": 147
     },
     {
       "module": "Identity",
@@ -17406,7 +17552,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 156
+      "line": 163
     },
     {
       "module": "Identity",
@@ -17426,7 +17572,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 179
+      "line": 184
     },
     {
       "module": "Identity",
@@ -17446,7 +17592,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 197
+      "line": 200
     },
     {
       "module": "Identity",
@@ -17468,7 +17614,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 218
+      "line": 221
     },
     {
       "module": "Identity",
@@ -17490,7 +17636,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 237
+      "line": 240
     },
     {
       "module": "Identity",
@@ -17512,7 +17658,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 255
+      "line": 258
     },
     {
       "module": "Identity",
@@ -17534,7 +17680,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 270
+      "line": 273
     },
     {
       "module": "Identity",
@@ -17556,7 +17702,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 285
+      "line": 288
     },
     {
       "module": "Identity",
@@ -17578,7 +17724,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 300
+      "line": 303
     },
     {
       "module": "Identity",
@@ -17600,7 +17746,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 315
+      "line": 318
     },
     {
       "module": "Identity",
@@ -17622,7 +17768,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 370
+      "line": 373
     },
     {
       "module": "Identity",
@@ -17644,7 +17790,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 385
+      "line": 386
     },
     {
       "module": "Identity",
@@ -17666,7 +17812,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 406
+      "line": 407
     },
     {
       "module": "Identity",
@@ -17686,7 +17832,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 429
+      "line": 430
     },
     {
       "module": "Identity",
@@ -17708,7 +17854,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 537
+      "line": 534
     },
     {
       "module": "Identity",
@@ -17730,7 +17876,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 560
+      "line": 557
     },
     {
       "module": "Identity",
@@ -17752,7 +17898,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 590
+      "line": 582
     },
     {
       "module": "Identity",
@@ -17774,7 +17920,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/Tenancy/TenantsController.cs",
-      "line": 619
+      "line": 606
     },
     {
       "module": "WorkManagement",
@@ -17794,7 +17940,7 @@
       "fromQuery": true,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/WorkManagement/WorkItemsController.cs",
-      "line": 37
+      "line": 38
     },
     {
       "module": "WorkManagement",
@@ -17816,7 +17962,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/WorkManagement/WorkItemsController.cs",
-      "line": 61
+      "line": 60
     },
     {
       "module": "WorkManagement",
@@ -17836,7 +17982,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/WorkManagement/WorkItemsController.cs",
-      "line": 78
+      "line": 75
     },
     {
       "module": "WorkManagement",
@@ -17858,7 +18004,7 @@
       "fromQuery": false,
       "fromBody": true,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/WorkManagement/WorkItemsController.cs",
-      "line": 115
+      "line": 108
     },
     {
       "module": "WorkManagement",
@@ -17880,7 +18026,7 @@
       "fromQuery": false,
       "fromBody": false,
       "file": "SCRIPE-Backend/src/Host/API/Controllers/WorkManagement/WorkItemsController.cs",
-      "line": 153
+      "line": 141
     }
   ]
 }

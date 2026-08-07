@@ -1,9 +1,9 @@
 {
-  "generatedAtUtc": "2026-08-02T23:41:49.288Z",
+  "generatedAtUtc": "2026-08-07T14:19:36.916Z",
   "source": "SCRIPE-Frontend/src/**/*.endpoints.ts",
-  "endpointFileCount": 80,
-  "endpointCount": 888,
-  "usageCount": 541,
+  "endpointFileCount": 82,
+  "endpointCount": 895,
+  "usageCount": 546,
   "rawUrlViolations": [],
   "endpoints": [
     {
@@ -1904,6 +1904,24 @@
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/core/config/api-endpoints/system.endpoints.ts",
       "line": 34
+    },
+    {
+      "constant": "SYSTEM_ENDPOINTS",
+      "key": "DOWNLOADS.CREATE_SESSION",
+      "raw": "${V1}/downloads/session",
+      "template": "v1/downloads/session",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/core/config/api-endpoints/system.endpoints.ts",
+      "line": 44
+    },
+    {
+      "constant": "SYSTEM_ENDPOINTS",
+      "key": "DOWNLOADS.BY_SESSION",
+      "raw": "${V1}/downloads/session/${sessionId}",
+      "template": "v1/downloads/session/{param}",
+      "isFunction": true,
+      "file": "SCRIPE-Frontend/src/core/config/api-endpoints/system.endpoints.ts",
+      "line": 45
     },
     {
       "constant": "TENANTS_ENDPOINTS",
@@ -6541,6 +6559,24 @@
       "line": 8
     },
     {
+      "constant": "STAFF_MEMBER_ENDPOINTS",
+      "key": "ADMINS_SEARCH",
+      "raw": "${V1}/Admins",
+      "template": "v1/admins",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/staff-member.endpoints.ts",
+      "line": 16
+    },
+    {
+      "constant": "STAFF_MEMBER_ENDPOINTS",
+      "key": "USERS_SEARCH",
+      "raw": "${V1}/Users",
+      "template": "v1/users",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/staff-member.endpoints.ts",
+      "line": 17
+    },
+    {
       "constant": "APP_LISTINGS_ENDPOINTS",
       "key": "CATALOG",
       "raw": "${V1}/marketplace/catalog",
@@ -6744,7 +6780,7 @@
       "raw": "${V1}/Parties",
       "template": "v1/parties",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 5
     },
     {
@@ -6753,7 +6789,7 @@
       "raw": "${V1}/Parties/${id}",
       "template": "v1/parties/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 6
     },
     {
@@ -6762,7 +6798,7 @@
       "raw": "${V1}/Parties",
       "template": "v1/parties",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 7
     },
     {
@@ -6771,7 +6807,7 @@
       "raw": "${V1}/Parties/${id}",
       "template": "v1/parties/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 8
     },
     {
@@ -6780,7 +6816,7 @@
       "raw": "${V1}/Parties/${id}",
       "template": "v1/parties/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 9
     },
     {
@@ -6789,7 +6825,7 @@
       "raw": "${V1}/party-people",
       "template": "v1/party-people",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 12
     },
     {
@@ -6798,7 +6834,7 @@
       "raw": "${V1}/party-people/${id}",
       "template": "v1/party-people/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 13
     },
     {
@@ -6807,7 +6843,7 @@
       "raw": "${V1}/party-people",
       "template": "v1/party-people",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 14
     },
     {
@@ -6816,7 +6852,7 @@
       "raw": "${V1}/party-people/${id}",
       "template": "v1/party-people/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 15
     },
     {
@@ -6825,7 +6861,7 @@
       "raw": "${V1}/party-people/${id}",
       "template": "v1/party-people/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 16
     },
     {
@@ -6834,7 +6870,7 @@
       "raw": "${V1}/party-organizations",
       "template": "v1/party-organizations",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 19
     },
     {
@@ -6843,7 +6879,7 @@
       "raw": "${V1}/party-organizations/${id}",
       "template": "v1/party-organizations/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 20
     },
     {
@@ -6852,7 +6888,7 @@
       "raw": "${V1}/party-organizations",
       "template": "v1/party-organizations",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 21
     },
     {
@@ -6861,7 +6897,7 @@
       "raw": "${V1}/party-organizations/${id}",
       "template": "v1/party-organizations/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 22
     },
     {
@@ -6870,7 +6906,7 @@
       "raw": "${V1}/party-organizations/${id}",
       "template": "v1/party-organizations/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 23
     },
     {
@@ -6879,7 +6915,7 @@
       "raw": "${V1}/party-roles",
       "template": "v1/party-roles",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 26
     },
     {
@@ -6888,7 +6924,7 @@
       "raw": "${V1}/party-roles/${id}",
       "template": "v1/party-roles/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 27
     },
     {
@@ -6897,7 +6933,7 @@
       "raw": "${V1}/party-roles",
       "template": "v1/party-roles",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 28
     },
     {
@@ -6906,7 +6942,7 @@
       "raw": "${V1}/party-roles/${id}",
       "template": "v1/party-roles/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 29
     },
     {
@@ -6915,7 +6951,7 @@
       "raw": "${V1}/party-roles/${id}",
       "template": "v1/party-roles/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 30
     },
     {
@@ -6924,7 +6960,7 @@
       "raw": "${V1}/party-relationships",
       "template": "v1/party-relationships",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 33
     },
     {
@@ -6933,7 +6969,7 @@
       "raw": "${V1}/party-relationships/${id}",
       "template": "v1/party-relationships/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 34
     },
     {
@@ -6942,7 +6978,7 @@
       "raw": "${V1}/party-relationships",
       "template": "v1/party-relationships",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 35
     },
     {
@@ -6951,7 +6987,7 @@
       "raw": "${V1}/party-relationships/${id}",
       "template": "v1/party-relationships/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 36
     },
     {
@@ -6960,7 +6996,7 @@
       "raw": "${V1}/party-relationships/${id}",
       "template": "v1/party-relationships/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 37
     },
     {
@@ -6969,7 +7005,7 @@
       "raw": "${V1}/contact-points",
       "template": "v1/contact-points",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 40
     },
     {
@@ -6978,7 +7014,7 @@
       "raw": "${V1}/contact-points/${id}",
       "template": "v1/contact-points/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 41
     },
     {
@@ -6987,7 +7023,7 @@
       "raw": "${V1}/contact-points",
       "template": "v1/contact-points",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 42
     },
     {
@@ -6996,7 +7032,7 @@
       "raw": "${V1}/contact-points/${id}",
       "template": "v1/contact-points/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 43
     },
     {
@@ -7005,7 +7041,7 @@
       "raw": "${V1}/contact-points/${id}",
       "template": "v1/contact-points/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 44
     },
     {
@@ -7014,7 +7050,7 @@
       "raw": "${V1}/merge-candidates",
       "template": "v1/merge-candidates",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 47
     },
     {
@@ -7023,7 +7059,7 @@
       "raw": "${V1}/merge-candidates/${id}",
       "template": "v1/merge-candidates/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 48
     },
     {
@@ -7032,7 +7068,7 @@
       "raw": "${V1}/merge-candidates",
       "template": "v1/merge-candidates",
       "isFunction": false,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 49
     },
     {
@@ -7041,7 +7077,7 @@
       "raw": "${V1}/merge-candidates/${id}",
       "template": "v1/merge-candidates/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 50
     },
     {
@@ -7050,7 +7086,7 @@
       "raw": "${V1}/merge-candidates/${id}",
       "template": "v1/merge-candidates/{param}",
       "isFunction": true,
-      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/core/src/data/services/party-kernel.endpoints.ts",
+      "file": "SCRIPE-Frontend/src/modules/party-kernel/party-kernel/party-kernel.endpoints.ts",
       "line": 51
     },
     {
@@ -7370,12 +7406,21 @@
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
+      "key": "SAML.CALLBACK",
+      "raw": "${V1}/auth/saml/callback",
+      "template": "v1/auth/saml/callback",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
+      "line": 33
+    },
+    {
+      "constant": "AUTH_CORE_ENDPOINTS",
       "key": "PASSKEY.REGISTER_BEGIN",
       "raw": "${V1}/auth/passkeys/registration/begin",
       "template": "v1/auth/passkeys/registration/begin",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 36
+      "line": 37
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7384,7 +7429,7 @@
       "template": "v1/auth/passkeys/registration/complete",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 37
+      "line": 38
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7393,7 +7438,7 @@
       "template": "v1/auth/passkeys/authentication/begin",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 38
+      "line": 39
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7402,7 +7447,7 @@
       "template": "v1/auth/passkeys/authentication/verify",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 39
+      "line": 40
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7411,7 +7456,7 @@
       "template": "v1/auth/passkeys",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 40
+      "line": 41
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7420,7 +7465,7 @@
       "template": "v1/auth/passkeys/{param}",
       "isFunction": true,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 41
+      "line": 42
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7429,7 +7474,7 @@
       "template": "v1/auth/phone-otp/request",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 44
+      "line": 45
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7438,7 +7483,7 @@
       "template": "v1/auth/phone-otp/verify",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 45
+      "line": 46
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7447,7 +7492,7 @@
       "template": "v1/auth/qr-login/session",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 48
+      "line": 49
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7456,7 +7501,7 @@
       "template": "v1/auth/qr-login/session/{param}/status",
       "isFunction": true,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 49
+      "line": 50
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7465,7 +7510,7 @@
       "template": "v1/auth/qr-login/approve",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 50
+      "line": 51
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7474,7 +7519,7 @@
       "template": "v1/auth/qr-login/reject",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 51
+      "line": 52
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7483,7 +7528,7 @@
       "template": "v1/auth/admin/external-logins/link",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 54
+      "line": 55
     },
     {
       "constant": "AUTH_CORE_ENDPOINTS",
@@ -7492,7 +7537,7 @@
       "template": "v1/customization/resolve",
       "isFunction": false,
       "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/auth-core.endpoints.ts",
-      "line": 57
+      "line": 58
     },
     {
       "constant": "SIGNUP_ENDPOINTS",
@@ -7846,6 +7891,15 @@
       "line": 8
     },
     {
+      "constant": "FACILITY_RESOURCE_PROFILE_PICKER_ENDPOINTS",
+      "key": "LIST",
+      "raw": "${V1}/facility-resource-profiles",
+      "template": "v1/facility-resource-profiles",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/modules/venue/schedulable-resource/src/data/services/facility-resource-profile-picker.endpoints.ts",
+      "line": 10
+    },
+    {
       "constant": "SCHEDULABLE_RESOURCE_ENDPOINTS",
       "key": "LIST",
       "raw": "${V1}/schedulable-resources",
@@ -7907,6 +7961,15 @@
       "isFunction": true,
       "file": "SCRIPE-Frontend/src/modules/venue/schedulable-resource/src/data/services/schedulable-resource.endpoints.ts",
       "line": 10
+    },
+    {
+      "constant": "SITE_PICKER_ENDPOINTS",
+      "key": "LIST",
+      "raw": "${V1}/sites",
+      "template": "v1/sites",
+      "isFunction": false,
+      "file": "SCRIPE-Frontend/src/modules/venue/venue-profile/src/data/services/site-picker.endpoints.ts",
+      "line": 9
     },
     {
       "constant": "VENUE_PROFILE_ENDPOINTS",
@@ -8070,7 +8133,7 @@
       "key": "UPLOADS",
       "via": "post",
       "file": "SCRIPE-Frontend/src/core/ui/image-upload-field.tsx",
-      "line": 115
+      "line": 120
     },
     {
       "method": "GET",
@@ -9222,7 +9285,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 50
+      "line": 51
     },
     {
       "method": "GET",
@@ -9230,7 +9293,7 @@
       "key": "TREE",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 71
+      "line": 72
     },
     {
       "method": "GET",
@@ -9238,7 +9301,7 @@
       "key": "MY_CHILDREN",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 76
+      "line": 77
     },
     {
       "method": "GET",
@@ -9246,7 +9309,7 @@
       "key": "MY_TENANT_AND_CHILDREN",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 99
+      "line": 100
     },
     {
       "method": "GET",
@@ -9254,7 +9317,7 @@
       "key": "CHILDREN",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 105
+      "line": 106
     },
     {
       "method": "GET",
@@ -9262,7 +9325,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 110
+      "line": 111
     },
     {
       "method": "POST",
@@ -9270,7 +9333,7 @@
       "key": "CREATE",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 115
+      "line": 116
     },
     {
       "method": "PUT",
@@ -9278,7 +9341,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 119
+      "line": 120
     },
     {
       "method": "DELETE",
@@ -9286,7 +9349,7 @@
       "key": "DELETE",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 123
+      "line": 124
     },
     {
       "method": "GET",
@@ -9294,7 +9357,7 @@
       "key": "STATS",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 127
+      "line": 128
     },
     {
       "method": "GET",
@@ -9302,7 +9365,7 @@
       "key": "CREATION_PERMISSIONS",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 135
+      "line": 136
     },
     {
       "method": "GET",
@@ -9310,7 +9373,7 @@
       "key": "PERMISSIONS",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 144
+      "line": 145
     },
     {
       "method": "GET",
@@ -9318,7 +9381,7 @@
       "key": "PERMISSIONS_GROUPED",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 156
+      "line": 157
     },
     {
       "method": "PUT",
@@ -9326,7 +9389,7 @@
       "key": "PERMISSIONS",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 161
+      "line": 162
     },
     {
       "method": "PUT",
@@ -9334,7 +9397,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 176
+      "line": 177
     },
     {
       "method": "GET",
@@ -9342,7 +9405,7 @@
       "key": "SETTINGS",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 184
+      "line": 185
     },
     {
       "method": "PUT",
@@ -9350,7 +9413,7 @@
       "key": "SETTINGS",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 188
+      "line": 189
     },
     {
       "method": "GET",
@@ -9358,7 +9421,7 @@
       "key": "ENTITLEMENTS",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 211
+      "line": 212
     },
     {
       "method": "GET",
@@ -9366,7 +9429,7 @@
       "key": "ENTITLEMENTS",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 237
+      "line": 238
     },
     {
       "method": "POST",
@@ -9374,7 +9437,7 @@
       "key": "ENTITLEMENTS",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 251
+      "line": 252
     },
     {
       "method": "PUT",
@@ -9382,7 +9445,7 @@
       "key": "ENTITLEMENTS",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 279
+      "line": 280
     },
     {
       "method": "POST",
@@ -9390,7 +9453,7 @@
       "key": "ENTITLEMENTS",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 351
+      "line": 352
     },
     {
       "method": "GET",
@@ -9398,7 +9461,7 @@
       "key": "DOMAINS",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 412
+      "line": 413
     },
     {
       "method": "POST",
@@ -9406,7 +9469,7 @@
       "key": "DOMAINS",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 416
+      "line": 417
     },
     {
       "method": "POST",
@@ -9414,7 +9477,7 @@
       "key": "DOMAIN_VERIFY",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 420
+      "line": 421
     },
     {
       "method": "PUT",
@@ -9422,7 +9485,7 @@
       "key": "DOMAIN_PRIMARY",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 424
+      "line": 425
     },
     {
       "method": "DELETE",
@@ -9430,7 +9493,7 @@
       "key": "DOMAIN_BY_ID",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/admin/identity/tenants/src/data/services/TenantService.ts",
-      "line": 428
+      "line": 429
     },
     {
       "method": "GET",
@@ -11126,7 +11189,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-assignment/src/data/services/StaffAssignmentService.ts",
-      "line": 28
+      "line": 30
     },
     {
       "method": "GET",
@@ -11134,7 +11197,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-assignment/src/data/services/StaffAssignmentService.ts",
-      "line": 48
+      "line": 52
     },
     {
       "method": "POST",
@@ -11142,7 +11205,7 @@
       "key": "CREATE",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-assignment/src/data/services/StaffAssignmentService.ts",
-      "line": 53
+      "line": 57
     },
     {
       "method": "PUT",
@@ -11150,7 +11213,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-assignment/src/data/services/StaffAssignmentService.ts",
-      "line": 57
+      "line": 61
     },
     {
       "method": "DELETE",
@@ -11158,7 +11221,7 @@
       "key": "DELETE",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-assignment/src/data/services/StaffAssignmentService.ts",
-      "line": 61
+      "line": 65
     },
     {
       "method": "GET",
@@ -11166,7 +11229,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-availability/src/data/services/StaffAvailabilityService.ts",
-      "line": 28
+      "line": 30
     },
     {
       "method": "GET",
@@ -11174,7 +11237,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-availability/src/data/services/StaffAvailabilityService.ts",
-      "line": 48
+      "line": 52
     },
     {
       "method": "POST",
@@ -11182,7 +11245,7 @@
       "key": "CREATE",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-availability/src/data/services/StaffAvailabilityService.ts",
-      "line": 53
+      "line": 57
     },
     {
       "method": "PUT",
@@ -11190,7 +11253,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-availability/src/data/services/StaffAvailabilityService.ts",
-      "line": 57
+      "line": 61
     },
     {
       "method": "DELETE",
@@ -11198,7 +11261,7 @@
       "key": "DELETE",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-availability/src/data/services/StaffAvailabilityService.ts",
-      "line": 61
+      "line": 65
     },
     {
       "method": "GET",
@@ -11206,7 +11269,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-competency/src/data/services/StaffCompetencyService.ts",
-      "line": 28
+      "line": 30
     },
     {
       "method": "GET",
@@ -11214,7 +11277,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-competency/src/data/services/StaffCompetencyService.ts",
-      "line": 48
+      "line": 52
     },
     {
       "method": "POST",
@@ -11222,7 +11285,7 @@
       "key": "CREATE",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-competency/src/data/services/StaffCompetencyService.ts",
-      "line": 53
+      "line": 57
     },
     {
       "method": "PUT",
@@ -11230,7 +11293,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-competency/src/data/services/StaffCompetencyService.ts",
-      "line": 57
+      "line": 61
     },
     {
       "method": "DELETE",
@@ -11238,7 +11301,7 @@
       "key": "DELETE",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-competency/src/data/services/StaffCompetencyService.ts",
-      "line": 61
+      "line": 65
     },
     {
       "method": "GET",
@@ -11246,7 +11309,7 @@
       "key": "LIST",
       "via": "buildUrl+get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
-      "line": 28
+      "line": 40
     },
     {
       "method": "GET",
@@ -11254,7 +11317,7 @@
       "key": "BY_ID",
       "via": "get",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
-      "line": 48
+      "line": 62
     },
     {
       "method": "POST",
@@ -11262,7 +11325,7 @@
       "key": "CREATE",
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
-      "line": 53
+      "line": 67
     },
     {
       "method": "PUT",
@@ -11270,7 +11333,7 @@
       "key": "UPDATE",
       "via": "put",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
-      "line": 57
+      "line": 71
     },
     {
       "method": "DELETE",
@@ -11278,7 +11341,23 @@
       "key": "DELETE",
       "via": "delete",
       "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
-      "line": 61
+      "line": 75
+    },
+    {
+      "method": "GET",
+      "constant": "STAFF_MEMBER_ENDPOINTS",
+      "key": "ADMINS_SEARCH",
+      "via": "buildUrl(assumed GET)",
+      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
+      "line": 98
+    },
+    {
+      "method": "GET",
+      "constant": "STAFF_MEMBER_ENDPOINTS",
+      "key": "USERS_SEARCH",
+      "via": "buildUrl(assumed GET)",
+      "file": "SCRIPE-Frontend/src/modules/hrms/hrms/staff-member/src/data/services/StaffMemberService.ts",
+      "line": 101
     },
     {
       "method": "GET",
@@ -11753,6 +11832,14 @@
       "line": 51
     },
     {
+      "method": "POST",
+      "constant": "AUTH_CORE_ENDPOINTS",
+      "key": "SAML",
+      "via": "post",
+      "file": "SCRIPE-Frontend/src/modules/shared/auth/core/data/services/SsoService.ts",
+      "line": 59
+    },
+    {
       "method": "GET",
       "constant": "AUTH_CORE_ENDPOINTS",
       "key": "TENANTS",
@@ -12202,6 +12289,14 @@
     },
     {
       "method": "GET",
+      "constant": "FACILITY_RESOURCE_PROFILE_PICKER_ENDPOINTS",
+      "key": "LIST",
+      "via": "buildUrl+get",
+      "file": "SCRIPE-Frontend/src/modules/venue/schedulable-resource/src/data/services/FacilityResourceProfilePickerService.ts",
+      "line": 39
+    },
+    {
+      "method": "GET",
       "constant": "SCHEDULABLE_RESOURCE_ENDPOINTS",
       "key": "LIST",
       "via": "buildUrl+get",
@@ -12247,6 +12342,14 @@
       "via": "post",
       "file": "SCRIPE-Frontend/src/modules/venue/schedulable-resource/src/data/services/SchedulableResourceService.ts",
       "line": 61
+    },
+    {
+      "method": "GET",
+      "constant": "SITE_PICKER_ENDPOINTS",
+      "key": "LIST",
+      "via": "buildUrl+get",
+      "file": "SCRIPE-Frontend/src/modules/venue/venue-profile/src/data/services/SitePickerService.ts",
+      "line": 37
     },
     {
       "method": "GET",

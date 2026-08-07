@@ -6,6 +6,70 @@
 
 ---
 
+## 0-NEW. Chronology Reconciliation — 2026-08-07 (Total-System Recovery Closure directive, §0)
+
+**Status: ACTIVE. Supersedes §0 (Session 4/5) and everything below it for current-truth
+purposes.** Historical sections retained, not rewritten.
+
+### Why this section exists
+
+The directive opening this pass required reconciling document chronology before any code
+change, because three independent append-only trails had drifted out of sync with each other
+and with current HEAD:
+
+1. This ledger's own §0 calls itself "authoritative current-truth" but was last edited
+   mid-session — **Stage 3, Stage 4, and Stage 5 (all COMPLETE — see the bottom of this file)
+   were appended AFTER §0 without ever folding a fresh summary back up to the top.**
+2. `reports/SCRIPE_WAVE2_TOTAL_COMPLETENESS_SWEEP.md` (a separate, later tracking doc started
+   2026-08-05) swept all 16 modules' Stage-3/4/5 backlog across 3 waves, hardened
+   SCRIPE-Dev-Tools, and migrated the large majority of the backend's Result→HTTP error
+   mapping — but its own final checkpoint ("§3-§17 NOT STARTED") undersold this: several of
+   the new directive's 17 sections were already substantially closed by that same doc's
+   earlier waves, just never credited against the new section numbering.
+3. My own prior-session resume checkpoint (written before this directive arrived) inherited
+   #2's undersold checkpoint verbatim, without re-deriving it from source.
+
+### Four-scope git state, captured fresh this pass
+
+| Scope | Branch | HEAD | `git status --short` |
+|---|---|---|---|
+| root | `scaling/wave2` | `345cc6e` | 2 modified (`SCRIPE-Backend` pointer stale, this ledger), 1 untracked (status report doc) |
+| `SCRIPE-Backend` | `scaling/wave2` | `5419230a` | clean |
+| `SCRIPE-Frontend` | `scaling/wave2` | `565f759d` | clean |
+| `SCRIPE-Dev-Tools` | detached @ `origin/scaling/wave2` | `0ddcb36` | clean |
+
+Root's recorded Backend pointer is behind actual Backend HEAD by dozens of commits (normal for
+an uninterrupted work stretch, not a conflict) — needs a pointer-bump commit before this
+closure ends; not pushed anywhere per standing instruction.
+
+### Reconciled status of the current 18-section directive, against real evidence (not trust)
+
+| § | Topic | Reconciled status |
+|---|---|---|
+| 2 | Close current P0/P1 | Stage 3/4/5 already closed **every** P0 found (13 in Stage 4, 2 in Stage 5) plus dozens of P1s. `WAVE2_TOTAL_COMPLETENESS_SWEEP` then closed nearly all remaining per-module P1/P2 backlog across 3 waves. Known remaining P1: **F-08** (Venue + OrganizationCore frontend permission gating) — confirmed still open by fresh direct grep this pass. |
+| 3 | F-08 | Still open, confirmed. **Next action.** |
+| 4 | Dev-Tools | **Closed**, verified by direct commit inspection (`71fbcf6`, `0ddcb36` in `SCRIPE-Dev-Tools`) — 4A (generator throwing-decrypt, 9 templates), 4B (`db update` prod confirm), 4C (Studio reset no longer hardcodes `--confirm`), 4D (shell-injection sites incl. a live PoC'd one in `docs-sync.ts`, 3-way inconsistent secret redaction, path containment) are all addressed. Needs a fresh test-suite re-run to confirm currently green, not re-fixing. |
+| 5 | Module reconciliation | `WAVE2_TOTAL_COMPLETENESS_SWEEP`'s 3 waves already swept all 16 modules, including every module this section names: OrganizationCore cycle-guard (`eabd3550`), FacilityOperations (`664c2d3d`), Hrms (`c693f6e7`), WorkManagement (`3034d9b1`), Identity (`216cd9a9`), Entitlements/Compliance (batch 1). Needs targeted re-verification of specific named sub-items, not a fresh audit. |
+| 6 | SF-2..SF-8 | Identity batch-2 commit `216cd9a9` landed; exact SF-* coverage not yet confirmed against source. **Needs direct verification.** |
+| 7 | Error/HTTP pipeline | `WAVE2_TOTAL_COMPLETENESS_SWEEP` migrated the large majority of controllers (682/859+ call sites at last recorded count, 103/118 files, multiple waves through 2026-08-07) to the shared `ErrorResultExtensions`/`this.ErrorResult` mapping. `DomainExceptionHandler` dead-code status not yet confirmed. **Needs a final count + dead-code cleanup.** |
+| 8 | Frontend resilience | Design-bar (colors/tokens/a11y/i18n-string) work is extensive and largely landed. The specific *functional* bugs Stage 4 named (`useEnhancedDelete` error-swallowing across 7 list views, `EditionCategoriesView`/`TenantGatewayModel` DTO lies, Plugins locale-loading gap, RTL-risk components) are **not confirmed fixed by either doc — needs direct verification.** |
+| 9 | Page/form/API manifest final run | All 8 Stage-2 guards built; needs a fresh re-run at current HEAD for final counts. |
+| 10 | Permission allowlist burn-down | Depends on §3/F-08. |
+| 11 | Encrypted-id final reconfirm | Last known: 16 scanned, 13 allowlisted, 0 `UNSAFE_EXTERNAL`/`UNCERTAIN` in the per-module table. Needs a fresh re-run plus a Dev-Tools generator dry-run proving `71fbcf6`'s fix holds. |
+| 12 | Tenant/feature/quota/edition rerun | Extensively covered by Stage 3/4/5; needs a fresh guard re-run, not new investigation. |
+| 13 | Doc authority resolution | Not yet done — the Phase-1 As-Built report still lacks a SUPERSEDED marker. |
+| 14 | Root/submodule reconciliation | Pointer bump outstanding (see git state above). |
+| 15-17 | Final verification / module verdicts / journey re-run | Not yet run fresh against the fully-reconciled state. |
+
+### Next action
+
+Dispatch targeted closure passes for §3 (F-08), §6 (SF-2..8 verification), §7 (error-pipeline
+final count + `DomainExceptionHandler`), §8 (frontend functional-resilience bugs), in parallel
+with fresh guard re-runs for §9/§11/§12 — file-ownership-separated per `CLAUDE.md` §8. Then
+§13/§14 (docs/pointers, cheap). Then §15-18 (final verification and the gate itself).
+
+---
+
 ## 0. Current Recovery Snapshot — 2026-08-02 (Session 4, extended Session 5 / Batch 2)
 
 **This section is the authoritative current-truth resume point. It supersedes §0-prev
