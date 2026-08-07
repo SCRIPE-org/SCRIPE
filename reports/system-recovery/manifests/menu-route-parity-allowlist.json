@@ -1,56 +1,6 @@
 {
-  "_readme": "Allowlist for reports/system-recovery/tools/menu-route-parity-guard.mjs. An entry exempts exactly one declared route (matched by its route string alone, covering both MenuItem.Route and Workspace.HomeRoute/PlatformHomeRoute occurrences of the same string) from the frontend-page-existence gate. EVERY field in `required` is mandatory. All 7 current entries are OrganizationCore, which has zero frontend module at all -- confirmed independently three times this recovery (Stage 2.3's permission-constant check, this scan, and a direct filesystem check for src/modules/*organization*) -- the same real, tracked, not-yet-fixed feature gap as F-08, not a false positive.",
+  "_readme": "Allowlist for reports/system-recovery/tools/menu-route-parity-guard.mjs. An entry exempts exactly one declared route (matched by its route string alone, covering both MenuItem.Route and Workspace.HomeRoute/PlatformHomeRoute occurrences of the same string) from the frontend-page-existence gate. EVERY field in `required` is mandatory. Previously 7 entries, all OrganizationCore (finding F-08's menu-route half): OrganizationCoreMenuProvider.cs declared a workspace HomeRoute and 6 child menu-item routes with zero matching frontend module. Resolved by removing the dead declarations at the source rather than allowlisting them: the workspace's HomeRoute is now omitted (defaults to null, matching WorkspaceDefinition's documented fallback-to-menu-tree behavior) and GetMenuItems() now returns an empty list, since OrganizationCore is classified `Backend-Only (With Deferred UI)` / 'Future Release 1.x UI track' in global_audit/SCRIPE_Deferred_Module_and_Capability_Completion_Registry.md -- no current master blueprint requires a dedicated frontend module now. scan-menu-route-parity.mjs confirms 0 declared routes with no matching page as of this fix. This file is intentionally empty pending any future genuinely-justified case.",
   "required": ["route", "classification", "reason", "owner"],
   "optional": ["removalCondition"],
-  "entries": [
-    {
-      "route": "/organizationcore",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all (confirmed: no src/modules/*organization* directory exists) -- an existing feature-build gap tracked as F-08 in the recovery ledger, not fixed blind as a side effect of building this guard. Covers both the workspace's own HomeRoute and the top-level menu item sharing this route string.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed: an OrganizationCore frontend module exists with a landing page at this route"
-    },
-    {
-      "route": "/legal-entities",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    },
-    {
-      "route": "/business-units",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    },
-    {
-      "route": "/branches",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    },
-    {
-      "route": "/sites",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    },
-    {
-      "route": "/departments",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    },
-    {
-      "route": "/teams",
-      "classification": "known-tracked-gap-F-08",
-      "reason": "OrganizationCore has zero frontend module at all -- see the /organizationcore entry above for full detail. Same F-08 gap.",
-      "owner": "recovery-stage-2.8",
-      "removalCondition": "remove once F-08 is fixed and this entity has a real frontend page"
-    }
-  ]
+  "entries": []
 }
