@@ -49,22 +49,34 @@ plus the repository itself, is everything you need to safely continue Wave 2B.
 
 **Wave 2B, what's real right now:**
 - Slice 0 + Slice A: `VERIFIED` complete (pre-existing, 2026-07-27, unchanged this session).
-- Slice B: `PARTIAL`. 12 of 15 planned entities exist; only 5 of 13 checked state-machine
-  transitions exist; 2 of 7 capacity models exist; zero frontend. Full detail §11-§13.
-- Slice C (`CatalogPricing`): `PARTIAL`. 12 of 14 entities exist, pure pricing engine exists and
-  passes 75 tests, but **`CalculateQuoteCommand`does not exist** — contrary to what this
-  session's own Decision Register changelog claims. No HTTP surface, no frontend. Full detail §18.
+- Slice B: `PARTIAL` — **and its exit gate has NOT passed.** 12 of 15 planned entities exist; only
+  5 of 13 checked state-machine transitions exist; 2 of 7 capacity models exist; zero frontend.
+  Full detail §11-§13.
+- Slice C (`CatalogPricing`): `PARTIAL`, **correctly preserved but not to be resumed yet.** 12 of
+  14 entities exist, pure pricing engine exists and passes 75 tests, but
+  **`CalculateQuoteCommand` does not exist** — contrary to what this session's own Decision
+  Register changelog claims. No HTTP surface, no frontend. Full detail §18. This work was started
+  before Slice B's exit gate was checked against the Implementation Master Plan's own sequencing
+  rule (§0 of that document: *"One slice at a time. A slice is not started until the previous
+  slice's exit gate passes."*) — it is valid, tested, completed partial work and must not be
+  deleted or rewritten, but it does not resume until Slice B closes (§28).
 - `Finance`: `NOT IMPLEMENTED`. No module directory exists at all. §19.
-- A real, unresolved architecture question exists around quota/capacity crash-safety (§15) that
-  must be addressed before `ConfirmReservationCommand` is built, though it does **not** block the
-  next practical step.
+- A real, unresolved architecture question exists around quota/capacity crash-safety (§15) —
+  **this is now the first required closure item, not a deferred concern.** A best-effort
+  try/catch-and-log compensation plus a periodic reconciliation job is not an acceptable primary
+  consistency guarantee for a "capacity+quota is one logical acquisition" invariant; a durable
+  mechanism is required.
 - `SCRIPE-Dev-Tools`' `scripe new-feature` generator (2nd+ entity in an existing module) is
-  **`STILL_OPEN`** — confirmed broken by a fresh dry-run this session, not merely carried forward
-  from an old report. Do not use it unaudited. §21.
+  **`STILL_OPEN`** — confirmed broken by a fresh dry-run this session. **This must be closed, not
+  carried forward indefinitely**, before more Slice B domain entities are added with it. §21.
 
-**The one evidence-derived next work package (§28): `CalculateQuoteCommand`.** It doesn't touch
-the unresolved quota/capacity question, both its prerequisites (entities, pricing engine) are
-built and tested, and nothing else blocks it.
+**Corrected evidence-derived recommendation (§28): `RESUME SLICE B — INTEGRITY + EXIT-GATE
+CLOSURE`.** An earlier version of this document recommended jumping straight to Slice C's
+`CalculateQuoteCommand`. That was wrong: this document's own §11-§13/§15/§20 evidence proves
+Slice B's exit gate has not passed, and the Implementation Master Plan's own execution rule
+(quoted above) is binding — a slice is not started until the previous one's exit gate passes.
+`CalculateQuoteCommand` remains the correct **first Slice C action once Slice B actually closes**,
+and its full implementation-ready package is still documented at §28's prior location — see §29.
 
 ---
 
@@ -439,12 +451,30 @@ This is the most important finding in this document. Traced directly against
    real code is a plain read-then-increment-then-save. A genuine TOCTOU race under concurrent
    load, independent of the cross-module question above.
 
-**This does not block `CalculateQuoteCommand`** (a pure read/pricing operation, touches neither
-quota nor capacity). **It should block `ConfirmReservationCommand`**, which would add a *second*
-unmonitored quota-mutation point, compounding this exact risk. Recommendation: before building
-Confirm, wire `ReconcileFromSourceAsync` into a scheduled job comparing `QuotaCounters.Reserved`
-against actual `Active` `BookingHold` rows, mirroring the self-healing discipline
-`BookingHoldExpiryJob` already applies to capacity.
+**Corrected recommendation (this is now the first required closure item, not a deferred
+concern — see §28):** a periodic reconciliation job alone is not sufficient as the *primary*
+consistency guarantee. The binding semantic is: capacity+quota form one logical hold acquisition;
+no distributed transaction; no shared `DbContext`; no cross-module repository (all three already
+hold, §7); partial success must be **durably recoverable**, not merely detected after the fact;
+retry stays idempotent; release/expiry frees exactly once; a future `Confirm` converts exactly
+once; compensation failure cannot be silently lost (today `ReleaseReservationAsync` swallows its
+own exceptions — this must become durable, not just logged). Design and implement a durable
+lease/saga/compensation mechanism using this codebase's existing architectural patterns (an
+outbox-style durable orchestration record is the most consistent fit with what's already built
+elsewhere in this repo — derive the exact shape from current architecture, don't import a new
+pattern wholesale). A scheduled reconciliation job wired to `ReconcileFromSourceAsync` remains
+valuable as **defense-in-depth**, not as the mechanism itself. The separate `QuotaCounter`
+read-modify-save TOCTOU race found in this same trace (§15 above) must close in the same pass —
+it's the same class of defect one layer down. Use TDD.
+
+**Documentation consequence:** D-22's own text says `CreateHold` "atomically reserves capacity and
+quota" — if the durable mechanism built to satisfy this ends up expressing that atomicity through
+a saga/compensation record rather than literal single-transaction atomicity (which D-23's
+no-cross-module-transaction rule already forbids), update D-22's wording to preserve the business
+invariant ("both succeed or neither does, durably, even across a crash") while correcting the
+implementation description — don't leave "atomically... in one transaction" standing if the real
+mechanism is a compensating saga, and don't silently violate either D-22's business guarantee or
+D-23's transaction-boundary rule to avoid the doc edit.
 
 ---
 
@@ -566,6 +596,23 @@ starting from zero.
 
 ## 21. Dev-Tools / generators current state
 
+**Corrected framing (§28): the `new-feature` generator defect and the two newly-found safety gaps
+below are required closures before resuming Slice B domain work, not passive carryover risk to
+keep re-flagging.** Slice B still needs more entities built past this point (§28's closure list);
+building them with a known-broken generator and then hand-auditing forever is exactly the
+multiplying-defect pattern this correction exists to stop. Fix `scripe new-feature` itself so its
+output correctly includes `ITenantAwareEntity`/`TenantId` stamping via `EffectiveTenantId`,
+`IRequireFeature`, a valid search specification, the safe encrypted-id pattern, path containment
+equivalent to `new-module`'s, and the module/frontend wiring the generator contract promises —
+verified via generated-output tests plus a real scratch dry-run, the same method this session used
+to prove the defect. Close `db seed --reset`'s missing Production confirmation gate and the
+Studio generic command-execute/WebSocket validator's weaker-than-its-siblings input check in the
+same pass. Re-check `db add-migration`'s shell-interpolation shape against current source before
+deciding whether it still needs closing (the last hardening pass's own file list didn't include
+`db.ts`, but verify fresh rather than trusting that inference). All fixes belong in
+`SCRIPE-Dev-Tools`; never recreate `root/tools/`. No database, no Docker/Testcontainers, for any
+of this.
+
 | Tool | Status | Safe unsupervised? | Evidence |
 |---|---|---|---|
 | `new-module` (1st entity) | `VERIFIED` correct — tenant-stamp, feature-gate, search all sound, confirmed by a fresh dry-run this session | Mostly yes. One caveat: its `wireFrontendEnv` auto-wire step is **not gated by `--backend-only`** and will touch real `SCRIPE-Frontend/.env.example`/`api-factory.ts` even on a backend-only run (low severity, adds an unused env line) — check that diff after any run | `module-generator.ts:58-59,469-475`; this session's own scratch dry-run |
@@ -667,20 +714,30 @@ Never claim provider-runtime PASS from a static migration-file check alone.
 
 ## 26. Known current risks/carryover
 
-1. **Quota/capacity crash-safety gap** (§15) — `UNRESOLVED`, blocks `ConfirmReservationCommand`
-   specifically, not the immediate next step.
-2. **`new-feature` generator (R-20)** — `STILL_OPEN`, do not use unaudited for a module's 2nd+
-   entity.
-3. **D-21 site/branch-scope** — the concept doesn't exist anywhere in `ICurrentUser` yet; only
-   matters once a journey actually needs finer-than-tenant scoping.
-4. **`scripe db seed --reset`** — no Production confirmation gate (§21).
+**Corrected framing (§28): items 1, 2, 4, and 5 below are required closures blocking Slice B's
+exit gate, in the stated priority order — not background risk to keep re-flagging across future
+sessions.**
+
+1. **Quota/capacity crash-safety gap** (§15) — `UNRESOLVED`. **Required closure #1.** Blocks
+   further Slice-B hold/reservation work from being trusted, and specifically blocks
+   `ConfirmReservationCommand`.
+2. **`new-feature` generator (R-20)** — `STILL_OPEN`. **Required closure #3** (after D-22 and
+   D-21, before more Slice-B domain entities are generated with it). Do not use unaudited for a
+   module's 2nd+ entity until fixed.
+3. **D-21 site/branch-scope** — the concept doesn't exist anywhere in `ICurrentUser` yet.
+   **Required closure #2.** The Wave 2B authority (S18, per this correction) expects site/branch/
+   resource-scoped authorization as part of Slice B's own scope, not a someday concern — determine
+   the platform's existing canonical scope mechanism first and reuse it; only build a new neutral
+   fail-closed contract if the platform genuinely lacks one.
+4. **`scripe db seed --reset`** — no Production confirmation gate (§21). Part of required
+   closure #3 (Dev-Tools safety, alongside R-20).
 5. **Studio's generic command-execute passthrough** — weaker input validation than its
-   purpose-built siblings (§21).
-6. **7 of 15 Slice B entities are internal-only** (no controller) — fine for now, but a future
-   work package extending them (e.g. a real Blackout-creation flow) needs to build that surface,
-   it doesn't exist.
+   purpose-built siblings (§21). Part of required closure #3.
+6. **7 of 15 Slice B entities are internal-only** (no controller) — part of the remaining
+   Slice-B domain work (§28's later items), not yet a blocker on its own.
 7. **Frontend has 9 files under active concurrent edit** (§2) — re-check `git status` before
-   touching anything in `SCRIPE-Frontend`.
+   touching anything in `SCRIPE-Frontend`, including the required Slice-B frontend work itself
+   (§28).
 
 ---
 
@@ -704,18 +761,100 @@ current 12-state/T01-T17 form).
 
 ## 28. Exact next work package
 
-Derived from evidence, not habit. Checked in order:
-1. Recovery still closed? Yes (§6).
-2. R-20 actually fixed? No — `STILL_OPEN` (§21), but nothing in the next package below uses the
-   generator for a 2nd+ entity in an existing module, so it doesn't block.
-3. Slice B consistent with D-21/22/24? `PARTIAL`/`UNRESOLVED` on the quota crash-safety point
-   (§15) — but that only blocks Confirm, not the next package.
-4. Does starting `CalculateQuoteCommand` now violate slice ordering? No — Master Plan §5.1: "Order
-   is fixed... Catalog before Finance," and this is Catalog work, with Finance untouched.
-5. Is existing CatalogPricing work safe to build on? Yes — 12 entities + pricing engine both
-   independently tested this session (176 tests combined), zero Entitlements coupling.
+**Correction recorded 2026-08-08, same day as this document's original synthesis:** the prior
+version of this section recommended jumping to Slice C's `CalculateQuoteCommand`. That
+recommendation is **withdrawn** — it violated the Implementation Master Plan's own binding
+execution rule (§0 of that document, quoted verbatim): *"One slice at a time. A slice is not
+started until the previous slice's exit gate passes."* This document's own §11-§13/§15/§20
+evidence already proved Slice B's exit gate has not passed (only 5/13 transitions, 2/7 capacity
+models, zero frontend, an unresolved D-22 crash-safety gap, an incomplete D-21 scope model) — the
+prior recommendation was inconsistent with evidence produced in the same document. Corrected below.
 
-**Recommendation: `CONTINUE SLICE C — CALCULATE QUOTE`.**
+**Recommendation: `RESUME SLICE B — INTEGRITY + EXIT-GATE CLOSURE`.**
+
+Derived from evidence, checked in order: recovery still closed (§6, yes); does Slice B's current
+state satisfy D-21/D-22/D-24 (§14/§15/§17, no — `UNRESOLVED`/`PARTIAL` on exactly the invariants a
+production booking engine can't ship without); does the Master Plan's own sequencing rule permit
+starting Slice C right now (no, quoted above); is the already-built CatalogPricing work still
+valid and worth preserving (yes — do not delete or rewrite it, §18's evidence stands, it simply
+waits).
+
+**Ordered closure sequence — do not reorder, each step's output is a prerequisite for the next
+being trustworthy:**
+
+**1. D-22 durable quota/capacity consistency + `QuotaCounter` concurrency safety.** The first
+implementation unit. Full requirement already detailed in §15's corrected recommendation — a
+durable lease/saga/compensation mechanism (not best-effort try/catch + periodic reconciliation
+alone), plus closing the `QuotaCounter` read-modify-save TOCTOU race found in the same trace. TDD.
+Update D-22's own wording if its "atomically... in one transaction" phrasing ends up describing
+the wrong mechanism once built (§15).
+
+**2. D-21 site/branch scope closure.** Determine whether this platform already has a canonical
+scope-authorization mechanism elsewhere (check `Identity`/`OrganizationCore` first — site/branch
+hierarchy already exists there, per §8, even though `ICurrentUser` doesn't expose it yet) and
+reuse it. Only build a new neutral fail-closed scope contract if the platform genuinely lacks the
+abstraction. Every Slice-B mutating command must then re-evaluate permission + effective tenant +
+applicable site/resource scope at execution/pre-commit time (§14).
+
+**3. SCRIPE-Dev-Tools closures.** Fix `scripe new-feature` (R-20, §21) so a module's 2nd+ entity
+gets tenant-stamping, feature-gating, valid search, safe encrypted-id decoding, and path
+containment matching `new-module`'s already-correct template — verified via generated-output
+tests plus a real scratch dry-run, not template-text inspection alone. Close `db seed --reset`'s
+missing Production confirmation gate and Studio's generic command-execute/WebSocket validator gap
+in the same pass (§21/§26). This closure matters here specifically because step 4 below adds more
+Slice-B domain entities — building them with a still-broken generator repeats the exact defect
+this correction exists to stop.
+
+**4. Remaining Slice-B domain/capacity work**, using the now-amended D-01/D-21/D-22/D-24 and the
+current Master Plan/Journey Map to determine what's actually in Slice B's scope versus
+deliberately Slice C/E territory (do not implement a transition just because its enum value
+exists — §12 already shows every implemented transition maps to a real command, follow that same
+discipline going forward). At minimum, reconcile against §11-§13's matrices and implement what the
+authority requires for Slice B specifically: `ReservationOccurrence`, `ResourceAllocation` (or a
+deliberate, documented decision to keep using `Reservation` rows as the allocation record if the
+authority permits it — state the choice, don't default into it silently a second time),
+`ConflictCase` persistence if the current blueprint requires persisted conflict visibility (not
+just an ephemeral evaluation result), the `Partitioned`/`NamedUnits`/`Composite`/`AlternativePool`/
+`GroupCapacity` models the Slice-B journeys actually require (whole-vs-partition atomic conflict,
+named-unit allocation, composite all-or-none, deterministic alternative-pool selection), real
+write paths for `Blackout`/`MaintenanceBlock` if Slice-B journeys need them (currently
+resolver-parameter-only, §11), and D-24 CAS coverage extended across whichever new models get
+built. Idempotency, quota lifecycle, and hold expiry/release already exist for the models that
+exist (§15/§17) — extend the same discipline, don't rebuild it.
+
+**5. Slice-B frontend.** Zero exists today (§20) and the exit gate cannot pass without it. Build,
+under the single `venue` workspace (D-20, §7/§20): Availability Calendar Setup, Operations
+Calendar, New Booking Workspace (Slice-B portion only — no pricing/payment UI), and the
+resource/time-grid primitive the experience needs (none currently exists in `@core/ui`, §20).
+Follow `reports/SCRIPE_FRONTEND_DESIGN_BAR.md` strictly: `@core/ui` composition, `--nx-*` tokens,
+EN+AR same commit, RTL via logical properties, accessibility, loading/empty/error/conflict/stale/
+provider-degraded/success states, frontend permissions as UX only (backend stays the security
+authority), the View→ViewModel→Repository→Service→`IApiService` chain, endpoint constants only
+(§20 already confirms the DI wiring this extends is committed and working).
+
+**6. Confirm the B.7 exit gate.** Per the Implementation Master Plan's own exit-gate text: Journey
+2's Slice-B portion and Journey 3 demonstrable; the specific acceptance scenarios the Master Plan
+names (S02/S04/S05/S06/S07/S08/S17) pass; every pure conflict test passes; required concurrency
+tests exist and compile (true concurrent-provider execution stays `DEFERRED ENVIRONMENT
+VALIDATION`, never claimed PASS, §17/§25); conflict reason codes leak no customer detail; EN/AR+RTL
+verified on the Calendar and Booking Workspace screens; the current non-Docker check suite
+(`scripe arch-check`, `scripe test backend`, `scripe test frontend`, `scripe validate-locales`)
+is clean. Docker/Testcontainers must never be run to satisfy this gate.
+
+**Only after step 6 passes:** resume Slice C exactly where §29 picks it up.
+
+**Do not implement any of this in the current turn if you are the agent reading this as a mid-task
+instruction** — this document's own originating tasks (both the original synthesis and this
+correction) were research/documentation-only. If you are a genuinely fresh session picking this up
+as your actual assignment, proceed, starting with step 1.
+
+---
+
+## 29. What comes immediately after it
+
+**Once Slice B's B.7 exit gate (§28 step 6) passes**, Slice C resumes exactly where the
+already-preserved `CatalogPricing` work left off — do not re-scaffold or re-derive this package,
+it was already fully specified and remains correct, only its start time moved:
 
 **Work package: `CalculateQuoteCommand`**
 - **Goal:** the first real, callable command in `CatalogPricing` — resolves a price for a
@@ -724,12 +863,13 @@ Derived from evidence, not habit. Checked in order:
 - **In-scope files/modules:** `CatalogPricing.Application/Commands/` (new), `CatalogPricing.Domain/
   PricingEngine/` (read-only consumer, do not modify), `Host/API/Controllers/CatalogPricing/` (new
   controller). No changes to `ResourceSchedulingBooking`, `Entitlements`, or any other module.
-- **Read immediately before coding:** this document §7 (D-02, D-19, D-23 rows), §15 (confirms this
-  work package doesn't touch the unresolved area), `CatalogPricing.Domain/PricingEngine/
+- **Read immediately before coding:** this document §7 (D-02, D-19, D-23 rows), §15 (the D-22
+  closure this now depends on having already landed), `CatalogPricing.Domain/PricingEngine/
   PricingEvaluator.cs` (the exact function signature you're calling), `CatalogPricing.Domain/
   Entities/PriceQuote.cs` + `PriceQuoteLine.cs` (both have doc comments describing this command's
   intended shape, written by the entities' own author).
-- **Prerequisites:** none outstanding — everything this needs is built and tested.
+- **Prerequisites:** Slice B's B.7 exit gate (§28) must have passed first. Everything
+  `CalculateQuoteCommand` itself needs (entities, pricing engine) is already built and tested.
 - **Domain invariants:** never return a silently-zero price; an unpriceable configuration must be
   an explicit rejection (the engine already enforces this — don't bypass it).
 - **Security invariants:** foreign-tenant `PriceBookId`/`ResourceId`/`PartyId` must be
@@ -758,7 +898,7 @@ Derived from evidence, not habit. Checked in order:
 - **Migration needs:** none, unless you choose to persist quotes (the tables already exist from
   the prior work package).
 - **Frontend impact:** none required for this package — it's backend-first, matching every prior
-  Wave 2B package.
+  Wave 2B package (Slice B's own frontend, §28 step 5, is a separate, earlier work package).
 - **Exit gate:** a real `POST /api/v1/.../calculate-quote` (or similar) endpoint, authenticated,
   permission-checked, feature-gated, returning a real calculated (or explicitly-rejected) price
   for a real tenant-scoped request, with passing tests for the above list.
@@ -767,31 +907,32 @@ Derived from evidence, not habit. Checked in order:
   `PriceQuote`/`PriceQuoteLine` rows rather than return a calculation-only response — both are
   valid readings of the entities' own doc comments, state which you picked and why).
 
-**Do not implement this in the current turn if you are the agent reading this as a mid-task
-instruction** — this document's own originating task was research-only. If you are a genuinely
-fresh session picking this up as your actual assignment, proceed.
-
----
-
-## 29. What comes immediately after it
-
-Per §7's D-23/D-19 cross-reference and this session's own 2026-08-08 Decision Register entry: the
-**joint** work package of `ConfirmReservationCommand` (T06, lives in `ResourceSchedulingBooking`)
-+ the D-23 orchestration wiring (`IPriceSnapshotFinalizer`, binding `Reservation.PriceSnapshotId`)
-+ `PriceSnapshot`/`CancellationPolicy` entities + their migration. These are scoped together
-deliberately — neither half is independently meaningful. **Before starting this one specifically,
-resolve §15's quota-reconciliation gap** — Confirm will add a second unmonitored quota-mutation
-point on top of an already-unmonitored one. After that: the `Finance` module (manual payment
-only, no gateway integration per Master Plan §5.3), then Slice D (recurrence).
+**After `CalculateQuoteCommand`:** per §7's D-23/D-19 cross-reference, the **joint** work package
+of `ConfirmReservationCommand` (T06, lives in `ResourceSchedulingBooking`) + the D-23 orchestration
+wiring (`IPriceSnapshotFinalizer`, binding `Reservation.PriceSnapshotId`) +
+`PriceSnapshot`/`CancellationPolicy` entities + their migration — scoped together deliberately,
+neither half independently meaningful, and now safe to build since §28 step 1 will have already
+closed the quota-consistency gap Confirm would otherwise compound. After that: the `Finance`
+module (manual payment only, no gateway integration per Master Plan §5.3), then Slice D
+(recurrence).
 
 ---
 
 ## 30. Do-not-do list
 
+- **Do not start Slice C — including `CalculateQuoteCommand` — until Slice B's B.7 exit gate
+  (§28 step 6) has actually passed.** This reverses an earlier draft of this document; §28 is the
+  corrected, binding sequencing.
+- Do not delete or rewrite the already-built `CatalogPricing` domain model/pricing engine (§18) —
+  it's valid, tested, preserved work waiting on Slice B, not a mistake to undo.
 - Do not reopen the system recovery effort (§6) without fresh evidence of an actual regression.
-- Do not use `scripe new-feature` for a module's 2nd+ entity without hand-auditing every generated
-  file against tenant-stamp/feature-gate/search (§21).
-- Do not build `ConfirmReservationCommand` before addressing §15's quota-reconciliation gap.
+- Do not use `scripe new-feature` for a module's 2nd+ entity, even for Slice B's own remaining
+  domain work, until it's actually fixed (§21/§28 step 3) — hand-auditing every generated file
+  forever is not an acceptable substitute for fixing the generator once.
+- Do not build `ConfirmReservationCommand` before §28 step 1 (durable quota/capacity consistency)
+  closes.
+- Do not treat a periodic reconciliation job as sufficient by itself for D-22 — it's
+  defense-in-depth on top of a durable mechanism, not the mechanism (§15).
 - Do not reuse or migrate `Entitlements`' fenced entities for `Finance` (D-13, §7).
 - Do not build a payment-gateway integration for `Finance` — Wave 2B is manual-payment-only by
   explicit decision (Master Plan §5.3).
@@ -843,24 +984,42 @@ does.
 
 ## 33. Final RESUME FROM block
 
+**Corrected 2026-08-08, same day as the original synthesis** — the recommendation below replaces
+an earlier version of this block that pointed at Slice C. That was inconsistent with this same
+document's own §11-§13/§15/§20 evidence and with the Implementation Master Plan's binding
+"one slice at a time, exit gate first" rule. This is the corrected, binding resume point.
+
 ```
 RESUME FROM:
 Wave: 2B
-Slice: C (CatalogPricing)
-Work package: CalculateQuoteCommand (not started)
-Last completed invariant: CatalogPricing domain model (12 entities) + pure pricing engine,
-  both independently tested this session (101 + 75 tests), zero Entitlements coupling verified
+Slice: B
+Work package: Slice B Integrity + Exit-Gate Closure
+
+First implementation unit:
+D-22 durable quota/capacity consistency + QuotaCounter concurrency safety
+
+Followed by, in order (do not reorder — §28):
+D-21 scope closure
+→ SCRIPE-Dev-Tools R-20/safety closure
+→ remaining Slice-B domain/capacity work
+→ Slice-B frontend
+→ B.7 exit gate confirmation
+→ then Slice C CalculateQuoteCommand (already fully scoped, §29 — do not re-derive it)
+
+Last completed invariant: CatalogPricing domain model (12 entities) + pure pricing engine, both
+  independently tested (101 + 75 tests), zero Entitlements coupling verified — PRESERVED, not to
+  be touched again until the exit gate above passes
 Last backend commit: 61be0f6df5157e005fa98b46d47fc0d52e3c6916
 Last frontend commit: 139cac3f1f3ff5906b7b8f6d0162c8435cb7c924 (9 files dirty from a concurrent
   session as of this write — re-check before touching)
 Last Dev-Tools commit: cb27bf21f679162587fbd36705afa0c18c946f85
-Last root pointer commit: 7488380023cd8b789bfe4edcf2f229665a4920a3
+Last root pointer commit: f3185d39a2ded30ddcd0b78bb7e7acbccc372878
 Current dirty files: SCRIPE-Frontend has 9 files from an active concurrent session (§2) — not
   yours, do not touch without re-verifying ownership first
 Current failing test: none — every test suite independently re-run this session passed
   (RSB Domain 46/46, RSB Application 159/159, CatalogPricing Domain 75/75, CatalogPricing
   Application 101/101, Dev-Tools CLI 37/37)
-Next exact command: read §28 in full, then begin CalculateQuoteCommand exactly as scoped there —
-  do not start ConfirmReservationCommand first (§15/§29 blocker), do not use
-  `scripe new-feature` for anything without hand-auditing its output (§21)
+Next exact command: read §28 in full, then begin with D-22's durable consistency mechanism
+  exactly as scoped there — do not skip ahead to any later step in the sequence, do not start
+  Slice C, do not use `scripe new-feature` for anything without first fixing it per step 3
 ```
