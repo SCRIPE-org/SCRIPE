@@ -1,5 +1,11 @@
 # SCRIPE Wave 2B — New-Chat Handoff
 
+> **SUPERSEDED BY: `reports/SCRIPE_Wave2B_MASTER_NEW_CHAT_HANDOFF_2026-08-08.md`** — that file was
+> built from a fresh forensic pass over current source (not by patching this one) and resolves
+> several claims here that turned out stale or unverified (Slice B completeness language, the R-20
+> generator status, CatalogPricing's actual command-layer state). Read the master handoff instead.
+> This file is kept for history only, not deleted.
+
 > **Read this file first, before touching any code.** Written 2026-08-08 at the end of a session
 > that closed the full-system recovery (separate effort, already done, see §0) and then built
 > Wave 2B Slice B's first work package plus Slice C's first work package.
