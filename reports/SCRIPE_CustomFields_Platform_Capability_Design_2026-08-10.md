@@ -222,8 +222,14 @@ registration that omits `permissionResource` must fail fast at startup, not defa
 
 ### 5.5 API contract
 
-Base route `api/v1/custom-fields/values`. **Not** `[AdminOnly]` — unlike the definitions controller,
-these endpoints are reached by ordinary users editing ordinary records.
+Base route `api/v1/custom-fields/values`. `[Authorize][AdminOnly]` at the controller — same coarse
+gate as every sibling CRUD controller in this backend, where "admin" means any staff/operator
+actor, not superadmin (there is no separate "ordinary user" screen in this system; the original
+draft of this line conflated `[AdminOnly]`'s actual meaning — audience gate, not elevated privilege
+— with the fine-grained, per-entity-type permission this design's §5.4/§5.6 already correctly
+place inside the handler, not the attribute). Verified correct as built: Phase 1's final
+whole-branch review independently confirmed `CustomFieldValuesController` carries `[AdminOnly]` and
+that this is right, not drift.
 
 | Method | Route | Permission | Purpose |
 |---|---|---|---|
@@ -246,7 +252,9 @@ these endpoints are reached by ordinary users editing ordinary records.
   "key": "shirt_size",
   "labelEn": "Shirt Size",
   "labelAr": "مقاس القميص",
-  "valueType": 4,              // CustomFieldValueType
+  "valueType": "Select",       // CustomFieldValueType -- serialized as a string app-wide
+                                // (JsonStringEnumConverter, ServiceExtensions.cs), not the
+                                // numeric 4 an earlier draft of this example showed
   "isRequired": true,
   "options": ["S", "M", "L"],  // split server-side from the newline-separated column; null for non-Select
   "sortOrder": 10,
