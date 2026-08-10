@@ -321,6 +321,16 @@ only importer of the module bypasses it with a deep path.
 Each is specified here only far enough to sequence it. Each gets its own design discussion before it
 is built (D2).
 
+**Scope principle (D7): everywhere except structurally-inappropriate entities.** The default is on —
+every tenant-owned business/operational record should be reachable, not an opt-in allowlist. The
+exclusion test: is this entity a platform/billing/catalog config object shared across every tenant
+that references it (author is SCRIPE admins or resellers, not an individual tenant), rather than a
+record one tenant owns and edits day to day? If yes, exclude it — per-tenant custom values on a
+shared catalog row have no coherent semantics. Confirmed exclusion: `Entitlements.Edition` (and by
+the same test, `Feature`, `EditionPrice`, `EditionVersion`, `EditionCategory` — the whole shared
+subscription-catalog family). This test applies automatically to future modules; no per-module
+special-casing needed.
+
 ### Phase 2 — Id plumbing (D3)
 
 Create responses return `{ id }` instead of a bare string; the created record is threaded through
@@ -353,6 +363,24 @@ Date→`date`, Select→`select` with `Options` split to `FieldOption[]`.
 
 **Exit gate:** Party People renders and persists a custom field in **both** create and edit, verified
 live in the browser, including a required Select.
+
+**Inline "add custom field" from any integrated form (D8), bundled into this phase.** Every Custom
+Fields section Phase 3 renders gets a trailing "+ Add custom field" link (brainstormed and approved
+2026-08-10). Gated behind `custom-fields.create` — the exact permission
+[`CustomFieldsController.cs:90`](../SCRIPE-Backend/src/Host/API/Controllers/CustomFields/CustomFieldsController.cs)
+already enforces for the definitions admin screen; no new permission. Clicking it opens a standalone
+dialog with the same fields the admin create-form already collects
+([`CustomFieldListView.tsx:126-182`](../SCRIPE-Frontend/src/modules/custom-fields/custom-fields/custom-field/src/presentation/views/CustomFieldListView.tsx))
+— key, labelEn/Ar, valueType, isRequired, options, sortOrder — minus the entityTypeKey dropdown,
+which becomes a read-only "Adding to: {entity display name}" line pre-filled from the form's own
+`entityTypeKey`. Submits through the unchanged `CreateCustomFieldCommand`
+([`CustomFieldCommands.cs:12-25`](../SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Application/Commands/CustomFieldCommands.cs))
+— zero backend changes, this is frontend-only. On success: closes the dialog and refetches
+`useEntityCustomFields` (already built, Phase 1 Task 13) so the new field appears live in the
+already-open form, empty, ready to fill — no reopen needed.
+
+**Exit gate (addendum):** from Party People's create form, add a brand-new custom field via the
+inline dialog, see it appear live in the same form, fill and save it — verified live in the browser.
 
 ### Phase 4 — Coverage sweep
 
