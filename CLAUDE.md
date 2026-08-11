@@ -93,21 +93,23 @@ Use the hierarchy in `AGENTS.md`.
 
 # 3. Global Goal
 
-For the active program adopt:
+This file does not track current phase/wave status — that goes stale the moment it's written.
+Current status lives only in `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md` and
+`reports/SCRIPE_AGENT_HANDOFF_CURRENT.md`. Read those before assuming where the program
+actually is. This section is the standing sequence, not a status claim.
 
 ```text
 GLOBAL GOAL
 
-1. Verify and close Release-relevant Phase 1 gaps/carryovers.
-2. Execute revised Phase 2 from 2A through 2E.
+1. Verify and close any remaining Release-relevant Phase 1 gaps/carryovers.
+2. Execute revised Phase 2 from 2A through 2E (whichever sub-phase the ledger shows is next).
 3. Complete mandatory Release 1 quality and pilot-readiness gates.
 4. Identify and plan the correct next major step.
 5. Stop before implementing the next major step.
 ```
 
-Do not stop after Phase 1 to ask whether the approved Phase 2 exists.
-
-If Phase 1 gates pass, continue into revised Phase 2.
+Do not stop mid-sequence to ask whether an earlier step is done — check the ledger, then
+continue from the true current point.
 
 ---
 
@@ -164,11 +166,13 @@ If implementation has multiple valid choices, ask the smallest material question
 
 # 6. Phase Execution
 
+Current status for both phases below: check `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md` and
+`reports/SCRIPE_AGENT_HANDOFF_CURRENT.md`. This section defines what each phase covers, not
+whether it's done — do not treat any status language that was ever written here as still true.
+
 ## 6.1 Phase 1
 
-Administratively complete; engineering details require verification.
-
-Audit:
+Audit scope:
 
 - Communication;
 - Integrations;
@@ -195,7 +199,7 @@ Do not rerun completed work blindly.
 
 ## 6.2 Phase 2
 
-Execute:
+Sub-phase sequence:
 
 ```text
 2A Foundation Closure & Operating Model
@@ -204,6 +208,8 @@ Execute:
 → 2D Football Intelligence
 → 2E Integration, Pilot & Release Hardening
 ```
+
+Which sub-phase is actually active is a ledger question, not a CLAUDE.md question.
 
 Facility blueprint governs Facility/Booking detail.
 
@@ -524,13 +530,13 @@ P0 if violated. Fix before merge.
 
 Read authority.
 
-Inspect reality.
+Inspect reality — the ledger and handoff, not this file, for current phase status.
 
 Preserve verified work.
 
-Close Phase 1 truthfully.
+Close whatever phase is actually open, truthfully.
 
-Execute revised Phase 2.
+Execute the next phase in sequence once its turn comes.
 
 Verify every work package.
 
