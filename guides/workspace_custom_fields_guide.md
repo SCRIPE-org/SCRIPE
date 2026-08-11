@@ -1,11 +1,13 @@
 # Custom Fields
 
-> **Rewritten 2026-08-11.** The previous version of this guide described Custom Fields as a
-> definitions-only registry with zero value storage and zero consumers — that was accurate when
-> written and is **no longer true**. Custom Fields now stores real typed values, renders and saves
-> on 14 real screens, supports creating a new field definition inline from any of those screens, and
-> has its underlying entity-type registry extended to 4 more backend modules. Everything below
-> describes the current, working state — cited against real source, not carried forward on trust.
+> **Updated 2026-08-11 (Phase 6 close-out).** Custom Fields' 6-phase build-out is now complete.
+> It stores real typed values, renders and saves on 14 real screens, supports creating a new field
+> definition inline from any of those screens, has its entity-type registry extended to 4 more
+> backend modules (Phase 5), and — new this update — every module the `scripe` CLI scaffolds from
+> now on gets this wiring automatically, with a matching Studio UI toggle and a correctly symmetric
+> removal path. Everything below describes the current, working state — cited against real source,
+> not carried forward on trust. One View-dialog bug (custom fields showing empty) was found and
+> fixed today; see "Known gaps" for what's still genuinely open.
 
 Administration workspace → **CustomFields** group → route `/custom-fields` (definitions admin
 screen — unchanged location). The *value-entry* experience isn't a separate screen: it's a "Custom
@@ -94,13 +96,18 @@ existing value.
 
 If the entity itself saves but the custom-field values fail to save (a permission problem, a
 validation problem), the create/edit dialog stays open and the error is shown in it rather than
-silently discarding your custom-field input — this was fixed during this round of work specifically
-because it used to fail silently. One honest caveat: on today's standard screens, the "record
-created" success toast can still appear a moment before that error shows, because the toast is
-driven by a different part of the save flow that isn't easily sequenced after the custom-field save
-without a larger, separate change (tracked, not yet done). If you ever see a success toast
-immediately followed by a form error message, trust the error message — the entity saved, the
-custom field(s) didn't.
+silently discarding your custom-field input. One honest caveat: on today's standard screens, the
+"record created" success toast can still appear a moment before that error shows. Root cause, now
+precisely scoped (`useGenericMutations.ts`): the toast fires inside React Query's own `onSuccess`
+callback, the instant the entity's own create/update call resolves — before control even returns to
+the code that goes on to save custom-field values, so nothing downstream can intercept it. Fixing
+this for real means `useGenericMutations`/`useCrudViewModel` gaining a way to defer that toast until
+a caller says the whole operation (not just the entity's own save) is done — a real, scoped, but
+cross-cutting change, since those two hooks back every CRUD screen in the app, not just the 14 with
+custom fields. Not done here on purpose: touching shared mutation infrastructure used by dozens of
+unrelated screens deserves its own explicit go-ahead, not a silent side effect of a Custom Fields
+pass. If you ever see a success toast immediately followed by a form error message, trust the error
+message — the entity saved, the custom field(s) didn't.
 
 ## Entity types registered but not wired to a screen yet
 
@@ -131,12 +138,46 @@ never touch the entity's own sensitive columns); session/token machinery, juncti
 role/permission *definitions*, audit logs, and platform/billing config are excluded. Full reasoning
 and the entity-by-entity list: `reports/SCRIPE_CustomFields_Phase5_Implementation_Plan_2026-08-11.md`.
 
+## New modules get this for free — the CLI/Studio auto-wiring (Phase 6)
+
+Everything above describes today's 20 backend-registered entity types (14 live on a screen, 6
+OrganizationCore ones with no screen yet). Phase 6 didn't add more of those — it changed what
+happens the *next* time someone scaffolds a module, in `SCRIPE-Dev-Tools`, not this repo.
+
+`scripe new-module Foo --entity Bar` and `scripe new-feature Foo Baz` now **register the new
+entity with the entity-type catalog by default** — the generated module ships its own
+`FooEntityTypeCatalog.cs`/`FooEntityExistenceChecker.cs`, wired into DI, no manual step. Adding
+`entityTypeKey` to that module's frontend screen (the one remaining manual line, per the 14-screen
+table above) is the only thing left for a developer to do — the backend half is automatic now.
+`--no-custom-fields` opts a module or feature out if it genuinely doesn't need this (matches
+`--no-cache`'s polarity, not `--with-webhooks`'s). `scripe remove-feature` correctly un-registers
+an entity too — removing the last one deletes the catalog/checker pair cleanly, matching what
+`--with-no-entity` already looks like.
+
+The Studio web UI (`scripe-studio`) has a matching "No Custom Fields" toggle on both Create Module
+and Add Feature.
+
+This has no effect on any of the 20 entity types listed above — they were all registered by hand,
+before this capability existed. It only changes what a *newly scaffolded* module gets automatically.
+Full detail: `reports/SCRIPE_CustomFields_Phase6_Implementation_Plan_2026-08-11.md`.
+
+**How this was verified:** real `scripe new-module`/`new-feature` runs against scratch module names
+in the actual `SCRIPE-Backend`/`SCRIPE-Frontend` repos, real `dotnet build`/`next build`, full
+cleanup — not just template rendering or unit tests. Confirmed working both directions (default and
+`--no-custom-fields`), confirmed a second entity correctly appends to an already-generated catalog,
+confirmed cleanup left both repos exactly as found. This also surfaced 6 pre-existing bugs in the
+base `scripe-cli` generator, unrelated to Custom Fields — the generator's raw output doesn't build
+clean today independent of anything in this guide; tracked as its own follow-up, not a Custom Fields
+gap.
+
 ## How to test it
 
-**Not yet done this round, on purpose:** live browser verification. All of Phases 3-5's work was
-verified via build (`scripe build backend`/`frontend`, both clean throughout) and unit/integration
-tests, per an explicit instruction to leave DB/seed/preview to manual testing. Nobody has watched a
-custom field actually render, save, and round-trip in a real browser yet. Do that first.
+**Still not done by an agent, on purpose:** live browser click-through. Every phase, including
+Phase 6, was verified via real builds (`scripe build backend`/`frontend`, clean throughout),
+unit/integration tests, and — for Phase 6 specifically — real CLI generation runs against real
+builds. What's never been done is a human (or an agent driving a live browser) actually watching a
+custom field render, save, and round-trip on screen. That's this checklist's job — run it for real
+before calling this "browser-verified," not just "build-verified."
 
 - [ ] Sign in as a tenant admin. Go to **Party People**, click **Add**.
 - [ ] Confirm no "Custom Fields" section appears yet if none are defined for `party.person` — expected, nothing to show.
@@ -153,25 +194,30 @@ custom field actually render, save, and round-trip in a real browser yet. Do tha
 If any of these don't behave as described, that's a real regression to report — everything above is
 what the code is supposed to do, verified by build/unit tests, not yet by a human clicking through it.
 
-## Known gaps and deferred items (accurate as of this rewrite)
+## Known gaps and deferred items (accurate as of 2026-08-11, Phase 6 close-out)
 
 None of these block the checklist above — they're either invisible in normal use or affect a case
 the checklist doesn't exercise.
 
 - **Success toast can appear before a custom-field save error**, on the create path, for any screen
   whose create flow doesn't override the standard auto-close-on-success behavior (all 14 screens
-  above use the standard behavior). See "What happens if a save partially fails" above.
-- **The read-only "View" dialog** (if a screen has one distinct from Edit) may show custom fields as
-  empty even when values exist, due to a wrong record id being used for that specific dialog's fetch.
-  Doesn't affect Create or Edit, only a separate read-only preview some screens have.
+  above use the standard behavior). Root cause now precisely scoped, real fix requires touching
+  shared mutation infrastructure used app-wide — see "What happens if a save partially fails" above
+  for the exact mechanism and why it wasn't done as a side effect of this pass.
 - **Inline-add dialog's field labels are hardcoded English** ("Key", "Label (EN)", etc., not
   translated) — cosmetic, functional either language.
-- A narrow, non-P0 finding from this round's work, in a **different module entirely**:
-  WorkManagement's work-item creation doesn't check the caller can act on the specific record they're
-  attaching a work item to, which — combined with `identity.tenant` now being a registered entity
-  type with no tenant-scoping filter at all — creates a way to confirm whether a given Tenant id
-  exists without otherwise accessing tenant data. Tracked separately, unrelated to using Custom
-  Fields itself.
+- WorkManagement's work-item creation permission gap (found during Phase 5, unrelated module) and
+  the base `scripe-cli` generator's 6 pre-existing bugs (found during Phase 6's real-execution
+  verification, unrelated to Custom Fields entirely) are both tracked as their own follow-ups, not
+  gaps in this feature. See `reports/SCRIPE_CustomFields_Phase6_Implementation_Plan_2026-08-11.md`'s
+  self-review notes and `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s Phase 6 entry for current
+  status on both.
+
+**Fixed since the last version of this doc:** the read-only View dialog used to show custom fields
+as empty even when values existed — it was fetching values keyed on the Edit dialog's item id, which
+is null (or a different record) whenever View is opened on its own. Fixed by giving the View dialog
+its own view-item-keyed fetch (`generic-crud-view.tsx`, commit `0d346944`), with a regression test
+proving the fetch now uses the viewed record's real id.
 
 ## Technical reference (for the next person modifying this)
 
@@ -200,6 +246,16 @@ depends on, without ever importing the CustomFields module directly — `src/cor
 intact. The CustomFields module implements the interface and self-registers via a side-effect import
 wired into `src/app/layout.tsx`. `CrudConfig.entityTypeKey?: string` is the one thing a screen sets
 to opt in.
+
+**Generator/Studio integration** (new, Phase 6, lives in `SCRIPE-Dev-Tools`, a separate repo):
+`scripe-cli/templates/backend/module/EntityTypeCatalog.cs.hbs` and
+`EntityExistenceChecker.cs.hbs` (module's first entity), three idempotent splice-wirers in
+`scripe-cli/src/generators/backend/feature-wirers.ts` (`wireEntityTypeCatalogEntry`,
+`wireEntityExistenceCheckerEntry`, `wireEntityTypeRegistryDI` — entity #2+ via `new-feature`),
+their un-wire counterparts in `scripe-cli/src/commands/remove-feature-helpers.ts`, and
+`entityTypeKey`-emission in `scripe-cli/templates/frontend/{module,feature}/*ListView.tsx.hbs`.
+Studio toggles in `scripe-studio/ui/src/app/modules/page.tsx` (Create Module) and
+`[name]/page.tsx` (Add Feature).
 
 **Design of record and full history**: `reports/SCRIPE_CustomFields_Platform_Capability_Design_2026-08-10.md`
 (architecture, all phase-by-phase decisions, D1-D8) and the dated implementation-plan reports in the
