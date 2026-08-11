@@ -1,13 +1,11 @@
 # Custom Fields
 
-> **Updated 2026-08-11 (Phase 6 close-out).** Custom Fields' 6-phase build-out is now complete.
-> It stores real typed values, renders and saves on 14 real screens, supports creating a new field
-> definition inline from any of those screens, has its entity-type registry extended to 4 more
-> backend modules (Phase 5), and — new this update — every module the `scripe` CLI scaffolds from
-> now on gets this wiring automatically, with a matching Studio UI toggle and a correctly symmetric
-> removal path. Everything below describes the current, working state — cited against real source,
-> not carried forward on trust. One View-dialog bug (custom fields showing empty) was found and
-> fixed today; see "Known gaps" for what's still genuinely open.
+> **Updated 2026-08-11 (post-Phase-6 polish pass).** Custom Fields' 6-phase build-out is complete,
+> and this update closed out the remaining known rough edges: the success-toast-before-error timing
+> gap, the View dialog showing empty values, and the inline "+ Add custom field" dialog's hardcoded
+> English/raw-key text. Everything below describes the current, working state — cited against real
+> source, not carried forward on trust. See "Known gaps" for what's still genuinely open (all
+> unrelated modules/repos, not this feature).
 
 Administration workspace → **CustomFields** group → route `/custom-fields` (definitions admin
 screen — unchanged location). The *value-entry* experience isn't a separate screen: it's a "Custom
@@ -79,8 +77,12 @@ Appears at the end of the "Custom Fields" section on every screen in the 14-scre
 behind the `custom-fields.create` permission (same permission the main definitions screen's create
 button already required — nothing new to grant). Clicking it opens a dialog with the same fields as
 the main definitions form, minus the entity-type dropdown — that's fixed to whatever screen you're
-already on. On save: the dialog closes and the new field appears in the *same, already-open* form,
-empty, ready to fill in immediately — you don't need to navigate away or reopen anything.
+already on, shown as the screen's own real name ("Party People"), not the raw entity-type key
+("party.person"). On save: the dialog closes and the new field appears in the *same, already-open*
+form, empty, ready to fill in immediately — you don't need to navigate away or reopen anything.
+Fully bilingual — every label in this dialog (including the trigger button and dialog title) reuses
+the same `customField.*` translation keys the main `/custom-fields` definitions screen already
+ships, not separately-hardcoded English.
 
 ## How values actually save
 
@@ -95,19 +97,24 @@ existing value.
 ## What happens if a save partially fails
 
 If the entity itself saves but the custom-field values fail to save (a permission problem, a
-validation problem), the create/edit dialog stays open and the error is shown in it rather than
-silently discarding your custom-field input. One honest caveat: on today's standard screens, the
-"record created" success toast can still appear a moment before that error shows. Root cause, now
-precisely scoped (`useGenericMutations.ts`): the toast fires inside React Query's own `onSuccess`
-callback, the instant the entity's own create/update call resolves — before control even returns to
-the code that goes on to save custom-field values, so nothing downstream can intercept it. Fixing
-this for real means `useGenericMutations`/`useCrudViewModel` gaining a way to defer that toast until
-a caller says the whole operation (not just the entity's own save) is done — a real, scoped, but
-cross-cutting change, since those two hooks back every CRUD screen in the app, not just the 14 with
-custom fields. Not done here on purpose: touching shared mutation infrastructure used by dozens of
-unrelated screens deserves its own explicit go-ahead, not a silent side effect of a Custom Fields
-pass. If you ever see a success toast immediately followed by a form error message, trust the error
-message — the entity saved, the custom field(s) didn't.
+validation problem), the create/edit dialog stays open and the error is shown in it — no success
+toast, no premature close. **Fixed** (previously a known gap, documented as "root cause scoped, not
+fixed" in an earlier version of this doc — since resolved).
+
+Root cause was in shared infrastructure, not this feature's own code: `useGenericMutations.ts`
+fires its success toast inside React Query's own `onSuccess` callback, the instant the entity's own
+create/update call resolves — before control even returns to the code that goes on to save
+custom-field values. `useCrudViewModel.ts`'s auto-close behaved the same way. Fix: both hooks gained
+an opt-in `deferSuccessEffects`/`deferSuccessToast` option — when set, neither the toast nor the
+modal-close fires automatically; the caller (`GenericCrudView`, for any screen with `entityTypeKey`
+set) explicitly calls `viewModel.confirmCreateSuccess()` / `confirmUpdateSuccess()` once the *whole*
+operation, including the custom-field save, has actually succeeded. All 14 entityTypeKey screens'
+`useXViewModel` hooks opt in; every other screen in the app is unaffected — the option defaults to
+off, so a screen that never touches this option gets byte-identical behavior to before. Covered by
+tests at both layers: `useGenericMutations.deferSuccessToast.test.tsx` (the deferral mechanism
+itself) and `generic-crud-view.customfields.test.tsx` (the create/edit success and failure paths,
+including a positive assertion that `confirmCreateSuccess`/`confirmUpdateSuccess` fire only after a
+real save, never after a failure).
 
 ## Entity types registered but not wired to a screen yet
 
@@ -194,30 +201,29 @@ before calling this "browser-verified," not just "build-verified."
 If any of these don't behave as described, that's a real regression to report — everything above is
 what the code is supposed to do, verified by build/unit tests, not yet by a human clicking through it.
 
-## Known gaps and deferred items (accurate as of 2026-08-11, Phase 6 close-out)
+## Known gaps and deferred items (accurate as of 2026-08-11, post-Phase-6 polish pass)
 
-None of these block the checklist above — they're either invisible in normal use or affect a case
-the checklist doesn't exercise.
+Everything genuinely open at this point is in a **different module or a different repo entirely** —
+nothing left outstanding in Custom Fields' own code:
 
-- **Success toast can appear before a custom-field save error**, on the create path, for any screen
-  whose create flow doesn't override the standard auto-close-on-success behavior (all 14 screens
-  above use the standard behavior). Root cause now precisely scoped, real fix requires touching
-  shared mutation infrastructure used app-wide — see "What happens if a save partially fails" above
-  for the exact mechanism and why it wasn't done as a side effect of this pass.
-- **Inline-add dialog's field labels are hardcoded English** ("Key", "Label (EN)", etc., not
-  translated) — cosmetic, functional either language.
 - WorkManagement's work-item creation permission gap (found during Phase 5, unrelated module) and
   the base `scripe-cli` generator's 6 pre-existing bugs (found during Phase 6's real-execution
-  verification, unrelated to Custom Fields entirely) are both tracked as their own follow-ups, not
-  gaps in this feature. See `reports/SCRIPE_CustomFields_Phase6_Implementation_Plan_2026-08-11.md`'s
-  self-review notes and `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s Phase 6 entry for current
-  status on both.
+  verification, unrelated to Custom Fields entirely) are both tracked as their own follow-ups. See
+  `reports/SCRIPE_CustomFields_Phase6_Implementation_Plan_2026-08-11.md`'s self-review notes and
+  `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s Phase 6 entry for current status on both.
+- Live browser click-through still hasn't been done by anyone — see "How to test it" above. Nothing
+  here is claimed to be more than build/test-verified.
 
-**Fixed since the last version of this doc:** the read-only View dialog used to show custom fields
-as empty even when values existed — it was fetching values keyed on the Edit dialog's item id, which
-is null (or a different record) whenever View is opened on its own. Fixed by giving the View dialog
-its own view-item-keyed fetch (`generic-crud-view.tsx`, commit `0d346944`), with a regression test
-proving the fetch now uses the viewed record's real id.
+**Fixed since the last version of this doc:**
+- The read-only View dialog showed custom fields as empty even when values existed — it was
+  fetching values keyed on the Edit dialog's item id, which is null (or a different record) whenever
+  View is opened on its own. Fixed by giving the View dialog its own view-item-keyed fetch
+  (`generic-crud-view.tsx`, commit `0d346944`), with a regression test proving the fetch now uses
+  the viewed record's real id.
+- The premature success-toast-before-error timing gap — see "What happens if a save partially
+  fails" above for the fix.
+- The inline "+ Add custom field" dialog's hardcoded English labels and raw entity-type-key title —
+  see "How the inline trigger works" above.
 
 ## Technical reference (for the next person modifying this)
 
@@ -246,6 +252,16 @@ depends on, without ever importing the CustomFields module directly — `src/cor
 intact. The CustomFields module implements the interface and self-registers via a side-effect import
 wired into `src/app/layout.tsx`. `CrudConfig.entityTypeKey?: string` is the one thing a screen sets
 to opt in.
+
+**Deferred success effects** (new): `CrudViewModelOptions.deferSuccessEffects`
+(`src/core/crud/hooks/useCrudViewModel.ts`) and `MutationOptions.deferSuccessToast`
+(`src/core/crud/hooks/useGenericMutations.ts`) — both default `false`/unchanged behavior. When on,
+`useGenericMutations` skips its automatic success toast and `useCrudViewModel` skips its automatic
+modal-close; `useCrudViewModel` exposes `confirmCreateSuccess()`/`confirmUpdateSuccess()` for the
+caller to invoke once its own follow-up async work has actually succeeded. `GenericCrudView` calls
+these unconditionally whenever `config.entityTypeKey` is set — they're a no-op on a viewmodel that
+didn't opt in. All 14 entityTypeKey screens' `useXViewModel` hooks pass `{ deferSuccessEffects: true
+}` as `useCrudViewModel`'s third argument.
 
 **Generator/Studio integration** (new, Phase 6, lives in `SCRIPE-Dev-Tools`, a separate repo):
 `scripe-cli/templates/backend/module/EntityTypeCatalog.cs.hbs` and
