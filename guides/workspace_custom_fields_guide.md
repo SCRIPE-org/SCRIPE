@@ -1,11 +1,14 @@
 # Custom Fields
 
-> **Updated 2026-08-11 (post-Phase-6 polish pass).** Custom Fields' 6-phase build-out is complete,
-> and this update closed out the remaining known rough edges: the success-toast-before-error timing
-> gap, the View dialog showing empty values, and the inline "+ Add custom field" dialog's hardcoded
-> English/raw-key text. Everything below describes the current, working state — cited against real
-> source, not carried forward on trust. See "Known gaps" for what's still genuinely open (all
-> unrelated modules/repos, not this feature).
+> **Updated 2026-08-12 (admin-context bug hunt).** Custom Fields' 6-phase build-out is complete.
+> This update fixes two real bugs found by testing as Super Admin (no tenant context): (1) creating
+> a definition with no tenant context always 422'd with a misleading quota error instead of creating
+> a GLOBAL definition, which is an existing, deliberate capability — see "Is this tenant-context,
+> platform-context, or both?" below; (2) Super Admin could see and reach tenant-only business modules
+> (Staff Management, Parties) without ever drilling into a tenant — a `SCRIPE-Backend` navigation/menu
+> fix, not Custom Fields' own code, but found via this feature. Everything below describes the
+> current, working state — cited against real source, not carried forward on trust. See "Known gaps"
+> for what's still genuinely open.
 
 Administration workspace → **CustomFields** group → route `/custom-fields` (definitions admin
 screen — unchanged location). The *value-entry* experience isn't a separate screen: it's a "Custom
@@ -30,6 +33,38 @@ permission-gated **"+ Add custom field"** link opens a small dialog to create a 
 definition on the spot — pre-filled with "this form's entity type" — without leaving the form or
 losing what you've already typed. The new field appears in the same form immediately, ready to fill
 in.
+
+## Is this tenant-context, platform-context, or both?
+
+**Both, by design — but the two paths mean different things.**
+
+- **Tenant admin (or a platform admin who has drilled into/is impersonating a tenant):** creates a
+  **tenant-scoped** definition (`TenantId` = that tenant). Gated by
+  `CustomFields.Fields.MaxPerTenant`, a real per-tenant quota resolved from the tenant's
+  subscription plan (Free edition ships `0` — i.e. the feature is plan-gated, not free by default).
+- **Platform/system principal (Super Admin, genuinely no tenant selected):** creates a **GLOBAL**
+  definition (`TenantId = null`), inherited by every tenant. This was already a deliberate,
+  documented capability before this fix — `UpdateCustomFieldCommandHandler`/
+  `DeleteCustomFieldCommandHandler` both have "system principals may manage global definitions"
+  ownership-guard comments — but `CreateCustomFieldCommandHandler` never actually implemented it:
+  it coalesced `null` `TenantId` to `Guid.Empty`, resolved the per-tenant quota for that fake
+  tenant, fell through to the feature's hardcoded default value of `"0"`, and rejected every
+  no-tenant create with "Maximum custom fields limit reached (0)." Fixed: the quota check is now
+  skipped entirely when there's no tenant — a global definition doesn't consume any one tenant's
+  quota, so it isn't unbounded-in-a-bad-way, it's just a different resource with no quota concept
+  applied to it (same as Update/Delete's existing authority).
+- **`identity.admin`/`identity.tenant` are NOT valid entity types for either path**, tenant or
+  platform. Both were removed from `IdentityEntityTypeCatalog.cs` — they're platform/identity
+  infrastructure (auth accounts, the tenant row itself), not tenant-owned business data, and fail
+  the design doc's own D7 exclusion test the same way `Entitlements.Edition`/`Feature` already do.
+  They were added same-day as the rest of Phase 5's catalog expansion and never run through that
+  test. `identity.user` is untouched — it's a plausible legitimate case (a tenant's own end users)
+  and nothing found it to be a problem.
+
+**Whether the definitions screen (Administration → CustomFields) itself should be reachable by a
+no-tenant Super Admin was never in question** — it's an Admin-type workspace (not Module-type), so
+it was never behind the tenant-context lock described below, and that's correct: it's exactly where
+a platform principal creates a global definition.
 
 ## Where it's live right now — 14 screens
 
@@ -201,7 +236,7 @@ before calling this "browser-verified," not just "build-verified."
 If any of these don't behave as described, that's a real regression to report — everything above is
 what the code is supposed to do, verified by build/unit tests, not yet by a human clicking through it.
 
-## Known gaps and deferred items (accurate as of 2026-08-11, post-Phase-6 polish pass)
+## Known gaps and deferred items (accurate as of 2026-08-12, admin-context bug hunt)
 
 Everything genuinely open at this point is in a **different module or a different repo entirely** —
 nothing left outstanding in Custom Fields' own code:
@@ -211,10 +246,36 @@ nothing left outstanding in Custom Fields' own code:
   verification, unrelated to Custom Fields entirely) are both tracked as their own follow-ups. See
   `reports/SCRIPE_CustomFields_Phase6_Implementation_Plan_2026-08-11.md`'s self-review notes and
   `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s Phase 6 entry for current status on both.
+- A code review of the 2026-08-12 tenant-context fix (below) found one more Module-type workspace
+  (`OrganizationCore`) seeded with the same `ContextScope.Both` anomaly HRMS/PartyKernel had — fixed
+  in the same round (not currently exploitable; that module has no frontend yet and ships
+  feature-flagged off). The review also flagged real but non-urgent test-coverage gaps (a couple of
+  gate paths verified correct by hand but not yet covered by an automated test) — tracked as
+  `task_237e014b`, not yet started.
 - Live browser click-through still hasn't been done by anyone — see "How to test it" above. Nothing
   here is claimed to be more than build/test-verified.
 
 **Fixed since the last version of this doc:**
+- **Creating a custom field with no tenant context (Super Admin, not impersonating) always 422'd**
+  with "Maximum custom fields limit reached (0)." — see "Is this tenant-context, platform-context,
+  or both?" above for the full root cause and fix (`CreateCustomFieldCommandHandler.cs`, commit
+  `74917a21`). `identity.admin`/`identity.tenant` also removed from the entity-type registry — they
+  were never valid custom-field targets.
+- **Super Admin could see and reach tenant-only business modules (Staff Management, Parties)
+  without drilling into a tenant.** Not Custom Fields' own code — a navigation/menu gap in
+  `SCRIPE-Backend`'s Identity module (`GetMyMenuQueryHandler`, `GetMyWorkspacesQueryHandler`,
+  `GetMyRoutesQueryHandler`, `BootstrapAdminPinsCommandHandler`, plus a `ContextScope` seed-data fix
+  on `HrmsMenuProvider`/`WorkManagementMenuProvider`/`PartyKernelMenuProvider`/
+  `OrganizationCoreMenuProvider` — all four had a `!isSuperAdmin` escape hatch on what should be an
+  unconditional "no tenant context → tenant-only module is locked" rule) — but found via testing
+  this feature, so noted here. Commits `74917a21`, `c5b91f32`. **History worth knowing:** the
+  specific bypass in the first 3 handlers was *deliberately added* on 2026-08-10
+  (`SCRIPE-Backend` commit `226893cf`, ledger row W2) to fix a narrower, different problem — Super
+  Admin got a false "not authorized" clicking into HRMS/Parties at all, tenant context or not — and
+  was live-verified working at the time. That fix solved the 403 but, as a side effect, also made
+  those modules visible without impersonation; today's fix removes exactly that side effect per an
+  explicit "I want to remove that exception" instruction, while keeping Super Admin's ability to
+  enter those modules once they've actually drilled into a tenant.
 - The read-only View dialog showed custom fields as empty even when values existed — it was
   fetching values keyed on the Edit dialog's item id, which is null (or a different record) whenever
   View is opened on its own. Fixed by giving the View dialog its own view-item-keyed fetch
@@ -224,6 +285,10 @@ nothing left outstanding in Custom Fields' own code:
   fails" above for the fix.
 - The inline "+ Add custom field" dialog's hardcoded English labels and raw entity-type-key title —
   see "How the inline trigger works" above.
+- The Custom Fields definitions list mixed global (`TenantId = null`) and tenant-owned rows with no
+  visual distinction — a tenant admin editing/deleting a global row got a confusing NotFound with no
+  upfront indication why. Fixed with an `IsGlobal` badge (`CustomFieldListResponse`, commit
+  `57a8e0dc`).
 
 ## Technical reference (for the next person modifying this)
 
