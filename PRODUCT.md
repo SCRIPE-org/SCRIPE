@@ -21,7 +21,7 @@ Release 1 must include together:
 Do not frame Release 1 as a coach app only or as "academy portal later."
 
 ## Brand Personality
-Sleek B2B SaaS startup (vibrant gradient accents, modern dark/light mode toggles, micro-animations, glassmorphic card surfaces, highly readable typography), constrained to purple/violet theme tokens.
+SCRIPE Relay vNext (see `SCRIPE-Frontend/DESIGN.md`): Signal Lime + Ink + Carbon + Graphite + Mineral Silver. Matte surfaces, restrained committed-signal color, micro-animations with reduced-motion fallbacks, dark/light themes, highly readable typography. Sports-operations-native voice — the buyer (academy owner, club manager, venue operator) must recognize their own operation, never a generic SaaS. The former purple/violet glassmorphic personality is retired.
 
 Official public contact: `support@scripe.org`.
 
