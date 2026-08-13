@@ -1,5 +1,34 @@
 # Custom Fields
 
+> **Updated 2026-08-13 (DSR + Webhooks wiring follow-up).** Closes 3 of the 5 "wired but not
+> visible yet" gaps the coverage-wave pass below found and explicitly spawned as a follow-up — DSR
+> Requests and Webhooks actively wired by this pass, Message Templates found already wired while
+> updating this doc (see below). DSR
+> Requests and Webhooks both route their real create UI around a bespoke modal (`SubmitDsrModal`,
+> `WebhookForm`) instead of `GenericCrudView`'s, so their `entityTypeKey` config line had no effect.
+> Both now render a "Custom Fields" section inside that bespoke modal directly, wired through the
+> same `customFieldsExtension.tsx` extension point `GenericCrudView` itself uses
+> (`useCustomFieldsFormFields`/`saveValues`/`InlineAddTrigger`), with the same "no premature success
+> toast" discipline as every other screen — see "How values actually save" below. DSR is
+> **create-only, by design**: `useDsrViewModel`'s own `permissions.canUpdate: false` and
+> `editFields: undefined` predate this pass and reflect that a submitted DSR moves through a review
+> workflow (approve/reject/cancel), never a general edit — Custom Fields follows that same shape
+> rather than inventing an edit surface DSR doesn't otherwise have (a future read/edit surface, if
+> ever needed, belongs on the DSR detail page, not the Review decision dialog — see "Known gaps").
+> Webhooks got both **create and edit** wired in `useWebhookFormViewModel`/`WebhookForm` even though
+> Edit is currently unreachable (no Edit action in `WebhooksView`'s `getActions` yet, a pre-existing
+> gap this pass didn't add) — cheaper to wire once for the shared modal's two existing modes than to
+> special-case create-only, and Edit works immediately the day an Edit action is added, at no extra
+> cost. One more finding, not new work but caught while updating this doc: **Message Templates was
+> already fully wired** (`TemplateFormView`'s "Custom Fields" tab, `useTemplateFormViewModel`'s
+> `customFieldConfigs`/`saveCustomFieldValues`, correct deferred-success ordering, its own
+> `*.customfields.test.tsx` coverage) — the coverage-wave table below simply hadn't been updated to
+> say so. All three moved to "live" below. Verified via the full frontend test suite
+> (`scripe test frontend`, 240/240 green) plus a scoped verbose vitest run isolating all 26 new
+> tests (both new custom-fields test files per screen, viewmodel layer and view layer, mirroring
+> Message Templates' own two-layer test shape) and `scripe build frontend`. Not yet
+> browser-click-through verified — see "How to test it" below, unchanged rule.
+>
 > **Updated 2026-08-13 (coverage wave).** Prompted by a direct ask: is every integrated-looking
 > surface actually integrated, does a platform admin get told their definition will be global, and
 > should a custom field ever show up as a table column instead of only inside the form? Honest
@@ -20,6 +49,19 @@
 > those newly-real screens — adding `deferSuccessEffects` wasn't enough because each had its own
 > manual toast call bypassing it entirely; see "Fixed since the last version of this doc" below for
 > the real fix, found by checking the claim rather than trusting the first pass.
+>
+> **Updated 2026-08-13 (Tenant Plans / Tenant Feature Definitions closure).** Closes 2 of the
+> "wired but not visible" gaps the coverage wave above found: Tenant Plans and Tenant Feature
+> Definitions both route Create/Edit around `GenericCrudView`'s modal entirely (a wizard and a
+> full-page form, respectively), so their already-correct `entityTypeKey` config had nowhere to
+> render. Rather than force either onto the modal, each full-page form now grows its own Custom
+> Fields section wired straight to the same extension point (`useCustomFieldsFormFields` /
+> `getCustomFieldsExtension()?.saveValues`) `GenericCrudView` itself uses — see "Live via a
+> full-page section" below, not the 20-screen modal table. Same idea as `deferSuccessEffects`,
+> hand-rolled per form since neither goes through `useCrudViewModel`: the entity save and the
+> custom-field save are sequenced explicitly, and a custom-field save failure keeps the form open
+> with an error instead of navigating away behind a false success toast. DSR Requests, Webhooks,
+> and Message Templates remain open — see the trimmed table below.
 >
 > **Updated 2026-08-12 (admin-context bug hunt).** Custom Fields' 6-phase build-out is complete.
 > This update fixes two real bugs found by testing as Super Admin (no tenant context): (1) creating
@@ -51,7 +93,7 @@ screen's developer already set. Filling it in and saving actually persists the v
 specific person record. Opening that person again later shows the value you entered. This is a real,
 working, generic capability now — not a description of intent.
 
-On top of that: from *inside* the Party People form (or any of the other 19 screens below), a
+On top of that: from *inside* the Party People form (or any of the other 22 screens below), a
 permission-gated **"+ Add custom field"** link opens a small dialog to create a brand-new field
 definition on the spot — pre-filled with "this form's entity type" — without leaving the form or
 losing what you've already typed. The new field appears in the same form immediately, ready to fill
@@ -97,14 +139,18 @@ no-tenant Super Admin was never in question** — it's an Admin-type workspace (
 it was never behind the tenant-context lock described below, and that's correct: it's exactly where
 a platform principal creates a global definition.
 
-## Where it's live right now — 20 screens
+## Where it's live right now — 23 screens
 
 Every screen below has `entityTypeKey` set on its `CrudConfig` AND actually routes its create
-and/or edit through `GenericCrudView`'s own modal — the one place the Custom Fields section renders.
-That combination, not just the config line, is what "live" means in this table. If a screen isn't in
-this list, custom fields do not appear on it (yet — see "Entity types registered but not wired to a
-screen" below for backend-only candidates, and "Wired but not visible yet" right after this table for
-screens that have `entityTypeKey` set but route around the modal entirely).
+and/or edit through the one place its Custom Fields section renders — `GenericCrudView`'s own modal
+for most of these, or (DSR Requests, Webhooks, Message Templates) a bespoke modal/full-page form
+wired directly against the same `customFieldsExtension.tsx` extension point, since those three never
+route through that modal at all. That combination, not just the config line, is what "live" means in
+this table. If a screen isn't in this list, that doesn't necessarily mean nothing renders — see "Live
+via a full-page section" right after the next table for 2 more screens that render Custom Fields
+their own way, "Entity types registered but not wired to a screen" below for backend-only
+candidates, and "Wired but not visible yet" right after this table for screens that have
+`entityTypeKey` set but render nothing at all yet.
 
 | Screen | Entity type key | Module |
 |---|---|---|
@@ -128,6 +174,9 @@ screens that have `entityTypeKey` set but route around the modal entirely).
 | Venue Profile | `facilityoperations.venue-profile` | FacilityOperations |
 | Facility | `facilityoperations.facility` | FacilityOperations |
 | Work Item | `workmanagement.work-item` | WorkManagement |
+| Data Subject Requests (create only — see note) | `compliance.dsr` | Compliance |
+| Webhooks (create + edit — see note) | `integrations.webhook-subscription` | Integrations |
+| Message Templates | `communication.message-template` | Communication |
 
 **API Keys note:** Create goes through the modal (real, live), but there is no Edit action in the
 screen's `getActions` at all (only View-details and Revoke) — `update` in the viewmodel is an unused
@@ -139,27 +188,56 @@ viewmodel and the screen's own doc comment claimed Edit was supported, but no bu
 `GenericCrudView` provides a built-in Edit/Delete for free — it doesn't, every screen supplies its
 own. Fixed by adding a real Edit action; Custom Fields is live here now, same as any other screen.
 
-## Wired but not visible yet — 5 screens
+**DSR note:** Create goes through `SubmitDsrModal` (a bespoke dialog, not `GenericCrudView`'s modal),
+which now renders its own "Custom Fields" section wired straight to `useCustomFieldsFormFields`/
+`getCustomFieldsExtension()?.saveValues`/`InlineAddTrigger` — same extension point, called from a
+different place. There is no Edit action and no `editFields` — deliberate, not a gap:
+`useDsrViewModel`'s `permissions.canUpdate: false` predates this pass. A submitted DSR moves through
+Review (approve/reject) and Cancel, neither of which edits the request's own fields, custom or
+otherwise; a future read/edit surface for DSR custom fields, if ever needed, belongs on the DSR
+detail page, not the Review decision dialog.
 
-These 5 have `entityTypeKey` set on their `CrudConfig` — registry-correct, and each was verified
-against its own real entity-type/permission-resource — but their actual create/edit UI routes around
-`GenericCrudView`'s modal entirely, so the Custom Fields section this config would normally produce
-never mounts. The config line is not wasted (any of these becomes real the day the screen's UI
-routes through the modal, or grows its own Custom Fields section, with zero backend work), but
-none of them do anything visible today. Don't count these as part of the 20 above.
+**Webhooks note:** Create goes through `WebhookForm` (a bespoke dialog), same extension-point wiring
+as DSR above. Edit is wired the same way inside the same component/viewmodel (mirrors create, keyed
+by the webhook's id instead of unset) but is currently unreachable — `WebhooksView`'s `getActions`
+has no Edit action yet (only View/Toggle-status/Delete), a pre-existing gap this pass didn't add.
+Not a Custom Fields gap; wiring both of the modal's existing modes cost nothing extra over wiring
+create alone.
 
-| Screen | Entity type key | Why the modal never mounts |
+## Wired but not visible yet
+
+Empty as of this pass. DSR Requests and Webhooks (wired this pass) and Message Templates (found
+already wired while updating this doc — see the top banner) were the last 3 occupying this state;
+Tenant Plans and Tenant Feature Definitions closed the same day via their own full-page sections (see
+"Live via a full-page section" below). If a future screen gets `entityTypeKey` set but routes its
+create/edit around `GenericCrudView`'s modal without growing its own Custom Fields section (the way
+DSR/Webhooks/Message Templates/Tenant Plans/Tenant Feature Definitions all now do), it lands back
+here until closed.
+
+## Live via a full-page section (not the modal) — 2 screens
+
+Tenant Plans and Tenant Feature Definitions were in the "wired but not visible" table above until
+this pass — both route Create/Edit around `GenericCrudView`'s modal (a 3-step wizard for plans, a
+single shared form for feature definitions), so the modal's own Custom Fields wiring never had
+anywhere to mount. Instead of forcing either screen onto the modal, each full-page form grows its
+own Custom Fields section, calling the exact same extension point `GenericCrudView` calls internally
+— `useCustomFieldsFormFields(entityTypeKey, ownerId)` to fetch, `getCustomFieldsExtension()?.saveValues(...)`
+to persist — so there is no second implementation of the fetch/save logic anywhere, only a second
+place it's called from.
+
+| Screen | Entity type key | Where the section lives |
 |---|---|---|
-| DSR Requests | `compliance.dsr` | By design: `onCreateClick` opens a bespoke `SubmitDsrModal`, review/approve opens a bespoke `ReviewDsrModal`. `createFields`/`editFields` are explicitly `undefined`, with a code comment stating the generic form is intentionally not used here. |
-| Webhooks | `integrations.webhook-subscription` | `onCreateClick` opens a bespoke `WebhookForm` dialog. No Edit action exists either (`getActions` only returns View/Toggle-status/Delete). |
-| Tenant Plans | `entitlements.tenant-plan` | Both Create and Edit `router.push` to full-page routes (`/entitlements/tenant-plans/create`, `/{id}/edit`). |
-| Tenant Feature Definitions | `entitlements.tenant-feature-definition` | Same pattern — full-page routes for both Create and Edit. |
-| Message Templates | `communication.message-template` | Same pattern — full-page routes for both Create and Edit. |
+| Tenant Plans | `entitlements.tenant-plan` | 4th wizard step ("Custom Fields", between Billing and Review) — `TenantPlanStepCustomFields.tsx`, shared by both `TenantPlanWizardView` (create) and `TenantPlanEditWizardView` (edit). |
+| Tenant Feature Definitions | `entitlements.tenant-feature-definition` | 5th Card section on the single shared `FeatureDefinitionFormView.tsx` (handles create/edit/view-only via props), right after the Status section. |
 
-Closing any of these 5 is real, screen-specific UI work (a modal integration, or a new Custom Fields
-section bolted onto an existing full-page form) — not a config-line fix, and not done in this pass.
-Follow-ups spawned for DSR+Webhooks and Tenant Plans+Tenant Feature Definitions; Message Templates'
-follow-up was already in progress before this wave started.
+Same premature-success-toast risk the modal path already fixed with `deferSuccessEffects` applies
+here — neither form goes through `useCrudViewModel`, so each hand-rolls the same sequencing: the
+entity mutation resolves first (its id is the custom-field save's `ownerId` — captured directly off
+the create mutation's own resolved value, since neither repository call returns a `{ id }` object
+the way `GenericCrudView` expects), then the custom-field save runs, and only once *both* succeed
+does the success toast fire and the screen navigate away. A custom-field save failure after a
+successful entity save keeps the user on the form with an error toast instead of a silent partial
+save.
 
 The 6 OrganizationCore entity types (`organization.legal-entity`, `.business-unit`, `.branch`,
 `.site`, `.department`, `.team`) are registered in the backend but have no frontend screen at all
@@ -180,7 +258,7 @@ already looking at, with the entity type pre-filled and locked.
 
 ## How the inline "+ Add custom field" trigger works
 
-Appears at the end of the "Custom Fields" section on every screen in the 20-screen list, gated
+Appears at the end of the "Custom Fields" section on every screen in the 23-screen list, gated
 behind the `custom-fields.create` permission (same permission the main definitions screen's create
 button already required — nothing new to grant). Clicking it opens a dialog with the same fields as
 the main definitions form, minus the entity-type dropdown — that's fixed to whatever screen you're
@@ -215,10 +293,13 @@ custom-field values. `useCrudViewModel.ts`'s auto-close behaved the same way. Fi
 an opt-in `deferSuccessEffects`/`deferSuccessToast` option — when set, neither the toast nor the
 modal-close fires automatically; the caller (`GenericCrudView`, for any screen with `entityTypeKey`
 set) explicitly calls `viewModel.confirmCreateSuccess()` / `confirmUpdateSuccess()` once the *whole*
-operation, including the custom-field save, has actually succeeded. All 20 screens in the "live
-right now" table opt in (the original 14, plus API Keys/User Subscriptions/Venue Profile/Facility/
-Work Item/Users added this wave) — the 5 wired-but-not-visible screens above don't need it, since
-their modal never mounts and so can never fire a premature toast in the first place.
+operation, including the custom-field save, has actually succeeded. Of the 23 screens in the "live
+right now" table, 20 pass `{ deferSuccessEffects: true }` as `useCrudViewModel`'s third argument
+(the original 14, plus API Keys/User Subscriptions/Venue Profile/Facility/Work Item/Users added the
+coverage wave) — DSR Requests, Webhooks, and Message Templates hand-roll the equivalent sequencing
+themselves instead, the same way Tenant Plans and Tenant Feature Definitions do (see "Live via a
+full-page section" above), since none of the five goes through `useCrudViewModel` at all. Nothing is
+currently wired-but-not-visible — see the empty "Wired but not visible yet" section above.
 
 **This option only gates `useGenericMutations`' own generic auto-toast — not a manual `success()`
 call a screen's own `create`/`update` callback fires directly.** Discovered after first shipping
@@ -246,7 +327,7 @@ real save, never after a failure).
 
 New this wave. Before, a custom field's value was only ever visible inside the create/edit/view
 modal — never in the table itself, so scanning or comparing a value across rows meant opening every
-row one at a time. Any screen in the 19-screen "live right now" list now also renders its active
+row one at a time. Any screen in the 23-screen "live right now" list now also renders its active
 custom fields as extra table columns, appended after the screen's own statically-defined columns,
 automatically — no config beyond the same `entityTypeKey` line.
 
@@ -280,9 +361,12 @@ The cross-module entity-type registry (the list a custom field's "Entity type" d
 has **42 keys total**: 20 original (Organization Core, PartyKernel, HRMS) + 9 surviving from Phase 5
 (2 of the original 11 were later removed — see `identity.admin`/`.tenant` above) + 13 added this
 wave (Entitlements 4, Communication 1, Compliance 2, Integrations 2, Media 2, Marketplace 1,
-Plugins 1). Of those 42: 19 are live on a screen, 6 have `entityTypeKey` set but no visible effect
-yet (both tables above), 6 are OrganizationCore types with no frontend screen at all (below), and
-these **11 have no frontend attempt of any kind** — no screen, no `entityTypeKey`, nothing:
+Plugins 1). Of those 42: 23 are live on a screen (20 via `GenericCrudView`'s modal, 3 — DSR, Webhooks,
+Message Templates — via their own bespoke modal/page), 2 more are live via their own full-page
+section (Tenant Plans, Tenant Feature Definitions), none currently have `entityTypeKey` set with no
+visible effect (see the empty "Wired but not visible yet" above), 6 are OrganizationCore types with
+no frontend screen at all (below), and these **11 have no frontend attempt of any kind** — no screen,
+no `entityTypeKey`, nothing:
 
 | Module | Entity types | Live on a screen? |
 |---|---|---|
@@ -300,7 +384,7 @@ now via direct API calls. They just don't show up on a form anywhere yet, becaus
 modules' screens (several of which don't exist in the frontend at all — Media in particular is a
 file-library UI, not a `GenericCrudView` screen, so it may need a different integration shape
 entirely, not just an `entityTypeKey` line) have `entityTypeKey` set. Adding that, for any future
-`GenericCrudView`-based screen in these modules, is the same one-line change as the 20 screens
+`GenericCrudView`-based screen in these modules, is the same one-line change as the 23 screens
 above — no new backend work needed.
 
 **Scope decisions on which entities were included**, for when the next module gets this treatment:
@@ -320,7 +404,7 @@ happens the *next* time someone scaffolds a module, in `SCRIPE-Dev-Tools`, not t
 `scripe new-module Foo --entity Bar` and `scripe new-feature Foo Baz` now **register the new
 entity with the entity-type catalog by default** — the generated module ships its own
 `FooEntityTypeCatalog.cs`/`FooEntityExistenceChecker.cs`, wired into DI, no manual step. Adding
-`entityTypeKey` to that module's frontend screen (the one remaining manual line, per the 19-screen
+`entityTypeKey` to that module's frontend screen (the one remaining manual line, per the 23-screen
 table above) is the only thing left for a developer to do — the backend half is automatic now.
 `--no-custom-fields` opts a module or feature out if it genuinely doesn't need this (matches
 `--no-cache`'s polarity, not `--with-webhooks`'s). `scripe remove-feature` correctly un-registers
@@ -370,11 +454,11 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
 
 ## Known gaps and deferred items (accurate as of 2026-08-13, coverage wave)
 
-- **5 screens have `entityTypeKey` set but no visible Custom Fields section** — see "Wired but not
-  visible yet" above for the full table and per-screen reason. Each is a real, screen-specific UI
-  gap (a bespoke modal or a full-page form that never grew a Custom Fields section), not a Custom
-  Fields defect. Not fixed in this pass — closing all 6 would be 6 separate, non-trivial UI changes,
-  not a config-line wiring pass.
+- **No screens currently have `entityTypeKey` set with no visible Custom Fields section** — see the
+  now-empty "Wired but not visible yet" above. DSR Requests and Webhooks (this pass), Message
+  Templates (found already closed while updating this doc), and Tenant Plans/Tenant Feature
+  Definitions (closed the same day via their own full-page sections) were the last 5 occupying that
+  state.
 - **11 entity types have no frontend screen attempt at all** — see "Entity types registered but not
   wired to a screen yet" above. Real and functional at the backend/API level today.
 - Everything else genuinely open at this point is in a **different module or a different repo
@@ -394,6 +478,24 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   here is claimed to be more than build/test-verified.
 
 **Fixed since the last version of this doc:**
+- **DSR Requests and Webhooks closed from the "wired but not visible" list.** Both previously had
+  `entityTypeKey` set with zero visible effect — bespoke modals (`SubmitDsrModal`, `WebhookForm`)
+  bypassing `GenericCrudView`'s. Each now renders its own "Custom Fields" section wired to the same
+  extension point, sequenced so the entity save, then the custom-field save, then (only if both
+  succeed) the success toast — DSR is create-only by design (`permissions.canUpdate: false`
+  predates this pass), Webhooks got create *and* edit wired even though Edit is currently
+  unreachable (no Edit action exists yet). Verified via `scripe build frontend` and the full
+  frontend test suite, plus new `*.customFields.test.tsx`/`*.customfields.test.tsx` coverage at both
+  the viewmodel and view layer for each screen.
+- **This doc's "wired but not visible" listing for Message Templates was stale.** It was already
+  fully wired (`TemplateFormView`'s "Custom Fields" tab, `useTemplateFormViewModel`'s
+  `customFieldConfigs`/`saveCustomFieldValues`, correct deferred-success ordering, its own
+  `*.customfields.test.tsx` coverage, all committed with a clean working tree) — this doc just
+  hadn't been updated to say so. No code change; moved to "live" above.
+- **Tenant Plans and Tenant Feature Definitions closed from the "wired but not visible" list** —
+  each full-page form now has its own Custom Fields section (a new wizard step for Tenant Plans, a
+  new Card section for Tenant Feature Definitions), wired to the same extension point
+  `GenericCrudView` uses. See "Live via a full-page section" above.
 - **3 of this wave's 13 new permission resources were missing `.update` entirely** —
   `compliance_dsr`, `compliance_retention`, and `plugins_installed` each had `view` plus their own
   domain actions (review/execute/cancel, manage, configure) but no `update`, which
@@ -503,8 +605,9 @@ original `getFormFields`/`saveValues`/`InlineAddTrigger`: `getBulkColumnValues` 
 modal-close; `useCrudViewModel` exposes `confirmCreateSuccess()`/`confirmUpdateSuccess()` for the
 caller to invoke once its own follow-up async work has actually succeeded. `GenericCrudView` calls
 these unconditionally whenever `config.entityTypeKey` is set — they're a no-op on a viewmodel that
-didn't opt in. All 20 screens in the "live right now" table pass `{ deferSuccessEffects: true }` as
-`useCrudViewModel`'s third argument.
+didn't opt in. 20 of the 23 screens in the "live right now" table pass `{ deferSuccessEffects: true }`
+as `useCrudViewModel`'s third argument — DSR Requests, Webhooks, and Message Templates hand-roll the
+equivalent sequencing themselves instead (see "What happens if a save partially fails" above).
 
 **Generator/Studio integration** (new, Phase 6, lives in `SCRIPE-Dev-Tools`, a separate repo):
 `scripe-cli/templates/backend/module/EntityTypeCatalog.cs.hbs` and
