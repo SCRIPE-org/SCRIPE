@@ -4,17 +4,22 @@
 > surface actually integrated, does a platform admin get told their definition will be global, and
 > should a custom field ever show up as a table column instead of only inside the form? Honest
 > answers, not the happy-path version: 13 registered entity types across 7 modules had no existence
-> checker at all (fixed — see "Register 13 entity types" below); of the 11 already-registered types
-> that got an `entityTypeKey` attempt this wave, only 5 actually made the Custom Fields section
-> appear anywhere — the other 6 route their real create/edit UI around `GenericCrudView`'s modal
-> entirely (bespoke dialogs, full-page forms), so the config line is correct but currently invisible
-> — see "Wired but not visible yet" below, not glossed over as a win; the global-definition behavior
-> was correct but silent (fixed — see "Is this tenant-context, platform-context, or both?" below);
-> and no, values never appeared as table columns before this update — see "Custom fields as table
-> columns" below, a genuinely new capability, not a bug fix. One more thing this update caught while
-> writing itself, not from a user report: 5 of those newly-real screens were about to ship with the
-> exact premature-success-toast bug already fixed once for the original 14 — fixed before it shipped,
-> see "Fixed since the last version of this doc" below.
+> checker at all (fixed — see "Register 13 entity types" below), and 3 of those 13's permission
+> resources were also missing the `.update` action `SaveEntityCustomFieldValuesCommandHandler`
+> requires (fixed — see "Fixed since the last version of this doc" below). Of the 11 already-
+> registered types that got an `entityTypeKey` attempt this wave, only 6 actually made the Custom
+> Fields section appear anywhere — the other 5 route their real create/edit UI around
+> `GenericCrudView`'s modal entirely (bespoke dialogs, full-page forms), so the config line is
+> correct but currently invisible — see "Wired but not visible yet" below, not glossed over as a
+> win. One of those 6 (Users/Identity) wasn't even reachable at first — its Edit action never
+> existed at all, a pre-existing gap fixed this wave with the user's explicit go-ahead once flagged.
+> The global-definition behavior was correct but silent (fixed — see "Is this tenant-context,
+> platform-context, or both?" below); and no, values never appeared as table columns before this
+> update — see "Custom fields as table columns" below, a genuinely new capability, not a bug fix.
+> This update also caught, and initially only half-fixed, a premature-success-toast bug on 3 of
+> those newly-real screens — adding `deferSuccessEffects` wasn't enough because each had its own
+> manual toast call bypassing it entirely; see "Fixed since the last version of this doc" below for
+> the real fix, found by checking the claim rather than trusting the first pass.
 >
 > **Updated 2026-08-12 (admin-context bug hunt).** Custom Fields' 6-phase build-out is complete.
 > This update fixes two real bugs found by testing as Super Admin (no tenant context): (1) creating
@@ -46,7 +51,7 @@ screen's developer already set. Filling it in and saving actually persists the v
 specific person record. Opening that person again later shows the value you entered. This is a real,
 working, generic capability now — not a description of intent.
 
-On top of that: from *inside* the Party People form (or any of the other 18 screens below), a
+On top of that: from *inside* the Party People form (or any of the other 19 screens below), a
 permission-gated **"+ Add custom field"** link opens a small dialog to create a brand-new field
 definition on the spot — pre-filled with "this form's entity type" — without leaving the form or
 losing what you've already typed. The new field appears in the same form immediately, ready to fill
@@ -92,7 +97,7 @@ no-tenant Super Admin was never in question** — it's an Admin-type workspace (
 it was never behind the tenant-context lock described below, and that's correct: it's exactly where
 a platform principal creates a global definition.
 
-## Where it's live right now — 19 screens
+## Where it's live right now — 20 screens
 
 Every screen below has `entityTypeKey` set on its `CrudConfig` AND actually routes its create
 and/or edit through `GenericCrudView`'s own modal — the one place the Custom Fields section renders.
@@ -117,6 +122,7 @@ screens that have `entityTypeKey` set but route around the modal entirely).
 | Qualifications | `hrms.qualification` | Hrms |
 | Certifications | `hrms.certification` | Hrms |
 | Staff Availabilities | `hrms.staff-availability` | Hrms |
+| Users (Identity/Admins) | `identity.user` | Identity |
 | API Keys (create only — see note) | `integrations.api-key` | Integrations |
 | User Subscriptions | `entitlements.user-subscription` | Entitlements |
 | Venue Profile | `facilityoperations.venue-profile` | FacilityOperations |
@@ -127,26 +133,33 @@ screens that have `entityTypeKey` set but route around the modal entirely).
 screen's `getActions` at all (only View-details and Revoke) — `update` in the viewmodel is an unused
 stub. Not a Custom Fields gap; API keys are the kind of record you revoke and re-create, not edit.
 
-## Wired but not visible yet — 6 screens
+**Users note:** originally had no Edit action at all — `editFields` was fully configured in the
+viewmodel and the screen's own doc comment claimed Edit was supported, but no button ever called
+`openEditModal`, so it was dead code. Root cause: the screen's `getActions` comment wrongly assumed
+`GenericCrudView` provides a built-in Edit/Delete for free — it doesn't, every screen supplies its
+own. Fixed by adding a real Edit action; Custom Fields is live here now, same as any other screen.
 
-These 6 have `entityTypeKey` set on their `CrudConfig` — registry-correct, and each was verified
+## Wired but not visible yet — 5 screens
+
+These 5 have `entityTypeKey` set on their `CrudConfig` — registry-correct, and each was verified
 against its own real entity-type/permission-resource — but their actual create/edit UI routes around
 `GenericCrudView`'s modal entirely, so the Custom Fields section this config would normally produce
 never mounts. The config line is not wasted (any of these becomes real the day the screen's UI
 routes through the modal, or grows its own Custom Fields section, with zero backend work), but
-none of them do anything visible today. Don't count these as part of the 19 above.
+none of them do anything visible today. Don't count these as part of the 20 above.
 
 | Screen | Entity type key | Why the modal never mounts |
 |---|---|---|
-| Users | `identity.user` | No Create (self-register); Edit is configured (`editFields` exists in the viewmodel) but no screen action ever calls `openEditModal` — `getActions` only returns Activate/Deactivate/Unlock. A pre-existing gap in the screen itself, not something this wiring pass could fix with a config line. |
-| DSR Requests | `compliance.dsr` | By design: `onCreateClick` opens a bespoke `SubmitDsrModal`, review/approve opens a bespoke `ReviewDsrModal`. `createFields`/`editFields` are explicitly `undefined` with an explicit comment: "No generic form — DSR create uses custom modal." |
+| DSR Requests | `compliance.dsr` | By design: `onCreateClick` opens a bespoke `SubmitDsrModal`, review/approve opens a bespoke `ReviewDsrModal`. `createFields`/`editFields` are explicitly `undefined`, with a code comment stating the generic form is intentionally not used here. |
 | Webhooks | `integrations.webhook-subscription` | `onCreateClick` opens a bespoke `WebhookForm` dialog. No Edit action exists either (`getActions` only returns View/Toggle-status/Delete). |
 | Tenant Plans | `entitlements.tenant-plan` | Both Create and Edit `router.push` to full-page routes (`/entitlements/tenant-plans/create`, `/{id}/edit`). |
 | Tenant Feature Definitions | `entitlements.tenant-feature-definition` | Same pattern — full-page routes for both Create and Edit. |
 | Message Templates | `communication.message-template` | Same pattern — full-page routes for both Create and Edit. |
 
-Closing any of these 6 is real, screen-specific UI work (a modal integration, or a new Custom Fields
+Closing any of these 5 is real, screen-specific UI work (a modal integration, or a new Custom Fields
 section bolted onto an existing full-page form) — not a config-line fix, and not done in this pass.
+Follow-ups spawned for DSR+Webhooks and Tenant Plans+Tenant Feature Definitions; Message Templates'
+follow-up was already in progress before this wave started.
 
 The 6 OrganizationCore entity types (`organization.legal-entity`, `.business-unit`, `.branch`,
 `.site`, `.department`, `.team`) are registered in the backend but have no frontend screen at all
@@ -167,7 +180,7 @@ already looking at, with the entity type pre-filled and locked.
 
 ## How the inline "+ Add custom field" trigger works
 
-Appears at the end of the "Custom Fields" section on every screen in the 19-screen list, gated
+Appears at the end of the "Custom Fields" section on every screen in the 20-screen list, gated
 behind the `custom-fields.create` permission (same permission the main definitions screen's create
 button already required — nothing new to grant). Clicking it opens a dialog with the same fields as
 the main definitions form, minus the entity-type dropdown — that's fixed to whatever screen you're
@@ -202,12 +215,28 @@ custom-field values. `useCrudViewModel.ts`'s auto-close behaved the same way. Fi
 an opt-in `deferSuccessEffects`/`deferSuccessToast` option — when set, neither the toast nor the
 modal-close fires automatically; the caller (`GenericCrudView`, for any screen with `entityTypeKey`
 set) explicitly calls `viewModel.confirmCreateSuccess()` / `confirmUpdateSuccess()` once the *whole*
-operation, including the custom-field save, has actually succeeded. All 19 screens in the "live
+operation, including the custom-field save, has actually succeeded. All 20 screens in the "live
 right now" table opt in (the original 14, plus API Keys/User Subscriptions/Venue Profile/Facility/
-Work Item added this wave) — the 6 wired-but-not-visible screens above don't need it, since their
-modal never mounts and so can never fire a premature toast in the first place. Every other screen in
-the app is unaffected — the option defaults to off, so a screen that never touches this option gets
-byte-identical behavior to before. Covered by
+Work Item/Users added this wave) — the 5 wired-but-not-visible screens above don't need it, since
+their modal never mounts and so can never fire a premature toast in the first place.
+
+**This option only gates `useGenericMutations`' own generic auto-toast — not a manual `success()`
+call a screen's own `create`/`update` callback fires directly.** Discovered after first shipping
+`deferSuccessEffects` on Users/User Subscriptions/API Keys: all 3 had a manual `success({title,
+description})` call with screen-specific copy, baked directly into their `create`/`update`
+callbacks, firing the instant the entity's own save resolved — completely bypassing the defer
+mechanism, which only holds back a *separate*, generic toast. Adding `deferSuccessEffects: true`
+alone did not close the gap for these 3; the manual calls had to be removed too, falling back to the
+generic toast text once `confirmCreateSuccess`/`confirmUpdateSuccess` actually fires it. (API Keys'
+`setGeneratedKey` call — the one-time plaintext-secret reveal — is untouched and still fires
+immediately; that one genuinely should be unconditional, since the secret is real and can never be
+shown again regardless of what a later custom-field save does.) Venue Profile, Facility, and Work
+Item never had this second problem — their `create`/`update` callbacks never called `success()`
+directly, so the plain `deferSuccessEffects: true` addition was correct and sufficient for those 3
+from the start.
+
+Every other screen in the app is unaffected by any of this — the option defaults to off, so a screen
+that never touches it gets byte-identical behavior to before. Covered by
 tests at both layers: `useGenericMutations.deferSuccessToast.test.tsx` (the deferral mechanism
 itself) and `generic-crud-view.customfields.test.tsx` (the create/edit success and failure paths,
 including a positive assertion that `confirmCreateSuccess`/`confirmUpdateSuccess` fire only after a
@@ -271,7 +300,7 @@ now via direct API calls. They just don't show up on a form anywhere yet, becaus
 modules' screens (several of which don't exist in the frontend at all — Media in particular is a
 file-library UI, not a `GenericCrudView` screen, so it may need a different integration shape
 entirely, not just an `entityTypeKey` line) have `entityTypeKey` set. Adding that, for any future
-`GenericCrudView`-based screen in these modules, is the same one-line change as the 19 screens
+`GenericCrudView`-based screen in these modules, is the same one-line change as the 20 screens
 above — no new backend work needed.
 
 **Scope decisions on which entities were included**, for when the next module gets this treatment:
@@ -341,7 +370,7 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
 
 ## Known gaps and deferred items (accurate as of 2026-08-13, coverage wave)
 
-- **6 screens have `entityTypeKey` set but no visible Custom Fields section** — see "Wired but not
+- **5 screens have `entityTypeKey` set but no visible Custom Fields section** — see "Wired but not
   visible yet" above for the full table and per-screen reason. Each is a real, screen-specific UI
   gap (a bespoke modal or a full-page form that never grew a Custom Fields section), not a Custom
   Fields defect. Not fixed in this pass — closing all 6 would be 6 separate, non-trivial UI changes,
@@ -381,6 +410,25 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   shown a success toast and closed the modal anyway. Caught while writing this update (not by a
   user report) by checking the claim before writing it down, not after. Fixed by adding the same
   one-line opt-in these 5 screens' `useCrudViewModel` calls were missing.
+- **That fix was itself incomplete for 3 of those 5 (Users, User Subscriptions, API Keys) — plus
+  Users, once its Edit action existed at all.** `deferSuccessEffects` only holds back
+  `useGenericMutations`' own generic auto-toast; it does nothing for a manual `success({title,
+  description})` call a screen's own `create`/`update` callback fires directly. Those 3 screens each
+  had exactly that, with screen-specific copy, firing the instant the entity's own save resolved —
+  completely bypassing the defer mechanism. Found by re-checking the fix rather than assuming
+  "added the option" meant "actually fixed." Closed by removing the 3 manual calls (create/update
+  only — delete was never part of this bug, there's no follow-up step after a delete to defer for).
+  API Keys' one-time plaintext-secret reveal (`setGeneratedKey`) is untouched and still fires
+  immediately, correctly — the secret is real and can't be shown again later regardless of what a
+  custom-field save does afterward.
+- **Users had no Edit action at all.** `editFields` was fully configured in the viewmodel and the
+  screen's own doc comment claimed Edit was supported, but no button anywhere called
+  `openEditModal` — dead code, and nothing for `entityTypeKey` to attach Custom Fields to. Root
+  cause: the screen's own `getActions` comment wrongly assumed `GenericCrudView` provides a
+  built-in Edit/Delete for free (it doesn't — every screen supplies its own). Flagged as a product
+  question rather than fixed unilaterally, since "should Users even be editable via a generic form"
+  is a real decision; confirmed deliberate-vs-oversight was "oversight," fixed by adding a real Edit
+  action matching every other screen's pattern.
 - **The Custom Fields definitions screen now warns a Super Admin their definition will be global**
   before they create it — see "Is this tenant-context, platform-context, or both?" above.
 - **Creating a custom field with no tenant context (Super Admin, not impersonating) always 422'd**
@@ -455,7 +503,7 @@ original `getFormFields`/`saveValues`/`InlineAddTrigger`: `getBulkColumnValues` 
 modal-close; `useCrudViewModel` exposes `confirmCreateSuccess()`/`confirmUpdateSuccess()` for the
 caller to invoke once its own follow-up async work has actually succeeded. `GenericCrudView` calls
 these unconditionally whenever `config.entityTypeKey` is set — they're a no-op on a viewmodel that
-didn't opt in. All 19 screens in the "live right now" table pass `{ deferSuccessEffects: true }` as
+didn't opt in. All 20 screens in the "live right now" table pass `{ deferSuccessEffects: true }` as
 `useCrudViewModel`'s third argument.
 
 **Generator/Studio integration** (new, Phase 6, lives in `SCRIPE-Dev-Tools`, a separate repo):
