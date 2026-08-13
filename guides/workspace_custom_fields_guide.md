@@ -1,5 +1,43 @@
 # Custom Fields
 
+> **Updated 2026-08-13 (root-cause fix: the feature was dead in every browser until today).**
+> Direct user report ("I can't add its custom field from the webhook add form") led to live
+> `playwright` verification instead of another build/test-only pass — and found a real P0, not a
+> misunderstanding. **Every single custom-fields consumer in the running app — all 5 screens the
+> "live right now" table below claimed were working, and every `GenericCrudView` screen's dynamic
+> table columns — was actually dead in the browser.** `getCustomFieldsExtension()` always returned
+> `null`, silently, with zero console error and zero failed network request; every "Custom Fields"
+> section rendered its empty state ("No custom fields defined yet") unconditionally, whether or not
+> real definitions existed. Root cause: `src/app/layout.tsx` is an `async` Server Component. Its
+> bare side-effect imports (`import "@modules/auth"`, `"@modules/identity"`, `"@modules/customization"`,
+> `"@modules/entitlements"`, `"@/modules/custom-fields/custom-fields/bootstrap"` — 5 total, all
+> `"use client"` modules imported only for their module-scope registration side effect, no binding
+> used) never reached the client bundle. `registerCustomFieldsExtension()` never ran in the browser.
+> Confirmed empirically: created a real `integrations.webhook-subscription` custom-field definition
+> via `/custom-fields`, confirmed it still didn't render on the Create Webhook form; added temporary
+> `console.log` instrumentation to `customFieldsExtension.tsx`, confirmed `registerCustomFieldsExtension`
+> never fired client-side (`window` was never even reached) while `getCustomFieldsExtension()` read
+> `null` on every call. **208+ unit tests never caught this** because every test calls
+> `registerCustomFieldsExtension(fake)` directly, bypassing the broken `layout.tsx → bootstrap.ts`
+> chain entirely — a real, structural blind spot in how this feature was verified across 6 build
+> phases and 3 follow-up waves, all of which reported green. **Fix:** moved all 5 imports from
+> `layout.tsx` into `AppProvider` (`src/core/providers/app-provider.tsx`) — `AppProvider` is itself
+> rendered as JSX from `layout.tsx` (`<AppProvider>{children}</AppProvider>`), so its own import
+> graph is unconditionally part of the traced client bundle; a bare side-effect import reached only
+> through a Server Component's plain `import` statement is not. Re-verified live after the fix: the
+> same webhook definition now renders and is editable on the Create Webhook form, confirmed via
+> screenshot. Typecheck clean, 240/240 tests still pass (frontend HEAD `cbd3fa1a`). **This means every
+> "live" claim below, for every date before today, was false in a running browser** — correct in
+> source, covered by tests, wired through the right extension point, and never actually reachable by
+> a real user until this fix landed. The rest of this doc's history is left intact below because the
+> code-level narrative (what was wired, in what order, why) is still accurate — only "live" needs the
+> asterisk: live *now*, not on any earlier date this doc claimed it.
+>
+> Same pass also ran a full ground-truth inventory (backend permission resources vs the entity-type
+> registry, every frontend CRUD screen vs custom-fields wiring) via 5 parallel audit agents — see
+> "Full coverage audit" below for what can never have custom fields and why, what's a confirmed real
+> gap, and what's registered but still has zero frontend screen.
+>
 > **Updated 2026-08-13 (DSR + Webhooks wiring follow-up).** Closes 3 of the 5 "wired but not
 > visible yet" gaps the coverage-wave pass below found and explicitly spawned as a follow-up — DSR
 > Requests and Webhooks actively wired by this pass, Message Templates found already wired while
@@ -428,14 +466,93 @@ base `scripe-cli` generator, unrelated to Custom Fields — the generator's raw 
 clean today independent of anything in this guide; tracked as its own follow-up, not a Custom Fields
 gap.
 
+## Full coverage audit (2026-08-13) — what can never have custom fields, and what genuinely can but doesn't yet
+
+A 5-agent parallel audit cross-referenced every backend `*PermissionProvider.cs` (111 distinct
+resources across 17 modules) against the 42-key entity-type registry, and every frontend screen
+(42 `GenericCrudView` screens + 28 hand-rolled forms) against custom-fields wiring status. Full raw
+output: ask for the `custom-fields-full-inventory` workflow run, or see
+`reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s entry for this date.
+
+**Structurally excluded — never registered, by design, not an oversight** (grouped, not
+entity-by-entity — see the workflow output for the full per-resource list): the permission/role
+model itself (circular); audit/log/generated-output records (emails, notifications, analytics
+events, compliance reports/consent, recycle bin); immutable financial records (invoices,
+transactions, commissions, billing, payouts); singleton/value-object config (security, system,
+tenant settings, marketplace settings — one blob per scope, not a collection custom fields can
+attach *instances* to); dashboards/reporting views; platform-level infrastructure not tenant-owned
+(editions, features, `payment_gateways`, `tenants` itself); technical connection/credential state
+(Stripe Connect, identity providers, OAuth apps); the `custom-fields` permission itself (a
+definition can't carry custom fields without infinite regress); the entire **CatalogPricing**
+module (its permissions are capability-shaped — `apply-discount-tax`, `calculate-quote` — not
+entity nouns, so nothing there maps to a registrable entity; flagged as an open question, not a
+verdict, since real entities like a CatalogItem or PriceBookVersion may exist underneath and just
+aren't exposed as permission resources); `booking-holds` (ephemeral pre-reservation state); a
+user's own `profile` view of their own `identity.user` record.
+
+**Confirmed real gaps — now registered** (real CRUD screen exists, no structural exclusion
+applies): `user_groups` → `identity.user-group`, `themes` → `identity.theme`,
+`compliance_data_inventory` → `compliance.data-inventory`, `plugins_definition` →
+`plugins.definition`, `leads` → `entitlements.lead`, `onboarding_questions` →
+`entitlements.onboarding-question`, `onboarding_rules` → `entitlements.onboarding-rule`.
+Registry total is now **49 keys**. `admins` was found too but held back deliberately — may just
+be `identity.user` filtered by role rather than a genuinely distinct entity, not registered
+without confirming that first. Backend commit `0af78a44` — see the ledger for the real,
+unrelated bug this registration pass found and fixed as a side effect (`themes`' entire
+permission block was commented out, breaking theme create/update/delete for everyone).
+
+**Operationally not live yet, on the currently-running dev instance — read before testing any of
+this.** `PermissionSeeder` only syncs new/changed permission rows into the database once, at
+process boot. This session's backend has been running under `dotnet watch` continuously since
+before this pass started and never restarted (Hot Reload patched the compiled behavior, but never
+re-ran the boot-time seeder). Confirmed live: a fresh SuperAdmin login's own permission list is
+missing `tenant_payment_gateways.update`, `compliance_dsr.update`, `compliance_retention.update`,
+and `plugins_installed.update` — all four are correct in source (fixed by TP1/CF15 earlier this
+session) but not yet in the database anyone is actually being checked against. The same will be
+true of every permission this pass's `0af78a44` just added, including the `themes` fix, until the
+backend process is restarted (or explicitly reseeded). Not a code defect — restart it and this
+resolves itself the same way any boot-time seeder does.
+
+**Registered in the backend, zero frontend screen of any kind** (not a custom-fields gap — there's
+nothing to attach `entityTypeKey` to): all 6 OrganizationCore types (no OrganizationCore frontend
+exists at all yet), `plugins.installation`, `marketplace.developer-profile`, `media.medias`,
+`media.file`, `entitlements.tenant-payment-gateway`, `compliance.retention-policy`, and 3 of the 4
+ResourceSchedulingBooking types (`.reservation`, `.blackout`, `.maintenance-block` — the 4th,
+`.schedulable-resource`, has a real bespoke screen, `ResourceBuilderView.tsx`, just not a
+`GenericCrudView` one, so it wasn't caught by the CRUD-screen sweep and needs its own
+hand-rolled-form wiring the way DSR/Webhooks did).
+
+**Flagged, not confidently bucketed either way** (real per the permission name, no frontend screen
+either way, so no independent signal): `bundles`, `tenant_plan_promotions`, `applistings`,
+`appsubmissions`, `menus`, `signup_content`, generic `integrations`. Also two frontend-only
+anomalies with no matching backend permission resource at all — `CategoryFormDialog.tsx`
+(marketplace categories) and `EditionCategoriesView.tsx` (edition categories) — either the
+permission list is incomplete for these sub-resources or they inherit a parent resource's
+permission; needs a direct look before registering or excluding either one.
+
+**Hand-rolled forms with a real create/edit surface but zero custom-fields wiring** (candidates for
+the same `getCustomFieldsExtension()` pattern DSR/Webhooks/Templates/Tenant-Plans already use):
+`DefinitionFormDialog.tsx` (plugins_definition), `CreateLeadDialog.tsx` (leads),
+`SaveAsThemeModal.tsx` (themes) are the 3 backed by a confirmed real gap above and are the
+immediate next wiring targets. `MenuFormDialog.tsx` (menus) and `WelcomeContentForm.tsx`
+(signup_content) map to the "flagged, not confident" resources above — hold until those are
+resolved, don't wire speculatively. `EditionWizardView.tsx`/`EditionEditWizardView.tsx`,
+`CreateTenantView.tsx`, and `TenantSettingsEditDialog.tsx` are **not gaps** — `editions` and
+`tenants`/`tenant_settings` are structurally excluded per the list above.
+
 ## How to test it
 
-**Still not done by an agent, on purpose:** live browser click-through. Every phase, including
-Phase 6, was verified via real builds (`scripe build backend`/`frontend`, clean throughout),
-unit/integration tests, and — for Phase 6 specifically — real CLI generation runs against real
-builds. What's never been done is a human (or an agent driving a live browser) actually watching a
-custom field render, save, and round-trip on screen. That's this checklist's job — run it for real
-before calling this "browser-verified," not just "build-verified."
+**Partially done now, first time, 2026-08-13:** live browser click-through via `playwright`,
+triggered by a direct user report rather than proactively. What was actually verified live: logged
+in as both Super Admin and a real tenant admin, created a real custom-field definition for
+`integrations.webhook-subscription` from `/custom-fields`, confirmed it rendered on the Create
+Webhook form, diagnosed and fixed the root-cause registration bug (top banner), re-verified the
+same field rendering after the fix. **Not yet click-through-verified**: any of the other 4 "live"
+screens (DSR, Templates, Tenant Plans, Tenant Feature Definitions — should now work, same shared
+fix, but not individually confirmed the way Webhooks was), the full save/edit/clear/reopen round
+trip below, Select-type fields, the inline "+ Add custom field" trigger, permission gating, and
+every `GenericCrudView` screen's dynamic table columns. Run the rest of this checklist for real
+before extending "live-verified" past Webhooks specifically.
 
 - [ ] Sign in as a tenant admin. Go to **Party People**, click **Add**.
 - [ ] Confirm no "Custom Fields" section appears yet if none are defined for `party.person` — expected, nothing to show.
@@ -478,6 +595,12 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   here is claimed to be more than build/test-verified.
 
 **Fixed since the last version of this doc:**
+- **The entire feature was dead in the browser, in every environment, since it was first built —
+  root cause and fix in the top banner above.** `layout.tsx`'s bare side-effect imports of
+  `"use client"` registration modules (auth, identity, customization, entitlements, custom-fields)
+  never reached the client bundle; moved into `AppProvider` instead, which is guaranteed to. Found
+  by live `playwright` testing after a direct user report, not by any build or test run — nothing
+  in this doc's "verified via build/tests" claims before today's date actually caught it.
 - **DSR Requests and Webhooks closed from the "wired but not visible" list.** Both previously had
   `entityTypeKey` set with zero visible effect — bespoke modals (`SubmitDsrModal`, `WebhookForm`)
   bypassing `GenericCrudView`'s. Each now renders its own "Custom Fields" section wired to the same
