@@ -365,6 +365,15 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   here is claimed to be more than build/test-verified.
 
 **Fixed since the last version of this doc:**
+- **3 of this wave's 13 new permission resources were missing `.update` entirely** —
+  `compliance_dsr`, `compliance_retention`, and `plugins_installed` each had `view` plus their own
+  domain actions (review/execute/cancel, manage, configure) but no `update`, which
+  `SaveEntityCustomFieldValuesCommandHandler` requires unconditionally for every registered entity
+  type. Found by checking all 13 new resources after noticing the same gap on
+  `tenant_payment_gateways` (previous entry). Not live-exploitable yet — nothing currently attempts
+  a custom-field save against any of the 3 — but would have silently 403'd the moment the DSR+
+  Webhooks follow-up (spawned this wave) tried to wire it up. Communication, Integrations (both
+  resources), Media, and Marketplace were checked too and were already correct.
 - **API Keys, User Subscriptions, Venue Profile, Facility, and Work Item were about to ship the same
   premature-success-toast bug** the "What happens if a save partially fails" section above already
   describes and had already fixed for the original 14 screens — none of their `useXViewModel` hooks
