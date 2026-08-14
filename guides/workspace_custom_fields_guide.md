@@ -530,11 +530,17 @@ anomalies with no matching backend permission resource at all — `CategoryFormD
 permission list is incomplete for these sub-resources or they inherit a parent resource's
 permission; needs a direct look before registering or excluding either one.
 
-**Hand-rolled forms with a real create/edit surface but zero custom-fields wiring** (candidates for
-the same `getCustomFieldsExtension()` pattern DSR/Webhooks/Templates/Tenant-Plans already use):
-`DefinitionFormDialog.tsx` (plugins_definition), `CreateLeadDialog.tsx` (leads),
-`SaveAsThemeModal.tsx` (themes) are the 3 backed by a confirmed real gap above and are the
-immediate next wiring targets. `MenuFormDialog.tsx` (menus) and `WelcomeContentForm.tsx`
+**Hand-rolled forms with a real create/edit surface, now wired** (same `getCustomFieldsExtension()`
+pattern DSR/Webhooks/Templates/Tenant-Plans use): `DefinitionFormDialog.tsx` (`plugins.definition`,
+via `DefinitionFormCustomFieldsSection.tsx`), `CreateLeadDialog.tsx` (`entitlements.lead`, via
+`CreateLeadCustomFieldsSection.tsx`), `SaveAsThemeModal.tsx` (`identity.theme`, wired inline through
+`useStudioViewModel.ts` rather than a separate section component). Frontend commit `7e7bf108`.
+Leads and plugin definitions each have `*.customfields.test.tsx` coverage; themes doesn't — its
+viewmodel (`useStudioViewModel.ts`) is large enough that mocking its full surface for a hook-level
+test wasn't proportionate, `tsc`/build are clean, and it needs a live click-through re-check the
+same way Webhooks got one, once the backend has actually restarted and reseeded (see the
+operational note above — `identity.theme`'s permissions aren't live in the database yet either).
+`MenuFormDialog.tsx` (menus) and `WelcomeContentForm.tsx`
 (signup_content) map to the "flagged, not confident" resources above — hold until those are
 resolved, don't wire speculatively. `EditionWizardView.tsx`/`EditionEditWizardView.tsx`,
 `CreateTenantView.tsx`, and `TenantSettingsEditDialog.tsx` are **not gaps** — `editions` and
