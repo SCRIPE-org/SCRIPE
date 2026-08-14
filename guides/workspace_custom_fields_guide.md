@@ -156,12 +156,15 @@ in.
   skipped entirely when there's no tenant — a global definition doesn't consume any one tenant's
   quota, so it isn't unbounded-in-a-bad-way, it's just a different resource with no quota concept
   applied to it (same as Update/Delete's existing authority).
-- **`identity.admin`/`identity.tenant` are NOT valid entity types for either path**, tenant or
-  platform. Both were removed from `IdentityEntityTypeCatalog.cs` — they're platform/identity
-  infrastructure (auth accounts, the tenant row itself), not tenant-owned business data, and fail
-  the design doc's own D7 exclusion test the same way `Entitlements.Edition`/`Feature` already do.
-  They were added same-day as the rest of Phase 5's catalog expansion and never run through that
-  test. `identity.user` is untouched — it's a plausible legitimate case (a tenant's own end users)
+- **`identity.tenant` is NOT a valid entity type**, tenant or platform — platform/identity
+  infrastructure (the tenant row itself), fails the design doc's own D7 exclusion test the same way
+  `Entitlements.Edition`/`Feature` already do. **`identity.admin` WAS excluded on the same logic,
+  but that exclusion was reversed 2026-08-14** — `Admin` is a real, distinct entity from `User`
+  (own table, same credential surface), passes every structural test, and has a full CRUD screen
+  (`AdminsView.tsx`, now wired). The "platform infrastructure" rationale didn't survive being
+  checked against `identity.user`, which carries identical infrastructure and was never excluded.
+  See `IdentityEntityTypeCatalog.cs`'s own comment for the full reasoning. `identity.user` itself
+  was always untouched — it's a plausible legitimate case (a tenant's own end users)
   and nothing found it to be a problem.
 - **The definitions screen itself now tells a Super Admin when they're about to go global.** Before
   this wave, the form gave no hint that submitting from platform context (no tenant selected)
@@ -495,11 +498,45 @@ applies): `user_groups` → `identity.user-group`, `themes` → `identity.theme`
 `compliance_data_inventory` → `compliance.data-inventory`, `plugins_definition` →
 `plugins.definition`, `leads` → `entitlements.lead`, `onboarding_questions` →
 `entitlements.onboarding-question`, `onboarding_rules` → `entitlements.onboarding-rule`.
-Registry total is now **49 keys**. `admins` was found too but held back deliberately — may just
-be `identity.user` filtered by role rather than a genuinely distinct entity, not registered
-without confirming that first. Backend commit `0af78a44` — see the ledger for the real,
-unrelated bug this registration pass found and fixed as a side effect (`themes`' entire
+Registry total after this pass was **49 keys**. Backend commit `0af78a44` — see the ledger for the
+real, unrelated bug this registration pass found and fixed as a side effect (`themes`' entire
 permission block was commented out, breaking theme create/update/delete for everyone).
+
+**Second pass, same day (2026-08-14) — the "undecided" 15 resolved via evidence, not guessing.**
+A follow-up investigation read the actual backing domain entity + EF config for all 15 previously-
+undecided resources (not the permission name alone) against the same test: real persisted entity,
+multi-instance per tenant, tenant-owned, user-authored. 13 resolved cleanly; 2 were genuine judgment
+calls, both confirmed with the user: `identity.admin` (see above) and `marketplace.applisting`
+(no `TenantId` column — owned indirectly via `DeveloperProfileId` — registered anyway, accepting
+that a custom-field value gets stamped with whoever's writing rather than the listing's own tenant,
+a real edge case the current model wasn't built for but was judged acceptable rather than blocking).
+Registered: `identity.admin`, `marketplace.applisting`, `marketplace.app-review`,
+`entitlements.tenant-plan-promotion`, `resourceschedulingbooking.availability-calendar`,
+`resourceschedulingbooking.availability-exception`. **Registry total: 55 keys.** Backend commit
+`0726dead`. Also fixed in the same pass: `menus`' permission block was commented out (same bug
+class as `themes`, found while investigating `admins`); `appreviews.update` and
+`reservations.update` were both missing entirely — the second is a pre-existing gap from an
+earlier phase, unrelated to today, only caught once `EntityExistenceRegistryCompletenessTests`
+started checking that specific invariant.
+
+Every registered entity type now also carries a `hasFrontendScreen` flag (`IEntityTypeRegistry`,
+commit `0726dead`) — `false` on the 17 that have no screen. The `/custom-fields` definitions
+picker uses it to sort screen-backed entities first, label the rest "API only — no screen yet,"
+and show a standing note that a definition against one of them saves correctly but renders
+nowhere yet. Not a per-selection popup — `GenericForm` has no primitive for reactive text tied to
+another field's live value — a static note plus the per-option label suffix, together.
+
+**New this pass: placeholder text.** `CustomField` gained `PlaceholderEn`/`PlaceholderAr`
+(migration `AddCustomFieldPlaceholders`, all 3 providers), threaded through the full read path
+into `mapValueToFieldConfig` — the one place that feeds all 28 wired screens — so every consumer
+picked it up from a single change. The 8 hand-rolled Custom Fields sections (Webhooks, DSR,
+Templates, Tenant Plan, Tenant Feature Definition, Plugin Definitions, Leads, Themes) each needed
+one line added to actually render it. Frontend commit `db423c65`.
+
+**4 more quick-fix screens wired the same day**: User Groups, Data Inventory, Onboarding
+Questions, Recommendation Rules each already had a full `GenericCrudView` form and a backend
+registration — only the `entityTypeKey` line was missing. Frontend commit `70672334`. `AdminsView`
+also gained it as part of the `identity.admin` registration above.
 
 **Operationally not live yet, on the currently-running dev instance — read before testing any of
 this.** `PermissionSeeder` only syncs new/changed permission rows into the database once, at
@@ -574,6 +611,27 @@ before extending "live-verified" past Webhooks specifically.
 
 If any of these don't behave as described, that's a real regression to report — everything above is
 what the code is supposed to do, verified by build/unit tests, not yet by a human clicking through it.
+
+## Standing open items, as of 2026-08-14 (most current — read this one first)
+
+- **`entitlements.tenant-plan-promotion` is registered on the backend but not wired.** A real
+  screen exists — `PromotionsTab.tsx` — but it's hand-rolled (own dialogs, own state), not
+  `GenericCrudView`, so it needs the same shape of work Webhooks/DSR/Leads got, not a one-line
+  `entityTypeKey` addition. Explicitly not attempted this pass rather than rushed.
+- **`marketplace.applisting`/`marketplace.app-review` have no frontend form at all** — both
+  screens (`AppListingsView.tsx`, `ReviewsView.tsx`) are confirmed read-only browse/list views,
+  no create or edit surface exists yet for either. Correctly flagged `hasFrontendScreen: false`.
+- **Backend restart still required.** Every permission/registration change from this whole
+  2026-08-13→14 arc (root-cause fix, 13 new entity types across two passes, `themes`/`menus`
+  permission fixes, `appreviews`/`reservations`/`tenant_payment_gateways`/3-others `.update` fixes)
+  needs the backend process to actually restart before any of it is live — the permission seeder
+  only runs at boot. Check the ledger's most recent entry for current backend HEAD/process state
+  before assuming this is resolved.
+- **Live click-through is still Webhooks-only.** Every other screen — including the 4 new
+  quick-fix wirings, `AdminsView`, and the new placeholder feature on all 8 hand-rolled sections —
+  is build/test-verified, not yet individually confirmed in a real browser.
+- Themes' custom-fields path still has no automated test (see the guide's earlier note on why —
+  `useStudioViewModel`'s surface was judged too large to proportionately mock for one addition).
 
 ## Known gaps and deferred items (accurate as of 2026-08-13, coverage wave)
 
