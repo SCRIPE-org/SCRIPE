@@ -751,8 +751,14 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   see "How the inline trigger works" above.
 - The Custom Fields definitions list mixed global (`TenantId = null`) and tenant-owned rows with no
   visual distinction — a tenant admin editing/deleting a global row got a confusing NotFound with no
-  upfront indication why. Fixed with an `IsGlobal` badge (`CustomFieldListResponse`, commit
-  `57a8e0dc`).
+  upfront indication why. First fixed with an `IsGlobal` badge (`CustomFieldListResponse`, commit
+  `57a8e0dc`) — a visual signal, but Edit/Delete were still offered and still failed. Closed for real
+  2026-08-14 (`SCRIPE-Frontend` commit `a460804d`): `CustomFieldListView.tsx`'s Edit/Delete actions
+  now carry `show: (item) => isPlatformContext || !item.isGlobal`, so a tenant-context viewer never
+  sees the buttons for a Global row at all — matches what `UpdateCustomFieldCommandHandler`'s
+  ownership guard has always enforced server-side (same `NotFound` for "missing" and "exists but not
+  yours," deliberately, so cross-tenant existence never leaks — see `SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s
+  RC10 row for the full diagnosis).
 
 ## Technical reference (for the next person modifying this)
 

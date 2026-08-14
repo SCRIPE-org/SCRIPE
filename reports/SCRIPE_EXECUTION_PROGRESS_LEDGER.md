@@ -300,3 +300,31 @@ text (English/Arabic) to custom-field definitions.
 
 **Range end state:** `SCRIPE-Backend` HEAD `90db4615` (`0af78a44` → `0726dead` RC6 → `90db4615` RC7). `SCRIPE-Frontend` HEAD `db423c65` (`7e7bf108` → concurrent Auth Visual Redesign commits `3100b73a`/`f280f2c6` → `70672334` RC8 → `db423c65` RC9). `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote.
 
+---
+
+## Range: Custom Fields — global-definition edit guard (2026-08-14)
+
+User hit a live PUT 404 (`ENTITY_NOT_FOUND` / `entities.customField not found`) editing a field from
+the platform admin's own placeholder-testing pass, and asked whether it was an id encryption/
+decryption issue. Diagnosed by reading `IdEncryptionService.TryDecrypt` and
+`UpdateCustomFieldCommandHandler` directly rather than guessing: a decrypt failure returns a
+structurally different error (`InvalidId`/`entity.invalidId`), so the response the user saw could
+only come from the handler's tenant-ownership guard — a tenant-context caller editing a Global
+(`TenantId == null`) definition. That guard is deliberate (same `NotFound` message for "missing" and
+"exists but not yours," so cross-tenant existence never leaks) but the frontend was still offering
+Edit/Delete on rows it could never win. User confirmed the diagnosis and named the actual product
+fix: hide those two actions entirely for a Global row viewed from tenant context.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| RC10 | SCRIPE-Frontend | `a460804d` | 2026-08-14 | `fix(custom-fields): hide edit/delete actions on global fields from tenant context` — `CustomFieldListView.tsx`'s `getActions` gains `show: (item) => isPlatformContext \|\| !item.isGlobal` on both the Edit and Delete `CrudAction`s, using the `CrudAction<TItem>.show?` predicate `generic-crud-view.tsx` already exposes (no shared-component change needed). `isPlatformContext` was already computed in this view (`isSuperAdmin && !isInTenantWorld`) for CF13's info-banner. No other consumer of `CrudAction<CustomField>` exists — single source, single fix point. | `npx tsc --noEmit` clean. Scoped `npx vitest run src/modules/custom-fields`: 7 files / 17 tests passing, no regressions. Not live-`playwright`-verified this range (no explicit instruction to use it this turn — code-read + build/test only, per standing project rule). |
+
+**Known gap, not fixed in this range:** the backend's tenant-ownership guard itself is unchanged and
+correct — this is a frontend UX fix only, matching the actions surface to what the backend has always
+enforced. The Scope column still just shows a "Global" badge (pre-existing, CF13) with no explicit
+"tenant-only" counterpart label — read the user's message as describing the existing `isGlobal`
+concept in their own words, not requesting a third scope tier or new column copy; flagged here in
+case that reading turns out to be wrong.
+
+**Range end state:** `SCRIPE-Frontend` HEAD `a460804d` (`db423c65` → `a460804d` RC10). `SCRIPE-Backend` unchanged (`90db4615`). `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote.
+
