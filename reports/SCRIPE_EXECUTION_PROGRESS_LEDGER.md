@@ -328,3 +328,33 @@ case that reading turns out to be wrong.
 
 **Range end state:** `SCRIPE-Frontend` HEAD `a460804d` (`db423c65` → `a460804d` RC10). `SCRIPE-Backend` unchanged (`90db4615`). `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote.
 
+---
+
+## Range: Custom Fields — the explicit Global switch, and the stale-closure bug it exposed (2026-08-14)
+
+User found two more live gaps testing platform-admin flows: the "+ Add custom field" inline dialog
+(used from every entity screen, not the `/custom-fields` definitions screen) had no placeholder
+fields at all, and neither create form offered any way to actually choose a definition's scope —
+globality was 100% implicit from ambient tenant context, no control, no create-time visibility.
+Mid-fix, the user reported a second, sharper bug live: as Super Admin in pure platform context, the
+Actions menu on a Global row (the exact case RC10 was supposed to leave visible) opened empty —
+no Edit, no Delete. Diagnosed and fixed in the same range rather than treated as separate work,
+since the second bug directly explains why the first fix needed doing carefully.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| RC11 | SCRIPE-Backend | `c1555890` | 2026-08-14 | `feat(custom-fields): let a Super Admin explicitly force a new definition Global` — `CreateCustomFieldCommand`/`CreateCustomFieldRequest` gain `IsGlobal` (trailing default `false`, so no existing call site needed touching — learned from RC6/RC7's arity-break pain earlier this session). Handler independently re-checks `IsSuperAdmin` before honoring it (`Error.Forbidden` otherwise, regardless of what the client sends — the frontend-only gating on the two forms is UX, not the security boundary), then resolves `TenantId` once (`null` when global, ambient `_currentUser.TenantId` otherwise) and reuses that single value for both the quota check and the entity itself — a Super Admin who has drilled into a tenant can force a definition global without it being charged against that tenant's own field quota. No migration: `TenantId` already exists and is already nullable; `IsGlobal` only decides what gets stamped into it at create time. | Full backend build 0/0. `CustomFields.Application.Tests` 72/72 (69 + 3 new: Forbidden-for-non-SuperAdmin, global-despite-ambient-tenant + quota-skipped, stays-tenant-scoped-when-off regression). |
+| RC12 | SCRIPE-Frontend | `2aab3963` | 2026-08-14 | `feat(custom-fields): add a Global switch to both create forms; fix stale isPlatformContext closure` — Global switch added to `CustomFieldListView.tsx`'s own create form and to `InlineAddCustomFieldDialog.tsx` (which also gained the placeholder fields RC9 never wired here, since it's a separate hand-rolled form, not a `CustomFieldListView` consumer). Visible only when `isSuperAdmin`; disabled+on in pure platform context (there's no tenant to scope to, so the switch has nothing to actually choose there); enabled+off by default when a Super Admin has drilled into a tenant (a real choice: leave off to scope to that tenant like any tenant admin's own create, or turn on to override). Not offered on Edit — scope is a create-time-only decision, same precedent as DSR custom fields. **Root cause of the user's second, live-reported bug found and fixed in the same commit:** `CustomFieldListView.tsx`'s `config` `useMemo` has read `isPlatformContext` in its body since the CF13 info banner was added (`ff766fce`, 2026-08-13) but never listed it as a dependency — so the memo can freeze at whichever value was true on the component's FIRST render (typically `false`, before the `/Admins/me` permissions fetch resolves) and never recompute once `isSuperAdmin`/`isPlatformContext` actually settle. RC10's `show` predicates (added earlier this session) inherited that same pre-existing gap by pattern-matching the existing deps array rather than independently re-deriving it, so they evaluated against the frozen stale value too — live-verified via `playwright` as Super Admin: opening the Actions menu on a Global row in pure platform context produced an empty dropdown, not the two actions RC10 intended. Fixed by adding `isSuperAdmin`/`isPlatformContext` to the dependency array (needed anyway for the new Global switch's own `disabled`/`isVisible`/`description` logic, which closes over the same two values). | `npx tsc --noEmit` clean. Full custom-fields suite: 7 test files / 21 tests passing (up from 17 — 4 new: placeholder submit, switch hidden for non-SuperAdmin, disabled+checked in platform context, enabled+unchecked-then-submits-true when drilled into a tenant). `npx next build` clean, all routes compiled. |
+
+**Live verification detail (playwright, superadmin/P@ssw0rd):** confirmed the empty-dropdown bug
+reproduced against the running dev server (hard reload, fresh navigation, checked `sessionStorage`
+had no stale `tenant_context` and the raw `/api/v1/Admins/me` response showed `isSuperAdmin: true`,
+`tenantId: null` — ruling out a permissions/session issue before concluding it was the frontend
+closure). **Not yet re-verified live after the fix**: the running dev server was still serving a
+build from before this range's edits (the Add dialog didn't show the new Placeholder/Global fields
+even after repeated hard reloads) — consistent with the dev process needing a restart to pick up
+this range's changes, not a code defect; RC11/RC12 are build+test verified only, live re-confirmation
+is a follow-up once the dev server is cycled.
+
+**Range end state:** `SCRIPE-Backend` HEAD `c1555890` (`90db4615` → `c1555890` RC11). `SCRIPE-Frontend` HEAD `2aab3963` (`a460804d` → `2aab3963` RC12). `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote.
+

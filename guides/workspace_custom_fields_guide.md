@@ -156,6 +156,16 @@ in.
   skipped entirely when there's no tenant — a global definition doesn't consume any one tenant's
   quota, so it isn't unbounded-in-a-bad-way, it's just a different resource with no quota concept
   applied to it (same as Update/Delete's existing authority).
+- **A Super Admin can also force Global explicitly, even from inside a tenant's context**, since
+  2026-08-14 (`SCRIPE-Backend` commit `c1555890`). `CreateCustomFieldCommand`/`CreateCustomFieldRequest`
+  carry an `IsGlobal` flag (default `false` — every pre-existing caller keeps the ambient behavior
+  above unchanged). `CreateCustomFieldCommandHandler` re-checks `_currentUser.IsSuperAdmin`
+  independently before honoring it — `Forbidden` otherwise, regardless of what the client sends, since
+  a tenant principal could otherwise set `IsGlobal: true` on a raw API call and leak a definition into
+  every other tenant. When honored, `TenantId` resolves to `null` and the quota check is skipped, same
+  as the ambient no-tenant path. Both create forms expose this as a "Global (all tenants)" switch,
+  visible only to a Super Admin, disabled+on in pure platform context (nothing to choose — see below)
+  and enabled+off by default when drilled into a tenant (opt-in, not opt-out).
 - **`identity.tenant` is NOT a valid entity type**, tenant or platform — platform/identity
   infrastructure (the tenant row itself), fails the design doc's own D7 exclusion test the same way
   `Entitlements.Edition`/`Feature` already do. **`identity.admin` WAS excluded on the same logic,
@@ -173,7 +183,12 @@ in.
   info banner above the list ("this definition will be global") whenever `isSuperAdmin &&
   !isInTenantWorld`, reusing the existing `Alert` component and `usePermissions`/`useTenantContext`
   — no new UI primitive, no behavior change, purely a "you should know this before you click
-  Create" signal.
+  Create" signal. As of 2026-08-14 the Global switch inside the create form itself (see above)
+  carries the same message via its own `description` text, so the banner and the switch now say the
+  same thing in two places rather than the banner being the only signal — left as-is rather than
+  removed, since the banner is visible on the list page even before "Add" is clicked, and the switch
+  covers the moment the form is actually open (the banner sits behind the modal once it opens, easy
+  to miss).
 
 **Whether the definitions screen (Administration → CustomFields) itself should be reachable by a
 no-tenant Super Admin was never in question** — it's an Admin-type workspace (not Module-type), so
@@ -759,6 +774,22 @@ what the code is supposed to do, verified by build/unit tests, not yet by a huma
   ownership guard has always enforced server-side (same `NotFound` for "missing" and "exists but not
   yours," deliberately, so cross-tenant existence never leaks — see `SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s
   RC10 row for the full diagnosis).
+- That same RC10 fix had a bug of its own, found live the same day: the `show` predicates it added
+  read `isPlatformContext`, but `CustomFieldListView.tsx`'s `config` `useMemo` had never listed
+  `isPlatformContext`/`isSuperAdmin` as dependencies (a gap present since the CF13 info banner
+  introduced the first read of `isPlatformContext` in this memo, commit `ff766fce`, 2026-08-13 — RC10
+  inherited it rather than caused it). The memo can freeze at whichever value was true on the
+  component's first render — typically `false`, before the current-user permissions fetch resolves —
+  and never recompute once the real value settles. Net effect: a Super Admin in pure platform context
+  opened the Actions menu on a Global row and got nothing, Edit or Delete, the opposite of RC10's
+  intent. Fixed 2026-08-14 (`SCRIPE-Frontend` commit `2aab3963`) by adding both to the dependency
+  array — see `SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s RC12 row.
+- Neither create form (the `/custom-fields` definitions screen or the inline "+ Add custom field"
+  dialog) offered any way to choose a definition's scope — a field was silently Global or
+  tenant-scoped purely from ambient context, with zero visibility or control at create time. Also
+  closed by RC12 (2026-08-14): both forms gained a Global switch, Super-Admin-only, backed by a new
+  `IsGlobal` override on `CreateCustomFieldCommand` that the handler re-authorizes independently
+  (never trusts the client) — see the Technical Reference section below for the exact contract.
 
 ## Technical reference (for the next person modifying this)
 
