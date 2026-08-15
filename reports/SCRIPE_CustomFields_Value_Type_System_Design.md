@@ -106,7 +106,7 @@ Recon-confidence, **not** re-verified — must be confirmed before Wave 0 closes
 - Options textarea has no `isVisible` guard on the **edit** form (create form has one), so editing a non-Select field shows an editable Options box that then 422s on submit.
 - Existence gate does not tenant-isolate `identity.theme` and `marketplace.applisting` — neither entity has a `TenantId` column.
 - `entitlements.tenant-plan-promotion` is registered with the default `hasFrontendScreen: true` but is wired to no screen, so it is grouped under "Available on a screen" and shows no warning.
-- Seven bespoke screens re-implement a 4-branch chain over `FieldConfig.type` instead of using the shared mapper.
+- Seven bespoke screens re-implement a 4-branch chain over `FieldConfig.type` instead of using the shared mapper. *Verified during the Wave 0 final whole-branch review (not re-verified as recon-only above): the actual count is 8, not seven — `TemplateFormView.tsx`, `SubmitDsrModal.tsx`, `SaveAsThemeModal.tsx`, `WebhookFormCustomFieldsSection.tsx`, `CreateLeadCustomFieldsSection.tsx`, `TenantPlanStepCustomFields.tsx`, `FeatureDefinitionFormView.tsx`, and `DefinitionFormCustomFieldsSection.tsx` each contain the identical `fc.type === "switch"` / `"select"` / `"date"` branch chain (a repo-wide search for `fc.type === "switch"` in `SCRIPE-Frontend/src` returns exactly these 8 files, no more, no fewer); the fix is still correctly scoped to Wave 2, not this report.*
 - Frontend issues three identical definition GETs per `GenericCrudView` mount with no cache (custom-fields path uses raw `useState`/`useEffect` while the rest of the app uses react-query).
 
 ---
