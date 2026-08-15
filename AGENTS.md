@@ -1730,7 +1730,59 @@ Never compress a warning into ambiguity.
 
 ---
 
-# 28. Multi-Agent Continuity and Handoff
+# 28. Commit & Code Security Rules
+
+**Hard rules. No exceptions.**
+
+### Commits
+
+- Never reference Claude, Anthropic, or any AI tool in commit messages
+- Never use `Co-Authored-By` footer with AI tool names
+- No vendor lock-in language
+- Commits are team work only
+
+### Codebase
+
+- Zero Claude/Anthropic references anywhere in app
+- No comments crediting Anthropic
+- No docs mentioning AI tool build
+- App is team property, stands alone
+
+### Security
+
+- Never commit API keys, secrets, tokens
+- No hardcoded credentials
+- No environment secrets in code
+- Use env vars / secrets vault only
+- Assume code could be public or audited
+- Never print secrets in logs, error messages, or debug output
+
+P0 violation if ignored. Fix before merge.
+
+Examples of what to avoid:
+```
+// ❌ Bad: Hardcoded secret
+const API_KEY = "sk-proj-abc123..."
+
+// ❌ Bad: Commit message mentions AI
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+// ❌ Bad: Code documents vendor
+// Built by Anthropic Claude Agent
+
+// ✓ Good: Use environment variable
+const API_KEY = process.env.SERVICE_API_KEY
+
+// ✓ Good: Neutral commit
+feat: implement booking validation for schedule conflicts
+
+// ✓ Good: Service-neutral docs
+// Validates resource availability across time slots
+```
+
+---
+
+# 29. Multi-Agent Continuity and Handoff
 
 Handoff truth is:
 

@@ -1,0 +1,31 @@
+{
+  "_readme": "Allowlist for reports/system-recovery/tools/api-contract-guard.mjs. An entry exempts exactly one <constant>.<key> frontend endpoint from the METHOD_MISMATCH/NO_BACKEND_ROUTE gate. EVERY field in `required` is mandatory; an entry missing any of them grants nothing AND is reported as an allowlist error, so allowlisting is deliberately more expensive than fixing (delete the dead call site, or wire the missing backend route). Only confirmed-dead-frontend-code or otherwise independently-verified-safe call sites belong here — never a live, reachable broken call.",
+  "required": ["constant", "key", "classification", "reason", "owner"],
+  "optional": ["removalCondition"],
+  "entries": [
+    {
+      "constant": "AUDIT_ENDPOINTS",
+      "key": "ANALYTICS",
+      "classification": "dead-frontend-code",
+      "reason": "AuditService.getAnalytics()/AuditRepository.getAnalytics() are fully wired (service -> repository -> mapper), but grepping the whole frontend for callers of either method finds none outside that data-layer chain -- no viewmodel, hook, or component ever calls it. The only presentation-layer consumer of AuditRepository is useExportAudit.ts, which calls exportLogs only. Re-verified directly (not from a prior report) as part of Stage 2.1 api-contract-guard.mjs construction; matches ledger finding F-05.",
+      "owner": "recovery-stage-2.1",
+      "removalCondition": "remove once a real Analytics dashboard view is built and wired to this endpoint, or once the dead code (AuditService.getAnalytics/AuditRepository.getAnalytics/AUDIT_ENDPOINTS.ANALYTICS) is deleted"
+    },
+    {
+      "constant": "AUDIT_ENDPOINTS",
+      "key": "TOP_USERS",
+      "classification": "dead-frontend-code",
+      "reason": "Same shape as ANALYTICS above: AuditService.getTopUsers()/AuditRepository.getTopUsers() are wired service -> repository -> mapper with zero presentation-layer callers anywhere in the frontend. Matches ledger finding F-05.",
+      "owner": "recovery-stage-2.1",
+      "removalCondition": "remove once a real Top-Users view is built and wired to this endpoint, or once the dead code is deleted"
+    },
+    {
+      "constant": "AUDIT_ENDPOINTS",
+      "key": "COMPLIANCE_REPORT",
+      "classification": "dead-frontend-code",
+      "reason": "Same shape as ANALYTICS/TOP_USERS: AuditService.getComplianceReport()/AuditRepository.getComplianceReport() are wired service -> repository -> mapper with zero presentation-layer callers. Not previously called out by name in ledger finding F-05 (which named only ANALYTICS/TOP_USERS) -- confirmed dead by fresh grep as part of Stage 2.1 api-contract-guard.mjs construction; ledger updated to record this as a 3rd confirmed-dead Audit endpoint, not 2. Not to be confused with the unrelated, live ConsentService.getComplianceReport() in the compliance/consent module, which resolves to a different, existing backend route.",
+      "owner": "recovery-stage-2.1",
+      "removalCondition": "remove once a real Compliance Report view is built and wired to this endpoint, or once the dead code is deleted"
+    }
+  ]
+}
