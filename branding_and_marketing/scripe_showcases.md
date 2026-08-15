@@ -114,7 +114,7 @@ $ scripe check
 ✓ Tests: 142 passed | Locales: EN↔AR parity OK           # 30 seconds
 
 $ scripe dev all
-✓ Backend: https://localhost:5001 | Frontend: http://localhost:3000
+✓ Backend: https://localhost:5035 | Frontend: http://localhost:3000
 
 # What you get AUTOMATICALLY:
 # ✅ Full CRUD (Create, Read, Update, Delete) with pagination

@@ -14,7 +14,7 @@ Thank you for your interest in contributing to SCRIPE! This guide will help you 
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/seifmoustafa/SCRIPE.git
+git clone https://github.com/SCRIPE-org/SCRIPE.git
 cd SCRIPE
 
 # 2. Install all dependencies
@@ -90,7 +90,7 @@ Read these rules carefully before contributing:
 
 ## Reporting Issues
 
-Use [GitHub Issues](https://github.com/seifmoustafa/SCRIPE/issues) with:
+Use [GitHub Issues](https://github.com/SCRIPE-org/SCRIPE/issues) with:
 - Clear title describing the problem
 - Steps to reproduce
 - Expected vs actual behavior

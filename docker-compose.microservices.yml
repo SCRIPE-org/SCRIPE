@@ -1,0 +1,170 @@
+version: '3.8'
+
+services:
+  # ─── Infrastructure Services ─────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: scripe-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong@Password123
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: scripe-redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: scripe-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672" # Management UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+
+  # ─── API Gateway (YARP) ──────────────────────────────────────────────────
+  gateway:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-gateway
+    ports:
+      - "5000:8080" # Exposed gateway port
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Gateway
+      - Architecture__Mode=Microservice
+      - ServiceDiscovery__Services__Identity=http://identity-service:8080
+      - ServiceDiscovery__Services__Entitlements=http://entitlements-service:8080
+      - ServiceDiscovery__Services__Compliance=http://compliance-service:8080
+      - ServiceDiscovery__Services__Plugins=http://plugins-service:8080
+      - ServiceDiscovery__Services__Marketplace=http://marketplace-service:8080
+    depends_on:
+      - identity-service
+      - entitlements-service
+      - compliance-service
+      - plugins-service
+      - marketplace-service
+
+  # ─── Microservices (Process Roles) ───────────────────────────────────────
+  identity-service:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-identity-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Identity
+      - Architecture__Mode=Microservice
+      - Database__Provider=SqlServer
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Identity;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - EventBus__Provider=RabbitMQ
+      - EventBus__RabbitMqHost=rabbitmq
+      - DistributedLock__Provider=Redis
+      - Redis__ConnectionString=redis:6379
+      - BackgroundJobs__Provider=Native
+    depends_on:
+      - sqlserver
+      - redis
+      - rabbitmq
+
+  entitlements-service:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-entitlements-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Entitlements
+      - Architecture__Mode=Microservice
+      - Database__Provider=SqlServer
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Entitlements;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - EventBus__Provider=RabbitMQ
+      - EventBus__RabbitMqHost=rabbitmq
+      - DistributedLock__Provider=Redis
+      - Redis__ConnectionString=redis:6379
+      - BackgroundJobs__Provider=Native
+      - ServiceDiscovery__Services__Identity=http://identity-service:8080
+    depends_on:
+      - sqlserver
+      - redis
+      - rabbitmq
+
+  compliance-service:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-compliance-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Compliance
+      - Architecture__Mode=Microservice
+      - Database__Provider=SqlServer
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Compliance;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - EventBus__Provider=RabbitMQ
+      - EventBus__RabbitMqHost=rabbitmq
+      - DistributedLock__Provider=Redis
+      - Redis__ConnectionString=redis:6379
+      - BackgroundJobs__Provider=Native
+      - ServiceDiscovery__Services__Identity=http://identity-service:8080
+      - ServiceDiscovery__Services__Entitlements=http://entitlements-service:8080
+    depends_on:
+      - sqlserver
+      - redis
+      - rabbitmq
+
+  plugins-service:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-plugins-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Plugins
+      - Architecture__Mode=Microservice
+      - Database__Provider=SqlServer
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Plugins;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - EventBus__Provider=RabbitMQ
+      - EventBus__RabbitMqHost=rabbitmq
+      - DistributedLock__Provider=Redis
+      - Redis__ConnectionString=redis:6379
+      - BackgroundJobs__Provider=Native
+      - ServiceDiscovery__Services__Identity=http://identity-service:8080
+      - ServiceDiscovery__Services__Entitlements=http://entitlements-service:8080
+    depends_on:
+      - sqlserver
+      - redis
+      - rabbitmq
+
+  marketplace-service:
+    build:
+      context: ./SCRIPE-Backend
+      dockerfile: src/Host/API/Dockerfile
+    container_name: scripe-marketplace-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MODULE_NAME=Marketplace
+      - Architecture__Mode=Microservice
+      - Database__Provider=SqlServer
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Marketplace;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - EventBus__Provider=RabbitMQ
+      - EventBus__RabbitMqHost=rabbitmq
+      - DistributedLock__Provider=Redis
+      - Redis__ConnectionString=redis:6379
+      - BackgroundJobs__Provider=Native
+      - ServiceDiscovery__Services__Identity=http://identity-service:8080
+      - ServiceDiscovery__Services__Entitlements=http://entitlements-service:8080
+    depends_on:
+      - sqlserver
+      - redis
+      - rabbitmq
+
+volumes:
+  sqlserver-data:

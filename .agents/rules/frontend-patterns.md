@@ -255,13 +255,13 @@ src/app/
 - 5xx errors auto-retried with exponential backoff
 - All inputs sanitized via `@core/common/sanitize.ts`
 
-### API Endpoints Config (`core/config/api-endpoints.ts`)
-- All API URLs centralized — NEVER hardcode URLs in services
-- Use `buildUrl()` for query parameters
-- Module API base URLs from `.env` via `api-factory.ts`
+### API Endpoints Config (SOLE Standard)
+- Submodule API URLs are defined locally in a `*.endpoints.ts` file co-located inside the submodule's data service folder. Centralized core config files are deprecated.
+- Use `buildUrl()` for query parameters.
+- Base URL prefix `V1` is imported from `@/core/config/api-endpoints/_shared`.
 
 ### Key Rules
 - **NEVER use `fetch` directly** — always use `IApiService` via DI
-- **NEVER hardcode API URLs** — use `API_ENDPOINTS` constants
+- **NEVER hardcode API URLs** directly in service methods — always define them in a co-located local endpoints registry file
 - **ALWAYS sanitize user inputs** before sending to API
 - **ALWAYS handle loading/error states** in viewmodels

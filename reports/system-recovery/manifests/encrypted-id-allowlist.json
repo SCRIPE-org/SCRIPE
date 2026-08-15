@@ -1,0 +1,52 @@
+{
+  "_readme": "Allowlist for reports/system-recovery/tools/encrypted-id-guard.mjs. An entry exempts exactly one <file>::<Type.Member> from the guard. EVERY field in `required` is mandatory; an entry missing any of them grants nothing AND is reported as an allowlist error, so allowlisting is deliberately more expensive than fixing. Only SAFE_INTERNAL sites per section 2.F of SCRIPE_Encrypted_Id_Safe_Decode_Contract.md may be listed here.",
+  "required": ["file", "member", "reason", "trustedSource", "invariant", "owner"],
+  "optional": ["removalCondition"],
+  "entries": [
+    {
+      "file": "src/Modules/Identity/Identity.Infrastructure/Services/OidcClientService.cs",
+      "member": "OidcClientService.HandleCallbackAsync",
+      "reason": "DecryptString has no non-throwing sibling (IIdEncryptionService exposes DecryptString but no TryDecryptString); the call site itself now wraps it in a local try/catch that converts CryptographicException/FormatException into the same InvalidOperationException the caller (ProcessOidcCallbackCommandHandler) already catches for other provider-misconfiguration cases -- so a stale/corrupted persisted client secret produces a clean typed error, not an uncontrolled 500. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "idp.ClientSecretEncrypted is a persisted IdentityProvider configuration value written only by the provider-admin CRUD flow, not by the OIDC callback request itself",
+      "invariant": "the local try/catch (added in the same change as this allowlist entry) guarantees the decode failure surfaces as a caught, typed InvalidOperationException -> Error.Validation, never an unhandled 500",
+      "owner": "recovery-batch-1-identity",
+      "removalCondition": "remove once IIdEncryptionService gains a TryDecryptString method and this call site is switched to it, eliminating the need for the local try/catch"
+    },
+    {
+      "file": "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/VerifyTenantGateway/VerifyTenantGatewayCommandHandler.cs",
+      "member": "VerifyTenantGatewayCommandHandler.Handle",
+      "reason": "All three DecryptString calls (EncryptedApiKey, EncryptedSecretKey, EncryptedWebhookSecret) sit inside a single try block whose catch (Exception ex) has no rethrow and returns Result<bool>.Success(false) -- verified by reading the complete method body, the catch clause covers CryptographicException/FormatException from a stale key rotation or corrupted row along with any other failure from the gateway verification call that follows. A decode failure here surfaces as a clean 'verification failed' result, never an unhandled 500. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "existingConfig.Encrypted* fields are persisted TenantPaymentGateway configuration values written only by the gateway-configuration CRUD flow, not by this verification request itself",
+      "invariant": "the existing try/catch (predates this recovery pass, not modified) guarantees any decode failure is caught and converted to Result<bool>.Success(false) -- confirmed by direct read, no code change needed",
+      "owner": "recovery-batch-3-entitlements",
+      "removalCondition": "remove only if the try/catch is ever narrowed or removed; re-verify this entry any time this handler changes"
+    },
+    {
+      "file": "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/ProcessPayPalWebhook/ProcessPayPalWebhookCommandHandler.cs",
+      "member": "ProcessPayPalWebhookCommandHandler.Handle",
+      "reason": "All three DecryptString calls (EncryptedApiKey, EncryptedSecretKey, EncryptedWebhookSecret on the tenant's PayPal gateway config) sit inside a try block whose catch (Exception ex) when (ex is CryptographicException or FormatException) logs a warning and falls through without rethrowing -- verified by reading the complete method body. A stale key rotation or corrupted row does not crash webhook processing; execution falls back to platform-default gateway credentials and signature verification below then fails cleanly (controlled Result.Failure) instead of throwing. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "paypalGateway.Encrypted* fields are persisted TenantPaymentGateway configuration values written only by the gateway-configuration CRUD flow, not by this webhook request itself",
+      "invariant": "the existing try/catch (predates this recovery pass, not modified) guarantees any decode failure is caught, logged, and falls through to platform-default gateway credentials -- confirmed by direct read, no code change needed",
+      "owner": "recovery-stage3-f16",
+      "removalCondition": "remove only if the try/catch is ever narrowed or removed; re-verify this entry any time this handler changes"
+    },
+    {
+      "file": "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/ProcessPaymobWebhook/ProcessPaymobWebhookCommandHandler.cs",
+      "member": "ProcessPaymobWebhookCommandHandler.Handle",
+      "reason": "All three DecryptString calls (EncryptedApiKey, EncryptedSecretKey, EncryptedWebhookSecret on the tenant's Paymob gateway config) sit inside a try block whose catch (Exception ex) when (ex is CryptographicException or FormatException) logs a warning and falls through without rethrowing -- verified by reading the complete method body. A stale key rotation or corrupted row does not crash webhook processing; execution falls back to platform-default gateway credentials and HMAC verification below then fails cleanly (controlled Result.Failure) instead of throwing. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "paymobGateway.Encrypted* fields are persisted TenantPaymentGateway configuration values written only by the gateway-configuration CRUD flow, not by this webhook request itself",
+      "invariant": "the existing try/catch (predates this recovery pass, not modified) guarantees any decode failure is caught, logged, and falls through to platform-default gateway credentials -- confirmed by direct read, no code change needed",
+      "owner": "recovery-stage3-f16",
+      "removalCondition": "remove only if the try/catch is ever narrowed or removed; re-verify this entry any time this handler changes"
+    },
+    {
+      "file": "src/Modules/Entitlements/Entitlements.Infrastructure/Payment/PaymentGatewayResolver.cs",
+      "member": "PaymentGatewayResolver.ResolveForTenantAsync",
+      "reason": "All three DecryptString calls (EncryptedApiKey, EncryptedSecretKey, EncryptedWebhookSecret on the tenant's selected gateway config) sit inside a try block whose catch (Exception ex) when (ex is CryptographicException or FormatException) logs a warning and falls through without rethrowing -- verified by reading the complete method body. A stale key rotation or corrupted row does not crash payment-gateway resolution; execution falls through to the platform-level subscription override check and finally to Resolve(DefaultGatewayType) instead of throwing. See reports/system-recovery/SCRIPE_Encrypted_Id_Safe_Decode_Contract.md case G.",
+      "trustedSource": "selectedConfig.Encrypted* fields are persisted TenantPaymentGateway configuration values written only by the gateway-configuration CRUD flow, not by the request that triggered gateway resolution",
+      "invariant": "the existing try/catch (predates this recovery pass, not modified) guarantees any decode failure is caught, logged, and falls through to the platform-default gateway -- confirmed by direct read, no code change needed",
+      "owner": "recovery-stage3-f16",
+      "removalCondition": "remove only if the try/catch is ever narrowed or removed; re-verify this entry any time this handler changes"
+    }
+  ]
+}

@@ -1,0 +1,4706 @@
+[
+  {
+    "file": "src/core/components/PaymentWallDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "authRepository.logout() (via useServices())",
+    "note": "Not a create/edit form — an unclosable blocking dialog shown when subscription is PendingPayment; only action is a Logout button.",
+    "module": "core"
+  },
+  {
+    "file": "src/core/settings/presentation/views/settings/stage.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "none — CANARY_FIELDS/FormSurface's GenericForm has onSubmit={async () => {}}",
+    "note": "Not a real create/edit form — this is the Settings page's live-preview 'Stage' component, a design-system canary that renders sample GenericForm/GenericModal/etc. instances (including a dummy FieldConfig[] called CANARY_FIELDS) purely to preview theme/density settings. No data is persisted.",
+    "module": "core"
+  },
+  {
+    "file": "src/core/ui/report-export-dialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "export.interval.label (date range via ExportIntervalSelect)",
+        "control": "custom: interval/date-range picker",
+        "required": false
+      },
+      {
+        "label": "Format (CSV / XLSX / PDF)",
+        "control": "custom: radiogroup of format cards",
+        "required": true
+      }
+    ],
+    "submitTarget": "useExportReport().exportReport({ endpoint, format, dateFrom, dateTo }) — endpoint is passed in as a prop by the host page (DashboardView, TenantAnalyticsView, SecurityDashboardView)",
+    "note": "Not a create/edit form for a persisted entity — it's a reusable report-download dialog (interval + format, then triggers a file download).",
+    "module": "core"
+  },
+  {
+    "file": "src/modules/admin/communication/message-composer/src/presentation/components/EmailPreviewDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Variable values (one text input per template variable, e.g. {{firstName}})",
+        "control": "text input (rendered by VariableValuesPanel)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onVariableValuesChange / onTypeOverridesChange props — values flow back up to the parent message-composer view's local state, not persisted directly from this dialog",
+    "note": "Primarily a read-only device (desktop/tablet/mobile) preview of an email; the only editable inputs are the optional variable-substitution values in the side panel. Not itself a create/edit-and-save form.",
+    "module": "communication"
+  },
+  {
+    "file": "src/modules/admin/communication/templates/src/presentation/components/PreviewDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "none",
+    "note": "Read-only rendered preview of a message template (subject + sanitized HTML body in a device frame). No inputs, no submit.",
+    "module": "communication"
+  },
+  {
+    "file": "src/modules/admin/communication/templates/src/presentation/views/MessageTemplatesView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "handleCreateClick navigates to a full-page route rendered by TemplateFormView, rather than opening GenericCrudView's built-in modal",
+    "note": "GenericCrudView-based list host; its CrudConfig explicitly sets createFields: [] with a comment '// No modal form — we navigate to full-page form'. The actual create/edit form is TemplateFormView.tsx (separate entry).",
+    "module": "communication"
+  },
+  {
+    "file": "src/modules/admin/communication/templates/src/presentation/views/TemplateFormView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "messaging.templates.subject (Subject)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "messaging.templates.body (Body)",
+        "control": "richtext editor",
+        "required": true
+      },
+      {
+        "label": "messaging.templates.descriptionLabel (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "messaging.templates.key (Key)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "messaging.templates.channel (Channel) — create only",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "messaging.templates.language (Language) — create only",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "common.active (Active)",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "messaging.templates.category (Category)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Placeholder schema",
+        "control": "custom: PlaceholderSchemaBuilder (dynamic field list)",
+        "required": false
+      },
+      {
+        "label": "Design variables",
+        "control": "custom: DesignVariablesPanel",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.handleSubmit (useTemplateFormViewModel hook) — Save button is disabled when body is empty (only functional requiredness visible from this file); exact repository call not traced further",
+    "note": "Bespoke full-page form (not GenericForm-driven). Same component handles both create and edit — Key/Channel/Language fields are hidden once vm.mode === 'edit'. No visible required-field asterisks anywhere in the file.",
+    "module": "communication"
+  },
+  {
+    "file": "src/modules/admin/compliance/dsr/src/presentation/components/ReviewDsrModal.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "compliance.resolution (Resolution)",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "onReview(id, approved, resolution) prop — delegated to parent DsrView, which wires it to the DSR viewmodel/service",
+    "note": "Approve/Reject decision modal for an existing Data Subject Request, not a create form. Two submit buttons (Approve/Reject) rather than a single Save.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/compliance/dsr/src/presentation/components/SubmitDsrModal.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "compliance.subjectEmail (Subject email)",
+        "control": "email input",
+        "required": true
+      },
+      {
+        "label": "compliance.requestType (Request type)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "compliance.regulation (Regulation)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "compliance.requesterNotes (Requester notes)",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit(form) prop — delegated to parent DsrView / DSR viewmodel",
+    "note": "Submit button is disabled while subjectEmail is blank (functional required, no visible asterisk). Shows a destructive warning banner when requestType === 'Erasure'.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/compliance/dsr/src/presentation/views/DsrView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "GenericCrudView-based list host (useDsrViewModel) but no createFields/editFields were found in its config — the actual create and review flows are SubmitDsrModal and ReviewDsrModal (separate entries), launched by this view rather than the generic modal.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/compliance/inventory/src/presentation/views/InventoryView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "GenericCrudView-based list of the data-inventory (module/entity/field/data category/legal basis/anonymized/exported). No createFields/editFields found — appears to be a read-only compliance inventory list.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/compliance/regulations/src/presentation/views/RegulationView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "No createFields/editFields or <form> found via grep — appears to be a read-only regulations list/stat-summary view (useRegulationViewModel), not a create/edit form.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/compliance/retention/src/presentation/views/RetentionView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "No createFields/editFields or <form> found via grep — appears to be a read-only retention-policy list/stat-summary view (useRetentionViewModel), not a create/edit form.",
+    "module": "compliance"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/AccessibilityPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Focus ring (enabled)",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Focus ring color",
+        "control": "custom: ColorInput",
+        "required": false
+      },
+      {
+        "label": "Focus ring width",
+        "control": "custom: SliderInput",
+        "required": false
+      },
+      {
+        "label": "Focus ring style (solid/dashed/double)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "studio.a11y.settings.* page title",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Color preset (normal/dark/light/inverted/monochrome)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Saturation",
+        "control": "custom: SliderInput",
+        "required": false
+      },
+      {
+        "label": "Min font size / content scaling / line height / letter spacing / word spacing",
+        "control": "custom: SliderInput (5 sliders)",
+        "required": false
+      },
+      {
+        "label": "Several more accessibility toggles (reduced motion, high contrast, etc.)",
+        "control": "switch/toggle (multiple, not individually enumerated)",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateDraft(key, value) — writes into a shared branding/theme draft object held by the parent CustomizerStudioView; persisted only when that top-level studio Save/Publish action runs (not traced further)",
+    "note": "Sub-panel of the branding/theme customizer editor (~20 controls), not a standalone submit form — every control calls updateDraft() into shared draft state.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/AdvancedPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Custom CSS",
+        "control": "textarea (code)",
+        "required": false
+      },
+      {
+        "label": "Safe mode",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "RTL / input-height and other advanced CSS-variable overrides",
+        "control": "text input (multiple, not individually enumerated)",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateDraft(key, value) — same shared branding/theme draft state as the other customizer panels",
+    "note": "Sub-panel of the branding/theme customizer editor, not a standalone submit form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/BlockPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Block/slot content (per selected block type)",
+        "control": "custom: nested block editor, delegates to per-block-type sub components",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateBlock(slotId, index, updated) — shared branding/theme draft state",
+    "note": "Sub-panel of the branding/theme customizer editor for editing content blocks placed in login/dashboard slots; not a standalone submit form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/BrandingPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Logo",
+        "control": "image uploader",
+        "required": false
+      },
+      {
+        "label": "Company name",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Headline",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Subtitle",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Copyright text",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Favicon",
+        "control": "image uploader",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateDraft(key, value) — shared branding/theme draft state",
+    "note": "Sub-panel of the branding/theme customizer editor, not a standalone submit form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/builder/BuilderPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Canvas grid rows",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Template name (when saving a builder template)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Component layer list / selection",
+        "control": "custom: layer tree/list, not a field per se",
+        "required": false
+      }
+    ],
+    "submitTarget": "store.setCanvasGridRows(...) / store.selectComponent(...) — local Zustand-style builder store, not a direct API call from this panel",
+    "note": "Sub-panel of the drag-and-drop login/dashboard page builder inside the branding/theme customizer.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/builder/BuilderPropsPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Position X / Y",
+        "control": "number input (2 fields)",
+        "required": false
+      },
+      {
+        "label": "Width / Height",
+        "control": "number input (2 fields)",
+        "required": false
+      },
+      {
+        "label": "Other layout numeric props (padding/margin/etc.)",
+        "control": "number input (several, not individually enumerated)",
+        "required": false
+      },
+      {
+        "label": "Alignment / variant selects",
+        "control": "select (2+)",
+        "required": false
+      },
+      {
+        "label": "Image source",
+        "control": "image uploader",
+        "required": false
+      },
+      {
+        "label": "Image max width",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Image shape",
+        "control": "select",
+        "required": false
+      }
+    ],
+    "submitTarget": "onUpdate(component.id, { ...patch }) / onUpdateProps({...}) — updates the selected builder component's props in local builder state",
+    "note": "Sub-panel of the page builder: the right-hand 'inspector' for whichever component is currently selected on the canvas.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/builder/components/index.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Per-component-type editable properties (varies by block type)",
+        "control": "text input / other (barrel file composing many small property editors)",
+        "required": false
+      }
+    ],
+    "submitTarget": "component-local onChange/onUpdate callbacks into builder state",
+    "note": "This is a barrel/index re-exporting several small per-block-type editor components used by the page builder, not a single form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/BundleDetailModal.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onApply(slug, merge) / onToggleFavorite(slug) props",
+    "note": "Not a create/edit form — a read-only detail viewer for a theme bundle (screenshots, layer breakdown) with Apply (replace/merge) and Favorite actions.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/LayoutPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "studio.fields.headline (Headline)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "studio.fields.subtitle (Subtitle)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Background type toggle",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Background color",
+        "control": "custom: ColorInput",
+        "required": false
+      },
+      {
+        "label": "Background gradient from/to",
+        "control": "custom: ColorInput (2 fields)",
+        "required": false
+      },
+      {
+        "label": "Gradient direction",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Background image URL",
+        "control": "text input / image uploader",
+        "required": false
+      },
+      {
+        "label": "Background image fit / position",
+        "control": "select (2 fields)",
+        "required": false
+      },
+      {
+        "label": "Overlay enabled",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Overlay color",
+        "control": "custom: ColorInput",
+        "required": false
+      },
+      {
+        "label": "Overlay opacity",
+        "control": "custom: SliderInput",
+        "required": false
+      }
+    ],
+    "submitTarget": "onUpdatePageField(key, value) — shared branding/theme draft state via onSelectLayout/onUpdatePageField props",
+    "note": "Sub-panel of the branding/theme customizer editor (login-layout background/content controls).",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/SaveAsThemeModal.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "studio.saveTheme.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "studio.saveTheme.description (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "studio.saveTheme.category (Category)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "studio.saveTheme.author (Author)",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSaveTheme({ name, slug, description, authorName, category, accentColor, themeDataJson }) prop, per file header comment ultimately POSTs to /api/v1/Themes",
+    "note": "Name has a visible required asterisk (`<span className=\"text-destructive\">*</span>` next to the label) — this is one of the few forms in the app with an actual visible required indicator, unlike the GenericForm-driven ones. Save disabled until name.trim().length >= 3.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/SaveBundleDialog.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "studio.bundles.saveDialog.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "studio.bundles.saveDialog.description (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Layer selection (login/authPages/dashboard/loginBuilder/dashboardBuilder)",
+        "control": "checkbox (5 checkboxes)",
+        "required": false
+      },
+      {
+        "label": "studio.bundles.saveDialog.tags (Tags, comma-separated)",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave({ name, description, bundleType, tags, includeLayers }) prop, from CustomizerStudioView / theme-bundle service",
+    "note": "No visible asterisk on Name; requiredness enforced only via disabled Save button (name.trim().length > 0 && selectedCount > 0).",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/StylePanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Background color / gradient from / gradient to / image / overlay / blur",
+        "control": "custom: ColorInput + SliderInput (several fields)",
+        "required": false
+      },
+      {
+        "label": "Light-mode palette: primary/secondary/surface/text/muted/border/error/success color",
+        "control": "custom: ColorInput (8 fields)",
+        "required": false
+      },
+      {
+        "label": "Dark-mode palette: primary/secondary/surface/text/muted/border/error/success color",
+        "control": "custom: ColorInput (8 fields)",
+        "required": false
+      },
+      {
+        "label": "Font family",
+        "control": "select",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateDraft(key, value) — shared branding/theme draft state",
+    "note": "Sub-panel of the branding/theme customizer editor (~20 color/typography controls); not a standalone submit form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/ThemeDetailModal.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a create/edit form — read-only theme detail/preview modal (palette swatches, specs, device/color-mode toggles) with action buttons: Favorite, Try in Studio, Apply (onApply(slug, merge) prop). No entity fields are edited here.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/ThemeMarketplacePanel.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Search",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Category",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Sort by",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Free / Dark mode / Accessible",
+        "control": "toggle filter buttons (3)",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleApply -> useThemeMarketplace().applyTheme(slug, merge)",
+    "note": "Browse/filter sidebar for the theme marketplace, not an entity create/edit form. The only 'submit' is Apply, which applies an existing theme to the tenant's draft (slug + merge boolean), not creating/editing a record via fields.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/components/TokenPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Primary color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Surface color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Accent color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Background color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Overlay opacity",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Body font",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Heading font",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Text color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Muted text color",
+        "control": "color picker + text input",
+        "required": false
+      },
+      {
+        "label": "Card radius",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Button radius",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Input radius",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "updateToken(key, value) prop callback — writes into the parent Customizer Studio's in-memory draft theme tokens; no direct service call in this file, actual persistence happens elsewhere in the studio save flow (not traced in this batch)",
+    "note": "Design-token editing sub-panel of the theme Customizer Studio (see CustomizerStudioView, batch1/other). No field is marked required — it's a live-preview draft editor, not a validated form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/branding/src/presentation/views/ThemeManagementView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "GenericCrudView-based admin theme list, but the CrudConfig defines NO createFields/editFields at all — there is no create/edit modal wired up. Row actions are Preview, Duplicate, Toggle Favorite, Deprecate, Delete only. New themes appear to be produced via Duplicate or the separate Customizer Studio flow, not a direct create form.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/menus/src/presentation/components/CustomizePanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Name (AR)",
+        "control": "text input (dir=rtl)",
+        "required": false
+      },
+      {
+        "label": "Display order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Parent",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Hidden",
+        "control": "switch/toggle (inverted 'visible')",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave(data) prop -> caller is useMenuCustomizeViewModel (not opened in this batch)",
+    "note": "Inline side-panel editor for per-menu-item overrides (rename, reorder, reparent, hide) inside the menu customization screen. No fields marked required; Save is disabled until a value changes.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/menus/src/presentation/components/DeleteMenuDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onConfirm() prop",
+    "note": "Pure confirmation dialog (ConfirmationDialog wrapper) for deleting a menu item — no form fields.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/customization/menus/src/presentation/components/MenuFormDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Page / Href",
+        "control": "searchable select",
+        "required": false
+      },
+      {
+        "label": "Custom URL",
+        "control": "text input (shown only when Href = 'Custom URL')",
+        "required": false
+      },
+      {
+        "label": "Slug",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Name (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Icon",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Resource",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Workspace",
+        "control": "select (shown only if multiple workspaces exist)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit(CreateMenuItemRequest | {id, request: UpdateMenuItemRequest}) prop — built here, actual service call is in the parent (menus module viewmodel, not opened in this batch)",
+    "note": "Uses GenericModal + GenericForm; `mode` prop ('create'|'edit') picks the title/description/handler branch but fields are identical for both. Required fields (Slug, Name EN) have NO visible required indicator — GenericForm renders bare labels with no asterisk.",
+    "module": "customization"
+  },
+  {
+    "file": "src/modules/admin/ecosystem/recycle-bin/src/presentation/components/CascadeRestoreDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Also restore admins in this group",
+        "control": "checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "onConfirm(cascadeAdmins) prop",
+    "note": "Confirmation dialog for a bulk 'restore' action with one supplementary checkbox — not an entity create/edit form.",
+    "module": "ecosystem"
+  },
+  {
+    "file": "src/modules/admin/ecosystem/recycle-bin/src/presentation/views/RecycleBinView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "GenericCrudView with createFields: [] and editFields: [] explicitly, plus hideAddButton: true. This is a read + restore-only view (tabs: tenants/admins/users/roles/userGroups); no create/edit form exists here by design.",
+    "module": "ecosystem"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/components/AdminRoleDialogs.tsx#AssignRoleDialog",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Tenant scope",
+        "control": "searchable/tree select (server search)",
+        "required": false
+      },
+      {
+        "label": "Select role(s)",
+        "control": "multi-select (server search)",
+        "required": true
+      },
+      {
+        "label": "Inherit to children",
+        "control": "switch/toggle (shown only when a tenant is selected)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.handleAssignSubmit() (useAdminRolesViewModel) -> onAssign(request) prop from AdminsView.handleAssignRole (not traced to repository)",
+    "note": "This dialog DOES show a manual visible required marker: the 'Select role(s)' label literally renders '{t(...)} *'. Submit button is also disabled until at least one role is selected.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/components/AdminRoleDialogs.tsx#ResetPasswordDialog",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Use default password",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "New password",
+        "control": "password input (shown only when 'use default' is off)",
+        "required": true
+      }
+    ],
+    "submitTarget": "onResetPassword(newPassword) prop -> AdminsView.onResetPasswordSubmit -> handleResetPassword (not traced to repository)",
+    "note": "Password label also carries a manual visible '*' when the field is shown (`{t('admin.writePassword')} *`). Minlength 6 enforced both via prop and a local isValid check.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/components/AdminRoleDialogs.tsx#ViewRolesDialog",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onRemoveRole(roleId, tenantId) prop per row",
+    "note": "Read-only list of an admin's current role assignments with a per-row remove (delete) button — not a create/edit form.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/components/AdminTransferDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Target tenant",
+        "control": "searchable select (server search)",
+        "required": false
+      },
+      {
+        "label": "Target role",
+        "control": "searchable select (server search, depends on tenant selection)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onTransfer(adminId, {targetTenantId, targetRoleId}) prop -> AdminsView.onTransferSubmit -> handleTransfer (not traced to repository)",
+    "note": "Special single-purpose action dialog ('transfer admin to another tenant/role'), not a generic entity form. Both fields are functionally required (Transfer button disabled until both set) but neither has a visible required indicator (no asterisk).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/components/ManageRolesDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Select roles",
+        "control": "multi-select",
+        "required": true
+      },
+      {
+        "label": "Inherit to children",
+        "control": "switch/toggle (shown only in tenant scope)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.syncRoles(selectedRoleIds, inheritToChildren, onOpenChange) — useManageRolesViewModel; per file header comment this uses a 'Nuke & Pave' syncRoles endpoint (replaces the full role set), not incremental add/remove",
+    "note": "'Select roles' label carries a manual visible '*' ({t(...)} *).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/admin/src/presentation/views/AdminsView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Roles",
+        "control": "multi-select (server search)",
+        "required": false,
+        "createOnly": true
+      },
+      {
+        "label": "User groups",
+        "control": "multi-select (server search)",
+        "required": false,
+        "createOnly": true
+      },
+      {
+        "label": "Username",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Send setup email",
+        "control": "switch/toggle",
+        "required": false,
+        "createOnly": true
+      },
+      {
+        "label": "Password",
+        "control": "password input (shown only when 'send setup email' is off)",
+        "required": true,
+        "createOnly": true
+      },
+      {
+        "label": "Must change password",
+        "control": "switch/toggle (shown only when 'send setup email' is off)",
+        "required": false,
+        "createOnly": true
+      },
+      {
+        "label": "First name",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Last name",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Phone number",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Email",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Notes",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Active",
+        "control": "switch/toggle",
+        "required": false,
+        "editOnly": true
+      }
+    ],
+    "submitTarget": "GenericCrudView's built-in create/update wired via useAdminsViewModel (standard GenericCrudView -> viewmodel -> repository wiring; exact repository method not opened in this batch)",
+    "note": "Fields come from useAdminFieldsConfig.ts (createFields vs editFields differ — create adds Roles/Groups/Password/Setup-email, edit only touches profile fields + Active). Required fields (Username, Password) have NO visible required indicator (GenericForm renders bare labels). This view also mounts 4 separate action dialogs (ManageRolesDialog, ResetPasswordDialog, AdminTransferDialog, AssignToGroupDialog) reported as their own entries.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/identity-providers/src/presentation/components/IdentityProviderFormSections.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Slug",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Protocol",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Display order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Active",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Authority URL",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Client ID",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Client secret",
+        "control": "password input",
+        "required": false
+      },
+      {
+        "label": "Scopes",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Redirect URI",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Authorization endpoint",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Token endpoint",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "User information endpoint",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "SAML IdP entity ID",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "SAML SSO URL",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "SAML certificate",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Icon",
+        "control": "image uploader",
+        "required": false
+      },
+      {
+        "label": "Button color",
+        "control": "color swatch picker + text input",
+        "required": false
+      },
+      {
+        "label": "Button label",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Enabled for admins",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Enabled for users",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "Claim mappings",
+        "control": "textarea (JSON, live-validated)",
+        "required": false
+      }
+    ],
+    "submitTarget": "Not in this file — these are reusable form-section components (General/OIDC/OAuth2/Endpoints/SAML/Appearance/AccessControl/ClaimMappings) consumed by the identity-providers create and [id] detail pages via useIdentityProviderDetailViewModel (not opened in this batch)",
+    "note": "Bespoke form (not GenericForm) — and unlike most bespoke dialogs in this batch, it DOES show a visible required indicator: Name/Slug/Protocol labels render literal `<span className=\"text-destructive\">*</span>`. Same `isCreateMode` prop drives both create and edit (only difference found: auto-slug-from-name on create). OIDC and OAuth2 sections duplicate the same 5 fields (Authority/ClientId/ClientSecret/Scopes/RedirectUri) under different protocol contexts.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/oauth-apps/src/presentation/components/NewSecretDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a form — post-creation 'here is your new client secret, copy it now' display dialog with copy-to-clipboard buttons only.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/oauth-apps/src/presentation/components/OAuthAppWizard.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Protocol (OAuth/OIDC vs SAML)",
+        "control": "custom: protocol-selection step (ProtocolSelectionSection, not opened)",
+        "required": false
+      },
+      {
+        "label": "Display name and basic info",
+        "control": "custom: form section (GeneralSection, not opened) — functionally required, Next/Save disabled while empty",
+        "required": true
+      },
+      {
+        "label": "Endpoints",
+        "control": "custom: form section (EndpointsSection, not opened)",
+        "required": false
+      },
+      {
+        "label": "Scopes & grant types",
+        "control": "custom: form section (ScopesGrantsSection, not opened)",
+        "required": false
+      },
+      {
+        "label": "Security settings",
+        "control": "custom: form section (SecuritySection, not opened)",
+        "required": false
+      },
+      {
+        "label": "Token configuration",
+        "control": "custom: form section (TokenConfigSection, not opened)",
+        "required": false
+      },
+      {
+        "label": "Branding",
+        "control": "custom: form section (BrandingSection, not opened)",
+        "required": false
+      },
+      {
+        "label": "SAML configuration",
+        "control": "custom: form section (SamlSection, shown instead of Endpoints/Security/Token steps when protocol=saml, not opened)",
+        "required": false
+      },
+      {
+        "label": "Redirect URIs",
+        "control": "dynamic add/remove list of text inputs (add/removeRedirectUri)",
+        "required": false
+      },
+      {
+        "label": "Post-logout redirect URIs",
+        "control": "dynamic add/remove list of text inputs",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.save() (useOAuthAppDetailViewModel, not opened) on the final wizard step",
+    "note": "4-5 step wizard (step count depends on protocol) gated by a step indicator; each step's actual field-by-field detail lives in 8 separate section components (GeneralSection, EndpointsSection, ScopesGrantsSection, SecuritySection, TokenConfigSection, BrandingSection, ProtocolSelectionSection, SamlSection) that were NOT individually opened in this pass — only the wizard shell was read. Only 'Display name non-empty' is confirmed as an enforced required condition (via disabled Next/Save).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/oauth-apps/src/presentation/views/OAuthConsentView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "hidden auto-submitting <form method=POST action={formAction}> carrying OAuth redirect params + access_token as hidden inputs",
+    "note": "Not a create/edit form — this is the OAuth/OIDC consent (Allow/Deny access) screen shown to end users approving a third-party app. The only <form> in the file is a hidden, auto-submitted redirect carrier, not a user-facing input form.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/roles/src/presentation/components/PermissionConfigDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Scope override",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Restricted fields",
+        "control": "tag input (text input + add button, dynamic list)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave(PermissionAssignmentJson) prop — caller is the per-permission cell inside PermissionModuleMatrix / RolePermissionsDialog (not traced further)",
+    "note": "Per-permission fine-grained config editor (one permission at a time): scope override + field-level restrictions for a single role/permission pair.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/roles/src/presentation/components/RoleDeleteDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Reassign admins to fallback role",
+        "control": "searchable select",
+        "required": false
+      }
+    ],
+    "submitTarget": "onConfirm(fallbackRoleId) prop",
+    "note": "Delete-confirmation dialog. The fallback-role select is CONDITIONALLY required — only rendered and enforced (confirm button disabled) when the role being deleted still has admins assigned; otherwise the dialog has no fields at all.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/roles/src/presentation/components/RolePermissionsDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Search permissions",
+        "control": "text input (filter only, not a data field)",
+        "required": false
+      },
+      {
+        "label": "Bulk scope",
+        "control": "select/menu action (applies a scope to all selected permissions)",
+        "required": false
+      },
+      {
+        "label": "Permission matrix (per module/category)",
+        "control": "custom: grid of toggle cells, rendered by PermissionModuleMatrix (not opened)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.save() (useRolePermissionsDialog, not opened) — bulk role→permission assignment save",
+    "note": "This is the role's permission-editing surface — effectively the 'edit' form for a role's permission set, distinct from RolesView's name/code/description edit form. Shared between the role detail page and the tenant roles tab per the file's own header comment.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/roles/src/presentation/views/RolesView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name (EN)",
+        "control": "text input",
+        "required": true,
+        "createOnly": true,
+        "editOnly": true
+      },
+      {
+        "label": "Name (AR)",
+        "control": "text input",
+        "required": true,
+        "createOnly": true,
+        "editOnly": true
+      },
+      {
+        "label": "Code",
+        "control": "text input",
+        "required": true,
+        "createOnly": true
+      },
+      {
+        "label": "Description (EN)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Description (AR)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Priority",
+        "control": "number input (default 100)",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView's built-in create/update wired via useRolesViewModel (exact repository method not opened in this batch)",
+    "note": "Required fields (Name EN/AR, Code) have NO visible required indicator (GenericForm bare label). 'Code' is create-only — not present in editFields, i.e. a role's code cannot be changed after creation. Row actions also include a non-form 'Clone Role' action (pre-fills name fields, not user-facing form).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/tabs/SubTenantsTab.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not itself a form — composes EditTenantDialog (see TenantDialogs.tsx, reported separately) and TenantDeleteDialog to manage child tenants. No fields of its own.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/tabs/TenantRolesTab.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "(delegated) createFields/editFields from useTenantRolesViewModel",
+        "control": "not independently re-read — same Role entity as RolesView.tsx (Name EN/AR*, Code*, Description EN/AR, Priority), tenant-scoped",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView wired via vm.rolesVm from useTenantRolesViewModel (tenant-scoped role repository, not traced)",
+    "note": "Same GenericCrudView + Role-shape pattern as the global RolesView, but tenant-scoped and rendered inside a tenant's detail-page tab. Also opens RolePermissionsDialog and AssignToGroupDialog (reported elsewhere).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/tabs/TenantUserGroupsTab.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "(delegated) createFields/editFields from useTenantUserGroupsViewModel",
+        "control": "not independently re-read — UserGroup entity, tenant-scoped (see UserGroupsView.tsx in another batch for the likely field shape)",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView wired via vm.groupsVm from useTenantUserGroupsViewModel (not traced)",
+    "note": "Tenant-scoped user-group CRUD tab; also drives CascadeDeleteDialog and CascadeStatusDialog (bulk delete/activate with cascade warnings, not entity forms themselves).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/TenantDeleteDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Cascade-delete descendant tenants",
+        "control": "checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "onConfirm(cascadeChildren) prop -> useTenantDeleteViewModel.handleConfirm",
+    "note": "Delete-confirmation dialog. Cascade checkbox is only shown when the tenant has descendants AND the user holds tenants.cascade_delete permission; otherwise a permission-denied warning or plain confirmation is shown.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/TenantDialogs.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "tenant.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "tenant.code (Code, auto-uppercased)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "tenant.descriptionLabel (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "tenant.adminEmail (Admin Email)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "tenant.adminUsername (Admin Username)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "tenant.editionLabel (Edition)",
+        "control": "server searchable select",
+        "required": true
+      },
+      {
+        "label": "tenant.subscriptionType",
+        "control": "select (conditional, options depend on edition)",
+        "required": true
+      },
+      {
+        "label": "tenant.billingCurrency (Currency)",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "tenant.entitlementLabels.promotionsTitle (Promotion)",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "tenant.promoCode (conditional, only if promo requires code)",
+        "control": "text input (auto-uppercased)",
+        "required": false
+      },
+      {
+        "label": "tenant.activeStatus (Active) — Edit dialog only",
+        "control": "switch/toggle",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop passed from parent (TenantsView list page) — not traced further; GenericForm's handleSubmit just forwards resolved data object to the prop",
+    "note": "Two exports in one file: CreateTenantDialog (create-only, used for quick-create e.g. child tenant from within a list) and EditTenantDialog (edit-only, name/description/isActive only). Both are GenericForm-driven -> no visible required-field asterisk (per system-wide GenericForm finding). This is a SEPARATE implementation from the page-level /tenants/create wizard (CreateTenantView.tsx, see that entry) which collects overlapping fields but DOES show a visible '*' next to required labels — the two create flows are visually inconsistent on required-field indication.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/TenantPermissionsDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "(per-permission checkboxes, tree grouped Module -> Category -> Permission)",
+        "control": "checkbox tree (not a labeled field form)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.save() from useTenantPermissionsDialog viewmodel (src/modules/admin/identity/tenants/src/presentation/viewmodels/useTenantPermissionsViewModel.ts) — not traced further",
+    "note": "Not a classic labeled-field form; it's a permission-selection tree with a Save action. Included per 'be thorough' instruction.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/components/TenantSettingsEditDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "tenant.passwordMinLength",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "tenant.lockoutThreshold",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "tenant.passwordExpiryDays",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "tenant.lockoutDuration",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "tenant.requireUppercase",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "tenant.requireNumber",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "tenant.requireSpecial",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "tenant.require2FA",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "tenant.auditEnabled",
+        "control": "switch/toggle",
+        "required": false
+      },
+      {
+        "label": "tenant.auditRetention",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "tenant.companyName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "tenant.primaryColor",
+        "control": "color picker + text input (paired)",
+        "required": false
+      },
+      {
+        "label": "tenant.secondaryColor",
+        "control": "color picker + text input (paired)",
+        "required": false
+      },
+      {
+        "label": "tenant.logoUrl",
+        "control": "image uploader",
+        "required": false
+      },
+      {
+        "label": "tenant.faviconUrl",
+        "control": "image uploader",
+        "required": false
+      },
+      {
+        "label": "tenant.loginHeadline",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "tenant.loginSubtitle",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave prop (UpdateTenantSettingsRequest), granular per-tab payload — parent caller not traced",
+    "note": "3-tab dialog (Security / Audit / Branding); only the active tab's fields are submitted on Save. No required fields at all — all optional settings. Bespoke <form>-less dialog (no <form> tag, submit via onClick), uses core Label with no asterisk convention.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/tenants/src/presentation/views/CreateTenantView.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "tenant.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "tenant.code (Code, auto-uppercased)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "tenant.description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "tenant.address",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "tenant.adminEmail",
+        "control": "text input (email)",
+        "required": true
+      },
+      {
+        "label": "tenant.adminUsername",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "tenant.edition",
+        "control": "searchable select (server-search)",
+        "required": false
+      },
+      {
+        "label": "tenant.subscriptionType",
+        "control": "select (conditional)",
+        "required": false
+      },
+      {
+        "label": "tenant.currency",
+        "control": "searchable select (conditional)",
+        "required": false
+      },
+      {
+        "label": "tenant.promoCode",
+        "control": "text input (auto-uppercased, conditional) + clickable promo badges",
+        "required": false
+      },
+      {
+        "label": "tenant.skipPayment",
+        "control": "switch/toggle (conditional, paid plans only)",
+        "required": false
+      },
+      {
+        "label": "tenant.restrictPermissions (advanced, collapsible)",
+        "control": "checkbox list (permission picker)",
+        "required": false
+      }
+    ],
+    "submitTarget": "tenantRepository.create() — called from vm.handleSubmit in useCreateTenantViewModel.ts:342",
+    "note": "This is the ACTUAL /tenants/create page (3-step wizard: Organization -> Administrator -> Plan & Billing). Step1/Step2 hand-roll a visible red asterisk next to required labels (<span className=\"text-destructive\">*</span>) — unlike the GenericForm-driven TenantDialogs.tsx quick-create, required fields here DO have a visible indicator.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/AddMembersDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "userGroups.membersTab.selectMembers (manually suffixed with literal ' *')",
+        "control": "multi-select (searchable)",
+        "required": true
+      }
+    ],
+    "submitTarget": "onSubmit(adminIds) prop — parent not traced (likely UserGroupDetailView members tab)",
+    "note": "Single-field dialog to bulk-add admins to a group. Required field HAS a visible indicator: label text is manually suffixed with a literal ' *' (not GenericForm).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/AssignToGroupDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "userGroups.selectGroups (manually suffixed with literal ' *')",
+        "control": "multi-select (searchable, server search)",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.addMembers(adminIds, groupIds) or vm.addRoles(roleIds, groupIds) depending on mode prop — useAssignToGroupViewModel, not traced further",
+    "note": "Reusable cross-module dialog (used from Admins page and Roles page) to assign admin(s)/role(s) to one or more groups. Visible '*' indicator present (hand-rolled, same pattern as AddMembersDialog).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/CascadeDeleteDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "userGroups.alsoDeleteAdmins (cascade checkbox)",
+        "control": "checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "onConfirm(cascadeAdmins) prop",
+    "note": "Not a create/edit form — it's a delete-confirmation dialog with one optional cascade checkbox.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/CascadeStatusDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "userGroups.alsoStatusAdmins (cascade checkbox)",
+        "control": "checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "onConfirm(cascadeAdmins) prop",
+    "note": "Not a create/edit form — activate/deactivate confirmation dialog with one optional cascade checkbox.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/SetRestrictionsDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "userGroups.restrictionsTab.addPermission (resource picker)",
+        "control": "select (searchable)",
+        "required": false
+      },
+      {
+        "label": "(per-restriction) restricted field name entry",
+        "control": "text input (add via Enter/+ button, becomes a removable badge list)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit(restrictions) prop — parent not traced",
+    "note": "Dynamic list-builder UI (add permission -> add field names -> badges), not a fixed field set. 'Nuke-and-pave' full-replace semantics per file comment.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/components/SetRolesDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "userGroups.rolesTab.selectRoles",
+        "control": "multi-select",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit(roleIds) prop — parent not traced",
+    "note": "'Nuke-and-pave' full-replace semantics per file comment. No visible required indicator despite label text having no asterisk (field is not marked required in code either).",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/user-groups/src/presentation/views/UserGroupsView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "userGroups.roles",
+        "control": "multi-select (server search)",
+        "required": true
+      },
+      {
+        "label": "userGroups.nameEn",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "userGroups.nameAr",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "userGroups.code (create only)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "userGroups.descriptionEn",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "userGroups.descriptionAr",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "common.status (isActive, edit only)",
+        "control": "switch/toggle",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView-driven via useUserGroupsViewModel's vm (create/update calls not directly visible in this file's config; likely userGroupsRepository.create/update inside the vm hook — not traced beyond this file's budget)",
+    "note": "createFields/editFields config sourced from getConfigBase(t) inside useUserGroupsViewModel.ts:166-254. GenericForm-driven -> no visible required asterisk despite 5 required fields.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/identity/users/src/presentation/views/UsersView.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "users.columns.firstName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.lastName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.middleName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.country",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.government",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.city",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "users.columns.notes",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "(id)",
+        "control": "hidden field",
+        "required": true
+      }
+    ],
+    "submitTarget": "usersRepository.delete(id) confirmed for delete; update call not directly visible in this file (likely usersRepository.update via the vm hook, GenericCrudView-driven, not traced further)",
+    "note": "No createFields at all — 'No createFields — users self-register' per code comment, and hideAddButton:true. Edit-only. GenericForm-driven -> no visible required indicator, but every field is optional anyway.",
+    "module": "identity"
+  },
+  {
+    "file": "src/modules/admin/integrations/apikeys/src/presentation/components/ApiKeyScopesPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "apikeys.scopesPanel (permission scopes, grouped by category/module)",
+        "control": "checkbox list (grouped, with select-all/deselect-all)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onUpdateScopes(scopes: string) prop — comma-joined scope codes",
+    "note": "Bespoke native <form onSubmit>. Not a labeled-field form — a permission-scope picker with Save button, disabled entirely when the key is inactive.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/apikeys/src/presentation/components/ApiKeySettingsPanel.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "apikeys.settings.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "apikeys.settings.rateLimit (Rate Limit)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.desc (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.quota (Monthly Quota)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.resetDay (Quota Reset Day)",
+        "control": "number input (1-28)",
+        "required": true
+      },
+      {
+        "label": "apikeys.settings.alert (Alert Threshold %)",
+        "control": "number input (0-100)",
+        "required": true
+      },
+      {
+        "label": "apikeys.settings.whitelist (IP Whitelist)",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "onUpdate(UpdateApiKeyDetailRequest) prop — parent (ApiKeyDetailView) not traced further",
+    "note": "Bespoke native <form onSubmit>, uses native HTML `required` attribute on 3 fields but the Label component renders no asterisk/visible marker — functionally required, visually indistinguishable from optional fields.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/apikeys/src/presentation/components/GeneratedKeyDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a form — a one-time 'here is your new API key, copy it now' reveal dialog with a copy button. No editable fields.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/apikeys/src/presentation/components/RotateKeyDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a form — post-rotate 'here is your new key' reveal dialog with copy button, same pattern as GeneratedKeyDialog.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/apikeys/src/presentation/views/ApiKeysView.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "apikeys.name (Name)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "apikeys.scopes (Scopes)",
+        "control": "multi-select",
+        "required": true
+      },
+      {
+        "label": "apikeys.expiration (Expiry)",
+        "control": "select (never/30/90/365 days)",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.desc (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.rateLimit (Rate Limit/min)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.quota (Monthly Quota)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "apikeys.settings.whitelist (IP Whitelist)",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "apiKeyRepository.create() — useApiKeysViewModel.ts:86 (result plaintext key then shown via GeneratedKeyDialog)",
+    "note": "createFields sourced from getConfigBase() in useApiKeysViewModel.ts:133-195; no editFields defined (edit happens via the separate ApiKeySettingsPanel/ApiKeyScopesPanel on the detail page, not through this list's GenericCrudView modal). GenericForm-driven -> no visible required asterisk.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/DeleteWebhookDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onConfirm() prop",
+    "note": "Not a form — plain delete-confirmation AlertDialog, no fields.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/WebhookForm.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "webhooks.url (Endpoint URL)",
+        "control": "text input (https:// or localhost enforced)",
+        "required": true
+      },
+      {
+        "label": "webhooks.description_field (Description)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "webhooks.scope.label (Scope)",
+        "control": "radio group (tile-style: platform_only/all_tenants OR tenant_only/tenant_with_children depending on caller context)",
+        "required": false
+      },
+      {
+        "label": "webhooks.form.eventsSection (Events)",
+        "control": "checkbox list, grouped in accordions by category, with search filter and select-all",
+        "required": true
+      },
+      {
+        "label": "webhooks.maxRetries (Max Retries, in collapsible 'Options' accordion)",
+        "control": "number input (0-10)",
+        "required": false
+      },
+      {
+        "label": "webhooks.maxConsecutiveFailures (Auto-disable Threshold, in 'Options' accordion)",
+        "control": "number input (1-100)",
+        "required": false
+      }
+    ],
+    "submitTarget": "webhookRepository.create() for create mode / webhookRepository.update(webhook.id, data) for edit mode — useWebhookFormViewModel.ts:102,121, invoked from handleSubmit:144",
+    "note": "Composed of 3 section components (WebhookFormEndpointSection, WebhookFormEventsSection, WebhookFormOptionsSection — all listed separately below, fields already folded in here). Bespoke form (no GenericForm) — URL and Events section labels DO show a visible red asterisk ('*'), the only two required fields, both visually indicated. WebhooksView.tsx overrides its GenericCrudView's create button (onCreateClick) to open THIS dialog instead of the generic auto-modal, but editFields is still passed to GenericCrudView for the edit path — meaning create and edit may render through two different UI implementations (this bespoke WebhookForm for create, and GenericForm's generic modal for edit) unless WebhookForm's mode='edit' is also wired in elsewhere (not confirmed in this file).",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/WebhookFormEndpointSection.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "webhooks.url",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "webhooks.description_field",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "webhooks.scope.label",
+        "control": "radio group (tile cards)",
+        "required": false
+      }
+    ],
+    "submitTarget": "see WebhookForm.tsx (parent) — webhookRepository.create/update",
+    "note": "Section 1 of 3 composing WebhookForm.tsx. URL label has visible '*' indicator.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/WebhookFormEventsSection.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "webhooks.form.eventsSection (event checkboxes, grouped by category)",
+        "control": "checkbox list in accordions, with search filter",
+        "required": true
+      }
+    ],
+    "submitTarget": "see WebhookForm.tsx (parent) — webhookRepository.create/update",
+    "note": "Section 2 of 3 composing WebhookForm.tsx. Section heading has visible '*' indicator.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/WebhookFormOptionsSection.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "webhooks.maxRetries",
+        "control": "number input (0-10)",
+        "required": false
+      },
+      {
+        "label": "webhooks.maxConsecutiveFailures",
+        "control": "number input (1-100)",
+        "required": false
+      }
+    ],
+    "submitTarget": "see WebhookForm.tsx (parent) — webhookRepository.create/update",
+    "note": "Section 3 of 3 composing WebhookForm.tsx, collapsed inside an 'Advanced Options' accordion by default. Both fields optional.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/components/WebhookSecretPanel.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onRotate() prop (no request body — server generates the new secret)",
+    "note": "Not a create/edit form — read-only secret display with reveal/copy/rotate actions and a rotate-confirmation AlertDialog.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/admin/integrations/webhooks/src/presentation/views/WebhooksView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "(see WebhookForm.tsx entry — fields identical, this view wires create via onCreateClick override to open WebhookForm)",
+        "control": "n/a",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView's default createFields/editFields (from getConfigBase() in useWebhooksViewModel) are still configured, but onCreateClick is overridden to open the bespoke <WebhookForm mode=\"create\"> dialog instead of the generic modal",
+    "note": "See the note on WebhookForm.tsx for the create/edit UI-consistency concern this creates.",
+    "module": "integrations"
+  },
+  {
+    "file": "src/modules/analytics/monitoring/audit/src/presentation/components/AuditDetailDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a form — pure read-only audit log entry detail viewer (timestamp, user, IP, endpoint, old/new JSON diff). No editable fields.",
+    "module": "monitoring"
+  },
+  {
+    "file": "src/modules/analytics/monitoring/audit/src/presentation/components/AuditExportDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Time Period / Interval",
+        "control": "date-range picker (ExportIntervalSelect)",
+        "required": false
+      },
+      {
+        "label": "Format (CSV / Excel / PDF)",
+        "control": "segmented button group",
+        "required": true
+      }
+    ],
+    "submitTarget": "useExportAudit().exportAudit({format, filters}) hook; underlying service/repository call not traced further in this batch",
+    "note": "Not a create/edit form — an export-configuration dialog that triggers a file download of already-existing audit data.",
+    "module": "monitoring"
+  },
+  {
+    "file": "src/modules/billing/entitlements/activate-workspace/src/presentation/components/ChangePlanDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Plan",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Billing Cycle (Monthly/Yearly)",
+        "control": "select",
+        "required": false
+      }
+    ],
+    "submitTarget": "prop handleChangePlanSubmit, injected by the parent activate-workspace view/viewmodel — likely an entitlements subscription change-plan/checkout call; not resolvable further without reading that viewmodel (outside this batch)",
+    "note": "No visible required asterisk; Continue button is merely disabled until a plan is selected (functional-only gating).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/billing/src/presentation/views/InvoiceListView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a create/edit form. GenericCrudView config has hideAddButton:true and no createFields/editFields — read-only invoice list; row actions are Download PDF / Send Email, plus a bulk PDF export.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/commission-ledger/src/presentation/views/CommissionInvoicesView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a create/edit form. Read-only invoice list (hideAddButton:true); only action is a disabled 'Pay Now' button (no online payment flow implemented yet).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/commission-ledger/src/presentation/views/CommissionLedgerView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a create/edit form. Two read-only tabbed tables (ledger entries, invoices), both hideAddButton:true; actions are Retry Charge / Waive buttons via vm.actions.retry/waive.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/edition-categories/src/presentation/views/EditionCategoriesView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView's built-in create/update handlers call vm (useEditionCategoriesViewModel) create/update item methods; delete explicitly wired to vm.deleteItem",
+    "note": "GenericForm-rendered fields; no visible required asterisk even though 'Name' is functionally required.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/components/wizard/WizardStepBasics.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Internal Name",
+        "control": "text input (disabled once in edit mode)",
+        "required": true
+      },
+      {
+        "label": "Tier Level",
+        "control": "number input",
+        "required": true
+      },
+      {
+        "label": "Category",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input, RTL",
+        "required": false
+      },
+      {
+        "label": "Tagline",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Badge Labels",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Overflow Policy",
+        "control": "select (Block/Archive/Delete)",
+        "required": false
+      },
+      {
+        "label": "Fallback Edition",
+        "control": "select",
+        "required": false
+      }
+    ],
+    "submitTarget": "Step 1 of a bespoke (non-GenericForm) multi-step wizard; final submit happens in the parent view — EditionWizardView.tsx (create) or EditionEditWizardView.tsx (edit) — via vm.handleSubmit",
+    "note": "Bespoke <Label> markup (not GenericForm) — this one DOES render a visible required asterisk (<span class=\"text-destructive\">*</span>) next to Internal Name, Tier Level, and Display Name (EN). Shared by both the create wizard (EditionWizardView) and edit wizard (EditionEditWizardView, isEditMode=true disables the Name field).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/components/wizard/WizardStepBilling.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Allow Monthly",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Allow Yearly (Annual)",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Allow Lifetime",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Free Trial",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Trial Duration (days)",
+        "control": "number input (shown only if trial enabled)",
+        "required": false
+      },
+      {
+        "label": "Completely Free (trial)",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Trial Discount %",
+        "control": "number input (shown only if trial not free)",
+        "required": false
+      },
+      {
+        "label": "Self-Service Checkout",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Contact Sales Only",
+        "control": "checkbox tile",
+        "required": false
+      },
+      {
+        "label": "Grace Period (days)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Max Active Subscriptions",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "Step 2 of the editions wizard; terminal submit in EditionWizardView.tsx / EditionEditWizardView.tsx via vm.handleSubmit",
+    "note": "No required fields, no asterisks.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/components/wizard/WizardStepPricing.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Price per currency (USD/EUR/SAR) x enabled billing cycle",
+        "control": "number input grid (one cell per currency/cycle combination)",
+        "required": false
+      }
+    ],
+    "submitTarget": "Step 3 of the create-only editions wizard; terminal submit in EditionWizardView.tsx via vm.handleSubmit",
+    "note": "Only rendered in the create wizard (EditionWizardView); the edit wizard skips pricing (managed via the edition Detail view instead). Skipped entirely for free editions (no billing cycle enabled).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/components/wizard/WizardStepReview.tsx",
+    "mode": "shared",
+    "fields": [],
+    "submitTarget": "n/a — pure summary step",
+    "note": "Read-only confirmation/review step (final step of both the create and edit editions wizards); renders no input fields, only a summary of prior steps.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/views/EditionEditWizardView.tsx",
+    "mode": "edit-only",
+    "fields": [],
+    "submitTarget": "vm.handleSubmit (useEditionEditViewModel) on the final step's 'Save Changes' button — likely EditionService.update; not traced past the viewmodel hook",
+    "note": "This is the wizard shell/orchestrator (steps: Basics -> Billing -> Review) — actual field lists live in the WizardStepBasics/WizardStepBilling/WizardStepReview entries above.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/views/EditionsView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not itself a create/edit form. This GenericCrudView usage has no createFields/editFields — onCreateClick navigates to the separate /entitlements/editions/create page (EditionWizardView) and the row 'Edit' action navigates to /entitlements/editions/{id}/edit (EditionEditWizardView).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/editions/src/presentation/views/EditionWizardView.tsx",
+    "mode": "create-only",
+    "fields": [],
+    "submitTarget": "vm.handleSubmit (useEditionCreateViewModel) on the final step's 'Create Edition' button — likely EditionService.create; not traced past the viewmodel hook",
+    "note": "This is the wizard shell/orchestrator (steps: Basics -> Billing -> Pricing -> Review) — actual field lists live in the WizardStepBasics/WizardStepBilling/WizardStepPricing/WizardStepReview entries above. Create button additionally disabled until form.name is non-empty.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/features/src/presentation/components/CatalogView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Module",
+        "control": "searchable-select",
+        "required": true
+      },
+      {
+        "label": "Value Type",
+        "control": "select (Boolean/Numeric/String)",
+        "required": true
+      },
+      {
+        "label": "Default Value",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Category",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Marketing Only",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleSubmit -> vm.createItem(CreateFeatureRequest) or vm.updateItem(id, UpdateFeatureRequest)",
+    "note": "Create and edit render different field subsets (getCreateFields vs getEditFields) inside the same GenericForm-in-a-DetailSheet; on edit, Name/Module/ValueType are not editable, but Default Value stays required. GenericForm-rendered so no visible required asterisk.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/AssignLeadDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Admin (assignee)",
+        "control": "server-searchable select",
+        "required": true
+      },
+      {
+        "label": "Note",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "onAssign prop callback with {adminId, note} — presumably LeadsService/LeadsRepository.assignLead; not traced past the prop boundary",
+    "note": "Also supports an 'unassign' toggle button that bypasses the Admin field entirely. No visible required asterisk; Assign button is merely disabled until an admin is chosen (unless unassigning).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/ConvertToTenantDialog.tsx",
+    "mode": "edit-only",
+    "fields": [],
+    "submitTarget": "vm.handleSubmit (useConvertWizardViewModel) on the final step -> onConvert prop -> presumably LeadsService.convertToTenant",
+    "note": "This is the 4-step wizard shell (exported as ConvertToTenantWizard, aliased ConvertToTenantDialog); actual fields live in the WizardStep1-4 entries below. 'Convert' operates on an existing Lead entity to produce a new Tenant, so classified edit-only rather than create.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/CreateLeadDialog.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Company",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Contact",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Email",
+        "control": "text input (email, regex-validated)",
+        "required": true
+      },
+      {
+        "label": "Phone",
+        "control": "phone input (validated)",
+        "required": false
+      },
+      {
+        "label": "Edition Interest",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Message",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Notes",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "react-hook-form + zod, onSubmit prop callback with typed CreateLeadFormData — presumably LeadsService.create",
+    "note": "Uses react-hook-form/zod + the shared core/ui/form.tsx primitives (not GenericForm) and DOES show a visible required asterisk (<span class=\"text-destructive\">*</span>) on Company, Contact, and Email labels.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/SendLeadEmailDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Template",
+        "control": "select (custom / initial-contact / follow-up / demo-invitation)",
+        "required": false
+      },
+      {
+        "label": "Subject",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Body",
+        "control": "textarea",
+        "required": true
+      }
+    ],
+    "submitTarget": "onSend prop callback with {leadId, subject, bodyHtml, templateKey} — presumably LeadsService/communication send-email call",
+    "note": "Not a create/edit form for a persisted entity — it composes and sends an email tied to a lead. No visible required asterisk; Send button disabled until subject is non-empty and body >= 10 chars.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/wizard/WizardStep1Edition.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Search editions",
+        "control": "text search input",
+        "required": false
+      },
+      {
+        "label": "Category filter",
+        "control": "button/tab group",
+        "required": false
+      },
+      {
+        "label": "Edition",
+        "control": "clickable card list, single-select",
+        "required": true
+      }
+    ],
+    "submitTarget": "part of the multi-step convert-to-tenant wizard; terminal submit is step 4's Convert button in ConvertToTenantDialog.tsx -> vm.handleSubmit",
+    "note": "Step 1/4 of the lead-to-tenant conversion wizard. 'Next' is disabled until an edition is selected (functional-only requirement, no visible asterisk).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/wizard/WizardStep2Setup.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Workspace Slug (Tenant Code)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Admin Email",
+        "control": "text input (email)",
+        "required": false
+      },
+      {
+        "label": "Billing Cycle",
+        "control": "select (Monthly/Yearly/Lifetime)",
+        "required": false
+      },
+      {
+        "label": "Currency",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Use Custom (negotiated) Price",
+        "control": "switch (forced on/badge-only when edition is contact-sales-only)",
+        "required": false
+      },
+      {
+        "label": "Negotiated Amount",
+        "control": "number input (shown only if custom price enabled)",
+        "required": false
+      },
+      {
+        "label": "Internal Note",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "part of the multi-step convert-to-tenant wizard; terminal submit is step 4's Convert button in ConvertToTenantDialog.tsx -> vm.handleSubmit",
+    "note": "Step 2/4. No field is HTML-required; Tenant Code/Admin Email fall back to auto-generated/lead defaults if left blank.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/wizard/WizardStep3Features.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Per-feature override value (Boolean features)",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Per-feature override value (Numeric features)",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Per-feature override value (String features)",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "part of the multi-step convert-to-tenant wizard; terminal submit is step 4's Convert button in ConvertToTenantDialog.tsx -> vm.handleSubmit",
+    "note": "Step 3/4. Dynamic list, one row per feature grouped by category; all optional overrides, defaults preloaded from the selected edition.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/leads/src/presentation/components/wizard/WizardStep4Confirm.tsx",
+    "mode": "edit-only",
+    "fields": [],
+    "submitTarget": "n/a — pure summary; the actual Convert button lives in the parent ConvertToTenantDialog.tsx footer, calling vm.handleSubmit",
+    "note": "Step 4/4, read-only confirmation summary of the prior 3 steps; renders no input fields.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/onboarding-questions/src/presentation/components/OnboardingQuestionsCatalogView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Label (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Label (AR)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Type",
+        "control": "select (SingleSelect/MultiSelect)",
+        "required": true
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Required",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView's built-in create/update handlers call the injected vm's create/update item methods (vm passed from parent OnboardingQuestionsView) — presumably OnboardingQuestionService",
+    "note": "Edit mode only exposes Label (EN), Label (AR), Sort Order — Key and Type are immutable after creation. GenericForm-rendered, no visible required asterisk. Also renders a nested 'manage options' action opening OptionsEditorDialog.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/onboarding-questions/src/presentation/components/OptionsEditorDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Value",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Label (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Label (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Sublabel (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Sublabel (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Icon Key",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Signal Weight",
+        "control": "number input (0-100)",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleSave -> vm.createOption(payload) or vm.updateOption(id, payload) (useOptionsEditorViewModel) — presumably an AnswerOption service scoped under the parent OnboardingQuestion",
+    "note": "Bespoke inline add/edit row form (not GenericForm) for an onboarding question's answer options; none of the fields carry an explicit required flag or visible asterisk despite Value/Label EN being practically necessary.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/platform-stripe/src/presentation/views/PlatformStripeDashboardView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a create/edit form. Pure read-only Stripe Connect dashboard (account, balances, connect summary, recent transactions/payouts); 'Open Stripe' is an external link out to Stripe's own hosted dashboard.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/recommendation-rules/src/presentation/components/RecommendationRulesCatalogView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Condition (JSON)",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "Tier",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Score Bonus",
+        "control": "number input",
+        "required": true
+      },
+      {
+        "label": "Reason (EN)",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "Reason (AR)",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "Priority",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView's built-in create/update handlers, wired to `vm` (viewmodel passed in from parent RecommendationRulesView) — exact repository method not traced",
+    "note": "GenericCrudView createFields/editFields config, rendered via shared GenericForm (no visible required-asterisk on any field). editFields is a function of the item and omits the `name` field (immutable after create).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/signup-content/src/presentation/components/CustomerLogoDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Asset URL",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Is Real Data",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave prop (react-hook-form + zod, validated by createCustomerLogoFormSchema) — delegated to parent; parent ultimately calls SignupContent repository create/update customer logo",
+    "note": "react-hook-form/zod + shared @core/ui/form.tsx primitives (Form/FormField/FormLabel). FormLabel adds no visible asterisk for required fields — required-ness is zod-schema-only (key/name required via min(1), assetUrl required as a url() schema, not a literal 'required' flag).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/signup-content/src/presentation/components/TrustMarkDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Kind",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Label (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Label (AR)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Icon Key",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Asset URL",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Is Real Data",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave prop (react-hook-form + zod, validated by createTrustMarkFormSchema) — delegated to parent",
+    "note": "Same react-hook-form/@core/ui/form.tsx pattern as CustomerLogoDialog; no visible required asterisk.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/signup-content/src/presentation/components/WelcomeContentForm.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Headline (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Headline (AR)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Subcopy (EN)",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "Subcopy (AR)",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "CTA Label (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "CTA Label (AR)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Trusted-By Count",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Trusted-By Label (EN)",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Trusted-By Label (AR)",
+        "control": "text input",
+        "required": true
+      }
+    ],
+    "submitTarget": "onSave prop (react-hook-form + zod, createWelcomeContentFormSchema) — delegated to parent, updates the single WelcomeContent record",
+    "note": "Singleton content block, not a listed entity — there is no separate 'create' flow, only edit-in-place. No visible required asterisk.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/stripe-connect/src/presentation/components/CommissionRateConfig.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Commission Rate Override (%)",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSave(tenantId, rate) prop -> ConnectOnboardingView passes vm.updateRate -> stripe-connect viewmodel (exact repository call not traced)",
+    "note": "Sets or clears a single per-tenant override value; not a full entity form. react-hook-form + zod (numeric range 0-50 validated), no visible required indicator.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/stripe-connect/src/presentation/views/ConnectOnboardingView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Tenant (Create Account dialog)",
+        "control": "searchable server-select",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.createAccount(targetTenantId) for the Create-Account dialog; the primary GenericCrudView list uses vm.getConfigBase() for its own create/edit form, whose field list lives in useConnectViewModel.ts (not opened — one hop beyond this pass's budget)",
+    "note": "Page composes: (1) GenericCrudView driven by vm.getConfigBase() [fields not traced], (2) a bespoke 'Create Account' dialog (single tenant-search field), (3) embeds CommissionRateConfig (cataloged separately) and a read-only account-detail Dialog (no fields, not a form).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/AssignDialog.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Edition",
+        "control": "searchable select",
+        "required": true
+      },
+      {
+        "label": "Subscription Type",
+        "control": "select (delegated: SubscriptionTypeSelect)",
+        "required": false
+      },
+      {
+        "label": "End Date",
+        "control": "date picker (conditional, hidden for Lifetime)",
+        "required": false
+      },
+      {
+        "label": "Expiry Behavior",
+        "control": "select (conditional)",
+        "required": false
+      },
+      {
+        "label": "Promotion",
+        "control": "delegated (PromotionPicker component)",
+        "required": false
+      },
+      {
+        "label": "Skip Payment",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Currency",
+        "control": "delegated (CurrencySelect component)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitAssign (subscriptions viewmodel — exact repository call not traced)",
+    "note": "Assigns a brand-new subscription to a tenant; submit button disabled until an edition is selected (functional requirement, no visible asterisk).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/CancelDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Reason",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Use Fallback (downgrade)",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Refund Options",
+        "control": "delegated (RefundOptions component)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitCancel (subscriptions viewmodel)",
+    "note": "Action dialog on an existing subscription (cancel), not a create/edit of an entity's own fields — included because it collects input tied to a mutation. Uses AlertDialog, not Dialog.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/CancelGatewayDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Cancellation Timing",
+        "control": "radio group (period-end / immediately)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitCancelGateway",
+    "note": "Single-choice action dialog, not an entity create/edit form.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/ChangeCurrencyDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Currency",
+        "control": "delegated (CurrencySelect component)",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.submitChangeCurrency",
+    "note": "Submit disabled until a currency is chosen (functional requirement, no visible asterisk).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/ChangeDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Edition",
+        "control": "searchable select",
+        "required": true
+      },
+      {
+        "label": "Subscription Type",
+        "control": "select (delegated: SubscriptionTypeSelect)",
+        "required": false
+      },
+      {
+        "label": "Promotion",
+        "control": "delegated (PromotionPicker component)",
+        "required": false
+      },
+      {
+        "label": "Currency",
+        "control": "delegated (CurrencySelect component)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitChange",
+    "note": "Switches an existing subscription to a different edition/plan; also renders a non-field downgrade-impact warning panel.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/CheckoutDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "N/A — no submit handler",
+    "note": "NOT a create/edit form. Read-only display of an already-generated payment link (QR code, copy/open actions, countdown timer). Included for completeness since it lives alongside the subscription action dialogs.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/ConvertDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Subscription Type",
+        "control": "select (delegated: SubscriptionTypeSelect, showTrial=false)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitConvert",
+    "note": "Converts a trial subscription to paid; only one field.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/GatewaySelectionDialog.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "onSelect(gateway) prop — fired by clicking a gateway button, not a submit handler",
+    "note": "NOT a create/edit form — a click-to-choose gateway picker (renders GatewaySelectionStep from @modules/entitlements/core) that feeds into the checkout flow. No input fields.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/SubscriptionsExportDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Format (CSV/Excel/PDF)",
+        "control": "custom card-button group",
+        "required": false
+      },
+      {
+        "label": "Date Range",
+        "control": "select (with custom-range date inputs)",
+        "required": false
+      },
+      {
+        "label": "Expiring Soon",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Custom Date From/To",
+        "control": "date input x2 (conditional)",
+        "required": false
+      },
+      {
+        "label": "Currency",
+        "control": "select",
+        "required": false
+      }
+    ],
+    "submitTarget": "exportSubscriptions() from useExportSubscriptions hook — triggers a file export/download, not an entity create/update",
+    "note": "NOT a create/edit form for a persisted entity — an export/report configuration dialog. Included per 'be thorough' guidance.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/subscriptions/src/presentation/components/SuspendDialog.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "Reason",
+        "control": "textarea",
+        "required": true
+      },
+      {
+        "label": "Use Fallback (downgrade)",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Refund Options",
+        "control": "delegated (RefundOptions component)",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submitSuspend",
+    "note": "Action dialog on an existing subscription; submit disabled until reason is non-empty (functional requirement, no visible asterisk).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-gateways/src/presentation/views/TenantPaymentGatewaysView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Display Label",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "<gateway-specific credential fields, e.g. API Key/Secret Key/Webhook Secret/Merchant ID>",
+        "control": "text or password input (dynamic, per-gateway definition)",
+        "required": true
+      },
+      {
+        "label": "Test Mode",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop -> vm.configureGateway (tenant-gateways viewmodel)",
+    "note": "Embedded ConfigureDialog (in the same file) is a real create/edit form for a tenant's own payment gateway credentials, driven by a 3-step wizard UI for create and a single-step form for edit. NOTABLE EXCEPTION to the rest of the app: required gateway-specific fields DO show a visible red asterisk (`<span className=\"text-destructive\">*</span>`) next to the label — one of the few forms in the codebase with a real visible required indicator.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/components/feature-definitions/FeatureDefinitionFormFields.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text input (disabled in edit mode)",
+        "required": false
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Value Type",
+        "control": "select (disabled in edit mode)",
+        "required": false
+      },
+      {
+        "label": "Default Value",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Category",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "Delegated — this file only renders fields against a `form.getValue/setValue` prop object; the caller owns onSubmit (not resolvable without finding the parent that imports this — no import of it was seen in this batch)",
+    "note": "Pure fields sub-component (no <form> tag, no submit button of its own); 'required' flags are not expressed in this file's props at all, so all fields recorded as required:false here — the fuller full-page FeatureDefinitionFormView.tsx (separate entry, same module) duplicates similar fields WITH visible required asterisks on Key and Value Type, suggesting this smaller component may be a partially-superseded/alternate implementation.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/components/pricing-tab/AddPriceForm.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Currency",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Billing Cycle",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "Amount",
+        "control": "number input",
+        "required": true
+      }
+    ],
+    "submitTarget": "onAdd prop -> parent pricing-tab component (adds a price row to a TenantPlan; not traced to the final repository call)",
+    "note": "Adds a new price row to a plan's pricing matrix (sub-entity create only, no edit/delete form here). 'Add' button disabled while amount<=0 (functional requirement), no visible asterisk.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/components/PromotionsTab.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Code",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Discount Type",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Value",
+        "control": "number input",
+        "required": true
+      },
+      {
+        "label": "Max Redemptions",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Starts At",
+        "control": "date input",
+        "required": true
+      },
+      {
+        "label": "Expires At",
+        "control": "date input",
+        "required": false
+      },
+      {
+        "label": "Minimum Amount",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Active",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Auto-Apply",
+        "control": "checkbox",
+        "required": false
+      },
+      {
+        "label": "Stackable",
+        "control": "checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.createPromotion / vm.updatePromotion (useTenantPlanPromotionsViewModel)",
+    "note": "Internal `PromotionForm` is a genuinely shared create+edit form (same component used by both the Create and Edit dialogs in this file). Required fields (Code, Discount Type, Value, Starts At) DO show a visible ' *' suffix appended directly to the label text — another exception to the app-wide no-indicator pattern.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/views/FeatureDefinitionFormView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text input (disabled once in edit/view mode)",
+        "required": true
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Value Type",
+        "control": "custom card-button selector (Boolean/Numeric/String)",
+        "required": true
+      },
+      {
+        "label": "Default Value",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Category",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Active",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleSubmit from useFeatureDefinitionFormViewModel(featureId) — viewmodel hook; exact repository call not traced",
+    "note": "Full-page create/edit/view form (isViewMode makes every control disabled/read-only). Key and Value Type DO show a visible red asterisk (`<span className=\"text-nx-danger\">*</span>`) — an exception to the app-wide pattern. Submit button also disabled via `!isValid` from the viewmodel.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/views/TenantFeatureDefinitionsView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "N/A on this file — onCreateClick and the row Edit action both router.push to dedicated pages",
+    "note": "NOT itself a create/edit form. This is a GenericCrudView LIST page whose CrudConfig omits createFields/editFields entirely and instead redirects to full-page routes (/entitlements/tenant-feature-definitions/create and /[id]/edit), both of which render FeatureDefinitionFormView.tsx (cataloged separately).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/views/TenantPlanEditWizardView.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "Plan Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Color",
+        "control": "text input (hex, with live swatch)",
+        "required": false
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Tagline",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Badge Text",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Tier",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Is Public",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Is Contact-Sales-Only",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Monthly",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Yearly",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Lifetime",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Max Users",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Max Subscribers",
+        "control": "number input (optional, hinted)",
+        "required": false
+      },
+      {
+        "label": "Self-Service Enabled",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Trial",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Trial Days",
+        "control": "number input (shown only if Allow Trial)",
+        "required": false
+      },
+      {
+        "label": "Grace Period Days",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submit() (useTenantPlanEditViewModel) — exact repository call not traced",
+    "note": "3-step wizard (Basics/Billing/Review) sharing TenantPlanStepBasics + TenantPlanStepBilling with the create wizard (TenantPlanWizardView). Plan Name shows a visible red '*' next to its label — the only field with a visible indicator here; final-step Save button is disabled while form.name is empty.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/views/TenantPlansView.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "N/A — onCreateClick and the row Edit action both router.push to dedicated pages",
+    "note": "NOT itself a create/edit form. GenericCrudView LIST page with no createFields/editFields; create/edit both redirect to the wizard pages (TenantPlanWizardView / TenantPlanEditWizardView, cataloged separately). Also embeds a small Publish/Archive confirmation Dialog (action confirmation, not a data-entry form — no fields).",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/tenant-plans/src/presentation/views/TenantPlanWizardView.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Plan Name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "Color",
+        "control": "text input (hex, with live swatch)",
+        "required": false
+      },
+      {
+        "label": "Display Name (EN)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Display Name (AR)",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Tagline",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Badge Text",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "Tier",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Is Public",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Is Contact-Sales-Only",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Monthly",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Yearly",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Lifetime",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Max Users",
+        "control": "number input",
+        "required": false
+      },
+      {
+        "label": "Max Subscribers",
+        "control": "number input (optional, hinted)",
+        "required": false
+      },
+      {
+        "label": "Self-Service Enabled",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Allow Trial",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Trial Days",
+        "control": "number input (shown only if Allow Trial)",
+        "required": false
+      },
+      {
+        "label": "Grace Period Days",
+        "control": "number input",
+        "required": false
+      }
+    ],
+    "submitTarget": "vm.submit() (useTenantPlanCreateViewModel) — exact repository call not traced",
+    "note": "3-step create wizard, same step components as TenantPlanEditWizardView (TenantPlanStepBasics/Billing/Review). Plan Name shows a visible red '*'; final Create button disabled while form.name is empty.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/billing/entitlements/user-subscriptions/src/presentation/views/UserSubscriptionsView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "User (create only, server-select search)",
+        "control": "server-select",
+        "required": true
+      },
+      {
+        "label": "Plan",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Billing Cycle",
+        "control": "select (Monthly/Yearly/Lifetime)",
+        "required": false
+      },
+      {
+        "label": "Auto Renew",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Promotion Code",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Notes",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Plan (edit: 'newTenantPlanId')",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Billing Cycle (edit)",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Change Plan Reason (edit only)",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useUserSubscriptionsViewModel; create/edit fields differ per-mode (editFields is a function of the item). Also has a separate custom SubscriptionDetailModal for view-only detail, not a form.",
+    "note": "createFields and editFields have different field sets (create picks user+plan+billing+autorenew+promo+notes; edit only changes plan/billing/reason) -> mode is 'shared' but asymmetric, not a simple reuse.",
+    "module": "entitlements"
+  },
+  {
+    "file": "src/modules/custom-fields/custom-fields/custom-field/src/presentation/views/CustomFieldListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Entity Type",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "Key",
+        "control": "text (create only, immutable after creation)",
+        "required": true
+      },
+      {
+        "label": "Label (EN)",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Label (AR)",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Value Type",
+        "control": "select (create only, immutable after creation)",
+        "required": true
+      },
+      {
+        "label": "Options",
+        "control": "textarea (visible only when Value Type = Select)",
+        "required": false
+      },
+      {
+        "label": "Is Required",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number",
+        "required": false
+      },
+      {
+        "label": "Is Active",
+        "control": "switch (edit only)",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useCustomFieldViewModel -> customFieldRepository.create()/update()",
+    "note": "editFields omits entityTypeKey and key (backend rejects changes to them post-creation) and adds isActive.",
+    "module": "custom-fields"
+  },
+  {
+    "file": "src/modules/hrms/hrms/certification/src/presentation/views/CertificationListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Issuer",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Issued On",
+        "control": "date",
+        "required": true
+      },
+      {
+        "label": "Expires On",
+        "control": "date",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useCertificationViewModel -> repository.create()/update() (pattern confirmed identical to CustomField/Party/StaffMember viewmodels)",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/core/src/presentation/views/HrmsListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useHrmsViewModel -> repository.create()/update()",
+    "note": "This is the top-level 'hrms' landing list (single 'name' field) distinct from the 8 sub-entity lists (staff-member, certification, etc.).",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/employment-record/src/presentation/views/EmploymentRecordListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Employment Type",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Start Date",
+        "control": "date",
+        "required": true
+      },
+      {
+        "label": "End Date",
+        "control": "date",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useEmploymentRecordViewModel -> repository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/qualification/src/presentation/views/QualificationListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Title",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Institution",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Awarded On",
+        "control": "date",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useQualificationViewModel -> repository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/staff-assignment/src/presentation/views/StaffAssignmentListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Organization Unit Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Assignment Type",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Valid From",
+        "control": "date",
+        "required": true
+      },
+      {
+        "label": "Valid To",
+        "control": "date",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useStaffAssignmentViewModel -> repository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/staff-availability/src/presentation/views/StaffAvailabilityListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Day Of Week",
+        "control": "number (0-6)",
+        "required": true
+      },
+      {
+        "label": "Start Time",
+        "control": "text (HH:mm)",
+        "required": true
+      },
+      {
+        "label": "End Time",
+        "control": "text (HH:mm)",
+        "required": true
+      },
+      {
+        "label": "Is Available",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useStaffAvailabilityViewModel -> repository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/staff-competency/src/presentation/views/StaffCompetencyListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Staff Member Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Competency Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Level",
+        "control": "text",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useStaffCompetencyViewModel -> repository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/hrms/hrms/staff-member/src/presentation/views/StaffMemberListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Identity User Id",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "First Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Last Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Email",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Job Title",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Is Active",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useStaffMemberViewModel -> staffMemberRepository.create()/update()",
+    "module": "hrms"
+  },
+  {
+    "file": "src/modules/marketplace/marketplace/categories/src/presentation/components/CategoryFormDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name (EN)",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Name (AR)",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Slug",
+        "control": "text (auto-generated from Name EN on create; format-validated)",
+        "required": true
+      },
+      {
+        "label": "Icon",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Sort Order",
+        "control": "number",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop -> CategoriesView's vm.handleFormSubmit -> useCategoriesViewModel -> categoriesRepository.create()/update(id, data)",
+    "note": "Bespoke dialog (not GenericForm). Required fields (Name EN, Slug) DO show a visible '*' next to the label -- this is an exception to the GenericForm default of no visible indicator.",
+    "module": "marketplace"
+  },
+  {
+    "file": "src/modules/marketplace/marketplace/categories/src/presentation/views/CategoriesView.tsx",
+    "mode": "shared",
+    "fields": [],
+    "submitTarget": "n/a - container component",
+    "note": "Not itself a form. It is the list/container page that renders CategoryFormDialog (captured separately above) for create+edit, plus a ConfirmationDialog for delete.",
+    "module": "marketplace"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/contact-point/src/presentation/views/ContactPointListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Type",
+        "control": "select (Email/Phone/Fax/Other)",
+        "required": true
+      },
+      {
+        "label": "Value",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Is Primary",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useContactPointViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/core/src/presentation/views/PartyKernelListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Name",
+        "control": "text",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyKernelViewModel -> repository.create()/update()",
+    "note": "Confirmed this IS a real GenericCrudView-based CRUD list (single 'name' field), not merely a landing/summary page.",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/merge-candidate/src/presentation/views/MergeCandidateListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Primary Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Duplicate Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Status",
+        "control": "select (Pending/Confirmed/Rejected/Merged)",
+        "required": true
+      },
+      {
+        "label": "Reason",
+        "control": "text",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> useMergeCandidateViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/party-organization/src/presentation/views/PartyOrganizationListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Legal Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Tax Id",
+        "control": "text",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyOrganizationViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/party-person/src/presentation/views/PartyPersonListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "First Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Last Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Is Minor",
+        "control": "switch",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyPersonViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/party-relationship/src/presentation/views/PartyRelationshipListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Source Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Target Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Relationship Type",
+        "control": "select (Guardian/EmergencyContact)",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyRelationshipViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/party-role/src/presentation/views/PartyRoleListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Party Id",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Role Type",
+        "control": "select (Customer/Booker/Payer/Partner/Vendor/AcademyOrganization)",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyRoleViewModel -> repository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/party-kernel/party-kernel/party/src/presentation/views/PartyListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Type",
+        "control": "select (Person/Organization)",
+        "required": true
+      },
+      {
+        "label": "Display Name",
+        "control": "text",
+        "required": true
+      }
+    ],
+    "submitTarget": "GenericCrudView -> usePartyViewModel -> partyRepository.create()/update()",
+    "module": "party-kernel"
+  },
+  {
+    "file": "src/modules/plugins/plugins/catalog/src/presentation/components/PluginInstallDialog.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "Tier-2 permission consent checkbox (only shown for Tier-2 plugins)",
+        "control": "checkbox",
+        "required": true
+      }
+    ],
+    "submitTarget": "onConfirm prop -> presumably plugin catalog viewmodel's install mutation (not traced further; dialog itself just confirms installation, no free-text fields)",
+    "note": "Not a data-entry form in the usual sense -- it's an install-confirmation dialog. Only 'form field' is the Tier-2 consent checkbox, which gates the Install button's disabled state (functionally required for Tier-2 plugins) but has no visible asterisk/required marker, just a disabled button.",
+    "module": "plugins"
+  },
+  {
+    "file": "src/modules/plugins/plugins/definitions/src/presentation/components/DefinitionFormDialog.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "Key",
+        "control": "text (disabled/locked when editing)",
+        "required": true
+      },
+      {
+        "label": "Name",
+        "control": "text",
+        "required": true
+      },
+      {
+        "label": "Name (AR)",
+        "control": "text",
+        "required": false
+      },
+      {
+        "label": "Description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Description (AR)",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "Tier",
+        "control": "select (Tier1/Tier2)",
+        "required": false
+      },
+      {
+        "label": "Scope",
+        "control": "select (Tenant/Global)",
+        "required": false
+      },
+      {
+        "label": "Base URL",
+        "control": "text (url)",
+        "required": false
+      },
+      {
+        "label": "Frontend URL",
+        "control": "text (url)",
+        "required": false
+      },
+      {
+        "label": "Icon URL",
+        "control": "text (url)",
+        "required": false
+      },
+      {
+        "label": "Manifest JSON",
+        "control": "textarea (validated as JSON)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop -> DefinitionsView's handleFormSubmit -> useDefinitionsViewModel createMutation/updateMutation -> definitionsRepository.create()/update()",
+    "note": "Bespoke dialog (not GenericForm). Key and Name DO show a visible '*' next to the label -- an exception to the GenericForm default of no visible indicator.",
+    "module": "plugins"
+  },
+  {
+    "file": "src/modules/plugins/plugins/definitions/src/presentation/views/DefinitionsView.tsx",
+    "mode": "shared",
+    "fields": [],
+    "submitTarget": "n/a - container component",
+    "note": "Not itself a form; renders DefinitionFormDialog (captured separately above) for create/edit.",
+    "module": "plugins"
+  },
+  {
+    "file": "src/modules/plugins/plugins/settings/src/presentation/components/DynamicSettingsForm.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "(schema-driven, one entry per plugin manifest field)",
+        "control": "string/textarea/number/boolean(switch)/select depending on JSON-schema field.type",
+        "required": "varies per field.required in the plugin's own manifest schema"
+      }
+    ],
+    "submitTarget": "onSave prop (bubbles to a plugin-settings viewmodel/repository call not included in this batch)",
+    "note": "Genuinely dynamic form driven by a JSON schema supplied by each installed plugin (PluginSettingsSchema), not a fixed entity form -- editing an existing installation's settings only, no create mode. Required fields here DO get a visible '*' via inline JSX (field.required && <span>*</span>), unlike the shared GenericForm default.",
+    "module": "plugins"
+  },
+  {
+    "file": "src/modules/shared/auth/password-reset/src/presentation/components/NewPasswordStep.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "New Password",
+        "control": "password (with strength meter)",
+        "required": true
+      },
+      {
+        "label": "Confirm Password",
+        "control": "password (with live match indicator)",
+        "required": true
+      }
+    ],
+    "submitTarget": "<form onSubmit={vm.submitNewPassword}> from useForgotPasswordViewModel -- final step of the forgot-password wizard; repository call not traced beyond the viewmodel handler name.",
+    "note": "Native <form>, not GenericForm. Required fields use native HTML `required` attribute only -- no visible asterisk/label marker (labels are plain text).",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/password-reset/src/presentation/components/OtpStep.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "auth.enterOtpTitle (6-digit OTP)",
+        "control": "OtpInputField (custom 6-digit code input, auto-submits at 6 digits)",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.submitOtp — useForgotPasswordViewModel (password-reset flow)",
+    "note": "Step 3 of the forgot-password wizard. No visible required indicator (no asterisk); required is enforced only by the disabled Verify button / auto-submit logic.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/password-reset/src/presentation/components/RequestStep.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "auth.email",
+        "control": "text input (type=email)",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.submitEmail — useForgotPasswordViewModel",
+    "note": "Step 1 of forgot-password. `required` is a native HTML attribute but no visible asterisk/marker is shown next to the label.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/password-reset/src/presentation/components/ResetPasswordStep.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "auth.newPassword",
+        "control": "PasswordInput",
+        "required": true
+      },
+      {
+        "label": "auth.confirmPassword",
+        "control": "PasswordInput",
+        "required": true
+      }
+    ],
+    "submitTarget": "vm.submit — useResetPasswordViewModel",
+    "note": "Final step of password reset. minLength=8 enforced natively; mismatch shown inline. No visible required indicator.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/CredentialsForm.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "auth identifier (email/username)",
+        "control": "delegated to <IdentifierInput> (text input)",
+        "required": true
+      },
+      {
+        "label": "auth password",
+        "control": "delegated to <CredentialsPasswordInput> (password input w/ show toggle)",
+        "required": true
+      },
+      {
+        "label": "auth.stayLoggedIn (via FormOptions)",
+        "control": "switch/checkbox",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleLogin prop -> vm.handleLogin(tenantId) — use-login-viewmodel",
+    "note": "Not a create/edit form — a login/credentials-submission form. Actual field markup lives in IdentifierInput/CredentialsPasswordInput/FormOptions (not read individually; inferred from props).",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/LoginFormRouter.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Not a form itself — a switchboard that renders one of CredentialsForm/MagicLinkRequestForm/TwoFactorForm/PhoneOtpForm/PasskeyPrompt/QrSignInView/PostCredentialWorkspaceSelector based on vm.loginStep.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/MagicLinkRequestForm.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "auth.email",
+        "control": "text input (type=email)",
+        "required": true
+      }
+    ],
+    "submitTarget": "onSubmit prop -> vm.requestMagicLink(email, tenantId) (LoginFormRouter wires this from use-login-viewmodel)",
+    "note": "No visible required indicator.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/PhoneOtpForm.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "auth.phoneOtp.phoneLabel",
+        "control": "PhoneInput",
+        "required": true
+      },
+      {
+        "label": "auth.phoneOtp.codeLabel (6-digit)",
+        "control": "text input, numeric, maxLength=6",
+        "required": true
+      }
+    ],
+    "submitTarget": "usePhoneOtpViewModel's requestOtp/verifyOtp (internal hook — repository call not traced further)",
+    "note": "Two-step phone login. No native `required` attribute on either field; required-ness is enforced only via disabled-button state. No visible indicator.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/TwoFactorForm.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "auth.twoFactor.backupCode (toggle) / 6-digit code",
+        "control": "text input or InputOTP (6 slots)",
+        "required": true
+      }
+    ],
+    "submitTarget": "handleVerify2FA prop -> vm.handleVerify2FA — use-login-viewmodel",
+    "note": "No visible required indicator; verify button is simply disabled while empty.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signin/src/presentation/components/WorkspaceCard.tsx",
+    "mode": "unclear",
+    "fields": [
+      {
+        "label": "auth.passwordPlaceholder (inline unlock)",
+        "control": "password/text input (togglable visibility)",
+        "required": true
+      }
+    ],
+    "submitTarget": "onUnlock prop -> (ws, password) => Promise<void>, wired by PostCredentialWorkspaceSelector/LoginFormRouter",
+    "note": "Primarily a workspace-picker card; only the 'passwordRequired' state expands an inline unlock mini-form. Not a create/edit form.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signup/src/presentation/components/account/AccountStep.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "signup.account.fullName",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "signup.account.workEmail",
+        "control": "text input (type=email)",
+        "required": true
+      },
+      {
+        "label": "signup.account.password",
+        "control": "PasswordInput (with strength meter)",
+        "required": true
+      },
+      {
+        "label": "signup.account.acceptTerms",
+        "control": "checkbox",
+        "required": true
+      }
+    ],
+    "submitTarget": "wizard.submitAccount(email) — useSignupWizard (sends OTP and advances the signup wizard)",
+    "note": "Validation via Zod `accountSchema` on submit (no native `required` attrs). No visible asterisk/required marker on any label.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signup/src/presentation/components/sales/ContactSalesStep.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "signup.account.fullName",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "signup.account.workEmail",
+        "control": "text input (type=email)",
+        "required": true
+      },
+      {
+        "label": "signup.contactSales.company",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "signup.contactSales.phone",
+        "control": "PhoneInput",
+        "required": false
+      },
+      {
+        "label": "signup.contactSales.noteLabel",
+        "control": "textarea (maxLength 2000, live char counter)",
+        "required": false
+      }
+    ],
+    "submitTarget": "wizard.submitContactSalesLead({...}) — useSignupWizard",
+    "note": "Optional fields are explicitly labeled 'signup.common.optional' next to the label — this is the one visible field-level annotation found in this batch, but it marks OPTIONAL fields, not required ones. Required fields still carry no marker.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signup/src/presentation/components/workspace/WorkspaceStep.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "signup.workspace.orgName",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "signup.workspace.workspaceUrl (subdomain)",
+        "control": "text input w/ live debounced availability check",
+        "required": true
+      },
+      {
+        "label": "signup.workspace.adminUsername",
+        "control": "text input",
+        "required": false
+      }
+    ],
+    "submitTarget": "wizard.submitWorkspace() — useSignupWizard",
+    "note": "Admin username explicitly marked 'optional' next to its label; org name/subdomain required only via disabled-button gating, no visible marker.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/auth/signup/src/presentation/views/SignupWizard.tsx",
+    "mode": "unclear",
+    "fields": [],
+    "submitTarget": "n/a",
+    "note": "Top-level orchestrator (renders SignupShell + dispatches to phase components via useSignupWizard().phase). Not a form itself; owns no fields.",
+    "module": "auth"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/BackupCodesDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "profile.security.twoFactorCode",
+        "control": "text input, maxLength=6",
+        "required": true
+      }
+    ],
+    "submitTarget": "onRegenerate(code) prop -> securityVm.regenerateBackupCodes — wired by ProfileSecurityTab",
+    "note": "Two view states: enter-2FA-code-to-regenerate, then a read-only backup-codes display (copy/download, no fields). No visible required indicator; Regenerate button is disabled until 6 chars entered.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/PasswordChangeForm.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "profile.security.currentPassword",
+        "control": "PasswordInput",
+        "required": true
+      },
+      {
+        "label": "profile.security.newPassword",
+        "control": "PasswordInput (with live strength checklist)",
+        "required": true
+      },
+      {
+        "label": "profile.security.confirmPassword",
+        "control": "PasswordInput",
+        "required": true
+      },
+      {
+        "label": "profile.security.twoFactorCode",
+        "control": "text input, maxLength=6 (only rendered if isTwoFactorEnabled)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop -> securityVm.changePassword(data) — wired by ProfileSecurityTab",
+    "note": "Uses react-hook-form + zodResolver (buildSchema) — the one form in this batch NOT hand-rolled with useState. FormLabel (from @core/ui/form) renders plain label text with no asterisk here either, so still no visible required indicator despite Zod-enforced requiredness.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/ProfileGeneralTab.tsx",
+    "mode": "shared",
+    "fields": [],
+    "submitTarget": "n/a (container)",
+    "note": "Not a form itself — a tab container composing <AvatarUpload> (image upload, not read in this batch) and <ProfileInfoForm> (see separate entry).",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/ProfileInfoForm.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "profile.fields.firstName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "profile.fields.lastName",
+        "control": "text input",
+        "required": false
+      },
+      {
+        "label": "profile.fields.phoneNumber",
+        "control": "PhoneInput",
+        "required": false
+      },
+      {
+        "label": "profile.fields.email",
+        "control": "text input, disabled/read-only (lock icon)",
+        "required": false
+      },
+      {
+        "label": "profile.fields.username",
+        "control": "text input, disabled/read-only (lock icon)",
+        "required": false
+      }
+    ],
+    "submitTarget": "onSubmit prop -> profileVm.updateProfile({firstName,lastName,phoneNumber}) — wired by ProfileGeneralTab",
+    "note": "None of the editable fields carry a native `required` attribute — all are optional edits; Save is only gated on `isDirty`, not on any field being non-empty. Email/username are shown but not submitted (read-only).",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/ProfileSecurityTab.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "profile.security.passkeys.deviceName (inline register dialog)",
+        "control": "text input, maxLength=64",
+        "required": true
+      },
+      {
+        "label": "renameValue (inline passkey rename)",
+        "control": "text input",
+        "required": true
+      }
+    ],
+    "submitTarget": "passkeyVm.registerPasskey(name) / passkeyVm.confirmRename() / sessionsVm.revokeSession() / securityVm.disable2FA() / securityVm.confirm2FA() / securityVm.changePassword() — this file is a large aggregator wiring several child dialogs (TwoFactorSetupDialog, TwoFactorDisableDialog, BackupCodesDialog, PasswordChangeForm) rather than owning one form itself",
+    "note": "Primarily a settings/security dashboard tab; only the inline passkey-register and passkey-rename controls are its own fields. No visible required indicators anywhere in this file.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/TwoFactorDisableDialog.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "profile.security.twoFactor.disable.passwordLabel",
+        "control": "PasswordInput",
+        "required": true
+      },
+      {
+        "label": "auth.twoFactor.backupCode / 6-digit code",
+        "control": "text input or InputOTP (6 slots), toggle between the two",
+        "required": true
+      }
+    ],
+    "submitTarget": "onDisable(password, code) prop -> securityVm.disable2FA — wired by ProfileSecurityTab",
+    "note": "2-step confirmation dialog. No visible required indicator; Next/Confirm buttons are disabled while fields are empty.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/components/TwoFactorSetupDialog.tsx",
+    "mode": "create-only",
+    "fields": [
+      {
+        "label": "verification code (post-QR-scan)",
+        "control": "InputOTP (6 slots)",
+        "required": true
+      }
+    ],
+    "submitTarget": "onConfirm(code) prop -> securityVm.confirm2FA — wired by ProfileSecurityTab",
+    "note": "3-step dialog: QR display (no fields) -> code verify (the one field) -> backup codes display (no fields, download only). No visible required indicator.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/shared/profile/core/src/presentation/views/ForceChangePasswordView.tsx",
+    "mode": "edit-only",
+    "fields": [
+      {
+        "label": "profile.security.currentPassword",
+        "control": "text/password input w/ show-toggle",
+        "required": false
+      },
+      {
+        "label": "profile.security.newPassword",
+        "control": "text/password input w/ show-toggle + live strength checklist",
+        "required": false
+      },
+      {
+        "label": "profile.security.confirmPassword",
+        "control": "password input",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleSubmit — useForceChangePasswordViewModel",
+    "note": "Full-page forced password-change screen (mustChangePassword=true). None of the three fields carry a native `required` attribute in the JSX; requiredness is enforced entirely inside the viewmodel's `isValid` (disables Submit). No visible indicator.",
+    "module": "profile"
+  },
+  {
+    "file": "src/modules/venue/facility/src/presentation/views/FacilityListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "facility.fields.venueProfileId",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "facility.fields.code",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "facility.fields.name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "facility.fields.description",
+        "control": "textarea",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView + useFacilityViewModel — create/update dispatched by GenericCrudView's internal convention over `vm` (not traced past generic-crud-view.tsx's CrudConfig boundary in this pass)",
+    "note": "createFields/editFields via CrudConfig (GenericCrudView pattern). venueProfileId is create-only (immutable — editFields omits it, replaced by a hidden `id`). All 3 required fields have no visible required indicator (GenericForm renders plain labels).",
+    "module": "venue"
+  },
+  {
+    "file": "src/modules/venue/schedulable-resource/src/presentation/views/ResourceBuilderView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "schedulableResource.fields.facilityResourceProfileId",
+        "control": "text input (create-only — filtered out of `fields` on edit)",
+        "required": true
+      },
+      {
+        "label": "schedulableResource.fields.name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "schedulableResource.fields.description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.parent",
+        "control": "select",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.isComposite",
+        "control": "switch",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.namedUnitLabel",
+        "control": "text input (hidden when isComposite=true)",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.unitCount",
+        "control": "number input, min=1 (hidden when isComposite=true)",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.allocationMode",
+        "control": "select (hidden when isComposite=true)",
+        "required": false
+      },
+      {
+        "label": "schedulableResource.fields.maxConcurrentUsage",
+        "control": "number input, min=1 (hidden when isComposite=true)",
+        "required": false
+      }
+    ],
+    "submitTarget": "handleSubmit -> create(payload) or update(editing.id, payload) — useResourceBuilderViewModel",
+    "note": "Bespoke GenericForm usage (not GenericCrudView) — a tree-structured resource builder with a single shared field set for create+edit (one field, facilityResourceProfileId, is stripped when editing). Also hosts a separate 'publication checklist' read-only dialog (not a form).",
+    "module": "venue"
+  },
+  {
+    "file": "src/modules/venue/venue-profile/src/presentation/views/VenueProfileListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "venueProfile.fields.siteId",
+        "control": "text input (create-only, replaced by hidden id on edit)",
+        "required": true
+      },
+      {
+        "label": "venueProfile.fields.code",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "venueProfile.fields.name",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "venueProfile.fields.description",
+        "control": "textarea",
+        "required": false
+      },
+      {
+        "label": "venueProfile.fields.isActive",
+        "control": "switch (edit-only)",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView + useVenueProfileViewModel (create/update convention, not traced further)",
+    "note": "Same GenericCrudView pattern as FacilityListView.",
+    "module": "venue"
+  },
+  {
+    "file": "src/modules/work-management/work-management/work-item/src/presentation/views/WorkItemListView.tsx",
+    "mode": "shared",
+    "fields": [
+      {
+        "label": "workItem.fields.title",
+        "control": "text input",
+        "required": true
+      },
+      {
+        "label": "workItem.fields.description",
+        "control": "textarea (3 rows)",
+        "required": false
+      },
+      {
+        "label": "workItem.fields.status",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "workItem.fields.priority",
+        "control": "select",
+        "required": true
+      },
+      {
+        "label": "workItem.fields.dueAt",
+        "control": "datetime-local input",
+        "required": false
+      },
+      {
+        "label": "workItem.fields.ownerEntityTypeKey",
+        "control": "text input (create-only)",
+        "required": false
+      },
+      {
+        "label": "workItem.fields.isActive",
+        "control": "switch (edit-only)",
+        "required": false
+      }
+    ],
+    "submitTarget": "GenericCrudView + useWorkItemViewModel (create/update convention, not traced further)",
+    "note": "ownerEntityTypeKey/ownerEntityId noted in-code as 'immutable owner binding' — present in createFields only, absent from editFields.",
+    "module": "work-management"
+  }
+]

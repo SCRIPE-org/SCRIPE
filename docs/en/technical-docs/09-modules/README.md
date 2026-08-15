@@ -1,0 +1,44 @@
+# Modules
+
+- **Entitlements**
+  - [Entitlements Overview](./01-entitlements-overview.md) -- Edition-based feature gating with Features, Editions, Subscriptions, and per-tenant Overrides.
+  - [Editions](./02-editions.md) -- Named subscription plans with feature bundles, overflow policies, versioning, and rollout strategies.
+  - [Subscriptions](./03-subscriptions.md) -- Tenant-to-edition binding with full lifecycle management, multi-currency pricing, promotions, trials, downgrades, expiry behavior, and advanced analytics export.
+  - [Features](./04-features.md) -- Controllable platform capabilities with Boolean, Numeric, and String value types.
+  - [Feature Overrides](./05-overrides.md) -- Per-tenant feature value customization that bypasses edition defaults.
+  - [Billing Engine](./06-billing-engine.md) -- Multi-gateway payment processing supporting Stripe, PayPal, and Paymob with self-service checkout, payment links, customer portal, and webhook-driven state synchronization.
+  - [Invoices & Revenue](./07-invoices.md) -- Invoice entity lifecycle, PaymentTransaction tracking, revenue dashboard (MRR/ARR/Churn), multi-currency support, and export formats.
+  - [Dunning System](./08-dunning.md) -- 4-stage failed payment recovery pipeline: warning emails, grace periods, suspension, cancellation, and auto-fallback to free edition.
+  - [Tenant Plans](./09-tenant-plans.md) -- B2B2C plan builder allowing tenants to create subscription plans for their end-users with feature bundling, pricing, and lifecycle management.
+  - [User Subscriptions](./10-user-subscriptions.md) -- Tier 2 user-to-plan binding with full lifecycle management, feature resolution, reconciliation job, and self-service /me endpoint.
+  - [Revenue Analytics Engine](./11-revenue-analytics.md) -- BI-grade revenue intelligence with 7-tab dashboard, real-time KPIs, cohort analysis, LTV modeling, revenue forecasting, tenant health scoring, and automated PDF report delivery.
+- **Compliance**
+  - [Compliance Module](./01-compliance-overview.md) -- GDPR, CCPA, and PDPA compliance automation — regulations, DSR handling, consent management, data retention, inventory, and report generation.
+  - [Data Subject Rights (DSR)](./02-compliance-dsr.md) -- Description
+  - [Consent Management](./03-compliance-consent.md) -- Description
+  - [Data Retention Policies](./04-compliance-retention.md) -- Define data retention periods and automated expiry actions (Delete or Anonymize) for GDPR Article 5(1)(e) compliance.
+  - [Data Inventory](./05-compliance-inventory.md) -- A registry of all personal data categories the platform processes — required for GDPR Article 30 Records of Processing Activities (RoPA).
+  - [Compliance Reports](./06-compliance-reports.md) -- Generate async audit-ready compliance reports (GDPR Overview, DSR Summary, Consent Audit, Retention Analysis, Data Inventory Export).
+- **Custom Fields**
+  - [Custom Fields Module](./01-custom-fields-overview.md) -- Tenant-configurable custom field definitions attached to any registered entity type by stable key — no schema changes, no cross-module coupling.
+- **Work Management**
+  - [Work Management Module](./01-work-management-overview.md) -- Tenant-scoped work items (tasks) that any module can attach to one of its entities by stable entity-type key — polymorphic, never coupled by a foreign key.
+- **Analytics**
+  - [Analytics Event Foundation](./01-analytics-overview.md) -- An internal, tenant-scoped, append-only metric-event store with an initial daily operational projection. Other modules record events in-process; operators read the stream and its rollup.
+- **HRMS**
+  - [HRMS Module](./01-hrms-overview.md) -- Human Resource Management System governing staff profiles, employment, qualifications, certifications, availability, and assignments.
+- **Party Kernel**
+  - [Party Kernel Module](./01-party-kernel-overview.md) -- The core business directory managing people, organizations, contact points, relationships, and data merge candidates.
+- **Organization Core**
+  - [Organization Core Module](./01-organization-core-overview.md) -- Defines the physical and legal hierarchy of tenants, including business units, branches, sites, and departments.
+- **Plugin System**
+  - [Plugin System Overview](./01-plugins-overview.md) -- Two-Tier enterprise plugin platform with certified in-process plugins and sandboxed marketplace plugins.
+  - [Plugin SDK Reference](./02-plugins-sdk.md) -- Complete reference for the host-plugin communication SDK — PluginBridge, message types, bridge classes, and Tier 1/2 development guides.
+- [Audit Logs](./04-audit-logs.md) -- Comprehensive operation tracking with user IP, action types, mutation logs, and tamper-proof storage.
+- [Security Monitoring](./05-security-monitoring.md) -- Real-time threat detection, token validation checks, and automatic rate-limiting compliance reporting.
+- [Webhooks](./06-webhooks.md) -- Gateway-independent webhook dispatcher featuring secure HMAC signatures and automatic exponential retry queues.
+- [Marketplace](./07-marketplace.md) -- Extension directory, module installer, and dynamic licensing verification engine.
+- [Recycle Bin](./08-ecosystem-recycle-bin.md) -- System-wide soft-delete manager with automated permanent cleanup schedules.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*

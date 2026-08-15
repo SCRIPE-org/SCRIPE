@@ -1,0 +1,6 @@
+{
+  "_readme": "Allowlist for reports/system-recovery/tools/menu-route-parity-guard.mjs. An entry exempts exactly one declared route (matched by its route string alone, covering both MenuItem.Route and Workspace.HomeRoute/PlatformHomeRoute occurrences of the same string) from the frontend-page-existence gate. EVERY field in `required` is mandatory. Previously 7 entries, all OrganizationCore (finding F-08's menu-route half): OrganizationCoreMenuProvider.cs declared a workspace HomeRoute and 6 child menu-item routes with zero matching frontend module. Resolved by removing the dead declarations at the source rather than allowlisting them: the workspace's HomeRoute is now omitted (defaults to null, matching WorkspaceDefinition's documented fallback-to-menu-tree behavior) and GetMenuItems() now returns an empty list, since OrganizationCore is classified `Backend-Only (With Deferred UI)` / 'Future Release 1.x UI track' in global_audit/SCRIPE_Deferred_Module_and_Capability_Completion_Registry.md -- no current master blueprint requires a dedicated frontend module now. scan-menu-route-parity.mjs confirms 0 declared routes with no matching page as of this fix. This file is intentionally empty pending any future genuinely-justified case.",
+  "required": ["route", "classification", "reason", "owner"],
+  "optional": ["removalCondition"],
+  "entries": []
+}

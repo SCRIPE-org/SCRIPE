@@ -1,0 +1,1065 @@
+[
+  {
+    "route": "/authorize",
+    "pageFile": "src/app/(auth)/authorize/page.tsx",
+    "viewComponent": "OAuthConsentView (@modules/identity/oauth-apps)",
+    "hasErrorBoundary": false,
+    "module": "identity"
+  },
+  {
+    "route": "/change-password",
+    "pageFile": "src/app/(auth)/change-password/page.tsx",
+    "viewComponent": "ForceChangePasswordView (@modules/profile/core/src/presentation/views/ForceChangePasswordView)",
+    "hasErrorBoundary": false,
+    "module": "profile"
+  },
+  {
+    "route": "/dashboard-preview",
+    "pageFile": "src/app/(auth)/dashboard-preview/page.tsx",
+    "viewComponent": "DashboardPreviewShell (@modules/customization/branding/src/presentation/components/DashboardPreviewShell)",
+    "hasErrorBoundary": false,
+    "module": "customization"
+  },
+  {
+    "route": "/forgot-password",
+    "pageFile": "src/app/(auth)/forgot-password/page.tsx",
+    "viewComponent": "ForgotPasswordView (@modules/auth/password-reset)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/login",
+    "pageFile": "src/app/(auth)/login/page.tsx",
+    "viewComponent": "LoginView (@modules/auth)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/magic-link",
+    "pageFile": "src/app/(auth)/magic-link/page.tsx",
+    "viewComponent": "MagicLinkCallbackView (@modules/auth/signin/src/presentation/views/MagicLinkCallbackView)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/not-authorized",
+    "pageFile": "src/app/(auth)/not-authorized/page.tsx",
+    "viewComponent": "NotAuthorizedView (@/core/ui/pages/NotAuthorizedView)",
+    "hasErrorBoundary": false,
+    "module": "core",
+    "note": "Renders @/core/ui/pages/NotAuthorizedView — shared core UI, not a domain module."
+  },
+  {
+    "route": "/privacy",
+    "pageFile": "src/app/(auth)/privacy/page.tsx",
+    "viewComponent": "(none — fully inline static legal copy in PrivacyPage; no separate View component)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/qr-approve",
+    "pageFile": "src/app/(auth)/qr-approve/page.tsx",
+    "viewComponent": "QrApprovePageView (@modules/auth/signin/src/presentation/views/QrApprovePageView)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/reset-password",
+    "pageFile": "src/app/(auth)/reset-password/page.tsx",
+    "viewComponent": "ResetPasswordView (@modules/auth/password-reset)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/setup-account",
+    "pageFile": "src/app/(auth)/setup-account/page.tsx",
+    "viewComponent": "SetupAccountView (@modules/auth/account-setup)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/signup/complete",
+    "pageFile": "src/app/(auth)/signup/complete/page.tsx",
+    "viewComponent": "SignupFinalizeScreen (@modules/auth/signup/src/presentation/views/SignupFinalizeScreen)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/signup/finalize",
+    "pageFile": "src/app/(auth)/signup/finalize/page.tsx",
+    "viewComponent": "SignupFinalizeScreen (@modules/auth/signup/src/presentation/views/SignupFinalizeScreen)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/signup",
+    "pageFile": "src/app/(auth)/signup/page.tsx",
+    "viewComponent": "SignupWizard (@modules/auth/signup)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/sso/callback",
+    "pageFile": "src/app/(auth)/sso/callback/page.tsx",
+    "viewComponent": "SsoCallbackView (@modules/auth/signin/src/presentation/views/SsoCallbackView)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/sso/saml/callback",
+    "pageFile": "src/app/(auth)/sso/saml/callback/page.tsx",
+    "viewComponent": "SamlAcsCallbackView (@modules/auth/signin/src/presentation/views/SamlAcsCallbackView)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/studio-preview",
+    "pageFile": "src/app/(auth)/studio-preview/page.tsx",
+    "viewComponent": "LoginPreviewShell (@modules/customization/branding/src/presentation/components/LoginPreviewShell)",
+    "hasErrorBoundary": false,
+    "module": "customization"
+  },
+  {
+    "route": "/terms",
+    "pageFile": "src/app/(auth)/terms/page.tsx",
+    "viewComponent": "(none — fully inline static legal copy in TermsPage; no separate View component)",
+    "hasErrorBoundary": false,
+    "module": "auth"
+  },
+  {
+    "route": "/commercial/[...slug]",
+    "pageFile": "src/app/(com-docs)/commercial/[...slug]/page.tsx",
+    "viewComponent": "CommercialPageConnector (@modules/docs/src/presentation/views/CommercialPageConnector)",
+    "hasErrorBoundary": false,
+    "module": "docs"
+  },
+  {
+    "route": "/commercial",
+    "pageFile": "src/app/(com-docs)/commercial/page.tsx",
+    "viewComponent": "(none — redirect-only server component, redirects to /commercial/why-scripe-overview)",
+    "hasErrorBoundary": false,
+    "module": "docs",
+    "note": "No view rendered; page body is only `redirect(...)`."
+  },
+  {
+    "route": "/docs/[...slug]",
+    "pageFile": "src/app/(docs)/docs/[...slug]/page.tsx",
+    "viewComponent": "TechnicalPageConnector (@modules/docs/src/presentation/views/TechnicalPageConnector)",
+    "hasErrorBoundary": false,
+    "module": "docs"
+  },
+  {
+    "route": "/docs",
+    "pageFile": "src/app/(docs)/docs/page.tsx",
+    "viewComponent": "(none — redirect-only server component, redirects to /docs/get-started/overview)",
+    "hasErrorBoundary": false,
+    "module": "docs",
+    "note": "No view rendered; page body is only `redirect(...)`."
+  },
+  {
+    "route": "/activate-workspace",
+    "pageFile": "src/app/(hub)/activate-workspace/page.tsx",
+    "viewComponent": "ActivateWorkspaceView (@modules/entitlements/activate-workspace/src/presentation/views/ActivateWorkspaceView)",
+    "hasErrorBoundary": false,
+    "module": "entitlements"
+  },
+  {
+    "route": "/hub",
+    "pageFile": "src/app/(hub)/hub/page.tsx",
+    "viewComponent": "WorkspaceHubView (@modules/home) [primary]; also renders HubTopBar (@modules/home) unwrapped above it",
+    "hasErrorBoundary": true,
+    "module": "home",
+    "note": "Two dynamic imports from @modules/home. WorkspaceHubView is the boundary-wrapped main content; HubTopBar is a page-chrome component rendered outside ModuleErrorBoundary."
+  },
+  {
+    "route": "/admins",
+    "pageFile": "src/app/(modules)/(workspace-admin)/admins/page.tsx",
+    "viewComponent": "AdminsView (@modules/identity/admin)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/analytics/events",
+    "pageFile": "src/app/(modules)/(workspace-admin)/analytics/events/page.tsx",
+    "viewComponent": "AnalyticsEventStreamView (@modules/analytics/events)",
+    "hasErrorBoundary": true,
+    "module": "analytics"
+  },
+  {
+    "route": "/analytics",
+    "pageFile": "src/app/(modules)/(workspace-admin)/analytics/page.tsx",
+    "viewComponent": "TenantAnalyticsView (@modules/monitoring/analytics)",
+    "hasErrorBoundary": true,
+    "module": "monitoring"
+  },
+  {
+    "route": "/audit",
+    "pageFile": "src/app/(modules)/(workspace-admin)/audit/page.tsx",
+    "viewComponent": "AuditView (@modules/monitoring/audit)",
+    "hasErrorBoundary": true,
+    "module": "monitoring"
+  },
+  {
+    "route": "/communication/message-composer",
+    "pageFile": "src/app/(modules)/(workspace-admin)/communication/message-composer/page.tsx",
+    "viewComponent": "EmailComposerView (@modules/communication/message-composer)",
+    "hasErrorBoundary": true,
+    "module": "communication"
+  },
+  {
+    "route": "/communication/notifications",
+    "pageFile": "src/app/(modules)/(workspace-admin)/communication/notifications/page.tsx",
+    "viewComponent": "NotificationSenderView (@modules/communication/send)",
+    "hasErrorBoundary": true,
+    "module": "communication"
+  },
+  {
+    "route": "/communication/templates/[id]/edit",
+    "pageFile": "src/app/(modules)/(workspace-admin)/communication/templates/[id]/edit/page.tsx",
+    "viewComponent": "TemplateFormView (@modules/communication/templates)",
+    "hasErrorBoundary": true,
+    "module": "communication"
+  },
+  {
+    "route": "/communication/templates/new",
+    "pageFile": "src/app/(modules)/(workspace-admin)/communication/templates/new/page.tsx",
+    "viewComponent": "TemplateFormView (@modules/communication/templates)",
+    "hasErrorBoundary": true,
+    "module": "communication"
+  },
+  {
+    "route": "/communication/templates",
+    "pageFile": "src/app/(modules)/(workspace-admin)/communication/templates/page.tsx",
+    "viewComponent": "MessageTemplatesView (@modules/communication/templates)",
+    "hasErrorBoundary": true,
+    "module": "communication"
+  },
+  {
+    "route": "/compliance/consent",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/consent/page.tsx",
+    "viewComponent": "ConsentView (@modules/compliance/consent)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/data-inventory",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/data-inventory/page.tsx",
+    "viewComponent": "InventoryView (@modules/compliance/inventory)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/dsr/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/dsr/[id]/page.tsx",
+    "viewComponent": "DsrDetailView (@modules/compliance/dsr)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/dsr",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/dsr/page.tsx",
+    "viewComponent": "DsrView (@modules/compliance/dsr)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/page.tsx",
+    "viewComponent": "ComplianceDashboardView (@modules/compliance/dashboard)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/regulations",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/regulations/page.tsx",
+    "viewComponent": "RegulationView (@modules/compliance/regulations)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/reports/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/reports/[id]/page.tsx",
+    "viewComponent": "ReportDetailView (@modules/compliance/reports)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/reports",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/reports/page.tsx",
+    "viewComponent": "ReportsView (@modules/compliance/reports)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/compliance/retention",
+    "pageFile": "src/app/(modules)/(workspace-admin)/compliance/retention/page.tsx",
+    "viewComponent": "RetentionView (@modules/compliance/retention)",
+    "hasErrorBoundary": true,
+    "module": "compliance"
+  },
+  {
+    "route": "/customization/branding",
+    "pageFile": "src/app/(modules)/(workspace-admin)/customization/branding/page.tsx",
+    "viewComponent": "TenantSettingsView (@modules/customization/tenant-settings)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  },
+  {
+    "route": "/customization/gallery",
+    "pageFile": "src/app/(modules)/(workspace-admin)/customization/gallery/page.tsx",
+    "viewComponent": "ThemeGalleryView (@modules/customization/branding)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  },
+  {
+    "route": "/customization/menus/customize",
+    "pageFile": "src/app/(modules)/(workspace-admin)/customization/menus/customize/page.tsx",
+    "viewComponent": "MenuCustomizeView (@modules/customization/menus/src/presentation/views/MenuCustomizeView)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  },
+  {
+    "route": "/customization/menus",
+    "pageFile": "src/app/(modules)/(workspace-admin)/customization/menus/page.tsx",
+    "viewComponent": "MenusView (@modules/customization/menus)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  },
+  {
+    "route": "/customization/themes",
+    "pageFile": "src/app/(modules)/(workspace-admin)/customization/themes/page.tsx",
+    "viewComponent": "ThemeManagementView (@modules/customization/branding)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  },
+  {
+    "route": "/integrations/apikeys/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/integrations/apikeys/[id]/page.tsx",
+    "viewComponent": "ApiKeyDetailView (@modules/integrations/apikeys)",
+    "hasErrorBoundary": true,
+    "module": "integrations"
+  },
+  {
+    "route": "/integrations/apikeys",
+    "pageFile": "src/app/(modules)/(workspace-admin)/integrations/apikeys/page.tsx",
+    "viewComponent": "ApiKeysView (@modules/integrations/apikeys)",
+    "hasErrorBoundary": true,
+    "module": "integrations"
+  },
+  {
+    "route": "/integrations/webhooks/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/integrations/webhooks/[id]/page.tsx",
+    "viewComponent": "WebhookDetailView (@modules/integrations/webhooks)",
+    "hasErrorBoundary": true,
+    "module": "integrations"
+  },
+  {
+    "route": "/integrations/webhooks",
+    "pageFile": "src/app/(modules)/(workspace-admin)/integrations/webhooks/page.tsx",
+    "viewComponent": "WebhooksView (@modules/integrations/webhooks)",
+    "hasErrorBoundary": true,
+    "module": "integrations"
+  },
+  {
+    "route": "/overview",
+    "pageFile": "src/app/(modules)/(workspace-admin)/overview/page.tsx",
+    "viewComponent": "HomeView (@modules/home)",
+    "hasErrorBoundary": true,
+    "module": "home"
+  },
+  {
+    "route": "/profile",
+    "pageFile": "src/app/(modules)/(workspace-admin)/profile/page.tsx",
+    "viewComponent": "ProfileSettingsView (@modules/profile/core/src/presentation/views/ProfileSettingsView)",
+    "hasErrorBoundary": true,
+    "module": "profile"
+  },
+  {
+    "route": "/recycle-bin",
+    "pageFile": "src/app/(modules)/(workspace-admin)/recycle-bin/page.tsx",
+    "viewComponent": "RecycleBinView (@modules/ecosystem/recycle-bin)",
+    "hasErrorBoundary": true,
+    "module": "ecosystem"
+  },
+  {
+    "route": "/roles/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/roles/[id]/page.tsx",
+    "viewComponent": "RoleDetailView (@modules/identity/roles/src/presentation/views/RoleDetailView)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/roles",
+    "pageFile": "src/app/(modules)/(workspace-admin)/roles/page.tsx",
+    "viewComponent": "RolesView (@modules/identity/roles)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/security",
+    "pageFile": "src/app/(modules)/(workspace-admin)/security/page.tsx",
+    "viewComponent": "SecurityDashboardView (@modules/monitoring/security)",
+    "hasErrorBoundary": true,
+    "module": "monitoring"
+  },
+  {
+    "route": "/settings/identity-providers/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/identity-providers/[id]/page.tsx",
+    "viewComponent": "IdentityProviderDetailView (@modules/identity/identity-providers)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings/identity-providers/create",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/identity-providers/create/page.tsx",
+    "viewComponent": "IdentityProviderDetailView (@modules/identity/identity-providers)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings/identity-providers",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/identity-providers/page.tsx",
+    "viewComponent": "IdentityProvidersView (@modules/identity/identity-providers)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings/oauth-apps/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/oauth-apps/[id]/page.tsx",
+    "viewComponent": "OAuthAppDetailView (@modules/identity/oauth-apps)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings/oauth-apps/create",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/oauth-apps/create/page.tsx",
+    "viewComponent": "OAuthAppDetailView (@modules/identity/oauth-apps)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings/oauth-apps",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/oauth-apps/page.tsx",
+    "viewComponent": "OAuthAppsView (@modules/identity/oauth-apps)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/settings",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/page.tsx",
+    "viewComponent": "SettingsView (@core/settings/presentation/views/SettingsView)",
+    "hasErrorBoundary": true,
+    "module": "settings"
+  },
+  {
+    "route": "/settings/permissions",
+    "pageFile": "src/app/(modules)/(workspace-admin)/settings/permissions/page.tsx",
+    "viewComponent": "PermissionsView (@modules/identity/permissions)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/tenants/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/tenants/[id]/page.tsx",
+    "viewComponent": "TenantDetailPage (@modules/identity/tenants/src/presentation/views/TenantDetailPage)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/tenants/create",
+    "pageFile": "src/app/(modules)/(workspace-admin)/tenants/create/page.tsx",
+    "viewComponent": "CreateTenantView (@modules/identity/tenants/src/presentation/views/CreateTenantView)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/tenants",
+    "pageFile": "src/app/(modules)/(workspace-admin)/tenants/page.tsx",
+    "viewComponent": "TenantsView (@modules/identity/tenants)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/user-groups/[id]",
+    "pageFile": "src/app/(modules)/(workspace-admin)/user-groups/[id]/page.tsx",
+    "viewComponent": "UserGroupDetailView (@modules/identity/user-groups/src/presentation/views/UserGroupDetailView)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/user-groups",
+    "pageFile": "src/app/(modules)/(workspace-admin)/user-groups/page.tsx",
+    "viewComponent": "UserGroupsView (@modules/identity/user-groups/src/presentation/views/UserGroupsView)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/users",
+    "pageFile": "src/app/(modules)/(workspace-admin)/users/page.tsx",
+    "viewComponent": "UsersView (@modules/identity/users/src/presentation/views/UsersView)",
+    "hasErrorBoundary": true,
+    "module": "identity"
+  },
+  {
+    "route": "/dashboard",
+    "pageFile": "src/app/(modules)/(workspace-analytics)/dashboard/page.tsx",
+    "viewComponent": "DashboardView (@modules/monitoring/dashboard)",
+    "hasErrorBoundary": true,
+    "module": "monitoring"
+  },
+  {
+    "route": "/entitlements/analytics",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/analytics/page.tsx",
+    "viewComponent": "AnalyticsView (@modules/entitlements/analytics)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/billing-hub",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/billing-hub/page.tsx",
+    "viewComponent": "BillingHubView (@modules/entitlements/billing-hub)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/commission-invoices",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/commission-invoices/page.tsx",
+    "viewComponent": "CommissionInvoicesView (@modules/entitlements/commission-ledger)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/commission-ledger",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/commission-ledger/page.tsx",
+    "viewComponent": "CommissionLedgerView (@modules/entitlements/commission-ledger)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/commissions",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/commissions/page.tsx",
+    "viewComponent": "CommissionDashboardView (@modules/entitlements/stripe-connect)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/edition-categories",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/edition-categories/page.tsx",
+    "viewComponent": "EditionCategoriesView (@modules/entitlements/edition-categories)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions/[id]/edit",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/[id]/edit/page.tsx",
+    "viewComponent": "EditionEditWizardView (@modules/entitlements/editions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions/[id]/overview",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/[id]/overview/page.tsx",
+    "viewComponent": "EditionOverviewView (@modules/entitlements/editions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions/[id]",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/[id]/page.tsx",
+    "viewComponent": "EditionDetailView (@modules/entitlements/editions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions/compare",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/compare/page.tsx",
+    "viewComponent": "EditionComparisonView (@modules/entitlements/editions/src/presentation/views/EditionComparisonView)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions/create",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/create/page.tsx",
+    "viewComponent": "EditionWizardView (@modules/entitlements/editions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/editions",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/editions/page.tsx",
+    "viewComponent": "EditionsView (@modules/entitlements/editions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/features",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/features/page.tsx",
+    "viewComponent": "FeaturesView (@modules/entitlements/features)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/invoices",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/invoices/page.tsx",
+    "viewComponent": "InvoiceListView (@modules/entitlements/billing)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/leads",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/leads/page.tsx",
+    "viewComponent": "LeadsView (@modules/entitlements/leads)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/onboarding/questions",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/onboarding/questions/page.tsx",
+    "viewComponent": "OnboardingQuestionsView (@modules/entitlements/onboarding-questions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/onboarding/rules",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/onboarding/rules/page.tsx",
+    "viewComponent": "RecommendationRulesView (@modules/entitlements/recommendation-rules)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/overrides/[tenantId]",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/overrides/[tenantId]/page.tsx",
+    "viewComponent": "OverridesView (@modules/entitlements/overrides)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/payouts",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/payouts/page.tsx",
+    "viewComponent": "PayoutsView (@modules/entitlements/stripe-connect)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/platform-stripe",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/platform-stripe/page.tsx",
+    "viewComponent": "PlatformStripeDashboardView (@modules/entitlements/platform-stripe)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/signup-content",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/signup-content/page.tsx",
+    "viewComponent": "SignupContentView (@modules/entitlements/signup-content)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/subscriptions/[tenantId]",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/subscriptions/[tenantId]/page.tsx",
+    "viewComponent": "SubscriptionsView (@modules/entitlements/subscriptions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-feature-definitions/[id]/edit",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-feature-definitions/[id]/edit/page.tsx",
+    "viewComponent": "FeatureDefinitionFormView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-feature-definitions/[id]",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-feature-definitions/[id]/page.tsx",
+    "viewComponent": "FeatureDefinitionFormView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-feature-definitions/create",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-feature-definitions/create/page.tsx",
+    "viewComponent": "FeatureDefinitionFormView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-feature-definitions",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-feature-definitions/page.tsx",
+    "viewComponent": "TenantFeatureDefinitionsView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-plans/[id]/edit",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-plans/[id]/edit/page.tsx",
+    "viewComponent": "TenantPlanEditWizardView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-plans/[id]",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-plans/[id]/page.tsx",
+    "viewComponent": "TenantPlanDetailView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-plans/compare",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-plans/compare/page.tsx",
+    "viewComponent": "TenantPlanComparisonView (@modules/entitlements/tenant-plans/src/presentation/views/TenantPlanComparisonView)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-plans/create",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-plans/create/page.tsx",
+    "viewComponent": "TenantPlanWizardView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/tenant-plans",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/tenant-plans/page.tsx",
+    "viewComponent": "TenantPlansView (@modules/entitlements/tenant-plans)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/entitlements/user-subscriptions",
+    "pageFile": "src/app/(modules)/(workspace-billing)/entitlements/user-subscriptions/page.tsx",
+    "viewComponent": "UserSubscriptionsView (@modules/entitlements/user-subscriptions)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/my-payment-methods",
+    "pageFile": "src/app/(modules)/(workspace-billing)/my-payment-methods/page.tsx",
+    "viewComponent": "TenantPaymentGatewaysView (@modules/entitlements/tenant-gateways)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/my-plan",
+    "pageFile": "src/app/(modules)/(workspace-billing)/my-plan/page.tsx",
+    "viewComponent": "MyUserSubscriptionView (@modules/entitlements/user-subscriptions/src/presentation/views/MyUserSubscriptionView)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/my-stripe-account",
+    "pageFile": "src/app/(modules)/(workspace-billing)/my-stripe-account/page.tsx",
+    "viewComponent": "TenantStripeConnectView (@modules/entitlements/stripe-connect)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/my-subscription",
+    "pageFile": "src/app/(modules)/(workspace-billing)/my-subscription/page.tsx",
+    "viewComponent": "MySubscriptionView (@modules/entitlements/user-subscriptions/src/presentation/views/MySubscriptionView)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/payment-gateways",
+    "pageFile": "src/app/(modules)/(workspace-billing)/payment-gateways/page.tsx",
+    "viewComponent": "PaymentGatewaySettingsView (@modules/entitlements/payment-gateways)",
+    "hasErrorBoundary": true,
+    "module": "entitlements"
+  },
+  {
+    "route": "/custom-fields",
+    "pageFile": "src/app/(modules)/(workspace-custom-fields)/custom-fields/page.tsx",
+    "viewComponent": "CustomFieldListView (@modules/custom-fields/custom-field/src/presentation/views/CustomFieldListView)",
+    "hasErrorBoundary": true,
+    "module": "custom-fields"
+  },
+  {
+    "route": "/hrms/certifications",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/certifications/page.tsx",
+    "viewComponent": "CertificationListView (@modules/hrms/certification/src/presentation/views/CertificationListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/employment-records",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/employment-records/page.tsx",
+    "viewComponent": "EmploymentRecordListView (@modules/hrms/employment-record/src/presentation/views/EmploymentRecordListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/page.tsx",
+    "viewComponent": "HrmsListView (@modules/hrms/core/src/presentation/views/HrmsListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/qualifications",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/qualifications/page.tsx",
+    "viewComponent": "QualificationListView (@modules/hrms/qualification/src/presentation/views/QualificationListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/staff-assignments",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/staff-assignments/page.tsx",
+    "viewComponent": "StaffAssignmentListView (@modules/hrms/staff-assignment/src/presentation/views/StaffAssignmentListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/staff-availabilities",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/staff-availabilities/page.tsx",
+    "viewComponent": "StaffAvailabilityListView (@modules/hrms/staff-availability/src/presentation/views/StaffAvailabilityListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/staff-competencies",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/staff-competencies/page.tsx",
+    "viewComponent": "StaffCompetencyListView (@modules/hrms/staff-competency/src/presentation/views/StaffCompetencyListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/hrms/staff-members",
+    "pageFile": "src/app/(modules)/(workspace-hrms)/hrms/staff-members/page.tsx",
+    "viewComponent": "StaffMemberListView (@modules/hrms/staff-member/src/presentation/views/StaffMemberListView)",
+    "hasErrorBoundary": true,
+    "module": "hrms"
+  },
+  {
+    "route": "/marketplace/[id]",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/[id]/page.tsx",
+    "viewComponent": "AppDetailView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/categories",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/categories/page.tsx",
+    "viewComponent": "CategoriesView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/developers",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/developers/page.tsx",
+    "viewComponent": "DevelopersView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/financials",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/financials/page.tsx",
+    "viewComponent": "FinancialsView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/my-earnings",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/my-earnings/page.tsx",
+    "viewComponent": "(none — inline 'coming soon' placeholder in VendorEarningsPage; no separate View component imported)",
+    "hasErrorBoundary": false,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/my-profile",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/my-profile/page.tsx",
+    "viewComponent": "(none — inline 'coming soon' placeholder in VendorProfilePage; no separate View component imported)",
+    "hasErrorBoundary": false,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/my-submissions",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/my-submissions/page.tsx",
+    "viewComponent": "(none — inline 'coming soon' placeholder in VendorSubmissionsPage; no separate View component imported)",
+    "hasErrorBoundary": false,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/page.tsx",
+    "viewComponent": "AppListingsView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/reviews",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/reviews/page.tsx",
+    "viewComponent": "ReviewsView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/marketplace/submissions",
+    "pageFile": "src/app/(modules)/(workspace-marketplace)/marketplace/submissions/page.tsx",
+    "viewComponent": "SubmissionsView (@modules/marketplace)",
+    "hasErrorBoundary": true,
+    "module": "marketplace"
+  },
+  {
+    "route": "/media",
+    "pageFile": "src/app/(modules)/(workspace-media)/media/page.tsx",
+    "viewComponent": "MediaLibraryView (@modules/media/src/presentation/views/MediaLibraryView)",
+    "hasErrorBoundary": true,
+    "module": "media"
+  },
+  {
+    "route": "/party-kernel/contact-points",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/contact-points/page.tsx",
+    "viewComponent": "ContactPointListView (@modules/party-kernel/contact-point/src/presentation/views/ContactPointListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/merge-candidates",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/merge-candidates/page.tsx",
+    "viewComponent": "MergeCandidateListView (@modules/party-kernel/merge-candidate/src/presentation/views/MergeCandidateListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/page.tsx",
+    "viewComponent": "PartyKernelListView (@modules/party-kernel/core/src/presentation/views/PartyKernelListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/parties",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/parties/page.tsx",
+    "viewComponent": "PartyListView (@modules/party-kernel/party/src/presentation/views/PartyListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/party-organizations",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/party-organizations/page.tsx",
+    "viewComponent": "PartyOrganizationListView (@modules/party-kernel/party-organization/src/presentation/views/PartyOrganizationListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/party-people",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/party-people/page.tsx",
+    "viewComponent": "PartyPersonListView (@modules/party-kernel/party-person/src/presentation/views/PartyPersonListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/party-relationships",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/party-relationships/page.tsx",
+    "viewComponent": "PartyRelationshipListView (@modules/party-kernel/party-relationship/src/presentation/views/PartyRelationshipListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/party-kernel/party-roles",
+    "pageFile": "src/app/(modules)/(workspace-party-kernel)/party-kernel/party-roles/page.tsx",
+    "viewComponent": "PartyRoleListView (@modules/party-kernel/party-role/src/presentation/views/PartyRoleListView)",
+    "hasErrorBoundary": true,
+    "module": "party-kernel"
+  },
+  {
+    "route": "/plugins/[installationId]/logs",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/[installationId]/logs/page.tsx",
+    "viewComponent": "PluginLogsView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/[installationId]",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/[installationId]/page.tsx",
+    "viewComponent": "InstalledPluginDetailView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/[installationId]/settings",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/[installationId]/settings/page.tsx",
+    "viewComponent": "PluginSettingsView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/catalog",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/catalog/page.tsx",
+    "viewComponent": "PluginCatalogView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/definitions",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/definitions/page.tsx",
+    "viewComponent": "DefinitionsView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/installed",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/installed/page.tsx",
+    "viewComponent": "InstalledPluginsView (@modules/plugins)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/plugins/logs",
+    "pageFile": "src/app/(modules)/(workspace-plugins)/plugins/logs/page.tsx",
+    "viewComponent": "PluginExecutionLogsView (@modules/plugins/installed/src/presentation/views/PluginExecutionLogsView)",
+    "hasErrorBoundary": true,
+    "module": "plugins"
+  },
+  {
+    "route": "/venue/facilities",
+    "pageFile": "src/app/(modules)/(workspace-venue)/venue/facilities/page.tsx",
+    "viewComponent": "FacilityListView (@modules/venue/facility/src/presentation/views/FacilityListView)",
+    "hasErrorBoundary": true,
+    "module": "venue"
+  },
+  {
+    "route": "/venue",
+    "pageFile": "src/app/(modules)/(workspace-venue)/venue/page.tsx",
+    "viewComponent": "(none — redirect-only server component, redirects to /venue/venue-setup)",
+    "hasErrorBoundary": false,
+    "module": "venue",
+    "note": "No view rendered; page body is only `redirect(...)`."
+  },
+  {
+    "route": "/venue/resource-builder",
+    "pageFile": "src/app/(modules)/(workspace-venue)/venue/resource-builder/page.tsx",
+    "viewComponent": "ResourceBuilderView (@modules/venue/schedulable-resource/src/presentation/views/ResourceBuilderView)",
+    "hasErrorBoundary": true,
+    "module": "venue"
+  },
+  {
+    "route": "/venue/venue-setup",
+    "pageFile": "src/app/(modules)/(workspace-venue)/venue/venue-setup/page.tsx",
+    "viewComponent": "VenueProfileListView (@modules/venue/venue-profile/src/presentation/views/VenueProfileListView)",
+    "hasErrorBoundary": true,
+    "module": "venue"
+  },
+  {
+    "route": "/work-items",
+    "pageFile": "src/app/(modules)/(workspace-work-management)/work-items/page.tsx",
+    "viewComponent": "WorkItemListView (@modules/work-management/work-item/src/presentation/views/WorkItemListView)",
+    "hasErrorBoundary": true,
+    "module": "work-management"
+  },
+  {
+    "route": "/",
+    "pageFile": "src/app/(modules)/page.tsx",
+    "viewComponent": "(none — client redirect-only, useEffect + router.replace('/overview'), renders null)",
+    "hasErrorBoundary": false,
+    "module": "root",
+    "note": "Workspace root '/' is a client-side redirect shell, not a rendered view."
+  },
+  {
+    "route": "/customizer",
+    "pageFile": "src/app/(studio)/customizer/page.tsx",
+    "viewComponent": "CustomizerStudioView (@modules/customization/branding/src/presentation/views/CustomizerStudioView)",
+    "hasErrorBoundary": true,
+    "module": "customization"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "_readme": "Curated per-row disposition overrides for reports/system-recovery/manifests/encrypted-id-boundaries.json, applied by scan-encrypted-id-boundaries.mjs. Keyed by '<file>:<line>:<argExpression>' so a row that moves lines or whose argument changes reverts to its mechanically-derived disposition rather than silently carrying forward a stale classification. This is the manifest-level counterpart to the guard's manifests/encrypted-id-allowlist.json -- keep both in sync for any site recorded as safe.",
+  "rows": {
+    "src/Modules/Identity/Identity.Infrastructure/Services/OidcClientService.cs:147:idp.ClientSecretEncrypted": {
+      "disposition": "SAFE_INTERNAL",
+      "trustClassification": "persisted IdentityProvider configuration value, written only by the provider-admin CRUD flow",
+      "malformedInputUserTriggerable": false,
+      "staleEncryptedDataPossible": true,
+      "expectedTypedOutcome": "InvalidOperationException caught by the caller (ProcessOidcCallbackCommandHandler), mapped to Error.Validation",
+      "enumerationSafetyRequired": false,
+      "testCoverage": "none",
+      "remediationStatus": "FIXED",
+      "evidence": "reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md section 0.9; guard allowlist entry in encrypted-id-allowlist.json",
+      "commit": "9b551225"
+    },
+    "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/VerifyTenantGateway/VerifyTenantGatewayCommandHandler.cs:53:existingConfig.EncryptedApiKey": {
+      "disposition": "SAFE_INTERNAL",
+      "trustClassification": "persisted TenantPaymentGateway configuration value, written only by the gateway-configuration CRUD flow",
+      "malformedInputUserTriggerable": false,
+      "staleEncryptedDataPossible": true,
+      "expectedTypedOutcome": "caught by the pre-existing surrounding try/catch, mapped to Result<bool>.Success(false)",
+      "enumerationSafetyRequired": false,
+      "testCoverage": "none",
+      "remediationStatus": "SAFE_BY_EXISTING_CODE",
+      "evidence": "reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md Batch 3 section; guard allowlist entry in encrypted-id-allowlist.json",
+      "commit": null
+    },
+    "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/VerifyTenantGateway/VerifyTenantGatewayCommandHandler.cs:55:existingConfig.EncryptedSecretKey": {
+      "disposition": "SAFE_INTERNAL",
+      "trustClassification": "persisted TenantPaymentGateway configuration value, written only by the gateway-configuration CRUD flow",
+      "malformedInputUserTriggerable": false,
+      "staleEncryptedDataPossible": true,
+      "expectedTypedOutcome": "caught by the pre-existing surrounding try/catch, mapped to Result<bool>.Success(false)",
+      "enumerationSafetyRequired": false,
+      "testCoverage": "none",
+      "remediationStatus": "SAFE_BY_EXISTING_CODE",
+      "evidence": "reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md Batch 3 section; guard allowlist entry in encrypted-id-allowlist.json",
+      "commit": null
+    },
+    "src/Modules/Entitlements/Entitlements.Application/Commands/Billing/VerifyTenantGateway/VerifyTenantGatewayCommandHandler.cs:57:existingConfig.EncryptedWebhookSecret": {
+      "disposition": "SAFE_INTERNAL",
+      "trustClassification": "persisted TenantPaymentGateway configuration value, written only by the gateway-configuration CRUD flow",
+      "malformedInputUserTriggerable": false,
+      "staleEncryptedDataPossible": true,
+      "expectedTypedOutcome": "caught by the pre-existing surrounding try/catch, mapped to Result<bool>.Success(false)",
+      "enumerationSafetyRequired": false,
+      "testCoverage": "none",
+      "remediationStatus": "SAFE_BY_EXISTING_CODE",
+      "evidence": "reports/system-recovery/SCRIPE_System_Recovery_Master_Ledger.md Batch 3 section; guard allowlist entry in encrypted-id-allowlist.json",
+      "commit": null
+    }
+  }
+}
