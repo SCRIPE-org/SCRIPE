@@ -416,7 +416,11 @@ Your specific example — **link an Admin to a Staff Member from the Admin creat
 
 Note the blueprint's own risk register lists **"Admin equals StaffMember"** as an anti-pattern (§8.11). A *reference* between them is fine; *conflating* them is not. The custom field must remain a link, never an identity merge, and must not become a second source of truth for a relationship HRMS already owns. Before building it, confirm whether HRMS already models Admin↔StaffMember — if it does, the custom field is the wrong mechanism and the right answer is to surface the existing HRMS relationship on the Admin form.
 
-#### Inline create
+#### Inline create — controllable per target, not a blanket global switch
+
+**The question this answers: can inline-create be on everywhere automatically, or must each consuming form configure it?** Neither, precisely — the mechanism (picker UI, listbox "create new" row, D8) is uniform and identical everywhere a reference field appears. What varies is a single flag the *target* module sets once: `CanCreateInline` on its `IEntityLookupProvider`. A consuming form (Admin create, say) never decides whether it can create a Staff Member inline — HRMS decides that once, in its own provider registration, and every field that ever references `hrms.staff-member` inherits it automatically. Control lives at the target, not at each page that happens to reference it.
+
+Why it can't just default to "on" everywhere: targets differ in how much a one-row inline create can honestly capture (a Branch might be two fields; a Staff Member has HRMS onboarding fields — start date, probation, documents — that don't fit a listbox row), and inline-create requires the target module's own **write** permission, which is a per-module fact the source form has no business asserting on the target's behalf.
 
 You chose pick-existing **plus** inline create. Constraint, from WAI-ARIA APG:
 
@@ -482,6 +486,10 @@ Required:
 - **Deactivate, don't delete, an in-use option**; deleting one demands an explicit remap-or-blank choice.
 
 A per-option en/ar precedent already exists in the codebase: `OptionsEditorDialog.tsx:35, :48, :110` (onboarding questions) already does per-option CRUD with `value, labelEn, labelAr, sublabelEn, sublabelAr, iconKey, sortOrder` and move up/down. That is close to the required shape and should be generalized rather than rebuilt.
+
+**Which types get bilingual labels, and how that's configured at field-creation time.** Only types that are fundamentally "pick from a finite set" — `Select`, `MultiSelect`, and any future set-shaped type — carry `FieldOption{LabelEn, LabelAr, ...}`. `Text`/`Number`/every non-enumerable type never gets an options editor at all, because there is no finite value set to attach a translation pair to; this isn't a toggle, it's simply what that type's config schema does or doesn't ask for (§4.2 — the per-type config schema is what makes the create-time editor differ per type in the first place). The bilingual option-row editor described below **is** the Select/MultiSelect config editor; there is no separate "bilingual mode."
+
+A type that wants labeled bilingual config without being a picklist — e.g. a hypothetical future "Boolean with custom wording" (Active/Inactive instead of Yes/No) — would **not** reuse `FieldOption`, since it isn't a list: it would declare its own fixed pair, `TrueLabelEn/TrueLabelAr/FalseLabelEn/FalseLabelAr`, in Boolean's own config schema. Same principle (each closed type's schema owns whatever bilingual fields it needs), different shape depending on whether the type is a set or a fixed pair. No such type is in the Tier A-D catalog above; noted here only so Wave 2/3 doesn't have to re-derive the distinction if it comes up.
 
 `[GAP]` No source found on reordering at scale (40+ options) — no guidance on move-to-position inputs, drag-with-autoscroll accessibility, or whether an alphabetical-sort toggle should replace manual order. Flagged as an open design question, not silently decided.
 
