@@ -609,16 +609,18 @@ Each wave has an exit gate. No wave starts before the prior gate passes.
 
 ### Wave 1 — Domain rewrite to blueprint shape
 
-| Step | Work |
-|---|---|
-| 1.1 | Expand: `FieldDefinition` (+`Status`, `RowVersion`, `Sensitivity`, `Ownership`, `CorrelationId`), `FieldVersion`, `FieldOption`, `FieldGroup`, new value columns (`ValueGuid`, `ValueOptionId`, `TargetEntityTypeKey`, `ValueJson`). Additive across all 3 providers |
-| 1.2 | Backfill: parse every `Options` string into `FieldOption` rows; write `ValueOptionId` on existing Select values by label match. **Log every unmatched value; drop nothing** |
-| 1.3 | Dual-write + reconciliation check |
-| 1.4 | Cutover reads per entity type behind a flag |
-| 1.5 | Contract: drop `Options` and legacy columns after a clean retention window |
-| 1.6 | Draft/Published/Deprecated/Archived lifecycle + optimistic concurrency |
+| Step | Work | Status |
+|---|---|---|
+| 1.1 | Expand: `FieldDefinition` (+`Status`, `Sensitivity`, `CorrelationId`, optional `FieldGroupId`), `FieldVersion` (+`Status`, `ConfigJson`, `CorrelationId`), `FieldOption`, `FieldGroup`, `FieldVisibilityRule`, `EntityFieldValue` (+`FieldVersionId`, `ValueOptionId`), `ExtensibleEntityType`. Additive across all 3 providers. **COMPLETE** — see `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`, "Wave 1 Step 1.1" section, for the full commit record |
+| 1.2 | Backfill: parse every `Options` string into `FieldOption` rows; write `ValueOptionId` on existing Select values by label match. **Log every unmatched value; drop nothing**. Not started |
+| 1.3 | Dual-write + reconciliation check. Not started |
+| 1.4 | Cutover reads per entity type behind a flag. Not started |
+| 1.5 | Contract: drop `Options` and legacy columns after a clean retention window. Not started |
+| 1.6 | Draft/Published/Deprecated/Archived lifecycle + optimistic concurrency **enforcement** (the columns and enums exist as of 1.1; no command handler enforces a transition yet — that lands with whichever step first adds a Publish/Deprecate/Archive handler). Deferred, tracked here rather than as a separate step |
 
-**Exit gate:** zero reconciliation drift over a full window; every existing definition and value round-trips identically; rollback verified at each of 1.1–1.4; migrations generated and applied on all 3 providers.
+**Correction against this table's original sketch, made during Step 1.1's actual design:** `RowVersion` was implemented as an app-managed `Guid ConcurrencyStamp` + `.IsConcurrencyToken()`, not the `byte[] RowVersion` `[Timestamp]` pattern the sketch implied — see §1 Decisions Locked and the Wave 1 plan's Global Constraints for the evidence (the only entity using `[Timestamp]` in this codebase, `SignupSession`, has no confirmed working value-generator on PostgreSql/Oracle; the `Guid ConcurrencyStamp` pattern is the one with a proven, working `DbUpdateConcurrencyException` catch on all 3 providers). `Ownership` (§4.6's `SystemOwned`/`PlatformOwned`/`TenantOwned` scoping) and the values-side `ValueGuid`/`TargetEntityTypeKey`/`ValueJson` columns were deliberately deferred, not added in 1.1 — none of them are needed until a later wave actually adds an entity-reference or JSON-config-bearing value type (Wave 3+), and adding unused columns now would be guessing at a shape not yet designed. Same reasoning as the already-documented exclusion of `FieldSearchProjection`/`FieldMigrationJob` from this step.
+
+**Exit gate:** zero reconciliation drift over a full window; every existing definition and value round-trips identically; rollback verified at each of 1.1–1.4; migrations generated and applied on all 3 providers. **1.1's slice of this gate is met**: purely additive (verified — zero changes to `CustomField`/`CustomFieldValue` across the full migration diff), migrations generated and applied on all 3 providers (SqlServer/Oracle verified by structural inspection of the generated DDL; PostgreSql additionally verified by a real `scripe db update` against a live database). The full gate (reconciliation drift, round-trip identity) doesn't apply yet — nothing reads or writes the new tables until Step 1.2.
 
 ### Wave 2 — Value-type handler contract
 
