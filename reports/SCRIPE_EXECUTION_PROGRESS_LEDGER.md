@@ -417,5 +417,53 @@ is a follow-up once the dev server is cycled.
 
 **Not yet done — manual end-to-end browser walkthrough of the Admins screen** (design spec §8 Wave 0 exit gate, Task 11 Step 6): this session did not start a dev server or open a browser to verify RC19's fix live, per standing instruction to verify by code-reading rather than live preview unless explicitly asked. RC19's fix is build+test verified and independently traced end-to-end through the real consumer code (see RC19's row above), but the actual click-through has not been performed. Flagged explicitly rather than claimed.
 
-**Range end state:** `SCRIPE-Backend` HEAD `f715596e` (`c1555890` → RC13 → RC14 → `f715596e` RC15). `SCRIPE-Frontend` HEAD `d24eb395` (`2aab3963` → RC16 → ... → `d24eb395` RC22). Superproject HEAD reflects all 10 pointer-advance commits (S9-S18) plus this ledger entry. `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote. Wave 0 of `reports/SCRIPE_CustomFields_Value_Type_System_Design.md` §8 complete pending the final whole-branch review (in progress) and the manual walkthrough above. Next: Wave 1 (domain rewrite to the blueprint's 9-entity shape, expand-contract migration).
+### Final whole-branch review + one fix round
+
+> Per `superpowers:subagent-driven-development`: after all 11 tasks passed their own task-scoped
+> review, a separate final reviewer (opus, given both submodules' full cumulative diffs plus the
+> per-task ledger) checked the WHOLE range for cross-task gaps no single task's review could see.
+> Verdict: "Needs one more fix round" — 2 Important findings, both independently confirmed by the
+> controller by direct source read before any fix was dispatched (not taken on the reviewer's word).
+
+**Finding 1:** the RC19/RC20 `deferSuccessEffects` audit (30-screen grep) used a rule that only
+checked "does `create` return a real id" — it wrongly skipped 3 screens whose `create`/`update`
+already returned real ids but were still missing `{ deferSuccessEffects: true }` itself:
+`useUserGroupsViewModel.ts` (`identity.user-group`), `useOnboardingQuestionsViewModel.ts`
+(`entitlements.onboarding-question`), `useRecommendationRulesViewModel.ts`
+(`entitlements.onboarding-rule`). Without the option, the success toast/modal-close fired before
+`GenericCrudView` attempted the custom-field save — the exact W0-1 symptom, on 3 more screens.
+
+**Finding 2:** the `deferSuccessEffects` regression tests added at RC19/RC20 (and their own doc
+comments) both contained the phrase `deferSuccessEffects: true` — the tests' regex matched either
+one, so deleting the real option while leaving the explanatory comment intact would still pass.
+Affected: `useAdminsViewModel.deferSuccessEffects.test.ts`, `useInventoryViewModel.
+deferSuccessEffects.test.ts`, `useMessageTemplatesViewModel.deferSuccessEffects.test.ts`.
+
+Plus 2 Minor, cheap-to-fix items folded into the same wave: `CustomFieldListView.
+optionsVisibility.test.tsx` still only checked a hand-duplicated predicate copy (added one case
+reading the real source instead); `generic-crud-view.tsx`'s "(all 14 entityTypeKey screens do)"
+comment was stale (30+ screens now) — rewritten to not cite a specific count. And a documentation-
+only correction: recon finding #4's "seven bespoke screens" claim (design spec §2.3) was never
+independently confirmed during Wave 0 — confirmed now at 8, with file-level evidence, fix still
+correctly scoped to Wave 2.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| RC23 | SCRIPE-Frontend | `26651105` | 2026-08-15 | `fix: apply deferSuccessEffects to remaining entityTypeKey screens missing it` — the 3 screens from Finding 1. All three already returned real ids from `create`/`update` (`useRecommendationRulesViewModel.ts`/`useOnboardingQuestionsViewModel.ts` via `repository.getById(id)` after write, matching `useUserGroupsViewModel.ts`'s existing shape) — only the missing `{ deferSuccessEffects: true }` third argument needed adding, no return-shape change. | Re-review (independent): confirmed `entityTypeKey` set on all 3 real screens, third-arg option present and correctly gated by `generic-crud-view.tsx`'s `confirmCreateSuccess`/`confirmUpdateSuccess` calls, no manual `success()` call left to conflict with the deferred flow. |
+| RC24 | SCRIPE-Frontend | `99438e7c` | 2026-08-15 | `test: tighten deferSuccessEffects regression tests against comment-only false pass` — all 6 `deferSuccessEffects` tests (3 from RC19/RC20 + 3 new from RC23) tightened from a bare `/deferSuccessEffects:\s*true/` to `/\},\s*\{\s*deferSuccessEffects:\s*true\s*\}\s*\)/`, which only a real trailing options-object argument can satisfy. | Re-review independently wrote its OWN node script (not the implementer's) stripping the real option from a copy of each of the 6 files — new regex fails on every stripped copy, matches every real file; old regex still matched every stripped copy, confirming the original bug. |
+| RC25 | SCRIPE-Frontend | `88e762c7` | 2026-08-15 | `test: pin CustomFieldListView edit-form Options isVisible guard to real source` — added one case to `CustomFieldListView.optionsVisibility.test.tsx` that reads the real file and asserts the edit form's `options` field genuinely carries the `isVisible` guard, independent of the existing hand-duplicated-predicate tests. | Re-review confirmed via the same strip-and-diff method: removing the real guard (leaving the comment above it and the create-form's own guard intact) fails the new assertion. |
+| RC26 | SCRIPE-Frontend | `02504a89` | 2026-08-15 | `docs: correct stale entityTypeKey screen count in generic-crud-view comment` — "(all 14 entityTypeKey screens do)" → "(every entityTypeKey screen with a create/edit path should)", no new unverified count introduced. | Re-review confirmed no new stale number introduced. |
+| RC27 (doc-only) | superproject | `1cfd579` | 2026-08-15 | `docs: confirm recon finding #4's actual count (8 screens, not 7) with file-level evidence` — `reports/SCRIPE_CustomFields_Value_Type_System_Design.md` §2.3 updated: recon finding #4 (bespoke value-type ternary chains) confirmed at 8 files (`TemplateFormView.tsx`, `SubmitDsrModal.tsx`, `SaveAsThemeModal.tsx`, `WebhookFormCustomFieldsSection.tsx`, `CreateLeadCustomFieldsSection.tsx`, `TenantPlanStepCustomFields.tsx`, `FeatureDefinitionFormView.tsx`, `DefinitionFormCustomFieldsSection.tsx`), not the originally-unverified "seven." Fix stays Wave 2 scope. | Fix-wave implementer read all 8 files directly; re-reviewer independently verified the finding was addressed as a documentation change (not a code claim requiring a build/test gate). |
+
+**Superproject pointer-advance:** `5febd2f` advances `SCRIPE-Frontend` to `02504a89` (RC23-RC26).
+
+**Fix-round re-review verdict:** all 4 findings ADDRESSED, no new Critical/Important breakage, no residual findings — no adjudication needed, no further fix round required (skill's "no second fix wave" rule never triggered since round 1 closed clean).
+
+**Full re-verification after the fix wave (controller, independent):** `scripe build frontend` exit 0. `scripe test frontend --coverage`: 55/55 test files, 285/285 tests, exit 0. (Backend untouched by this fix wave; RC13-RC15's independently-verified green state from the main range stands unchanged.)
+
+**Range end state:** `SCRIPE-Backend` HEAD `f715596e` (`c1555890` → RC13 → RC14 → `f715596e` RC15) — **unchanged by the fix wave**. `SCRIPE-Frontend` HEAD `02504a89` (`2aab3963` → RC16 → ... → `d24eb395` RC22 → RC23 → RC24 → RC25 → `02504a89` RC26). Superproject HEAD reflects all 10 main-range pointer-advance commits (S9-S18), the fix-wave pointer-advance (`5febd2f`), the doc-only fix (`1cfd579`), and this ledger entry. `SCRIPE-Dev-Tools` untouched. Nothing pushed to a remote.
+
+**Still not done — manual end-to-end browser walkthrough of the Admins screen** (design spec §8 Wave 0 exit gate): not performed this range either, per the same standing no-live-preview-verification policy. RC19/RC23's fixes are build+test verified and independently traced end-to-end through the real consumer code by two separate reviewers (the RC19 task reviewer and the final whole-branch reviewer); the actual click-through remains the one open item on the design spec's own Wave 0 exit gate. Flagged explicitly, not claimed.
+
+**Wave 0 status: complete**, with the walkthrough above as the one explicitly-flagged open item. Next: Wave 1 (domain rewrite to the blueprint's 9-entity shape, expand-contract migration) — see `reports/SCRIPE_CustomFields_Value_Type_System_Design.md` §8.
 
