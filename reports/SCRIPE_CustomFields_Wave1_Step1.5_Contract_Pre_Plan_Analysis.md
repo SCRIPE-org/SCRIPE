@@ -200,6 +200,32 @@ pre-flight check exists to validate. Preserving matched rows' `Id` under the in-
 reconcile means an edit that doesn't change the actual option labels never touches
 `ValueOptionId` at all.
 
+**D26, refined again — surplus rows (present in the old set, absent from the new one)
+must be marked `FieldOptionStatus.Deactivated`, never soft-deleted via
+`IRepository.DeleteRange`.** The in-place reconcile above fixes the single-operation case
+but reintroduces the SAME unique-index conflict across TWO separate edits: `DeleteRange`
+only sets `Entity.IsDeleted = true` (never a physical delete, per `BaseDbContext
+.HandleAuditableEntities()`); `GetByVersionIdsAsync` filters `!IsDeleted`, so a
+soft-deleted row becomes invisible to the NEXT edit's "existing options" load; if that next
+edit re-introduces the same `Key` (e.g. an admin shrinks 3→1 then grows back to 3), the
+reconcile treats it as brand-new, mints a fresh row for the same `(FieldVersionId, Key)`,
+and the still-physically-present, still-unfiltered-indexed old row causes the exact
+`DbUpdateException` this whole correction chain exists to eliminate — this time reachable
+across ordinary two-edit admin usage, not a single edit. **Fix: surplus rows get
+`Status = FieldOptionStatus.Deactivated` (a plain field update via `_fieldOptions.Update`,
+same call already used for matched rows) instead of `DeleteRange`.** This is not a
+workaround — it is what `FieldOptionStatus`'s own doc comment already specifies as the
+INTENDED design: *"Deactivated = invisible to new records, preserved and still rendered on
+existing ones, reactivatable... Deleted = the option row itself is soft-deleted... after an
+explicit remap-or-blank choice on every value currently referencing it -- that remap
+workflow is later-wave admin-surface work, not built in this wave."* A genuine
+`IsDeleted`/`DeleteRange` path for `FieldOption` is therefore not this wave's problem to
+solve at all — `Deactivated` was always the correct state for "no longer offered but a
+stored value might still reference it," and using it here has the added benefit of making
+the row visible (and re-activatable via the ordinary match-and-update branch) on any future
+edit that reintroduces the same key, closing the two-edit reproduction entirely rather than
+narrowing its blast radius.
+
 **D27 — `IsActive` does NOT map to `FieldDefinition.Status`. It gets its own genuine twin
 column instead.** Provisionally this document proposed mapping `IsActive == false` to
 `Status = Archived` — verified WRONG before being committed to the plan, and corrected
