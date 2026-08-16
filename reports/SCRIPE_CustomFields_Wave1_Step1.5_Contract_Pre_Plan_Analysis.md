@@ -114,9 +114,9 @@ before "clean" reconciliation is even reachable, independent of any soak period.
    label/placeholder/sort-order/required-flag edits to `FieldDefinition`/`FieldVersion`,
    AND re-sync `FieldOption` on every Options edit — plus a repair pass for already-stale
    option sets created before this ships.
-4. **Resolve `IsActive` → `Status`** — this is Wave 1 Step 1.6's own deferred lifecycle
-   work, and the research is explicit: **1.6 must land before 1.5's actual drop**, not
-   after it as the design doc's own numbering implies.
+4. **Give `FieldDefinition` its own real `IsActive` column**, kept in sync by the same
+   dual-write (D27, corrected below — NOT a mapping onto `Status`, which stays untouched
+   and remains Step 1.6's own deferred, separate lifecycle-transition work).
 5. **Definition read cutover** — a full repeat of Step 1.4's own work, applied to
    definitions instead of values, behind its own flag.
 6. **Flag rollout to the remaining 54 entity types**, batched per D21, each needing its own
@@ -176,20 +176,31 @@ limitation, not something Part A needs to fix), a full replace-on-edit is simple
 correct — mirroring exactly how `FieldDefinitionBundleBuilder.Build()` already mints the
 set once at creation, just re-invoked on edit instead of only on create.
 
-**D27 — `IsActive` maps to `FieldDefinition.Status`, closing both the newly-found
-BundleBuilder gap and Step 1.6's own deferred lifecycle-enforcement scope in the same
-piece of work, per the research's explicit finding that 1.6 must precede 1.5.**
-`IsActive == true` maps to `Status = Published`; `IsActive == false` maps to
-`Status = Archived` (not `Deprecated` — this codebase's own `FieldVersionStatus` doc
-comment establishes `Deprecated` as "superseded but still historically interpretable,"
-which does not match "an admin turned this field off"; `Archived` is the closer semantic
-match, to be confirmed in the actual plan against `FieldDefinitionStatus`'s own doc
-comment, not assumed here). This must be threaded through: (a) `FieldDefinitionBundleBuilder
-.Build()`'s create-time stamp (currently hard-coded `Published`, the newly-found bug),
-(b) `UpdateCustomFieldCommandHandler`'s new dual-write path (D25), and (c) a one-off repair
-task for every `FieldDefinition` twin already created before this ships, since D27 also
-retroactively fixes the newly-found "twin always reads active" bug for already-existing
-data.
+**D27 — `IsActive` does NOT map to `FieldDefinition.Status`. It gets its own genuine twin
+column instead.** Provisionally this document proposed mapping `IsActive == false` to
+`Status = Archived` — verified WRONG before being committed to the plan, and corrected
+here rather than left as a landmine. `FieldDefinitionStatus`'s own doc comment is explicit:
+*"Transitions are forward-only and monotonic... no backward transition is ever valid."*
+But `UpdateCustomFieldCommandHandler.cs:86` is a plain, unconditional
+`entity.IsActive = request.IsActive;` — a tenant can freely reactivate a deactivated field
+by flipping it back to `true`, with no restriction anywhere in the handler. `IsActive` is
+bidirectional; `Status` is monotonic by design. Forcing the former onto the latter breaks
+the moment any field is ever reactivated (an `Archived → Published` transition the enum's
+own contract forbids). **Fix: add a genuine `bool IsActive` property directly to
+`FieldDefinition`** (mirroring `CustomField.IsActive`, which itself is inherited from
+`Entity<Guid>` and defaults to `true`), freely toggled in lockstep on every dual-write —
+completely orthogonal to `Status`, which Part A does not touch at all. `Status`'s actual
+Draft/Published/Deprecated/Archived transition enforcement remains exactly what the design
+doc already called it: deferred, unscheduled lifecycle work (Step 1.6, still not this
+step's problem) — Part A only fixes the newly-found bug that `Status` gets hard-stamped
+`Published` and never revisited, by leaving it alone post-creation rather than by
+overloading it with a second, incompatible meaning. This must be threaded through:
+(a) a new migration adding `FieldDefinition.IsActive`, (b) `FieldDefinitionBundleBuilder
+.Build()`'s create-time stamp (currently doesn't set it at all — the newly-found bug,
+now fixed by simply copying `source.IsActive`), (c) `UpdateCustomFieldCommandHandler`'s
+new dual-write path (D25), and (d) a one-off repair task for every `FieldDefinition` twin
+already created before this ships, to backfill the new column from its `CustomField`'s
+current `IsActive` value.
 
 **D28 — the orphan sweep (twins of pre-`d314cd3a` deletes) is a one-shot operator command,
 same shape as Step 1.2's `backfill-definitions` and Step 1.3's `backfill-values`** — finds
@@ -210,9 +221,6 @@ is: dual-write is live, tested, and mutation-verified, matching the rigor every 
 
 ## 5. What this document does NOT resolve (for the plan-writing pass or a human)
 
-- The exact `Archived` vs. a possible new status value for "admin-deactivated" — D27 makes
-  a provisional call; the actual plan should re-verify against `FieldDefinitionStatus`'s
-  doc comment and existing usages before committing.
 - Whether the frontend (a separate repository, not audited here) tolerates any change to
   the `Options` response shape — out of scope for Part A, which changes nothing about any
   response shape, only what feeds the ALREADY-existing `FieldOption`/`FieldDefinition`
