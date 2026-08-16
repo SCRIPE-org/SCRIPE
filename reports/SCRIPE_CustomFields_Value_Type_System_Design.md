@@ -157,11 +157,33 @@ Appendix A.12 additionally mandates, on every mutable aggregate: `RowVersion` op
 
 **Migration approach — expand-contract, not big-bang.** Each step ships independently and is reversible:
 
-1. **Expand** — add new tables and nullable columns alongside the existing two tables. Nothing reads them yet.
-2. **Backfill** — parse every `Options` string into `FieldOption` rows with generated ids; write `ValueOptionId` on every existing Select value by matching the stored label. Log every unmatched value rather than dropping it.
-3. **Dual-write** — writes go to both shapes; reads still come from the old shape. Add a reconciliation check.
+1. **Expand** — add the new tables alongside the existing two. Nothing reads them yet. **Shipped as
+   7 brand-new tables with zero column additions to `CustomField`/`CustomFieldValue`** — narrower
+   than this line originally specified ("nullable columns alongside the existing two tables"); see
+   the correction note below §4.1's table.
+2. **Backfill** — populate `FieldDefinition` + `FieldVersion` + `FieldOption` from every live
+   `CustomField` row, across all five value types (not Select-only — an entity type carries mixed
+   value types and Step 4 cuts over per entity type, so a partial backfill would break every
+   non-Select field on the first flipped type). **Values are explicitly out of this step** — see the
+   correction note.
+3. **Dual-write + value backfill** — copy every live `CustomFieldValue` into `EntityFieldValue`
+   (resolving `ValueOptionId` for Select by trim-then-ordinal label match against the now-backfilled
+   `FieldOption` rows, logging every unmatched value) **in the same unit that turns on dual-write**,
+   so there is no interval where the new value table exists but has already gone stale against live
+   writes. Reads still come from the old shape. Add a reconciliation check.
 4. **Cutover** — reads switch to the new shape, per entity type, behind a flag.
 5. **Contract** — drop `Options` and the legacy columns after a full retention window with zero reconciliation drift.
+
+**Correction against this section's original text, made during Step 1.2's pre-plan analysis
+(2026-08-16):** the original wording above assumed `EntityFieldValue`'s `ValueOptionId` (line 152's
+table) would be added as a nullable column to the *existing* `CustomFieldValue` row, making step 2 a
+single-column write. Step 1.1 instead shipped `EntityFieldValue` as an entirely new table with zero
+rows, so step 2 as originally worded is not executable — "write `ValueOptionId` on existing Select
+values" has no row to write it on. Full analysis, hazards (H1–H10), and rulings (D1–D10) recorded in
+`reports/SCRIPE_CustomFields_Wave1_Step1.2_Backfill_Pre_Plan_Analysis.md`. The steps above reflect the
+ruled split: definitions-only in step 2 (low-volume, zero drift risk since nothing reads these tables
+yet), full value materialization folded into step 3 as one atomic unit with dual-write (eliminating
+the drift window a standalone value-backfill-then-later-dual-write sequence would otherwise open).
 
 Migrations are 3 providers (SqlServer / PostgreSql / Oracle). `ValueText` is capped at 4000 specifically because that width is proven on Oracle — any wider type (rich text, JSON) needs an Oracle-safe design, not a widened column.
 
@@ -612,8 +634,8 @@ Each wave has an exit gate. No wave starts before the prior gate passes.
 | Step | Work | Status |
 |---|---|---|
 | 1.1 | Expand: `FieldDefinition` (+`Status`, `Sensitivity`, `CorrelationId`, optional `FieldGroupId`), `FieldVersion` (+`Status`, `ConfigJson`, `CorrelationId`), `FieldOption`, `FieldGroup`, `FieldVisibilityRule`, `EntityFieldValue` (+`FieldVersionId`, `ValueOptionId`), `ExtensibleEntityType`. Additive across all 3 providers. **COMPLETE** — see `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`, "Wave 1 Step 1.1" section, for the full commit record |
-| 1.2 | Backfill: parse every `Options` string into `FieldOption` rows; write `ValueOptionId` on existing Select values by label match. **Log every unmatched value; drop nothing**. Not started |
-| 1.3 | Dual-write + reconciliation check. Not started |
+| 1.2 | Backfill (definitions only): one `FieldDefinition` + `FieldVersion` + `FieldOption` set per live `CustomField`, all 5 value types, `Status=Published`/backdated. **Values explicitly excluded from this step** — see the §4.1 correction note and `reports/SCRIPE_CustomFields_Wave1_Step1.2_Backfill_Pre_Plan_Analysis.md` for the full ruling (D1–D10). **COMPLETE** — see `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`, "Wave 1 Step 1.2 — Backfill (Definitions)" section, for the full commit record |
+| 1.3 | Backfill values (`EntityFieldValue`, all 5 types, `ValueOptionId` by label match, unmatched values logged not dropped) **+ dual-write + reconciliation check, shipped as one unit** — by construction, no interval exists where the new value table is stale against live writes. Not started |
 | 1.4 | Cutover reads per entity type behind a flag. Not started |
 | 1.5 | Contract: drop `Options` and legacy columns after a clean retention window. Not started |
 | 1.6 | Draft/Published/Deprecated/Archived lifecycle + optimistic concurrency **enforcement** (the columns and enums exist as of 1.1; no command handler enforces a transition yet — that lands with whichever step first adds a Publish/Deprecate/Archive handler). Deferred, tracked here rather than as a separate step |
