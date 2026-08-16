@@ -100,3 +100,129 @@ and would also break Step 1.2, which those tables belong to independently of thi
 Rolling back the dual-write **code** itself (reverting the deploy, with no data
 operation at all) is always safe on its own — the `entity_field_values` table is simply
 left stale until the next deploy, since nothing reads it yet.
+
+## 5. Step 1.4 — Flipping the read-cutover flag
+
+Wave 1 Step 1.4 is the cutover: `GetEntityCustomFieldValuesQueryHandler` and
+`GetBulkEntityCustomFieldValuesQueryHandler` can now branch, per tenant per entity
+type, to read `EntityFieldValue` (the new shape) instead of `CustomFieldValue` (the
+old shape). Definitions still always come from `CustomField` — only the *value*
+source branches. Nothing about this section changes anything in §1–4 above: the
+dual-write keeps writing both shapes regardless of which one is being read.
+
+For the full design rationale behind everything in this section — why a
+per-entity-type flag instead of one global switch, why row-count parity alone
+isn't sufficient before flipping a flag, why flag propagation isn't instant — see
+`reports/SCRIPE_CustomFields_Wave1_Step1.4_ReadCutover_Pre_Plan_Analysis.md`
+(rulings C8–C13, D20–D24). This runbook only repeats the operational consequences.
+
+### 5.1 Two independent gates — both must be on
+
+Cutting a tenant's entity-type reads over is gated by **two separate switches**,
+checked in this order in the handler, and **both must be `true`** for the new shape
+to actually be read:
+
+1. **`CustomFields:Cutover:Enabled`** — an environment-wide, config-bound boolean
+   (`CustomFieldsCutoverOptions.Enabled`, bound from that configuration key in
+   `CustomFields.Infrastructure`'s `DependencyInjection.cs`). Defaults to `false`.
+   This is a **deploy-time** switch: it's read via `IOptions<CustomFieldsCutoverOptions>`,
+   which is resolved once per process, so changing this configuration value only
+   takes effect on that instance's next restart/redeploy — it is *not* a live DB
+   toggle and does not respond to config-reload alone unless the process also
+   restarts.
+2. **The per-tenant, per-entity-type flag** — `CustomFields.Cutover.{entityTypeKey}`
+   (see `CustomFieldsCutoverFlags.FlagNameFor`), resolved through the normal
+   `IFeatureChecker`/Entitlements tenant-feature mechanism. This one **is** a live
+   DB toggle — no deploy needed to flip it for a given tenant (see §5.3).
+
+**Why both exist, not just the per-tenant flag:** two of this codebase's three
+`IFeatureChecker` implementations (`NoOpFeatureChecker`, `HttpFeatureChecker`) fail
+**open** — they return `true` when Entitlements is unreachable or not deployed. If
+the per-tenant flag were the only gate, an Entitlements outage would silently cut
+over every entity type for every tenant with zero operator action. Gate 1 is
+checked first specifically because it's synchronous and its only safe default is
+`false`, independent of whatever `IFeatureChecker` would otherwise say. See
+`CustomFieldsCutoverOptions`'s own doc comment for the full explanation.
+
+**Operational reading of this:** flipping the per-tenant flag in §5.3 does nothing
+by itself in any environment where an operator/deployer has not first turned on
+`CustomFields:Cutover:Enabled` for that environment. Confirm gate 1 is already on
+for the target environment before spending time on gate 2 — if reads aren't cutting
+over and gate 2 looks correctly set, check gate 1 first.
+
+### 5.2 Registering a new entity type's flag (code + deploy, one at a time)
+
+Before any tenant can be cut over for a given entity type, that entity type's flag
+name must be registered in `CustomFieldsFeatureProvider.GetFeatures()` — an
+unregistered flag name resolves to `IsEnabledAsync == false` (the safe default;
+`FeatureSeeder` only seeds names declared in code), so nothing can be enabled for
+it no matter what an operator does at the DB level.
+
+**Register entity types one at a time, never all of them in one shot** (D21). Each
+new registration is its own code change and deploy; a single big-bang registration
+of every entity type would ship every cutover path simultaneously with no way to
+stage confidence in any one of them. Add one `FeatureDefinition` per entity type,
+named via `CustomFieldsCutoverFlags.FlagNameFor(entityTypeKey)`, following the
+existing `CustomFields.Cutover.communication.message-template` entry in that file as
+the pattern to copy.
+
+### 5.3 Pre-flight check — before flipping any entity type's flag for any tenant
+
+Call `GET api/v1/custom-fields/ops/reconcile-values?entityTypeKey={key}` (the same
+endpoint from §3, now scoped to one entity type — Task 6) and confirm **both**:
+
+- `RowCountParity: true`
+- `ScalarMismatches: 0`
+
+**Both, not either.** `RowCountParity` alone does not prove the values that did
+migrate are actually correct — it only proves the row counts line up.
+`ScalarMismatches` (with `ScalarMismatchSourceIds` listing the offending source
+rows when non-zero) is the Step 1.4 addition that actually compares
+Text/Number/Boolean/Date scalar values between the two shapes for equality. Do not
+flip a flag for an entity type on the strength of `RowCountParity` alone.
+
+If either check fails, do not proceed — this usually means the historical backfill
+(`backfill-values`, §2) hasn't been run for that scope, or hasn't finished. Re-run
+it and re-check before touching any flag.
+
+### 5.4 Flipping an already-registered flag live (per tenant)
+
+Once an entity type's flag is registered (§5.2) and its pre-flight check is clean
+(§5.3), flip it for one tenant at a time via the existing Entitlements
+tenant-feature-override mechanism — no deploy required for this step:
+
+`PUT api/v1/tenants/{tenantId}/features/{featureId}` with body
+`{ "value": "true", "reason": "..." }`, handled by
+`SetFeatureOverrideCommandHandler`. Both `{tenantId}` and `{featureId}` are the
+platform's encrypted ids (use `GET api/v1/features?search=CustomFields.Cutover.` to
+find the feature id for a given entity type's flag).
+
+**The ≤30-minute fleet-wide propagation caveat:** `SetFeatureOverrideCommandHandler`
+calls `_featureCache.InvalidateTenant(tenantId)` on the instance that handled the
+toggle request, but `FeatureCache` wraps a plain in-process
+`Microsoft.Extensions.Caching.Memory.IMemoryCache` — there is no distributed (e.g.
+Redis) backing for it anywhere in this codebase. Other instances in a scaled-out
+deployment keep serving their own already-cached value for that tenant until it
+naturally expires (10 minutes sliding / **30 minutes absolute**,
+`FeatureCache.cs:42-43`). A flag flip — in either direction — can take up to
+~30 minutes to reach every instance. Do not expect (or escalate on) an instantly
+fleet-wide-consistent result immediately after flipping the DB flag.
+
+### 5.5 Rollback
+
+Both rollback levers are always safe: the dual-write keeps writing both shapes
+regardless of which one is being read, so no data operation is required at any
+point in this section — only a flag flip.
+
+- **Per tenant, per entity type:** flip that tenant's `CustomFields.Cutover.{key}`
+  flag back to `false` the same way it was set in §5.4. Same ≤30-minute propagation
+  caveat applies in reverse — do not expect every instance to stop reading the new
+  shape for that tenant instantly.
+- **Environment-wide emergency stop:** set `CustomFields:Cutover:Enabled = false`
+  in that environment's configuration and restart/redeploy. This is the actual
+  "kill everything now" lever — once it takes effect, it unconditionally stops the
+  cutover for **every** tenant and **every** entity type in that environment on the
+  next request, regardless of any individual tenant/entity-type flags still left
+  `true` in the DB (gate 1 is checked first and short-circuits gate 2 entirely, per
+  §5.1). Reserve this for an environment-wide incident — it is coarser than the
+  per-tenant lever and affects tenants that were never a problem.
