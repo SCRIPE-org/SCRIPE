@@ -1,0 +1,211 @@
+# SCRIPE CustomFields Wave 2 Step 2.1 — `IValueTypeHandler` + Registry — Pre-Plan Analysis
+
+**Status:** Ruling document, same standing as every prior CustomFields pre-plan analysis in
+this program. Scoped to Wave 2 Step 2.1 (backend handler registry) only — Steps 2.2–2.5
+(frontend registry, config schema, unknown-type fallback, closed `ValidatorKind`) are out of
+scope for this document and this plan; each gets its own pre-plan analysis when its turn
+comes, per this program's own established practice of not planning multiple steps ahead
+from documents alone.
+
+**Predecessor state:** Wave 1 (Steps 1.1–1.4, plus Step 1.5 Part A) is functionally complete
+for what this sandbox can execute — see `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`.
+Step 1.5 Part B (the actual schema-drop migration) remains genuinely blocked on operational
+prerequisites (production row counts, a real flag-rollout soak period, Docker-capable
+integration-test execution) this program cannot satisfy autonomously.
+
+Research for this document was gathered via a Workflow (three independent research agents
+plus a synthesis pass, all on opus) on 2026-08-17, each with file:line citations verified
+directly against `SCRIPE-Backend/src` and `SCRIPE-Frontend/src`. Raw research transcripts
+are not preserved as separate artifacts, per this program's established precedent — this
+ruling document is the durable record.
+
+---
+
+## 1. The central question this document resolves: does Wave 2 depend on Step 1.5 Part B?
+
+**No — confirmed by the research from three independent angles, and this is the load-bearing
+finding of this whole document.** The dependency runs Part B → definition read cutover →
+flag rollout; Wave 2 Step 2.1 consumes none of those outputs. Wave 2 is behavior/architecture
+work over the EXISTING storage (the legacy `CustomField`/`CustomFieldValue` shape), not a
+schema change — landing it before Part B is strictly safer, not riskier, since it doesn't
+widen the surface Part B eventually has to drop.
+
+**This independence is conditional on one explicit ruling, not automatic** — see D30 below.
+Two of the specced `IValueTypeHandler` members (`Validate`'s Select-legality gate, and
+`ConfigSchema`) have a real, live choice between reading from the LEGACY shape
+(`CustomField.Options`, zero new dependency) or the NEW shape (`FieldOption`/
+`FieldVersion.ConfigJson`, which would silently manufacture a Part B dependency that
+does not otherwise exist, since reading from `FieldOption` for a legality decision is
+functionally identical to Part B's own §2 item 5, "definition read cutover"). This document
+rules the legacy-shape reading is correct for Step 2.1, explicitly, so this doesn't get
+decided by accident mid-implementation.
+
+**One genuine procedural tension, recorded but not resolved by this document**: the design
+doc's own Wave 1 exit gate ("zero reconciliation drift over a full window... rollback
+verified at each of 1.1–1.4") has not formally passed — "over a full window" is precisely
+the kind of real-time operational soak Part B needs. The ledger's own closing line for Step
+1.5 Part A is a newer, more specific ruling that supersedes this and names Wave 2 as the
+next executable checkpoint — this document defers to that ruling rather than re-litigating
+it, but records the tension explicitly rather than silently overriding it.
+
+---
+
+## 2. Scope corrections against the design doc's own one-line table entry
+
+The design doc's Wave 2 table (§8) says Step 2.1 is `IValueTypeHandler` + registry, porting
+"the existing 5 types" onto it. Two corrections, both already-established facts from this
+program's own history, not new findings:
+
+- **The frontend count is 8 ternary chains, not 7** — the design doc's own §8 text still says
+  "7" in Step 2.2's description; Wave 0's final whole-branch review already corrected this to
+  8 (all 8 files named, repo-search-verified as exhaustive). This document notes it now so
+  Step 2.1's own interface design accounts for what 2.2 will actually need to consume, even
+  though fixing the 8 chains themselves is Step 2.2's job, not this document's.
+- **Two more items were parked into "Wave 2" by Wave 0's own plan, not listed in §8's
+  table**: the duplicated hardcoded 5-entry value-type option list in
+  `CustomFieldListView.tsx`/`InlineAddCustomFieldDialog.tsx` (Wave 0 landed a
+  string-matching parity test as an interim stopgap, explicitly naming "the
+  `IValueTypeHandler` registry" as the real fix), and an uncached triple definition-metadata
+  fetch in `GenericCrudView` (Wave 0 landed a characterization test specifically so Wave 2
+  has a concrete before/after baseline). Both belong to Step 2.2 (frontend), not 2.1, but
+  are recorded here so they aren't lost between now and then.
+
+---
+
+## 3. The as-built dispatch surface (why a handler registry is the right fix, not a redesign)
+
+18 dispatch sites found across 9 backend files, ALL inside the CustomFields module (a
+repo-wide grep for the module's own value columns outside `src/Modules/CustomFields/`
+returned zero hits — the blast radius is genuinely one module). Roughly 250 lines of
+per-type code, an estimated 60–70% of it duplication rather than distinct logic. The
+specced `IValueTypeHandler` interface (design doc §4.2) maps cleanly onto what already
+exists:
+
+- **`Project(StoredValue, FieldVersion) → object?`** ← `CustomFieldScalarExtractor.cs:16-25`
+  (already extracted once, by hand, during Step 1.4 — the codebase has already discovered
+  this exact seam once). Its `_ => null` fallback arm is today's already-existing
+  unknown-type behavior (Step 2.4 makes it visible instead of silent).
+- **`Validate(StoredValue, FieldVersion) → Result`** ← `SaveEntityCustomFieldValuesCommandHandler
+  .AssignScalar` (`:350-428`), the single largest dispatch site (~78 lines). Per-type shape is
+  already uniform (try-convert → localized `Error.Validation` on failure → write one column
+  on success) — this regularity is exactly what makes porting it a near-zero-behavior-change
+  operation, not a redesign.
+- **`Parse(JsonElement, FieldVersion) → Result<StoredValue>`** ← `ExtractScalar` +
+  `TryToDecimal`/`TryToBoolean`/`TryToDate` (`:437-506`) — written type-agnostic today but
+  each maps 1:1 to exactly one value type (e.g. `TryToDate`'s `AssumeUniversal` policy is
+  Date's own concern, not the module's). These should move INTO their owning handler, not
+  stay as shared statics a future type would have to reach across for logic that isn't
+  really general-purpose.
+- **`ConfigSchema`** — deferred to Step 2.3 per this document's own ruling below (D30); no
+  as-built counterpart exists today (`CustomField` has no config column at all).
+- **`Descriptor`** — genuinely new surface, no as-built counterpart anywhere in the backend
+  (no catalog endpoint exists; the frontend currently hardcodes all type-presentation
+  metadata). This is real new work, not a port, and its only consumer is Step 2.2.
+
+**The single highest-leverage duplication found**: "Select has options, the other four must
+not" is encoded independently at **7 separate sites**, with **3 verbatim-duplicate pairs**
+among them — including a confirmed, already-live drift: `CreateCustomFieldCommandHandler
+.ValidateOptions` (`:181-200`) was hardened for localization at some point; the INLINE
+re-implementation of the same two checks in `UpdateCustomFieldCommandHandler` (`:80-88`)
+was written independently and was never updated to match. Collapsing these 7 sites onto one
+handler-owned rule is Step 2.1's single most valuable mechanical outcome, and it will
+surface (and should fix) this live drift as a side effect.
+
+**A second, separate duplication family**: the Select→`FieldOption`-resolution rule (matching
+a submitted label against a Select field's option set) is independently re-implemented
+**4 times** — in the live dual-write (`SaveEntityCustomFieldValuesCommandHandler:256-297`),
+in the historical backfill (`BackfillEntityFieldValuesCommandHandler:248-273`, whose own
+comment explicitly says it mirrors the Save handler's tie-break by hand), and twice more via
+the shared `FieldDefinitionBundleBuilder.BuildOptions` call sites (Create and Update
+handlers). A handler-owned `Write()` operation collapses this too.
+
+---
+
+## 4. Design rulings for Step 2.1
+
+**D30 — the Select handler's legality gate and any config-shaped behavior reads from the
+LEGACY shape (`CustomField.Options` via the existing `CustomFieldOptionsParser`), never from
+`FieldOption` or `FieldVersion.ConfigJson`, for the duration of this step.** This is the
+ruling that keeps §1's independence-from-Part-B claim true rather than aspirational.
+Reaching for `FieldOption` for a legality decision is functionally identical to Part B's own
+prerequisite item 5 (definition read cutover) — Step 2.1 must not manufacture that
+dependency by accident. `ConfigSchema` is explicitly deferred to Step 2.3 for the same
+reason: `CustomField` has no config column today, and adding server-side config validation
+without a live config source to validate against would be premature.
+
+**D31 — the handler lookup is keyed by the VERSION-STAMPED `ValueType`
+(`FieldVersion.ValueType`), not the definition's current `CustomField.ValueType`, wherever a
+`FieldVersion` is genuinely in scope — but the live write/validate path continues to operate
+against `CustomField` as its primary source, since `ValueType` is immutable post-creation and
+the two can never disagree today.** `ReconcileEntityFieldValuesQueryHandler` already
+established this convention (it reads `ValueType` off `FieldVersion`, the only site in the
+module that does, specifically because a historical value must remain interpretable against
+the schema it was captured under even after a newer version supersedes it). Step 2.1's
+handler contract should support being keyed either way — by `CustomFieldValueType` directly
+for the live write path, or via a `FieldVersion` for historical/read-side consumers — since
+both are real, already-established needs in this module, not a hypothetical.
+
+**D32 — the handler contract gains one member beyond the design doc's own sketch:
+`IsEmpty(StoredValue value) : bool`.** The current required-ness check (`IsBlank`,
+`SaveEntityCustomFieldValuesCommandHandler.cs:508-515`) is deliberately NOT type-dispatched
+today (a correct fix from an earlier wave), and is correct only because all 5 current value
+types are scalars where "null or whitespace" is a universally right answer. `MultiSelect`
+(Wave 3.1, already on the roadmap) breaks this assumption — a handler contract that doesn't
+expose `IsEmpty` per type now will need a breaking interface change later. Adding it now,
+even though all 5 initial implementations will be one identical line, costs nothing and
+avoids a future breaking change to every handler.
+
+**D33 — `CustomFieldOptionsParser` (currently an `internal static` shared helper) is absorbed
+into the Select handler, not left as a module-level utility a future type could accidentally
+reach for.** Its own doc comment already says it's Select's private business — this is
+already the module's own stated intent, D33 just makes porting it explicit rather than
+leaving it as an oversight risk during the port.
+
+**D34 — the port of the 5 existing types must extend, not silently narrow, every place in
+the module that currently enumerates `CustomFieldValueType` exhaustively.** Specifically:
+`ReconcileEntityFieldValuesQueryHandler`'s Select/non-Select mutual-exclusivity logic was
+reviewed and approved on the explicit basis that "all 5 `CustomFieldValueType` members are
+accounted for, no orphan type" (per the Step 1.4 ledger record) — if Step 2.1's port
+introduces the registry as the sole source of truth for "what are the known types," this
+reconcile logic (and the dual-write, and the historical backfill) must consume that same
+registry rather than keep an independent hardcoded 5-case switch that could silently drift
+from it. This is a real regression risk specific to a "port the existing behavior onto a new
+abstraction" task — the port must not just work for today's 5 types, it must make the NEXT
+type's addition (Step 2.1's own exit-gate promise, tested with `Email`) actually only touch
+"one backend class," which requires every currently-hardcoded 5-case switch in the module to
+go through the registry, not just the ones Step 2.1 happens to touch first.
+
+---
+
+## 5. Known-parked defect this step will land on top of (not this step's job to fix, but must
+not be silently worsened)
+
+**`ValueOptionId` resolution has no `Status` filter** in `SaveEntityCustomFieldValuesCommandHandler`
+and `BackfillEntityFieldValuesCommandHandler` — correct today only by an undocumented
+`SortOrder`-based tie-break accident, now that Step 1.5 Part A routinely produces
+`Deactivated` `FieldOption` rows (already flagged as a real, if lower-priority, item and
+spun out to a separate background task, `task_917ba4dc`, not part of this program's own
+active task queue). `SaveEntityCustomFieldValuesCommandHandler` is exactly the file Step 2.1
+rewrites onto the new handler contract. **Ruling: Step 2.1's port should either (a) carry
+this exact same behavior forward unchanged (explicitly, with a comment noting the known gap
+and pointing at `task_917ba4dc`), or (b) fix it in flight as a trivial one-line addition
+while the code is already being touched — the plan-writing pass should choose one explicitly,
+not let it drift silently during a mechanical-looking port.**
+
+---
+
+## 6. What this document does NOT resolve
+
+- The exact shape of `Descriptor` (presentation metadata: name, icon, group, i18n key) — it
+  has zero as-built counterpart, and its only real consumer is Step 2.2 (frontend), which
+  hasn't been planned yet. Step 2.1's plan should define the member on the interface (so the
+  contract is complete and Step 2.2 isn't blocked later) but does not need to populate it
+  with real values beyond what the 5 existing types trivially need.
+- Whether Step 2.1 should also touch `Host/API/Extensions/ServiceExtensions.cs`'s global
+  `JsonStringEnumConverter` wire-encoding choice for Step 2.4's later version-negotiation
+  need — noted by the research as relevant context (an unknown type NAME fails model binding
+  on deserialize, differently from an unknown int would) but is explicitly Step 2.4's
+  problem, not 2.1's.
+- Real production/staging data characteristics (D10) — remains genuinely unmeasured since
+  Step 1.2, and Step 2.1's own scope (a behavior refactor with no schema change) does not
+  depend on it.
