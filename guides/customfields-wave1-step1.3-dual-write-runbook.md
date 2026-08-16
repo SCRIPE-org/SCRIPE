@@ -266,3 +266,51 @@ point in this section — only a flag flip.
   `true` in the DB (gate 1 is checked first and short-circuits gate 2 entirely, per
   §5.1). Reserve this for an environment-wide incident — it is coarser than the
   per-tenant lever and affects tenants that were never a problem.
+
+## 6. Wave 1 Step 1.5 Part A — Definition edits now dual-write too
+
+Everything above covers **values** (`CustomFieldValue`/`EntityFieldValue`). Step 1.5
+Part A extends the same dual-write discipline to **definitions**
+(`CustomField`/`FieldDefinition`): editing a field's label, placeholder, sort order,
+required flag, active flag, or Select options now mirrors into the
+`FieldDefinition`/`FieldVersion`/`FieldOption` twin in the same `SaveChangesAsync`
+call as the existing `CustomFieldsController` `PUT` (`UpdateCustomFieldCommandHandler`).
+No new endpoint, no new flag — this is purely a write-path change, invisible to every
+existing API caller. Reads still come entirely from the old shape; no definition
+read cutover exists yet (deliberately out of scope — see the design ruling doc for
+why: `FieldDefinition` has no representation of an edit until this step shipped,
+so nothing could have safely read it before now).
+
+**One design point worth knowing if you ever touch this code**: editing a Select
+field's options never deletes a `FieldOption` row. An option removed from the list
+gets `Status = Deactivated`, not soft-deleted — if the same option text is added
+back later, it reactivates in place (same `Id`) rather than minting a new row. This
+was a genuine bug fixed across two review rounds during this step (an earlier
+delete-then-reinsert approach threw a database error on every edit of a Select
+field with options) — if you ever see `FieldOption.DeleteRange` reappear anywhere
+in this module, that is very likely a regression of the exact bug this runbook is
+warning about, not a legitimate cleanup path.
+
+### 6.1 Two new one-shot ops commands (drop-readiness infrastructure)
+
+Neither of these needs to be run under normal operation. Both exist to bring
+existing `FieldDefinition` twins in a real environment up to date with a source of
+drift this step's own dual-write doesn't retroactively fix — they matter before
+Step 1.5's eventual Part B (the actual column-drop migration, not yet planned) can
+safely proceed, per `reports/SCRIPE_CustomFields_Wave1_Step1.5_Contract_Pre_Plan_Analysis.md`.
+
+- `POST /api/v1/custom-fields/ops/sweep-orphaned-twins` — soft-deletes any
+  `FieldDefinition` twin whose source `CustomField` was deleted **before** Wave 1
+  Step 1.4 shipped the delete-twin propagation fix (commit `d314cd3a`). Those
+  twins have no other path to ever getting cleaned up — the retention-window
+  purge job only acts on rows already marked deleted. Safe to run repeatedly;
+  idempotent.
+- `POST /api/v1/custom-fields/ops/repair-twins` — re-syncs every **existing**,
+  non-deleted `FieldDefinition` twin's Label/Placeholder/SortOrder/IsRequired/
+  IsActive/Options against its current live `CustomField`, for any twin created
+  or last touched before this step's dual-write existed. Batched (500 rows per
+  DB transaction, matching the same pattern as `backfill-values`), safe to
+  re-run, reports per-row failures without aborting the whole run.
+
+Both are `SuperAdmin`-only, `PlatformOnly` permissions, same authorization model
+as every other ops endpoint in this file.
