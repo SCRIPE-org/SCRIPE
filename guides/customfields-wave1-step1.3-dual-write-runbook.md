@@ -155,8 +155,14 @@ over and gate 2 looks correctly set, check gate 1 first.
 Before any tenant can be cut over for a given entity type, that entity type's flag
 name must be registered in `CustomFieldsFeatureProvider.GetFeatures()` — an
 unregistered flag name resolves to `IsEnabledAsync == false` (the safe default;
-`FeatureSeeder` only seeds names declared in code), so nothing can be enabled for
-it no matter what an operator does at the DB level.
+`FeatureSeeder` only seeds names declared in code) **only when Entitlements is
+deployed and reachable**. Under `NoOpFeatureChecker`/`HttpFeatureChecker` (§5.1's
+own fail-open discussion), an unregistered name can resolve to `true` instead — so
+this was never an unconditional guarantee on its own. As of the Step 1.4
+final-review fix round, a code-level entity-type allow-list
+(`IsEntityTypeRegisteredForCutover`, checked against every `IModuleFeatureProvider`
+before the async `IFeatureChecker` call) now provides this guarantee
+unconditionally, independent of Entitlements' health.
 
 **Register entity types one at a time, never all of them in one shot** (D21). Each
 new registration is its own code change and deploy; a single big-bang registration
