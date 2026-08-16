@@ -732,3 +732,15 @@ correctly scoped to Wave 2.
 
 **Wave 1 Step 1.4 status: complete and verified.** Final whole-branch review closed with 0 Critical findings against the merged code and "Ready to merge: Yes"; its one fix round (covering 1 Critical + 5 Important operational-safety findings, both framed as pre-flip prerequisites rather than merge blockers) closed clean on the first scoped re-review — 8 of 8 addressed, one small residual doc-wiring gap closed directly by the controller. The deferred items above are tracked but non-blocking for this step's own scope — the two most load-bearing forward-looking items are: the 6 integration tests (including the fix round's own new fail-closed-guard scenario) still need a real Docker run before this range's Postgres-level correctness is proven end-to-end, and only one entity type has a live flag, so registering the next one is genuinely new, separate work. Next: Wave 1 Step 1.5 (Contract — drop `Options` and legacy columns after the retention window) is the next checkpoint, **not started, not yet planned**.
 
+
+---
+
+## 2026-08-16 — Coach App track: architecture spec + skeleton plan (planning only)
+
+Separate track from the backend wave program. Coach App (2D-09/2D-10 consumer) architecture
+designed and planned ahead of 2D: design spec + 23-task skeleton implementation plan committed in
+`SCRIPE-Coach-App` repo (`docs/architecture/2026-08-16-coach-app-architecture-design.md`,
+`docs/plans/2026-08-16-skeleton-implementation-plan.md`, commits `7569d0e`/`e77973f`); 154-source
+research folder at `reports/research/2026-08-16-flutter-coach-app-architecture/`. Status:
+**awaiting user review/approval — no implementation started.** Backend wave status unchanged
+(next backend checkpoint remains Wave 1 Step 1.5 per the section above).

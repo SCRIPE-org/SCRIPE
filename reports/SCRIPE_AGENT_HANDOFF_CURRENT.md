@@ -68,3 +68,29 @@ re-scoped against current repo state since before this Custom Fields initiative 
 `CLAUDE.md` §0/§7, the correct move for whoever picks this up is to re-run the repository
 takeover check and re-verify the last claimed Phase 1/2 completion point before assuming
 anything above is still accurate, rather than trusting this paragraph at face value.
+
+---
+
+## Separate track — Coach App (Flutter) architecture planning · 2026-08-16
+
+Planning-only session; no SCRIPE-Backend/Frontend code touched. Outputs (committed in the
+`SCRIPE-Coach-App` submodule repo, branch `main`, commits `7569d0e` + `e77973f`):
+
+- `SCRIPE-Coach-App/docs/architecture/2026-08-16-coach-app-architecture-design.md` — full design
+  spec (10 ratified decisions D1–D10, MAS-L2 security matrix, two-guard token refresh, encrypted
+  drift + crypto-shred purge, offline lease, 20-item edge-case matrix, open items).
+- `SCRIPE-Coach-App/docs/plans/2026-08-16-skeleton-implementation-plan.md` — 23-task TDD
+  implementation plan (6 phases). **NOT approved for execution yet — waiting on user go.**
+- `reports/research/2026-08-16-flutter-coach-app-architecture/` — 154-source research folder
+  (deep-research run: Flutter 2026 architecture + device-security pass).
+
+Key ratified decisions: Bloc everywhere; offline-ready core day 1 (blueprint mandate); single
+Material 3 + provisional Relay vNext tokens (design system import pending from user); native
+first-party login vs Identity `UserAuthController`; Blueprint §22 Application layer implemented
+as mutation-only use-case commands (recorded deviation D5). Governing doc found at
+`SCRIPE-Vertical/football-academy-os/mvp/SCRIPE_Football_Intelligence_MVP_Execution_Blueprint.md`
+(§22 layering, §23 sync envelope). Deals app (`D:\01_PROJECTS\Deals`) patterns reused, its core
+rewritten; zero Deals UI per user instruction.
+
+Next safe action on this track: user reviews spec + plan → on approval execute plan task-by-task
+in SCRIPE-Coach-App. Do NOT start implementation without that approval.
