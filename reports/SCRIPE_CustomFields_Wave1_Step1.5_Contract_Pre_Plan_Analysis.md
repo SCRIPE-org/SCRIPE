@@ -169,12 +169,36 @@ Every field the handler already updates (`LabelEn/Ar`, `PlaceholderEn/Ar`, `IsRe
 twin in the same save. This closes the gap D14 first flagged and this document's research
 confirmed has no other closing mechanism.
 
-**D26 — Options re-sync replaces the entire `FieldOption` set for that definition's
-current version, rather than attempting an in-place diff.** Given `FieldOption.Key` is
-positional (`opt-N`) with no stable identity to diff against (a pre-existing design
-limitation, not something Part A needs to fix), a full replace-on-edit is simpler and
-correct — mirroring exactly how `FieldDefinitionBundleBuilder.Build()` already mints the
-set once at creation, just re-invoked on edit instead of only on create.
+**D26 (corrected during Task 3's own review — original reasoning below was backwards) —
+Options re-sync is a positional in-place reconcile, NOT a full delete-and-reinsert.** The
+original ruling proposed replacing the entire `FieldOption` set on every edit, reasoning
+that `FieldOption.Key` (positional, `opt-N`) has "no stable identity to diff against."
+That was backwards: being purely positional makes `Key` a perfectly stable, deterministic
+diff handle within one version — the opposite of what was claimed. Worse, a literal
+delete-then-reinsert cannot even execute against the real schema: `FieldOption` is
+`ISoftDeletable`, so `IRepository.DeleteRange` never physically removes a row —
+`BaseDbContext.HandleAuditableEntities()` converts every `Deleted` entry to `Modified` +
+`IsDeleted = true` before `SaveChangesAsync` runs. The unique index on
+`(FieldVersionId, Key)` has no `HasFilter` on any of the 3 providers, so a just
+soft-deleted `(versionId, "opt-1")` row still occupies that key, and inserting a fresh
+`(versionId, "opt-1")` for the edited field throws a unique-constraint `DbUpdateException`
+— on every edit of every Select field that has a twin, unconditionally, even a label-only
+edit that never touched the options. Corrected mechanism: match existing `FieldOption`
+rows to the desired set by `Key` (`StringComparer.Ordinal`), update matched rows in place
+(preserving their `Id` — see next paragraph), add only rows for keys beyond the existing
+count, soft-delete only the surplus tail when the new count is smaller (safe here, since
+those keys are never re-inserted in the same operation). Still one `SaveChangesAsync`
+(C1 unaffected).
+
+This correction also closes a second problem the original approach would have caused:
+`EntityFieldValue.ValueOptionId` is a real FK to `FieldOption.Id`
+(`SaveEntityCustomFieldValuesCommandHandler.cs:290-293` populates it during the Step 1.3
+dual-write). Minting brand-new `Guid`s for every option on every edit — even a no-op edit
+that never touches Options — would have orphaned every stored Select value's
+`ValueOptionId` on every single edit, degrading exactly the data D22's reconciliation
+pre-flight check exists to validate. Preserving matched rows' `Id` under the in-place
+reconcile means an edit that doesn't change the actual option labels never touches
+`ValueOptionId` at all.
 
 **D27 — `IsActive` does NOT map to `FieldDefinition.Status`. It gets its own genuine twin
 column instead.** Provisionally this document proposed mapping `IsActive == false` to
