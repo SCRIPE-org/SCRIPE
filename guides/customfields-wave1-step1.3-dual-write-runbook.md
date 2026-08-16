@@ -67,7 +67,10 @@ check `RowCountParity` in the response. `FilteredSourceValueCount` and
 `TargetValueCount` should match when parity is `true`; when it's `false`, the same
 response's `LabelRoundTripMismatchSourceIds` and `ValueOptionIdNonNullRate` fields give
 more detail, but `RowCountParity` is the one hard pass/fail signal — everything else in
-the report is measured and trended, not gated.
+the report is measured and trended, not gated. (This section covers reconciliation as a
+general post-backfill health check. Before flipping a read-cutover flag specifically,
+use §5.3's fuller checklist instead — it adds two more required-zero fields the
+cutover mechanism depends on that this general check doesn't cover.)
 
 **Known limitation — read before re-running anything because of a `false` parity
 result:** if a `CustomField` has been permanently deleted (past the soft-delete
@@ -174,22 +177,53 @@ the pattern to copy.
 
 ### 5.3 Pre-flight check — before flipping any entity type's flag for any tenant
 
-Call `GET api/v1/custom-fields/ops/reconcile-values?entityTypeKey={key}` (the same
-endpoint from §3, now scoped to one entity type — Task 6) and confirm **both**:
+Call `GET api/v1/custom-fields/ops/reconcile-values?entityTypeKey={key}&tenantId={tenantId}`
+(the same endpoint from §3, now scoped to one entity type **and one tenant** — Tasks 6
+and its own final-review fix round) and confirm **all four**:
 
 - `RowCountParity: true`
 - `ScalarMismatches: 0`
+- `SourceValuesExcludedNoDefinitionTwin: 0`
+- `JoinKeyMismatches: 0`
 
-**Both, not either.** `RowCountParity` alone does not prove the values that did
-migrate are actually correct — it only proves the row counts line up.
-`ScalarMismatches` (with `ScalarMismatchSourceIds` listing the offending source
-rows when non-zero) is the Step 1.4 addition that actually compares
-Text/Number/Boolean/Date scalar values between the two shapes for equality. Do not
-flip a flag for an entity type on the strength of `RowCountParity` alone.
+**Always pass `tenantId`, not just `entityTypeKey`.** The flag you're about to flip is
+per-tenant. The unscoped (no `tenantId`) report is a global, all-tenants statement — a
+green result there does not prove *this* tenant is clean, and a red one might be
+entirely caused by a different tenant. Scope the pre-flight to the exact tenant you're
+about to flip.
 
-If either check fails, do not proceed — this usually means the historical backfill
-(`backfill-values`, §2) hasn't been run for that scope, or hasn't finished. Re-run
-it and re-check before touching any flag.
+**All four, not just the original two.** `RowCountParity`/`ScalarMismatches` alone can
+still show green for an entity type that is NOT safe to cut over:
+
+- `SourceValuesExcludedNoDefinitionTwin` (non-zero) means some of this entity type's
+  fields have no Published `FieldDefinition`/`FieldVersion` twin yet — those fields are
+  silently excluded from `FilteredSourceValueCount`/`RowCountParity`'s denominator, but
+  the live cutover read sources its definitions list from `CustomField` unconditionally,
+  so a value for one of these excluded fields reads back as `null` under cutover even
+  though the pre-flight check itself showed `RowCountParity: true`. Non-zero here means
+  re-run the DEFINITION backfill (`backfill-definitions`, Wave 1 Step 1.2) for this
+  scope before proceeding — this is a different backfill than §2's value backfill.
+- `JoinKeyMismatches` (non-zero, with `JoinKeyMismatchSourceIds` listing the offending
+  source rows) means a paired old-shape/new-shape row has a matching scalar value but a
+  DRIFTED join key (`FieldDefinitionId`, `OwnerEntityId`, `EntityTypeKey`, or
+  `TenantId`) — the live cutover read joins/filters on exactly these keys, so a drifted
+  key means the row is either invisible to the cutover read (wrong tenant/entity-type)
+  or matched to the wrong definition, even though its scalar payload alone looked fine.
+
+If any of the four checks fail, do not proceed — a non-zero `ScalarMismatches`/
+`SourceValuesExcludedNoDefinitionTwin`/`JoinKeyMismatches` usually means the historical
+backfill (`backfill-values`, §2, or `backfill-definitions` for the twin-count case above)
+hasn't been run for that scope, or hasn't finished. Re-run it and re-check before
+touching any flag.
+
+**Diagnostic-precision note:** `JoinKeyMismatches` is computed by pairing rows scoped by
+the SAME `entityTypeKey`/`tenantId` filter as the rest of the report — a target row
+whose own `EntityTypeKey` or `TenantId` has drifted away from what you requested is
+excluded from the pairing entirely (never examined), not counted as a join-key
+mismatch. Drift like that still shows up as `RowCountParity: false`, just without the
+precise `JoinKeyMismatchSourceIds` detail — if parity fails but `JoinKeyMismatches`
+stays `0`, also run the reconcile call unscoped (no `entityTypeKey`/`tenantId`) to get
+the full picture before concluding the drift is a straightforward missing-row case.
 
 ### 5.4 Flipping an already-registered flag live (per tenant)
 
