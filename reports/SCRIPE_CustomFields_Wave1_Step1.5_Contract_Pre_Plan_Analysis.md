@@ -279,3 +279,30 @@ is: dual-write is live, tested, and mutation-verified, matching the rigor every 
   (required-order item 1) — both remain genuinely unmeasured, as they have since Step 1.2,
   and Part A's own scope does not depend on either being resolved (it's additive dual-write
   code, not a read cutover or a drop).
+
+## 6. Post-implementation addendum — a real gap found by Part A's own final whole-branch
+review, not resolved by this document
+
+D26's final, corrected form (positional in-place reconcile, surplus marked `Deactivated`)
+is implemented correctly and independently re-verified twice — see the ledger's Task 3
+entry. But the final whole-branch review found a consequence of the *positional* matching
+strategy this document's D26 correction did not anticipate: because matching is by `Key`
+(derived from string POSITION in the Options value, not by label), reordering a Select
+field's options — moving the same labels to different positions, with no growth or
+shrink — relabels existing `FieldOption` rows IN PLACE rather than tracking the label to
+a new position. Any `EntityFieldValue.ValueOptionId` already pointing at a reordered row
+now resolves to a different label than the value was originally saved against. The value
+itself is never wrong (both the legacy shape and `EntityFieldValue.ValueText` retain the
+correct text unconditionally, per D12/D19), but `reconcile-values`'s `LabelRoundTripMismatches`
+count — the evidence Part B's "clean retention window" gate is meant to be built on — can
+go non-zero purely from a reorder, with nothing actually broken.
+
+This is not a defect in Part A's own shipped scope (D26's actual claim — "an edit that
+doesn't change option LABELS never touches `ValueOptionId`" — remains true; the gap is
+specifically reordering, which does change which label a given `Key`/`Id` carries). It is
+recorded here, added to Part B's prerequisite list (§2, item 9 is now understood to also
+require `ValueOptionId` re-resolution for any historically-reordered option, not just the
+drop migration itself), and documented operationally in
+`guides/customfields-wave1-step1.3-dual-write-runbook.md` §6, so a future reconciliation
+run that shows non-zero `LabelRoundTripMismatches` isn't misread as active data corruption
+without first checking whether the field's options were simply reordered.

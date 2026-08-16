@@ -281,6 +281,17 @@ read cutover exists yet (deliberately out of scope — see the design ruling doc
 why: `FieldDefinition` has no representation of an edit until this step shipped,
 so nothing could have safely read it before now).
 
+**Unlike Steps 1.3/1.4, this dual-write has no flag and no kill switch.** It runs
+unconditionally on every `CustomField` edit that has a twin — which, by this point
+in the wave, is most active fields. If it ever needs to be disabled, the only lever
+is reverting the deploy; there is no config toggle or per-tenant override the way
+§5's read-cutover flag has. This code went through 2 real fix rounds during its own
+review before landing correct (see below) and this range's new real-Postgres
+integration coverage for it has never actually executed against a real database in
+any session so far (Docker absent) — run it for real the first Docker-capable
+session, treating that as a pre-deploy check for this specific handler, not only a
+pre-Part-B one.
+
 **One design point worth knowing if you ever touch this code**: editing a Select
 field's options never deletes a `FieldOption` row. An option removed from the list
 gets `Status = Deactivated`, not soft-deleted — if the same option text is added
@@ -290,6 +301,22 @@ delete-then-reinsert approach threw a database error on every edit of a Select
 field with options) — if you ever see `FieldOption.DeleteRange` reappear anywhere
 in this module, that is very likely a regression of the exact bug this runbook is
 warning about, not a legitimate cleanup path.
+
+**A second design point, found during this step's own final review, not yet fully
+closed**: the reconcile matches options by *position* (`opt-1`, `opt-2`, ...), not
+by label. Reordering a Select field's option list (not growing or shrinking it —
+just reordering the same labels) relabels each existing `FieldOption` row IN PLACE
+rather than moving it — so any already-stored value's `ValueOptionId` (a real FK)
+can end up pointing at a row that now holds a *different* label than the value was
+originally saved against. The value itself is never wrong (the legacy shape and
+`EntityFieldValue.ValueText` both still hold the correct text), but the
+`reconcile-values` report's `LabelRoundTripMismatches` count can go non-zero purely
+because of a reorder, with nothing actually broken. If you see a non-zero
+`LabelRoundTripMismatches` count that doesn't correspond to any known data issue,
+check whether the field's Select options were reordered recently before assuming
+drift. Resolving this properly (so a reorder doesn't touch `ValueOptionId` at all)
+is tracked as a prerequisite for Part B, not yet scheduled — see
+`reports/SCRIPE_CustomFields_Wave1_Step1.5_Contract_Pre_Plan_Analysis.md`.
 
 ### 6.1 Two new one-shot ops commands (drop-readiness infrastructure)
 
@@ -310,7 +337,24 @@ safely proceed, per `reports/SCRIPE_CustomFields_Wave1_Step1.5_Contract_Pre_Plan
   IsActive/Options against its current live `CustomField`, for any twin created
   or last touched before this step's dual-write existed. Batched (500 rows per
   DB transaction, matching the same pattern as `backfill-values`), safe to
-  re-run, reports per-row failures without aborting the whole run.
+  re-run. Each batch's `SaveChangesAsync` failures are reported per-row without
+  aborting the run — but the read-and-reconcile step that builds each batch runs
+  outside that guard, so an unexpected exception there (not seen in practice;
+  the schema makes the known failure modes structurally unreachable) would abort
+  the whole request. Re-running is always safe either way.
+
+**Run order and timing.** `repair-twins` reads every live twin once up front and
+writes it back in batches later — if a `CustomField` is deleted or edited by an
+admin during that window, the batch write can revert the twin to its earlier
+state, including un-deleting it if the source was deleted mid-run. Two mitigations,
+both free:
+- Run `repair-twins` during a maintenance window or low-traffic period, same as
+  any other batched backfill in this module.
+- Run `sweep-orphaned-twins` **after** `repair-twins` in the same operator
+  session, not before — this makes the rare resurrection case self-correcting:
+  any twin `repair-twins` accidentally un-deleted (because its source was
+  deleted mid-run) is exactly the population `sweep-orphaned-twins` cleans up
+  next.
 
 Both are `SuperAdmin`-only, `PlatformOnly` permissions, same authorization model
 as every other ops endpoint in this file.
