@@ -972,7 +972,70 @@ correctly scoped to Wave 2.
 
 **Final whole-branch review:** dispatched on opus per the skill's model-selection rule, covering the true starting BASE (`02504a89`, this range's own true starting point) through `be2423e5` (the range's own pre-fix-round final commit —14 commits, all this plan's own, no concurrent interleaving). Scope was explicitly whole-range-only, answering 5 specific cross-task questions: (1) any remaining hardcoded 5-case enumeration outside the shared catalog/renderer — none new, only the already-carried-forward `formatCustomFieldValue.tsx` structural exception; (2) cross-repo contract consistency with the backend's `Descriptor` (Task 9) — exact, byte-for-byte, zero drift; (3) the corrected 8-site classification held for real across the whole range — confirmed, zero remaining `fc.type ===` outside the shared renderer in any of the 8 files; (4) the a11y fix's true final state — both fixes (Task 7b's `GenericSelect`/`SelectTrigger`, the independently-run `ffb8b191`'s `GenericForm`) use the identical fallback pattern, but the reviewer found 4 STILL-unfixed `GenericSelect` consumers sitting next to a working-in-appearance-only `<Label htmlFor>` (correctly scoped as pre-existing and out of this range, not a regression, but the "most already had working labels" framing from Task 7b's own review didn't fully hold — recorded as an honest correction, not re-opened as a fix); (5) task-boundary gaps — yes, the 3 Important findings below, all mutation-proven. **Verdict: Ready to merge — With fixes.** 0 Critical, 3 Important (all real, none false positives): (I1) `customFieldsCrudIntegration.tsx`'s SOLE unguarded catalog lookup on wire data — proven to throw and break all 8 consumer sites at once for an unrecognized type, the exact scenario Wave 3's first new type would trigger; (I2) the plan's own exit gate wasn't actually enforced — proven by adding a hypothetical `Email` type with zero renderer/formatter branches and getting 367/367 green anyway, the direct frontend analogue of Step 2.1's `Descriptor` gap; (I3) D5's Select validation had ZERO production callers despite being framed as deliberate new behavior — the round-trip 422 it exists to prevent was still happening on every real save. One extended fix round (2 commits, `60e3b94a` + `f8267e63` — the second commit growing I3's fix from the originally-proven 1 site to all 9 real save flows, at the controller's own insistence given a real, disclosed, currently-shipping-with-a-known-gap production UX issue rather than accepting partial closure) closed all 3. Scoped re-review (**opus**): each of I1/I2/I3 independently RE-reproduced from scratch by the re-reviewer (not trusting the fix round's own claims) — I1's exact original error reproduced and confirmed gone; I2's probe technique re-run independently, confirming 3 genuine failures with specific actionable messages where the original probe found 0; I3's validator call confirmed as the literal first statement of all 9 save functions, with all 9 disabled-then-re-enabled to confirm exactly 9 discriminating test failures, one per site. 4 new Minor findings (N1-N4), all deferred or closed directly (N1 by the controller as a one-line doc fix) rather than looped through a third dispatch, per the skill's own "no second fix wave at the final-review gate" rule.
 
-**Wave 2 Step 2.2 status: complete and verified.** All 11 implementation tasks reviewed clean (5 needed a fix round — Tasks 4, 5, 7b, plus the final review's own extended round — several resolved via genuine mutation testing rather than passive re-review), and the final whole-branch review closed "Ready to merge: With fixes," its 3 Important findings closed for real (not documented-around) in one extended fix round, independently re-verified from scratch by a second reviewer. The frontend's 5 value types are now uniformly dispatched through one shared catalog, one edit renderer, one read-formatter, and one definitions-admin catalog — mirroring the backend's already-complete `IValueTypeHandler` port across the whole stack, with a byte-verified `Descriptor` contract connecting them. Two real architecture corrections were caught and fixed in real time rather than shipped wrong (D3's original inference before any code was written; D9's site-count after Task 4's review); the final review's own probe technique (adding a hypothetical 6th type) proved, not just asserted, that the exit gate and D5's validation are both now real. The deferred items above are tracked but non-blocking. Next: **Wave 2 Step 2.3 (per-type config JSON Schema + server-side config validation)** is the next checkpoint per the design doc's own rollout table — not started, not yet planned. Also open, tracked separately: the spawned follow-up task for running Step 2.1's 4 never-executed backend Postgres integration suites (`task_a8c1d1a9`) remains pending, not yet run by the user.
+**Wave 2 Step 2.2 status: complete and verified.** All 11 implementation tasks reviewed clean (5 needed a fix round — Tasks 4, 5, 7b, plus the final review's own extended round — several resolved via genuine mutation testing rather than passive re-review), and the final whole-branch review closed "Ready to merge: With fixes," its 3 Important findings closed for real (not documented-around) in one extended fix round, independently re-verified from scratch by a second reviewer. The frontend's 5 value types are now uniformly dispatched through one shared catalog, one edit renderer, one read-formatter, and one definitions-admin catalog — mirroring the backend's already-complete `IValueTypeHandler` port across the whole stack, with a byte-verified `Descriptor` contract connecting them. Two real architecture corrections were caught and fixed in real time rather than shipped wrong (D3's original inference before any code was written; D9's site-count after Task 4's review); the final review's own probe technique (adding a hypothetical 6th type) proved, not just asserted, that the exit gate and D5's validation are both now real. The deferred items above are tracked but non-blocking. Also open, tracked separately: the spawned follow-up task for running Step 2.1's 4 never-executed backend Postgres integration suites (`task_a8c1d1a9`) remains pending, not yet run by the user.
+
+---
+
+## Wave 2 Step 2.3 — Per-Type Config JSON Schema (2026-08-17)
+
+> Pre-plan analysis (`reports/SCRIPE_CustomFields_Wave2_Step2.3_ConfigSchema_Pre_Plan_Analysis.md`,
+> gathered via a Workflow research fan-out on opus, targeting both `SCRIPE-Backend` and
+> `SCRIPE-Frontend`) found the design doc's one-line Wave 2 scope for this step — "per-type
+> config JSON Schema (code-owned) + server-side config validation" — is **not currently an
+> executable task**, on every axis checked: `FieldVersion.ConfigJson` is a real, provisioned
+> column on all 3 providers since Step 1.1, but has exactly one runtime write site
+> (`FieldDefinitionBundleBuilder.cs:89`), which unconditionally writes `null` on every mint, and
+> is read nowhere in the codebase; `CreateCustomFieldCommand`/`UpdateCustomFieldCommand` have no
+> config parameter at all, so no caller can even produce a payload; none of the 5 live handlers
+> (Text/Number/Boolean/Date/Select) reads any config today; zero JSON-Schema tooling exists on
+> either tier; and the design doc's own §4.2 interface sketch names a `JsonSchema` type that
+> isn't real anywhere in this codebase. Every config knob that would justify a schema (Number
+> precision/min/max, Percent range, Currency allow-list, Rating max-stars, Duration format)
+> exists only as prose in the design doc's Tier A/B catalog, attached to types that don't exist
+> yet.
+>
+> **This is the same shape of correction Step 1.5 required (Part B split out once research
+> showed the scope wasn't real) and Step 2.2 required (its own framing corrected against real
+> source).** Split accordingly: **Step 2.3a (a decision record, executed as this same document
+> — no code)** resolves 3 real open design questions so Wave 3's actual first config-needing
+> type starts from settled decisions instead of a blank slate: **D1** — "code-owned JSON
+> Schema" means a hand-rolled, code-owned C# validation function per type (mirroring
+> `IValueTypeHandler.Validate`'s own existing philosophy, and the frontend's own D5 ruling from
+> Step 2.2), NOT a literal JSON-Schema document + third-party interpreter — this also sidesteps
+> a real security landmine the design doc's own S-9 rule already flags (off-the-shelf
+> JSON-Schema libraries' default `format`/`pattern` behavior is unsafe for this codebase's
+> stated constraints). **D2** — when implemented, config validation becomes a genuine 8th
+> `IValueTypeHandler` interface member (mirroring how `Descriptor` was added in Step 2.2), and
+> that same implementation pass should also resolve the still-open `OwnsOptions`/M-1 promotion
+> Step 2.1's own final review recommended for "Step 2.2/2.3" and which never got acted on — both
+> are the same class of fix (external type-testing → real interface member) touching the same
+> handler files for the same underlying reason. **D3** — `FieldVersion.ConfigJson` is NOT
+> assumed to be a safe foundation just because the column exists; this is a direct structural
+> analog to D30 (Step 2.1's own ruling keeping Select's legality gate on the legacy
+> `CustomField.Options` string rather than `FieldOption`/`ConfigJson`, to avoid manufacturing a
+> dependency on `FieldVersion`'s not-yet-general read path) — confirmed still intact today (all
+> 7 real `IValueTypeHandler` members take `CustomField`, never `FieldVersion`). Whoever
+> implements 2.3b must re-verify D3 against the ledger's real state at THAT time, not assume it
+> from this document.
+>
+> **Step 2.3b (the actual schema/validator/DTO/UI implementation) remains explicitly not
+> started, not planned, deferred until Wave 3 introduces a type with a genuine config need** —
+> building it now against the Tier A/B catalog's hypothetical guesses risks getting the shape
+> wrong and redoing it once a real type's real needs are known, the same reasoning that kept
+> Step 1.5 Part B correctly unscheduled. 2.3b may not even need to be its own standalone step —
+> it may simply be absorbed into whichever Wave 3 step first needs it, a decision deferred to
+> that step's own pre-plan analysis, not this one.
+
+**Wave 2 Step 2.3 status: 2.3a complete (decision record, D1-D3 above); 2.3b explicitly not
+started, not planned.** No code changed in this range — this is a doc-only ruling, matching how
+Step 1.5 Part B's own non-execution was documented rather than silently skipped. Next: **Wave 2
+Step 2.4 (unknown-type fallback + API version negotiation)** is the next checkpoint per the
+design doc's own rollout table — not started, not yet planned; given the pattern in this range
+and the prior two Wave 2 steps, its own pre-plan analysis should be read with the same
+skepticism toward the design doc's one-line framing before committing to an implementation
+plan. Also open, tracked separately: the spawned follow-up task for running Step 2.1's 4
+never-executed backend Postgres integration suites (`task_a8c1d1a9`) remains pending, not yet
+run by the user.
 
 ---
 
