@@ -175,6 +175,35 @@ type's addition (Step 2.1's own exit-gate promise, tested with `Email`) actually
 "one backend class," which requires every currently-hardcoded 5-case switch in the module to
 go through the registry, not just the ones Step 2.1 happens to touch first.
 
+**D35 — blank-but-non-null submissions now uniformly clear the value, for all 5 types,
+instead of the old per-type-inconsistent behavior. This is a deliberate, ruled, SHIP
+decision, not a bug — discovered and adjudicated during Task 7's implementation, not
+planned in advance.** Task 7's rewire gates every write on `handler.IsEmpty(scalar)` before
+calling `handler.Validate(scalar, definition)`, uniformly across all 5 types — required to
+fix a real bug where `SelectValueTypeHandler.Validate(null, ...)` would otherwise reject a
+legitimate clear-the-field submission. Side effect: a non-required field submitted as `""`
+(empty string, not null/omitted) used to behave inconsistently per type — Text stored the
+literal empty string; Select/Number/Boolean/Date returned an HTTP 400 validation error,
+which (in a multi-field save) preserved the entire save as all-or-nothing. After Task 7, all
+5 types now clear the value to `null` on both `CustomFieldValue` and `EntityFieldValue`,
+same as an explicit `null`/omitted submission.
+
+Ruled safe to ship (opus final-review verdict, Task 7 fix round 1, both original and
+re-review confirmed independently): (1) all 3 real frontend write paths already normalize
+`"" → null` before the request ever reaches this handler — `generic-crud-view.tsx:612-626`
+carries a comment naming this exact backend quirk as the reason, so the old
+inconsistent-400 behavior was already unreachable from any real client; (2) the old
+behavior was already provider-inconsistent — Oracle (a supported EF provider for this
+module) coerces `''` to `NULL` at the database layer regardless of what the application
+layer thought it was storing; (3) the endpoint is `[Authorize][AdminOnly]`, not
+end-user-reachable with an untrusted payload. No existing test asserted the old behavior
+either way. Two pinning tests were added (Text-clears-to-null, Select-clears-instead-of-400)
+and independently mutation-tested by the re-reviewer (temporarily reverted the gate,
+confirmed both tests fail with the exact old-behavior messages, restored) — see
+`SCRIPE-Backend/.superpowers/sdd/2026-08-17-customfields-wave2-step2.1-valuetypehandler/task-7-review.md`
+and `task-7-fixround1-review.md` for the full trace. **Do not revert this behavior in a
+later step without re-deriving why it was ruled safe.**
+
 ---
 
 ## 5. Known-parked defect this step will land on top of (not this step's job to fix, but must
