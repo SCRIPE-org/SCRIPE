@@ -104,12 +104,24 @@ exists:
 
 **The single highest-leverage duplication found**: "Select has options, the other four must
 not" is encoded independently at **7 separate sites**, with **3 verbatim-duplicate pairs**
-among them — including a confirmed, already-live drift: `CreateCustomFieldCommandHandler
-.ValidateOptions` (`:181-200`) was hardened for localization at some point; the INLINE
-re-implementation of the same two checks in `UpdateCustomFieldCommandHandler` (`:80-88`)
-was written independently and was never updated to match. Collapsing these 7 sites onto one
-handler-owned rule is Step 2.1's single most valuable mechanical outcome, and it will
-surface (and should fix) this live drift as a side effect.
+among them. Collapsing these 7 sites onto one handler-owned rule is Step 2.1's single most
+valuable mechanical outcome.
+
+**CORRECTION (2026-08-17, post Task 9 review):** this document originally claimed a
+"confirmed, already-live drift" between `CreateCustomFieldCommandHandler.ValidateOptions`
+and `UpdateCustomFieldCommandHandler`'s inline duplicate — that `Create`'s check "was
+hardened for localization at some point" while `Update`'s "was never updated to match."
+**This claim was wrong.** Task 9's opus review independently verified, three ways
+(direct diff of both blocks at the pre-Task-9 commit; `git log -S` on the shared
+localization key returning exactly the commit that created both plus Task 9's own commit,
+with no intermediate state; `git log -L` on `Create.ValidateOptions` showing a single
+commit against `/dev/null`) that both blocks were born together, byte-behaviorally
+identical, in one commit — there was never an intermediate divergence for one to fall
+behind on. Task 9 still correctly collapsed both onto one shared method (a legitimate DRY
+improvement, and it closes the *risk* of future drift now that only one copy exists to
+maintain), but it did not fix an existing bug because there wasn't one. Record this as a
+correctly-identified planning error, per this program's own practice of documenting stale
+assumptions rather than leaving them uncorrected.
 
 **A second, separate duplication family**: the Select→`FieldOption`-resolution rule (matching
 a submitted label against a Select field's option set) is independently re-implemented

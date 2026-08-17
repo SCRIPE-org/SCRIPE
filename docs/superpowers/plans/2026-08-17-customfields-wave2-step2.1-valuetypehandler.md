@@ -1005,7 +1005,7 @@ pre-existing test suites unchanged (same zero-behavior-change bar as Task 7).
 
 ---
 
-### Task 9: Collapse the 7-site Options-ownership duplication (and fix the live D11/D12 drift)
+### Task 9: Collapse the 7-site Options-ownership duplication [COMPLETE — see correction below]
 
 **Files:**
 - Modify: `SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Application/Services/FieldDefinitionBundleBuilder.cs`
@@ -1021,14 +1021,18 @@ author judges cleanest — e.g. `bool RequiresOptions(CustomFieldValueType type)
 `bool AllowsOptions(CustomFieldValueType type)`, trivially `type ==
 CustomFieldValueType.Select` for now but a real registry-driven decision going forward).
 
-**This task's own real behavior fix**: `CreateCustomFieldCommandHandler.ValidateOptions`
-(the hardened, localized version) and `UpdateCustomFieldCommandHandler`'s inline
-re-implementation (the not-independently-hardened one — confirmed live drift by this plan's
-own research) currently duplicate the same two checks with a real, if currently latent,
-behavioral gap between them. Collapsing both onto ONE shared method fixes this drift as a
-byproduct — call this out explicitly in the commit message, since it is a real behavior
-correction riding along with a mechanical refactor and deserves its own visibility, not to
-be buried in a "no behavior change" refactor commit.
+**CORRECTION (recorded post-implementation, 2026-08-17):** this section originally claimed
+`CreateCustomFieldCommandHandler.ValidateOptions` and `UpdateCustomFieldCommandHandler`'s
+inline duplicate had a "confirmed live drift." Task 9's opus review independently verified
+(three ways — direct diff, `git log -S`, `git log -L`) that both blocks were born together,
+byte-behaviorally identical, in a single commit; there was never an intermediate divergence.
+The claim was wrong — see the pre-plan analysis doc's own correction for the full trace.
+Task 9 still correctly collapsed both onto one shared method (a legitimate DRY improvement
+that closes the *risk* of future drift now that only one copy exists), it just didn't fix a
+pre-existing bug because there wasn't one to fix. The task's actual delivered commit message
+was adjusted accordingly by the implementer; this plan text is left in place (rather than
+silently rewritten) as the historical record of the incorrect premise this task started
+from.
 
 - [ ] Extract one shared options-validation method, call it from both Create and Update
   (closing the drift), route the 3 `FieldDefinitionBundleBuilder.BuildOptions` call sites
