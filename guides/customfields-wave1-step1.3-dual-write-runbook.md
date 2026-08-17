@@ -179,7 +179,30 @@ the pattern to copy.
 
 Call `GET api/v1/custom-fields/ops/reconcile-values?entityTypeKey={key}&tenantId={tenantId}`
 (the same endpoint from §3, now scoped to one entity type **and one tenant** — Tasks 6
-and its own final-review fix round) and confirm **all four**:
+and its own final-review fix round) and read the response's **`Verdict`** field. This
+is the computed interpretation of the four conditions below — an operator no longer
+eyeballs and combines them by hand:
+
+- **`Verdict: "Clean"`** — every condition below passed, **for this scope only**. This
+  is a statement about this one `entityTypeKey`/`tenantId` pair, never a system-wide
+  green light for any other entity type or tenant. Safe to proceed with the flag flip
+  for this exact pair.
+- **`Verdict: "Blocked"`** — at least one condition below failed. `BlockingReasons`
+  lists every failing condition (not just the first one hit) in plain text. Do not
+  proceed; see the remediation guidance below.
+- **`Verdict: "NotAssessable"`** — either the call omitted `entityTypeKey` or `tenantId`
+  (an unscoped, all-tenants-and-all-entity-types aggregate proves nothing about any one
+  tenant's readiness), or the scope contains zero source rows (an empty scope satisfies
+  all four conditions vacuously and would otherwise look identical to a genuinely clean
+  one). **This is not a failure of the tool** — it means the call itself wasn't scoped
+  narrowly enough to answer the question, or there's nothing in this scope yet to
+  reconcile. Re-issue the call with both `entityTypeKey` and `tenantId` set, against a
+  scope that actually has data, before drawing any conclusion. Never treat
+  `NotAssessable` as safe to proceed on.
+
+`Verdict` is computed from the same four conditions this runbook has always used —
+listed here so an operator can still see the reasoning, and so `BlockingReasons` (when
+`Blocked`) reads against something concrete:
 
 - `RowCountParity: true`
 - `ScalarMismatches: 0`
@@ -187,10 +210,11 @@ and its own final-review fix round) and confirm **all four**:
 - `JoinKeyMismatches: 0`
 
 **Always pass `tenantId`, not just `entityTypeKey`.** The flag you're about to flip is
-per-tenant. The unscoped (no `tenantId`) report is a global, all-tenants statement — a
-green result there does not prove *this* tenant is clean, and a red one might be
-entirely caused by a different tenant. Scope the pre-flight to the exact tenant you're
-about to flip.
+per-tenant. Omitting either one now returns `Verdict: "NotAssessable"` rather than a
+result you might mistake for real — the unscoped report is a global, all-tenants
+statement, and a green result there never proved *this* tenant was clean (nor did a red
+one necessarily implicate it). Scope the pre-flight to the exact tenant you're about to
+flip.
 
 **All four, not just the original two.** `RowCountParity`/`ScalarMismatches` alone can
 still show green for an entity type that is NOT safe to cut over:
@@ -210,11 +234,11 @@ still show green for an entity type that is NOT safe to cut over:
   key means the row is either invisible to the cutover read (wrong tenant/entity-type)
   or matched to the wrong definition, even though its scalar payload alone looked fine.
 
-If any of the four checks fail, do not proceed — a non-zero `ScalarMismatches`/
-`SourceValuesExcludedNoDefinitionTwin`/`JoinKeyMismatches` usually means the historical
-backfill (`backfill-values`, §2, or `backfill-definitions` for the twin-count case above)
-hasn't been run for that scope, or hasn't finished. Re-run it and re-check before
-touching any flag.
+If `Verdict` is `Blocked` (or `NotAssessable` — see above), do not proceed. A `Blocked`
+verdict driven by a non-zero `ScalarMismatches`/`SourceValuesExcludedNoDefinitionTwin`/
+`JoinKeyMismatches` usually means the historical backfill (`backfill-values`, §2, or
+`backfill-definitions` for the twin-count case above) hasn't been run for that scope, or
+hasn't finished. Re-run it and re-check before touching any flag.
 
 **Diagnostic-precision note:** `JoinKeyMismatches` is computed by pairing rows scoped by
 the SAME `entityTypeKey`/`tenantId` filter as the rest of the report — a target row
