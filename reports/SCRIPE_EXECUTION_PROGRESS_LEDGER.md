@@ -1039,6 +1039,48 @@ run by the user.
 
 ---
 
+## Wave 2 Step 2.4 — Unknown-Type Fallback + API Version Negotiation (2026-08-17)
+
+> Pre-plan analysis (`reports/SCRIPE_CustomFields_Wave2_Step2.4_UnknownTypeFallback_Pre_Plan_Analysis.md`,
+> gathered via a Workflow research fan-out on opus) found the sharpest correction yet in this
+> program's Wave 2 track: the design doc's one-line scope — "unknown-type fallback on every
+> consumer + API version negotiation" — has **no remaining full-sized deliverable in either
+> half**, for two different reasons. **Half 1 was factually stale, not under-scoped**: Steps
+> 2.1's and 2.2's own final whole-branch reviews already found and fixed exactly this bug
+> class as a byproduct of their own exit-gate scrutiny (backend's M-1/M-2 fix round in Step
+> 2.1 Task 7/8; frontend's I1/I2/I3 fix round in Step 2.2) — a module-wide grep independently
+> reproduced by this step's own research confirmed zero surviving hardcoded switches on
+> `CustomFieldValueType` anywhere. **Half 2 is not a module-level concern at all**: backend
+> API versioning infrastructure (`Asp.Versioning`) already exists app-wide and CustomFields
+> already uses it identically to ~119 other controllers, but no second version has ever
+> shipped anywhere in the backend, so there is no live negotiation LOGIC to build against;
+> frontend has zero version-related infrastructure anywhere to extend. Both are the direct
+> structural parallel to Step 2.3's own finding (a module step depending on tooling that
+> doesn't exist at the module level) — confirmed by the research's own explicit cross-reference.
+>
+> Closed the same way as 2.3: a small, real punch list (rulings D1-D3, executed directly — no
+> plan file, no SDD workspace, matching the actual tiny scope found) plus explicit deferrals
+> (D4, D5, D6) rather than a multi-task implementation plan for work that mostly doesn't exist.
+
+| # | Repo | Commit(s) | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| W2.4-D1 | SCRIPE-Backend | `21eff8a1` | 2026-08-17 | `CreateCustomFieldCommandHandler` gains a registered-type check (`_registry.TryGet`, matching the established pattern in `SaveEntityCustomFieldValuesCommandHandler`) before persisting a new field definition — the one genuine remaining backend gap, never covered by Steps 2.1/2.2's own scope (definition-write, not value-write/value-read). **Confirmed genuinely reachable, not hypothetical**: `ServiceExtensions.cs` registers `JsonStringEnumConverter` with default `AllowIntegerValues: true`, so a raw `{"valueType": 999}` bypasses named-member validation and reaches the handler untouched pre-fix — proven with a real integration test resolving the actual production `JsonOptions` from DI (not a hand-copied stand-in). | Task review: sonnet, 0 findings any severity. Independently re-verified the entire reachability chain from scratch (read `ServiceExtensions.cs` directly, confirmed `TestWebApplicationFactory` doesn't override JSON config so the test's DI resolution is genuine). Scope confirmed clean — `UpdateCustomFieldCommandHandler` (ValueType immutable, no gap) and `SaveEntityCustomFieldValuesCommandHandler` (D4's separate, already-deferred issue) both correctly untouched. |
+| W2.4-D2/D3 | SCRIPE-Frontend | `ce84d558` | 2026-08-17 | **D2**: investigated and found already satisfied — `formatCustomFieldValue.tsx`'s completeness gate was already hardened by Step 2.2's own final-review fix round (`60e3b94a`), which (per this step's own review, correcting this step's own governing document's narrower framing) touched BOTH the render-side AND format-side completeness tests in the same round, not just render as originally characterized. No code change; verified via a real probe (temporary unmapped 6th type, confirmed the gate fails loudly and specifically, reverted). **D3**: new `getValueTypeCatalogEntry(type: string): ValueTypeCatalogEntry \| undefined` safe-lookup helper closes the structural root cause of Step 2.2's own I1 bug for future consumers — takes a plain string (not the narrow union, since the whole point is defending against unvalidated wire data), never throws. Existing call sites deliberately not retrofitted (would be scope creep beyond this step's own small punch-list framing) — classified (wire-data-touching vs. compile-time-safe) for whoever next touches them. | Task review: sonnet, 0 Critical/Important. Independently REDID D2's entire probe-and-revert from scratch (not trusting the implementer's own claim) — added the same hypothetical 6th type, got the exact predicted failure, reverted, confirmed clean. Independently confirmed `60e3b94a`'s real diff touched both test files via `git show --stat`. D3's call-site classification spot-checked against real source, accurate. 2 Minor deferred (doc-comment/commit-message nits, non-blocking). |
+
+**Deferred/tracked items carried out of this range** (all explicitly ruled, none newly discovered as surprises):
+- **D4 — `SaveEntityCustomFieldValuesCommandHandler`'s write-path blast radius (ledger item M-2 from Step 2.1) left untouched, as ruled.** An unmapped type on any definition still fails the entire save, even for untouched fields — already logged at the end of Step 2.1 as "non-blocking, revisit whenever this file is next touched." Nothing in this step's own real scope required touching that file; re-litigating an already-made, already-reasoned deferral without new cause would have been churn, not progress.
+- **D5 — the Step 2.2 final-review's own N4 finding (hardcoded `"Email"` probe literal in a frontend test) left untouched, as ruled.** Trivial, genuinely blocked on Wave 3 actually shipping a real `Email` type, at which point that work touches the file for real reasons anyway.
+- **D6 — "API version negotiation" remains genuinely unresolved as a real requirement**, not this step's own authority to answer. Whether the design doc's phrase refers to anything real at all is a design-doc-owner question this program's own research explicitly could not resolve from code. If it's ever answered "yes," the work is platform-level infrastructure, not a CustomFields-module deliverable — redirect, don't plan here.
+- **The pre-plan analysis's own initial characterization of Step 2.2's I2 fix (only the render side was hardened) was itself slightly inaccurate** — D2's own task review found `60e3b94a` hardened both the render AND format completeness gates in the same round. Recorded here as a small, honest correction rather than left standing, matching this program's own consistent practice.
+
+**Full-range re-verification:** `scripe build backend` 0 errors, `scripe test backend` CustomFields 257/257 + Core 157/157 (D1). `npm run build` exit 0, `npm run test` 393/393 across 66 files (D2/D3). Both punch-list items independently re-verified by their own task reviewers, not trusted from implementer reports.
+
+**Range end state:** `SCRIPE-Backend` HEAD `21eff8a1` (`469e5593` — Step 2.2's final backend HEAD — through this range's own single commit). `SCRIPE-Frontend` HEAD `ce84d558` (`57dadbae` — Step 2.2's final frontend HEAD — through this range's own single commit). `SCRIPE` superproject HEAD includes this section's own docs commits plus the pending submodule-pointer bumps for both child repos.
+
+**Wave 2 Step 2.4 status: closed.** Half 1 ("unknown-type fallback") formally recognized as already-complete (a status the design doc itself never reflected), its small genuine remainder (D1-D3) closed for real with independent re-verification. Half 2 ("API version negotiation") explicitly deferred/redirected pending a design-doc-owner scoping decision this program cannot make on its own authority — not started, not planned, not this module's job to resolve unilaterally. Next: **Wave 2 Step 2.5 (closed `ValidatorKind` enum + curated preset library)** is the next checkpoint per the design doc's own rollout table — not started, not yet planned; given the pattern across Steps 2.3 and 2.4 (two consecutive steps whose one-line framing didn't survive contact with real research), its own pre-plan analysis should be read with the same skepticism before committing to an implementation plan, rather than assumed to need a full multi-task build. Also open, tracked separately: the spawned follow-up task for running Step 2.1's 4 never-executed backend Postgres integration suites (`task_a8c1d1a9`) remains pending, not yet run by the user.
+
+---
+
 ## 2026-08-16 — Coach App track: architecture spec + skeleton plan (planning only)
 
 Separate track from the backend wave program. Coach App (2D-09/2D-10 consumer) architecture
