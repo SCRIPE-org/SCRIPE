@@ -245,6 +245,21 @@ forward unchanged," it is now fixed behavior that must not regress.
   hasn't been planned yet. Step 2.1's plan should define the member on the interface (so the
   contract is complete and Step 2.2 isn't blocked later) but does not need to populate it
   with real values beyond what the 5 existing types trivially need.
+
+  **DEVIATION (recorded post-implementation, 2026-08-17, from Step 2.1's final whole-branch
+  review):** this bullet's own instruction — define `Descriptor` on the interface now — was
+  silently dropped when the implementation plan transcribed `IValueTypeHandler`'s member
+  list (the plan's Task 1 lists `Type`/`Parse`/`IsEmpty`/`Validate`/`Write`/`Project` only).
+  No per-task review caught this, because each reviewed the delivered code against the
+  PLAN's own text, not against this governing document — the plan itself was the thing with
+  the gap. **Ruling: do not retrofit `Descriptor` now.** Its shape is still genuinely
+  unknown (this section's own point), and adding an unpopulated/placeholder member ahead of
+  actually needing it risks guessing the wrong shape. The cost of adding it correctly later
+  is small and well-understood — one property per existing `IValueTypeHandler`
+  implementation (5 one-line additions in the already-established `ValueTypes/` folder) plus
+  the interface member itself, no schema/DB impact. **Step 2.2's own pre-plan analysis must
+  start from the TRUE current contract** (6 members, no `Descriptor`) and treat adding it as
+  part of Step 2.2's own scope, not assume it already exists.
 - Whether Step 2.1 should also touch `Host/API/Extensions/ServiceExtensions.cs`'s global
   `JsonStringEnumConverter` wire-encoding choice for Step 2.4's later version-negotiation
   need — noted by the research as relevant context (an unknown type NAME fails model binding

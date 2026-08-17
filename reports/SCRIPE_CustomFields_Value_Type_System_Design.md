@@ -650,15 +650,15 @@ Each wave has an exit gate. No wave starts before the prior gate passes.
 
 ### Wave 2 — Value-type handler contract
 
-| Step | Work |
-|---|---|
-| 2.1 | `IValueTypeHandler` + registry; port the existing 5 types onto it |
-| 2.2 | Frontend handler registry: edit component + **read component** per type; delete the 7 bespoke ternary chains and the duplicated admin forms |
-| 2.3 | Per-type config JSON Schema (code-owned) + server-side config validation |
-| 2.4 | Unknown-type fallback on every consumer + API version negotiation |
-| 2.5 | Closed `ValidatorKind` enum + the curated preset library |
+| Step | Work | Status |
+|---|---|---|
+| 2.1 | `IValueTypeHandler` + registry; port the existing 5 types onto it. Backend only — the interface is `Type`/`Parse`/`IsEmpty`/`Validate`/`Write`/`Project` (6 members; `Descriptor` was ruled-in by this step's own pre-plan analysis but dropped when the plan transcribed the interface, caught by the final whole-branch review, deliberately NOT retrofitted — see §6 of `reports/SCRIPE_CustomFields_Wave2_Step2.1_ValueTypeHandler_Pre_Plan_Analysis.md` for the full ruling; Step 2.2 must add it as part of its own scope). All 9 originally-catalogued dispatch-site files (plus a 10th found during implementation, `RepairFieldDefinitionTwinsCommandHandler`) now resolve type-specific behavior purely through the registry, confirmed by a module-wide grep at final HEAD showing zero remaining hardcoded `CustomFieldValueType`/`== Select` switches outside the 5 handlers' own identity properties. **COMPLETE** — see `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`, "Wave 2 Step 2.1 — `IValueTypeHandler` + Registry" section, for the full commit record |
+| 2.2 | Frontend handler registry: edit component + **read component** per type; delete the 7 bespoke ternary chains and the duplicated admin forms. Also owns adding `Descriptor` to the backend interface (deferred by 2.1, see above) since it's this step's real consumer | Not started |
+| 2.3 | Per-type config JSON Schema (code-owned) + server-side config validation | Not started |
+| 2.4 | Unknown-type fallback on every consumer + API version negotiation | Not started |
+| 2.5 | Closed `ValidatorKind` enum + the curated preset library | Not started |
 
-**Exit gate:** adding a type touches exactly one backend class, two frontend components, one registration. Proven by adding `Email` as the test case.
+**Exit gate:** adding a type touches exactly one backend class, two frontend components, one registration. Proven by adding `Email` as the test case. **Step 2.1's own half of this gate (one backend class, one registration) verified structurally by the final whole-branch review** — walked all 10 dispatch-site files and confirmed a hypothetical 6th type needs zero hand-edits to any of them; a type that also owns Select-shaped options additionally needs one line in `SelectOptionsOwnership.cs`. The frontend half (`Email` as the actual test case, two components) is Step 2.2's job, not yet attempted.
 
 ### Wave 3 — Catalog expansion
 
