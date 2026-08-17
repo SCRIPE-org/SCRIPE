@@ -1077,7 +1077,26 @@ run by the user.
 
 **Range end state:** `SCRIPE-Backend` HEAD `21eff8a1` (`469e5593` — Step 2.2's final backend HEAD — through this range's own single commit). `SCRIPE-Frontend` HEAD `ce84d558` (`57dadbae` — Step 2.2's final frontend HEAD — through this range's own single commit). `SCRIPE` superproject HEAD includes this section's own docs commits plus the pending submodule-pointer bumps for both child repos.
 
-**Wave 2 Step 2.4 status: closed.** Half 1 ("unknown-type fallback") formally recognized as already-complete (a status the design doc itself never reflected), its small genuine remainder (D1-D3) closed for real with independent re-verification. Half 2 ("API version negotiation") explicitly deferred/redirected pending a design-doc-owner scoping decision this program cannot make on its own authority — not started, not planned, not this module's job to resolve unilaterally. Next: **Wave 2 Step 2.5 (closed `ValidatorKind` enum + curated preset library)** is the next checkpoint per the design doc's own rollout table — not started, not yet planned; given the pattern across Steps 2.3 and 2.4 (two consecutive steps whose one-line framing didn't survive contact with real research), its own pre-plan analysis should be read with the same skepticism before committing to an implementation plan, rather than assumed to need a full multi-task build. Also open, tracked separately: the spawned follow-up task for running Step 2.1's 4 never-executed backend Postgres integration suites (`task_a8c1d1a9`) remains pending, not yet run by the user.
+**Wave 2 Step 2.4 status: closed.** Half 1 ("unknown-type fallback") formally recognized as already-complete (a status the design doc itself never reflected), its small genuine remainder (D1-D3) closed for real with independent re-verification. Half 2 ("API version negotiation") explicitly deferred/redirected pending a design-doc-owner scoping decision this program cannot make on its own authority — not started, not planned, not this module's job to resolve unilaterally. Next: **Wave 2 Step 2.5 (closed `ValidatorKind` enum + curated preset library)** — **UPDATE
+(2026-08-17, same day): pre-plan analysis complete** (`reports/SCRIPE_CustomFields_Wave2_Step2.5_ValidatorKind_Pre_Plan_Analysis.md`).
+Unlike Steps 2.3/2.4, this step's scope held up under research — a real, precisely-specified,
+self-contained security correction (D3/S-1/§1.1: retracting a previously-recommended but
+never-built "tenant raw regex + runtime guards" feature in favor of a closed, developer-curated
+enum) with an exact 10-item preset list stated directly in the design doc. Rulings D1-D6
+resolved the one real open risk (storage location — ruled to follow D30's precedent, a narrow
+`CustomField`-level column pair, explicitly NOT `FieldVersion.ConfigJson`, avoiding an
+out-of-sequence trigger of the still-deferred 2.3b) plus the preset-parameter shapes (yielding
+13 real enum members), the security-guardrail infrastructure requirement (S-1's MaxLength/timeout/
+fail-closed, none of which exists today), and the attachment/scope boundary (Text only for now,
+admin-creation-form only, not yet wired into end-user-facing HTML5 hints). **The task-by-task
+implementation plan itself is not yet written** — this program's own established practice is to
+not plan multiple steps ahead from documents alone, and a build of this real size (13 preset
+implementations, new server-side guardrail infrastructure, a new storage column pair + migration
+across 3 providers, frontend picker UI) is comparable in scope to Step 2.1/2.2's own full
+multi-task builds. Continuing directly into that implementation plan is the next safe action for
+whichever session picks this up next. Also open, tracked separately: the spawned follow-up task
+for running Step 2.1's 4 never-executed backend Postgres integration suites (`task_a8c1d1a9`)
+remains pending, not yet run by the user.
 
 ---
 
