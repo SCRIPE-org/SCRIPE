@@ -63,23 +63,29 @@ single run reporting a handful of failures.
 ## 3. Confirming with reconciliation
 
 After a backfill run (or periodically as a health check), call `reconcile-values` and
-check `RowCountParity` in the response. `FilteredSourceValueCount` and
-`TargetValueCount` should match when parity is `true`; when it's `false`, the same
-response's `LabelRoundTripMismatchSourceIds` and `ValueOptionIdNonNullRate` fields give
-more detail, but `RowCountParity` is the one hard pass/fail signal — everything else in
-the report is measured and trended, not gated. (This section covers reconciliation as a
-general post-backfill health check. Before flipping a read-cutover flag specifically,
-use §5.3's fuller checklist instead — it adds two more required-zero fields the
-cutover mechanism depends on that this general check doesn't cover.)
+check `RowSetParity` in the response (renamed from `RowCountParity` — it is a full
+id-SET equality check between the filtered source rows and the target rows, not a
+comparison of totals). `FilteredSourceValueCount` and `TargetValueCount` matching is a
+*consequence* of a true `RowSetParity`, not by itself sufficient to conclude it — equal
+totals with a symmetric miss (some source rows produced no target row, an equal number
+of unrelated target rows matching no source row) correctly reports `false`. When it's
+`false`, the same response's `LabelRoundTripMismatchSourceIds` and
+`ValueOptionIdNonNullRate` fields give more detail, but `RowSetParity` is the one hard
+pass/fail signal in this section's basic check — everything else here is measured and
+trended, not gated. (This section covers reconciliation as a general post-backfill
+health check. Before flipping a read-cutover flag specifically, use §5.3's fuller
+checklist instead — it gates further fields this general check doesn't cover, including
+`LabelRoundTripMismatches` as of this runbook's own R3 update; `ValueOptionIdNonNullRate`
+stays a measured baseline everywhere, deliberately never gated, per ruling D15.)
 
 **Known limitation — read before re-running anything because of a `false` parity
 result:** if a `CustomField` has been permanently deleted (past the soft-delete
-retention window) since its values were migrated, `RowCountParity` will show `false`
+retention window) since its values were migrated, `RowSetParity` will show `false`
 even though nothing is actually broken. Deleting a `CustomField` does not yet
 cascade-clean its `EntityFieldValue` twin — this is a known, already-tracked gap, not a
 new incident, and not something `backfill-values` can fix (it's a deletion-cleanup gap,
 not a missing-row gap). See the ledger/pre-plan analysis for the full write-up before
-treating a `RowCountParity: false` result as "the dual-write is broken."
+treating a `RowSetParity: false` result as "the dual-write is broken."
 
 ## 4. Rollback
 
@@ -180,12 +186,14 @@ the pattern to copy.
 Call `GET api/v1/custom-fields/ops/reconcile-values?entityTypeKey={key}&tenantId={tenantId}`
 (the same endpoint from §3, now scoped to one entity type **and one tenant** — Tasks 6
 and its own final-review fix round) and read the response's **`Verdict`** field. This
-is the computed interpretation of the four conditions below — an operator no longer
+is the computed interpretation of the five conditions below — an operator no longer
 eyeballs and combines them by hand:
 
 - **`Verdict: "Clean"`** — every condition below passed, **for this scope only**. This
   proves the source and target row SETS matched exactly (not just in count) and every
-  matched row agreed on scalars/labels/join keys, for this one `entityTypeKey`/
+  matched row agreed on scalars, labels, AND join keys (checked, not assumed — label
+  round-trip became a gated condition as of this runbook's own R3 update, alongside the
+  scalar and join-key checks that were already gated), for this one `entityTypeKey`/
   `tenantId` pair, at the moment of this call. It is **not** a system-wide green light
   for any other entity type or tenant, and it is **not by itself blanket authorization**
   to flip the flag — treat it as one satisfied pre-flight condition, not a replacement
@@ -198,7 +206,7 @@ eyeballs and combines them by hand:
   nothing to reconcile, for one of three reasons:
   - the call omitted `entityTypeKey` or `tenantId` (an unscoped, all-tenants-and-all-
     entity-types aggregate proves nothing about any one tenant's readiness);
-  - the scope contains zero source rows (an empty scope satisfies all four conditions
+  - the scope contains zero source rows (an empty scope satisfies every condition below
     vacuously and would otherwise look identical to a genuinely clean one); or
   - `tenantId` doesn't match a single row in this scope even though other
     (global/inherited) rows do — a mistyped or nonexistent tenant id whose only "hits"
@@ -209,17 +217,26 @@ eyeballs and combines them by hand:
   and `tenantId` set, against a scope that actually has data for that exact tenant,
   before drawing any conclusion. Never treat `NotAssessable` as safe to proceed on.
 
-`Verdict` is computed from the same four conditions this runbook has always used —
-listed here so an operator can still see the reasoning, and so `BlockingReasons` (when
-`Blocked`) reads against something concrete:
+`Verdict` is computed from five conditions — listed here so an operator can still see
+the reasoning, and so `BlockingReasons` (when `Blocked`) reads against something
+concrete:
 
-- `RowCountParity: true` — this is a full id-SET equality check between the filtered
-  source rows and the target rows, not merely equal counts. Equal counts with disjoint
-  ids (some source rows never dual-written, an equal number of unrelated orphan target
-  rows) correctly reports `false`.
+- `RowSetParity: true` (renamed from `RowCountParity`) — this is a full id-SET equality
+  check between the filtered source rows and the target rows, not merely equal counts.
+  Equal counts with disjoint ids (some source rows produced no target row, an equal
+  number of unrelated target rows matching no source row) correctly reports `false`.
 - `ScalarMismatches: 0`
 - `SourceValuesExcludedNoDefinitionTwin: 0`
 - `JoinKeyMismatches: 0`
+- `LabelRoundTripMismatches: 0` — gated as of this runbook's own R3 update (it used to
+  be measured-only, alongside `ValueOptionIdNonNullRate`). **Known benign false-positive
+  source:** reordering a Select field's option list can relabel a `FieldOption` row in
+  place and register here with nothing actually broken — see §6's "second design point"
+  write-up before assuming real drift from a non-zero count alone.
+  `ValueOptionIdNonNullRate` is the one figure in this report that stays a measured
+  baseline everywhere and is deliberately never gated — ruling D15, a non-zero and
+  growing null rate is architecturally expected under D14 (Options edits are not tracked
+  into `FieldOption` in this step). Do not "fix" that into a gate.
 
 **Always pass `tenantId`, not just `entityTypeKey`.** The flag you're about to flip is
 per-tenant. Omitting either one now returns `Verdict: "NotAssessable"` rather than a
@@ -228,15 +245,15 @@ statement, and a green result there never proved *this* tenant was clean (nor di
 one necessarily implicate it). Scope the pre-flight to the exact tenant you're about to
 flip.
 
-**All four, not just the original two.** `RowCountParity`/`ScalarMismatches` alone can
+**All five, not just the original two.** `RowSetParity`/`ScalarMismatches` alone can
 still show green for an entity type that is NOT safe to cut over:
 
 - `SourceValuesExcludedNoDefinitionTwin` (non-zero) means some of this entity type's
   fields have no Published `FieldDefinition`/`FieldVersion` twin yet — those fields are
-  silently excluded from `FilteredSourceValueCount`/`RowCountParity`'s denominator, but
+  silently excluded from `FilteredSourceValueCount`/`RowSetParity`'s comparison, but
   the live cutover read sources its definitions list from `CustomField` unconditionally,
   so a value for one of these excluded fields reads back as `null` under cutover even
-  though the pre-flight check itself showed `RowCountParity: true`. Non-zero here means
+  though the pre-flight check itself showed `RowSetParity: true`. Non-zero here means
   re-run the DEFINITION backfill (`backfill-definitions`, Wave 1 Step 1.2) for this
   scope before proceeding — this is a different backfill than §2's value backfill.
 - `JoinKeyMismatches` (non-zero, with `JoinKeyMismatchSourceIds` listing the offending
@@ -245,18 +262,27 @@ still show green for an entity type that is NOT safe to cut over:
   `TenantId`) — the live cutover read joins/filters on exactly these keys, so a drifted
   key means the row is either invisible to the cutover read (wrong tenant/entity-type)
   or matched to the wrong definition, even though its scalar payload alone looked fine.
+- `LabelRoundTripMismatches` (non-zero, with `LabelRoundTripMismatchSourceIds` listing
+  the offending source rows) means the resolved `FieldOption` label a Select value reads
+  back as no longer matches the original source text, ordinal-compared. Step 1.5 Part B's
+  whole purpose is dropping `CustomField.Options` — this is the evidence those options'
+  text actually survived the move to `FieldOption`. **Check the reorder caveat above
+  first** before treating a non-zero count here as real drift.
 
 If `Verdict` is `Blocked` (or `NotAssessable` — see above), do not proceed. A `Blocked`
 verdict driven by a non-zero `ScalarMismatches`/`SourceValuesExcludedNoDefinitionTwin`/
 `JoinKeyMismatches` usually means the historical backfill (`backfill-values`, §2, or
 `backfill-definitions` for the twin-count case above) hasn't been run for that scope, or
-hasn't finished. Re-run it and re-check before touching any flag.
+hasn't finished — re-run it and re-check before touching any flag. A `Blocked` verdict
+driven by a non-zero `LabelRoundTripMismatches` instead may be the benign reorder case
+above — check that first, then treat a genuine mismatch the same way (re-run the
+relevant backfill and re-check) if it isn't.
 
 **Diagnostic-precision note:** `JoinKeyMismatches` is computed by pairing rows scoped by
 the SAME `entityTypeKey`/`tenantId` filter as the rest of the report — a target row
 whose own `EntityTypeKey` or `TenantId` has drifted away from what you requested is
 excluded from the pairing entirely (never examined), not counted as a join-key
-mismatch. Drift like that still shows up as `RowCountParity: false`, just without the
+mismatch. Drift like that still shows up as `RowSetParity: false`, just without the
 precise `JoinKeyMismatchSourceIds` detail — if parity fails but `JoinKeyMismatches`
 stays `0`, also run the reconcile call unscoped (no `entityTypeKey`/`tenantId`) to get
 the full picture before concluding the drift is a straightforward missing-row case.
