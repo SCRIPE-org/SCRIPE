@@ -206,20 +206,23 @@ later step without re-deriving why it was ruled safe.**
 
 ---
 
-## 5. Known-parked defect this step will land on top of (not this step's job to fix, but must
-not be silently worsened)
+## 5. Known-parked defect this step will land on top of — CLOSED during Task 8 (2026-08-17)
 
 **`ValueOptionId` resolution has no `Status` filter** in `SaveEntityCustomFieldValuesCommandHandler`
-and `BackfillEntityFieldValuesCommandHandler` — correct today only by an undocumented
+and `BackfillEntityFieldValuesCommandHandler` — correct only by an undocumented
 `SortOrder`-based tie-break accident, now that Step 1.5 Part A routinely produces
-`Deactivated` `FieldOption` rows (already flagged as a real, if lower-priority, item and
-spun out to a separate background task, `task_917ba4dc`, not part of this program's own
-active task queue). `SaveEntityCustomFieldValuesCommandHandler` is exactly the file Step 2.1
-rewrites onto the new handler contract. **Ruling: Step 2.1's port should either (a) carry
-this exact same behavior forward unchanged (explicitly, with a comment noting the known gap
-and pointing at `task_917ba4dc`), or (b) fix it in flight as a trivial one-line addition
-while the code is already being touched — the plan-writing pass should choose one explicitly,
-not let it drift silently during a mechanical-looking port.**
+`Deactivated` `FieldOption` rows. Originally flagged and spun out to a separate background
+task, `task_917ba4dc`. **That background session landed independently (commit `63a50c0d`,
+"fix: filter deactivated field options from select value resolution") while Task 8 of this
+plan was in flight** — it added `.Where(o => o.Status == FieldOptionStatus.Active)` to the
+`ValueOptionId` resolution in both files, plus the previously-missing
+`customFields.backfill.forbiddenNotSuperAdmin` localization key. Confirmed compatible with
+this plan: it touches the exact `ValueOptionId` resolution block Task 7 confirmed stayed
+"handler-external, byte-identical logic," so it applies cleanly on top of Task 7's rewire;
+branch still builds and tests green with it included (verified directly, not assumed).
+**Task 10 (Backfill/Reconcile rewire) must preserve this `Status == Active` filter** when it
+touches `BackfillEntityFieldValuesCommandHandler` — this is no longer a "known gap to carry
+forward unchanged," it is now fixed behavior that must not regress.
 
 ---
 
