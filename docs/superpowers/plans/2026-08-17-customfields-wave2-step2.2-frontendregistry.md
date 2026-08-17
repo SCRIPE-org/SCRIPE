@@ -548,38 +548,56 @@ today) before writing this task's code.
 
 ### Task 7: Rewire the 8 consumer sites onto the shared EDIT renderer
 
-**Files (all 8, per the pre-plan analysis §1 Group E):**
-- `WebhookFormCustomFieldsSection.tsx`
-- `CreateLeadCustomFieldsSection.tsx`
+**Files (all 8, per the pre-plan analysis §1 Group E — CORRECTED 2026-08-17 during Task 4's
+review: the original research undercounted the raw-Radix-`Select` sites at 2; Task 4's
+reviewer independently read all 8 files' actual Select-rendering code and found 3, twice
+verified — once in the original review, once in its scoped re-review. Use THIS list, not
+§1 Group E's original count.):**
+- `WebhookFormCustomFieldsSection.tsx` — uses `GenericSelect`
+- `CreateLeadCustomFieldsSection.tsx` — uses `GenericSelect`
+- `DefinitionFormCustomFieldsSection.tsx` — uses `GenericSelect`
+- `SubmitDsrModal.tsx` — uses `GenericSelect`
+- `SaveAsThemeModal.tsx` — uses `GenericSelect` for its custom-fields branch specifically
+  (it also imports raw Radix `Select` for an unrelated, non-custom-field part of the same
+  file — confirmed by reading the actual branch, do not let the import list alone mislead
+  you)
 - `TenantPlanStepCustomFields.tsx` (**divergent — currently raw Radix `Select`, converts to
   `GenericSelect` per D9's ruling, a real, visible UX change for this one site — call it out
   explicitly, don't bury it in a "no behavior change" commit**)
-- `DefinitionFormCustomFieldsSection.tsx`
-- `SubmitDsrModal.tsx`
 - `TemplateFormView.tsx` (**divergent, same raw-`Select`-to-`GenericSelect` conversion as
   `TenantPlanStepCustomFields.tsx`**)
-- `SaveAsThemeModal.tsx`
-- `FeatureDefinitionFormView.tsx` (**divergent — currently the only site with `isViewMode`
-  support; confirm Task 2-4's `isViewMode` prop threading actually reproduces this site's
-  exact current `disabled`/`readOnly` behavior for every one of the 5 types, not just the
-  ones the other 7 sites exercise**)
+- `FeatureDefinitionFormView.tsx` (**divergent on TWO axes, not one — corrected from the
+  original single-axis "isViewMode only" framing: (a) it is ALSO raw Radix `Select`, same
+  conversion as the 2 sites above; (b) it is the only site with `isViewMode` support. Both
+  must be handled for this site, not just the isViewMode one.**)
 
 This is 8 structurally-identical rewires (replace the local switch/if-chain with a call to
-`renderCustomFieldControl`) plus 3 sites with a real, named behavior consideration each
-(2 Select-control conversions, 1 `isViewMode` fidelity check). Given the count, this task MAY
-be split into 2-3 smaller tasks by the plan's own execution loop if a single dispatch proves
-too large for one reviewable diff — the implementer/controller should judge this at dispatch
-time rather than force all 8 into one commit if the diff is unwieldy.
+`renderCustomFieldControl`) plus 3 sites needing the Select-control conversion (one of which
+ALSO needs the isViewMode fidelity check). Given the count, this task MAY be split into 2-3
+smaller tasks by the plan's own execution loop if a single dispatch proves too large for one
+reviewable diff — the implementer/controller should judge this at dispatch time rather than
+force all 8 into one commit if the diff is unwieldy.
 
 - [ ] For each site: replace the local per-type switch/if-chain with
   `{vm.customFieldConfigs.map((fc) => renderCustomFieldControl({ fc, value: ..., onChange:
   ..., isViewMode: ... }))}`, preserving each site's own surrounding layout/wrapper markup
   exactly (the shared renderer only replaces the INNER per-type branch, not the section
-  header, add-trigger, or empty-state markup each site keeps).
-  the local `toFieldInputValue` helper each site currently duplicates.
-- [ ] For `TenantPlanStepCustomFields.tsx`/`TemplateFormView.tsx`: confirm the `GenericSelect`
-  conversion is a deliberate, reviewed UX change (not silently absorbed) — add a note to the
-  commit message naming the a11y/keyboard-behavior improvement explicitly.
+  header, add-trigger, or empty-state markup each site keeps), and removing each site's own
+  now-redundant local `toFieldInputValue` helper.
+- [ ] For `TenantPlanStepCustomFields.tsx`/`TemplateFormView.tsx`/`FeatureDefinitionFormView.tsx`:
+  confirm the `GenericSelect` conversion is a deliberate, reviewed UX change (not silently
+  absorbed) — add a note to the commit message naming the a11y/keyboard-behavior improvement
+  explicitly. Recall Task 4's own review flagged a real a11y risk here (T1): these 3 sites'
+  raw-Radix `Select` renders a native, HTML-labelable `<button>` trigger today, so their
+  `<Label htmlFor={fc.name}>` associations currently WORK; `GenericSelect`'s trigger is a
+  non-labelable `role="combobox"` div with no `aria-label`/`aria-labelledby` wiring (a
+  pre-existing gap in the other 5 sites, confirmed NOT worsened by this plan for those 5 —
+  but converting these 3 sites onto `GenericSelect` would newly break their currently-working
+  label association unless this task also wires a proper `aria-label` (or equivalent) onto
+  the shared renderer's Select branch as part of this conversion. Do not silently regress
+  accessibility for these 3 sites — either fix `GenericSelect`'s labelling as part of this
+  task, or explicitly flag it as a must-fix-before-merge blocker if it can't be resolved
+  within this task's own scope.**
 - [ ] For `FeatureDefinitionFormView.tsx`: add a dedicated test proving `isViewMode` disables
   every one of the 5 control types identically to its pre-rewire behavior, not just the ones
   its existing tests happened to cover.
