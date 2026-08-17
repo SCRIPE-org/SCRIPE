@@ -123,47 +123,71 @@ This is the one decision in this document that is a genuine fork, not a scope cl
 — it determines the entire shape of the implementation plan, the same way D18/D19 (value-only
 cutover) shaped Step 1.4 and the Part A/B split shaped Step 1.5.
 
-**The finding that resolves it**: the 8 duplicated edit-render blocks (§1 Group E) do **NOT**
-go through `GenericForm`'s own internal chain (§1 Group F) at all today. Each of the 8
-consumer screens hand-rolls its OWN smaller, custom-fields-specific 4-branch render block
-(`"switch"→<Switch>`, `"select"→select control`, `"date"→<DatePicker>`, fallthrough→`<Input>`)
-directly, dispatching on the *derived* `FieldConfig.type` (a string produced by
-`customFieldsCrudIntegration.tsx`'s `VALUE_TYPE_TO_FIELD_TYPE` lookup), not on the raw
-`CustomFieldValueTypeName`. They duplicate a miniature version of `GenericForm`'s chain
-instead of using `GenericForm` itself — almost certainly because custom fields' `FieldConfig`
-list is generated dynamically at runtime from field *definitions*, which didn't fit cleanly
-into each consumer's existing static-form-schema usage of `GenericForm`.
+**REVISED (2026-08-17, after reading real source — the synthesis's own inference here was
+wrong and is corrected in place rather than left standing, same discipline as every other
+correction in this program).** The synthesis inferred the 8 sites bypass the
+`FieldConfig`/`VALUE_TYPE_TO_FIELD_TYPE` bridge entirely. Reading
+`customFieldsCrudIntegration.tsx` and `WebhookFormCustomFieldsSection.tsx` directly (the
+plan-writing pass's own verification, not a re-run of the research) shows this is **not**
+what's happening:
 
-**Ruling D3: the new registry dispatches on the raw `CustomFieldValueTypeName`, NOT on the
-derived `FieldConfig.type`, and does NOT route through `GenericForm`'s own internal chain.**
+- `customFieldsCrudIntegration.tsx:47-63`'s `getFormFields` already converts every
+  `EntityCustomFieldValueData` into a `FieldConfig` via `mapValueToFieldConfig` (line 24-45),
+  using `VALUE_TYPE_TO_FIELD_TYPE` (line 15-21) — this is the ONE registered
+  `CustomFieldsExtensionApi.getFormFields` implementation, so EVERY consumer, including all
+  8 "standalone" sites, receives `FieldConfig[]` through this exact same bridge. There is no
+  second, bypassing data path.
+- `WebhookFormCustomFieldsSection.tsx:62-130` confirms this directly: it maps over
+  `vm.customFieldConfigs` (a `FieldConfig[]`, sourced from `getFormFields` via whatever
+  hook/viewmodel each site uses) and branches on `fc.type` — the ALREADY-TRANSLATED
+  `FieldConfig["type"]` string (`"switch"`/`"select"`/`"date"`/`"number"`/`"text"`), not the
+  raw `CustomFieldValueTypeName`. Every one of the 8 sites almost certainly follows the same
+  shape (the plan's own Task 1 must confirm all 8, not assume from one).
+- The REAL reason these 8 sites duplicate rendering logic instead of using `<GenericForm
+  fields={...} />` wholesale is not a data-shape mismatch — it's that each site needs to
+  interleave the custom-fields section into its OWN hand-built layout (a settings page
+  section, a wizard step, a modal with a specific visual structure) rather than delegating
+  an entire form's layout to `GenericForm`'s own rendering engine. They already have the
+  right `FieldConfig[]` data; they just don't call `GenericForm` to turn it into DOM.
 
-Reasoning:
-- `GenericForm`'s chain serves ~24 field kinds, the vast majority unrelated to custom fields
-  (D8: explicitly out of scope, matching this program's consistent discipline of not
-  broadening scope beyond what the current step actually needs — see §6.1 for what "not
-  touching it" means precisely).
-- The `FieldConfig.type` indirection exists ONLY because the 8 sites needed *some* shared
-  vocabulary and `customFieldsCrudIntegration.tsx` reused `GenericForm`'s own type-tag names
-  as the nearest available one — not because it's architecturally required. Once the
-  registry exists, that translation step becomes unnecessary: the registry IS the shared
-  vocabulary, keyed on the type the backend, the definition model, and every consumer
-  already natively has (`CustomFieldValueTypeName` / the backend's own
-  `CustomFieldValueType`).
-- Dispatching on the raw type keeps the frontend registry's shape a direct mirror of the
-  backend's `IValueTypeHandler` registry (same identity, same 5 members today), which is
-  the whole point of Step 2.2 per the design doc's own stated goal — consistency across the
-  stack, not a second derived-key system.
-- This does NOT require rewriting `GenericForm` or touching any of its other ~19 field
-  kinds. It requires the 8 consumer sites (§1 Group E) and the read-side switch (§1 Group D)
-  to call into the new registry instead of their own hand-rolled logic — a smaller, more
-  surgical footprint than rewiring the shared generic-form infrastructure.
-- `customFieldsCrudIntegration.tsx`'s `VALUE_TYPE_TO_FIELD_TYPE` mapping (§1 Group C) either
-  becomes dead code once all 8 sites are converted (if nothing else consumes it — the actual
-  plan must grep-confirm this before deleting it, do not assume) or stays as a narrow
-  compatibility shim for whatever residual consumer still needs a `FieldConfig.type` string
-  (e.g. if `GenericForm` itself is ever used for a custom-field-bearing static form
-  somewhere the research didn't surface — the plan's own Task 1 should re-verify this before
-  committing to deletion).
+**Ruling D3 (revised): the new shared piece is a single control-renderer function/component
+— `renderCustomFieldControl(fc: FieldConfig, value: unknown, onChange: (v: unknown) => void)`
+or equivalent — keyed on `FieldConfig["type"]` (the 5 values already flowing through every
+one of these 9+ call sites today: the 8 standalone sites AND `GenericForm`'s own internal
+handling of the same 5 kinds), NOT a new parallel dispatch keyed on raw
+`CustomFieldValueTypeName`.** This is a smaller, more surgical fix than originally framed:
+
+- It requires **zero changes** to `customFieldsCrudIntegration.tsx`'s existing
+  `VALUE_TYPE_TO_FIELD_TYPE` translation or any consumer's existing data-fetching —
+  `VALUE_TYPE_TO_FIELD_TYPE` is confirmed load-bearing, NOT dead code (corrects §4's
+  original framing, which treated its fate as an open question — it is not, it stays,
+  unchanged).
+- It requires **zero changes** to `GenericForm`'s own internal chain (D8 still holds, now
+  for a cleaner reason: the shared control-renderer and `GenericForm`'s own chain both
+  key on the identical `FieldConfig["type"]` vocabulary already, so there's no
+  vocabulary mismatch to reconcile — a future step COULD make `GenericForm` itself delegate
+  to this same shared renderer for these 5 kinds, closing Group F's overlap, but that is
+  explicitly optional follow-up, not required for Step 2.2's own exit gate).
+- The 8 sites (§1 Group E) each replace their own local switch with a call to the shared
+  renderer, passing D9's `isViewMode` (and any other divergent prop) through explicitly.
+- Group D's read-side table-cell formatter is a **separate, second dispatch table** — it
+  works directly off `CustomFieldColumnDefinition.valueType` (the raw
+  `CustomFieldValueTypeName`), never touches `FieldConfig` at all, because table cells have
+  no `FieldConfig` in the picture (`buildCustomFieldColumn` in `customFieldsExtension.tsx`
+  confirmed reading `definition.valueType` directly, line 224). **This is correct and
+  necessary, not an inconsistency to unify away** — forcing table-cell formatting through a
+  `FieldConfig`-shaped intermediate would mean synthesizing a fake `FieldConfig` for every
+  cell for no benefit. The registry's real shape is therefore **two small, distinct
+  dispatch tables sharing one underlying 5-type catalog**: an EDIT table keyed on
+  `FieldConfig["type"]` (for the 8+ sites and `GenericForm`'s own future optional adoption)
+  and a READ/format table keyed on raw `CustomFieldValueTypeName` (for `buildCustomFieldColumn`
+  and any other read-only display). Both should still live in ONE registry module/file for
+  discoverability and a single "does every type have both an edit and read entry" exit-gate
+  test — they are two facets of the same catalog, not two unrelated systems.
+- Group B (definitions-admin, D4's ruling: in scope) is a **third, much smaller table** —
+  presentation metadata per type (label, badge variant, whether placeholder/options fields
+  apply) for the type-catalog list itself, closer to what `Descriptor` (§7) is meant to
+  hold once defined.
 
 ---
 
@@ -290,9 +314,6 @@ of drift this document's own rulings must not propagate further.
   implementation-plan work, not a pre-plan ruling; the plan-writing pass should design it
   concretely against `GenericForm`'s own existing prop conventions (§3) for consistency,
   without importing `GenericForm`'s chain itself (D3/D8).
-- **Whether `VALUE_TYPE_TO_FIELD_TYPE` (§1 Group C) has any consumer beyond the 8 sites**
-  this research found — flagged in §4 as something the plan's own first task must
-  grep-confirm before deciding whether to delete or keep it as a narrow compatibility shim.
 - **Whether Step 2.2 needs its own Part A/Part B split**, the way Step 1.5 did. The
   synthesis's own §5 flags several signals pointing this direction (the framing's numbers
   not holding up, two genuinely different registries hiding inside one sentence, a real
