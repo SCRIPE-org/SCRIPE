@@ -184,27 +184,39 @@ is the computed interpretation of the four conditions below — an operator no l
 eyeballs and combines them by hand:
 
 - **`Verdict: "Clean"`** — every condition below passed, **for this scope only**. This
-  is a statement about this one `entityTypeKey`/`tenantId` pair, never a system-wide
-  green light for any other entity type or tenant. Safe to proceed with the flag flip
-  for this exact pair.
+  proves the source and target row SETS matched exactly (not just in count) and every
+  matched row agreed on scalars/labels/join keys, for this one `entityTypeKey`/
+  `tenantId` pair, at the moment of this call. It is **not** a system-wide green light
+  for any other entity type or tenant, and it is **not by itself blanket authorization**
+  to flip the flag — treat it as one satisfied pre-flight condition, not a replacement
+  for the rest of this runbook's judgment (re-check close to the actual flip; confirm no
+  write is mid-flight for this scope before you commit to the drop).
 - **`Verdict: "Blocked"`** — at least one condition below failed. `BlockingReasons`
   lists every failing condition (not just the first one hit) in plain text. Do not
   proceed; see the remediation guidance below.
-- **`Verdict: "NotAssessable"`** — either the call omitted `entityTypeKey` or `tenantId`
-  (an unscoped, all-tenants-and-all-entity-types aggregate proves nothing about any one
-  tenant's readiness), or the scope contains zero source rows (an empty scope satisfies
-  all four conditions vacuously and would otherwise look identical to a genuinely clean
-  one). **This is not a failure of the tool** — it means the call itself wasn't scoped
-  narrowly enough to answer the question, or there's nothing in this scope yet to
-  reconcile. Re-issue the call with both `entityTypeKey` and `tenantId` set, against a
-  scope that actually has data, before drawing any conclusion. Never treat
-  `NotAssessable` as safe to proceed on.
+- **`Verdict: "NotAssessable"`** — the call wasn't scoped narrowly enough, or found
+  nothing to reconcile, for one of three reasons:
+  - the call omitted `entityTypeKey` or `tenantId` (an unscoped, all-tenants-and-all-
+    entity-types aggregate proves nothing about any one tenant's readiness);
+  - the scope contains zero source rows (an empty scope satisfies all four conditions
+    vacuously and would otherwise look identical to a genuinely clean one); or
+  - `tenantId` doesn't match a single row in this scope even though other
+    (global/inherited) rows do — a mistyped or nonexistent tenant id whose only "hits"
+    are global rows would otherwise look non-empty and clean without proving anything
+    about that tenant specifically.
+
+  **This is not a failure of the tool** — re-issue the call with both `entityTypeKey`
+  and `tenantId` set, against a scope that actually has data for that exact tenant,
+  before drawing any conclusion. Never treat `NotAssessable` as safe to proceed on.
 
 `Verdict` is computed from the same four conditions this runbook has always used —
 listed here so an operator can still see the reasoning, and so `BlockingReasons` (when
 `Blocked`) reads against something concrete:
 
-- `RowCountParity: true`
+- `RowCountParity: true` — this is a full id-SET equality check between the filtered
+  source rows and the target rows, not merely equal counts. Equal counts with disjoint
+  ids (some source rows never dual-written, an equal number of unrelated orphan target
+  rows) correctly reports `false`.
 - `ScalarMismatches: 0`
 - `SourceValuesExcludedNoDefinitionTwin: 0`
 - `JoinKeyMismatches: 0`
