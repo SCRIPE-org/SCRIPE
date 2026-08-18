@@ -1,0 +1,1524 @@
+<title>SCRIPE Venue Audit</title>
+
+<style>
+  :root {
+    --ground:   #EEF0EF;
+    --surface:  #F9FAFA;
+    --sunk:     #E4E8E7;
+    --ink:      #11171A;
+    --muted:    #566469;
+    --faint:    #7C8A90;
+    --accent:   #0B6E76;
+    --accent-w: #0B6E7618;
+    --alarm:    #9E2A22;
+    --alarm-w:  #9E2A2214;
+    --rule:     #D3D9D8;
+    --rule-2:   #BFC8C7;
+    --grid:     #0B6E761f;
+
+    --f-display: "Franklin Gothic Medium", "Franklin Gothic", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --f-body: Constantia, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif;
+    --f-mono: Consolas, "Cascadia Mono", "SF Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+
+    --col: 1090px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:   #101417;
+      --surface:  #171D21;
+      --sunk:     #0A0D0F;
+      --ink:      #E3E8EA;
+      --muted:    #96A4AB;
+      --faint:    #74838A;
+      --accent:   #4ECAD6;
+      --accent-w: #4ECAD61c;
+      --alarm:    #F0918A;
+      --alarm-w:  #F0918A16;
+      --rule:     #262F34;
+      --rule-2:   #35424A;
+      --grid:     #4ECAD622;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:   #101417;
+    --surface:  #171D21;
+    --sunk:     #0A0D0F;
+    --ink:      #E3E8EA;
+    --muted:    #96A4AB;
+    --faint:    #74838A;
+    --accent:   #4ECAD6;
+    --accent-w: #4ECAD61c;
+    --alarm:    #F0918A;
+    --alarm-w:  #F0918A16;
+    --rule:     #262F34;
+    --rule-2:   #35424A;
+    --grid:     #4ECAD622;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16.5px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--col); margin: 0 auto; padding: 0 28px 120px; }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    position: relative;
+    border-bottom: 1px solid var(--rule-2);
+    margin-bottom: 54px;
+    overflow: hidden;
+  }
+  .masthead-grid {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px 88px),
+      repeating-linear-gradient(to bottom, var(--grid) 0 1px, transparent 1px 34px);
+    mask-image: linear-gradient(to bottom, #000 0%, #0006 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0006 55%, transparent 100%);
+    pointer-events: none;
+  }
+  .masthead-inner {
+    position: relative;
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 52px 28px 44px;
+  }
+
+  .eyebrow {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    font-size: 12px;
+    color: var(--accent);
+    margin: 0 0 18px;
+  }
+  .eyebrow span { color: var(--faint); }
+
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(38px, 6.2vw, 68px);
+    line-height: .97;
+    letter-spacing: -.005em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin: 0 0 22px;
+    max-width: 15ch;
+  }
+
+  .standfirst {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 62ch;
+    margin: 0 0 40px;
+  }
+  .standfirst strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- headline numbers ---------- */
+
+  .verdict {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .vcell { background: var(--surface); padding: 22px 24px 24px; }
+  .vcell.lead { background: var(--accent-w); }
+  .vnum {
+    font-family: var(--f-display);
+    font-size: 60px;
+    line-height: .92;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .vcell.lead .vnum { color: var(--accent); }
+  .vlabel {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: .11em;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 9px;
+  }
+  .vnote { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 0; }
+
+  /* ---------- structure ---------- */
+
+  section { margin-top: 66px; scroll-margin-top: 20px; }
+
+  h2 {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: .19em;
+    color: var(--accent);
+    margin: 0 0 6px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+  }
+  h2 + .dek {
+    font-family: var(--f-display);
+    font-size: clamp(24px, 3.4vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -.005em;
+    text-wrap: balance;
+    margin: 18px 0 20px;
+    max-width: 26ch;
+    font-weight: 500;
+  }
+
+  h3 {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    font-size: 12.5px;
+    letter-spacing: .13em;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 40px 0 14px;
+  }
+
+  p { margin: 0 0 16px; max-width: 68ch; }
+  p.wide { max-width: none; }
+
+  code, .mono {
+    font-family: var(--f-mono);
+    font-size: .855em;
+    background: var(--sunk);
+    padding: .1em .34em;
+    border-radius: 2px;
+    word-break: break-word;
+  }
+
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- scorecard ---------- */
+
+  .score { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .srow {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: minmax(180px, 1.15fr) 58px minmax(140px, 1.6fr);
+    align-items: center;
+    gap: 18px;
+    padding: 13px 20px;
+  }
+  .sname { font-size: 15px; line-height: 1.35; }
+  .sname em { display: block; font-style: normal; font-size: 13.2px; color: var(--muted); margin-top: 2px; }
+  .spct {
+    font-family: var(--f-display);
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    letter-spacing: -.01em;
+  }
+  .sbar { height: 9px; background: var(--sunk); position: relative; }
+  .sfill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .srow.low .spct { color: var(--alarm); }
+  .srow.low .sfill { background: var(--alarm); }
+
+  /* ---------- figures ---------- */
+
+  figure {
+    margin: 30px 0 34px;
+    padding: 24px 22px 18px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+  figure .scroll { overflow-x: auto; }
+  figure svg { display: block; max-width: 100%; height: auto; color: var(--ink); }
+  figcaption {
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- findings ---------- */
+
+  .finding {
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 20px 16px;
+  }
+  .finding.p1 { background: var(--alarm-w); }
+  h3 + .finding, p.wide + .finding { border-top: 1px solid var(--rule-2); }
+
+  .fhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .chip {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: 10.5px;
+    padding: 3px 7px 2px;
+    border: 1px solid currentColor;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .chip.sev { color: var(--alarm); font-weight: 600; }
+  .chip.sev2 { color: var(--accent); }
+  .chip.sc { border-style: dashed; color: var(--muted); }
+  .chip.sc-v { border-style: solid; color: var(--accent); }
+
+  .scopebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 26px 0 8px;
+  }
+  .scopebar > div { background: var(--surface); padding: 15px 18px 16px; }
+  .scopebar .n {
+    font-family: var(--f-display); font-size: 30px; line-height: 1;
+    font-variant-numeric: tabular-nums; display: block; margin-bottom: 7px;
+  }
+  .scopebar .in .n { color: var(--accent); }
+  .scopebar .k {
+    font-family: var(--f-display); text-transform: uppercase;
+    letter-spacing: .12em; font-size: 11px; color: var(--muted);
+    display: block; margin-bottom: 8px;
+  }
+  .scopebar p { font-size: 13.6px; line-height: 1.48; color: var(--muted); margin: 0; }
+  .fid { font-family: var(--f-mono); font-size: 12px; color: var(--faint); }
+  .ftitle { font-weight: 600; font-size: 16.5px; line-height: 1.35; flex: 1 1 100%; }
+  .finding p { font-size: 15px; margin: 0 0 10px; max-width: 74ch; color: var(--muted); }
+  .finding p:last-child { margin-bottom: 0; }
+  .fev { font-family: var(--f-mono); font-size: 12.2px; line-height: 1.55; color: var(--faint); word-break: break-word; }
+  .fev b { color: var(--muted); font-weight: 400; }
+
+  /* ---------- lists ---------- */
+
+  ul.ticks { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+  ul.ticks li { padding-left: 26px; position: relative; font-size: 15.5px; max-width: 74ch; }
+  ul.ticks li::before {
+    content: "";
+    position: absolute; left: 0; top: .62em;
+    width: 13px; height: 2px; background: var(--accent);
+  }
+  ul.ticks li b { font-weight: 600; }
+  ul.ticks li span { display: block; font-size: 13.4px; color: var(--faint); font-family: var(--f-mono); margin-top: 3px; word-break: break-word; }
+
+  ul.gaps li::before { background: var(--alarm); }
+
+  /* ---------- roadmap ---------- */
+
+  .steps { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .step { background: var(--surface); display: grid; grid-template-columns: 40px 1fr 44px; gap: 16px; padding: 15px 20px; align-items: start; }
+  .step-n { font-family: var(--f-display); font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .step-e {
+    font-family: var(--f-display); font-size: 12px; letter-spacing: .1em;
+    text-align: right; color: var(--faint); padding-top: 5px;
+  }
+  .step-b { font-size: 15.4px; line-height: 1.45; }
+  .step-b em { display: block; font-style: normal; font-size: 13.6px; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- callout ---------- */
+
+  .callout {
+    border: 1px solid var(--rule-2);
+    background: var(--accent-w);
+    padding: 18px 22px;
+    margin: 26px 0;
+  }
+  .callout p { margin-bottom: 10px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .lbl {
+    font-family: var(--f-display); text-transform: uppercase;
+    letter-spacing: .13em; font-size: 11px; color: var(--accent); margin-bottom: 8px;
+  }
+
+  /* ---------- details ---------- */
+
+  details { border-top: 1px solid var(--rule); }
+  details summary {
+    cursor: pointer;
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 14px 0;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  details .body { padding-bottom: 20px; }
+
+  table.kill { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  table.kill th, table.kill td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.kill th {
+    font-family: var(--f-display); text-transform: uppercase;
+    font-size: 11px; letter-spacing: .11em; color: var(--faint); font-weight: 500;
+  }
+  table.kill td:first-child { font-family: var(--f-mono); font-size: 12.5px; white-space: nowrap; color: var(--muted); }
+  table.kill td:nth-child(2) { color: var(--muted); }
+
+  footer {
+    margin-top: 78px; padding-top: 22px;
+    border-top: 1px solid var(--rule-2);
+    font-size: 13.6px; color: var(--faint);
+  }
+  footer p { max-width: 74ch; }
+
+  @media (max-width: 640px) {
+    .srow { grid-template-columns: 1fr 54px; }
+    .srow .sbar { grid-column: 1 / -1; }
+    .step { grid-template-columns: 32px 1fr; }
+    .step-e { grid-column: 2; text-align: left; padding-top: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead-grid" aria-hidden="true"></div>
+  <div class="masthead-inner">
+    <p class="eyebrow">Sports Operations OS <span>/</span> Wave 2B <span>/</span> Venue <span>— audit, 18 Aug 2026</span></p>
+    <h1>Venue is a great foundation with no building on it</h1>
+    <p class="standfirst">
+      Nine independent audit passes over <strong>FacilityOperations</strong>, <strong>ResourceSchedulingBooking</strong> and
+      <strong>CatalogPricing</strong> — 371 backend files, 9 controllers, 12 migrations across three database providers, and a
+      49-file frontend module carrying <strong>three screens</strong>. Every P0/P1 finding was then handed to an adversarial
+      verifier told to refute it. <strong>17 of 30 were killed</strong>, almost all of them a planned, documented gap
+      mislabelled as a defect. What survives is below.
+    </p>
+    <p class="standfirst">
+      <strong>This audits Venue and nothing else.</strong> No other module was reviewed. Where a finding's root cause turns
+      out to sit in shared platform code that Venue merely consumes, it is tagged
+      <span class="chip sc">PLATFORM</span> and excluded from the Venue score. Nine of the 27 are tagged that way — read
+      §00 before the numbers.
+    </p>
+
+    <div class="verdict">
+      <div class="vcell lead">
+        <span class="vlabel">Toward "first perfect business module"</span>
+        <span class="vnum">34%</span>
+        <p class="vnote">Venue code only. Weighted 65% coverage / 35% quality — you cannot polish what does not exist yet.</p>
+      </div>
+      <div class="vcell">
+        <span class="vlabel">Build coverage</span>
+        <span class="vnum">18%</span>
+        <p class="vnote">How much of the blueprint's R1 Venue scope physically exists and is reachable by a human.</p>
+      </div>
+      <div class="vcell">
+        <span class="vlabel">Quality of what is built</span>
+        <span class="vnum">63%</span>
+        <p class="vnote">Architecture, security, tests, docs honesty — measured only over shipped code.</p>
+      </div>
+      <div class="vcell">
+        <span class="vlabel">Confirmed P0s</span>
+        <span class="vnum">0</span>
+        <p class="vnote">Tenant isolation, permissions, id-encryption and injection surface all held under attack.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= SCOPE ================= -->
+<section id="scope" style="margin-top:52px">
+  <h2>00 — What this audits, and what it does not</h2>
+  <p class="dek">Venue only — with nine findings quarantined</p>
+
+  <p class="wide">
+    The audited surface is the Venue workspace and the three backend modules behind it:
+    <code>FacilityOperations</code>, <code>ResourceSchedulingBooking</code>, <code>CatalogPricing</code>, their nine controllers, their
+    migrations across all three providers, their five test projects, and <code>SCRIPE-Frontend/src/modules/venue</code>.
+    Identity, Entitlements, HRMS, PartyKernel, Compliance, Media, Integrations and the rest were <em>not</em> reviewed and
+    are not represented in any number here.
+  </p>
+
+  <p class="wide">
+    Venue does not stand alone, though. It leans on shared platform services — the quota counter, the soft-delete
+    pipeline, the distributed-lock abstraction, module registration — and it is sold under editions that Entitlements
+    seeds. Several real problems surfaced <em>through</em> Venue whose defective code is somewhere else. Those are kept in
+    the report, because they change what a Venue pilot experiences, but they are tagged and kept out of the score.
+  </p>
+
+  <div class="scopebar">
+    <div class="in">
+      <span class="k">In scope · scored</span>
+      <span class="n">18</span>
+      <p><span class="chip sc-v">VENUE</span> &nbsp;Findings whose defective code lives inside the three venue modules or
+        the venue frontend. These are what the 34% measures.</p>
+    </div>
+    <div>
+      <span class="k">Adjacent · not scored</span>
+      <span class="n">6</span>
+      <p><span class="chip sc">PLATFORM</span> &nbsp;Root cause in <code>Entitlements</code>, <code>Core.Infrastructure</code>,
+        <code>Host</code> or repo CI. Venue is the consumer that exposed them; fixing them helps every module.</p>
+    </div>
+    <div>
+      <span class="k">Program · not scored</span>
+      <span class="n">3</span>
+      <p><span class="chip sc">PROGRAM</span> &nbsp;Commercial and record-keeping, in <code>EditionSeeder</code> and
+        <code>reports/</code>. Zero venue code, but they decide whether Venue can be the flagship at all.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p class="lbl">One number moved because of this</p>
+    <p>The first cut of this report scored Venue <strong>30%</strong>, having docked four points for <span class="mono">VEN-03</span>
+      — the live self-service plans that advertise Academy and Football Intelligence. That finding is real and it is
+      urgent, but the code is <code>Entitlements/EditionSeeder.cs</code>, not Venue. Charging Venue for it made the Venue number
+      wrong. <strong>Venue-only is 34%.</strong> VEN-03 keeps its P1 and its place at the top of the roadmap; it just no
+      longer taxes a module that did not cause it.</p>
+  </div>
+</section>
+
+<!-- ================= THE SHAPE ================= -->
+<section id="shape">
+  <h2>01 — The shape of the module</h2>
+  <p class="dek">Deep foundation, missing roof</p>
+
+  <p class="wide">
+    The single most useful picture of Venue is not a percentage — it is a grid. Nine capability groups, six layers each,
+    from domain entity up to a screen an operator can click. The foundation rows are almost solid. The top row is nearly
+    empty. That shape explains every number in this report.
+  </p>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 372" role="img" aria-label="Grid showing nine Venue capability groups against six implementation layers. Domain, database and repository layers are near-complete across all groups; the application, controller and operator-UI layers thin out sharply, with only two of nine groups reaching a screen and no group in the Finance column built at all.">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity="0.18"/>
+          </pattern>
+        </defs>
+
+        <!-- column headers -->
+        <g font-family="Franklin Gothic Medium, Arial Narrow, sans-serif" font-size="10.5" fill="currentColor" opacity="0.72">
+          <text x="272" y="20" text-anchor="middle">VENUE +</text><text x="272" y="32" text-anchor="middle">FACILITY</text>
+          <text x="350" y="20" text-anchor="middle">RESOURCE</text><text x="350" y="32" text-anchor="middle">DEFINITION</text>
+          <text x="428" y="20" text-anchor="middle">RESOURCE</text><text x="428" y="32" text-anchor="middle">PROFILE</text>
+          <text x="506" y="20" text-anchor="middle">AVAILABILITY</text><text x="506" y="32" text-anchor="middle">AUTHORING</text>
+          <text x="584" y="20" text-anchor="middle">CLOSURES</text><text x="584" y="32" text-anchor="middle">BLACKOUT</text>
+          <text x="662" y="20" text-anchor="middle">BOOKING</text><text x="662" y="32" text-anchor="middle">T01–T04</text>
+          <text x="740" y="20" text-anchor="middle">BOOKING</text><text x="740" y="32" text-anchor="middle">T05–T17</text>
+          <text x="818" y="20" text-anchor="middle">PRICING</text><text x="818" y="32" text-anchor="middle">QUOTES</text>
+          <text x="896" y="20" text-anchor="middle">FINANCE</text><text x="896" y="32" text-anchor="middle">MONEY</text>
+        </g>
+
+        <!-- row labels -->
+        <g font-family="Franklin Gothic Medium, Arial Narrow, sans-serif" font-size="11" fill="currentColor" opacity="0.72" text-anchor="end">
+          <text x="222" y="66">DOMAIN ENTITY</text>
+          <text x="222" y="112">TABLE + 3× MIGRATION</text>
+          <text x="222" y="158">REPOSITORY</text>
+          <text x="222" y="204">COMMAND / QUERY</text>
+          <text x="222" y="250">HTTP CONTROLLER</text>
+          <text x="222" y="296">OPERATOR SCREEN</text>
+        </g>
+
+        <!-- cells: x = 234+78i, y = 46+46j, w 70 h 34 -->
+        <!-- row 0 DOMAIN: 1 1 1 1 1 1 1 1 0 -->
+        <g>
+          <rect x="234" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="468" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="546" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="624" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="702" y="46" width="70" height="34" fill="url(#hatch)" stroke="currentColor" stroke-opacity="0.3"/>
+          <rect x="780" y="46" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="858" y="46" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+        <!-- row 1 TABLE -->
+        <g>
+          <rect x="234" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="468" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="546" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="624" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="702" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="780" y="92" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="858" y="92" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+        <!-- row 2 REPOSITORY -->
+        <g>
+          <rect x="234" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="468" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="546" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="624" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="702" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="780" y="138" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="858" y="138" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+        <!-- row 3 COMMAND/QUERY -->
+        <g>
+          <rect x="234" y="184" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="184" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="184" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="468" y="184" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="546" y="184" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="624" y="184" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="702" y="184" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="780" y="184" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="858" y="184" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+        <!-- row 4 CONTROLLER -->
+        <g>
+          <rect x="234" y="230" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="230" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="230" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="468" y="230" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="546" y="230" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="624" y="230" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="702" y="230" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="780" y="230" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="858" y="230" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+        <!-- row 5 SCREEN -->
+        <g>
+          <rect x="234" y="276" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="312" y="276" width="70" height="34" fill="currentColor" opacity="0.82"/>
+          <rect x="390" y="276" width="70" height="34" fill="none" stroke="#9E2A22" stroke-width="1.6"/>
+          <rect x="468" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="546" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="624" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="702" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="780" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <rect x="858" y="276" width="70" height="34" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+        </g>
+
+        <!-- the waterline -->
+        <line x1="228" y1="224" x2="936" y2="224" stroke="#9E2A22" stroke-width="1.4" stroke-dasharray="7 4"/>
+        <text x="936" y="218" text-anchor="end" font-family="Franklin Gothic Medium, Arial Narrow, sans-serif"
+              font-size="10.5" letter-spacing="1.4" fill="#9E2A22">EVERYTHING AN OPERATOR CAN REACH IS ABOVE THIS LINE</text>
+
+        <!-- legend -->
+        <g font-family="Franklin Gothic Medium, Arial Narrow, sans-serif" font-size="10.5" fill="currentColor" opacity="0.7">
+          <rect x="234" y="336" width="15" height="12" fill="currentColor" opacity="0.82"/>
+          <text x="256" y="346">BUILT</text>
+          <rect x="312" y="336" width="15" height="12" fill="url(#hatch)" stroke="currentColor" stroke-opacity="0.3"/>
+          <text x="334" y="346">DECLARED ONLY</text>
+          <rect x="440" y="336" width="15" height="12" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+          <text x="462" y="346">ABSENT</text>
+          <rect x="524" y="336" width="15" height="12" fill="none" stroke="#9E2A22" stroke-width="1.6"/>
+          <text x="546" y="346" fill="#9E2A22">ABSENT AND IT BREAKS THE JOURNEY</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <b>Three columns are shipped; six stop before a human can reach them.</b> Resource Profile is the one red cell:
+      Resource Builder hard-requires it, its backend is complete, and there is no screen — so no tenant can finish setup
+      unaided. Pricing has 12 entities, 12 repositories, three-provider migrations and a 430-line tested engine sitting
+      under an <code>Application</code> project that contains two files and an empty registration body.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ================= SCORECARD ================= -->
+<section id="scores">
+  <h2>02 — Dimension scorecard</h2>
+  <p class="dek">Nine lenses, nine numbers</p>
+
+  <div class="score">
+    <div class="srow low">
+      <div class="sname">Business / commercial readiness<em>Can a paying tenant operate?</em></div>
+      <div class="spct">8</div>
+      <div class="sbar"><div class="sfill" style="width:8%"></div></div>
+    </div>
+    <div class="srow low">
+      <div class="sname">Use cases &amp; launch scenarios<em>9 of 42 R1 use cases have a handler; 0 of 20 scenarios run</em></div>
+      <div class="spct">21</div>
+      <div class="sbar"><div class="sfill" style="width:21%"></div></div>
+    </div>
+    <div class="srow low">
+      <div class="sname">Blueprint entity catalogue<em>10 of 43 §18 entities reach a controller</em></div>
+      <div class="spct">23</div>
+      <div class="sbar"><div class="sfill" style="width:23%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Frontend quality &amp; coverage<em>3 well-built screens; 5 of 9 controllers have no UI</em></div>
+      <div class="spct">42</div>
+      <div class="sbar"><div class="sfill" style="width:42%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Test coverage &amp; gates<em>416 tests, excellent on pure functions; zero concurrency, zero integration</em></div>
+      <div class="spct">48</div>
+      <div class="sbar"><div class="sfill" style="width:48%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Plan &amp; documentation honesty<em>The as-built guide is exemplary; the status ledger is silent</em></div>
+      <div class="spct">50</div>
+      <div class="sbar"><div class="sfill" style="width:50%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Data, persistence &amp; migrations<em>Exact three-provider parity, no drift, no orphans</em></div>
+      <div class="spct">72</div>
+      <div class="sbar"><div class="sfill" style="width:72%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Security<em>No P0 survived verification</em></div>
+      <div class="spct">72</div>
+      <div class="sbar"><div class="sfill" style="width:72%"></div></div>
+    </div>
+    <div class="srow">
+      <div class="sname">Backend architecture<em>Compile-enforced boundaries, genuinely pure domain engines</em></div>
+      <div class="spct">72</div>
+      <div class="sbar"><div class="sfill" style="width:72%"></div></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p class="lbl">Why the overall number is 34, not 45</p>
+    <p>Build coverage was weighted 65% and quality 35%. "First perfect business module" is a claim about a working
+      product, so a 63%-sound implementation of 18% of the scope is not 40% of a perfect module. No security cap was
+      applied — zero P0s survived. All nine dimension scores above were computed over venue code only; the six
+      <span class="chip sc">PLATFORM</span> and three <span class="chip sc">PROGRAM</span> findings are excluded from
+      every one of them.</p>
+  </div>
+</section>
+
+<!-- ================= WHAT IS GOOD ================= -->
+<section id="good">
+  <h2>03 — What is genuinely good</h2>
+  <p class="dek">This is not a rough draft; it is a strong half-building</p>
+
+  <p class="wide">
+    Several of these are better than the mature sibling modules they were written after. That matters for the decision at
+    the end of this report: what exists here would take a long time to rebuild elsewhere.
+  </p>
+
+  <ul class="ticks">
+    <li><b>Module boundaries are compile-enforced, not convention-enforced.</b> None of the nine venue <code>.csproj</code> files
+      references another module, so a cross-module EF navigation or FK is not merely absent — it is uncompilable. Every
+      cross-module reference is a bare indexed <code>Guid</code> validated through a reader abstraction.
+      <span>SchedulableResource.cs:17-18 · ReservationConfiguration.cs:37-45</span></li>
+
+    <li><b>The conflict engine is real domain logic, and its tests are adversarial.</b> <code>ConflictEvaluator</code> is pure and
+      I/O-free; 46 domain tests cover half-open interval boundaries (touching intervals must not conflict), shared-capacity
+      arithmetic, and deterministic lock ordering that is deadlock-free by construction.
+      <span>ConflictEvaluator.cs:39-103,239-253 · ConflictEngine*Tests.cs</span></li>
+
+    <li><b>Three-provider migration parity is exact.</b> Every DbSet has a matching <code>CreateTable</code> in SqlServer,
+      PostgreSql and Oracle. No drift, no orphan configuration, no entity migrated without one. All 16 EF configurations
+      carry a TenantId index plus the global tenant query filter.
+      <span>*DbContextModelSnapshot.cs × 3 providers × 3 modules</span></li>
+
+    <li><b>Venue is ahead of the mature siblings on quota safety.</b> <code>CreateFacilityCommandHandler</code> wraps the whole
+      count-then-insert in a per-tenant distributed lock. HRMS's <code>CreateStaffMemberCommandHandler</code> still runs the
+      unlocked version of exactly that race.
+      <span>CreateFacilityCommandHandler.cs:76-119 vs CreateStaffMemberCommandHandler.cs:54-62</span></li>
+
+    <li><b>The hold command does not pretend a distributed transaction exists.</b> It reserves the quota slot first, then runs
+      the CAS loop inside one database transaction, and compensates explicitly on every failure path — including a
+      rethrown exception. The ordering rationale is written into the class doc, not folklore.
+      <span>CreateHoldCommandHandler.cs:16-37,190-300</span></li>
+
+    <li><b>The background job avoids the tenant-context bug class that has bitten this codebase three times.</b>
+      <code>BookingHoldExpiryJob</code> discovers tenants explicitly and loops per-tenant rather than sweeping under an
+      ambient filter that would collapse to <code>TenantId == null</code>, and names the prior incident in a comment.
+      <span>BookingHoldExpiryJob.cs:25-33,89-135</span></li>
+
+    <li><b>Publish is re-evaluated server-side at the write boundary.</b> The same evaluator serves the read-only checklist
+      query and the Publish command, so a client's stale last-read cannot be trusted into a publish.
+      <span>PublicationChecklistEvaluator.cs:12-63</span></li>
+
+    <li><b>The frontend layering is clean and EN/AR parity is exact.</b> All three features carry the full
+      entities/interfaces/models/mappers/repositories/services/viewmodels/views split with no leaks; all six locale files
+      have identical key sets; UI permission strings match the backend providers exactly.
+      <span>venue/permission-constants.ts:24-45 · six locale files, key-for-key</span></li>
+
+    <li><b>The code labels its own gaps honestly.</b> Controllers state which transitions have no backing command; the
+      CatalogPricing menu provider returns an empty list and explains why; the commercial-readiness disclaimer is
+      hardcoded server-side in the DTO mapping so it cannot drift out of sync with reality.
+      <span>ReservationsController.cs:16-20 · SchedulableResourceMappingRule.cs:11-12</span></li>
+  </ul>
+</section>
+
+<!-- ================= REVENUE PATH ================= -->
+<section id="lifecycle">
+  <h2>04 — Where the money stops</h2>
+  <p class="dek">Four of twelve states are reachable</p>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 940 260" role="img" aria-label="Reservation lifecycle diagram. Draft, Requested and Held are reachable by command, and Expired is reachable only by the hold-expiry background job. The remaining eight states — PendingApproval, Confirmed, CheckedIn, Completed, PartiallyFulfilled, Cancelled, Rejected and NoShow — have no command or handler anywhere in the codebase, so every revenue-bearing transition is unreachable.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+          </marker>
+          <marker id="ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity="0.28"/>
+          </marker>
+        </defs>
+
+        <g font-family="Franklin Gothic Medium, Arial Narrow, sans-serif" font-size="11.5" text-anchor="middle">
+
+          <!-- BUILT chain -->
+          <rect x="14" y="52" width="96" height="40" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="62" y="76" fill="currentColor">DRAFT</text>
+          <rect x="152" y="52" width="96" height="40" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="200" y="76" fill="currentColor">REQUESTED</text>
+          <rect x="290" y="52" width="96" height="40" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="338" y="76" fill="currentColor">HELD</text>
+
+          <line x1="110" y1="72" x2="146" y2="72" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="248" y1="72" x2="284" y2="72" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+          <path d="M 62 92 L 62 128 L 332 128" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+          <text x="130" y="66" font-size="10" fill="currentColor" opacity="0.72">T01</text>
+          <text x="266" y="66" font-size="10" fill="currentColor" opacity="0.72">T02</text>
+          <text x="196" y="142" font-size="10" fill="currentColor" opacity="0.72">T04 · WALK-IN FAST PATH</text>
+          <text x="338" y="122" font-size="10" fill="currentColor" opacity="0.72">T03</text>
+
+          <!-- expired, job only -->
+          <rect x="290" y="176" width="96" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <text x="338" y="200" fill="currentColor">EXPIRED</text>
+          <line x1="338" y1="92" x2="338" y2="170" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+          <text x="352" y="136" font-size="10" text-anchor="start" fill="currentColor" opacity="0.72">BACKGROUND JOB ONLY</text>
+
+          <!-- the wall -->
+          <line x1="418" y1="16" x2="418" y2="244" stroke="#9E2A22" stroke-width="1.6" stroke-dasharray="7 4"/>
+          <text x="418" y="238" font-size="10" letter-spacing="1.3" fill="#9E2A22" transform="rotate(-90 418 238)">NO COMMAND, NO HANDLER, NO ROUTE</text>
+
+          <!-- UNBUILT states -->
+          <g opacity="0.34">
+            <rect x="452" y="14" width="112" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="508" y="35" fill="currentColor">PENDINGAPPROVAL</text>
+            <rect x="452" y="60" width="112" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="508" y="81" fill="currentColor">CONFIRMED</text>
+            <rect x="452" y="106" width="112" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="508" y="127" fill="currentColor">CHECKEDIN</text>
+            <rect x="452" y="152" width="112" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="508" y="173" fill="currentColor">COMPLETED</text>
+            <rect x="452" y="198" width="112" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="508" y="219" fill="currentColor">PARTIALLYFULFILLED</text>
+
+            <rect x="604" y="14" width="104" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="656" y="35" fill="currentColor">CANCELLED</text>
+            <rect x="604" y="60" width="104" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="656" y="81" fill="currentColor">REJECTED</text>
+            <rect x="604" y="106" width="104" height="34" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+            <text x="656" y="127" fill="currentColor">NOSHOW</text>
+
+            <line x1="386" y1="72" x2="446" y2="72" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar-g)"/>
+          </g>
+
+          <!-- money marker -->
+          <rect x="756" y="46" width="168" height="120" fill="none" stroke="#9E2A22" stroke-width="1.4"/>
+          <text x="840" y="76" font-size="11" fill="#9E2A22">QUOTE · INVOICE</text>
+          <text x="840" y="94" font-size="11" fill="#9E2A22">DEPOSIT · PAYMENT</text>
+          <text x="840" y="112" font-size="11" fill="#9E2A22">RECEIPT · REFUND</text>
+          <text x="840" y="142" font-size="10" letter-spacing="1.2" fill="#9E2A22">ZERO LINES OF CODE</text>
+          <line x1="712" y1="80" x2="750" y2="94" stroke="#9E2A22" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <b>The revenue path is unreachable in both directions.</b> Forward, the lifecycle stops at <code>Held</code> — there is no
+      Confirm, so nothing ever binds a price. Sideways, there is no Finance module at all: <code>src/Modules</code> contains
+      17 directories and none of them is Finance. <code>Reservation.PriceSnapshotId</code> is a field nothing writes.
+    </figcaption>
+  </figure>
+
+  <p class="wide">
+    Upstream of that wall there is a second, quieter break: <strong>there is no availability search</strong>. Availability
+    resolution exists but is private to the hold path — <code>IAvailabilityProjectionResolver</code> has exactly one production
+    call site. An operator cannot ask "what is free on Saturday"; the only discovery mechanism in the product is to fire a
+    hold and read the rejection. Two of the four precedence layers (Blackout, MaintenanceBlock) have no HTTP surface at
+    all, so a client cannot even reconstruct the answer itself.
+  </p>
+</section>
+
+<!-- ================= DEFECTS ================= -->
+<section id="defects">
+  <h2>05 — Built wrong, not just unbuilt</h2>
+  <p class="dek">Only three things in this audit are actual defects</p>
+
+  <p class="wide">
+    This is the most important distinction in the report, and it is why the adversarial pass killed 17 of 30 escalated
+    findings. Almost everything missing from Venue is <em>scheduled, documented and correctly sequenced</em>. Three things
+    are not: they are shipped code that does not do what its own approved decision record says it does.
+  </p>
+
+  <div class="finding p1">
+    <div class="fhead">
+      <span class="chip sev">P1</span><span class="chip">security</span><span class="fid">VEN-01</span><span class="chip sc-v">VENUE</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">The monthly reservation quota fence is a verified no-op</div>
+    </div>
+    <p><code>CreateHoldCommandHandler</code> reserves a <code>Venue.MaxReservationsPerMonth</code> slot before allocating capacity
+      and presents this as the D-22 both-or-neither fence. <code>TryReserveSlotAsync</code> returns <code>true</code> with the comment
+      <em>"No counter = no quota enforced"</em> when no counter row exists — and no row can ever exist.
+      <code>QuotaCounterProvisioner</code> is the only place in <code>src</code> that constructs a <code>QuotaCounter</code>, and its map holds
+      four entries, all Identity/Tenancy. Venue is absent, and the key shapes do not even match: the map writes lowercase
+      short names, the handler passes a dotted feature name.</p>
+    <p>Deeper still, the intended semantics are unmodelled — <code>QuotaCounter</code> has no period or reset column, no monthly
+      reset job, and <code>ConfirmReservationAsync</code> is never called, so <code>Used</code> never increments. The sibling limits
+      <code>Venue.MaxFacilities</code> and <code>Venue.MaxBookableResources</code> <em>are</em> enforced, through a different and working
+      pattern. The booking path is the lone outlier that picked the counter mechanism without a counter.</p>
+    <p class="fev"><b>Verified directly:</b> QuotaCounterProvisioner.cs:24-31 (4 entries, no Venue), :80 (sole construction site) ·
+      QuotaCounterRepository.cs:85-90 (fail-open) · QuotaCounterService.cs:61 (fail-open catch) ·
+      CreateHoldCommandHandler.cs:43,190 · EditionSeeder.cs:1125,1349 · contrast CreateFacilityCommandHandler.cs:89</p>
+  </div>
+
+  <div class="finding p1">
+    <div class="fhead">
+      <span class="chip sev">P1</span><span class="chip">defect</span><span class="fid">VEN-02</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">The capacity compare-and-swap does not guard the decision it is supposed to protect</div>
+    </div>
+    <p>Inside the retry loop the active-allocation set is re-read and <code>ConflictEvaluator.Evaluate</code> runs; only
+      <em>afterwards</em> does the loop read the bucket and pass its version to the CAS. The CAS therefore guards the
+      bucket-read-to-bucket-write window, not the decision-to-commit window — and it cannot detect that the active set
+      changed after evaluation. Three facts compound: the evaluator never takes bucket state as an input, so the written
+      <code>newQuantity</code> is never compared to <code>MaxConcurrentUsage</code>; <code>Version</code> is deliberately not an EF concurrency
+      token and a repo-wide grep for <code>HasCheckConstraint</code> across all three venue modules returns zero, so nothing bounds
+      <code>ConsumedQuantity</code> at the database level; and the reservation only flips to <code>Held</code> after the CAS.</p>
+    <p>Correctness therefore rests on the losing racer's blocked <code>UPDATE</code> observing the winner's committed reservation
+      on retry — a function of isolation level and provider. Approved decision D-24 asserts the protocol needs
+      <em>"no provider-specific isolation level for correctness."</em> That guarantee is not delivered. The fix is small and
+      local: read the bucket version before evaluating, or re-evaluate after the CAS succeeds and before commit.</p>
+    <p class="fev"><b>Verified directly:</b> CapacityBucketAllocator.cs:58-93 (active re-read + Evaluate at loop top; GetOrCreateAsync
+      and bucket.Version after) · ConflictEvaluator.cs:39-44 · ResourceCapacityBucketConfiguration.cs:27-33 ·
+      CreateHoldCommandHandler.cs:201,276,291 · Decision Register D-24</p>
+  </div>
+
+  <div class="finding p1">
+    <div class="fhead">
+      <span class="chip sev">P1</span><span class="chip">business</span><span class="fid">VEN-03</span><span class="chip sc">PROGRAM</span>
+      <div class="ftitle">Two live self-service plans advertise two products that have zero lines of code</div>
+    </div>
+    <p><code>sports-pro</code> is seeded <code>isSelfService: true</code>, monthly + yearly + 14-day trial, labelled <em>"Most Popular"</em>,
+      described as <em>"Facility booking, academy athlete management, and football intelligence with generous quotas."</em>
+      <code>sports-ultra</code> adds a lifetime tier promising <em>"Unlimited facilities, athletes, and evaluation templates across
+      every venue and academy program."</em> Both grant <code>Academy.Enabled</code> and <code>FootballIntelligence.Enabled</code>.
+      <code>src/Modules</code> contains 17 directories and neither module exists; Athlete/TrainingGroup/TrainingSession appear in
+      four files, all seed text.</p>
+    <p>The signup funnel actively steers here — the sports category sorts first, and the checkout gate checks only
+      deleted/retired/active/self-service flags. Nothing verifies that a granted <code>*.Enabled</code> pack has an implementing
+      module. A customer can complete self-service checkout today and receive three setup screens. The engineering gap is
+      documented in six places; the commercial exposure is documented nowhere — a grep for <code>sports-pro</code> across
+      <code>reports/</code> and <code>guides/</code> returns nothing.</p>
+    <p class="fev"><b>Verified directly:</b> EditionSeeder.cs:436-451 (description :440, isSelfService :447, "Most Popular" :450),
+      :460-476, :1350-1356, :1631-1641 · ls src/Modules → 17 dirs, no Academy, no FootballIntelligence ·
+      CreateSignupCheckoutSessionCommandHandler.cs:64-88 · appsettings.Production.json:92</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 900 250" role="img" aria-label="Diagram of the capacity compare-and-swap ordering defect. The conflict decision reads the Reservations table, but the compare-and-swap guard is applied to a different table, ResourceCapacityBucket, and is only established after the decision has already been made. The window between reading the reservations and committing is therefore unguarded, and no database check constraint bounds the bucket's consumed quantity.">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+          </marker>
+          <marker id="ar2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#9E2A22"/>
+          </marker>
+        </defs>
+        <g font-family="Franklin Gothic Medium, Arial Narrow, sans-serif" font-size="11.5">
+
+          <!-- timeline -->
+          <line x1="40" y1="118" x2="850" y2="118" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+
+          <!-- steps -->
+          <g text-anchor="middle">
+            <circle cx="110" cy="118" r="7" fill="currentColor"/>
+            <text x="110" y="146" fill="currentColor">READ ACTIVE</text>
+            <text x="110" y="160" fill="currentColor" opacity="0.62" font-size="10">Reservations</text>
+
+            <circle cx="300" cy="118" r="7" fill="currentColor"/>
+            <text x="300" y="146" fill="currentColor">DECIDE</text>
+            <text x="300" y="160" fill="currentColor" opacity="0.62" font-size="10">ConflictEvaluator</text>
+
+            <circle cx="510" cy="118" r="7" fill="currentColor"/>
+            <text x="510" y="146" fill="currentColor">READ VERSION</text>
+            <text x="510" y="160" fill="currentColor" opacity="0.62" font-size="10">CapacityBucket</text>
+
+            <circle cx="650" cy="118" r="7" fill="currentColor"/>
+            <text x="650" y="146" fill="currentColor">CAS WRITE</text>
+            <text x="650" y="160" fill="currentColor" opacity="0.62" font-size="10">WHERE Version = @v</text>
+
+            <circle cx="810" cy="118" r="7" fill="currentColor"/>
+            <text x="810" y="146" fill="currentColor">COMMIT</text>
+          </g>
+
+          <!-- what the CAS actually covers -->
+          <path d="M 510 92 L 510 78 L 650 78 L 650 92" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="580" y="68" text-anchor="middle" fill="currentColor">CAS GUARDS THIS</text>
+
+          <!-- what it needed to cover -->
+          <path d="M 110 42 L 110 28 L 810 28 L 810 42" fill="none" stroke="#9E2A22" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <text x="460" y="18" text-anchor="middle" fill="#9E2A22">D-24 CLAIMS THE GUARANTEE COVERS THIS</text>
+
+          <!-- the two tables -->
+          <rect x="40" y="196" width="200" height="38" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="140" y="220" text-anchor="middle" fill="currentColor">TABLE: RESERVATIONS</text>
+          <line x1="110" y1="196" x2="110" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar2)"/>
+
+          <rect x="440" y="196" width="264" height="38" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="572" y="220" text-anchor="middle" fill="currentColor">TABLE: RESOURCECAPACITYBUCKET</text>
+          <line x1="572" y1="196" x2="572" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar2)"/>
+
+          <!-- the gap callout -->
+          <text x="300" y="192" text-anchor="middle" fill="#9E2A22" font-size="10.5">CEILING COMES FROM HERE</text>
+          <text x="572" y="192" text-anchor="middle" fill="#9E2A22" font-size="10.5">GUARD LIVES HERE · NO CHECK CONSTRAINT</text>
+          <line x1="360" y1="186" x2="432" y2="186" stroke="#9E2A22" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar2r)"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <b>Two tables, one guard, wrong window.</b> The capacity ceiling is computed from <code>Reservations</code>; the
+      compare-and-swap token lives on <code>ResourceCapacityBucket</code> and is only observed after the decision is already made.
+      Nothing at the database level bounds <code>ConsumedQuantity</code>, so the retry loop is the entire backstop — and no test has
+      ever run it against a real database.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ================= REMAINING FINDINGS ================= -->
+<section id="rest">
+  <h2>06 — The rest of the register</h2>
+  <p class="dek">24 further confirmed findings</p>
+
+  <p class="wide">
+    All P2 unless marked. Ordered by how much they cost you, not by module. Every entry carries its scope tag: a
+    <span class="chip sc-v">VENUE</span> finding is scored against Venue, a <span class="chip sc">PLATFORM</span> or
+    <span class="chip sc">PROGRAM</span> finding is not. Full evidence chains are in the audit's per-dimension outputs;
+    the file:line anchors below are the entry points.
+  </p>
+
+  <h3>Blocks the operator journey</h3>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">not-built</span><span class="fid">VEN-07</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Facility Resource Profile has no write screen anywhere, dead-ending setup</div></div>
+    <p>Resource Builder makes <code>facilityResourceProfileId</code> required and offers only a read-only search picker whose
+      endpoint map contains LIST and nothing else. A case-insensitive grep across all of <code>SCRIPE-Frontend/src</code> for
+      <code>operatingPolicy|usageTypes|opensAt|closesAt|setupBuffer|cleanupBuffer</code> returns <em>zero hits</em> — the two field
+      groups that clear the publish blockers are writable from nowhere in the app. Worse, the create command makes
+      operating-policy fields optional, so a Swagger-seeded bare profile is a designed, reachable state producing blockers
+      no screen can clear. Every pilot needs an engineer with Swagger access. The pattern repeats one screen earlier:
+      VenueProfile requires a <code>siteId</code> whose OrganizationCore module also has no frontend.</p>
+    <p class="fev">ResourceBuilderView.tsx:200-209 · facility-resource-profile-picker.endpoints.ts:9-11 · venue/di.ts:47 ·
+      PublicationChecklistEvaluator.cs:35-45 · FacilityResourceProfileCommands.cs:9-13</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">not-built</span><span class="fid">VEN-06</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">No availability search — the only way to discover a free slot is to fire a hold</div></div>
+    <p>The two availability query handlers are plain CRUD over calendar <em>definitions</em>;
+      <code>GetAvailabilityCalendarsQuery</code> takes Page/PageSize/ResourceId with no time range at all. Greps for
+      <code>SearchAvailab</code>, <code>FindAvailable</code>, <code>GetAvailableSlots</code>, <code>FreeBusy</code>, <code>CheckAvailability</code> return only
+      unrelated hits. The resolver's own interface doc concedes it is <em>"not a general calendar/availability query API."</em>
+      Step-1 break for scenarios S01, S02 and S08.</p>
+    <p class="fev">CreateHoldCommandHandler.cs:181 (sole call site) · IAvailabilityProjectionResolver.cs:12 ·
+      AvailabilityCalendarQueries.cs:12-16</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">not-built</span><span class="fid">VEN-08</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">CatalogPricing cannot be invoked, and no Finance module exists &mdash; Venue cannot take money</div></div>
+    <p><code>CatalogPricing.Application</code> contains exactly two <code>.cs</code> files, and <code>AddCatalogPricingApplication</code> has an
+      empty body. No <code>Commands/</code>, no <code>Queries/</code>, no <code>DTOs/</code>, and no <code>CatalogPricing</code> directory under
+      <code>Host/API/Controllers</code>. Yet the module ships 12 entities, 12 EF configurations, 12 repositories, three-provider
+      migrations and a 430-line pure <code>PricingEvaluator</code> with 72 passing unit tests &mdash; which has <em>zero</em> production
+      call sites. It even registers <code>/api/v1/catalog-pricing</code> in the module registry and seeds ten capability
+      permissions that nothing enforces.</p>
+    <p>Separately, <code>src/Modules</code> holds 17 directories and none is Finance; <code>CustomerInvoice</code>, <code>PaymentRef</code>,
+      <code>DepositRequirement</code> and <code>RefundRef</code> return zero matches. The invoice and payment handlers that do exist are
+      Entitlements&rsquo; own SaaS-subscription billing, whose <code>Invoice.cs</code> explicitly disclaims reuse: <em>&ldquo;This is not a
+      tenant-customer business invoice.&rdquo;</em> Net effect &mdash; six &sect;18 catalog entities are inert,
+      <code>Reservation.PriceSnapshotId</code> is a slot nothing writes, and two REQUIRED_R1 rows (pricing and contract rates;
+      manual payments, deposits, receipts) have no operator-facing existence. Build-order inversion: schema and engine
+      landed a full slice ahead of any way to invoke them.</p>
+    <p class="fev"><b>Verified directly:</b> CatalogPricing.Application &rarr; 2 .cs files &middot; DependencyInjection.cs:15-20 (empty body) &middot;
+      CatalogPricing.Infrastructure/DependencyInjection.cs:89-94 (route registered) &middot; CatalogPricingPermissionProvider.cs:25-28 &middot;
+      Reservation.cs:47-55 &middot; Entitlements.Domain/Entities/Invoice.cs:7-14 &middot; ls src/Modules &rarr; no Finance</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-15</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Blackouts and maintenance blocks are enforced against tables nothing can populate</div></div>
+    <p>Both entities are fully built — domain type, EF config, three-provider migration, repository, UnitOfWork
+      registration — and are read at write time as the highest-precedence safety rule. But
+      <code>grep "new Blackout|new MaintenanceBlock"</code> across the whole backend returns nothing, and neither has a controller
+      or a command handler. <code>UC-FAC-010</code> has no write path. A closure is a safety rule that can only ever be empty.</p>
+    <p class="fev">CreateAvailabilityExceptionCommandHandler.cs:108,132 · AvailabilityProjectionResolver.cs:24-33</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-18</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Publish gate omits availability — a resource can go live with zero bookable minutes</div></div>
+    <p>The checklist applies exactly four checks and never asks whether an <code>AvailabilityCalendar</code> or any
+      <code>AvailabilityWindow</code> exists. <code>PublicationBlockerCodes</code> has six codes, none availability-related. Combined with
+      VEN-06, the normal outcome for a real tenant is a green all-clear, a success-toned "Published" badge, and a resource
+      that is open for exactly no time.</p>
+    <p class="fev">PublicationChecklistEvaluator.cs:14-63 · PublicationBlockerCodes.cs:10-15</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-21</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Composite resources can be created and published in the UI but are unbookable by construction</div></div>
+    <p>The Resource Builder screen exposes composition, the checklist gates a composite on having children, the as-built
+      guide's own test script instructs operators to build one — and <code>CreateHoldCommandHandler</code> rejects every composite
+      outright before any availability work, with <code>booking.compositeNotBookable</code>. The engine implements 2 of the 7
+      capacity models the blueprint calls the core differentiator, which is what makes launch scenarios S04–S08
+      unrunnable.</p>
+    <p class="fev">CreateHoldCommandHandler.cs:158-165 · ConflictEvaluator.cs:16-20 (its own scope disclaimer) ·
+      SchedulableResourceCommands.cs:20</p>
+  </div>
+
+  <h3>Correctness under load</h3>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-05</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Lifecycle transitions are an unguarded in-memory read-then-write</div></div>
+    <p>The status check runs <em>before</em> <code>BeginTransactionAsync</code>, then the status is set with a plain assignment — no
+      conditional UPDATE, no version guard, no lock. The module already owns the correct shape and uses it in
+      <code>TryExpireHeldReservationAsync</code> (<code>UPDATE … WHERE Status = Held</code>, called "the linearization point") but the
+      forward path does not. The <code>BookingHold</code> unique index is per caller token, not per reservation. Two concurrent
+      holds with different idempotency keys can both pass, producing two active holds on one reservation and a false
+      history row built from a stale in-memory <code>fromStatus</code>.</p>
+    <p class="fev">CreateHoldCommandHandler.cs:143-153,201,276 · RequestBookingCommandHandler.cs:65-84 ·
+      ReservationRepository.cs:33-38 (the unused CAS shape) · BookingHoldConfiguration.cs:20,32</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-09</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">The availability precedence resolver fails OPEN on partial overlaps</div></div>
+    <p>The class doc says each layer overrides earlier layers <em>"for the portion of the request it overlaps."</em> The
+      implementation is whole-interval binary: a one-minute <code>Open</code> exception inside an eight-hour request opens all
+      eight hours even when the base calendar is closed. Blackout and maintenance share the behaviour but in the
+      <em>safe</em> direction. Only the opening direction fails open, and it is invisible because every existing test
+      constructs exceptions that span the full request.</p>
+    <p class="fev">AvailabilityPrecedenceResolver.cs:11-13,45-63,69-116 · AvailabilityPrecedenceResolverTests.cs:116-125</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">test-gap</span><span class="fid">VEN-17</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">The double-booking guarantee has never once been executed</div></div>
+    <p>A search for <code>Parallel.</code>, <code>Task.WhenAll</code>, <code>Interlocked</code>, <code>SemaphoreSlim</code> and <code>Barrier</code> across all
+      five venue test projects returns zero hits. The ceiling and the CAS token live in different tables and no test
+      exercises them together against a real database — <code>CapacityBucketAllocatorTests</code> simulates staleness with a mocked
+      <code>TryApplyDeltaAsync</code> returning 0. The concrete bucket repository is never instantiated in any test, and the venue
+      DbContexts are not wired into the integration harness at all, so they would fail to resolve.</p>
+    <p class="fev">grep over 5 test projects → 0 · TestWebApplicationFactory.cs:39-49,83-111</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-22</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Idempotency keys are specified by all 42 use cases and implemented on one command</div></div>
+    <p>Only <code>CreateHoldCommand</code> takes an <code>IdempotencyKey</code>. <code>CreateBookingDraftCommand</code> (7 params),
+      <code>RequestBookingCommand</code>, all nine FacilityOperations commands, <code>DefineAvailability</code> and
+      <code>CreateAvailabilityException</code> take none. A retried draft creation produces a second Reservation with a second
+      generated number. Even the one implemented path is scoped without actor or TTL.</p>
+    <p class="fev">BookingCommands.cs:16-23,35-37,56-59 · BookingIdempotencyRecordRepository.cs:15-16</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-13</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Calendar effective dates are stored with no DateTimeKind normalization</div></div>
+    <p><code>DefineAvailabilityCommandHandler</code> assigns raw <code>DateTime</code> straight onto the entity with no <code>SpecifyKind</code>
+      and no timezone conversion — despite having already built a validated <code>TimeZoneContext</code> in the same method. Every
+      sibling path handles this correctly. The columns then differ by provider, so the same request stores a different
+      instant on PostgreSQL than on SQL Server.</p>
+    <p class="fev">DefineAvailabilityCommandHandler.cs:62,112-113 · PostgreSql/…AddAvailabilityAndBookingCore.cs:22-23</p>
+  </div>
+
+  <h3>Fences and boundaries</h3>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">security</span><span class="fid">VEN-10</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Venue.Enabled gates commands only — all fourteen read endpoints stay live without the pack</div></div>
+    <p>Every venue command implements <code>IRequireFeature</code>; none of the ten venue query files does, and
+      <code>FeatureCheckBehavior</code> short-circuits for anything that does not. The only read-path reference to
+      <code>Venue.Enabled</code> is the menu provider's workspace flag, which hides navigation — the textbook hidden-menu-item,
+      live-200-endpoint case. Realistic impact is the downgrade path: a tenant moved off the pack loses writes but keeps
+      full read access to facilities, resources, availability and booking history. Analytics and CustomFields already
+      feature-gate their queries, so the house pattern exists.</p>
+    <p class="fev">FeatureCheckBehavior.cs:45-48 · FacilityQueries.cs:12,21 · EditionSeeder.cs:1122,1842,2014</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">security</span><span class="fid">VEN-16</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Site and branch data-scope is unimplemented across every Venue handler</div></div>
+    <p>All 42 use-case specs carry the same scope row: <em>"Actor tenant plus authorized legal entity / business unit /
+      branch / site / resource scope."</em> Only the tenant half is enforced. A grep for
+      <code>SiteScope|BranchScope|DataScope|AuthorizedSites|IScopeResolver</code> across the whole module returns zero. Any actor
+      with <code>reservations.create</code> can book any resource in the tenant. Scenario S18 (permission-scoped branch) cannot
+      pass.</p>
+    <p class="fev">grep → 0 across ResourceSchedulingBooking · CreateBookingDraftCommandHandler.cs:60-65</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">security</span><span class="fid">VEN-11</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">Quota slot reservation is non-atomic, fails open, and can be released twice</div></div>
+    <p><code>TryReserveSlotAsync</code> reads, checks, increments and saves with no CAS, no row lock and no concurrency token, so
+      EF emits last-write-wins and two concurrent reserves at <code>Max−1</code> both pass. <code>QuotaCounterService</code> then wraps the
+      call in a catch returning <code>true</code>, commented <em>"Fail-open: don't block creates if counter system fails."</em>
+      Separately, <code>CreateHoldCommandHandler</code> can release the same slot twice down the rejection path.</p>
+    <p class="fev">QuotaCounterRepository.cs:79-124,143-157 · QuotaCounterConfiguration.cs:13-27 · QuotaCounterService.cs:52-63</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">architecture</span><span class="fid">VEN-19</span><span class="chip sc-v">VENUE</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">Distributed locks cover only the Create half of each uniqueness invariant</div></div>
+    <p>The acquire pattern in every Create handler is correct — per-tenant key, prefix-disjoint, commit inside the lock
+      scope. The gap is coverage: all three Update handlers run the same check-then-write with no lock, so a concurrent
+      Create and Update on the same Code/Name are unserialized. Where a DB unique index exists this produces exactly the
+      unhandled 500 that the Create handler's own comment says it was added to prevent. The default lock implementation is
+      also in-memory per-process.</p>
+    <p class="fev">Core.Infrastructure/DependencyInjection.cs:412-423 · CreateVenueProfileCommandHandler.cs:67-113 vs
+      UpdateVenueProfileCommandHandler.cs:50-66</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-12</span><span class="chip sc-v">VENUE</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">Soft delete bypasses the RESTRICT foreign keys and jams the purge permanently</div></div>
+    <p><code>BaseDbContext</code> converts every Deleted state on an <code>ISoftDeletable</code> into Modified + <code>IsDeleted = true</code>, so
+      a delete never touches the FKs. Every FK into <code>SchedulableResource</code> is <code>Restrict</code>, but
+      <code>DeleteSchedulableResourceCommandHandler</code> guards only against child resources — never against Held, Requested or
+      Draft reservations. Both FacilityOperations siblings <em>do</em> guard. Second-order: the cleanup job later hard-deletes
+      past retention via <code>ExecuteDelete</code> and the RESTRICT FK refuses, so the row jams forever.</p>
+    <p class="fev">BaseDbContext.cs:422-429 · DeleteSchedulableResourceCommandHandler.cs:50,55 · ReservationConfiguration.cs:25-28</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">architecture</span><span class="fid">VEN-20</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">ResourceSchedulingBooking has a hard undeclared dependency on FacilityOperations</div></div>
+    <p>All three modules declare the same workspace key and feature flag — coherent as packaging. As a deployment unit it
+      is not: each module registers behind an independent server-role check, and <code>IFacilityResourceProfileReader</code> is
+      registered only inside <code>AddFacilityOperationsModule</code> while being a hard constructor dependency of three
+      ResourceSchedulingBooking handlers. Deploy one without the other and it surfaces as a 500, not a startup failure.</p>
+    <p class="fev">ModuleRegistration.cs:150-166 · FacilityOperations.Infrastructure/DependencyInjection.cs:58-60 ·
+      CreateSchedulableResourceCommandHandler.cs:19,29</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">architecture</span><span class="fid">VEN-14</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">CapacityPolicy shipped as a three-field value object, losing effective-dating and priority</div></div>
+    <p>Blueprint §18 specifies a tenant-isolated aggregate keyed by ResourceId with optional UsageTypeId, EffectiveFrom,
+      EffectiveTo and Priority. What shipped is an owned VO with three fields, table-split onto <code>SchedulableResource</code>,
+      with no key, no dates and no priority — one capacity rule per resource, forever. The handler wraps the single policy
+      in a one-element array; <code>UC-FAC-007</code>'s stated goal is unreachable without a schema change.</p>
+    <p class="fev">CapacityPolicy.cs:9-22 · SchedulableResource.cs:44 · no CapacityPolicyConfiguration, no DbSet ·
+      CreateHoldCommandHandler.cs:170,199</p>
+  </div>
+
+  <h3>Frontend</h3>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">defect</span><span class="fid">VEN-23</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Resource Builder renders a load failure as "you have no resources"</div></div>
+    <p><code>useResourceBuilderViewModel</code> catches every load failure, sets <code>error='load-failed'</code>, leaves <code>tree=[]</code> —
+      and the view never reads <code>error</code>. Because the failure is swallowed in the viewmodel,
+      <code>ModuleErrorBoundary</code> never fires. A 5xx or network drop renders the success empty state <em>"No schedulable
+      resources yet"</em> with no retry affordance (<code>refresh</code> is returned but bound to no control). The publish checklist is
+      also not reset between targets. The house <code>generic-crud-view</code> already solves both.</p>
+    <p class="fev">useResourceBuilderViewModel.ts:18,22,26-28,86-87 · ResourceBuilderView.tsx:166-175 ·
+      generic-crud-view.tsx:942-943</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">architecture</span><span class="fid">VEN-24</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">The 100-item cap silently reparents orphaned children as false top-level roots</div></div>
+    <p>The viewmodel fetches one page of 100 and discards the <code>totalCount</code>/<code>hasNextPage</code> the repository already
+      returns. <code>buildResourceTree</code> treats any node whose parent id is absent from the loaded map as a ROOT. At 300
+      resources, 200 are invisible with no indication and every loaded child whose parent fell outside the page renders at
+      depth 0 — a wrong hierarchy presented confidently, which is worse than a truncation notice. The Parent Resource
+      dropdown inherits the same blindness. There is no search on the screen.</p>
+    <p class="fev">useResourceBuilderViewModel.ts:8-12,24-25 · resourceTree.ts:4-10,24-31</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">test-gap</span><span class="fid">VEN-25</span><span class="chip sc-v">VENUE</span><span class="chip sc">PLATFORM</span>
+      <div class="ftitle">Zero frontend tests for the venue module, and CI does not run on this branch</div></div>
+    <p>Vitest and Playwright are configured, 20+ core test files exist, and sibling modules each ship a
+      <code>presentation/__tests__</code> folder. There is no test of any kind under <code>src/modules/venue</code>, and the two e2e specs
+      cover only login and admin-management. Nothing covers <code>buildResourceTree</code>'s orphan behaviour or the cycle-exclusion
+      rule that has an explicit backend counterpart.</p>
+    <p class="fev">49 files, no <code>*.test.*</code> · e2e/ holds login.spec.ts and admin-management.spec.ts ·
+      backend-ci.yml:3-6,27-39</p>
+  </div>
+
+  <h3>Record-keeping</h3>
+
+  <div class="finding p1">
+    <div class="fhead"><span class="chip sev">P1</span><span class="chip">docs-drift</span><span class="fid">VEN-04</span><span class="chip sc">PROGRAM</span>
+      <div class="ftitle">The execution ledger has zero rows for Wave 2B</div></div>
+    <p><code>CLAUDE.md</code> §3 and §11 state that current status lives <em>only</em> in the execution ledger and the current
+      handoff. A full-file grep for "2B" across all 1,253 ledger lines returns zero hits, and its heading sequence jumps
+      from 2026-07-26 straight to 2026-08-10 — skipping exactly the Venue build window, in which roughly 30 backend
+      commits built all three modules. The ledger was created one day <em>before</em> the first Venue commit, so its own
+      backfill disclaimer does not cover the gap.</p>
+    <p>The compounding problem is that the co-designated handoff, updated three days after the Venue build finished, heads
+      its forward section <em>"not yet started, no direction chosen."</em> An agent following the §0 start order reads both
+      authorities and concludes Venue is greenfield. The one document that actually knows where Venue stands —
+      <code>SCRIPE_Wave2B_MASTER_NEW_CHAT_HANDOFF_2026-08-08.md</code>, which carries an exact next work package and even
+      withdraws its own earlier recommendation — is referenced by neither.</p>
+    <p class="fev">EXECUTION_PROGRESS_LEDGER.md grep '2B' → 0/1253 lines · AGENT_HANDOFF_CURRENT.md:3,47,51 ·
+      grep 'Wave2B_MASTER' in both → 0</p>
+  </div>
+
+  <div class="finding p2">
+    <div class="fhead"><span class="chip sev2">P2</span><span class="chip">docs-drift</span><span class="fid">VEN-26</span><span class="chip sc">PROGRAM</span>
+      <div class="ftitle">The binding Decision Register records a command that was never delivered</div></div>
+    <p>The register declares itself binding — <em>"changing one requires an explicit superseding entry, not a silent
+      edit"</em> — yet its final changelog row describes Slice C's first work package as delivering <code>CalculateQuoteCommand</code>.
+      A repo-wide grep finds that name only inside two doc comments describing it as unbuilt. The project caught this
+      itself (the master 2B handoff lists it as stale claim #1) but the register was never corrected.</p>
+    <p class="fev">Decision Register:3,6-7,1209 · PriceQuote.cs:10 · CatalogPricing.Application → 2 files</p>
+  </div>
+
+  <div class="finding">
+    <div class="fhead"><span class="chip">P3</span><span class="chip">architecture</span><span class="fid">VEN-27</span><span class="chip sc-v">VENUE</span>
+      <div class="ftitle">Assorted structural nits worth one cleanup pass</div></div>
+    <p><code>SchedulableResource.Name</code> uniqueness is enforced in application code with no DB index on any provider (the
+      VenueProfile sibling has exactly that index, with a written rationale). <code>GetOrCreateAsync</code> calls
+      <code>SaveChangesAsync</code> from a read-shaped method inside the caller's open transaction, flushing the whole change
+      tracker — harmless only because of current call ordering. Plus a handful of smaller items.</p>
+    <p class="fev">SchedulableResourceConfiguration.cs:13-16 vs VenueProfileConfiguration.cs:20-28 ·
+      ResourceCapacityBucketRepository.cs:38-53</p>
+  </div>
+</section>
+
+<!-- ================= KILLED ================= -->
+<section id="killed">
+  <h2>07 — What the verification pass killed</h2>
+  <p class="dek">17 of 30 escalations did not survive contact with the code</p>
+
+  <p class="wide">
+    This list is the most encouraging thing in the audit. Nearly every killed finding died the same way: an auditor read
+    a real gap and filed it as a defect, and the verifier produced the plan entry, the code comment, or the guide
+    paragraph that already declared it. <strong>The codebase's honesty about what it has not built is excellent.</strong>
+    The one place that honesty breaks down is the status ledger — which is why VEN-04 survived while three sibling
+    documentation findings did not.
+  </p>
+
+  <details>
+    <summary>Open the kill list (17)</summary>
+    <div class="body">
+      <table class="kill">
+        <thead><tr><th>Filed as</th><th>Was</th><th>Why it died</th></tr></thead>
+        <tbody>
+          <tr><td>Lifecycle stops at Held</td><td>P0</td><td>Restates the audit's own baseline. Planned and sequenced in four places; the as-built guide says verbatim "This is not a bug", and <code>ReservationStatus.cs</code> annotates each future state with the command that will reach it.</td></tr>
+          <tr><td>Recurring series has zero code</td><td>P0</td><td>True by exhaustive grep, but correctly sequenced — Slice D depends on Slice C, which is essentially unstarted. A forward roadmap is not a completion claim.</td></tr>
+          <tr><td>Agreements have a dangling cross-module reference</td><td>P0</td><td>The phrase doing the severity work is wrong. <code>CustomerAgreementRate.AgreementId</code> is a nullable, indexed, deliberately never-FK'd id — exactly the seam AGENTS.md §6.1 mandates.</td></tr>
+          <tr><td>No availability search</td><td>P0</td><td>Every fact reproduced, but P0 in this repo is a security/integrity class. A missing read-side query is not in it, and no dependent consumer exists to be harmed. Retained at P2 as VEN-06.</td></tr>
+          <tr><td>Active-allocation filter excludes Confirmed and CheckedIn</td><td>P1</td><td>The auditor read the implementation and never opened the interface it implements, which states verbatim why only Held is queried today and what must change when the other two states exist.</td></tr>
+          <tr><td>20 of 43 §18 entities have zero code</td><td>P1</td><td>A grep for the exact class name cannot survive a rename. <code>UsageType</code> ships as <code>FacilityResourceUsageType</code> with its own table, unique index, DTO, handler, controller and a dedicated rename migration.</td></tr>
+          <tr><td>ResourceAllocation does not exist</td><td>P1</td><td>The allocation rows are the Reservation rows, documented as such by the repository method the conflict engine consumes.</td></tr>
+          <tr><td>NamedResourceUnit collapsed into scalar columns</td><td>P1</td><td>A fabricated causal story. <code>UnitCount</code>/<code>NamedUnitLabel</code> back PooledUnits (S05) — a different, shipped taxonomy entry from individually-allocatable named units (S06).</td></tr>
+          <tr><td>Publication status enforces nothing</td><td>P1</td><td>Premise inverted. The codebase asserts the opposite in three places, including a server-hardcoded disclaimer rendered verbatim in the UI.</td></tr>
+          <tr><td>Venue locales missing from the eager registry</td><td>P1</td><td>The registry omission is real, but the symptom that earned the severity is falsified by loading gates the auditor never checked — the raw-key first paint is unreachable.</td></tr>
+          <tr><td>Concurrency tests recorded DEFERRED but never written</td><td>P0</td><td>The accusation of an overstated record collapses: the DEFERRED values sit in a forward-looking plan's "Runnable now?" column, and both cited exit-gate items are unchecked. Underlying gap retained inside VEN-17.</td></tr>
+          <tr><td>Bucket first-use race has no test</td><td>P1</td><td>The load-bearing claim is false — a rollback/release test exists and asserts the intended behaviour.</td></tr>
+          <tr><td>No integration test for any vertical slice</td><td>P1</td><td>Factual core confirmed and worse than stated, but consistent with recorded decision D-06 rather than an undeclared omission. Folded into VEN-17.</td></tr>
+          <tr><td>SchedulableResource.Name has no DB unique index</td><td>P1</td><td>All facts confirmed, but a prior in-repo audit already recorded and classified it. Demoted into VEN-27.</td></tr>
+          <tr><td>The handoff presents Wave 2B as never started</td><td>P1</td><td>The citation truncates one clause early. The handoff explicitly tells the reader to re-verify rather than trust it.</td></tr>
+          <tr><td>Recovery ledger asserts Slices B–F have zero code</td><td>P1</td><td>True when written — it closed 69 minutes before the first Slice B commit — and the file states its own append-only convention.</td></tr>
+          <tr><td>The 2B pivot is recorded nowhere</td><td>P1</td><td>False. Four documents record it, two at slice-and-entity granularity, including one handed to the auditor as an input.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- ================= PLAN CONFORMANCE ================= -->
+<section id="plan">
+  <h2>08 — Does it follow the blueprint and the plan?</h2>
+  <p class="dek">Mostly yes on shape, partly no on substance</p>
+
+  <p class="wide">
+    Venue is the whole of Wave 2B: Slice 0 (platform), A (venue foundation), B (availability, booking, conflict engine),
+    C (pricing and finance), D (recurrence and agreements), E (day-of-operation), F (insight and hardening). The plan
+    itself is honest — it carries <strong>70 unchecked exit-gate items and zero checked</strong>, so it never falsely marks a gate
+    passed.
+  </p>
+
+  <ul class="ticks">
+    <li><b>Slice A shipped and is demonstrable — except its own exit gate.</b> "JOURNEY 1 demonstrable end to end" cannot pass
+      while Facility Resource Profile has no screen (VEN-07). EN/AR parity holds; RTL is verified per the design-bar work.</li>
+    <li><b>Slice A's aggregates are partly substituted.</b> <code>Amenity</code>, <code>ResourceDependency</code> and <code>NamedResourceUnit</code>
+      have no code. <code>UsageType</code> and <code>ResourceOperatingPolicy</code> shipped as owned types on FacilityResourceProfile rather
+      than standalone aggregates — a defensible simplification, but it is a deviation nobody recorded.</li>
+    <li><b>Slice A's named commands became generic CRUD.</b> The plan lists <code>ActivateVenueCommand</code>, <code>SuspendVenueCommand</code>,
+      <code>ArchiveFacilityCommand</code>, <code>ChangeResourceOperationalStatusCommand</code>, <code>DefineUsageTypeCommand</code>,
+      <code>ConfigureResourceCompositionCommand</code>, <code>SetCapacityPolicyCommand</code>, <code>SetPreparationTurnaroundCommand</code>. What
+      shipped is Create/Update/Delete per entity. <code>CLAUDE.md</code> §9 explicitly forbids generic-CRUD-ing explicit state
+      machines.</li>
+    <li><b>Slice A's permission model diverged.</b> The plan specifies 10 <code>facility-operations.*</code> capabilities ×
+      <code>{view|manage}</code> plus per-capability <code>FacilityOperations.{Capability}.Enabled</code> gates. What shipped is 12 generic
+      resource CRUD permissions and one shared <code>Venue.Enabled</code> flag. The consolidation is reasonable and documented in
+      the guide; the plan was never amended to match.</li>
+    <li><b>Slice B's exit gate is not close.</b> It requires S02, S04, S05, S06, S07, S08 and S17 to pass and "JOURNEY 3
+      (capacity models) demonstrable." The engine implements 2 of 7 capacity models by its own admission, so S04–S08 are
+      structurally unreachable. It also requires concurrency tests "written, compiled, recorded DEFERRED" — they are not
+      written.</li>
+    <li><b>Slice B's frontend is entirely absent.</b> Availability Calendar Setup, Operations Calendar and the New Booking
+      Workspace (the resource/time grid primitive) are all specified and none exists.</li>
+    <li><b>Slices C, D, E and F have not started</b>, which is correct sequencing — C depends on B, D on C. Nothing in the
+      program claims otherwise.</li>
+    <li><b>Against the blueprint's own MVP table</b> (§1), of the 11 REQUIRED_R1 capability rows, one is fully operator-usable,
+      one is partial, and six have no domain code at all: recurring series, block-booking agreements,
+      check-in/no-show, incidents, utilization/revenue dashboards, and payments.</li>
+  </ul>
+
+  <div class="callout">
+    <p class="lbl">The honest summary</p>
+    <p>Venue follows the blueprint's <em>architecture</em> faithfully and its <em>scope sequence</em> faithfully. Where it
+      diverges is at the level of individual aggregates and command names inside Slice A, and those divergences were
+      never written down — which is the same failure mode as the missing ledger rows, one level lower.</p>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section id="next">
+  <h2>09 — What to do next, in dependency order</h2>
+  <p class="dek">Ten steps from 30% to a module worth calling perfect</p>
+
+  <div class="steps">
+    <div class="step"><div class="step-n">01</div>
+      <div class="step-b">Close the commercial exposure and repair the status record. <span class="chip sc">PROGRAM</span>
+        <em>Set <code>isSelfService:false</code> on <code>sports-pro</code> and <code>sports-ultra</code> until Academy and Football Intelligence
+        exist, or strip both descriptions and remove the <code>Academy.*</code>/<code>FootballIntelligence.*</code> grants. Add the Wave 2B
+        rows to the ledger and point the current handoff at the master 2B handoff. Needs no feature work.</em></div>
+      <div class="step-e">S</div></div>
+
+    <div class="step"><div class="step-n">02</div>
+      <div class="step-b">Make the capacity CAS structurally correct.
+        <em>Read the bucket versions before <code>ConflictEvaluator.Evaluate</code>, or re-evaluate after the CAS writes and before
+        commit. Add a CHECK constraint bounding <code>ConsumedQuantity</code> and a same-transaction assertion that
+        <code>newQuantity</code> never exceeds the resolved ceiling.</em></div>
+      <div class="step-e">M</div></div>
+
+    <div class="step"><div class="step-n">03</div>
+      <div class="step-b">CAS-guard the forward lifecycle transitions.
+        <em>Add <code>TryTransitionStatusAsync(id, from, to)</code> mirroring the existing <code>TryExpireHeldReservationAsync</code> shape;
+        use it in <code>RequestBooking</code> and <code>CreateHold</code>; treat a 0-row result as a conflict. Add a filtered unique index on
+        active <code>BookingHold</code> per reservation. Do it with step 2 while the files are open.</em></div>
+      <div class="step-e">S</div></div>
+
+    <div class="step"><div class="step-n">04</div>
+      <div class="step-b">Make the reservation quota fence real, or delete the pretence. <span class="chip sc-v">VENUE</span><span class="chip sc">PLATFORM</span>
+        <em>Preferred: switch to the <code>IFeatureChecker.GetLimitAsync</code> + count-under-lock pattern the facility and resource
+        handlers already use successfully. Otherwise add the key to <code>QuotaCounterProvisioner</code> with a matching resource-type
+        shape, plus a period column and a reset job.</em></div>
+      <div class="step-e">M</div></div>
+
+    <div class="step"><div class="step-n">05</div>
+      <div class="step-b">Fix the two availability correctness defects.
+        <em>Intersect each exception/blackout/maintenance interval with the request and apply the decision only to the
+        overlapping portion, returning a segmented projection. Normalize <code>EffectiveFrom</code>/<code>EffectiveTo</code> through the
+        <code>TimeZoneContext</code> the handler already builds. Both must be right before search is built on top.</em></div>
+      <div class="step-e">S</div></div>
+
+    <div class="step"><div class="step-n">06</div>
+      <div class="step-b">Give the module a real verification floor.
+        <em>Wire the three venue DbContexts into <code>TestWebApplicationFactory</code>; add a tenant-isolation regression test per
+        module; write the §8.2 concurrency tests — 100 parallel exclusive requests, shared-capacity last slot, hold-expiry
+        versus conversion. After steps 2–5, so the tests encode the corrected behaviour.</em></div>
+      <div class="step-e">M</div></div>
+
+    <div class="step"><div class="step-n">07</div>
+      <div class="step-b">Ship the Facility Resource Profile screen so a tenant can self-onboard.
+        <em>Pure frontend — the backend is complete with five endpoints and full validation. Standard feature folder plus
+        the operating-policy fields and the usage-types child collection. This is what unblocks Slice A's own exit gate and
+        removes the Swagger-and-an-engineer dependency from every pilot.</em></div>
+      <div class="step-e">M</div></div>
+
+    <div class="step"><div class="step-n">08</div>
+      <div class="step-b">Build availability authoring and availability search.
+        <em><code>SearchResourceAvailabilityQuery</code> returning an explainable free/busy projection;
+        <code>CreateBlackoutCommand</code> and <code>CreateMaintenanceBlockCommand</code> with controllers so the two enforced-but-empty
+        tables get an author; add an availability gate to the publish checklist; the availability-calendar frontend.</em></div>
+      <div class="step-e">L</div></div>
+
+    <div class="step"><div class="step-n">09</div>
+      <div class="step-b">Complete the booking lifecycle T05–T17 and give it a UI.
+        <em>Confirm, Reject, Cancel, CheckIn, Complete, MarkNoShow, ExtendHold, ReleaseHold — each writing a status-history
+        row on the CAS transition from step 3. Two documented time-bombs detonate if not handled together: confirmed
+        reservations would vanish from the conflict engine's input, and quota would never move from Reserved to Used.</em></div>
+      <div class="step-e">L</div></div>
+
+    <div class="step"><div class="step-n">10</div>
+      <div class="step-b">Build the CatalogPricing Application layer and a minimal Finance slice.
+        <em>Last because it is largest and needs a working Confirm to bind a price snapshot to. It converts six stranded
+        entities and a fully-tested 430-line pricing engine — the module's biggest banked asset — from inert code into
+        revenue, and it is the only remaining blocker on "the tenant can charge its customer."</em></div>
+      <div class="step-e">L</div></div>
+  </div>
+</section>
+
+<!-- ================= VERDICT ================= -->
+<section id="verdict">
+  <h2>10 — Is Venue the right first business module?</h2>
+  <p class="dek">Yes, and it is not close — but change the framing</p>
+
+  <p class="wide">
+    This is the one section that deliberately looks outside Venue, because the question demands a comparison. Even so,
+    the comparison the question implies cannot actually be run. <code>src/Modules</code> contains exactly 17 directories and
+    neither Academy nor FootballIntelligence is among them. <code>SCRIPE-Frontend/src/modules</code> has no academy folder and no
+    academy route. Athlete, TrainingGroup, TrainingSession and Enrollment appear in four files across the entire backend,
+    every one of them Entitlements, Compliance or onboarding seed text. Choosing academy as the first perfect business
+    module would mean starting from nothing.
+  </p>
+
+  <p class="wide">Three arguments for Venue specifically:</p>
+
+  <ul class="ticks">
+    <li><b>It is the module already being sold.</b> The live <code>sports-pro</code> plan's first advertised capability is facility
+      booking. Every other pillar in that description is vapour. Finishing Venue is the only path that makes an existing
+      paid plan honest.</li>
+    <li><b>It is upstream of both other verticals.</b> Academy's <code>TrainingSession</code> is specified to reference a
+      <code>ReservationOccurrence</code>; Football Intelligence sits above both. Perfecting Venue is a prerequisite for them, not
+      an alternative to them.</li>
+    <li><b>Its failures are concentrated and enumerable.</b> Three findings in this entire audit are genuine "built wrong"
+      rather than "not built yet": the CAS ordering, the dead quota fence, and the availability fail-open. Everything else
+      is a scheduled slice or a P2 cleanup. That is a tractable target.</li>
+  </ul>
+
+  <div class="callout">
+    <p class="lbl">The caveat that matters</p>
+    <p>At 18% build coverage, "first perfect business module" is roughly two full slices of work away — steps 7 through 10
+      above — not a polish pass. Approving Venue as the flagship means approving <em>finishing Slice B and Slice C</em>, not
+      just hardening what exists.</p>
+    <p>The one thing that should not wait for that work is step 1. The commercial exposure and the silent status ledger are
+      both fixable this week, and neither requires writing a feature.</p>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Method.</strong> Nine independent audit passes — blueprint entity catalogue, use cases and launch scenarios,
+    backend architecture, security, frontend, data and migrations, business readiness, tests and gates, plan and
+    documentation conformance — run against <code>scaling/wave2</code> at commit <code>2ecc656</code>. Every P0/P1 finding was then
+    handed to a separate verifier instructed to refute it and to default to "refuted" when it could not independently
+    confirm the claim from source. 30 escalations went in; 13 survived. The three P1 engineering findings above were
+    additionally re-verified by hand against the cited files.</p>
+  <p><strong>Scope.</strong> <code>FacilityOperations</code> (93 files), <code>ResourceSchedulingBooking</code> (184),
+    <code>CatalogPricing</code> (94), 9 controllers, 12 migrations across SqlServer / PostgreSql / Oracle, 5 backend test
+    projects, and <code>SCRIPE-Frontend/src/modules/venue</code> (49 files, 3 routes). No other module was audited. Of the 27
+    confirmed findings, 18 are Venue code and carry the score; 6 have their root cause in <code>Entitlements</code>,
+    <code>Core.Infrastructure</code>, <code>Host</code> or repo CI; 3 are commercial or record-keeping. The 34% is computed over
+    the 18. No code was modified.</p>
+</footer>
+
+</div>
