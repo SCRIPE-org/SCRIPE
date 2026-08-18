@@ -9,17 +9,22 @@
 > work this way," the ledger and the dated reports in `reports/` are the place to look; this
 > file only answers "what happens when I do X."
 >
-> **Current as of 2026-08-18** (Wave 3.2 Tier B batch 1 — `Email`, `Url`, `Phone`, `Percent`,
-> `Rating` — layered on top of Wave 3.1's `LongText`, `Date` as a true calendar date, `DateTime`
-> with a per-value timezone, and `MultiSelect`). Every claim below was checked against the real
-> source at that date; nothing here is carried forward on trust. Where a claim below predates this
-> date and wasn't re-checked for this rewrite, it says so.
+> **Current as of 2026-08-19** (Wave 3.3 Tier B batch 2 — `Currency`, `Duration`, `Time`, `Color`
+> — layered on top of Wave 3.2's `Email`/`Url`/`Phone`/`Percent`/`Rating`, and Wave 3.1's
+> `LongText`, `Date` as a true calendar date, `DateTime` with a per-value timezone, and
+> `MultiSelect`). Every claim below was checked against the real source at that date; nothing here
+> is carried forward on trust. Where a claim below predates this date and wasn't re-checked for
+> this rewrite, it says so.
 >
-> **All fourteen value types are now reachable end to end.** Wave 3.2's five types have both a
+> **All seventeen value types are now reachable end to end.** Wave 3.3's four types have both a
 > backend handler and, as of this revision, a real edit control, read-side formatter, and admin
-> definition support — a tenant admin can define an `Email`/`Url`/`Phone`/`Percent`/`Rating` field
-> and a QA tester can exercise the full save/reopen loop through the product UI, not just via raw
-> API calls. See §3.2 for the five types in detail.
+> definition support — a tenant admin can define a `Currency`/`Duration`/`Time`/`Color` field and a
+> QA tester can exercise the full save/reopen loop through the product UI, not just via raw API
+> calls. See §3.3 for the four types in detail. Two of this wave's rulings are worth knowing before
+> you test: **`Currency` stores a plain decimal amount, not minor units** (§3.3), and **`Duration`
+> stores plain **minutes**, not seconds** (§3.3) — both are deliberate departures from the design
+> spec's own literal wording, made on evidence from this codebase's own conventions, not
+> oversights.
 
 ---
 
@@ -46,14 +51,15 @@ gets rejected with a specific error instead of silently being saved.
 - **Core integration point:** `SCRIPE-Frontend/src/core/crud/customFieldsExtension.tsx` — the
   typed extension interface every value-entry screen goes through.
 
-## 3. The fourteen value types
+## 3. The seventeen value types
 
 Every custom field has exactly one value type, chosen when the field is defined and never
 changed afterward. Each type stores into its own column(s) on
 `CustomFieldValue`/`EntityFieldValue` and is validated differently. The first five have been
 stable since before Wave 3.1; the next four (`LongText`, `Date`'s new storage, `DateTime`,
-`MultiSelect`) shipped in Wave 3.1 and are covered in §3.1; the last five (`Email`, `Url`,
-`Phone`, `Percent`, `Rating`) shipped in Wave 3.2 and are covered in §3.2.
+`MultiSelect`) shipped in Wave 3.1 and are covered in §3.1; five more (`Email`, `Url`,
+`Phone`, `Percent`, `Rating`) shipped in Wave 3.2 and are covered in §3.2; the last four
+(`Currency`, `Duration`, `Time`, `Color`) shipped in Wave 3.3 and are covered in §3.3.
 
 | Type | Storage column(s) | What's checked on save | Notes |
 |---|---|---|---|
@@ -70,10 +76,14 @@ stable since before Wave 3.1; the next four (`LongText`, `Date`'s new storage, `
 | **Phone** | `ValueText` | Must match E.164 **shape**: leading `+`, first digit 1-9, 8–15 digits total. | **New in Wave 3.2.** Shape only, not real-number assignability — see §3.2. |
 | **Percent** | `ValueNumber` (`decimal(18,6)`) | Must parse as a number, and fall between 0 and 100 inclusive. Decimals allowed. | **New in Wave 3.2.** Stores the typed number as-is (25 stores as `25`, not `0.25`) — see §3.2. |
 | **Rating** | `ValueNumber` (`decimal(18,6)`) | Must parse as a **whole number** from 1 to 5 inclusive. | **New in Wave 3.2.** `0` is rejected, not treated as "unrated" — see §3.2. |
+| **Currency** | `ValueNumber` (`decimal(18,6)`, the amount) + `ValueCurrencyCode` (new column, max 3 chars, the code) | Both pieces required together: amount must parse as a number, code must be exactly 3 uppercase ASCII letters. | **New in Wave 3.3.** Stores the amount as a plain decimal, **not minor units** — see §3.3. |
+| **Duration** | `ValueNumber` (`decimal(18,6)`) | Must parse as a number, and must not be negative. | **New in Wave 3.3.** The unit is **minutes**, always — see §3.3. |
+| **Time** | `ValueText` | Must be exactly `HH:mm:ss` (un-padded input is accepted and normalised), 24-hour, hours 0-23 / minutes 0-59 / seconds 0-59. | **New in Wave 3.3.** Text, not `TimeOnly` — see §3.3 for why. |
+| **Color** | `ValueText` | Must match `^#([0-9a-fA-F]{3}\|[0-9a-fA-F]{6})$` — a 3- or 6-digit hex color. | **New in Wave 3.3.** Stored lowercase; `#abc` and `#aabbcc` are distinct, valid, unmerged shapes — see §3.3. |
 
 ### Required-ness and empty values
 
-Every field has an **Required** toggle. The same emptiness rule applies to all fourteen types: a
+Every field has an **Required** toggle. The same emptiness rule applies to all seventeen types: a
 value counts as **empty** if it's missing from the request entirely, or — for a string —
 if it's `null` or made up only of whitespace. `MultiSelect` additionally treats an explicitly
 submitted empty array (`[]`) as empty, the same way a blank scalar means "no value" for every
@@ -81,7 +91,11 @@ other type. `DateTime` treats a value as empty only when **both** the instant an
 missing — see §3.1 for why a half-filled `DateTime` is deliberately *not* treated as empty.
 **`Rating` treats an explicitly submitted `0` as a real, non-empty value, not as "unrated"** —
 only a genuinely missing/blank submission counts as empty; a `0` reaches the same range check a
-`6` would and is rejected. See §3.2 for why.
+`6` would and is rejected. See §3.2 for why. **`Currency` treats a value as empty only when
+**both** the amount and the currency code are missing** — the same DateTime-style pairing rule,
+for the same reason: an amount with no code (or a code with no amount) is a genuinely invalid,
+non-empty submission, not "nothing to save," and must reach validation and fail there with a real
+error rather than being silently treated as cleared. See §3.3.
 
 - **Required + empty → rejected.** HTTP 422, `VALIDATION_REQUIRED`, message *"The '{key}' field
   is required."*
@@ -293,6 +307,113 @@ you actually drag the slider, so an untouched field still saves as empty.
   fractional value, or any value outside 1–5 is HTTP 422, `errorCode: "VALIDATION_RANGE"`,
   message `'{key}' must be a whole number from 1 to 5.`
 
+### 3.3 The four Wave 3.3 types, in detail
+
+None of these four can carry a `ValidatorKind` (§5) — validators remain Text-only, the same
+scope call every prior wave has made. Two of these rulings deliberately depart from the design
+spec's own literal wording (§4.3) — not from an oversight, but because this codebase's own
+existing, load-bearing conventions contradicted the spec's sketch. Both departures are called out
+explicitly below; see `reports/SCRIPE_CustomFields_Wave3.3_TierB2_Pre_Plan_Analysis.md` (R1–R6)
+for the full evidence trail.
+
+**`Currency` — an amount and its ISO 4217 code, required together, and the amount is stored as a
+plain decimal, NOT minor units.** Renders as two independent native inputs side by side inside one
+labelled group: an amount input (`type="number"`) and a 3-character currency-code input
+(`type="text"`, auto-uppercased and letter-filtered as you type — the backend rejects lowercase
+outright, it does not coerce it). **Storage matters here**: the design spec's own §4.3 says
+"minor-units integer" (the way Stripe represents `$1.00` as `100`), but this codebase's own
+billing code (`EditionPrice`, `PaymentTransaction`, `Invoice`, the commission ledger entities)
+uniformly stores plain `decimal` amounts, and `CatalogPricing.Domain`'s own pricing engine states
+that convention outright. Currency follows that convention: a field showing `100.50` is stored as
+exactly `100.50`, never `10050`. Minor units exist only at the Stripe API boundary elsewhere in
+the app, never in a custom field's own storage. The currency code is shape-validated only —
+exactly three uppercase ASCII letters — against no authoritative ISO 4217 list (none exists
+in-repo), so a well-formed but unassigned code like `ZZZ` is accepted. **Both pieces are required
+together, not independently**: an amount with no code (or a code with no amount) is rejected, not
+treated as "half-saved" — a visible hint under the two inputs states this, and the save flow
+checks it client-side before ever calling the API, in addition to the server's own 422. On read,
+displays via `Intl.NumberFormat` with `currencyDisplay: "code"` (e.g. showing the ISO code rather
+than a symbol, so `EUR` and `USD` never look ambiguous), falling back to `"{code} {amount}"` if
+the stored code isn't a currency `Intl` recognizes (e.g. `ZZZ`).
+- **How to test by hand:** define a Currency field, save an amount and a code together (e.g.
+  `100.50` / `USD`), reopen, confirm both round-trip and the amount displays with the currency
+  code, not a symbol. Try typing a lowercase code (e.g. `usd`) — confirm the input itself forces
+  it to uppercase as you type. Via a raw API call, submit an amount with no code, and separately a
+  code with no amount.
+- **What a failure looks like:** submitting only one of the two pieces (via a raw API call, or by
+  bypassing the client-side hint) is HTTP 422 either way, `errorCode: "VALIDATION_INVALID_FORMAT"`
+  — a non-numeric or missing amount gives `'{key}' expects a numeric amount.`; a missing, too-long,
+  too-short, or lowercase code gives `'{key}' must have a valid 3-letter ISO 4217 currency code.`
+  The client-side check (before any API call) shows `'{field}' needs both an amount and a currency
+  code.`
+
+**`Duration` — a plain number, and the unit is MINUTES, always.** Renders as a number input
+(minimum `0`) with a real, visible "minutes" label next to it — never a bare unlabelled number.
+**This is the one detail to get right when testing or reading raw data**: the design spec's own
+§4.3 sketch called for an ISO 8601 duration string in seconds, but no ISO 8601 duration parser
+exists anywhere in this backend, and the codebase's own repeated convention for duration-shaped
+data — in the exact booking/scheduling modules the spec itself names as Duration's motivating use
+case — is a plain integer count of minutes. A stored `90` means **90 minutes**, not 90 seconds.
+Decimals are allowed for sub-minute precision (`1.5` means 90 seconds) and are preserved exactly.
+Negative values are rejected; `0` is accepted (a legitimate "no buffer/no duration"); there is no
+upper bound.
+- **How to test by hand:** define a Duration field, save `90`, reopen, confirm it displays as
+  `90 minutes`. Save a fractional value like `1.5`, confirm it round-trips exactly (not rounded to
+  `2`). Save `0`, confirm it's accepted.
+- **What a failure looks like:** a non-numeric value is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_FORMAT"`, message `'{key}' expects a number of minutes.` A
+  negative value (e.g. `-5`) is HTTP 422, `errorCode: "VALIDATION_RANGE"`, message
+  `'{key}' must not be negative.`
+
+**`Time` — a 24-hour clock time, stored as canonical `HH:mm:ss` text, not a database time type.**
+Renders as a native `<input type="time">` with its seconds field enabled, so what you type
+round-trips exactly, seconds included. Stored as zero-padded text (e.g. `"09:05:00"`), not a
+`TimeOnly`/`time` database column — this is a deliberate storage choice (§4.3 itself left the
+column shape open, "`ValueText` or `time`"), made partly because this codebase already has a
+`TimeOnly` column shipped elsewhere (FacilityOperations' `OperatingPolicy.OpensAt`/`ClosesAt`)
+that maps to a **lexical string** on Oracle rather than a real time type — see the note at the end
+of this section. Text avoids repeating that same gap for a brand-new column. Submitting an
+un-padded time (e.g. `9:5:0` via a raw API call) is **accepted and normalised** to the padded
+canonical form before storage — it is never rejected for being un-padded, and two submissions of
+the same time in different digit widths always converge on the identical stored string. On read,
+the stored text is parsed and rendered through the browser's own locale-aware time formatter
+(e.g. a 12-hour "9:05:00 AM" for an en-US reader), not shown as the raw `24:00`-style string.
+- **How to test by hand:** define a Time field, save `14:30:00` via the picker, reopen, confirm it
+  round-trips and displays in your locale's own time format. Via a raw API call, submit `9:5:0`
+  (un-padded) and confirm the value actually stored is `09:05:00`.
+- **What a failure looks like:** any value that isn't exactly 3 `:`-separated 1-2-digit components
+  with hours 0-23 / minutes 0-59 / seconds 0-59 is HTTP 422, `errorCode: "VALIDATION_INVALID_FORMAT"`,
+  message `'{key}' must be a valid 24-hour time in HH:mm:ss format.` This includes an out-of-range
+  component (`"24:00:00"`, `"12:60:00"`, `"12:00:60"`) and non-time text.
+
+**`Color` — a hex color, stored lowercase, via the same picker the rich-text editor uses.**
+Renders through `core/ui/rich-text-editor/ColorPickerField.tsx` — a 20-swatch grid plus a custom
+hex-entry field — reused here rather than the product building a second color picker; its
+translations are now CustomFields' own, not the editor's borrowed ones. Accepts either a 3-digit
+shorthand (`#abc`) or a full 6-digit hex value (`#aabbcc`); both are legal, and — this is a real,
+deliberate limitation, not a bug — **the two shapes are never unified**: saving `#abc` keeps it
+stored as `#abc`, it is not expanded to `#aabbcc`, even though a renderer treats them as the same
+color. What *is* guaranteed is that the same submitted value can't persist two ways: case is
+normalised to lowercase on save, so `#AABBCC` and `#aabbcc` both store as `#aabbcc`. On read,
+shows a small color swatch next to the raw hex text.
+- **How to test by hand:** define a Color field, pick a swatch or type a custom hex value like
+  `#AABBCC`, save, reopen, confirm it displays lowercase (`#aabbcc`) with a matching-color swatch.
+  Save a 3-digit shorthand like `#abc` separately, confirm it stays `#abc` (not expanded to
+  `#aabbcc`).
+- **What a failure looks like:** any value that isn't `#` followed by exactly 3 or exactly 6 hex
+  digits is HTTP 422, `errorCode: "VALIDATION_INVALID_FORMAT"`, message
+  `'{key}' must be a valid hex color, e.g. #RRGGBB or #RGB.`
+
+**A cross-module finding surfaced by building `Time`, not fixed by this wave**:
+`FacilityOperations.Domain.Entities.OperatingPolicy`'s `OpensAt`/`ClosesAt` columns are a real
+.NET `TimeOnly`, but — because a Core file (`DatabaseConventions.cs`) has no `TimeOnly` mapping
+branch — they persist as a **plain lexical string** (`NVARCHAR2(48)`) on Oracle, confirmed
+directly from that module's own generated migration DDL. A lexical string will not sort or
+compare correctly as a time on that provider. This is FacilityOperations' own pre-existing gap,
+not something Custom Fields' `Time` type touches or fixes — it's recorded here because it's the
+reason `Time` deliberately stores text instead of trying to adopt `TimeOnly` itself (adding the
+missing mapping branch would have altered how that already-shipped, live table is read).
+
 ## 4. Select field options
 
 A Select field's allowed values live in one newline-delimited string on the field definition
@@ -490,15 +611,16 @@ full current inventory, check the `CrudConfig` for `entityTypeKey` across
 1. Sign in as a tenant admin (or Super Admin — see the scope note below).
 2. Go to `/custom-fields`, click **Add**.
 3. Fill in: Entity Type (e.g. `party.person`), Key (lowercase, `^[a-z][a-z0-9_]*$`), Label
-   (English required, Arabic optional), Value Type (one of the fourteen in §3), Required toggle,
+   (English required, Arabic optional), Value Type (one of the seventeen in §3), Required toggle,
    Sort Order.
    - If Value Type is **Select** or **MultiSelect**, an Options box appears — one option per
      line, identical format for both (§4).
    - If Value Type is **Text**, a **Validator** dropdown appears (§5), defaulting to "No
      validator." Choosing one of the 6 parameterized kinds reveals a **Validator Parameter**
      input right below it (a country dropdown for PostalCode, free text for the other five).
-     `LongText`, `Date`, `DateTime`, `MultiSelect`, `Email`, `Url`, `Phone`, `Percent`, and
-     `Rating` never show the Validator dropdown — validators remain Text-only (§5, §9).
+     `LongText`, `Date`, `DateTime`, `MultiSelect`, `Email`, `Url`, `Phone`, `Percent`, `Rating`,
+     `Currency`, `Duration`, `Time`, and `Color` never show the Validator dropdown — validators
+     remain Text-only (§5, §9).
 4. Save. A 422 here means the definition itself was rejected — check the message against §5.4's
    definition-time table if a validator was involved, or the general field-validation rules
    otherwise (duplicate key, missing required field, etc.).
@@ -726,6 +848,65 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
       null is treated as "unrated," distinct from a submitted `0`.
 - [ ] Confirm no Validator dropdown appears for this field.
 
+### 8.17 Currency
+
+- [ ] Define a Currency field. Enter an amount (e.g. `100.50`) and a code (e.g. `usd`, lowercase)
+      in the code input — confirm the input itself forces it to uppercase as you type, so what
+      ends up in the box is `USD`.
+- [ ] Save, reopen, confirm the amount and code both round-trip, and the display shows the amount
+      with the currency code (e.g. `USD 100.50`), not a `$` symbol.
+- [ ] Via a raw API call, submit an amount with `currencyCode` omitted/null. **Expect:** 422,
+      `VALIDATION_INVALID_FORMAT`, *"'{key}' must have a valid 3-letter ISO 4217 currency code."*
+- [ ] Via a raw API call, submit a `currencyCode` with `amount` omitted/null. **Expect:** 422,
+      `VALIDATION_INVALID_FORMAT`, *"'{key}' expects a numeric amount."*
+- [ ] Via a raw API call, submit a well-formed but unassigned code like `"ZZZ"` with a valid
+      amount. **Expect:** this succeeds — shape-only validation, no ISO 4217 membership list
+      exists in this codebase to check against.
+- [ ] Via the UI, clear both the amount and the code back to blank and save. **Expect:** this
+      succeeds — a fully-blank pair is a genuinely empty (cleared) value, not a validation error.
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.18 Duration
+
+- [ ] Define a Duration field. Save `90`, reopen, confirm it displays as `90 minutes` — not a bare
+      `90` and not `90 seconds`.
+- [ ] Save a fractional value like `1.5`, confirm it round-trips exactly (not rounded to `1` or
+      `2`) — this is 90 seconds' worth of precision inside a minutes-denominated field.
+- [ ] Save `0`, confirm it's accepted (a legitimate "no duration/no buffer" value).
+- [ ] Via a raw API call, submit `-5`. **Expect:** 422, `VALIDATION_RANGE`,
+      *"'{key}' must not be negative."*
+- [ ] Via a raw API call, submit a non-numeric string. **Expect:** 422,
+      `VALIDATION_INVALID_FORMAT`, *"'{key}' expects a number of minutes."*
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.19 Time
+
+- [ ] Define a Time field. Using the native time picker, set a value with seconds (e.g.
+      `14:30:45`), save, reopen, confirm it round-trips including the seconds and displays in your
+      browser locale's own time format.
+- [ ] Via a raw API call, submit an un-padded value like `"9:5:0"`. **Expect:** this succeeds, and
+      the value actually stored (check via a raw read, not the formatted display) is the
+      zero-padded `"09:05:00"`.
+- [ ] Via a raw API call, submit `"24:00:00"`, `"12:60:00"`, `"12:00:60"`, and `"not-a-time"` (one
+      at a time). **Expect:** every one rejected with 422, `VALIDATION_INVALID_FORMAT`,
+      *"'{key}' must be a valid 24-hour time in HH:mm:ss format."*
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.20 Color
+
+- [ ] Define a Color field. Pick a swatch from the picker, save, reopen, confirm the swatch color
+      and hex text both round-trip and a matching-color swatch renders next to the hex text on any
+      read-only/table display.
+- [ ] Type a custom uppercase hex value like `#AABBCC` into the picker's hex entry, save, reopen,
+      confirm it's stored and displayed **lowercase** (`#aabbcc`).
+- [ ] Type a 3-digit shorthand like `#abc`, save, reopen, confirm it stays `#abc` — it is **not**
+      expanded to `#aabbcc`, even though both represent the same visual color.
+- [ ] Via a raw API call, submit `"not-a-color"`, `"123456"` (missing `#`), `"#12345"` (5 hex
+      digits — an illegal length), and `"#gggggg"` (correct length, non-hex characters). **Expect:**
+      every one rejected with 422, `VALIDATION_INVALID_FORMAT`,
+      *"'{key}' must be a valid hex color, e.g. #RRGGBB or #RGB."*
+- [ ] Confirm no Validator dropdown appears for this field.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
@@ -735,13 +916,14 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
   runs (the save path), and nothing re-walks historical data when a validator is newly attached
   or changed.
 - **Validators are Text-only.** There is no way to attach a format check to a Number, Boolean,
-  Date, Select, LongText, DateTime, MultiSelect, Email, Url, Phone, Percent, or Rating field. The
-  Validator dropdown itself is only ever shown for a Text field. This is a deliberate scope
-  boundary, not a gap to be closed casually: widening it was considered and declined in both Wave
-  3.1 (for `LongText`) and Wave 3.2 (for `Email`/`Url`/`Phone`) on the same grounds — the module's
-  regex-based `ValidatorKind` timeout safety argument would need re-deriving for a differently-
-  shaped input, and that re-analysis must not ride inside a feature wave. If a tenant needs "email
-  with extra constraints," the answer today is a Text field with a validator attached.
+  Date, Select, LongText, DateTime, MultiSelect, Email, Url, Phone, Percent, Rating, Currency,
+  Duration, Time, or Color field. The Validator dropdown itself is only ever shown for a Text
+  field. This is a deliberate scope boundary, not a gap to be closed casually: widening it was
+  considered and declined in Wave 3.1 (for `LongText`) and Wave 3.2 (for `Email`/`Url`/`Phone`) on
+  the same grounds — the module's regex-based `ValidatorKind` timeout safety argument would need
+  re-deriving for a differently-shaped input, and that re-analysis must not ride inside a feature
+  wave. If a tenant needs "email with extra constraints," the answer today is a Text field with a
+  validator attached.
 - **`Phone` only validates shape, not real-world assignability.** The server checks E.164 grammar
   only (leading `+`, 8–15 digits); it does not check whether the specific digits are actually
   assigned to a real subscriber. The frontend's own picker additionally checks assignability via
@@ -778,6 +960,28 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
 - **The MultiSelect ceiling (19) and the LongText cap (10,000) are fixed, code-owned constants,
   not per-field configuration.** There is no admin-facing way to raise or lower either number for
   a specific field.
+- **`Currency` accepts any well-formed but unassigned 3-letter code.** Validation is shape-only —
+  exactly three uppercase ASCII letters — because no authoritative full ISO 4217 membership list
+  exists anywhere in this repo (§3.3/§8.17). A code like `"ZZZ"` is accepted the same as `"USD"`.
+  Two existing in-repo currency lists were deliberately **not** used to close this gap: one is
+  country→currency signup UX data with a USD fallback for unknown input, and the other is a
+  15-member enum scoped to subscription pricing only — neither is a real ISO 4217 registry, and a
+  tenant's own Currency field may legitimately need any of the roughly 180 real codes.
+- **`Duration` has no upper bound.** Only negative values are rejected; there is no maximum minute
+  count a field can hold, and no per-field way to configure one (§3.3/§8.18).
+- **`Color`'s 3-digit shorthand and 6-digit full form are never unified.** `#abc` and `#aabbcc`
+  can both be saved, are both valid, and both persist exactly as submitted — even though a
+  renderer treats them as the same color (§3.3/§8.20). Only case is normalised (always lowercase);
+  shape is not.
+- **A real, pre-existing defect in a different module, surfaced while building `Time`, not caused
+  or fixed by it:** FacilityOperations' `OperatingPolicy.OpensAt`/`ClosesAt` are a real .NET
+  `TimeOnly` in code, but persist as a plain lexical string (`NVARCHAR2(48)`) on Oracle — confirmed
+  from that module's own generated migration DDL — because the shared `DatabaseConventions.cs` has
+  no `TimeOnly` mapping branch. A lexical string will not sort or compare correctly as a time on
+  that Oracle table. This is why Custom Fields' own `Time` type stores canonical text rather than
+  adopting `TimeOnly` (adding the missing mapping branch would have altered how that already-
+  shipped, live table is read) — but the underlying FacilityOperations gap itself remains open,
+  owned by that module, not this one (§3.3).
 
 ## 10. Technical reference (for the next person modifying this)
 
@@ -786,17 +990,24 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
 its Wave 1 dual-write twin, `EntityFieldValue`. As of Wave 3.1, **seven** typed columns, not four:
 `ValueText`/`ValueNumber`/`ValueBoolean`/`ValueDate` (original) plus `ValueDateOnly` (`Date`),
 `ValueTimeZoneId` (`DateTime`, paired with `ValueDate`), and `ValueLongText` (`LongText`). **Wave
-3.2 adds no columns at all** — `Email`/`Url`/`Phone` reuse the original `ValueText` column and
-`Percent`/`Rating` reuse the original `ValueNumber` column, so the seven-column count is unchanged
-by this wave; the design spec's own `ValueColumns.cs` doc comment had forecast an eighth column
+3.2 added no columns at all** — `Email`/`Url`/`Phone` reuse the original `ValueText` column and
+`Percent`/`Rating` reuse the original `ValueNumber` column, so the seven-column count was unchanged
+by that wave; the design spec's own `ValueColumns.cs` doc comment had forecast an eighth column
 for Phone's region code, but that was overridden (design spec ruling R3, Wave 3.2) in favor of
 deriving the region from the E.164 number itself for display, at the cost of an accepted narrow
-display gap for shared calling codes (see §3.2/§9). Each
-row populates exactly the column(s) its own value type owns and nulls the rest, though — as a
-narrow, non-user-facing note for anyone touching this code — only the four Wave-3.1-and-later
-handlers explicitly null the three new columns on write; the five pre-existing handlers simply
-never touch them, which is harmless in practice because a given field's value type never changes.
-Attached to any record via `EntityTypeKey` + `OwnerEntityId` (no foreign key), unique per
+display gap for shared calling codes (see §3.2/§9). **Wave 3.3 adds the eighth column**, and it's
+the one Wave 3.2 declined: a new nullable `ValueCurrencyCode` (`HasMaxLength(3)`) on both tables,
+for `Currency`'s ISO 4217 code — this time the unit genuinely cannot be derived after the fact the
+way Phone's region can, so the migration was worth it (design spec ruling R2, Wave 3.3). `Duration`,
+`Time`, and `Color` add no columns — they reuse `ValueNumber`/`ValueText`/`ValueText` respectively.
+Each row populates exactly the column(s) its own value type owns and nulls the rest, though — as a
+narrow, non-user-facing note for anyone touching this code — only the seven Wave-3.1-and-later
+handlers explicitly null the columns they don't own on write (Wave 3.3's `Duration`/`Time`/`Color`
+handlers additionally null the new `ValueCurrencyCode` column, since it exists by the time they
+were written; Percent/Phone, written before it existed, leave it untouched); the five pre-existing
+handlers simply never touch the newer columns at all, which is harmless in practice because a
+given field's value type never changes. Attached to any record via `EntityTypeKey` + `OwnerEntityId`
+(no foreign key), unique per
 `(TenantId, EntityTypeKey, OwnerEntityId, CustomFieldId)` — this index was deliberately kept even
 for `MultiSelect` (design spec ruling R2, Wave 3.1); `MultiSelect`'s multiplicity lives entirely
 in a separate child table (below), not in extra rows here. `ValidatorKind`/`ValidatorParam`
@@ -818,15 +1029,17 @@ implementation per value type: the original five (`TextValueTypeHandler`,
 `NumberValueTypeHandler`, `BooleanValueTypeHandler`, `DateValueTypeHandler`,
 `SelectValueTypeHandler`), Wave 3.1's four (`LongTextValueTypeHandler`,
 `DateTimeValueTypeHandler`, `MultiSelectValueTypeHandler`, and `DateValueTypeHandler` itself,
-rewritten in place rather than replaced), and Wave 3.2's five (`EmailValueTypeHandler`,
+rewritten in place rather than replaced), Wave 3.2's five (`EmailValueTypeHandler`,
 `UrlValueTypeHandler`, `PhoneValueTypeHandler`, `PercentValueTypeHandler`,
 `RatingValueTypeHandler` — enum values `Email = 8`, `Url = 9`, `Phone = 10`, `Percent = 11`,
-`Rating = 12`). All resolved through a registry, checked at startup against
+`Rating = 12`), and Wave 3.3's four (`CurrencyValueTypeHandler`, `DurationValueTypeHandler`,
+`TimeValueTypeHandler`, `ColorValueTypeHandler` — enum values `Currency = 13`, `Duration = 14`,
+`Time = 15`, `Color = 16`). All resolved through a registry, checked at startup against
 `Enum.GetValues<CustomFieldValueType>()` for completeness (Wave 3.1) so a type with no handler, no
 DI registration, or no `Descriptor` fails a real test instead of only a runtime 422. The
 `ValidatorKind` dispatch (§5) lives entirely inside `TextValueTypeHandler.Validate`/
 `RunValidator` plus the pattern/checksum table in `ValidatorPresets.cs` — every other handler,
-including all nine Wave 3.1/3.2 ones, is untouched by validators.
+including all thirteen Wave 3.1/3.2/3.3 ones, is untouched by validators.
 
 **Wave 3.2's `Email`/`Url`/`Phone` handlers all check the shared `ValueText` column's 4000-char
 cap themselves, before their own structural parse.** `Percent`/`Rating` reuse
@@ -836,12 +1049,28 @@ this wave's batches), not an oversight; flagged for a future consolidation pass.
 nor `Rating` has its own length cap — `ValueNumber`'s `decimal(18,6)` precision has no realistic
 overflow risk for a 0-100 or 1-5 value.
 
-**DateTime's and MultiSelect's non-scalar wire shapes:** unlike every other type, `DateTime`'s
-`Parse` does not delegate to the shared scalar-extraction helper — its payload is a JSON object
-(`{ value, timeZoneId }`), returned internally as a `DateTimeZoneInput`/`DateTimeZoneValue` pair.
-`MultiSelect`'s `Parse` likewise does not delegate — its payload is a JSON array of strings. Both
+**Wave 3.3's `CurrencyValueTypeHandler`/`DurationValueTypeHandler` duplicate the same
+`TryToDecimal` logic a fourth and fifth time**, for the identical file-ownership reason —
+`NumberValueTypeHandler.cs` sits outside each task's own scope, so a new shared helper would
+itself be new infrastructure outside that scope. `TimeValueTypeHandler`/`ColorValueTypeHandler`
+both hand-roll their own bounded, non-regex structural parse (`TryParseCanonical`/`TryNormalize`),
+matching Phone/Email's own established precedent for a code-owned check this simple — R5
+explicitly notes that a fixed, anchored, code-owned regex *would* have been permitted for Color,
+but the hand-rolled form was chosen anyway purely for consistency. `CurrencyValueTypeHandler` is
+the module's second two-piece value type after `DateTime` — its `Parse` does not delegate to the
+shared scalar-extraction helper (see the next paragraph) because a `{ amount, currencyCode }`
+value has no single-scalar wire shape; its `IsEmpty` mirrors `DateTimeValueTypeHandler.IsEmpty`
+exactly (empty only when *both* pieces are absent).
+
+**DateTime's, MultiSelect's, and Currency's non-scalar wire shapes:** unlike every other type,
+`DateTime`'s `Parse` does not delegate to the shared scalar-extraction helper — its payload is a
+JSON object (`{ value, timeZoneId }`), returned internally as a `DateTimeZoneInput`/
+`DateTimeZoneValue` pair. `MultiSelect`'s `Parse` likewise does not delegate — its payload is a
+JSON array of strings. `Currency` (Wave 3.3) is the third: its payload is `{ amount,
+currencyCode }`, returned internally as a `CurrencyInput`/`CurrencyValue` pair, structured after
+`DateTime`'s own two-piece precedent rather than any single-column scalar handler. All three
 deliberately opted out of the shared helper (which fails closed on objects/arrays by design) with
-their own hand-written, fail-closed parsing, rather than widening that helper for two callers.
+their own hand-written, fail-closed parsing, rather than widening that helper for three callers.
 
 **Read-side day-shift fix (frontend):**
 `SCRIPE-Frontend/src/modules/custom-fields/custom-fields/custom-field/src/presentation/formatCustomFieldValue.tsx`,
@@ -895,6 +1124,35 @@ ceilings.
    for every consumer at once, backward-compatible for any consumer that doesn't pass one. Covered
    by a new `core/ui/__tests__/slider.test.tsx`.
 
+**Wave 3.3's frontend controls, one file each for Currency and Duration, no new file for Time or
+Color:** `CurrencyCustomFieldControl.tsx` and `DurationCustomFieldControl.tsx`, both under
+`SCRIPE-Frontend/src/modules/custom-fields/custom-fields/custom-field/src/presentation/`. Both
+needed a real component (not one more inline branch) because `renderCustomFieldControl.tsx` is
+deliberately hookless and each needs `useI18n()` — Currency for its always-visible pairing hint,
+Duration for its localized "minutes" unit label. Both are dispatched via genuinely new
+`FieldConfig["type"]` members (`"currency"`, `"duration"`) rather than the backend's own reused
+`"number"` `FieldConfigType` — that backend string is never transmitted over the wire
+(`EntityCustomFieldValueData` carries only `valueType`), so reusing it on the frontend would have
+made both types indistinguishable from Number/Percent inside the shared dispatcher and made
+rendering the paired code control (Currency) or the unit annotation (Duration) structurally
+impossible. `Time` needed no dedicated component: a small inline branch in
+`renderCustomFieldControl.tsx` renders a real `<input type="time" step={1}>` via the shared
+`Input` primitive — `step={1}` is required so the native control's own seconds field is enabled
+and the value round-trips the canonical `HH:mm:ss` shape the handler stores (without it, native
+time inputs silently drop seconds). `Color` also needed no dedicated component: it reuses
+`core/ui/rich-text-editor/ColorPickerField.tsx` directly, generalised via a new, optional
+`i18nKeyPrefix` prop (default: the component's original `"editorBlocks.color"` namespace, so both
+pre-existing callers are unchanged) so CustomFields' own translations resolve instead of leaking
+the rich-text editor's locale keys; a real `disabled` prop was also added (missing entirely
+before), so CustomFields' `isViewMode` contract genuinely blocks interaction. `formatCustomFieldValue.tsx`
+gained four more read-side cases: `Currency` via `Intl.NumberFormat({ style: "currency",
+currencyDisplay: "code" })` (falling back to `"{code} {amount}"` if the stored code isn't one
+`Intl` recognizes); `Duration` appends the same localized unit label the edit-side control uses;
+`Time` parses the stored `HH:mm:ss` text into local date components (never a UTC-anchored
+`new Date(string)`, the same day-shift-avoiding discipline the `Date` case already established)
+and renders via `Intl.DateTimeFormat({ timeStyle: "medium" })`; `Color` shows a small swatch
+(`aria-hidden`, backed by the raw hex as its `background-color`) next to the raw hex text.
+
 **Definition-time validator gate:** `ValidatorKindOwnership.ValidateValidator`
 (`CustomFields.Application/ValueTypes/ValidatorKindOwnership.cs`) — the one function both
 `CreateCustomFieldCommandHandler` and `UpdateCustomFieldCommandHandler` call. Update always reads
@@ -928,16 +1186,21 @@ screen sets to opt in.
 
 **Value-type catalog (frontend):**
 `src/modules/custom-fields/custom-fields/custom-field/src/presentation/valueTypeRegistry.ts` —
-`ALL_VALUE_TYPES` (all 14 names, in the same order as the backend `CustomFieldValueType` enum) and
+`ALL_VALUE_TYPES` (all 17 names, in the same order as the backend `CustomFieldValueType` enum) and
 `VALUE_TYPE_CATALOG` (per-type badge variant, whether it has a placeholder/options, and its
 `FieldConfigType` — `"textarea"` for LongText, `"datetime"` for DateTime, `"multi-select"` for
 MultiSelect, `"date"` for Date, unchanged; Wave 3.2 adds `"email"`/`"url"`/`"tel"` for
-Email/Url/Phone, `"number"` reused for Percent, `"slider"` reused for Rating). `RATING_MIN`/
-`RATING_MAX` (1/5) also live in this file, shared by the edit-side Slider branch and the read-side
-`"N / 5"` formatter so they can never disagree. Both `renderCustomFieldControl.tsx` (edit dispatch)
-and `formatCustomFieldValue.tsx` (read-side formatting, hand-maintained switch, see above) carry
-their own throwing completeness gates in their test files — a value type present in the catalog
-but missing a real dispatch branch fails a real, named test, not a silent fallback.
+Email/Url/Phone, `"number"` reused for Percent, `"slider"` reused for Rating; Wave 3.3 adds
+genuinely new `"currency"` and `"duration"` entries — deliberately distinct from the backend's own
+reused `"number"` `FieldConfigType` for both, since that backend string never crosses the wire and
+reuse here would collapse Currency/Duration into indistinguishable Number-shaped fields inside this
+dispatcher — plus `"time"` and `"color"`, which reuse `FieldConfig["type"]` union members that
+already existed before this wave, previously unimplemented). `RATING_MIN`/`RATING_MAX` (1/5) also
+live in this file, shared by the edit-side Slider branch and the read-side `"N / 5"` formatter so
+they can never disagree. Both `renderCustomFieldControl.tsx` (edit dispatch) and
+`formatCustomFieldValue.tsx` (read-side formatting, hand-maintained switch, see above) carry their
+own throwing completeness gates in their test files — a value type present in the catalog but
+missing a real dispatch branch fails a real, named test, not a silent fallback.
 
 **Validator catalog (frontend):**
 `src/modules/custom-fields/custom-fields/custom-field/src/presentation/validatorKindRegistry.ts`
@@ -961,10 +1224,14 @@ reasoning.
 all wave-by-wave decisions), `reports/SCRIPE_CustomFields_Wave2_Step2.5_ValidatorKind_Pre_Plan_Analysis.md`
 (the validator feature's own rulings, R1–R13),
 `reports/SCRIPE_CustomFields_Wave3.1_TierA_Pre_Plan_Analysis.md` (Wave 3.1's own rulings, R1–R11,
-including why `MultiSelect`'s unique-index question was decided the way it was), and
+including why `MultiSelect`'s unique-index question was decided the way it was),
 `reports/SCRIPE_CustomFields_Wave3.2_TierB1_Pre_Plan_Analysis.md` (Wave 3.2's own rulings, R1–R7 —
 why Email/Url/Phone are value types and not `ValidatorKind` presets, why Phone got a single column
-with no new dependency, and the Url scheme-allowlist security ruling) for exactly what was built,
-why, and what remains open. Full commit-by-commit record, every accepted deviation, and every open
-follow-up: `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s "Wave 3.1 — Tier A Completion" and
-"Wave 3.2 — Tier B Batch 1" sections.
+with no new dependency, and the Url scheme-allowlist security ruling), and
+`reports/SCRIPE_CustomFields_Wave3.3_TierB2_Pre_Plan_Analysis.md` (Wave 3.3's own rulings, R1–R6 —
+why Currency stores a decimal, not minor units; why Time stores text, not `TimeOnly`, and the
+`OperatingPolicy`/Oracle cross-module finding that drove that call; why Duration stores minutes,
+not an ISO 8601 duration string) for exactly what was built, why, and what remains open. Full
+commit-by-commit record, every accepted deviation, and every open follow-up:
+`reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s "Wave 3.1 — Tier A Completion," "Wave 3.2 — Tier B
+Batch 1," and "Wave 3.3 — Tier B Batch 2" sections.

@@ -1842,3 +1842,199 @@ fourteen value types shipped to date (the original 5, Wave 3.1's 4, Wave 3.2's 5
 to end through the product UI — operator-facing detail for all fourteen is in
 `guides/workspace_custom_fields_guide.md`, re-read immediately before this closure task edited it
 (a recorded hazard: that file is concurrently edited by other sessions the same day).
+
+---
+
+## Wave 3.3 — Tier B Batch 2: `Currency`, `Duration`, `Time`, `Color` (2026-08-18 to 2026-08-19)
+
+> Ruling document: `reports/SCRIPE_CustomFields_Wave3.3_TierB2_Pre_Plan_Analysis.md` (R1–R6,
+> verified against `SCRIPE-Backend` `319bd102`, `SCRIPE-Frontend` `a8899100` — Wave 3.2's own final
+> HEADs). Four tasks: Backend A (`Currency`, the wave's only DDL), Backend B (`Duration`/`Time`/
+> `Color`, grouped by "no migration" the way Wave 3.2 grouped Percent+Rating), an integration-test
+> task, and Frontend C. Base: `SCRIPE-Backend` `319bd102`, `SCRIPE-Frontend` `a8899100`.
+
+**Headline: the design spec's own scope did not hold, for the fifth consecutive step — and this
+time on evidence, twice.** Catalog grows from 14 to 17 value types (`Currency = 13`,
+`Duration = 14`, `Time = 15`, `Color = 16`). Backend went **2754 → 2884 passed / 0 failed**;
+frontend went **624/82 files → 691/84 files**. This is the wave's one migration since 3.1: a
+single new nullable `ValueCurrencyCode` column (`VARCHAR2(3)`/equivalent), additive on both
+`EntityFieldValue` and `CustomFieldValue`, across all three providers.
+
+**R1 overrode the design spec's own storage guidance on direct evidence, not preference.**
+`Value_Type_System_Design.md:248` says Currency should store "minor-units integer + currency
+code. Never float." This codebase's own load-bearing billing code contradicts the first half
+outright: `EditionPrice`, `PaymentTransaction`, `Invoice`/`InvoiceLineItem`, and the Marketplace
+commission entities (`CommissionChargeAttempt`, `CommissionLedgerEntry`) all store plain
+`decimal` amounts, and `CatalogPricing.Domain/PricingEngine/CurrencyPrecision.cs` states the
+policy outright: *"decimal + explicit ISO currency, deterministic rounding."* Minor units appear
+**only** at the Stripe API boundary (`CurrencyHelper.ToSmallestUnit`), never in domain storage.
+**Ruling: `ValueNumber` (already `decimal(18,6)`) holds the amount, unrounded, exactly as parsed.**
+"Never float" is still honoured — `decimal` is not a float — but literal minor-units storage would
+have introduced a second, inconsistent monetary convention into a codebase that deliberately has
+one.
+
+**R2 is the wave's only migration, correctly sized.** Unlike Phone (Wave 3.2 R3), a currency code
+cannot be derived after the fact — a stored `100.00` is meaningless without it. Three alternatives
+were costed and rejected before adding the column: reusing `ValueTimeZoneId` (semantic abuse that
+would force type-aware branching into reconciliation's `scalarsMatch`), encoding both pieces into
+`ValueText` as `"USD 100.00"` (destroys sortability/aggregation, forces a parse step a real column
+gives for free), and a per-definition currency in `FieldVersion.ConfigJson` (that column is still
+inert — `FieldDefinitionBundleBuilder.cs` writes `null` unconditionally — and reopening it would
+mean reopening 2.3b, which every prior wave has declined). New column: nullable `string`,
+`HasMaxLength(3)`, additive `ADD COLUMN` on both tables across all three providers — confirmed
+`VARCHAR2(3)` on Oracle (not CLOB, not NVARCHAR2) directly from the generated migration and
+snapshot text. Validation is shape-only — exactly three uppercase ASCII letters, re-implemented
+directly in the handler (not calling `CatalogPricing.Domain.PricingEngine.CurrencyPrecision`,
+since `CustomFields.Application` must not take a cross-module dependency on `CatalogPricing.Domain`).
+Neither `CountryCurrencyMap` (country→currency, signup-UX-only, ~30 entries, USD fallback) nor
+`Core.Domain.Enums.Currency` (15 members, subscription-pricing-scoped) is used as a registry — **no
+authoritative full ISO 4217 list exists anywhere in this repo**, and none was invented; a
+shape-valid-but-unassigned code such as `"ZZZ"` is accepted, a deliberate, ruled consequence, not
+an oversight.
+
+**R3 is this wave's most consequential ruling, and it is a real cross-module finding, not just a
+storage choice.** `TimeOnly` is **already shipped** in
+`FacilityOperations.Domain/Entities/OperatingPolicy.cs` (`OpensAt`/`ClosesAt`) and **already maps
+to `NVARCHAR2(48)` — a lexical string — on Oracle**, confirmed directly from the real generated
+DDL (`FacilityOperations.Infrastructure/Migrations/Oracle/20260727190110_AddFacilityOperationsEntities.cs`,
+columns `OperatingPolicy_OpensAt`/`OperatingPolicy_ClosesAt`), because `DatabaseConventions.cs` has
+branches for `bool`/`Guid`/`DateTime`/`DateOnly` but **none for `TimeOnly`**. Using `TimeOnly` for
+the new `Time` value type would have required adding that missing branch in a Core file outside
+this module's ownership — and doing so would alter how `OperatingPolicy`'s **already-shipped, live**
+Oracle columns map: a non-additive change against a live table, materially worse than the
+documentation-only drift Wave 3.1 accepted for `ApiKeyDailyStats`, and it does not belong inside a
+value-type wave. **Ruling: `Time` stores canonical, zero-padded `HH:mm:ss` text in `ValueText`.**
+Oracle stores `TimeOnly` as a string anyway, so text loses nothing there; zero-padded `HH:mm:ss`
+sorts correctly as a plain string, proven (not just asserted) by a raw SQL `ORDER BY value_text`
+integration test against four out-of-order times. Un-padded input (`"9:5:0"`) is accepted and
+normalised to the canonical form rather than rejected — there is no ambiguity to lose, and
+accept-then-normalise makes "cannot persist two ways" true by construction, pinned by a dedicated
+convergence test (one field, two owners, one submits padded and one un-padded, both land on the
+identical stored string). **A real, pre-existing defect was found and recorded, not fixed:**
+`OperatingPolicy`'s Oracle `TimeOnly` columns are lexical `NVARCHAR2(48)` strings and will not sort
+or compare as times on that provider — this belongs to FacilityOperations' own ownership, and is
+surfaced here the same way Wave 3.1 recorded the `ApiKeyDailyStats` drift, not adopted or fixed by
+this wave.
+
+**R4 also overrode the design spec's letter, on the same "no in-repo precedent for the spec's
+literal ask" grounds as R1.** §4.3 asks for "ISO 8601 duration" storage in seconds. No ISO 8601
+duration parser exists anywhere in this backend — an exhaustive grep for `XmlConvert.ToTimeSpan`
+and duration-pattern tokens returns zero hits, so building one would be new, unprecedented work.
+This codebase's own repeated convention for duration-shaped data is **minutes**, in two unrelated
+modules, both in the exact booking/scheduling domain the spec itself names as Duration's
+motivating use case: `OperatingPolicy.SetupBufferMinutes`/`CleanupBufferMinutes` and
+`ResourceRentalOffering.MinDurationMinutes`/`MaxDurationMinutes`. **Ruling: minutes, in
+`ValueNumber` (`decimal`)** — sub-minute precision is available where needed (`1.5` means 90
+seconds) without forcing every caller to think in seconds. Negatives are rejected; zero is valid
+(a legitimate "no buffer"); no upper bound is enforced — R4 asks only that negatives be rejected,
+and unlike MultiSelect's/Rating's own derivable ceilings, there is no in-repo quantity to derive
+one from. The unit is documented explicitly at the handler and here, in the operator guide — a
+bare number with an implicit unit is exactly the ambiguity PD-2 (Wave 3.2) was decided to avoid
+for Percent.
+
+**R5 — Color stores a hex string in `ValueText`, lowercase, with shorthand and full form kept as
+two distinct legal shapes.** Grammar: `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` — a fixed, anchored,
+code-owned pattern, which the design spec's own §1.1 regex correction explicitly permits (what it
+forbids is a *tenant-authored* pattern). Canonicalised to **lowercase**, chosen to match
+SCRIPE-Frontend's own `core/ui/rich-text-editor/ColorPickerField.tsx` — its entire 20-swatch
+palette is already written in lowercase hex literals, and the pre-plan analysis names that
+component as this type's eventual frontend home. `#abc` and `#aabbcc` remain two distinct legal
+shapes — the shorthand is never expanded — because R5 requires only that the *same* submitted
+shape can't persist two ways, not that shorthand and full form be unified; unifying them would be
+new normalisation logic R5 never asked for, pinned by a dedicated test.
+
+**R6 confirmed a trap the pre-plan analysis named rather than a shortcut.** `FieldConfig["type"]`
+already declares `"time"` (`generic-form.tsx`) and `GenericForm` routes it to `DatePicker` via an
+`as any` cast — but `DatePicker`'s own `type` prop is only `"date" | "datetime-local"`, with no
+`"time"` branch anywhere in its logic: an untested, effectively-undefined path, the same
+declared-but-unimplemented shape as Wave 3.2's email/tel/url trap. Frontend C did not route through
+that path: it built a real `<input type="time" step={1}>` via the shared `Input` primitive (whose
+`NUMERIC_INPUT_TYPES` set already listed `"time"` before this batch, so this was its first
+CustomFields caller, not a foreign shape). `step={1}` turns on the native seconds field so the
+control round-trips the canonical `HH:mm:ss` shape the handler stores — without it, native time
+inputs silently drop seconds. `custom-calendar.tsx`'s own embedded, un-exported
+`<input type="time">` was considered and rejected as too tightly coupled to that component's own
+combined date+time state to reuse generally.
+
+**Frontend design decisions worth recording on their own:**
+- **Currency got a genuinely new `"currency"` `FieldConfig["type"]`, not the backend's reused
+  `"number"`.** The backend's `FieldConfigType` string is never transmitted over the wire
+  (`EntityCustomFieldValueData` carries only `valueType`), so it is not a cross-system dispatch
+  contract at all — reusing `"number"` on the frontend would have made Currency indistinguishable
+  from Number/Percent inside the shared dispatcher and made rendering the paired code control
+  structurally impossible. `CurrencyCustomFieldControl.tsx` composes a `{ amount, currencyCode }`
+  object matching `CurrencyValueTypeHandler.Parse`'s exact wire envelope (verified directly against
+  the backend handler source), inside a `role="group"` wrapping two independently-labelled native
+  inputs. Half-blank prevention is two-layered: an always-visible hint states the requirement, and
+  `assertSelectCustomFieldValuesValid` was extended with a Currency branch that mirrors the
+  backend's own `IsEmpty`/`Validate` pair, rejecting a half-blank pair before the API call, not only
+  after a 422. The currency-code input auto-uppercases and letter-filters as typed, since the
+  backend's `IsValidCurrencyCode` is non-normalising and rejects lowercase outright.
+- **Duration got its own `"duration"` `FieldConfig["type"]` for the identical reason** — the
+  backend's `"number"` FieldConfigType never crosses the wire, so reusing it here would make
+  Duration indistinguishable from Number/Percent and unable to ever render a unit annotation. A new
+  `DurationCustomFieldControl.tsx` pairs a plain `<input type="number" min={0}>` with a real,
+  **visible** (never `aria-hidden`) sibling `<span>` showing the localized "minutes" unit — the
+  same un-hidden baseline-row shape Rating's own "N / 5" read-out already established. Needed a
+  real component (not one more inline branch) specifically because the localized unit string
+  requires `useI18n()`, and `renderCustomFieldControl` is deliberately hookless.
+- **`ColorPickerField` was decoupled from the rich-text-editor's own i18n namespace via a new,
+  optional `i18nKeyPrefix` prop**, defaulting to the component's original namespace so both existing
+  callers (`ButtonDesigner.tsx`, `DesignVariablesPanel.tsx`) are unchanged — verified by reading
+  both call sites directly, no fork. CustomFields' own `"color"` branch passes
+  `i18nKeyPrefix="customField.color"`. A real `disabled` prop was also added (missing entirely
+  before), so CustomFields' `isViewMode` contract genuinely blocks interaction rather than only
+  dimming it via CSS. `ColorPickerField`'s own `aria-labelledby` label-wiring (not `<Label htmlFor>`)
+  was verified, not re-solved.
+- **`<input type="time">` tests use `getByLabelText`, a documented, deliberate exception** to this
+  programme's `getByRole` convention — confirmed empirically against `aria-query`'s own
+  `elementRoles` table that date/time/week/month inputs are excluded from every ARIA role bucket
+  (unlike `type="number"`'s `spinbutton`), so `getByRole(..., { name })` cannot query this element
+  by any name at all. This is a single native input with a real `for`/`id` association and no decoy
+  element the way `DatePicker`/`GenericSelect`/`Slider` have, so `getByLabelText` here is the
+  correct check, not a workaround for a broken pattern.
+
+**Accepted deviations — recorded plainly, not buried:**
+- **Oracle and SqlServer remain verified by structural DDL inspection only** — no reachable engine
+  in this environment, same standing limitation as every prior wave.
+- **Duration has no upper bound** — R4 asks only that negatives be rejected; a deliberate, ruled
+  scope limit, not an oversight (§ above).
+- **Shape-valid but unassigned currency codes (e.g. `"ZZZ"`) are accepted** — no authoritative ISO
+  4217 list exists in-repo to validate against, and none was invented (R2).
+- **Color's shorthand/full-form duality is preserved, not unified** — `#abc` and `#aabbcc` can both
+  be stored for what a renderer treats as the same colour; a deliberate, ruled scope limit (R5),
+  pinned by its own test.
+- **Testcontainers integration coverage compiles but has never executed in this environment** — no
+  Docker available, same standing limitation as every prior wave's own integration task. The
+  `API.IntegrationTests` project is filtered out of `scripe test backend`'s run by design; the
+  stated 2884/0 baseline is unaffected either way (confirmed by summing every project's own printed
+  test count and finding the project absent from that sum).
+- **`TryToDecimal` is now duplicated a fourth and fifth time** — `CurrencyValueTypeHandler` and
+  `DurationValueTypeHandler` each carry their own byte-for-byte copy, for the same file-ownership
+  reason `PercentValueTypeHandler`/`RatingValueTypeHandler` already do (Wave 3.2's own closing
+  section). Still flagged for a future consolidation pass, not fixed here.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| A | SCRIPE-Backend | `16d9e179` | 2026-08-18 | `feat: add Currency custom field value type (rulings R1, R2)` — `Currency = 13`; new nullable `ValueCurrencyCode` column (`HasMaxLength(3)`) on both `EntityFieldValue` and `CustomFieldValue`, additive `AddColumn` only (confirmed via a `DropTable\|DropColumn\|AlterColumn\|RenameTable\|RenameColumn\|DropIndex` grep against all three migration files — the only hits are inside `Down()`), across SqlServer/Oracle/PostgreSql (Oracle confirmed `VARCHAR2(3)` from the real generated DDL and snapshot). `IsEmpty` mirrors `DateTimeValueTypeHandler`'s own two-piece ruling exactly — empty only when *both* amount and code are absent; a half-blank submission is not empty and reaches `Validate`, which rejects it. `FieldConfigType` reuses `"number"` (no `"currency"` member exists on the frontend yet — left open for Frontend C, the same trap-in-reverse R6 names for `"time"`/`"color"`). | 2754 → 2799 passed / 0 failed (+45, 42 from the new handler's own test file). Gate fired over 3 rounds exactly as every prior wave's own handler-addition established (3 failed round 1 — no DI registration, no expectation-table entries; 2 failed round 2 — registration added, tables still missing; 0 failed round 3). |
+| B | SCRIPE-Backend | `75c1f6c2` | 2026-08-18 | `feat: add Duration, Time and Color custom field value types (rulings R3, R4, R5)` — `Duration = 14`, `Time = 15`, `Color = 16`; zero `Migrations/` files touched, confirmed via `git status --short` before commit. All three reuse the existing `ValueText`/`ValueNumber` columns via the unmodified `ValueColumnWriter`/`ValueColumnReader` shape from Task A — each explicitly nulls all 7 *other* columns including `ValueCurrencyCode` (unlike Percent/Phone, written before that column existed, which only null 7 of 8). Time accepts and normalises un-padded input rather than rejecting it. `FieldConfigType`: Duration reuses `"number"`; Time and Color each add a genuinely new entry (`"time"`, `"color"`) to `KnownFieldConfigTypes` — both already-declared `FieldConfig["type"]` union members on the frontend (R6), not invented ones. | 2799 → 2884 passed / 0 failed (+85; `CustomFields.Application.Tests` alone grew 875 → 960, every other project's count unchanged). Gate fired over 3 rounds at 3x Task A's scale — 9 failed round 1, 6 failed round 2, 0 failed round 3 — confirming the DI-registration gate and the two expectation-table gates are independent checks per type, not one gate with three symptoms. |
+| INT | SCRIPE-Backend | `bee36309` | 2026-08-19 | `test: add Testcontainers-Postgres proof for Wave 3.3 Currency/Duration/Time/Color value types` — one new file, 777 lines, 22 test methods (14 `[Fact]` + 4 `[Theory]`, 18 distinct runtime scenarios), covering: the migration's own DDL round-trip (Currency amount+code on both tables); R1's decimal-not-minor-units proof (raw column read, explicit `NotBe(10050m)` for a submitted `100.50`); R2's half-blank-pair 422 proof through the real HTTP pipeline (both directions); R3's un-padded-to-canonical normalisation, cross-owner convergence, and — the property R3's whole ruling depends on — a raw SQL `ORDER BY value_text` proof that four out-of-order times sort chronologically as plain strings; R3's malformed-input 422s (hour 24, minute 60, second 60, non-time text); R4's fractional-minutes round-trip (`1.5` stays `1.5m`, not rounded) and negative-rejection 422; R5's uppercase-to-lowercase normalisation, both hex shapes accepted as distinct legal values, and four malformed-hex 422 cases. No production defect found while writing it — all four handlers' documented behavior matched both prior batch reports and the ruling document exactly. | Compiles clean, 0 errors. **Never executed** — no Docker in this environment; the whole `API.IntegrationTests` project is filtered from `scripe test backend`'s run by design, confirmed both structurally and by the run's own per-project total summing to exactly 2884 with the new project absent from that sum. |
+| C | SCRIPE-Frontend | `9d24323b` | 2026-08-19 | `feat: widen frontend to Currency/Duration/Time/Color value types` — new `CurrencyCustomFieldControl.tsx` and `DurationCustomFieldControl.tsx`, a real `<input type="time" step={1}>` branch (no dedicated component needed), and `ColorPickerField` generalised via a new `i18nKeyPrefix` prop. Extends all 3 completeness gates (`valueTypeRegistry`, `formatCustomFieldValue`, `renderCustomFieldControl`) to 17 known value types. Read side: `formatCustomFieldValue.tsx` gained 4 new cases — Currency via `Intl.NumberFormat({ style: "currency", currencyDisplay: "code" })`, Duration appending the localized unit label, Time parsed into local date components and rendered via `Intl.DateTimeFormat({ timeStyle: "medium" })`, Color showing a swatch plus the raw hex text. Probe (temporary 18th hypothetical type, `fieldConfigType: "checkbox"`) produced real, named failures in all 3 completeness gates; fully reverted before commit (confirmed via a post-revert grep returning zero matches). | 624/82 files → 691/84 files (+67 tests, +2 files). `npm run build` exit 0 (confirmed on a second clean run after ruling out a transient false failure caused by a background build catching the live probe state mid-run). `npx tsc --noEmit` unchanged at its one pre-existing, unrelated error (same one Wave 3.2's own report flagged). One pre-existing, unrelated flaky test (`TimezonePicker.test.tsx`'s IANA-list render, timing-sensitive under CPU contention) confirmed not a regression — passed standalone every time, and a clean full run with a longer timeout came back 691/691, 84/84 green. |
+
+**Batch-wide verification:** Backend went **2754 → 2884 passed / 0 failed** across A, B, and INT
+(INT contributes zero to the count — its project is filtered from the run, never run in this
+environment). Frontend went **624/82 files → 691/84 files** across C. No failures observed at any
+checkpoint on either side. Every task's own `git log` was checked before and after its own
+commit(s); this closure task additionally re-verified both child repos' real HEAD before writing
+this section — `SCRIPE-Backend` at `bee36309e6483d0224cb8baa0ec49206e3ff120a` (INT, directly on
+`75c1f6c2` on `16d9e179` on `319bd102`), `SCRIPE-Frontend` at `9d24323b015bda3c4273a19cc62b2a9aeb581464`
+(C, directly on `a8899100`) — both matching the superproject's own recorded submodule pointers
+(bumped by the controller in superproject commit `9da7897`, not by this closure task), no foreign
+commits present in either repo's `git log`. No AI-tool references introduced. No secrets committed.
+
+**Wave 3 status after this step: 3.1, 3.2, and 3.3 are complete; 3.4–3.5 remain.** Design spec §8's
+Wave 3 table now carries a real 3.3 row (see the design-spec update accompanying this section). All
+seventeen value types shipped to date (the original 5, Wave 3.1's 4, Wave 3.2's 5, Wave 3.3's 4) are
+reachable end to end through the product UI — operator-facing detail for all seventeen is in
+`guides/workspace_custom_fields_guide.md`, re-read immediately before this closure task edited it
+(a recorded hazard: that file is concurrently edited by other sessions the same day).
