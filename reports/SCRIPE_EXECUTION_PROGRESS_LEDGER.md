@@ -1662,3 +1662,183 @@ this task's own pointer-bump commit — bumping both is the controller's job, no
 now carries a real 3.1 row (see the design-spec update accompanying this section). Wave 3.2 (Tier
 B batch 1) is already underway on the backend as of this task's own writing (see the pointer note
 above) but is not part of this task's scope, review, or verification.
+
+
+---
+
+## Wave 3.2 — Tier B Batch 1: `Email`, `Url`, `Phone`, `Percent`, `Rating` (2026-08-18)
+
+> Ruling document: `reports/SCRIPE_CustomFields_Wave3.2_TierB1_Pre_Plan_Analysis.md` (R1–R7,
+> verified against `SCRIPE-Backend` `a3dfa04a`, `SCRIPE-Frontend` `f8882c01`). Deliberately a
+> single-research-agent workflow, lighter than Wave 3.1's three-lens fan-out, because these five
+> are scalar types plugging into an architecture Wave 3.1 already completed and gated — PD-2
+> (`Percent` stores 0-100) was locked upstream and not revisited. Four tasks: B1 and B2 (backend,
+> one chain), an integration-test task, and B3 (frontend). Base: `SCRIPE-Backend` `a3dfa04a`
+> (Wave 3.1 T13's final commit), `SCRIPE-Frontend` `9db38cfc` (Wave 3.1 T12's final commit).
+
+**Headline: catalog grows from 9 to 14 value types, and — unlike Wave 3.1 — with zero new DDL.**
+`Email = 8`, `Url = 9`, `Phone = 10`, `Percent = 11`, `Rating = 12` all reuse the two existing
+scalar columns (`ValueText` for the first three, `ValueNumber` for the last two); no migration, no
+new provider surface, on any of the three providers. All five are now reachable end to end — real
+backend validation, a real edit control, real read-side formatting, and admin definition support —
+as of this section's own close.
+
+**R1 settled a real design fork from the code, not preference.** `Email`, `Url`, and `Phone` are
+value **types**, not `ValidatorKind` presets — `ValidatorKindOwnership.cs:94` hard-gates every
+`ValidatorKind` to `CustomFieldValueType.Text` only, and Wave 3.1's own R8 had already declined to
+widen that exact gate for `LongText` — a far more similar case, being also free text — on the
+grounds that Step 2.5's regex-timeout catch path is "structurally untested and likely permanently
+so" once inputs aren't tightly length-capped, and re-deriving that safety argument is an S-1
+security re-analysis that must not ride inside a feature wave. That reasoning applies here with
+equal force, and was not re-litigated. **The consequence, stated plainly rather than left
+implicit: a field cannot be both `Email`-typed and carry a `ValidatorKind`** (e.g. a length cap).
+A tenant needing "email with extra constraints" gets `Text` plus a validator kind instead — an
+accepted limitation, not an oversight.
+
+**R3 narrowed the design spec's own sketch before any code was written.** `ValueColumns.cs`'s own
+doc comment had forecast "Wave 3.2's Phone region code" as an eighth value column — a
+forward-looking design note, never a shipped commitment. Building it for real would have meant an
+eighth column plus a three-provider migration in a wave that otherwise touches zero DDL. **Ruled
+to a single `ValueText` column holding canonical E.164, with region derived from the number itself
+for display** (the frontend's own `phone-input.tsx` already does exactly this via
+`RPNInput.parsePhoneNumber(value)?.country`). **The accepted limitation, stated explicitly so it
+is not a later surprise**: shared calling codes (NANP `+1` spans the US, Canada, and several
+Caribbean nations) can render the wrong flag — a narrow display imperfection, not a data-integrity
+fault. Also ruled: **no new backend phone-parsing dependency.** The backend has no phone-parsing
+library anywhere (verified by an exhaustive grep across `src/` and every `.csproj`); the server
+validates E.164 **shape** via a hand-rolled, bounded forward character scan (leading `+`, first
+digit 1-9, 8–15 digits total, no regex, no library — boundary-tested at exactly 7/8 and 15/16
+digits). The frontend separately validates **assignability** via libphonenumber. This asymmetry is
+deliberate defence in depth, not duplicated logic — an API caller bypassing the UI could submit a
+shape-valid but never-assigned number (e.g. `+10000000000`, the exact example pinned by both the
+handler's own test and the integration test), and the server accepts it. **Accepted as a
+data-quality concern, not a security one** — adding a phone-parsing library to the backend is a
+supply-chain decision that deserves its own review, not one smuggled into a value-type wave.
+
+**R4 was the wave's one genuine security ruling, and it now has two layers, not one.** `Url` is
+the first value type whose read path renders a live `<a href>` — `formatCustomFieldValue.tsx` had
+never emitted one before. A stored `javascript:`, `data:`, `vbscript:`, or `file:` value later
+rendered as a live anchor is stored XSS, not hypothetical. **Backend (write time):** `Url` is
+validated via `Uri.TryCreate(…, UriKind.Absolute, …)` plus an explicit scheme allowlist of exactly
+`http` and `https` (`UrlValueTypeHandler`'s `AllowedSchemes`, an ordinal `HashSet<string>` seeded
+from `Uri.UriSchemeHttp`/`Uri.UriSchemeHttps` — `Uri.Scheme` is always lowercased by `Uri` itself,
+verified empirically via a throwaway `dotnet fsi` probe, not just assumed). Deliberately **not** a
+reuse of `Core.Application/Features/Webhooks/WebhookUrlPolicy.cs` — that policy is HTTPS-only and
+blocks loopback, correct for an outbound webhook delivery target and wrong for a general-purpose
+Url field, where a tenant storing a plain `http://companysite.com` (or even
+`http://localhost:3000` during setup) is legitimate data, not a delivery target. All four named
+dangerous schemes were confirmed (via the same probe) to parse successfully as syntactically valid
+absolute URIs — so `Uri.TryCreate` alone would let every one through — and are rejected purely by
+not being in the allowlist; a second theory (`ftp:`, `mailto:`) confirmed the allowlist is closed,
+not a denylist of four remembered strings. **Frontend (read time, added by B3 as defence in
+depth):** the read-side case re-parses the stored string with `new URL(...)` and only renders a
+clickable anchor (`target="_blank" rel="noopener noreferrer"`) when the protocol re-checks as
+exactly `http:`/`https:` — anything else renders as inert plain text, never wired to `href`. This
+second layer exists specifically because the write-time allowlist only protects rows written after
+this wave's own backend deploy; a row written before that (or through any path this module doesn't
+control) could still hold a dangerous scheme, and the read-time re-check is what stops it from
+ever becoming clickable.
+
+**R5's trap was avoided outright, not patched around.** `Intl.NumberFormat(locale, { style:
+"percent" })` expects a 0-1 fraction and multiplies by 100 internally — handing it a stored `25`
+directly renders `"2500%"`. B3 did not use that API at all: `formatCustomFieldValue.tsx`'s
+`"Percent"` case formats the stored 0-100 number via the same `toLocaleString` call the existing
+`"Number"` case already uses, then hand-appends `"%"` — chosen deliberately over "divide by 100
+first," which is one silent off-by-100x away from reintroducing the exact bug the next time the
+case is touched. `maximumFractionDigits: 6` mirrors `ValueNumber`'s own `HasPrecision(18, 6)`
+headroom, so a stored `33.5` round-trips as `"33.5%"`, never truncated. Pinned by a test asserting
+a stored `25` displays as `"25%"` and explicitly never `"2500%"`, with the same assertion also
+baked into the read-side completeness gate so an unwired or reverted Percent case fails the gate
+too, not just the dedicated unit test.
+
+**R7 WAS WRONG, and its correction reaches every Slider in the app, not just Rating's.** The
+pre-plan claimed "Rating's Radix slider thumb is a real focusable, labelable element," implying
+`<Label htmlFor>` would work for it the way it does for a plain `<input>`. B3 verified this claim
+rather than accepting it, tracing `@radix-ui/react-slider`'s real source: an `id` passed to
+`<Slider>` lands on the **Root** `<span>` (via `SliderPrimitive.Root`'s own `...sliderProps`
+spread) — never on the **Thumb**, the actual `role="slider"` element a screen reader focuses. The
+Thumb computes its own accessible name from `props["aria-label"]`, falling back to a generic
+library-default `"Value"` label when none is given — and `core/ui/slider.tsx` never forwarded
+`aria-label` to the Thumb at all before this batch. **Every Slider consumer in the app, not just
+CustomFields' Rating control, had no real per-instance accessible name.** Fixed at the shared
+primitive (`core/ui/slider.tsx`) — the same "close the gap once, at the shared component, for
+every consumer" shape Wave 2 Step 2.2 Task 7b used for `GenericSelect`'s own `aria-label` fix — by
+destructuring `aria-label` off props and forwarding it explicitly onto `SliderPrimitive.Thumb`.
+Backward compatible (a consumer passing no `aria-label` gets `undefined` on the Thumb, identical to
+prior behavior — confirmed via grep that no existing Slider consumer currently passes one).
+Verified with a dedicated `core/ui/__tests__/slider.test.tsx` (4 tests: real name via `getByRole`,
+proof the label lands on the Thumb specifically and not the Root, backward compatibility, and
+`aria-value*` reflection) plus the Rating branch's own `getByRole("slider", { name })` tests.
+**Record this as a controller ruling corrected by evidence, not as an implementation defect** —
+the pre-plan's own "verify, don't trust `getByLabelText`" discipline (established by Wave 3.1 Task
+11 for `GenericSelect`'s identically-shaped question, and explicitly asked of B3 for Phone) is what
+caught it, applied one step further than the brief literally named.
+
+**Two further real bugs found incidentally by B3, fixed in the same commit:**
+1. `renderCustomFieldControl.tsx`'s `<Label>` text had no `fc.label ?? fc.name` fallback for the
+   new Phone, Email, and Url branches (every other branch already had one) — caught by this
+   batch's own new accessible-name test (`getByRole("textbox", { name: "Phone" })`, the same
+   "verify, don't trust" discipline applied to Phone specifically), fixed before commit.
+2. Rating's empty/unset display inherits Slider's own inherent limitation: a Radix Slider always
+   needs a real number to position its thumb, so an untouched Rating field visually sits at
+   `RATING_MIN` (1) rather than showing a true "nothing chosen" state — the same convention
+   `GenericForm`'s own `"slider"` branch already uses. `onChange` is never called until the user
+   actually drags, so the field still submits as empty (`IsEmpty`) server-side. Display-only, not
+   a data-correctness gap.
+
+**Accepted deviations — recorded plainly, not buried:**
+
+- **`TryToDecimal` is now duplicated three times** — `NumberValueTypeHandler`'s original, plus
+  byte-for-byte copies in `PercentValueTypeHandler` and `RatingValueTypeHandler` — because
+  `NumberValueTypeHandler.cs` sits outside this wave's file-ownership boundaries and a new shared
+  static helper for three callers would itself be "new backend infrastructure" this wave's scope
+  explicitly ruled out. A process cost, not a design decision; flagged for a consolidation pass
+  whenever a handler-shared parsing helper is next touched (already flagged once, in Wave 3.1's
+  own closing section, before this wave landed the third copy).
+- **`Email` and `Url` carry a defensive 4000-character guard ahead of their structural checks;
+  `Phone` does not.** Without it, an unbounded string that happens to parse as a syntactically
+  valid address or URI (a quoted email local-part, or a very long query string) would reach the
+  database and trip the shared `ValueText` column's `HasMaxLength(4000)` constraint as an unhandled
+  `DbUpdateException` — an HTTP 500, since `SaveEntityCustomFieldValuesCommandHandler`'s only catch
+  filters on UNIQUE/duplicate. Mirrors `TextValueTypeHandler`'s own 4000-char guard and
+  `LongTextValueTypeHandler`'s 10,000-char guard — the same shared-column contract every other
+  free-text `ValueText` handler in this module already upholds, not a new business rule. Not added
+  to `Phone`: its own E.164 grammar check already caps a valid value at 16 characters, well under
+  4000, so the same guard would be redundant there.
+- **Testcontainers integration coverage compiles but has never executed in this environment** — no
+  Docker available, same standing limitation as Wave 3.1's own T13. The whole
+  `API.IntegrationTests` project is filtered out of `scripe test backend`'s run by design; the
+  stated 2754/0 baseline is unaffected by the new file either way (confirmed by summing every
+  project's printed test count in the final run and finding the project absent from that sum, not
+  merely passing at 0/0).
+- **Oracle and SqlServer remain verified by structural inspection only** — no new DDL surface this
+  wave (R3/R4 both ruled against new columns), so this is a restated standing limitation, not a new
+  one.
+- **`CustomFieldMapper.valueType.test.ts` still hand-lists only the original 5 type names** — a
+  pre-existing gap Wave 3.1 already flagged and left alone; not a completeness gate (it cannot
+  silently pass a real gap), still a one-line follow-up for whoever owns that file next.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| B1 | SCRIPE-Backend | `4fc090bd` | 2026-08-18 | `feat: add Email, Url and Phone custom field value types (rulings R1, R3, R4)` — `Email = 8`, `Url = 9`, `Phone = 10`; three new `*ValueTypeHandler` classes, all delegating `Parse` to `ValueTypeParsing.ExtractScalar` unchanged (no custom parsing needed, unlike DateTime/MultiSelect); reused the existing in-repo `SendManualEmailCommandValidator.IsValidEmail` pattern (`MailAddress` construction) for Email rather than inventing a second approach; reused the already-existing `ErrorCodes.InvalidEmail` constant, previously unused by CustomFields. | 2632 → 2704 passed / 0 failed (+72: 63 new handler tests + 9 completeness-gate theory cases). Gate fired over 3 rounds, exactly as Wave 3.1's T5/T7 established — 9 failures round 1 (no DI registration, no expectation-table entries), 7 round 2 (registration added; `FieldConfigType` allowlist gate newly fires), 0 round 3 (tables filled). |
+| B2 | SCRIPE-Backend | `f39f1e7d` | 2026-08-18 | `feat: add Percent and Rating custom field value types (ruling R2, PD-2)` — `Percent = 11`, `Rating = 12`; Percent allows decimals (a completion rate/discount/score is meaningful fractionally, unlike Rating), Rating rejects both non-integers and out-of-range values with one combined message; `MaxRating = 5` recorded honestly as a hardcoded product judgment (no in-repo quantity to derive it from, unlike `MultiSelectValueTypeHandler.MaxSelections`' arithmetic). Mid-implementation correction: `HasPlaceholder` for Rating was initially set `true` by analogy with Number, then corrected to `false` after checking `generic-form.tsx`'s real `"slider"` branch has no placeholder concept at all — caught before it shipped, not left as a known gap. | 2704 → 2754 passed / 0 failed (+50: 44 new handler tests + 6 completeness-gate theory cases). Gate fired over 3 rounds; round 2 confirmed Percent's reused `"number"` `FieldConfigType` needed **no** new allowlist entry, only Rating's `"slider"` did. |
+| INT | SCRIPE-Backend | `319bd102` | 2026-08-18 | `test: add Testcontainers-Postgres proof for Wave 3.2 Email/Url/Phone/Percent/Rating value types` — one new file, 14 test methods / 26 cases counting Theory rows, covering dual-write round-trips for all five types, R4's scheme-allowlist closure (both accepted schemes succeed, all 4 dangerous + 2 merely-disallowed schemes rejected with 422 not 500), PD-2's storage-layer proof (25 stores as `25m`, explicitly `NotBe(0.25m)`), R2's zero-is-invalid/null-is-unrated contrast for Rating, and R3's accepted gap (`+10000000000` explicitly accepted). No production defect found while writing it. | Compiles clean, 0 errors. **Never executed** — no Docker in this environment, confirmed both by design (whole project filtered from `scripe test backend`'s run) and by the run's own per-project total summing to exactly 2754 with the new project absent from that sum. Full suite re-run afterward: 2754/0 unchanged. |
+| B3 | SCRIPE-Frontend | `a8899100` | 2026-08-18 | `feat: widen frontend to Email/Url/Phone/Percent/Rating value types` — five `renderCustomFieldControl.tsx` branches (Email/Url as native `type="email"|"url"` inputs, Phone wiring the existing mature `PhoneInput`, Percent needing **no** branch since its `"number"` `FieldConfigType` already falls through to the shared numeric Input, Rating reusing `core/ui/slider.tsx` directly) and five `formatCustomFieldValue.tsx` read cases (Email → `mailto:` link, Url → live anchor gated by a client-side scheme re-check per R4, Phone → `libphonenumber-js` international reformat with raw-string fallback, Percent → hand-appended `%` per R5, Rating → `"N / 5"`). Found and fixed the R7 correction (Slider `aria-label` forwarding, `core/ui/slider.tsx`) and the Label-fallback gap on Email/Url/Phone — both detailed above. Probe (temporary 15th hypothetical "Currency" type) produced real, specific failures in all 3 completeness gates naming the unwired type/fieldConfigType explicitly; fully reverted before commit. | 565/81 files → 624/82 files (+59 tests, +1 file — the new `core/ui/__tests__/slider.test.tsx`). `npm run build` exit 0. `npx tsc --noEmit` unchanged at its one pre-existing, unrelated error (confirmed present on the unmodified baseline via `git stash`). |
+
+**Batch-wide verification:** Backend went **2632 → 2754 passed / 0 failed** across B1, B2, and INT
+(INT contributes zero to the count — its project is filtered from the run, never run in this
+environment). Frontend went **565/81 files → 624/82 files** across B3. No failures observed at any
+checkpoint on either side. Every task's `git log` was checked before and after its own commit(s);
+this closure task additionally re-verified both child repos' real HEAD before writing this section
+— `SCRIPE-Backend` at `319bd102ae85621caebe7ae21d90ee1fe9ca6a7f` (INT, directly on `f39f1e7d` on
+`4fc090bd` on `a3dfa04a`), `SCRIPE-Frontend` at `a88991003ba876cfd1d1f74179e772f551d1f0cd` (B3,
+directly on `9db38cfc`) — both matching the superproject's own recorded submodule pointers, no
+foreign commits present in either repo's `git log`. No AI-tool references introduced. No secrets
+committed.
+
+**Wave 3 status after this step: 3.1 and 3.2 are complete; 3.3–3.5 remain.** Design spec §8's Wave
+3 table now carries a real 3.2 row (see the design-spec update accompanying this section). All
+fourteen value types shipped to date (the original 5, Wave 3.1's 4, Wave 3.2's 5) are reachable end
+to end through the product UI — operator-facing detail for all fourteen is in
+`guides/workspace_custom_fields_guide.md`, re-read immediately before this closure task edited it
+(a recorded hazard: that file is concurrently edited by other sessions the same day).

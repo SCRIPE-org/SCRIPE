@@ -9,18 +9,17 @@
 > work this way," the ledger and the dated reports in `reports/` are the place to look; this
 > file only answers "what happens when I do X."
 >
-> **Current as of 2026-08-18** (Wave 3.1 — `LongText`, `Date` as a true calendar date, `DateTime`
+> **Current as of 2026-08-18** (Wave 3.2 Tier B batch 1 — `Email`, `Url`, `Phone`, `Percent`,
+> `Rating` — layered on top of Wave 3.1's `LongText`, `Date` as a true calendar date, `DateTime`
 > with a per-value timezone, and `MultiSelect`). Every claim below was checked against the real
 > source at that date; nothing here is carried forward on trust. Where a claim below predates this
 > date and wasn't re-checked for this rewrite, it says so.
 >
-> **The backend module currently defines more value types than this guide documents.** Wave 3.2
-> (`Email`, `Url`, `Phone`, `Percent`, `Rating`) has already landed on the backend as of this
-> date, but has no frontend yet — there is no edit control, no read-side formatting, and no way
-> to define a field of one of those types from the admin UI. This guide deliberately covers only
-> the nine types a QA tester or operator can actually reach end to end through the product today:
-> the original five (Text, Number, Boolean, Date, Select) plus this wave's four. Do not test or
-> report against the Wave 3.2 names until a future revision of this guide says they're reachable.
+> **All fourteen value types are now reachable end to end.** Wave 3.2's five types have both a
+> backend handler and, as of this revision, a real edit control, read-side formatter, and admin
+> definition support — a tenant admin can define an `Email`/`Url`/`Phone`/`Percent`/`Rating` field
+> and a QA tester can exercise the full save/reopen loop through the product UI, not just via raw
+> API calls. See §3.2 for the five types in detail.
 
 ---
 
@@ -47,13 +46,14 @@ gets rejected with a specific error instead of silently being saved.
 - **Core integration point:** `SCRIPE-Frontend/src/core/crud/customFieldsExtension.tsx` — the
   typed extension interface every value-entry screen goes through.
 
-## 3. The nine value types
+## 3. The fourteen value types
 
 Every custom field has exactly one value type, chosen when the field is defined and never
 changed afterward. Each type stores into its own column(s) on
 `CustomFieldValue`/`EntityFieldValue` and is validated differently. The first five have been
-stable since before Wave 3.1; the last four (`LongText`, `Date`'s new storage, `DateTime`,
-`MultiSelect`) shipped in Wave 3.1 and are covered in more detail in §3.1 below the table.
+stable since before Wave 3.1; the next four (`LongText`, `Date`'s new storage, `DateTime`,
+`MultiSelect`) shipped in Wave 3.1 and are covered in §3.1; the last five (`Email`, `Url`,
+`Phone`, `Percent`, `Rating`) shipped in Wave 3.2 and are covered in §3.2.
 
 | Type | Storage column(s) | What's checked on save | Notes |
 |---|---|---|---|
@@ -65,15 +65,23 @@ stable since before Wave 3.1; the last four (`LongText`, `Date`'s new storage, `
 | **LongText** | `ValueLongText` (no DB-level cap — PostgreSql `text` / SqlServer `nvarchar(max)` / Oracle `CLOB`) | Length ≤ 10,000 characters. | **New in Wave 3.1.** A genuinely separate, unbounded-storage sibling of Text, not a taller Text box over the same 4000-char column. Cannot carry a validator (§5 is Text-only). |
 | **DateTime** | `ValueDate` (the instant) + `ValueTimeZoneId` (an IANA zone id), written and read together | Must supply a parseable instant, **and** a recognized IANA timezone id once either piece is present. | **New in Wave 3.1.** The zone is required, not optional — see §3.1. |
 | **MultiSelect** | `ValueText` (selected labels, newline-joined, in selection order) plus one child row per selection in `EntityFieldValueOption` | Each submitted label must be one of the field's configured Options (§4, same format Select uses); at most 19 selections; no repeated selections. | **New in Wave 3.1.** The only type backed by more than the shared scalar columns — see §3.1. |
+| **Email** | `ValueText` | Length ≤ 4000, then must parse as a structural email address (`MailAddress`, no regex). | **New in Wave 3.2.** Cannot carry a validator (§5 is Text-only) — see §3.2. |
+| **Url** | `ValueText` | Length ≤ 4000, then must be an absolute URI whose scheme is exactly `http` or `https`. | **New in Wave 3.2.** The module's first live rendered `<a href>` — see §3.2's security note. |
+| **Phone** | `ValueText` | Must match E.164 **shape**: leading `+`, first digit 1-9, 8–15 digits total. | **New in Wave 3.2.** Shape only, not real-number assignability — see §3.2. |
+| **Percent** | `ValueNumber` (`decimal(18,6)`) | Must parse as a number, and fall between 0 and 100 inclusive. Decimals allowed. | **New in Wave 3.2.** Stores the typed number as-is (25 stores as `25`, not `0.25`) — see §3.2. |
+| **Rating** | `ValueNumber` (`decimal(18,6)`) | Must parse as a **whole number** from 1 to 5 inclusive. | **New in Wave 3.2.** `0` is rejected, not treated as "unrated" — see §3.2. |
 
 ### Required-ness and empty values
 
-Every field has an **Required** toggle. The same emptiness rule applies to all nine types: a
+Every field has an **Required** toggle. The same emptiness rule applies to all fourteen types: a
 value counts as **empty** if it's missing from the request entirely, or — for a string —
 if it's `null` or made up only of whitespace. `MultiSelect` additionally treats an explicitly
 submitted empty array (`[]`) as empty, the same way a blank scalar means "no value" for every
 other type. `DateTime` treats a value as empty only when **both** the instant and the zone are
 missing — see §3.1 for why a half-filled `DateTime` is deliberately *not* treated as empty.
+**`Rating` treats an explicitly submitted `0` as a real, non-empty value, not as "unrated"** —
+only a genuinely missing/blank submission counts as empty; a `0` reaches the same range check a
+`6` would and is rejected. See §3.2 for why.
 
 - **Required + empty → rejected.** HTTP 422, `VALIDATION_REQUIRED`, message *"The '{key}' field
   is required."*
@@ -169,6 +177,121 @@ record).
   not one of the allowed options for '{key}'.` A repeated selection in the same submission is
   HTTP 422, `errorCode: "VALIDATION_UNIQUE"`, message `'{value}' was selected more than once for
   '{key}'.`
+
+### 3.2 The five Wave 3.2 types, in detail
+
+None of these five can carry a `ValidatorKind` (§5) — validators remain Text-only, a deliberate
+scope call this wave (the same one Wave 3.1 already made for `LongText`), not an oversight. A
+tenant that wants "an email address plus extra constraints" needs a Text field with a validator
+attached instead.
+
+**`Email` — a real address, structurally parsed, not regex-matched.** Renders as a native
+`type="email"` input. Checked in this order: length ≤ 4000 characters (a defensive guard against
+the shared `ValueText` column's own cap — this is not a meaningful real-world limit, since no
+real email address gets remotely close to it), then structural parsing via .NET's own
+`MailAddress` constructor plus an exact-match check on `.Address`. That second check is what
+rejects a display-name wrapper like `"Display Name <valid@example.com>"` — `MailAddress` parses
+that successfully, but a plain Email field has no concept of a display name to keep, so it's
+rejected rather than silently stripped. Stored exactly as typed after trimming — no lowercasing,
+so `User.Name+Tag@Example.COM` round-trips byte-identical. On read, renders as a real
+`mailto:` link.
+
+- **How to test by hand:** define an Email field, save a normal mixed-case address, reopen, and
+  confirm it's shown as a clickable `mailto:` link with the exact case you typed. Try a
+  malformed string, and separately a display-name-wrapped address like
+  `"Test User <test@example.com>"`.
+- **What a failure looks like:** a malformed or display-name-wrapped value is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_EMAIL"`, message `'{key}' is not a valid email address.` An
+  over-4000-character value is HTTP 422, `errorCode: "VALIDATION_MAX_LENGTH"`, message
+  `'{key}' must not exceed 4000 characters.`
+
+**`Url` — this module's first live rendered link, and its one real security ruling this wave.**
+Renders as a native `type="url"` input. Checked in this order: length ≤ 4000 characters (same
+defensive guard as Email), then must parse as an absolute URI (`Uri.TryCreate`, `UriKind.Absolute`
+— a bare host like `example.com` with no scheme is rejected, not guessed at), then its scheme must
+be **exactly `http` or `https`** — every other scheme (`javascript:`, `data:`, `vbscript:`,
+`file:`, `ftp:`, `mailto:`, anything else) is rejected. This is a real security boundary, not a
+style preference: on read, a Url value is rendered as a real `<a href target="_blank"
+rel="noopener noreferrer">` anchor — the module's first live anchor tag — and a stored
+`javascript:` value opened as a link would be stored XSS. `http://` (not just `https://`) is
+deliberately allowed: a tenant storing a plain company site or an internal
+`http://localhost:3000` during setup is legitimate data, not a webhook delivery target (this is
+why the check is its own CustomFields-owned allowlist, not a reuse of the webhook module's
+HTTPS-only/loopback-blocking policy). As defence in depth, the **read side also re-checks the
+scheme** before rendering a clickable link — so even a row written before this wave's own
+validation existed can never render as a live `javascript:`/`data:`/etc. anchor; it shows as
+plain, inert text instead.
+- **How to test by hand:** define a Url field, save `http://example.com` and separately
+  `https://example.com`, confirm both round-trip and render as clickable links opening in a new
+  tab. Via a raw API call, try `javascript:alert(1)`, `data:text/html,x`, `ftp://example.com`, and
+  a bare host with no scheme like `example.com`.
+- **What a failure looks like:** any disallowed scheme or unparsable value is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_FORMAT"`, message `'{key}' must be an http or https URL.` An
+  over-4000-character value is HTTP 422, `errorCode: "VALIDATION_MAX_LENGTH"`, message
+  `'{key}' must not exceed 4000 characters.`
+
+**`Phone` — E.164 shape on the server, real-number assignability on the client, deliberately
+different checks.** Wires in the existing, mature `PhoneInput` component (country flags, country
+search, RTL support) for the first time. Stored as canonical E.164 (e.g. `+201234567890`) in
+`ValueText`, with **no separate region/country column** — the region is derived from the number
+itself for display (both by the frontend's own `PhoneInput` and, on read, by reformatting through
+`libphonenumber-js` for a human-friendly international display). The **known, accepted gap**: a
+handful of calling codes are shared by more than one country (NANP `+1` spans the US, Canada, and
+several Caribbean nations), so the displayed flag can occasionally show the wrong country within
+that shared code — a narrow display imperfection, not a data-integrity problem.
+The **server only validates shape** — structural E.164 grammar (leading `+`, first digit 1-9, 8 to
+15 digits total), no phone-parsing library, no regex. The **frontend additionally validates real
+assignability** via `libphonenumber-js` — whether the specific digits are actually assignable
+within the selected country's real numbering plan. This asymmetry is deliberate, not an oversight:
+a value like `+10000000000` is shape-valid (11 digits, starts with a non-zero digit) but is not a
+real, assignable NANP number — the UI's own picker won't let you construct that value, but a raw
+API call bypassing the UI can still save it, and the server will accept it. That's treated as an
+accepted data-quality gap, not a security issue.
+- **How to test by hand:** define a Phone field, use the picker to search for a country (e.g.
+  "Egypt"), enter a real-looking number, save, reopen — confirm it displays reformatted in
+  international style (e.g. `+20 123 456 7890`), not the bare stored string. Via a raw API call,
+  try a value missing the leading `+`, one with a leading `0` right after the `+`, one with an
+  embedded letter, one with only 7 digits, and one with 18 digits.
+- **What a failure looks like:** any shape violation is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_FORMAT"`, message `'{key}' is not a valid phone number.` There
+  is no length-cap error distinct from the shape check — E.164 grammar itself caps a valid value
+  at 16 characters, well under the shared column's own limit.
+
+**`Percent` — stores exactly the number you type, 0 to 100, not a 0-1 fraction.** Renders as a
+plain numeric input (it reuses Number's own input surface — there is no separate "percent" input
+type in the product). Checked: must parse as a number, and must fall between 0 and 100 inclusive.
+Decimals are allowed and preserved exactly (`33.5` stays `33.5`, up to six decimal places) — unlike
+Rating, a percentage is meaningful as a fraction of a point. **The storage convention matters for
+anyone reading raw data or building an export**: a field showing "25%" to a user is stored as the
+number `25`, never as `0.25`. On read, it displays as the plain number with a hand-appended `%`
+sign (e.g. `25%`, `33.5%`) — never via a fraction-based percent formatter, specifically to avoid a
+`25` being misread as `2500%`.
+- **How to test by hand:** define a Percent field, save `25`, reopen, confirm it displays as
+  `25%` (not `2500%` or `0.25%`). Save a fractional value like `33.5`, confirm it round-trips and
+  displays as `33.5%`. Try `0` and `100` (both valid, the inclusive boundary).
+- **What a failure looks like:** a non-numeric value is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_FORMAT"`, message `'{key}' expects a number.` A value outside
+  0–100 (e.g. `150` or `-5`) is HTTP 422, `errorCode: "VALIDATION_RANGE"`, message
+  `'{key}' must be between 0 and 100.`
+
+**`Rating` — a whole number from 1 to 5, and `0` is invalid, not "unrated."** Renders as a
+draggable slider (min 1, max 5, step 1) — there is no star-glyph control in this version; the read
+side simply shows `"N / 5"` (e.g. `"3 / 5"`). "Unrated" means the field was left genuinely empty
+(never touched, or explicitly cleared) — an explicitly submitted `0` is a real, non-empty value
+that fails the 1–5 range check exactly like a `6` would, with the same error. Fractional values
+are also rejected (`3.5` is not a valid rating) — this is a real difference from Number, which
+allows any decimal. **A known, display-only limitation**: because a slider always needs a real
+number to position its thumb, an untouched Rating field visually shows the thumb sitting at
+position 1 — that does **not** mean the field has been saved as `1`; nothing is submitted until
+you actually drag the slider, so an untouched field still saves as empty.
+- **How to test by hand:** define a Rating field. On a fresh record, confirm the slider shows at
+  its leftmost (1) position but the field is not yet considered filled — save without touching it
+  and confirm it saves as empty, not as `1`. Drag to select `4`, save, reopen, confirm `4` is
+  shown. Via a raw API call, try submitting `0`, `3.5`, and `6`.
+- **What a failure looks like:** a non-numeric value is HTTP 422,
+  `errorCode: "VALIDATION_INVALID_FORMAT"`, message `'{key}' expects a number.` `0`, any
+  fractional value, or any value outside 1–5 is HTTP 422, `errorCode: "VALIDATION_RANGE"`,
+  message `'{key}' must be a whole number from 1 to 5.`
 
 ## 4. Select field options
 
@@ -367,15 +490,15 @@ full current inventory, check the `CrudConfig` for `entityTypeKey` across
 1. Sign in as a tenant admin (or Super Admin — see the scope note below).
 2. Go to `/custom-fields`, click **Add**.
 3. Fill in: Entity Type (e.g. `party.person`), Key (lowercase, `^[a-z][a-z0-9_]*$`), Label
-   (English required, Arabic optional), Value Type (one of the nine in §3), Required toggle,
+   (English required, Arabic optional), Value Type (one of the fourteen in §3), Required toggle,
    Sort Order.
    - If Value Type is **Select** or **MultiSelect**, an Options box appears — one option per
      line, identical format for both (§4).
    - If Value Type is **Text**, a **Validator** dropdown appears (§5), defaulting to "No
      validator." Choosing one of the 6 parameterized kinds reveals a **Validator Parameter**
      input right below it (a country dropdown for PostalCode, free text for the other five).
-     `LongText`, `Date`, `DateTime`, and `MultiSelect` never show the Validator dropdown —
-     validators remain Text-only (§5, §9).
+     `LongText`, `Date`, `DateTime`, `MultiSelect`, `Email`, `Url`, `Phone`, `Percent`, and
+     `Rating` never show the Validator dropdown — validators remain Text-only (§5, §9).
 4. Save. A 422 here means the definition itself was rejected — check the message against §5.4's
    definition-time table if a validator was involved, or the general field-validation rules
    otherwise (duplicate key, missing required field, etc.).
@@ -538,6 +661,71 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
 - [ ] Via a raw API call, submit the same valid label twice in one request. **Expect:** 422,
       `VALIDATION_UNIQUE`, *"'{value}' was selected more than once for '{key}'."*
 
+### 8.12 Email
+
+- [ ] Define an Email field. Save `User.Name+Tag@Example.COM` (mixed case), reopen, confirm it
+      displays exactly as typed (no lowercasing) and renders as a clickable `mailto:` link.
+- [ ] Via a raw API call, submit a malformed string (e.g. `not-an-email`). **Expect:** 422,
+      `VALIDATION_INVALID_EMAIL`, *"'{key}' is not a valid email address."*
+- [ ] Via a raw API call, submit a display-name-wrapped address (e.g.
+      `"Test User <test@example.com>"`). **Expect:** the same 422/`VALIDATION_INVALID_EMAIL` — this
+      confirms the display-name wrapper is rejected, not silently stripped down to the bare address.
+- [ ] Confirm no Validator dropdown appears for this field (§9 — validators are Text-only).
+
+### 8.13 Url
+
+- [ ] Define a Url field. Save `http://example.com`, reopen, confirm it round-trips exactly and
+      renders as a clickable link that opens in a new tab. Repeat with `https://example.com` —
+      both schemes must succeed.
+- [ ] Via a raw API call, try each of: `javascript:alert(1)`, `data:text/html,x`,
+      `vbscript:msgbox(1)`, `file:///etc/passwd`, `ftp://example.com`, `mailto:test@example.com`,
+      and a bare host with no scheme (`example.com`). **Expect:** every one of these rejected with
+      422, `VALIDATION_INVALID_FORMAT`, *"'{key}' must be an http or https URL."*
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.14 Phone
+
+- [ ] Define a Phone field. Use the country picker to search for a country, enter a real-looking
+      local number, save, reopen — confirm it displays reformatted in international style (e.g.
+      `+20 123 456 7890`), not the bare E.164 string.
+- [ ] Via a raw API call, try each of: a number missing the leading `+`, one with a leading `0`
+      right after the `+`, one with an embedded letter, one with only 7 digits, and one with 18
+      digits. **Expect:** every one rejected with 422, `VALIDATION_INVALID_FORMAT`,
+      *"'{key}' is not a valid phone number."*
+- [ ] (Optional, documents the accepted R3 gap — not a bug) Via a raw API call, submit
+      `+10000000000`. **Expect:** this succeeds — it's shape-valid E.164 even though it isn't a
+      real, assignable number; the UI's own picker can't construct this value, only a raw API call
+      can.
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.15 Percent
+
+- [ ] Define a Percent field. Save `25`, reopen, confirm it displays as `25%` — specifically
+      **not** `2500%` or `0.25%`.
+- [ ] Save a fractional value like `33.5`, confirm it round-trips and displays as `33.5%`.
+- [ ] Save the boundary values `0` and `100` — both should succeed.
+- [ ] Via a raw API call, submit `150` and separately `-5`. **Expect:** both rejected with 422,
+      `VALIDATION_RANGE`, *"'{key}' must be between 0 and 100."*
+- [ ] Via a raw API call, submit a non-numeric string. **Expect:** 422,
+      `VALIDATION_INVALID_FORMAT`, *"'{key}' expects a number."*
+- [ ] Confirm no Validator dropdown appears for this field.
+
+### 8.16 Rating
+
+- [ ] Define a Rating field. On a fresh record, confirm the slider renders at its leftmost (1)
+      position by default. Save the record **without** touching the slider, reopen, and confirm the
+      field reads back as empty/unset, not as `1`.
+- [ ] Drag the slider to `4`, save, reopen, confirm `4` is shown (as `"4 / 5"` on any read-only/
+      table display).
+- [ ] Via a raw API call, submit `"0"` (as a string, to exercise the same parse path a UI submit
+      would). **Expect:** 422, `VALIDATION_RANGE`, *"'{key}' must be a whole number from 1 to 5."*
+      This confirms `0` is a real rejection, not treated as "unrated."
+- [ ] Via a raw API call, submit `"3.5"` and separately `"6"`. **Expect:** both rejected with the
+      same 422/`VALIDATION_RANGE` message as the `0` case.
+- [ ] Via a raw API call, submit an explicit JSON `null`. **Expect:** this succeeds — an explicit
+      null is treated as "unrated," distinct from a submitted `0`.
+- [ ] Confirm no Validator dropdown appears for this field.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
@@ -547,8 +735,27 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
   runs (the save path), and nothing re-walks historical data when a validator is newly attached
   or changed.
 - **Validators are Text-only.** There is no way to attach a format check to a Number, Boolean,
-  Date, Select, LongText, DateTime, or MultiSelect field. The Validator dropdown itself is only
-  ever shown for a Text field.
+  Date, Select, LongText, DateTime, MultiSelect, Email, Url, Phone, Percent, or Rating field. The
+  Validator dropdown itself is only ever shown for a Text field. This is a deliberate scope
+  boundary, not a gap to be closed casually: widening it was considered and declined in both Wave
+  3.1 (for `LongText`) and Wave 3.2 (for `Email`/`Url`/`Phone`) on the same grounds — the module's
+  regex-based `ValidatorKind` timeout safety argument would need re-deriving for a differently-
+  shaped input, and that re-analysis must not ride inside a feature wave. If a tenant needs "email
+  with extra constraints," the answer today is a Text field with a validator attached.
+- **`Phone` only validates shape, not real-world assignability.** The server checks E.164 grammar
+  only (leading `+`, 8–15 digits); it does not check whether the specific digits are actually
+  assigned to a real subscriber. The frontend's own picker additionally checks assignability via
+  `libphonenumber-js`, so this gap is only reachable via a raw API call bypassing the UI — an
+  accepted data-quality limitation (§3.2), not a security issue.
+- **`Phone`'s displayed country flag can be wrong for numbers on a shared calling code.** NANP
+  `+1` is shared by the US, Canada, and several Caribbean nations — since there is no separate
+  region column (§3.2), the flag shown is derived from the number itself and can pick the wrong
+  country within a shared code. A narrow display imperfection, not a data problem — the stored
+  E.164 value itself is unaffected.
+- **`Rating`'s untouched/empty state visually shows the slider at position 1.** This is a Radix
+  Slider limitation, not a data bug: a slider always needs a real number to position its thumb, so
+  an untouched field is rendered at its minimum (1) even though nothing has been saved yet. The
+  field still saves as genuinely empty until the user actually drags the slider — see §3.2/§8.16.
 - **The admin definitions list cannot be filtered or searched by validator kind.** The only way
   to see which validator a field has is to open its own edit form — there's no "show me every
   field using IBAN" view or filter anywhere in the admin UI.
@@ -578,7 +785,13 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
 (`SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Domain/Entities/CustomFieldValue.cs`) — and
 its Wave 1 dual-write twin, `EntityFieldValue`. As of Wave 3.1, **seven** typed columns, not four:
 `ValueText`/`ValueNumber`/`ValueBoolean`/`ValueDate` (original) plus `ValueDateOnly` (`Date`),
-`ValueTimeZoneId` (`DateTime`, paired with `ValueDate`), and `ValueLongText` (`LongText`). Each
+`ValueTimeZoneId` (`DateTime`, paired with `ValueDate`), and `ValueLongText` (`LongText`). **Wave
+3.2 adds no columns at all** — `Email`/`Url`/`Phone` reuse the original `ValueText` column and
+`Percent`/`Rating` reuse the original `ValueNumber` column, so the seven-column count is unchanged
+by this wave; the design spec's own `ValueColumns.cs` doc comment had forecast an eighth column
+for Phone's region code, but that was overridden (design spec ruling R3, Wave 3.2) in favor of
+deriving the region from the E.164 number itself for display, at the cost of an accepted narrow
+display gap for shared calling codes (see §3.2/§9). Each
 row populates exactly the column(s) its own value type owns and nulls the rest, though — as a
 narrow, non-user-facing note for anyone touching this code — only the four Wave-3.1-and-later
 handlers explicitly null the three new columns on write; the five pre-existing handlers simply
@@ -603,14 +816,25 @@ legacy side is carried entirely by `ValueText`'s newline-joined label list.
 (`SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Application/ValueTypes/`) — one
 implementation per value type: the original five (`TextValueTypeHandler`,
 `NumberValueTypeHandler`, `BooleanValueTypeHandler`, `DateValueTypeHandler`,
-`SelectValueTypeHandler`) plus Wave 3.1's four (`LongTextValueTypeHandler`,
+`SelectValueTypeHandler`), Wave 3.1's four (`LongTextValueTypeHandler`,
 `DateTimeValueTypeHandler`, `MultiSelectValueTypeHandler`, and `DateValueTypeHandler` itself,
-rewritten in place rather than replaced). All resolved through a registry, checked at startup
-against `Enum.GetValues<CustomFieldValueType>()` for completeness (Wave 3.1) so a type with no
-handler, no DI registration, or no `Descriptor` fails a real test instead of only a runtime 422.
-The `ValidatorKind` dispatch (§5) lives entirely inside `TextValueTypeHandler.Validate`/
+rewritten in place rather than replaced), and Wave 3.2's five (`EmailValueTypeHandler`,
+`UrlValueTypeHandler`, `PhoneValueTypeHandler`, `PercentValueTypeHandler`,
+`RatingValueTypeHandler` — enum values `Email = 8`, `Url = 9`, `Phone = 10`, `Percent = 11`,
+`Rating = 12`). All resolved through a registry, checked at startup against
+`Enum.GetValues<CustomFieldValueType>()` for completeness (Wave 3.1) so a type with no handler, no
+DI registration, or no `Descriptor` fails a real test instead of only a runtime 422. The
+`ValidatorKind` dispatch (§5) lives entirely inside `TextValueTypeHandler.Validate`/
 `RunValidator` plus the pattern/checksum table in `ValidatorPresets.cs` — every other handler,
-including all four Wave 3.1 ones, is untouched by validators.
+including all nine Wave 3.1/3.2 ones, is untouched by validators.
+
+**Wave 3.2's `Email`/`Url`/`Phone` handlers all check the shared `ValueText` column's 4000-char
+cap themselves, before their own structural parse.** `Percent`/`Rating` reuse
+`NumberValueTypeHandler`'s own `TryToDecimal` parsing logic, duplicated (not shared) into each new
+handler's own file — a deliberate, recorded process cost (task file-ownership boundaries across
+this wave's batches), not an oversight; flagged for a future consolidation pass. Neither `Percent`
+nor `Rating` has its own length cap — `ValueNumber`'s `decimal(18,6)` precision has no realistic
+overflow risk for a 0-100 or 1-5 value.
 
 **DateTime's and MultiSelect's non-scalar wire shapes:** unlike every other type, `DateTime`'s
 `Parse` does not delegate to the shared scalar-extraction helper — its payload is a JSON object
@@ -636,6 +860,40 @@ forward from Wave 2.
 `SCRIPE-Frontend/src/modules/custom-fields/custom-fields/custom-field/src/presentation/`. `Date`
 itself has no new control file — it reuses the pre-existing `DatePicker` dispatch, only the
 read-side formatter and the control's `placeholder` (for its accessible name) changed.
+
+**Wave 3.2's five new types needed no new control files at all** — each is a branch directly
+inside `renderCustomFieldControl.tsx` (`fc.type === "email"`/`"url"`/`"tel"`), reusing existing
+primitives: `Email`/`Url` are plain `<Input type="email"|"url">`, `Phone` wires the existing,
+mature `core/ui/phone-input.tsx` (libphonenumber, flags, country search, RTL) into CustomFields
+for the first time, `Percent` gets **no branch at all** (its `fieldConfigType` is `"number"`, so
+it falls through to the shared numeric `Input` branch Number already exercises), and `Rating`
+reuses `core/ui/slider.tsx` directly (min 1 / max 5 / step 1, `RATING_MIN`/`RATING_MAX` exported
+from `valueTypeRegistry.ts`). `formatCustomFieldValue.tsx` gained five new read-side cases:
+`Email` renders a `mailto:` link; `Url` renders a live `<a href target="_blank"
+rel="noopener noreferrer">` only when the stored value's scheme re-checks as `http:`/`https:` at
+render time (an inert plain-text fallback otherwise — the client-side half of R4's defence in
+depth, protecting rows written before the backend's own write-time allowlist existed); `Phone`
+reformats the stored E.164 string via `libphonenumber-js`'s `formatInternational()` (already a
+dependency of `phone-input.tsx`, not newly added), falling back to the raw string if it doesn't
+parse; `Percent` hand-appends `%` via `toLocaleString` rather than `Intl.NumberFormat`'s
+`style: "percent"` (which expects a 0-1 fraction and would render a stored `25` as `2500%` — see
+`PercentValueTypeHandler`'s own doc comment and R5); `Rating` renders `"N / 5"` using the same
+`RATING_MAX` constant the edit-side Slider branch uses, so the two can never drift to different
+ceilings.
+
+**Two real, pre-existing accessibility bugs were found and fixed while wiring Wave 3.2's frontend
+(both in the same commit that added the five branches above, not a separate fix):**
+1. `renderCustomFieldControl.tsx`'s `<Label>` text for the Select/Date branches already fell back
+   to `fc.name` when a field had no `label`, but the Email/Url/Phone branches initially did not —
+   fixed to `{fc.label ?? fc.name}` for all three, matching the existing pattern.
+2. `core/ui/slider.tsx` — the shared Slider primitive underlying every Slider in the app, not just
+   Rating's — never forwarded an `aria-label` prop to its Radix `Thumb` (the actual
+   `role="slider"` element a screen reader focuses); `id`/`<Label htmlFor>` lands on the Root
+   `<span>` instead and never gives the Thumb a real name, so every Slider consumer in the product
+   had no real per-instance accessible name before this fix. Corrected at the shared component
+   (destructuring `aria-label` off props and forwarding it explicitly to `Thumb`), closing the gap
+   for every consumer at once, backward-compatible for any consumer that doesn't pass one. Covered
+   by a new `core/ui/__tests__/slider.test.tsx`.
 
 **Definition-time validator gate:** `ValidatorKindOwnership.ValidateValidator`
 (`CustomFields.Application/ValueTypes/ValidatorKindOwnership.cs`) — the one function both
@@ -670,10 +928,13 @@ screen sets to opt in.
 
 **Value-type catalog (frontend):**
 `src/modules/custom-fields/custom-fields/custom-field/src/presentation/valueTypeRegistry.ts` —
-`ALL_VALUE_TYPES` (all 9 names, in the same order as the backend `CustomFieldValueType` enum) and
+`ALL_VALUE_TYPES` (all 14 names, in the same order as the backend `CustomFieldValueType` enum) and
 `VALUE_TYPE_CATALOG` (per-type badge variant, whether it has a placeholder/options, and its
 `FieldConfigType` — `"textarea"` for LongText, `"datetime"` for DateTime, `"multi-select"` for
-MultiSelect, `"date"` for Date, unchanged). Both `renderCustomFieldControl.tsx` (edit dispatch)
+MultiSelect, `"date"` for Date, unchanged; Wave 3.2 adds `"email"`/`"url"`/`"tel"` for
+Email/Url/Phone, `"number"` reused for Percent, `"slider"` reused for Rating). `RATING_MIN`/
+`RATING_MAX` (1/5) also live in this file, shared by the edit-side Slider branch and the read-side
+`"N / 5"` formatter so they can never disagree. Both `renderCustomFieldControl.tsx` (edit dispatch)
 and `formatCustomFieldValue.tsx` (read-side formatting, hand-maintained switch, see above) carry
 their own throwing completeness gates in their test files — a value type present in the catalog
 but missing a real dispatch branch fails a real, named test, not a silent fallback.
@@ -698,9 +959,12 @@ reasoning.
 
 **Design of record:** `reports/SCRIPE_CustomFields_Value_Type_System_Design.md` (architecture,
 all wave-by-wave decisions), `reports/SCRIPE_CustomFields_Wave2_Step2.5_ValidatorKind_Pre_Plan_Analysis.md`
-(the validator feature's own rulings, R1–R13), and
-`reports/SCRIPE_CustomFields_Wave3.1_TierA_Pre_Plan_Analysis.md` (this wave's own rulings, R1–R11,
-including why `MultiSelect`'s unique-index question was decided the way it was) for exactly what
-was built, why, and what remains open. Full commit-by-commit record, every accepted deviation, and
-every open follow-up from this wave: `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s "Wave 3.1 —
-Tier A Completion" section.
+(the validator feature's own rulings, R1–R13),
+`reports/SCRIPE_CustomFields_Wave3.1_TierA_Pre_Plan_Analysis.md` (Wave 3.1's own rulings, R1–R11,
+including why `MultiSelect`'s unique-index question was decided the way it was), and
+`reports/SCRIPE_CustomFields_Wave3.2_TierB1_Pre_Plan_Analysis.md` (Wave 3.2's own rulings, R1–R7 —
+why Email/Url/Phone are value types and not `ValidatorKind` presets, why Phone got a single column
+with no new dependency, and the Url scheme-allowlist security ruling) for exactly what was built,
+why, and what remains open. Full commit-by-commit record, every accepted deviation, and every open
+follow-up: `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s "Wave 3.1 — Tier A Completion" and
+"Wave 3.2 — Tier B Batch 1" sections.
