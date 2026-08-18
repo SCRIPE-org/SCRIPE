@@ -1203,3 +1203,51 @@ pointer against the child HEAD before every pointer-bump commit.**
   the A17 formatter-catalog ruling should precede Step 2.5 copying that catalog pattern.
 
 **Wave 2 status after this batch: Step 2.5 is the only unbuilt chartered item remaining.**
+
+---
+
+## Product decisions — user, 2026-08-18
+
+Three questions that had been blocking or costing were put to the user and answered
+directly. These are **user decisions**, not agent rulings, and supersede any prior
+agent recommendation on the same points.
+
+**PD-1 — Programme scope: ALL SIX WAVES, no pivot.**
+The user was offered a Wave-3-then-pivot option and explicitly chose the full
+programme: Waves 3 (catalog expansion), 4 (entity reference), 5 (admin surfaces) and
+6 (projections, migration, export) all get built. CustomFields is not a
+ship-it-and-move-on track. Plan accordingly — no step should be descoped on the
+assumption that a pivot is coming.
+
+**PD-2 — Percent representation: STORE 0-100.**
+Closes design-spec §9 open question 3, which required this be decided once and
+enforced by the handler. A user typing `25` stores `25`. Rationale accepted with the
+recommendation: storage and display agree, so there is no conversion layer, and XLSX
+export cannot silently differ from the UI by a factor of 100. Blocks nothing further —
+Wave 3.2's `Percent` handler implements this directly.
+
+**PD-3 — MultiSelect storage: CHILD OPTION TABLE.**
+Resolves the Wave 3.1 dependency flagged during Step 1.1's final review. Relax
+`EntityFieldValue`'s unique index `(TenantId, EntityTypeKey, OwnerEntityId,
+FieldDefinitionId)` and add a child table linking one value row to many selected
+options — rather than giving MultiSelect its own separate table. Keeps every value
+type in one table, so reconciliation, backfill and the read-cutover paths stay
+unified instead of forking in two.
+
+**Cost note attached to PD-3, unchanged by the decision:** this is a migration across
+PostgreSql, SqlServer and Oracle against a table that Step 1.3's backfill has already
+populated, and it is an index relaxation rather than a pure addition. It gets more
+expensive the longer `EntityFieldValue` accumulates rows. Wave 3.1's plan must treat
+it as its highest-risk task, and SqlServer's multiple-cascade-paths restriction
+(error 1785, which already bit this module twice during Step 1.1) applies to any new
+FK the child table introduces.
+
+**Still open and still the user's, not deferred by these answers:**
+- Design-spec §9 Q1 — does HRMS already model Admin ↔ StaffMember? Must be answered
+  before Wave 4.1. This one is answerable from code; the next session should
+  investigate it rather than wait.
+- §9 Q2 (reordering at scale, marked [GAP] with no source found), Q4 (inline-create
+  rollback per provider), Q6 (option-set versioning against ISO drift).
+- The environment auto-commit writing commits under the user's name with generated
+  messages. It has twice produced a stale submodule pointer, once capturing a tree
+  with a safety guard removed for mutation testing.
