@@ -1369,3 +1369,90 @@ re-derive them from source.
 **Wave 2 status after this step: complete, 2.1 through 2.5.** Design spec §8's Wave 2 table has
 no remaining "Not started" row. Wave 3 (catalog expansion) is next in the design spec's own
 sequence, not yet planned.
+
+### Step 2.5 — whole-step review and fix round (addendum)
+
+Whole-step review (opus) over backend `ea937297..250fbe97` and frontend
+`28396709..d3e371a0`. Verdict **Ready-with-fixes**: 1 Critical, 2 Important, 6 Minor.
+Suites confirmed by the reviewer's own runs: backend 2460/0 across 21 assemblies,
+frontend 457/74. The reviewer wrote **49 independent fail-open probes** rather than
+reusing shipped helpers (2509 tests) and confirmed **no validator fails open** on any
+traced path — undefined enum integer, non-Text attachment, missing/malformed stored
+param, unsupported PostalCode country, regex timeout. All reject as `Error.Validation`,
+the only error type `ErrorResponse.cs` maps to 422.
+
+**C-1 (Critical) — editing a Text field silently detached its validator.** Traced:
+`getAll` → `fromListJson` (which never carried the field, per ruling R3) → `undefined`
+→ `item.validatorKind ?? ""` → `""` → normalized to `null` → persisted as null. Renaming
+a field or toggling `isActive` dropped its validator, after which every value passed
+unvalidated.
+
+**This was a controller ruling error, not an implementation defect.** R3 reasoned about
+what `CustomFieldListResponse` was *for* ("buys only a list badge") and not about who
+*consumes* it. The edit form is populated from the list row, so omitting a field from
+that response does not merely hide it — it erases it on the next save. All 457 frontend
+tests passed because they assert the literal source text `item.validatorKind ?? ""`
+exists rather than evaluating it against a real list row.
+
+**Investigating the blast radius found two live production bugs that predate Step 2.5:**
+- **Placeholders are silently wiped on every definition edit.**
+  `UpdateCustomFieldCommandHandler.cs:109` assigns `entity.PlaceholderEn =
+  request.PlaceholderEn` unconditionally, and the edit form never received a value to
+  send back. **Placeholder text already destroyed is unrecoverable.**
+- **Select definitions are effectively uneditable.** `ValidateOptionsOwnership` returns
+  `Required`/`optionsRequired` → 422 on every edit. Loud rather than silent, so options
+  survive, but the screen is broken for Select fields.
+
+**Fix (backend `d6ddb7d2`, frontend `3b180f08`):** `useCustomFieldViewModel.openEditModal`
+now awaits `getById` before opening, hydrating the modal from the full definition and
+repairing all three at once. Deliberately placed in the module's own view model rather
+than the shared `useCrudViewModel`, so the ~10 other CRUD screens stay byte-identical. On
+fetch failure the modal does not open — falling back to the list row would silently
+reinstate the data loss. Regression test drives the real chain end to end and is
+mutation-verified: reverting the hydration fails 4 of 6 cases.
+
+**I-2 (Important) — a controller carry-forward that was dropped.** T2 deferred per-kind
+param *shape* validation naming two halves: the PostalCode country whitelist and
+NumericRange/LengthRange parseability. Only the PostalCode half was carried into T7's
+brief. Consequence: `NumericRange` with param `"abc,def"` saved cleanly then rejected
+100% of values (permanently unsaveable field, no config-time error), and `LengthRange`
+with `","` accepted everything — a guard that could not fail, reachable from the admin
+form. Both now validated at definition time via the existing never-throwing parsers.
+
+**I-1 (Important) — nothing pinned the C# enum against the TS union.** Proven: adding a
+14th backend enum member was caught by the switch-symmetry test alone; every frontend
+test stayed green. Fixed with a real cross-repo pin
+(`validatorKindRegistry.backendContract.test.ts` parses the real C# enum,
+`ParameterizedKinds`, and `SupportedPostalCodeCountries`, with a parser self-test against
+vacuous passes), plus correction of a false comment claiming the two "can never drift
+apart". Honest limit: it reports itself visibly *skipped* in a frontend-only checkout
+rather than passing on absent files.
+
+**Final state:** backend `d6ddb7d2` 2490/0, frontend `3b180f08` 473 passed / 77 files,
+both builds clean, both trees clean, superproject pointers verified against real child
+HEADs.
+
+**Open, tracked, not closed by this step:**
+- `openEditModal` stores list rows across **every** CRUD module, so the C-1 shape is
+  likely live in other modules. A program-level sweep was not taken.
+- The read-only View dialog is un-hydrated (unreachable for custom fields today).
+- Regex timeout catch branch structurally untested — every pattern is length-capped and
+  anchored, so a genuine timeout is unreachable. Three separate agents independently
+  declined to add a test that could only pass by construction.
+- `CustomFieldSearchSpec` does not index `ValidatorKind`; the admin list cannot filter by
+  validator.
+- Wire fields remain `string | null` rather than the `ValidatorKindName` union.
+- `OneOfList` does not trim submitted values while `SelectValueTypeHandler` does.
+
+**Note on concurrent sessions, correcting an earlier entry:** superproject commits
+`b6d0ddf` and `dd749fb` were initially read as fabricated messages on pointer bumps. They
+are not. `b6d0ddf` carries `SCRIPE-Website`'s own commit message verbatim
+(`fcd6ead`, a real MegaMenu implementation) and `dd749fb` contains a genuine Venue Module
+Audit report. Other sessions are working in this superproject and their commits sweep
+whatever submodule pointers are dirty at the time. The `eaf52163` incident was real and
+caused by exactly this sweeping catching a mid-mutation-test tree — so the mitigation
+stands: **verify `git ls-tree HEAD <submodule>` against the child's real HEAD before
+relying on any pointer.**
+
+**Wave 2 is now COMPLETE.** 2.1, 2.2, 2.3a, 2.4-fallback and 2.5 all closed; 2.3b and
+2.4's version-negotiation half remain deliberately deferred with recorded reasons.
