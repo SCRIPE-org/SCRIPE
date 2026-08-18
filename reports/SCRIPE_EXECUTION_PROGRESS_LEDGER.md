@@ -1109,3 +1109,97 @@ designed and planned ahead of 2D: design spec + 23-task skeleton implementation 
 research folder at `reports/research/2026-08-16-flutter-coach-app-architecture/`. Status:
 **awaiting user review/approval — no implementation started.** Backend wave status unchanged
 (next backend checkpoint remains Wave 1 Step 1.5 per the section above).
+
+---
+
+## Wave 1 Closure Batch 1 — the closable remainder (2026-08-17/18)
+
+> Governing ruling: `reports/SCRIPE_CustomFields_Wave1_Closure_Feasibility_Ruling.md`
+> (Workflow fan-out: 4 parallel opus research lenses, one adversarial refuter per
+> claimed-closable item defaulting to refuted, then synthesis — 35 agents).
+> Plan: `docs/superpowers/plans/2026-08-17-customfields-wave1-closure-batch1.md`.
+> Executed via `superpowers:subagent-driven-development`, 7 tasks.
+
+**Headline: Wave 1 still cannot close, and this batch does not change that.** Step 1.5
+Part B is gated on four real-world events, none of which is code: production reads to
+confirm the 1.2/1.3 backfills ran per environment, 54 further entity-type cutover
+deploys under D21's one-at-a-time rule, an elapsed soak under real traffic, and human
+sign-off on the one irreversible migration in the program's history. This batch closed
+everything that was closable without production access, and nothing more.
+
+**Three corrections to earlier session reporting, all controller-verified:**
+
+- `CustomFields:Cutover:Enabled` appears in **zero of the 11 appsettings files**. The read
+  cutover is off in every environment — **0 of 55 entity types live, not 1**. The canary
+  flag is registered in code; its deploy-time gate was never set anywhere.
+- **Rotating `ConcurrencyStamp` is refuted, not deferred.** `CustomField` — the row two
+  admins actually contend over — carries no stamp at all. Full reasoning in
+  `reports/SCRIPE_CustomFields_D11_ConcurrencyStamp_Decision_Record.md`.
+- **Publish/Deprecate/Archive handlers are refuted.** The sole `new FieldVersion` site
+  hardcodes `VersionNumber = 1, Status = Published`, so nothing can ever be `Draft` or
+  version 2. Only the pure transition guard survived; it shipped.
+
+| # | Item | Repo / commit | Verification |
+|---|---|---|---|
+| T1 | Oracle `HasFilter` finding + 2 comment corrections | Backend `b0d1c7bd`, super `0159fdb7` | Reproduced offline with no engine reachable: generated Oracle DDL lines 935/865 both `CREATE UNIQUE INDEX` with **no** `WHERE`, while the migration source carries the filter at `:283`/`:311`. Second independent confirmation of the behaviour. Controller-reviewed. |
+| T2 | Unmapped-type probe sentinel | Frontend `28396709` | 398/398 held. Implementer proved the sentinel still exercises the `?? "text"` fallback by temporarily breaking it. Controller-reviewed: diff is test-files-only. |
+| T3 | `FieldStatusTransitions` forward-only guard | Backend `d112d307` | Reviewer re-derived all 32 matrix cells (32/32 match) and reproduced the mutation: 290 tests, 4 failed, the 4 same-state cells. PASS / Approved. |
+| T4 | Drop-readiness verdict | Backend `a2a9c98e` → `ea937297`, super `4e1cf38` / `685fd01` | Two fix rounds — see below. |
+| T5 | D11 decision record | Super `c974dc3d` | Controller-reviewed. Refused to assert the controller's own over-broad claim and documented the real per-entity mechanism instead. |
+| T6 | Four accessible names | Frontend `b6d96e47` | 398/398, RED 5/5 independently reproduced by the reviewer. PASS / Approved. |
+| T7 | Text 4000-char guard | Backend `b6bfa193` | 20 call sites across 18 files, **all in tests** — zero production sites, production resolves via DI. Mutation gave exactly 1 failure. PASS / Approved, 1 Minor. |
+
+**Task 4 needed two fix rounds, and the adversarial pass is the only reason.** The plan's
+own R3 ruling closed two false-green paths and asserted that as the complete set. It was
+not. The opus whole-batch review found two more, both empirically reproduced:
+
+- **C1** — row-count parity compared *cardinalities* while the mismatch loop iterated only
+  the Id *intersection*, so N never-dual-written source rows plus N orphan target rows
+  cancelled out. Observed `Clean` on data where **zero** source rows had a twin.
+- **C2** — the tenant filter `TenantId == tenantId || TenantId == null` let a nonexistent
+  tenant id admit consistent global rows, keeping the scope non-empty. The identical guard
+  already existed for `EntityTypeKey` 190 lines above in the same method.
+
+Fix round 2 closed three residuals from the scoped re-review: the C2 comment's
+architectural justification was **false** (`ITenantInfoResolver` lives in
+`Core.Application/Abstractions/`, already referenced by `CustomFields.Application` — wiring
+it was legal, not a boundary violation); `RowCountParity` renamed to `RowSetParity` now that
+the check is a full set comparison; and `LabelRoundTripMismatches` promoted to a blocking
+condition. `ValueOptionIdNonNullRate` deliberately stays ungated per ruling D15, commented
+so nobody "fixes" it into a permanently-Blocked verdict.
+
+**Batch-wide verification (opus, independent):** zero migrations across **all** modules and
+providers — the schema-neutral claim holds. Zero AI-tool references. Zero secrets; only
+`.example.json` appsettings tracked. Backend 2224 passed / 0 failed across 21 assemblies;
+frontend 398/398 across 69 files. Final state re-verified green by the controller at
+`ea937297` before the pointer bump.
+
+**Near-miss worth remembering.** An environment auto-commit captured a transient
+mutation-testing tree as `eaf52163` — with the `isEmpty` guard removed — and the superproject
+pointer landed on it. No reviewer would have caught this: reviewers work against the
+submodule's own HEAD, not against what the superproject records. Only `git ls-tree HEAD
+<submodule>` compared against the child repo's actual HEAD surfaces it. **Check the recorded
+pointer against the child HEAD before every pointer-bump commit.**
+
+**Open, tracked, each with a named next step:**
+
+- `<Label htmlFor>` is **inert for every `GenericSelect` in the app** (~34 sites).
+  `select-trigger.tsx:118-141` renders a `<div role="combobox">`, which is not a labelable
+  element, so `label for` computes no accessible name. Confirmed against source and
+  corroborated by a pre-existing comment at `PermissionConfigDialog.tsx:134-135` predating
+  this batch. The backlog is not "some labels missing" — the mechanism does not work for this
+  component. Fix shape is `aria-label` / `aria-labelledby`.
+- `VALIDATION_MAX_LENGTH` is not mapped in `src/core/common/error-handler.ts` while
+  `VALIDATION_INVALID_FORMAT` is. Named fix: add it to `ERROR_CODES` and to both the message
+  and severity maps.
+- A **third** wrong Oracle claim at `AnalyticsDailyMetricConfiguration.cs:28`. Do **not** cite
+  T1's evidence against it — different mechanism: that site has no `HasFilter` at all and
+  relies on EF's automatic nullable-unique-index convention. Verify by generating the Oracle
+  Analytics DDL the way T1 did, then correct or confirm on evidence.
+- Oracle composite-unique NULL semantics on a nullable `TENANT_ID`: **open**, needs a real
+  Oracle engine, deliberately not guessed.
+- Minors: two blocking-reason parentheticals can misdirect remediation; RC22 react-query
+  caching must not be scheduled as currently scoped (a save path invalidates the wrong keys);
+  the A17 formatter-catalog ruling should precede Step 2.5 copying that catalog pattern.
+
+**Wave 2 status after this batch: Step 2.5 is the only unbuilt chartered item remaining.**
