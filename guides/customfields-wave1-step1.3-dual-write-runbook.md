@@ -87,6 +87,32 @@ new incident, and not something `backfill-values` can fix (it's a deletion-clean
 not a missing-row gap). See the ledger/pre-plan analysis for the full write-up before
 treating a `RowSetParity: false` result as "the dual-write is broken."
 
+**As of Wave 3.1, the scalar comparison behind `ScalarMismatches` covers all seven
+value columns, not four.** Wave 3.1 added three columns to both dual-write tables —
+`ValueDateOnly` (backing `Date`, now a true calendar date rather than a UTC
+timestamp), `ValueTimeZoneId` (backing `DateTime`, paired with `ValueDate`), and
+`ValueLongText` (backing `LongText`) — alongside the original four (`ValueText`,
+`ValueNumber`, `ValueBoolean`, `ValueDate`). `ReconcileEntityFieldValuesQueryHandler`'s
+`scalarsMatch` now compares all seven, per row, between `CustomFieldValue` and
+`EntityFieldValue`. Before this wave, drift in any of the three new columns was
+invisible to reconciliation — a `Clean` verdict could have hidden real drift in a
+`Date`/`DateTime`/`LongText` field. **One expected, self-clearing case for `Date`
+fields specifically:** Wave 3.1 shipped a one-shot, re-runnable data-move command that
+migrates existing `Date` values from `ValueDate` into `ValueDateOnly`; it processes
+`CustomFieldValue` and `EntityFieldValue` as two independent passes within one run. A
+report pulled while that command is mid-run (or after a partial/failed run) can
+legitimately show a transient `ScalarMismatches` count for `Date` fields — this is not
+a new incident and clears once that run completes or is re-run. It is distinct from
+the ordinary null/null "not yet migrated" case, which already reads as a match with no
+special-casing.
+
+**Wave 3.1 also added MultiSelect, which introduces two entirely new blocking
+categories this report did not previously have anything to say about** — see §5.3
+below for the full detail (`MultiSelectChildLabelMismatches` and
+`MultiSelectChildTenantMismatches`). Neither is visible from this section's basic
+`RowSetParity` check alone; both require reading the fuller `Verdict`/`BlockingReasons`
+shape §5.3 describes.
+
 ## 4. Rollback
 
 If the dual-write needs to be rolled back, the **only** safe data operation is:
@@ -217,15 +243,17 @@ eyeballs and combines them by hand:
   and `tenantId` set, against a scope that actually has data for that exact tenant,
   before drawing any conclusion. Never treat `NotAssessable` as safe to proceed on.
 
-`Verdict` is computed from five conditions — listed here so an operator can still see
-the reasoning, and so `BlockingReasons` (when `Blocked`) reads against something
-concrete:
+`Verdict` is computed from seven conditions (five through Step 2.5, plus two new
+MultiSelect child-row conditions added in Wave 3.1) — listed here so an operator can
+still see the reasoning, and so `BlockingReasons` (when `Blocked`) reads against
+something concrete:
 
 - `RowSetParity: true` (renamed from `RowCountParity`) — this is a full id-SET equality
   check between the filtered source rows and the target rows, not merely equal counts.
   Equal counts with disjoint ids (some source rows produced no target row, an equal
   number of unrelated target rows matching no source row) correctly reports `false`.
-- `ScalarMismatches: 0`
+- `ScalarMismatches: 0` — as of Wave 3.1, compares all seven `Value*` scalar columns
+  per row, not four (see §3's Wave 3.1 note above).
 - `SourceValuesExcludedNoDefinitionTwin: 0`
 - `JoinKeyMismatches: 0`
 - `LabelRoundTripMismatches: 0` — gated as of this runbook's own R3 update (it used to
@@ -236,7 +264,22 @@ concrete:
   `ValueOptionIdNonNullRate` is the one figure in this report that stays a measured
   baseline everywhere and is deliberately never gated — ruling D15, a non-zero and
   growing null rate is architecturally expected under D14 (Options edits are not tracked
-  into `FieldOption` in this step). Do not "fix" that into a gate.
+  into `FieldOption` in this step). Do not "fix" that into a gate. **As of Wave 3.1,
+  `MultiSelect` also carries `HasOptions: true` but never populates `ValueOptionId`, so
+  every MultiSelect row with a non-blank value pulls this rate down further — expected,
+  not a new incident, and still never gated.**
+- `MultiSelectChildLabelMismatches: 0` — **new in Wave 3.1.** For each `MultiSelect`
+  target row, its child `EntityFieldValueOption` rows (ordered by the *selection* order
+  they were written in, not `FieldOption`'s own admin-authored order) are resolved to
+  labels and compared, as an ordered sequence, against the labels parsed back out of the
+  source row's `ValueText`. A missing child row, an extra one, or the same set of labels
+  in a different order all register here — a set comparison would miss a pure reorder,
+  which is exactly why this is sequence-based, not set-based.
+- `MultiSelectChildTenantMismatches: 0` — **new in Wave 3.1.** Any `EntityFieldValueOption`
+  child row whose `TenantId` differs from its parent `EntityFieldValue.TenantId`. This is
+  a silent cross-tenant visibility bug if it ever fires for real (the app's own tenant
+  filter finds its scope by reflecting on a property literally named `TenantId`, so a
+  drifted child row is either invisible while its parent is visible, or the reverse).
 
 **Always pass `tenantId`, not just `entityTypeKey`.** The flag you're about to flip is
 per-tenant. Omitting either one now returns `Verdict: "NotAssessable"` rather than a
@@ -245,7 +288,7 @@ statement, and a green result there never proved *this* tenant was clean (nor di
 one necessarily implicate it). Scope the pre-flight to the exact tenant you're about to
 flip.
 
-**All five, not just the original two.** `RowSetParity`/`ScalarMismatches` alone can
+**All seven, not just the original two.** `RowSetParity`/`ScalarMismatches` alone can
 still show green for an entity type that is NOT safe to cut over:
 
 - `SourceValuesExcludedNoDefinitionTwin` (non-zero) means some of this entity type's
@@ -268,6 +311,18 @@ still show green for an entity type that is NOT safe to cut over:
   whole purpose is dropping `CustomField.Options` — this is the evidence those options'
   text actually survived the move to `FieldOption`. **Check the reorder caveat above
   first** before treating a non-zero count here as real drift.
+- `MultiSelectChildLabelMismatches` (non-zero, **new in Wave 3.1**) means a `MultiSelect`
+  value's child `EntityFieldValueOption` rows have drifted from what its own `ValueText`
+  says was selected — a lost selection, an extra one, or the same selections written back
+  in the wrong order. Only reachable for `MultiSelect` fields; zero for every other type
+  by construction. Re-run the value backfill for this scope if this is non-zero and the
+  drift isn't explained by a known, deliberate data change.
+- `MultiSelectChildTenantMismatches` (non-zero, **new in Wave 3.1**) means at least one
+  `MultiSelect` value's child row carries a different `TenantId` than its own parent row —
+  treat this the same way as any other tenant-isolation finding: as a real bug to
+  investigate before cutover, not something to backfill past. It should not occur through
+  any normal save path; if it does, stop and investigate the write path rather than
+  re-running a backfill over it.
 
 If `Verdict` is `Blocked` (or `NotAssessable` — see above), do not proceed. A `Blocked`
 verdict driven by a non-zero `ScalarMismatches`/`SourceValuesExcludedNoDefinitionTwin`/

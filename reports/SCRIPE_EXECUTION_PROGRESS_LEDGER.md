@@ -1456,3 +1456,209 @@ relying on any pointer.**
 
 **Wave 2 is now COMPLETE.** 2.1, 2.2, 2.3a, 2.4-fallback and 2.5 all closed; 2.3b and
 2.4's version-negotiation half remain deliberately deferred with recorded reasons.
+
+
+---
+
+## Wave 3.1 — Tier A Completion: `LongText`, `MultiSelect`, `DateTime`, `Date` (2026-08-18)
+
+> Ruling document: `reports/SCRIPE_CustomFields_Wave3.1_TierA_Pre_Plan_Analysis.md` (R1–R11,
+> workflow fan-out: 3 parallel opus research lenses then a max-effort synthesis).
+> Plan: `docs/superpowers/plans/2026-08-18-customfields-wave3.1-tier-a.md`. Fourteen tasks,
+> executed via `superpowers:subagent-driven-development` — T1–T9 + T13 backend (one chain),
+> T10–T12 frontend (one chain), this section's own T14 documentation closure. Base:
+> `SCRIPE-Backend` `d6ddb7d2`, `SCRIPE-Frontend` `3b180f08` (both Step 2.5's final state).
+
+**Headline: ships Wave 3's first step.** Design spec §8's Wave 3 table now carries a real 3.1
+row. The catalog grows from 5 to 9 value types: `LongText` (unbounded text, its own column),
+`Date` corrected from a UTC timestamp to a true calendar date, `DateTime` (a UTC instant paired
+with a required per-value IANA zone id), and `MultiSelect` (the module's first genuinely
+one-to-many value type, backed by a new `EntityFieldValueOption` child table with the parent
+`EntityFieldValue` row still exactly one per (owner, definition)). Three new scalar columns
+(`ValueDateOnly`, `ValueTimeZoneId`, `ValueLongText`) land on both dual-write tables across all
+three providers, purely additively — this wave contains no irreversible step, a deliberate
+contrast with the still-pending Step 1.5 Part B.
+
+**Four scope corrections the pre-plan established before any code was written — record these
+prominently, not buried.** This is the **fourth consecutive step** whose one-line design-spec row
+did not survive contact with the code, after Wave 1 Step 1.5, Wave 2 Step 2.3, and Wave 2 Step 2.4:
+
+1. **`Date` as a true date was not additive.** `ValueDate` is a live, dual-written column on two
+   tables; the design spec's own §4.1 framing assumed an in-place `DateOnly` drop-in was possible.
+   It was not — the pre-plan re-read this as "a new dedicated column plus a Core convention
+   change," which is what T3/T6 built.
+2. **`Date` and `DateTime` cannot share `ValueDate`.** Both were sketched as reusing the same
+   column; T7 gave DateTime its own pairing (`ValueDate` + `ValueTimeZoneId`) precisely because
+   Date (T6) had already claimed `ValueDate` for a different, non-timezone-bearing meaning.
+3. **`MultiSelect` was rejected at two separate points before any handler ever ran**, neither of
+   them hypothetical: `SelectOptionsOwnership`'s concrete-class type test (`is SelectValueTypeHandler`)
+   rejected every MultiSelect *definition* at creation time, and `ValueTypeParsing.ExtractScalar`'s
+   fail-closed `JsonValueKind.Array` handling rejected every MultiSelect *value* with a 422 before
+   any handler's `Validate` ever saw it. Both had to be unblocked (T4's capability-driven
+   `OwnsOptions`, T8's non-delegating `Parse`) before MultiSelect could exist at all.
+4. **There was no enum-driven backend completeness gate at all.** `ValueTypeHandlerDescriptorTests`
+   asserted against a hand-maintained 5-item list, not `Enum.GetValues<CustomFieldValueType>()` —
+   adding a type with no handler, no DI line, or no Descriptor failed zero unit tests before T1.
+   The frontend had real throwing gates for this; the backend did not, which is the more dangerous
+   direction for a wave that adds four types in one pass. T1 built the gate first, ahead of any
+   type.
+
+**R2 narrowed user decision PD-3 — the user's actual choice was delivered in full.** PD-3
+(2026-08-18, see "Product decisions — user, 2026-08-18" above) read as one bundled package: a
+child option table *and* relaxing `EntityFieldValue`'s unique index. The pre-plan's R2 separated
+the two and ruled that the index relaxation is **not** required by the child-table shape the user
+actually chose — nothing in `EntityFieldValueConfiguration.cs` forces more than one parent row per
+(owner, definition) once a child table carries the multiplicity. R1 (the child table itself, with
+`TenantId` mirrored onto every child row and a required `OptionLabelSnapshot` fallback) was built
+in full, exactly as decided. The index was kept **unrelaxed** for five independent reasons any one
+of which was sufficient: it is the only concurrency guard for all five pre-existing scalar types
+(`SaveEntityCustomFieldValuesCommandHandler`'s `DbUpdateException`-to-`Error.Conflict` translation
+depends on it); relaxing it would make downstream reads non-deterministically pick one of several
+duplicate rows; it would permanently Block `RowSetParity` and, with it, Step 1.5 Part B's eventual
+irreversible migration — the exact gate this whole programme is building toward; PD-3's own stated
+rationale ("keeps every value type in one table... unified instead of forking in two") argues
+*for* keeping it, not against; and no portable filtered-index escape hatch exists across all three
+providers (Oracle silently discards `HasFilter(...)` at DDL generation — a previously-documented
+finding, `reports/SCRIPE_CustomFields_Oracle_HasFilter_Finding.md`). PD-3's own cost note had
+called the index relaxation this wave's highest-risk item; under R2 there was no index change at
+all, so that risk simply did not materialize.
+
+**A vacuous gate was created and caught mid-wave — the fourth vacuous-guard instance in this
+programme.** T1 built a real, independent cross-check between `Descriptor.HasOptions` and
+`SelectOptionsOwnership.OwnsOptions`, each resolved from the DI registry. T4 then — correctly,
+independently, a better design — collapsed `OwnsOptions` onto `handler?.Descriptor.HasOptions`,
+because a future options-owning type should need zero edits to `SelectOptionsOwnership.cs`. The
+**combination** of two individually-correct changes made T1's own assertion compare a value
+against itself (`X == X`) — neither agent could have seen this from inside their own task; only
+reading across both tasks caught it. T4b proved the vacuity empirically (with
+`NumberValueTypeHandler.Descriptor.HasOptions` deliberately set wrong, the old test still passed —
+5 unrelated tests failed, the target assertion never fired), replaced it with an enum-completeness-
+checked, hand-authored `ExpectedHasOptions` table structured the same honest way `HasPlaceholder`
+already was, and corrected two doc comments that had claimed an independence the design no longer
+has. **Standing lesson recorded for the rest of this programme:** when a later task changes a
+signal an earlier task's test depends on, re-verify that test is still discriminating — green is
+not evidence once a test may have become tautological.
+
+**R6 was corrected by evidence, not assumption, during T3: Oracle.EntityFrameworkCore has ZERO
+native `DateOnly` support.** A bare `SetColumnType("DATE")` makes Oracle migration generation fail
+outright — confirmed both empirically and by scanning the provider DLL, not guessed from
+documentation. The working shape, and what shipped: an Oracle-only
+`ValueConverter<DateOnly?, DateTime?>` piggybacking on Oracle's native `DateTime` mapping, forced
+into a `DATE` column. PostgreSql and SqlServer map `DateOnly` to a native `date` column with no
+converter needed. Oracle's DateOnly round-trip remains proven only at the DDL/design-time level —
+no Oracle engine was reachable at any point in this wave, for any task.
+
+**A real, user-visible bug was found and fixed in T12, not merely reported.** Backend Task 6 made
+Date a true calendar date, serialized on the wire as a bare `"yyyy-MM-dd"` string (no custom
+`DateOnly` JSON converter is registered). Per ECMA-262, a date-only ISO string parses as **UTC
+midnight** — `new Date("2026-08-18")` is `2026-08-18T00:00:00.000Z` — and the pre-existing
+`formatCustomFieldValue.tsx` read path then called `.toLocaleDateString()`, which renders in the
+**viewer's own local zone**. For every viewer west of UTC this silently printed the calendar day
+*before* the value actually stored, deterministically, on every read, once Task 6 shipped true-date
+storage (not merely "sometimes," and not merely theoretical). Fixed by parsing the three calendar
+components directly and constructing a **local** `Date` via the 3-arg constructor, which never
+touches UTC. Pinned by tests that flip `process.env.TZ` to `America/Los_Angeles` (west of UTC) and
+`Pacific/Kiritimati` (UTC+14, east) and fail under the old implementation, passing only against the
+fix — not merely passing in the test runner's own default zone. A second, related defect (the Date
+control's real accessible name computing as the generic "Select date" instead of the field's own
+label, because no `placeholder` was passed to `DatePicker`) was fixed in the same commit, with
+seven consumer-site test files outside T12's nominal ownership updated as the direct, unavoidable
+consequence.
+
+| # | Repo | Commit(s) | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| T1 | SCRIPE-Backend | `d9e9b684` | 2026-08-18 | `feat: add an enum-driven value-type-handler completeness gate` (R10) — resolves handlers from the real DI container and asserts exactly one per `Enum.GetValues<CustomFieldValueType>()` member; `HasOptions` rewritten to compare `Descriptor.HasOptions` against `SelectOptionsOwnership.OwnsOptions`, both resolved from the same registry (later made vacuous by T4, fixed by T4b — see above). `HasPlaceholder` completeness-checked against the enum first (no independent backend signal exists for it), disclosed as the weaker of the two fixes. | 2490 → 2498 passed / 0 failed (+8). Non-vacuousness proven: a temporary probe member produced 2 failures naming the missing member and file; 0 on the clean tree. |
+| T2 | SCRIPE-Backend | `a45a085a` | 2026-08-18 | `refactor: widen IValueTypeHandler to a 7-column abstraction` — new `ValueColumns.cs` with positional records whose constructor args are non-optional (an omitted column fails to compile, not silently defaults). 6 call sites converted (2 write + 4 project); deliberately excluded Backfill/Repair (copy `Value*` columns directly, never call the handler), Reconcile (compares raw entity fields), and a `CsvExportService.MemoryStream.Write` false positive. Entity↔abstraction mapping centralized in exactly 4 methods. | 2498/0 held — pure refactor, no test meaning changed. |
+| T3 | SCRIPE-Backend | `ef2833fe` | 2026-08-18 | `feat: add the three new value columns, the child option table, and a Core DateOnly convention` — 3 columns × 2 tables (`ValueDateOnly`, `ValueTimeZoneId`, `ValueLongText`) + `EntityFieldValueOption` (R1's shape: required `TenantId` mirror, `Cascade` FK to the parent value, `NoAction` FK to `FieldOption`, required `OptionLabelSnapshot`, no FK to `FieldVersion`/`FieldDefinition` per R3) + a Core-wide `DateOnly` EF convention + one migration per provider. **R6 correction** (see above): Oracle needs a hand-written `ValueConverter<DateOnly?, DateTime?>`, not `SetColumnType("DATE")`. Purely additive — every `DropColumn`/`DropTable` confirmed inside `Down()` only. | 2498/0 held. PostgreSql applied live (`scripe db update`); SqlServer/Oracle by structural DDL inspection only, stated honestly, no engine reachable. |
+| T4 | SCRIPE-Backend | `89639b06` | 2026-08-18 | `feat: make OwnsOptions capability-driven; leave ExtractScalar untouched` — `SelectOptionsOwnership.OwnsOptions` now `handler?.Descriptor.HasOptions == true`, so a future options-owning type needs zero edits to that file (this is what later made T1's own gate vacuous — see above). Confirmed `ExtractScalar` is not a global gate (its one caller already dispatches per-handler via `handler.Parse`), so MultiSelect's array payload (R9.3) is satisfiable inside T8's own handler with no shared-infrastructure change — declined to pre-build an array-aware sibling against an undesigned shape. | 2505/0 (+7). |
+| T4b | SCRIPE-Backend | `e34746a4` | 2026-08-18 | `fix: replace the tautological HasOptions gate T4 inadvertently created` — the fourth vacuous-guard instance in this programme (see above). Proven vacuous first (a deliberately-wrong `Descriptor.HasOptions` on `NumberValueTypeHandler` still passed the old test), then fixed with a hand-authored, enum-completeness-checked `ExpectedHasOptions` table; two doc comments correcting a now-false "independence" claim; `OwnsOptions`'s own production implementation left untouched. | 2509/0 (+4). New test proven non-vacuous — fails naming the type when broken. |
+| T5 | SCRIPE-Backend | `83148cd1` | 2026-08-18 | `feat: add LongText value type (= 5)` — its own `ValueLongText` column, no `HasMaxLength` at the DB level (renders PostgreSql `text` / SqlServer `nvarchar(max)` / Oracle `CLOB`), app-level 10,000-character cap enforced in `Validate` before persistence. Carries no `ValidatorKind` (R8.4 — not widened this wave). CLOB comment written correctly, not copied from Text's: the 10,000 cap is exact on all three providers because `NLS_LENGTH_SEMANTICS` governs `CHAR`/`VARCHAR2` only, never `CLOB`. | 2522/0 (+13). Gate fired in 2 rounds, 4 failures, each naming LongText — including `KnownFieldConfigTypes` ("textarea"), which was not in the controller's original brief and was caught only because T1 folded that table into the gate per R10. |
+| T6 | SCRIPE-Backend | `e657ea15` | 2026-08-18 | `feat: make Date a true calendar date; add the re-runnable data-move command` — Date now writes `ValueDateOnly`, not `ValueDate` (R6); read fallback prefers `ValueDateOnly`, falling back to `DateOnly.FromDateTime(ValueDate)` for pre-migration rows — computing the exact same value the data-move will eventually persist, so there is no visible "value changed" moment. `MoveDateValuesToDateOnlyCommandHandler`: idempotent filter, requery-from-scratch paging (the matching set shrinks under offset paging otherwise), `failedIds` exclusion for termination. **Caught a trap the controller missed:** scoped the command upfront by Date-typed definition/version ids, because after T7 ships, `ValueDate` also holds DateTime values and a naive re-run would convert them into Dates. | 2535/0 (+13). Also closed an unanticipated cross-module gate (`AllControllersPermissionEnforcement` `CatalogParityTests`) requiring a `CustomFieldsPermissionProvider` entry. |
+| T7 | SCRIPE-Backend | `fff25f5c` | 2026-08-18 | `feat: add DateTime value type (= 6) with a per-value IANA zone` — zone is required once any piece is submitted (enforced by `TimeZoneContext.Create`'s own null check, one path for missing and unrecognized); `Parse` hand-unwraps `{ value, timeZoneId }`, deliberately not delegating to `ExtractScalar` (which fails closed on objects); `IsEmpty` true only when BOTH pieces are missing, so a half-blank submission always reaches `Validate` and is rejected loudly (422) rather than silently persisted zone-less. Ships `HasPlaceholder: false` — the exact case that would have failed T1's old identity-based invariant outright, proving that rewrite was load-bearing, not defensive. | 2567/0 (+32). Gates fired over 3 rounds; DI/tables were deliberately reverted to observe each failure rather than assert it. |
+| T8 | SCRIPE-Backend | `fa740172` | 2026-08-18 | `feat: add MultiSelect value type (= 7) with child-row storage` — 19-selection ceiling, derived (`201N − 1 ≤ 4000` given `ValueText` 4000 and `LabelEn` 200). Parent row stays exactly 1:1 (R2 honoured — see above); dual-write byte-identical **by construction**, one `Write` called twice with the same validated scalar, not two implementations that happen to agree (matters because reconciliation's `scalarsMatch` is raw `==`). T4's capability signal (`Descriptor.HasOptions`) worked with zero further edits, exactly as T4 predicted. Caught independently: child rows are replaced by diff, not delete-then-insert, avoiding a spurious unique-constraint conflict when a user re-selects an option they already had (same shape as a bug that took two review rounds during Step 1.5 Part A). | 2620/0 (+53). |
+| T9 | SCRIPE-Backend | `55bd626a` | 2026-08-18 | `feat: extend reconciliation for 7-column scalars and MultiSelect child rows` (R4) — `scalarsMatch` widened from 4 to 7 columns; two new gated, blocking-reason-additive conditions: `MultiSelectChildLabelMismatches` (ordered-sequence comparison against `ValueText`'s parsed labels — sequence, not set, since R5 requires byte-identical order) and `MultiSelectChildTenantMismatches` (closes R1's silent cross-tenant gap). Date transition-window handling: plain `==` on `ValueDateOnly`, deliberately no special-casing — proven the better answer by two contrasting tests (a symmetric un-migrated row correctly matches; an asymmetric partial-migration row correctly flags). **This closes the backend half of Wave 3.1 (T1–T9).** | 2632/0 (+12). Mutation-proof on Gap B: with child-row checking disabled, the full-verdict integration tests reported `DropReadinessVerdict.Clean` on data with genuine child drift — the exact false-green this task exists to close, demonstrated rather than theorised, on the verdict gating Step 1.5 Part B's irreversible migration. |
+| T13 | SCRIPE-Backend | `a3dfa04a` | 2026-08-18 | `test: add Testcontainers-Postgres integration coverage for the four new types` — one new file, 13 `[Fact]` tests across 6 proof categories: the three new columns round-trip on both tables; `DateOnly` genuinely persists as a live Postgres `date` column (`pg_typeof` queried directly, not just trusted via the EF round-trip); MultiSelect child rows round-trip in selection order with exactly one parent row; MultiSelect dual-write is byte-identical; all four types 422 (never 500) through the real HTTP pipeline on five distinct bad-input scenarios; T9's reconciliation fires against real seeded drift on all three new gated conditions. | Compiles clean (0 errors); does **not** execute in this environment (no Docker — confirmed both by design and by the test run's own "No test matches" output). Full suite unchanged at 2632/0. No production defects found while writing it. |
+| T10 | SCRIPE-Frontend | `f8882c01` | 2026-08-18 | `feat: widen frontend to LongText/DateTime/MultiSelect value types` — the 7-file + 2-locale-file dispatch widening (union types, catalog entries, `renderCustomFieldControl`/`formatCustomFieldValue` branches), all 3 catalog entries field-for-field matched against the real backend `ValueTypeDescriptor`s. `Date` (enum member 3) deliberately left untouched here — its known day-shift bug and eventual wire-shape change are T12's job, not T10's. `formatCustomFieldValue.tsx` kept a hand-maintained switch rather than becoming catalog-driven, preserving the deliberate data/presentation-layer split the backend's own `Descriptor` mirrors. | 502 passed / 77 files (+29, no new files), from a 473/77 baseline. `npm run build` exits 0. Probe (temporary 9th "Rating" type, deliberately unwired in 2 of 3 dispatch layers) produced real, specific, actionable failures in all 3 completeness gates; fully reverted before commit, re-verified green after. |
+| T11 | SCRIPE-Frontend | `75668f5c` | 2026-08-18 | `feat: build the MultiSelect edit control with a 19-selection ceiling and D5 array validation` — new `MultiSelectCustomFieldControl.tsx`, a thin wrapper around the existing, mature `GenericSelect type="multi"` (WAI-ARIA multi-selectable listbox) rather than a new pattern. The ceiling is enforced two ways: **prevented** (every non-selected option gets `disabled: true` once 19 are selected — confirmed a true no-op via `cmdk`'s own `onClick` omission, not merely a visual block) and **communicated** (a live `aria-live="polite"` counter). Zero changes needed in any of the 9 save-flow view models — each already passed its full `fieldConfigs` list into the one shared validation loop, so widening that loop's type filter was the entire fix. Accessible name verified against the real computed name (`getByRole`, never `getByLabelText`, per the brief). | 526 passed / 78 files (+24, +1 file). `npm run build` exits 0 (verified via explicit `echo $?`). |
+| T12 | SCRIPE-Frontend | `9db38cfc` | 2026-08-18 | `feat: build LongText, Date and DateTime+zone custom-field controls` — new `LongTextCustomFieldControl.tsx` (10,000-char cap communicated, never truncated — over-typing stays visible and turns the counter red rather than silently dropping input), `DateTimeCustomFieldControl.tsx` + a new reusable `TimezonePicker.tsx` (zone is a disclosure, not a question, per the design spec's §5.3 ruling — `GenericSelect type="searchable"` over the runtime's real `Intl.supportedValuesOf("timeZone")`, `allowClear={false}` so the zone can never be blanked while an instant is still present). **Fixed the day-shift bug** (see above) in `formatCustomFieldValue.tsx`'s pre-existing `Date` case — the one file-ownership exception this task took, because T10's own report explicitly named this fix as T12's job. | 565 passed / 81 files (+39, +3 files), from the 526/78 baseline. `npm run build` exits 0. **This closes the frontend half of Wave 3.1 (T10–T12).** |
+
+**Batch-wide verification:** Backend went **2490 → 2632 passed / 0 failed** across the nine
+backend tasks plus T4b's fix round plus T13 (no failures observed at any checkpoint). Frontend
+went **473/77 files → 565/81 files** across the three frontend tasks (no failures observed at any
+checkpoint). Every task's `git log` was checked before and after its own commit(s) by both the
+task and, per the controller's own habit from prior waves, spot-checked again while writing this
+section — `SCRIPE-Backend` real HEAD at Wave 3.1's own close is `a3dfa04a` (T13, directly on `55bd626a`
+on `fa740172` … back through the chain to `d6ddb7d2`); `SCRIPE-Frontend` real HEAD is `9db38cfc`
+(T12, directly on `75668f5c` on `f8882c01` … back to `3b180f08`). Both confirmed against each
+child repo's actual `git log`, not assumed from task reports alone. No AI-tool references
+introduced. No secrets committed. T13's Testcontainers suite compiles clean but has never been run
+in this environment (no Docker) — stated as such throughout, never implied to have executed.
+
+**Note for whoever next touches the submodule pointers:** at the time this section was written,
+`SCRIPE-Backend`'s real HEAD had already advanced two commits past T13 (`4fc090bd`, `f39f1e7d`) —
+the start of Wave 3.2 Tier B batch 1 (`Email`/`Url`/`Phone`/`Percent`/`Rating`), a separate,
+already-in-progress body of work this task did not touch, review, or verify. `SCRIPE-Frontend`'s
+real HEAD is still exactly T12's `9db38cfc` — Wave 3.2 has no frontend yet. The superproject's own
+recorded pointers (`git ls-tree HEAD`) were `55bd626a` (T9, three commits behind the submodule's
+Wave-3.1-final `a3dfa04a`) and `3b180f08` (Step 2.5's fix commit, three commits behind T12) before
+this task's own pointer-bump commit — bumping both is the controller's job, not this task's; verify
+`git ls-tree HEAD <submodule>` against each child's real HEAD before relying on either.
+
+**Accepted deviations — recorded plainly, not buried:**
+
+- **`TryToDecimal` is now duplicated three times** — `NumberValueTypeHandler`, and (outside this
+  wave's own scope, already landed on the backend as of this task's writing) Wave 3.2's `Percent`
+  and `Rating` handlers — because of task file-ownership boundaries across two separate waves. A
+  process cost, not a design decision; flagged for a consolidation pass whenever a handler-shared
+  parsing helper is next touched.
+- **Latent cross-module drift: T3's Core-wide `DateOnly` EF convention also reaches
+  `Integrations.Domain.Entities/ApiKeyDailyStats.cs:13`** (`public DateOnly Date { get; set; }`),
+  the only other `DateOnly` property in the solution. Its Oracle rendering would change from the
+  currently-shipped `NVARCHAR2(10)` to a real `DATE` column — but no Integrations migration was
+  generated or applied by this wave, so nothing changed on disk. The EF **model** and the
+  **shipped Oracle schema** now disagree for that one entity; whoever next generates an
+  Integrations migration will pick up an unexpected column change. Surfaced deliberately here
+  rather than silently folded into a CustomFields migration — belongs to the Integrations module's
+  owner.
+- **Oracle and SqlServer remain verified by structural DDL inspection only, for every schema
+  change in this wave.** No Oracle or SqlServer engine was reachable in this environment at any
+  point across all fourteen tasks. PostgreSql alone was applied live and exercised by T13's real
+  Testcontainers proofs (themselves never executed here, no Docker).
+- **The regex-timeout catch path stays structurally untested** — inherited from Wave 2 Step 2.5,
+  unchanged by this wave; every `ValidatorKind` pattern remains length-capped and anchored, so a
+  genuine timeout is unreachable through `Validate` for any preset. Not this wave's item to close;
+  restated so it isn't mistaken for a new gap.
+
+**Open, tracked, each with a named next step, not closed by this wave:**
+
+- **MultiSelect's read-side order is selection order, not `FieldOption.SortOrder`-derived
+  admin order.** `MultiSelectValueTypeHandler.Project` (and the child-row read path T11's own
+  report names) return labels in the order the user selected them, which the design spec's
+  read-side ruling describes differently for table display. Backend read-handler and
+  `formatCustomFieldValue.tsx` territory, flagged by both T8/T11, not fixed in this wave.
+- **`MultiSelect` dilutes the pre-existing `ValueOptionIdNonNullRate` metric** (T9's own finding):
+  MultiSelect has `HasOptions: true` but never populates `target.ValueOptionId`, so every
+  MultiSelect row with non-blank text silently lowers a rate calibrated for Select's own fuzzy-
+  match failure rate. Never gates (ruling D15, deliberately never gated), so this is observability-
+  only — no false-green risk on `DropReadinessVerdict` — but real and worth a follow-up if that
+  metric is ever relied on more heavily.
+- **A pre-existing, minor accessibility quirk in `select-option-row.tsx`** (core/crud, not owned
+  by any Wave 3.1 task): a selected option row's accessible name concatenates the sr-only
+  "selected" text directly against the label with no separator. Found independently by both T11
+  and T12 while testing MultiSelect/TimezonePicker; flagged, not fixed, in both reports.
+- **LongText has no client-side pre-submit validator wired into the 9 save flows** (T12, a
+  deliberate scope call, not a gap missed) — the character counter's over-cap styling makes the
+  state visible, but a real save still reaches the server for its own 422 rather than being
+  blocked client-side the way MultiSelect's validator (T11) is.
+- **`CustomFieldMapper.valueType.test.ts` still hand-lists only the original 5 type names** for
+  its round-trip regression test (T10) — not a completeness gate (it cannot silently pass a real
+  gap, it simply doesn't yet exercise the 3 new names), a one-line follow-up for whoever owns that
+  file next.
+- **`DatePicker`/`CustomCalendar`'s own RTL positioning bug and duplicate `time-input` id**
+  (identified before this wave, restated by T12): still open, out of scope by the pre-plan's own
+  explicit Wave 5 scope call.
+
+**Wave 3 status after this step: 3.1 is complete; 3.2–3.5 remain.** Design spec §8's Wave 3 table
+now carries a real 3.1 row (see the design-spec update accompanying this section). Wave 3.2 (Tier
+B batch 1) is already underway on the backend as of this task's own writing (see the pointer note
+above) but is not part of this task's scope, review, or verification.
