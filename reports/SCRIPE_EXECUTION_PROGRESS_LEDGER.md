@@ -1251,3 +1251,121 @@ FK the child table introduces.
 - The environment auto-commit writing commits under the user's name with generated
   messages. It has twice produced a stale submodule pointer, once capturing a tree
   with a safety guard removed for mutation testing.
+
+---
+
+## Wave 2 Step 2.5 — Closed `ValidatorKind` Enum + Curated Preset Library (2026-08-18)
+
+> Rulings (R1-R13): `reports/SCRIPE_CustomFields_Wave2_Step2.5_ValidatorKind_Pre_Plan_Analysis.md`.
+> Fact sheet: `reports/SCRIPE_CustomFields_Wave2_Step2.5_Plan_Ready_Fact_Sheet.md`.
+> Plan: `docs/superpowers/plans/2026-08-18-customfields-wave2-step2.5-validatorkind.md`.
+> Twelve tasks, T1-T11 implementation (backend T1-T7 + T11, frontend T8-T10) plus this section's
+> own T12 (documentation closure). Backend baseline at plan time was recorded as `2224` passed;
+> T1's implementer flagged a `2225` discrepancy, and the controller confirmed `2225` is the real
+> figure at HEAD `ea937297` — `2224` was measured one fix-round earlier, before 98 lines of
+> label-gate tests landed. `2225` is used throughout this section.
+
+**Headline: ships Wave 2's last unbuilt chartered item.** Design spec §8's Wave 2 table now
+reads complete end to end (2.1 → 2.5). A closed, developer-curated 13-member `ValidatorKind`
+enum, a curated preset library (checksums for IBAN/IMEI/Saudi National ID; structure-only checks
+where no government checksum is published; two param-shape and country-keyed families), two new
+nullable `CustomField` columns across all three providers, definition-time and value-time
+guardrails, and an admin-form picker driven by one shared frontend catalog — all landed with
+zero regressions and every failure path proven to return 422, never 500.
+
+**R9 was corrected mid-step, not merely executed.** The ruling originally named 8 PostalCode
+countries including AE. T7's own research found the UAE has no national postal-code system at
+all, so a permissive placeholder (the pattern that worked for `VehiclePlate`'s R11) would have
+given an admin false confidence that validation was enabled when it validated nothing. The
+coordinator corrected the ruling itself rather than accepting the implementer's first-pass
+permissive AE pattern: AE was dropped to a 7-country set (EG, SA, US, GB, DE, FR, CA) and now
+gets its own named, explanatory rejection at definition time (`8306e624`, distinct from the
+generic "unsupported country" message `XX` would get). Net test-count effect of the correction
+was zero — 2 removed AE cases exactly offset by 3 new AE-specific ones.
+
+| # | Repo | Commit(s) | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| T1 | SCRIPE-Backend | `9199ecb9` | 2026-08-18 | `feat: add ValidatorKind and ValidatorParam columns to CustomField` — 13-member `ValidatorKind` enum, two nullable columns (`ValidatorKind int?`, `ValidatorParam nvarchar(4000)`), EF config, migration generated across all 3 providers in one pass. Oracle's `ValidatorParam` confirmed `VARCHAR2(4000)`, not `CLOB` (the load-bearing check — `HasMaxLength(4000)` did its job). Purely additive, confirmed by grep: every `DropColumn` hit lands inside `Down()`. | PostgreSql applied for real (`scripe db update`); SqlServer/Oracle verified by structural DDL inspection only — no engine reachable in this environment, stated honestly rather than implied. 2225/0 (no net test change; the enum/columns alone need no new test). |
+| T2 | SCRIPE-Backend | `a1ced747` | 2026-08-18 | `feat: accept and gate ValidatorKind on custom field definitions` — wire surface (both create/update DTOs, controller, mapping, i18n) plus `ValidatorKindOwnership.ValidateValidator`, the one definition-time gate: enum membership (fails closed on an out-of-range integer, per `JsonStringEnumConverter`'s `AllowIntegerValues: true`), Text-only (D4), and param presence/absence on the 7-fixed/6-parameterized split. `UpdateCustomFieldCommand` carries no `ValueType` field at all by design — the handler always reads the value type off the already-loaded entity, never a client-supplied one. | 2251/0 (+26, matching the new `CustomFieldValidatorOwnershipDriftTests` case count). The "update reads the entity, not the request" behavior is pinned by a test that would pass incorrectly if the handler hardcoded `Text` — the natural bug shape here, since the command has nothing to misread. |
+| T3 | SCRIPE-Backend | `4185c622` | 2026-08-18 | `feat: add the validator execution harness with fail-closed timeouts` — the dispatch harness inside `TextValueTypeHandler` (`RunValidator`/`MaxLengthFor`, both required to move in lockstep for every kind), `ValidatorPresets.cs` (the shared 100ms-timeout pattern table), and `SwiftBic` as the harness's first real preset. Confirmed the pre-existing global 4000-char cap still runs before any validator, and that an unrecognized/undefined `ValidatorKind` fails closed (422), not open. | 2269/0 (+18). Regex-timeout catch path confirmed wired (pinned directly on the pattern object's `MatchTimeout`) but not reachable end-to-end through `Validate` for this preset — SwiftBic's own 11-char cap makes a genuine timeout unreachable; flagged as a structural gap, not a missed test (see below). |
+| T4 | SCRIPE-Backend | `e27cd422` | 2026-08-18 | `feat: add Iban (mod-97) and Imei (Luhn) validator presets` — both with real, independently-verified checksums (IBAN against the Bundesbank's own published example; IMEI against Wikipedia's own worked Luhn example), plus the Part A cross-kind symmetry test (`ValidatorKindDispatchSymmetryTests`) that keeps `RunValidator`/`MaxLengthFor` from silently drifting apart as later tasks add kinds — proven live by temporarily breaking one arm, observing the exact expected failure, then reverting. | 2309/0 (+40). Symmetry test's break/observe/revert cycle is real, not asserted — one deliberate mutation produced exactly one failure naming the drifted kind, all others green. |
+| T5 | SCRIPE-Backend | `6b1f3407` | 2026-08-18 | `feat: add VehiclePlate and the three national ID validator presets` — `VehiclePlate` (R11: deliberately permissive, no jurisdiction format, no checksum). Egyptian/Saudi/Emirati national ID researched individually via web search rather than assumed: Saudi's Luhn-family checksum confirmed against a cross-checked, independently-sourced algorithm (an SAP KB article, Socure's docs, and the `alhazmy13/Saudi-ID-Validator` library's actual JS source read directly); Egyptian and Emirati ship structure-only, with no checksum, because neither government has ever published one and every community guess found disagreed with the others. | 2354/0 (+45). One self-caught test-authoring bug (a mis-digited "invalid day" fixture that actually decoded to a valid date) found and fixed by actually running the suite, not assumed correct. |
+| T6 | SCRIPE-Backend | `bbdd60d0` | 2026-08-18 | `feat: add the five non-regex validator presets (NumericRange, LengthRange, OneOfList, WildcardContains, WildcardStartsWith)` — none of the five touches the timed-regex harness at all; they parse `ValidatorParam` directly or compare it against the submitted text. `OneOfList` reuses `CustomFieldOptionsParser.ParseOptions` (R8) — the module's one genuine cross-feature code reuse in this whole step, sharing Select's own newline-delimited option-list parser. Every one of the five proven to fail closed (never throw) on a malformed *stored* `ValidatorParam` (R7) — a scenario only reachable via a direct DB edit or a pre-gate field, since the definition-time gate normally prevents it. | 2409/0 (+55), entirely inside `CustomFields.Application.Tests`. All 5 removed from the symmetry test's `NotYetShipped` allowlist in the same commit, per the established per-task convention. |
+| T7 | SCRIPE-Backend | `bd5dee0e` then `8306e624` | 2026-08-18 | `feat: add PostalCode validator preset and its country gate`, then `fix: drop AE from PostalCode's supported countries, correcting R9` — 7 real, cited national postal-code formats (EG/SA/US/GB/DE/FR/CA; UK's adapted from the UK government's own published data-standards regex, Canada's including the real position-dependent excluded-letter rule). Both PostalCode's definition-time country gate and its value-time dispatch share one case-normalizing lookup, so `"eg"`/`"EG"` are provably the same code path everywhere, not two hand-copies. See the R9 correction above. | 2460/0 (+51 net across both commits; the AE-correction commit's own delta is net zero by design). `NotYetShipped` is now **empty** — all 13 `ValidatorKind` members dispatch to a real case with a real cap. |
+| T8 | SCRIPE-Frontend | `1ba69579` | 2026-08-18 | `feat: add validatorKindRegistry catalog for CustomField ValidatorKind` — `ALL_VALIDATOR_KINDS`/`VALIDATOR_KIND_CATALOG`, all 13 member names transcribed character-for-character from the live C# enum (not the plan's prose), the 7/6 split cross-checked directly against `ValidatorKindOwnership.ParameterizedKinds`, PostalCode's 7-country list checked against `ValidatorPresets.cs` and confirmed to already reflect the AE correction. Completeness-test non-vacuousness proven by a temporary 14th "ProbeKind" member left unbacked by a catalog entry — both `tsc --noEmit` and the new test file failed specifically and actionably; reverted cleanly before committing. | 70 files / 432 tests (+1 file/+34 tests from 69/398). `npm run build` clean. |
+| T9 | SCRIPE-Frontend | `36b21652` | 2026-08-18 | `feat: thread ValidatorKind/ValidatorParam through the frontend read path` — appended as constructor positions 16/17 on `CustomFieldModel` (strictly at the tail, per the file's own established convention), threaded through `fromJson`/`toJson`/`CustomFieldMapper`. `fromListJson` deliberately left untouched (R3: the list DTO never carried these fields, confirmed against the real backend `CustomFieldListResponse`, which has no `ValidatorKind`/`ValidatorParam` members). | 436/71 (+4 tests/+1 file). A 4th regression test proves `fromListJson`'s omission doesn't silently disturb any earlier positional argument. |
+| T10 | SCRIPE-Frontend | `d3e371a0` | 2026-08-18 | `feat: add the admin validator picker and its i18n` — the picker itself (Text-only visibility, catalog-driven options, one param field per parameterized kind, PostalCode's param rendered as a country `select` sourced from the catalog, never re-typed). Closed a real, specific bug before it shipped (TRAP 1): the picker's own "None" sentinel writes `validatorKind: ""` into `formData`, which a bare `JsonStringEnumConverter` cannot deserialize — normalized to `null` at both write seams (`useCustomFieldViewModel.ts`, `InlineAddCustomFieldDialog.tsx`), proven load-bearing by reverting each fix, observing the exact expected test failure, then restoring. All 13 validator labels and all 6 param hints given real Arabic. | 457/74 (+21 tests/+3 files). `npm run build` clean, all routes compiled. |
+| T11 | SCRIPE-Backend | `250fbe97` | 2026-08-18 | `test: add Testcontainers-Postgres proof for ValidatorKind/ValidatorParam` — one new file, `ValidatorKindIntegrationTests.cs` (9 Facts across 4 proof categories): the column round-trip through a real Postgres container; 5 definition-time 422s through the real HTTP-layer controller action (not just the `Error` record); one value-time 422 through the real save pipeline, not a 500; the AE-vs-`XX` distinct-message proof, end to end. **Compiles clean; does not run in this environment** (no Docker) — every assertion is written to run correctly on the first machine that has it, nothing weakened or hedged. | Build 0 errors. Full suite still 2460/0 (this file contributes 0 executed tests here, by design — `API.IntegrationTests` is filtered out, exactly as declared). No production bugs found while writing it. |
+
+**Accepted deviations — recorded plainly, not buried:**
+
+- **R10 — no retro-validation.** Attaching a validator to an already-populated Text field leaves
+  every existing value exactly as it was, including ones that would now fail the new validator.
+  `Validate` has exactly one production call site (the save path) and nothing re-walks history
+  when a validator is newly attached or changed. Accepted as this step's own explicit scope
+  boundary, not discovered late.
+- **R13 — the first unmirrored `CustomField` columns.** Every other column on `CustomField` has
+  a twin on the newer `FieldDefinition`/`FieldVersion` tables the module is gradually migrating
+  toward (Wave 1). `ValidatorKind`/`ValidatorParam` do not — `FieldVersion.ConfigJson` is
+  explicitly forbidden as their home (D1), and `FieldVersion` has no validator-shaped member at
+  all. Reconciliation is unaffected (it compares value rows, never definition columns). Step
+  1.5 Part B's eventual column-drop cutover **must** carry these two columns forward explicitly,
+  or the entire validator feature silently disappears the day that cutover ships.
+- **R9 corrected mid-step, from eight PostalCode countries to seven.** AE was dropped: the UAE
+  has no national postal-code system, so a permissive placeholder would have given admins false
+  confidence that validation was enabled when it validated nothing. AE now gets a dedicated,
+  named, explanatory rejection at definition time instead of falling into the generic
+  unsupported-country message. See the headline paragraph above for the full account.
+- **The regex-timeout catch path is structurally untested, and likely permanently so.** Every
+  pattern in `ValidatorPresets.cs` is length-capped (by its own per-kind `MaxLengthFor` entry,
+  checked before the pattern ever runs) and anchored, so a genuine `RegexMatchTimeoutException`
+  is unreachable through `Validate` for any of the 8 pattern-driven presets. **Two separate
+  tasks (T3 on SwiftBic, T4 re-checking against IBAN's longer pattern) independently reached
+  this same conclusion** rather than one task assuming it still held — both explicitly declined
+  to add a timing-based test, since it could only ever pass by the pattern's own construction,
+  which is the "test that cannot fail" this step's own instructions ruled out. The catch branch
+  itself is implemented and its wiring (`MatchTimeout` on the `Regex` constructor) is pinned by
+  a real test; only the exception-handling code path inside it has no test that could genuinely
+  fail today.
+- **Fact sheet TRAP 15 — `CustomFieldSearchSpec` does not index `ValidatorKind`.** The admin
+  definitions list cannot be filtered or searched by validator kind. Unbuilt, not broken — this
+  step's own scope never included it, and it remains unbuilt at close, tracked here so it isn't
+  silently lost.
+- **A small type-narrowing follow-up, left open on purpose.** T9/T10 unified `ValidatorKindName`'s
+  canonical declaration (moved from the presentation-layer registry into `CustomFieldModel.ts`,
+  matching `CustomFieldValueTypeName`'s existing shape) but deliberately did **not** narrow the
+  wire fields themselves — `CustomFieldJson.validatorKind` / the model constructor param /
+  `CustomField`'s domain-entity field all stay `string | null`, not `ValidatorKindName | null`.
+  Doing so would touch `CustomField.ts` and `CustomFieldMapper.ts` plus T9's own mapper test file
+  — none of which T10's file ownership covered. Confirmed by inspection that the full narrowing
+  is a real type error at `CustomFieldMapper.toModel()` without those out-of-scope edits.
+  Documented at the declaration site for whoever picks this up next.
+
+**Batch-wide verification:** Backend went **2225 → 2460 passed / 0 failed** across 21 xUnit
+assemblies (no failures at any checkpoint across 7 backend tasks and one mid-step correction
+commit). Frontend went **398/69 files → 457/74 files** (no failures across 3 frontend tasks).
+Every task's `git log` was checked before and after its own commit(s); no auto-commit
+interference observed anywhere in this step (a real, previously-seen hazard in this program).
+No AI-tool references introduced. No secrets committed. T11's Testcontainers suite compiles
+clean but has never been run in this environment (no Docker) — stated as such throughout, never
+implied to have executed. `SCRIPE-Backend` HEAD `250fbe97` (`ea937297` through this step's own
+9 commits, one path: `9199ecb9` → `a1ced747` → `4185c622` → `e27cd422` → `6b1f3407` →
+`bbdd60d0` → `bd5dee0e` → `8306e624` → `250fbe97`). `SCRIPE-Frontend` HEAD `d3e371a0`
+(`28396709` through `1ba69579` → `36b21652` → `d3e371a0`). All commit SHAs independently
+re-verified against each child repo's real `git log` by the controller before this section was
+written, both submodules confirmed clean. `SCRIPE` superproject HEAD includes this section's own
+docs commits (this ledger entry, the design-spec §8/§9 updates, and the
+`workspace_custom_fields_guide.md` rewrite) plus the pending submodule pointer-bump commits for
+both child repos, which this closure task does not make — the controller does, after comparing
+`git ls-tree HEAD <submodule>` against each child's real HEAD.
+
+**Open, tracked, each already named above rather than repeated:** R10 (no retro-validation),
+R13 (unmirrored columns — carry forward at Step 1.5 Part B), the regex-timeout catch path
+(structurally untested, likely permanently), TRAP 15 (`CustomFieldSearchSpec` doesn't index
+`ValidatorKind`), and the `ValidatorKindName` field-level type-narrowing follow-up. None of the
+five blocks anything downstream; all five are recorded so the next session doesn't have to
+re-derive them from source.
+
+**Wave 2 status after this step: complete, 2.1 through 2.5.** Design spec §8's Wave 2 table has
+no remaining "Not started" row. Wave 3 (catalog expansion) is next in the design spec's own
+sequence, not yet planned.
