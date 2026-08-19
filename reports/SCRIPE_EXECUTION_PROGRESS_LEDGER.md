@@ -2425,3 +2425,88 @@ Worked around **without killing anyone's editor and without forcing anything**: 
 (`dotnet test SCRIPE-Backend.sln --verbosity normal --filter "FullyQualifiedName!~API.IntegrationTests"`).
 The CLI's own source was read to confirm the invocation matches. Prefer `scripe` when the lock is
 gone.
+
+### Slice 4 — the config-time guard: required ⇎ restricted (ruling R6)
+
+| Task | Repo | Commit | Verification |
+|---|---|---|---|
+| Slice 4 | SCRIPE-Backend | `b75fea21` | 2955 → **2991 passed / 0 failed** (+36) |
+
+Closes the failure slices 2–3 opened up: once restriction enforcement became real, a
+required field with no stored value could be restricted from a caller who could never
+supply it, and `SaveEntityCustomFieldValuesCommandHandler`'s required check has no branch
+that treats "restricted" as "satisfied". The guard has to sit on **both** mutation paths —
+the `IsRequired` flip and the restriction flip — or it is trivially bypassed by doing the
+two operations in the other order, exactly the trap the row 5.3 research already named for
+its own `required` question.
+
+**Two new cross-module abstractions, one each direction, both in `Core.Application.Abstractions`:**
+
+- `ICustomFieldRequiredFieldsQuery` — Identity asks CustomFields "which of this resource's
+  fields are currently required". Implemented by `CustomFieldRequiredFieldsQueryService`,
+  which enumerates **every** entity type sharing the resource (a resource is not guaranteed
+  1:1 with an entity type) rather than assuming the first match is the only one.
+- `IFieldRestrictionQuery` — CustomFields asks Identity "does ANY role or group, anywhere,
+  restrict this field". Implemented by `FieldRestrictionQueryService`, unioning
+  `RolePermission.RestrictedFieldsJson` and `UserGroupRestriction` the same way the
+  token-generation merge already does — but **globally**, not scoped to the caller, since
+  the admin editing the field definition is almost never the admin holding the restricting
+  role or group.
+
+Both mirror `IEntityTypeRegistry`'s existing seam (Core owns the contract, each module
+implements the half it owns) — the same reason slice 1's resolver lives in the Application
+layer rather than middleware: P-7 means no integration test in this repo exercises the
+ASP.NET authorization pipeline, so a guard placed anywhere else could not be proven by
+anything runnable here.
+
+**Two new repository methods**, both reading across every tenant, both filtering
+`IsDeleted` explicitly (there is no global soft-delete query filter in this codebase — an
+Oracle boolean-filter limitation recorded in `BaseDbContext` itself):
+`RolePermissionRepository.GetActiveWithRestrictedFieldsByResourceAsync` and
+`UserGroupRepository.GetActiveRestrictionsByResourceAsync`. The latter matches
+`UserGroupRestriction.PermissionCode` whether it is stored bare (`"employees"`) or dotted
+(`"employees.view"`), mirroring the `Split('.')[0]` normalization the existing
+token-generation merge already applies.
+
+**Asymmetric polarity, by design.** The check fails **open** when the entity-type resource
+cannot be resolved — this guard exists to prevent one specific unsavable-record shape and
+must never itself block a legitimate create or update. It also fails open (with a logged
+warning) if an implementation ever returns null instead of an empty set — defended the same
+way slice 1 defends `ICurrentUser.RestrictedFields` going null on a permission-cache
+outage. Making a field required is treated as the **riskier** direction: the
+Identity-side check is deliberately global rather than tenant-scoped, which may
+occasionally block a required-flag change over an unrelated tenant's restriction — a
+usability cost accepted on purpose, never a correctness one.
+
+**Mutation table:**
+
+| Mutation applied | Tests killed |
+|---|---|
+| drop the CREATE guard | 1 |
+| drop the UPDATE guard | 1 |
+| invert `IsRequired` inside the required-fields query | 4 |
+| drop the group half of the restriction union | 2 |
+| drop the role-assignment guard | 1 |
+| drop the group-restriction guard | 3 |
+
+**Sixteen test-project call sites updated** for the two new constructor parameters (7
+integration test files' Create/Update handler factories, 4 `CustomFields.Application` unit
+test files, 2 Identity handler test files). Nine integration test files gained a
+hand-written `FakeFieldRestrictionQuery` returning empty — **deliberately not NSubstitute**;
+several of those files say so explicitly in their own header comments — since several
+already construct commands with `IsRequired: true` that must keep succeeding.
+`SetGroupRestrictionsCommandHandler` had **no test file at all** before this slice; one was
+added from scratch (7 cases: not-found/invalid-id gates, the happy path, and four covering
+the new guard including the dotted-`PermissionCode` normalization case).
+
+**Known gap, recorded rather than hidden.** The two new repository methods' EF
+LINQ-to-SQL translation (case-insensitive resource matching, the dotted-`PermissionCode`
+prefix match) is unverified by anything that actually runs: this environment has no
+Docker, and provider translation correctness across PostgreSql/SqlServer/Oracle is exactly
+what only a real integration test can prove. Not a new gap — the same category P-7 already
+names for the whole programme.
+
+**Wave/Tier status:** slices 1–4 of Tier 1 are complete. **Slice 5 (frontend: filter
+custom-field columns, remove the documented FLS exemption) is next, and it is a
+frontend-only slice** — SCRIPE-Frontend is free for it. Slice 6 (trace impersonation, R10)
+and slice 7 (restricted-field picker offers custom-field keys) remain after that.

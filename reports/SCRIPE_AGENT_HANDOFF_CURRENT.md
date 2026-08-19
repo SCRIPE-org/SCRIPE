@@ -40,7 +40,7 @@ user, 2026-08-18"):
 | Repo | Branch | HEAD | Verified state |
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
-| `SCRIPE-Backend` | `scaling/wave2` | `72f1a73c` | **2955 passed / 0 failed** |
+| `SCRIPE-Backend` | `scaling/wave2` | `b75fea21` | **2991 passed / 0 failed** |
 | `SCRIPE-Frontend` | `scaling/wave2` | `7c427078` | **844 passed / 107 files**, `tsc --noEmit` clean, target files lint-clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
@@ -80,7 +80,7 @@ plain `scripe` once the lock is gone.
 | **3.5 — Platform option sets** | **BLOCKED** — a data model that was never designed |
 | **4 — Entity reference** | **BLOCKED** — a missing security abstraction, plus a handler contract that cannot express the write path |
 | 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 now sequenced AFTER Tier 1 FLS** per PD-4 (see §12); 5.1 blocked on P-4 |
-| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-3 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 next, and it **crosses into the Identity module**. Slices 5 and 7 are frontend; slice 6 (impersonation) must be answered in writing before the package closes. |
+| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-4 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`, `b75fea21`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 closed the config-time guard on both mutation paths, crossing into Identity via two new `Core.Application.Abstractions` seams. **Slice 5 is next and is frontend-only.** Slice 6 (impersonation, R10) must be answered in writing before the package closes. |
 | 6 — Projections, migration, export | Pre-plan ruling written (superproject `dcc3790`) — partial proceed |
 
 **17 value types shipped, up from 5.** Every migration additive across PostgreSql (primary),
