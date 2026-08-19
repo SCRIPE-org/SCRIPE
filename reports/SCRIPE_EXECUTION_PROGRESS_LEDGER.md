@@ -2038,3 +2038,88 @@ seventeen value types shipped to date (the original 5, Wave 3.1's 4, Wave 3.2's 
 reachable end to end through the product UI — operator-facing detail for all seventeen is in
 `guides/workspace_custom_fields_guide.md`, re-read immediately before this closure task edited it
 (a recorded hazard: that file is concurrently edited by other sessions the same day).
+
+---
+
+## Waves 3.4, 3.5 and 4 — BLOCKED, and the prerequisite backlog they exposed (2026-08-19)
+
+Three consecutive waves were researched to a ruling and each ruled **must not proceed as
+specified**. At three in a row the blockage stopped being a fact about three rows and became a
+fact about the programme's sequencing, so a consolidated assessment was written alongside them.
+
+| Wave | Ruling document | Blocked on |
+|---|---|---|
+| **3.4 — Tier B batch 3** (`File`, `Image`, `RichText`) | `reports/SCRIPE_CustomFields_Wave3.4_TierB3_Pre_Plan_Analysis.md` | Two missing security components: media retrieval is authorized at tenant + flat `medias.view` granularity and never learns which record a file belongs to; and no server-side HTML sanitizer exists anywhere in the backend (zero dependency hits for HtmlSanitizer / Ganss / AngleSharp / HtmlAgilityPack). |
+| **3.5 — Platform option sets** (ISO 3166 / 4217, BCP 47, IANA tz) | `reports/SCRIPE_CustomFields_Wave3.5_OptionSets_Pre_Plan_Analysis.md` | A data model that was never designed. `FieldOption.FieldVersionId` is a required FK to exactly one `FieldVersion` with a unique index on `(FieldVersionId, Key)` — structurally a per-field private list. A grep for `OptionSet` across both repositories returns zero real hits. Three of the four named standards additionally have no authoritative in-repo source. |
+| **4 — Entity reference** | `reports/SCRIPE_CustomFields_Wave4_EntityReference_Pre_Plan_Analysis.md` | A security abstraction that does not exist (per-record read authorization), plus a handler contract that cannot express the write path. |
+
+**Consolidated assessment:** `reports/SCRIPE_CustomFields_Programme_State_and_Prerequisite_Backlog.md`
+(superproject commit `730750a`). It records eight prerequisites, **P-1 through P-8**, each of which
+blocks at least one wave and belongs to no wave: per-record read authorization; media retrieval
+authorized per owning record; a server-side HTML sanitizer; a shared option-set entity; `Ownership`
+scoping; authoritative reference data; an authorization test harness; and delete-event propagation.
+
+**The common cause, stated plainly.** The design spec's own Wave 1.1 correction note records that
+`Ownership` scoping, `ValueJson`, and the entity-reference columns were **deliberately deferred**,
+on the reasoning that none were needed until a later wave actually added an entity-reference or
+JSON-config-bearing value type. That reasoning was sound when it was made. The consequence is that
+the later waves which do need them have no step in which to build them — **each row in §8 describes
+a feature; none describes a foundation.** This is a sequencing gap in the wave table, not a defect
+in the earlier waves.
+
+**P-1 and P-7 are the two that reach beyond CustomFields.** P-1 would mean inventing per-result
+authorization six times, in modules CustomFields does not own, stricter than anything this product
+enforces on any read path today. P-7 is sharper still: the API integration tests never exercise the
+ASP.NET authorization pipeline — they construct controllers directly with a `TestCurrentUser` whose
+`HasPermission` returns `true` unconditionally, so **no existing integration test in any module can
+prove any authorization behaviour.** That is true today, independent of CustomFields.
+
+**Recommendation of record:** hold P-1 through P-8 as a separate, explicitly-scoped programme with
+its own review. Attempting them inside a value-type wave would mean changing shared security
+boundaries from a feature session, which is precisely what `CLAUDE.md` §10 forbids.
+
+**Six latent defects were surfaced during this research and deliberately not adopted**, each
+recorded with its owning module: `OperatingPolicy.OpensAt/ClosesAt` storing as lexical
+`NVARCHAR2(48)` on Oracle (FacilityOperations); `ApiKeyDailyStats` model/schema divergence after
+Wave 3.1's Core `DateOnly` convention branch (Integrations); an unverified filtered-index assertion
+on Oracle (Analytics); `ValueOptionId`'s `ClientSetNull` never firing for a soft-deleted option
+(CustomFields, latent); `VALIDATION_MAX_LENGTH` unmapped in the frontend error handler; and
+`<Label htmlFor>` inert for roughly 34 `GenericSelect` sites (Frontend).
+
+---
+
+## Wave 5 — Admin surfaces (2026-08-19, in progress)
+
+**Ruling:** `reports/SCRIPE_CustomFields_Wave5_AdminSurfaces_Pre_Plan_Analysis.md` (superproject
+commit `050388f`). **Wave 5 PROCEEDS, partially** — after three consecutive blocked waves, four of
+six rows are buildable, one is blocked on an existing prerequisite, and two are materially larger
+than a "UI wave" label implies but are work, not walls.
+
+**Exit gate:** *"WCAG 2.2 AA on the option editor and the picker, including SC 2.5.7; no nested
+modals remain in any custom-fields flow."*
+
+| Row | Verdict |
+|---|---|
+| 5.1 Option-set editor | **BLOCKED** on P-4 (no shared option-set entity). Unchanged from the Wave 3.5 ruling. |
+| 5.2 Field Groups & Layout | Buildable, but domain work — `FieldGroup` shipped in Wave 1.1 as an inert stub with no read or write path. |
+| 5.3 Visibility Rules | Buildable, larger than 5.2 — `FieldVisibilityRule` is inert *and* its `RuleType` DSL is explicitly unspecified by its own doc comment. |
+| 5.4 Value Types catalog | Buildable, cheapest row. Needs no backend at all. |
+| 5.5 Entity Types registry | Buildable, two deliverables. A working cross-repo check template already exists. |
+| 5.6 Container migration off modals | Buildable, highest value — one shared-component fix corrects roughly 30 screens. |
+
+Batching order chosen: **5.4 → 5.6 → 5.2 → 5.5 → 5.3**, with 5.1 deferred behind P-4.
+
+### Row 5.6 — container migration off modals (highest-value single row)
+
+| Task | Repo | Commit | Date | Work | Verification |
+|---|---|---|---|---|---|
+| 5.6 | SCRIPE-Frontend | `da4fb8cf` | 2026-08-19 | `fix: eliminate nested-modal focus-trap conflicts in custom-fields flows` — 12 files, 653 insertions. The load-bearing insight: `InlineAddCustomFieldDialog` is a **single shared component** mounted behind roughly 30 `GenericCrudView` screens through the `InlineAddTrigger` extension point, so the systemic half of the defect is a one-file change. It nested a Radix default-modal `Dialog` inside every host record form it appeared in; a `modal={true}` dialog nested inside another open dialog hides everything outside its own subtree via Radix `hideOthers` and fights any focus landing outside its own `FocusScope` — the "two dialogs, two close buttons, two scroll containers" defect. Two remedies matching the defect's two shapes: the shared component now renders through a `modal={false}` `Sheet`, and the four hand-rolled host dialogs that independently reimplemented the same defect (`WebhookForm`, `DefinitionFormDialog`, `CreateLeadDialog`, `SaveAsThemeModal`) were each brought to `modal={false}`. Both remedies reuse a new shared `NonModalScrim`/`useScrimScrollLock` pair in `core/ui/dialog.tsx` rather than re-deriving `GenericModal`'s hand-rolled scrim recipe a fifth time. **Scope recorded honestly in the commit body:** this closes the nested-modal defect (the exit gate's literal wording) and moves custom-field authoring off a dialog into a non-modal side panel; it does **not** move the four hand-rolled screens' own host forms, nor the ~30 `GenericCrudView` entity Add/Edit forms, off modals — those remain `modal={false}` dialogs. That fuller migration is a separately-scoped UX change across modules unrelated to custom fields. | 691/88 files → **702/88**. Every fix mutation-proven: each new guard was confirmed to fail when the behaviour it covers was reverted. |
+
+### Row 5.4 — Value Types catalog, read-only
+
+| Task | Repo | Commit | Date | Work | Verification |
+|---|---|---|---|---|---|
+| 5.4 | SCRIPE-Frontend | `c7355c60` | 2026-08-19 | `feat: add read-only Value Types catalog page (Wave 5 row 5.4)` — 11 files, 653 insertions. Adds `/custom-fields/value-types` over the existing 17-entry `VALUE_TYPE_CATALOG` frontend constant, **with no backend endpoint added**, per ruling R5: `ValueTypeDescriptor` is not exposed by any endpoint, but the frontend constant already holds all 17 types with the same fields and was simply never rendered as a browsable page. Built as a plain `PageHeader` + table view rather than a `CrudConfig` over `GenericCrudView` — there is no create/edit/delete affordance, so the CRUD chrome would be dead weight around static reference content (the same judgement call the ruling invited, made explicitly). **The design spec's entitlement-lock column is deliberately omitted and the omission is pinned by a regression test**, because §4.6's `Availability`/`RequiredFeature` descriptor fields were never implemented on either side — there is no real data behind that column, and the test exists so it cannot be silently re-added later as fabricated data. Gated behind the same `CUSTOM_FIELD_VIEW` permission as its parent route; linked from the existing `/custom-fields` header, since sidebar nav is backend-seeded and out of scope. | 702/88 → **724/92 files** (+22 tests, +4 files). |
+
+**Wave 5 status at this point: 5.6 and 5.4 complete; 5.2 in progress; 5.5 and 5.3 remain; 5.1
+deferred behind P-4.**
