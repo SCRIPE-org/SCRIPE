@@ -2315,3 +2315,113 @@ absent from the request clears that definition's stored value"
 restriction before write enforcement and the first save by a restricted caller **destroys** the value
 they were not allowed to see. No attacker, no interaction. The write-side slice therefore precedes the
 read-filter slice inside the package, and a regression test for exactly that sequence is an exit gate.
+
+## Tier 1 — Custom fields join field-level security (2026-08-19, in progress)
+
+**Decided by PD-4.** Ordered ahead of Wave 5 row 5.3, because 5.3's conditional show/hide is the
+*presentation* tier and belongs on top of a real security tier, not instead of one.
+
+**Pre-plan:** `reports/SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md` — R1–R12, seven slices.
+**Companion finding:** `reports/SCRIPE_FieldLevelSecurity_Write_Path_Finding.md` — **P0**, product-wide.
+
+| Slice | Repo | Commit | State |
+|---|---|---|---|
+| 1 — restriction resolver, keyed on host resource | SCRIPE-Backend | `2485fc0c` | **Complete** |
+| 2 — write-side rules | SCRIPE-Backend | `6c12f92d` | **Complete** |
+| 3 — read filtering in both shapes | SCRIPE-Backend | `72f1a73c` | **Complete** |
+| 4 — config guard: required ⇎ restricted | Backend (+ Identity) | — | Not started. **Crosses into the Identity module** (the restriction mutation path lives there), so it is its own commit with its own review, not a continuation of these three. |
+| 5 — frontend: filter custom-field columns | SCRIPE-Frontend | — | Not started |
+| 6 — trace impersonation (R10) | SCRIPE-Backend | — | Not started; must be answered in writing before the package closes |
+| 7 — restricted-field picker offers custom-field keys | SCRIPE-Frontend | — | Not started |
+
+**Test counts, measured per slice:** 2928 → **2942** (slice 1, +14) → **2949** (slice 2, +7) →
+**2955** (slice 3, +6). 0 failed throughout. Integration suites excluded, as `scripe test backend`
+itself excludes them when Docker is absent.
+
+### Slice 1 — the resolver
+
+`ICustomFieldRestrictionResolver` + `CustomFieldRestrictionResolver`, registered Scoped. Answers
+"which of this entity type's custom-field keys may this caller not see", keyed on
+`IEntityTypeRegistry.PermissionResource` — **never** on the literal `custom-fields`.
+
+Decisions recorded in the code, each with its failure mode: case-insensitive matching (the names are
+hand-typed in a free-text tag input and the shipped middleware compares `OrdinalIgnoreCase`, so
+diverging would hide a field in the table and show it in the form depending on capitalisation); the
+system-protected admin is exempt, deliberately the same exemption the middleware makes; an unknown or
+blank resource fails **open**, because failing closed would blank every custom field on any entity
+type whose resource string was mistyped and present that blackout as security.
+
+**A null-configuration policy was added and pinned.** `CurrentUserService` returns the permission
+cache's result directly with no null-coalesce, so a cache failure surfaces as a null map rather than
+an exception. Treated as "no restrictions" **and logged**, matching the shipped middleware exactly —
+one tier failing closed while the other failed open would hide a field on one surface and show it on
+another during the same outage. Whether the product should fail closed on a cache outage is an
+availability decision above a feature slice and is recorded in the finding.
+
+### Slice 2 — the write side, which had to ship BEFORE the read filter
+
+`SaveCustomFieldValuesRequest` is a full replace: an absent key clears the stored value. A caller who
+may not read a field never receives it, so their client omits it — ship the read filter first and the
+first ordinary save destroys the value they were never allowed to see. No attacker, no interaction.
+
+Two rules. An **explicit** write to a restricted key is rejected before any mutation (rejected rather
+than silently stripped, because stripping reports success while discarding a field; and rejected even
+when the submitted value equals the stored one, since accepting a no-op write would let a caller
+binary-search the hidden value). An **absent** restricted key is skipped, not cleared — and the skip
+sits before both the value-type registry lookup and the required check, because firing the required
+check there would make the record permanently unsavable for that caller.
+
+The rejection message names the offending keys. That discloses a field's existence to someone who
+guessed its exact machine key — a weak oracle, accepted deliberately: field keys are business
+metadata, and an integration built under wider permissions cannot be fixed against an unnamed error.
+The value is never echoed.
+
+### Slice 3 — the read side, in the handlers rather than the middleware
+
+The two read shapes differ structurally, and only one is addressable by name-based response
+filtering: the table shape nests values under the field key (a real JSON property name), while the
+form shape returns a list where the key is a property *value* and the datum sits under `Value`. For
+the form shape the only matchable name is `Value` itself, restricting which would null every field's
+value on the entity type. So both filter in the handler.
+
+A restricted definition is **omitted**, not value-nulled — matching what the shipped mechanism does
+for static fields. In the table handler the filter is applied once, immediately after the fetch, so
+the `Columns` header list, both per-owner value loops and the empty short-circuit all see one visible
+set; filtering per use site would make header/value drift reachable.
+
+### Mutation record — ten mutations, ten killed, and one inert attempt worth recording
+
+| Slice | Mutation | Killed |
+|---|---|---|
+| 1 | drop the system-protected-admin exemption | 1 |
+| 1 | case-sensitive matching | 1 |
+| 1 | ignore the resource scope (return every restriction) | 2 |
+| 2 | drop the loop skip | 3 |
+| 2 | drop the explicit-write rejection | 2 |
+| 2 | skip every field, not only restricted ones | 36 |
+| 2 | move the skip below the required check | 1 |
+| 3 | remove the filter in the form handler | 2 |
+| 3 | remove the filter in the table handler | 2 |
+| 3 | build `Columns` from the unfiltered list while values stay filtered | 1 |
+
+**The inert attempt, recorded because it first read as a survivor.** The intended slice-2 ordering
+mutation edited the *required-check condition* and every test still passed. That was not a coverage
+gap: a restricted field never reaches that line, because the skip precedes it, so the mutation
+changed nothing. Ordering can only be mutated by **moving the block**, which the seventh row above
+does — and that one is killed. **A surviving mutation is evidence of a coverage gap only after the
+mutation itself is shown to be reachable.**
+
+### Build-environment deviation, recorded
+
+`scripe build backend` and `scripe test backend` both fail in this environment with
+`CSC : error CS2012` on `Identity.Domain/obj/Debug/net10.0/refint/Identity.Domain.dll`: an editor
+process (Visual Studio 18 Insiders MSBuild nodes and a VS Code C# Dev Kit test host) holds a write
+handle on the reference assembly. `dotnet build-server shutdown` does not release it, because those
+are not the SDK's own nodes.
+
+Worked around **without killing anyone's editor and without forcing anything**: build with
+`-p:ProduceReferenceAssembly=false` (the compiler then never writes `refint/`), and test with
+`--no-build` plus the same solution, verbosity and integration-test filter the CLI itself uses
+(`dotnet test SCRIPE-Backend.sln --verbosity normal --filter "FullyQualifiedName!~API.IntegrationTests"`).
+The CLI's own source was read to confirm the invocation matches. Prefer `scripe` when the lock is
+gone.

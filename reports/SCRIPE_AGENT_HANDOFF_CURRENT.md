@@ -40,47 +40,31 @@ user, 2026-08-18"):
 | Repo | Branch | HEAD | Verified state |
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
-| `SCRIPE-Backend` | `scaling/wave2` | `8ac8f921` | **2928 passed / 0 failed** |
+| `SCRIPE-Backend` | `scaling/wave2` | `72f1a73c` | **2955 passed / 0 failed** |
 | `SCRIPE-Frontend` | `scaling/wave2` | `7c427078` | **844 passed / 107 files**, `tsc --noEmit` clean, target files lint-clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
 repo root — it predates this programme, is not part of any change, and should be left alone.
 
-### Uncommitted work in SCRIPE-Backend: Tier 1 slice 1, written but UNVERIFIED
+### Build in this environment: the reference-assembly lock, and the way around it
 
-Four files, deliberately not committed because they have **never been compiled**:
+`scripe build backend` and `scripe test backend` both fail here with
+`CSC : error CS2012` on `Identity.Domain/obj/Debug/net10.0/refint/Identity.Domain.dll` — an editor
+process holds a write handle on the reference assembly (Visual Studio 18 Insiders MSBuild nodes plus
+a VS Code C# Dev Kit test host). `dotnet build-server shutdown` does **not** release it: those are
+not the SDK's own nodes.
 
-```
- M src/Modules/CustomFields/CustomFields.Application/DependencyInjection.cs
- ?? src/Modules/CustomFields/CustomFields.Application/Abstractions/ICustomFieldRestrictionResolver.cs
- ?? src/Modules/CustomFields/CustomFields.Application/Services/CustomFieldRestrictionResolver.cs
- ?? tests/CustomFields.Application.Tests/Services/CustomFieldRestrictionResolverTests.cs
-```
+Do **not** kill the editor processes and do **not** force the build. Instead:
 
-`scripe build backend` failed twice, both times on the same lock and **not on this code**:
-
-```
-CSC : error CS2012: Cannot open '…\Identity.Domain\obj\Debug\net10.0\refint\Identity.Domain.dll'
-for writing -- Access to the path … is denied.
+```bash
+dotnet build -p:ProduceReferenceAssembly=false
+dotnet test SCRIPE-Backend.sln --verbosity normal --filter "FullyQualifiedName!~API.IntegrationTests" --no-build
 ```
 
-A concurrent session was mid-build in this repo (~20 `dotnet` and 9 `MSBuild` processes started
-13:35–13:38, plus a `VBCSCompiler` at 277s CPU). Their processes were **not** killed and the build
-was **not** forced — per the standing rule that anything which builds or tests needs its repo to
-itself. A targeted single-project build was also declined: `CustomFields.Application` alone would
-avoid the locked project, but the test project references `API.csproj` and would hit the same lock,
-and taking `Core.Application`'s obj lock mid-way through someone else's whole-solution build is the
-same collision in the other direction.
-
-**Next action, once this repo is free:** `scripe build backend`, then `scripe test backend`
-(whole-solution, ~90s, do not pipe it if you need the exit code). Expected baseline **2928 passed /
-0 failed** plus the new resolver cases. Only then commit. If the build fails on the new files, the
-likely candidates are the `[InlineData(null)]` rows against a `string?` theory parameter and the
-`IReadOnlySet<string>` return type — both intentional, neither yet proven to compile.
-
-**Always verify submodule pointers before bumping them:** compare `git ls-tree HEAD <submodule>`
-in the superproject against the child repo's real HEAD. Concurrent sessions have swept dirty
-submodule pointers into unrelated commits in this repo before.
+The first stops the compiler writing `refint/` at all; the second matches the invocation the CLI
+itself uses (confirmed by reading `scripe-cli/dist/src/commands/run-tests.js` — same solution, same
+verbosity, and the same integration-test exclusion the CLI applies when Docker is absent). Prefer
+plain `scripe` once the lock is gone.
 
 ## 4. Where the programme actually is
 
@@ -96,7 +80,7 @@ submodule pointers into unrelated commits in this repo before.
 | **3.5 — Platform option sets** | **BLOCKED** — a data model that was never designed |
 | **4 — Entity reference** | **BLOCKED** — a missing security abstraction, plus a handler contract that cannot express the write path |
 | 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 now sequenced AFTER Tier 1 FLS** per PD-4 (see §12); 5.1 blocked on P-4 |
-| **Tier 1 — custom fields join field-level security** | **NEW work package, next.** Ordered ahead of 5.3 by PD-4. Pre-plan written, twelve rulings, seven slices. Not started. |
+| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-3 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 next, and it **crosses into the Identity module**. Slices 5 and 7 are frontend; slice 6 (impersonation) must be answered in writing before the package closes. |
 | 6 — Projections, migration, export | Pre-plan ruling written (superproject `dcc3790`) — partial proceed |
 
 **17 value types shipped, up from 5.** Every migration additive across PostgreSql (primary),
