@@ -2634,3 +2634,103 @@ Six constraints the recon established, each of which would have been a defect if
 Also recorded: no test harness exists anywhere in the roles module, and `PermissionConfigDialogProps`
 is publicly exported, so a required new prop is a breaking signature change with two matrix consumers
 that must be updated together.
+
+### Slice 7 — the picker, and TIER 1 CLOSED
+
+| Task | Repo | Commit | Verification |
+|---|---|---|---|
+| 7 backend | SCRIPE-Backend | `785caa09` | 3000 → **3002 passed** (+2) |
+| 7 frontend | SCRIPE-Frontend | `1d17db28` | 861 → **884 passed / 112 files** (+23) |
+
+The backend half was one field: `EntityTypeResponse` now carries `PermissionResource`. The registry
+always had it; the projection dropped it, and that omission is precisely what left the frontend
+unable to map a permission resource (what restrictions are keyed on) to its entity types (what
+custom fields are defined on). Two properties pinned rather than assumed — that the resource is
+projected at all, and that the projection does **not** deduplicate by resource, since the mapping is
+genuinely one-to-many.
+
+**Suggestions are layered on, never replacing free text.** Restricted fields also name built-in
+record properties, which are not enumerable client-side, so an options-only control would have
+removed the ability to restrict them. A native `datalist` needs no new component and is
+keyboard/screen-reader navigable by construction.
+
+**The resource is derived from the permission code**, not taken as a prop — `{resource}.{action}`,
+and a resource never contains a dot. `PermissionConfigDialogProps` is publicly exported and mounted
+from two places in the matrix, so a required prop would have been a breaking signature change that
+both consumers had to absorb together, or half the surface would silently lose suggestions.
+
+**Four decisions with wrong-but-plausible alternatives, each a test rather than a comment:**
+
+1. **Union across every entity type sharing the resource.** Stopping at the first match silently
+   offers half the fields.
+2. **Source from the admin definitions list, not the values route.** The values route self-censors —
+   slice 3 made it strip the *caller's own* restricted fields — so a restricted admin would find the
+   field simply missing, with no explanation, and could never restrict it for anyone else.
+3. **Flag required fields, do not hide them.** Restricting one is refused (slice 4) and discards the
+   *whole* permissions save, so offering them unmarked would make failure likelier than blind typing
+   did; hiding them would leave an admin unable to see why the save keeps failing. The warning names
+   which fields conflict, because the save fails wholesale.
+4. **Degrade without `custom-fields.view`.** No query fires and the input stays plain free text,
+   rather than 403-ing on every dialog open.
+
+Truncation is surfaced rather than hidden (the endpoint caps a page at 100).
+
+**One pre-existing bug fixed in passing:** duplicate detection in the tag input was
+case-**sensitive** while the server compares case-insensitively, so `Salary` and `salary` could both
+be added as two tags meaning one restriction. The picker makes that pair trivial to produce.
+
+**Eight mutations, eight killed:** first-match-only (2), hide-required (3), ignore-enabled (2),
+case-sensitive-resource (1), no-truncation (1), case-sensitive-duplicate (1), no-required-warning
+(1), offer-already-chosen (1).
+
+**The roles module had no test of any kind before this.** Two things learned writing its first
+harness, both recorded in the test files: the dialog seeds its tag state only when `open` *changes*,
+so it cannot be mounted already-open; and `role.*` copy resolves against the **core** dictionary,
+not the module's own `roles.*` bundle. The second one bit — slice 7's strings were first added to
+the wrong file and nothing caught it, because `t()` returns the bare key on a miss rather than
+throwing. A core-`role` locale parity test now covers that namespace.
+
+---
+
+## TIER 1 — COMPLETE AND VERIFIED (2026-08-19)
+
+All seven slices shipped. Custom fields are now covered by field-level security on every surface
+they have.
+
+| Slice | Repo | Commit |
+|---|---|---|
+| 1 — restriction resolver | Backend | `2485fc0c` |
+| 2 — write-side rules | Backend | `6c12f92d` |
+| 3 — read filtering, both shapes | Backend | `72f1a73c` |
+| 4 — config guard, both directions | Backend | `b75fea21` |
+| 5 — client column filter + cross-repo pin | Frontend | `5b4a0ca8` |
+| 6 — R10 answered (P0 found, then fixed) | Backend | finding `d801b89`, fix `3ef8947e` |
+| 7 — restricted-field picker | Backend + Frontend | `785caa09`, `1d17db28` |
+
+**Test counts, measured per slice:** backend 2928 → **3002** (+74); frontend 844 → **884** (+40).
+Zero failures throughout. **Thirty-one mutations applied across the seven slices, thirty-one
+killed** — plus one recorded as INERT rather than counted, because it first read as a survivor.
+
+**The ordering was the load-bearing decision, not a preference.** The value save is a full replace,
+so an absent key clears the stored value — and a caller who may not read a field never receives it
+and therefore omits it. Shipping the read filter before the write rules would have made every
+ordinary save destroy the value it was hiding. Slice 2 went first, and that sequence has its own
+named regression test.
+
+**Two findings were raised by this work:**
+
+- **P0 — impersonation bypassed FLS entirely** (`SCRIPE_Impersonation_FLS_Bypass_Finding.md`). Found
+  by slice 6's trace, **fixed** in `3ef8947e` on the user's explicit instruction. Three of the
+  finding's adjacent items remain open and are named in the handoff.
+- **P1 — two Compliance screens unreachable with inert FLS**
+  (`SCRIPE_Compliance_Screen_Resource_Drift_Finding.md`). Found by slice 5's cross-repo pin, which
+  also proved these are the only two drifting screens. **Not fixed:** it changes a permission gate in
+  another module. Fenced by the pin.
+
+**What Tier 1 does NOT claim.** Client-side column filtering is defence in depth, not the control —
+the server is. Two surfaces get no client filter either way (`LeadsView` and `settings/stage.tsx`
+render `GenericTable` directly, and eight hand-rolled form sections call the extension hooks outside
+`GenericCrudView`). The restricted-field suggestion list is always partial, because built-in record
+properties are not enumerable client-side. And the two slice-4 repository methods' LINQ-to-SQL
+translation is unverified, because this environment has no Docker — the same category of gap P-7
+already names for the whole programme.

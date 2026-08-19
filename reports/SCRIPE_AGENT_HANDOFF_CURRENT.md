@@ -40,8 +40,8 @@ user, 2026-08-18"):
 | Repo | Branch | HEAD | Verified state |
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
-| `SCRIPE-Backend` | `scaling/wave2` | `3ef8947e` | **3000 passed / 0 failed** |
-| `SCRIPE-Frontend` | `scaling/wave2` | `5b4a0ca8` | **861 passed / 109 files**, `tsc --noEmit` clean |
+| `SCRIPE-Backend` | `scaling/wave2` | `785caa09` | **3002 passed / 0 failed** |
+| `SCRIPE-Frontend` | `scaling/wave2` | `1d17db28` | **884 passed / 112 files**, `tsc --noEmit` clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
 repo root — it predates this programme, is not part of any change, and should be left alone.
@@ -80,7 +80,7 @@ plain `scripe` once the lock is gone.
 | **3.5 — Platform option sets** | **BLOCKED** — a data model that was never designed |
 | **4 — Entity reference** | **BLOCKED** — a missing security abstraction, plus a handler contract that cannot express the write path |
 | 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 now sequenced AFTER Tier 1 FLS** per PD-4 (see §12); 5.1 blocked on P-4 |
-| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-4 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`, `b75fea21`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 closed the config-time guard on both mutation paths. **Slice 5 shipped** (`5b4a0ca8`, frontend): the custom-field column exemption is gone, the filter now agrees with the server on case, and a cross-repo pin guards the resource mapping. **Slice 6 (R10) is ANSWERED and is a P0** — impersonation bypasses FLS entirely; no code written, see §13. **Only slice 7 remains** (restricted-field picker offers custom-field keys, UX). |
+| **Tier 1 — custom fields join field-level security** | **COMPLETE AND VERIFIED.** All seven slices shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`, `b75fea21`, `5b4a0ca8`, `3ef8947e`, `785caa09`+`1d17db28`). Backend 2928 to 3002, frontend 844 to 884, 31 mutations all killed. See the ledger's TIER 1 closure section for what it deliberately does NOT claim. |
 | 6 — Projections, migration, export | Pre-plan ruling written (superproject `dcc3790`) — partial proceed |
 
 **17 value types shipped, up from 5.** Every migration additive across PostgreSql (primary),
@@ -138,12 +138,17 @@ prove any authorization behaviour.** That is true today, programme-independent.
 
 **The row 5.3 question is ANSWERED — see PD-4/PD-5/PD-6 in the ledger and §12 below.**
 
-1. **Build Tier 1: custom fields join the shipped field-level security.** Pre-plan and slice order:
-   `reports/SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md`. Slice 2 (write-side) **must precede**
-   slice 3 (read filter) — shipping them the other way round destroys data on the first save by a
-   restricted caller. That is not a style preference; it is the full-replace semantics of
-   `SaveCustomFieldValuesRequest`.
-2. **Then row 5.3**, as the conditional *presentation* tier on top of Tier 1, honouring PD-6.
+1. ~~Build Tier 1.~~ **DONE — all seven slices, complete and verified.** See the ledger's
+   "TIER 1 — COMPLETE AND VERIFIED" section, including what it deliberately does *not* claim.
+2. **Row 5.3 is next, and its shape is now decided** (§12). Data-driven rules get server-side
+   nulling — security-grade, which is what the user asked for; caller-driven rules delegate to the
+   field-level security Tier 1 just built rather than standing up a second, competing mechanism.
+
+   **Verify one thing before planning it:** the research doc claims server-side evaluation is blocked
+   by P-1. That claim appears to conflate *evaluate per record* with *authorize per record* — a rule
+   keyed on the record's own data is not an authorization decision, and the save handler already has
+   those values loaded. If that holds, 5.3's security-grade half needs no new capability. Do not
+   inherit the blocking claim without checking it.
 3. **The product-wide FLS write-path fix** (`reports/SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`)
    is a P0 with its own review, separate from Tier 1 and from any feature wave. It touches a shared
    security boundary, so it does not ride inside a wave commit.
