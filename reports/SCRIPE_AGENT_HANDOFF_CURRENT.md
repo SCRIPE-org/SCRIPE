@@ -152,13 +152,25 @@ prove any authorization behaviour.** That is true today, programme-independent.
 
    | Slice | Repo | Commit | State |
    |---|---|---|---|
-   | 1 — payload contract + pure evaluator | Backend | `a16104bb` | done, 11 mutations / 10 killed |
-   | 2 — tenant-scoped rule repository | Backend | `bc2d2775` | done, 6 mutations / 5 killed |
-   | 3 — **write-side preserve** | Backend | — | **next; must precede slice 4** |
-   | 4 — read-side nulling + rules in the contract | Backend | — | after 3, never before |
-   | 5 — rule CRUD + the R1/R3a/R6/R7/R8/R15 guards | Backend | — | |
-   | 6 — reverse guards on UpdateCustomField | Backend | — | |
-   | 7 — admin UI + client honouring the contract | Frontend | — | |
+   | 1 — payload contract + pure evaluator | Backend | `a16104bb` | done, 11 mutations / 10 killed (1 inert) |
+   | 2 — tenant-scoped rule repository | Backend | `bc2d2775` | done, 6 / 5 killed (1 inert here) |
+   | 3 — write-side preserve | Backend | `76332e1d` | done, 7 / 7 killed |
+   | 4 — read-side nulling + rules in the contract | Backend | `6308215c` | done, 11 / 11 killed |
+   | 5 — rule CRUD + the R1/R3a/R6/R7/R8/R17 guards | Backend | `eeed48ce` | done, 24 / 24 killed |
+   | 6 — reverse guards on UpdateCustomField | Backend | `7b276d4f` | done, 5 / 5 killed |
+   | 7 — admin UI + client honouring the contract | Frontend | — | **ONLY SLICE REMAINING** |
+
+   **Backend totals: 3002 → 3151 unit tests, zero failures.** `API.IntegrationTests` sits at
+   132 failed / 139 passed throughout, unchanged and entirely Testcontainers "Docker is either not
+   running" — environmental, no Docker in this environment.
+
+   **What slice 7 has to consume**, all already on the wire:
+   `EntityCustomFieldValueResponse.IsHidden` + `VisibilityRules` (the rules travel so a CREATE form can
+   re-evaluate live — the server cannot, since it has no values yet);
+   `BulkEntityCustomFieldValuesResponse.HiddenKeysByOwnerId` (per record, because a column exists once
+   per result set while visibility varies per row); and the admin CRUD at
+   `api/v1/custom-fields/visibility-rules` under the `custom-field-visibility-rules` permission
+   resource.
 
    **Two rulings a successor must not re-derive, because both were found by attacking the design
    rather than by reading it:**
