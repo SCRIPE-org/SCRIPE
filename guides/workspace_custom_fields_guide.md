@@ -46,6 +46,9 @@ gets rejected with a specific error instead of silently being saved.
 ## 2. Where it lives
 
 - **Admin screen:** Administration workspace → **CustomFields** group → route `/custom-fields`.
+- **Value Types catalog:** route `/custom-fields/value-types`, reached from a link in the
+  `/custom-fields` page header. Read-only reference; see §8.21. There is no sidebar entry for it —
+  sidebar navigation is backend-seeded and this page was deliberately not added to that seed.
 - **Backend module:** `SCRIPE-Backend/src/Modules/CustomFields/`.
 - **Frontend module:** `SCRIPE-Frontend/src/modules/custom-fields/`.
 - **Core integration point:** `SCRIPE-Frontend/src/core/crud/customFieldsExtension.tsx` — the
@@ -714,10 +717,19 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
 
 - [ ] On a screen with no custom fields defined yet for its entity type, confirm no "Custom
       Fields" section appears at all.
-- [ ] Click **+ Add custom field**. Confirm the entity type is shown as fixed context (not an
-      editable dropdown).
+- [ ] Click **+ Add custom field**. Confirm it opens as a **side panel**, not a centered dialog —
+      this changed in Wave 5. Confirm the host form behind it stays visible, is not dimmed into
+      unreachability, and that you can still scroll and read it.
+- [ ] Confirm the entity type is shown as fixed context (not an editable dropdown).
+- [ ] Confirm there is exactly **one** close button and **one** scroll container on screen, not
+      two of each. Two of either is the nested-modal defect returning.
+- [ ] Open the Value Type dropdown inside the panel and confirm it renders on top of the panel and
+      is clickable. A dropdown that opens behind the panel, or that closes the moment you click an
+      option, means focus containment has regressed.
+- [ ] Tab through the panel and confirm focus reaches every control in it, then confirm Escape
+      closes the panel and returns focus sensibly to the host form.
 - [ ] Create a Text field with a validator attached, save.
-- [ ] Confirm the dialog closes and the new field appears immediately in the same, still-open
+- [ ] Confirm the panel closes and the new field appears immediately in the same, still-open
       form, empty.
 - [ ] As a user **without** `custom-fields.create`, confirm the trigger doesn't appear at all,
       while the Custom Fields section itself (filling in *existing* fields) still works.
@@ -907,6 +919,29 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
       *"'{key}' must be a valid hex color, e.g. #RRGGBB or #RGB."*
 - [ ] Confirm no Validator dropdown appears for this field.
 
+### 8.21 Value Types catalog page
+
+A read-only reference table listing all seventeen value types, at `/custom-fields/value-types`.
+It is documentation, not configuration — nothing on it can be edited, and there is no create,
+edit or delete affordance anywhere on the page. Use it to answer "what types exist and what does
+each one do" without opening a field definition form.
+
+- [ ] Reach it from the link in the `/custom-fields` page header. Confirm all **seventeen** types
+      are listed.
+- [ ] For each row, confirm it shows the type's label, a description of what it is for, and
+      whether it takes a placeholder, owns an options list, and supports a validator.
+- [ ] Confirm the only row showing validator support is **Text** — that is the Text-only boundary
+      described in §9, and this page is where an operator would first notice it.
+- [ ] Confirm there is **no entitlement or plan-lock column.** Its absence is deliberate: the
+      design spec described one, but the underlying `Availability`/`RequiredFeature` descriptor
+      fields were never implemented on either side, so there is no real data behind it. A test
+      pins the omission specifically so it cannot be re-added later showing fabricated values. If
+      you see such a column, that is a regression, not a feature.
+- [ ] As a user **without** the custom-fields view permission, confirm the page is not reachable —
+      it is gated behind the same permission as its parent route.
+- [ ] Switch to Arabic and confirm every label and description is translated, and the table reads
+      right-to-left.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
@@ -982,6 +1017,16 @@ the message from §5.4's table (not a 500, and not a generic/unrelated message).
   adopting `TimeOnly` (adding the missing mapping branch would have altered how that already-
   shipped, live table is read) — but the underlying FacilityOperations gap itself remains open,
   owned by that module, not this one (§3.3).
+- **The host record forms themselves are still dialogs.** Wave 5 moved *custom-field authoring*
+  out of a nested modal and into a side panel (§8.6), which is what removed the "two dialogs, two
+  close buttons, two scroll containers" defect. It did **not** move the surrounding entity Add/Edit
+  forms — roughly thirty generic CRUD screens plus Webhooks, Tenant Feature Definitions, Leads and
+  Themes — off dialogs onto routed pages. Those remain non-modal dialogs. That wider migration is
+  a separately-scoped change across modules that mostly have nothing to do with custom fields, and
+  it was deliberately not smuggled into this one.
+- **The Value Types catalog is the only read-only reference page.** There is no equivalent
+  browsable page for validators, entity types, or field groups; to see which validators exist you
+  still have to open a Text field's definition form and read the dropdown (§5).
 
 ## 10. Technical reference (for the next person modifying this)
 
