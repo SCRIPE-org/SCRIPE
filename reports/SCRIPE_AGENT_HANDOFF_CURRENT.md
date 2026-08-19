@@ -46,6 +46,38 @@ user, 2026-08-18"):
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
 repo root — it predates this programme, is not part of any change, and should be left alone.
 
+### Uncommitted work in SCRIPE-Backend: Tier 1 slice 1, written but UNVERIFIED
+
+Four files, deliberately not committed because they have **never been compiled**:
+
+```
+ M src/Modules/CustomFields/CustomFields.Application/DependencyInjection.cs
+ ?? src/Modules/CustomFields/CustomFields.Application/Abstractions/ICustomFieldRestrictionResolver.cs
+ ?? src/Modules/CustomFields/CustomFields.Application/Services/CustomFieldRestrictionResolver.cs
+ ?? tests/CustomFields.Application.Tests/Services/CustomFieldRestrictionResolverTests.cs
+```
+
+`scripe build backend` failed twice, both times on the same lock and **not on this code**:
+
+```
+CSC : error CS2012: Cannot open '…\Identity.Domain\obj\Debug\net10.0\refint\Identity.Domain.dll'
+for writing -- Access to the path … is denied.
+```
+
+A concurrent session was mid-build in this repo (~20 `dotnet` and 9 `MSBuild` processes started
+13:35–13:38, plus a `VBCSCompiler` at 277s CPU). Their processes were **not** killed and the build
+was **not** forced — per the standing rule that anything which builds or tests needs its repo to
+itself. A targeted single-project build was also declined: `CustomFields.Application` alone would
+avoid the locked project, but the test project references `API.csproj` and would hit the same lock,
+and taking `Core.Application`'s obj lock mid-way through someone else's whole-solution build is the
+same collision in the other direction.
+
+**Next action, once this repo is free:** `scripe build backend`, then `scripe test backend`
+(whole-solution, ~90s, do not pipe it if you need the exit code). Expected baseline **2928 passed /
+0 failed** plus the new resolver cases. Only then commit. If the build fails on the new files, the
+likely candidates are the `[InlineData(null)]` rows against a `string?` theory parameter and the
+`IReadOnlySet<string>` return type — both intentional, neither yet proven to compile.
+
 **Always verify submodule pointers before bumping them:** compare `git ls-tree HEAD <submodule>`
 in the superproject against the child repo's real HEAD. Concurrent sessions have swept dirty
 submodule pointers into unrelated commits in this repo before.
