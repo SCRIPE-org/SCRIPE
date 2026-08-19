@@ -41,7 +41,7 @@ user, 2026-08-18"):
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
 | `SCRIPE-Backend` | `scaling/wave2` | `b75fea21` | **2991 passed / 0 failed** |
-| `SCRIPE-Frontend` | `scaling/wave2` | `7c427078` | **844 passed / 107 files**, `tsc --noEmit` clean, target files lint-clean |
+| `SCRIPE-Frontend` | `scaling/wave2` | `5b4a0ca8` | **861 passed / 109 files**, `tsc --noEmit` clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
 repo root — it predates this programme, is not part of any change, and should be left alone.
@@ -80,7 +80,7 @@ plain `scripe` once the lock is gone.
 | **3.5 — Platform option sets** | **BLOCKED** — a data model that was never designed |
 | **4 — Entity reference** | **BLOCKED** — a missing security abstraction, plus a handler contract that cannot express the write path |
 | 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 now sequenced AFTER Tier 1 FLS** per PD-4 (see §12); 5.1 blocked on P-4 |
-| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-4 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`, `b75fea21`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 closed the config-time guard on both mutation paths, crossing into Identity via two new `Core.Application.Abstractions` seams. **Slice 5 is next and is frontend-only.** Slice 6 (impersonation, R10) must be answered in writing before the package closes. |
+| **Tier 1 — custom fields join field-level security** | **In progress.** Slices 1-4 shipped (`2485fc0c`, `6c12f92d`, `72f1a73c`, `b75fea21`) — the resolver, the write-side rules and the read filtering, so a restricted custom field's data no longer reaches the caller and cannot be destroyed by an ordinary save. Slice 4 closed the config-time guard on both mutation paths. **Slice 5 shipped** (`5b4a0ca8`, frontend): the custom-field column exemption is gone, the filter now agrees with the server on case, and a cross-repo pin guards the resource mapping. **Slice 6 (R10) is ANSWERED and is a P0** — impersonation bypasses FLS entirely; no code written, see §13. **Only slice 7 remains** (restricted-field picker offers custom-field keys, UX). |
 | 6 — Projections, migration, export | Pre-plan ruling written (superproject `dcc3790`) — partial proceed |
 
 **17 value types shipped, up from 5.** Every migration additive across PostgreSql (primary),
@@ -111,6 +111,8 @@ integration suites. **It must never be executed autonomously.**
 | `SCRIPE_CustomFields_Wave6_Projections_Migration_Export_Pre_Plan_Analysis.md` | Wave 6 partial proceed, gate rewrite, one finding against closed work |
 | `SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md` | Tier 1 PROCEEDS, R1–R12, seven slices |
 | `SCRIPE_FieldLevelSecurity_Write_Path_Finding.md` | **P0** — FLS enforces reads only, product-wide |
+| `SCRIPE_Impersonation_FLS_Bypass_Finding.md` | **P0** — impersonation escapes FLS; Identity-owned, OPEN |
+| `SCRIPE_Compliance_Screen_Resource_Drift_Finding.md` | **P1** — two Compliance screens unreachable, FLS inert; OPEN |
 
 ## 6. The prerequisite backlog — P-1 through P-8
 
@@ -264,3 +266,28 @@ the user, and the answer changed the shape of the work. Ledger: **PD-4, PD-5, PD
 
 **Open, not assumed (Tier 1 ruling R10):** whether impersonation can launder a restriction away. The
 token-issuance chain was located, not traced. If it can, that is a P0 in its own right.
+
+## 13. Two open findings raised by Tier 1, neither owned by CustomFields
+
+Both were found while closing Tier 1 and both are recorded rather than fixed, because each changes a
+security boundary outside this package. Neither blocks slice 7.
+
+**P0 — impersonation bypasses field-level security.**
+`reports/SCRIPE_Impersonation_FLS_Bypass_Finding.md`. A restricted admin impersonates an
+unrestricted colleague and reads everything they were restricted from, in one API call. The FLS
+plumbing is correct; impersonation has **no least-privilege gate on its target** — only id-decrypt,
+exists, same-tenant, target-is-active. `admins.impersonate` is not `PlatformOnly`, so a tenant role
+can hold it, and the same editions enable both impersonation and field restrictions.
+
+The correct fix is a **target-privilege ceiling** on impersonation. The finding explicitly warns
+against the wrong fix (applying the impersonator's restrictions during the session), which would
+break the effective-identity model the whole permission cache is built on and still leave the hole
+open. This is an Identity authorization-model change: `CLAUDE.md` §10 forbids making it from a
+feature session.
+
+**P1 — two Compliance screens are unreachable and their FLS is inert.**
+`reports/SCRIPE_Compliance_Screen_Resource_Drift_Finding.md`. `DsrView` and `InventoryView` declare
+`resource: "compliance"`; the backend registers `compliance_dsr` / `compliance_data_inventory`. The
+`canView` fallback therefore resolves to a permission that does not exist, so every admin without a
+wildcard grant gets the Lock empty state — including one correctly granted `compliance_dsr.view`.
+Fenced by slice 5's cross-repo pin, which also proves these are the only two drifting screens.

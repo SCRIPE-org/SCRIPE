@@ -2510,3 +2510,90 @@ names for the whole programme.
 custom-field columns, remove the documented FLS exemption) is next, and it is a
 frontend-only slice** — SCRIPE-Frontend is free for it. Slice 6 (trace impersonation, R10)
 and slice 7 (restricted-field picker offers custom-field keys) remain after that.
+
+### Slices 5 and 6 — the client filter, and the P0 that closing R10 exposed
+
+| Task | Repo | Commit | Verification |
+|---|---|---|---|
+| Slice 5 | SCRIPE-Frontend | `5b4a0ca8` | 844 → **861 passed / 109 files** (+17), `tsc` clean |
+| Slice 6 | — (no code) | finding doc, superproject `d801b89` | **P0, verdict LEAKS** |
+
+**Slice 5 removed the documented exemption, and the exemption's one load-bearing claim was
+false.** The comment held that a custom field's key has "no relationship to" the screen's static
+field names; `buildCustomFieldColumn` sets `key: definition.key` — the field's real machine key,
+which is exactly what an admin types into a restricted-field list and exactly what the server
+matches. The same filter applied directly, with no translation.
+
+Two genuine weaknesses were fixed in the same hook, both making the client **disagree with the
+server**:
+
+- **Case sensitivity.** The filter used a case-sensitive `includes` against names typed by hand
+  into a free-text tag input, while the server compares `OrdinalIgnoreCase` on all three
+  enforcement surfaces. An admin restricting `Salary` got *no* client filtering: the column kept
+  rendering against a server already withholding the value, so blanks read as missing data rather
+  than as security. **This is a visible behaviour change on every screen**, not just custom-field
+  columns.
+- **Resource lookup.** The map's keys are lowercased server-side; the client indexed it verbatim.
+  Correct today only because every screen's `resource` happens to be lowercase — one screen
+  declaring `"Admins"` would have made both filters silently inert.
+
+The predicate moved into `useIsFieldRestricted` so both column arrays share one comparison — same
+reasoning as slice 4's single factory.
+
+**A cross-repo pin was added because the failure mode is silence.** On a resource mismatch the
+filter does not weaken, it vanishes: no error, no log, and an inert filter is indistinguishable
+from "nothing restricted". `use-restricted-fields.backendContract.test.ts` parses the real C#
+catalogs and compares every screen's `resource` to its entity type's registered
+`PermissionResource`, skipping loudly rather than passing vacuously without a sibling checkout.
+
+**It immediately found two broken screens** — `DsrView` and `InventoryView` declare
+`resource: "compliance"` while the backend registers `compliance_dsr` /
+`compliance_data_inventory` and the controllers gate on those. FLS can never fire there, **and**
+the `canView` fallback resolves to a nonexistent permission, so the Lock empty state renders for
+every admin without a wildcard grant — a correctly-permissioned admin cannot open a screen they
+are entitled to. Filed as `SCRIPE_Compliance_Screen_Resource_Drift_Finding.md` (**P1**), fenced by
+the pin's `KNOWN_DRIFT` list, with a second assertion requiring the drifting set to equal that
+list **exactly** so it cannot quietly grow. The pin also establishes these are the **only** two:
+of 31 screens it pairs unambiguously, the other 29 match.
+
+**Mutation table:**
+
+| Mutation | Killed |
+|---|---|
+| restore the custom-field exemption | 3 |
+| drop the static-column filter | 1 |
+| case-sensitive lookup set | 4 |
+| case-sensitive predicate probe | 3 |
+| exact-match resource lookup | 1 |
+| drop an entry from the pin's `KNOWN_DRIFT` | 2 |
+
+**Scope recorded, not silently dropped.** `LeadsView` and `settings/stage.tsx` render
+`GenericTable` directly, and the eight hand-rolled custom-field form sections call the extension
+hooks outside `GenericCrudView` — none get client-side FLS, before or after this slice; the server
+is the control on all of them. The response middleware also matches dotted paths
+(`profile.email`) that can never equal a flat column key, noted in the hook's doc comment so it is
+not later mistaken for equivalence with the server.
+
+### Slice 6 — R10 answered: impersonation bypasses FLS entirely (P0)
+
+Full document: `reports/SCRIPE_Impersonation_FLS_Bypass_Finding.md`. **No code written**, per
+`CLAUDE.md` §10 — the fix is an authorization-model change in Identity, and R10 pre-ruled it
+belongs to the product-wide fix rather than to this package.
+
+**A restricted admin escapes their own field restrictions with one API call** by impersonating an
+unrestricted colleague. The FLS plumbing is *not* at fault and the finding says so: impersonation
+mints a token carrying only the target's id, `ICurrentUser.Id` reads that claim, and all three
+enforcement surfaces key off it consistently — restrictions correctly follow the effective
+identity. The hole is that **impersonation has no least-privilege gate on its target**: its only
+checks are id-decrypt, exists, same-tenant, and target-is-active.
+
+Three facts were verified directly rather than accepted from the trace, because they separate a
+theoretical finding from a P0: `ICurrentUser.Id` resolves from `ClaimTypes.NameIdentifier` alone;
+`admins.impersonate` omits `PlatformOnly` (so a tenant role can hold it) while
+`system.impersonate` sets it `true` in the same file; and a grep for
+`Priority`/`IsProtected`/`IsSuperAdmin`/guardian in the handler returns only the `PrimeCache` line.
+
+**Tier 1 slices 1–5 are not defective and nothing in CustomFields needs to change.** But the
+programme must not claim field-level security is airtight while this is open. Three adjacent items
+(stop-impersonation missing an active/deleted guard, impersonation sessions outside the revocation
+net, and the FLS cache failing open) are recorded in the finding for separate filing.
