@@ -2250,3 +2250,61 @@ dropped from buildable scope until the question is revisited.
 **A live cross-tier contradiction must be settled either way, and both halves are verified:** the
 frontend already skips required-validation for hidden fields while the backend enforces required
 unconditionally.
+
+## Product decisions — user, 2026-08-19
+
+Taken after the row 5.3 framing question was put to the user twice. The first framing was rejected as
+unreadable; the second attempt explained the two tiers in plain terms and the user answered by
+**pointing at a mechanism already in the product** — Identity's per-permission restricted fields,
+where a restricted field's data comes back empty and the column disappears from tables and forms.
+That reframed the question and corrected a costing error in the row 5.3 research (see below).
+
+- **PD-4 — Custom fields get REAL field-level security, and it comes first.** Build "custom fields
+  join the shipped FLS" (Tier 1) as its own work package, then row 5.3's `FieldVisibilityRule` as the
+  *conditional presentation* tier on top. Both, in that order — the Salesforce FLS-beside-Page-Layouts
+  split the product already follows for static fields. Pre-plan:
+  `reports/SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md`.
+- **PD-5 — The FLS write-path hole is fixed product-wide.** Not just for custom fields. Finding:
+  `reports/SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`, classified **P0 — permission bypass**.
+  Shared-security-layer change, its own review, separate from the Tier 1 package.
+- **PD-6 — A required field may not be hidden.** Enforced at definition time, on **both** paths
+  (marking a field required, and creating the rule/restriction) — guarding one leaves the invalid
+  state reachable by doing the two operations in the other order. Applies to row 5.3's visibility
+  rules and, for the same reason, to Tier 1's restrictions. Conditional-required
+  ("if Type = Other, Other-Reason is required") is explicitly **not** in scope and is named as
+  follow-on work rather than smuggled in.
+
+### The costing error PD-4 corrects, recorded so it is not repeated
+
+The row 5.3 research costed "visibility as a security control" as **BLOCKED on P-1** (per-record read
+authorization). That is correct for *rule-driven, record-dependent* hiding and **wrong** for
+permission-scoped field restriction. P-1 is expensive because its answer varies per record; a
+restricted field's answer varies per **caller and field only** — resolved once per request and applied
+to every row. **P-1 does not bind on Tier 1.** P-7 does, and it is why every Tier 1 guard must sit in
+a handler or pipeline behavior rather than in middleware: middleware cannot be proven by any test this
+repo can run.
+
+### Why the mechanism did not already cover custom fields
+
+Both halves verified in source, one of them documented as deliberate:
+
+- **Frontend** — custom-field columns are appended *after* the FLS filter and are "never themselves
+  subject to the FLS filter above" (`generic-crud-view.tsx:559-563`). Form fields are not filtered at
+  all, for static or custom fields — `restrictedFields` is consumed only at `:545` and `:566`.
+- **Backend** — values are served from `/api/v1/custom-fields/values/{entityTypeKey}/…`, and
+  `FieldProjectionMiddleware` derives its resource from the URL (`:215`), so it looks up
+  `custom-fields` and never the host resource. A restriction on the host permission cannot reach the
+  value, and the custom-fields route is a read-around for any host restriction naming the same field.
+
+**What makes Tier 1 tractable:** `IEntityTypeRegistry` already carries `PermissionResource` per entity
+type (`:17`), and all three value handlers already resolve and enforce it
+(`GetEntityCustomFieldValuesQueryHandler.cs:98`, `GetBulkEntityCustomFieldValuesQueryHandler.cs:100`,
+`SaveEntityCustomFieldValuesCommandHandler.cs:81`). The restriction lookup goes there — no new
+mapping, no middleware change, and unit-testable.
+
+**What makes it dangerous to ship in the wrong order:** the value save is a **full replace** — "a key
+absent from the request clears that definition's stored value"
+(`SaveCustomFieldValuesRequest.cs:3-8`, `SaveEntityCustomFieldValuesCommandHandler.cs:203`). Ship read
+restriction before write enforcement and the first save by a restricted caller **destroys** the value
+they were not allowed to see. No attacker, no interaction. The write-side slice therefore precedes the
+read-filter slice inside the package, and a regression test for exactly that sequence is an exit gate.

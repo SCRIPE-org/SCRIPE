@@ -63,7 +63,8 @@ submodule pointers into unrelated commits in this repo before.
 | **3.4 — Tier B batch 3** | **BLOCKED** — two missing security components |
 | **3.5 — Platform option sets** | **BLOCKED** — a data model that was never designed |
 | **4 — Entity reference** | **BLOCKED** — a missing security abstraction, plus a handler contract that cannot express the write path |
-| 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 blocked on a user decision** (see §12); 5.1 blocked on P-4 |
+| 5 — Admin surfaces | **In progress.** 5.6, 5.4, 5.2 and 5.5 shipped (5.2 with a backend *and* a frontend fix round); **5.3 now sequenced AFTER Tier 1 FLS** per PD-4 (see §12); 5.1 blocked on P-4 |
+| **Tier 1 — custom fields join field-level security** | **NEW work package, next.** Ordered ahead of 5.3 by PD-4. Pre-plan written, twelve rulings, seven slices. Not started. |
 | 6 — Projections, migration, export | Pre-plan ruling written (superproject `dcc3790`) — partial proceed |
 
 **17 value types shipped, up from 5.** Every migration additive across PostgreSql (primary),
@@ -92,6 +93,8 @@ integration suites. **It must never be executed autonomously.**
 | `SCRIPE_CustomFields_Programme_State_and_Prerequisite_Backlog.md` | **P-1 … P-8** |
 | `SCRIPE_CustomFields_Wave5_AdminSurfaces_Pre_Plan_Analysis.md` | Wave 5 PROCEEDS, partially |
 | `SCRIPE_CustomFields_Wave6_Projections_Migration_Export_Pre_Plan_Analysis.md` | Wave 6 partial proceed, gate rewrite, one finding against closed work |
+| `SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md` | Tier 1 PROCEEDS, R1–R12, seven slices |
+| `SCRIPE_FieldLevelSecurity_Write_Path_Finding.md` | **P0** — FLS enforces reads only, product-wide |
 
 ## 6. The prerequisite backlog — P-1 through P-8
 
@@ -115,12 +118,21 @@ prove any authorization behaviour.** That is true today, programme-independent.
 
 ## 7. Next safe action
 
-1. **Get the row 5.3 framing decision from the user** (§12). Until it is answered, 5.3 cannot be
-   planned: one answer makes it buildable, the other makes it blocked on P-1 + P-7. Do not infer it.
-2. Then either build 5.3 (if presentation) or close Wave 5 at four of six rows with 5.3 recorded as
-   blocked (if security). 5.1 stays deferred behind P-4 either way.
-3. Execute whatever the Wave 6 pre-plan ruling (superproject `dcc3790`) rules buildable.
-4. Then stop and plan the next major step without implementing it, per `CLAUDE.md` §19.
+**The row 5.3 question is ANSWERED — see PD-4/PD-5/PD-6 in the ledger and §12 below.**
+
+1. **Build Tier 1: custom fields join the shipped field-level security.** Pre-plan and slice order:
+   `reports/SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md`. Slice 2 (write-side) **must precede**
+   slice 3 (read filter) — shipping them the other way round destroys data on the first save by a
+   restricted caller. That is not a style preference; it is the full-replace semantics of
+   `SaveCustomFieldValuesRequest`.
+2. **Then row 5.3**, as the conditional *presentation* tier on top of Tier 1, honouring PD-6.
+3. **The product-wide FLS write-path fix** (`reports/SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`)
+   is a P0 with its own review, separate from Tier 1 and from any feature wave. It touches a shared
+   security boundary, so it does not ride inside a wave commit.
+4. Execute whatever the Wave 6 pre-plan ruling (superproject `dcc3790`) rules buildable — noting Tier 1
+   ruling R9 puts a hard restriction requirement on rows 6.1 (search projection) and 6.4 (export).
+5. Then stop and plan the next major step without implementing it, per `CLAUDE.md` §19.
+6. 5.1 stays deferred behind P-4 throughout.
 
 ## 8. Working rules that have been earned the hard way
 
@@ -198,35 +210,34 @@ list anywhere in the app), Q4 (inline-create rollback), Q5 (`identity.theme` /
 `marketplace.applisting` have no `TenantId`; reference types must not target them until resolved),
 and Q6 (option-set versioning against standards drift). Q1 and Q3 are closed.
 
-## 12. The one decision blocking row 5.3
+## 12. Row 5.3 and field security — DECIDED (2026-08-19)
 
-**Is field visibility a security control or a presentation control?**
+The question that used to sit here ("is field visibility security or presentation?") was answered by
+the user, and the answer changed the shape of the work. Ledger: **PD-4, PD-5, PD-6**.
 
-Research: `scratchpad/w5/5.3-visibility-rules-research.md`. The design spec does not say, and the
-ambiguity is load-bearing:
+**Both tiers, in this order:**
 
-- **Presentation** (the control does not render; the value still travels the wire) → 5.3 is
-  **buildable**: a CRUD layer for the inert `FieldVisibilityRule`, a closed condition model, a
-  client-side evaluator, one suppression point in the renderer. No P-item binds. Comes with a
-  standing obligation never to describe the feature as security, in the UI, the operator guide or
-  the API contract.
-- **Security** (the value must not reach a failing caller) → 5.3 is **BLOCKED on P-1 and P-7**:
-  per-record, per-caller authorization on every value read path (three today, five after Wave 6),
-  which is the shape P-1 already rules blocks Wave 4; and under P-7 no integration test in any
-  module can prove any authorization behaviour, so the control could not be shown to work. It would
-  also stand up a second, competing field-level-security mechanism beside the one that already
-  ships.
+1. **Tier 1 — real field-level security for custom fields.** The user pointed out that Identity
+   already ships per-permission restricted fields: mark a field restricted for a permission, and its
+   data comes back empty and the column disappears. Custom fields are to get exactly that. Pre-plan
+   with twelve numbered rulings and a slice order:
+   `reports/SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md`.
+2. **Tier 2 — row 5.3 `FieldVisibilityRule` as the conditional presentation layer**, on top of Tier 1
+   and labelled as presentation, never as security.
 
-Evidence tilts to presentation on five independent grounds (§6's fourteen security gates omit it;
-S-12 assigns value-hiding to `FieldDefinition.Sensitivity` instead; a wired FLS mechanism already
-occupies that slot; the nearest in-repo analogue is explicitly client-side; the frontend's existing
-`isVisible` already means "not rendered, still sent").
+**Three facts a successor must not re-derive:**
 
-The counter-signal is real and must be answered whichever way this lands: `FieldVisibilityRuleType`
-already ships `Permission` and `Role` members, in the database, whose names invite the security
-reading. Under the presentation answer they are a naming hazard — either documented in the admin UI
-as presentation-only convenience ("don't show a control to users who couldn't act on it anyway") or
-dropped from buildable scope until this is revisited.
+- **P-1 does NOT block Tier 1.** The row 5.3 research costed real hiding as blocked on P-1; that
+  costing holds for *record-dependent* rules and is wrong for *permission-scoped field restriction*,
+  whose answer varies per caller and field only. P-7 does bind, and it is why every Tier 1 guard must
+  live in a handler or pipeline behavior — middleware guards cannot be proven by any test this repo
+  can run.
+- **`IEntityTypeRegistry.PermissionResource` is the missing link, and it already exists.** All three
+  custom-field value handlers already resolve and enforce the host resource; the restriction lookup
+  goes in the same place. No new mapping, no middleware change.
+- **The value save is a full replace: absent means cleared.** So read-restriction shipped before
+  write-enforcement silently destroys the values a restricted caller cannot see. Slice 2 before
+  slice 3, always.
 
-**Do not infer this and proceed.** It is a product decision with a security boundary attached —
-exactly the case `CLAUDE.md` §5 reserves for asking.
+**Open, not assumed (Tier 1 ruling R10):** whether impersonation can launder a restriction away. The
+token-issuance chain was located, not traced. If it can, that is a P0 in its own right.
