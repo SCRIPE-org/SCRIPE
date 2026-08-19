@@ -187,7 +187,7 @@ skipped. Governing doc: `guides/workspace_custom_fields_guide.md`, rewritten thi
 | CF8 | SCRIPE-Backend | `63d5dac4` | 2026-08-13 | `feat(custom-fields): register 13 entity types across 7 modules` — `IEntityTypeCatalog`/`IEntityExistenceChecker` pairs for Entitlements (tenant plans, feature definitions, user subscriptions, payment gateways), Communication (message templates), Compliance (DSR requests, retention policies), Integrations (API keys, webhook subscriptions), Media (files), Marketplace (developer profiles), Plugins (installations). Registry total: 42 keys (20 original + 9 surviving Phase 5 + 13 this wave — Phase 5 originally added 11, 2 Identity keys were later removed by CF7). Includes TP1 above (`tenant_payment_gateways.update` permission) and `TenantPaymentGatewayRepository.GetByIdAsync`, both direct dependencies of the Entitlements registration. 3 background agents worked this in parallel by module ownership, converging additively on the shared `EntityExistenceRegistryCompletenessTests.cs` with no collisions — each re-read the file live immediately before editing. One agent crashed with zero files changed on a transient network disconnect and was cleanly re-dispatched. | Full backend build 0/0. Full backend test suite 21/21 projects green, including the completeness test's 4 assertions across all 11 `AddXApplication()` calls. |
 | CF9 | SCRIPE-Backend | `689d805a` | 2026-08-13 | `feat(custom-fields): add bulk endpoint for reading values across many owners` — `GetBulkEntityCustomFieldValuesQuery`/Handler answers up to 100 owner ids in one request, keyed by the caller's own encrypted id strings, reusing the exact same three-gate security model as the single-owner endpoint (entity type registered → permission → per-id existence check via `Task.WhenAll`). New `ICustomFieldValueRepository.GetByOwnersAsync` and `POST /api/v1/custom-fields/values/{entityTypeKey}/bulk`. Built to back CF11's table-columns feature — an N+1-per-row fetch was the alternative. | `CustomFields.Application.Tests` +8 new tests. Full backend build 0/0. |
 | CF10 | SCRIPE-Frontend | `eed5db1f` | 2026-08-13 | `feat(custom-fields): wire entityTypeKey on 11 more GenericCrudView screens` — Users, DSR, API Keys, Webhooks, Tenant Plans, Tenant Feature Definitions, User Subscriptions, Venue Profile, Facility, Work Item, Message Templates. **Verified after the fact, not assumed:** of these 11, only 5 (API Keys create-path, User Subscriptions, Venue Profile, Facility, Work Item) actually route through `GenericCrudView`'s modal where the Custom Fields section renders. The other 6 (Users, DSR, Webhooks, Tenant Plans, Tenant Feature Definitions, Message Templates) each divert their real create/edit UI around the modal entirely — bespoke dialogs (`SubmitDsrModal`/`ReviewDsrModal`, `WebhookForm`), full-page routes (Tenant Plans, Tenant Feature Definitions, Message Templates), or in Users' case a screen that configures `editFields` but never wires an action to open the edit modal at all. `entityTypeKey` is registry-correct and forward-compatible on all 11 regardless — see `guides/workspace_custom_fields_guide.md`'s "Wired but not visible yet" table for the per-screen reason. This nuance was caught while writing the guide's screen-count claim, before it shipped as an overclaim, not by a later user report. | `tsc --noEmit` clean. `scripe build frontend` clean (129 routes). Full classification independently re-verified per screen by reading each `View.tsx` + `useXViewModel` for `onCreateClick`/`router.push`/`openEditModal`/`getActions` before writing any claim down. |
-| CF11 | SCRIPE-Frontend | `23e2e5df` | 2026-08-13 | `feat(custom-fields): render custom fields as dynamic table columns` — new capability, not a bug fix: custom field values previously only ever appeared inside the create/edit/view modal, never in the table. `CustomFieldsExtensionApi` gains `getBulkColumnValues` + a `useCustomFieldColumns` hook (backed by CF9); `GenericCrudView` derives the current page's row ids and appends dynamic columns after each screen's own FLS-filtered static columns. `Column<T>`'s `key: keyof T` doesn't fit a runtime-defined field, so dynamic columns use an `as keyof any` cast with `render` closing over the fetched values map. `customFieldsExtension.ts` renamed to `.tsx` (the bare rename landed inside CF10's commit rather than this one — pre-staged in the index from earlier in the session before this pass started; harmless, cosmetic attribution only, not corrected via history rewrite). One bug caught and fixed by the building agent itself: a ` ` escape decoded to a literal NUL byte by the tool-call layer; fixed by switching to a comma separator, then scanned all 12 touched files for the same issue (clean). | Scoped vitest 9 files/38 tests passing at build time; full suite re-verified clean later (see CF13). |
+| CF11 | SCRIPE-Frontend | `23e2e5df` | 2026-08-13 | `feat(custom-fields): render custom fields as dynamic table columns` — new capability, not a bug fix: custom field values previously only ever appeared inside the create/edit/view modal, never in the table. `CustomFieldsExtensionApi` gains `getBulkColumnValues` + a `useCustomFieldColumns` hook (backed by CF9); `GenericCrudView` derives the current page's row ids and appends dynamic columns after each screen's own FLS-filtered static columns. `Column<T>`'s `key: keyof T` doesn't fit a runtime-defined field, so dynamic columns use an `as keyof any` cast with `render` closing over the fetched values map. `customFieldsExtension.ts` renamed to `.tsx` (the bare rename landed inside CF10's commit rather than this one — pre-staged in the index from earlier in the session before this pass started; harmless, cosmetic attribution only, not corrected via history rewrite). One bug caught and fixed by the building agent itself: a `\x00` escape decoded to a literal NUL byte by the tool-call layer; fixed by switching to a comma separator, then scanned all 12 touched files for the same issue (clean). | Scoped vitest 9 files/38 tests passing at build time; full suite re-verified clean later (see CF13). |
 | CF12 | SCRIPE-Frontend | `fd954d4a` | 2026-08-13 | `fix(custom-fields): defer success toast/close on 5 screens with custom fields` — the 5 screens CF10 found to be genuinely live (API Keys, User Subscriptions, Venue Profile, Facility, Work Item) were about to ship the exact premature-success-toast bug CF6 (2026-08-11) already found and fixed once for the original 14 `entityTypeKey` screens: none of their `useXViewModel` hooks passed `deferSuccessEffects: true`, so a custom-field save failure would still show a success toast and close the modal, because the entity's own save resolves before the custom-field save even starts. Caught by checking the claim before writing it into the guide, not from a user report or a failing test — no test currently covers this path on these 5 screens (none existed before this wave either). Fixed by adding the same one-line third-argument opt-in the original 14 already use. | `npx tsc --noEmit` clean (0 errors). No existing unit tests for these 5 viewmodels to run (none existed before or after — same testing depth as the rest of this screen class); mechanical 1-line change following an established pattern used by 14+ other screens. |
 | CF13 | SCRIPE-Frontend | (uses `CustomFieldListView.tsx` at `ff766fce`) | 2026-08-13 | Global-definition UX signal: `CustomFieldListView.tsx` now shows an info banner ("this definition will be global") whenever `isSuperAdmin && !isInTenantWorld`, reusing the existing `Alert` component and `usePermissions`/`useTenantContext` — no new UI primitive. **Not a separate commit**: built and verified in this range, but a concurrent session's unrelated, broad "migrate to SCRIPE Relay vNext design system" commit (`ff766fce`, branding/token migration) staged and committed this file (plus its 2 locale keys) before this range could commit it separately — confirmed via `git log -S"isPlatformContext"` that `ff766fce` is the only commit touching those lines, and via `git show --stat` that nothing else from this range was caught in the same sweep. Content is correct and shipped; only the commit message is misattributed. Not corrected via history rewrite (`ff766fce` is a concurrent session's commit, not owned by this range). | Scoped vitest passing at the time (folded into the branding commit's own "pnpm build/lint/test all green" claim, not independently re-verified by this range after the fact — see full combined re-verification below instead). |
 | CF14 | (verification, no commit) | — | 2026-08-13 | Full combined re-verification of everything in CF8-CF12 together, after all commits landed. | Backend: `scripe build backend` 0/0, `scripe test backend` 21/21 projects. Frontend: `npx tsc --noEmit` 0 errors, `scripe build frontend` clean (129 routes), `npx vitest run` excluding 2 files owned by a different concurrent session's in-progress work (`TemplateFormView.customfields.test.tsx`, `useTemplateFormViewModel.customFields.test.tsx` — confirmed via `git status` file ownership, not this range's work) — 36 test files / 208 tests passing. |
@@ -2121,5 +2121,132 @@ Batching order chosen: **5.4 → 5.6 → 5.2 → 5.5 → 5.3**, with 5.1 deferre
 |---|---|---|---|---|---|
 | 5.4 | SCRIPE-Frontend | `c7355c60` | 2026-08-19 | `feat: add read-only Value Types catalog page (Wave 5 row 5.4)` — 11 files, 653 insertions. Adds `/custom-fields/value-types` over the existing 17-entry `VALUE_TYPE_CATALOG` frontend constant, **with no backend endpoint added**, per ruling R5: `ValueTypeDescriptor` is not exposed by any endpoint, but the frontend constant already holds all 17 types with the same fields and was simply never rendered as a browsable page. Built as a plain `PageHeader` + table view rather than a `CrudConfig` over `GenericCrudView` — there is no create/edit/delete affordance, so the CRUD chrome would be dead weight around static reference content (the same judgement call the ruling invited, made explicitly). **The design spec's entitlement-lock column is deliberately omitted and the omission is pinned by a regression test**, because §4.6's `Availability`/`RequiredFeature` descriptor fields were never implemented on either side — there is no real data behind that column, and the test exists so it cannot be silently re-added later as fabricated data. Gated behind the same `CUSTOM_FIELD_VIEW` permission as its parent route; linked from the existing `/custom-fields` header, since sidebar nav is backend-seeded and out of scope. | 702/88 → **724/92 files** (+22 tests, +4 files). |
 
-**Wave 5 status at this point: 5.6 and 5.4 complete; 5.2 in progress; 5.5 and 5.3 remain; 5.1
-deferred behind P-4.**
+### Row 5.2 — Field Groups & Layout (the wave's domain-work row)
+
+`FieldGroup` shipped in Wave 1.1 as a table with **no read and no write path at all**. This row is
+therefore its first CRUD layer on both sides, not a UI task over an existing API.
+
+| Task | Repo | Commit | Date | Work | Verification |
+|---|---|---|---|---|---|
+| 5.2 backend | SCRIPE-Backend | `300b049b` | 2026-08-19 | `feat: add FieldGroup CRUD and wire field group assignment (Wave 5 row 5.2)` — new `FieldGroupsController` (list/create/update/delete plus a **fifth** `reorder` action on its own `custom-field-groups.reorder` permission), five command/query handlers, and `fieldGroupId` wired through create/update of a definition. Reorder is deliberately all-or-nothing with a per-item ownership check: one inaccessible id fails the whole request and persists nothing. | 2884 → **2916 passed / 0 failed** (+32) |
+| 5.2 backend fix round 1 | SCRIPE-Backend | `8ac8f921` | 2026-08-19 | `fix: close FieldGroup review findings from Wave 5 row 5.2 fix round 1` — 18 files, 588 insertions. I-2 (a supplied `fieldGroupId` with no definition twin now returns `Error.Conflict` instead of silently doing nothing), M-9 (duplicate-id and mixed-`EntityTypeKey` checks moved before the mutation loop, two-pass atomicity intact), M-1 (reorder capped at 100 at BOTH the DTO and handler layers; the per-item `GetByIdAsync` loop replaced by one `FindAsync`, with soft-delete and tenant filters independently verified to still apply), M-6, M-5, M-7, M-8, four new locale keys in `en`/`ar`. **Five weak tests rewritten to be non-vacuous** — a mapper stub that asserted its own configuration, two missing `Received(1)` verifications, and two false-green paths. | 2916 → **2928 passed / 0 failed** (+12). Re-review verified every claim against the working tree, not against the report. |
+| 5.2 frontend | SCRIPE-Frontend | `0ee5cdfe` | 2026-08-19 | `feat: add Field Groups admin screen and group assignment on custom fields (Wave 5 row 5.2)` — `/custom-fields/field-groups` plus the group picker on the definitions form. Built as a plain page with an **inline** create/edit panel, not a `CrudConfig` over `GenericCrudView`: the read is one entity type's unpaginated hand-ordered list, so a pager, a search box the API cannot honour and column sorting that contradicts the manual order would all be dead weight — and row 5.6 had just spent a commit removing nested modals from this module. Native drag is paired with real Move up / Move down buttons: **WCAG 2.2 SC 2.5.7**, the wave's own exit gate. | 724/92 → **784/100 files** (+60) |
+
+### Row 5.5 — Entity Types registry + the `hasFrontendScreen` drift check
+
+| Task | Repo | Commit | Date | Work | Verification |
+|---|---|---|---|---|---|
+| 5.5 | SCRIPE-Frontend | `770c3e3f` | 2026-08-19 | `feat: add Entity Types registry page and cross-repo hasFrontendScreen drift check (Wave 5 row 5.5)` — two deliverables. (1) `/custom-fields/entity-types` over the existing endpoint, same plain-page shape as row 5.4 for the same reason (a backend-declared registry with no create/edit/delete affordance, returning a flat array rather than a `PagedResult`, so CRUD chrome and fabricated pagination would both be dead weight). (2) The drift check behind `HasFrontendScreen`, which is a **hand-typed literal at each backend registration site** — an assertion the backend makes about the frontend repo, previously unverifiable because the frontend's own truth was ~33 scattered string literals with no manifest. Adds `entityScreenManifest.ts` (consumed at runtime by the page, so drift is visible to an operator and not only to CI), a completeness test that scans `src/` for all three wiring shapes and fails **naming the key**, and a cross-repo test that parses the twelve `*EntityTypeCatalog.cs` files, diffs both directions plus unregistered keys, and reports itself **SKIPPED rather than falsely green** when no backend checkout sits beside the repo. Initial state recorded in the test's own doc comment: 55 backend registrations, 33 flagged true, 33 manifest keys, zero drift in all three directions. | 784/100 → **828/106 files** (+44). Nothing loosened to reach green. |
+
+> **Provenance note.** The 5.5 agent's completion record was lost when the previous session's
+> process exited; the resumed session found the task reported as `stopped` with an empty output
+> file. The commit is real and the tree is clean — recovered by reading `git log` in the child repo
+> rather than by trusting either the notification or the earlier session's narrative. Treat a
+> missing completion record as "verify the repo", never as "the work did not land".
+
+### Row 5.2 — frontend review + fix round
+
+| Task | Repo | Commit | Date | Work | Verification |
+|---|---|---|---|---|---|
+| 5.2 frontend fix round | SCRIPE-Frontend | `048f00b8` | 2026-08-19 | `fix: close FieldGroup frontend review findings from Wave 5 row 5.2` — 12 files, 559 insertions. Three Important findings and three Minors; mutation table below. | 828/106 → **844/107 files** (+16). Whole suite re-run clean. |
+
+**I-1 — Edit silently became Create when the edited row left the list.** The editor panel resolved
+its target by looking `editingId` up in the group list, while the panel's open state and its heading
+keyed off the id itself. Reachable straight from the UI: the editor renders *above* a live list whose
+rows stay mounted, so Delete on the row being edited (or any refetch that dropped it) left the
+resolved row `null` while the id stood — and Save then took the create branch and wrote a brand-new
+group under an "Edit Field Group" heading. The id is now the panel's identity in all three places
+(submit branch, remount key, heading), and deleting the edited row closes the editor. Keying the
+remount on the id rather than on the resolved row also stops an unrelated refetch blanking the
+admin's typed values.
+
+**I-2 — the programme's sixth vacuous guard, and the first that named the behaviour it failed to
+cover.** The "no group" sentinel is the only way to clear an assignment (Radix Select has no
+"unset"), it is constructed in `useFieldGroupOptions`, and **that hook had no test file at all**.
+The single assertion about it lived in `fieldGroupFieldConfig.test.tsx`, against a `GROUP_OPTIONS`
+fixture the test file wrote itself, over a builder that only passes its caller's array through.
+Deleting the sentinel from the hook left that assertion green while the UI lost the ability to
+ungroup a field. Fixed by adding `useFieldGroupOptions.test.tsx` (real hook, real repository, real
+mapper, mocked HTTP client only) and by rewriting the old assertion to claim only the passthrough it
+actually proves.
+
+**I-3 — a guaranteed 403 for `custom-fields`-only admins.** `custom-field-groups.view` shipped with
+this row, so no pre-existing role holds it, including roles carrying the full `custom-fields.*` set.
+Such an admin hit `GET /field-groups` on every create/edit modal open and got a 403 plus the
+load-failed copy under a picker that could only offer "no group", and was shown a "Manage field
+groups" link to a page `PAGE_PERMISSIONS` refuses. The query is now disabled and both the picker and
+the link are gated, with both forms composing their guard through **one factory** so the permission
+half cannot be wired on one form and forgotten on the other. **Hiding the field rather than removing
+it is deliberate and pinned:** `GenericForm` seeds form state from `initialValues` and submits a raw
+spread of it, and `isVisible` gates rendering and required-validation only — verified in
+`generic-form.tsx` (`initializeFormData` spreads `initialValues` wholesale; the re-init effect is
+additive and never prunes). Removing the field instead would have reintroduced the Wave 2.5 C-1
+silent-detach defect.
+
+**M-2, M-6 and M-7 also closed.** M-2: the reorder payload is capped client-side at the server's own
+`[MaxLength(100)]`, with a message naming the reason, through one gate both the button and the drag
+route pass — a guard on the buttons alone would have left drag able to fire the doomed request.
+M-6: the `setTimeout(0)` deferral is tracked and cleared on unmount. M-7: the route-precedence
+comment was wrong about *why* `reorder` is safe — `[HttpPut("reorder")]` is declared **after**
+`[HttpPut("{id}")]` (verified: `FieldGroupsController.cs:122` and `:86`); literal segments outrank
+parameter segments regardless of declaration order, so the old comment would have led a reader to
+believe reordering those actions was dangerous when it is not.
+
+**Deferred with reasons, not silently dropped:** M-1 (tenant renumbering can collide with a global
+group's `SortOrder`; needs UI copy and a decision about what to promise), M-3 (update/delete/reorder
+controls are not permission-gated — consistent with every existing screen, so gating them is a
+module-wide change rather than a fix), M-4, M-5, M-8, M-9, M-10, M-11.
+
+**Mutation table — every new guard, confirmed by reverting the behaviour it covers:**
+
+| Mutation applied | Tests killed | Tests NOT killed (the point) |
+|---|---|---|
+| `handleSubmit` branched back on the resolved row instead of `vm.editingId` | 1 — *"saves an edit as an UPDATE even when the edited row has vanished from the refetched list"* | the other 14 in that file, including the delete-closes-editor case, so the two halves of the I-1 fix are independently pinned |
+| the sentinel entry deleted from `useFieldGroupOptions.options` | 6, all in the new hook file | **all 14 in `fieldGroupFieldConfig.test.tsx` stayed green** — the review's claim about the old location, reproduced |
+| the permission half removed from both `enabled` and the visibility factory | 3 | 17 |
+| `REORDER_MAX_ITEMS` raised 10× | 2 (button route and drag route separately) | the exactly-on-the-cap case, which must still submit |
+
+**Known-flaky, not a regression:** the first full-suite run of the fix round reported 3 timeouts in
+`custom-field/src/presentation/TimezonePicker.test.tsx` (untouched by this round) at the 15s test
+timeout under a heavily parallel run; an immediate re-run of the same tree was **844/844 green**.
+Recorded so the next agent does not chase it as new.
+
+**Pre-existing defects observed and deliberately not touched:** one `tsc --noEmit` error in
+`src/core/crud/customFieldsExtension.fetchCount.test.tsx` (a `vi.fn()` typing; file last changed by
+`d24eb395`), and two lint warnings in `CustomFieldListView.tsx` — a dead `entityTypesByKey` memo and
+a missing `noFrontendScreenDescription` dependency — **both verified present at `HEAD` before this
+change** by inspecting the committed file.
+
+**Wave 5 status at this point: 5.6, 5.4, 5.2 and 5.5 complete (5.2 with both a backend and a
+frontend fix round); 5.3 is the only remaining buildable row and is BLOCKED ON A USER DECISION
+(below); 5.1 stays deferred behind P-4.**
+
+### Row 5.3 — Visibility Rules: research complete, blocked on a framing decision
+
+Research findings: `scratchpad/w5/5.3-visibility-rules-research.md`. **No code written.** The row
+cannot be planned until one product question is answered, because the two answers put the row in
+different states:
+
+- **Reading B — presentation control** (the control does not render; the value still travels):
+  **buildable**, no prerequisite binds.
+- **Reading A — security control** (the value must not reach a failing caller): **BLOCKED on P-1 and
+  P-7.** It needs per-record, per-caller authorization on every value read path (three today, five
+  after Wave 6) — the exact shape P-1 already rules blocks Wave 4 — and under P-7 no integration
+  test in any module can prove any authorization behaviour, so the control could not be shown to
+  work.
+
+The evidence tilts to Reading B on five independent grounds: §6 lists fourteen security gates, each
+*"a gate, not a recommendation"*, and visibility is not among them; §6's S-12 already assigns
+value-hiding to a **different** mechanism (`FieldDefinition.Sensitivity`); a wired field-level
+security mechanism already ships and occupies that slot; the nearest in-repo analogue
+(`OnboardingAnswerOptionCondition`) is explicitly client-side; and the frontend's existing
+`isVisible` machinery already means "control not rendered, value still sent".
+
+Against it: the `Permission` and `Role` members of `FieldVisibilityRuleType` are **already in the
+database** and read as security to any operator. If the answer is Reading B, those two members are a
+live naming hazard — to be either documented as presentation-only convenience in the admin UI or
+dropped from buildable scope until the question is revisited.
+
+**A live cross-tier contradiction must be settled either way, and both halves are verified:** the
+frontend already skips required-validation for hidden fields while the backend enforces required
+unconditionally.
