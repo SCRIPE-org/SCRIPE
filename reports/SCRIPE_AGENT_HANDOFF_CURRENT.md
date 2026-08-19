@@ -40,7 +40,7 @@ user, 2026-08-18"):
 | Repo | Branch | HEAD | Verified state |
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
-| `SCRIPE-Backend` | `scaling/wave2` | `b75fea21` | **2991 passed / 0 failed** |
+| `SCRIPE-Backend` | `scaling/wave2` | `3ef8947e` | **3000 passed / 0 failed** |
 | `SCRIPE-Frontend` | `scaling/wave2` | `5b4a0ca8` | **861 passed / 109 files**, `tsc --noEmit` clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
@@ -111,7 +111,7 @@ integration suites. **It must never be executed autonomously.**
 | `SCRIPE_CustomFields_Wave6_Projections_Migration_Export_Pre_Plan_Analysis.md` | Wave 6 partial proceed, gate rewrite, one finding against closed work |
 | `SCRIPE_CustomFields_FLS_Tier1_Pre_Plan_Analysis.md` | Tier 1 PROCEEDS, R1–R12, seven slices |
 | `SCRIPE_FieldLevelSecurity_Write_Path_Finding.md` | **P0** — FLS enforces reads only, product-wide |
-| `SCRIPE_Impersonation_FLS_Bypass_Finding.md` | **P0** — impersonation escapes FLS; Identity-owned, OPEN |
+| `SCRIPE_Impersonation_FLS_Bypass_Finding.md` | **P0 — FIXED** (`3ef8947e`); its three adjacent items remain open |
 | `SCRIPE_Compliance_Screen_Resource_Drift_Finding.md` | **P1** — two Compliance screens unreachable, FLS inert; OPEN |
 
 ## 6. The prerequisite backlog — P-1 through P-8
@@ -272,18 +272,20 @@ token-issuance chain was located, not traced. If it can, that is a P0 in its own
 Both were found while closing Tier 1 and both are recorded rather than fixed, because each changes a
 security boundary outside this package. Neither blocks slice 7.
 
-**P0 — impersonation bypasses field-level security.**
-`reports/SCRIPE_Impersonation_FLS_Bypass_Finding.md`. A restricted admin impersonates an
-unrestricted colleague and reads everything they were restricted from, in one API call. The FLS
-plumbing is correct; impersonation has **no least-privilege gate on its target** — only id-decrypt,
-exists, same-tenant, target-is-active. `admins.impersonate` is not `PlatformOnly`, so a tenant role
-can hold it, and the same editions enable both impersonation and field restrictions.
+**P0 — impersonation bypassed field-level security. FIXED** in `3ef8947e`, on the user's explicit
+instruction. `reports/SCRIPE_Impersonation_FLS_Bypass_Finding.md` §10 records what shipped: a
+target-privilege ceiling with three separate checks (no super-admin target for a non-super-admin; no
+permission the caller lacks; at least as restricted as the caller, field for field, with a missing
+entry treated as *less* restricted). The effective-identity model is untouched — that was the wrong
+fix and the finding says why.
 
-The correct fix is a **target-privilege ceiling** on impersonation. The finding explicitly warns
-against the wrong fix (applying the impersonator's restrictions during the session), which would
-break the effective-identity model the whole permission cache is built on and still leave the hole
-open. This is an Identity authorization-model change: `CLAUDE.md` §10 forbids making it from a
-feature session.
+**Impersonation is now strictly downward**, which is a visible behaviour change: a workflow that
+impersonated sideways or upward is now refused.
+
+**Three adjacent items from §8 remain OPEN** and each is a separate handler: stop-impersonation does
+not verify the original admin is still active (and mints a fresh 7-day refresh token regardless),
+impersonation sessions sit outside the session-revocation net, and the FLS cache fails open on a DB
+error.
 
 **P1 — two Compliance screens are unreachable and their FLS is inert.**
 `reports/SCRIPE_Compliance_Screen_Resource_Drift_Finding.md`. `DsrView` and `InventoryView` declare

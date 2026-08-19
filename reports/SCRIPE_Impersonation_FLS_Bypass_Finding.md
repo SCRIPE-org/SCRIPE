@@ -1,9 +1,12 @@
 # Finding — Impersonation bypasses field-level security entirely
 
 > **Severity: P0** (`CLAUDE.md` §10 — permission bypass)
-> **Status: OPEN. Not fixed. Belongs to a product-wide Identity fix, not to the CustomFields package.**
-> **Raised:** 2026-08-19, closing Tier 1 ruling R10.
+> **Status: FIXED** in `SCRIPE-Backend` `3ef8947e`, on the user's explicit instruction to close it
+> rather than defer it to the Identity programme. §6's recommended fix is what shipped.
+> **Raised:** 2026-08-19, closing Tier 1 ruling R10. **Closed:** same day.
 > **Owner:** Identity module. **Not** CustomFields.
+>
+> **Three adjacent items in §8 remain OPEN** and are not addressed by that commit.
 
 ---
 
@@ -165,3 +168,43 @@ open.** Tier 1 closed the custom-field gap in FLS. This is a pre-existing, produ
 | Impersonation has no target-privilege ceiling | **Read directly** — all four gates in `ImpersonateAdminCommandHandler.cs:66-96`, plus grep for `Priority`/`IsProtected`/`IsSuperAdmin`/guardian returning only the `PrimeCache` line |
 | Cache keying, token minting, stop-impersonation restore | Traced with file:line, not independently re-read |
 | Edition seeding pairs the two capabilities | Reported with file:line, not independently re-read |
+
+---
+
+## 10. How it was fixed
+
+`ImpersonateAdminCommandHandler` gained a **target-privilege ceiling**, exactly the shape §6
+recommends and explicitly not the alternative §6 warns against — the effective-identity model is
+untouched.
+
+Three checks, kept separate so a failing test names which invariant broke:
+
+1. a non-super-admin may never impersonate a super admin — checked independently of (2) rather than
+   relying on it, in case a super admin's role grants were ever incomplete;
+2. the target must hold no permission the caller lacks — compared as exact codes, valid because this
+   codebase stores permissions expanded and has no wildcard grant (the only `"*"` literals in
+   Identity belong to `LoginTheme` layouts);
+3. the target must be at least as restricted as the caller, field for field, case-insensitively,
+   treating a **missing** target entry as *less* restricted rather than equal.
+
+Check (3) is what makes the fix complete rather than merely narrower: permissions and restrictions
+are independent axes, so two admins can hold an identical permission set while one is restricted and
+the other is not — the scenario §2 describes, which check (2) alone passes.
+
+**The break-glass exemption is load-bearing.** The system-protected admin is exempt because an
+unexempted check would fail *closed* if the permission cache were degraded, locking the one account
+that exists to recover from that. There is a test for that degraded case specifically, arranging an
+empty caller permission list.
+
+**Verified safe for the legitimate path before the gate was written:** `RoleAndAdminSeeder` grants
+`SYSTEM_SUPER_ADMIN` every permission with `RestrictedFieldsJson = "[]"`, so a platform super admin
+impersonating a tenant admin passes all three checks.
+
+**Behaviour change, stated plainly:** impersonation is now strictly downward. A workflow that
+impersonated sideways or upward — a support admin reaching a specialist holding one extra permission
+— is now refused. Intended, but visible.
+
+**Verification:** 2991 → 3000 passed / 0 failed. The handler had no test file before. Seven
+mutations, seven killed, each check pinned independently (drop the ceiling → 4 failures; drop the
+super-admin guard → 1; drop the permission check → 1; drop the restriction check → 2; treat an
+absent entry as equal → 2; case-sensitive compare → 1; remove the exemption → 1).
