@@ -131,6 +131,52 @@ Two consequences, both handled rather than assumed:
    alternative (treating a missing operand as a match) would make deleting a field silently hide a
    different one.
 
+**Correction to an earlier reading: the orphan window is bounded, not permanent.** `SoftDeleteCleanupJob`
+hard-deletes soft-deleted rows past a retention cutoff (`:166-169`, `RetentionDays = 30` default), and
+that hard delete *does* cascade `FieldDefinition → FieldVersion → FieldVisibilityRule`. So rules survive
+a field's deletion for roughly the retention window and then vanish with the version. **No orphan sweep
+is needed** — filtering through live definitions during the window is sufficient, which is what point 1
+above does.
+
+### R2c — Rule reads must be tenant-scoped; do NOT copy the module's version-read pattern
+
+This is the single most dangerous thing to copy in this area, and it would have looked correct.
+
+`FieldVersionRepository:20` uses `AsNoTrackingIgnoreFilters()`, which per `Repository.cs:186-189` is
+`IgnoreQueryFilters().Where(e => !e.IsDeleted).AsNoTracking()` — it filters `IsDeleted` and **discards
+the tenant filter**. That is defensible for version reads, whose callers already know which tenant's
+definition ids they hold. It is **not** defensible for rules.
+
+`FieldVisibilityRule.TenantId` is nullable and denormalized (`:21-22`), and a global `CustomField`
+(`TenantId == null`) has a global `FieldDefinition`/`FieldVersion`. So a rule authored by tenant A
+against a *global* field's version, loaded by a repository that copied the module's only precedent for
+version-keyed reads, **would be applied to tenant B** — a cross-tenant enforcement leak, in a feature
+whose entire job is deciding what is shown.
+
+**Therefore the rule repository does not use `AsNoTrackingIgnoreFilters`.** It scopes explicitly to
+`TenantId == null || TenantId == <current tenant>`, the same shape `BaseDbContext`'s own tenant filter
+applies and the same admission rule `existingByFieldId`'s tie-break assumes (`:202-204`). This gets a
+named test with a foreign-tenant rule, because the failure is invisible in any single-tenant test.
+
+### R2d — "Which version's rules apply" is answered as CURRENTLY PUBLISHED, deliberately
+
+There are two established and *contradictory* readings in this module, and picking silently would be a
+bug the first time a second version exists:
+
+- The save handler resolves *currently Published, highest `VersionNumber`* (`:183-187`).
+- `ReconcileEntityFieldValuesQueryHandler`'s class doc states the opposite for interpreting a stored
+  value: use the `FieldVersionId` stamped on the row, "not whichever version currently happens to be
+  Published."
+
+**Rules follow the save handler: currently Published.** Rules are *configuration*, not historical data.
+An administrator who edits a rule expects it to govern now — pinning rule evaluation to whichever
+version a value happened to be written under would mean editing a rule has no effect on existing
+records, which is the opposite of what a visibility rule is for. The stamped-version reading is correct
+for its own purpose (interpreting what a stored value *meant*) and wrong for this one.
+
+Recorded because the two diverge the instant a second version exists, and the schema is built for that
+(`FieldVersionConfiguration.cs:33` is unique on `(FieldDefinitionId, VersionNumber)`).
+
 ### R3 — Evaluate against the POST-MERGE value set, in a pre-pass
 
 A rule for field B reads field A. On save, the same request may change A. Which state decides B's
@@ -174,6 +220,43 @@ making a presentation outcome depend on the caller — the confusion R1 exists t
 as truth (`:202-204`), *not* from `EntityFieldValue`. The read path switches to `EntityFieldValue`
 behind the cutover flag while the save path never does, so sourcing the pre-pass from the read shape
 could evaluate against state the save is not about to write.
+
+### R3a — MANDATORY: a rule's operand field may not itself be a rule target
+
+Post-merge evaluation (R3) is **not sufficient on its own**, and acyclicity does not rescue it. This was
+found by adversarially attacking R3 and it would otherwise have shipped as a silent discard path.
+
+**The counterexample is a two-edge chain, and the rule graph is a DAG.** Fields `Z` (Text), `A`
+(Boolean), `B` (Text). Rule 1: *`A` visible iff `Z` == "yes"*. Rule 2: *`B` visible iff `A` == true*.
+Stored: `Z="no"`, `A=true`, `B="old"`. Request: `{ Z:"no", A:false, B:"new" }`.
+
+1. `A`'s rule reads merged `Z="no"` → `A` hidden → `A` skipped → **committed `A` stays `true`**.
+2. `B`'s rule reads merged `A=false` → `B` hidden → `B` skipped → committed `B` stays `"old"`.
+3. Handler returns 200.
+
+The committed record is `Z="no"`, `A=true` — under which rule 2 says **`B` is visible**. So the save
+silently discarded a submitted value for a field that is visible in the record actually stored, and it
+decided that against a state (`A=false`) that never existed and never will. No cycle, no error, no log.
+
+The root cause is general: *whenever a rule's operand is itself a rule target, a skipped operand's
+merged value diverges from its committed value.* Post-merge is a fixpoint problem. Option A (evaluate
+against pre-save values) has the exact mirror defect, since operands that *are* written make the
+committed operand differ from the pre-save one used to decide. **The invariant "the committed record
+satisfies its own visibility rules" is unreachable in a single pass under either option.**
+
+**The fix is a configuration-time constraint, not an evaluation change: an operand field may not be the
+target of any rule.** Then every operand is always visible, therefore always written, therefore
+merged == committed, and R3's single pass is provably correct. Refused on both rule create/update
+(operand must not be a target) and, in the mirror direction, when adding a rule to a field that is
+already someone's operand.
+
+The alternative — iterate to a fixpoint with a cycle guard — was rejected: it makes an ordinary save's
+outcome depend on convergence behaviour nobody can predict from the admin UI, and it can oscillate. The
+cost of the constraint is that rules cannot chain (no "show C when B, show B when A"). That is a real
+limitation, stated in §4, and it is worth paying for a save path that cannot silently drop data.
+
+**Acyclicity (R8) remains, but is now the weaker of the two guards** and is kept only because a
+self-referential or cyclic rule is independently incomprehensible.
 
 ### R4 — A hidden field leaves the full-replace set entirely — absent, explicit null, or explicit value
 
@@ -397,6 +480,58 @@ site names which set matched. **The two sets are specifically NOT merged at the 
 rejection** (`:149-163`): merging there would turn a legitimate save into a 403 for any client that
 submits a hidden field, which is exactly the failure R5 exists to avoid.
 
+### R15 — `IsActive` matters more than `IsDeleted`, and it is the case that was missed
+
+`GetActiveByEntityTypeAsync` filters on `e.IsActive` (`CustomFieldRepository.cs:88-97`), and
+`UpdateCustomFieldCommandHandler:212` flips that flag (mirrored to the twin at `:226`). So deactivating
+a field removes it from `definitions` on **both** the read and write paths.
+
+Deactivation is a one-flag, reversible, everyday admin action — far more likely than deletion, and it
+was the gap in the original analysis. Its consequences:
+
+- **Operand deactivated** → the operand has no resolvable value → every dependent field hides. An
+  administrator toggling one unrelated-looking flag would silently hide other fields.
+- **Target deactivated** → never iterated → harmless.
+
+**So deactivating a field that is a rule operand is refused**, same configuration-time shape as R3a and
+R6, with an error naming the dependent fields. The guard belongs at `UpdateCustomFieldCommandHandler:212`
+where `IsActive` is set. Refusing is better than tolerating: the tolerant behaviour is invisible until a
+user reports a missing field, and the operator has no way to connect it to a checkbox they toggled.
+
+### R16 — Key comparison is pinned to `OrdinalIgnoreCase`, because the codebase is inconsistent
+
+Three different comparisons for the same key exist today: `definitionsByKey` is
+`StringComparer.Ordinal` (`SaveEntityCustomFieldValuesCommandHandler.cs:114`), Tier 1's restriction sets
+are `OrdinalIgnoreCase` (`CustomFieldRestrictionResolver.cs:18-20, :98`), and uniqueness is a DB
+`e.Key == key` comparison (`CustomFieldRepository.cs:80-85`) whose case sensitivity is
+**provider-collation-dependent** (SQL Server case-insensitive, PostgreSQL case-sensitive).
+
+A rule's stored operand key would otherwise inherit whichever comparison the evaluator happened to use.
+**Pinned to `OrdinalIgnoreCase`** — matching Tier 1, so that a field's restriction status and its rule
+operand resolve the same way, which R7 depends on. Stated on the evaluator and asserted, not left to the
+dictionary a caller happens to pass.
+
+### R17 — Rules per field are capped, in the DTO and the handler
+
+There is no quota mechanism anywhere in this module (row 5.2 deferred one for field groups for the same
+reason), so an uncapped rules-per-field is unbounded work on the hottest read path — up to
+`MaxOwnerIds` (100) owners × definitions × rules per bulk request.
+
+Capped at a small number per field, enforced **in both** the request DTO and the handler, exactly as row
+5.2's fix round did for reorder items — because this module has no FluentValidation layer to catch it in
+one place.
+
+### R18 — Do not inherit R6's fail-open escape hatch
+
+R6's two existing halves fail **open** when `_entityTypes.Get(key)?.PermissionResource` resolves to null
+(`CreateCustomFieldCommandHandler.cs:178-182`, `UpdateCustomFieldCommandHandler.cs:180-183`), with the
+stated reason that the guard "must never itself become a reason a legitimate create cannot proceed".
+
+That is right for R6, whose guard depends on a cross-module lookup that can legitimately be unresolvable.
+It is **wrong for R3a, R8 and R15**, which are purely in-module invariants over rows in the same
+DbContext — nothing about them can fail to resolve, so an escape hatch there only creates a path where
+the invariant silently does not hold. Copied structure, not copied fail-open.
+
 ---
 
 ## 3. Slice order
@@ -425,6 +560,11 @@ value being hidden.
 - **No cross-record or cross-module operands.** That is P-1, and it stays out of scope.
 - **No `Permission`/`Role` rule types** (R1). Field-level security owns that question.
 - **No wiping of hidden values** (PD-7). Can be added later as an explicit opt-in; the reverse cannot.
+- **No chained rules** (R3a). A rule's operand cannot itself be a rule target, so "show C when B, show
+  B when A" is not expressible. This is the price of a save path that cannot silently discard data, and
+  it is the constraint most likely to be questioned — the reasoning is the worked counterexample in R3a,
+  not a preference.
+- **No rule on a deactivated or twin-less field** (R15, R2a), refused rather than silently inert.
 - **Client-side hiding is not the control.** The server nulls the value. The flag is a rendering hint,
   exactly as Tier 1's column filtering is defence in depth rather than the boundary.
 - **`Columns` in the bulk read is not rule-filtered** (R10) — visibility is per record, columns are
@@ -442,3 +582,19 @@ value being hidden.
 3. **LINQ-to-SQL translation of the R2 join is unverified** on any provider — this environment has no
    Docker, the same gap P-7 names for the whole programme and the same one Tier 1 slice 4 recorded for
    its two repository methods.
+4. **Cross-field consistency is NOT enforced under concurrency, and this wave cannot fix it.** There is
+   no working optimistic concurrency on values: `CustomFieldValue` has no `ConcurrencyStamp` token at all,
+   and `EntityFieldValue`'s stamp is deliberately set once and never regenerated on update, so its UPDATE
+   predicate can never fail. Two concurrent saves — one flipping an operand, one writing a dependent
+   field — both commit last-write-wins, and the record can land in a state the rule model says is
+   impossible. R3a makes the *single-request* path provably correct; it does nothing about two requests.
+   Visibility rules are the first feature in this module to make cross-field consistency semantically
+   required, and stating that plainly is better than implying rules enforce something they cannot. Fixing
+   it means adding a real concurrency token to the value tables — a separate change with its own review.
+5. **Grep-derived negatives about migrations are unreliable.** Oracle and PostgreSQL migrations use
+   snake-cased table names, so a repo-wide grep for `FieldVisibilityRule` misses the actual DDL (it is at
+   `Migrations/Oracle/20260815235130_AddFieldDefinitionVersioningEntities.cs:185`, as
+   `FIELD_VISIBILITY_RULES`). R12's "no migration needed" conclusion holds because this wave stores
+   nothing new — but if a length cap on `ExpressionJson` or a CHECK constraint on `RuleType` is wanted,
+   that is three provider migrations with three naming conventions, and the grep will not find the
+   prior art.
