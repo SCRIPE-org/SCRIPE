@@ -1003,6 +1003,70 @@ catalog it is documentation, not configuration.
 - [ ] As a user **without** the custom-fields view permission, confirm the page is not reachable.
 - [ ] Switch to Arabic and confirm the display names and column headers are translated.
 
+### 8.24 Field-level security on custom fields
+
+A role or user group can mark specific field names as **restricted**, and those fields are then
+hidden from the people holding it. Until recently this covered only a screen's built-in fields —
+custom fields were exempt, so a field an admin had deliberately restricted was still readable
+through the custom-field value API. That is now closed on the server.
+
+**Where it is configured.** Two places, and they **add together** — a group restriction never
+overrides or reduces a role restriction:
+
+- per role: the restricted-fields list on a permission, in the role's permission dialog;
+- per user group: the group's own restrictions.
+
+Restrictions are keyed by **permission resource** (`employees`, `party-people`), not by entity
+type — the same resource that already guards the record itself. Field names are typed by hand, and
+matching is **case-insensitive**, so `Salary`, `salary` and `SALARY` are the same field.
+
+**What an admin holding a restriction now sees.** Nothing at all for that field: the entry is
+omitted from the record form and from the table, rather than shown blank. An omitted field is
+indistinguishable from one that was never defined — deliberate, and the same thing the mechanism
+already did for built-in fields.
+
+**What happens if they save the record anyway.** The value survives. This is the part worth
+understanding, because the obvious implementation destroys data: the save request replaces every
+custom-field value at once, so a field missing from the request normally means "clear it". A
+restricted field is missing from the request for a completely different reason — the person was
+never sent it. The server now tells those two cases apart and leaves a restricted field's stored
+value untouched. An admin without permission to see a value can no longer erase it by editing the
+record around it.
+
+**What happens if they try to write it explicitly.** The whole request is rejected, and nothing is
+saved — not even the fields they were allowed to change. Rejecting rather than quietly dropping the
+one field is deliberate: a partial save reported as a success is the harder failure to notice. The
+rejection also fires when the submitted value happens to equal the stored one, so nobody can probe
+a hidden value by testing which submissions are accepted.
+
+**Required and restricted are now mutually exclusive.** A required field can never be satisfied by
+someone who is not allowed to supply it, so the combination is refused at configuration time — in
+both directions, whichever you try first:
+
+- restricting a field that is currently required is refused, naming the field;
+- marking a field required while any role or group restricts it is refused, naming the field.
+
+**The platform system administrator is exempt** and always sees every field. That is the same
+exemption the built-in mechanism already makes, not a new one.
+
+- [ ] As a Super Admin, define a custom field on an entity type and set a value on a record.
+- [ ] Restrict that field's key on a role, then sign in as someone holding only that role.
+      Confirm the field is **absent** from the record form — not present-and-empty.
+- [ ] Save that record as the restricted admin, changing some other field. Then check as a Super
+      Admin that the restricted field's value is **still there**. This is the case that used to
+      destroy data.
+- [ ] As the restricted admin, try to write that field directly through the API. Confirm a 403,
+      confirm the message names the field, and confirm no other field in the same request was
+      saved either.
+- [ ] Mark a custom field required, then try to restrict it. Confirm the refusal names the field.
+- [ ] The reverse: restrict a field, then try to mark it required. Confirm the same refusal —
+      doing the two operations in the other order must not get around it.
+- [ ] Put the same field key in a **user group's** restrictions instead of a role's, and confirm
+      it behaves identically. The two sources union.
+- [ ] Type the field key in a different case (`Salary` vs `salary`) and confirm it still applies.
+- [ ] Confirm the platform system administrator still sees the field.
+- [ ] Switch to Arabic and confirm the refusal and rejection messages are translated.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
