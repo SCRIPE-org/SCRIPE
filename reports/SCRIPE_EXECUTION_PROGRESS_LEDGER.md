@@ -2217,6 +2217,13 @@ Recorded so the next agent does not chase it as new.
 a missing `noFrontendScreenDescription` dependency — **both verified present at `HEAD` before this
 change** by inspecting the committed file.
 
+> **All three were fixed within the hour by a concurrent session**, along with the TimezonePicker
+> flake: `36ab1622` stubs `Intl.supportedValuesOf` in the two suites that render the picker unmocked,
+> and `7c427078` removes the dead memo and clears the last type error. Re-verified at
+> `SCRIPE-Frontend@7c427078`: **844 passed / 107 files**, `tsc --noEmit` reports **0 errors**, and
+> `CustomFieldListView.tsx` lints clean. The paragraph above is kept as the record of what was true
+> when the fix round shipped; it is no longer the current state.
+
 **Wave 5 status at this point: 5.6, 5.4, 5.2 and 5.5 complete (5.2 with both a backend and a
 frontend fix round); 5.3 is the only remaining buildable row and is BLOCKED ON A USER DECISION
 (below); 5.1 stays deferred behind P-4.**

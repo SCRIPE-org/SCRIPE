@@ -41,7 +41,7 @@ user, 2026-08-18"):
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | see `git log` | Reports + ledger + submodule pointers |
 | `SCRIPE-Backend` | `scaling/wave2` | `8ac8f921` | **2928 passed / 0 failed** |
-| `SCRIPE-Frontend` | `scaling/wave2` | `048f00b8` | **844 passed / 107 files** |
+| `SCRIPE-Frontend` | `scaling/wave2` | `7c427078` | **844 passed / 107 files**, `tsc --noEmit` clean, target files lint-clean |
 
 Nothing is pushed. There is one pre-existing untracked empty file named `return` in the backend
 repo root — it predates this programme, is not part of any change, and should be left alone.
@@ -171,12 +171,19 @@ Each of these came from a real failure in this programme. They are not style pre
 - **A missing agent completion record is not a missing commit.** Row 5.5's agent was reported
   `stopped` with an empty output file after the previous session's process exited; the work was
   committed and the tree was clean. Check `git log` in the child repo before re-doing anything.
-- **`TimezonePicker.test.tsx` times out under a heavily parallel full-suite run** (3 cases, 15s
-  timeout) and passes on an immediate re-run of the same tree. Re-run before treating it as a
-  regression.
-- **The frontend has one pre-existing `tsc --noEmit` error** in
-  `src/core/crud/customFieldsExtension.fetchCount.test.tsx` (a `vi.fn()` typing). `npx tsc --noEmit`
-  is therefore never expected to be clean; count the errors and check none are yours.
+- **`npx tsc --noEmit` is now CLEAN on the frontend and must stay that way.** It used to carry one
+  error (a `vi.fn()` typing in `customFieldsExtension.fetchCount.test.tsx`), fixed in `7c427078`, so
+  "count the errors and check none are yours" no longer applies — any error is now yours.
+- **`TimezonePicker.test.tsx` was flaky under parallel full-suite load** (3 cases hitting the 15s
+  timeout, passing on re-run) because the unmocked component enumerated every IANA zone in jsdom.
+  Fixed in `36ab1622` by stubbing `Intl.supportedValuesOf` to a small multi-region set in the two
+  suites that render it. If timeouts reappear there, look for a *new* unmocked render, not for the
+  old flake.
+- **A concurrent session works in these repos on the same day.** Three defects this session
+  reported as out-of-scope were picked up and fixed by another session within the hour
+  (`36ab1622`, `7c427078`), and it also committed superproject pointer moves (`11f923e`). Re-read
+  `git log` in both the superproject and the child repos before writing any status claim — a count or
+  a HEAD you measured an hour ago may already be stale.
 
 ## 9. Security rules — non-negotiable
 
