@@ -140,15 +140,39 @@ prove any authorization behaviour.** That is true today, programme-independent.
 
 1. ~~Build Tier 1.~~ **DONE — all seven slices, complete and verified.** See the ledger's
    "TIER 1 — COMPLETE AND VERIFIED" section, including what it deliberately does *not* claim.
-2. **Row 5.3 is next, and its shape is now decided** (§12). Data-driven rules get server-side
-   nulling — security-grade, which is what the user asked for; caller-driven rules delegate to the
-   field-level security Tier 1 just built rather than standing up a second, competing mechanism.
+2. **Row 5.3 is IN PROGRESS — planned, adversarially verified, slices 1–2 shipped.**
+   Pre-plan with eighteen numbered rulings and two product decisions:
+   `reports/SCRIPE_CustomFields_Wave5_Row5.3_VisibilityRules_Pre_Plan_Analysis.md`
+   (superproject `b827231`).
 
-   **Verify one thing before planning it:** the research doc claims server-side evaluation is blocked
-   by P-1. That claim appears to conflate *evaluate per record* with *authorize per record* — a rule
-   keyed on the record's own data is not an authorization decision, and the save handler already has
-   those values loaded. If that holds, 5.3's security-grade half needs no new capability. Do not
-   inherit the blocking claim without checking it.
+   **The P-1 blocking claim was checked and is imprecise — 5.3 is NOT blocked by it.** P-1 is
+   expensive because it requires inventing cross-module per-record *authorization* in six modules that
+   have none, not because answers vary per record. Operand scope is the constraint that keeps P-1 out,
+   and PD-8 restricts operands to same-record custom fields. See §1 of the pre-plan.
+
+   | Slice | Repo | Commit | State |
+   |---|---|---|---|
+   | 1 — payload contract + pure evaluator | Backend | `a16104bb` | done, 11 mutations / 10 killed |
+   | 2 — tenant-scoped rule repository | Backend | `bc2d2775` | done, 6 mutations / 5 killed |
+   | 3 — **write-side preserve** | Backend | — | **next; must precede slice 4** |
+   | 4 — read-side nulling + rules in the contract | Backend | — | after 3, never before |
+   | 5 — rule CRUD + the R1/R3a/R6/R7/R8/R15 guards | Backend | — | |
+   | 6 — reverse guards on UpdateCustomField | Backend | — | |
+   | 7 — admin UI + client honouring the contract | Frontend | — | |
+
+   **Two rulings a successor must not re-derive, because both were found by attacking the design
+   rather than by reading it:**
+
+   - **R3a is mandatory and acyclicity does not substitute for it.** A rule's operand field may not
+     itself be a rule target. Without that, post-merge evaluation silently discards a submitted value
+     for a field that is visible in the committed record — worked two-edge counterexample in the
+     pre-plan, on a rule graph that is a DAG. Single-pass evaluation is only *correct* under R3a, and
+     the evaluator's own contract says so.
+   - **R2c: rule reads must NOT copy `FieldVersionRepository`'s `AsNoTrackingIgnoreFilters()`.** It
+     discards the tenant filter, and a rule carries its own nullable `TenantId`, so one tenant's rule
+     on a global field's version would be applied to another tenant. Already implemented correctly in
+     slice 2 with a multi-tenant test; named here because the wrong pattern is the one sitting next to
+     it in the same folder.
 3. **The product-wide FLS write-path fix** (`reports/SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`)
    is a P0 with its own review, separate from Tier 1 and from any feature wave. It touches a shared
    security boundary, so it does not ride inside a wave commit.
