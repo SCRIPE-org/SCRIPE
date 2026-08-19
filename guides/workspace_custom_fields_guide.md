@@ -942,6 +942,67 @@ each one do" without opening a field definition form.
 - [ ] Switch to Arabic and confirm every label and description is translated, and the table reads
       right-to-left.
 
+### 8.22 Field Groups
+
+Field groups let you gather one entity type's custom fields so they render together in an order you
+set by hand. The screen is at `/custom-fields/field-groups`, reached from the link in the
+`/custom-fields` page header. Groups belong to exactly **one** entity type, so nothing is listed
+until you pick one.
+
+**Permission, and why it matters here.** The whole feature is gated on a permission that did not
+exist before this wave: `custom-field-groups.view` to see groups, plus `.create`, `.update`,
+`.delete` and a separate `.reorder`. An existing role holding every `custom-fields` permission does
+**not** automatically hold these — they must be granted. That is why an admin without them sees no
+"Manage field groups" link and no group picker on the field definition form at all, rather than an
+error.
+
+- [ ] Pick an entity type. Confirm nothing is listed before you do, and that the empty state
+      explains why.
+- [ ] Create a group with an English label, an Arabic label and an order number. Confirm it appears
+      in the list.
+- [ ] Open a custom field definition for the **same** entity type. Confirm a "Field Group" picker
+      appears, that your new group is in it, and that the list also offers a **"no group"** entry.
+- [ ] Assign the field to the group, save, reopen. Confirm the assignment stuck.
+- [ ] Now pick **"no group"** and save. Confirm the assignment is cleared. This is the only way to
+      ungroup a field — there is no other unset control.
+- [ ] Change the entity type on a *create* form after choosing a group. Confirm the group choice is
+      cleared: a group from one entity type is never valid for another.
+- [ ] Reorder with the **Move up / Move down buttons only**, never dragging. Confirm the order
+      changes and persists. The buttons are not a convenience — a keyboard user has no drag gesture,
+      and this is the wave's accessibility gate.
+- [ ] Then confirm dragging a row also works, and lands the row in the same order.
+- [ ] Start editing a group, then delete that same group from its row while the edit panel is open.
+      Confirm the panel closes and **no new group is created**. (Before this was fixed, saving at
+      that point created a brand-new group under an "Edit Field Group" heading.)
+- [ ] Delete a group that has fields in it. Confirm the confirmation says the fields are **not**
+      deleted, then confirm afterwards that they still exist and are simply ungrouped.
+- [ ] As a Super Admin with no tenant selected, confirm a notice explains that groups created there
+      are global, and that the scope switch appears on create but never on edit.
+- [ ] As a tenant admin, confirm a global group shows a "Global" badge and offers **no** edit,
+      delete or move controls — the server would refuse them.
+- [ ] As an admin **without** `custom-field-groups.view`, confirm there is no "Manage field groups"
+      link and no group picker on the definition form, and that editing a field which already has a
+      group and saving **keeps** that group rather than clearing it.
+- [ ] Switch to Arabic and confirm every label, toast and confirmation is translated.
+
+### 8.23 Entity Types registry
+
+A read-only list of every entity type custom fields can attach to, at
+`/custom-fields/entity-types`, reached from the `/custom-fields` page header. Like the Value Types
+catalog it is documentation, not configuration.
+
+- [ ] Confirm each row shows the entity type's display name, its key, the module that owns it, and
+      then **two separate screen columns plus a status**. The two are not a duplicate: one is what
+      the backend *claims* about this app, the other is what this app actually has. The status column
+      says whether they agree, and "Out of Sync" on any row is a real defect to report — a field
+      pointed at an entity type nobody can render, or a screen the backend does not know exists.
+- [ ] Cross-check one entity type marked as having **no** screen: confirm you cannot find a UI screen
+      for it, and that the field-definition form's entity-type dropdown lists it after the
+      screen-backed ones with an "API only" suffix. Fields on those types are reachable through the
+      API but have nowhere to render.
+- [ ] As a user **without** the custom-fields view permission, confirm the page is not reachable.
+- [ ] Switch to Arabic and confirm the display names and column headers are translated.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
@@ -1024,9 +1085,18 @@ each one do" without opening a field definition form.
   Themes — off dialogs onto routed pages. Those remain non-modal dialogs. That wider migration is
   a separately-scoped change across modules that mostly have nothing to do with custom fields, and
   it was deliberately not smuggled into this one.
-- **The Value Types catalog is the only read-only reference page.** There is no equivalent
-  browsable page for validators, entity types, or field groups; to see which validators exist you
+- **Validators still have no browsable reference page.** Field groups now have a full admin screen
+  (§8.22) and entity types have a read-only registry (§8.23), but to see which validators exist you
   still have to open a Text field's definition form and read the dropdown (§5).
+- **Reordering field groups has a ceiling of 100 per entity type.** One reorder request carries the
+  whole reorderable set and the server rejects more than 100 items outright, so past that point no
+  group can be moved at all. The screen says so rather than failing generically, but the ceiling is
+  real (§8.22).
+- **A tenant admin cannot position a global group among their own.** Reorder is all-or-nothing and
+  rejects any group the caller does not own, so a tenant's reorder covers only their own groups.
+  They are renumbered from zero, which can collide with a global group's own order value; the server
+  breaks the tie on the English label. The visible effect is that moving your group to the top can
+  land it *below* a global group and look like nothing happened (§8.22).
 
 ## 10. Technical reference (for the next person modifying this)
 
