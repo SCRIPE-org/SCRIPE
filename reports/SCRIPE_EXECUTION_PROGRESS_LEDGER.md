@@ -2597,3 +2597,40 @@ theoretical finding from a P0: `ICurrentUser.Id` resolves from `ClaimTypes.NameI
 programme must not claim field-level security is airtight while this is open. Three adjacent items
 (stop-impersonation missing an active/deleted guard, impersonation sessions outside the revocation
 net, and the FLS cache failing open) are recorded in the finding for separate filing.
+
+### Slice 7 — recon done, and it is NOT frontend-only
+
+Recon (read-only) settled the crux before any code: **the resource → entity-type mapping does not
+exist frontend-side.** `grep -rn "permissionResource"` over all of SCRIPE-Frontend returns zero
+matches. The registry carries `PermissionResource` (`IEntityTypeRegistry.cs:17`) but the API drops
+it — `EntityTypeResponse.cs:12-18` omits the field and `GetEntityTypesQueryHandler.cs:26-31`
+projects without it. So slice 7 needs a **backend DTO change first**, then the frontend work: a
+cross-repo sequencing dependency, not the frontend-only UX slice the plan assumed.
+
+Six constraints the recon established, each of which would have been a defect if discovered later:
+
+1. **Deriving the map from `CrudConfig` is wrong**, even though 30 screens co-locate `resource` and
+   `entityTypeKey`. Those two vocabularies disagree on `DsrView`/`InventoryView` (the P1 above), and
+   `CrudConfig` covers only 30 of 55 registered entity types.
+2. **The mapping is one-to-many** — `media.medias` and `media.file` both register `medias`, and the
+   backend's own `CustomFieldRequiredFieldsQueryService` already iterates every match. The hook must
+   union across N entity types.
+3. **Restricted fields are not only custom fields.** They also name native DTO properties, matched by
+   the response middleware by JSON property name. So the control must stay **free text with
+   suggestions layered on** — converting it to options-only would remove the ability to restrict a
+   native field, and the copy must not imply the list is complete.
+4. **The obvious data source is the wrong one.** `GET /custom-fields/values/{entityTypeKey}`
+   self-censors: it strips the *caller's own* restricted keys (slice 3's own filter), so an admin
+   restricted from `salary` would find `salary` simply missing from the picker with no explanation.
+   The admin definitions list (`GET /custom-fields?entityTypeKey=`) is the correct source.
+5. **A picker that offers required fields makes failure MORE likely than blind typing.** Restricting a
+   required field is rejected server-side (slice 4) and takes the *whole* permissions save down, not
+   just that tag. `isRequired` is on the list rows so marking is cheap — but it is a snapshot and
+   stays advisory.
+6. **It needs the `enabled` degradation pattern.** Both candidate endpoints require
+   `custom-fields.view`; a role admin without it must fall back to today's free-text input, never to
+   a 403 on every dialog open — the same shape `useFieldGroupOptions` was written to avoid.
+
+Also recorded: no test harness exists anywhere in the roles module, and `PermissionConfigDialogProps`
+is publicly exported, so a required new prop is a breaking signature change with two matrix consumers
+that must be updated together.
