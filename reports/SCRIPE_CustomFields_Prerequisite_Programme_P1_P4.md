@@ -20,7 +20,7 @@
 
 | | Blocks | Old verdict | Verdict now | Shape |
 |---|---|---|---|---|
-| **P-1** Per-record read authorization | Wave 4 entirely; 6.4's value export | "invent per-result authorization six times, stricter than anything this product enforces" | **Adopt an existing live pattern in two handlers, plus one new cross-module contract** | Much smaller |
+| **P-1** Per-record read authorization | Wave 4 entirely; 6.4's value export | "invent per-result authorization six times, stricter than anything this product enforces" | **Smaller again — see §1.2. Tenant isolation is ALREADY enforced by the ambient DbContext filter, so what remains is one plumbing contract (`IEntityLookupProvider`) plus a SEPARATE, optional functional change to honour scope overrides.** | Much smaller |
 | **P-2** Media authorized per owning record | `File`, `Image` | "the mismatch becomes reachable" | **A missing linkage, not a missing check** — `MediaFile` has no owner reference to authorize against | Larger, and it is a schema change |
 | **P-3** Server-side HTML sanitizer | `RichText` | "none exists" | **Stands, and it is two changes that must ship together** — a sanitizer and a middleware carve-out | As stated; the coupling is the risk |
 | **P-4** Shared option-set entity | Wave 3.5; Wave 5.1's editor | "a new aggregate plus a nullable FK" | **Stands structurally, but the hard part is the version model, not the entity** | Larger than one aggregate |
@@ -48,7 +48,68 @@ Three things, all bounded:
 3. **The reader family carries no caller context.** `IAdminReader` and its siblings resolve by
    `(tenantId, entityId)`.
 
-### 1.2 Why the old verdict was wrong
+### 1.2 CORRECTION (2026-08-20, verified at `602efe23`): the gap is functional, not a security hole
+
+**This supersedes §1.1's framing and my own earlier wording in this document, both of which read as
+though the two target handlers leak data. They do not.**
+
+Verified directly:
+
+| Fact | Evidence |
+|---|---|
+| `StaffMember` is `ITenantAwareEntity` with a `TenantId` | `Hrms.Domain/Entities/StaffMember.cs:10-12` |
+| `PartyPerson` is `ITenantAwareEntity` with a `TenantId` | `PartyKernel.Domain/Entities/PartyPerson.cs:9-11` |
+| Both contexts apply the ambient filter | `HrmsDbContext.cs:42`, `PartyKernelDbContext.cs:43` — both call `ApplyTenantFilters` |
+| The list read goes through the filtered set | `StaffMemberRepository.GetPagedAsync:32` uses the base `AsNoTracking()`, which is `DbSet.Where(!IsDeleted).AsNoTracking()` over the filtered `DbSet` |
+| The endpoint is permission-gated | `StaffMembersController.cs:36-37` — `[PermissionRequired("staff-members.view")]` |
+
+So the complete read authorization for a staff member today is:
+
+```
+[PermissionRequired("staff-members.view")]  +  TenantId == null || TenantId == CurrentTenantId  +  !IsDeleted
+```
+
+**"Zero lines of authorization code in the handler" is literally true and materially misleading.**
+The authorization is at the DbContext level. There is no cross-tenant leak on these reads.
+
+**What the real gap is:** scope overrides are not honoured. A permission carrying `hierarchy` or
+`all_tenants`, or an ad-hoc `ScopeGrant`, has no effect — the ambient filter only ever admits the
+current tenant. An admin *entitled* to see child tenants cannot. That is a **functional** gap, and
+adopting `IDataScopeService` in those handlers would *widen* access, not narrow it. It should be
+sequenced and reviewed as a feature, not as a security fix.
+
+**Two consequences that change Wave 4's size.**
+
+1. **Wave 4's exit gate is satisfiable today.** The gate requires that a caller without the target's
+   read permission cannot enumerate a record through the picker. The target's read authorization is
+   the coarse permission plus the tenant filter — so a picker that requires `staff-members.view` and
+   reads through the same tenant-filtered repository is **exactly as strict as the target's own list
+   endpoint**. It is not possible to be stricter without inventing a rule the product does not have.
+
+2. **"Re-run the target's own read authorization, per result" has a trivial answer**, because the
+   target's authorization is not per-result. D6/D7's requirement is met by applying the same
+   permission and the same filtered repository — which is what `IEntityLookupProvider` would do
+   anyway.
+
+**This does not make P-1 unnecessary.** `IEntityLookupProvider` is still needed: without it,
+CustomFields has no way to ask another module for an authorized, scoped, paged projection, and
+deny-by-default for unregistered entity types still has to be built. What changes is that the
+contract is a **plumbing** contract rather than a new authorization model, and the two handler
+changes become a separate, optional, functional improvement.
+
+**One product question this raises, and it is genuinely the user's:** is tenant-wide the intended
+read scope for people-like entities? If yes, Wave 4 proceeds now on the analysis above. If the intent
+is finer — a manager sees only their own reports, say — then that rule exists nowhere in the product
+today, and building it inside a picker would make the picker stricter than the list view it mirrors,
+which is safe but incoherent. That is a decision to take before Wave 4, not during it.
+
+**A second observation, recorded not adopted.** The ambient filter admits `TenantId == null` rows to
+*every* tenant. For `CustomField` that is deliberate — platform-owned definitions inherited by all.
+For a `StaffMember` or a `PartyPerson`, a null tenant is far more likely a data defect than a
+feature, and it would make that person visible in every tenant. No such rows are known to exist; the
+observation is that nothing prevents them. Owner: Hrms and PartyKernel.
+
+### 1.3 Why the old verdict was wrong
 
 The backlog said building this means *"inventing per-result authorization six times, in modules
 CustomFields does not own, stricter than anything this product enforces on any read path today."*
@@ -71,7 +132,7 @@ call*, not *invent a policy*.
 repository, where it is applied in SQL. Permission-code driven, one round trip, no per-result check.
 That is the whole pattern, and it took a handful of lines.
 
-### 1.3 Recommended solution
+### 1.4 Recommended solution
 
 **Reuse and extend `IDataScopeService`. Do not introduce a parallel authorization architecture.**
 
@@ -92,7 +153,7 @@ application layer, validated for existence + tenant + authorization, and the rea
 Ciphertext is never stored — AES-GCM uses a fresh nonce per call, so the ciphertext is unstable and
 neither storable nor comparable.
 
-### 1.4 Alternatives and trade-offs
+### 1.5 Alternatives and trade-offs
 
 | Option | Trade-off |
 |---|---|
@@ -101,7 +162,7 @@ neither storable nor comparable.
 | Widen the reader family (`IAdminReader` et al.) to take caller context | Reuses an existing seam, but that seam is a point-resolve-by-id contract; widening it into a search surface changes a contract many modules depend on, for a use case it was not shaped for. Wave 4's R2 already ruled against it and that ruling stands. |
 | A central authorization service owning every entity's rules | Superficially tidy; **rejected** — it makes CustomFields (or Core) the owner of authorization rules for entities it does not own, which is the exact inversion the direction for this work rules out. |
 
-### 1.5 Scope and affected modules
+### 1.6 Scope and affected modules
 
 | Module | Change |
 |---|---|
@@ -342,7 +403,7 @@ the four in code and the least risky in blast radius.
   is product-wide rather than CustomFields'. The API integration tests construct controllers directly
   with a `TestCurrentUser` whose `HasPermission` returns `true` unconditionally, so no existing
   integration test in any module can prove any authorization behaviour. It does not block P-1 (see
-  §1.5) but it does mean every authorization guard in this product rests on handler-level evidence
+  §1.6) but it does mean every authorization guard in this product rests on handler-level evidence
   alone.
 
 ---
