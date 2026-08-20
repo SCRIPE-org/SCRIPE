@@ -270,6 +270,61 @@ Two consequences:
 sanitizer in the same change is a regression for every existing type; adding a sanitizer without the
 carve-out leaves the feature non-functional and hides the fact that it is.
 
+### 3.2b CORRECTION (2026-08-20, verified by test): the victim is not rich text, it is email — today
+
+Two facts, both verified rather than reasoned about, in
+`tests/API.IntegrationTests/Middleware/InputSanitizationMiddlewareBodyShapeTests.cs`:
+
+**1. `RichText` does not exist.** `CustomFieldValueType` runs `Text = 0` through `Color = 16` with no
+rich-text member, there is no `RichTextValueTypeHandler` among the 17 handlers, and the string
+"RichText" appears nowhere in the codebase. So P-3 as written is a prerequisite for a value type that
+has not been designed, let alone built.
+
+**2. Email is already the victim, and has been since S0.18 shipped.** `EmailHtmlSanitizer.Sanitize`
+has six live call sites, every one of them on a request-supplied email body:
+
+| Call site | Field |
+|---|---|
+| `SendBulkEmailCommand:155,159` | body, `SignatureHtml` |
+| `SendManualEmailCommand:209,214` | body, `SignatureHtml` |
+| `SendLeadEmailCommandHandler:81` | `request.BodyHtml` |
+| `UpdateLeadStatusCommandHandler:167` | `request.EmailBodyOverride` |
+
+`POST /api/v1/leads/{id}/send-email` is a JSON POST on a path that matches none of the four
+`ExcludedPathPrefixes`. So `InputSanitizationMiddleware` rewrites the body first, and
+`<p>Hello <b>Ahmed</b></p>` reaches the handler as `Hello Ahmed` — asserted against the real route
+and the real property name, not against my reading of the prefix list.
+
+Two consequences follow:
+
+- **`EmailHtmlSanitizer` is dead defence at all six call sites.** It runs against a string from which
+  every tag has already been removed. Its regex denylist has never had to hold, which is also why
+  nobody has noticed that it would not have held: an unclosed `<script>` at end-of-input survives its
+  pattern, and it deliberately preserves `<style>`.
+- **Email bodies lose their formatting silently.** No error, no warning; the markup is simply gone by
+  the time it reaches the mail transport. That is a shipped functional defect, P1 rather than P0 —
+  the security posture is accidentally *stricter* than intended, not weaker.
+
+**So P-3 acquires a real consumer today, and its shape changes accordingly.** The coupling rule in
+§3.2 was right and is now satisfiable for real: the carve-out and the allowlist sanitizer can ship in
+one commit, against the email routes, fixing a live defect — instead of being staged for a value type
+that does not exist.
+
+**Revised P-3 scope:**
+
+| Item | Status |
+|---|---|
+| `HtmlSanitizer` 9.2.995 (mganss, AngleSharp-backed allowlist) — verified reachable on nuget.org, not in the local cache | Add |
+| `IHtmlSanitizer` + an allowlist implementation, with an **Email profile** (permits the inline styles and table layout email needs) and a **RichText profile** (tighter, for later) | Add |
+| The six `EmailHtmlSanitizer` call sites repointed to the Email profile, and the regex denylist deleted so it cannot be reintroduced | Change |
+| A narrow `ExcludedPathPrefixes` carve-out for the email routes only, **in the same commit** | Change — the security-sensitive half |
+| Rich-text carve-out, `RichTextValueTypeHandler`, editor | **Deferred** until the value type is designed. Carving out the values route today would strip the global guard from all 17 existing value types in exchange for nothing. |
+
+The one judgement call worth stating plainly: narrowing a global XSS guard is a security-boundary
+change, even when what replaces it on that path is strictly stronger. The allowlist is stronger than
+the denylist it supersedes, and stronger again than the tag-stripping it re-permits — but it is a
+deliberate narrowing of a guard that currently covers those routes, and it should be reviewed as one.
+
 ### 3.3 Recommended solution
 
 **An allowlist-based sanitizer, applied in the value-type handler, plus a path carve-out in the same
