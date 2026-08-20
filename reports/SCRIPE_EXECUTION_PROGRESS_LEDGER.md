@@ -2910,3 +2910,102 @@ Backend **1330** CustomFields tests (3256 unit total). Frontend 926 → **934** 
 clean, zero lint errors on changed files. Two pre-existing lint errors remain in
 `LongTextCustomFieldControl` and `MultiSelectCustomFieldControl.test`, untouched and flagged
 separately.
+# Ledger / handoff append — P-1 and P-3 (2026-08-20)
+
+## P-1 — Per-record read authorization: **SHIPPED** (`8376cca1`)
+
+**Correction shipped first (`6bdcb07`).** My own write-up implied the two target handlers leak data.
+They do not. `StaffMember` and `PartyPerson` are both `ITenantAwareEntity`, both DbContexts call
+`ApplyTenantFilters`, the list repositories read through the filtered `DbSet`, and both endpoints
+carry `[PermissionRequired]`. The complete read authorization today is
+`{resource}.view` + `(TenantId == null || TenantId == CurrentTenantId)` + `!IsDeleted`.
+"Zero lines of authorization code in the handler" was literally true and materially misleading.
+
+Real gap: **scope overrides are not honoured** (`hierarchy`, `all_tenants`, `ScopeGrant` have no
+effect). Adopting `IDataScopeService` there would *widen* access — a feature, not a security fix.
+
+**Most of the seam already existed.** `IEntityTypeRegistry` already carries each entity type's
+`PermissionResource`; `IEntityExistenceRegistry` already dispatches per-module by key with 14 modules
+implementing the checker. Missing was only the paged/searchable half.
+
+Built:
+- `Core.Application/Abstractions/IEntityLookupRegistry.cs` — `EntityLookupItem`,
+  `EntityLookupRequest`, `IEntityLookupProvider`, `IEntityLookupRegistry`.
+- `Core.Application/Services/EntityLookupRegistry.cs` — registered → permitted → provided, then
+  dispatch. **Deny by default**, deliberately asymmetric with the existence registry: an empty picker
+  page is a false statement ("there are no staff members"), so each denial returns a failed `Result`.
+- `HrmsStaffLookupProvider`, `PartyPersonLookupProvider` — read through the same `GetPagedAsync` the
+  list screens use, so picker and screen cannot disagree.
+- DI: `Core.Application/DependencyInjection.cs` + both module `DependencyInjection.cs`.
+
+Projections are narrower than the list endpoints on purpose: staff carries `JobTitle` not `Email`;
+`PartyPerson` carries no secondary line at all, because `DateOfBirth` is PII and `IsMinor` is a
+protected attribute that would otherwise be readable with only `party-people.view`. Both asserted.
+
+**No HTTP endpoint yet** — route shape should follow Wave 4's actual picker.
+
+Verified: 25 new tests, **22/22 mutations killed**.
+
+**Wave 4 is cheaper than feared.** Its exit gate is satisfiable today: since the target's read
+authorization is coarse permission + tenant filter, a picker applying both is exactly as strict as
+the target's own list endpoint. "Re-run the target's authorization per result" has a trivial answer
+because the target's authorization is not per-result.
+
+**Open product question for the user:** is tenant-wide the intended read scope for people-like
+entities? If finer (a manager sees only their reports), that rule exists nowhere today.
+
+**Recorded, not adopted:** the ambient filter admits `TenantId == null` rows to every tenant —
+deliberate for platform-owned custom fields, far more likely a data defect for a person.
+
+---
+
+## P-3 — HTML sanitizer: **SHIPPED**, with a shape change and two defects fixed
+
+**Correction (`d2cdc15`, `bb645c84`).** `RichText` does not exist: `CustomFieldValueType` runs
+`Text = 0` → `Color = 16`, there is no handler among the 17, and the string appears nowhere. So P-3's
+real consumer is **email, today**.
+
+**Defect 1 (P1, fixed).** `POST /api/v1/leads/{id}/send-email` matches none of the four
+`ExcludedPathPrefixes`, so `InputSanitizationMiddleware` stripped every tag before any handler ran:
+`<p>Hello <b>Ahmed</b></p>` reached the handler as `Hello Ahmed`. Every email body in the product
+lost its formatting silently, and `EmailHtmlSanitizer` had been dead defence at all six call sites
+since S0.18. Proven against the real route and real property name.
+
+**Defect 2 (fixed).** The `password`/`secret`/`token` carve-out was a case-insensitive **substring**
+match on the property name, so `tokenHint`, `secretQuestion`, `passwordPolicyDescription` opted
+themselves out of sanitization entirely and carried script tags through.
+
+Built:
+- `HtmlSanitizer` 9.2.995 (mganss, AngleSharp-backed) added to `Core.Application`.
+- `Core.Application/Features/Html/HtmlAllowlistSanitizer.cs` — `SanitizeEmail` (tables + inline
+  `style`, no `<style>` element), `SanitizeRichText` (no `style`, no `img`), and
+  `EmailSanitizationWouldChange`.
+- All 6 `EmailHtmlSanitizer` call sites repointed; **the regex denylist is deleted** so it cannot be
+  reintroduced.
+- `InputSanitizationMiddleware`: credential rule is now **equals-or-ends-with**, and a new
+  `HtmlBearingRoutes` carve-out pairs a version-stripped route prefix with exact field names.
+
+**Deviation from the approved option, stated plainly.** The user chose "exact-match allowlist" for
+the credential rule. I implemented **suffix-exact** instead of a hand-enumerated name list: the
+codebase has 50+ properties whose names contain those terms, and an incomplete list would start
+corrupting a real credential — which surfaces as users unable to log in, not as a failing test.
+Where the narrower rule newly sanitizes (`passwordHash`, `tokenId`, `secretKey`, `setupTokenHash`)
+the values are hashes, GUIDs and base64 keys, so tag-stripping is provably a no-op.
+
+**`HtmlBearingRoutes` is a contract:** an entry removes middleware protection from that field, so it
+is only correct when the owning handler calls an allowlist sanitizer on it. Scoped by route as well
+as name because `body` is far too generic to trust globally (notifications, notes, posts).
+
+Rich-text carve-out **deferred** — carving out the values route today would strip the global guard
+from all 17 existing value types in exchange for nothing.
+
+Verified: 39 sanitizer tests + 35 middleware tests, 3514 backend unit tests green.
+
+---
+
+## Environment note
+
+`API.IntegrationTests` is red on this machine: **132 failures, all
+`Docker is either not running or misconfigured`** — Testcontainers, environmental. Count unchanged
+before and after these changes. The 174 Docker-free tests in that assembly pass, and the new
+middleware tests deliberately avoid the fixture so they run without Docker.

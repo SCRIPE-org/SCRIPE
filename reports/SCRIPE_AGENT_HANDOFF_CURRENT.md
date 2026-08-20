@@ -435,3 +435,24 @@ exactly"* — needs **P-9**, a prior-value store that does not exist on any prov
 check adopted from the pre-plan's §4 (verify each gate clause individually, with evidence per clause)
 is applied explicitly in §5 of the execution report. Do not report Wave 6 complete because its rows
 are.
+
+---
+
+## 15. P-1 and P-3 executed (2026-08-20)
+
+See the ledger entry appended the same day for the full record. Three points a next agent must not
+rediscover:
+
+1. **P-1 was mostly already built.** `IEntityTypeRegistry` carries every entity type's
+   `PermissionResource`, and `IEntityExistenceRegistry` already dispatches per-module by key with 14
+   modules implementing `IEntityExistenceChecker`. Only the paged/searchable half was missing. Read
+   those two files before designing any cross-module read seam.
+2. **The prerequisite programme document now contains two corrections to itself** (§1.2 and §3.2b).
+   Both supersede the surrounding prose. §1.1 and §3.2 are kept for provenance, not as current truth.
+3. **`InputSanitizationOptions.HtmlBearingRoutes` is a contract, not configuration.** An entry there
+   removes the middleware's protection from that field, so it is only correct when the owning handler
+   calls an allowlist sanitizer on it. Never add an entry without checking the handler.
+
+**Still open after this session:** P-4 (+P-5), P-2, row 6.5's contract migration, schema IMPORT,
+P-10, P-9, then row 6.2 and the Wave 6 gate. The rich-text carve-out stays deferred until the value
+type exists.
