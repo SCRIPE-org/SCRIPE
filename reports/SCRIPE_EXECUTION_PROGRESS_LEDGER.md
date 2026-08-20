@@ -2846,3 +2846,67 @@ is a worked example of the pattern.
 **P-8 is also no longer a missing architecture** — a transactional outbox is live (see the Wave 4
 supersede ruling). **P-7 remains the largest unaddressed item in the programme** and is product-wide:
 no integration test in any module can prove any authorization behaviour.
+
+---
+
+## Wave 6 — R10's classification write path (2026-08-20)
+
+Prerequisite for row 6.4, owned by no row in the wave table. Backend `500a3a0c`,
+frontend `f593aaf4`, superproject `1dcd0fb`.
+
+`Sensitivity` and `IsExportable` are now writable end to end — entity, configuration, migrations
+across all three providers, request/response DTOs, both commands, both handlers, the twin dual-write,
+the mapping rule, and the admin UI on both forms.
+
+**`IsExportable` defaults TRUE** — in the entity, the DTOs, the schema defaults, the migration
+backfill and the form's initial values. The twin landing column was hardcoded `false`, which is
+exactly why an exporter honouring it would have exported zero columns; defaulting false anywhere
+reproduces the defect. Neither flag is a security boundary and both say so: field-level security and
+the tenant scope are what keep a value the caller may not read out of an export.
+
+**Two of the four inert columns are deliberately left inert, pinned by test rather than left looking
+like an oversight.** `IsSearchable` has no reader — its only consumer would be row 6.1's projection,
+blocked on the cross-module query contract — and `FieldDefinition.CorrelationId`'s consumer (row
+6.6's history) reads `AuditLog.CorrelationId`, which is already populated. A write path for a flag no
+code reads is the same defect in a new column.
+
+**Three shipped bugs found and fixed, all one shape: trailing optional positional parameters.**
+Adding one compiles everywhere, so nothing points at the call site that needs updating.
+
+1. The controller never forwarded `request.OptionsAr` to either command. Every Arabic option label a
+   user typed was discarded server-side, silently, with the Wave 5 feature otherwise appearing to
+   work.
+2. `CustomFieldMappingRule` stopped at `ValidatorParam`, so every response property after it returned
+   its DEFAULT rather than the stored value — for `IsExportable`, whose default is true, that reports
+   every field as exportable regardless of configuration, and the next full-replace save writes the
+   fiction back as truth.
+3. Frontend `CustomFieldMapper.toEntity` never copied `optionsAr`, so the entity came back undefined
+   after every round trip and the edit form cleared the labels on the next save.
+
+Nothing caught any of them. TypeScript could not: every `CustomFieldData` field is optional, so an
+omitted key is a legal object. The existing initial-values test asserts the shape built *from* an
+entity, so it never exercises the mapper.
+
+Three new structural test files: `CustomFieldsControllerCommandMappingTests` (a distinct value in
+every property, captured command compared by reflection — **the one that catches the real bug
+shape**), `CustomFieldPropertyForwardingTests` (weaker type-shape pins), and
+`customFieldMapper.completeness.test.ts` (the real JSON → model → entity path).
+
+Verified against the true bug shape: omitting the last trailing argument, and passing an explicit
+null for `OptionsAr`, both compile — and both are now KILLED. Dropping a *middle* argument is caught
+by the compiler, which is luck, not a guard, so it proves nothing.
+
+**11 mutations, 9 killed by tests and 2 by the compiler.** Four initially SURVIVED because the
+persistence itself was untested — every test asserted the plumbing and none the storage. Bundle
+builder, create-handler and update-handler tests added, including the twin mirror.
+
+One frontend test asserts behaviour I did not expect and kept rather than adjusted: `isGlobal` is a
+LIST-only field and the entity getter coalesces its absence to `false`, so **a detail fetch of a
+platform-owned field reports it as tenant-owned.** Pre-existing and out of scope, but it means no UI
+may branch on `isGlobal` after a detail fetch. Recorded in the test rather than silently changed,
+since fixing the getter would change a non-nullable public type.
+
+Backend **1330** CustomFields tests (3256 unit total). Frontend 926 → **934** across 116 files. tsc
+clean, zero lint errors on changed files. Two pre-existing lint errors remain in
+`LongTextCustomFieldControl` and `MultiSelectCustomFieldControl.test`, untouched and flagged
+separately.

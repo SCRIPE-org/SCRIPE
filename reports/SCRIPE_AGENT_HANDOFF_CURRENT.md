@@ -1,6 +1,8 @@
 # SCRIPE — Agent Handoff (current)
 
-> Last updated: 2026-08-19 · Branch `scaling/wave2` on all three repos
+> Last updated: 2026-08-20 · Branch `scaling/wave2` on all three repos
+>
+> **Read §14 first** — Wave 6 is in progress, and §14.5 supersedes §6's P-1 and P-4 entries.
 >
 > **This supersedes the 2026-08-11 handoff entirely.** That handoff described the Custom Fields
 > 6-phase *capability* initiative (platform core → id-plumbing → engine integration → coverage
@@ -334,3 +336,102 @@ error.
 `canView` fallback therefore resolves to a permission that does not exist, so every admin without a
 wildcard grant gets the Lock empty state — including one correctly granted `compliance_dsr.view`.
 Fenced by slice 5's cross-repo pin, which also proves these are the only two drifting screens.
+
+---
+
+## 14. Wave 6 — where it actually stands (2026-08-20)
+
+**Read `reports/SCRIPE_CustomFields_Wave6_Execution_Report.md` before touching Wave 6.** Summary:
+
+| Row | State | Commit |
+|---|---|---|
+| 6.6 definition audit trail | **COMPLETE (backend)** — scoped read over existing audit rows, zero migration | backend `7254cfaa` |
+| 6.3 usage & impact + gated deletion | **COMPLETE (backend)** — data-integrity refusal framing | backend `0fd9ddc2` |
+| 6.1 projections + indexes | **CLOSED WITH NO CODE** — the indexes it was told to ship already shipped in Wave 1 | — |
+| R10 classification write path | **COMPLETE** — `Sensitivity` + `IsExportable` end to end, incl. admin UI | backend `500a3a0c`, frontend `f593aaf4` |
+| 6.4 definitions export | **NEXT.** R10 was its blocker and is now done. | — |
+| 6.5 schema import/export | Blocked on the `FieldGroup` natural-key fork (ruling R12) | — |
+| 6.2 type-change migration job | Blocked on **P-9** (prior-value store) and **P-10** (publish handler) | — |
+
+Superproject pointer: `1dcd0fb`. Backend **3256** unit tests green (1330 CustomFields);
+frontend **934** across 116 files. The 132 `API.IntegrationTests` failures are one pre-existing
+cause — Docker absent for Testcontainers — verified identical across all 132.
+
+### 14.1 Frontend work outstanding for 6.6 and 6.3
+
+Both rows are backend-only so far. Specified in §4.2 of the execution report; the two
+non-obvious requirements:
+
+- The usage panel **must** label its counts from `isPlatformWideScope`, not assume. For a
+  platform-owned field the caller-scoped and platform-wide totals differ by orders of magnitude and
+  nothing about the number reveals which was returned.
+- The delete-confirmation dialog **must** gate on `wouldDestroyDataOnDelete`, not re-derive the
+  condition from the counts. That flag and the server's refusal are decided by one expression, so
+  reading the flag makes them impossible to disagree.
+
+### 14.2 API behaviour change already shipped
+
+`DELETE /custom-fields/{id}` now returns **409 `ENTITY_HAS_DEPENDENT_CHILDREN`** when the definition
+still holds values. Pass `?force=true` to proceed. A client that treats the 409 as an error rather
+than a prompt will look broken.
+
+### 14.3 Three bugs found and fixed while doing this — all the same shape
+
+**Trailing optional positional parameters.** Adding one compiles everywhere, so nothing points at the
+call site that needs updating.
+
+1. **The controller never forwarded `request.OptionsAr`** to either command. Every Arabic option
+   label a user typed was discarded server-side, silently, with the Wave 5 bilingual-options feature
+   otherwise appearing to work.
+2. **`CustomFieldMappingRule` stopped at `ValidatorParam`**, so every response property after it
+   returned its DEFAULT rather than the stored value.
+3. **`CustomFieldMapper.toEntity` (frontend) never copied `optionsAr`**, so the entity came back
+   undefined after every round trip and the edit form cleared the labels on the next save.
+
+Three new test files now pin these structurally rather than per-property:
+`CustomFieldsControllerCommandMappingTests` (sends a distinct value in every property, compares the
+captured command by reflection — **this is the one that catches the real bug shape**),
+`CustomFieldPropertyForwardingTests` (weaker type-shape pins), and
+`customFieldMapper.completeness.test.ts` (walks the real JSON → model → entity path).
+
+**When adding a property to any CustomField DTO, check all four hops:** request → command →
+handler/entity → mapping rule → response, plus the frontend JSON → model → mapper → entity →
+initial-values. The tests above will now fail if you miss one, but knowing why is faster than
+reading the failure.
+
+### 14.4 Three Core-owned findings recorded, none adopted
+
+- **`AuditLog.EntityId` is NOT encrypted, and its own doc comment says it is.** Load-bearing: an
+  implementer who believes the comment concludes history-by-entity-id is impossible.
+- **In split deployment mode, entity-change auditing does not happen for any module but Identity.**
+  `AuditService.WriteLogAsync` skips the write when no `IAuditDbContext` is registered, and only
+  Identity registers one. Latent in the monolith; compliance-relevant the moment the product splits.
+- **A soft delete is audited as an `Update`, never a `Delete`** (D-1, confirmed at HEAD). Grouping a
+  history on `EventType == "Delete"` shows nothing.
+
+### 14.5 The prerequisite backlog has been re-priced
+
+**`reports/SCRIPE_CustomFields_Prerequisite_Programme_P1_P4.md` supersedes the P-1 and P-4 entries in
+§6 of this handoff and in the consolidated backlog.**
+
+- **P-1 is much smaller than recorded.** Its old text said building it means inventing per-result
+  authorization "stricter than anything this product enforces on any read path today" — that clause
+  is false, and it was the blocker. `IDataScopeService` is live and already applied on read paths
+  including `ExportAuditLogsQueryHandler`. Row 6.6's own handler is a worked example.
+- **P-4 is larger than recorded.** The hard part is the version model, not the aggregate, and it
+  absorbs P-5.
+- **P-2 is larger:** `MediaFile` has no owning-record reference at all, so it is a missing link, not
+  a missing check.
+- **P-3 stands**, with the coupling named: the sanitizer and the `InputSanitizationMiddleware`
+  carve-out must ship in one commit, or every existing value type loses its only global XSS guard.
+- **Recommended order: P-1 → P-3 → P-4 → P-2.**
+- **P-8 is no longer a missing architecture** — a transactional outbox is live (Wave 4 supersede
+  ruling). **P-7 remains the largest unaddressed item** and is product-wide.
+
+### 14.6 Wave 6 is NOT closable, and three rows being done does not change that
+
+Its gate is about row 6.2's type-change job, and the fourth clause — *"restores the prior state
+exactly"* — needs **P-9**, a prior-value store that does not exist on any provider. The standing
+check adopted from the pre-plan's §4 (verify each gate clause individually, with evidence per clause)
+is applied explicitly in §5 of the execution report. Do not report Wave 6 complete because its rows
+are.
