@@ -2734,3 +2734,115 @@ render `GenericTable` directly, and eight hand-rolled form sections call the ext
 properties are not enumerable client-side. And the two slice-4 repository methods' LINQ-to-SQL
 translation is unverified, because this environment has no Docker — the same category of gap P-7
 already names for the whole programme.
+
+---
+
+## Wave 5 follow-ups — menu entries + bilingual Select options (2026-08-19/20)
+
+Two gaps the user named directly, both closed.
+
+| Item | Repo | Commit |
+|---|---|---|
+| CustomFields menu entries (Fields, Field Groups, Entity Types, Value Types) | Backend | `045ffca2` |
+| `CustomField.OptionsAr` + migrations ×3 providers + DTOs | Backend | `76dcfd7c` |
+| Repeatable EN+AR options editor replacing the textarea | Frontend | `dee0211e` |
+
+**The menu was verified against the running app, not by reading code.** `POST /api/v1/auth/admin/login`
+then `GET /api/v1/menus/my` returned all four children with correct `href`, `resource`, Arabic names
+and `isSystem: true`. The rename landed on the existing row — no duplicate. `scripe db seed` was
+sufficient; no DB drop was needed.
+
+**`FieldOption.LabelAr` had existed since Wave 1 with nothing ever writing to it** —
+`FieldDefinitionBundleBuilder` hardcoded `null`. This is the column that finally populates it.
+
+**The load-bearing frontend decision:** the two newline lists are positionally aligned, so writing one
+without the other shifts every later Arabic label onto the wrong option. `handleChange` gained an
+optional extra-keys argument so one control writes both form keys atomically. Alignment is enforced by
+serialisation rather than convention — a blank English label drops the row *and its Arabic label*, a
+blank Arabic label in the middle is kept as an empty line, and a wholly untranslated field emits no
+Arabic string so it stores null.
+
+**One pre-existing test was found to be measuring the wrong thing.**
+`CustomFieldListView.optionsVisibility` pinned the edit form's `isVisible` guard by allowing 900
+characters between two source anchors; the new properties pushed the guard to 1312, so it reported a
+deleted guard that was untouched. A proximity heuristic measures formatting, not the invariant. Rebound
+to the field's own object literal — stricter and immune to added properties — then mutation-verified by
+deleting the real guard.
+
+Frontend 884 → **926**. Backend **3297**.
+
+---
+
+## Wave 6 — Projections, migration, export (2026-08-20, in progress)
+
+Ruling: `SCRIPE_CustomFields_Wave6_Projections_Migration_Export_Pre_Plan_Analysis.md`.
+Execution record: `SCRIPE_CustomFields_Wave6_Execution_Report.md`.
+
+| Row | State | Commit |
+|---|---|---|
+| **6.6** Definition audit trail | **COMPLETE (backend)** — scoped read surface, zero migration | `7254cfaa` |
+| **6.3** Usage & impact + gated deletion | **COMPLETE (backend)** — data-integrity refusal framing | `0fd9ddc2` |
+| **6.1** Projections + indexes | **CLOSED WITH NO CODE** — indexing scope already satisfied in Wave 1 | — |
+| 6.4 / 6.5 / 6.2 | Not started | — |
+
+**Backend 3256 unit tests green** (1303 CustomFields), 0 failed. The 132 `API.IntegrationTests`
+failures are one pre-existing cause — Docker absent — verified identical across all 132.
+**21 mutations applied across the two rows, 21 killed.** Two initially survived because every test
+substituted `IFieldUsageProbe`, leaving the concrete implementation's own contract unasserted;
+`FieldUsageProbeTests` added.
+
+**Row 6.1 is closed with no code, and that is a finding.** R4 told 6.1 to ship the indexes 6.3's
+counting needs. Those indexes shipped in Wave 1 — verified in the migration files on all three
+providers (`IX_entity_field_values_field_definition_id`,
+`IX_EntityFieldValues_FieldDefinitionId`, `IX_ENTITY_FIELD_VALUES_FIELD_DEFINITION_ID`), with both
+configurations' comments already naming "is this definition in use" as the reason. A composite would
+make the counts index-only at the cost of write amplification on the module's hottest table, to save
+milliseconds on a page that loads once before a delete — the speculative indexing R4 warned against.
+The projection half stays blocked on the cross-module query contract (part of P-1).
+
+**Three findings recorded, none adopted — all Core-owned:**
+
+- **`AuditLog.EntityId` is NOT encrypted, and its own doc comment says it is.** Load-bearing: an
+  implementer who believes it concludes history-by-entity-id is impossible. Row 6.6 pins the plain
+  `Guid` form by test, because encrypting them returns an empty history rather than an error.
+- **In split deployment mode, entity-change auditing does not happen for any module but Identity.**
+  `AuditService.WriteLogAsync` skips the write when no `IAuditDbContext` is registered, and only
+  Identity registers one. Latent in the monolith; compliance-relevant the moment the product splits.
+  Row 6.6 therefore FAILS rather than returning an empty page in that deployment.
+- **D-1 confirmed at HEAD:** a soft delete is audited as an `Update`, never a `Delete`, because
+  `HandleAuditableEntities()` flips the state before the interceptor fires. Grouping a history on
+  `EventType == "Delete"` shows nothing. Not repaired — it would change the event type of every soft
+  delete in every module, which dashboards, compliance reports and retention queries group on.
+
+**Deliberate API behaviour change:** `DELETE /custom-fields/{id}` now returns 409
+`ENTITY_HAS_DEPENDENT_CHILDREN` for a definition holding values, unless `force=true`. Frontend work
+for both rows is outstanding and specified in §4.2 of the execution report.
+
+**Wave 6 is NOT closable.** Its gate is about row 6.2's type-change job, and the fourth clause
+("restores the prior state exactly") needs P-9, a prior-value store that does not exist. Three rows
+being done is not a wave being done — the standing check adopted from the pre-plan's §4 is applied
+explicitly in §5 of the execution report.
+
+---
+
+## Prerequisite programme P-1 … P-4 — scoped and priced (2026-08-20)
+
+`SCRIPE_CustomFields_Prerequisite_Programme_P1_P4.md`. **Supersedes** the P-1 and P-4 entries in the
+consolidated backlog; P-2 and P-3 re-verified and stand, with sizing added.
+
+| | Old verdict | Verdict now |
+|---|---|---|
+| **P-1** Per-record read authorization | "invent per-result authorization six times, stricter than anything this product enforces" | **Much smaller** — adopt the live `IDataScopeService` pattern in two handlers, plus one new `IEntityLookupProvider` contract |
+| **P-2** Media authorized per owning record | "the mismatch becomes reachable" | **Larger** — `MediaFile` has no owner reference at all, so this is a missing link, not a missing check |
+| **P-3** Server-side HTML sanitizer | "none exists" | **Stands** — and the sanitizer and the middleware carve-out must ship in one commit, or every existing type loses its only global XSS guard |
+| **P-4** Shared option-set entity | "a new aggregate plus a nullable FK" | **Larger** — the hard part is the version model, and it absorbs P-5 |
+
+**Recommended order: P-1 → P-3 → P-4 → P-2.** P-1 is now the cheapest *and* is the seam P-2 needs.
+
+**P-1's old text was wrong in one clause and that clause was the blocker.** `IDataScopeService` is
+live and already applied on read paths including `ExportAuditLogsQueryHandler`. Row 6.6's own handler
+is a worked example of the pattern.
+
+**P-8 is also no longer a missing architecture** — a transactional outbox is live (see the Wave 4
+supersede ruling). **P-7 remains the largest unaddressed item in the programme** and is product-wide:
+no integration test in any module can prove any authorization behaviour.
