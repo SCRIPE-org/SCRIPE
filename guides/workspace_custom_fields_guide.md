@@ -91,8 +91,9 @@ built; one of the five is not genuinely unblocked (§11.1).**
 
 ### 2.2 Admin surfaces
 
-**Area status: the definition, group, catalog, history and usage surfaces are complete. Two shipped
-API capabilities have no user interface at all, and one whole administration surface is API-only.**
+**Area status: the definition, group, catalog, history and usage surfaces are complete, and both
+export endpoints now have a user interface. One whole administration surface — visibility rules —
+remains API-only, and the type-change operation has an API with no screen.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
@@ -1533,9 +1534,22 @@ Entity type · Key · Label (EN) · Label (AR) · Value type · Required · Acti
 Options (EN) · Options (AR) · Sensitivity · Included in exports · Validator · Validator parameter ·
 Placeholder (EN) · Placeholder (AR) · Scope · Created (UTC)
 
-**There is no user interface for this.** No button on any screen, no frontend caller, no translation
-keys. Testing it requires a raw API call. The capability is complete and tested server-side; it is
-simply not reachable from the product (§11.5).
+**There is now a user interface for this** — an Export action in the `/custom-fields` page header,
+beside the schema export. An earlier revision of this section said there was none, which was true at
+the time and is the error that prompted building it: the guide had been telling testers to click a
+control that did not exist.
+
+Two behaviours of that dialog are worth testing deliberately, because both were defects found while
+building it:
+
+- **The row-cap refusal is readable.** The endpoint refuses rather than truncating past its cap, and
+  the response is a file stream — so the failure body arrives as a blob too. Read naively, the server's
+  message is unreachable and the client reports a bare `HTTP 422`. The dialog parses the blob back into
+  the real error and shows the cap and the remedy. If you ever see a bare status code here, that
+  parsing has regressed.
+- **"Included in exports" does not filter the export.** The dialog says so explicitly. Every visible
+  definition is listed, including fields with the flag off — the column reports the setting, it does
+  not decide the rows.
 
 - [ ] Call the endpoint with several fields defined. Open the file. Confirm one row per field and the
       18 headers above.
@@ -1884,9 +1898,14 @@ executing the delete is asserted, including that a failed erasure reports failur
 
 ### Admin surfaces
 
-- **Two working export endpoints have no user interface.** The XLSX definition export has no frontend
-  caller at all, and the schema export had none at the verified commit. Both are reachable only by raw
-  API call.
+- ~~Two working export endpoints have no user interface.~~ **Both now have one** — the schema export
+  and the XLSX definition export each have a dialog in the `/custom-fields` page header. Kept here
+  struck through rather than deleted, because this entry is what caused them to be built.
+- **The definition export filename is derived by the client, not read from the response.** The server
+  sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
+  transport discards response headers, so the browser cannot read it. The client mirrors the server's
+  naming rule instead. It is a mirror and can drift: a change to the server's filename format will not
+  be reflected until someone changes the client too.
 - **Visibility rules have a complete API and no screen**, and no menu entry either — the nav seeder
   was updated for the four pages that exist and visibility rules were not added because there is no
   page to point at.
@@ -2235,8 +2254,25 @@ items for anyone looking for small, well-defined work.
 
 ### 11.6 P-10, and the landmine it carries
 
-There is no `FieldVersion` publish handler. One place in the whole module ever writes a version's
-status — the definition bundle builder, stamping `Published` at creation — the update path mutates that
+> **SUPERSEDED.** The publish handler now exists, and the landmine described below is closed by
+> construction rather than by remembering. This section is kept because the mechanism is what a
+> reviewer needs in order to check the fix, and because anyone touching version publishing has to
+> understand what it was.
+>
+> **What shipped:** `CreateFieldVersionDraftCommand` mints a draft as a COMPLETE clone — scalars,
+> options and visibility rules — and `PublishFieldVersionCommand` promotes it while deprecating the
+> incumbent, both status writes in one save. Carry-forward happens at draft creation, not at publish,
+> so by the time anything is published there is nothing left to lose. The rule read is explicitly
+> cross-tenant and each clone keeps its SOURCE rule's own tenant, which is the part a naive fix gets
+> wrong. Publish additionally REFUSES when the outgoing version has rules and the draft has none.
+>
+> **How to test it:** configure a conditional-hide rule, create a draft, publish, and confirm the field
+> is still hidden. Then repeat on a platform-owned field carrying rules authored by two different
+> tenants and confirm both survive — that second case is the one a tenant-filtered implementation
+> silently fails, and it was found by mutation testing rather than by review.
+
+Before that work, there was no `FieldVersion` publish handler. One place in the whole module ever wrote
+a version's status — the definition bundle builder, stamping `Published` at creation — the update path mutates that
 same version in place, and nothing ever creates a `Draft`. So versioning is declared in the schema and
 does not happen in practice.
 
