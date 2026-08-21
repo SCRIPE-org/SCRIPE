@@ -189,10 +189,18 @@ rule and an option set bind to. `FieldVersionStatus` is `Draft = 0`, `Published 
 is no publish handler (prerequisite P-10), so `Draft` is unreachable and every version a field
 create produces is live immediately.
 
-**Options.** A Select or MultiSelect field's allowed values, authored as one newline-delimited
-string (`Options`), with an optional, positionally aligned Arabic list (`OptionsAr`). Blank lines
-are dropped and every line is trimmed, by one shared parser used by both the read and the write
-side, so they cannot disagree about the list. The structured `FieldOption` rows behind the string
+**Options.** A Select or MultiSelect field's allowed values.
+
+**Authored as a repeatable bilingual row editor** — one row per option, with an English label and an
+optional Arabic label side by side, plus Add and Remove controls. It is **not** a free-text textarea;
+an earlier revision of this guide said it was, and the component's own comment records the change
+("was a `one option per line` textarea, which could not express an Arabic label").
+
+**Stored as two parallel newline-delimited columns**, `Options` and `OptionsAr`, positionally aligned —
+entry N in the Arabic column is the Arabic label for entry N in the English one. Storage and authoring
+differ here, and it is worth holding both in mind: the row editor is what you see, the parallel lists
+are what a schema export and a direct API call carry. Blank lines are dropped and every line trimmed,
+by one shared parser used by both the read and the write side, so they cannot disagree about the list. The structured `FieldOption` rows behind the string
 carry stable keys, colours, icons and a three-state lifecycle (`Active = 0`, `Deactivated = 1`,
 `Deleted = 2`); an operator never edits those directly.
 
