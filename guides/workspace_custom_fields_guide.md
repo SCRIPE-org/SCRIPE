@@ -9,7 +9,17 @@
 > work this way," the ledger and the dated reports in `reports/` are the place to look; this
 > file only answers "what happens when I do X."
 >
-> **Current as of 2026-08-19** (Wave 3.3 Tier B batch 2 — `Currency`, `Duration`, `Time`, `Color`
+> **Current as of 2026-08-21.** This revision adds Wave 6's admin-surface rows — definition
+> history (§8.25), usage and impact with a delete that refuses to destroy data (§8.26), definition
+> export to a spreadsheet (§8.27), group stable keys and schema export (§8.28), and the two
+> classification flags (§8.29). Value-type coverage is unchanged at seventeen; nothing below about
+> the types themselves has moved.
+>
+> **Read §11 before concluding a value type is missing.** Five further types are designed and now
+> unblocked but not built, and one thing that looks buildable — shared option sets — has its
+> database in place and no UI at all.
+>
+> **Previously current as of 2026-08-19** (Wave 3.3 Tier B batch 2 — `Currency`, `Duration`, `Time`, `Color`
 > — layered on top of Wave 3.2's `Email`/`Url`/`Phone`/`Percent`/`Rating`, and Wave 3.1's
 > `LongText`, `Date` as a true calendar date, `DateTime` with a per-value timezone, and
 > `MultiSelect`). Every claim below was checked against the real source at that date; nothing here
@@ -427,8 +437,14 @@ never disagree.
 
 There is no separate id, color, or per-option Arabic translation yet — the option string *is*
 the stored value, so renaming an option changes what every existing record with that value
-displays. (A structured option model with stable ids is planned but not built — see the design
-spec, §4.4.)
+displays.
+
+**Status correction (2026-08-21).** The structured option model this used to describe as "planned"
+is now partly real: `FieldOption` rows with stable keys, colours, icons and a three-state lifecycle
+exist and back the value save path. What an operator sees on the definition form is still the
+newline-delimited string described above, so nothing in your testing changes. Separately, **shared
+option sets** — one "Countries" list reused by many fields — now have a complete database schema and
+no user interface whatsoever; see §11.
 
 **`MultiSelect` (§3.1, new in Wave 3.1) authors and offers its Options identically** — the same
 newline-delimited string, the same admin editor, the same parser. The only difference is that a
@@ -624,6 +640,9 @@ full current inventory, check the `CrudConfig` for `entityTypeKey` across
      `LongText`, `Date`, `DateTime`, `MultiSelect`, `Email`, `Url`, `Phone`, `Percent`, `Rating`,
      `Currency`, `Duration`, `Time`, and `Color` never show the Validator dropdown — validators
      remain Text-only (§5, §9).
+   - Two **classification** controls also appear: **Sensitivity** (defaults to `None`) and
+     **Exportable** (defaults to **on**). Neither changes who can see a value today — see §8.29 for
+     what they do and do not do.
 4. Save. A 422 here means the definition itself was rejected — check the message against §5.4's
    definition-time table if a validator was involved, or the general field-validation rules
    otherwise (duplicate key, missing required field, etc.).
@@ -1067,6 +1086,112 @@ exemption the built-in mechanism already makes, not a new one.
 - [ ] Confirm the platform system administrator still sees the field.
 - [ ] Switch to Arabic and confirm the refusal and rejection messages are translated.
 
+### 8.25 Field definition history (Wave 6 row 6.6)
+
+Open a field's row menu on `/custom-fields` and pick **History**. A dialog lists what has happened
+to that field's *definition* — created, updated, deactivated, reactivated, deleted, restored,
+purged — newest first, with who and when.
+
+**What to test:**
+
+1. Create a field. Open History. You see exactly one **Created** entry.
+2. Edit its label. Reopen History. You now see **Updated** above **Created**.
+3. Delete the field, then open History from a view that still lists it. You see **Deleted**.
+4. As a tenant admin, open History on a **platform-owned** (global) field. You are refused —
+   platform field history is Super Admin only.
+
+**What this deliberately does NOT show, and why it matters when you test it.** History covers the
+definition only — never the values people entered. Five definition-side entity types are on an
+explicit allowlist; the three value-bearing types (`EntityFieldValue`, `EntityFieldValueOption`,
+`CustomFieldValue`) are excluded by name. That exclusion is a security boundary, not a gap: showing
+them would turn this dialog into a plaintext export of everybody's field values, bypassing
+field-level security (§8.24) and every visibility rule. So "who changed Ahmed's nationality" is not
+answerable here and is not meant to be.
+
+**If History shows a "module unavailable" message** rather than entries, the audit reader is not
+composed into the running host. That is a deployment shape, not a bug in the field.
+
+### 8.26 Usage & impact, and delete that refuses to destroy data (Wave 6 row 6.3)
+
+The same row menu has **Usage**. It reports how many values exist for that field, broken down by
+entity type, and whether deleting it would destroy data.
+
+**What to test:**
+
+1. Create a field, fill it in on two records, open **Usage**. It reports 2.
+2. Try to **Delete** that field. The delete is **refused** with a conflict, and the dialog explains
+   what would be lost. This is the point of the row — a field with values cannot be deleted by
+   accident.
+3. Confirm the destructive delete from within the dialog. Now it goes through.
+4. Create a field, add no values, delete it. No warning, no extra step.
+
+**Read the warning, not the number.** The "this will destroy data" line comes from the server's own
+verdict, never from the count on screen. A field can show 0 in your tenant and still warn, because a
+**platform-owned** field is measured across every tenant that inherited it — an admin looking at
+their own empty tenant is not seeing the whole picture, and the warning is what tells them.
+
+### 8.27 Exporting field definitions to a spreadsheet (Wave 6 row 6.4)
+
+The `/custom-fields` page header has an **Export** action. It downloads an `.xlsx` of the field
+**definitions** you can see — 18 columns: keys, labels, value type, required, scope, validator,
+options, classification, timestamps.
+
+**What to test:**
+
+1. Export with several fields defined. Open the file. One row per field, headers on row 1.
+2. Create a field whose label starts with `=`, e.g. `=SUM(A1)`. Export and reopen. The cell shows
+   the literal text and is **not** a formula. Same for a label starting with `+`, `-`, `@`, or a
+   tab followed by `=`. This is the spreadsheet-injection defence and it is categorical — every
+   cell is written as text, never as a formula.
+3. Export as a caller whose role restricts some fields (§8.24). Those columns are absent from the
+   file, not blanked. Field-level security applies to the export exactly as it does on screen.
+
+**Two limits worth knowing.** The export is **definitions, not values** — it will never contain
+anybody's data. And past **10,000** definitions the export **refuses** rather than silently giving
+you a truncated file.
+
+### 8.28 Group stable keys and schema export (Wave 6 row 6.5)
+
+Field groups (§8.22) now carry a **Stable Key** — a lowercase machine name (`^[a-z][a-z0-9_]*$`),
+unique per entity type, set once when the group is created and **read-only thereafter**.
+
+**What to test:**
+
+1. Create a group. The form requires a Stable Key. Type `Contact_Details`; it lowercases as you
+   type and the field refuses characters outside the grammar.
+2. Edit that group. The Stable Key is visible but greyed out. You cannot change it.
+3. Try creating a second group on the same entity type with the same stable key. Refused.
+
+**Why it is immutable, and why you should not expect an "edit" button.** A schema export names a
+group by this key, so a rename would silently turn a future re-import from an update into a create
+against a bundle that already shipped. Being able to *see* it matters — you need it to correlate an
+exported bundle with the group it refers to — so it is shown rather than hidden.
+
+**Schema export exists; schema import does not.** The backend can produce a portable bundle of an
+entity type's groups and definitions. There is no UI for it yet, and nothing reads a bundle back in.
+Do not test round-tripping — the return half is not built.
+
+**One migration caveat for anyone running this against an existing database.** Groups that existed
+before this change carry an empty stable key until a backfill command is run, and the unique index
+that would enforce the key is deliberately still switched off until that has happened everywhere.
+Until then, uniqueness rests on the application check alone.
+
+### 8.29 Field classification — Sensitivity and Exportable (ruling R10)
+
+A field definition carries two classification flags:
+
+- **Sensitivity** — defaults to `None`.
+- **Exportable** — defaults to **on**.
+
+**Test that the default is on**, and understand why it matters: a field created before this existed,
+or created without touching the toggle, must still appear in an export. A default of *off* would have
+produced exports that silently lost columns, which is precisely the defect this default prevents.
+
+**Honest limit:** these two flags are *stored and round-tripped* today. Sensitivity does not yet
+change who can see a value — field-level security (§8.24) is a separate, working mechanism and is
+unrelated to this flag. Treat Sensitivity as a label an operator can set and report on, not as an
+access control.
+
 ## 9. Known limitations — stated honestly
 
 - **No retro-validation of existing values.** Attaching a validator to a Text field that
@@ -1161,6 +1286,28 @@ exemption the built-in mechanism already makes, not a new one.
   They are renumbered from zero, which can collide with a global group's own order value; the server
   breaks the tie on the English label. The visible effect is that moving your group to the top can
   land it *below* a global group and look like nothing happened (§8.22).
+- **Definition history does not cover values, and never will through this dialog.** The five
+  definition-side entity types are on an explicit allowlist and the three value-bearing types are
+  excluded by name (§8.25). This is a deliberate security boundary — including them would make the
+  history page a plaintext export of every field value, bypassing field-level security and every
+  visibility rule.
+- **`Sensitivity` is a label, not an access control.** It is stored and round-tripped, and it changes
+  nothing about who can read a value (§8.29). Field-level security (§8.24) is the mechanism that
+  actually restricts fields, and the two are unconnected today.
+- **Schema export has no import.** The backend produces a portable bundle of an entity type's groups
+  and definitions; nothing reads one back, and there is no UI for either half (§8.28). Round-tripping
+  is not testable because the return path does not exist.
+- **A field group's stable key cannot be changed after creation, by anyone.** Not an oversight — a
+  rename would turn a future re-import from an update into a create against a bundle already shipped
+  (§8.28). If a key is wrong, the group has to be recreated.
+- **Group stable-key uniqueness rests on the application check alone in any existing database.** The
+  unique index is deliberately still switched off until the backfill command has run in every
+  environment, because pre-existing rows carry an empty key and the index would reject the second one
+  (§8.28).
+- **Definition export refuses past 10,000 definitions instead of truncating.** A deliberate choice —
+  a silently truncated export is worse than no export, because it looks complete (§8.27).
+- **The definition export contains no values.** It is a definitions export. There is no
+  values export anywhere in the product yet (§8.27).
 
 ## 10. Technical reference (for the next person modifying this)
 
@@ -1414,3 +1561,64 @@ not an ISO 8601 duration string) for exactly what was built, why, and what remai
 commit-by-commit record, every accepted deviation, and every open follow-up:
 `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md`'s "Wave 3.1 — Tier A Completion," "Wave 3.2 — Tier B
 Batch 1," and "Wave 3.3 — Tier B Batch 2" sections.
+
+---
+
+## 11. What is built and what is not — as of 2026-08-21
+
+This section exists so you can tell "I cannot find it" from "it is not there." Everything above
+describes verified behaviour; this is the map around it.
+
+### 11.1 Value types
+
+**Seventeen work end to end** (§3): `Text`, `Number`, `Boolean`, `Date`, `Select`, `LongText`,
+`DateTime`, `MultiSelect`, `Email`, `Url`, `Phone`, `Percent`, `Rating`, `Currency`, `Duration`,
+`Time`, `Color`.
+
+**Five are designed, now unblocked, and not built.** Each was blocked on a piece of shared
+infrastructure rather than on its own difficulty, and as of 2026-08-21 all four of those blockers are
+in place — so these are ordinary build work now, not research:
+
+| Type | Was blocked on | Status of the blocker |
+|---|---|---|
+| `RichText` | No server-side HTML sanitizer, and a global filter that stripped all markup from every request body | **Cleared.** An allowlist sanitizer now exists with a profile reserved for rich text. |
+| `File`, `Image` | Media had no owning-record reference at all, so any file was reachable by anyone who could view any media in the tenant | **Cleared.** Media retrieval is now authorized through the owning record. |
+| `EntityReference`, `UserReference` | No way to ask another module for an authorized, paged list of its own records | **Cleared.** A cross-module lookup seam now exists, covering every registered entity type. |
+
+If you are testing and one of these five is absent from the Value Type dropdown, that is expected.
+
+### 11.2 Shared option sets — schema without a surface
+
+A "Countries" list defined once and reused by many fields is **half built, and the visible half is
+the missing one.** Three tables, their migrations on all three database providers, and the logic that
+copies a set's items onto a field all exist and are tested. There is **no admin screen, no API
+endpoint, and no way for an operator to create or bind a set.**
+
+So: nothing to test yet, and nothing an operator can do with it. Four decisions are already locked in
+and worth knowing when the UI does arrive, because they will shape what you see:
+
+- A field binds to a **specific version** of a set, not to the set. Publishing a new version does
+  **not** move fields already bound to the old one — an admin rebinds explicitly. This is what keeps
+  values recorded against the old list still meaningful.
+- Each bound field gets its **own copy** of the options, never a shared row set.
+- One field may hold **both** set-owned options and its own hand-authored extras.
+- Binding a set whose option key collides with one of your own hand-authored keys is **refused**,
+  naming the clash, rather than silently overwriting either side.
+
+### 11.3 Things that look like gaps and are decisions
+
+- **No values export.** The spreadsheet export is definitions only (§8.27).
+- **No schema import.** Export exists, import does not (§8.28).
+- **Validators are Text-only** (§5, §9), declined twice on stated grounds.
+- **Definition history excludes values** (§8.25), a security boundary.
+- **`Sensitivity` does not restrict access** (§8.29).
+
+### 11.4 The one product-wide caveat worth carrying
+
+Every authorization claim in this guide — permissions, tenant scoping, field-level security, platform
+versus tenant ownership — rests on handler-level evidence. The API integration suites construct
+controllers with a test user whose permission check returns true unconditionally, so **no integration
+test in any module currently proves an authorization behaviour.** The guards are real and unit-tested;
+what is missing is end-to-end proof through the HTTP stack. Treat authorization findings from manual
+testing as genuinely informative rather than redundant, because right now manual testing is the only
+end-to-end check there is.
