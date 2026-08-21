@@ -3009,3 +3009,95 @@ Verified: 39 sanitizer tests + 35 middleware tests, 3514 backend unit tests gree
 `Docker is either not running or misconfigured`** — Testcontainers, environmental. Count unchanged
 before and after these changes. The 174 Docker-free tests in that assembly pass, and the new
 middleware tests deliberately avoid the fixture so they run without Docker.
+
+---
+
+# P-4 (+P-5) — shared option sets: schema and materialiser shipped (2026-08-21)
+
+Preceded by a 29-agent parallel investigation over the four unresolved questions (materialisation
+semantics, migration sequencing, the ownership guard surface, read-path blast radius), with each
+lane's claimed traps then put through an adversarial refutation pass. Traps that survived refutation
+are carried into the notes below. That investigation is what turned P-4 from "add three tables" into
+a package with four decisions that had to be taken before any schema could be written.
+
+## Decisions taken (all four the user's; all four pinned by tests)
+
+| # | Question | Decision | Why it mattered |
+|---|---|---|---|
+| 1 | Is a platform set's materialisation SHARED across tenants or COPIED per bound version? | **Copied per version** | Sharing was verified unsafe, not merely inelegant: `FieldOption`'s unique index is `(FieldVersionId, Key)` with no tenant component, `FieldOptionRepository` reads with the tenant filter OFF, and the base `Repository.Update` writes by primary key with no tenant re-check. A shared row set puts a cross-tenant write within reach — a P0 under the §10 stop rule. Copying costs row count. |
+| 2 | Does an `Ownership` enum earn its keep? | **No enum. Derive from `TenantId`, plus one `IsSystemManaged` flag** | There is no persisted ownership enum anywhere in the repo today, and all six existing guards read `TenantId`, so a stored duplicate would be a source of truth those guards could silently disagree with. `IsSystemManaged` carries the single genuinely new fact: uneditable even by a Super Admin. |
+| 3 | May one version hold BOTH set-owned and hand-authored options? | **Yes — a `FieldOption.OptionSetItemId` provenance column ships in the expand migration** | The user chose the larger option over the recommendation, correctly: it cannot be retrofitted once values reference these rows. Without a per-row discriminator a rebind must either refuse to reconcile or wipe local additions. |
+| 4 | When a set publishes v2, what happens to fields bound to v1? | **Stay pinned; an admin rebinds explicitly** | Auto-follow would retroactively change what values stored against the old item list mean — the exact failure the version binding exists to prevent. |
+
+## A fifth decision, taken during implementation and absent from the design
+
+**A materialised `FieldOption.Key` passes through from its source item unchanged, and a clash with a
+hand-authored option is REFUSED rather than worked around.** Prefixing to carve out a namespace is
+not available: both `Key` columns cap at 100 characters, so any prefix must truncate long keys, and
+truncation manufactures exactly the collisions it was meant to prevent. Positional keys would be
+worse — a rebind would relabel a row in place while `ValueOptionId` kept resolving, silently changing
+what stored values mean. So the key passes through and `FindLocalKeyCollisions` names the offending
+keys; the admin renames their local option, which is the only party who can make that call. The
+`(FieldVersionId, Key)` unique index would refuse the write regardless — this turns a
+`DbUpdateException` into an answer.
+
+## Shipped
+
+- **Commit 1** — `OptionSet` / `OptionSetVersion` / `OptionSetItem` domain entities. Deliberately no
+  configurations, no DbSets, and no edit to `FieldVersion`, which keeps the commit invisible to the
+  EF model. Verified rather than assumed: a throwaway probe migration produced an empty `Up()` on all
+  three providers and was then removed.
+- **Commit 2** — the schema. One `AddOptionSetEntities` migration across three providers, plus
+  `FieldVersion.OptionSetVersionId` and `FieldOption.OptionSetItemId`, both nullable.
+- **Commit 3** — `OptionSetMaterialiser`, a pure function with no EF dependency, returning an inert
+  `MaterialisationPlan`.
+
+## Two things a next agent must not undo
+
+**Both new foreign keys are `NoAction`, not `Cascade`.** `FieldVersion` already cascades from
+`FieldDefinition`, and `FieldOption` already cascades from `FieldVersion`. A second cascading path
+(`OptionSet` → `OptionSetVersion` → `OptionSetItem` → `FieldOption`) converges and produces SQL
+Server error 1785 — a defect this module has already shipped twice. Cascade is the tidier-looking
+choice, so "fixing" an FK that has no `OnDelete` call is the realistic regression, and it breaks only
+on SqlServer, only at migration time, for whoever runs it next. A model-level test asserts the delete
+behaviour.
+
+**The nullable-`TenantId` index behaviour cuts both ways, deliberately.** For `(TenantId, StableKey)`
+it is a weakness: two platform-global sets can share a stable key with no database protection on any
+provider, so the create handler's guard is the real enforcement — the row 6.5 situation repeating,
+and confirmed as a surviving trap by the adversarial pass. For `(FieldVersionId, OptionSetItemId)` the
+identical behaviour is exactly what is wanted: unlimited hand-authored rows with null provenance
+coexist with at most one row per set item. Verified in the generated SQL — SqlServer and Oracle emit
+`IS NOT NULL` filters, PostgreSql emits none.
+
+## Remaining in P-4, in order
+
+1. Repositories for the three new entities.
+2. Create / update / publish handlers for `OptionSet` and `OptionSetVersion`, including the
+   application-level stable-key guard that is the only real protection for platform sets.
+3. `IsSystemManaged` enforcement on every option-editing path — this is P-5's guard surface.
+4. Bind / rebind / unbind commands, applying a `MaterialisationPlan` and refusing on collisions.
+5. Read-path updates: schema export, definition bundle, field history.
+6. Controllers and permissions.
+7. Frontend: an option-set editor and a set picker on the field editor.
+
+## Still unresolved, each blocking only its own step
+
+- **Widening `FieldHistoryClassifier.AllowedEntityTypes`** to the three new types. That allowlist is a
+  security boundary — the file warns that widening it would turn a definition-history page into a
+  plaintext value-history export bypassing every field restriction and visibility rule.
+  `OptionSetItem` labels are tenant-authored strings. Needs a ruling before option-set history ships.
+- **The leaky `_currentUser.TenantId.HasValue` guard shape** the existing option paths use: any
+  null-tenant principal passes for every row, and a Super Admin operating in `X-Tenant-Context` is
+  refused on platform rows. Copying it inherits both defects; fixing it is P-5 scope.
+- **Docker.** The only harness exercising the real unfiltered `(FieldVersionId, Key)` unique index is
+  `tests/API.IntegrationTests`, which is Testcontainers-based and cannot run here — 132 failures, all
+  `Docker is either not running or misconfigured`. Whichever commit binds a set for real ships with
+  that invariant unverified unless Docker is available, and that belongs in the record as an explicit
+  acceptance rather than a silent gap.
+
+## Stale artefact recorded
+
+`reports/SCRIPE_CustomFields_Wave3.5_OptionSets_Pre_Plan_Analysis.md:29-30` specifies
+`FieldVersion.OptionSetId` — binding to a **set**. The approved design binds to a **version**, and the
+prerequisite programme says so explicitly and says why. The 3.5 document is superseded on that point.
