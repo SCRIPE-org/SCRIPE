@@ -3101,3 +3101,95 @@ coexist with at most one row per set item. Verified in the generated SQL — Sql
 `reports/SCRIPE_CustomFields_Wave3.5_OptionSets_Pre_Plan_Analysis.md:29-30` specifies
 `FieldVersion.OptionSetId` — binding to a **set**. The approved design binds to a **version**, and the
 prerequisite programme says so explicitly and says why. The 3.5 document is superseded on that point.
+
+---
+
+# P-2 — media retrieval authorized through the owning record (2026-08-21)
+
+Shipped in one commit. The prerequisite programme called this "not a check, a link", and that framing
+held: `MediaFile` had no owning-record reference of any kind, so retrieval authorized on `medias.view`
+plus the ambient tenant filter and nothing else. Any caller able to view any media in a tenant could
+fetch a file attached to a record they cannot open — for a youth sports product, a document about a
+minor. Not a live incident, because no custom field stores a media reference today, which is exactly
+why `File`/`Image` value types stayed blocked rather than shipping and being fixed afterwards.
+
+## The seam was already there, in pieces
+
+`IEntityReadAuthorizer` invents nothing. It composes `IEntityTypeRegistry` (entity-type key →
+permission resource), `ICurrentUser` (the caller's permissions), and `IEntityExistenceRegistry` (row
+resolution through the owning module's tenant-filtered DbContext). **Fourteen modules already
+implement the existence checker**, so it covers every registered entity type on day one with no
+per-module work.
+
+It is exactly as strict as the target's own list endpoint — coarse permission plus the ambient tenant
+filter — and deliberately no stricter. It does not consult scope overrides, because no read path in
+this product honours them today (see the P-1 correction), and honouring them here would make a
+referencing module *more* permissive than the module that owns the record.
+
+## Why `CanAnswerFor` had to be added to an existing interface
+
+`ExistsAsync` returns false both for "the row is not there" and for "nothing in this deployment can
+look". That is the correct **answer** in both cases and useless as a **diagnosis**: one is a genuine
+miss, the other a split-deployment composition bug. `CanAnswerFor` separates them for logging only.
+It changes no decision — both still deny.
+
+All four denial reasons return the same flat `false` to a caller, so a reference-holding endpoint
+cannot be used as an existence oracle for other tenants' records.
+
+## A fail-open found in my own first draft
+
+A row with `OwnerEntityTypeKey` set but `OwnerEntityId` null was treated as ownerless and **granted**.
+That row plainly intends to be owned and there is no id to authorize against, so it is now refused. An
+all-zero owner id counts as absent for the same reason. `MediaFileOwner` makes the state unreachable
+through the registration API, but a direct database write or a future bug on another path would not be.
+
+`MediaFileRegistration` takes **one** optional `MediaFileOwner`, not two loose optional parameters —
+two trailing optionals can be half-supplied and neither the compiler nor any call site would flag it.
+Same defect generator that produced the `CustomFieldMappingRule` bug earlier in this programme.
+
+## Two implementation notes for whoever touches this next
+
+**The owner columns are deliberately not a foreign key.** The owning record lives in another module's
+DbContext, so an FK would violate the no-cross-module-FK rule. Read-time authorization is stricter
+than an FK would be anyway: an FK proves the row exists, not that this caller may see it.
+
+**The lookup uses `Repository.FindAsync`, not a projected `ToListAsync`.** Same tenant filter and
+soft-delete guard — `FindAsync` is `DbSet.Where(!IsDeleted).Where(predicate)` over the filtered set —
+but substitutable. A non-EF `IQueryable` throws on `ToListAsync`, which would have left every security
+branch provable only under Docker.
+
+A path can match more than one row (`StoragePath` on one, `PublicUrl` on another), so every candidate
+is considered and access is granted if **any** is reachable. Taking only the first would deny a caller
+entitled through the second.
+
+## Verification
+
+38 new tests, **3780 backend tests passing**, **23 mutations killed with no survivors**.
+
+Mutation testing also caught two test-quality defects worth naming, because both are the kind that
+make a suite look healthier than it is:
+
+- `No_tenant_is_supplied_to_the_existence_check` was **vacuous**. It asserted null was passed while the
+  substituted `ICurrentUser.TenantId` was already null, so it could not distinguish the correct call
+  from one forwarding the caller's tenant. Fixed by giving the fixture a concrete tenant.
+- `EntityExistenceRegistry.CanAnswerFor` had **no coverage at all**, because every test that cares
+  about it substitutes the interface. Making it return true unconditionally survived the whole suite.
+  Now tested directly — including the blank-key guard, which was itself unobservable until a test
+  declared a checker that wrongly claims an empty `HandledKeys` entry. `IEntityTypeRegistry.Register`
+  validates its resource non-empty; `HandledKeys` has no validation whatsoever, so that case is real
+  rather than contrived.
+
+Seven `API.IntegrationTests` fakes gained `CanAnswerFor`. That assembly remains at 132 failures, all
+`Docker is either not running or misconfigured` — environmental, unchanged, and the new tests
+deliberately need no container.
+
+## What P-2 does NOT do
+
+Nothing sets the owner columns yet. `IMediaFileRegistrar` accepts a `MediaFileOwner` and `MediaFile`
+stores it, but no upload path passes one, because no feature attaches a file to a record today. The
+enforcement is in place ahead of the first consumer deliberately: the alternative is shipping the
+consumer and the check together, which is how the original gap was created.
+
+The signed short-lived download URL discussed as an alternative in the programme still composes with
+this rather than replacing it — the issuing endpoint still has to decide whether this caller may have
+this file, which is what needs the owner link.
