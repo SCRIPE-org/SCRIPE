@@ -666,11 +666,25 @@ practical consequence is that a reference in a **table column** shows a badge pl
 entity-type key — which table, never which row — and the name appears only in the record's own form.
 
 **Which record types you can point at.** Only entity types with a registered lookup provider are
-selectable. Today there are **three**: `hrms.staff-member`, `identity.user` and `party.person`. An
-entity type with no provider is refused with a distinct answer, not returned as an empty list — the
-picker can therefore tell "nothing matched your search" from "this record type is not available in
-this deployment". The type list you are offered is filtered server-side to the types you actually hold
-`view` on, so an empty list is a legitimate answer meaning "you may not reference anything".
+selectable. Today there are **six**: `hrms.staff-member`, `identity.user`, `party.person`,
+`identity.admin`, `organization.team` and `organization.branch` — the last three landed in Wave 4.2,
+gated behind `admins.view`, `teams.view` and `branches.view` respectively, the same way the first three
+are gated behind their own module's `view` permission. An entity type with no provider is refused with
+a distinct answer, not returned as an empty list — the picker can therefore tell "nothing matched your
+search" from "this record type is not available in this deployment". The type list you are offered is
+filtered server-side to the types you actually hold `view` on, so an empty list is a legitimate answer
+meaning "you may not reference anything".
+
+**What the three Wave 4.2 rows carry.** An `identity.admin` row shows the admin's name — falling back
+to the username if both name parts are blank — with the **username** as the secondary line, and
+deliberately never the email address, phone number, role names or `IsSuperAdmin`: the same
+person-provider trade `identity.user` and `hrms.staff-member` make, cut even narrower because an admin
+row is the most sensitive thing this seam points at. An `organization.team` row shows only the team's
+**name**, with no secondary line — a team has no PII to withhold, but its one disambiguator (the owning
+department's name) is not on the paged projection, so two identically-named teams in different
+departments render identically today. An `organization.branch` row shows the branch's name with its
+**TimeZone** as the secondary line, an operational attribute already on the branches screen and exactly
+what tells two branches both named "Main" apart.
 
 **How to define one.** Pick `Entity Reference` as the value type. A second select then appears,
 **Target Entity Type**, listing every referenceable type as `Name (key)` grouped by owning module,
@@ -724,8 +738,17 @@ because the narrowing is code-owned policy and must not be something an admin ca
 Three sibling identity types are deliberately excluded, and the reasons are worth knowing because
 "why can I not point a UserReference at an Admin" is a question a tester will ask:
 
-- **`identity.admin`** — `Admin.TenantId` is nullable, and a platform super admin therefore sits
-  outside every tenant filter. A picker over that type would be a cross-tenant read surface.
+- **`identity.admin`** — pickable as an `EntityReference` target since Wave 4.2
+  (`IdentityAdminLookupProvider`), so the old answer ("no picker exists") no longer holds, but still not
+  a legal `UserReference` target. The picker itself is tenant-safe: it resolves `admins.view`'s
+  effective data scope and excludes platform-owned admins on both the paged search and the by-id
+  resolve. The gate this exclusion actually turns on is a different one — `UserReference`'s write-time
+  check runs through `IEntityReadAuthorizer`, which calls `IEntityExistenceRegistry.ExistsAsync` with
+  `tenantId: null` and therefore leans on the ambient EF filter (`TenantId == null || TenantId ==
+  CurrentTenantId`) instead of the scoped lookup path. That filter still admits a platform-owned admin
+  to every tenant, so admitting `identity.admin` here would let a caller who holds a platform admin's
+  id write a reference to it that no picker ever offered. Closing that needs a tenant-bound existence
+  path for admins, not a one-line addition to this allowlist.
 - **`identity.theme`** — no tenant scoping at all, and not a person.
 - **`identity.user-group`** — tenant-scoped and safe, but a group is not a user.
 
@@ -1533,9 +1556,18 @@ the **target** type's own `view` permission instead:
 - [ ] Delete a record nobody referenced. Confirm nothing happens and nothing errors.
 - [ ] Repeat the same delete event twice (or let the outbox retry). Confirm the second run reports
       zero and changes nothing.
-- [ ] Confirm the four publishing record types: Staff Member, Party Person, User and Admin. Note that
-      **Admin publishes a delete event but has no lookup provider** — it can never be a reference
-      target, so the event is a deliberate forward guard, not a live path.
+- [ ] Confirm the four publishing record types: Staff Member, Party Person, User and Admin. Since Wave
+      4.2, **Admin has a lookup provider (`IdentityAdminLookupProvider`) and is a valid
+      `EntityReference` target**, so this delete event is now a live cleanup path for it, not the
+      forward guard an earlier revision of this guide described. Confirm cleanup fires for an
+      Admin-typed reference the same way it does for the other three.
+- [ ] `organization.team` and `organization.branch` became referenceable in the same wave, but neither
+      `Team` nor `Branch` raises `EntityDeletedEvent` — only `StaffMember`, `Admin`, `User` and
+      `PartyPerson` do. Delete a team or branch that a reference points at through the product's own
+      delete action and confirm the value row is left with a live pointer to a gone record: the
+      record-not-found sentence this section tests above for a *bypassed* hard delete is, for these two
+      types, what an ordinary delete produces every time. That is a real gap, not a regression — there
+      is no cleanup subscriber for either type yet.
 
 ### 8.21 UserReference
 
@@ -2055,9 +2087,11 @@ every surface a reference points at:
    platform-maintained option set is not editable by anyone, Super Admin included.
 3. **Nobody may assign an admin outside their own tenant.** A tenanted caller acting on an admin
    belonging to a different tenant is refused — role assignment, role sync, transfer, protection
-   transfer and impersonation all carry that check. This is why `identity.admin` is excluded from
-   `UserReference`'s allowlist (§4.3): its tenant column is nullable, so a picker over it would be a
-   read surface that sits outside the guard this rule exists to enforce.
+   transfer and impersonation all carry that check. This is also why `identity.admin` stays excluded
+   from `UserReference`'s allowlist (§4.3) even though it gained a lookup provider in Wave 4.2: that
+   provider is already tenant-bound and drops platform-owned admins the way this rule requires, but
+   `UserReference`'s own write-time gate resolves the target through the ambient EF filter instead
+   (`TenantId == null || TenantId == CurrentTenantId`) and would still admit one.
 
 - [ ] For each of view / create / update / delete on `custom-fields`, sign in as a role holding
       everything except that one and confirm the corresponding operation is refused.
@@ -2312,13 +2346,22 @@ is the one item in this guide with no automated backstop at all.
   cross-module query per row on the bulk read, so the name lives in the record's own form and is one
   click away. The consequence to state plainly: **a dangling reference and a healthy one are
   indistinguishable in a table** (§8.20).
-- **Only three record types are referenceable** — `hrms.staff-member`, `identity.user` and
-  `party.person`. Six were planned; two of the other three have no frontend screen at all and the
-  design's own gate disqualifies them, and the remaining one needs a provider written inside a module
-  Custom Fields does not own (§11.1).
-- **`identity.admin` can never be a reference target**, by decision rather than by omission: its
-  tenant column is nullable, so a picker over it would read across tenants. It still publishes a
-  delete event, as a forward guard for the day something legitimately points at it.
+- **All six planned reference targets now exist.** `hrms.staff-member`, `identity.user` and
+  `party.person` shipped first; `identity.admin`, `organization.team` and `organization.branch`
+  followed in Wave 4.2 (§4.3). If you have read an older revision of this guide saying only three
+  are referenceable, or that the remaining three were blocked on a missing frontend screen or a
+  provider owned by another module, that revision predates Wave 4.2.
+- **`identity.admin` is referenceable, but only through `EntityReference`, never through
+  `UserReference`.** Its lookup provider is tenant-bound the same way every other provider is, but
+  `UserReference`'s own write-time gate still resolves through the ambient EF filter and would admit a
+  platform-owned admin — see §4.3 for the mechanism. The delete event `Admin` publishes is a live
+  cleanup path now, not the forward guard an earlier revision of this guide described.
+- **`organization.team` and `organization.branch` references never clear on delete.** Both are valid
+  `EntityReference` targets since Wave 4.2, but neither `Team` nor `Branch` raises
+  `EntityDeletedEvent`, so the cleanup subscriber that clears a reference on delete has nothing to
+  subscribe to for either type. Deleting one leaves every reference to it dangling — indistinguishable
+  from a healthy reference in a table, and revealed only by the read-gate's not-found sentence on the
+  record's own form.
 - **A populated unpinned reference field loses its record-type selector.** Re-picking is confined to
   the type the value already points at until the field is cleared. Clearing brings the selector back.
 - **A half-populated reference row reads back as empty, not as broken.** A row with a target id and no
