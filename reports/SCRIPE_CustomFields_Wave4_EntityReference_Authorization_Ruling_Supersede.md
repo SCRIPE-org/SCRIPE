@@ -168,3 +168,79 @@ accordingly.** Its current text — *"Building this means inventing per-result a
 in modules CustomFields does not own, stricter than anything this product enforces on any read path
 today"* — overstates the work, because `GetAdminsQueryHandler` and `ExportAuditLogsQueryHandler` are
 counter-examples to "anything this product enforces on any read path today".
+
+---
+
+## Closure — 2026-08-22
+
+**This ruling has been implemented.** Recorded here rather than in a new document, because a ruling
+that predicted the shape of its own fix should carry the outcome.
+
+Shipped in `SCRIPE-Backend` `ccb5707b`. The ruling's central correction to R1 was right: no
+authorization architecture had to be invented. `IDataScopeService` was already live with eighty
+consumers, including two query handlers inside CustomFields itself and every list handler in Identity,
+and `EntityLookupRegistry` simply never called it. The fix is that call, plus the plumbing to apply
+its answer.
+
+### What was built
+
+- `EntityLookupScope` — a value type with two factories, platform-wide and per-tenant-set. A scope
+  with no accessible tenants is **unrepresentable**: the factory throws on an empty set, which forces
+  the registry to refuse such a caller rather than serve an empty picker that reads as "no results".
+  Whether platform rows are visible is **derived** from whether the scope restricts tenants at all,
+  never stored, so the two facts cannot disagree.
+- `EntityLookupRow` — a provider now returns each row with its owning tenant as a **required
+  positional value**, so a new provider cannot compile without deciding it, and every careless answer
+  makes the registry drop the row. Carelessness therefore yields an empty picker, never a leak.
+- Scope resolution added to the one shared gate sequence, so the paged and single-record paths cannot
+  diverge — the property that sequence already existed to hold.
+
+### Scope-to-constraint mapping, and one refusal
+
+`own_tenant`, `hierarchy` and `context_tenant` narrow to their tenant set and exclude platform rows;
+`all_tenants` for a platform principal is unrestricted and sees platform rows; `all_tenants` for a
+tenant admin with an override is capped to their own hierarchy by the scope service itself.
+
+`own` is **refused**. It means "records I created", and nothing on this seam can express it — no
+provider repository accepts a creator predicate, and for the record types a picker points at, a person
+or an admin, "the ones I created" is not a coherent product question. The tempting fallback of
+treating it as `own_tenant` hands over the entire tenant, which is strictly wider than what was
+granted, so it fails closed.
+
+### A second defect this ruling did not name
+
+The ruling correctly identified the missing scope call. It did not identify that the same seam leaked
+**platform-owned rows to every tenant**. The ambient filter is `TenantId == null || TenantId ==
+CurrentTenantId`, with its own comment recording that null-tenant rows are visible to all as
+system-global data. Two of the three shipped referenceable types — `StaffMember` and `PartyPerson` —
+have a nullable `TenantId`, so a platform-level person was offered in every tenant's picker.
+`User.TenantId` is non-nullable and was unaffected.
+
+The user ruled on 2026-08-22, product-wide: everything is tenant-guarded, platform rows belong to
+platform admins, and nobody may assign an admin outside their own tenant.
+
+**That ruling carries a trap worth stating for the next reader.** On *configuration* — field
+definitions, option sets, and the vendored ISO reference data — a null tenant means "inherited by
+every tenant", and tenants must keep reading those. Only *records* get the exclusion. Applying the
+guard in the ambient filter instead of in the lookup seam would have stripped every tenant of its
+shared configuration, which is a worse outcome than the leak it fixes.
+
+### Verification
+
+Thirteen guards mutated one at a time; thirteen caught, none survived. Thirty-four tests added, all
+denial-direction or tenancy, including that a platform row and a nonexistent row fail identically in
+**both code and message** — a different message is as good an existence oracle as a different code.
+
+### Wave 4.2 builds on this
+
+The three remaining providers named in design-spec §8 — `identity.admin`, `organization.team`,
+`organization.branch` — are built on this seam rather than beside it. All three have a nullable
+`TenantId`, so all three would have carried the same leak had they been added first.
+
+### Still open, and deliberately not fixed here
+
+- `GetAvailableTypes` does not consult scope, so an `own`-scoped caller sees a type listed and is then
+  refused on search. It discloses nothing beyond the caller's own permission set, and making it
+  scope-aware costs a grant lookup per type per page load.
+- `IDataScopeService` has no caching, and resolves a permission lookup plus a grant lookup on every
+  call. All eighty of its consumers pay that. A per-request cache belongs in the core.
