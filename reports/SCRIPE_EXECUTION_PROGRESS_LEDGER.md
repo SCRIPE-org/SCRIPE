@@ -3193,3 +3193,1396 @@ consumer and the check together, which is how the original gap was created.
 The signed short-lived download URL discussed as an alternative in the programme still composes with
 this rather than replacing it — the issuing endpoint still has to decide whether this caller may have
 this file, which is what needs the owner link.
+
+---
+
+# Backfill — five packages that closed without a ledger entry (recorded 2026-08-22)
+
+Recorded from the commit record, not from memory. Every SHA below was verified present in its repo
+while writing this section. Test and mutation counts are the numbers the originating commits state;
+this backfill pass did **not** re-run them. The end-of-range totals in the final section of this
+ledger *were* re-run.
+
+## Wave 5 row 5.3 — `FieldVisibilityRule`, all seven slices
+
+The handoff carried this table. The ledger never did, which meant the status source of truth showed
+row 5.3 as "research complete, blocked on a framing decision" while all seven slices were shipped.
+
+| Slice | Repo | Commit | Claimed verification |
+|---|---|---|---|
+| 1 — payload contract + pure evaluator | Backend | `a16104bb` | +14 tests, 11 mutations / 10 killed (1 inert) |
+| 2 — tenant-scoped rule repository | Backend | `bc2d2775` | +7 tests, 6 mutations / 5 killed (1 inert) |
+| 3 — write-side preserve | Backend | `76332e1d` | 7 mutations / 7 killed |
+| 4 — read-side nulling + rules on the contract | Backend | `6308215c` | 11 mutations / 11 killed |
+| 5 — rule CRUD + the R1/R3a/R6/R7/R8/R17 guards | Backend | `eeed48ce` | 24 mutations / 24 killed |
+| 6 — reverse guards on `UpdateCustomField` | Backend | `7b276d4f` | 5 mutations / 5 killed |
+| 7 — client consumes the contract | Frontend | `db498641` | — |
+
+**Backend across the six slices: 3002 → 3151 unit tests, zero failures.**
+
+**Two rulings that must not be re-derived, because both were found by attacking the design rather
+than by reading it:**
+
+- **R3a is mandatory and acyclicity does not substitute for it.** A rule's operand field may not
+  itself be a rule target. Without that, post-merge evaluation silently discards a submitted value
+  for a field that *is* visible in the committed record — there is a worked two-edge counterexample
+  in the pre-plan, on a rule graph that is a DAG. Single-pass evaluation is only correct under R3a,
+  and the evaluator's own contract says so.
+- **R2c: rule reads must NOT copy `FieldVersionRepository`'s `AsNoTrackingIgnoreFilters()`.** It
+  discards the tenant filter, and a rule carries its own nullable `TenantId`, so one tenant's rule on
+  a global field's version would be applied to another tenant's records. Slice 2 implemented this
+  correctly with a multi-tenant test; it is named here because the wrong pattern is the one sitting
+  next to it in the same folder.
+
+Ruling document: `SCRIPE_CustomFields_Wave5_Row5.3_VisibilityRules_Pre_Plan_Analysis.md`
+(eighteen numbered rulings, two product decisions), superproject `b827231`.
+
+## Wave 6 rows 6.4 and 6.5 — shipped, and this ledger said "Not started"
+
+The Wave 6 section above carries a row reading `6.4 / 6.5 / 6.2 | Not started`. **That row is wrong
+and is superseded here.** All three shipped.
+
+### Row 6.4 — definition export, XLSX only (`f1728fbb`, frontend `d4896768`)
+
+**Definitions, not values.** The value-export capability C08 stays unbuilt.
+
+**Field-level security is applied in the handler, and has to be.** `FieldProjectionMiddleware`
+enforces restrictions by parsing a JSON body and deleting keys, gated on
+`Content-Type: application/json` — so no file response in this product receives FLS from it, and it
+cannot: you do not delete a column from a spreadsheet by editing text (finding F-4 below). An
+exporter that skipped this would be a read-around for every configured restriction: hidden in the
+UI, present in the file. Restrictions resolve **per entity type**, because the resolver keys on the
+owner entity type's permission resource — resolving once would leak and over-hide in the same run.
+An entity type that is unregistered or has no permission resource has its definitions **omitted**,
+deny-by-default.
+
+**No `IDataScopeService` call here, unlike row 6.6, and the contrast is deliberate.** 6.6 reads
+`AuditLog` rows in another module's table with no ambient CustomFields tenant filter, so it must
+resolve a tenant set explicitly. Definitions are read through this module's own repository where the
+ambient filter already applies. A second scoping mechanism could only agree (redundant) or disagree
+(a cross-tenant bug).
+
+**Formula injection — four measures and one deliberate non-measure.** There was zero defence
+anywhere in this product and the docs claimed one that did not exist. `FormulaA1` is never used;
+every user-derived cell goes through one helper that asserts text typing with no formula; and there
+is deliberately **no** apostrophe-prefix escaper — it is the wrong control for XLSX, because it
+mutates the value, Excel re-activates neutralised formulas on save-and-reopen, and it is defeated
+across a field separator. These are the first export tests in the repository.
+
+`IsExportable` is **reported, never used as a filter** — it is a statement about VALUES, so filtering
+a metadata export on it would hide exactly the definitions an admin is auditing. An over-cap export
+is **refused, not truncated**: a spreadsheet that stops at row 10,000 reads as a complete answer.
+
+Backend 3340 → 3381. 12 mutations: 11 killed, and the twelfth recorded as INERT rather than counted —
+deleting the writer's formula assertion changes nothing a test can observe, because the tests re-open
+the workbook and would catch a formula anyway. Its value is *where* it fails: at write time, naming
+the cell, rather than producing a well-formed file that happens to be dangerous. Documented in the
+writer so the next mutation sweep classifies it correctly instead of deleting it as dead code.
+
+**Two incidental findings.** XLSX normalises a carriage return to a line feed, so an export is NOT
+byte-exact for a value containing CR — found by this work's own test failing; the security property is
+unaffected, but it matters to any future re-import that diffs against the source. And a source file
+containing the classic DDE formula-injection string gets quarantined by endpoint protection on this
+machine, presenting as an unexplained "access to the path is denied" from the compiler; the test file
+therefore carries no live weaponised payload and does not need one, because the defence is
+categorical.
+
+Frontend (`d4896768`) is the endpoint's **first caller** — it had been complete and tested server-side
+with zero callers, and the operator guide told testers to click an Export action that did not exist.
+Three client-visible differences from the schema export: the response is an `.xlsx` byte stream so it
+goes through `getBlob` untouched; the row cap arrives as a **422 whose body is a Blob**, because
+`responseType: "blob"` applies to failures too — left unread, the interceptor degrades
+`VALIDATION_RANGE` to the string `"HTTP 422"`, so the service reads the blob back into the real
+`ErrorResponse` and the dialog renders a refusal rather than a fault; and the filename cannot be read
+from `Content-Disposition`, which is absent from the CORS exposed-header list and discarded by
+`getBlob`, so the client mirrors the handler's own naming rule, pinned by test.
+
+### Row 6.5 — `FieldGroup.StableKey` + portable schema export (`602efe23`, frontend `e4314657` + `2f0fd476`)
+
+**The prerequisite first: `FieldGroup` had no natural key of any kind** — no unique index at all. A
+group was identifiable only by its per-environment `Guid` or by its mutable, non-unique label. Row
+5.2 then made `FieldGroupId` part of a definition, so an exported definition has to carry a group
+reference and neither candidate survives a move between environments. **Not `CorrelationId`**, which
+looks like the cross-environment key and is not one: it is a request-trace id sharing
+`AuditService`'s source, non-unique by construction.
+
+Named `StableKey`, not `Key`, to match its tier — `FieldDefinition.StableKey` is this module's
+top-level machine key while `Key` is the child tier (`FieldOption.Key`, unique within one
+`FieldVersionId`). Immutable after create, because a re-import matches on it and a rename would
+silently turn an update into a create against a previously exported bundle.
+
+**Expand → backfill → contract, with the contract step deliberately withheld.** The generated
+migration is NOT NULL with an empty-string default; the **unique index is commented out** with the
+sequencing recorded, because every pre-existing row carries the `""` default and the index would
+reject the second one. Applying the contract step before the backfill fails, which is the correct
+failure. And the index is **not sufficient by itself**, which the code says: `TenantId` is nullable,
+so it is auto-filtered to non-null on SqlServer and Oracle and NULL-distinct on PostgreSql —
+platform-global groups get no database protection on any provider, and `StableKeyExistsAsync` in the
+create handler is their only real enforcement.
+
+The backfill is a **C# command, not three dialects of SQL in migration files no test can reach**.
+Deterministic by construction: culture-invariant lowercasing (the Turkish dotless-i alone would
+otherwise produce different keys on different machines), suffixes walked in `(CreatedAt, Id)` order
+so a re-run and an interrupted-then-resumed run assign identical keys, and the taken-set seeded from
+existing keys so a backfilled key can never collide with a hand-authored one. Non-Latin labels fall
+back rather than being transliterated: a guessed romanisation becomes a permanent immutable key that
+reads as deliberate.
+
+**Every identifier in the export bundle is a natural key.** No `Guid`s and no encrypted ids: a `Guid`
+is per-environment and an encrypted id is not stable even within one, since AES-GCM uses a fresh
+nonce per call — such a bundle would import as a pile of unrelated new rows. Asserted by serialising
+the bundle and sweeping for `Guid`s rather than field by field. It reads **both** tables because
+neither is complete (`ValidatorKind`/`ValidatorParam` exist only on `CustomField`, `FieldGroupId` only
+on the twin). It carries no values, no tenant ids and no timestamps, so two exports of the same schema
+are byte-identical and diffable — pinned by a test. Empty groups are exported too. FLS applies here as
+well, per entity type: a machine-readable bundle whose purpose is to be moved elsewhere is a more
+attractive read-around than a spreadsheet, not less.
+
+Backend 3381 → 3450. 20 mutations, all 20 killed. **One initially SURVIVED:** the create handler's
+`StableKeyExistsAsync` guard had no test, and it is the only protection for platform-global keys.
+
+**Two guards caught this work's own mistakes**, both worth recording: Core's `FeatureGatePolicyTests`
+rejected the new command for neither declaring `IRequireFeature` nor being excluded — both sibling ops
+commands declare it, so it follows them rather than adding an exclusion, which is exactly what that
+test exists to prevent. And two pre-existing `FieldGroup` repository tests failed on the now-required
+property, which is the in-memory provider confirming the column really is required and agrees with the
+generated migration.
+
+**Row 6.5's other half — schema IMPORT — is not built.** Verified 2026-08-22: no `ImportSchema` or
+`SchemaImport` symbol exists anywhere in `src/`. Export ships; import does not.
+
+Frontend: `e4314657` threads `StableKey` through the wire shape, model, mapper, entity, create input
+and editor — **create-only**, mirroring `entityTypeKey`, and **read-only rather than hidden on edit**
+because an admin needs to SEE the key an export will carry. It lowercases **as the user types, not on
+submit**: an earlier version lowercased at submit while the `pattern` attribute forbade uppercase, so
+the two rules disagreed and a user typing capitals saw a validation error for input the form was about
+to fix itself. `2f0fd476` adds the schema-export dialog, gated on `custom-fields.export`. Three
+behaviours decided against the endpoint contract rather than guessed: an **empty bundle downloads no
+file and says so** (an empty result has two causes the client cannot tell apart — the scope really has
+no fields, or every field in it was filtered out by FLS — and a zero-field file lets someone conclude
+the first when it was the second); an unrecognised `formatVersion` **warns but does not refuse**,
+because refuse-rather-than-guess binds an importer, not an exporter; and the filename carries scope
+and format version but **no timestamp**, so two exports replace each other instead of piling up.
+
+**One self-inflicted incident recorded rather than hidden** (`e4314657`): a patch script truncated two
+test files, because `io.open(p, 'w')` opens and TRUNCATES before Python evaluates the argument
+`io.open(p).read()`. Both were restored from git and re-patched with an explicit read-then-write
+ordering. Vitest reported it as "No test suite found", which reads like a config problem rather than
+an empty file.
+
+## `be7f852f` — all five retention & erasure findings
+
+Report: `reports/SCRIPE_Retention_And_Erasure_Findings_2026_08_20.md`. Each was verified by hand
+against the cited lines before anything was changed.
+
+- **F-1 — Compliance's retention enforcement was unreachable code.** Both branches tested string
+  literals (`"ConsentHistory"`, `"DSRHistory"`) that are not `RetentionCategory` members, while the job
+  passes `policy.Category.ToString()`. The bodies were correct; only the guards could never match.
+  `RetentionCategory` gains `DsrRecords`, **appended at 8** so no stored policy int is renumbered.
+- **F-2 — Identity reported 100 records deleted, having deleted none.** A literal
+  `recordsProcessed = 100; // Simulated` reached a persisted `RetentionExecution` row as
+  `RecordsDeleted` and was served to administrators. A missing feature leaves a gap; a placeholder
+  count **manufactures evidence that a retention obligation was met.** Identity has no login-history
+  table — login events are `AuditLog` rows — so the category is now declined with a reason naming where
+  the data actually lives.
+- **The shared root cause, fixed rather than patched.** `EnforceRetentionPolicyAsync` returned a bare
+  `int`, so zero meant both "nothing was old enough" and "I have no idea what this category is". It
+  now returns `RetentionEnforcementOutcome` with an explicit `Handled` flag, and the job records an
+  execution UNSUCCESSFUL when no module handles a category, naming it. Silent zeros are what let both
+  defects survive.
+- **Two further untruths of the same kind, found while fixing these.** Both anonymizers CAUGHT every
+  exception, logged it and returned a count — and the job only marks an execution unsuccessful when an
+  anonymizer THROWS. A failed enforcement was therefore reported as a successful one. Both now rethrow.
+- **F-3 — the audit archival tier existed only on paper.** `ArchiveOldRecordsAsync` and
+  `PurgeExpiredArchivesAsync` were both implemented and NEITHER had a caller anywhere in `src/`. New
+  `AuditArchivalJob` in Identity, archive-then-purge in that order, refusing to run when the purge
+  window is not greater than the archive window rather than silently deleting untagged records.
+- **F-4 — field-level security never applied to any non-JSON response.** `FieldProjectionMiddleware`
+  gated on `ContentType.Contains("application/json")`, so every XLSX, CSV, PDF and download in the
+  product bypassed FLS. **This is NOT fixed by widening the gate**, and that correction matters: the
+  middleware enforces FLS by parsing a JSON body and deleting keys, so it is structurally incapable of
+  doing it to a spreadsheet. Enforcement has to move into each handler. What shipped is a **ratchet** —
+  the eight existing file-returning route prefixes are inventoried and frozen; a NEW unenforced file
+  endpoint throws outside Production and logs in Production. Existing debt is visible, new debt is
+  impossible. Row 6.4 is the first handler built under that rule.
+- **F-5 — CustomFields participated in no DSR flow at all.** It registered neither
+  `IUserDataProvider` nor `IUserDataAnonymizer`, so an access request returned nothing from custom
+  fields and an erasure request left every value row intact **while the DSR machinery reported
+  success.** The new provider **declares its coverage** rather than implying completeness: a subject id
+  matches an `OwnerEntityId` only for entity types that ARE the subject (`identity.user`,
+  `identity.admin`); values on person-like records owned by other modules need a cross-module identity
+  resolution that does not exist. Exporting silently and incompletely is the failure mode this finding
+  is about, so the scope is stated in the payload. The anonymizer **deletes rather than
+  token-replaces** — eight typed value columns include `decimal`, `bool` and `DateOnly`, none of which
+  can carry an `"ANONYMIZED-"` token, so writing a token into the text column only would be erasure in
+  name — and it **hard-deletes**, because a soft delete leaves the data readable to anything using
+  `IgnoreQueryFilters`, including the export path above.
+
+Backend 3256 → 3340. 9 mutations across F-1/F-2, 8 killed by tests and 1 by the compiler. One
+initially survived (the rethrow, untested) and **one was an inert mutation of the author's own**:
+`"AuditLogs"` still contains `"AuditLog"`, so the assertion held. Both corrected.
+
+**Not verifiable by any unit test:** F-5's erasure path uses `ExecuteDeleteAsync`, which EF's in-memory
+provider does not implement, so the delete itself needs a relational provider. Everything about that
+contract which does not require executing the delete IS asserted, including that a failed erasure
+reports `Success: false` rather than a count.
+
+## `e6590e57` — split-deployment DI composition guards, plus a Super Admin re-check
+
+**The commit subject is misleading and is corrected here.** It reads "implement
+`ReconcileEntityFieldValuesQueryHandler` and infrastructure for custom field reconciliation
+reporting"; that handler shipped in Wave 1 Step 1.3 (`10e0d2a2`). What this commit actually does:
+
+- Adds the **in-handler `IsSuperAdmin` re-check** to `ReconcileEntityFieldValuesQueryHandler`, closing
+  the asymmetry recorded as a Minor finding in Wave 1 Step 1.3's own review — its two backfill siblings
+  had it and it did not. The comment states the reason precisely: `PlatformOnly` proves only "the
+  caller has no tenant id claim", not "the caller is the platform Super Admin", so a lesser platform
+  role holding this permission could otherwise read a cross-tenant report.
+- Adds **fail-loud cross-module DI guards to `ModuleRegistration`** for split deployment. A handler
+  with a required constructor dependency on another module's interface resolves fine in the monolith
+  and throws a DI resolution failure **at first request, not at startup**, when the two modules land in
+  different processes. Three pairings now throw at startup naming the missing module: Identity ⇔
+  CustomFields (each side owns half of one field-level-security guard, so running one side alone would
+  **silently drop a security check**), ResourceSchedulingBooking → PartyKernel, and
+  FacilityOperations → OrganizationCore.
+- Makes the Identity and Auth server roles default to loading CustomFields, and vice versa, for the
+  same FLS reason.
+
+## `0e9c136e` — a one-line build property, shipped with a placeholder commit message
+
+The message is the literal text *"Please provide the changes or a description of the files you modified
+so I can generate the commit message for you."* Recorded as-is, because a ledger that quietly tidies
+its own history is worth less than one that does not.
+
+The change is one line in `Directory.Build.props`: `ProduceReferenceAssembly` set to `false`. That
+makes the reference-assembly workaround permanent and **obsoletes the manual
+`dotnet build -p:ProduceReferenceAssembly=false` instruction** earlier handoffs carried. `scripe build
+backend` and `scripe test backend` now run without the CS2012 lock; re-verified 2026-08-22.
+
+---
+
+# P-9 — the prior-value snapshot store, and the type-change conversion matrix (2026-08-21)
+
+Backend `f871cb97`. P-9 was the one blocker the Wave 6 execution report named against the wave's exit
+gate — *"a field's type can be changed on a table with real data, with a rollback that restores the
+prior state exactly"*.
+
+## `FieldValueSnapshot` is write-and-consume, and the absence of a read API is the design
+
+No query handler, no controller, no endpoint of any kind. That is a **constraint, not an unfinished
+edge**: the table holds the plaintext prior contents of arbitrary custom fields across potentially
+every tenant, so a read API over it would be an exfiltration surface with no legitimate consumer — the
+only thing that ever needs these rows is the rollback running inside the same job. Retention is
+stamped at capture and enforced by a purge job, because a snapshot outliving its rollback window is
+pure liability: useless for anything, still a copy of somebody's data.
+
+**The payload is JSON rather than mirrored columns.** `EntityFieldValue` already carries nine value
+columns and `ValueColumns`' own documentation forecasts more with each wave; a mirrored table would
+need migrating on three providers every time one is added, and the failure mode of forgetting is
+silent — the rollback restores everything except the new column. MultiSelect children are captured
+too, because converting away from MultiSelect deletes them.
+
+**Recorded on the entity because it is the kind of thing that gets "fixed" later:** the ambient tenant
+filter does NOT protect the rollback read and must not be relied on for it. A job runs with no tenant
+context, so the filter would admit only null-tenant rows and a rollback reading through it would
+silently restore nothing for every real tenant. Rollback reads with `IgnoreQueryFilters`
+deliberately. What makes that safe is not the filter — it is that no caller-facing path can reach
+these rows at all.
+
+**Three indexes, zero foreign keys**, verified in the generated SQL on all three providers. No FK to
+`EntityFieldValue` or `FieldDefinition` on purpose: a rollback must work after the value row was
+deleted, which is one of the states it exists to undo, and an FK would either block that delete or
+cascade the snapshots away exactly when they are needed.
+
+## `ValueTypeConversion` — 272 ordered pairs, and the allowlist fails safe
+
+Nineteen types make an exhaustive matrix; the overwhelming majority of pairs have no defensible
+meaning, so a small set is enumerated and **everything else is `Impossible`**. That shape fails safe as
+types are added: a new type is unconvertible until somebody deliberately writes its rules rather than
+inheriting a permissive default. An exhaustive test walks all 272 pairs and fails if the allowlist ever
+widens without a matching case.
+
+**A failed row is left COMPLETELY untouched** — not cleared, not partially written. Clearing a value
+because the target type could not hold it would be data loss dressed as a migration, and it is
+precisely what the rollback exists to undo. `LongText` past 4000 characters is refused rather than
+truncated; a `DateTime` with a real time of day is refused rather than having it dropped; more than one
+MultiSelect selection is refused with the count named.
+
+## A real bug the tests caught in this commit's own code
+
+Parsing text into a number used `NumberStyles.Number`, which includes `AllowThousands`, so `"1,5"` —
+what a European user types meaning one-and-a-half — parsed as the thousands-grouped `15` and **would
+have written a silent ten-fold corruption into their record.** Narrowed to an explicit flag set that
+rejects thousands separators and exponents, with the theory widened to `"1,5"`, `"1,000"`, `"1e5"` and
+`"1 000"` so it stays rejected.
+
+41 tests.
+
+---
+
+# Wave 6 row 6.2 — field type change with rollback, and the P0 it took a second pass to find (2026-08-21)
+
+Backend `e841aecf`, `9082c383`, then the remediation `7eb11bc3`.
+
+## The gate's four clauses, and a sequencing correction
+
+All four clauses are implemented and proven by 18 tests **driven against a real DbContext with real
+repositories and a unit of work that genuinely commits**, so every assertion is made by re-reading the
+database. A substituted unit of work would let a handler that persisted nothing pass all of them.
+
+**Sequencing correction, stated because it departs from the instruction given.** The plan was P-10 then
+P-9 then 6.2. The gate text names exactly one blocker — P-9 — and publishing and versioning appear
+nowhere in it, so P-10 does not move this gate and was deferred to its own package. Deferring it was
+safe at that moment: only one place in the module ever wrote `FieldVersion.Status`
+(`FieldDefinitionBundleBuilder`, stamping `Published` at creation), update mutated that same version in
+place, and nothing ever created a `Draft`. So the visibility-rule landmine P-10 carries was dormant
+rather than live.
+
+**That landmine, recorded before the publish handler existed.** `FieldVisibilityRule` rows are keyed to
+`FieldVersionId`; `FieldVisibilityRuleLoader` resolves only the currently published version and queries
+rules by that id; and `FieldVisibilityEvaluator` returns `NothingHidden` when it receives zero rules. A
+naive publish of v2 would therefore orphan v1's rules and turn every conditionally hidden field
+unconditionally visible. **Rule carry-forward is not optional in that handler.**
+
+## Two phases, and it refuses rather than partially converting
+
+Phase one walks every value writing nothing and converting detached clones, so a dry run cannot dirty
+the change tracker. If one row would fail, the whole change is refused and the failing rows are named
+by their **owner record id** — the only identifier an admin can act on, since they cannot open a value
+row but they can open the person it belongs to.
+
+A partial conversion is corrupt in a way that hides itself. A `Text`→`Number` change leaving three
+unparseable rows in `ValueText` while the field declares `Number` means every read path looks in
+`ValueNumber`, finds nothing, and renders those records as empty. **The data is present and
+unreachable, which is worse than either converting it or refusing to start.**
+
+**Snapshots are captured BEFORE converting, and a test asserts it.** Capturing after would store the
+converted state and make rollback a no-op that reported success — the worst failure available here,
+because it looks like it worked.
+
+Rollback reports partial failure loudly instead of reporting success: a value row deleted since the
+change, or a snapshot that cannot be deserialized, is counted and returned rather than skipped.
+`Guid.Empty` is refused as a run id rather than matched against nothing, because `Guid.Empty` is
+exactly what a refused change returns and querying for it would report a successful no-op rollback that
+did nothing.
+
+**An honest limit, documented at the method that causes it.** Rollback recovers the previous type by
+inspecting which value column the snapshot populated, because the change updated the version in place
+so the version row no longer remembers. That recovers the **column family, not the exact member** —
+`ValueNumber` is shared by `Number`, `Percent` and `Rating`. So a `Percent`→`Number` rollback restores
+every value exactly and returns the declared type as `Number` rather than `Percent`, and an operator
+sets that back by hand. Restoring values correctly matters more than guessing the label, and guessing
+wrong would silently reinterpret all of them.
+
+The repository reads the job needs are **cross-tenant, and the paged one is TRACKED** rather than
+`AsNoTracking`, because the job mutates these rows; a platform-owned field is inherited by every
+tenant, so a tenant-scoped job would convert a fraction of the data and leave the rest declaring a type
+it no longer stores. Paging is ordered by `Id`, because without a deterministic order page two of a
+table being written to can skip rows.
+
+## Exposure and retention (`9082c383`)
+
+`POST /custom-fields/{id}/change-type` returns **200 for a refusal as well as a success**, because the
+response carries `applied` and a refusal is a reported outcome the caller acts on rather than a request
+error. `POST /custom-fields/change-type/{jobRunId}/rollback` returns **404 when no restorable snapshots
+exist, deliberately indistinguishable from an expired window** — telling a caller which it was would
+confirm that a given run id once existed.
+
+**The `jobRunId` handle is the entire access model for the snapshot store.** No endpoint lists runs and
+none discovers one, so a caller either keeps the handle from the operation they performed or cannot roll
+it back. That is why the store needs no read API.
+
+`FieldValueSnapshotPurgeJob` runs **hourly rather than daily**: the retention window is measured in days,
+so a daily sweep would let a snapshot outlive its window by up to a further day. It uses
+`IgnoreQueryFilters` (no tenant context in a job, so otherwise every real tenant's expired rows would
+live forever while the job logged success every hour) and `ExecuteDeleteAsync` rather than `RemoveRange`,
+because `FieldValueSnapshot` inherits the auditable soft-delete columns and `BaseDbContext` turns a
+tracked `Delete` into `Modified` + `IsDeleted = true` — **which would leave the plaintext prior value
+sitting in the table with a flag set**, satisfying nothing the job exists for. The consequence is stated
+at the call site rather than discovered later: EF's in-memory provider cannot execute
+`ExecuteDeleteAsync`, so the purge delete itself needs a relational provider. The expiry query is
+testable and is tested. Batched at 1000 with the backlog reported in the log line, so an operator can see
+a backlog that is not shrinking. Deliberately a **separate job** from
+`CustomFieldsSoftDeleteCleanupJob`, whose generic 30-day retention would quadruple how long snapshots
+survive.
+
+## The remediation (`7eb11bc3`) — a P0 and five withdrawn conversions, all defects in code committed hours earlier
+
+Found by an adversarial review of the two commits above. Every item is a real defect in this
+programme's own same-day work.
+
+### P0 — the prior-value store leaked wholesale through its base class
+
+`FieldValueSnapshot` derived from `AuditableEntity<Guid>`, which implements `IAuditable`.
+`AuditableEntityInterceptor` selects `Entries<IAuditable>()` and, on insert, serializes **every**
+`CurrentValues` property into `AuditLog.NewValues` — `PriorStateJson` included, verbatim. That audit row
+lands in the Identity database, is retained far longer than this table's own window, is readable by
+anyone holding `audit.view`, and is reached by no anonymizer.
+
+**One inheritance edge defeated all four of P-9's constraints at once**: the short window, the
+SuperAdmin-only access, the never-rendered rule, and the deliberate absence of a read endpoint. Every
+one of those was documented at length on the entity while the base class quietly exported the data. Only
+reachable in monolith mode, since the interceptor returns early when `IAuditService` is unregistered.
+
+Now `Entity<Guid>`, which keeps `ISoftDeletable` for the purge job and drops `IAuditable`. The cost is
+no `CreatedAt`/`CreatedBy` on this table — acceptable, because `CapturedAtUtc` and `JobRunId` already
+record when a row was written and by which run, and no further audit question can be asked of a row
+nobody may read.
+
+### Five conversions withdrawn — the first cut's allowlist was wider than honest
+
+Eleven of sixteen pairs were classified convertible while unable to produce a correct result, **which is
+worse than refusing them, because the classification is what a caller trusts.**
+
+| Withdrawn | Why |
+|---|---|
+| `Number`→`Percent`, `Text`→`Percent` | `Percent` means 0–100 and nothing enforced it. Worse, `Number`→`Percent` was `Lossless`, so `RequiresConfirmation` returned false and an out-of-range percent was written **with no warning whatsoever**. |
+| `Number`→`Rating` | `Rating` is a bounded integer. The check tested wholeness and never the bound, so 4000 was a valid rating out of five. |
+| `Select` ⇄ `MultiSelect` | A MultiSelect's selections live in `EntityFieldValueOption`, and `ValueTypeConversion` is a pure function over ONE `EntityFieldValue` with no repository — it cannot create or delete a child row. `Select`→`MultiSelect` produced a selection-less value, the reverse orphaned the children and left `ValueText` holding the old label blob, and rollback could undo neither. |
+| `Date` ⇄ `DateTime` | `DateToDateTime` read `ValueDateOnly`, but a legacy un-migrated `Date` row keeps its value in `ValueDate` with `ValueDateOnly` null. It returned success having converted nothing. |
+
+Their implementations are **deleted rather than left unreachable**, and each withdrawal reason is recorded
+at the switch so re-admitting one requires supplying the missing mechanism: a range check for the
+Percent and Rating targets, a repository-aware converter for the choice family, and the move-date-values
+backfill proven complete for the date family. A theory names all seven withdrawn pairs individually, so
+re-admitting one has to delete a line from a test rather than slipping back in.
+
+### A doc comment that promised something the code did not do
+
+`FieldValuePriorState.SelectedOptionIds` said it was captured so a rollback would not lose the
+selections. `RestoreOnto` writes scalar columns only and **never restored them, and cannot** — child rows
+are in another table a pure record has no way to reach. The comment now states the asymmetry, why it is
+currently harmless (no remaining conversion touches the child table), why the capture is kept anyway, and
+that anything adding a child-touching conversion must extend the restore path in the same change. **A
+capture without a restore is a snapshot that reports success and loses data.**
+
+Backend at `7eb11bc3`: 3833 unit tests, 53 across the type-change suite.
+
+---
+
+# P-10 — field-version drafts and publish (2026-08-21)
+
+Backend `dad1e533`. Until this commit, versioning was declared in the schema and did not happen:
+"exactly one Published per definition" was an invariant nothing upheld, because nothing could violate it
+either.
+
+## Carry-forward happens at draft creation, not at publish, and that is the whole design
+
+A draft is minted as a **complete clone** — scalars, options and visibility rules — so by the time it is
+published there is nothing left to lose. Copying at publish instead would make the copy a step somebody
+can omit, and omitting it is catastrophic in a specific and silent way: publishing a version with no
+rules attached does not fail, it turns every field an admin configured to hide conditionally into one
+that is unconditionally visible, **and reports success.**
+
+**Copying rules is not enough on its own.** A rule's `TenantId` is the tenant that AUTHORED it, not the
+tenant owning the field — deliberately, so one tenant adding a rule to a platform-global field does not
+write a rule applying to everybody else's records. A platform-global field therefore carries a separate
+rule set per tenant. The existing repository read is tenant-FILTERED, so the obvious implementation would
+copy only the publishing tenant's rules and **silently drop every other tenant's, failing open for all of
+them inside a handler that looked correct.** This adds an explicitly cross-tenant read, and each clone
+keeps its source rule's own `TenantId` rather than taking the publisher's.
+
+Publish demotes the incumbent to **Deprecated, not Archived**: values captured under it stay valid and
+readable and the schema stays interpretable for them, where Archived would hide it from the historical
+reads that still need it. Both status writes land in one save, so there is never a moment with two
+Published versions or none.
+
+Publish carries a **backstop: it REFUSES when the outgoing version has rules and the draft has none.**
+Drafts are minted as complete clones so that should be unreachable; it exists because "should be
+unreachable" is exactly the class of assumption that stops being true, and the failure it guards is
+invisible from outside. A deliberate consequence: an admin who genuinely wants no rules deletes them from
+the published version explicitly rather than dropping them through a publish.
+
+Version numbering takes one past the **highest** version, not one past the published one — a deprecated
+v3 alongside a published v2 would otherwise mint a second v3 and collide with the
+`(FieldDefinitionId, VersionNumber)` unique index.
+
+## Verification, and a false-green class worth naming
+
+14 tests, and **13 of 18 mutations killed with the rest re-run pending — five earlier "killed by the
+compiler" verdicts were discarded as false**, because a concurrent build break in another agent's file
+made every mutation look compiler-killed. **A broken build turns mutation testing into a rubber stamp.**
+
+One mutation exposed a **real hole rather than an inert one**: making the backstop's incumbent read
+tenant-filtered survived every test, because each seeded at least one rule owned by the current tenant,
+so a filtered read still counted above zero. The case that breaks is a platform-owned field whose only
+rules were authored by a DIFFERENT tenant — a filtered read finds nothing, concludes there is nothing to
+lose, and lets a rule-less draft publish, **ending that tenant's enforcement silently through an action
+they did not perform.** Now tested directly.
+
+Tests use one in-memory database with a **fresh DbContext per handler**, mirroring production where each
+command has its own DI scope. Sharing one context produced a failure production cannot have, and reading
+assertions back through the seeding context returned stale tracker state rather than what was persisted.
+
+---
+
+# P-4 (+P-5) — steps 1, 2, 3, 4 and 6 shipped; step 5 and the frontend do not exist (2026-08-21/22)
+
+Continues the P-4 entry above, which closed with schema and materialiser and a seven-item remaining
+list. Five of those seven are now done.
+
+| Step | State | Commit |
+|---|---|---|
+| 1 — repositories for the three entities | **DONE** | `f4575ade` |
+| 2 — create / update / publish handlers + the stable-key guard | **DONE** | `8e4e9b54` |
+| 3 — `IsSystemManaged` enforcement on every option-editing path (P-5's guard surface) | **DONE** | `8e4e9b54` |
+| 4 — bind / rebind / unbind applying a `MaterialisationPlan` | **DONE** | `052afb45` |
+| 5 — read-path updates: schema export, definition bundle, field history | **NOT DONE** | — |
+| 6 — controllers and permissions | **DONE** | `07938f2b` |
+| 7 — frontend option-set editor and set picker | **NOT DONE — no frontend exists at all** | — |
+
+## Step 1 — repositories, and the guard the database cannot provide (`f4575ade`)
+
+The stable-key existence check is the load-bearing piece. A unique index over a nullable `TenantId` is
+auto-filtered to `TenantId IS NOT NULL` on SqlServer and Oracle and treats NULLs as distinct on
+PostgreSql, so **two platform-owned sets sharing a key get zero database protection on any provider.**
+This check is the only enforcement those rows will ever have, which is why it is tested for the platform
+case explicitly rather than only for the tenant case the index does cover.
+
+Three reads carry non-obvious scoping, each documented at the interface:
+
+- `GetMaxVersionNumberAsync` **counts soft-deleted versions**, because the
+  `(OptionSetId, VersionNumber)` unique index has no filter and a soft-deleted v2 still occupies 2.
+- `GetByVersionIdIncludingDeletedAsync` exists so the draft-edit path can **see the row still occupying a
+  key and resurrect it** instead of inserting a duplicate.
+- `CountBoundFieldVersionsIgnoringTenantAsync` ignores query filters on purpose: a platform set is bound
+  by other tenants' fields, and a tenant-filtered count **returns zero for the Super Admin most likely to
+  delete it.**
+
+## Step 2 and 3 — CRUD, the publish invariant, and `IsSystemManaged` (`8e4e9b54`)
+
+The create path re-checks `IsGlobal` against `IsSuperAdmin` server-side and then guards the stable key in
+the application, for the reason above. **The command has no `IsSystemManaged` parameter at all** — a
+caller able to set it could mint a set nobody can subsequently fix, with no API path back.
+
+`IsSystemManaged` is refused on **all five** mutating paths: metadata update, delete, add-version,
+edit-draft and publish. Adding or publishing a version IS editing the set, so those refuse for the same
+reason a rename does. Only the wording is shared between the five; **each condition stays inline in its
+own handler, so a sixth path that forgot to check would not look like a path that had been checked.**
+`Forbidden` rather than `NotFound`, because the set is meant to stay visible and bindable — an ISO country
+list is useless hidden — and it is checked **after** the ownership guard, so probing another owner's set
+still returns `NotFound`.
+
+Publishing enforces exactly one Published version per set procedurally, in the shape of Entitlements'
+`PublishTenantPlanCommandHandler`: demote **every** incumbent, then promote, in one `SaveChangesAsync`.
+Every incumbent, not just one, so a previously broken invariant is repaired rather than half-repaired.
+Publishing moves nothing that is already bound: no `FieldVersion` is touched, and a field stays pinned to
+its version until an admin rebinds it.
+
+Editing a draft reconciles items by key and **resurrects a soft-deleted row** rather than inserting its
+key twice, because the `(OptionSetVersionId, Key)` unique index counts the soft-deleted row. Deleting a
+set is refused while any field in any tenant is still bound to one of its versions.
+
+## Step 4 — bind, rebind, unbind (`052afb45`)
+
+**The collision check runs FIRST**, before anything is planned or written, and the refusal names the
+offending keys. A materialised row takes its `Key` straight from the source item, for the reason recorded
+in the earlier P-4 entry's fifth decision: prefixing to carve out a namespace is unavailable because both
+`Key` columns cap at 100 characters, so a prefix would truncate long keys and manufacture the collisions
+it was meant to prevent; positional keys would let a rebind relabel a row in place while `ValueOptionId`
+kept resolving. So a hand-authored option of the same name stops the whole operation and the admin
+renames their own option — a decision only they can make. **The test asserts nothing at all was written on
+that path, not merely that an error came back.**
+
+**Rows materialise with the BINDING FIELD's tenant, never the set's.** That is the entire mechanism by
+which copying keeps tenants isolated.
+
+Bind and rebind are **separate commands over one shared applier.** Rebinding can deactivate options a
+tenant is currently offering, so it must not be reachable by re-sending a bind; the applier takes the
+expected bound state as its only difference. The option-set side must be **Published** — a Draft is
+documented as safe to edit destructively, so binding to one would let a later draft edit change what
+already-materialised options mean. The field-version side is **whichever version the caller names,
+deliberately**: binding a draft field version takes effect at publish, binding the published one rewrites
+live schema now, and guessing would make one of those two intentions impossible.
+
+**Unbind clears the binding and writes nothing else.** Deactivating the set-owned rows would silently
+empty the field's picker while every stored value stays valid; adopting them by clearing provenance would
+make a later rebind collide with itself on every key. Leaving them untouched is the only behaviour that
+neither loses data nor blocks a rebind.
+
+## Step 6 — the controller (`07938f2b`)
+
+A separate `OptionSetsController` with its own resource, `custom-field-option-sets`, carrying
+view/create/update/delete/publish/**bind**. Binding is a permission of its own because rebinding a field
+can deactivate options that field is currently offering, which is a different blast radius from renaming
+a set.
+
+The permissions are declared in a **second `IModulePermissionProvider` for the same module** rather than
+appended to the existing one. `PermissionSeeder` flattens every registered provider and keys on
+Resource+Action, so two providers per module produce exactly the same seeded rows, and the parity test
+requiring every enforced permission to be declared somewhere is satisfied either way.
+
+Also registers the three repositories and the shared binding applier. **The applier is not an
+`IRequestHandler`, so the mediator's assembly scan does not find it** and both binding handlers would fail
+to resolve without an explicit line.
+
+## A mutation-found blind spot in this package's own tests (`bdeba8d5`)
+
+`Bind_RefusesAnotherTenantsFieldVersion` stubbed only the field version, so the set version came back null
+and the bind returned `NotFound` for the missing set rather than for the tenant mismatch. **Deleting the
+ownership guard outright still left the test green** — it was asserting a status code two different
+refusals produce. The test now makes every other precondition valid (published set version, one real item,
+no local options to collide with) so the ownership guard is the only thing that can refuse, and asserts the
+binding was not applied rather than only that some error came back.
+
+## What P-4 still does not do — verified at HEAD 2026-08-22
+
+- **Step 5 is not built.** `SchemaBundle.cs` and `ExportSchemaQueryHandler.cs` contain no `OptionSet`
+  reference, so a bound field's set provenance does not survive a schema export.
+- **`FieldHistoryClassifier.AllowedEntityTypes` was NOT widened** to `OptionSet` / `OptionSetVersion` /
+  `OptionSetItem`; it still holds exactly `CustomField`, `FieldDefinition`, `FieldVersion`, `FieldOption`,
+  `FieldVisibilityRule`. So option-set history does not ship, which is correct — that allowlist is a
+  security boundary and the file warns that widening it would turn a definition-history page into a
+  plaintext value-history export bypassing every field restriction and visibility rule, and
+  `OptionSetItem` labels are tenant-authored strings. **It still needs a ruling.**
+- **The frontend does not exist.** Verified by grep: **zero** case-insensitive `optionset` occurrences in
+  any `.tsx` file in `SCRIPE-Frontend/src`. Wave 5 row 5.1 (the option-set editor) therefore remains
+  unstarted, and the whole backend surface above is currently reachable only by raw API call.
+- **The leaky `_currentUser.TenantId.HasValue` guard shape** the existing option paths use was copied
+  rather than fixed: any null-tenant principal passes for every row, and a Super Admin operating in
+  `X-Tenant-Context` is refused on platform rows. Both are pre-existing across this module; fixing them is
+  P-5 scope and changes Super Admin behaviour product-wide, so it is not a side effect of a feature commit.
+- **The real unfiltered `(FieldVersionId, Key)` unique index is not exercised by anything in the green
+  run.** `scripe test backend` filters `API.IntegrationTests` out entirely (see the verified-state section
+  below), and that assembly is the only harness that runs against a relational provider. So the commits
+  that bind a set for real ship with that invariant asserted at the application layer only. **That is an
+  explicit acceptance, recorded rather than left as a silent gap.**
+
+---
+
+# P-7 — the deny-by-default authorization harness, and the suites migrated onto it (2026-08-21/22)
+
+Backend `11d1b072`, `f59e0380`, `5b80496b`, `3f1cf7a6`. P-7 had stood as "the largest unaddressed item in
+the programme" since the prerequisite backlog was written. This closes the harness half of it for
+CustomFields and for three Persistence suites; it does not close it product-wide.
+
+## The defect P-7 named
+
+**Thirteen private `TestCurrentUser` copies** across `tests/API.IntegrationTests` each hardcoded
+`HasPermission` to `true`, so **no integration test in any module could fail on authorization**: a handler
+that deleted its permission check outright would keep every one of its tests green.
+
+## `FakeCurrentUser` (`11d1b072`) — restrictive is not enough; it has to be wrong in the same places production is
+
+One configurable fake replacing all thirteen, **denying by default**. A fresh instance holds no
+permission, no role, no scope override and no tenant; every grant is explicit and additive via a fluent
+surface (`ForTenant`, `WithPermissions`, `WithScope`, `WithRestrictedFields`, `WithRoles`).
+
+Its semantics mirror `CurrentUserService` rather than simplifying it, **because a fake that is merely
+restrictive is no better evidence than one that is merely permissive:**
+
+- Super Admin does **not** imply permissions; `HasPermission` is set membership only.
+- `IsSuperAdmin` is **role-derived** (`SUPER_ADMIN` / `SYSTEM_SUPER_ADMIN`), not a flag.
+- `ContextTenantId` is gated behind `tenants.drill_down`, so an unprivileged caller cannot widen its own
+  scope by asking.
+- Only the system protected admin reaches null-tenant resources, and only a caller with a hierarchy path
+  can widen scope to child tenants.
+
+## The migrations (`f59e0380`, `5b80496b`) — and what they proved about the existing suite
+
+All thirteen copies are now deleted. Each file builds its caller from `FakeCurrentUser` and grants **only
+the authority its handlers actually check**, with a comment recording why; granting anything more would
+imply these paths consult authorization when they do not.
+
+The grants that were previously invisible: `party-people.update` for
+`SaveEntityCustomFieldValuesCommandHandler` in the six files that save values; `party-people.view` (plus
+`message-templates.view`/`.update` in ReadCutover, which registers two entity types) for the single and
+bulk read handlers; and the `SUPER_ADMIN` role for the four handlers that refuse a non-Super-Admin
+outright (`BackfillEntityFieldValues`, `ReconcileEntityFieldValues`, `RepairFieldDefinitionTwins`,
+`SweepOrphanedFieldDefinitionTwins`) — those get a **separate `PlatformMaintenanceUser` factory** rather
+than widening the default caller, so the elevation stays visible at the call site.
+
+**Nothing needed a grant it did not genuinely require, so no test was passing only because authorization
+was disabled.** That is the reassuring half of the finding. `CreateCustomFieldCommandHandler` needs
+nothing (its only handler-level gate covers `IsGlobal`, and every command in these files sets it false);
+definition Update and Delete needed nothing **at that moment**, because they were gated by the controller
+attribute only — which is the gap `d8a5ac2c` then closed.
+
+## The point of the harness (`3f1cf7a6`) — 27 tests that fail when a guard is removed
+
+None of these was expressible while every test caller answered `true` to `HasPermission`.
+
+`CustomFieldValueReadAuthorizationTests`: a caller holding no permission is refused; a caller holding only
+`{resource}.update` is refused a read; **a caller holding a DIFFERENT module's view permission is still
+refused, and the same caller succeeds on the entity type it does hold** — so the permission is matched to
+the owning resource, not merely counted; a caller in tenant B cannot read tenant A's record through an
+owner id, and the existence check is asserted to have been made under the caller's own tenant rather than
+under none; an `X-Tenant-Context` override is inert without `tenants.drill_down`.
+
+`CustomFieldsSuperAdminGateTests` covers the four operations that re-check authority in the handler
+(`ChangeFieldType`, `RollbackFieldTypeChange`, `PublishFieldVersion`, `CreateFieldVersionDraft`). **Each
+refusal is paired with a Super Admin reaching past the same gate, so a refusal is evidence rather than a
+handler that refuses everything.** One test pins the distinction production draws: a caller holding every
+custom-field permission is still not a Super Admin.
+
+`FakeCurrentUserContractTests` pins the harness itself.
+
+All handler-level, and the gates are the first statement in each `Handle`, so **no database is needed to
+reach them** — which is why these tests run inside the green filtered suite at all.
+
+## Scope, stated plainly
+
+P-7 is closed **for CustomFields and for the three Persistence suites**. The other modules' integration
+tests now have a harness available and have not been migrated onto it, so the original finding — no
+integration test in most modules can prove any authorization behaviour — **still holds outside
+CustomFields.**
+
+---
+
+# Definition CRUD re-checks its permission — and the mistake made while closing it (2026-08-22)
+
+Backend `d8a5ac2c`.
+
+Closes an asymmetry the P-7 harness surfaced: every value read and write handler in this module re-checks
+its permission server-side, and **definition CRUD did not.** Those two handlers were guarded only by the
+controller attribute plus a tenant-ownership check, so any caller reaching them by another route — the
+mediator directly, a background job, a controller added later — was unguarded on permission. *"It is
+guarded elsewhere"* is exactly the assumption that produced the media authorization gap this programme
+spent P-2 fixing.
+
+**The check runs FIRST, before the id is decrypted and before any read.** Two reasons, both learned by
+getting it wrong here: a caller without the permission must not cause a database lookup, and must not be
+able to distinguish "you may not do this" from "no such field" by which error comes back. Placed after the
+entity load, as it was initially, an unpermitted caller received `NotFound` for a row that exists.
+
+## A mistake worth recording, because it is the exact failure P-7 exists to prevent
+
+Adding the guard broke **112 tests**, all because a substituted `ICurrentUser` denies by default and those
+tests had never needed to hold anything. The permission was granted in their fixtures, the suite went
+green — **and then mutation testing showed that DELETING the guard entirely still survived.** Of course it
+did: every test now held the permission, so a present guard and an absent one are indistinguishable to all
+of them. **Granting a permission to make existing tests pass, and stopping there, leaves the guard
+decorative while the suite looks healthier than before.**
+
+The fix is the negative case. Each handler now has a test asserting a caller holding nothing is refused
+with `Forbidden`, and each grants only the two permissions under test rather than blanket-permitting, so
+the same signal stays available for the next guard. **Four mutations now killed:** deleting either guard,
+and pointing either at `custom-fields.view` instead of its own action.
+
+1714 tests in `CustomFields.Application.Tests` at that commit.
+
+---
+
+# Wave 6 rows 6.6 and 6.3 — the frontend half (2026-08-20)
+
+Frontend `325efc18`. The two rows had been backend-only since `7254cfaa` / `0fd9ddc2`.
+
+**One dialog, two entry points.** Opened either from the row action or as the delete confirmation.
+Building it twice is how the dialog and the server's 409 drift apart — the confirmation would eventually
+describe different numbers from the ones the server refused on. Confirm mode is attached **only** when a
+delete initiated it; opened informationally there is no destructive button, because attaching one to an
+inspection view is how someone deletes a field they only wanted to look at.
+
+**The delete flow.** Fetch usage first. Nothing to lose → delete outright, no dialog (a confirmation
+nobody needs is one everybody clicks through). Something to lose → show the real breakdown and re-issue
+with `force` on confirm. **The 409 is kept as a race backstop, not the primary path**: a value can land
+between the fetch and the delete, so a 409 re-opens the dialog rather than surfacing as an error, while a
+non-409 failure rethrows — turning every failure into "confirm to force" would hide real breakage behind
+a button. Pre-fetching buys the richer dialog: per-record-type counts, dependent fields, affected
+organisations. The 409 body is one sentence.
+
+**Two rules that are not style choices**, both carried from §4.2 of the Wave 6 execution report and both
+mutation-tested:
+
+- Counts are labelled from `isPlatformWideScope`, **never assumed and never inferred from
+  `isPlatformOwned`.** A tenant admin asking about an inherited field gets `isPlatformOwned` true with
+  `isPlatformWideScope` false: their own count, of a field they do not own. Reading ownership as scope
+  would call 300 the platform total.
+- The destructive warning and the confirm gate read `wouldDestroyDataOnDelete`, **never the counts.** That
+  flag is true in cases the counts do not show — a definition whose rows live only in the legacy table
+  reports `totalValueCount` 0 — and it and the server's refusal are decided by one expression, so reading
+  it makes them unable to disagree.
+
+**Deleted and Purged must not render identically:** one is recoverable within the retention window and one
+is gone, and conflating them makes a retention question unanswerable from the page that exists to answer
+it. Both are destructive-toned, so colour alone does not separate them; Purged carries an extra note.
+
+**An unrecognised change kind renders as ITSELF.** `t()` has no default-value option — it returns the raw
+key and warns in dev — so unknown values are detected against a known set rather than passed through. The
+server deliberately reports unknown event types rather than discarding them; **the UI must not undo that.**
+
+**History and usage are both uncached** (`staleTime` and `gcTime` 0). History is an audit surface: serving
+a stale answer to "has anything changed since I last looked?" defeats the page. Usage is uncached for a
+sharper reason — **a stale count is the one input an admin must not be given before confirming a
+destructive delete.**
+
+One React detail recorded because an earlier revision of this commit got it wrong *with a comment claiming
+the opposite*: the config memo depends on the destructured callbacks, not on the `insight` object. That
+object is a fresh literal every render even though its callbacks are memoized, so depending on it would
+satisfy the linter and recompute the whole config every render.
+
+Frontend 934 → 987 tests across 119 files. 13 mutations across the three rules, all 13 killed. **One
+initially survived, and it was a vacuous test of the author's own**: the caller-scope guard on the tenant
+count was asserted with `affectedTenantCount` null, so a null check alone passed and the scope check was
+never exercised. Fixed with a real number.
+
+---
+
+# Three WCAG blockers in shared primitives (2026-08-21)
+
+Frontend `a33073c4`. Product-wide, not specific to any screen, and each verified against the Radix source
+rather than inferred.
+
+**Selects could not be opened by keyboard at all.** The trigger is a `div` with `role="combobox"` inside a
+Radix `PopoverTrigger`, and `PopoverTrigger` wires only `onClick`. Because the child is a div rather than a
+button, no browser synthesises a click from Enter or Space, and there was no `onKeyDown` anywhere in the
+file. **So a keyboard-only user could never set a Select, a MultiSelect, or a timezone value anywhere in
+the product.** This survived because the existing coverage opens selects with `fireEvent.click`, which a
+keyboard-inoperable trigger passes.
+
+**An empty Date or DateTime could not be set by keyboard.** Day cells use a roving tabindex keyed on the
+focused or selected date. For an empty field neither exists, so every cell had `tabIndex -1`, nothing
+focused the panel on open, and the panel is portalled to `body` so Tab left the field entirely. The
+calendar's own key handler only fires once focus is already inside it, which never happened. **That is
+every new record, for both date types.**
+
+**Dialogs never received, trapped, or restored focus.** `dialog.tsx` `preventDefault`ed both
+`onOpenAutoFocus` and `onCloseAutoFocus`. Radix composes its own trigger-refocus behind
+`composeEventHandlers`, which skips once the first handler prevents default, so the trigger was never
+refocused; `FocusScope` only focuses on mount when that event was not prevented, and its trap targets a
+ref that consequently stayed null, so **the trap never engaged**; and `DialogContentModal` still called
+`hideOthers`, so the background WAS `aria-hidden`. Net effect: focus stayed outside, the page was hidden
+from screen readers, and Tab walked a hidden document. **That included the destructive delete-confirmation
+dialog.**
+
+Also in `slider.tsx`: `aria-valuetext` is now forwarded to the Thumb the same way `aria-label` already was,
+so a genuinely empty rating can say so instead of announcing "1"; and the thumb border uses a token that
+clears the 3:1 non-text contrast floor on both themes, where the previous one computed to roughly 2:1
+against every surface it appears on.
+
+**Red-verified, which the audit's own fix pass had not done when it stopped:** with the five source fixes
+reverted and the tests kept, **23 of the 43 fail.** Restored, all 43 pass. Tests that pass against fixed
+source prove nothing on their own, and these are shared primitives where a test asserting the broken
+behaviour would have been easy to write by accident.
+
+Full frontend suite green afterwards at 1052 tests across 125 files.
+
+---
+
+# Product documentation for Custom Fields (2026-08-21)
+
+Frontend `c003b9a0` (English) and `8f8fe23d` (Arabic). Nine pages under a Custom Fields section in the
+docs portal — overview, Value Types, Defining a Field, Field Groups, Options, Validators, Field-Level
+Security, Managing Fields, Limits and Behaviours. Distinct from the operator/QA runbook in `guides/`.
+
+Every error code, message, cap and column was **read out of the backend** rather than copied from the
+guide: the resource files for messages, the value-type handlers for which code each raises,
+`ValidatorPresets` for the real regex shapes and length caps, and the export service for the export
+columns in their actual order. That caught **two places where the operator guide was stale**, both since
+corrected there as well:
+
+- Options are no longer authored in a newline textarea. They are a repeatable bilingual row editor, one
+  row per option with an English and an optional Arabic label, stored as two positionally-aligned parallel
+  columns.
+- **"Include in exports" does not remove a field from the definitions export.** The handler carries an
+  explicit comment that the flag is reported and never used as a filter. The
+  intuitive-but-wrong version had been written in **three** places.
+
+**Locale strategy, a deliberate choice rather than an oversight.** English is complete at 1,721 lines; the
+other five locales are stubs re-exporting English verbatim with a header explaining why. The translation
+function has no default-value support, so an unresolved key renders as its raw dot-path — a page showing
+`modules.customFields.docs.valueTypes.title` where a heading belongs looks like a broken product, whereas
+English prose on a French page is a gap a reader understands. Partial translations that did exist for
+Arabic, Spanish and French were **dropped rather than merged**: they were keyed under
+`modules.customFields.guide`, a namespace the finished English source does not use, so wiring them in
+would have left a mixture of translated strings and raw dot-paths. German and Chinese were truncated
+mid-object and did not compile; Russian was referenced by the locale index but never written.
+
+Arabic (`8f8fe23d`) is now complete — **1,122 leaf keys on both sides, verified programmatically.**
+Terminology follows the running UI rather than a literary choice. Identifiers stay in Latin script: field
+keys, entity-type keys, permission strings, error codes such as `VALIDATION_REQUIRED`, and the verbatim
+English error messages the product returns. Value types and validators carry their Arabic UI name with the
+English name in brackets on first mention, so a reader can match a page section to both the Arabic
+dropdown and an English error message.
+
+---
+
+# Wave 4 — entity reference, backend (2026-08-22)
+
+Backend `7a83e0e2`, `3cdf7a78`, `e1935b48`, `f349b70a`, `382e6109`, `e14be758`, `9cd99659`, `88b370e9`.
+Wave 4 had been recorded as BLOCKED on "a missing security abstraction, plus a handler contract that
+cannot express the write path". P-1 supplied the abstraction and P-2 supplied `IEntityReadAuthorizer`;
+the contract problem was solved by putting the async half **outside** `IValueTypeHandler`.
+
+**The catalog is now 19 value types**, `Text = 0` through `UserReference = 18`.
+
+## Schema (`7a83e0e2`)
+
+`ValueTargetEntityTypeKey` + `ValueTargetEntityId` on **both** `EntityFieldValue` and `CustomFieldValue`,
+because the read cutover is off in every environment so `CustomFieldValue` is still the live read source.
+The pair is indexed together and **non-uniquely**: that is the "what still points at this record" query a
+delete-event subscriber needs.
+
+**Recorded because it looks like an accident and is not:** the generated migrations also carry four
+`DropColumn` statements against `FIELD_VALUE_SNAPSHOTS` that are not part of this change. `7eb11bc3`
+changed `FieldValueSnapshot` off `AuditableEntity` without a follow-up migration, so those columns were
+pending drift in the last model snapshot. They are **kept rather than stripped**: stripping leaves them
+orphaned forever, since this migration's own snapshot records them as absent and EF would never scaffold
+the drop again — and `CREATED_AT` was created NOT NULL with no default, so snapshot inserts fail against
+an already-migrated database until it is gone.
+
+## The by-id resolve path (`3cdf7a78`, pinned by `e14be758`)
+
+A stored reference can only render a name if something resolves it, **and a name is data**: it belongs to
+the target module and is guarded by that module's own permission resource, not by the permission of
+whoever holds the reference. So `ResolveAsync` runs the identical registered → permitted → provider-backed
+sequence `SearchAsync` runs, **shared in one private method rather than written twice**, because a
+display-only path is exactly where a copy ends up one check short — and the check it loses is the
+permission one.
+
+Failures stay distinguishable **except for the one merge that matters**: unknown type, missing permission
+and unavailable module each report themselves; deleted, soft-deleted and another tenant's row are one
+`NotFound`, so this cannot be used to test whether an id exists in a tenant the caller cannot see. That is
+a different line from `IEntityReadAuthorizer`'s flat `false`, deliberately: that method answers about an id
+the caller named, this one about an id the write gate already approved.
+
+`e14be758` pins, per provider, that resolve reads through the same repository its paged path uses and
+projects the same shape. A fabricated placeholder row would make a deleted record indistinguishable from a
+live one, and a projection written separately for the single-row path would be free to drift wider — **which
+on this seam means toward PII, since one more field always looks affordable on a single-row read.**
+
+## The two value types (`e1935b48`)
+
+**The write gate is in two halves.** `Validate` covers shape, registration, target-type policy and
+decryption, each with its own refusal message, because "the reference is invalid" is useless to whoever has
+to fix it. `ValidateReferenceAsync` then requires `IEntityReadAuthorizer` to pass — **without it the
+feature is an exfiltration primitive, since storing a pointer to a record is a deferred read of it.** That
+half is a second method rather than part of `Validate` because `Validate` is synchronous and blocking on a
+database call inside a per-field loop is how you starve a thread pool.
+
+**No display name is snapshotted alongside the id.** It would render without a second query and would also
+let the owner record's own view permission read a name the target type's permission guards.
+
+**`Project` never returns null for a populated reference whose target is gone.** A stored reference
+routinely outlives its target, and null is what "never filled in" looks like. It reports what is stored;
+the resolve path answers whether the target still exists, distinguishably from whether the caller may see
+it.
+
+`UserReference` is a distinct handler **extending** `EntityReference` so every security-critical step
+exists once. Its allowlist is exactly `identity.user`: `identity.admin` is excluded because
+`Admin.TenantId` is nullable, `identity.theme` because it has no tenant scoping at all,
+`identity.user-group` because a group is not a user. **That set is a code constant a test can kill, not a
+string an admin types.**
+
+## Endpoints (`f349b70a`)
+
+Browse the types you may point at, search one, resolve one you hold. Ids encrypted in both directions,
+decrypted with `TryDecrypt` so a stale or tampered value is a 400 rather than an exception.
+
+**A separate controller from `CustomFieldsController`, and not for file size:** that one is gated on
+`custom-fields.view`, the permission to administer field definitions, while these endpoints read other
+modules' data and must be held to **the target type's own view permission** — which depends on a route
+parameter and so cannot be a static attribute. All authorization stays inside `IEntityLookupRegistry`;
+the endpoints add none of their own.
+
+**Resolve's 403 and 404 are deliberately different answers.** A UI has to render "no access" differently
+from "record deleted" because the fixes are a role change and a data change; **a single grey dash for both
+is what makes a dangling reference invisible for a year.**
+
+## The dispatch pin (`382e6109`)
+
+The handler-level tests prove `ValidateReferenceAsync` refuses an unreadable target. **They cannot prove
+anything calls it**: the gate hangs off an optional interface, so deleting the six-line dispatch from
+`SaveEntityCustomFieldValuesCommandHandler` leaves the whole solution green while restoring the hole. Four
+cases now go through the command handler, and also pin the two ordering facts the gate depends on —
+clearing a reference authorizes nothing, and an unregistered target type is refused **before** any
+authorization is attempted.
+
+## Row 4.5 — reference clearing on target delete (`9cd99659`)
+
+**Chose the event route over the periodic sweeper the Wave 4 pre-plan provisionally assumed (Q-G/T8),
+because the sweeper cannot be made both safe and effective.** Every `IEntityExistenceChecker` resolves
+through its own module's repository, whose ambient filter is
+`TenantId == null || TenantId == CurrentTenantId`, and `CurrentTenantId` comes from `HttpContext` — which
+a background job does not have. In a job every tenant-scoped target therefore reports "does not exist": a
+sweeper acting on that answer **would clear every reference in every tenant**, and one failing closed on it
+would clear nothing. Making it work would mean giving fourteen modules a tenant-ignoring existence path,
+deliberately widening the one filter that keeps tenants apart.
+
+Delivery reuses the **existing outbox** (P-8's "missing architecture" is live): `EntityDeletedEvent` is an
+`IDomainEvent` raised on an aggregate, so `BaseDbContext.CaptureOutboxMessages` writes it in the same
+transaction as the delete. Either both commit or neither does. At-least-once delivery needs no dedup table
+because the clear is idempotent.
+
+Clearing **nulls both target columns together and never deletes the value row** (design doc §5.3): the row
+keeps its definition link, its audit trail and its place in the owner's value set. It uses
+`IgnoreQueryFilters`, which is **load-bearing rather than defensive** — without it the handler would report
+a successful, fictional zero for every real tenant.
+
+Publishers wired for four entity types, verified at HEAD: `identity.user` (`User.cs`), `identity.admin`
+(`Admin.cs`), `hrms.staff-member` (`StaffMember.cs`), `party.person` (`PartyPerson.cs`). The latter two were
+promoted from `AuditableEntity` to `AggregateRoot` (additive; requires only `Ignore(DomainEvents)` in their
+EF configuration). Entity types without a publisher keep rendering through the tombstone path, **which is
+why that path is not dead code.** 28 new tests, including a guard that fails if a published entity-type key
+is not registered — a typo there would compile, publish, match zero rows and dangle silently.
+
+## Definition-level target pinning (`88b370e9`)
+
+The types carried their target entity type only on each VALUE, so an admin could not declare "this field
+holds an Employee" and a picker had nothing to offer for an empty field. Adds optional
+`CustomField.ReferenceTargetEntityTypeKey`: validated at definition create/update against
+`IEntityTypeRegistry` **and** the value type's own code-owned allowlist through one shared
+`ReferenceTargetOwnership` gate both handlers call, persisted in the registry's canonical casing; enforced
+at value time by `Validate`, which refuses a submitted target type that disagrees with the pin **while
+still storing the VALUE's own key** — so re-pointing a definition constrains future writes and leaves every
+stored row interpretable as what it actually pointed at (the `FieldVersionId` invariant); and surfaced on
+the read response as `ReferenceTargetEntityTypeKey` so a client need not guess. An unpinned `UserReference`
+reports `identity.user`, since its allowlist has exactly one member.
+
+**Nullable throughout: null means unpinned, which is what every reference field created before this column
+is.** A required pin would have made each of them unsavable, and a `Validate` refusing on null would have
+broken their next write.
+
+**Not `FieldVersion.ConfigJson`, though that slot looks purpose-built for it.** Three findings ruled it out:
+`IValueTypeHandler.Validate` receives a `CustomField` and neither values-read handler loads a
+`FieldVersion` at all; nothing reads `ConfigJson`, so writing it would add the inert write path ruling R10
+refused a fifth of; and `SchemaBundle` is assembled from `CustomField` plus the `FieldDefinition` twin, so
+the constraint would have been **dropped on export and returned unpinned on import.** It follows the
+`ValidatorKind`/`ValidatorParam` precedent (D1) instead. A new `IEntityTargetedValueTypeHandler` capability
+interface rather than a flag on `ValueTypeDescriptor`, mirroring the frontend's catalog entry field for
+field.
+
+## Wave 4's exit gate — what is met and what is not
+
+The gate: *"a user without the target's read permission cannot enumerate a single target record through any
+path — search, resolve, definition creation, or export. Tested, not asserted."*
+
+- **search** — gated in `EntityLookupRegistry`, tested (`3f1cf7a6`, `e14be758`).
+- **resolve** — same gate, same private method, tested.
+- **definition creation** — `ReferenceTargetOwnership` validates against the registry and the code-owned
+  allowlist; `d8a5ac2c` added the permission re-check.
+- **export** — **definitions only.** Row 6.4 exports definition metadata with FLS applied per entity type.
+  The **value** export (capability C08) does not exist, so the gate's export clause is met vacuously for
+  values rather than positively. Recorded as unmet-in-substance.
+
+**Row 4.2 is 3 of 6 providers.** Shipped: `HrmsStaffLookupProvider` (`hrms.staff-member`),
+`PartyPersonLookupProvider` (`party.person`), `IdentityUserLookupProvider` (`identity.user`) — each with
+`HandledKeys` holding exactly one key, verified at HEAD. **Outstanding: `identity.admin`,
+`organization.team`, `organization.branch`**, all three named in design-spec §8's 4.2 row. The user has
+approved adding them. `identity.admin` was deliberately left out of `3cdf7a78` because `Admin.TenantId` is
+nullable — see the product decision below, which changes what "adding it" has to mean.
+
+**Row 4.6 (inline create as a listbox row) is not started.** Row 4.4's picker shipped but **not on
+`GenericSelect`** as §5.3 sketched — see the frontend section for why, and treat the spec line as
+superseded on that point.
+
+---
+
+# Wave 4 — the frontend reference vertical, and a P0 introduced and fixed inside it (2026-08-22)
+
+Frontend `86f35ac2`, `642a9533`, `d6e33472`, `2077ed20`.
+
+## The data layer (`86f35ac2`)
+
+Service, repository and two hooks over `/api/v1/entity-lookup`. Four properties, each pinned by a test
+named after it and each verified by mutation: a 300 ms debounce so typing five characters issues one
+request; **a staleness guard so a superseded response can never overwrite a newer one**; accumulating
+paging, with a query change resetting to page one; and **three distinct failure kinds, never merged.**
+
+That last one is the point of the layer. A 403 means the caller's role lacks the target type's view
+permission; a 404 means the record does not resolve; a validation refusal means the stored id is malformed.
+The fixes are a permission change, a data change and a re-pick respectively, so the kinds stay separate all
+the way out of the hook. **Classification keys on `errorCode` first and `statusCode` second, never on the
+message** — messages are localized server strings, so a message match would work in English and stop
+working in Arabic.
+
+**Two wire facts differ from what the endpoint's attributes suggest, and are handled as found rather than
+as documented.** A malformed id returns **422, not the declared 400.** And **404 covers two situations** —
+the record is gone, or the entity type is not registered in this deployment — which are split here, because
+a configuration fault reported as "your record was deleted" is the same class of defect this feature exists
+to prevent. An empty available-types list is a legitimate answer meaning the caller may reference nothing,
+and is not an error.
+
+## Two shared-code defects found on the way (`642a9533`)
+
+1. **The 403 arm of the response interceptor that handles a structured business-rule rejection returned a
+   bare `Error` and dropped the parsed body**, while every sibling error path in the file attaches it as
+   `details`. Since the api service exposes no HTTP status codes at all, `details` is the only
+   machine-readable classification a caller has — so **any caller wanting to tell "you may not read this
+   type of record" from a transport failure could not, and correct code branching on a forbidden result was
+   unreachable.** Only that arm changed; the tests pin the two untouched arms alongside the new behaviour.
+   One case is deliberately left as-is and recorded rather than silently fixed: a 403 produced upstream of
+   the application (an edge or WAF rule) carries a non-JSON body, so it has no `errorCode` and still falls
+   to the third arm's redirect. Pre-existing, deployment-dependent, and changing the redirect is a product
+   decision.
+2. **`SelectTrigger` renders `PopoverTrigger asChild disabled={!interactive}` over a `div`.** `disabled`
+   there is the native attribute, live only while Radix renders its default button element; over a div the
+   browser ignores it and Radix wires no disabled check into its open toggle. The keyboard path already
+   guarded itself; **the pointer path did not, so a click opened a disabled or read-only select** — and
+   view-mode forms render selects read-only rather than disabled, which is the common case. Same root cause
+   the component's own doc comment sets out for Enter and Space, carried only half way. `GenericSelect`
+   masked it in its own open handler, **which is exactly why it is fixed in the primitive instead**: masking
+   made correctness something each consumer had to remember, and `SelectTrigger` now has consumers outside
+   `GenericSelect`. Verified by removal — three of the six new assertions fail without the guard.
+
+## The controls (`d6e33472`)
+
+The value-type union stopped at `Color` and nothing rendered. Adds the record picker (debounced search,
+accumulating paging, resolve-on-mount for a stored value), the catalog entries, the control dispatcher and
+read-side formatter branches, the definition-level target-type picker, and full English and Arabic copy.
+
+**The picker is built on the primitives `GenericSelect` is itself assembled from, not on `GenericSelect`**
+— three properties of this value type rather than preferences. `GenericSelect`'s server search replaces its
+option list and has no cursor, so it cannot page. Its closed field falls back to rendering the raw value as
+its own label, which here is **an encrypted id**. And it has one error channel where a reference needs
+three. `SelectTrigger` and `SelectOptionRow` are reused verbatim; only the panel body is new. **Design-spec
+§5.3's "picker UI on `GenericSelect`" is superseded on evidence.**
+
+A resolved name is never stored alongside the id — resolved live on every read, for the security reason the
+backend's `Project` already encodes. Three failure states render as three different sentences; **a fourth
+says the reference itself is intact when only the lookup failed**, so a transient error is not acted on by
+clearing a good value. The definition's pinned target takes precedence over the stored value's own type
+key, with the stored key as fallback.
+
+**Also fixes a defect in required-field validation that this type exposed:** the emptiness check treated
+any object as filled, so **a required reference field with a blank id validated as complete.** The scalar
+and array arms are reproduced unchanged and reached first; the object arm is entered only for a declared
+object-valued field type.
+
+## The P0: a save-path key rename, green in 967 tests
+
+**Recorded in full because it is exactly the kind of entry that earns this ledger its trust.**
+
+A reference reads and writes under the **same** JSON property names. The backend handler parses
+`entityTypeKey` and `entityId`, then builds `EntityReferenceInput(string? EntityTypeKey, string?
+EncryptedEntityId)` **positionally**. `EncryptedEntityId` is a CLR parameter name describing the contents —
+there is no `[JsonPropertyName]`, no converter, and the record is never deserialized at all, because
+`SaveCustomFieldValuesRequest` carries `Dictionary<string, object?>` and the handler parses `JsonElement`s
+by hand.
+
+**A revision of this work read that parameter list, inferred a read/write asymmetry that does not exist, and
+renamed the property on the way out to `encryptedEntityId`.** What actually happens then: `entityTypeKey`
+survives, `entityId` is absent, `TryReadStringProperty` reports absent as null-with-success by design,
+`IsEmpty` is false because it requires BOTH pieces blank, and `Validate` refuses with a 422
+`customFields.values.referenceIncomplete` — **so every fully-picked reference failed with the message
+written for a half-filled one, on every single save. On a create it failed after the record was already
+written**, leaving a saved row with no custom-field values at all.
+
+**It was green in 967 tests**, because three test files had pinned the wrong contract — the tests asserted
+the renamed shape rather than the wire shape. Five tests now submit the real shape and fail against that
+rename; the false premise and the verified backend trace are written into the doc comments of
+`CustomFieldValueModel.ts` and `EntityReferenceCustomFieldControl.tsx` so it cannot be re-derived from the
+C# parameter names. Verified at HEAD: `encryptedEntityId` appears in the frontend **only** as the name being
+pinned against, never as an emitted key.
+
+## Three blockers found by adversarial review, none visible to the suite (`2077ed20`)
+
+1. **Generic screens drew a text box, not the picker.** `"entity-reference"` was declared on `FieldConfig`,
+   carried through, and included in required-field validation, but **`GenericForm` had no render arm** — so
+   the field fell through to the plain text `Input`. **Thirty `CrudConfig` sites declare an `entityTypeKey`
+   against eight that call the CustomFields dispatcher**, so on most screens the operator saw a text box
+   containing `[object Object]`, and typing in it replaced the stored object with a string the server
+   refuses.
+
+   Fixed through **a new optional `CustomFieldsExtensionApi` member rather than an import**, because core
+   must not depend on `src/modules` — the same dependency rule that made that extension a registry in the
+   first place, and a direct import would additionally close a runtime cycle and pull the whole CustomFields
+   data layer into every form in the product. The member takes the whole `FieldConfig` plus an
+   unknown-typed value, so the next object-valued type needs no new prop. The module side is a thin bridge
+   onto the dispatcher the hand-wired sites already use, **so a generic screen and a hand-wired site cannot
+   diverge again.** When no module is registered the field renders a labelled, explicitly disabled group
+   using **core** translation keys — a module key would be registered by the very module whose absence
+   produces the state — and it never prints the held value and offers no way to edit it, so the stored
+   reference survives a save untouched.
+
+2. **An unpinned definition was unfillable, and unpinned was the default.** With no pinned target the
+   control rendered permanently disabled, so the default definition an admin created could never be filled —
+   and if it was also required, **it blocked the whole record from saving.** An unpinned field now offers a
+   record-type choice first and a record second. Supporting the state rather than forbidding it at definition
+   time is the right way round: the server deliberately allows an unpinned field, and a stored value already
+   carries its own entity-type key. The type list is read from a component mounted **inside the popover**, so
+   an unopened picker issues no request — a record form with a dozen reference fields would otherwise fan out
+   a dozen queries nobody asked for. A pinned field is unchanged, including every `UserReference`, and does
+   not request the type list at all. Panel failures now render three ways instead of one; **a retry button on
+   a permission problem is advice that cannot work**, so only a real transport failure offers one.
+
+3. **The definitions list crashed on a type with no name in the active language.** The reference-target
+   picker sorted its options through `localeCompare` on a display name the wire contract does not guarantee,
+   inside a render-phase memo — so **one nameless row took down the entire screen** instead of rendering
+   blank. Two more instances of the same shape were found in that file: a length check that a non-array body
+   passes before `.filter` throws, and a join that printed the word "undefined" into a sentence. A row with
+   no usable name now renders its bare key, matching what the backend's own lookup providers do one layer
+   down and for the same reason: a textless row cannot be searched for, reported, or told apart from another
+   textless row. **A row with no usable key is dropped instead** — the only substitute would be the empty
+   string, which is the unpin sentinel, so such a row would silently clear the pin when clicked.
+
+Also fixed: reference validation was missing from the pre-save gate the hand-wired sites use, so a required
+reference left blank there was submitted blank and refused on a round trip. And a test that failed only
+under parallel load now waits on the condition its assertion actually depends on rather than on a call count
+that can be satisfied before the response lands.
+
+**Every change was verified by reverting it and recording which assertions fail.** Emptying the set of
+extension-drawn field types reproduces the original defect exactly: **twenty of twenty-three assertions
+fail, including one that finds `[object Object]` painted into an input.**
+
+**Known and recorded in code, not fixed:** a populated unpinned field still offers only the type its value
+already points at, because the dispatcher passes the definition's pin and the value's own key through a
+single prop. **`Currency` and `Duration` have the same missing render arm as item 1** and are deliberately
+left out until their labelling is verified against `GenericForm`'s own field anatomy.
+
+---
+
+# Product decision — user, 2026-08-22: tenant guarding is product-wide, and platform rows are platform-only
+
+**PD-9 (product-wide, not CustomFields-scoped).** The user ruled, on 2026-08-22:
+
+1. **Everything is tenant-guarded.** No read or write path may return or accept a row outside the caller's
+   tenant scope.
+2. **Platform rows — `TenantId == null` — are for platform admins only.** The `TenantId == null`
+   convention means "platform-owned", **not** "inherited and readable by every tenant", wherever the row
+   represents a person or an administrative subject.
+3. **Nobody may assign an admin outside their own tenant.**
+
+This supersedes, for people-like entities, the open product question left by P-1's correction ("is
+tenant-wide the intended read scope for people-like entities?"). It also supersedes the note recorded
+there as *"recorded, not adopted: the ambient filter admits `TenantId == null` rows to every tenant —
+deliberate for platform-owned custom fields, far more likely a data defect for a person."* The user has now
+decided it is a defect.
+
+## The immediate consequence, verified in source at HEAD `88b370e9`
+
+`BaseDbContext.ApplyTenantFilterForEntity` builds the ambient filter as
+`EF.Property(e, "TenantId") == null || EF.Property(e, "TenantId") == CurrentTenantId`
+(`src/Core/Core.Infrastructure/Database/BaseDbContext.cs:324-327`). **A null-tenant row is therefore visible
+to every tenant on every entity the filter is applied to.**
+
+Nullability, verified file by file:
+
+| Entity | `TenantId` | Consequence |
+|---|---|---|
+| `Hrms.Domain/Entities/StaffMember.cs:21` | `Guid?` | **exposed** |
+| `PartyKernel.Domain/Entities/PartyPerson.cs:17` | `Guid?` | **exposed** |
+| `Identity.Domain/Entities/Admin.cs:40` | `Guid?` | exposed if a lookup provider is added |
+| `OrganizationCore.Domain/Entities/Team.cs:11` | `Guid?` | exposed if a lookup provider is added |
+| `OrganizationCore.Domain/Entities/Branch.cs:11` | `Guid?` | exposed if a lookup provider is added |
+| `Identity.Domain/Entities/User.cs:60` | `Guid` (non-nullable) | **safe** |
+
+**So the two shipped lookup providers over `StaffMember` and `PartyPerson` can surface platform rows to a
+tenant caller**, through the reference picker's search and resolve paths, and — because
+`IEntityReadAuthorizer` composes the same existence registry over the same filtered DbContexts — through
+the reference write gate too. `IdentityUserLookupProvider` is safe because `User.TenantId` is
+non-nullable.
+
+**Honest characterisation, because the wording matters.** This is **reachable by construction**: the code
+permits it, and the filter is the mechanism. It is **not** confirmed to be exploited, and it is not known
+whether any null-tenant `StaffMember` or `PartyPerson` row exists in any environment — that is a data
+question this session did not answer and could only answer against a real database. A single such row plus
+one tenant caller with `staff-members.view` is sufficient. It is pre-existing, not introduced by Wave 4;
+Wave 4 gave it two more paths.
+
+**Consequences to sequence, not to fix inside a feature wave** (`CLAUDE.md` §10 — this is a shared
+security boundary):
+
+- The three outstanding row 4.2 providers (`identity.admin`, `organization.team`, `organization.branch`) all
+  sit on nullable-`TenantId` entities. `identity.admin` was excluded from `3cdf7a78` **for exactly this
+  reason**, and the exclusion is currently the only thing protecting it. Adding them under PD-9 means adding
+  a null-tenant exclusion at the same time, not afterwards.
+- `e14be758`'s Identity-provider tests pin what it does NOT handle, and record that matching
+  `IdentityEntityExistenceChecker`'s four keys is "the instinctive change and the wrong one". **That comment
+  is now a PD-9 requirement, not a preference.**
+- The `_currentUser.TenantId.HasValue` guard shape across the CustomFields option paths (P-5 scope) has the
+  mirror-image defect: any null-tenant principal passes for every row. PD-9 covers both directions.
+- P-6's vendored ISO data will land as platform rows. Platform **reference data** legitimately needs to be
+  readable by every tenant, so PD-9 must be applied per entity kind — subjects and administrative records
+  versus reference lists — rather than as one blanket filter change. That distinction has to be written into
+  whatever ships, or the fix will break option sets.
+
+**No code changed for PD-9 in this range.** It is recorded as a decision with a verified consequence and an
+explicit next step, so nobody re-derives it and nobody assumes it is closed.
+
+## P-6 — decided and queued
+
+**The user has decided to vendor the ISO data.** P-6 (authoritative reference data: ISO 3166, ISO 4217,
+BCP 47; IANA tz already has a runtime-API precedent on the frontend) is therefore **decided and queued, not
+blocked.** It remains the one prerequisite in P-1…P-10 with no code, and it is the data half of Wave 3.5.
+
+---
+
+# Verified state at the end of this range (2026-08-22)
+
+Everything in this section was re-run or re-grepped while writing it. It is not carried from a commit
+message.
+
+## Repositories
+
+| Repo | Branch | HEAD | Verified state |
+|---|---|---|---|
+| Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | `e79d836` | Clean except one submodule pointer, below |
+| `SCRIPE-Backend` | `scaling/wave2` | `88b370e9` | Working tree clean. **3909 passed / 0 failed across 21 assemblies** |
+| `SCRIPE-Frontend` | `scaling/wave2` | `2077ed20` | Working tree clean. **1439 passed / 146 files**, `npx tsc --noEmit` clean |
+
+**One pointer is behind.** The superproject at `e79d836` records `SCRIPE-Frontend` at `d6e33472`, one commit
+behind the frontend HEAD `2077ed20`, which is why `git status` in the superproject shows ` M SCRIPE-Frontend`.
+The backend pointer is correct at `88b370e9`. Nothing is pushed on any of the three.
+
+## Backend green — and precisely what it does and does not cover
+
+`scripe test backend` exits 0 with **21 of 21 assemblies reporting "Test Run Successful", 3909 total,
+3909 passed, zero `Failed:` lines.** `CustomFields.Application.Tests` alone is **1801** of that total.
+
+**The important caveat, and it must not be dropped from any future status claim.** The command's own filter
+is `FullyQualifiedName!~API.IntegrationTests`. The run log records
+`No test matches the given testcase filter 'FullyQualifiedName!~API.IntegrationTests' in
+...\tests\API.IntegrationTests\bin\Debug\net10.0\API.IntegrationTests.dll` — so **the green EXCLUDES the
+integration-test assembly rather than including it.** Nothing that assembly covers is proven by this run.
+
+Specifically unexercised by the 3909, each because it needs a relational provider that no unit test
+supplies:
+
+- the **real unfiltered `(FieldVersionId, Key)` unique index** that option-set binding relies on;
+- `FieldValueSnapshotPurgeJob`'s `ExecuteDeleteAsync` (the expiry *query* is tested; the delete is not);
+- the CustomFields DSR **erasure delete** (F-5), same reason;
+- the whole ASP.NET request pipeline — routing, middleware ordering, `FieldProjectionMiddleware` in situ,
+  and the `[PermissionRequired]` attribute path. P-7's 27 authorization tests are **handler-level** by
+  design, which is what makes them runnable and also what bounds their claim.
+
+**State it as coverage, never as a pass.** "3909 green" is true and says nothing about integration
+behaviour.
+
+## Frontend green
+
+`npx vitest run`: **146 test files passed, 1439 tests passed**, 86.6 s. `npx tsc --noEmit` exits 0.
+
+Catalog gate counts are current: `formatCustomFieldValue.test.tsx:617` asserts
+`ALL_VALUE_TYPES` `toHaveLength(19)`, matching the 19-member backend enum;
+`validatorKindRegistry.test.ts:47-48` still asserts 13 twice; `valueTypeRegistry.test.ts:27` compares the
+catalog keys against `ALL_VALUE_TYPES` rather than a hardcoded number.
+
+## Wave and prerequisite status, measured not remembered
+
+| | State at `88b370e9` / `2077ed20` |
+|---|---|
+| Wave 0, 1 (less Step 1.5 Part B), 2 | Complete, unchanged |
+| Wave 3.1 / 3.2 / 3.3 | Complete — 17 types |
+| **Wave 3.4** (`File`, `Image`, `RichText`) | **Not started, and now UNBLOCKED** — its two blockers were P-2 (shipped `b84b32eb`) and P-3 (shipped `28d2832f` + `bb645c84`). `RichText` additionally needs the deferred rich-text carve-out in `InputSanitizationOptions.HtmlBearingRoutes`, which was correctly not taken early |
+| **Wave 3.5** (platform option sets) | **Not started.** Mechanism half is P-4, largely shipped; **data half is P-6, now decided and queued** |
+| **Wave 4** | **Backend and frontend shipped.** 4.2 is **3 of 6** providers; 4.4's picker shipped but not on `GenericSelect`; **4.6 not started**; exit gate's export clause met only for definitions |
+| Wave 5 — 5.2, 5.4, 5.5, 5.6 | Complete |
+| **Wave 5.1** (option-set editor) | **Not started — zero frontend exists.** Backend entities, schema, materialiser, repositories, CRUD, publish, binding and controller all ship |
+| **Wave 5.3** (visibility rules) | **Complete**, all seven slices — see the backfill section above |
+| Tier 1 — custom fields join FLS | Complete and verified |
+| **Wave 6 — 6.2** | **Complete** (`e841aecf`, `9082c383`, `7eb11bc3`), with two stated limits: rollback recovers the column family not the exact type member, and `SelectedOptionIds` is captured but not restored |
+| Wave 6 — 6.1 | Closed with no code; **`FieldSearchProjection` still does not exist** — verified 2026-08-22, zero occurrences in any `.cs` file. The projection half stays unbuilt |
+| Wave 6 — 6.3, 6.4, 6.6 | Complete, backend and frontend |
+| **Wave 6 — 6.5** | **Half complete.** `StableKey` + export ship, backend and frontend; **schema IMPORT is not built** — zero `ImportSchema`/`SchemaImport` symbols in `src/` |
+| P-1, P-2, P-3, P-8 | Shipped / superseded (P-8's outbox is live and row 4.5 uses it) |
+| **P-4 (+P-5)** | Steps 1–4 and 6 shipped; **step 5 (read paths) and step 7 (frontend) not built**; the `FieldHistoryClassifier` allowlist widening still needs a ruling |
+| **P-6** | **Decided (vendor the ISO data) and queued.** The only prerequisite with no code |
+| **P-7** | Harness shipped and CustomFields + three Persistence suites migrated. **Still open for every other module** |
+| **P-9** | Shipped (`f871cb97`, hardened in `7eb11bc3`) |
+| **P-10** | Shipped (`dad1e533`) |
+
+## Wave 6's exit gate, clause by clause
+
+*"A field's type can be changed on a table with real data, with a rollback that restores the prior state
+exactly."*
+
+| Clause | State |
+|---|---|
+| a field's type can be changed | **Met** — `ChangeFieldTypeCommandHandler`, exposed at `POST /custom-fields/{id}/change-type` |
+| on a table with real data | **Met** — two-phase, refuse-rather-than-partially-convert, 18 tests against a real DbContext with a committing unit of work |
+| with a rollback | **Met** — `POST /custom-fields/change-type/{jobRunId}/rollback`, reports partial failure loudly |
+| that restores the prior state **exactly** | **Met with two documented limits** — the type label recovers the column family not the exact member (`Percent`→`Number` restores every value and reports the type as `Number`), and `SelectedOptionIds` is captured but never restored, currently harmless because no surviving conversion touches the child table |
+
+**Wave 6 is closable on its gate, and is not closed as a wave**, because row 6.5's import half and row
+6.1's projection half are unbuilt. Report those two rows honestly rather than reporting the wave.

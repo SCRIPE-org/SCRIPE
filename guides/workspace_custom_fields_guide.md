@@ -21,30 +21,31 @@ because an operator who does not know the reason will file the behaviour as a bu
 - **§9** covers what happens to data on delete, retention and subject-access/erasure requests.
 - **§10** lists every known limitation *with its reason*. There are no bare limitations in this
   guide; if something does not work, the reason it does not work is stated next to it.
-- **§11** lists what is not built and what each item is waiting on.
+- **§11** lists what is not built, what is built but unreachable, and what each item is waiting on.
+  Read it before filing anything as broken: in this module the commonest incompleteness is a
+  complete, tested, permission-gated API with no screen in front of it, which looks identical to a
+  missing feature from the outside.
 - **§12** is the technical reference for whoever changes the code next.
 - **§13** is a consolidated error-code and message lookup, for confirming you hit the failure you
   meant to hit rather than a coincidentally similar one.
 
 ### What "verified" means in this document
 
-Every claim below was read out of source on **2026-08-21** at these revisions:
+Every claim below was read out of source on **2026-08-22** at these revisions:
 
 | Repository | Branch | Commit at verification |
 |---|---|---|
-| `SCRIPE-Backend` | `scaling/wave2` | `f871cb97` — *prior-value store and the type-change conversion matrix* |
-| `SCRIPE-Frontend` | `scaling/wave2` | `e4314657` — *FieldGroup.StableKey through the frontend* |
-| Outer repo (docs) | `scaling/wave2` | `4107bd8` |
+| `SCRIPE-Backend` | `scaling/wave2` | `88b370e9` — *pin a reference field to one target entity type* |
+| `SCRIPE-Frontend` | `scaling/wave2` | `2077ed20` — *reference fields on generic screens, unpinned targets* |
+| Outer repo (docs) | `scaling/wave2` | `e79d836` |
 
 Two honesty notes that matter more than the hashes:
 
-1. **There was uncommitted work in both working trees at the time of writing.** In the backend:
-   `ChangeFieldTypeCommand` + its handler, `IFieldValueSnapshotRepository` +
-   `FieldValueSnapshotRepository`, and edits to two value repositories. In the frontend: an entire
-   untracked `custom-fields/schema/` subtree (a JSON schema-export UI) and the edit that mounts its
-   button. **This guide describes the committed state**, and says so explicitly wherever the working
-   tree was ahead of it. If a capability marked "not reachable" here is reachable when you test it,
-   that in-flight work has landed — check the commit log before filing anything.
+1. **Both working trees were clean at these commits.** Everything an earlier revision of this guide
+   described as "in flight" has landed: the prior-value store, the type-change handler and its
+   rollback, field-version drafts and publishing, the shared option-set API, both export screens, and
+   the whole `EntityReference`/`UserReference` vertical. Nothing below is written against an
+   uncommitted tree.
 2. **Where a claim could not be verified, this guide says so** rather than repeating it. Every
    statement that carries no such caveat was read in code, not inherited from the previous revision
    of this file.
@@ -56,7 +57,7 @@ Two honesty notes that matter more than the hashes:
 | Admin screens | Administration workspace → **CustomFields** group → Fields / Field Groups / Entity Types / Value Types |
 | Routes | `/custom-fields`, `/custom-fields/field-groups`, `/custom-fields/entity-types`, `/custom-fields/value-types` |
 | Backend module | `SCRIPE-Backend/src/Modules/CustomFields/` |
-| API controllers | `SCRIPE-Backend/src/Host/API/Controllers/CustomFields/` (5 controllers) |
+| API controllers | `SCRIPE-Backend/src/Host/API/Controllers/CustomFields/` (7 controllers — definitions, values, ops, field groups, visibility rules, option sets, entity lookup) |
 | Frontend module | `SCRIPE-Frontend/src/modules/custom-fields/` |
 | Integration seam | `SCRIPE-Frontend/src/core/crud/customFieldsExtension.tsx` |
 | Server messages (EN/AR) | `SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Application/Resources/{en,ar}.json` |
@@ -75,92 +76,111 @@ because the rows are not the same size.
 
 ### 2.1 Value entry and storage
 
-**Area status: complete for the seventeen shipped types. Five further types are designed and not
-built; one of the five is not genuinely unblocked (§11.1).**
+**Area status: complete for the nineteen shipped types. Three further types are designed and not
+built (§11.1).**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
-| 17 value types end to end | Define, fill in, save, reopen, render | **Done** — all 17 have a handler, a DI registration, an edit control and a read formatter | §8.4–§8.19 |
+| 19 value types end to end | Define, fill in, save, reopen, render | **Done** — all 19 have a handler, a DI registration, an edit control and a read formatter | §8.4–§8.21 |
 | Required / empty handling | One emptiness rule, applied before any type check | **Done** | §8.2 |
 | Select options | Newline-delimited allowed values | **Done** | §8.3 |
 | Bilingual Select/MultiSelect options | Arabic label per option, positionally aligned | **Done** (backend + editor) | §8.3 |
 | Full-replace save semantics | One PUT carries every field's value | **Done** | §8.1 |
 | Table-column rendering | Custom fields as extra list columns, up to 100 records per request | **Done** | §8.1 |
-| Value type change after creation | Convert a populated field to another type | **Not built** — matrix only, no job, no endpoint | §11.4 |
-| Values export | Spreadsheet of the values people entered | **Not built** — blocked on prerequisite P-1 | §11.5 |
+| Cross-record references | A field on one record holding the id of a record in another table | **Done** — two value types, three lookup endpoints, a searchable picker, a write-time read gate | §8.20, §8.21 |
+| Reference target pin | Declare on the definition which record type a reference field may point at | **Done** — optional; unpinned means "any allowed type, named per value" | §8.20 |
+| Automatic reference cleanup on delete | Clear a reference whose target record was deleted | **Done** — event-driven, both halves wired, four publishing record types | §8.20, §9.1 |
+| Value type change after creation | Convert a populated field to another type | **Done (API only)** — nine allowed conversions, snapshot + rollback, Super-Admin, **no screen** | §11.4 |
+| Values export | Spreadsheet of the values people entered | **Not built** — the one item still gated on P-1 (§11.5) | §11.5 |
 
 ### 2.2 Admin surfaces
 
 **Area status: the definition, group, catalog, history and usage surfaces are complete, and both
-export endpoints now have a user interface. One whole administration surface — visibility rules —
-remains API-only, and the type-change operation has an API with no screen.**
+export endpoints now have a user interface. Three capabilities are complete server-side with no
+screen at all — visibility rules, shared option sets, and the type-change operation — and one, schema
+import, does not exist in either half.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
-| Definitions CRUD | Create / edit / deactivate / delete a field definition | **Done** | §8.1, §8.21 |
-| Inline "+ Add custom field" | Create a definition from inside a record form | **Done** — side panel, not a nested dialog | §8.22 |
-| Value Types catalog | Read-only reference page for the 17 types | **Done** | §8.23 |
-| Entity Types registry | Read-only list of attachable record types, with drift detection | **Done** | §8.24 |
-| Field Groups | Group an entity type's fields and order them by hand | **Done** | §8.25 |
-| Group stable keys | Immutable machine key per group, unique per entity type | **Done** (app-enforced; the DB unique index is deliberately still off) | §8.26 |
-| Definition change history | Who changed this field's *definition*, and when | **Done** | §8.27 |
-| Usage & impact + gated delete | Value counts, and a delete that refuses to destroy data | **Done** | §8.28 |
-| Classification flags | `Sensitivity` and `Exportable` on a definition | **Partial** — stored, round-tripped and exported; neither changes any access or filtering decision | §8.29 |
-| Definition export to XLSX | Spreadsheet of the definitions you can see | **Partial** — endpoint complete and tested; **no UI, no frontend caller** | §8.30 |
-| Portable schema export | JSON bundle of an entity type's groups + definitions | **Partial** — endpoint complete; **no committed UI** (an untracked one exists in the working tree) | §8.31 |
-| Schema import | Read a bundle back in | **Not built** | §11.5 |
-| Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Partial** — full API with nine configuration guards; **no screen, no menu entry, no frontend caller** | §8.32 |
+| Definitions CRUD | Create / edit / deactivate / delete a field definition | **Done** | §8.1, §8.23 |
+| Reference target pin on the definition form | Choose which record type a reference field points at | **Done** — a "Target Entity Type" select, shown for `EntityReference` only | §8.20, §8.23 |
+| Inline "+ Add custom field" | Create a definition from inside a record form | **Done** — side panel, not a nested dialog | §8.24 |
+| Value Types catalog | Read-only reference page for the 19 types | **Done** | §8.25 |
+| Entity Types registry | Read-only list of attachable record types, with drift detection | **Done** | §8.26 |
+| Field Groups | Group an entity type's fields and order them by hand | **Done** | §8.27 |
+| Group stable keys | Immutable machine key per group, unique per entity type | **Done** (app-enforced; the DB unique index is deliberately still off) | §8.28 |
+| Definition change history | Who changed this field's *definition*, and when | **Done** | §8.29 |
+| Usage & impact + gated delete | Value counts, and a delete that refuses to destroy data | **Done** | §8.30 |
+| Classification flags | `Sensitivity` and `Exportable` on a definition | **Partial** — stored, round-tripped and exported; neither changes any access or filtering decision | §8.31 |
+| Definition export to XLSX | Spreadsheet of the definitions you can see | **Done** — endpoint plus an Export dialog in the `/custom-fields` page header | §8.32 |
+| Portable schema export | JSON bundle of an entity type's groups + definitions | **Done** — endpoint plus a dialog in the same header | §8.33 |
+| Schema import | Read a bundle back in | **Not built** — no command, no handler, no endpoint, no DTO | §11.5 |
+| Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Partial** — full API with nine configuration guards; **no screen, no menu entry, no frontend caller** | §8.34 |
+| Shared option sets | One "Countries" list reused by many fields | **Partial** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions and a controller all shipped; **zero frontend**, no menu entry, no screen | §11.2 |
+| Field-version drafts and publishing | Mint a draft of a definition, then publish it | **Partial** — both handlers shipped and tested; **no controller route**, so unreachable over HTTP | §11.6 |
+| Value type change | Convert a populated field, with rollback | **Partial** — two endpoints, Super-Admin; **no screen** | §11.4 |
 | Validator reference page | Browse the 13 validators without opening a form | **Not built** | §10 |
-| Shared option sets | One "Countries" list reused by many fields | **Not built** — schema and planner only, no repository, no API, no UI | §11.2 |
+| Field search projection | A denormalised projection for searching by custom-field value | **Not built** — `FieldSearchProjection` does not exist anywhere in either repository | §11.5 |
 
 ### 2.3 Security, scoping and correctness
 
-**Area status: the guards are real and unit-tested. None of them is proven end to end through HTTP,
-product-wide — see the last row, which is the single most important caveat in this guide.**
+**Area status: the guards are real, and a deny-by-default authorization harness now exists and is used
+by real refusal tests. What those tests do *not* yet do is drive the refusal through the HTTP pipeline
+— see the last two rows.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
-| Permissions | 23 seeded permissions across 3 resources; 7 are platform-only | **Done** | §8.33 |
-| Tenant scoping | Ambient DbContext filter on every read | **Done** | §8.33 |
-| Platform vs tenant ownership | `TenantId == null` means platform-owned and inherited | **Done** | §8.21, §8.25 |
-| Field-level security on custom fields | A restricted field is omitted, preserved on save, and refused on explicit write | **Done** | §8.34 |
-| Required-vs-restricted exclusion | Refused in both directions | **Done** | §8.34 |
-| Visibility-rule enforcement | Value nulled on read, preserved on save | **Done** | §8.32 |
+| Permissions | 29 seeded permissions across 4 resources; 7 are platform-only | **Done** | §8.35 |
+| Tenant scoping | Ambient DbContext filter on every read | **Done** | §8.35 |
+| Platform vs tenant ownership | `TenantId == null` means platform-owned and inherited | **Done** | §8.23, §8.27, §8.35 |
+| Field-level security on custom fields | A restricted field is omitted, preserved on save, and refused on explicit write | **Done** | §8.36 |
+| Required-vs-restricted exclusion | Refused in both directions | **Done** | §8.36 |
+| Visibility-rule enforcement | Value nulled on read, preserved on save | **Done** | §8.34 |
 | Url scheme allowlist | `http`/`https` only, re-checked at render | **Done** | §8.12 |
-| Spreadsheet formula injection | Every user-derived cell written as text, asserted at write time | **Done** | §8.30 |
+| Reference write gate | A reference can only be stored by a caller who could already read the target, in their own tenant, at that moment | **Done** | §8.20 |
+| Reference read gate | The target's name is resolved live through the target type's own `view` permission, never snapshotted | **Done** | §8.20 |
+| Spreadsheet formula injection | Every user-derived cell written as text, asserted at write time | **Done** | §8.32 |
 | DSR access + erasure participation | Custom-field values are exported and hard-deleted for a subject | **Partial** — covers `identity.user` / `identity.admin` owners only, and declares that scope in the payload | §9.3 |
-| Field-level security on file responses | FLS applied to XLSX/CSV/PDF downloads | **Partial** — a ratchet: the 8 existing file routes are frozen and a *new* unenforced one throws outside Production; each exporter must apply FLS itself, and the two CustomFields exporters do | §8.30, §10 |
-| End-to-end proof of any authorization guard | An integration test that a caller without permission is actually refused | **Not built, product-wide** — prerequisite P-7 | §11.6 |
+| Field-level security on file responses | FLS applied to XLSX/CSV/PDF downloads | **Partial** — a ratchet: the 8 existing file routes are frozen and a *new* unenforced one throws outside Production; each exporter must apply FLS itself, and the two CustomFields exporters do | §8.32, §10 |
+| Authorization test harness (P-7) | A test caller that denies by default, so a deleted permission check fails a test | **Done** — `FakeCurrentUser` in `TestCommon`, deny-by-default, mirroring production semantics; thirteen suites migrated onto it | §11.7 |
+| Authorization refusal tests | Tests that a caller without permission is actually refused | **Partial** — real refusal tests exist for Custom Fields (value reads, the cross-module permission case, the cross-tenant case, and the Super-Admin gates on ops/draft/publish). They run at **handler level**, so the HTTP pipeline itself — routing, filters, middleware ordering — is still unproven, and no other module has refusal tests at all | §11.7 |
 
 ### 2.4 Data operations (platform Super Admin only)
 
-**Area status: complete for the Wave 1 dual-write migration and the two later backfills. The
-type-change job is the only unbuilt one.**
+**Area status: complete. Every operation in this table is built, including the type-change job and its
+rollback, and the snapshot purge behind them.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
-| Definitions backfill | Create `FieldDefinition`/`FieldVersion`/`FieldOption` twins | **Done** | §8.35 |
-| Values backfill | Copy `CustomFieldValue` rows into `EntityFieldValue` | **Done** | §8.35 |
-| Reconciliation report | Read-only parity check between the two value tables | **Done** | §8.35 |
-| Orphan twin sweep / twin repair | Fix twins the early dual-write missed | **Done** | §8.35 |
-| Date → DateOnly move | Migrate pre-Wave-3.1 Date values onto their own column | **Done** | §8.35 |
-| Group stable-key backfill | Assign keys to groups that predate the column | **Done** | §8.26, §8.35 |
+| Definitions backfill | Create `FieldDefinition`/`FieldVersion`/`FieldOption` twins | **Done** | §8.37 |
+| Values backfill | Copy `CustomFieldValue` rows into `EntityFieldValue` | **Done** | §8.37 |
+| Reconciliation report | Read-only parity check between the two value tables | **Done** | §8.37 |
+| Orphan twin sweep / twin repair | Fix twins the early dual-write missed | **Done** | §8.37 |
+| Date → DateOnly move | Migrate pre-Wave-3.1 Date values onto their own column | **Done** | §8.37 |
+| Group stable-key backfill | Assign keys to groups that predate the column | **Done** | §8.28, §8.37 |
 | Read cutover flags | Serve values from the new table, per entity type, per tenant | **Done** — off everywhere by default | §12.6 |
-| Field type-change job + rollback | Convert every stored value when a field's type changes | **Not built** | §11.4 |
-| Prior-value snapshot purge job | Delete expired rollback snapshots | **Not built** | §11.3 |
+| Field type-change job + rollback | Convert every stored value when a field's type changes | **Done** — nine allowed conversions, per-row snapshot before conversion, rollback by job-run id | §11.4 |
+| Prior-value snapshot purge job | Delete expired rollback snapshots | **Done** — hourly, hard delete past a seven-day expiry | §11.3 |
+| Reference cleanup on target delete | Null the target pair on every value pointing at a deleted record | **Done** — driven from the transactional outbox, both value tables | §8.20, §9.1 |
+| Dual-write column drop (Step 1.5 Part B) | Retire the legacy value columns for good | **Not started** — gated on operations, not on code (§11.5). **Never run it autonomously.** | §12.6 |
 
 ### 2.5 The honest overall picture
 
-- **Value entry is finished** for the types that exist. Nothing about defining a field, filling it
-  in and reading it back is missing.
-- **Administration is nearly finished, with two visible holes**: two working export endpoints that
-  nobody can reach from the product, and a complete visibility-rule API with no screen.
-- **Wave 6 is not closable**, regardless of how many of its rows are done. Its exit condition is
-  that a field's type can be changed on a table holding real data, with a rollback that restores the
-  prior state exactly. The conversion matrix and the snapshot table exist; the job and the rollback
-  do not, and `FieldVersion` publishing (prerequisite P-10) is still missing underneath both.
-- **Every authorization claim in this guide rests on handler-level evidence.** Manual testing of
-  permissions is therefore genuinely informative rather than redundant.
+- **Value entry is finished** for the nineteen types that exist. Nothing about defining a field,
+  filling it in and reading it back is missing, references included.
+- **Administration has one shape of hole, repeated four times**: a complete, tested, permission-gated
+  API with no screen in front of it. Visibility rules, shared option sets, field-version publishing
+  and the type change are all in that state. Nothing about them is broken; they are simply reachable
+  only by raw API call — and field-version publishing is not even reachable that way, because it has
+  no controller route (§11.6).
+- **Three value types remain designed and unbuilt** — `RichText`, `File` and `Image` (§11.1). Their
+  security prerequisites have all shipped; what is left is the feature work plus, for `RichText`, one
+  narrowly-scoped carve-out in the global markup filter.
+- **The wave containing the type change is closable on its own terms now.** A field's type can be
+  changed on a table holding real data, and a rollback restores the prior state from a per-row
+  snapshot captured before conversion. What is not built is the screen.
+- **Authorization now has real refusal tests, but only at handler level and only in this module.**
+  Manual authorization testing therefore remains informative rather than redundant (§11.7).
 
 ---
 
@@ -184,11 +204,26 @@ migration, mirrored on the legacy `CustomFieldValue`), addressed by
 `(TenantId, EntityTypeKey, OwnerEntityId, CustomFieldId)`. There is no foreign key to the owning
 record — the link is the key pair.
 
+**Owner versus target.** Both value tables carry an `EntityTypeKey` *and*, since references shipped, a
+`ValueTargetEntityTypeKey`. They are not synonyms and the `Target` infix is the whole distinction:
+`EntityTypeKey` is the **owner's** record type — the Admin the field hangs off — while
+`ValueTargetEntityTypeKey` is the **target's** — the Employee it points at. Reading one for the other
+is the single easiest mistake to make against these tables.
+
 **Versions.** `FieldVersion` is the versioned shape of a definition, and it is what a visibility
 rule and an option set bind to. `FieldVersionStatus` is `Draft = 0`, `Published = 1`,
-`Deprecated = 2`, `Archived = 3`. **Nothing can currently move a version between statuses** — there
-is no publish handler (prerequisite P-10), so `Draft` is unreachable and every version a field
-create produces is live immediately.
+`Deprecated = 2`, `Archived = 3`. **Statuses now move.** `CreateFieldVersionDraftCommand` mints a
+draft as a complete clone of the published version — scalars, options and visibility rules — and
+`PublishFieldVersionCommand` promotes that draft while deprecating the incumbent, both status writes
+in one save. Two things to hold: a field *create* still stamps `Published` directly, so an ordinary
+field has exactly one live version and never passes through `Draft`; and **neither command has a
+controller route**, so this is reachable in-process and not over HTTP (§11.6).
+
+**Reference target pin.** An optional per-definition declaration of which record type a reference
+field may point at — `CustomField.ReferenceTargetEntityTypeKey`, on the wire
+`referenceTargetEntityTypeKey`, labelled **Target Entity Type** on the form. Null means unpinned,
+which is legal and permanent, not a misconfiguration. Distinguish it from the target key stored on
+each *value*: the pin constrains future writes, the value records what it actually pointed at (§4.3).
 
 **Options.** A Select or MultiSelect field's allowed values.
 
@@ -230,12 +265,13 @@ above as "what the Free edition gets".
 
 ---
 
-## 4. The seventeen value types
+## 4. The nineteen value types
 
-Every definition has exactly one value type, chosen at creation and **never changeable afterwards**.
-The admin form carries the value type as a hidden field on edit, and the update command has no
-`ValueType` member at all, so there is nothing for a client to lie about. Changing a type would need
-the migration job described in §11.4, which is not built.
+Every definition has exactly one value type, chosen at creation and **never changeable through the
+edit form**. The admin form carries the value type as a hidden field on edit, and the update command
+has no `ValueType` member at all, so there is nothing for a client to lie about. A type change is a
+separate, Super-Admin, snapshot-and-rollback operation on its own endpoint, restricted to nine
+conversions — see §11.4.
 
 ### 4.1 Overview
 
@@ -260,15 +296,17 @@ Enum numbering is `CustomFieldValueType`, and it is what a raw API call submits.
 | 14 | **Duration** | `ValueNumber` | Numeric, not negative | No |
 | 15 | **Time** | `ValueText` | Exactly `HH:mm:ss`, hours 0–23 / minutes 0–59 / seconds 0–59 | No |
 | 16 | **Color** | `ValueText` | `#` plus exactly 3 or exactly 6 hex digits | No |
+| 17 | **EntityReference** | `ValueTargetEntityTypeKey` (100 chars) + `ValueTargetEntityId` | Both pieces present; target type registered; agrees with the definition's pin; id decrypts; **and the caller can currently read the target row** | No |
+| 18 | **UserReference** | same two columns | as above, plus the target type must be `identity.user` | No |
 
-Every one of the 17 has a registered handler, and a startup-checked registry proves it: a type with
+Every one of the 19 has a registered handler, and a startup-checked registry proves it: a type with
 no handler, no DI registration or no descriptor fails a real named test rather than only a runtime
 422.
 
 ### 4.2 Required-ness and what counts as empty
 
 **The emptiness check runs before any type check or validator.** A value is empty when it is missing
-from the request entirely, or — for a string — is `null` or entirely whitespace. Three types depart
+from the request entirely, or — for a string — is `null` or entirely whitespace. Five types depart
 from that, each deliberately:
 
 - **MultiSelect** additionally treats an explicitly submitted empty array `[]` as empty.
@@ -277,6 +315,9 @@ from that, each deliberately:
   treated as cleared.
 - **Currency** applies the same pairing rule: empty only when **both** the amount and the code are
   absent.
+- **EntityReference** and **UserReference** apply it too: empty only when **both** the target type key
+  and the target id are absent. A half-blank reference is a UI bug, and it is refused with a message
+  that says so rather than being written off as a cleared field.
 
 And two things that look empty and are not:
 
@@ -333,7 +374,7 @@ surrounding whitespace tolerated. **Rejects** `"1"`, `"0"`, `"yes"`, `"no"`, `"o
 A true calendar date in its own `ValueDateOnly` column. Rows written before that column existed are
 still readable through a fallback (`ValueDateOnly` if present, otherwise the calendar date derived
 from the old `ValueDate` residue), and a Super-Admin operator command exists to move them across for
-real (§8.35).
+real (§8.37).
 
 Two behaviours to know:
 
@@ -592,6 +633,170 @@ entirely. The read side shows a small swatch next to the raw hex text.
 - **Failure:** 422, `VALIDATION_INVALID_FORMAT`,
   `'{key}' must be a valid hex color, e.g. #RRGGBB or #RGB.`
 
+#### EntityReference (17)
+
+**What it is for.** A field on one record that points at a record in another table: "Reporting
+Manager" on an Admin holding a Staff Member; "Primary Contact" on a booking holding a Party Person.
+It is the capability the whole module was built toward, and it is the only value type whose
+correctness depends on another module's permissions rather than only on its own parsing.
+
+**The wire shape is an object, `{ "entityTypeKey": "hrms.staff-member", "entityId": "<encrypted>" }`,
+and it is the same object in both directions.** Read it, edit it, send it back unchanged and it
+round-trips. There is no asymmetry to code around: the read response uses `entityTypeKey` and
+`entityId`, and the write payload uses `entityTypeKey` and `entityId`. If you have seen the name
+`encryptedEntityId` in a C# signature, that is a CLR parameter name on an internal parse-time record;
+it is not a wire name, it appears in no request or response, and a client that sends it will have its
+whole payload refused as unreadable.
+
+**How a value is stored: a target entity-type key plus the target's own id**, in two dedicated
+columns (`ValueTargetEntityTypeKey`, `ValueTargetEntityId`) on both value tables. Neither piece means
+anything alone — an id with no key cannot be dispatched to a module, and a key with no id names a
+table but no row — so they are always written together and always cleared together.
+
+**The id is encrypted on the wire in both directions,** because it is another module's primary key.
+Pass it back byte for byte; do not trim it, re-encode it or attempt to read it. A stale or tampered
+id becomes a clean 422, never an exception.
+
+**Nothing about the target is snapshotted.** No display name is stored alongside the id, and that is a
+security decision rather than a storage one: a stored name would be readable by anyone holding the
+*owner* record's view permission, while the name itself is guarded by the *target* type's own
+permission resource. So the only way a reference ever renders as a name is a live resolve, which
+re-applies the target type's permission and the owning module's tenant filter on every read. The
+practical consequence is that a reference in a **table column** shows a badge plus the target's
+entity-type key — which table, never which row — and the name appears only in the record's own form.
+
+**Which record types you can point at.** Only entity types with a registered lookup provider are
+selectable. Today there are **three**: `hrms.staff-member`, `identity.user` and `party.person`. An
+entity type with no provider is refused with a distinct answer, not returned as an empty list — the
+picker can therefore tell "nothing matched your search" from "this record type is not available in
+this deployment". The type list you are offered is filtered server-side to the types you actually hold
+`view` on, so an empty list is a legitimate answer meaning "you may not reference anything".
+
+**How to define one.** Pick `Entity Reference` as the value type. A second select then appears,
+**Target Entity Type**, listing every referenceable type as `Name (key)` grouped by owning module,
+with **`Not pinned — any allowed type`** as its first option. It is optional and never marked
+required. The names in that list come from the server, not from the translation files, so they read
+the same in Arabic as the registry declares them.
+
+**How to pin a target type, and what happens unpinned.** Choosing a type pins the definition: every
+future value on that field must name that type, and a value naming a different one is refused at save
+time with a message naming both the expected and the submitted type. Leaving it unpinned is legal and
+permanent — it means "any allowed target, named per value" — and it is what every reference field
+created before the pin column existed already is. Unpinned is *not* a misconfiguration, and nothing
+refuses a write because of it.
+
+Re-pointing a pinned field does **not** touch stored values. Each keeps pointing at the record it
+points at now and still reads back correctly; what changes is that the next save of a record whose
+value is of the old type will be refused until that value is picked again. The definition form says
+this in the helper text, because "I changed the target type and now one record will not save" is
+otherwise a bug report.
+
+**How to fill one in.** On a pinned field the control is a single searchable picker. On an unpinned
+one a **record-type** combobox appears first and the record picker stays inert until a type is chosen.
+The picker searches server-side with a 300 ms debounce, has no minimum query length (opening it loads
+the first unfiltered page), pages 20 at a time behind an explicit **Load more** button, and marks a
+dormant-but-still-selectable row with an `(inactive)` badge. `inactive` never means deleted — a
+deleted row does not resolve at all.
+
+One known limit worth knowing before you file it: **a populated unpinned field shows no type
+selector.** The control is handed the value's own target type, so re-picking is confined to that type
+until you clear the field, which brings the selector back.
+
+- **Failures at save time**, all naming the field key:
+  - one piece missing → 422, `VALIDATION_INVALID_FORMAT`, `'{key}' needs both a record type and a record.`
+  - unregistered target type → 422, `ENTITY_UNKNOWN_TYPE`, `'{value}' is not a record type this system recognises.`
+  - target type outside this value type's allowlist → 422, `VALIDATION_INVALID_FORMAT`, `'{key}' can only reference: {allowed}.`
+  - target type disagrees with the pin → 422, `VALIDATION_INVALID_FORMAT`, `'{key}' only accepts references to '{expected}', but '{actual}' was submitted.`
+  - id will not decrypt → 422, `ENTITY_INVALID_ID`, `The referenced record id for '{key}' is invalid.`
+  - **caller cannot read the target row** → 403, `AUTH_FORBIDDEN`, `The record referenced by '{key}' either does not exist or you do not have permission to reference it.` This one deliberately merges "does not exist" with "not yours to read"; the reference-failure table below explains why that merge is right on the write path and wrong on the read path.
+- **Failures at definition time**, naming the value type rather than a field key, because the admin's
+  question is "what may I choose":
+  - target key sent for a type that targets nothing → 422, `A target record type can only be configured on a reference field, not on '{valueType}'`
+  - unregistered → 422, `'{value}' is not a registered entity type, so a reference field cannot be pointed at it`
+  - outside the allowlist → 422, `A '{valueType}' field can only target: {allowed}.`
+
+#### UserReference (18)
+
+The same type, narrowed to one target: **`identity.user`, and nothing else.** It is a distinct value
+type and a distinct handler rather than an `EntityReference` that happens to be pinned at a user,
+because the narrowing is code-owned policy and must not be something an admin can widen.
+
+Three sibling identity types are deliberately excluded, and the reasons are worth knowing because
+"why can I not point a UserReference at an Admin" is a question a tester will ask:
+
+- **`identity.admin`** — `Admin.TenantId` is nullable, and a platform super admin therefore sits
+  outside every tenant filter. A picker over that type would be a cross-tenant read surface.
+- **`identity.theme`** — no tenant scoping at all, and not a person.
+- **`identity.user-group`** — tenant-scoped and safe, but a group is not a user.
+
+Because the allowlist has exactly one member, **the pin is redundant and the form does not offer
+it**. Choosing `User Reference` shows no Target Entity Type select. An unpinned UserReference field
+still reports `identity.user` as its target on the values read, so a client never has to guess — and
+a pin, if one was somehow stored, can only narrow, never widen, because the allowlist is checked
+first.
+
+Everything else — wire shape, storage, encryption, the write-time read gate, the live resolve, the
+failure messages — is identical to `EntityReference`. The only visible differences are the badge label
+and the absence of the type selector.
+
+#### What an operator actually sees when a reference will not resolve
+
+Four outcomes, and they read differently on purpose, because the fix differs in each case. Conflating
+the first two is exactly what leaves a dangling reference invisible for a year — a single grey dash
+for both "you may not see this" and "this is gone" tells nobody to do anything.
+
+| What happened | HTTP | What the form says | What fixes it |
+|---|---|---|---|
+| **You have no permission to view that record type** | 403 | *"The stored value is fine, but you don't have permission to view this type of record, so its name can't be shown. Ask your system administrator to grant you view access."* | **A role change.** The value is intact. The field goes read-only and loses its clear control, so you cannot destroy a value you cannot see. |
+| **The referenced record no longer exists** | 404 | *"The referenced record can't be found. It was deleted, or it belongs to an organisation you can't see — either way this field now points at nothing. Choose a different record, or clear the field."* | **A data change.** The field stays fully editable; re-picking or clearing is the repair. |
+| **The stored reference is malformed** | 422 | *"The reference stored in this field is malformed and can't be read at all. Choose a record again to replace it."* | **A data change**, and the field is additionally marked invalid. Reachable through out-of-band corruption or a stale client id. |
+| **A transient lookup failure** | 500 / network | *"Couldn't load the referenced record just now. The reference itself is fine — please try again."* | **Nothing.** This explicitly does **not** mean the value is broken, and it is the only one of the four that offers a Try again button. |
+
+Two notes on the 404. It merges three underlying facts — deleted, soft-deleted, and belonging to a
+tenant you cannot see — and that merge is deliberate: distinguishing them would turn the resolve
+endpoint into a probe for whether an id exists in an invisible tenant. And it is safe to say "gone" at
+all only because of the write gate: whoever stored the reference could already read the target at the
+time, so being told it no longer resolves reveals nothing they did not already know.
+
+One rough edge, so you do not chase it: a reference pointing at an entity type whose **owning module
+is not composed into this deployment** lands in the fourth row and offers a Try again button that
+cannot help. The search panel gets this right and says *"This type of record isn't available in this
+deployment"*; the resolve path collapses it into the generic transient message.
+
+#### What happens when a referenced record is deleted
+
+Nothing is left dangling and nothing is destroyed. **The reference is cleared automatically**, and
+only the pointer goes.
+
+Concretely: when a Staff Member, Party Person, User or Admin is deleted, the owning module raises a
+delete event inside the deleting request — in the same database transaction as the delete itself, so
+either both commit or neither does. The event is delivered through the existing transactional outbox
+to a Custom Fields handler, which nulls `ValueTargetEntityTypeKey` and `ValueTargetEntityId` on every
+value row pointing at that record, on **both** value tables, across **every** tenant.
+
+What survives: **the value row itself.** It is updated, never deleted and never soft-deleted. It keeps
+its `FieldVersionId`, its `CreatedAt`/`CreatedBy`, its place in the owner's value set, and every other
+value column untouched. One honest detail — the clear is a write, so `ModifiedAt` and `ModifiedBy` are
+re-stamped, and `ModifiedBy` lands as **null** because the outbox runs with no signed-in caller. The
+creation half of the audit trail is intact; the modification half records the sweep, not a person.
+
+Three properties to hold when testing:
+
+- **It is idempotent.** Delivery is at-least-once, and clearing an already-null pointer changes
+  nothing, so a redelivered event is harmless. There is no dedup table and none is needed.
+- **It is not a periodic sweep, and could not be.** A background job has no tenant context, so every
+  tenant-scoped existence check would report "does not exist" and a sweeper acting on that would clear
+  every reference in every tenant. The event works precisely because it is raised where the tenant and
+  the delete permission are both real.
+- **In a split deployment it would not fire.** The event is an in-process domain event; in the
+  monolith this product ships, that reaches every module. If Custom Fields ever ran as its own
+  service the columns would keep their references until an integration-event counterpart existed —
+  and the read side renders that honestly as "this record can't be found" rather than as a blank.
+
+Rollback snapshots are deliberately **not** swept. A snapshot holds its prior reference inside a JSON
+payload the paired index cannot reach, it is never a live read path, and the purge job physically
+deletes it at expiry — so a stale reference inside one leaves on its own clock.
+
 ### 4.4 Cross-type behaviours a tester will hit
 
 - **A save is all-or-nothing.** The first field that fails validation returns immediately and
@@ -602,10 +807,11 @@ entirely. The read side shows a small swatch next to the raw hex text.
   server preserves for you.
 - **Unknown keys are rejected**, not ignored: 422, `Unknown custom field key(s): {keys}.`
 - **Many different malformed payloads collapse into one message.** A JSON array sent to a scalar
-  type, an object sent to a scalar type, a bare scalar sent to DateTime/Currency/MultiSelect, a
-  non-string `timeZoneId` or `currencyCode`, and a number outside decimal range all produce
-  `VALIDATION_INVALID_FORMAT` with `Unsupported value type for '{key}'.` So does a corrupt persisted
-  value type. If you get that message, widen your suspicion beyond the value you just typed.
+  type, an object sent to a scalar type, a bare scalar sent to DateTime/Currency/MultiSelect/either
+  reference type, a non-string `timeZoneId`, `currencyCode`, `entityTypeKey` or `entityId`, and a
+  number outside decimal range all produce `VALIDATION_INVALID_FORMAT` with
+  `Unsupported value type for '{key}'.` So does a corrupt persisted value type. If you get that
+  message, widen your suspicion beyond the value you just typed.
 - **One corrupt definition fails the whole save.** The value-type lookup runs for every active
   definition on the entity type before any per-field skip, so a single definition holding an
   out-of-range value-type integer 422s every save on that record type, naming that one field.
@@ -1194,7 +1400,167 @@ several checks are only reachable that way, because the UI prevents constructing
       `'{key}' must be a valid hex color, e.g. #RRGGBB or #RGB.`
 - [ ] Confirm the picker is genuinely disabled in view mode.
 
-### 8.20 Validators
+### 8.20 EntityReference
+
+See §4.3 for the wire shape, the pin, and the four failure states. Three endpoints back the picker,
+all under `/api/v1/entity-lookup`, none of them gated on `custom-fields.view` — each one is gated on
+the **target** type's own `view` permission instead:
+
+| Endpoint | What it answers |
+|---|---|
+| `GET /entity-lookup/types` | Which record types *this* caller may point at right now — registered, provider-backed and permitted |
+| `GET /entity-lookup/{entityTypeKey}` | One page of selectable records (`search`, `page`, `pageSize`; page size capped at 100) |
+| `GET /entity-lookup/{entityTypeKey}/{encryptedId}` | Resolves one reference you already hold back to a name |
+
+**Defining and pinning:**
+
+- [ ] Create a field of type `Entity Reference`. Confirm a second select, **Target Entity Type**,
+      appears, and that its first option is `Not pinned — any allowed type`.
+- [ ] Confirm the option list is `Name (key)`, grouped by owning module. Switch to Arabic and confirm
+      the names change — they come from the server's registry, not from a translation file.
+- [ ] Save with the target left at the unpinned option. **Expect success.** The pin is optional and is
+      never marked required.
+- [ ] Sign in as a role holding `custom-fields.create` but no `staff-members.view`,
+      `users.view` or `party-people.view`. Confirm the target list is **empty with an explanation**,
+      not an error, and that the pin control is still operable — unpinning has to stay possible.
+- [ ] Edit an existing pinned field without touching the pin. Save. Confirm the pin is **still there**
+      afterwards. This is the data-loss case: a form that omits the key silently unpins the field.
+- [ ] Via a raw API call, send `referenceTargetEntityTypeKey` on a `Text` field. **Expect** 422,
+      `A target record type can only be configured on a reference field, not on '{valueType}'`.
+- [ ] Via a raw API call, pin to `party.persons` (a plausible misspelling). **Expect** 422,
+      `'{value}' is not a registered entity type, so a reference field cannot be pointed at it`.
+- [ ] Pin using non-canonical casing such as `HRMS.Staff-Member`. Confirm it is accepted and **stored
+      canonically** — read the definition back and check the casing, not the form.
+
+**Filling one in, pinned:**
+
+- [ ] Open a record form with a pinned reference field. Confirm exactly one combobox, and that no
+      lookup request is made until you actually open it.
+- [ ] Type five characters. Confirm **one** search request, not five — the request is debounced at
+      300 ms, the input never is.
+- [ ] Clear the box entirely. Confirm the first page still loads. There is no minimum query length.
+- [ ] Scroll to the bottom of a long list. Confirm a **Load more** button, that it is reachable by
+      Tab, and that it disappears on the last page.
+- [ ] Pick a record, save, reopen. Confirm the field shows the target's **name**, never the encrypted
+      id, and that any secondary line (a job title, a username) appears as context.
+- [ ] Pick a dormant record. Confirm it is selectable and marked `(inactive)`, and that this is not
+      rendered as an error.
+- [ ] Inspect the request body. Confirm exactly two properties, `entityTypeKey` and `entityId`, and
+      **no third one**. Then confirm the read response uses those same two names. There is no
+      asymmetry; a payload spelling it `encryptedEntityId` is refused outright.
+- [ ] Confirm the `entityId` you send back is byte-identical to the one you received — no trimming,
+      no re-encoding.
+- [ ] Clear the field and save. **Expect success** and both columns nulled, with the row kept.
+- [ ] Mark the field Required, clear it, and try to save. **Expect** the save blocked client-side, and
+      422 `VALIDATION_REQUIRED` if you bypass the form.
+- [ ] Via a raw API call, submit `{ "entityTypeKey": "hrms.staff-member" }` with no `entityId`.
+      **Expect** 422, `'{key}' needs both a record type and a record.` Repeat with only the id.
+
+**Filling one in, unpinned:**
+
+- [ ] Open a record form with an **empty** unpinned reference field. Confirm a **record-type**
+      combobox appears first and the record picker is inert until a type is chosen.
+- [ ] Confirm the type list is not fetched until you open that combobox.
+- [ ] Choose a type, then a record, using only the keyboard. Confirm the saved value carries **that**
+      type, and that focus returns to the combobox you were in — never jumping to the other one.
+- [ ] Choose a type, then change your mind and choose a different one. Confirm the selector does not
+      vanish after first use, and that a value already held is not silently discarded.
+- [ ] Save, then reopen. Confirm the **type selector is now absent** — a populated unpinned field is
+      re-picked within the type it already points at. Clear the field and confirm the selector returns.
+
+**The write gate — the security case, and the most important block here:**
+
+- [ ] As a role that can update Admin records but holds **no** `staff-members.view`, try to store a
+      staff-member reference through a raw API call with a valid encrypted id. **Expect** 403,
+      `The record referenced by '{key}' either does not exist or you do not have permission to
+      reference it.`
+- [ ] Repeat with an id from **another tenant**. **Expect the same 403**, not a different message.
+      This refusal is deliberately flat: it is the one place a caller supplies an arbitrary id, so it
+      must not become an existence oracle.
+- [ ] Confirm **no other field in the same request was saved either** — a save is all-or-nothing.
+- [ ] Clear a reference field as that same role. **Expect success**: clearing authorizes nothing,
+      because there is no target to check.
+
+**Pin enforcement, and why stored values survive a re-point:**
+
+- [ ] Pin a field to `hrms.staff-member`. Via a raw API call, submit a `party.person` reference.
+      **Expect** 422, `'{key}' only accepts references to 'hrms.staff-member', but 'party.person' was
+      submitted.`
+- [ ] Now the important one. Store a `party.person` value on an **unpinned** field, then pin the
+      definition to `hrms.staff-member`. Reopen the record. Confirm the stored value **still reads
+      back correctly as a party person** — the row records what it actually pointed at, not the pin.
+      Then try to save that record unchanged and confirm it is refused until the value is re-picked.
+- [ ] Confirm the values read response carries `referenceTargetEntityTypeKey` for the field, so a
+      client never has to guess which type to search.
+
+**The four failure states — walk all four and confirm they read differently:**
+
+- [ ] Store a reference, then remove the target type's `view` permission from your role. Reopen.
+      **Expect** the permission sentence, the field **read-only**, and **no clear control** — you must
+      not be able to destroy a value you cannot see.
+- [ ] Store a reference, then hard-delete the target row directly in the database (bypassing the
+      delete command, so no cleanup event fires). Reopen. **Expect** the record-not-found sentence and
+      a field that is **still editable**.
+- [ ] Corrupt the stored `ValueTargetEntityId` to a value that cannot decrypt. Reopen. **Expect** the
+      malformed sentence and the field marked invalid.
+- [ ] Take the lookup endpoint offline (or point it at an entity type whose owning module is not
+      composed in). **Expect** the transient sentence — which explicitly says the reference itself is
+      fine — and a **Try again** button. Confirm the other three states offer **no** retry.
+- [ ] Confirm all four sentences are translated in Arabic, and that they are four different sentences
+      there too.
+- [ ] Confirm that clearing the field afterwards leaves **no stale sentence** behind.
+
+**Table columns:**
+
+- [ ] Add the reference field as a list column. Confirm the cell shows a badge plus the target's
+      **entity-type key** — which table — and never the encrypted id and never a blank.
+- [ ] Confirm a dangling reference and a healthy one look **identical in the table**. This is
+      deliberate: resolving per cell would be one permission-checked cross-module query per row. The
+      name, and the four failure states, live in the record's own form.
+- [ ] Confirm a value that is not reference-shaped at all renders as the empty-cell dash.
+
+**Automatic cleanup on delete (see §4.3 for the mechanism):**
+
+- [ ] Store references to the same staff member from two different records, in two different tenants.
+      Delete that staff member **through the product's delete action**. Confirm both references are
+      cleared.
+- [ ] Confirm the value **rows still exist** — not deleted, not soft-deleted — and that every other
+      column on them is untouched. Only `ValueTargetEntityTypeKey` and `ValueTargetEntityId` are null.
+- [ ] Confirm `CreatedAt`/`CreatedBy` survived, and note that `ModifiedBy` is now **null**: the sweep
+      has no signed-in caller. That is expected, not a defect.
+- [ ] Confirm the same for a reference held by a **soft-deleted** value row — a restore must not bring
+      back a stale pointer.
+- [ ] Delete a record nobody referenced. Confirm nothing happens and nothing errors.
+- [ ] Repeat the same delete event twice (or let the outbox retry). Confirm the second run reports
+      zero and changes nothing.
+- [ ] Confirm the four publishing record types: Staff Member, Party Person, User and Admin. Note that
+      **Admin publishes a delete event but has no lookup provider** — it can never be a reference
+      target, so the event is a deliberate forward guard, not a live path.
+
+### 8.21 UserReference
+
+Everything in §8.20 applies. Test only what differs:
+
+- [ ] Create a field of type `User Reference`. Confirm **no** Target Entity Type select appears — the
+      allowlist has exactly one member, so there is nothing to choose.
+- [ ] Confirm the values read response still reports `identity.user` as the target, with no admin
+      configuration involved. A client must not have to guess.
+- [ ] Via a raw API call, pin a `UserReference` definition to `identity.admin`. **Expect** 422,
+      `A 'UserReference' field can only target: identity.user.` Repeat with `identity.theme` and
+      `identity.user-group`; expect the same refusal.
+- [ ] Via a raw API call, submit a value naming `identity.admin`. **Expect** 422,
+      `'{key}' can only reference: identity.user.` The allowlist is checked before the pin, so a pin
+      can only ever narrow.
+- [ ] Pick a locked-out user. Confirm the row is **selectable** and marked `(inactive)` — lockout is
+      the only source of `inactive` among the three providers.
+- [ ] Confirm the picker shows the user's name with the **username** as the secondary line, and
+      **never an email address**. Repeat on `hrms.staff-member` (job title, never email) and on
+      `party.person` (no secondary line at all — date of birth and minor status are deliberately not
+      projected).
+- [ ] Confirm the badge label differs from `EntityReference`'s in a table column, so the two read
+      differently.
+
+### 8.22 Validators
 
 **Definition time:**
 
@@ -1246,7 +1612,7 @@ confirm a 422 with the message from §13, not a 500 and not a coincidentally sim
 - [ ] Switch to Arabic and confirm both a definition-time and a value-time validator failure are
       translated.
 
-### 8.21 Defining a field, step by step
+### 8.23 Defining a field, step by step
 
 1. Sign in as a tenant admin, or as a platform Super Admin with no tenant selected for a global
    field.
@@ -1257,9 +1623,9 @@ confirm a 422 with the message from §13, not a 500 and not a coincidentally sim
    - **Text** reveals the Validator dropdown, defaulting to "No validator". Choosing one of the six
      parameterized kinds reveals a Validator Parameter input — a country dropdown for PostalCode,
      free text for the other five. No other value type ever shows the Validator dropdown.
-   - **Sensitivity** (default `None`) and **Exportable** (default on) always appear (§8.29).
+   - **Sensitivity** (default `None`) and **Exportable** (default on) always appear (§8.31).
    - A **Field Group** picker appears if you hold `custom-field-groups.view` and the entity type has
-     groups (§8.25).
+     groups (§8.27).
    - A **Global (all tenants)** switch appears only for a Super Admin.
 4. Save. A 422 here means the definition itself was rejected — check the message against §13.
 
@@ -1277,7 +1643,7 @@ confirm a 422 with the message from §13, not a 500 and not a coincidentally sim
 - [ ] Try to deactivate a field that is used as a visibility-rule condition. **Expect** a refusal
       naming the dependent fields (§7.2).
 
-### 8.22 The inline "+ Add custom field" panel
+### 8.24 The inline "+ Add custom field" panel
 
 Gated behind `custom-fields.create`, this appears at the end of the Custom Fields section on every
 screen that supports custom fields. It opens the same form as the main definitions screen, minus the
@@ -1299,14 +1665,15 @@ entity-type dropdown, which is fixed to the screen you are on.
 - [ ] As a user **without** `custom-fields.create`, confirm the trigger does not render at all, while
       filling in existing fields still works.
 
-### 8.23 Value Types catalog
+### 8.25 Value Types catalog
 
-A read-only reference table of all seventeen types at `/custom-fields/value-types`. It is
+A read-only reference table of all nineteen types at `/custom-fields/value-types`. It is
 documentation, not configuration, and it makes no API call — the data comes from the frontend
 registry, and there is no backend endpoint behind this page at all.
 
 - [ ] Reach it from the sidebar and from the header link on `/custom-fields`. Confirm all
-      **seventeen** types are listed, in the same order as the backend enum.
+      **nineteen** types are listed, in the same order as the backend enum — `Entity Reference` and
+      `User Reference` last, and labelled differently from each other.
 - [ ] For each row, confirm it shows the label, a description, whether the type takes a placeholder,
       whether it owns an options list, and whether it supports a validator.
 - [ ] Confirm the only row showing validator support is **Text**.
@@ -1319,7 +1686,7 @@ registry, and there is no backend endpoint behind this page at all.
 - [ ] Switch to Arabic and confirm every label and description is translated and the table reads
       right-to-left.
 
-### 8.24 Entity Types registry
+### 8.26 Entity Types registry
 
 A read-only list of every entity type custom fields can attach to, at `/custom-fields/entity-types`.
 
@@ -1336,7 +1703,7 @@ A read-only list of every entity type custom fields can attach to, at `/custom-f
 - [ ] As a user without `custom-fields.view`, confirm the page is not reachable.
 - [ ] Switch to Arabic and confirm names and headers are translated.
 
-### 8.25 Field Groups
+### 8.27 Field Groups
 
 Groups gather one entity type's fields so they render together in an order you set by hand, at
 `/custom-fields/field-groups`. A group belongs to exactly one entity type, so nothing is listed until
@@ -1380,7 +1747,7 @@ than an error.
       the UI (§10).
 - [ ] Switch to Arabic and confirm every label, toast and confirmation is translated.
 
-### 8.26 Group stable keys
+### 8.28 Group stable keys
 
 Every group carries a **Stable Key** — a lower-case machine name matching `^[a-z][a-z0-9_]*$`, at
 most 100 characters, unique per entity type, set once at creation and **read-only thereafter**.
@@ -1398,7 +1765,7 @@ by this key, so a rename would silently turn a future re-import from an update i
 a bundle that already shipped. If a key is wrong, the group has to be recreated.
 
 **Two migration caveats for an existing database.** Groups created before this column carry an
-**empty** stable key until the backfill command has run (§8.35). And the unique index that would
+**empty** stable key until the backfill command has run (§8.37). And the unique index that would
 enforce the key is **deliberately still switched off** — commented out in the configuration, absent
 from every migration — because pre-existing rows all carry that empty default and the index would
 reject the second one. Applying the index before the backfill fails, which is the correct failure.
@@ -1407,7 +1774,7 @@ that even when the index is enabled it will give **platform-global** groups no d
 any provider, because the index is over a nullable tenant column; the create handler's own check is
 the real enforcement for those.
 
-### 8.27 Definition change history
+### 8.29 Definition change history
 
 Open a field's row menu on `/custom-fields` and pick **History**. A dialog lists what has happened to
 that field's *definition* — newest first, with who and when. Requires `custom-fields.view-history`.
@@ -1447,7 +1814,7 @@ Two underlying platform facts worth knowing, because they shape what you see:
 - **The audit entity id is not encrypted**, despite its own column comment saying it is. That comment
   is wrong, and believing it would rule out querying history by entity id at all.
 
-### 8.28 Usage & impact, and a delete that refuses to destroy data
+### 8.30 Usage & impact, and a delete that refuses to destroy data
 
 The same row menu has **Usage**, requiring `custom-fields.view-usage`. It reports how many values
 exist for the field, broken down by record type, plus legacy-table counts, option counts, how many
@@ -1487,7 +1854,7 @@ hold rows only in the legacy table. And the dependent-field count is per **disti
 not per rule, using the same comparison the deactivation refusal uses, so the number shown cannot
 contradict the refusal that follows it.
 
-### 8.29 Classification — Sensitivity and Exportable
+### 8.31 Classification — Sensitivity and Exportable
 
 A definition carries two classification controls, both always visible on create and edit:
 
@@ -1499,7 +1866,7 @@ A definition carries two classification controls, both always visible on create 
 - [ ] Set Sensitivity to `Confidential` and Exportable off. Save, reopen. Confirm both round-trip.
 - [ ] Edit an unrelated property on that field and save. Confirm the two classification values are
       **not** silently reset to their defaults.
-- [ ] Export definitions (§8.30) and confirm both values appear as columns.
+- [ ] Export definitions (§8.32) and confirm both values appear as columns.
 - [ ] Confirm a field with Exportable **off** still appears in the definition export. That is
       deliberate, see below.
 - [ ] Confirm setting Sensitivity to `Restricted` changes **nothing** about who can read a value.
@@ -1524,7 +1891,7 @@ oversight: a searchable flag whose only consumer would be an unbuilt projection,
 whose consumer already reads the audit table's own copy. A write path for a flag no code reads is the
 same defect in a new column.
 
-### 8.30 Definition export to XLSX — endpoint only
+### 8.32 Definition export to XLSX
 
 `GET /api/v1/custom-fields/export`, permission `custom-fields.export`. It produces an `.xlsx` of the
 field **definitions** the caller can see: one sheet, headers on row 1 (bold and frozen), one row per
@@ -1534,10 +1901,7 @@ Entity type · Key · Label (EN) · Label (AR) · Value type · Required · Acti
 Options (EN) · Options (AR) · Sensitivity · Included in exports · Validator · Validator parameter ·
 Placeholder (EN) · Placeholder (AR) · Scope · Created (UTC)
 
-**There is now a user interface for this** — an Export action in the `/custom-fields` page header,
-beside the schema export. An earlier revision of this section said there was none, which was true at
-the time and is the error that prompted building it: the guide had been telling testers to click a
-control that did not exist.
+**The UI is an Export action in the `/custom-fields` page header**, beside the schema export.
 
 Two behaviours of that dialog are worth testing deliberately, because both were defects found while
 building it:
@@ -1581,15 +1945,14 @@ One incidental finding, relevant only to a future importer: the XLSX format norm
 return to a line feed, so the export is not byte-exact for a value containing a CR. The security
 property is unaffected.
 
-### 8.31 Portable schema export — endpoint only (UI in flight)
+### 8.33 Portable schema export
 
 `GET /api/v1/custom-fields/schema`, permission `custom-fields.export`. It produces a JSON bundle of
 one entity type's groups and definitions, intended to be moved between environments.
 
-**At the verified commit there is no committed UI for this.** An untracked frontend `schema/` module
-existed in the working tree while this guide was written, along with the edit that mounts its button
-on `/custom-fields`; if you see an export button there, that work has landed since. Everything below
-describes the endpoint, which is committed and tested.
+**There is a dialog for this** in the `/custom-fields` page header, beside the definitions export.
+Note that the bundle now carries each definition's reference target pin, so a reference field moved
+between environments keeps its pin.
 
 - [ ] Call it for an entity type with groups and definitions. Confirm the bundle contains a format
       version, the entity type key, the groups and the definitions.
@@ -1616,7 +1979,7 @@ Reading one would drop half the schema, and the loss would surface on re-import.
 **Schema export exists; schema import does not.** Nothing reads a bundle back in — no command, no
 handler, no endpoint, no DTO. Do not test round-tripping; the return half is not built (§11.5).
 
-### 8.32 Visibility rules — API only
+### 8.34 Visibility rules — API only
 
 Four endpoints under `/api/v1/custom-fields/visibility-rules`, on their own permission resource
 `custom-field-visibility-rules` (`.view`, `.create`, `.update`, `.delete`). **There is no screen and
@@ -1648,27 +2011,68 @@ guards.
 Note that the entity's own code comment still says nothing reads or writes this table. That comment
 is stale — the read, write and admin paths all exist.
 
-### 8.33 Permissions and scoping
+### 8.35 Permissions and scoping
 
-The module seeds **23** permissions across three resources. Seven are platform-only.
+The module seeds **29** permissions across four resources. Seven are platform-only.
 
 | Resource | Actions |
 |---|---|
 | `custom-fields` | `view`, `create`, `update`, `delete`, `view-history`, `view-usage`, `export`, and the platform-only `backfill`, `backfill-values`, `reconcile-values`, `sweep-orphaned-twins`, `repair-twins`, `move-date-values`, `backfill-field-group-keys` |
 | `custom-field-groups` | `view`, `create`, `update`, `delete`, `reorder` |
 | `custom-field-visibility-rules` | `view`, `create`, `update`, `delete` |
+| `custom-field-option-sets` | `view`, `create`, `update`, `delete`, `publish`, `bind` |
 
 Note that `view-history` and `view-usage` are **not** platform-only permissions — their
 platform-field restrictions are enforced in the handlers instead.
 
-The value endpoints carry no static permission attribute at all, because the permission depends on
-the entity type in the route. They resolve `"{resource}.view"` or `"{resource}.update"` against the
-**owner** entity type's permission resource at request time.
+**Two families of endpoint carry no static permission attribute at all**, and for two different
+reasons:
+
+- **The value endpoints**, because the permission depends on the entity type in the route. They
+  resolve `"{resource}.view"` or `"{resource}.update"` against the **owner** entity type's permission
+  resource at request time.
+- **The entity-lookup endpoints** (§8.20), because they read *other modules' data*. Their gate is the
+  **target** entity type's own `"{resource}.view"`, resolved inside the lookup registry, and it is
+  deliberately not `custom-fields.view` — someone who administers custom fields is not thereby
+  entitled to read staff records.
+
+**The type change and the version draft/publish handlers are Super-Admin, re-checked in the handler**,
+even though the endpoints that exist for the type change sit behind `custom-fields.update`. Holding
+the permission is not sufficient.
+
+#### The standing tenancy ruling (user decision, 2026-08-22)
+
+This is policy, not a description of one screen, and it applies to every surface in this module and to
+every surface a reference points at:
+
+1. **Everything is tenant-guarded.** Every read goes through the ambient tenant filter. Where a code
+   path must lift that filter — the reference cleanup sweep, the rollback read, the snapshot purge —
+   it is a background job with no caller-facing route, and that absence of a route is what makes
+   lifting the filter safe. A caller-facing endpoint never reads with the filter off.
+2. **Platform rows belong to platform admins only.** `TenantId == null` means platform-owned. A tenant
+   admin sees such a row with a "Global" badge and no edit, delete or move controls, its change
+   history is Super-Admin-only, and creating one at all requires a platform Super Admin. A
+   platform-maintained option set is not editable by anyone, Super Admin included.
+3. **Nobody may assign an admin outside their own tenant.** A tenanted caller acting on an admin
+   belonging to a different tenant is refused — role assignment, role sync, transfer, protection
+   transfer and impersonation all carry that check. This is why `identity.admin` is excluded from
+   `UserReference`'s allowlist (§4.3): its tenant column is nullable, so a picker over it would be a
+   read surface that sits outside the guard this rule exists to enforce.
 
 - [ ] For each of view / create / update / delete on `custom-fields`, sign in as a role holding
       everything except that one and confirm the corresponding operation is refused.
 - [ ] Confirm a role with every `custom-fields` permission and no `custom-field-groups` permission
       cannot see the Field Groups page or the group picker.
+- [ ] Confirm a role with every `custom-fields` permission and no `custom-field-option-sets`
+      permission is refused by every option-set endpoint.
+- [ ] Confirm a role holding `custom-fields.view` and nothing else is refused by
+      `GET /entity-lookup/hrms.staff-member`, and that adding `staff-members.view` alone is enough.
+- [ ] Confirm holding one module's `view` does **not** open another's through the lookup: a caller
+      with `party-people.view` must be refused on `hrms.staff-member`.
+- [ ] As a tenant admin, confirm you cannot create, edit or delete a platform-owned definition, group
+      or option set, and that the controls are **absent** rather than disabled.
+- [ ] As a tenant admin, attempt a role assignment on an admin in another tenant. **Expect a
+      refusal.** Repeat for transfer and impersonation.
 - [ ] Confirm a role that can view a Party People record but not update it cannot save custom-field
       values on it, and gets
       `You do not have permission to update custom field values for this record type`.
@@ -1683,7 +2087,7 @@ the entity type in the route. They resolve `"{resource}.view"` or `"{resource}.u
       per-tenant quota.
 - [ ] Confirm turning `CustomFields.Access` off for a tenant hides the whole menu group.
 
-### 8.34 Field-level security
+### 8.36 Field-level security
 
 See §6 for the mechanism.
 
@@ -1705,11 +2109,11 @@ See §6 for the mechanism.
 - [ ] Type the key in a different case (`Salary` vs `salary`) and confirm it still applies.
 - [ ] Confirm the system-protected administrator still sees the field, and confirm that an **ordinary
       Super Admin does not** — the exemption is narrower than "platform admin" (§6.4).
-- [ ] Call the definition export (§8.30) as the restricted admin and confirm the restricted field's
+- [ ] Call the definition export (§8.32) as the restricted admin and confirm the restricted field's
       row is missing from the file.
 - [ ] Switch to Arabic and confirm the refusal and rejection messages are translated.
 
-### 8.35 Data operations (Super Admin only)
+### 8.37 Data operations (Super Admin only)
 
 All seven live under `/api/v1/custom-fields/ops`, each with its own platform-only permission **and**
 an in-handler super-admin re-check. There is no UI for any of them.
@@ -1722,7 +2126,7 @@ an in-handler super-admin re-check. There is no UI for any of them.
 | `POST /ops/sweep-orphaned-twins` | Soft-deletes twins whose source `CustomField` was soft-deleted before the delete dual-write existed. One-directional by design. |
 | `POST /ops/repair-twins` | Re-mirrors every twin against its live source's current label, placeholder, sort order, required flag, active flag and options. |
 | `POST /ops/move-date-values` | Paged, re-runnable conversion of pre-Wave-3.1 `ValueDate` residue into `ValueDateOnly` on both value tables. **`ValueDate` is left untouched as the rollback net.** |
-| `POST /ops/backfill-field-group-keys` | Assigns `FieldGroup.StableKey` where it is empty. Must run in every environment before any unique index is enabled (§8.26). Reports examined / assigned / already-had-key / collisions. |
+| `POST /ops/backfill-field-group-keys` | Assigns `FieldGroup.StableKey` where it is empty. Must run in every environment before any unique index is enabled (§8.28). Reports examined / assigned / already-had-key / collisions. |
 
 - [ ] Run the group stable-key backfill twice. Confirm the second run reports everything as
       already-having-a-key and assigns nothing. It is deterministic by construction — culture-invariant
@@ -1749,10 +2153,19 @@ model, sorts them by foreign-key dependency and batch-deletes rows past the rete
 Defaults: **3:00 AM daily, 30-day retention, 1,000-row batches**, job id
 `custom-fields-soft-delete-cleanup`, configured under `BackgroundJobs:SoftDeleteCleanup`.
 
-That window is exactly why the delete gate in §8.28 exists: between the delete and the purge there is
+That window is exactly why the delete gate in §8.30 exists: between the delete and the purge there is
 no symptom, and after the purge there is no undo.
 
 **Clearing a value is not a delete.** The value columns are nulled and the row is kept.
+
+**Deleting a record that a reference points at is not a delete either — of the reference.** The two
+target columns are nulled on every value pointing at it, automatically, and the value row survives
+with its creation audit intact. Full mechanism and test steps in §4.3 and §8.20.
+
+**There are three rows a purge job will hard-delete rather than flag**, and it is worth knowing which:
+expired rollback snapshots (hourly, seven-day window), soft-deleted definitions' values past the
+30-day retention above, and custom-field values erased for a data subject (§9.3). Everything else in
+this module soft-deletes.
 
 ### 9.2 Retention correctness fixes worth re-testing
 
@@ -1795,7 +2208,7 @@ not exist in this product (prerequisite P-1). So the export states its scope in 
 than letting an incomplete answer look complete.
 
 **Erasure deletes rather than token-replaces**, and hard-deletes rather than soft-deletes. Both are
-deliberate: eight typed value columns include decimal, boolean and date types, none of which can carry
+deliberate: ten typed value columns include decimal, boolean, date and GUID types, none of which can carry
 an `ANONYMIZED-` token, so writing a token into the text column alone would be erasure in name only.
 And a soft delete leaves the data readable to anything using an unfiltered query — including the
 export path above. The operation is idempotent: a second run matches nothing and reports zero.
@@ -1809,10 +2222,11 @@ export path above. The operation is idempotent: a second run matches nothing and
       is stated rather than silently omitted.
 
 **This is the one area where automated coverage is genuinely incomplete**, and it is stated as such:
-the erasure path uses a bulk delete that the in-memory test provider does not implement, so it needs a
-relational provider, and Docker was unavailable. Everything about the contract that does not require
-executing the delete is asserted, including that a failed erasure reports failure rather than a count.
-**The delete itself is a manual QA case you own.**
+the erasure path issues a bulk delete that the in-memory test provider does not implement, so it can
+only be exercised against a real relational database, and no test in the suite does that. Everything
+about the contract that does not require *executing* the delete is asserted, including that a failed
+erasure reports failure rather than a count. **The delete itself is a manual QA case you own**, and it
+is the one item in this guide with no automated backstop at all.
 
 ---
 
@@ -1820,8 +2234,10 @@ executing the delete is asserted, including that a failed erasure reports failur
 
 ### Value types and validation
 
-- **A field's value type can never be changed after creation.** The conversion matrix exists; the job
-  that would use it does not (§11.4). Until it does, the answer to "wrong type" is a new field.
+- **A field's value type cannot be changed from the edit form, and only nine conversions exist at
+  all.** The change is a separate Super-Admin endpoint with no screen, and 333 of the 342 ordered type
+  pairs are refused outright with no override (§11.4). For anything outside the nine, the answer to
+  "wrong type" is still a new field.
 - **Validators are Text-only.** There is no way to attach a format check to any of the other sixteen
   types, and the dropdown is only ever shown for Text. This is a deliberate scope boundary, declined
   twice on the same stated grounds: the timeout-safety argument for the regex-based presets would need
@@ -1886,10 +2302,45 @@ executing the delete is asserted, including that a failed erasure reports failur
 - **The options-ownership messages say "Select fields" even when the field is a MultiSelect.** The
   rule correctly covers both types; only the message text was not updated when MultiSelect gained
   options. A wording defect, not a behavioural one, in both languages.
-- **Six value-type handlers leave the currency-code column untouched** rather than nulling it. Harmless
-  today because a field's type never changes, but it means the "exactly one column populated"
-  invariant is not enforced anywhere. It becomes relevant the moment the type-change job in §11.4
-  ships.
+- **Six value-type handlers leave the currency-code column untouched** rather than nulling it, so the
+  "exactly one column-pair populated per row" invariant is not enforced anywhere. This is no longer
+  hypothetical: the type change in §11.4 has shipped. None of the nine allowed conversions crosses
+  Currency, so nothing reaches it today — but that is the allowlist protecting the invariant, not the
+  handlers.
+- **A reference field's name is never in a table column.** A list cell shows the value type's badge
+  plus the target's entity-type key. Resolving names per cell would be one permission-checked
+  cross-module query per row on the bulk read, so the name lives in the record's own form and is one
+  click away. The consequence to state plainly: **a dangling reference and a healthy one are
+  indistinguishable in a table** (§8.20).
+- **Only three record types are referenceable** — `hrms.staff-member`, `identity.user` and
+  `party.person`. Six were planned; two of the other three have no frontend screen at all and the
+  design's own gate disqualifies them, and the remaining one needs a provider written inside a module
+  Custom Fields does not own (§11.1).
+- **`identity.admin` can never be a reference target**, by decision rather than by omission: its
+  tenant column is nullable, so a picker over it would read across tenants. It still publishes a
+  delete event, as a forward guard for the day something legitimately points at it.
+- **A populated unpinned reference field loses its record-type selector.** Re-picking is confined to
+  the type the value already points at until the field is cleared. Clearing brings the selector back.
+- **A half-populated reference row reads back as empty, not as broken.** A row with a target id and no
+  type key (or the reverse) is unreachable through any supported write path and can only come from
+  out-of-band corruption; it projects as null, which is indistinguishable on the wire from "never
+  filled in". Nothing logs it.
+- **A reference pointing at an entity type whose owning module is not composed into the deployment
+  reads as a transient failure** and offers a Try again button that cannot help. The *search* panel
+  distinguishes this case correctly; only the resolve path collapses it (§4.3).
+- **The reference cleanup sweep re-stamps `ModifiedBy` as null.** It runs with no signed-in caller, so
+  the modification half of a cleared value's audit trail records the sweep rather than a person. The
+  creation half is intact.
+- **The lookup endpoints' own messages are hard-coded English.** Unlike every value-time and
+  definition-time refusal in this module, the three entity-lookup endpoints and the lookup registry
+  interpolate their messages directly rather than resolving a resource key, so they do not translate.
+  The client never renders them — it maps the status code and error code onto its own translated
+  sentences — but a raw API call sees English in both languages.
+- **The lookup endpoints' declared status codes do not match their behaviour.** The resolve endpoint
+  advertises `400` for a malformed id where the runtime returns `422`; neither endpoint declares the
+  `500` it returns when the owning module is absent; and the search endpoint does not declare the
+  `422` it returns for a blank entity-type key. The behaviour is correct and tested; the generated API
+  contract is what is wrong.
 - **Many distinct malformed payloads collapse into one message** (`Unsupported value type for
   '{key}'.`), including a corrupt persisted value type. The shared extraction helper fails closed on
   anything it cannot read, deliberately, rather than guessing.
@@ -1898,9 +2349,11 @@ executing the delete is asserted, including that a failed erasure reports failur
 
 ### Admin surfaces
 
-- ~~Two working export endpoints have no user interface.~~ **Both now have one** — the schema export
-  and the XLSX definition export each have a dialog in the `/custom-fields` page header. Kept here
-  struck through rather than deleted, because this entry is what caused them to be built.
+- **Four capabilities are complete server-side with no screen at all**: visibility rules, shared
+  option sets, the value-type change, and field-version drafts and publishing. The first three are
+  reachable by raw API call; the fourth is not reachable at all, because it has no controller route
+  (§11.6). This is the module's dominant shape of incompleteness and it is worth internalising before
+  you file any of them as broken.
 - **The definition export filename is derived by the client, not read from the response.** The server
   sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
   transport discards response headers, so the browser cannot read it. The client mirrors the server's
@@ -1948,10 +2401,17 @@ executing the delete is asserted, including that a failed erasure reports failur
   Both are labels; §6 is the mechanism.
 - **The definition export refuses past 10,000 rows instead of truncating**, because a silently
   truncated export is worse than none — it looks complete.
-- **The definition export contains no values.** It is a definitions export; a values export is blocked
-  on prerequisite P-1.
+- **The definition export contains no values.** It is a definitions export; a values export is the one
+  remaining item genuinely gated on prerequisite P-1 (§11.5).
 - **Schema export has no import.** Round-tripping is not testable because the return path does not
-  exist.
+  exist — no command, no handler, no endpoint, no DTO.
+- **Shared option sets have no screen**, so an admin cannot create, publish or bind one without a raw
+  API call. Two invariants the code documents are therefore enforced only server-side where you cannot
+  see them working: a platform-maintained set is uneditable by anyone, and a set has at most one
+  published version.
+- **Nothing lists type-change runs.** The `jobRunId` in the change response is the only handle that can
+  roll it back, and no endpoint discovers or enumerates runs. Discard the response and the change
+  cannot be undone — by design, because that is also the entire access model for the snapshot store.
 - **The host record forms are still dialogs.** Custom-field *authoring* moved out of a nested modal
   into a side panel, which is what removed the two-close-buttons defect. It did not move the
   surrounding entity Add/Edit forms — thirty generic CRUD screens plus the eight hand-rolled ones —
@@ -1982,58 +2442,95 @@ executing the delete is asserted, including that a failed erasure reports failur
   rather than adopting `TimeOnly` — adding the missing mapping branch would have altered how an
   already-shipped live table is read. The FacilityOperations gap itself remains open, owned by that
   module.
-- **The API integration suite has a standing environmental failure**: 132 tests fail with
-  "Docker is either not running or misconfigured", unchanged across every recent commit. That number
-  is the one test figure safe to quote; unit-test totals go stale within hours.
+- **A whole class of test never executes in the routine run, and it is the class that would prove the
+  HTTP contract.** The API integration suites built on the real web-application host require a
+  provisioned relational database; the standard local invocation excludes them, so their assertions
+  are not part of the gate that turns green before a commit. Everything this guide claims about
+  authorization, tenant scoping and field-level security therefore rests on **handler-level** evidence.
+  Treat the route wiring, the middleware ordering and the authorization filters as unexercised by
+  automation and worth a manual pass (§11.7).
 
 ---
 
-## 11. What is not built, and what blocks it
+## 11. What is not built, what is unreachable, and what blocks each
 
-### 11.1 Five further value types
+### 11.0 The prerequisite backlog, restated against reality
 
-None of `RichText`, `File`, `Image`, `EntityReference` or `UserReference` exists. The enum runs
-`Text = 0` through `Color = 16` with no gaps and no other members, and the string "RichText" appears
-nowhere in the codebase. If one of these is absent from the Value Type dropdown, that is expected.
+Ten shared-infrastructure prerequisites were recorded across this programme as `P-1` … `P-10`. Most of
+them have shipped, and **"the prerequisite shipped" is not the same as "the feature exists"** — the
+distinction is what the rest of this section is about. Every row below was re-read in source at the
+commits in §1.
 
-Each was blocked on shared infrastructure rather than on its own difficulty. Three prerequisites have
-now shipped, but **"prerequisite shipped" is not the same as "unblocked"**, and the difference matters:
+| | What it was | Where it stands |
+|---|---|---|
+| **P-1** | Per-record read authorization | **Not shipped, and much smaller than recorded.** It was re-checked twice and found to block less than it claimed: a target's read authorization is a coarse permission plus the tenant filter, with no per-result answer to re-run, which is why the reference lookup could ship without it. **One consumer is still genuinely gated on it: the values export** (§11.5). Widening visibility-rule operands beyond custom fields would re-engage it too (§7.1). |
+| **P-2** | Media retrieval authorized through the owning record | **Shipped.** `MediaFile` carries an owner pair and retrieval is authorized through it. Its consumer — `File`/`Image` — is not built (§11.1). |
+| **P-3** | A server-side HTML sanitizer | **Shipped**, including a profile reserved for rich text, and the global filter gained per-route field exemptions. The custom-field-shaped carve-out is the remainder (§11.1). |
+| **P-4** | A shared option-set entity | **Shipped end to end server-side** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller. **No frontend at all** (§11.2). |
+| **P-5** | `Ownership` scoping | **Absorbed into P-4 and resolved by decision.** There is no ownership enum; ownership is derived from the tenant column, plus one flag for a platform-maintained set that nobody may edit (§8.35). |
+| **P-6** | Authoritative reference data | **Not shipped, and nothing here waits on it.** Its visible consequence is that `Currency` accepts any well-formed three-letter code: no ISO 4217 registry exists in this repository, and none was invented (§4.3, §10). |
+| **P-7** | An authorization test harness | **Shipped** — a deny-by-default test caller in the shared test project, with real refusal tests on top of it for this module. What remains is narrower than the original item and is stated precisely in §11.7. |
+| **P-8** | Delete-event propagation | **Shipped, both halves.** An owning module raises a delete event inside the deleting transaction; this module subscribes and clears the reference (§4.3, §8.20). |
+| **P-9** | A prior-value store | **Shipped** — `FieldValueSnapshot`, its writer, and an hourly purge, with a P0 audit-log leak found and fixed on the way (§11.3). |
+| **P-10** | A `FieldVersion` publish handler | **Shipped** — draft and publish both exist, with the cross-tenant rule carry-forward that stops it failing open. **No controller route**, so it is unreachable over HTTP (§11.6). |
 
-| Type | Prerequisite | Prerequisite status | Genuinely unblocked? |
+### 11.1 Three further value types
+
+**`EntityReference` and `UserReference` are built.** They are enum members **17** and **18**, they have
+handlers, DI registrations, migrations on all three database providers, three HTTP endpoints, a
+searchable picker, a definition-level target pin, a write-time read gate, event-driven cleanup on
+delete, and a bilingual failure vocabulary. §4.3 is the reference, §8.20 and §8.21 are the test
+manuals. If you have read an older revision of this guide saying they do not exist, that revision was
+written before they landed and the enum stopped at `Color = 16`.
+
+**Three types genuinely do not exist:** `RichText`, `File` and `Image`. The enum runs `Text = 0`
+through `UserReference = 18` with no gaps and no other members, and the string "RichText" appears
+nowhere in either repository. If one of these three is absent from the Value Type dropdown, that is
+expected.
+
+Every security prerequisite behind all three has now shipped. What is left is feature work plus, for
+`RichText`, one narrowly-scoped carve-out:
+
+| Type | Prerequisite | Status | What is actually left |
 |---|---|---|---|
-| `RichText` | A server-side HTML sanitizer, plus a carve-out in the global input filter that strips markup from every request body | Sanitizer **shipped**, including a profile reserved for rich text | **No.** The values-route carve-out is deliberately deferred. Carving it out today would strip the global markup guard from all seventeen existing value types in exchange for nothing, since the type does not exist. Until it ships, markup cannot survive a request to the values route. The carve-out is itself a security-boundary change needing its own review. |
-| `File`, `Image` | Media had no owning-record reference at all, so any file was reachable by anyone who could view any media in the tenant | **Shipped** — media retrieval is now authorized through the owning record | **Mostly.** The check is deliberately ahead of its consumer: nothing sets the owner columns yet, because no feature attaches a file to a record today. Building `File`/`Image` includes wiring registration to pass an owner, and deny-by-default means an owner naming an unregistered type is refused. |
-| `EntityReference`, `UserReference` | No way to ask another module for an authorized, paged list of its own records | **Shipped** — a cross-module lookup seam exists | **No.** The seam has **no HTTP endpoint** yet, and only two providers are registered (staff, party people) — an entity type without a provider is refused, not empty. Two further prerequisites are unretracted: the authorization test harness (now the largest remaining item for this work) and delete-event propagation, whose publish and subscribe halves are unbuilt so orphan cleanup on delete has no mechanism. An open product question also blocks provider design: whether a picker honours narrower-than-tenant read scopes. |
+| `RichText` | A server-side HTML sanitizer, plus a carve-out in the global markup-stripping filter so authored markup can reach the values route | Sanitizer **shipped**, including a profile reserved for rich text. The carve-out **mechanism** shipped too — the filter now supports per-route, per-field-name exemptions, and two real routes use it | The carve-out itself, and it cannot copy the existing shape. Existing exemptions name a route and a **fixed set of property names**; a custom field's property name is a tenant-authored key, unknowable at configuration time. So this needs an exemption decided from the *field's declared value type* at request time — a different mechanism, and a security-boundary change that gets its own review rather than riding inside a feature wave. Until it lands, markup cannot survive a request to the values route. |
+| `File`, `Image` | Media had no owning-record reference at all, so any file was reachable by anyone who could view any media in the tenant | **Shipped** — `MediaFile` now carries an owner pair and retrieval is authorized through the owning record | The feature. The check is deliberately ahead of its consumer: nothing sets the owner columns yet, because no feature attaches a file to a record today. Building these two includes wiring registration to pass an owner, and deny-by-default means an owner naming an unregistered type is refused. |
 
-One framing that *is* genuinely settled: the picker authorization question that used to look
-expensive is not. Since a target's own read authorization is a coarse permission plus the tenant
-filter, a picker applying both is exactly as strict as the target's own list endpoint. "Re-run the
-target's authorization per result" has a trivial answer because the target's authorization is not
-per-result.
+Two framings settled by the reference work, worth carrying into `File`/`Image`:
 
-### 11.2 Shared option sets — schema and a planner, nothing else
+- **"Re-run the target's authorization per result" was never the expensive thing it looked like.** A
+  target's read authorization is a coarse permission plus the tenant filter, so a picker applying both
+  is exactly as strict as the target's own list endpoint. There is no per-result answer to re-run.
+- **A cross-module projection is written by the provider, never reused from the target's list DTO.**
+  The `party.person` list DTO already returns date of birth and minor status; a picker reusing it would
+  have handed youth data to every consumer on day one. Each provider projects the minimum instead, and
+  its tests assert the omissions by name.
 
-A "Countries" list defined once and reused by many fields is **partly built, and the visible part is
-the missing one.**
+### 11.2 Shared option sets — a complete API with no screen
+
+A "Countries" list defined once and reused by many fields is **built server-side and invisible in the
+product.** The missing half is now exactly one thing: the frontend.
 
 **What exists:** three tables (`OptionSet`, `OptionSetVersion`, `OptionSetItem`) with migrations on all
 three providers, the two columns that make binding and provenance expressible
-(`FieldVersion.OptionSetVersionId`, `FieldOption.OptionSetItemId`), and a pure materialiser that
-computes what would change when a set is bound to a field. All of it is tested, including mutation
-testing.
+(`FieldVersion.OptionSetVersionId`, `FieldOption.OptionSetItemId`), the materialiser that computes what
+a bind would change, repositories for all three entities, create/update/delete/publish handlers, bind
+/ rebind / unbind commands, **six seeded permissions** on the `custom-field-option-sets` resource
+(`view`, `create`, `update`, `delete`, `publish`, `bind`), and a controller exposing the lot at
+`/api/v1/custom-fields/option-sets`. All of it is tested, including mutation testing, and one bind
+ownership guard was tightened because mutation testing found its blind spot.
 
-**What does not exist:** repositories for the three entities, create/update/publish handlers, bind /
-rebind / unbind commands, read-path integration, controllers, permissions, and any UI. The
-materialiser's **only caller in the entire repository is its own unit test file** — it is not
-registered in dependency injection (it is a static class), and it is not reachable from the value save
-path or anywhere else. The frontend contains **zero** occurrences of the concept.
+**What does not exist: any frontend at all.** The two repositories contain **zero** occurrences of the
+concept on the client side — no screen, no menu entry, no data layer, no translation keys. An admin
+cannot create, publish or bind a set without a raw API call, which means the two invariants the code
+enforces are enforced where nobody can watch them work: a **platform-maintained set is uneditable by
+anyone**, Super Admin included, and a set has **at most one published version**.
 
-So there is nothing to test and nothing an operator can do. Note also that two guarantees the code
-documents are currently unenforced, because the handlers that would enforce them do not exist: a
-system-managed set that "must not be edited through the admin API by anyone", and "exactly one
-published version per set".
+Testing it therefore means driving the controller directly. The area is worth a pass despite having no
+UI, because the copy-on-bind behaviour below is the kind of thing that reads as a bug the first time
+you see it.
 
-Six decisions are locked in and worth knowing, because they will shape what you eventually see:
+Six decisions are locked in and worth knowing, because they shape what the API actually does:
 
 - **A field binds to a specific version of a set, not to the set.** Publishing a new version does not
   move fields already bound to the old one; an admin rebinds explicitly. Auto-following would
@@ -2067,6 +2564,26 @@ future reader "fixing" a foreign key with no delete behaviour is the realistic r
 break only on SQL Server, only at migration time, and only for whoever runs it next. A model-level test
 asserts the delete behaviour rather than relying on a comment.
 
+**How to test it, all by raw API call under `/api/v1/custom-fields/option-sets`:**
+
+- [ ] Create a set, add a version, publish it, and bind a Select field to that version. Confirm the
+      field's own options now list the set's items.
+- [ ] Confirm the copied option rows carry the **binding field's** tenant, not the set's. This is the
+      entire mechanism keeping tenants apart under copy-on-bind.
+- [ ] Publish a **second** version of the set. Confirm the already-bound field does **not** move. Then
+      rebind it explicitly and confirm it does.
+- [ ] Add a hand-authored option to a bound field. Confirm both provenances coexist, and that a rebind
+      reconciles the set-owned rows without wiping the local one.
+- [ ] Bind a set whose item key collides with a hand-authored option key. **Expect a refusal that
+      names the clash**, not a silent merge and not a prefix.
+- [ ] Remove an item from the set and republish. Confirm the option row is **deactivated, not
+      deleted**, and that a value already pointing at it still reads back.
+- [ ] Attempt to update a platform-maintained set as a platform Super Admin. **Expect a refusal** —
+      that flag outranks every permission.
+- [ ] Delete a set while a field is still bound to one of its versions. **Expect a refusal.**
+- [ ] For each of the six `custom-field-option-sets` actions, confirm a role holding the other five is
+      refused.
+
 ### 11.3 The prior-value store
 
 `FieldValueSnapshot` exists on all three providers: tenant id, job run id, the value row id, the field
@@ -2084,12 +2601,13 @@ safeguarding record. A read API over that would be an exfiltration surface with 
 consumer, because the only thing that ever needs these rows is the rollback running inside the same
 job.
 
-**Both now exist** (superseding an earlier revision of this section, which was written against a tree
-where neither did). `ChangeFieldTypeCommandHandler` captures a snapshot per row immediately BEFORE
-converting it — a test asserts the payload holds the pre-conversion state, because capturing afterwards
-would store the converted values and make a rollback a no-op that reported success, which is the worst
-failure available here since it looks like it worked. `FieldValueSnapshotPurgeJob` runs hourly and
-hard-deletes past expiry.
+**Both the writer and the purge job exist.** `ChangeFieldTypeCommandHandler` captures a snapshot per
+row immediately BEFORE converting it — a test asserts the payload holds the pre-conversion state,
+because capturing afterwards would store the converted values and make a rollback a no-op that
+reported success, which is the worst failure available here since it looks like it worked.
+`FieldValueSnapshotPurgeJob` runs hourly and hard-deletes past expiry. The sequencing worry an earlier
+revision of this section raised — a writer shipping before the purge job — did not happen: they landed
+together, so snapshots cannot accumulate without bound.
 
 **A P0 found by review and fixed: this table used to leak wholesale through its base class.** It
 derived from the module's auditable base, which implements the interface the audit interceptor selects
@@ -2102,18 +2620,26 @@ carefully the store was sealed. It now derives from the plain entity base: soft-
 for the purge job, auditability is dropped. **If you are testing on a monolith deployment, confirm a
 type change writes no audit row carrying field values** — that is the regression test for this.
 
-The purge job is deliberately separate from the module's
-soft-delete cleanup job will never touch these rows because it only deletes rows already flagged as
-deleted — the expiry column is read by no job at all. The compliance anonymizer does not cover this
-table either.
+**The purge job is deliberately its own job**, `custom-fields-value-snapshot-purge`, running hourly
+rather than daily because the retention window is measured in days and a daily sweep would let a row
+overshoot by up to a day. It issues a real `DELETE` — the module's soft-delete cleanup job would never
+touch these rows, because that job only removes rows already flagged as deleted, and nothing flags a
+snapshot. The compliance anonymizer does not cover this table either.
 
-**The operational consequence, stated plainly:** the table is inert today because nothing writes it.
-If a writer ships before the purge job, snapshots will accumulate without bound and will survive a
-subject erasure. That sequencing is the thing to check before the type-change work lands.
+**The operational consequences, stated plainly.** Two things follow from that, and both are manual QA
+cases:
+
+- **The delete itself is not covered by automated tests.** A real `DELETE` cannot be executed by the
+  in-memory test provider, so the purge is exercisable only against a provisioned relational database.
+  Confirm by hand that a snapshot past its expiry is physically gone, not flagged.
+- **A snapshot survives a subject erasure for up to seven days.** The erasure path does not reach this
+  table. For a subject whose custom-field values were erased inside that window, the prior contents are
+  still in the snapshot store until its own clock runs out. That is bounded and Super-Admin-only, but it
+  is a real gap between "erased" and "gone".
 
 Four decisions recorded on the entity, because they are the kind that get "fixed" later:
 
-- **The payload is JSON, not mirrored columns.** The value row already carries nine value columns and
+- **The payload is JSON, not mirrored columns.** The value row already carries eleven value columns and
   its own documentation forecasts more with each wave; a mirrored table would need migrating on three
   providers every time one is added, and the failure mode of forgetting is silent — the rollback
   restores everything except the new column.
@@ -2140,18 +2666,19 @@ super-admin-only one".
 
 ### 11.4 Changing a field's value type
 
-**Not built.** What exists is the decision matrix, and it is complete and exhaustively tested.
+**Built, API-only.** Two endpoints, Super Admin, no screen. The decision matrix behind them is
+complete and exhaustively tested.
 
-Seventeen types make 272 ordered pairs. **Nine are allowed and everything else is refused outright.**
-That shape fails safe as types are added: a new type is unconvertible until somebody deliberately writes
-its rules, rather than silently inheriting a permissive default. An exhaustive test walks all 272 pairs
-and fails if the allowlist ever widens without a matching case.
+Nineteen types make 342 ordered pairs. **Nine are allowed and the other 333 are refused outright.**
+That shape fails safe as types are added: the exhaustive test derives its type list from the enum
+itself, so a new value type is unconvertible the moment it is declared, rather than silently
+inheriting a permissive default. Adding `EntityReference` and `UserReference` therefore widened the
+refused set by 70 pairs and the allowed set by none — which is the correct outcome, since a reference
+cannot become a colour and a colour cannot become a reference.
 
-> **This section previously documented sixteen allowed pairs.** An adversarial review found that seven
-> of those were classified convertible while being unable to produce a correct result — which is worse
-> than refusing them, because the classification is exactly what a caller trusts. They were withdrawn
-> and their implementations deleted. The withdrawal table below is kept rather than removed, because
-> "why can I not convert X to Y" is a question a tester will ask.
+The withdrawal table below is kept because "why can I not convert X to Y" is a question a tester will
+ask, and seven of these were once classified convertible while being unable to produce a correct
+result — worse than refusing them, because the classification is exactly what a caller trusts.
 
 Four classifications: same-type (refused, nothing to do), **lossless** (no confirmation needed),
 **lossy** (explicit confirmation required, and every failing row reported rather than quietly
@@ -2212,8 +2739,7 @@ Three things to know about this matrix before anyone tests the eventual job:
   first handful and re-runs, and serialising fifty thousand rows into one response to prove
   thoroughness would be a denial of service against the caller.
 
-**All now built** — this supersedes an earlier revision of this paragraph, which was written while the
-handler was still being typed and correctly reported that nothing could change a field's type yet.
+**The two endpoints:**
 
 - `POST /custom-fields/{id}/change-type` — SuperAdmin, re-checked in the handler. Returns **200 for a
   refusal as well as a success**: the body carries `applied`, and a refusal is a reported outcome an
@@ -2228,56 +2754,74 @@ none discovers one, so an admin either keeps the handle from the operation they 
 it back. That is the whole access model for the snapshot store, and it is why the store needs no read
 API. Note this when testing: if you discard the response you cannot roll back, and that is by design.
 
-**Prerequisite P-10 is still missing, and it does not block this.** There is no `FieldVersion` publish
-handler, so `Draft` is unreachable and a second version cannot be minted. The type change works because
-it mutates the single existing version in place. Wave 6's gate names only the prior-value store as its
-blocker, which is why the change shipped without publishing — but see §11.6 for the landmine P-10
-carries when someone does build it.
+**The type change mutates the single live version in place**, rather than minting a new one. Field
+versioning is a separate mechanism that also now exists (§11.6), and the two are deliberately not
+joined: a type change does not create a version, and publishing a version does not change a type.
 
-**This is why the wave containing this work is not closable**, no matter how many of its other rows
-are done. Three rows being finished is not a wave being finished when the wave's exit condition is
-about a fourth.
+**How to test it, by raw API call:**
 
-### 11.5 Shipped capabilities with no way to reach them
+- [ ] Convert a populated `Text` field to `LongText`. **Expect** 200 with `applied` true, and every
+      value intact.
+- [ ] Convert a populated `Text` field to `Number` **without** `confirmDataLoss`. **Expect** 200 with
+      `applied` **false** — a refusal is a reported outcome, not a request error.
+- [ ] Repeat with `confirmDataLoss`. Confirm rows that parse convert and rows that do not are
+      **reported and left completely untouched** — not cleared, not partially written.
+- [ ] Put `"1,5"`, `"1,000"`, `"1e5"` and `"1 000"` in a Text field and convert to Number. **Expect all
+      four refused.** A permissive numeric style once turned `"1,5"` — one-and-a-half to a European
+      user — into `15`, a silent ten-fold corruption. Test these four against any conversion that lands.
+- [ ] Convert a `LongText` field holding a value over 4,000 characters to `Text`. **Expect that row
+      refused, naming its actual length.** Truncation is deliberately not offered.
+- [ ] Convert `Color` to `Duration`, or either reference type to anything. **Expect an outright
+      refusal with no flag that overrides it.**
+- [ ] Refuse more than 100 rows in one run. Confirm the response caps the list at 100 while carrying
+      the true count.
+- [ ] Keep the `jobRunId`, then roll back. Confirm every converted value is restored **exactly**,
+      including MultiSelect child selections.
+- [ ] Roll back the same run twice, and roll back a run whose window has expired. **Expect 404 in
+      both cases, indistinguishable from each other.**
+- [ ] Delete a value row between the change and the rollback. Confirm the rollback **reports the
+      partial failure** rather than claiming success.
+- [ ] Confirm a type change writes **no audit row carrying field values**. The snapshot table used to
+      inherit from the module's auditable base, which put the plaintext prior payload into the audit
+      log — a longer-retained store, in another module's database, readable by anyone holding
+      `audit.view`. This is the regression test for that fix.
+- [ ] Confirm a caller holding `custom-fields.update` but not Super Admin is refused. The permission is
+      necessary and not sufficient.
 
-These are complete, tested server-side, and unreachable from the product. They are the highest-value
-items for anyone looking for small, well-defined work.
+### 11.5 What is left, and what each item is actually waiting on
+
+Both export endpoints now have screens, so the "shipped but unreachable" list has shrunk to four
+entries — plus three genuinely unbuilt items and one that must never be run autonomously. These are
+the highest-value targets for anyone looking for small, well-defined work.
 
 | Capability | State | What is missing |
 |---|---|---|
-| Definition export to XLSX | Endpoint, service, FLS filtering, injection defence, row cap, tests | Any UI. No button, no frontend caller, no translation keys. |
-| Portable schema export | Endpoint, deterministic bundle, FLS filtering, tests | Committed UI. An untracked frontend module existed in the working tree at the verified commit. |
 | Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests | Any UI, and a menu entry. |
-| Schema import | — | Everything. Nothing reads a bundle back in. |
-| Values export | — | Blocked on prerequisite P-1: a caller without a target's read permission must not be able to enumerate records through export, and there is nothing to re-run per result yet. |
-| Field-version publishing | — | Prerequisite P-10. Blocks the type-change job's versioning half, `Draft` status, and minting a second version. |
+| Shared option sets | Entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller, mutation-tested guards | Any UI, and a menu entry (§11.2). |
+| Value-type change | Two endpoints, the nine-pair matrix, per-row snapshots, rollback (§11.4) | Any UI. |
+| Field-version drafts and publishing | Both handlers, the complete-clone semantics, the cross-tenant rule carry-forward, tests | **A controller route.** This one is not merely screenless — it is unreachable over HTTP entirely (§11.6). |
+| Schema import | — | Everything. No command, no handler, no endpoint, no DTO. Nothing reads a bundle back in. |
+| Field search projection | — | Everything. `FieldSearchProjection` does not exist in either repository, so there is no way to search records *by* a custom-field value. |
+| Values export | — | **The one item genuinely gated on prerequisite P-1.** A caller without a target's read permission must not be able to enumerate records through an export, and per-record read authorization does not exist product-wide. Everything else that was ever recorded against P-1 has been re-checked and does not depend on it. |
+| Dual-write column drop (Step 1.5 Part B) | — | Nothing in code. It is gated on **operations**: real production row counts, a full read-cutover rollout across every entity type with a real soak period, a defined "clean" reconciliation criterion, and the never-run database-backed suites actually run. **It must never be executed autonomously.** |
 
-### 11.6 P-10, and the landmine it carries
+### 11.6 Field-version drafts and publishing
 
-> **SUPERSEDED.** The publish handler now exists, and the landmine described below is closed by
-> construction rather than by remembering. This section is kept because the mechanism is what a
-> reviewer needs in order to check the fix, and because anyone touching version publishing has to
-> understand what it was.
->
-> **What shipped:** `CreateFieldVersionDraftCommand` mints a draft as a COMPLETE clone — scalars,
-> options and visibility rules — and `PublishFieldVersionCommand` promotes it while deprecating the
-> incumbent, both status writes in one save. Carry-forward happens at draft creation, not at publish,
-> so by the time anything is published there is nothing left to lose. The rule read is explicitly
-> cross-tenant and each clone keeps its SOURCE rule's own tenant, which is the part a naive fix gets
-> wrong. Publish additionally REFUSES when the outgoing version has rules and the draft has none.
->
-> **How to test it:** configure a conditional-hide rule, create a draft, publish, and confirm the field
-> is still hidden. Then repeat on a platform-owned field carrying rules authored by two different
-> tenants and confirm both survive — that second case is the one a tenant-filtered implementation
-> silently fails, and it was found by mutation testing rather than by review.
+**Both handlers exist. Neither has a controller route.** So this is the one capability in the module
+that is not merely screenless but genuinely unreachable over HTTP: `CreateFieldVersionDraftCommand` and
+`PublishFieldVersionCommand` are complete, tested and registered, and the only callers are tests. An
+ordinary field create still stamps `Published` directly, so nothing an operator does today passes
+through `Draft`.
 
-Before that work, there was no `FieldVersion` publish handler. One place in the whole module ever wrote
-a version's status — the definition bundle builder, stamping `Published` at creation — the update path mutates that
-same version in place, and nothing ever creates a `Draft`. So versioning is declared in the schema and
-does not happen in practice.
+**What the two commands do.** The draft command mints a version as a **complete clone** — scalars,
+options *and* visibility rules. The publish command promotes that draft while deprecating the
+incumbent, both status writes in one save, and refuses outright when the outgoing version carries
+visibility rules and the draft carries none. Note where the carry-forward happens: at **draft
+creation**, not at publish, so by the time anything is published there is nothing left to lose.
 
-**A naive publish handler would silently disable every field visibility rule in the product.** The chain
-was verified link by link:
+**Why that ordering, and why the rule read is cross-tenant.** This is the part a reviewer has to check
+and a naive implementation gets wrong, because getting it wrong fails *open* — silently disabling
+every field visibility rule in the product. The chain, verified link by link:
 
 1. A rule is stored against one concrete `FieldVersionId`.
 2. Enforcement resolves the *currently* published version and queries rules by that id.
@@ -2285,37 +2829,66 @@ was verified link by link:
 4. Zero rules loaded means zero rules evaluated.
 5. Zero rules evaluated returns **nothing hidden**.
 
-So publishing v2 orphans v1's rules, and every field an admin had configured to hide conditionally
-becomes unconditionally visible. Nothing is broken today only because no v2 can be minted.
+So publishing v2 without carrying rules forward orphans v1's rules, and every field an admin had
+configured to hide conditionally becomes unconditionally visible.
 
-**And copying the rules forward is not sufficient on its own.** Two further facts make the obvious fix
-fail open anyway:
+**And copying the rules forward is not sufficient on its own.** Two further facts:
 
-- The rule read is tenant-**filtered** — it uses the tracking-free read, not the filter-ignoring one.
+- The ordinary rule read is tenant-**filtered** — it uses the tracking-free read, not the
+  filter-ignoring one.
 - A rule's tenant id is the **authoring** tenant, not the field's, and deliberately so: a tenant adding
   a rule to a platform-global field must not write a rule that applies to everybody else's records.
 
 Together, on a platform-global field every tenant holds its own rules against the outgoing version. A
-copy-forward reading through the tenant filter carries only the publishing tenant's rules and **silently
-drops every other tenant's** — failing open for all of them, inside a handler that appears to have
-solved the problem. The copy-forward must read cross-tenant and must carry each source rule's own tenant
-id verbatim.
+copy-forward reading through the tenant filter would carry only the publishing tenant's rules and
+**silently drop every other tenant's** — failing open for all of them, inside a handler that appears to
+have solved the problem. The shipped clone therefore reads **cross-tenant** and stamps each clone with
+its **source rule's own tenant id**, verbatim. That specific defect was caught by mutation testing
+rather than by review.
 
-**How to test it when it ships:** configure a conditional-hide rule, publish a new version, and confirm
-the field is still hidden. Then do it on a platform-global field with rules authored by two different
-tenants, and confirm both tenants' rules survive.
+**How to test it** — in-process, since there is no route:
+
+- [ ] Configure a conditional-hide rule on a field. Create a draft, publish it, and confirm the field
+      is **still hidden**. A newly-visible field is the failure this whole section exists to prevent.
+- [ ] Repeat on a **platform-owned** field carrying rules authored by two *different* tenants. Confirm
+      **both** survive, each still stamped with its own authoring tenant. This is the case a
+      tenant-filtered implementation silently fails.
+- [ ] Confirm the draft is a complete clone: scalars, options and rules, not just the scalar columns.
+- [ ] Publish a draft whose incumbent has rules but the draft has none. **Expect a refusal.**
+- [ ] Confirm the incumbent moves to `Deprecated` in the same save that moves the draft to
+      `Published` — never a window where both or neither is live.
+- [ ] Confirm a caller who is not a platform Super Admin is refused by both commands.
 
 ### 11.7 The one product-wide caveat to carry
 
-Every authorization claim in this guide — permissions, tenant scoping, field-level security, platform
-versus tenant ownership — rests on **handler-level evidence**. The API integration suites construct
-controllers with a test user whose permission check returns true unconditionally, so **no integration
-test in any module currently proves an authorization behaviour**. The guards are real and unit-tested;
-what is missing is end-to-end proof through the HTTP stack.
+**The harness that this caveat used to be about now exists.** Prerequisite P-7 was "there is no way to
+write a test that a caller is refused", and that is fixed: `FakeCurrentUser` lives in the shared test
+project, **denies by default**, and mirrors production's own semantics deliberately rather than being
+merely restrictive — Super Admin confers no permissions, Super Admin is role-derived, the tenant
+context override is itself permission-gated, and only the system-protected admin reaches null-tenant
+resources. It replaced thirteen private copies, every one of which answered `true` to every
+authorization question ever asked of it. Under those copies, a handler whose permission check was
+deleted outright would have kept all of its tests green.
 
-This is prerequisite P-7, it is product-wide rather than this module's, and it is the largest
-unaddressed item in the surrounding programme. Its practical meaning for you: manual authorization
-testing is not redundant. It is currently the only end-to-end check that exists.
+Real refusal tests now exist on top of it, for Custom Fields: a value read is refused with no
+permission, refused when the caller holds a *different* module's view permission, and refused across
+tenants; and the Super-Admin gates on the ops endpoints and on the draft/publish commands are asserted
+rather than assumed.
+
+**What is still missing, precisely.** Two things, and neither is the harness:
+
+1. **Those refusal tests run at handler level, not through the HTTP pipeline.** They construct the
+   handler and call it. So the guard is proven; the *wiring* is not — routing, the authorization
+   filter, middleware ordering, and the mapping from a domain error to a status code are all
+   unexercised by automation. The suites that would cover that need a provisioned relational database
+   and are excluded from the routine local run (§10).
+2. **No other module has refusal tests at all.** This is Custom Fields' coverage, not the product's.
+   And the migration onto the shared harness is not literally complete either: one ops backfill suite
+   still constructs its own permissive caller.
+
+Its practical meaning for you is unchanged from the previous revision, for a narrower reason: **manual
+authorization testing is not redundant.** It remains the only end-to-end check that exists, and §8.35,
+§8.36 and §8.20's write-gate block are where you do it.
 
 ---
 
@@ -2330,24 +2903,39 @@ SCRIPE-Backend/src/Modules/CustomFields/
   CustomFields.Domain/         entities, enums, repository interfaces
   CustomFields.Application/    commands, queries, DTOs, value-type handlers,
                                validators, visibility rules, option sets,
-                               type change, resources (en.json / ar.json)
+                               field versions, type change, event handlers,
+                               resources (en.json / ar.json)
   CustomFields.Infrastructure/ EF configurations, migrations (x3 providers),
-                               repositories, providers, background job, compliance
+                               repositories, providers, background jobs,
+                               reference cleanup, compliance
 SCRIPE-Backend/src/Host/API/Controllers/CustomFields/
   CustomFieldsController.cs  CustomFieldValuesController.cs
   FieldGroupsController.cs   FieldVisibilityRulesController.cs
-  CustomFieldsOpsController.cs
+  CustomFieldsOpsController.cs  OptionSetsController.cs
+  EntityLookupController.cs
 SCRIPE-Frontend/src/modules/custom-fields/custom-fields/
   custom-field/        definitions admin, value-type + validator registries,
-                       edit controls, read formatters, history + impact dialogs
+                       edit controls (including the reference picker), read
+                       formatters, history + impact dialogs, export dialogs
   custom-field-value/  the value extension, client-side visibility evaluation,
                        the inline add panel
+  entity-lookup/       the reference data layer: service, repository, and the
+                       search / resolve / available-types hooks
   field-group/         groups admin
 ```
 
+Two seams live **outside** the module because they are not the module's to own:
+
+- `Core.Application/Abstractions/IEntityLookupRegistry.cs` plus
+  `Core.Application/Services/EntityLookupRegistry.cs` — the cross-module lookup contract and the one
+  place its three authorization gates live. Each provider implementation lives in its **owning**
+  module (`Hrms`, `Identity`, `PartyKernel`), never here.
+- `Core.Domain/Events/EntityDeletedEvent.cs` — raised by four owning modules' aggregates, consumed by
+  this module's `EntityDeletedEventHandler`.
+
 ### 12.2 Entities
 
-**`EntityFieldValue`** is the live value row. Eight typed value columns plus an option foreign key:
+**`EntityFieldValue`** is the live value row. Ten typed value columns plus an option foreign key:
 
 | Column | Type / limit | Owned by |
 |---|---|---|
@@ -2359,14 +2947,29 @@ SCRIPE-Frontend/src/modules/custom-fields/custom-fields/
 | `ValueTimeZoneId` | 100 chars | DateTime's zone |
 | `ValueLongText` | **no max length** → `text` / `nvarchar(max)` / `CLOB` | LongText |
 | `ValueCurrencyCode` | 3 chars | Currency's code |
+| `ValueTargetEntityTypeKey` | 100 chars | EntityReference / UserReference — the **target's** entity type, not the owner's |
+| `ValueTargetEntityId` | GUID | EntityReference / UserReference — the target's own id, stored decrypted |
 | `ValueOptionId` | GUID FK | resolved outside the handlers, for Select |
 
 Unique per `(TenantId, EntityTypeKey, OwnerEntityId, CustomFieldId)`. **No foreign key to the owning
 record** — the link is `EntityTypeKey` + `OwnerEntityId`. That unique index was deliberately kept even
 for MultiSelect; multiplicity lives entirely in the child table.
 
-**`CustomFieldValue`** is the legacy twin, dual-written, with the same eight value columns and no child
-table.
+The two target columns carry a **non-unique paired index, key first, and no foreign key**. There cannot
+be one: the target lives in another module's table, and a cross-module foreign key is exactly what this
+architecture forbids. That index is what makes the cleanup-on-delete sweep a single indexed lookup
+rather than a table scan.
+
+**`CustomFieldValue`** is the legacy twin, dual-written, with the same ten value columns and no child
+table. It gets the target pair too, because the read cutover is off in every environment.
+
+**`CustomField`** carries the reference target pin, `ReferenceTargetEntityTypeKey` (100 chars,
+nullable). It is deliberately **not** `Options` and **not** `FieldVersion.ConfigJson`: claiming
+`Options` would mean declaring the type as options-owning, which routes it through every Select-shaped
+option path in the module — option-id resolution, read-side option rendering, the backfill's isSelect
+branch — for a value that is not an option list. It is its own narrow nullable column with its own
+capability interface and ownership helper, which is exactly what `ValidatorKind`/`ValidatorParam` did
+for the same problem one wave earlier.
 
 **`EntityFieldValueOption`** is MultiSelect's child table: one row per selection, cascade-deleted with
 its parent, no-action-linked to the selected `FieldOption`. Carries its own tenant id (mirrored from
@@ -2393,7 +2996,7 @@ forward explicitly, or the validator feature silently disappears in that cutover
 
 | Enum | Members |
 |---|---|
-| `CustomFieldValueType` | `Text=0 … Color=16` (17) |
+| `CustomFieldValueType` | `Text=0 … Color=16`, then `EntityReference=17`, `UserReference=18` (19) |
 | `ValidatorKind` | `Iban=0, EgyptianNationalId=1, SaudiNationalId=2, EmiratiNationalId=3, Imei=4, SwiftBic=5, VehiclePlate=6, PostalCode=7, NumericRange=8, LengthRange=9, OneOfList=10, WildcardContains=11, WildcardStartsWith=12` — persisted as `int` |
 | `FieldSensitivity` | `None=0, Internal=1, Confidential=2, Restricted=3` |
 | `FieldOptionStatus` | `Active=0, Deactivated=1, Deleted=2` |
@@ -2404,20 +3007,35 @@ forward explicitly, or the validator feature silently disappears in that cutover
 
 ### 12.4 Value-type dispatch
 
-One `IValueTypeHandler` implementation per type, all 17 registered in dependency injection and resolved
+One `IValueTypeHandler` implementation per type, all 19 registered in dependency injection and resolved
 through a scoped registry keyed on the type. The registry is checked at startup against the enum for
 completeness, so a type with no handler, no registration or no descriptor fails a real named test
 rather than only a runtime 422. The save path resolves through the non-throwing accessor and converts a
 miss into a 422; the throwing accessor would surface as a 500.
 
-Three types have non-scalar wire shapes and deliberately opt out of the shared scalar-extraction
-helper, each with its own fail-closed parsing rather than widening that helper for three callers:
+**Scoped registration is load-bearing for the two reference handlers.** They hold the read authorizer,
+which resolves the current caller; a singleton would capture one caller's identity and hand it to
+everybody else.
+
+Five types have non-scalar wire shapes and deliberately opt out of the shared scalar-extraction
+helper, each with its own fail-closed parsing rather than widening that helper for five callers:
 DateTime (`{ value, timeZoneId }`), MultiSelect (an array of strings), Currency
-(`{ amount, currencyCode }`).
+(`{ amount, currencyCode }`), and both reference types (`{ entityTypeKey, entityId }`).
+
+**Two handlers need an async second half, and that is why `IReferenceValidatingValueTypeHandler`
+exists.** `IValueTypeHandler.Validate` is synchronous with no services and no caller context, which is
+right for every parsing check. A reference additionally has to prove the caller can read the target
+row, which is database I/O and authorization. Rather than making the whole contract async for two of
+nineteen types, the reference handlers implement a second, async interface that the save path invokes
+after `Validate` succeeds. Read the two together: `Validate` covers shape, registration, allowlist,
+pin and decryption; `ValidateReferenceAsync` covers "may this caller read that row".
 
 Options ownership is a capability signal read off each handler's descriptor rather than an enum
-comparison, and exactly two types declare it: Select and MultiSelect. Validator ownership is a single
-Text comparison in the definition-time gate.
+comparison, and exactly two types declare it: Select and MultiSelect. The reference types declare
+`HasOptions: false` — the target pin is a constraint, not an option list. Target ownership is a
+capability signal too, through `IEntityTargetedValueTypeHandler` and its `ReferenceTargetOwnership`
+helper, so a target key sent for a value type that targets nothing is refused by the helper rather than
+by an enum switch. Validator ownership is a single Text comparison in the definition-time gate.
 
 Validator dispatch lives entirely inside the Text handler plus the pattern and checksum table; every
 other handler is untouched by validators. Two private switches inside the Text handler — the per-kind
@@ -2448,6 +3066,9 @@ consolidation pass, not an oversight.
 | Reorder items | 100 | one field-group reorder request |
 | Export rows | 10,000 | both the XLSX and the schema export |
 | Stable key length | 100 | slugifier and request validation |
+| Reference target key length | 100 | the pin column, both value tables' target key column |
+| Lookup page size | 20 default, 100 maximum | the reference picker's list call, clamped at the endpoint and again in the paged result |
+| Lookup search debounce | 300 ms | the picker's request, never its input |
 | Rules per field | 10 | visibility-rule validator |
 | Reported conversion refusals | 100 | a refusal list is a diagnostic, not a data export |
 | Soft-delete retention | 30 days, 3:00 AM daily, 1,000-row batches | the purge behind a soft-deleted definition |
@@ -2486,14 +3107,27 @@ hand-rolled only (`entitlements.lead`, `identity.theme`, `plugins.definition`).
 
 **30 + 3 = 33**, which matches the frontend's own screen manifest exactly. Two tests enforce it: one
 scans this repository, the other diffs the manifest against the backend's own screen claims in both
-directions. That manifest is what the Entity Types page's drift column compares against (§8.24).
+directions. That manifest is what the Entity Types page's drift column compares against (§8.26).
 
 Two catalogs are the frontend's source of truth, both with throwing completeness gates in their tests:
-the value-type registry (all 17 names in backend enum order, plus each type's control shape and
+the value-type registry (all 19 names in backend enum order, plus each type's control shape and
 whether it takes a placeholder or owns options) and the validator-kind registry (the 13 kinds in enum
 order, which take a parameter, and PostalCode's seven countries). The admin picker is generated by
 filtering the validator catalog rather than hand-written per kind, so the offered options cannot
 silently drift from the backend's gate.
+
+**Value types are strings on the client, not numbers.** The API serialises the enum by name, so the
+frontend's union is `"Text" | … | "EntityReference" | "UserReference"`. The numbers 17 and 18 appear on
+the client only in comments recording the backend's own declaration — they are never compared against.
+
+**One control serves both reference types**, under a single `entity-reference` field-config member.
+They differ only in which target key is supplied, which is data rather than a control type. It is
+composed from the same primitives as the shared searchable select rather than being that component,
+for three reasons the component cannot meet: the list needs a page cursor, the selected label is not in
+the list (it is resolved separately), and failure is not one state but four. The core form layer knows
+`entity-reference` is object-valued and extension-drawn, so a deployment without the Custom Fields
+extension registered renders an inert explanatory block that **never paints the stored value** and
+resubmits it untouched.
 
 Validator eligibility, by contrast, is **not** in the registry — it is a hard-coded "Text" comparison
 in three separate places. That is a small drift risk worth knowing about.
@@ -2504,15 +3138,37 @@ a real named test rather than falling back silently.
 
 ### 12.8 Tests
 
-Roughly 110 backend test files cover this module: one per value-type handler, one per validator preset
-group, the registry completeness and dispatch-symmetry gates, every command and query handler, the
-restriction resolver, the visibility-rule evaluator/loader/validator, the history classifier, the usage
-probe, both exporters, the stable-key slugifier, the option-set entity shape and materialiser, and the
-conversion matrix (which walks all 272 type pairs). Several recent areas were additionally
-mutation-tested, and the surviving mutants are recorded rather than quietly dropped.
+Backend coverage, by area rather than by count, because counts go stale within hours: one test file per
+value-type handler, one per validator preset group, the registry completeness and dispatch-symmetry
+gates, every command and query handler, the restriction resolver, the visibility-rule
+evaluator/loader/validator, the history classifier, the usage probe, both exporters, the stable-key
+slugifier, the option-set entities/materialiser/handlers, field-version draft and publish, and the
+conversion matrix — which derives its type list from the enum, so it walks every ordered pair the enum
+currently produces and fails if the allowlist ever widens without a matching case.
 
-Standing gap: **132 API integration tests fail** with "Docker is either not running or misconfigured".
-That figure has been identical across every recent commit and is environmental.
+The reference work is covered in five places worth knowing individually, because each pins a different
+class of mistake:
+
+| Suite | What it pins |
+|---|---|
+| Lookup registry tests | The three authorization gates, and that a missing provider, a missing permission and a vanished row are three **different** answers |
+| Read-authorizer tests | That every denial reason collapses to one flat `false`, so the write gate cannot become an existence oracle |
+| Reference handler tests | Both wire property names, both directions; the five refusals; canonical-key storage; that a deleted target still projects and a half-populated row does not |
+| The `UserReference` suite | **Inherits the `EntityReference` suite wholesale** and re-runs all of it against the narrowed handler, then adds the allowlist assertions. The two cannot drift |
+| Cleanup and event tests | That a tenant-less scope still clears tenant-scoped references; that the row survives; and a bidirectional drift guard asserting every publishing key is registered and every lookup-provider key has a publisher |
+
+That last drift guard is a **pinned list rather than a derived one**, deliberately: a fifth lookup
+provider added without a delete publisher shows up as a failing test that someone has to decide about,
+rather than passing silently.
+
+Several areas were additionally mutation-tested, and the surviving mutants are recorded rather than
+quietly dropped. Two real defects were found that way rather than by review: the option-set bind
+ownership guard's blind spot, and the cross-tenant rule carry-forward in version publishing (§11.6).
+
+**Standing coverage gap**, stated as a gap rather than as a number: the API integration suites built on
+the real web-application host need a provisioned relational database, and the routine local invocation
+excludes them. Nothing in this guide's authorization, tenancy or field-level-security claims rests on
+them — see §11.7 for exactly what that leaves unproven.
 
 ---
 
@@ -2529,11 +3185,15 @@ two stated exceptions.
 | Validation error | **422** |
 | Not found | 404 |
 | Conflict (delete refusal) | 409 |
-| Forbidden (restricted field, platform history) | 403 |
+| Forbidden (restricted field, platform history, an unreadable reference target) | 403 |
+| Not found on the reference lookup (unregistered entity type, or a target that does not resolve) | 404 |
+| An owning module that is not composed into this deployment | 500 |
 | Everything else, including an uncaught database exception | 500 |
 
 **A 500 from saving a custom-field value is a bug.** Every validator and every handler is written to
-fail closed with a 422.
+fail closed with a 422. The one legitimate 500 in this feature is on the *reference lookup*, when the
+owning module of a target entity type is not part of the deployment — a deployment-composition problem
+rather than a request problem, which is why it is not a 4xx.
 
 ### 13.2 Value-time failures
 
@@ -2570,8 +3230,33 @@ fail closed with a 422.
 | `AUTH_FORBIDDEN` | `You do not have permission to view custom field values for this record type` | Value read |
 | `AUTH_FORBIDDEN` | `You do not have permission to update custom field values for this record type` | Value save |
 | `AUTH_FORBIDDEN` | `Your role is not allowed to change these custom fields: {keys}. The record was not saved.` | Explicit write to a restricted field |
+| `VALIDATION_INVALID_FORMAT` | `'{key}' needs both a record type and a record.` | Half-blank reference |
+| `ENTITY_UNKNOWN_TYPE` | `'{value}' is not a record type this system recognises.` | Reference naming an unregistered target type |
+| `VALIDATION_INVALID_FORMAT` | `'{key}' can only reference: {allowed}.` | Target outside the value type's own allowlist — in practice, a `UserReference` pointed anywhere but `identity.user` |
+| `VALIDATION_INVALID_FORMAT` | `'{key}' only accepts references to '{expected}', but '{actual}' was submitted.` | Target disagrees with the definition's pin |
+| `ENTITY_INVALID_ID` | `The referenced record id for '{key}' is invalid.` | Encrypted target id will not decrypt |
+| `AUTH_FORBIDDEN` | `The record referenced by '{key}' either does not exist or you do not have permission to reference it.` | **403.** The write gate. Deliberately merges the two, so it cannot be used as an existence oracle |
 
-### 13.3 Validator failures
+### 13.3 Reference lookup failures
+
+These come from the three `/entity-lookup` endpoints, and unlike everything else in this reference they
+are **hard-coded English** — they resolve no resource key and do not translate (§10). The client never
+renders them; it maps the status and error code onto its own translated sentences, listed in §4.3.
+
+| Code | HTTP | Message | Fires for |
+|---|---|---|---|
+| `ENTITY_INVALID_ID` | 422 | `The record id is invalid.` | A malformed, stale or tampered encrypted id |
+| `ENTITY_REQUIRED_FIELD` | 422 | `An entity type key is required.` | Blank `entityTypeKey` in the route |
+| `ENTITY_UNKNOWN_TYPE` | **404** | `Entity type '{key}' is not registered.` | An entity type this deployment does not know |
+| `AUTH_FORBIDDEN` | **403** | `Permission '{resource}.view' is required.` | **The caller's role.** Distinguishable from the row being gone, on purpose |
+| `ENTITY_NOT_FOUND` | **404** | `No '{key}' record was found for this reference.` | **The data.** Deleted, soft-deleted, or another tenant's — the three merged on purpose |
+| `SYSTEM_MODULE_DEPENDENCY_UNAVAILABLE` | **500** | `Lookup for '{key}' is unavailable because the owning module ({module}) is not available.` | A registered entity type with no provider composed into this host |
+
+**The 403/404 split is the whole point of this table.** One is fixed by a role change and the other by a
+data change; rendering both as a grey dash is what makes a dangling reference invisible for a year.
+What is *not* distinguishable inside the 404 — deleted versus another tenant's — is equally deliberate.
+
+### 13.4 Validator failures
 
 All are 422. Codes vary — check the code as well as the text.
 
@@ -2594,7 +3279,7 @@ All are 422. Codes vary — check the code as well as the text.
 | `WildcardStartsWith` | `VALIDATION_INVALID_FORMAT` | `'{key}' does not start with the required text.` |
 | Regex timeout | `VALIDATION_INVALID_FORMAT` | `'{key}' could not be validated in time.` — also logged at Warning |
 
-### 13.4 Definition-time failures
+### 13.5 Definition-time failures
 
 Note that several of these have **no trailing full stop**, which matters if you are matching text
 exactly.
@@ -2616,7 +3301,7 @@ exactly.
 | Range parameter malformed | `VALIDATION_INVALID_FORMAT` | `'{validatorParam}' is not a valid parameter for '{validatorKind}'. Give two comma-separated bounds such as 1,100 — either side may be left blank for an open-ended range, and the lower bound must not exceed the upper one.` |
 | Range parameter with both sides blank | **`VALIDATION_REQUIRED`** | `'{validatorKind}' needs at least one bound. A parameter with both sides blank would accept every value, which is the same as attaching no validator at all.` |
 
-### 13.5 Groups, history, usage, export
+### 13.6 Groups, history, usage, export
 
 | Situation | Code | Message |
 |---|---|---|
@@ -2633,7 +3318,7 @@ exactly.
 | Delete a field that holds values | `ENTITY_HAS_DEPENDENT_CHILDREN` (409) | `"{key}" still holds {values} stored value(s) across {entityTypes} record type(s). Deleting it will destroy them once the retention window passes. Re-send the delete with force enabled to proceed.` |
 | Export over the row cap | `VALIDATION_RANGE` | `Too many definitions to export at once (limit 10000). Narrow the export by choosing a single entity type.` |
 
-### 13.6 Visibility rules
+### 13.7 Visibility rules
 
 All refusals are validation errors except the missing-published-version case, which is a conflict. See
 §7.2 for the full list with its guards; the messages are:
