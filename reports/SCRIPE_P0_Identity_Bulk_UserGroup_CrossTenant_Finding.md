@@ -3,9 +3,19 @@
 > **Status:** CONFIRMED by source reading at backend `a6c19b6f`. Not executed against a running
 > system. Found 2026-08-22 while auditing an unrelated debt-list entry.
 >
-> **Not fixed.** This is a shared security boundary in Identity, outside the CustomFields programme.
-> `CLAUDE.md` §8/§10 require it to be its own scoped package with its own review rather than a
-> side-effect of a feature session. Containment options are at the end.
+> **FIXED at `1dbbd76b`** (root cause, option 3 below), on the user's instruction 2026-08-22 after
+> this report was reviewed. `UserGroupRepository` now narrows every caller-supplied id list through
+> the tenant-filtered `DbSet` before either bulk write reads it, which closes the `*-all` routes and
+> the live id-list route of §5b together. Seven tests against a real `IdentityDbContext`; removing the
+> fence turns four of them red. Backend suite 4271 passing.
+>
+> **Still open, and deliberately so:** §3b — the ambient filter admits `TenantId == null` rows to
+> every tenant, so platform-owned groups remain actionable by a tenant admin. That is a product-wide
+> property, not a user-group one, and is pinned by a test so changing it later is a deliberate edit.
+> §5 — the latent roles twin is still unrouted and still carries the same defect shape.
+>
+> The report below is kept as written, in the present tense of the defect, because it is the record of
+> what was true and the reasoning is what makes the fix reviewable.
 
 ---
 
