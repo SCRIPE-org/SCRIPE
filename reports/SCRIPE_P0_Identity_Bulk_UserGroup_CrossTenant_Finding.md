@@ -242,8 +242,28 @@ docs-portal API reference, and no service method, viewmodel or component invokes
 `UserGroupService` uses only `BULK.ACTIVATE`, `BULK.DEACTIVATE` and `BULK.DELETE`, the id-list
 variants.
 
-**So removing or gating the three `*-all` routes breaks no product behaviour.** The id-list routes in
-5b are in use and cannot simply be removed.
+**So removing or gating the three USER-GROUP `*-all` routes breaks no product behaviour.** The
+id-list routes in 5b are in use and cannot simply be removed.
+
+**Do NOT generalise that to every `bulk/*-all` route.** An exhaustive sweep of the frontend for the
+three constant names and for the literal paths gives:
+
+| Route family | Declared | Called by a service | Backend route exists |
+|---|---|---|---|
+| `user-groups/bulk/{activate,deactivate,delete}-all` | yes, twice over | **no** | yes — the P0 |
+| `Admins/bulk/{activate,deactivate,delete}-all` | yes | **yes** — `AdminService.ts:183,187,191` | yes, and tenant-safe (§4) |
+| `Users/bulk/*-all` | yes | not reached by this sweep | yes, and tenant-safe (§4) |
+| `Roles/bulk/delete-all` | yes — `roles.endpoints.ts:20` | no | **no — see below** |
+
+Everything else matching those paths is docs-portal content
+(`modules/shared/docs/src/data/content/**`), which documents the API rather than calling it.
+
+**Incidental finding while sweeping:** the frontend declares
+`ROLES_ENDPOINTS.BULK.DELETE_ALL = ${V1}/Roles/bulk/delete-all`, and **no such route exists on the
+backend** — `BulkDeleteAllRolesCommand` is registered in DI and never routed (§5). Nothing calls the
+constant, so nothing 404s today. It is worth deleting, and worth noting that its existence is the kind
+of thing that invites someone to "just add the missing route" — which is precisely the action that
+would turn §5's latent defect into a live one.
 
 ## 6. Containment options, cheapest first
 
