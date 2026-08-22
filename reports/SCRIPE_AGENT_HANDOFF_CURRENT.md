@@ -1,6 +1,6 @@
 # SCRIPE — Agent Handoff (current)
 
-> Last updated: **2026-08-22** · Branch `scaling/wave2` on all three repos
+> Last updated: **2026-08-22** (second revision, after the P-10 lifecycle closure) · Branch `scaling/wave2` on all three repos
 >
 > **This supersedes the 2026-08-20 handoff entirely.** That one recorded backend HEAD as `785caa09`
 > with 3002 tests. Forty-six backend commits and thirteen frontend commits have landed since. Its
@@ -43,18 +43,28 @@ Standing product decisions:
 - **PD-7/PD-8** — row 5.3 operands are restricted to same-record custom fields.
 - **PD-9** (2026-08-22, **product-wide**) — everything is tenant-guarded; platform rows
   (`TenantId == null`) are for platform admins only; nobody may assign an admin outside their own
-  tenant. See §9 — it has a verified, currently-open consequence.
-- **P-6 direction** (2026-08-22) — vendor the ISO reference data.
+  tenant. See §9 — its consequence is now **closed**, per PD-10 below.
+- **P-6 direction** (2026-08-22) — vendor the ISO reference data. **Executed** (`3ba9da08`).
+- **PD-10** (2026-08-22) — PD-9 is read **records-not-configuration**: the tenant guard fences
+  *records* a caller could assign (admins, teams, branches), not shared *configuration* a tenant
+  must be able to read (platform field definitions, the seeded ISO option sets). Applying the guard
+  in the ambient filter instead would have stripped every tenant of both. This is what let §9's
+  consequence be closed without a `BaseDbContext` change.
 
 ## 3. Repository state — measured 2026-08-22, not carried
 
 | Repo | Branch | HEAD | Verified state |
 |---|---|---|---|
-| Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | `e79d836` | One submodule pointer behind — see below |
-| `SCRIPE-Backend` | `scaling/wave2` | `88b370e9` | Tree clean. **3909 passed / 0 failed, 21 assemblies** |
-| `SCRIPE-Frontend` | `scaling/wave2` | `2077ed20` | **1439 passed / 146 files**, `tsc --noEmit` clean — both measured against a clean tree at `2077ed20` |
+| Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | `d16b2c7` | Both pointers current |
+| `SCRIPE-Backend` | `scaling/wave2` | `a6c19b6f` | Tree clean. **4264 passed / 0 failed, 22 assemblies** |
+| `SCRIPE-Frontend` | `scaling/wave2` | `11cef6d1` | **1579 passed / 151 files**, `tsc --noEmit` clean — and `tsc` now covers the 21 files under `__tests__/`, which the config excluded until `11cef6d1` |
 
 Nothing is pushed on any repo.
+
+**The next two paragraphs are SUPERSEDED** — both described the 2026-08-22 morning snapshot and both
+were resolved (pointers by `5137acb` and `d16b2c7`; the concurrent session's frontend files by
+`a77155a5`). They are kept because the reasoning applies to the next pointer drift and the next
+overlapping session. The `return`-file note after them is still current.
 
 **The submodule pointer is behind.** The superproject at `e79d836` records `SCRIPE-Frontend` at
 `d6e33472`, one commit behind the frontend HEAD `2077ed20`. The backend pointer is correct at
@@ -85,7 +95,8 @@ obsolete. Use the `scripe` CLI for all backend build, migration and test work. R
 `scripe test backend`'s own filter is `FullyQualifiedName!~API.IntegrationTests`. The run log records
 `No test matches the given testcase filter ... in ...\API.IntegrationTests.dll`, so **the green
 EXCLUDES the integration-test assembly rather than including it.** 3909 across 21 assemblies is
-true and says nothing about integration behaviour.
+true of its own scope and says nothing about integration behaviour. **Re-measured 2026-08-22 after
+the P-10 work: 4264 across 22 assemblies, same exclusion.**
 
 Specifically unexercised by those 3909, each because it needs a relational provider that no unit test
 supplies:
@@ -100,7 +111,16 @@ P-7's 27 authorization tests are **handler-level by design**, which is what make
 also what bounds their claim. Report all of this as coverage, never as a pass. Database work goes
 through the `scripe` CLI.
 
-`CustomFields.Application.Tests` alone is **1801** of the 3909.
+`CustomFields.Application.Tests` alone is **1862** of the 4264.
+
+**One assembly in that run is a completeness gate worth knowing about before you add a handler.**
+`AuthorizationGates.Tests.AuthorizationRefusalCoverageTests` enumerates every production type that
+refuses on the caller's authority and fails the build **by name** when one has no refusal test. It
+caught `DiscardFieldVersionDraftCommandHandler` within minutes of it being written. It is two-sided:
+deleting a covered guard fails the covering test, and deleting a guard on an inventoried type fails a
+separate assertion, so the allow-list is not a place a guard can go to disappear. Add the test; do
+not add your new handler to `KnownUncoveredRefusals` — that list is pre-existing debt and can only
+shrink.
 
 ## 4. Where the programme actually is
 
@@ -109,8 +129,8 @@ through the `scripe` CLI.
 | Wave 0, 1 (less Step 1.5 Part B), 2 | Complete |
 | Wave 3.1 / 3.2 / 3.3 | Complete — **19 value types now**, `Text = 0` … `UserReference = 18` |
 | **Wave 3.4** — `File`, `Image`, `RichText` | **Not started, and now UNBLOCKED.** Its two blockers were P-2 (shipped) and P-3 (shipped) |
-| **Wave 3.5** — platform option sets | **Not started.** Mechanism half is P-4 (largely shipped); data half is P-6 (**decided, queued**) |
-| **Wave 4** — entity reference | **Backend and frontend shipped.** Three gaps, §4.1 |
+| **Wave 3.5** — platform option sets | **Not started, and now UNBLOCKED on both halves.** Mechanism half is P-4 (largely shipped); data half is P-6, **shipped `3ba9da08`** — three ISO/BCP option sets are seeded and live |
+| **Wave 4** — entity reference | **Backend and frontend shipped.** Row 4.2 is now **6 of 6** providers (`0d8bf576`, mutation-verified 31/31 at `c51e364c`). Two gaps remain, §4.1 |
 | Wave 5 — 5.2, 5.4, 5.5, 5.6 | Complete |
 | **Wave 5.1** — option-set editor | **Not started. Zero frontend exists** — verified: no case-insensitive `optionset` match in any `.tsx` under `SCRIPE-Frontend/src`. The whole backend surface is reachable only by raw API call |
 | **Wave 5.3** — visibility rules | **Complete**, all seven slices (`a16104bb`, `bc2d2775`, `76332e1d`, `6308215c`, `eeed48ce`, `7b276d4f`, frontend `db498641`) |
@@ -121,17 +141,23 @@ through the `scripe` CLI.
 | **Wave 6 — 6.5** | **Half complete.** `StableKey` + export ship both sides; **schema IMPORT is not built** (zero `ImportSchema`/`SchemaImport` symbols in `src/`) |
 | P-1, P-2, P-3, P-8 | Shipped / superseded (P-8's outbox is live and row 4.5 uses it) |
 | **P-4 (+P-5)** | Steps 1–4 and 6 shipped. **Step 5 (read paths) and step 7 (frontend) not built**; one ruling still needed — §4.3 |
-| **P-6** | **Decided (vendor the ISO data) and queued.** The only prerequisite with no code |
+| **P-6** | **Shipped `3ba9da08`.** 586 bilingual rows across ISO 3166 / ISO 4217 / BCP 47, seeded as three platform option sets. `Currency` validation still checks shape only, deliberately. Two live money defects found while vendoring and fixed separately: `26b0b05b` (pricing engine) and `11cef6d1` (frontend formatter) both omitted IQD and LYD from the three-decimal set |
 | **P-7** | Harness shipped; CustomFields + three Persistence suites migrated. **Still open for every other module** |
 | **P-9** | Shipped (`f871cb97`, hardened in `7eb11bc3`) |
-| **P-10** | Shipped (`dad1e533`) |
+| **P-10** | **Complete as a lifecycle.** Handlers `dad1e533`, create/publish routes `b403064d`, discard + chain read `a6c19b6f`. **One gap, and it is a product decision: nothing edits a draft** — every write path resolves the Published version, so publishing a draft changes the version number and nothing else |
 
 ### 4.1 Wave 4's three remaining gaps
 
-- **Row 4.2 is 3 of 6 providers.** Shipped: `HrmsStaffLookupProvider` (`hrms.staff-member`),
-  `PartyPersonLookupProvider` (`party.person`), `IdentityUserLookupProvider` (`identity.user`).
-  **Outstanding: `identity.admin`, `organization.team`, `organization.branch`** — the user has
-  approved adding them. **All three sit on nullable-`TenantId` entities, so read §9 first.**
+- **Row 4.2 is complete — 6 of 6 providers.** `HrmsStaffLookupProvider` (`hrms.staff-member`),
+  `PartyPersonLookupProvider` (`party.person`), `IdentityUserLookupProvider` (`identity.user`), and —
+  shipped `0d8bf576` — `IdentityAdminLookupProvider` (`identity.admin`),
+  `OrganizationTeamLookupProvider` (`organization.team`), `OrganizationBranchLookupProvider`
+  (`organization.branch`). All three of the new ones sit on nullable-`TenantId` entities and are
+  handled by an `EntityLookupScope` seam rather than by the ambient filter, per PD-10 (§2).
+  **Mutation-verified: 31 mutants across the two key guards, the scope push-down, the projections and
+  the display-name fallbacks, all 31 killed** (`c51e364c` closed the three survivors — none of the
+  three providers had any test proving its key match was case-insensitive, which is reachable because
+  `EntityLookupRegistry` selects case-insensitively and then dispatches the caller's string verbatim).
 - **Row 4.6** (inline create as a listbox row) is not started.
 - **The exit gate's export clause is met only for definitions.** Row 6.4 exports definition metadata
   with FLS applied per entity type; the **value** export (capability C08) does not exist, so that
@@ -225,32 +251,37 @@ this reason), **Q6** (option-set versioning against standards drift). Q1 and Q3 
 
 In this order. Each item is independent enough to hand to a separate session, except where noted.
 
-1. **Advance the superproject's frontend submodule pointer** from `d6e33472` to `2077ed20`. One
-   commit, no code.
-2. **PD-9's verified consequence (§9) is the highest-priority open item, and it gates step 3.** It
-   touches a shared security boundary across at least five modules, so it needs its own scoped
-   package with its own review — `CLAUDE.md` §10 forbids doing it from inside a feature session.
-   Decide the platform-reference-data carve-out as part of it, or the fix will break option sets.
-3. **Row 4.2's three remaining providers** (`identity.admin`, `organization.team`,
-   `organization.branch`), user-approved. **Do not ship them before step 2 decides the null-tenant
-   rule**, because all three entities have nullable `TenantId` and `identity.admin` was excluded from
-   `3cdf7a78` for precisely that reason — that exclusion is currently the only thing protecting it.
-4. **P-6** — vendor the ISO 3166 / 4217 / BCP 47 data (IANA tz already has a frontend runtime-API
-   precedent). Decided; unblocks Wave 3.5's data half.
-5. **Wave 3.4** — `File`, `Image`, `RichText`. Unblocked. `RichText` additionally needs the deferred
+**Steps 1–4 of the previous revision of this list are DONE** and are recorded here so nobody redoes
+them: both submodule pointers advanced (`5137acb`, `d16b2c7`); PD-9's consequence closed by the
+records-not-configuration ruling PD-10 (§2) with no `BaseDbContext` change needed; row 4.2's three
+remaining providers shipped (`0d8bf576`) and mutation-verified (`c51e364c`); and P-6 vendored
+(`3ba9da08`). P-10's lifecycle was also completed (`a6c19b6f`).
+
+1. **Decide whether a draft field version should be editable.** This is the one remaining P-10 gap and
+   it is a **product decision, not a task**: every write path resolves the Published version, so a
+   draft is a byte-identical copy of its source and publishing it changes only the version number.
+   Pointing `UpdateCustomFieldCommandHandler` at the draft when one exists is arguably the point of
+   drafts, and is also a behaviour change to a live path — edits would stop taking effect immediately
+   once a draft is open. **Ask before building either way.**
+2. **Wave 3.4** — `File`, `Image`, `RichText`. Unblocked. `RichText` additionally needs the deferred
    rich-text carve-out in `InputSanitizationOptions.HtmlBearingRoutes`; that carve-out was correctly
    *not* taken early, because carving out the values route before the value type existed would have
    stripped the global guard from all existing value types in exchange for nothing.
-6. **Wave 5.1 / P-4 step 7** — the option-set editor frontend. The entire backend is built and
+3. **Wave 5.1 / P-4 step 7** — the option-set editor frontend. The entire backend is built and
    unreachable.
-7. **P-4 step 5** — read-path integration (schema export, definition bundle), plus the
+4. **P-4 step 5** — read-path integration (schema export, definition bundle), plus the
    `FieldHistoryClassifier` ruling (§4.3) before any option-set history.
-8. **Row 6.5's schema IMPORT**, and row 6.1's projection half if it is still wanted.
-9. **The product-wide FLS write-path P0** (`SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`) — its
+5. **Row 6.5's schema IMPORT**, and row 6.1's projection half if it is still wanted.
+6. **The product-wide FLS write-path P0** (`SCRIPE_FieldLevelSecurity_Write_Path_Finding.md`) — its
    own review, separate from any feature wave.
-10. **P-7 for the other modules.** The harness exists; twelve-plus modules' integration tests have
-    not been migrated onto it, so the original finding still holds outside CustomFields.
-11. Then stop and plan the next major step without implementing it.
+7. **P-7 for the other modules.** The harness exists; twelve-plus modules' integration tests have
+   not been migrated onto it, so the original finding still holds outside CustomFields.
+8. **The frontend's one orphan Storybook file.** `tsconfig.json` still excludes `**/*.stories.tsx`,
+   and that exclusion is load-bearing rather than stale: removing it surfaces
+   `src/core/stories/ui/Button.stories.tsx` importing `@storybook/nextjs`, which is not an installed
+   dependency. Decide whether Storybook is wanted here or the file goes. The sibling `__tests__`
+   exclusion was removed in `11cef6d1` and produced zero errors.
+9. Then stop and plan the next major step without implementing it.
 
 ## 8. Open findings recorded and not adopted
 

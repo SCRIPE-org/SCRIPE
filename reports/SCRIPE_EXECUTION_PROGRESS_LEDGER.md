@@ -4556,7 +4556,7 @@ catalog keys against `ALL_VALUE_TYPES` rather than a hardcoded number.
 | Wave 3.1 / 3.2 / 3.3 | Complete — 17 types |
 | **Wave 3.4** (`File`, `Image`, `RichText`) | **Not started, and now UNBLOCKED** — its two blockers were P-2 (shipped `b84b32eb`) and P-3 (shipped `28d2832f` + `bb645c84`). `RichText` additionally needs the deferred rich-text carve-out in `InputSanitizationOptions.HtmlBearingRoutes`, which was correctly not taken early |
 | **Wave 3.5** (platform option sets) | **Not started.** Mechanism half is P-4, largely shipped; **data half is P-6, now decided and queued** |
-| **Wave 4** | **Backend and frontend shipped.** 4.2 is **3 of 6** providers; 4.4's picker shipped but not on `GenericSelect`; **4.6 not started**; exit gate's export clause met only for definitions |
+| **Wave 4** | **Backend and frontend shipped.** 4.2 is now **6 of 6** providers — `identity.admin`, `organization.team` and `organization.branch` shipped `0d8bf576` on a scope-aware seam, mutation-verified 31/31 (`c51e364c`); 4.4's picker shipped but not on `GenericSelect`; **4.6 not started**; exit gate's export clause met only for definitions |
 | Wave 5 — 5.2, 5.4, 5.5, 5.6 | Complete |
 | **Wave 5.1** (option-set editor) | **Not started — zero frontend exists.** Backend entities, schema, materialiser, repositories, CRUD, publish, binding and controller all ship |
 | **Wave 5.3** (visibility rules) | **Complete**, all seven slices — see the backfill section above |
@@ -4567,10 +4567,10 @@ catalog keys against `ALL_VALUE_TYPES` rather than a hardcoded number.
 | **Wave 6 — 6.5** | **Half complete.** `StableKey` + export ship, backend and frontend; **schema IMPORT is not built** — zero `ImportSchema`/`SchemaImport` symbols in `src/` |
 | P-1, P-2, P-3, P-8 | Shipped / superseded (P-8's outbox is live and row 4.5 uses it) |
 | **P-4 (+P-5)** | Steps 1–4 and 6 shipped; **step 5 (read paths) and step 7 (frontend) not built**; the `FieldHistoryClassifier` allowlist widening still needs a ruling |
-| **P-6** | **Decided (vendor the ISO data) and queued.** The only prerequisite with no code |
+| **P-6** | **Shipped (`3ba9da08`).** ISO 3166, ISO 4217 and BCP 47 vendored from Unicode CLDR and the IANA registry — 586 bilingual rows, seeded as three platform-owned option sets, idempotent and deactivate-never-delete. `Currency` field validation still checks shape only, deliberately: enforcing membership would fail saves on already-stored codes. Found while vendoring and fixed separately (`26b0b05b`, and `11cef6d1` frontend): the pricing engine and the frontend formatter both omitted IQD and LYD from the three-decimal set |
 | **P-7** | Harness shipped and CustomFields + three Persistence suites migrated. **Still open for every other module** |
 | **P-9** | Shipped (`f871cb97`, hardened in `7eb11bc3`) |
-| **P-10** | Shipped (`dad1e533`) |
+| **P-10** | **Shipped and now complete as a lifecycle** (`dad1e533` handlers, `b403064d` create/publish routes, `a6c19b6f` discard + chain read). All four verbs routed under `custom-fields/versions`. Discard archives rather than deletes, because the next version number is computed over a read that excludes soft-deleted rows while the unique index on `(FieldDefinitionId, VersionNumber)` does not — a soft delete would make the following draft collide. **One gap remains and it is a product decision: nothing edits a draft**, so publishing one changes the version number and nothing else |
 
 ## Wave 6's exit gate, clause by clause
 
@@ -4586,3 +4586,136 @@ exactly."*
 
 **Wave 6 is closable on its gate, and is not closed as a wave**, because row 6.5's import half and row
 6.1's projection half are unbuilt. Report those two rows honestly rather than reporting the wave.
+
+---
+
+# 2026-08-22 — second stretch: mutation closure, a money defect on both sides, and P-10's lifecycle
+
+Appended after the entries above. Backend `88b370e9` → `a6c19b6f`, frontend `2077ed20` → `11cef6d1`,
+superproject → `d16b2c7`.
+
+## Wave 4.2's mutation verification, finished (`c51e364c`)
+
+The three providers shipped in `0d8bf576` had been mutation-tested to 15 of 26 mutants when the
+session running the harness died — leaving a mutation applied in `OrganizationBranchLookupProvider`,
+which was caught and reverted, and eleven mutants unmeasured.
+
+Rebuilt as a **31-mutant catalogue** rather than resuming an unrecoverable numbering: both key guards
+per provider, the scope push-down, every repository argument, every projected field, the tenant-id
+report, and both display-name fallbacks.
+
+**Result: 24 killed on the first pass, 3 survivors, 1 bad anchor. All 31 killed after the fix.**
+
+The three survivors were one defect in three places: **no test anywhere proved that a provider matches
+its entity-type key case-insensitively.** Tightening `OrdinalIgnoreCase` to `Ordinal` changed no test
+result on any provider. That is reachable, not theoretical — `EntityLookupRegistry` selects a provider
+with `StringComparer.OrdinalIgnoreCase` and then dispatches the caller's string **verbatim**, so a
+differently-cased key arrives at the provider's own guard. An `Ordinal` comparison would not reject it
+loudly: search would return an **empty page**, indistinguishable from "this tenant has no admins", and
+resolve would return null, making a stored reference render as a missing record. Six tests added, one
+per provider per path — asserted separately because the two comparisons are independent expressions
+over differently-named parameters. Three of the six mutants were themselves missing from the original
+catalogue, so the gap existed unmeasured on two further paths.
+
+The bad anchor (`systemAdminsOnly: false,`) matched a doc comment as well as the argument. Worth
+recording as a harness lesson: an anchor that matches twice reports as an error rather than silently
+mutating the wrong line, which is why the match count is asserted rather than assumed.
+
+**The security-critical mutant was verified by name, not by a parser**: dropping
+`accessibleTenantIds: scope.TenantIds` to `null` fails
+`It_pushes_the_scopes_tenant_ids_into_the_repository`.
+
+The harness reverts each mutation from the index, re-reads the file to confirm the revert landed, and
+refuses to start when any of the three sources is already dirty — the guard that exists because the
+previous run left a mutant in the tree.
+
+## A live money defect, on both sides of the wire
+
+**Backend (`26b0b05b`, previous stretch).** `CurrencyPrecision`'s three-decimal set omitted **IQD** and
+**LYD**, both of which ISO 4217 assigns three minor units, so Iraqi and Libyan dinar prices were
+rounded to two decimals and lost a subunit digit.
+
+**Frontend (`11cef6d1`, this stretch).** The same defect in the display layer, and worse.
+`core/constants/currencies.ts`'s `formatPrice` hardcoded two fraction digits — while
+`SUPPORTED_CURRENCIES` in the same file offers **JPY**, which has no minor unit, and **KWD, BHD and
+OMR**, which have three. The billing module's own list adds **JOD**. So a yen price rendered a subunit
+the yen does not have, and four Gulf currencies silently dropped one they do, on the edition pricing
+table and the tenant subscription card. The `catch` fallback was independently hardcoded to
+`toFixed(2)`, so fixing only the `Intl` path would have left the bug for any code `Intl` rejects. A
+**second copy** of the same function lived in `EditionComparisonView`, latent because its only call
+site never passes a currency; collapsed onto the shared table.
+
+**The decision that matters here:** the fix does NOT read `Intl`'s own digits, and does not read the
+newly vendored ISO 4217 reference data. Both carry CLDR **formatting** digits, which diverge from the
+standard's minor units deliberately — CLDR reports **0 for IQD** where the standard says 3. Deriving
+from either would have converted a rounding error into a truncation error for exactly the currency the
+backend fix was about. Two literal sets mirroring `CurrencyPrecision`, each pinned as a closed set by
+test, is the honest shape when the two sides cannot share a source.
+
+Both found by enumerating the table rather than sampling it. 11 backend tests, 40 frontend.
+
+## `tsconfig.json` excluded every `__tests__` folder (`11cef6d1`)
+
+21 test files across 11 folders were never typechecked. Removing the exclusion produces **zero
+errors** — the files were correct, merely unverified, and a type error in any of them would have
+reached CI as a passing build. Colocated `*.test.ts` files were always checked, which is why only the
+folders were affected.
+
+The sibling `**/*.stories.tsx` exclusion was **deliberately left in place**, because it turned out to
+be load-bearing rather than stale: removing it surfaces `core/stories/ui/Button.stories.tsx` importing
+`@storybook/nextjs`, an uninstalled dependency. That is one orphan file to resolve on its own terms.
+Recorded as an open item.
+
+## P-10 — the lifecycle is now complete (`a6c19b6f`)
+
+Create and publish were routed at `b403064d`. Between them they had built a trap: only one draft may
+exist per definition, and **nothing writes to a non-published version**, so a draft could not be
+edited and its existence refused every future draft of that field — with the message *"Publish or
+discard it first."* There was no discard. The refusal named a remedy that did not exist.
+
+Added `DiscardFieldVersionDraftCommand` and `GetFieldVersionsQuery`, both routed
+(`POST …/discard-draft` behind `custom-fields.publish`, `GET …/{customFieldId}` behind
+`custom-fields.view` — both permissions already existed, so nothing new was registered and no
+migration was involved).
+
+**Discard archives rather than deletes, and the first reasoning for that was wrong.** Recorded because
+the mistake is instructive: `Repository.AsNoTrackingIgnoreFilters()` is
+`DbSet.IgnoreQueryFilters().Where(e => !e.IsDeleted)` — it drops the **tenant** filter and then
+re-applies the soft-delete predicate by hand. The name says "IgnoreFilters"; the body does not ignore
+soft delete. So the claim that a soft-deleted draft would still be found and published is **false**,
+and it was written into three doc comments before being checked. The real failure is the numbering:
+the next version number is `Max(VersionNumber) + 1` over that same filtered read, so a soft-deleted
+row is invisible to the calculation while the unique index on `(FieldDefinitionId, VersionNumber)` —
+which carries no `IsDeleted` filter — still holds it. The following draft would claim a number the
+index already contains and fail on save. All three comments corrected.
+
+A drafted `IsDeleted` field on the chain response was removed once this was understood: the read cannot
+return a soft-deleted row, so the field could only ever have said `false`.
+
+**18 tests.** The load-bearing one asserts the version **number** rather than an exception, because the
+in-memory provider does not enforce unique indexes — the collision is invisible there and fatal on
+every real provider, so the number is the only place it is observable. Verified by writing the
+soft-delete implementation and watching that test go red.
+
+**The project's own gate then failed the build**, correctly:
+`AuthorizationGates.Tests.AuthorizationRefusalCoverageTests.EveryRefusalOnTheAuthorizationSurface_HasARefusalTest`
+named `DiscardFieldVersionDraftCommandHandler [get_IsSuperAdmin]` as an authority gate with no refusal
+test. Covered in `AuthorizationGates.Tests` beside its two siblings rather than added to
+`KnownUncoveredRefusals`, which is pre-existing debt and can only shrink. Red-verified both ways:
+deleting the guard fails the refusal test **and** the gate's claim-validity assertion.
+
+**Still open, and it is a product decision rather than an omission: nothing edits a draft.**
+`UpdateCustomFieldCommandHandler` resolves the Published version, so a draft stays a byte-identical
+copy of its source and publishing it changes the version number and nothing else. Pointing updates at
+the draft when one exists would mean edits stop taking effect immediately once a draft is open — which
+is arguably the point of drafts, and is also a behaviour change to a live path. **Not decided.**
+
+## Measured at the end of this stretch
+
+| | State |
+|---|---|
+| `SCRIPE-Backend` `a6c19b6f` | **4264 passed / 0 failed, 22 assemblies** (`scripe test backend`, same `!~API.IntegrationTests` exclusion as always) |
+| `SCRIPE-Frontend` `11cef6d1` | **1579 passed / 151 files**, `tsc --noEmit` clean — now including the 21 files under `__tests__/` |
+| Superproject `d16b2c7` | Both pointers current |
+
+Nothing pushed.

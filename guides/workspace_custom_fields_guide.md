@@ -117,7 +117,7 @@ import, does not exist in either half.**
 | Schema import | Read a bundle back in | **Not built** — no command, no handler, no endpoint, no DTO | §11.5 |
 | Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Partial** — full API with nine configuration guards; **no screen, no menu entry, no frontend caller** | §8.34 |
 | Shared option sets | One "Countries" list reused by many fields | **Partial** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions and a controller all shipped; **zero frontend**, no menu entry, no screen | §11.2 |
-| Field-version drafts and publishing | Mint a draft of a definition, then publish it | **Partial** — both handlers shipped and tested; **no controller route**, so unreachable over HTTP | §11.6 |
+| Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Partial** — all four verbs shipped, tested and routed; **no screen**, and **nothing edits a draft** | §11.6 |
 | Value type change | Convert a populated field, with rollback | **Partial** — two endpoints, Super-Admin; **no screen** | §11.4 |
 | Validator reference page | Browse the 13 validators without opening a form | **Not built** | §10 |
 | Field search projection | A denormalised projection for searching by custom-field value | **Not built** — `FieldSearchProjection` does not exist anywhere in either repository | §11.5 |
@@ -170,9 +170,9 @@ rollback, and the snapshot purge behind them.**
   filling it in and reading it back is missing, references included.
 - **Administration has one shape of hole, repeated four times**: a complete, tested, permission-gated
   API with no screen in front of it. Visibility rules, shared option sets, field-version publishing
-  and the type change are all in that state. Nothing about them is broken; they are simply reachable
-  only by raw API call — and field-version publishing is not even reachable that way, because it has
-  no controller route (§11.6).
+  and the type change are all in that state, and field-version drafting joined them once its four
+  routes landed. Nothing about them is broken; they are simply reachable only by raw API call. The one
+  thing still genuinely missing from the version lifecycle is a way to **edit** a draft (§11.6).
 - **Three value types remain designed and unbuilt** — `RichText`, `File` and `Image` (§11.1). Their
   security prerequisites have all shipped; what is left is the feature work plus, for `RichText`, one
   narrowly-scoped carve-out in the global markup filter.
@@ -213,11 +213,19 @@ is the single easiest mistake to make against these tables.
 **Versions.** `FieldVersion` is the versioned shape of a definition, and it is what a visibility
 rule and an option set bind to. `FieldVersionStatus` is `Draft = 0`, `Published = 1`,
 `Deprecated = 2`, `Archived = 3`. **Statuses now move.** `CreateFieldVersionDraftCommand` mints a
-draft as a complete clone of the published version — scalars, options and visibility rules — and
+draft as a complete clone of the published version — scalars, options and visibility rules —
 `PublishFieldVersionCommand` promotes that draft while deprecating the incumbent, both status writes
-in one save. Two things to hold: a field *create* still stamps `Published` directly, so an ordinary
-field has exactly one live version and never passes through `Draft`; and **neither command has a
-controller route**, so this is reachable in-process and not over HTTP (§11.6).
+in one save, and `DiscardFieldVersionDraftCommand` abandons a draft by moving it to `Archived`.
+All four verbs, including a chain read, are routed under `custom-fields/versions` (§11.6). Two
+things to hold: a field *create* still stamps `Published` directly, so an ordinary field has exactly
+one live version and never passes through `Draft`; and **nothing edits a draft**, so publishing one
+today changes the version number and nothing else.
+
+A discarded draft is **archived, never deleted, and its version number is never reused** — so a gap in
+the numbering is the trace of a discard. That is not a stylistic choice: the next version number is
+`Max(VersionNumber) + 1` over a read that excludes soft-deleted rows, while the unique index on
+`(FieldDefinitionId, VersionNumber)` carries no `IsDeleted` filter, so a soft-deleted draft would make
+the following draft claim a number the index still holds.
 
 **Reference target pin.** An optional per-definition declaration of which record type a reference
 field may point at — `CustomField.ReferenceTargetEntityTypeKey`, on the wire
@@ -564,8 +572,12 @@ deliberate call.
 **The code check is exact and unforgiving:** exactly three characters, each `A`–`Z`. There is **no
 trimming and no uppercasing on the server** — `"usd"` is rejected and `" USD"` is rejected as
 length 4. The admin input auto-uppercases and letter-filters as you type, so the UI never constructs
-a rejected code, but a raw API call can. There is no ISO 4217 membership list anywhere in the repo,
-so a well-formed but unassigned code such as `"ZZZ"` is accepted.
+a rejected code, but a raw API call can. **The handler checks shape only**, so a well-formed but
+unassigned code such as `"ZZZ"` is accepted. There *is* now a vendored ISO 4217 catalogue in the repo
+(`Core.Domain.ReferenceData.Iso4217`, 153 currencies, seeded as a platform option set), and this
+validator deliberately does not consult it: codes are already stored, and enforcing membership would
+start failing saves on any row holding a shape-valid-but-unassigned or newly withdrawn code. The safe
+order is to report first and enforce on new input only.
 
 Both pieces are required together. The form states this in a visible hint and checks it client-side
 before calling the API, in addition to the server's own 422. The read side formats through
@@ -1387,7 +1399,8 @@ several checks are only reachable that way, because the UI prevents constructing
 - [ ] Via a raw API call, submit `"usd"`, then `" USD"`. **Expect** both rejected — the server does
       not trim and does not upper-case.
 - [ ] Via a raw API call, submit `"ZZZ"` with a valid amount. **Expect success**, displayed as
-      `ZZZ 100.50`. There is no ISO 4217 membership list to check against.
+      `ZZZ 100.50`. The validator checks shape only and deliberately does not consult the vendored
+      ISO 4217 catalogue — see §8.16.
 - [ ] Confirm the raw stored amount is `100.50`, not `10050`.
 
 ### 8.17 Duration
@@ -2299,11 +2312,14 @@ is the one item in this guide with no automated backstop at all.
 - **`Phone`'s displayed country flag can be wrong on a shared calling code.** NANP `+1` spans the US,
   Canada and several Caribbean nations; with no separate region column the flag is derived from the
   number itself. A display imperfection; the stored value is unaffected.
-- **`Currency` accepts any well-formed but unassigned 3-letter code.** No authoritative ISO 4217
-  registry exists in this repository. Two in-repo currency lists were deliberately not used: one is
-  country-to-currency signup data with a fallback for unknown input, the other a 15-member enum scoped
-  to subscription pricing. Neither is a real registry, and a tenant's field may legitimately need any
-  of the roughly 180 real codes.
+- **`Currency` accepts any well-formed but unassigned 3-letter code.** An authoritative ISO 4217
+  catalogue now *does* exist in the repository (`Core.Domain.ReferenceData.Iso4217`, 153 currencies,
+  vendored from Unicode CLDR and seeded as a platform option set). The validator deliberately does not
+  consult it: codes are already stored, so enforcing membership would begin failing saves on existing
+  rows holding a shape-valid-but-unassigned or newly withdrawn code. Report first, enforce on new
+  input only. Note also that the catalogue's digits field carries CLDR **formatting** digits, which
+  diverge from ISO's minor units on purpose — it reports 0 for IQD where the standard says 3 — so it is
+  documented as unsafe for money and must never be wired into a rounding path.
 - **`Currency` does not trim or upper-case the code on the server**, so `"usd"` and `" USD"` both
   fail. The input control prevents constructing either, so this is only reachable through the API.
 - **`Duration` has no upper bound.** Only negative values are rejected, and there is no per-field way
@@ -2393,10 +2409,10 @@ is the one item in this guide with no automated backstop at all.
 ### Admin surfaces
 
 - **Four capabilities are complete server-side with no screen at all**: visibility rules, shared
-  option sets, the value-type change, and field-version drafts and publishing. The first three are
-  reachable by raw API call; the fourth is not reachable at all, because it has no controller route
-  (§11.6). This is the module's dominant shape of incompleteness and it is worth internalising before
-  you file any of them as broken.
+  option sets, the value-type change, and field-version drafts and publishing. All four are reachable
+  by raw API call — the version lifecycle became so once its four routes landed, and what it still
+  lacks is a way to edit a draft rather than a way to reach one (§11.6). This is the module's dominant
+  shape of incompleteness and it is worth internalising before you file any of them as broken.
 - **The definition export filename is derived by the client, not read from the response.** The server
   sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
   transport discards response headers, so the browser cannot read it. The client mirrors the server's
@@ -2511,11 +2527,11 @@ commits in §1.
 | **P-3** | A server-side HTML sanitizer | **Shipped**, including a profile reserved for rich text, and the global filter gained per-route field exemptions. The custom-field-shaped carve-out is the remainder (§11.1). |
 | **P-4** | A shared option-set entity | **Shipped end to end server-side** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller. **No frontend at all** (§11.2). |
 | **P-5** | `Ownership` scoping | **Absorbed into P-4 and resolved by decision.** There is no ownership enum; ownership is derived from the tenant column, plus one flag for a platform-maintained set that nobody may edit (§8.35). |
-| **P-6** | Authoritative reference data | **Not shipped, and nothing here waits on it.** Its visible consequence is that `Currency` accepts any well-formed three-letter code: no ISO 4217 registry exists in this repository, and none was invented (§4.3, §10). |
+| **P-6** | Authoritative reference data | **Shipped.** ISO 3166, ISO 4217 and BCP 47 vendored from Unicode CLDR and the IANA registry — 586 rows, bilingual, seeded as three platform option sets. `Currency` field validation still checks shape only, deliberately and for a stated reason (§8.16, §10). |
 | **P-7** | An authorization test harness | **Shipped** — a deny-by-default test caller in the shared test project, with real refusal tests on top of it for this module. What remains is narrower than the original item and is stated precisely in §11.7. |
 | **P-8** | Delete-event propagation | **Shipped, both halves.** An owning module raises a delete event inside the deleting transaction; this module subscribes and clears the reference (§4.3, §8.20). |
 | **P-9** | A prior-value store | **Shipped** — `FieldValueSnapshot`, its writer, and an hourly purge, with a P0 audit-log leak found and fixed on the way (§11.3). |
-| **P-10** | A `FieldVersion` publish handler | **Shipped** — draft and publish both exist, with the cross-tenant rule carry-forward that stops it failing open. **No controller route**, so it is unreachable over HTTP (§11.6). |
+| **P-10** | A `FieldVersion` publish handler | **Shipped and now reachable.** Draft, publish, discard and a chain read, all four routed under `custom-fields/versions`, with the cross-tenant rule carry-forward that stops publish failing open. The remaining gap is that **nothing edits a draft** (§11.6). |
 
 ### 11.1 Three further value types
 
@@ -2842,7 +2858,7 @@ the highest-value targets for anyone looking for small, well-defined work.
 | Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests | Any UI, and a menu entry. |
 | Shared option sets | Entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller, mutation-tested guards | Any UI, and a menu entry (§11.2). |
 | Value-type change | Two endpoints, the nine-pair matrix, per-row snapshots, rollback (§11.4) | Any UI. |
-| Field-version drafts and publishing | Both handlers, the complete-clone semantics, the cross-tenant rule carry-forward, tests | **A controller route.** This one is not merely screenless — it is unreachable over HTTP entirely (§11.6). |
+| Field-version drafts and publishing | All four verbs — draft, publish, discard, chain read — routed, with the complete-clone semantics, the cross-tenant rule carry-forward and tests | **Any UI, and a way to edit a draft.** Screenless, but reachable over HTTP (§11.6). |
 | Schema import | — | Everything. No command, no handler, no endpoint, no DTO. Nothing reads a bundle back in. |
 | Field search projection | — | Everything. `FieldSearchProjection` does not exist in either repository, so there is no way to search records *by* a custom-field value. |
 | Values export | — | **The one item genuinely gated on prerequisite P-1.** A caller without a target's read permission must not be able to enumerate records through an export, and per-record read authorization does not exist product-wide. Everything else that was ever recorded against P-1 has been re-checked and does not depend on it. |
@@ -2850,17 +2866,46 @@ the highest-value targets for anyone looking for small, well-defined work.
 
 ### 11.6 Field-version drafts and publishing
 
-**Both handlers exist. Neither has a controller route.** So this is the one capability in the module
-that is not merely screenless but genuinely unreachable over HTTP: `CreateFieldVersionDraftCommand` and
-`PublishFieldVersionCommand` are complete, tested and registered, and the only callers are tests. An
-ordinary field create still stamps `Published` directly, so nothing an operator does today passes
-through `Draft`.
+**All four verbs are routed.** `FieldVersionsController`, under
+`api/v1/custom-fields/versions/{customFieldId}/…`:
 
-**What the two commands do.** The draft command mints a version as a **complete clone** — scalars,
+| Route | Permission | What it does |
+|---|---|---|
+| `POST …/draft` | `custom-fields.publish` | Clones the published version into a new `Draft`. |
+| `POST …/publish` | `custom-fields.publish` | Promotes the draft, deprecates the incumbent. |
+| `POST …/discard-draft` | `custom-fields.publish` | Archives the draft, freeing the field for a new one. |
+| `GET …/{customFieldId}` | `custom-fields.view` | The chain, newest first, every status. |
+
+All four are `[AdminOnly]` at the controller and Super-Admin-gated again inside each command handler.
+An ordinary field create still stamps `Published` directly, so nothing an operator does today passes
+through `Draft` unless they ask for a draft explicitly.
+
+**The remaining gap, and it is the important one: nothing edits a draft.** Every write path —
+`UpdateCustomFieldCommandHandler` included — resolves the `Published` version. So a draft stays a
+byte-identical copy of what it was cloned from, and publishing it changes the version number and
+nothing else. Pointing updates at the draft when one exists would mean edits stop taking effect
+immediately once a draft is open; that is arguably the point of drafts and it is also a behaviour
+change to a live path, so it is an open product decision rather than an oversight.
+
+**What the commands do.** The draft command mints a version as a **complete clone** — scalars,
 options *and* visibility rules. The publish command promotes that draft while deprecating the
 incumbent, both status writes in one save, and refuses outright when the outgoing version carries
 visibility rules and the draft carries none. Note where the carry-forward happens: at **draft
 creation**, not at publish, so by the time anything is published there is nothing left to lose.
+
+**The discard command archives rather than deletes**, and the reason is mechanical rather than
+sentimental. `Repository.AsNoTrackingIgnoreFilters()` — which the version read goes through — is
+`DbSet.IgnoreQueryFilters().Where(e => !e.IsDeleted)`: it drops the *tenant* filter and re-applies the
+soft-delete predicate. A soft-deleted draft would therefore vanish from the `Max(VersionNumber) + 1`
+calculation while the unique index on `(FieldDefinitionId, VersionNumber)` still held it, so the next
+draft would claim a number the index already contains and fail on save. Archiving keeps the row
+visible to the numbering. The draft's cloned options and rules are retained against the archived
+version and are inert, because rule loading resolves the `Published` version only.
+
+**The chain read reports `ruleCount` across all tenants**, the same way the publish handler counts when
+deciding whether to refuse. Comparing a draft's count against the published version's is how a caller
+predicts that refusal instead of discovering it. A tenant-filtered count would under-report on exactly
+the platform-owned fields where the refusal matters.
 
 **Why that ordering, and why the rule read is cross-tenant.** This is the part a reviewer has to check
 and a naive implementation gets wrong, because getting it wrong fails *open* — silently disabling
