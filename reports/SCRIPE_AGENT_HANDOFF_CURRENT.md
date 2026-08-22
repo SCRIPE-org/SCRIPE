@@ -144,7 +144,7 @@ shrink.
 | **P-6** | **Shipped `3ba9da08`.** 586 bilingual rows across ISO 3166 / ISO 4217 / BCP 47, seeded as three platform option sets. `Currency` validation still checks shape only, deliberately. Two live money defects found while vendoring and fixed separately: `26b0b05b` (pricing engine) and `11cef6d1` (frontend formatter) both omitted IQD and LYD from the three-decimal set |
 | **P-7** | Harness shipped; CustomFields + three Persistence suites migrated. **Still open for every other module** |
 | **P-9** | Shipped (`f871cb97`, hardened in `7eb11bc3`) |
-| **P-10** | **Complete as a lifecycle.** Handlers `dad1e533`, create/publish routes `b403064d`, discard + chain read `a6c19b6f`. **One gap, and it is a product decision: nothing edits a draft** — every write path resolves the Published version, so publishing a draft changes the version number and nothing else |
+| **P-10** | **Complete as a lifecycle.** Handlers `dad1e533`, create/publish routes `b403064d`, discard + chain read `a6c19b6f`. **One gap: nothing edits a draft.** Decided, then found **blocked on Step 1.5 Part B** — see §7 item 1 |
 
 ### 4.1 Wave 4's three remaining gaps
 
@@ -257,12 +257,20 @@ records-not-configuration ruling PD-10 (§2) with no `BaseDbContext` change need
 remaining providers shipped (`0d8bf576`) and mutation-verified (`c51e364c`); and P-6 vendored
 (`3ba9da08`). P-10's lifecycle was also completed (`a6c19b6f`).
 
-1. **Decide whether a draft field version should be editable.** This is the one remaining P-10 gap and
-   it is a **product decision, not a task**: every write path resolves the Published version, so a
-   draft is a byte-identical copy of its source and publishing it changes only the version number.
-   Pointing `UpdateCustomFieldCommandHandler` at the draft when one exists is arguably the point of
-   drafts, and is also a behaviour change to a live path — edits would stop taking effect immediately
-   once a draft is open. **Ask before building either way.**
+1. **Draft editability — DECIDED, and then found to be BLOCKED. Do not start it.** The user chose
+   *"updates target the draft when one exists"* on 2026-08-22. It is not implementable yet, and the
+   ledger's *"updates target the draft"* finding has the file-and-line evidence. In short: nothing a
+   user sees is read from the `FieldVersion`. Placeholders come from `CustomField.PlaceholderEn`
+   (`GetEntityCustomFieldValuesQueryHandler.cs:343`) and options come from `CustomField.Options` by
+   explicit ruling D18 (same file, line 323). So staging placeholders onto a draft has **no observable
+   effect**, and staging OPTIONS onto a draft actively breaks saves: the save path resolves
+   `ValueOptionId` against the **Published** version's `FieldOption` rows
+   (`SaveEntityCustomFieldValuesCommandHandler.cs:192,197,509,513`), so an option added while a draft
+   is open would be offered to users from the live row and then resolve to null.
+
+   **The prerequisite is Step 1.5 Part B** (§4.4) — moving those reads off `CustomField` onto the
+   version — which is exactly the item that must never be executed autonomously. Take that to the user
+   as an operations decision, not as a coding task.
 2. **Wave 3.4** — `File`, `Image`, `RichText`. Unblocked. `RichText` additionally needs the deferred
    rich-text carve-out in `InputSanitizationOptions.HtmlBearingRoutes`; that carve-out was correctly
    *not* taken early, because carving out the values route before the value type existed would have

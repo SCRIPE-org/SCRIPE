@@ -2531,7 +2531,7 @@ commits in §1.
 | **P-7** | An authorization test harness | **Shipped** — a deny-by-default test caller in the shared test project, with real refusal tests on top of it for this module. What remains is narrower than the original item and is stated precisely in §11.7. |
 | **P-8** | Delete-event propagation | **Shipped, both halves.** An owning module raises a delete event inside the deleting transaction; this module subscribes and clears the reference (§4.3, §8.20). |
 | **P-9** | A prior-value store | **Shipped** — `FieldValueSnapshot`, its writer, and an hourly purge, with a P0 audit-log leak found and fixed on the way (§11.3). |
-| **P-10** | A `FieldVersion` publish handler | **Shipped and now reachable.** Draft, publish, discard and a chain read, all four routed under `custom-fields/versions`, with the cross-tenant rule carry-forward that stops publish failing open. The remaining gap is that **nothing edits a draft** (§11.6). |
+| **P-10** | A `FieldVersion` publish handler | **Shipped and now reachable.** Draft, publish, discard and a chain read, all four routed under `custom-fields/versions`, with the cross-tenant rule carry-forward that stops publish failing open. The remaining gap is that **nothing edits a draft**, which was decided and then found blocked on Step 1.5 Part B (§11.6). |
 
 ### 11.1 Three further value types
 
@@ -2883,9 +2883,21 @@ through `Draft` unless they ask for a draft explicitly.
 **The remaining gap, and it is the important one: nothing edits a draft.** Every write path —
 `UpdateCustomFieldCommandHandler` included — resolves the `Published` version. So a draft stays a
 byte-identical copy of what it was cloned from, and publishing it changes the version number and
-nothing else. Pointing updates at the draft when one exists would mean edits stop taking effect
-immediately once a draft is open; that is arguably the point of drafts and it is also a behaviour
-change to a live path, so it is an open product decision rather than an oversight.
+nothing else.
+
+**Pointing updates at the draft was decided (2026-08-22) and then found to be blocked. Do not
+attempt it.** The reason is that **nothing a user sees is read from the `FieldVersion` at all.**
+Placeholders come from `CustomField.PlaceholderEn`, and options come from `CustomField.Options` by
+explicit ruling — *"D18: options list ALWAYS from `CustomField.Options` … `FieldOption` rows go stale
+on any post-creation Options edit, so they are never a safe source for this list."* So staging
+placeholders onto a draft would have **no observable effect**, and staging options onto one would
+actively break saves: the value save path resolves `EntityFieldValue.ValueOptionId` against the
+**Published** version's `FieldOption` rows, so an option added while a draft was open would be offered
+to users from the live row and then resolve to null. The prerequisite is **Step 1.5 Part B** — moving
+those reads off `CustomField` — which is gated on operations and must never be run autonomously.
+
+Until then, treat `CustomField` as the live definition and `FieldVersion` as a write-only mirror kept
+for visibility-rule binding and option-id FK integrity.
 
 **What the commands do.** The draft command mints a version as a **complete clone** — scalars,
 options *and* visibility rules. The publish command promotes that draft while deprecating the

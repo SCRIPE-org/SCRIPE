@@ -4570,7 +4570,7 @@ catalog keys against `ALL_VALUE_TYPES` rather than a hardcoded number.
 | **P-6** | **Shipped (`3ba9da08`).** ISO 3166, ISO 4217 and BCP 47 vendored from Unicode CLDR and the IANA registry — 586 bilingual rows, seeded as three platform-owned option sets, idempotent and deactivate-never-delete. `Currency` field validation still checks shape only, deliberately: enforcing membership would fail saves on already-stored codes. Found while vendoring and fixed separately (`26b0b05b`, and `11cef6d1` frontend): the pricing engine and the frontend formatter both omitted IQD and LYD from the three-decimal set |
 | **P-7** | Harness shipped and CustomFields + three Persistence suites migrated. **Still open for every other module** |
 | **P-9** | Shipped (`f871cb97`, hardened in `7eb11bc3`) |
-| **P-10** | **Shipped and now complete as a lifecycle** (`dad1e533` handlers, `b403064d` create/publish routes, `a6c19b6f` discard + chain read). All four verbs routed under `custom-fields/versions`. Discard archives rather than deletes, because the next version number is computed over a read that excludes soft-deleted rows while the unique index on `(FieldDefinitionId, VersionNumber)` does not — a soft delete would make the following draft collide. **One gap remains and it is a product decision: nothing edits a draft**, so publishing one changes the version number and nothing else |
+| **P-10** | **Shipped and now complete as a lifecycle** (`dad1e533` handlers, `b403064d` create/publish routes, `a6c19b6f` discard + chain read). All four verbs routed under `custom-fields/versions`. Discard archives rather than deletes, because the next version number is computed over a read that excludes soft-deleted rows while the unique index on `(FieldDefinitionId, VersionNumber)` does not — a soft delete would make the following draft collide. **One gap remains: nothing edits a draft.** Decided 2026-08-22 (updates should target the draft) and then found **blocked on Step 1.5 Part B** — see the finding at the end of this ledger. Nothing a user sees is read from the `FieldVersion`, so staging is inert for placeholders and actively breaks `ValueOptionId` resolution for options |
 
 ## Wave 6's exit gate, clause by clause
 
@@ -4719,3 +4719,73 @@ is arguably the point of drafts, and is also a behaviour change to a live path. 
 | Superproject `d16b2c7` | Both pointers current |
 
 Nothing pushed.
+
+---
+
+# Finding — "updates target the draft when one exists" is gated on Step 1.5 Part B
+
+**Decision taken:** 2026-08-22, user chose *"Updates target the draft when one exists"* as the fix for
+P-10's remaining gap.
+
+**Status: NOT IMPLEMENTED, deliberately.** It cannot be done without a prerequisite the ledger
+already marks as never-autonomous, and implementing the version half alone would break stored Select
+and MultiSelect values. Recorded here so the next session does not start it and discover this halfway.
+
+## Why it does not work today
+
+`UpdateCustomFieldCommandHandler` writes twice: once to the live `CustomField` row plus its
+`FieldDefinition` twin, and once to the twin's **Published** `FieldVersion` and that version's
+`FieldOption` children. Retargeting only means changing which version the second half selects.
+
+The problem is that **nothing an admin or an end user sees is read from the FieldVersion.** Every
+field the update handler writes is read back from the live `CustomField` row:
+
+- **Placeholders.** `CustomField` carries its own `PlaceholderEn`/`PlaceholderAr`
+  (`CustomFields.Domain/Entities/CustomField.cs:33`), and the render path reads
+  `definition.PlaceholderEn` — `GetEntityCustomFieldValuesQueryHandler.cs:343`. The version's copy is
+  written and never read.
+- **Options.** `GetEntityCustomFieldValuesQueryHandler.cs:323` states it as a ruling: *"D18: options
+  list ALWAYS from CustomField.Options, regardless of which shape the scalar came from — FieldOption
+  rows go stale on any post-creation Options edit (D14, Step 1.3), so they are never a safe source for
+  this list."*
+
+So retargeting placeholders to the draft has **no observable effect** — the form keeps rendering the
+live row either way, and publishing would still change nothing a user could see.
+
+## And the options half is worse than inert — it breaks saves
+
+`SaveEntityCustomFieldValuesCommandHandler` filters versions to `Status == Published`
+(line 192), loads that version's `FieldOption` rows (line 197), and resolves a submitted label to
+`EntityFieldValue.ValueOptionId` through `OptionResolution.ResolveSingle` / `ResolveMany`
+(lines 509, 513).
+
+If option edits are reconciled onto the **Draft** version while `CustomField.Options` still updates
+live, then adding an option to a field with an open draft produces:
+
+1. the new option immediately offered to users, because the live `Options` string changed;
+2. its `FieldOption` row created on the **Draft** version;
+3. the save path looking it up on the **Published** version, where no such row exists;
+4. `ResolveSingle` returning null, so `ValueOptionId` is silently null.
+
+That is a real data defect on a live write path, arriving with no error, for a change nobody would
+connect to having a draft open.
+
+## What the decision actually requires first
+
+Moving the option and placeholder READ paths off `CustomField` and onto the resolved `FieldVersion`.
+That is **Step 1.5 Part B** — the dual-write column drop — which the ledger records as gated on
+operations (real production row counts, a full read-cutover across every entity type with a soak
+period, a defined clean-reconciliation criterion, and the never-run database-backed suites actually
+run) and states **must never be executed autonomously.**
+
+Until Part B lands, `CustomField` is the live definition and `FieldVersion` is a write-only mirror
+kept for rule binding and option-id FK integrity. Drafts can only stage something once that is
+reversed.
+
+## The narrower thing that would work, if drafts are wanted sooner
+
+Give the draft its own edit command that writes **only** version-owned data that has no live twin —
+today that is `ValueType`, `ConfigJson` and `OptionSetVersionId`. Those three genuinely live on the
+version alone, so staging them is real and publishing them changes real behaviour. `ValueType`
+overlaps the existing `ChangeFieldTypeCommand`, so the interaction between the two needs a ruling
+before it is built. Not started, and not recommended without that ruling.
