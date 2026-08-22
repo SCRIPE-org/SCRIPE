@@ -57,7 +57,7 @@ Standing product decisions:
 |---|---|---|---|
 | Superproject `D:\01_PROJECTS\SCRIPE` | `scaling/wave2` | `d16b2c7` | Both pointers current |
 | `SCRIPE-Backend` | `scaling/wave2` | `a6c19b6f` | Tree clean. **4264 passed / 0 failed, 22 assemblies** |
-| `SCRIPE-Frontend` | `scaling/wave2` | `11cef6d1` | **1579 passed / 151 files**, `tsc --noEmit` clean — and `tsc` now covers the 21 files under `__tests__/`, which the config excluded until `11cef6d1` |
+| `SCRIPE-Frontend` | `scaling/wave2` | `f79fded9` | **1833 passed / 161 files**, `tsc --noEmit` clean. Nothing in the frontend is outside `tsc` any more except `node_modules` — the `__tests__` exclusion went at `11cef6d1` and the `*.stories.tsx` one at `ef0d7963` |
 
 Nothing is pushed on any repo.
 
@@ -132,7 +132,7 @@ shrink.
 | **Wave 3.5** — platform option sets | **Not started, and now UNBLOCKED on both halves.** Mechanism half is P-4 (largely shipped); data half is P-6, **shipped `3ba9da08`** — three ISO/BCP option sets are seeded and live |
 | **Wave 4** — entity reference | **Backend and frontend shipped.** Row 4.2 is now **6 of 6** providers (`0d8bf576`, mutation-verified 31/31 at `c51e364c`). Two gaps remain, §4.1 |
 | Wave 5 — 5.2, 5.4, 5.5, 5.6 | Complete |
-| **Wave 5.1** — option-set editor | **Not started. Zero frontend exists** — verified: no case-insensitive `optionset` match in any `.tsx` under `SCRIPE-Frontend/src`. The whole backend surface is reachable only by raw API call |
+| **Wave 5.1** — option-set editor | **Shipped `f79fded9`.** 30 files under `custom-fields/option-set`, routed at `/custom-fields/option-sets`. 14 review findings found in green code and fixed. **Remaining: bind/rebind/unbind are implemented and tested but no view consumes them** — the field-form binding picker is the next consumer, and `.bind` is the one permission with no denial test as a result |
 | **Wave 5.3** — visibility rules | **Complete**, all seven slices (`a16104bb`, `bc2d2775`, `76332e1d`, `6308215c`, `eeed48ce`, `7b276d4f`, frontend `db498641`) |
 | Tier 1 — custom fields join FLS | Complete and verified |
 | Wave 6 — 6.1 | Closed with no code. **`FieldSearchProjection` still does not exist** (verified: zero `.cs` occurrences). The projection half is unbuilt |
@@ -275,8 +275,10 @@ remaining providers shipped (`0d8bf576`) and mutation-verified (`c51e364c`); and
    rich-text carve-out in `InputSanitizationOptions.HtmlBearingRoutes`; that carve-out was correctly
    *not* taken early, because carving out the values route before the value type existed would have
    stripped the global guard from all existing value types in exchange for nothing.
-3. **Wave 5.1 / P-4 step 7** — the option-set editor frontend. The entire backend is built and
-   unreachable.
+3. **P-4 step 7's remainder** — the option-set BINDING picker on the field definition form.
+   Wave 5.1's editor shipped (`f79fded9`); `bind` / `rebind` / `unbind` are implemented and tested
+   through service, repository and interface but no view calls them, so `.bind` is the one option-set
+   permission with no denial test. That picker is what closes both gaps.
 4. **P-4 step 5** — read-path integration (schema export, definition bundle), plus the
    `FieldHistoryClassifier` ruling (§4.3) before any option-set history.
 5. **Row 6.5's schema IMPORT**, and row 6.1's projection half if it is still wanted.

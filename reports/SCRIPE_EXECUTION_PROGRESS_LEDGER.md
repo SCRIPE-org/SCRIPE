@@ -4558,7 +4558,7 @@ catalog keys against `ALL_VALUE_TYPES` rather than a hardcoded number.
 | **Wave 3.5** (platform option sets) | **Not started.** Mechanism half is P-4, largely shipped; **data half is P-6, now decided and queued** |
 | **Wave 4** | **Backend and frontend shipped.** 4.2 is now **6 of 6** providers — `identity.admin`, `organization.team` and `organization.branch` shipped `0d8bf576` on a scope-aware seam, mutation-verified 31/31 (`c51e364c`); 4.4's picker shipped but not on `GenericSelect`; **4.6 not started**; exit gate's export clause met only for definitions |
 | Wave 5 — 5.2, 5.4, 5.5, 5.6 | Complete |
-| **Wave 5.1** (option-set editor) | **Not started — zero frontend exists.** Backend entities, schema, materialiser, repositories, CRUD, publish, binding and controller all ship |
+| **Wave 5.1** (option-set editor) | **Shipped `f79fded9`.** 30 files, route, DI, six permission constants, route guard, entry link. Adversarially reviewed: 14 findings in green code, all fixed and re-verified — including an inverted scope badge and a stableKey pattern that rejected the platform's own seeded keys. **Remaining scope: bind/rebind/unbind have no UI consumer yet** |
 | **Wave 5.3** (visibility rules) | **Complete**, all seven slices — see the backfill section above |
 | Tier 1 — custom fields join FLS | Complete and verified |
 | **Wave 6 — 6.2** | **Complete** (`e841aecf`, `9082c383`, `7eb11bc3`), with two stated limits: rollback recovers the column family not the exact type member, and `SelectedOptionIds` is captured but not restored |
@@ -4789,3 +4789,129 @@ today that is `ValueType`, `ConfigJson` and `OptionSetVersionId`. Those three ge
 version alone, so staging them is real and publishing them changes real behaviour. `ValueType`
 overlaps the existing `ChangeFieldTypeCommand`, so the interaction between the two needs a ruling
 before it is built. Not started, and not recommended without that ruling.
+
+---
+
+# 2026-08-22 — Wave 5.1: the option-set editor frontend (`f79fded9`)
+
+Frontend `11cef6d1` → `ef0d7963` → `f79fded9`. Backend unchanged.
+
+## What shipped
+
+Thirty new files under `custom-fields/option-set`, plus the route, the barrel, the DI registration,
+six permission constants, the route guard and the entry link. Twelve endpoints that had been reachable
+only by raw API call since P-4 now have a screen. Layering follows the field-group submodule exactly:
+service wraps `IApiService` and returns models, repository maps models to entities, viewmodel works in
+entities, view uses the viewmodel.
+
+**1833 tests across 161 files, `tsc` clean.** Independently measured, not taken from the agents' own
+reports.
+
+## The refusals, which are the part worth reviewing
+
+The three seeded platform sets (ISO 3166, ISO 4217, BCP 47) are system-managed, and all five mutating
+backend paths refuse them independently. The UI refuses before the request in all five, and the
+options table's editability is tied to the same refusal so the table and the Save button cannot
+disagree. `FieldOptionStatus.Deleted` is unsendable by construction — excluded from the writable
+type, degraded on hydration, and thrown on at the payload boundary — because deleting an option
+requires a per-value remap-or-blank decision that is not a UI's to take.
+
+## How it was built, and what that produced
+
+Authored by a phased workflow with strict per-agent file ownership (data+domain and locales in
+parallel, then viewmodels and components, then views, then wiring), followed by two independent
+adversarial reviewers and a separate measuring agent. The reviewers confirmed the twelve endpoint
+URLs, the request shapes, opaque id handling and both enum unions against the controller line by
+line — and then found **fourteen findings**. All fixed by a second workflow, then re-verified by a
+third pass.
+
+**This is the argument for the adversarial phase.** The build was green and `tsc`-clean before the
+review. Everything below was found in green code.
+
+### The two that would have shipped as user-visible defects
+
+**The edit dialog's scope badge was inverted.** It rendered "Global" for a *tenant-owned* set, under
+a heading reading "Global (all tenants)", beside a lock icon contradicting its own text. The false
+branch had borrowed the true branch's locale string — detectable from the fact that
+`optionSet.badge` has `global` / `platformOwned` / `systemManaged` and no tenant key. An admin would
+have read "Global", concluded every tenant inherited their set, and never created the per-tenant one
+they needed. Now the row is withheld entirely for a tenant-owned set, matching the list view —
+withheld rather than blanked, because an empty badge under that heading makes the same false claim
+more quietly.
+
+**The stableKey pattern rejected the platform's own key convention.** Its comment claimed to mirror
+a server regex; there is no server regex. `CreateOptionSetRequest.StableKey` carries `[Required]` and
+`[MaxLength(100)]` and nothing else; the pattern had been copied from `CreateFieldGroupRequest`,
+which really does carry one. Consequence: `iso-3166-1-countries` — the key of one of the platform's
+own seeded sets — was untypeable, and because `pattern` sits on a `required` input inside a
+`<form onSubmit>`, the browser hard-blocked submit with a generic "match the requested format".
+
+**The naive fix was a trap, and this is the detail worth keeping.** Widening to `[a-z0-9_-]` puts an
+unescaped hyphen at the end of a character class, which is a **syntax error** under the `v`
+(unicodeSets) flag that HTML compiles `pattern` with — and per spec an unparseable pattern is
+**ignored, not reported**. So the obvious fix would have silently *deleted* the gate rather than
+widening it. The hyphen is escaped. Verified independently rather than taken on trust: the shipped
+attribute value `[a-z][a-z0-9_\-]*` compiles under `v`, `u` and no flag, accepts all three seeded
+hyphenated keys, and still rejects `Bad_KEY`, `9leading` and `has space`. Both the compile and the
+behaviour are pinned by test.
+
+### Correctness and layering
+
+- **WCAG 2.5.3.** One control carried two conflicting names: `aria-label` "Back to option sets" on a
+  button whose visible text was "Close". `aria-label` replaces the accessible name, so voice control
+  could not reach it and the announcement mis-described the action.
+- **A View reached into the DI container directly** — the only such file in the module, and the
+  reason a *view* test had to mock DI in order to render. Moved to a viewmodel.
+- **One validation rule had two implementations; one payload shape had two builders**, each used by a
+  different Save button. They agreed on the day they were written. Both are now single, and the
+  unification is pinned by **function identity** rather than by behavioural comparison — a
+  behavioural assertion goes quiet the moment someone re-syncs two copies by hand.
+- **Two payload builders normalised differently:** the update path trimmed all five text fields, the
+  create path trimmed two. A colour typed as `" amber "` was stored with its spaces in a new draft
+  and trimmed in an existing one. The validator also measured a trimmed length while sending the
+  untrimmed value.
+- **Three load-bearing hints were rendered to nobody**, including the one warning that re-keying a
+  choice orphans the values recorded under the old key.
+- **An `aria-labelledby` target was minted and referenced by nothing**, leaving the region holding
+  the options table and the Publish button unnamed while its two siblings were named.
+
+### Test honesty was the other half, and the more instructive half
+
+Several tests could not fail for the property their name claimed:
+
+- a `t()` stub that **discarded params**, so deleting `{ number }` from the publish toast left the
+  test green while an admin read a literal `{number}`;
+- assertions that passed against an **empty render**;
+- an inequality satisfied by a **deleted route entry** (`undefined !== [...]` is true), i.e. it
+  passed for the ungated case it existed to forbid.
+
+Most consequentially, **the permission gates were tested by granting nothing.** A gate wired to the
+wrong permission still refuses when nothing is granted, so those tests could not tell `!canDelete`
+from `!canCreate` — and the admin holding `.create` but not `.delete` would have been shown a Delete
+button the server answers with a 403.
+
+Every denial case now withholds **exactly one** permission and grants the other five. **Verified by
+mutation, not by inspection:** rewiring the publish gate to read `.delete`, then `.bind`, the
+createSet gate to read `.update`, and the view gate to read `.view`→`.update` each turns the
+corresponding test red. All four applied and reverted, file confirmed byte-identical after each.
+
+The first fix pass hardened three of five gates and then wrote a header claiming all of them were
+hardened. The re-verification pass caught that, and it is worth recording as its own lesson: **a
+false invariant in a test-file header is worse than no header**, because the next reader trusts it
+and skips the audit. Header corrected in the same pass that finished the remaining two gates.
+
+## Known scope, not defects
+
+`bind` / `rebind` / `unbind` are implemented and tested through service, repository and interface,
+and `canBind` is returned by the hook — but no view consumes them. The field-form binding picker is
+the next consumer. `.bind` is consequently the one permission with no denial case, and the test
+header now says so outright rather than leaving it to be discovered.
+
+## Measured at the end
+
+| | State |
+|---|---|
+| `SCRIPE-Frontend` `f79fded9` | **1833 passed / 161 files**, `tsc --noEmit` clean |
+| `SCRIPE-Backend` `a6c19b6f` | unchanged — **4264 passed / 22 assemblies** |
+
+Nothing pushed.
