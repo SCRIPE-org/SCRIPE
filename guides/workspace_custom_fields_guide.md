@@ -50,6 +50,16 @@ Two honesty notes that matter more than the hashes:
    statement that carries no such caveat was read in code, not inherited from the previous revision
    of this file.
 
+**Partial re-verification, 2026-08-23.** The two hashes above are still the last FULL pass over this
+guide. Since then, in the same working trees, five specific things were re-read from source and this
+guide's claims about them corrected in place: values export (now built, closing the one consumer
+P-1 had left open — §11.0, §11.5), schema import (now built, with a drop-zone dialog and a per-group
+outcome table — §2.2, §11.5), shared option sets (now a full admin screen missing only its menu
+entry, not "zero frontend" — §11.2), and reference cleanup on delete for `organization.team` /
+`organization.branch` (now wired — §4.3, §8.20, §10). Nothing else in this document was re-checked in
+this pass; a claim outside those five areas that carries no caveat of its own still dates to the
+commits above, not to today.
+
 ### Where the feature lives
 
 | Thing | Location |
@@ -89,16 +99,16 @@ built (§11.1).**
 | Table-column rendering | Custom fields as extra list columns, up to 100 records per request | **Done** | §8.1 |
 | Cross-record references | A field on one record holding the id of a record in another table | **Done** — two value types, three lookup endpoints, a searchable picker, a write-time read gate | §8.20, §8.21 |
 | Reference target pin | Declare on the definition which record type a reference field may point at | **Done** — optional; unpinned means "any allowed type, named per value" | §8.20 |
-| Automatic reference cleanup on delete | Clear a reference whose target record was deleted | **Done** — event-driven, both halves wired, four publishing record types | §8.20, §9.1 |
+| Automatic reference cleanup on delete | Clear a reference whose target record was deleted | **Done** — event-driven, both halves wired, six publishing record types | §8.20, §9.1 |
 | Value type change after creation | Convert a populated field to another type | **Done (API only)** — nine allowed conversions, snapshot + rollback, Super-Admin, **no screen** | §11.4 |
-| Values export | Spreadsheet of the values people entered | **Not built** — the one item still gated on P-1 (§11.5) | §11.5 |
+| Values export | Spreadsheet of the values people entered | **Done** — scoped via the same `IEntityLookupRegistry` page-by-page lookup Wave 4's reference pickers already use, Tier-1-filtered, cutover-aware, refused (not truncated) past 10,000 cells. No dedicated §8 test block yet | §11.5 |
 
 ### 2.2 Admin surfaces
 
-**Area status: the definition, group, catalog, history and usage surfaces are complete, and both
-export endpoints now have a user interface. Three capabilities are complete server-side with no
-screen at all — visibility rules, shared option sets, and the type-change operation — and one, schema
-import, does not exist in either half.**
+**Area status: the definition, group, catalog, history and usage surfaces are complete; both export
+endpoints and schema import now have a user interface; and shared option sets has a full admin
+screen, missing only its nav entry. Two capabilities remain complete server-side with no screen at
+all — visibility rules and the type-change operation.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
@@ -114,9 +124,9 @@ import, does not exist in either half.**
 | Classification flags | `Sensitivity` and `Exportable` on a definition | **Partial** — stored, round-tripped and exported; neither changes any access or filtering decision | §8.31 |
 | Definition export to XLSX | Spreadsheet of the definitions you can see | **Done** — endpoint plus an Export dialog in the `/custom-fields` page header | §8.32 |
 | Portable schema export | JSON bundle of an entity type's groups + definitions | **Done** — endpoint plus a dialog in the same header | §8.33 |
-| Schema import | Read a bundle back in | **Not built** — no command, no handler, no endpoint, no DTO | §11.5 |
+| Schema import | Read a bundle back in | **Done** — endpoint plus a drop-zone import dialog in the same header as the export button, with a per-group Created/Skipped/Failed breakdown table (never collapsed to a bare count) | §11.5 |
 | Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Partial** — full API with nine configuration guards; **no screen, no menu entry, no frontend caller** | §8.34 |
-| Shared option sets | One "Countries" list reused by many fields | **Partial** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions and a controller all shipped; **zero frontend**, no menu entry, no screen | §11.2 |
+| Shared option sets | One "Countries" list reused by many fields | **Done, server-side and as a full admin screen** — a real page at `/custom-fields/option-sets` (list, create/edit, publish) plus a bind/rebind/unbind picker reachable from the field editor; **the one thing still missing is a `CustomFieldsMenuProvider` entry**, so the screen exists but is not in the nav | §11.2 |
 | Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Partial** — all four verbs shipped, tested and routed; **no screen**, and **nothing edits a draft** | §11.6 |
 | Value type change | Convert a populated field, with rollback | **Partial** — two endpoints, Super-Admin; **no screen** | §11.4 |
 | Validator reference page | Browse the 13 validators without opening a form | **Not built** | §10 |
@@ -168,11 +178,12 @@ rollback, and the snapshot purge behind them.**
 
 - **Value entry is finished** for the nineteen types that exist. Nothing about defining a field,
   filling it in and reading it back is missing, references included.
-- **Administration has one shape of hole, repeated four times**: a complete, tested, permission-gated
-  API with no screen in front of it. Visibility rules, shared option sets, field-version publishing
-  and the type change are all in that state, and field-version drafting joined them once its four
-  routes landed. Nothing about them is broken; they are simply reachable only by raw API call. The one
-  thing still genuinely missing from the version lifecycle is a way to **edit** a draft (§11.6).
+- **Administration has one shape of hole, now down to two capabilities**: a complete, tested,
+  permission-gated API with no screen in front of it. Visibility rules and field-version publishing
+  are in that state. Shared option sets left this list once its full admin screen and its bind picker
+  shipped — the screen itself is complete; only its nav entry is still missing (§11.2). Nothing about
+  the remaining two is broken; they are simply reachable only by raw API call. The one thing still
+  genuinely missing from the version lifecycle is a way to **edit** a draft (§11.6).
 - **Three value types remain designed and unbuilt** — `RichText`, `File` and `Image` (§11.1). Their
   security prerequisites have all shipped; what is left is the feature work plus, for `RichText`, one
   narrowly-scoped carve-out in the global markup filter.
@@ -803,8 +814,8 @@ deployment"*; the resolve path collapses it into the generic transient message.
 Nothing is left dangling and nothing is destroyed. **The reference is cleared automatically**, and
 only the pointer goes.
 
-Concretely: when a Staff Member, Party Person, User or Admin is deleted, the owning module raises a
-delete event inside the deleting request — in the same database transaction as the delete itself, so
+Concretely: when a Staff Member, Party Person, User, Admin, Team or Branch is deleted, the owning
+module raises a delete event inside the deleting request — in the same database transaction as the delete itself, so
 either both commit or neither does. The event is delivered through the existing transactional outbox
 to a Custom Fields handler, which nulls `ValueTargetEntityTypeKey` and `ValueTargetEntityId` on every
 value row pointing at that record, on **both** value tables, across **every** tenant.
@@ -1569,18 +1580,16 @@ the **target** type's own `view` permission instead:
 - [ ] Delete a record nobody referenced. Confirm nothing happens and nothing errors.
 - [ ] Repeat the same delete event twice (or let the outbox retry). Confirm the second run reports
       zero and changes nothing.
-- [ ] Confirm the four publishing record types: Staff Member, Party Person, User and Admin. Since Wave
-      4.2, **Admin has a lookup provider (`IdentityAdminLookupProvider`) and is a valid
-      `EntityReference` target**, so this delete event is now a live cleanup path for it, not the
-      forward guard an earlier revision of this guide described. Confirm cleanup fires for an
-      Admin-typed reference the same way it does for the other three.
-- [ ] `organization.team` and `organization.branch` became referenceable in the same wave, but neither
-      `Team` nor `Branch` raises `EntityDeletedEvent` — only `StaffMember`, `Admin`, `User` and
-      `PartyPerson` do. Delete a team or branch that a reference points at through the product's own
-      delete action and confirm the value row is left with a live pointer to a gone record: the
-      record-not-found sentence this section tests above for a *bypassed* hard delete is, for these two
-      types, what an ordinary delete produces every time. That is a real gap, not a regression — there
-      is no cleanup subscriber for either type yet.
+- [ ] Confirm all six publishing record types: Staff Member, Party Person, User, Admin, Team and
+      Branch. Since Wave 4.2, **Admin has a lookup provider (`IdentityAdminLookupProvider`) and is a
+      valid `EntityReference` target**, so this delete event is a live cleanup path for it, not the
+      forward guard an earlier revision of this guide described. Team and Branch joined the same way
+      once `Team`/`Branch` were promoted to `AggregateRoot<Guid>` and their delete handlers gained a
+      `RaiseDeletedEvent()` call — the CustomFields-side handler needed no change at all to pick them
+      up, because it filters on nothing but the `(EntityTypeKey, EntityId)` pair it is handed (see
+      `EntityDeletedEventHandler`'s own "why this handler does almost nothing" doc comment). Confirm
+      cleanup fires for a Team-typed and a Branch-typed reference the same way it does for the other
+      four.
 
 ### 8.21 UserReference
 
@@ -2372,12 +2381,13 @@ is the one item in this guide with no automated backstop at all.
   `UserReference`'s own write-time gate still resolves through the ambient EF filter and would admit a
   platform-owned admin — see §4.3 for the mechanism. The delete event `Admin` publishes is a live
   cleanup path now, not the forward guard an earlier revision of this guide described.
-- **`organization.team` and `organization.branch` references never clear on delete.** Both are valid
-  `EntityReference` targets since Wave 4.2, but neither `Team` nor `Branch` raises
-  `EntityDeletedEvent`, so the cleanup subscriber that clears a reference on delete has nothing to
-  subscribe to for either type. Deleting one leaves every reference to it dangling — indistinguishable
-  from a healthy reference in a table, and revealed only by the read-gate's not-found sentence on the
-  record's own form.
+- **`organization.team` and `organization.branch` references now clear on delete, closing a gap an
+  earlier revision of this guide recorded here.** `Team` and `Branch` were promoted to
+  `AggregateRoot<Guid>` and their delete handlers now call `RaiseDeletedEvent()` before deleting, in
+  the same transaction, exactly like the other four publishers. The CustomFields-side subscriber
+  needed no change — it was already keyed on nothing but the `(EntityTypeKey, EntityId)` pair, so it
+  picked up two more publishers for free. If you have read an older revision saying these two dangle,
+  that revision predates this fix.
 - **A populated unpinned reference field loses its record-type selector.** Re-picking is confined to
   the type the value already points at until the field is cleared. Clearing brings the selector back.
 - **A half-populated reference row reads back as empty, not as broken.** A row with a target id and no
@@ -2408,11 +2418,13 @@ is the one item in this guide with no automated backstop at all.
 
 ### Admin surfaces
 
-- **Four capabilities are complete server-side with no screen at all**: visibility rules, shared
-  option sets, the value-type change, and field-version drafts and publishing. All four are reachable
-  by raw API call — the version lifecycle became so once its four routes landed, and what it still
-  lacks is a way to edit a draft rather than a way to reach one (§11.6). This is the module's dominant
-  shape of incompleteness and it is worth internalising before you file any of them as broken.
+- **Three capabilities are complete server-side with no screen at all**: visibility rules, the
+  value-type change, and field-version drafts and publishing. All three are reachable by raw API
+  call — the version lifecycle became so once its four routes landed, and what it still lacks is a
+  way to edit a draft rather than a way to reach one (§11.6). Shared option sets left this list once
+  its admin screen shipped; what it still lacks is a nav entry, not a screen (§11.2). This is still
+  the module's dominant shape of incompleteness and it is worth internalising before you file any of
+  the remaining three as broken.
 - **The definition export filename is derived by the client, not read from the response.** The server
   sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
   transport discards response headers, so the browser cannot read it. The client mirrors the server's
@@ -2460,14 +2472,16 @@ is the one item in this guide with no automated backstop at all.
   Both are labels; §6 is the mechanism.
 - **The definition export refuses past 10,000 rows instead of truncating**, because a silently
   truncated export is worse than none — it looks complete.
-- **The definition export contains no values.** It is a definitions export; a values export is the one
-  remaining item genuinely gated on prerequisite P-1 (§11.5).
-- **Schema export has no import.** Round-tripping is not testable because the return path does not
-  exist — no command, no handler, no endpoint, no DTO.
-- **Shared option sets have no screen**, so an admin cannot create, publish or bind one without a raw
-  API call. Two invariants the code documents are therefore enforced only server-side where you cannot
-  see them working: a platform-maintained set is uneditable by anyone, and a set has at most one
-  published version.
+- **The definition export contains no values.** It is a definitions export; a separate values export
+  now exists as its own endpoint and header button (§8.32, §11.5).
+- **Schema export now has a matching import.** A bundle exported from one environment can be read back
+  into another through the same header's Import button, with a per-group Created/Skipped/Failed
+  breakdown table.
+- **Shared option sets have a full admin screen now, but no nav entry.** An admin can create, publish
+  and bind a set at `/custom-fields/option-sets`, but the page is unreachable from the menu until
+  `CustomFieldsMenuProvider` gains an entry for it (§11.2). The two invariants the code documents —
+  a platform-maintained set is uneditable by anyone, and a set has at most one published version — are
+  now visible in the screen, not only enforced where nobody can watch them work.
 - **Nothing lists type-change runs.** The `jobRunId` in the change response is the only handle that can
   roll it back, and no endpoint discovers or enumerates runs. Discard the response and the change
   cannot be undone — by design, because that is also the entire access model for the snapshot store.
@@ -2522,7 +2536,7 @@ commits in §1.
 
 | | What it was | Where it stands |
 |---|---|---|
-| **P-1** | Per-record read authorization | **Not shipped, and much smaller than recorded.** It was re-checked twice and found to block less than it claimed: a target's read authorization is a coarse permission plus the tenant filter, with no per-result answer to re-run, which is why the reference lookup could ship without it. **One consumer is still genuinely gated on it: the values export** (§11.5). Widening visibility-rule operands beyond custom fields would re-engage it too (§7.1). |
+| **P-1** | Per-record read authorization | **Resolved, without inventing new architecture.** It was re-checked twice and found to block less than it claimed: a target's read authorization is a coarse permission plus the tenant filter, with no per-result answer to re-run — which is why the reference lookup could ship without it, and why the values export (§11.5) shipped the same way, scoped page-by-page through the same `IEntityLookupRegistry.SearchAsync` the reference pickers already use rather than a new per-record authorizer. Widening visibility-rule operands beyond custom fields would still re-engage this question (§7.1). |
 | **P-2** | Media retrieval authorized through the owning record | **Shipped.** `MediaFile` carries an owner pair and retrieval is authorized through it. Its consumer — `File`/`Image` — is not built (§11.1). |
 | **P-3** | A server-side HTML sanitizer | **Shipped**, including a profile reserved for rich text, and the global filter gained per-route field exemptions. The custom-field-shaped carve-out is the remainder (§11.1). |
 | **P-4** | A shared option-set entity | **Shipped end to end server-side** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller. **No frontend at all** (§11.2). |
@@ -2565,13 +2579,23 @@ Two framings settled by the reference work, worth carrying into `File`/`Image`:
   have handed youth data to every consumer on day one. Each provider projects the minimum instead, and
   its tests assert the omissions by name.
 
-### 11.2 Shared option sets — a complete API with no screen
+### 11.2 Shared option sets — built end to end, missing only its nav entry
 
-A "Countries" list defined once and reused by many fields is **built server-side and invisible in the
-product.** The missing half is now exactly one thing: the frontend.
+A "Countries" list defined once and reused by many fields is now **built server-side and has a real
+admin screen.** The missing half has narrowed to exactly one thing: a `CustomFieldsMenuProvider`
+entry, so the screen exists at `/custom-fields/option-sets` but nothing links to it from the nav or
+the command palette — the same "shipped but undiscoverable" shape §9's own admin-surfaces notes
+describe for other pages that shipped a route before their menu item.
 
-**What exists:** three tables (`OptionSet`, `OptionSetVersion`, `OptionSetItem`) with migrations on all
-three providers, the two columns that make binding and provenance expressible
+**What exists on the frontend:** `OptionSetListView` (the page at `/custom-fields/option-sets`),
+`OptionSetEditorDialog` (create/edit a set and its versions), `OptionSetDetailPanel`, and — reachable
+from the field editor rather than from this page — `OptionSetBindingDialog` and `OptionSetPicker` for
+bind/rebind/unbind against a field. All four carry their own tests, including an accessibility suite
+on the list view and a wiring test that pins which pieces the module's `index.ts` barrel is and is not
+allowed to publish.
+
+**What exists server-side:** three tables (`OptionSet`, `OptionSetVersion`, `OptionSetItem`) with
+migrations on all three providers, the two columns that make binding and provenance expressible
 (`FieldVersion.OptionSetVersionId`, `FieldOption.OptionSetItemId`), the materialiser that computes what
 a bind would change, repositories for all three entities, create/update/delete/publish handlers, bind
 / rebind / unbind commands, **six seeded permissions** on the `custom-field-option-sets` resource
@@ -2579,15 +2603,16 @@ a bind would change, repositories for all three entities, create/update/delete/p
 `/api/v1/custom-fields/option-sets`. All of it is tested, including mutation testing, and one bind
 ownership guard was tightened because mutation testing found its blind spot.
 
-**What does not exist: any frontend at all.** The two repositories contain **zero** occurrences of the
-concept on the client side — no screen, no menu entry, no data layer, no translation keys. An admin
-cannot create, publish or bind a set without a raw API call, which means the two invariants the code
-enforces are enforced where nobody can watch them work: a **platform-maintained set is uneditable by
-anyone**, Super Admin included, and a set has **at most one published version**.
+**What exists on the frontend now, and what an admin can actually do without a raw API call:** create
+a set, add and publish a version, and bind, rebind or unbind a field to a published version — the two
+invariants the code enforces are now visible while they work, not only enforced somewhere unwatched:
+a **platform-maintained set is uneditable by anyone**, Super Admin included, and a set has **at most
+one published version**.
 
-Testing it therefore means driving the controller directly. The area is worth a pass despite having no
-UI, because the copy-on-bind behaviour below is the kind of thing that reads as a bug the first time
-you see it.
+**The one gap left is discoverability, not capability.** The page has no `CustomFieldsMenuProvider`
+entry, so reaching it means typing the URL rather than clicking a nav item — worth testing by URL
+until that entry is added, because the copy-on-bind behaviour below is the kind of thing that reads
+as a bug the first time you see it.
 
 Six decisions are locked in and worth knowing, because they shape what the API actually does:
 
@@ -2849,20 +2874,24 @@ joined: a type change does not create a version, and publishing a version does n
 
 ### 11.5 What is left, and what each item is actually waiting on
 
-Both export endpoints now have screens, so the "shipped but unreachable" list has shrunk to four
-entries — plus three genuinely unbuilt items and one that must never be run autonomously. These are
-the highest-value targets for anyone looking for small, well-defined work.
+Both export endpoints, schema import and shared option sets now have screens, so the "shipped but
+unreachable" list has shrunk to two entries — plus two genuinely unbuilt items and one that must
+never be run autonomously. These are the highest-value targets for anyone looking for small,
+well-defined work.
 
 | Capability | State | What is missing |
 |---|---|---|
 | Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests | Any UI, and a menu entry. |
-| Shared option sets | Entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller, mutation-tested guards | Any UI, and a menu entry (§11.2). |
 | Value-type change | Two endpoints, the nine-pair matrix, per-row snapshots, rollback (§11.4) | Any UI. |
 | Field-version drafts and publishing | All four verbs — draft, publish, discard, chain read — routed, with the complete-clone semantics, the cross-tenant rule carry-forward and tests | **Any UI, and a way to edit a draft.** Screenless, but reachable over HTTP (§11.6). |
-| Schema import | — | Everything. No command, no handler, no endpoint, no DTO. Nothing reads a bundle back in. |
 | Field search projection | — | Everything. `FieldSearchProjection` does not exist in either repository, so there is no way to search records *by* a custom-field value. |
-| Values export | — | **The one item genuinely gated on prerequisite P-1.** A caller without a target's read permission must not be able to enumerate records through an export, and per-record read authorization does not exist product-wide. Everything else that was ever recorded against P-1 has been re-checked and does not depend on it. |
 | Dual-write column drop (Step 1.5 Part B) | — | Nothing in code. It is gated on **operations**: real production row counts, a full read-cutover rollout across every entity type with a real soak period, a defined "clean" reconciliation criterion, and the never-run database-backed suites actually run. **It must never be executed autonomously.** |
+
+Three items left this table since it was last revised: **shared option sets** shipped a full admin
+screen and now needs only a `CustomFieldsMenuProvider` entry (§11.2); **schema import** shipped a
+command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown; and
+**values export** shipped scoped through the same `IEntityLookupRegistry` lookup the reference pickers
+already use, closing the one consumer P-1 (§11.0) had left open.
 
 ### 11.6 Field-version drafts and publishing
 
