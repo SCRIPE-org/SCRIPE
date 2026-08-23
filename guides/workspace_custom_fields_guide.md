@@ -3465,3 +3465,33 @@ All refusals are validation errors except the missing-published-version case, wh
 `The field this visibility rule belongs to can no longer be found, so the rule cannot be edited. Delete it instead.` Â·
 `"{key}" is hidden by a visibility rule on some records, so it cannot be made required. Remove the rule first.` Â·
 `"{key}" is used as the condition of a visibility rule on {fields}, so it cannot be deactivated. Remove those rules first.`
+
+### 13.8 Scope and inline-authoring update — 2026-08-23
+
+This update supersedes the earlier statements that every platform-owned field is inherited by every
+tenant and that inline authoring is a reduced form.
+
+- `TenantId == null` still means platform-owned. `IsGloballyAvailable` now separately decides whether
+  a platform-owned field is inherited by every tenant (`true`) or stays **Platform only** (`false`).
+- In platform context, a platform Super Admin sees an explicit scope choice. **Platform only** is the
+  safe default; **Global — available to every tenant** requires an affirmative selection.
+- In tenant context, the scope is locked to **This tenant only**. The server derives that ownership
+  from trusted tenant context and refuses a Global payload even from a Super Admin who is drilled
+  into a tenant.
+- Tenant reads include that tenant's fields and inherited Global fields, never Platform-only fields.
+  The database query filter enforces this; it is not just a hidden row in the UI.
+- Existing platform-owned fields migrate as Global to preserve their current behaviour. Before a
+  production rollout, check for an existing tenant field whose `(EntityTypeKey, Key)` collides with
+  a Global field: a new Global definition is rejected for that combination so a host form never has
+  ambiguous duplicate definitions.
+
+The **+ Add custom field** side panel now has the same definition controls as `/custom-fields`, with
+the host entity type prefilled and not editable:
+
+- `Entity Reference` exposes **Target Entity Type**. A target is optional; unpinned fields let the
+  value author choose any permitted target type. A server-authorized empty type list is explained as
+  "no types available", while request failures are shown separately.
+- `Select` and `MultiSelect` use the shared bilingual options editor (English and Arabic rows), not
+  the retired newline textarea.
+- Field group, sensitivity, exportability, required, validation and sort-order controls follow the
+  same modern shared components and type-specific visibility as the definitions page.
