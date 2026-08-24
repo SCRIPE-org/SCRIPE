@@ -34,3 +34,4 @@ bin/
 docs-export/
 SCRIPE_RELAY_VNEXT_CLAUDE_HANDOFF_SOURCE_FIDELITY/
 .playwright-mcp/
+.aider*
