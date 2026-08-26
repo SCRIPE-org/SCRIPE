@@ -94,22 +94,37 @@ screens do — claiming a draft can be edited in place and listing conversion pa
 withdrawn (§11.4) or never existed as a value type at all — corrected alongside the guide. Nothing
 outside these three capabilities and their direct consequences was re-checked in this pass.
 
+**Partial re-verification, 2026-08-26 (third pass same day)**, `SCRIPE-Backend` at `117d5487`,
+`SCRIPE-Frontend` at `82bac29b`. This guide's own "Partial re-verification, 2026-08-23" entry said
+shared option sets had narrowed to one missing piece, a `CustomFieldsMenuProvider` nav entry — true
+when written, but the entry shipped in a `SCRIPE-Backend` commit dated **2026-08-25**
+(`CustomFieldsMenuProvider.cs`, slug `custom-field-option-sets`, route `/custom-fields/option-sets`,
+icon `Layers`), a day before this pass and never folded back into the every place this guide repeated
+the "missing only its nav entry" framing — §1, §2.1, §2.2, §2.5, §11.1, §11.2 and §11.5 all said so
+independently, and each was carrying the same stale claim in parallel. Also corrected in this pass:
+attaching a shared set to a Select/MultiSelect field no longer requires the field to already exist —
+`InlineAddCustomFieldDialog`, the create-time sheet used from every admin page, gained an optional set
+picker in a `SCRIPE-Frontend` commit the same day, binding the chosen set to the field's Published
+version immediately after create and merging it with any manually-typed options rather than treating
+the two as exclusive (§11.2). Nothing outside shared option sets' discoverability and creation-time
+binding was re-checked in this pass.
+
 ### Where the feature lives
 
 | Thing | Location |
 |---|---|
-| Admin screens | Administration workspace → **CustomFields** group → Fields / Field Groups / Entity Types / Value Types |
-| Routes | `/custom-fields`, `/custom-fields/field-groups`, `/custom-fields/entity-types`, `/custom-fields/value-types` |
+| Admin screens | Administration workspace → **CustomFields** group → Fields / Field Groups / Option Sets / Entity Types / Value Types |
+| Routes | `/custom-fields`, `/custom-fields/field-groups`, `/custom-fields/option-sets`, `/custom-fields/entity-types`, `/custom-fields/value-types` |
 | Backend module | `SCRIPE-Backend/src/Modules/CustomFields/` |
 | API controllers | `SCRIPE-Backend/src/Host/API/Controllers/CustomFields/` (7 controllers — definitions, values, ops, field groups, visibility rules, option sets, entity lookup) |
 | Frontend module | `SCRIPE-Frontend/src/modules/custom-fields/` |
 | Integration seam | `SCRIPE-Frontend/src/core/crud/customFieldsExtension.tsx` |
 | Server messages (EN/AR) | `SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Application/Resources/{en,ar}.json` |
 
-All four admin pages now have real sidebar entries, seeded by `CustomFieldsMenuProvider`. Each entry
-carries the permission that actually gates its data (Field Groups takes `custom-field-groups`; the
-other three take `custom-fields`), so a page you cannot use is hidden rather than shown and then
-403-ing.
+All five admin pages now have real sidebar entries, seeded by `CustomFieldsMenuProvider`. Each entry
+carries the permission that actually gates its data (Field Groups takes `custom-field-groups`; Option
+Sets takes `custom-field-option-sets`; the other three take `custom-fields`), so a page you cannot use
+is hidden rather than shown and then 403-ing.
 
 ---
 
@@ -141,13 +156,14 @@ UI yet (§11.1).**
 ### 2.2 Admin surfaces
 
 **Area status: the definition, group, catalog, history and usage surfaces are complete; both export
-endpoints and schema import now have a user interface; shared option sets has a full admin screen,
-missing only its nav entry; and visibility rules, value-type conversion and field-version drafts/
-publishing all now have real dialog/drawer screens too, reached from each field's own row-actions
-menu rather than from a standalone route. Nothing in this area is genuinely screenless any more —
-what remains is narrower: field-version drafts still cannot be edited in place, and value-type
-conversion's dialog is reachable by any `custom-fields.update` holder even though only a true Super
-Admin can execute it.**
+endpoints and schema import now have a user interface; shared option sets has a full admin screen
+with its own nav entry, same as the original four pages; and visibility rules, value-type conversion
+and field-version drafts/publishing all now have real dialog/drawer screens too, reached from each
+field's own row-actions menu rather than from a standalone route — those three remain without a nav
+entry of their own since there is no standalone route for one to point at. Nothing in this area is
+genuinely screenless any more — what remains is narrower: field-version drafts still cannot be edited
+in place, and value-type conversion's dialog is reachable by any `custom-fields.update` holder even
+though only a true Super Admin can execute it.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
@@ -165,7 +181,7 @@ Admin can execute it.**
 | Portable schema export | JSON bundle of an entity type's groups + definitions | **Done** — endpoint plus a dialog in the same header | §8.33 |
 | Schema import | Read a bundle back in | **Done** — endpoint plus a drop-zone import dialog in the same header as the export button, with a per-group Created/Skipped/Failed breakdown table (never collapsed to a bare count) | §11.5 |
 | Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Done** — full API with nine configuration guards, plus a real dialog (add/edit/delete, operator picker, an "Advanced JSON" raw-expression mode) opened from a field's row menu; **still no sidebar menu entry**, since it is reached per-field rather than from global nav | §8.34 |
-| Shared option sets | One "Countries" list reused by many fields | **Done, server-side and as a full admin screen** — a real page at `/custom-fields/option-sets` (list, create/edit, publish) plus a bind/rebind/unbind picker reachable from the field editor; **the one thing still missing is a `CustomFieldsMenuProvider` entry**, so the screen exists but is not in the nav | §11.2 |
+| Shared option sets | One "Countries" list reused by many fields | **Done, server-side and as a full admin screen** — a real page at `/custom-fields/option-sets` (list, create/edit, publish) with its own `CustomFieldsMenuProvider` nav entry, plus a bind/rebind/unbind picker reachable from the field editor, and now an optional attach-a-set picker on the field-creation form itself | §11.2 |
 | Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Done** — all four verbs shipped, tested, routed and driven by a real drawer (timeline, Create Draft/Publish/Discard); correctly Super-Admin-gated end to end since `custom-fields.publish` is platform-only. **Nothing edits a draft**, and a failed version-history fetch reads as an empty list rather than an error | §11.6 |
 | Value type change | Convert a populated field, with rollback | **Done** — two endpoints, a full dialog with rollback; the button is visible to any `custom-fields.update` holder, but execution always refuses anyone who is not a true Super Admin | §11.4 |
 | Validator reference page | Browse the 13 validators without opening a form | **Not built** | §10 |
@@ -223,11 +239,11 @@ rollback, and the snapshot purge behind them.**
 - **Administration no longer has a genuinely screenless capability.** Visibility rules, value-type
   conversion and field-version drafts/publishing all have real dialog or drawer screens now, each
   reached from a field's own row-actions menu rather than a standalone route — that per-field
-  placement, not a missing screen, is why none of them has a sidebar nav entry (shared option sets is
-  the one case with an actual missing nav entry despite a real full-page screen, §11.2). What is left
-  is narrower: field-version drafts still cannot be **edited** in place (§11.6), and the value-type
-  dialog is reachable by any `custom-fields.update` holder even though execution is Super-Admin-only
-  (§11.4).
+  placement, not a missing screen, is why none of them has a sidebar nav entry. Shared option sets is
+  a full standalone page rather than a per-field dialog, and now has the nav entry to match (§11.2).
+  What is left is narrower: field-version drafts still cannot be **edited** in place (§11.6), and the
+  value-type dialog is reachable by any `custom-fields.update` holder even though execution is
+  Super-Admin-only (§11.4).
 - **`RichText`, `File` and `Image` are built, not merely designed** (§11.1) — Wave 3.4, shipped
   2026-08-23. `RichText` is complete end to end, its editor included, and its markup carve-out in the
   global sanitization filter is live. `File` and `Image` are complete for definition, storage,
@@ -2716,19 +2732,19 @@ is the one item in this guide with no automated backstop at all.
   no screen at all — is gone.** Visibility rules, the value-type change, and field-version drafts and
   publishing all now have a real dialog or drawer, each opened from a field's row-actions menu. What
   each still lacks: visibility rules and the value-type dialog have no sidebar nav entry, because both
-  are reached per-field rather than from a standalone route (like shared option sets, §11.2, whose
-  screen is likewise complete and missing only its nav entry); field-version drafts still cannot be
-  edited in place, only created/published/discarded (§11.6); and the value-type dialog is reachable by
-  any `custom-fields.update` holder even though only a true Super Admin can execute a conversion
-  (§11.4).
+  are reached per-field rather than from a standalone route — unlike shared option sets (§11.2), which
+  is a full standalone page and does have one; field-version drafts still cannot be edited in place,
+  only created/published/discarded (§11.6); and the value-type dialog is reachable by any
+  `custom-fields.update` holder even though only a true Super Admin can execute a conversion (§11.4).
 - **The definition export filename is derived by the client, not read from the response.** The server
   sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
   transport discards response headers, so the browser cannot read it. The client mirrors the server's
   naming rule instead. It is a mirror and can drift: a change to the server's filename format will not
   be reflected until someone changes the client too.
 - **Visibility rules have a complete API and a real dialog**, but still no sidebar menu entry — the
-  nav seeder was updated for the four standalone pages that exist, and visibility rules were not added
-  because the dialog is reached from a field's row menu, not from a page of its own.
+  nav seeder was updated for the standalone pages that exist (now five, with shared option sets), and
+  visibility rules were not added because the dialog is reached from a field's row menu, not from a
+  page of its own.
 - **The visibility-rule rule-type refusal is unreachable over HTTP**, because the request DTO carries
   no rule-type member. Every rule created through the API is data-driven.
 - **The definitions list cannot be filtered or searched by validator kind.** The only way to see which
@@ -2773,11 +2789,13 @@ is the one item in this guide with no automated backstop at all.
 - **Schema export now has a matching import.** A bundle exported from one environment can be read back
   into another through the same header's Import button, with a per-group Created/Skipped/Failed
   breakdown table.
-- **Shared option sets have a full admin screen now, but no nav entry.** An admin can create, publish
-  and bind a set at `/custom-fields/option-sets`, but the page is unreachable from the menu until
-  `CustomFieldsMenuProvider` gains an entry for it (§11.2). The two invariants the code documents —
-  a platform-maintained set is uneditable by anyone, and a set has at most one published version — are
-  now visible in the screen, not only enforced where nobody can watch them work.
+- **Shared option sets have a full admin screen, with its own nav entry.** An admin can create,
+  publish and bind a set at `/custom-fields/option-sets`, reachable from the sidebar like the other
+  four standalone pages (§11.2), and — since the field-creation form gained its own picker — can attach
+  a set to a brand-new field in the same step as creating it, rather than as a separate action
+  afterward. The two invariants the code documents — a platform-maintained set is uneditable by anyone,
+  and a set has at most one published version — are visible in the screen, not only enforced where
+  nobody can watch them work.
 - **Nothing lists type-change runs.** The `jobRunId` in the change response is the only handle that can
   roll it back, and no endpoint discovers or enumerates runs. Discard the response and the change
   cannot be undone — by design, because that is also the entire access model for the snapshot store.
@@ -2882,13 +2900,13 @@ rediscovering:
   its tests assert the omissions by name. A future `media.file` provider should follow the same rule —
   project only what an attach picker needs, not whatever the media library's own admin list returns.
 
-### 11.2 Shared option sets — built end to end, missing only its nav entry
+### 11.2 Shared option sets — built end to end, including its nav entry
 
 A "Countries" list defined once and reused by many fields is now **built server-side and has a real
-admin screen.** The missing half has narrowed to exactly one thing: a `CustomFieldsMenuProvider`
-entry, so the screen exists at `/custom-fields/option-sets` but nothing links to it from the nav or
-the command palette — the same "shipped but undiscoverable" shape §9's own admin-surfaces notes
-describe for other pages that shipped a route before their menu item.
+admin screen**, reachable at `/custom-fields/option-sets` from the sidebar: `CustomFieldsMenuProvider`
+seeds a `custom-field-option-sets` entry (slug `custom-field-option-sets`, icon `Layers`), the same
+way it seeds the other four standalone pages. This was genuinely the one gap left as recently as this
+guide's 2026-08-23 pass — the entry landed afterward.
 
 **What exists on the frontend:** `OptionSetListView` (the page at `/custom-fields/option-sets`),
 `OptionSetEditorDialog` (create/edit a set and its versions), `OptionSetDetailPanel`, and — reachable
@@ -2927,10 +2945,9 @@ invariants the code enforces are now visible while they work, not only enforced 
 a **platform-maintained set is uneditable by anyone**, Super Admin included, and a set has **at most
 one published version**.
 
-**The one gap left is discoverability, not capability.** The page has no `CustomFieldsMenuProvider`
-entry, so reaching it means typing the URL rather than clicking a nav item — worth testing by URL
-until that entry is added, because the copy-on-bind behaviour below is the kind of thing that reads
-as a bug the first time you see it.
+**Discoverability is no longer a gap either.** The page is a normal sidebar destination now, not a
+URL-only screen — worth knowing when testing the copy-on-bind behaviour below, because it is the kind
+of thing that reads as a bug the first time you see it regardless of how you reached the page.
 
 Six decisions are locked in and worth knowing, because they shape what the API actually does:
 
@@ -3223,7 +3240,7 @@ below, plus two genuinely unbuilt items and one that must never be run autonomou
 | Dual-write column drop (Step 1.5 Part B) | — | Nothing in code. It is gated on **operations**: real production row counts, a full read-cutover rollout across every entity type with a real soak period, a defined "clean" reconciliation criterion, and the never-run database-backed suites actually run. **It must never be executed autonomously.** |
 
 Four items left this table since it was last revised: **shared option sets** shipped a full admin
-screen and now needs only a `CustomFieldsMenuProvider` entry (§11.2); **schema import** shipped a
+screen and has since gained its `CustomFieldsMenuProvider` nav entry too (§11.2); **schema import** shipped a
 command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown; **values
 export** shipped scoped through the same `IEntityLookupRegistry` lookup the reference pickers already
 use, closing the one consumer P-1 (§11.0) had left open; and **value-type change** left the table
