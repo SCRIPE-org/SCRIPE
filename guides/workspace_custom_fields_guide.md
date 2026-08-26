@@ -60,6 +60,21 @@ entry, not "zero frontend" — §11.2), and reference cleanup on delete for `org
 this pass; a claim outside those five areas that carries no caveat of its own still dates to the
 commits above, not to today.
 
+**Partial re-verification, 2026-08-26**, `SCRIPE-Backend` at `117d5487`, `SCRIPE-Frontend` at
+`387b1cd2`. This guide had fallen behind its own codebase in one specific, significant way: `File`,
+`Image` and `RichText` shipped as real enum members (19, 20, 21) in a `SCRIPE-Backend` commit dated
+**2026-08-23**, three days before this pass, and every section below that discussed them —
+§2.1, §2.5, §4 (title and per-type detail, which had no entries for the three at all), §8 (no test
+manual existed for any of the three), §10, §11.0, §11.1, §12.3, §12.4, §12.5 and §13.2 — still said
+either "nineteen types" or "these three do not exist." Corrected in place this pass, against source,
+not against the commit message alone: `RichText` is complete end to end, editor and sanitizer
+carve-out both live. `File` and `Image` are complete for definition, storage, validation and the
+owner-pair security fence, but **cannot be attached through the product's UI today** — that is a real,
+current, honest gap (§4.3, §11.1), not the "doesn't exist" this guide said before today, and not the
+"fully wired, nothing left" a separate audit pass concluded on the same day it corrected the
+"doesn't exist" framing. Nothing outside the value-type-count correction and its direct consequences
+was re-checked in this pass.
+
 ### Where the feature lives
 
 | Thing | Location |
@@ -86,12 +101,13 @@ because the rows are not the same size.
 
 ### 2.1 Value entry and storage
 
-**Area status: complete for the nineteen shipped types. Three further types are designed and not
-built (§11.1).**
+**Area status: all twenty-two types are built. Twenty are complete end to end; File and Image are
+complete except for one missing piece — there is no way to attach a new value through the product's
+UI yet (§11.1).**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
-| 19 value types end to end | Define, fill in, save, reopen, render | **Done** — all 19 have a handler, a DI registration, an edit control and a read formatter | §8.4–§8.21 |
+| 22 value types end to end | Define, fill in, save, reopen, render | **Done for 20** — all 22 have a handler, a DI registration, an edit control and a read formatter. **File and Image can be defined, displayed, cleared and preserved, but not attached** — no upload/pick UI exists yet (§11.1) | §8.4–§8.21c |
 | Required / empty handling | One emptiness rule, applied before any type check | **Done** | §8.2 |
 | Select options | Newline-delimited allowed values | **Done** | §8.3 |
 | Bilingual Select/MultiSelect options | Arabic label per option, positionally aligned | **Done** (backend + editor) | §8.3 |
@@ -115,7 +131,7 @@ all — visibility rules and the type-change operation.**
 | Definitions CRUD | Create / edit / deactivate / delete a field definition | **Done** | §8.1, §8.23 |
 | Reference target pin on the definition form | Choose which record type a reference field points at | **Done** — a "Target Entity Type" select, shown for `EntityReference` only | §8.20, §8.23 |
 | Inline "+ Add custom field" | Create a definition from inside a record form | **Done** — side panel, not a nested dialog | §8.24 |
-| Value Types catalog | Read-only reference page for the 19 types | **Done** | §8.25 |
+| Value Types catalog | Read-only reference page for the 22 types | **Done** | §8.25 |
 | Entity Types registry | Read-only list of attachable record types, with drift detection | **Done** | §8.26 |
 | Field Groups | Group an entity type's fields and order them by hand | **Done** | §8.27 |
 | Group stable keys | Immutable machine key per group, unique per entity type | **Done** (app-enforced; the DB unique index is deliberately still off) | §8.28 |
@@ -176,17 +192,23 @@ rollback, and the snapshot purge behind them.**
 
 ### 2.5 The honest overall picture
 
-- **Value entry is finished** for the nineteen types that exist. Nothing about defining a field,
-  filling it in and reading it back is missing, references included.
+- **Value entry is finished** for twenty of the twenty-two types that exist. Nothing about defining a
+  field, filling it in and reading it back is missing, references included. The other two — File and
+  Image — are finished for definition, storage, validation and the owner-pair security fence; **only
+  the attach step itself is missing**, because no owner-scoped media picker or uploader is wired to
+  the record being edited yet.
 - **Administration has one shape of hole, now down to two capabilities**: a complete, tested,
   permission-gated API with no screen in front of it. Visibility rules and field-version publishing
   are in that state. Shared option sets left this list once its full admin screen and its bind picker
   shipped — the screen itself is complete; only its nav entry is still missing (§11.2). Nothing about
   the remaining two is broken; they are simply reachable only by raw API call. The one thing still
   genuinely missing from the version lifecycle is a way to **edit** a draft (§11.6).
-- **Three value types remain designed and unbuilt** — `RichText`, `File` and `Image` (§11.1). Their
-  security prerequisites have all shipped; what is left is the feature work plus, for `RichText`, one
-  narrowly-scoped carve-out in the global markup filter.
+- **`RichText`, `File` and `Image` are built, not merely designed** (§11.1) — Wave 3.4, shipped
+  2026-08-23. `RichText` is complete end to end, its editor included, and its markup carve-out in the
+  global sanitization filter is live. `File` and `Image` are complete for definition, storage,
+  validation and the owner-pair security fence that scopes a media value to the caller's tenant; **the
+  one thing neither can do yet is be attached** — there is no owner-scoped media lookup and no uploader
+  wired to the record being edited, so today's control can only preserve or clear an existing value.
 - **The wave containing the type change is closable on its own terms now.** A field's type can be
   changed on a table holding real data, and a rollback restores the prior state from a per-row
   snapshot captured before conversion. What is not built is the screen.
@@ -284,7 +306,7 @@ above as "what the Free edition gets".
 
 ---
 
-## 4. The nineteen value types
+## 4. The twenty-two value types
 
 Every definition has exactly one value type, chosen at creation and **never changeable through the
 edit form**. The admin form carries the value type as a hidden field on edit, and the update command
@@ -317,8 +339,11 @@ Enum numbering is `CustomFieldValueType`, and it is what a raw API call submits.
 | 16 | **Color** | `ValueText` | `#` plus exactly 3 or exactly 6 hex digits | No |
 | 17 | **EntityReference** | `ValueTargetEntityTypeKey` (100 chars) + `ValueTargetEntityId` | Both pieces present; target type registered; agrees with the definition's pin; id decrypts; **and the caller can currently read the target row** | No |
 | 18 | **UserReference** | same two columns | as above, plus the target type must be `identity.user` | No |
+| 19 | **File** | same two columns, pinned to `media.file` | As EntityReference, plus the referenced `MediaFile`'s owner pair must be the record being edited | No |
+| 20 | **Image** | same two columns, pinned to `media.file` | As File, plus the referenced file's stored content type must start with `image/` | No |
+| 21 | **RichText** | `ValueLongText` — unbounded DB text | Raw markup ≤ 50,000 chars, then run through the HTML allowlist sanitizer | No |
 
-Every one of the 19 has a registered handler, and a startup-checked registry proves it: a type with
+Every one of the 22 has a registered handler, and a startup-checked registry proves it: a type with
 no handler, no DI registration or no descriptor fails a real named test rather than only a runtime
 422.
 
@@ -842,6 +867,129 @@ Three properties to hold when testing:
 Rollback snapshots are deliberately **not** swept. A snapshot holds its prior reference inside a JSON
 payload the paired index cannot reach, it is never a live read path, and the purge job physically
 deletes it at expiry — so a stale reference inside one leaves on its own clock.
+
+#### File (19)
+
+Shipped Wave 3.4, 2026-08-23. Mechanically a reference — `FileValueTypeHandler` extends
+`EntityReferenceValueTypeHandler` exactly as `UserReferenceValueTypeHandler` does, pinned to the single
+code-owned target key `media.file`. Everything §4.3's `EntityReference` section says about the wire
+shape, encryption, the read gate and the four resolve outcomes applies unchanged. Test manual: §8.21a.
+
+**One extra check on top of the inherited ones: the owner-pair fence.** `MediaFile.TenantId` is
+nullable, and the ambient tenant filter (`TenantId == null || TenantId == CurrentTenantId`) admits a
+tenant-global file — a branding logo, anything uploaded with no tenant context — to every tenant. The
+inherited read gate resolves through that same filter, so on its own it would let a caller attach any
+readable file in any tenant to a record in theirs. The fence closes it: a File value is accepted only
+when the referenced `MediaFile`'s `(OwnerEntityTypeKey, OwnerEntityId)` **is** the record being saved.
+A null or half-null owner pair always fails — "belongs to no record" must never be read as "belongs to
+this one." The mismatch refuses with `AUTH_FORBIDDEN` (403) and names no owner, so the message cannot
+be used to learn who does own a file you may not attach.
+
+**The one thing this type cannot do yet, in the product today: be attached.** The control preserves a
+stored value and clears one — both complete, correct operations — and states in the field's own hint
+text that attaching is unavailable here rather than showing an empty picker that reads as "no records
+exist." Three specific pieces of missing server surface, not one, are why: the `/entity-lookup` route
+takes no owner filter, so there is nowhere to ask for "media owned by this record"; no
+`IEntityLookupProvider` is registered for `media.file` at all, so it can be neither searched nor
+resolved through that registry; and on a create form there is no owner record yet for a newly uploaded
+file to belong to. An upload session can now *name* an owner (the fix that shipped alongside this
+type — see §11.1) — but nothing in the product calls it with one yet. Do not test-file this as "the
+picker is missing a search box"; the picker's absence is the honest state of three unbuilt server
+pieces, not a frontend oversight.
+
+| What you can do today | Outcome |
+|---|---|
+| Open a record whose File field already holds a value (seeded directly, not through the UI) | The stored file's presence is shown, with a **Clear** control |
+| Clear it | Accepted — the value is nulled, same as any optional field cleared |
+| Look for a way to attach a new file | **None exists.** The field states this in its own hint text |
+| Submit a value via a raw API call, pointing at a file whose owner pair matches the record | Accepted — this is how the fence's own tests exercise the type today, and it is the only way a File value can be created in this release |
+| Submit a value pointing at a file with no owner pair, or a different owner | Refused: `AUTH_FORBIDDEN`, naming no owner |
+| Submit a value pointing at a non-existent or undecryptable file id | Refused: `ENTITY_NOT_FOUND` **as the wire code, but a 422** — this one is `Error.Validation`-wrapped despite its code, not `Error.NotFound`, so do not expect a 404 |
+
+#### Image (20)
+
+`File`'s sibling in every respect but one, shipped the same day. Same base class, same `media.file`
+allowlist, same owner-pair fence, same current attach-path gap — read §4.3's `File` section first;
+this one only covers the difference. Test manual: §8.21b.
+
+**The extra check: the referenced file's stored content type must start with `image/`.** That content
+type is the one recorded at registration, never a re-sniff of the bytes — a real limit worth holding
+onto, because it means this check is a field-*shape* guard, not a promise that the stored bytes decode
+as an image, and nothing about it makes an Image field safe to render as trusted content on its own.
+A mismatch refuses with `VALIDATION_INVALID_FORMAT` (422) — **Validation, not Forbidden**, deliberately:
+the caller may read this file and may attach it to this record, it is simply the wrong *kind* of file
+for this field, which is a statement about shape rather than authority. Reporting it as Forbidden would
+send someone to check permissions for what is really "you picked a PDF."
+
+- [ ] Everything in §8.21a (`File`) applies. Test only the addition: submit a value pointing at a file
+      whose content type is not `image/*` (a PDF, say) but whose owner pair is otherwise correct.
+      **Expect** `VALIDATION_INVALID_FORMAT`, not `AUTH_FORBIDDEN` — confirms the two checks report
+      different failure kinds even though both run inside the same method.
+
+#### RichText (21)
+
+Shipped the same day, and the one of the three with **no outstanding gap** — fully built end to end,
+editor included. Test manual: §8.21c.
+
+**Storage is `ValueLongText`**, the column `LongText` already owns, so this type needed no new column
+and no migration. **The wire shape is a one-key object, `{ "html": "<p>…</p>" }`, and a bare string is
+refused rather than accepted-and-sanitized.** That is not a style preference: `InputSanitizationMiddleware`
+strips HTML tags from every request-body string except paths explicitly exempted in
+`InputSanitizationOptions.HtmlBearingRoutes`, and the exemption for this route is the path
+`values.*.html` — pinned to the `html` member specifically, not to any field named `html`, because a
+field key is only validated `^[a-z][a-z0-9_]*$` and a bare-name exemption would have handed a plain
+Text field called `html` the same unsanitized pass-through. A bare string submitted at `values.myField`
+matches no exempt path and would already have had every tag stripped by the time a handler saw it —
+accepting it would mean reporting success while silently destroying the paragraphs, links and lists
+inside it. Refusing outright is the only honest answer, and confirms the carve-out is load-bearing:
+
+- [ ] Submit a bare string (not wrapped in `{ "html": ... }`) directly via a raw API call. **Expect**
+      `VALIDATION_INVALID_FORMAT`, `richTextInvalidShape`.
+
+**The cap is 50,000 raw characters — five times LongText's own 10,000 — measured on the markup you
+submit, before the sanitizer runs, not after.** Capping the input rather than the output is the point:
+handing an unbounded body to a real HTML parser is itself the denial-of-service risk the cap exists to
+prevent, and measuring afterward would mean doing all that expensive parsing first and declining to
+keep the result. The product's own editor mirrors this exactly — it counts raw HTML client-side, the
+same quantity the server measures, and does **not** hard-block typing past the cap (a `maxLength` that
+silently swallows pasted content is the single most-complained-about text-field behaviour, so this
+control refuses to do it, matching `LongTextCustomFieldControl`'s own stance).
+
+- [ ] Author formatted content past 50,000 raw characters (easiest via a few large pasted blocks).
+      Confirm the on-screen counter turns red / over-limit but typing is **not** blocked. Save. **Expect**
+      `VALIDATION_MAX_LENGTH`, `richTextTooLong`, naming 50,000.
+
+**What is stored is sanitized markup, run through the HTML allowlist sanitizer — no `style` attribute,
+no `img` tag.** Both exclusions are deliberate: an inline `style` lets untrusted content overlay the
+surrounding product UI, and a remote image URL is a tracking beacon that fires for every later viewer.
+**There is no reject-on-change.** The sanitizer normalizes as it parses — unclosed tags get closed,
+attribute quoting gets regularised — so ordinary, honest editor output changes under it constantly, and
+refusing every save that changed would refuse honest saves at a rate that has nothing to do with
+security. The product sanitizes and stores instead, and what keeps that from being silent rewriting is
+the read path: it returns exactly the stored value, so the editor shows precisely what was kept the
+next time the field loads, rather than telling someone their input was accepted verbatim when it
+wasn't.
+
+- [ ] Author content including a `style` attribute (via pasted HTML, if the editor's toolbar does not
+      expose one directly) and, separately, an `<img>` tag. Save, then reopen the record. Confirm both
+      are gone from what loads back — not merely hidden by the editor, actually absent from the stored
+      value.
+- [ ] Clear the editor completely and save. Confirm the value reads back as empty (`null`), not as
+      `{ "html": "" }` — the two are different requests on the wire, and only the first is "this field
+      was never filled in."
+
+#### 4.3a Why File and Image but not RichText still have a gap
+
+Worth holding as one fact rather than three, because it explains why the same wave shipped one type
+complete and left two with a real, product-visible hole. `RichText`'s only dependency was a sanitizer
+and a filter carve-out — pure application-layer work, entirely inside this module's and the shared
+middleware's own code, so once written it needed nothing from outside to be reachable end to end. `File`
+and `Image` additionally needed a **cross-module capability that did not exist yet**: a way to know
+which record a piece of media belongs to, expressed as a searchable, owner-scoped lookup. `MediaFile`
+now carries that owner pair and an upload session can now name one (P-2, §11.0) — but *using* it from a
+create-or-edit form needs a media-specific `IEntityLookupProvider` and an uploader that knows the
+current record before that record has been saved, and neither exists yet. That is real, scoped feature
+work for a future wave, not a defect in this one.
 
 ### 4.4 Cross-type behaviours a tester will hit
 
@@ -1614,6 +1762,115 @@ Everything in §8.20 applies. Test only what differs:
 - [ ] Confirm the badge label differs from `EntityReference`'s in a table column, so the two read
       differently.
 
+### 8.21a File
+
+There is no attach UI for this type yet (§4.3, §11.1) — most of what there is to test is the honest
+absence of one, plus the parts that do work: definition, display, preserve, and clear.
+
+**Definition and catalog:**
+
+- [ ] Create a field of type `File`. Confirm it saves and appears in the field list like any other
+      definition — nothing about defining one is blocked.
+- [ ] Confirm `File` appears in the Value Types catalog (§8.25) as its own row, distinct from `Image`.
+- [ ] Confirm the definition form offers no Target Entity Type select for this type — the allowlist has
+      exactly one member (`media.file`), the same reasoning as `UserReference` (§8.21).
+
+**The field on a record form, with no stored value:**
+
+- [ ] Open a record of the field's entity type. Confirm the field renders — a small group showing "no
+      file attached" (or the field's translated equivalent), not a blank space and not a crash.
+- [ ] Confirm the hint text underneath **states that attaching is not available here**, in your
+      interface language. This is a deliberate, translated statement of a real product limitation, not
+      a missing string — treat its absence, or English leaking into an Arabic session, as a bug.
+- [ ] Confirm there is **no button, dropdown or affordance anywhere on this control that starts an
+      attach or upload flow.** Its absence is the correct, current state.
+
+**The field on a record form, with a stored value (seed one via a raw API call — see below):**
+
+- [ ] Open the record. Confirm the control shows an "attached" state rather than "no file," with a
+      **Clear** button and no way to see the file's name or open it from this control (the id is opaque
+      and deliberately never rendered here).
+- [ ] Click **Clear**, then save the record. Confirm the value reads back as empty afterward and no
+      error occurs.
+- [ ] Reopen the record without clearing first. Confirm the previously stored value is **preserved
+      exactly** — opening and re-saving a form must never silently drop a File value.
+- [ ] On a **Required** File field already holding a value, confirm the Clear control does not render
+      at all — clearing a required value with no way to re-attach one from this form would be
+      irreversible in the session.
+
+**The only way to create a value in this release — a raw API call:**
+
+- [ ] Register a `MediaFile` (via the existing upload endpoints) with its owner pair set to the record
+      you are about to save a value against — the endpoints accept this per §11.0/P-2, even though
+      nothing in the product UI supplies it yet. Submit a `File` value naming that file. **Expect**
+      success.
+- [ ] Repeat with the file's owner pair left unset, or set to a **different** record. **Expect**
+      `AUTH_FORBIDDEN` (403), naming no owner.
+- [ ] Submit a value naming a file id that does not exist, or that fails to decrypt. **Expect** a 422
+      whose code reads `ENTITY_NOT_FOUND` — it is `Error.Validation`-wrapped, so the HTTP status is
+      **422, not 404**; do not fail this check for the "wrong" status code without checking which
+      factory produced it.
+- [ ] As a user without the record's own view/edit permission, attempt the same call. Confirm you are
+      refused before the file-ownership check ever runs — permission on the record you are editing is
+      checked first, same as every other value type.
+
+### 8.21b Image
+
+Everything in §8.21a applies unchanged. Test only the addition: the content-type check.
+
+- [ ] Register a `MediaFile` whose content type does **not** start with `image/` (upload a PDF, or seed
+      one directly), with its owner pair correctly set to the record under test. Submit an `Image`
+      value naming it. **Expect** `VALIDATION_INVALID_FORMAT` (422) — **not** `AUTH_FORBIDDEN` — because
+      the owner-pair fence passed and this is a shape complaint, not an authority one.
+- [ ] Repeat with a genuine `image/*` file and a correct owner pair. **Expect** success.
+- [ ] Confirm `Image`'s row in the Value Types catalog (§8.25) is visibly distinct from `File`'s — same
+      underlying mechanics, different label and icon, and the interface should not conflate them.
+- [ ] Confirm the record-form control for an empty Image field reads "no image," not "no file" — the
+      two types share a component but must not share user-facing copy.
+
+### 8.21c RichText
+
+The one of the three new types with a full attach path — a real editor, not preserve/clear only.
+
+**The editor itself:**
+
+- [ ] Create a field of type `RichText`. Open a record and confirm a rich-text editor renders — not a
+      plain textarea, not the plain-string `"richtext"` `FieldConfig` arm (that one exists elsewhere in
+      the product and produces a shape this type explicitly refuses — confirming you have the right
+      control matters).
+- [ ] Author a short passage using at least a paragraph break, a bold or italic run, and a bullet list.
+      Save, reopen the record, and confirm every one of those survives the round trip exactly.
+- [ ] Clear the editor completely (select all, delete) and save. Confirm the value reads back as empty,
+      not as an empty-but-present value.
+
+**The sanitizer, testable without any special tooling — paste raw HTML into the editor if its toolbar
+has no direct way to produce these:**
+
+- [ ] Include an element with a `style` attribute. Save, reopen. Confirm the attribute is gone from what
+      loads back.
+- [ ] Include an `<img>` tag. Save, reopen. Confirm it is gone from what loads back — this type stores
+      no images; a picture belongs on a File/Image field or the record's own attachments.
+- [ ] Confirm the editor shows you the **trimmed** result after reopening, not what you originally typed
+      — the product does not silently reject a changed save, it sanitizes and is honest about what it
+      kept.
+
+**The length cap — 50,000 raw characters, not 50,000 words of visible text:**
+
+- [ ] Paste enough content to exceed 50,000 characters of raw markup (large pasted blocks with a lot of
+      inline formatting get there fast — markup is a large constant factor over the visible prose).
+      Confirm the on-screen counter turns red / shows over-limit, and confirm **typing past the limit is
+      not blocked** — this control deliberately does not hard-stop input.
+- [ ] Attempt to save while over the limit. **Expect** `VALIDATION_MAX_LENGTH`, `richTextTooLong`,
+      naming 50,000.
+
+**The wire contract, via a raw API call:**
+
+- [ ] Submit a bare string instead of `{ "html": "..." }` at the field's key. **Expect**
+      `VALIDATION_INVALID_FORMAT`, `richTextInvalidShape` — not a silently-stripped save.
+- [ ] Submit `{ "html": null }` and, separately, an object with no `html` member at all. **Expect** both
+      to behave as an empty submission (cleared if optional, `VALIDATION_REQUIRED` if required) rather
+      than a shape error.
+
 ### 8.22 Validators
 
 **Definition time:**
@@ -1721,13 +1978,13 @@ entity-type dropdown, which is fixed to the screen you are on.
 
 ### 8.25 Value Types catalog
 
-A read-only reference table of all nineteen types at `/custom-fields/value-types`. It is
+A read-only reference table of all twenty-two types at `/custom-fields/value-types`. It is
 documentation, not configuration, and it makes no API call — the data comes from the frontend
 registry, and there is no backend endpoint behind this page at all.
 
 - [ ] Reach it from the sidebar and from the header link on `/custom-fields`. Confirm all
-      **nineteen** types are listed, in the same order as the backend enum — `Entity Reference` and
-      `User Reference` last, and labelled differently from each other.
+      **twenty-two** types are listed, in the same order as the backend enum — `File`, `Image` and
+      `RichText` last, in that order, each labelled differently from its neighbours.
 - [ ] For each row, confirm it shows the label, a description, whether the type takes a placeholder,
       whether it owns an options list, and whether it supports a validator.
 - [ ] Confirm the only row showing validator support is **Text**.
@@ -2291,11 +2548,14 @@ is the one item in this guide with no automated backstop at all.
 ### Value types and validation
 
 - **A field's value type cannot be changed from the edit form, and only nine conversions exist at
-  all.** The change is a separate Super-Admin endpoint with no screen, and 333 of the 342 ordered type
+  all.** The change is a separate Super-Admin endpoint with no screen, and 453 of the 462 ordered type
   pairs are refused outright with no override (§11.4). For anything outside the nine, the answer to
   "wrong type" is still a new field.
-- **Validators are Text-only.** There is no way to attach a format check to any of the other sixteen
-  types, and the dropdown is only ever shown for Text. This is a deliberate scope boundary, declined
+- **Validators are Text-only.** There is no way to attach a format check to any of the other seventeen
+  types that could plausibly carry one — everything except the four reference-shaped types
+  (EntityReference, UserReference, File, Image), where "no validator" needs no separate mention since a
+  pointer has no text to check — and the dropdown is only ever shown for Text. This is a deliberate
+  scope boundary, declined
   twice on the same stated grounds: the timeout-safety argument for the regex-based presets would need
   re-deriving for a differently-shaped input, and that re-analysis must not ride inside a feature wave.
   A tenant needing "an email address with extra constraints" uses a Text field with a validator.
@@ -2537,8 +2797,8 @@ commits in §1.
 | | What it was | Where it stands |
 |---|---|---|
 | **P-1** | Per-record read authorization | **Resolved, without inventing new architecture.** It was re-checked twice and found to block less than it claimed: a target's read authorization is a coarse permission plus the tenant filter, with no per-result answer to re-run — which is why the reference lookup could ship without it, and why the values export (§11.5) shipped the same way, scoped page-by-page through the same `IEntityLookupRegistry.SearchAsync` the reference pickers already use rather than a new per-record authorizer. Widening visibility-rule operands beyond custom fields would still re-engage this question (§7.1). |
-| **P-2** | Media retrieval authorized through the owning record | **Shipped.** `MediaFile` carries an owner pair and retrieval is authorized through it. Its consumer — `File`/`Image` — is not built (§11.1). |
-| **P-3** | A server-side HTML sanitizer | **Shipped**, including a profile reserved for rich text, and the global filter gained per-route field exemptions. The custom-field-shaped carve-out is the remainder (§11.1). |
+| **P-2** | Media retrieval authorized through the owning record | **Shipped and consumed.** `MediaFile` carries an owner pair; `File`/`Image` apply the fence on every read and write. What is still missing is UI-side, not this prerequisite — no attach path exists yet (§11.1). |
+| **P-3** | A server-side HTML sanitizer | **Shipped and consumed, including the carve-out.** The global filter's path-aware exemption (`values.*.html`) is live, and `RichText` is its first and only caller — fully open end to end (§11.1). |
 | **P-4** | A shared option-set entity | **Shipped end to end server-side** — entities, repositories, CRUD, publish, bind/rebind/unbind, six permissions, a controller. **No frontend at all** (§11.2). |
 | **P-5** | `Ownership` scoping | **Absorbed into P-4 and resolved by decision.** There is no ownership enum; ownership is derived from the tenant column, plus one flag for a platform-maintained set that nobody may edit (§8.35). |
 | **P-6** | Authoritative reference data | **Shipped.** ISO 3166, ISO 4217 and BCP 47 vendored from Unicode CLDR and the IANA registry — 586 rows, bilingual, seeded as three platform option sets. `Currency` field validation still checks shape only, deliberately and for a stated reason (§8.16, §10). |
@@ -2547,29 +2807,35 @@ commits in §1.
 | **P-9** | A prior-value store | **Shipped** — `FieldValueSnapshot`, its writer, and an hourly purge, with a P0 audit-log leak found and fixed on the way (§11.3). |
 | **P-10** | A `FieldVersion` publish handler | **Shipped and now reachable.** Draft, publish, discard and a chain read, all four routed under `custom-fields/versions`, with the cross-tenant rule carry-forward that stops publish failing open. The remaining gap is that **nothing edits a draft**, which was decided and then found blocked on Step 1.5 Part B (§11.6). |
 
-### 11.1 Three further value types
+### 11.1 File, Image and RichText — built, and one real gap left in File/Image
 
-**`EntityReference` and `UserReference` are built.** They are enum members **17** and **18**, they have
-handlers, DI registrations, migrations on all three database providers, three HTTP endpoints, a
-searchable picker, a definition-level target pin, a write-time read gate, event-driven cleanup on
-delete, and a bilingual failure vocabulary. §4.3 is the reference, §8.20 and §8.21 are the test
-manuals. If you have read an older revision of this guide saying they do not exist, that revision was
-written before they landed and the enum stopped at `Color = 16`.
+**All three are built, as of Wave 3.4, 2026-08-23** — enum members **19, 20 and 21**, each with a
+handler, a DI registration, a descriptor, an edit control, and coverage in the module's own
+completeness tests. If you have read an older revision of this guide saying the enum stops at
+`UserReference = 18` and these three "genuinely do not exist," that revision predates this wave; treat
+it as superseded, not as a live gap to re-verify. §4.3 is the per-type reference; §8.21a–§8.21c are the
+test manuals.
 
-**Three types genuinely do not exist:** `RichText`, `File` and `Image`. The enum runs `Text = 0`
-through `UserReference = 18` with no gaps and no other members, and the string "RichText" appears
-nowhere in either repository. If one of these three is absent from the Value Type dropdown, that is
-expected.
+**`RichText` is complete end to end and has no outstanding gap.** Its two prerequisites — a server-side
+HTML sanitizer (P-3) and a carve-out in the global markup-stripping filter — both shipped in this same
+wave, the carve-out included. `InputSanitizationOptions.HtmlBearingRoutes` now carries a path-aware
+exemption (`values.*.html`) rather than the fixed-property-name shape every earlier exemption used,
+because a custom field's key is tenant-authored and unknowable at configuration time. Its editor is a
+real one, wired to the object wire shape the handler requires, with the same raw-character cap the
+server enforces mirrored live in the UI.
 
-Every security prerequisite behind all three has now shipped. What is left is feature work plus, for
-`RichText`, one narrowly-scoped carve-out:
+**`File` and `Image` are complete for everything except attaching a new value.** Definition, storage,
+validation, the owner-pair security fence, and preserving or clearing an existing value all work today.
+What is missing is the attach step itself, and it needs feature work outside this module rather than a
+one-line fix:
 
-| Type | Prerequisite | Status | What is actually left |
-|---|---|---|---|
-| `RichText` | A server-side HTML sanitizer, plus a carve-out in the global markup-stripping filter so authored markup can reach the values route | Sanitizer **shipped**, including a profile reserved for rich text. The carve-out **mechanism** shipped too — the filter now supports per-route, per-field-name exemptions, and two real routes use it | The carve-out itself, and it cannot copy the existing shape. Existing exemptions name a route and a **fixed set of property names**; a custom field's property name is a tenant-authored key, unknowable at configuration time. So this needs an exemption decided from the *field's declared value type* at request time — a different mechanism, and a security-boundary change that gets its own review rather than riding inside a feature wave. Until it lands, markup cannot survive a request to the values route. |
-| `File`, `Image` | Media had no owning-record reference at all, so any file was reachable by anyone who could view any media in the tenant | **Shipped** — `MediaFile` now carries an owner pair and retrieval is authorized through the owning record | The feature. The check is deliberately ahead of its consumer: nothing sets the owner columns yet, because no feature attaches a file to a record today. Building these two includes wiring registration to pass an owner, and deny-by-default means an owner naming an unregistered type is refused. |
+| Type | What shipped this wave | What is still missing |
+|---|---|---|
+| `File`, `Image` | The owner-pair fence (P-2): `MediaFile` now carries an owner pair, retrieval and reference-write are authorized through it, and the upload endpoints (single-file and chunked) gained an optional owner parameter with the same decrypt-resolve-exist-check gate the value save path uses | **The attach path.** No `IEntityLookupProvider` is registered for `media.file`, so a media row can be neither searched nor resolved through the lookup registry the other reference types use; the `/entity-lookup` route itself takes no owner filter, so there is nowhere to ask for "media owned by this record" even if one were registered; and a create form has no owner record yet for a freshly uploaded file to belong to. All three need building — an owner-scoped lookup provider, an owner-aware search/upload endpoint, and a form-aware uploader — before either type can be filled in through the product |
 
-Two framings settled by the reference work, worth carrying into `File`/`Image`:
+Two framings settled by the earlier reference work (§4.3's `EntityReference`/`UserReference`
+discussion) will matter once that lookup provider is built, and are worth having ready rather than
+rediscovering:
 
 - **"Re-run the target's authorization per result" was never the expensive thing it looked like.** A
   target's read authorization is a coarse permission plus the tenant filter, so a picker applying both
@@ -2577,7 +2843,8 @@ Two framings settled by the reference work, worth carrying into `File`/`Image`:
 - **A cross-module projection is written by the provider, never reused from the target's list DTO.**
   The `party.person` list DTO already returns date of birth and minor status; a picker reusing it would
   have handed youth data to every consumer on day one. Each provider projects the minimum instead, and
-  its tests assert the omissions by name.
+  its tests assert the omissions by name. A future `media.file` provider should follow the same rule —
+  project only what an attach picker needs, not whatever the media library's own admin list returns.
 
 ### 11.2 Shared option sets — built end to end, missing only its nav entry
 
@@ -2753,12 +3020,15 @@ super-admin-only one".
 **Built, API-only.** Two endpoints, Super Admin, no screen. The decision matrix behind them is
 complete and exhaustively tested.
 
-Nineteen types make 342 ordered pairs. **Nine are allowed and the other 333 are refused outright.**
+Twenty-two types make 462 ordered pairs. **Nine are allowed and the other 453 are refused outright.**
 That shape fails safe as types are added: the exhaustive test derives its type list from the enum
 itself, so a new value type is unconvertible the moment it is declared, rather than silently
-inheriting a permissive default. Adding `EntityReference` and `UserReference` therefore widened the
-refused set by 70 pairs and the allowed set by none — which is the correct outcome, since a reference
-cannot become a colour and a colour cannot become a reference.
+inheriting a permissive default. Adding `EntityReference` and `UserReference` widened the refused set
+by 70 pairs and the allowed set by none, at 19 types and 342 pairs; adding `File`, `Image` and
+`RichText` widened it again to 462 pairs, by another 120, again with none newly allowed — a media
+reference cannot become a rating and formatted markup cannot become a colour, so `_ => Impossible`
+catches all three the moment they are declared, with no handler-specific code needed to keep them out
+of the matrix.
 
 The withdrawal table below is kept because "why can I not convert X to Y" is a question a tester will
 ask, and seven of these were once classified convertible while being unable to produce a correct
@@ -3125,7 +3395,7 @@ forward explicitly, or the validator feature silently disappears in that cutover
 
 | Enum | Members |
 |---|---|
-| `CustomFieldValueType` | `Text=0 … Color=16`, then `EntityReference=17`, `UserReference=18` (19) |
+| `CustomFieldValueType` | `Text=0 … Color=16`, then `EntityReference=17`, `UserReference=18`, `File=19`, `Image=20`, `RichText=21` (22) |
 | `ValidatorKind` | `Iban=0, EgyptianNationalId=1, SaudiNationalId=2, EmiratiNationalId=3, Imei=4, SwiftBic=5, VehiclePlate=6, PostalCode=7, NumericRange=8, LengthRange=9, OneOfList=10, WildcardContains=11, WildcardStartsWith=12` — persisted as `int` |
 | `FieldSensitivity` | `None=0, Internal=1, Confidential=2, Restricted=3` |
 | `FieldOptionStatus` | `Active=0, Deactivated=1, Deleted=2` |
@@ -3136,7 +3406,7 @@ forward explicitly, or the validator feature silently disappears in that cutover
 
 ### 12.4 Value-type dispatch
 
-One `IValueTypeHandler` implementation per type, all 19 registered in dependency injection and resolved
+One `IValueTypeHandler` implementation per type, all 22 registered in dependency injection and resolved
 through a scoped registry keyed on the type. The registry is checked at startup against the enum for
 completeness, so a type with no handler, no registration or no descriptor fails a real named test
 rather than only a runtime 422. The save path resolves through the non-throwing accessor and converts a
@@ -3146,18 +3416,26 @@ miss into a 422; the throwing accessor would surface as a 500.
 which resolves the current caller; a singleton would capture one caller's identity and hand it to
 everybody else.
 
-Five types have non-scalar wire shapes and deliberately opt out of the shared scalar-extraction
-helper, each with its own fail-closed parsing rather than widening that helper for five callers:
+Eight types have non-scalar wire shapes and deliberately opt out of the shared scalar-extraction
+helper, each with its own fail-closed parsing rather than widening that helper for eight callers:
 DateTime (`{ value, timeZoneId }`), MultiSelect (an array of strings), Currency
-(`{ amount, currencyCode }`), and both reference types (`{ entityTypeKey, entityId }`).
+(`{ amount, currencyCode }`), all four reference-shaped types — EntityReference, UserReference, File
+and Image, all four `{ entityTypeKey, entityId }` — and RichText (`{ html }`). File and Image do not
+re-implement the shape; they inherit `EntityReferenceValueTypeHandler.Parse` unchanged and add checks
+on top of what it produces.
 
-**Two handlers need an async second half, and that is why `IReferenceValidatingValueTypeHandler`
+**Four handlers need an async second half, and that is why `IReferenceValidatingValueTypeHandler`
 exists.** `IValueTypeHandler.Validate` is synchronous with no services and no caller context, which is
 right for every parsing check. A reference additionally has to prove the caller can read the target
-row, which is database I/O and authorization. Rather than making the whole contract async for two of
-nineteen types, the reference handlers implement a second, async interface that the save path invokes
-after `Validate` succeeds. Read the two together: `Validate` covers shape, registration, allowlist,
-pin and decryption; `ValidateReferenceAsync` covers "may this caller read that row".
+row, which is database I/O and authorization. Rather than making the whole contract async for four of
+twenty-two types, the reference handlers implement a second, async interface that the save path invokes
+after `Validate` succeeds: EntityReference and UserReference implement it directly, and File and Image
+inherit EntityReference's implementation and override it to layer the owner-pair fence (and, for Image,
+the content-type check) on top of the base read gate. Read the two methods together: `Validate` covers
+shape, registration, allowlist, pin and decryption; `ValidateReferenceAsync` covers "may this caller
+read that row, and does it meet this type's own further constraints". RichText's wire shape is
+non-scalar too, but its validation needs no I/O — the sanitizer runs synchronously — so it stays a
+plain `IValueTypeHandler` and never implements the async interface at all.
 
 Options ownership is a capability signal read off each handler's descriptor rather than an enum
 comparison, and exactly two types declare it: Select and MultiSelect. The reference types declare
@@ -3239,7 +3517,7 @@ scans this repository, the other diffs the manifest against the backend's own sc
 directions. That manifest is what the Entity Types page's drift column compares against (§8.26).
 
 Two catalogs are the frontend's source of truth, both with throwing completeness gates in their tests:
-the value-type registry (all 19 names in backend enum order, plus each type's control shape and
+the value-type registry (all 22 names in backend enum order, plus each type's control shape and
 whether it takes a placeholder or owns options) and the validator-kind registry (the 13 kinds in enum
 order, which take a parameter, and PostalCode's seven countries). The admin picker is generated by
 filtering the validator catalog rather than hand-written per kind, so the offered options cannot
@@ -3365,6 +3643,11 @@ rather than a request problem, which is why it is not a 4xx.
 | `VALIDATION_INVALID_FORMAT` | `'{key}' only accepts references to '{expected}', but '{actual}' was submitted.` | Target disagrees with the definition's pin |
 | `ENTITY_INVALID_ID` | `The referenced record id for '{key}' is invalid.` | Encrypted target id will not decrypt |
 | `AUTH_FORBIDDEN` | `The record referenced by '{key}' either does not exist or you do not have permission to reference it.` | **403.** The write gate. Deliberately merges the two, so it cannot be used as an existence oracle |
+| `ENTITY_NOT_FOUND` | `The file referenced by '{key}' was not found.` | File, Image. **422, not 404** — this one is `Error.Validation`-wrapped despite its code, so do not expect the 404 the code name suggests |
+| `AUTH_FORBIDDEN` | `The file referenced by '{key}' is not attached to this record, so it cannot be used here. Upload the file to this record first.` | File, Image. **403.** The owner-pair fence — names no owner, so it cannot be used to learn who does own the file |
+| `VALIDATION_INVALID_FORMAT` | `'{key}' only accepts an image file.` | Image only. The owner-pair fence already passed; this is a shape complaint about the file's content type, not an authority one, which is why it is Validation rather than Forbidden |
+| `VALIDATION_INVALID_FORMAT` | `'{key}' expects formatted text sent as an object with an 'html' property.` | RichText. Fires for a bare string, a number, a bool, an array, or an object whose `html` member is present but not a string |
+| `VALIDATION_MAX_LENGTH` | `'{key}' must not exceed {max} characters, including its formatting.` | RichText. `{max}` is 50,000, measured on the raw markup before sanitizing |
 
 ### 13.3 Reference lookup failures
 
@@ -3466,7 +3749,7 @@ All refusals are validation errors except the missing-published-version case, wh
 `"{key}" is hidden by a visibility rule on some records, so it cannot be made required. Remove the rule first.` ·
 `"{key}" is used as the condition of a visibility rule on {fields}, so it cannot be deactivated. Remove those rules first.`
 
-### 13.8 Scope and inline-authoring update � 2026-08-23
+### 13.8 Scope and inline-authoring update � 2026-08-23
 
 This update supersedes the earlier statements that every platform-owned field is inherited by every
 tenant and that inline authoring is a reduced form.
@@ -3474,7 +3757,7 @@ tenant and that inline authoring is a reduced form.
 - `TenantId == null` still means platform-owned. `IsGloballyAvailable` now separately decides whether
   a platform-owned field is inherited by every tenant (`true`) or stays **Platform only** (`false`).
 - In platform context, a platform Super Admin sees an explicit scope choice. **Platform only** is the
-  safe default; **Global � available to every tenant** requires an affirmative selection.
+  safe default; **Global � available to every tenant** requires an affirmative selection.
 - In tenant context, the scope is locked to **This tenant only**. The server derives that ownership
   from trusted tenant context and refuses a Global payload even from a Super Admin who is drilled
   into a tenant.
