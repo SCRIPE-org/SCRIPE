@@ -209,10 +209,63 @@ unrelated `notes` on a nested object in that response. Recorded for the Tier 1 p
 - **Runtime behaviour was not executed.** Every claim here is read from source at
   `SCRIPE-Backend@8ac8f921` and `SCRIPE-Frontend@048f00b8`. No request was issued against a running
   instance, and per P-7 no existing integration test could have demonstrated any of it.
-- **The write-handler audit (§8.8) has not been performed.** `UpdateAdminCommandHandler` and
+- **The write-handler audit (§8.8) has not been performed.** ~~`UpdateAdminCommandHandler` and
   `SaveEntityCustomFieldValuesCommandHandler` were read in full; the remaining write handlers across
-  fourteen modules were not.
+  fourteen modules were not.~~ **Done 2026-08-27 — see §10.**
 - **Impersonation and token-issuance paths** (`ImpersonateAdminCommandHandler.cs:105`,
   `StopImpersonationCommandHandler.cs:96`, and the login/refresh handlers that pass
   `tokenData.RestrictedFields`) were located but not traced. Whether impersonation can launder away
   a restriction is an open question this finding does not answer.
+- **Whether any resource below actually has a restricted field configured today is still unknown,
+  and unlike the code shapes it cannot be answered from this workspace even in principle.**
+  `RestrictedFieldsJson` is per-tenant admin-configured runtime data — a local/dev database would
+  only show seed data, not a real customer's configuration, so querying one would not answer the
+  question and was not attempted. Same honest gap as PD-9 in the agent handoff: reachable by
+  construction, not confirmed exploited.
+
+## 10. Write-handler audit (§8.8), completed 2026-08-27
+
+Every module was read for Command handlers that load an existing entity by ID and mutate arbitrary
+(non-status) fields — the same method §4 used for `UpdateAdminCommandHandler`. Pure Create/Delete and
+single-flag status/lifecycle toggles were excluded (they carry no restrictable field). **70 additional
+qualifying handlers found, across the fourteen modules §9 named plus Communication.** Legend: **UA** =
+unconditional-assign, no null check anywhere, the most exposed shape; **PS** = patch-safe-ish
+(`!= null` / `.HasValue` per field, same accidental protection as `UpdateAdminCommandHandler`); **FR**
+= full-replace-with-omission-clears, the `SaveEntityCustomFieldValuesCommandHandler` shape; **MX** =
+mixed, different fields in the same handler take different shapes.
+
+**Headline: the overwhelming majority (≈60 of 70) are UA — a more exposed shape than the one example
+this finding originally worked through.** `UpdateAdminCommandHandler`'s accidental null-guard turns
+out to be the exception in this codebase, not the norm.
+
+| Module | Qualifying handlers | Shape breakdown |
+|---|---:|---|
+| OrganizationCore | 6 | All UA — Team, Department, BusinessUnit, Branch, Site, LegalEntity |
+| WorkManagement | 1 | UA — WorkItem |
+| Entitlements | 25 | Mostly UA; several FR (`TenantPlan.Features/Prices`, `SetEditionPrices`, `UpdateAnswerOptionConditions`); MX on `UpdateEdition` and `UpdateEditionPromotion` — both carry the **same `""`-vs-`null` gap as `UpdateAdminCommandHandler`**, and `UpdateEdition` explicitly treats `""` as "clear" on some fields by design |
+| FacilityOperations | 3 | All UA — Facility, FacilityResourceProfile, VenueProfile |
+| ResourceSchedulingBooking | 1 | UA — SchedulableResource (Capacity/UnitCount) |
+| Media | 1 | UA — Medias (category metadata; the uploaded-file entity `MediaFile` has no update-by-id path at all) |
+| Communication | 0 in-module | The module's own handlers (`Publish`/`ArchiveMessageTemplate`) are pure status/version transitions. **The real `UpdateMessageTemplateCommandHandler` lives in `Core.Application`, outside every module folder** — a scope gap this finding's original module list didn't anticipate. Not audited; flagged for whoever picks this up. |
+| Compliance | 5 | All UA — DataInventoryItem, RegulationProfile, ConsentPurpose, RetentionPolicy, and `ReviewDsrCommandHandler` (Resolution/AssignedToAdminId) |
+| Marketplace | 7 | Mostly UA, including `SetAppPricingCommandHandler` (Price/Currency); **one bright spot** — the payout executor's `StripeTransferId` field is patch-safe AND already closes the `""` gap (`!string.IsNullOrWhiteSpace`), proof the safer pattern is known in this codebase, just not applied elsewhere |
+| CatalogPricing | 0 | No `Commands/` folder exists yet — module ships entities/migrations only, no write path of any kind |
+| PartyKernel | 7 | All UA — ContactPoint, Party, PartyOrganization, PartyPerson (DateOfBirth/IsMinor), PartyRelationship, PartyRole, MergeCandidate |
+| Hrms | 7 | All UA — Certification, EmploymentRecord, Qualification, StaffAssignment, StaffAvailability, StaffCompetency, StaffMember (Name/Email/JobTitle — closest analog to the Admin example) |
+| Integrations | 2 | `UpdateIntegrationCommandHandler` UA; `UpdateApiKeyCommandHandler` **MX** — Name/Description/Scopes are patch-safe with the same `""` gap, but `IpWhitelist` is unconditional and **silently resets toward "allow all" on any update call that omits it** — a real access-control weakening independent of FLS, worth its own look regardless of this finding's outcome |
+| Analytics | 0 | No `Commands/` folder anywhere in the module — queries only |
+| Plugins | 5 | All UA — PluginDefinition (16 fields, doc comment calls it "a single atomic operation"), PluginInstallation.SettingsJson, PluginDataStore entries, plugin version FK on upgrade/rollback |
+
+**The two highest-severity named targets, by data sensitivity rather than by shape:**
+
+- **`ConfigureTenantGatewayCommandHandler` (Entitlements/Billing) writes `TenantPaymentGateway.ApiKey`
+  / `SecretKey` / `WebhookSecret` unconditionally.** If any of those were ever restricted from a
+  support-tier admin role, that admin could still overwrite a tenant's live payment credentials
+  without being able to read them first.
+- **`SetEditionPrices` deletes every `EditionPrice` row for an edition and reinserts the request set**
+  — a full-replace on financial data, same class of risk as §4b's custom-fields example but for
+  pricing rather than a single field.
+
+Full per-handler detail (file paths, field-by-field breakdowns) is in the four audit-agent transcripts
+from the 2026-08-27 session; this section is the durable summary. Nothing was changed in any of the 70
+handlers — audit only, per this document's own §8 fix shape not yet being approved for implementation.
