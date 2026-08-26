@@ -22,9 +22,13 @@ because an operator who does not know the reason will file the behaviour as a bu
 - **§10** lists every known limitation *with its reason*. There are no bare limitations in this
   guide; if something does not work, the reason it does not work is stated next to it.
 - **§11** lists what is not built, what is built but unreachable, and what each item is waiting on.
-  Read it before filing anything as broken: in this module the commonest incompleteness is a
-  complete, tested, permission-gated API with no screen in front of it, which looks identical to a
-  missing feature from the outside.
+  Read it before filing anything as broken: this module's history includes several cases of a
+  complete, tested, permission-gated API that shipped well ahead of its screen, which looked
+  identical to a missing feature from the outside. As of the 2026-08-26 pass, visibility rules,
+  value-type conversion and field-version drafts/publishing all closed that gap — but the pattern is
+  worth knowing before you file something as broken, since the remaining §11 items still include
+  narrower versions of it (a screen with no nav entry, a screen that cannot do everything its API
+  can).
 - **§12** is the technical reference for whoever changes the code next.
 - **§13** is a consolidated error-code and message lookup, for confirming you hit the failure you
   meant to hit rather than a coincidentally similar one.
@@ -75,6 +79,21 @@ current, honest gap (§4.3, §11.1), not the "doesn't exist" this guide said bef
 "doesn't exist" framing. Nothing outside the value-type-count correction and its direct consequences
 was re-checked in this pass.
 
+**Partial re-verification, 2026-08-26 (second pass same day)**, `SCRIPE-Backend` at `117d5487`,
+`SCRIPE-Frontend` at `82bac29b`. Three capabilities this guide called "complete server-side with no
+screen at all" — visibility rules administration, value-type conversion, and field-version drafts/
+publishing — all turned out to have real dialog or drawer screens already shipped, each opened from a
+field's row-actions menu (`FieldVisibilityRulesDialog`, `ConvertValueTypeDialog`,
+`FieldVersionHistoryDrawer`). Corrected in place this pass, against source: §1, §2.1, §2.2, §2.5, §7,
+§8.34, §10, §11.4, §11.5 and §11.6. Two things found in the same pass that are not "no screen" claims
+but are worth knowing: the value-type dialog is reachable by any `custom-fields.update` holder even
+though only a true Super Admin can execute a conversion (`ChangeFieldTypeCommandHandler`,
+`RollbackFieldTypeChangeCommandHandler` — deliberate defence in depth, not a bug); and the docs-portal
+page for this module (`SCRIPE-Frontend`, `src/modules/shared/docs`) separately overstated what these
+screens do — claiming a draft can be edited in place and listing conversion pairs that were either
+withdrawn (§11.4) or never existed as a value type at all — corrected alongside the guide. Nothing
+outside these three capabilities and their direct consequences was re-checked in this pass.
+
 ### Where the feature lives
 
 | Thing | Location |
@@ -116,15 +135,19 @@ UI yet (§11.1).**
 | Cross-record references | A field on one record holding the id of a record in another table | **Done** — two value types, three lookup endpoints, a searchable picker, a write-time read gate | §8.20, §8.21 |
 | Reference target pin | Declare on the definition which record type a reference field may point at | **Done** — optional; unpinned means "any allowed type, named per value" | §8.20 |
 | Automatic reference cleanup on delete | Clear a reference whose target record was deleted | **Done** — event-driven, both halves wired, six publishing record types | §8.20, §9.1 |
-| Value type change after creation | Convert a populated field to another type | **Done (API only)** — nine allowed conversions, snapshot + rollback, Super-Admin, **no screen** | §11.4 |
+| Value type change after creation | Convert a populated field to another type | **Done** — nine allowed conversions, snapshot + rollback, driven by a full dialog (target-type picker, lossy confirm, execute, rollback); the endpoint's declared permission is `custom-fields.update`, but the handler additionally re-checks Super-Admin, so only a true Super Admin can actually execute it | §11.4 |
 | Values export | Spreadsheet of the values people entered | **Done** — scoped via the same `IEntityLookupRegistry` page-by-page lookup Wave 4's reference pickers already use, Tier-1-filtered, cutover-aware, refused (not truncated) past 10,000 cells. No dedicated §8 test block yet | §11.5 |
 
 ### 2.2 Admin surfaces
 
 **Area status: the definition, group, catalog, history and usage surfaces are complete; both export
-endpoints and schema import now have a user interface; and shared option sets has a full admin
-screen, missing only its nav entry. Two capabilities remain complete server-side with no screen at
-all — visibility rules and the type-change operation.**
+endpoints and schema import now have a user interface; shared option sets has a full admin screen,
+missing only its nav entry; and visibility rules, value-type conversion and field-version drafts/
+publishing all now have real dialog/drawer screens too, reached from each field's own row-actions
+menu rather than from a standalone route. Nothing in this area is genuinely screenless any more —
+what remains is narrower: field-version drafts still cannot be edited in place, and value-type
+conversion's dialog is reachable by any `custom-fields.update` holder even though only a true Super
+Admin can execute it.**
 
 | Capability | What it is | Status | Test |
 |---|---|---|---|
@@ -141,10 +164,10 @@ all — visibility rules and the type-change operation.**
 | Definition export to XLSX | Spreadsheet of the definitions you can see | **Done** — endpoint plus an Export dialog in the `/custom-fields` page header | §8.32 |
 | Portable schema export | JSON bundle of an entity type's groups + definitions | **Done** — endpoint plus a dialog in the same header | §8.33 |
 | Schema import | Read a bundle back in | **Done** — endpoint plus a drop-zone import dialog in the same header as the export button, with a per-group Created/Skipped/Failed breakdown table (never collapsed to a bare count) | §11.5 |
-| Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Partial** — full API with nine configuration guards; **no screen, no menu entry, no frontend caller** | §8.34 |
+| Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Done** — full API with nine configuration guards, plus a real dialog (add/edit/delete, operator picker, an "Advanced JSON" raw-expression mode) opened from a field's row menu; **still no sidebar menu entry**, since it is reached per-field rather than from global nav | §8.34 |
 | Shared option sets | One "Countries" list reused by many fields | **Done, server-side and as a full admin screen** — a real page at `/custom-fields/option-sets` (list, create/edit, publish) plus a bind/rebind/unbind picker reachable from the field editor; **the one thing still missing is a `CustomFieldsMenuProvider` entry**, so the screen exists but is not in the nav | §11.2 |
-| Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Partial** — all four verbs shipped, tested and routed; **no screen**, and **nothing edits a draft** | §11.6 |
-| Value type change | Convert a populated field, with rollback | **Partial** — two endpoints, Super-Admin; **no screen** | §11.4 |
+| Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Done** — all four verbs shipped, tested, routed and driven by a real drawer (timeline, Create Draft/Publish/Discard); correctly Super-Admin-gated end to end since `custom-fields.publish` is platform-only. **Nothing edits a draft**, and a failed version-history fetch reads as an empty list rather than an error | §11.6 |
+| Value type change | Convert a populated field, with rollback | **Done** — two endpoints, a full dialog with rollback; the button is visible to any `custom-fields.update` holder, but execution always refuses anyone who is not a true Super Admin | §11.4 |
 | Validator reference page | Browse the 13 validators without opening a form | **Not built** | §10 |
 | Field search projection | A denormalised projection for searching by custom-field value | **Not built** — `FieldSearchProjection` does not exist anywhere in either repository | §11.5 |
 
@@ -197,12 +220,14 @@ rollback, and the snapshot purge behind them.**
   Image — are finished for definition, storage, validation and the owner-pair security fence; **only
   the attach step itself is missing**, because no owner-scoped media picker or uploader is wired to
   the record being edited yet.
-- **Administration has one shape of hole, now down to two capabilities**: a complete, tested,
-  permission-gated API with no screen in front of it. Visibility rules and field-version publishing
-  are in that state. Shared option sets left this list once its full admin screen and its bind picker
-  shipped — the screen itself is complete; only its nav entry is still missing (§11.2). Nothing about
-  the remaining two is broken; they are simply reachable only by raw API call. The one thing still
-  genuinely missing from the version lifecycle is a way to **edit** a draft (§11.6).
+- **Administration no longer has a genuinely screenless capability.** Visibility rules, value-type
+  conversion and field-version drafts/publishing all have real dialog or drawer screens now, each
+  reached from a field's own row-actions menu rather than a standalone route — that per-field
+  placement, not a missing screen, is why none of them has a sidebar nav entry (shared option sets is
+  the one case with an actual missing nav entry despite a real full-page screen, §11.2). What is left
+  is narrower: field-version drafts still cannot be **edited** in place (§11.6), and the value-type
+  dialog is reachable by any `custom-fields.update` holder even though execution is Super-Admin-only
+  (§11.4).
 - **`RichText`, `File` and `Image` are built, not merely designed** (§11.1) — Wave 3.4, shipped
   2026-08-23. `RichText` is complete end to end, its editor included, and its markup carve-out in the
   global sanitization filter is live. `File` and `Image` are complete for definition, storage,
@@ -211,7 +236,8 @@ rollback, and the snapshot purge behind them.**
   wired to the record being edited, so today's control can only preserve or clear an existing value.
 - **The wave containing the type change is closable on its own terms now.** A field's type can be
   changed on a table holding real data, and a rollback restores the prior state from a per-row
-  snapshot captured before conversion. What is not built is the screen.
+  snapshot captured before conversion, and both are driven by a real dialog, not just the two
+  endpoints.
 - **Authorization now has real refusal tests, but only at handler level and only in this module.**
   Manual authorization testing therefore remains informative rather than redundant (§11.7).
 
@@ -1224,10 +1250,12 @@ A visibility rule hides a field on the records where it does not apply — "show
 only when Status equals terminated". This is **data-driven presentation**, not access control; §6 is
 the access-control mechanism, and the two are unrelated.
 
-**It is API-only.** There are four endpoints, nine configuration guards and full read/write
-enforcement, and there is **no screen, no menu entry and no frontend caller** for any of the four
-(§11.5). The frontend *consumes* rules that come back embedded in the value read, but it cannot
-create or edit one.
+**It has a real screen.** There are four endpoints, nine configuration guards and full read/write
+enforcement, plus a dialog — opened from a field's row menu — that lists existing rules and lets an
+operator add, edit or delete one, including an "Advanced JSON" mode for the raw expression (§11.5).
+It still has **no sidebar menu entry**, since it is reached per-field rather than from global nav.
+Outside that dialog, the rest of the frontend only *consumes* rules that come back embedded in the
+value read; a record form does not let you create or edit one.
 
 ### 7.1 The rule shape
 
@@ -2290,13 +2318,17 @@ Reading one would drop half the schema, and the loss would surface on re-import.
 **Schema export exists; schema import does not.** Nothing reads a bundle back in — no command, no
 handler, no endpoint, no DTO. Do not test round-tripping; the return half is not built (§11.5).
 
-### 8.34 Visibility rules — API only
+### 8.34 Visibility rules
 
 Four endpoints under `/api/v1/custom-fields/visibility-rules`, on their own permission resource
-`custom-field-visibility-rules` (`.view`, `.create`, `.update`, `.delete`). **There is no screen and
-no menu entry**, so every step below requires a raw API call. See §7 for the rule shape and the
-guards.
+`custom-field-visibility-rules` (`.view`, `.create`, `.update`, `.delete`), driven by a real dialog
+opened from a field's row menu (`customField.visibilityRules.actionLabel`) — an operator can add, edit
+and delete rules there without a raw API call. **There is still no sidebar menu entry**, because the
+dialog is reached per-field rather than from global nav. See §7 for the rule shape and the guards.
 
+- [ ] Do this through the Visibility Rules dialog (a field's row menu → Visibility Rules) for every
+      step below that does not say otherwise — only the steps that name a raw API call or direct
+      database access actually need one.
 - [ ] Create two Text fields on the same entity type, `status` and `termination_reason`.
 - [ ] Create a rule making `termination_reason` visible only when `status` equals `terminated`.
 - [ ] Open a record whose `status` is not `terminated`. Confirm `termination_reason` is **reported
@@ -2548,9 +2580,11 @@ is the one item in this guide with no automated backstop at all.
 ### Value types and validation
 
 - **A field's value type cannot be changed from the edit form, and only nine conversions exist at
-  all.** The change is a separate Super-Admin endpoint with no screen, and 453 of the 462 ordered type
-  pairs are refused outright with no override (§11.4). For anything outside the nine, the answer to
-  "wrong type" is still a new field.
+  all.** The change is a separate operation with its own dialog (row menu → Convert Value Type), not
+  part of the edit form, and 453 of the 462 ordered type pairs are refused outright with no override
+  (§11.4). The dialog itself is reachable by any `custom-fields.update` holder, but only a true Super
+  Admin can actually execute a conversion — everyone else is refused at that last step. For anything
+  outside the nine, the answer to "wrong type" is still a new field.
 - **Validators are Text-only.** There is no way to attach a format check to any of the other seventeen
   types that could plausibly carry one — everything except the four reference-shaped types
   (EntityReference, UserReference, File, Image), where "no validator" needs no separate mention since a
@@ -2678,21 +2712,23 @@ is the one item in this guide with no automated backstop at all.
 
 ### Admin surfaces
 
-- **Three capabilities are complete server-side with no screen at all**: visibility rules, the
-  value-type change, and field-version drafts and publishing. All three are reachable by raw API
-  call — the version lifecycle became so once its four routes landed, and what it still lacks is a
-  way to edit a draft rather than a way to reach one (§11.6). Shared option sets left this list once
-  its admin screen shipped; what it still lacks is a nav entry, not a screen (§11.2). This is still
-  the module's dominant shape of incompleteness and it is worth internalising before you file any of
-  the remaining three as broken.
+- **The module's formerly-dominant shape of incompleteness — a complete server-side capability with
+  no screen at all — is gone.** Visibility rules, the value-type change, and field-version drafts and
+  publishing all now have a real dialog or drawer, each opened from a field's row-actions menu. What
+  each still lacks: visibility rules and the value-type dialog have no sidebar nav entry, because both
+  are reached per-field rather than from a standalone route (like shared option sets, §11.2, whose
+  screen is likewise complete and missing only its nav entry); field-version drafts still cannot be
+  edited in place, only created/published/discarded (§11.6); and the value-type dialog is reachable by
+  any `custom-fields.update` holder even though only a true Super Admin can execute a conversion
+  (§11.4).
 - **The definition export filename is derived by the client, not read from the response.** The server
   sends one in `Content-Disposition`, but that header is not in the CORS exposed-headers list and the
   transport discards response headers, so the browser cannot read it. The client mirrors the server's
   naming rule instead. It is a mirror and can drift: a change to the server's filename format will not
   be reflected until someone changes the client too.
-- **Visibility rules have a complete API and no screen**, and no menu entry either — the nav seeder
-  was updated for the four pages that exist and visibility rules were not added because there is no
-  page to point at.
+- **Visibility rules have a complete API and a real dialog**, but still no sidebar menu entry — the
+  nav seeder was updated for the four standalone pages that exist, and visibility rules were not added
+  because the dialog is reached from a field's row menu, not from a page of its own.
 - **The visibility-rule rule-type refusal is unreachable over HTTP**, because the request DTO carries
   no rule-type member. Every rule created through the API is data-driven.
 - **The definitions list cannot be filtered or searched by validator kind.** The only way to see which
@@ -2857,9 +2893,24 @@ describe for other pages that shipped a route before their menu item.
 **What exists on the frontend:** `OptionSetListView` (the page at `/custom-fields/option-sets`),
 `OptionSetEditorDialog` (create/edit a set and its versions), `OptionSetDetailPanel`, and — reachable
 from the field editor rather than from this page — `OptionSetBindingDialog` and `OptionSetPicker` for
-bind/rebind/unbind against a field. All four carry their own tests, including an accessibility suite
-on the list view and a wiring test that pins which pieces the module's `index.ts` barrel is and is not
-allowed to publish.
+rebind/unbind against a field that already exists. All four carry their own tests, including an
+accessibility suite on the list view and a wiring test that pins which pieces the module's `index.ts`
+barrel is and is not allowed to publish.
+
+**Attaching a set no longer requires the field to exist first.** `InlineAddCustomFieldDialog` — the
+"add custom field" sheet used from every admin page's own create flow, not a page of its own — now
+carries an optional set picker alongside the value-type and manual-options fields, visible whenever the
+chosen value type takes options and the admin holds both `custom-field-option-sets.view` and `.bind`.
+On submit the field is created first — binding targets a `FieldVersionId`, which only exists once the
+definition twin does — then the chosen set is bound to its Published version. Manual options typed
+into the same form are kept: `OptionSetBindingApplier` already merges the two, preserving any
+hand-authored option whose key doesn't collide with the set, so "3 manual options plus an attached set"
+is one create rather than two disconnected steps. A bind failure after a successful create does not
+roll the field back — it toasts and points the admin at the field's own **Option set** row-menu action
+to retry. That same row-menu action (`OptionSetBindingDialog`) was tightened alongside this: instead of
+always showing both Attach and Switch buttons and letting a 409 explain which one applied, it now reads
+`FieldVersionSummary.boundOptionSetVersionId` and shows the current binding plainly, offering exactly
+the one action that fits.
 
 **What exists server-side:** three tables (`OptionSet`, `OptionSetVersion`, `OptionSetItem`) with
 migrations on all three providers, the two columns that make binding and provenance expressible
@@ -3017,8 +3068,21 @@ super-admin-only one".
 
 ### 11.4 Changing a field's value type
 
-**Built, API-only.** Two endpoints, Super Admin, no screen. The decision matrix behind them is
+**Built, with a real screen.** Two endpoints, Super Admin at execution, and a dialog
+(`ConvertValueTypeDialog`, opened from a field's row menu) that drives the whole flow — target-type
+picker, live Lossless/Lossy/Impossible classification per candidate type, a lossy-confirmation
+checkbox, Execute, and a Rollback button once a job has run. The decision matrix behind them is
 complete and exhaustively tested.
+
+**The dialog's own visibility does not imply the caller can execute.** The row-menu action and the
+endpoints are both gated on the ordinary `custom-fields.update` permission, but
+`ChangeFieldTypeCommandHandler` and the rollback handler each re-check `IsSuperAdmin` regardless —
+deliberate defence in depth for an operation that rewrites stored data across every tenant, the same
+idiom the backfill handlers use (§2.4). The practical effect: a tenant admin holding only
+`custom-fields.update` — a routine grant — can open the dialog, pick a target type, confirm a lossy
+warning and press Execute, and will be refused every time with "Changing a field type requires a
+Super Admin." Nothing in the dialog itself explains why in advance; the failure surfaces only as a
+toast.
 
 Twenty-two types make 462 ordered pairs. **Nine are allowed and the other 453 are refused outright.**
 That shape fails safe as types are added: the exhaustive test derives its type list from the enum
@@ -3112,7 +3176,7 @@ API. Note this when testing: if you discard the response you cannot roll back, a
 versioning is a separate mechanism that also now exists (§11.6), and the two are deliberately not
 joined: a type change does not create a version, and publishing a version does not change a type.
 
-**How to test it, by raw API call:**
+**How to test it, through the dialog (row menu → Convert Value Type) unless noted otherwise:**
 
 - [ ] Convert a populated `Text` field to `LongText`. **Expect** 200 with `applied` true, and every
       value intact.
@@ -3139,29 +3203,32 @@ joined: a type change does not create a version, and publishing a version does n
       inherit from the module's auditable base, which put the plaintext prior payload into the audit
       log — a longer-retained store, in another module's database, readable by anyone holding
       `audit.view`. This is the regression test for that fix.
-- [ ] Confirm a caller holding `custom-fields.update` but not Super Admin is refused. The permission is
-      necessary and not sufficient.
+- [ ] Sign in as a caller holding `custom-fields.update` but not Super Admin. Confirm the row-menu
+      action and the dialog both still render — the permission is what gates *visibility* — and that
+      pressing Execute (or Rollback) is refused every time. The permission is necessary and not
+      sufficient, and today nothing in the dialog explains that in advance.
 
 ### 11.5 What is left, and what each item is actually waiting on
 
-Both export endpoints, schema import and shared option sets now have screens, so the "shipped but
-unreachable" list has shrunk to two entries — plus two genuinely unbuilt items and one that must
-never be run autonomously. These are the highest-value targets for anyone looking for small,
-well-defined work.
+Both export endpoints, schema import, shared option sets, visibility rules, value-type conversion and
+field-version drafts/publishing now all have screens, so nothing in this module is genuinely
+unreachable through the UI any more. What is left is narrower: two nav-entry/edit-capability gaps
+below, plus two genuinely unbuilt items and one that must never be run autonomously.
 
 | Capability | State | What is missing |
 |---|---|---|
-| Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests | Any UI, and a menu entry. |
-| Value-type change | Two endpoints, the nine-pair matrix, per-row snapshots, rollback (§11.4) | Any UI. |
-| Field-version drafts and publishing | All four verbs — draft, publish, discard, chain read — routed, with the complete-clone semantics, the cross-tenant rule carry-forward and tests | **Any UI, and a way to edit a draft.** Screenless, but reachable over HTTP (§11.6). |
+| Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests, and a dialog reached from a field's row menu | A sidebar menu entry — the dialog itself is complete. |
+| Field-version drafts and publishing | All four verbs — draft, publish, discard, chain read — routed, with the complete-clone semantics, the cross-tenant rule carry-forward, tests, and a drawer reached from a field's row menu | A way to edit a draft. The drawer itself can create, publish and discard one. |
 | Field search projection | — | Everything. `FieldSearchProjection` does not exist in either repository, so there is no way to search records *by* a custom-field value. |
 | Dual-write column drop (Step 1.5 Part B) | — | Nothing in code. It is gated on **operations**: real production row counts, a full read-cutover rollout across every entity type with a real soak period, a defined "clean" reconciliation criterion, and the never-run database-backed suites actually run. **It must never be executed autonomously.** |
 
-Three items left this table since it was last revised: **shared option sets** shipped a full admin
+Four items left this table since it was last revised: **shared option sets** shipped a full admin
 screen and now needs only a `CustomFieldsMenuProvider` entry (§11.2); **schema import** shipped a
-command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown; and
-**values export** shipped scoped through the same `IEntityLookupRegistry` lookup the reference pickers
-already use, closing the one consumer P-1 (§11.0) had left open.
+command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown; **values
+export** shipped scoped through the same `IEntityLookupRegistry` lookup the reference pickers already
+use, closing the one consumer P-1 (§11.0) had left open; and **value-type change** left the table
+entirely — its dialog is complete, and the only caveat left is the permission/execution mismatch
+documented in §11.4, which is a defence-in-depth design choice, not a missing UI.
 
 ### 11.6 Field-version drafts and publishing
 
@@ -3178,6 +3245,17 @@ already use, closing the one consumer P-1 (§11.0) had left open.
 All four are `[AdminOnly]` at the controller and Super-Admin-gated again inside each command handler.
 An ordinary field create still stamps `Published` directly, so nothing an operator does today passes
 through `Draft` unless they ask for a draft explicitly.
+
+**A real drawer drives all four verbs** (`FieldVersionHistoryDrawer`, opened from a field's row menu):
+a published/active-draft summary card, a version timeline with status badges, and Create Draft /
+Publish / Discard buttons. Unlike the value-type dialog (§11.4), there is no permission mismatch to
+work around here — the mutating buttons render only when `canPublish` is true, which requires
+`custom-fields.publish`, and that permission is `PlatformOnly` in the catalog, so no tenant-scoped
+role can ever hold it. A non-Super-Admin therefore never sees Create Draft / Publish / Discard in the
+first place, rather than seeing them and being refused. The one real gap in the drawer itself: if the
+version-history fetch fails, there is no error/retry state — it falls through to the same empty-list
+copy as a field with genuinely zero version history, so the two are indistinguishable from the drawer
+alone.
 
 **The remaining gap, and it is the important one: nothing edits a draft.** Every write path —
 `UpdateCustomFieldCommandHandler` included — resolves the `Published` version. So a draft stays a
@@ -3245,7 +3323,12 @@ have solved the problem. The shipped clone therefore reads **cross-tenant** and 
 its **source rule's own tenant id**, verbatim. That specific defect was caught by mutation testing
 rather than by review.
 
-**How to test it** — in-process, since there is no route:
+**How to test it, through the drawer (row menu → Version History & Drafts) unless noted otherwise.**
+A superseded draft of this section once said "in-process, since there is no route" — stale, kept here
+only so a reader of an older revision does not go looking for the sentence: the four routes above are
+real and the drawer has driven them since before this pass. The drawer surfaces `optionCount` and
+`ruleCount` on the active draft as a quick sanity check, but confirming a *complete* byte-for-byte
+clone (scalars included) still needs a raw API or database read:
 
 - [ ] Configure a conditional-hide rule on a field. Create a draft, publish it, and confirm the field
       is **still hidden**. A newly-visible field is the failure this whole section exists to prevent.
