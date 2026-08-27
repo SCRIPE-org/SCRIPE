@@ -155,8 +155,10 @@ UI yet (§11.1).**
 
 ### 2.2 Admin surfaces
 
-**Area status: the definition, group, catalog, history and usage surfaces are complete; both export
-endpoints and schema import now have a user interface; shared option sets has a full admin screen
+**Area status: the definition, group, catalog, history and usage surfaces are complete; the definitions
+and values export endpoints both have a working user interface — schema export and schema import also
+have one, but every call to either is refused by a permanent containment switch (§8.33), so in practice
+neither does anything right now; shared option sets has a full admin screen
 with its own nav entry, same as the original four pages; and visibility rules, value-type conversion
 and field-version drafts/publishing all now have real dialog/drawer screens too, reached from each
 field's own row-actions menu rather than from a standalone route — those three remain without a nav
@@ -178,8 +180,8 @@ though only a true Super Admin can execute it.**
 | Usage & impact + gated delete | Value counts, and a delete that refuses to destroy data | **Done** | §8.30 |
 | Classification flags | `Sensitivity` and `Exportable` on a definition | **Partial** — stored, round-tripped and exported; neither changes any access or filtering decision | §8.31 |
 | Definition export to XLSX | Spreadsheet of the definitions you can see | **Done** — endpoint plus an Export dialog in the `/custom-fields` page header | §8.32 |
-| Portable schema export | JSON bundle of an entity type's groups + definitions | **Done** — endpoint plus a dialog in the same header | §8.33 |
-| Schema import | Read a bundle back in | **Done** — endpoint plus a drop-zone import dialog in the same header as the export button, with a per-group Created/Skipped/Failed breakdown table (never collapsed to a bare count) | §11.5 |
+| Portable schema export | JSON bundle of an entity type's groups + definitions | **Built, then quarantined.** Endpoint and header dialog both exist; every call is refused with a stable 409, by a deliberate, permanent containment switch, not a bug | §8.33 |
+| Schema import | Read a bundle back in | **Built, then quarantined** — the same switch. Endpoint, drop-zone dialog and per-group Created/Skipped/Failed breakdown all exist and are never reached; every call gets the identical 409 | §11.5 |
 | Visibility rules administration | Create/edit/delete a data-driven "show this field only when…" rule | **Done** — full API with nine configuration guards, plus a real dialog (add/edit/delete, operator picker, an "Advanced JSON" raw-expression mode) opened from a field's row menu; **still no sidebar menu entry**, since it is reached per-field rather than from global nav | §8.34 |
 | Shared option sets | One "Countries" list reused by many fields | **Done, server-side and as a full admin screen** — a real page at `/custom-fields/option-sets` (list, create/edit, publish) with its own `CustomFieldsMenuProvider` nav entry, plus a bind/rebind/unbind picker reachable from the field editor, and now an optional attach-a-set picker on the field-creation form itself | §11.2 |
 | Field-version drafts and publishing | Mint a draft of a definition, then publish, discard or read the chain | **Done** — all four verbs shipped, tested, routed and driven by a real drawer (timeline, Create Draft/Publish/Discard); correctly Super-Admin-gated end to end since `custom-fields.publish` is platform-only. **Nothing edits a draft**, and a failed version-history fetch reads as an empty list rather than an error | §11.6 |
@@ -1174,7 +1176,7 @@ Two separate enforcement points, and QA should exercise both:
 does not check those values. They stay exactly as they are, including values that would now fail,
 until someone reopens the record and saves it again.
 
-All validator messages exist in English and Arabic. The module's resource files carry **97 keys
+All validator messages exist in English and Arabic. The module's resource files carry **127 keys
 each, at exact parity** — verified by comparing the two files key-for-key, not assumed.
 
 ---
@@ -1973,14 +1975,17 @@ confirm a 422 with the message from §13, not a 500 and not a coincidentally sim
    field.
 2. Go to `/custom-fields`, click **Add**.
 3. Fill in: Entity Type, Key (`^[a-z][a-z0-9_]*$`), Label EN (required) and AR (optional), Value
-   Type, Required, Sort Order.
+   Type, Sort Order, Required.
    - **Select / MultiSelect** reveal the Options editor (English plus optional Arabic per option).
+     Attaching a shared Option Set from this same form is the inline panel's own addition, not this
+     screen's — see §8.24.
    - **Text** reveals the Validator dropdown, defaulting to "No validator". Choosing one of the six
      parameterized kinds reveals a Validator Parameter input — a country dropdown for PostalCode,
      free text for the other five. No other value type ever shows the Validator dropdown.
    - **Sensitivity** (default `None`) and **Exportable** (default on) always appear (§8.31).
-   - A **Field Group** picker appears if you hold `custom-field-groups.view` and the entity type has
-     groups (§8.27).
+   - A **Field Group** picker appears once you hold `custom-field-groups.view` and have chosen an
+     Entity Type — it renders even when that entity type has no groups yet, offering only "no group"
+     until one exists (§8.27).
    - A **Global (all tenants)** switch appears only for a Super Admin.
 4. Save. A 422 here means the definition itself was rejected — check the message against §13.
 
@@ -1998,14 +2003,40 @@ confirm a 422 with the message from §13, not a 500 and not a coincidentally sim
 - [ ] Try to deactivate a field that is used as a visibility-rule condition. **Expect** a refusal
       naming the dependent fields (§7.2).
 
+### 8.23a The Details row action
+
+The first entry in every definition's row menu (`customField.details.actionLabel`, an Eye icon), the
+only action in that menu with no `show` guard at all — every other row action is conditional, this one
+always renders — opens `CustomFieldDetailDialog`, a read-only inspector covering the definition end to
+end across five grouped sections (general, value type & validation, options when the type has any,
+governance, audit timestamps), with its own **Edit** button (gated the same `isPlatformContext ||`
+scope check as the row's own inline Edit action) and a **Close** button. The only other interactive
+element inside is a copy-to-clipboard control on the key row; everything else is plain display.
+
+- [ ] Open Details on any field. Confirm every setting shown matches the definition — value type,
+      key, both labels, placeholders, validator, options, target entity type, group, required,
+      sensitivity, exportable, active, scope.
+- [ ] Click Edit from inside the dialog. Confirm it opens the same edit form §8.23 describes.
+- [ ] As a caller without edit rights on this field (a tenant admin viewing a global field), confirm
+      Details still opens, but its own Edit button does not render.
+
 ### 8.24 The inline "+ Add custom field" panel
 
 Gated behind `custom-fields.create`, this appears at the end of the Custom Fields section on every
 screen that supports custom fields. It opens the same form as the main definitions screen, minus the
-entity-type dropdown, which is fixed to the screen you are on.
+entity-type dropdown, which is fixed to the screen you are on — plus one addition the main screen does
+not have: for Select or MultiSelect, an optional Option Set picker sits beside the manual Options
+editor, visible once you hold both `custom-field-option-sets.view` and `.bind`. Choosing a set binds
+it to the field the moment it is created, in the same step; any manual options typed into the same
+form are kept, merged with the set's own rather than replaced by it — "3 manual options plus an
+attached set" is one create, not a create followed by a separate attach action from the field's own
+row menu (§11.2).
 
 - [ ] On a screen whose entity type has no fields defined, confirm no "Custom Fields" section appears
       at all.
+- [ ] With both option-set permissions held, create a Select field here with 2 manual options and an
+      attached Option Set. Confirm the new field's Options list shows both the manual options and the
+      set's own. Without `custom-field-option-sets.bind`, confirm the picker does not appear at all.
 - [ ] Click **+ Add custom field**. Confirm it opens as a **side panel**, not a centered dialog, and
       that the host form behind it stays visible and readable.
 - [ ] Confirm there is exactly **one** close button and **one** scroll container on screen. Two of
@@ -2119,15 +2150,14 @@ most 100 characters, unique per entity type, set once at creation and **read-onl
 by this key, so a rename would silently turn a future re-import from an update into a create against
 a bundle that already shipped. If a key is wrong, the group has to be recreated.
 
-**Two migration caveats for an existing database.** Groups created before this column carry an
-**empty** stable key until the backfill command has run (§8.37). And the unique index that would
-enforce the key is **deliberately still switched off** — commented out in the configuration, absent
-from every migration — because pre-existing rows all carry that empty default and the index would
-reject the second one. Applying the index before the backfill fails, which is the correct failure.
-Until the backfill has run everywhere, uniqueness rests on the application check alone. Note also
-that even when the index is enabled it will give **platform-global** groups no database protection on
-any provider, because the index is over a nullable tenant column; the create handler's own check is
-the real enforcement for those.
+**One migration caveat for an existing database.** Groups created before this column carry an
+**empty** stable key until the backfill command has run (§8.37); the unique index (`TenantId`,
+`EntityTypeKey`, `StableKey`) went live on all three providers on 2026-08-23, so applying it before
+the backfill has run everywhere fails on the pre-existing empty-default rows — the correct failure,
+since it means the backfill still has work to do. Note also that the index gives **platform-global**
+groups no database protection on any provider even once applied, because it is over a nullable tenant
+column (its SQL Server form is filtered `WHERE [TenantId] IS NOT NULL`); the create handler's own
+check is the real enforcement for those.
 
 ### 8.29 Definition change history
 
@@ -2291,48 +2321,65 @@ field separator. Because the defence is categorical, one representative of each 
 character proves the property completely — the test file deliberately carries no live weaponised
 payload.
 
-**Two limits worth knowing.** The export is **definitions, not values** — it will never contain
-anybody's data; a values export is blocked on prerequisite P-1 (§11.5). And past 10,000 definitions it
-**refuses** rather than truncating, because a spreadsheet that stops at row 10,000 reads as a
-complete answer.
+**Two limits worth knowing.** This export is **definitions, not values** — it will never contain
+anybody's data. A separate endpoint exports the values people actually entered, and that one *is*
+built and reachable today (§11.5) — the two are not the same feature and neither is blocked on the
+other. And past 10,000 definitions this one **refuses** rather than truncating, because a
+spreadsheet that stops at row 10,000 reads as a complete answer.
 
 One incidental finding, relevant only to a future importer: the XLSX format normalises a carriage
 return to a line feed, so the export is not byte-exact for a value containing a CR. The security
 property is unaffected.
 
-### 8.33 Portable schema export
+### 8.33 Portable schema export (currently quarantined — every call refused)
 
-`GET /api/v1/custom-fields/schema`, permission `custom-fields.export`. It produces a JSON bundle of
-one entity type's groups and definitions, intended to be moved between environments.
+**As of backend commit `04df209f` (2026-08-24), both schema export and schema import are switched off
+in code.** `SchemaPortabilityContainment.IsTemporarilyDisabled` is a hardcoded `true` with no mutable
+override today, and both `ExportSchemaQueryHandler` and `ImportSchemaBundleCommandHandler` check it
+**before** any other logic runs, refusing every call with a stable
+`409 CUSTOM_FIELDS_SCHEMA_PORTABILITY_TEMPORARILY_DISABLED` regardless of entity type, permissions or
+payload. This postdates the feature described below, which shipped complete and working before the
+containment landed — the dialogs, endpoints and DTOs are all still there and still get exercised on
+every click, they just always fail now. None of the checklist steps in this subsection are currently
+reachable; they describe what the feature does once un-contained, not what happens today.
+
+`GET /api/v1/custom-fields/schema`, permission `custom-fields.export`. When enabled, it produces a
+JSON bundle of one entity type's groups and definitions, intended to be moved between environments.
 
 **There is a dialog for this** in the `/custom-fields` page header, beside the definitions export.
-Note that the bundle now carries each definition's reference target pin, so a reference field moved
+Note that the bundle carries each definition's reference target pin, so a reference field moved
 between environments keeps its pin.
 
-- [ ] Call it for an entity type with groups and definitions. Confirm the bundle contains a format
-      version, the entity type key, the groups and the definitions.
-- [ ] Confirm **no GUIDs, no encrypted ids, no tenant ids, no timestamps and no actor names** appear
-      anywhere in the bundle. Every identifier is a natural key. A GUID is per-environment and an
-      encrypted id is not even stable within one environment, because a fresh nonce is used per call,
-      so such a bundle would import as a pile of unrelated new rows. A test serialises the bundle and
-      sweeps for GUIDs.
-- [ ] Call it twice with no changes in between. Confirm the two bundles are **byte-identical** and
-      therefore diffable.
-- [ ] Confirm **empty groups are exported too** — an admin arranged the form that way, and dropping
-      unreferenced groups would make a round trip lossy.
-- [ ] Point a definition at a group and then soft-delete the group. Export. Confirm the definition
-      exports as **ungrouped** rather than failing the export.
-- [ ] Confirm field-level security applies here as well, per entity type, for the same reason as the
-      spreadsheet: a machine-readable bundle whose purpose is to be moved elsewhere is a more
-      attractive read-around than a spreadsheet, not less.
-- [ ] Confirm the same 10,000-definition refusal applies.
+- [ ] *(Not reachable while quarantined — expect the 409 instead.)* Call it for an entity type with
+      groups and definitions. Confirm the bundle contains a format version, the entity type key, the
+      groups and the definitions.
+- [ ] *(Not reachable.)* Confirm **no GUIDs, no encrypted ids, no tenant ids, no timestamps and no
+      actor names** appear anywhere in the bundle. Every identifier is a natural key. A GUID is
+      per-environment and an encrypted id is not even stable within one environment, because a fresh
+      nonce is used per call, so such a bundle would import as a pile of unrelated new rows. A test
+      serialises the bundle and sweeps for GUIDs.
+- [ ] *(Not reachable.)* Call it twice with no changes in between. Confirm the two bundles are
+      **byte-identical** and therefore diffable.
+- [ ] *(Not reachable.)* Confirm **empty groups are exported too** — an admin arranged the form that
+      way, and dropping unreferenced groups would make a round trip lossy.
+- [ ] *(Not reachable.)* Point a definition at a group and then soft-delete the group. Export. Confirm
+      the definition exports as **ungrouped** rather than failing the export.
+- [ ] *(Not reachable.)* Confirm field-level security applies here as well, per entity type, for the
+      same reason as the spreadsheet: a machine-readable bundle whose purpose is to be moved elsewhere
+      is a more attractive read-around than a spreadsheet, not less.
+- [ ] *(Not reachable.)* Confirm the same 10,000-definition refusal applies.
+- [ ] **Reachable today:** call the export or import endpoint with any input at all. Confirm every
+      call, regardless of entity type or payload, returns the same 409 containment refusal — this is
+      the one behaviour actually worth testing right now.
 
 Note that the bundle deliberately reads **both** definition tables, because neither is complete on its
 own: the validator columns exist only on the live definition and the group reference only on the twin.
-Reading one would drop half the schema, and the loss would surface on re-import.
+Reading one would drop half the schema, and the loss would surface on re-import. (True of the
+implementation underneath the containment switch — not something the current 409 lets you observe.)
 
-**Schema export exists; schema import does not.** Nothing reads a bundle back in — no command, no
-handler, no endpoint, no DTO. Do not test round-tripping; the return half is not built (§11.5).
+**Schema import exists in code — a command, a handler, an endpoint, a DTO, a drop-zone dialog — but is
+quarantined the same as export, above.** Do not test round-tripping; both halves exist, and both
+halves currently refuse every call (§11.5).
 
 ### 8.34 Visibility rules
 
@@ -2366,17 +2413,26 @@ dialog is reached per-field rather than from global nav. See §7 for the rule sh
       target required; deactivate a rule's operand).
 - [ ] Confirm an 11th rule on one field is refused.
 - [ ] Confirm all thirteen visibility-rule messages are translated in Arabic.
+- [ ] Click the pencil on an existing rule. Confirm the form opens pre-filled with that rule's
+      operand, operator and value, that saving calls update rather than creating a duplicate, and that
+      **Cancel** closes the editor without changing anything.
+- [ ] Click the trash icon on an existing rule and confirm it is deleted with no separate confirmation
+      dialog.
+- [ ] While editing a rule built with the plain form, toggle **Advanced JSON**. Confirm the textarea
+      shows that same rule reconstructed as JSON, not a blank editor. Hand-edit the JSON to a second
+      valid condition and save; confirm it took. Then enter deliberately invalid JSON and confirm the
+      save is refused client-side with a JSON-parse error, before any request reaches the server.
 
 Note that the entity's own code comment still says nothing reads or writes this table. That comment
 is stale — the read, write and admin paths all exist.
 
 ### 8.35 Permissions and scoping
 
-The module seeds **29** permissions across four resources. Seven are platform-only.
+The module seeds **30** permissions across four resources. Eight are platform-only.
 
 | Resource | Actions |
 |---|---|
-| `custom-fields` | `view`, `create`, `update`, `delete`, `view-history`, `view-usage`, `export`, and the platform-only `backfill`, `backfill-values`, `reconcile-values`, `sweep-orphaned-twins`, `repair-twins`, `move-date-values`, `backfill-field-group-keys` |
+| `custom-fields` | `view`, `create`, `update`, `delete`, `view-history`, `view-usage`, `export`, and the platform-only `publish`, `backfill`, `backfill-values`, `reconcile-values`, `sweep-orphaned-twins`, `repair-twins`, `move-date-values`, `backfill-field-group-keys` |
 | `custom-field-groups` | `view`, `create`, `update`, `delete`, `reorder` |
 | `custom-field-visibility-rules` | `view`, `create`, `update`, `delete` |
 | `custom-field-option-sets` | `view`, `create`, `update`, `delete`, `publish`, `bind` |
@@ -3003,6 +3059,25 @@ asserts the delete behaviour rather than relying on a comment.
 - [ ] For each of the six `custom-field-option-sets` actions, confirm a role holding the other five is
       refused.
 
+**The same ground, through the actual screens rather than raw calls** — nothing above needs an API
+client if you would rather click it:
+
+- [ ] Open `/custom-fields/option-sets` from the sidebar entry. Confirm the list loads, and that
+      `OptionSetListView`'s own accessibility suite having passed is not a substitute for actually
+      looking at it once.
+- [ ] Open `OptionSetEditorDialog` from the page's own create action. Add a version with a few items,
+      publish it, then open `OptionSetDetailPanel` on the resulting set and confirm the published
+      version and its items are what you just entered.
+- [ ] On a Select or MultiSelect field's own row menu, open the **Option set** action
+      (`OptionSetBindingDialog`). On a field with no binding yet, confirm the current-state banner
+      reads unbound and the single action button reads **Attach** — there is no Detach block at all
+      while unbound. Attach a published set, reopen the dialog, and confirm the banner now names that
+      set, the same button has relabelled to **Switch** (never both Attach and Switch at once — the
+      `boundOptionSetVersionId` read described above toggles the one label), and a separate destructive
+      **Detach** block has appeared beneath it — Switch and Detach are both offered together once
+      bound, not one or the other. Use Detach and confirm the field's options fall back to whatever
+      hand-authored options remain.
+
 ### 11.3 The prior-value store
 
 `FieldValueSnapshot` exists on all three providers: tenant id, job run id, the value row id, the field
@@ -3130,7 +3205,7 @@ duration and pretending otherwise would write nonsense into real records).
 | Percent → Number | Lossless | Same column, same decimal — only the declared type changes, and Number applies no constraint Percent did not |
 | Rating → Number | Lossless | as above |
 | **LongText → Text** | **Lossy** | A stored value over 4000 characters cannot cross without truncating. **Truncation is not offered** — those rows are refused, naming the actual length |
-| **Text → Number** | **Lossy** | Parsing can fail per row. Rows that parse convert; rows that do not are reported and left untouched |
+| **Text → Number** | **Lossy** | Parsing can fail per row, and one failure refuses the whole run — the rows that would have parsed are never written, and the ones that would not are named in the response |
 
 Seven lossless, two lossy. Everything else is refused with no override.
 
@@ -3210,8 +3285,11 @@ joined: a type change does not create a version, and publishing a version does n
       refusal with no flag that overrides it.**
 - [ ] Refuse more than 100 rows in one run. Confirm the response caps the list at 100 while carrying
       the true count.
-- [ ] Keep the `jobRunId`, then roll back. Confirm every converted value is restored **exactly**,
-      including MultiSelect child selections.
+- [ ] Keep the `jobRunId`, then roll back. Confirm every converted value's scalar columns are restored
+      **exactly** — the snapshot deliberately does not restore MultiSelect's separate child-selection
+      rows even where it captures them, and no pair on the current nine-pair allowlist can convert a
+      MultiSelect value in the first place, so this is not reachable through Convert Value Type today
+      regardless.
 - [ ] Roll back the same run twice, and roll back a run whose window has expired. **Expect 404 in
       both cases, indistinguishable from each other.**
 - [ ] Delete a value row between the change and the rollback. Confirm the rollback **reports the
@@ -3227,23 +3305,27 @@ joined: a type change does not create a version, and publishing a version does n
 
 ### 11.5 What is left, and what each item is actually waiting on
 
-Both export endpoints, schema import, shared option sets, visibility rules, value-type conversion and
-field-version drafts/publishing now all have screens, so nothing in this module is genuinely
-unreachable through the UI any more. What is left is narrower: two nav-entry/edit-capability gaps
-below, plus two genuinely unbuilt items and one that must never be run autonomously.
+Values export, shared option sets, visibility rules, value-type conversion and field-version
+drafts/publishing now all have screens that genuinely work. Schema export and schema import have
+screens too, but neither is reachable in the sense of actually doing anything — see the containment row
+below. What is left otherwise is narrower: two nav-entry/edit-capability gaps below, plus two genuinely
+unbuilt items and one that must never be run autonomously.
 
 | Capability | State | What is missing |
 |---|---|---|
+| Schema export and import | Both fully built — endpoints, DTOs, handler logic, header dialogs, the drop-zone import flow with its per-group breakdown | Nothing missing in code. Both are quarantined behind a permanent 409 (§8.33); a real fix here is un-quarantining, not building. |
 | Visibility-rule administration | Four endpoints, nine guards, two reverse guards, full enforcement, tests, and a dialog reached from a field's row menu | A sidebar menu entry — the dialog itself is complete. |
 | Field-version drafts and publishing | All four verbs — draft, publish, discard, chain read — routed, with the complete-clone semantics, the cross-tenant rule carry-forward, tests, and a drawer reached from a field's row menu | A way to edit a draft. The drawer itself can create, publish and discard one. |
 | Field search projection | — | Everything. `FieldSearchProjection` does not exist in either repository, so there is no way to search records *by* a custom-field value. |
 | Dual-write column drop (Step 1.5 Part B) | — | Nothing in code. It is gated on **operations**: real production row counts, a full read-cutover rollout across every entity type with a real soak period, a defined "clean" reconciliation criterion, and the never-run database-backed suites actually run. **It must never be executed autonomously.** |
 
 Four items left this table since it was last revised: **shared option sets** shipped a full admin
-screen and has since gained its `CustomFieldsMenuProvider` nav entry too (§11.2); **schema import** shipped a
-command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown; **values
-export** shipped scoped through the same `IEntityLookupRegistry` lookup the reference pickers already
-use, closing the one consumer P-1 (§11.0) had left open; and **value-type change** left the table
+screen and has since gained its `CustomFieldsMenuProvider` nav entry too (§11.2); **schema import**
+shipped a command, handler, endpoint, DTO and a drop-zone dialog with a per-group outcome breakdown —
+and has since been quarantined behind a permanent 409, alongside schema export, so it belongs back in
+spirit even though the code exists (§8.33); **values export** shipped scoped through the same
+`IEntityLookupRegistry` lookup the reference pickers already use, closing the one consumer P-1 (§11.0)
+had left open; and **value-type change** left the table
 entirely — its dialog is complete, and the only caveat left is the permission/execution mismatch
 documented in §11.4, which is a defence-in-depth design choice, not a missing UI.
 
@@ -3485,7 +3567,9 @@ has been bitten by repeatedly.
 
 **`FieldGroup`** carries the immutable `StableKey`. **`FieldVisibilityRule`** hangs off a `FieldVersion`
 and holds an unbounded JSON expression. **`OptionSet` / `OptionSetVersion` / `OptionSetItem`** and
-**`FieldValueSnapshot`** exist with no reachable code (§11.2, §11.3).
+**`FieldValueSnapshot`** are both live and reachable now — option sets through a full admin screen and
+API (§11.2), the snapshot table through the value-type-conversion writer, the rollback reader and the
+hourly purge job (§11.3) — neither is the dead schema this line once described.
 
 **Two columns on `CustomField` are not mirrored into the twin**: `ValidatorKind` and `ValidatorParam`.
 Every other column has a twin. Whoever implements the eventual column-drop cutover must carry these two
@@ -3832,8 +3916,9 @@ exactly.
 
 ### 13.7 Visibility rules
 
-All refusals are validation errors except the missing-published-version case, which is a conflict. See
-§7.2 for the full list with its guards; the messages are:
+All refusals are validation errors except two, both conflicts: the missing-published-version case, and
+the field-cannot-be-found case a rule hits when its target definition has since been removed. See §7.2
+for the full list with its guards; the messages are:
 
 `Only data-driven visibility rules are supported here. …` ·
 `The visibility rule could not be read: {reason}.` ·
@@ -3849,7 +3934,7 @@ All refusals are validation errors except the missing-published-version case, wh
 `"{key}" is hidden by a visibility rule on some records, so it cannot be made required. Remove the rule first.` ·
 `"{key}" is used as the condition of a visibility rule on {fields}, so it cannot be deactivated. Remove those rules first.`
 
-### 13.8 Scope and inline-authoring update � 2026-08-23
+### 13.8 Scope and inline-authoring update — 2026-08-23
 
 This update supersedes the earlier statements that every platform-owned field is inherited by every
 tenant and that inline authoring is a reduced form.
@@ -3857,7 +3942,7 @@ tenant and that inline authoring is a reduced form.
 - `TenantId == null` still means platform-owned. `IsGloballyAvailable` now separately decides whether
   a platform-owned field is inherited by every tenant (`true`) or stays **Platform only** (`false`).
 - In platform context, a platform Super Admin sees an explicit scope choice. **Platform only** is the
-  safe default; **Global � available to every tenant** requires an affirmative selection.
+  safe default; **Global — available to every tenant** requires an affirmative selection.
 - In tenant context, the scope is locked to **This tenant only**. The server derives that ownership
   from trusted tenant context and refuses a Global payload even from a Super Admin who is drilled
   into a tenant.
