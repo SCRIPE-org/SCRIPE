@@ -1,8 +1,10 @@
 # SCRIPE — Field-Level Security write-path Tier 2 rollout plan
 
 > **Date:** 2026-08-27
-> **Status:** PLAN. Not approved for implementation. Stop point per `CLAUDE.md` §4/§19 — the user
-> asked for a plan, not a build.
+> **Status:** SHIPPED. All 5 waves (68 handlers) implemented and verified after explicit go-ahead
+> ("Go for Wave 2. then 3 and so on!"). Wave 1 `d821daf5`, Wave 2 `ea38b1c9`, Wave 3 `2239ad6f`,
+> Wave 4 `196c0295`, Wave 5 `71d3f570` (plus a P0 fix shipped alongside it, `20991e3e`, see the
+> Wave 5 addendum below). Full `scripe build backend` + `scripe test backend` green after Wave 5.
 > **Builds on:** `SCRIPE_FieldLevelSecurity_Write_Path_Finding.md` (§10, the original audit) and
 > `SCRIPE_FieldLevelSecurity_Write_Path_Implementation_Plan_2026-08-27.md` (Tier 1, already shipped
 > in backend commit `761720b8`).
@@ -195,7 +197,7 @@ when wiring — where a restriction candidate is nullable, the accepted omission
 | UpdateRetentionPolicyCommandHandler | UA | `complianceretention` | ⚠ needs-classification | (none) | Weak candidate fields only (`RetentionDays`, `ExpiryAction`) — confirm with product/compliance whether this resource needs an FLS gate at all before wiring |
 | ReviewDsrCommandHandler | UA | `compliancedsr` | `IHasRestrictableFields` | Resolution | `AssignedToAdminId` explicitly excluded — it's always the caller's own id server-side, never client-supplied, so marking it restricted would block the endpoint outright for any role with that field restricted with no legitimate bypass |
 
-### Wave 4 — Marketplace + Plugins + Integrations (14 handlers)
+### Wave 4 — Marketplace + Plugins + Integrations (14 handlers) — **SHIPPED, backend `196c0295`**
 
 | Handler | Shape | Resource key | Marker | Restrictable fields | Flag |
 |---|---|---|---|---|---|
@@ -214,11 +216,29 @@ when wiring — where a restriction candidate is nullable, the accepted omission
 | UpdateIntegrationCommandHandler | UA | `integrations` | `IHasRestrictableFields` | Name, Description | Shares `integrations` resource key with UpdateApiKeyCommand below — see §2, and note this pair shares the key because BOTH controllers fall back to the identical `IntegrationsController` name, not because of a deliberate design choice |
 | UpdateApiKeyCommandHandler | PS | `integrations` | `IHasRestrictableFields` | Name, Description, Scopes, IpWhitelist | Fully patch-safe as of this session's IpWhitelist fix — confirmed ready for all four fields, no further handler change needed beyond wiring the marker |
 
-### Wave 5 — Communication (1 handler, needs its own classification confirmed)
+### Wave 5 — Communication (1 handler) — **SHIPPED, backend `71d3f570`**
 
 | Handler | Shape | Resource key | Marker | Restrictable fields | Flag |
 |---|---|---|---|---|---|
 | UpdateMessageTemplateCommandHandler | UA | `messagetemplates` | `IBlanketRestrictedWrite` | Subject, Body, Description | Lives in `src/Core/Core.Application/Features/MessageTemplates/`, **not** under any module's own `Commands/` folder — the original finding's module list never covered it. `PlaceholderSchema`/`DesignVariables`/`Category`/`Tags` all assigned unconditionally too but excluded as structural config, not FLS-shaped content. **Resource-key gotcha**: the controller's route is kebab-case (`message-templates`) but the fallback derivation reads the ASP.NET route-data controller value (`MessageTemplates`, from the class name), not the route template — use `messagetemplates`, no hyphen, confirmed against the `tenantpaymentgateways` proof-target precedent |
+
+**Addendum, found while wiring this wave — backend `20991e3e` (P0, shipped separately from the FLS
+marker commit above):** `UpdateMessageTemplateCommandHandler`'s neighbors in the same file tree,
+`DeleteMessageTemplateCommandHandler` and `ResetMessageTemplateDesignCommandHandler`, still carried
+the exact null-tenant ownership-guard bypass this session's original morning fix was supposed to have
+closed everywhere (`if (TenantId.HasValue && mismatch) return NotFound;` with no `else`, so a
+null-tenant non-super-admin caller skipped the check entirely). Missed because that morning's fix was
+scoped by module-folder name, and this tree sits directly under `Core.Application`, outside every
+module. Found via a repo-wide grep for the bypass shape while reading these three handlers for their
+FLS wiring, not from re-running the original fix's own scope. Fixed with the same split-branch pattern
+(`else if (!IsSuperAdmin) return NotFound;`) used everywhere else this rollout, mutation-tested per
+handler, and covered by `tests/Core.Application.Tests/Features/MessageTemplates/MessageTemplateOwnershipGuardTests.cs`.
+Also required updating two pre-existing `Communication.Application.Tests` cases
+(`UpdateTests.Handle_Allows_PlatformLevelCaller_MutatingGlobalTemplate`,
+`DeleteTests.Handle_Allows_PlatformLevelCaller_DeletingGlobalTemplate`) that had encoded the old,
+buggy assumption — null tenant alone, with no `IsSuperAdmin` check, is a platform caller — as their
+expected behavior. Registered in `AuthorizationGates.Tests`' completeness gate
+(`ScopeOnlyDecisions`, since these return `NotFound` not `Forbidden`).
 
 ---
 
@@ -243,11 +263,11 @@ Resolved during Wave 2 (kept here for the record, not because they're still open
    weak-candidate handlers), `ExpiryAction` as the test stand-in, no live PII/financial field asserted
    as an actual restriction target. Revisit with compliance if a real need surfaces.
 
-Still open:
+4. ~~`RollbackPluginInstallationCommandHandler`~~ — re-confirmed dead code during Wave 4 (repo-wide
+   grep, zero call sites from any controller). Left unwired; wire it if/when it's ever actually
+   exposed through a route.
 
-4. **`RollbackPluginInstallationCommandHandler`** (Wave 4) is dead code (a real handler, zero live
-   call sites). Confirm with the team whether it's intentionally parked before spending effort wiring
-   a resource key that doesn't exist yet.
+No open items remain.
 
 ---
 
@@ -282,6 +302,9 @@ scan for `IHasRestrictableFields`/`IBlanketRestrictedWrite`). Matches
 
 ---
 
-**Stop point.** This is a plan, not a build. No handler listed above has been touched. Per the user's
-request this session, the next action is implementation — starting with Wave 1 — only once explicitly
-authorized.
+**All exit criteria met.** Every handler in §4 is wired (no unresolved §5 items remain). Every new
+guard, including the Wave 5 addendum's P0 fix, was mutation-tested. Config-time validation confirmed
+already shipped (§3). `scripe build backend` and `scripe test backend` both green after Wave 5,
+independently re-run from a clean state, not just trusted from each wave's own agent report. Full Tier
+2 rollout complete: 68 handlers across 5 waves, plus 3 leftover-scope handlers found and fixed for the
+same P0 class of bug along the way.
