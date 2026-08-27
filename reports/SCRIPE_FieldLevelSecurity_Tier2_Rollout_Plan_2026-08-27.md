@@ -173,7 +173,7 @@ when wiring — where a restriction candidate is nullable, the accepted omission
 | CancelSubscriptionCommandHandler | MX | `subscriptions` | ⚠ needs-classification | CustomRefundAmount | Product judgment call, not an engineering one: should a field-restricted admin be able to cancel a subscription but not attach a custom refund override? `UseFallback=true`'s alternate path through `IFallbackDowngradeService` was not traced — check it before wiring |
 | SuspendSubscriptionCommandHandler | MX | `subscriptions` | ⚠ needs-classification | CustomRefundAmount | Same call and same untraced fallback path as CancelSubscription — resolve both together |
 
-### Wave 3 — FacilityOperations + ResourceSchedulingBooking + Media + OrganizationCore + WorkManagement (17 handlers)
+### Wave 3 — FacilityOperations + ResourceSchedulingBooking + Media + OrganizationCore + WorkManagement (17 handlers) — **SHIPPED, backend `2239ad6f`**
 
 | Handler | Shape | Resource key | Marker | Restrictable fields | Flag |
 |---|---|---|---|---|---|
@@ -239,14 +239,15 @@ Resolved during Wave 2 (kept here for the record, not because they're still open
    traced, no bypass.
 6. ~~Config-time validation~~ — turned out to already be shipped (`b75fea21`), see §3.
 
-Still open, both scoped to specific handlers later in the rollout, neither blocking any other wave:
+5. ~~`UpdateRetentionPolicyCommandHandler`~~ — wired anyway for consistency (same call as Wave 1's
+   weak-candidate handlers), `ExpiryAction` as the test stand-in, no live PII/financial field asserted
+   as an actual restriction target. Revisit with compliance if a real need surfaces.
+
+Still open:
 
 4. **`RollbackPluginInstallationCommandHandler`** (Wave 4) is dead code (a real handler, zero live
    call sites). Confirm with the team whether it's intentionally parked before spending effort wiring
    a resource key that doesn't exist yet.
-5. **`UpdateRetentionPolicyCommandHandler`** (Wave 3) has only weak restriction-candidate fields
-   (`RetentionDays`, `ExpiryAction`). Confirm with compliance whether this resource needs an FLS gate
-   at all before wiring it for a candidate that may never be configured.
 
 ---
 
