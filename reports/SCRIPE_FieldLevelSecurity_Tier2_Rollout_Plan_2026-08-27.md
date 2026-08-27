@@ -96,15 +96,18 @@ in mind.
 
 ---
 
-## 3. Cross-cutting prerequisite: config-time validation (do once, not per-handler)
+## 3. Cross-cutting prerequisite: config-time validation (do once, not per-handler) — **ALREADY SHIPPED**
 
-Carried over from Tier 1 §4, still not done: a required field must not be restrictable. Add the
-check where restrictions are configured (`SetGroupRestrictionsCommandHandler`, and wherever
-`RolePermission.RestrictedFieldsJson` is written) — reject configuring a restriction against a field
-the resource's own validation treats as required. This protects every resource in this rollout at
-once and should land before or alongside Wave 1, not per-handler. Needs the required-field set to be
-discoverable per resource; confirm whether validators or DTO annotations already expose this before
-building a new registry for it.
+Carried over from Tier 1 §4. **Correction: this was already implemented before this plan was
+written** — commit `b75fea21`, "feat: forbid required-restricted field configurations, both
+directions (Tier 1 slice 4)", an ancestor of the commit this plan cited as current HEAD. The claim
+above ("still not done") was stale at the time this document was written; verified during Wave 2 by
+re-reading source rather than trusting the document. Both write paths
+(`SetGroupRestrictionsCommandHandler` at user-group level, `AssignPermissionsToRoleCommandHandler`
+at role-permission level) reject a restriction against a field `ICustomFieldRequiredFieldsQuery`
+reports as required for that resource, before persistence. Tests already exist in
+`SetGroupRestrictionsCommandHandlerTests.cs` and `AssignPermissionsToRoleCommandHandlerTests.cs`. No
+action needed for this item in any remaining wave.
 
 ---
 
@@ -143,7 +146,7 @@ no dynamic-collection or default-collision field. Re-confirm the mandatory/nulla
 when wiring — where a restriction candidate is nullable, the accepted omission-erasure limitation
 (§1) applies and should be noted in that handler's own doc comment, matching `UpdateAdminCommandHandler`'s.
 
-### Wave 2 — Entitlements (22 handlers, financial + onboarding/config content)
+### Wave 2 — Entitlements (22 handlers, financial + onboarding/config content) — **SHIPPED, backend `ea38b1c9`**
 
 | Handler | Shape | Resource key | Marker | Restrictable fields | Flag |
 |---|---|---|---|---|---|
@@ -219,32 +222,31 @@ when wiring — where a restriction candidate is nullable, the accepted omission
 
 ---
 
-## 5. Open items to resolve before implementation starts
+## 5. Open items
 
-1. **`UpdateEditionCommandHandler`'s 5 unconditional naming fields** (Wave 2) have no null-check path
-   at all, which is *worse* than the accepted omission-erasure limitation — there is no "leave
-   unchanged" option regardless of marker. Fix the handler to null-check those 5 first (small,
-   isolated), or ship Wave 2 with `IBlanketRestrictedWrite` on `editions` and revisit.
-2. **`SetEditionFeatureCommandHandler`** delegates to `IEditionRepository.UpsertFeatureValueAsync`,
-   whose own null-handling for `DisplayLabelEn`/`IsHighlight`/`HighlightOrder` was not traced from
-   the handler alone. Read that repository method before assigning a marker.
-3. **`CancelSubscriptionCommandHandler` / `SuspendSubscriptionCommandHandler`** bundle a lifecycle
-   action with one financial field (`CustomRefundAmount`). Whether a field-restricted admin should be
-   able to perform the lifecycle action at all is a product call, not an engineering one — resolve
-   with whoever owns subscription policy before wiring. Their `UseFallback=true` path through
-   `IFallbackDowngradeService` needs tracing either way.
-4. **`RollbackPluginInstallationCommandHandler`** is dead code (a real handler, zero live call
-   sites). Confirm with the team whether it's intentionally parked before spending effort wiring a
-   resource key that doesn't exist yet.
-5. **`UpdateRetentionPolicyCommandHandler`** has only weak restriction-candidate fields
+Resolved during Wave 2 (kept here for the record, not because they're still open):
+
+1. ~~`UpdateEditionCommandHandler`'s 5 unconditional naming fields~~ — shipped with
+   `IBlanketRestrictedWrite` on `editions` rather than changing handler behavior for existing
+   callers. Converting to real patch semantics stays a future option, not done here.
+2. ~~`SetEditionFeatureCommandHandler`~~ — read `IEditionRepository.UpsertFeatureValueAsync`: mixed
+   semantics (`IsHighlight`/`HighlightOrder` skip-on-null, `DisplayLabelEn`/`DisplayLabelAr`
+   unconditional). Shipped `IBlanketRestrictedWrite` since two of four candidates are precise-unsafe.
+3. ~~`CancelSubscriptionCommandHandler` / `SuspendSubscriptionCommandHandler`~~ — resolved without
+   needing the product call: `CustomRefundAmount` is genuinely patch-safe (`RefundType != None`
+   guard), so `IHasRestrictableFields` naturally lets an ordinary cancel/suspend through for a
+   restricted admin and blocks only the bundled refund-override attempt. `IFallbackDowngradeService`
+   traced, no bypass.
+6. ~~Config-time validation~~ — turned out to already be shipped (`b75fea21`), see §3.
+
+Still open, both scoped to specific handlers later in the rollout, neither blocking any other wave:
+
+4. **`RollbackPluginInstallationCommandHandler`** (Wave 4) is dead code (a real handler, zero live
+   call sites). Confirm with the team whether it's intentionally parked before spending effort wiring
+   a resource key that doesn't exist yet.
+5. **`UpdateRetentionPolicyCommandHandler`** (Wave 3) has only weak restriction-candidate fields
    (`RetentionDays`, `ExpiryAction`). Confirm with compliance whether this resource needs an FLS gate
    at all before wiring it for a candidate that may never be configured.
-6. **Config-time validation** (§3) — confirm whether a required-field registry already exists
-   (validators, DTO annotations) before building a new one to support the "required field may not be
-   restricted" check.
-
-None of these block starting Wave 1 or most of Wave 3/4 — they're scoped to specific handlers within
-Wave 2 and one entry each in Wave 3/4.
 
 ---
 
