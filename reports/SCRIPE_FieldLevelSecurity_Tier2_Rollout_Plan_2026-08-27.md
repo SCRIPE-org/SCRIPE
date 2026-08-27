@@ -118,7 +118,7 @@ Legend: **UA** = unconditional-assign; **PS** = patch-safe; **FR** = full-replac
 = mixed at the field level. Marker column shows the *corrected* recommendation (§1); "⚠" marks an
 entry where the correction, or a real product judgment call, needs resolving before implementation.
 
-### Wave 1 — PartyKernel + Hrms (14 handlers, highest PII sensitivity)
+### Wave 1 — PartyKernel + Hrms (14 handlers, highest PII sensitivity) — **SHIPPED, backend `d821daf5`**
 
 | Handler | Shape | Resource key | Marker | Restrictable fields | Flag |
 |---|---|---|---|---|---|
