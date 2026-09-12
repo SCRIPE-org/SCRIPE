@@ -1,0 +1,56 @@
+# Módulos
+
+- **Derechos**
+  - [Resumen de Derechos](./01-entitlements-overview.md) -- Control de acceso a funciones basado en ediciones mediante Funciones, Ediciones, Suscripciones y Sobreescrituras por inquilino.
+  - [Ediciones](./02-editions.md) -- Planes de suscripción con nombre, paquetes de funciones, políticas de desbordamiento, versionado y estrategias de implementación.
+  - [Suscripciones](./03-subscriptions.md) -- Vinculación de inquilinos a ediciones con gestión completa del ciclo de vida, precios multidivisa, promociones, pruebas, descensos de plan (downgrades), comportamiento de expiración y exportación analítica avanzada.
+  - [Funciones (Features)](./04-features.md) -- Capacidades de la plataforma controlables con tipos de valor Booleanos, Numéricos y de Cadena (String).
+  - [Sobreescritura de Funciones (Overrides)](./05-overrides.md) -- Personalización del valor de la función por inquilino que omite los valores predeterminados de la edición.
+  - [Billing Engine](./06-billing-engine.md) -- Multi-gateway payment processing supporting Stripe, PayPal, and Paymob with self-service checkout, payment links, customer portal, and webhook-driven state synchronization.
+  - [Invoices & Revenue](./07-invoices.md) -- Invoice entity lifecycle, PaymentTransaction tracking, revenue dashboard (MRR/ARR/Churn), multi-currency support, and export formats.
+  - [Dunning System](./08-dunning.md) -- 4-stage failed payment recovery pipeline: warning emails, grace periods, suspension, cancellation, and auto-fallback to free edition.
+  - [Tenant Plans](./09-tenant-plans.md) -- B2B2C plan builder allowing tenants to create subscription plans for their end-users with feature bundling, pricing, and lifecycle management.
+  - [User Subscriptions](./10-user-subscriptions.md) -- Tier 2 user-to-plan binding with full lifecycle management, feature resolution, reconciliation job, and self-service /me endpoint.
+  - [Motor de Analítica de Ingresos](./11-revenue-analytics.md) -- Inteligencia de ingresos de nivel BI con panel de 7 pestañas, KPIs en tiempo real, análisis de cohortes, modelado de LTV, pronóstico de ingresos, puntuación de salud de inquilinos y entrega automatizada de informes PDF.
+- **Cumplimiento**
+  - [[modules.compliance.overview.title]](./01-compliance-overview.md)
+  - [[modules.compliance.dsr.title]](./02-compliance-dsr.md)
+  - [[modules.compliance.consent.title]](./03-compliance-consent.md)
+  - [[modules.compliance.retention.title]](./04-compliance-retention.md)
+  - [[modules.compliance.inventory.title]](./05-compliance-inventory.md)
+  - [[modules.compliance.reports.title]](./06-compliance-reports.md)
+- **Campos Personalizados**
+  - [Campos Personalizados](./0.1-custom-fields.md) -- Añade tus propios campos a los registros que ya usas: qué es un campo personalizado, de qué se compone, cómo se delimita su alcance y dónde encontrar el resto de la documentación.
+  - [Tipos de Valor](./0.2-custom-fields-value-types.md) -- Los veintidós tipos de valor de los campos personalizados: qué almacena cada uno, qué acepta y qué rechaza exactamente, ejemplos de entradas resueltos, y los códigos de error que devuelve el producto.
+  - [Campos de Referencia](./0.21-custom-fields-references.md) -- Los dos tipos de valor que apuntan a un registro de otro módulo —Entity Reference y User Reference—: cuál usar, qué se almacena realmente, por qué el nombre nunca se guarda con él, cómo se fija un tipo de destino, qué se puede referenciar y las reglas de espacio de trabajo.
+  - [Búsquedas de Referencia](./0.22-custom-fields-reference-lookups.md) -- Cómo se busca una referencia: las tres búsquedas que hay detrás de un campo de referencia, qué significa cada respuesta, los cinco estados de fallo y de quién es el problema en cada caso, qué ocurre cuando se elimina el registro referenciado, y cómo se comporta el selector.
+  - [Definir un Campo](./0.3-custom-fields-defining.md) -- El formulario de definición control por control, el recorrido completo, las reglas para las claves, cómo crear un campo desde dentro de un registro, cada rechazo, y qué se puede seguir cambiando después de guardar.
+  - [Grupos de Campos](./0.4-custom-fields-field-groups.md) -- Cómo agrupar bajo encabezados, ordenados a mano, los campos personalizados de un tipo de registro: crear un grupo, la clave estable y permanente, el orden, la eliminación, los grupos globales, y qué no afecta un grupo.
+  - [Opciones](./0.5-custom-fields-options.md) -- Cómo escribir las respuestas permitidas para los campos Select y MultiSelect: el editor bilingüe de opciones, cómo se compara un valor enviado, y qué le hace a los registros ya existentes añadir, renombrar o eliminar una opción.
+  - [Conjuntos de Opciones](./0.55-custom-fields-option-sets.md) -- Listas de opciones reutilizables y versionadas. Vincula muchos campos a un mismo conjunto, y cada campo que lo usa cambia a la vez.
+  - [Validadores](./0.6-custom-fields-validators.md) -- Las 13 comprobaciones de formato integradas para campos Text, con ejemplos de entradas aceptadas y rechazadas, las seis que necesitan un parámetro, los siete países de código postal admitidos, y cada rechazo con el que te puedes encontrar.
+  - [Seguridad a Nivel de Campo](./0.7-custom-fields-security.md) -- Cómo ocultar un campo personalizado concreto a las personas que tienen un rol o grupo de usuarios: cómo se configura, qué ven, por qué sus guardados no destruyen los valores ocultos, y por qué obligatorio y restringido no se pueden combinar.
+  - [Gestión de Campos](./0.8-custom-fields-managing.md) -- Editar y retirar definiciones, el cuadro de historial de cambios, el informe de uso e impacto, eliminar sin destruir datos, la exportación de 18 columnas, y las dos pantallas de referencia de solo lectura.
+  - [Límites y Comportamientos](./0.9-custom-fields-limits.md) -- Cada límite fijo y cada limitación deliberada de los campos personalizados, cada una con el motivo de por qué es así, para que nadie se pase una tarde buscando un ajuste que no existe.
+  - [Módulo de Campos Personalizados](./01-custom-fields-overview.md) -- Definiciones de campos personalizados configurables por inquilino, adjuntas a cualquier tipo de entidad registrado mediante una clave estable — sin cambios de esquema, sin acoplamiento entre módulos.
+- **Gestión de Trabajo**
+  - [[modules.workManagement.overview.title]](./01-work-management-overview.md)
+- **Analítica**
+  - [[modules.analytics.overview.title]](./01-analytics-overview.md)
+- **HRMS**
+  - [Módulo HRMS](./01-hrms-overview.md) -- Human Resource Management System que rige los perfiles del personal, empleo, calificaciones, certificaciones, disponibilidad y asignaciones.
+- **Party Kernel**
+  - [Módulo Party Kernel](./01-party-kernel-overview.md) -- El directorio comercial central que gestiona personas, organizaciones, puntos de contacto, relaciones y candidatos para fusión de datos.
+- **Organization Core**
+  - [Módulo Organization Core](./01-organization-core-overview.md) -- Define la jerarquía física y legal de los inquilinos, incluyendo unidades de negocio, sucursales, sitios y departamentos.
+- **Sistema de Plugins**
+  - [Módulo de Cumplimiento](./01-plugins-overview.md) -- Automatización del cumplimiento de RGPD, CCPA y PDPA: regulaciones, procesamiento de DSR, gestión de consentimiento, retención de datos, inventario y generación de informes.
+  - [[modules.plugins.sdk.title]](./02-plugins-sdk.md)
+- [Registros de Auditoría](./04-audit-logs.md) -- Seguimiento exhaustivo de operaciones con IP de usuario, tipos de acciones y almacenamiento inviolable.
+- [Monitoreo de Seguridad](./05-security-monitoring.md) -- Detección de amenazas en tiempo real, validación de tokens y rapports de cumplimiento.
+- [Webhooks](./06-webhooks.md) -- Distribuidor de webhooks independiente del portal con firmas HMAC seguras y colas de reintentos exponenciales.
+- [Mercado](./07-marketplace.md) -- Directorio de extensiones, instalador de módulos y motor de verificación de licencias.
+- [Papelera de Reciclaje](./08-ecosystem-recycle-bin.md) -- Administrador de eliminación lógica a nivel de sistema con programaciones automáticas de limpieza permanente.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*
