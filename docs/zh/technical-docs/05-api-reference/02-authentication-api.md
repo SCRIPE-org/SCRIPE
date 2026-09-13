@@ -221,7 +221,7 @@
 <!-- POST /impersonate/{id} — Response -->
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Impersonated Admin JWT
+  "accessToken": "<ADMIN_JWT_ACCESS_TOKEN_PLACEHOLDER>", // Impersonated Admin JWT
   "refreshToken": "impersonation_refresh_token_here...",
   "expiresIn": 3600,
   "tokenType": "Bearer",
@@ -247,7 +247,7 @@
 
 // Response (200 OK) — Restored Original Session TokenResponse
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Original Admin JWT
+  "accessToken": "<ADMIN_JWT_ACCESS_TOKEN_PLACEHOLDER>", // Original Admin JWT
   "refreshToken": "original_restored_refresh_token...",
   "expiresIn": 3600
 }
