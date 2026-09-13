@@ -1,57 +1,46 @@
-## Description
+## 📋 Summary of Changes
 
-<!-- Describe what this PR does. Link related issues with "Closes #123". -->
+<!-- Provide a brief, high-level summary of what this PR introduces and why. -->
 
-## Type of Change
+Closes #<!-- Issue Number -->
 
-- [ ] 🐛 Bug fix (non-breaking change that fixes an issue)
-- [ ] ✨ New feature (non-breaking change that adds functionality)
-- [ ] 💥 Breaking change (fix or feature that causes existing functionality to change)
-- [ ] 📝 Documentation update
-- [ ] ♻️ Refactoring (no functional changes)
-- [ ] 🧪 Tests (adding or updating tests)
-- [ ] 🔧 Configuration / DevOps
+---
 
-## Affected Module(s)
+## 🏷️ Change Type
 
-- [ ] Identity
-- [ ] Entitlements
-- [ ] Ecosystem
-- [ ] Core / Shared
-- [ ] CLI
-- [ ] Studio
-- [ ] Docs
+- [ ] 🚀 **Feature** (non-breaking change introducing new capability)
+- [ ] 🐛 **Bug Fix** (non-breaking change fixing an issue)
+- [ ] 💥 **Breaking Change** (fix or feature causing existing functionality to break)
+- [ ] 🔨 **Refactoring** (code structure improvement without behavior change)
+- [ ] 📝 **Documentation** (updates to docs, blueprints, or guides)
+- [ ] ⚙️ **Chore / CI** (workflow, tooling, or dependency updates)
 
-## Checklist
+---
 
-### Required
+## 🧩 Affected Submodules
 
-- [ ] My code follows the [architecture rules](/.agents/rules/)
-- [ ] I have run `scripe build backend` — **0 errors**
-- [ ] I have run `scripe build frontend` — **0 errors**
-- [ ] I have run `scripe check` or verified lint + format
-- [ ] I have added/updated tests where applicable
+- [ ] Meta-Repo / Root orchestration (`AGENTS.md`, `scripe.config.json`, Compose)
+- [ ] `SCRIPE-Backend` (.NET 10 Web API)
+- [ ] `SCRIPE-Frontend` (Next.js 16 Web Portal)
+- [ ] `SCRIPE-Coach-App` (Flutter Mobile App)
+- [ ] `SCRIPE-Dev-Tools` (CLI & Studio)
+- [ ] `SCRIPE-Website` (Public Portal)
 
-### If Applicable
+---
 
-- [ ] I have run database migrations (`scripe db add-migration` + `scripe db update`)
-- [ ] I have updated locale files (EN + AR parity) and run `scripe validate-locales`
-- [ ] I have added new permissions to `PermissionSeeder.cs` + `permissions.ts`
-- [ ] I have updated the `CHANGELOG.md`
-- [ ] I have updated relevant documentation
+## 🛡️ Enterprise Architectural Governance Checklist
 
-## Screenshots / Recordings
+- [ ] **AGENTS.md Compliance:** Adheres to all cross-module boundary rules (no cross-context EF navigations or shared tables).
+- [ ] **Submodule Integrity:** Submodule commits have been pushed to their respective remotes *before* updating root pointers.
+- [ ] **Zero Warning Policy:** Code compiles cleanly with 0 warnings/errors.
+- [ ] **Security & Privacy:** No credentials, tokens, or PII exposed.
+- [ ] **Testing:** Verified locally using corresponding CLI / test commands.
 
-<!-- If UI changes, add before/after screenshots or screen recordings. -->
+---
 
-## Testing
+## 📸 Test Evidence / Screenshots
 
-<!-- Describe how you tested your changes. -->
-
-- [ ] Unit tests pass
-- [ ] E2E tests pass
-- [ ] Manual testing completed
-
-## Notes for Reviewers
-
-<!-- Any specific areas you'd like reviewers to focus on. -->
+<!-- Paste test output, coverage summaries, or UI screenshots here -->
+```shell
+# Command executed:
+```

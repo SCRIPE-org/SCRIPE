@@ -1,0 +1,16 @@
+# SCRIPE Meta-Repository Global Code Ownership
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global Fallback: Core Architecture Team
+* @SCRIPE-org/core-architects
+
+# Governance & Blueprints
+/AGENTS.md @SCRIPE-org/core-architects
+/SCRIPE_*.md @SCRIPE-org/core-architects
+/Architecture_Docs/ @SCRIPE-org/core-architects
+
+# Developer Tooling & Monorepo Configuration
+/scripe.config.json @SCRIPE-org/devops-team
+/dotnet-tools.json @SCRIPE-org/devops-team
+/docker-compose*.yml @SCRIPE-org/devops-team
+/.github/ @SCRIPE-org/devops-team
