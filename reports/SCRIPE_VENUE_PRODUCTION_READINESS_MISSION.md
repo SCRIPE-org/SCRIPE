@@ -21,3 +21,81 @@
 - Initial blocker source: `SCRIPE_VENUE_FULL_SYSTEM_VERIFICATION_AND_REGRESSION_AUDIT.md`.
 - Worktree integrity is protected: unrelated root report, `SCRIPE-Dev-Tools`, and `venue-exec` changes are not touched by this mission.
 - Every status change requires current code or command evidence; a passing unrelated unit test never turns a blocker green.
+
+## 2026-09-15 — Phase A authoritative Site / Resource scope decision record
+
+### What `b52cc2dd1` actually protects
+
+`b52cc2dd1` added a bounded list filter to `GetSchedulableResources` for encrypted
+`FacilityResourceProfileId` values. The handler validates and decrypts at most 100 values,
+then the **RSB-owned, ambient tenant-filtered** repository applies the predicate. This fixes
+Venue Overview composition: it can page a selected facility's neutral profile references without
+reading Facility Operations persistence, and then batch the Operations Calendar at its 50-resource
+contract limit.
+
+It does **not** decide or enforce whether the current operator may access a supplied Facility
+profile, its Facility, its Site, or the resulting RSB resource. A same-tenant caller with a guessed
+encrypted profile/resource ID remains governed only by tenant isolation and the endpoint permission.
+
+### Canonical-model finding
+
+The existing canonical `IDataScopeService` / `ScopeGrant` model resolves only these permission
+scope strings: `own`, `own_tenant`, `hierarchy`, `context_tenant`, and `all_tenants`. Its only
+target set is accessible **tenant IDs**. `ScopeGrant` is a per-admin/per-permission override with
+one of those strings; it has no Site, Facility, FacilityResourceProfile, or SchedulableResource
+target field. No RSB application handler consumes `IDataScopeService`, `IScopeGrantResolver`, or
+a site/resource authorization contract.
+
+Facility Operations' existing `IFacilityResourceProfileReader` proves tenant ownership and
+operational readiness only. Its summary intentionally does not disclose the profile's Facility or
+Site, so it cannot serve as a target-scope resolver without a deliberate cross-module contract
+extension. This is the correct ownership boundary, not a missing EF navigation.
+
+### Affected direct-call surface (static audit)
+
+| Surface | Current trusted enforcement | Missing scope check |
+| --- | --- | --- |
+| Facility profile/facility/venue reads and mutations | Tenant filter, feature/permission pipeline | Site/facility target authorization |
+| Schedulable-resource list/by-id/create/update/delete/publish | Tenant filter; profile existence/tenant validation on create/publish | Profile/site authorization |
+| Availability calendar, exception, and search | Tenant filter; resource lookup | Resource/site authorization |
+| Operations Calendar and Venue Overview inputs | Tenant filter; ID validation and request bounds | Every requested resource's authorization before allocation projection |
+| Reservation list/by-id/Booking 360/holds/requests | Tenant filter; permission where applicable | Reservation's source resource/site authorization |
+| Draft, request, hold, confirm, check-in, complete, no-show, cancel | Tenant filter; command permission, lifecycle/CAS/capacity checks | Reservation source resource/site authorization |
+| T14 reschedule and T15 change resource | Tenant filter; command permission, capacity/CAS checks | Source **and** target resource/site authorization, before any allocation mutation |
+
+Tenant isolation still makes a foreign-tenant ID indistinguishable from missing in the normal
+repository path. The unresolved risk is same-tenant, cross-site/resource IDOR.
+
+### Decision required before implementation
+
+The repository does not define how a Venue permission becomes an allowed target set. The following
+policy must be chosen; implementing any one without it would create a second authorization system:
+
+1. **Default disposition for a tenant member without an explicit Venue target grant**
+   - deny all site/resource targets (least privilege; requires a migration/assignment rollout), or
+   - retain tenant-wide access (backward compatible; explicit grants restrict only after policy says so).
+2. **Grant composition**
+   - Site grants include every current and future resource below that Site; direct resource grants
+     are additive exceptions, or
+   - direct grants are an allow-list that restricts a site grant.
+3. **Grant subject and precedence**
+   - role-level grants only, admin-level grants only, or role baseline plus auditable admin override.
+
+### Recommended decision
+
+Adopt **role baseline plus auditable admin override**, with a Site grant expanding to all Facility
+and resource descendants, direct SchedulableResource grants additive, and a tenant-level
+"restricted Venue operations" rollout flag. While that flag is off, legacy tenant-wide Venue roles
+retain current behavior; when it is on, an operator without an applicable target grant is denied.
+This preserves current tenants during migration while providing a definite, fail-closed security
+mode rather than guessing whether absent grants mean broad access or no access.
+
+### Exact implementation blocked by the decision
+
+After the policy is approved, create an Identity-owned target-grant model and resolver behind a
+Core application contract. Extend Facility Operations' neutral reader to resolve the resource
+profile → Facility → Site ownership facts for a tenant. Inject that contract into all rows above,
+returning the project's indistinguishable `NotFound` outcome for forbidden object IDs; for T15,
+validate both source and target before capacity/CAS work. Add handler and API/provider tests for
+allowed/forbidden same-tenant sites/resources, foreign tenant IDs, guessed IDs, and forbidden
+reschedule/transfer targets.
