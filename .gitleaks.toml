@@ -1,0 +1,18 @@
+﻿# SCRIPE Gitleaks Configuration
+# Enforces enterprise secret leak detection while allowlisting documentation mock tokens and test fixtures
+
+title = "SCRIPE Gitleaks Configuration"
+
+[allowlist]
+description = "Global allowlist for documentation examples and mock tokens"
+paths = [
+  '''docs/.*''',
+  '''docs-export/.*''',
+  '''\.agents/.*''',
+  '''\.github/.*'''
+]
+regexes = [
+  '''eyJhbGciOiJIUzI1Ni.*''',
+  '''impersonation_refresh_token_here.*''',
+  '''original_restored_refresh_token.*'''
+]

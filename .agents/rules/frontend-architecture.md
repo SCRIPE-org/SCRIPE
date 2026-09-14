@@ -291,3 +291,4 @@ export function useMyViewModel() {
 - **NEVER create root-level `src/` or `locales/` folders** in a module — use sub-modules only
 - **EVERY sub-module owns its own `locales/`** — shared keys go in the primary sub-module
 - **Register sub-module locales individually** in `core/locales/module-registry.ts`
+- **Avoid manual `useMemo` for lightweight derived values and NEVER use nested/optional-chained property dependency mismatches** (preserves React Compiler auto-memoization)

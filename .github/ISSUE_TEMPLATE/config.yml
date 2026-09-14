@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a Security Vulnerability
+    url: https://github.com/SCRIPE-org/SCRIPE/security/advisories/new
+    about: Please report security issues confidentially through GitHub Security Advisories.
+  - name: 📖 Architecture Documentation
+    url: https://github.com/SCRIPE-org/SCRIPE/blob/main/AGENTS.md
+    about: Review the SCRIPE Enterprise Operating Blueprint and Architectural Rules.
