@@ -11,7 +11,7 @@
 
 The Venue vertical slices form a coherent tenant-scoped operator journey: operational resource profile, recurring/exception availability, booking request and confirmation, operational calendar, Booking 360, live terminal actions, and booking-change actions. RSB keeps booking-time truth in its own context and reaches Entitlements only through the quota contract.
 
-One genuine frontend correctness defect was found during this audit and fixed locally: when no Facility Operations facility existed, Venue Overview fabricated `Main Facility` / `default-facility` and issued an operations-calendar query with that invented identifier. The overview now returns and renders an explicit empty state, and does not issue that query.
+Two genuine frontend correctness defects were found and fixed locally: when no Facility Operations facility existed, Venue Overview fabricated `Main Facility` / `default-facility` and issued an operations-calendar query with that invented identifier; and a 51-resource facility exceeded the Operations Calendar's server-enforced 50-resource request bound. The overview now returns an explicit empty state without that query, pages facility-scoped resources, and composes bounded calendar batches without deriving KPIs from an explicitly truncated response.
 
 Production approval remains blocked by an authoritative site/resource data-scope decision, an explicitly accepted real-provider evidence gap, and an unexecuted browser RTL/accessibility walkthrough. Those are not cosmetic caveats: the first is a security/authorization boundary, and the latter two are release-evidence gaps.
 
@@ -19,12 +19,12 @@ Production approval remains blocked by an authoritative site/resource data-scope
 
 | Item | Result |
 |---|---|
-| Superproject | `Venue` at `f52b79cfd5f54246a4cd73f8fbcc60a5376b3698` |
-| Backend | `Venue` at `1bbd9c0dcc62da7ed4099c1ab589316ab004757a`; clean |
-| Frontend baseline | `Venue` at `c09a1986fefc3f37c1326bb525088f17e78172c8` |
-| Audit edits | Seven narrow Venue Overview files in the frontend submodule; listed by `git status` |
+| Superproject | `Venue`; final remediation pointer commit is recorded with this report |
+| Backend | `Venue` at `b52cc2dd198314841de96b45d3d6792ebdfb6fb8`; pushed |
+| Frontend | `Venue` at `ffb704a3f1cf683496fc777a3c6e9c5686c7715f`; pushed |
+| Audit/remediation edits | Scoped RSB query contract, Venue Overview composition, and the two readiness reports only |
 | Pre-existing root change | `reports/SCRIPE_VENUE_RELEASE_READINESS_AUDIT_2026-09-13.md`; preserved untouched |
-| Other dirty submodule | `SCRIPE-Dev-Tools`; preserved untouched |
+| Other staged submodule pointer | `SCRIPE-Dev-Tools`; preserved untouched and excluded from this release commit |
 | Secondary worktree | `SCRIPE-worktrees/venue-exec` remains dirty and was not deleted; it needs explicit discard/merge disposition before cleanup |
 | Diff whitespace | `git diff --check` passed for the root and frontend audit diff (line-ending advisory only) |
 
@@ -48,16 +48,17 @@ Docker/Testcontainers integration tests were not run by explicit mission directi
 |---|---|---|
 | Backend build | `dotnet build SCRIPE-Backend.sln --no-restore -m:1 -v:minimal` | **Passed**: 0 errors, 1 pre-existing/deprecation warning in `TestWebApplicationFactory.cs` for `PostgreSqlBuilder` |
 | RSB domain tests | `ResourceSchedulingBooking.Domain.Tests` | **Passed**: 108 / 108 |
-| RSB application tests | `ResourceSchedulingBooking.Application.Tests` | **Passed**: 382 / 382, including Cairo date-boundary regressions |
+| RSB application tests | `ResourceSchedulingBooking.Application.Tests` | **Passed**: 385 / 385, including Cairo date-boundary and profile-filter regressions |
 | Core timezone tests | `Core.Application.Tests` | **Passed**: 159 / 159, including Cairo spring/fall runtime-rule regressions |
 | Entitlements quota tests | `Entitlements.Application.Tests` | **Passed**: 241 / 241 after rerun |
 | First Entitlements attempt | Same suite | 239/240 then `OutOfMemoryException` while SQLite/EF test harness constructed; the isolated failing test passed, then the full rerun passed 241/241. Recorded as host-memory instability, not an assertion failure. |
 | RSB pending-model check | PostgreSQL, SQL Server, Oracle contexts | **Passed**: no pending model changes in all three contexts |
 | Frontend typecheck | `npx tsc --noEmit` | **Passed** after the overview correction |
-| Frontend focused regression | Overview service and view tests | **Passed**: 2 files / 5 tests |
-| Frontend complete test suite | `npm run test:regression` | **Passed**: three sequential native shards, single worker/no file parallelism; 37 files/316 tests + 37/189 + 36/228 = **110 / 110 files, 733 / 733 tests**. This replaces the unstable monolithic forks-worker run without skipping any test. |
+| Frontend focused regression | Overview service and view tests | **Passed**: 2 files / 9 tests |
+| Frontend complete test suite | `npm run test:regression` | **Passed**: three sequential native shards, single worker/no file parallelism; 37 files/316 tests + 37/192 + 36/229 = **110 / 110 files, 737 / 737 tests**. This replaces the unstable monolithic forks-worker run without skipping any test. |
 | Frontend lint | `npm run lint` | Exit 0: 0 errors, 653 warnings. This is not a clean lint gate; warnings are predominantly outside Venue. |
-| Frontend production build | `npm run build` | **Passed**: exit 0; 133 pages generated, including Venue routes. |
+| Frontend production compiler | `npx next build --experimental-build-mode compile` | **Passed**: no stderr; compiled successfully and emitted all 129 routes. Next reports that `generate` or `generate-env` remains necessary to finalize the build. |
+| Frontend normal production build | `npm run build` | **Not passed on this workstation**: compilation completes, then Next's isolated static-generation worker exits `134`. The parent 4 GiB heap does not apply because Next strips that limit from the worker; about 1.4 GiB remains free while `.next` alone is about 1.57 GiB. This is an environment/release-runner gate, not a green build. |
 | Backend wrapper | `scripe test backend` | Executed non-Docker projects passed, but wrapper ended failure because its exclusion filter was passed to `API.IntegrationTests` and matched no tests. This is a CLI/test-runner gate defect, not a product assertion failure. |
 
 The previous monolithic Vitest worker OOM is characterized and mitigated by a reproducible native-shard script. The complete suite now has a fresh green result after the overview correction.
@@ -126,7 +127,7 @@ Tests cover dialogs, validation, error mapping, focus restoration, `aria-live` f
 
 ### Overview scalability limitation
 
-Overview is a frontend composition, not a server projection. It intentionally reads a bounded first 100 resource/profile set and a first 50 facility page; party enrichment is deduplicated but still uses individual contract calls rather than a batch endpoint. It is acceptable for the current operator slice, but **not** evidence for a high-scale dashboard. A bounded server-side projection/batch enrichment endpoint is **P2** before large-tenant production use.
+Overview remains a frontend composition, not a server projection. It now retrieves profiles for the selected facility, pages facility-scoped RSB resources through a bounded encrypted-profile filter, and batches calendar reads at the authoritative 50-resource limit. When a calendar response is explicitly truncated, it returns a localized limited state rather than partial KPIs. Party enrichment is still deduplicated but uses individual contract calls rather than a batch endpoint; a server projection remains a future optimization, not a correctness blocker for the current bounded flow.
 
 ## J. Localization, accessibility, and design-system assessment
 
@@ -152,7 +153,7 @@ The RSB model reports no pending changes for PostgreSQL, SQL Server, or Oracle. 
 | P1 | Real-provider/API integration evidence intentionally unexecuted | User explicitly excluded Docker/provider work. Before production, execute Testcontainers/API security, lifecycle, quota, concurrency and migration tests in a controlled environment. |
 | P2 | T14/T15 adversarial concurrency matrix absent | Add real-provider tests for competing transfers/reschedules, cancellation races, terminal-action-after-move, and swap/deadlock behavior when provider verification is reopened. |
 | P2 | Browser LTR/RTL and a11y walkthrough absent | Run the real operator journeys in English and Arabic, including calendar/timezone and keyboard/focus flows. |
-| P2 | Overview query scalability | Replace first-page/front-end composition and per-party calls with a bounded server projection/batch contract before large-tenant rollout. |
+| P1 | Normal frontend production build not finalized on this workstation | Run `npm run build` on a release-capable CI/runner with sufficient disk and worker memory; retain the final exit code and artifacts. |
 | P3 | Backend test wrapper no-match failure | Fix `scripe test backend` filtering so the release command accurately reports the non-Docker suite. |
 | P3 | Global frontend lint warnings | Establish a warning-reduction work package; do not call lint clean while 653 warnings remain. |
 
@@ -166,4 +167,4 @@ The highest risks are authorization scope and contention around booking changes,
 
 The audited code is suitable to commit and for a **controlled tenant-wide user-test pilot** after the unrelated worktree changes are intentionally separated. That pilot must not claim site/resource restricted-operator authorization, high-scale overview behavior, browser-validated RTL/a11y, or real-provider concurrency proof. It is appropriate only where every test operator is intentionally permitted to see the whole tenant's Venue data.
 
-Before a production go/no-go, resolve VPR-01's authority model and implementation, collect the explicitly deferred provider evidence, complete the real EN/AR browser walkthrough, and replace the bounded frontend overview composition before large-tenant rollout. The secondary `venue-exec` worktree must be reviewed/merged or explicitly discarded before filesystem cleanup; deletion without that decision risks losing unrelated work.
+Before a production go/no-go, resolve VPR-01's authority model and implementation, collect the explicitly deferred provider evidence, complete the real EN/AR browser walkthrough, and obtain a successful normal frontend production build from a release-capable runner. The secondary `venue-exec` worktree must be reviewed/merged or explicitly discarded before filesystem cleanup; deletion without that decision risks losing unrelated work.
