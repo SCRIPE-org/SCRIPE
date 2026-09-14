@@ -187,7 +187,7 @@ skipped. Governing doc: `guides/workspace_custom_fields_guide.md`, rewritten thi
 | CF8 | SCRIPE-Backend | `63d5dac4` | 2026-08-13 | `feat(custom-fields): register 13 entity types across 7 modules` — `IEntityTypeCatalog`/`IEntityExistenceChecker` pairs for Entitlements (tenant plans, feature definitions, user subscriptions, payment gateways), Communication (message templates), Compliance (DSR requests, retention policies), Integrations (API keys, webhook subscriptions), Media (files), Marketplace (developer profiles), Plugins (installations). Registry total: 42 keys (20 original + 9 surviving Phase 5 + 13 this wave — Phase 5 originally added 11, 2 Identity keys were later removed by CF7). Includes TP1 above (`tenant_payment_gateways.update` permission) and `TenantPaymentGatewayRepository.GetByIdAsync`, both direct dependencies of the Entitlements registration. 3 background agents worked this in parallel by module ownership, converging additively on the shared `EntityExistenceRegistryCompletenessTests.cs` with no collisions — each re-read the file live immediately before editing. One agent crashed with zero files changed on a transient network disconnect and was cleanly re-dispatched. | Full backend build 0/0. Full backend test suite 21/21 projects green, including the completeness test's 4 assertions across all 11 `AddXApplication()` calls. |
 | CF9 | SCRIPE-Backend | `689d805a` | 2026-08-13 | `feat(custom-fields): add bulk endpoint for reading values across many owners` — `GetBulkEntityCustomFieldValuesQuery`/Handler answers up to 100 owner ids in one request, keyed by the caller's own encrypted id strings, reusing the exact same three-gate security model as the single-owner endpoint (entity type registered → permission → per-id existence check via `Task.WhenAll`). New `ICustomFieldValueRepository.GetByOwnersAsync` and `POST /api/v1/custom-fields/values/{entityTypeKey}/bulk`. Built to back CF11's table-columns feature — an N+1-per-row fetch was the alternative. | `CustomFields.Application.Tests` +8 new tests. Full backend build 0/0. |
 | CF10 | SCRIPE-Frontend | `eed5db1f` | 2026-08-13 | `feat(custom-fields): wire entityTypeKey on 11 more GenericCrudView screens` — Users, DSR, API Keys, Webhooks, Tenant Plans, Tenant Feature Definitions, User Subscriptions, Venue Profile, Facility, Work Item, Message Templates. **Verified after the fact, not assumed:** of these 11, only 5 (API Keys create-path, User Subscriptions, Venue Profile, Facility, Work Item) actually route through `GenericCrudView`'s modal where the Custom Fields section renders. The other 6 (Users, DSR, Webhooks, Tenant Plans, Tenant Feature Definitions, Message Templates) each divert their real create/edit UI around the modal entirely — bespoke dialogs (`SubmitDsrModal`/`ReviewDsrModal`, `WebhookForm`), full-page routes (Tenant Plans, Tenant Feature Definitions, Message Templates), or in Users' case a screen that configures `editFields` but never wires an action to open the edit modal at all. `entityTypeKey` is registry-correct and forward-compatible on all 11 regardless — see `guides/workspace_custom_fields_guide.md`'s "Wired but not visible yet" table for the per-screen reason. This nuance was caught while writing the guide's screen-count claim, before it shipped as an overclaim, not by a later user report. | `tsc --noEmit` clean. `scripe build frontend` clean (129 routes). Full classification independently re-verified per screen by reading each `View.tsx` + `useXViewModel` for `onCreateClick`/`router.push`/`openEditModal`/`getActions` before writing any claim down. |
-| CF11 | SCRIPE-Frontend | `23e2e5df` | 2026-08-13 | `feat(custom-fields): render custom fields as dynamic table columns` — new capability, not a bug fix: custom field values previously only ever appeared inside the create/edit/view modal, never in the table. `CustomFieldsExtensionApi` gains `getBulkColumnValues` + a `useCustomFieldColumns` hook (backed by CF9); `GenericCrudView` derives the current page's row ids and appends dynamic columns after each screen's own FLS-filtered static columns. `Column<T>`'s `key: keyof T` doesn't fit a runtime-defined field, so dynamic columns use an `as keyof any` cast with `render` closing over the fetched values map. `customFieldsExtension.ts` renamed to `.tsx` (the bare rename landed inside CF10's commit rather than this one — pre-staged in the index from earlier in the session before this pass started; harmless, cosmetic attribution only, not corrected via history rewrite). One bug caught and fixed by the building agent itself: a ` ` escape decoded to a literal NUL byte by the tool-call layer; fixed by switching to a comma separator, then scanned all 12 touched files for the same issue (clean). | Scoped vitest 9 files/38 tests passing at build time; full suite re-verified clean later (see CF13). |
+| CF11 | SCRIPE-Frontend | `23e2e5df` | 2026-08-13 | `feat(custom-fields): render custom fields as dynamic table columns` — new capability, not a bug fix: custom field values previously only ever appeared inside the create/edit/view modal, never in the table. `CustomFieldsExtensionApi` gains `getBulkColumnValues` + a `useCustomFieldColumns` hook (backed by CF9); `GenericCrudView` derives the current page's row ids and appends dynamic columns after each screen's own FLS-filtered static columns. `Column<T>`'s `key: keyof T` doesn't fit a runtime-defined field, so dynamic columns use an `as keyof any` cast with `render` closing over the fetched values map. `customFieldsExtension.ts` renamed to `.tsx` (the bare rename landed inside CF10's commit rather than this one — pre-staged in the index from earlier in the session before this pass started; harmless, cosmetic attribution only, not corrected via history rewrite). One bug caught and fixed by the building agent itself: a `\0` escape decoded to a literal NUL byte by the tool-call layer; fixed by switching to a comma separator, then scanned all 12 touched files for the same issue (clean). | Scoped vitest 9 files/38 tests passing at build time; full suite re-verified clean later (see CF13). |
 | CF12 | SCRIPE-Frontend | `fd954d4a` | 2026-08-13 | `fix(custom-fields): defer success toast/close on 5 screens with custom fields` — the 5 screens CF10 found to be genuinely live (API Keys, User Subscriptions, Venue Profile, Facility, Work Item) were about to ship the exact premature-success-toast bug CF6 (2026-08-11) already found and fixed once for the original 14 `entityTypeKey` screens: none of their `useXViewModel` hooks passed `deferSuccessEffects: true`, so a custom-field save failure would still show a success toast and close the modal, because the entity's own save resolves before the custom-field save even starts. Caught by checking the claim before writing it into the guide, not from a user report or a failing test — no test currently covers this path on these 5 screens (none existed before this wave either). Fixed by adding the same one-line third-argument opt-in the original 14 already use. | `npx tsc --noEmit` clean (0 errors). No existing unit tests for these 5 viewmodels to run (none existed before or after — same testing depth as the rest of this screen class); mechanical 1-line change following an established pattern used by 14+ other screens. |
 | CF13 | SCRIPE-Frontend | (uses `CustomFieldListView.tsx` at `ff766fce`) | 2026-08-13 | Global-definition UX signal: `CustomFieldListView.tsx` now shows an info banner ("this definition will be global") whenever `isSuperAdmin && !isInTenantWorld`, reusing the existing `Alert` component and `usePermissions`/`useTenantContext` — no new UI primitive. **Not a separate commit**: built and verified in this range, but a concurrent session's unrelated, broad "migrate to SCRIPE Relay vNext design system" commit (`ff766fce`, branding/token migration) staged and committed this file (plus its 2 locale keys) before this range could commit it separately — confirmed via `git log -S"isPlatformContext"` that `ff766fce` is the only commit touching those lines, and via `git show --stat` that nothing else from this range was caught in the same sweep. Content is correct and shipped; only the commit message is misattributed. Not corrected via history rewrite (`ff766fce` is a concurrent session's commit, not owned by this range). | Scoped vitest passing at the time (folded into the branding commit's own "pnpm build/lint/test all green" claim, not independently re-verified by this range after the fact — see full combined re-verification below instead). |
 | CF14 | (verification, no commit) | — | 2026-08-13 | Full combined re-verification of everything in CF8-CF12 together, after all commits landed. | Backend: `scripe build backend` 0/0, `scripe test backend` 21/21 projects. Frontend: `npx tsc --noEmit` 0 errors, `scripe build frontend` clean (129 routes), `npx vitest run` excluding 2 files owned by a different concurrent session's in-progress work (`TemplateFormView.customfields.test.tsx`, `useTemplateFormViewModel.customFields.test.tsx` — confirmed via `git status` file ownership, not this range's work) — 36 test files / 208 tests passing. |
@@ -1842,3 +1842,996 @@ fourteen value types shipped to date (the original 5, Wave 3.1's 4, Wave 3.2's 5
 to end through the product UI — operator-facing detail for all fourteen is in
 `guides/workspace_custom_fields_guide.md`, re-read immediately before this closure task edited it
 (a recorded hazard: that file is concurrently edited by other sessions the same day).
+
+---
+
+## Wave 2B — Venue (Resource Commerce & Facility Operations): Slices 0/A/B/C — retroactive backfill (2026-07-27 → 2026-08-08)
+
+> **Why this section exists.** Until now this ledger contained **zero rows for program Wave 2B**.
+> Every prior heading reading "Wave 2" is *CustomFields* Wave 2, not Wave 2B. That gap was raised as
+> **VEN-04** in `reports/SCRIPE_Venue_Module_Audit_2026-08-18.md`, re-verified and upgraded to
+> CONFIRMED+ in `reports/SCRIPE_Venue_Execution_Baseline_2026-08-22.md` §3.6 (the ledger had grown
+> 1,253 → 1,844 lines after the Venue build window without one line describing it). This section
+> closes VEN-04. It is a **retroactive backfill written from git history and the Decision Register**,
+> not a contemporaneous record.
+>
+> **Scope of what is claimed.** Rows below record *what was committed*, taken from commit messages and
+> `reports/SCRIPE_Wave_2B_Decision_Register.md`. They are **not** a statement that the module is
+> correct: the 2026-08-18 audit raised 27 findings against exactly this work and the 2026-08-22
+> baseline re-verified **all 27 as still open — 0 refuted, 0 fixed**. Read those two documents before
+> treating any row here as "done".
+>
+> **Backend gates for this backfill: NOT independently re-run** — see the measured gate table below.
+
+| # | Repo | Commit | Date | Summary | Verification status |
+|---|---|---|---|---|---|
+| 1 | SCRIPE-Backend | `f167ac2d` (f167ac2d5470e0c300770fa021a05be6d74a75e7) | 2026-07-27 | `feat(core): Wave 2B Slice 0 platform enablement (D-09, D-10, D-12, D-25)` — Core time/timezone kernel, in-memory idempotency store, three fail-closed cross-module readers (`ISiteReader`/`IPartyReader`/`IStaffReader`), `IAnalyticsRecorder` promoted to Core, deterministic feature-gate assembly discovery via `.deps.json`, CLI generator template remediation. | Per Decision Register 2026-07-27 row: all non-Docker gates green, `scripe arch-check` unchanged from baseline. Not re-run by this backfill. |
+| 2 | SCRIPE-Backend | `14869ad3` (14869ad3f68fee61f4baac58a121d17b5ee36493) | 2026-07-27 | `feat(facility-operations): venue & site setup foundation` — Slice A: `VenueProfile` → `Facility` → `FacilityResourceProfile` with same-module FK+navigation; `OperatingPolicy`/`UsageTypes` owned types validated through the Slice 0 `TimeZoneContext` kernel. | Per Decision Register 2026-07-27 row. Not re-run. **Open audit findings against this code: VEN-07, VEN-19, VEN-27.** |
+| 3 | SCRIPE-Backend | `9c192793` (9c1927934dc68caf035109f7a88237d3f3e27176) | 2026-07-27 | `feat(resource-scheduling-booking): resource composition, capacity, and publication checklist` — Slice A: `SchedulableResource` self-FK composition with a pure cycle guard, leaf-only `CapacityPolicy`, `PublicationChecklistEvaluator` shared by a read-only query and the Publish command. | Per Decision Register 2026-07-27 row. Not re-run. **Open audit findings: VEN-14, VEN-18, VEN-20, VEN-21, VEN-27.** |
+| 4 | SCRIPE-Frontend | `82b256ac` (82b256ac71438d52d3fe5bb68ef39724e2f451b6) | 2026-07-27 | `feat(scheduling): add venue-timezone display utility (D-10)` — frontend half of the D-10 timezone decision. | Per commit. Not re-run. |
+| 5 | SCRIPE-Frontend | `b2833d17` (b2833d1728d51d83bfe35f1f9a43c1841bd76f03) | 2026-07-27 | `feat(venue): frontend workspace — Venue & Site Setup, Facility Registry, Resource Builder` — the single `venue` workspace; Resource Builder hand-built rather than generic CRUD. | Per commit. Not re-run. **Open audit findings: VEN-23, VEN-24, VEN-25 (zero tests).** |
+| 6 | SCRIPE-Backend | `11e5af4b` (11e5af4b9c83931ccd018a67a9dc0a2bd2e1db3b) | 2026-07-28 | `fix(wave-2b): wire Slice A modules into host, close AFD301/permission gaps, fix app-wide route casing` — post-checkpoint live-verification pass forced by an explicit user challenge to the Slice A GO claim. Found three defects invisible to build/unit tests: R-21 (app-wide controller route casing never matched the frontend's kebab-case convention — pre-existing, not Slice-A-specific) and R-22 (`ModuleRegistration.cs` never wired either Slice A module into the host; AFD301 mapper collision; 8 missing `FacilityOperations` permissions). | Per Decision Register 2026-07-28 row: full gates re-verified after fixes. Not re-run. **Note: neither Slice A module was reachable at all before this commit** — the Slice A checkpoint's own GO claim was wrong. |
+| 7 | SCRIPE-Frontend | `1a43839c` (1a43839c45196ec54ad6785f6111f7025848c7af) | 2026-07-28 | `fix(wave-2b): add missing barrel export for venue module` — closed standing arch-check gap `FE-V002` (`src/modules/venue/index.ts`). | Per Decision Register 2026-07-28 row. Not re-run. |
+| 8 | SCRIPE-Backend | `af04cd95`, `3ab57e92`, `2d2ffa7f`, `b2f36d47`, `664c2d3d`, `4fd9bd72`, `0432bd56` | 2026-08-03 → 2026-08-07 | **Slice A hardening, folded in from the system-recovery pass** (`reports/system-recovery/`), not from Wave 2B's own plan: `Decrypt`→`TryDecrypt` in both venue modules; P0 static-file auth gap; Postgres/Oracle naming-migration regeneration + `FacilityResourceUsageTypes`→`FacilityResourceUsageType`; **TOCTOU quota race closed on schedulable-resource creation**; facility-operations dup-key races + `Name` uniqueness; architecture-test module labels; `dotnet format` whitespace. | Per commits. Not re-run. Recorded here because these commits change Slice A code and were previously unrecorded anywhere in this ledger. |
+| 9 | SCRIPE-Frontend | `2d28a490`, `5b491bcc`, `ad98adca`, `338f41a2`, `565f759d`, `ddd1a6f6` | 2026-08-04 → 2026-08-07 | **Venue frontend hardening:** Site/Venue pickers + module API lifecycle handlers; Resource Builder delete/publish guards + cycle-picker fix; pagination clamp including resource-builder `pageSize` vs backend cap; real Site name on the Venue Profile list; `ResourceBuilderView.tsx` design-bar migration; **permission gating added to facility / venue-profile / schedulable-resource views**. | Per commits. Not re-run. **VEN-23's swallowed load error and VEN-24's 100-item cap both survive this pass.** |
+| 10 | SCRIPE-Backend | `891ea43b`, `5f1f2d73` | 2026-08-07 | **Slice B foundation:** pure conflict-evaluation engine (B.2) and availability domain model (B.1). Gated until now behind the system-recovery closure reaching GO. | Per commits. Not re-run. **Open audit findings: VEN-09 (precedence resolver fails OPEN on partial overlaps), VEN-13.** |
+| 11 | SCRIPE-Backend | `b0c81285` … `601d9be4` (14 commits) | 2026-08-08 | **Slice B first work package closed** — booking lifecycle domain model + persistence/migration (T01–T04); `CreateBookingDraft`/`RequestBooking`/`CreateHold` commands; `ConflictRejectionMapper` extraction; HTTP exposure of the availability and all three booking commands; GET endpoints for calendars, exceptions, reservations, requests and holds; hold-expiry background job releasing capacity and quota (T08) with its own test coverage. Backend only, no frontend. | Per Decision Register 2026-08-08 row. Not re-run. **Open audit findings: VEN-01, VEN-02, VEN-05, VEN-11, VEN-12, VEN-17, VEN-22.** |
+| 12 | SCRIPE-Backend | `2633a3ba`, `ebd128cb`, `a72f35b9`, `65802bd8` | 2026-08-08 | **Slice C first work package (partial)** — `CatalogPricing` module scaffold with 12 domain entities, the pure pricing-precedence engine plus test suite, `AddCatalogPricingCore` migration for all three providers, and repository / entity-shape / permission-provider tests. | Per commits. Not re-run. **`CalculateQuoteCommand` was NOT delivered**, despite the Decision Register's 2026-08-08 row claiming it — corrected there by a superseding entry dated 2026-08-25. **The Application layer is empty and the module has no controller, so `PricingEvaluator.cs` (24,794 bytes, tested) has zero production call sites. Open audit finding: VEN-08. Slice C is NOT closed.** |
+
+### Wave 2B — measured gate status (2026-08-25, `desktop-usgof2m`)
+
+The 2026-08-22 baseline could not run any gate (its execution workspace failed to start). These are
+the first measured results for this branch.
+
+| Gate | Result | Detail |
+|---|---|---|
+| `dotnet restore/build/test SCRIPE-Backend.sln` | **BLOCKED — not measured** | Every project targets `net10.0`; the only SDK installed is `8.0.403`. `dotnet restore` fails with `error NETSDK1045` on every project before compiling anything. **Installing a .NET 10 SDK is a hard prerequisite for M1 exit gates 1-4.** |
+| `SCRIPE-Frontend` `tsc --noEmit` | **PASS** (after a fix made in this session) | Was failing with exactly **1** error: `TS2322` at `src/core/crud/customFieldsExtension.fetchCount.test.tsx:30`, a Vitest-4 typing regression where a bare `vi.fn()` yields `Mock<Procedure or Constructable>`, unassignable to `CustomFieldsExtensionApi["getFormFields"]`. **Not Venue code** — CustomFields, introduced 2026-08-15 by `d24eb395`. Fixed by typing the mock through `vi.fn<...>()` + `Mock<...>`; the test still passes. This was the `build-output.txt` failure recorded in baseline §4.1. |
+| `SCRIPE-Frontend` `pnpm build` | **PASS** | Full production build green after the above fix, including all four venue routes (`/venue`, `/venue/facilities`, `/venue/resource-builder`, `/venue/venue-setup`). |
+| `SCRIPE-Frontend` tests + lint | **PASS** | Full Vitest suite: **82 files, 624 tests, 0 failures**. `eslint` clean on the touched file. Together with `tsc` and `build` above, **M1 exit gate 5 is satisfied**. |
+| Venue backend tests | **None exist to run** | `TestWebApplicationFactory` wires 8 module DbContexts (Identity, Entitlements, Compliance, Marketplace, Plugins, CustomFields, Hrms, WorkManagement) — **none of the three venue contexts**. Repo-wide, the five venue test projects contain **0** occurrences of `Parallel.` / `Task.WhenAll` / `Interlocked` / `SemaphoreSlim` / `Barrier`; only 3 such occurrences exist across the entire `tests/` tree (CustomFields and Core). VEN-17 confirmed repo-wide. |
+| Venue frontend tests | **Zero** | `SCRIPE-Frontend/src/modules/venue` — 40 files across 24 directories, no `*.test.*`, no `__tests__`. VEN-25 confirmed. |
+| CI on this branch | **Does not run on push** | `backend-ci.yml` filters both `push` and `pull_request` to `main`/`develop`/`development`; work is on `Venue`. A PR *into* one of those three would run CI (a `pull_request` filter matches the target branch); **no push to `Venue` is gated.** |
+| `HasCheckConstraint` | **0 across the entire backend** | Nothing bounds `ConsumedQuantity` at the database level (VEN-02). |
+| `new Blackout(` / `new MaintenanceBlock(` | **0 across the entire backend** | Both entities are read by the availability resolver but can never be populated (VEN-15). |
+| Ledger integrity | **Repaired** | The single stray NUL byte at offset 45,987 (line 190) — which made `file` report `data` and `grep` treat this ledger as binary — was an escape sequence eaten by the tool-call layer, inside a cell describing that very bug. Restored to the intended literal `\0`. This file is now valid UTF-8 text throughout. |
+
+---
+
+## Venue M1.1 — Close the commercial exposure and repair the record (2026-08-25)
+
+> Milestone **M1.1** of `reports/SCRIPE_Venue_Execution_Baseline_2026-08-22.md` §7 — the first
+> executed step of Venue M1. Covers **VEN-03, VEN-04, VEN-26**. No feature work; every change is
+> either a defect in shipped commercial config or a false statement in a governing document.
+>
+> Branch `Venue`. Base: superproject `3eae5e3`, `SCRIPE-Backend` `319bd10`, `SCRIPE-Frontend` `a889910`.
+
+| # | Finding | Repo / file | Change | Verification status |
+|---|---|---|---|---|
+| 1 | **VEN-03** — self-service plans sell modules that do not exist | SCRIPE-Backend · `Entitlements.Infrastructure/Persistence/Seeding/EditionSeeder.cs` | All `Academy.*` and `FootballIntelligence.*` grants set to `false`/`0` in **`GetStandardFeatureValues`** (was `true`/`200`/`5`/`10`) and **`GetEnterpriseFeatureValues`** (was `true`/`-1`). `Venue.*` deliberately **unchanged** — Venue ships. `sports-pro` and `sports-ultra` descriptions rewritten to drop the academy/football promises. Each edit carries an inline comment naming VEN-03 and the re-enable condition. | **Backend build/test NOT run — no .NET 10 SDK on this machine** (see blocker below). Change is string-literal values plus comments inside two dictionary initialisers; both blocks re-read and well-formed. `ProviderSeederParityTests.AllDefinedFeatures_MustBePresentInEveryBaseEditionFeatureMatrixExactlyOnce` asserts **presence exactly once, not values**, and every key remains present exactly once, so it is unaffected. No test in the repository references `Academy` or `FootballIntelligence`. |
+| 2 | **VEN-04** — ledger has zero Wave 2B rows | superproject · `reports/SCRIPE_EXECUTION_PROGRESS_LEDGER.md` | Added the **"Wave 2B — Venue … retroactive backfill"** section: 12 work-package rows spanning Slice 0/A/B/C with full commit hashes, plus a measured gate-status table. `2B` went from **0 hits to 7**. Also repaired the stray NUL byte at offset 45,987 that made this file register as binary. | Self-verifying: `grep -c "2B"` = 7; `file` now reports UTF-8 text rather than `data`. |
+| 3 | **VEN-04** (second half) — handoff pointed nowhere | superproject · `reports/SCRIPE_AGENT_HANDOFF_CURRENT.md` | Replaced the stale 2026-08-11 pointer (*"What's next — not yet started, no direction chosen"*, wrong since 2026-08-18) with a current Venue/Wave 2B/M1 pointer: authority order, M1 progress table, measured gates, the SDK blocker, and a "do not repeat" list. The 2026-08-11 content is retained below it, explicitly marked superseded. | Self-verifying. |
+| 4 | **VEN-26** — binding register records an undelivered command | superproject · `reports/SCRIPE_Wave_2B_Decision_Register.md` | Appended a **superseding changelog entry** (the register's own Rule forbids silent edits) correcting the 2026-08-08 claim that Slice C delivered `CalculateQuoteCommand`. Records what the row got right (12 entities, the tested pricing engine) and what is false (the command), plus the consequence: the module is unreachable, not merely incomplete. | Verified from source: repo-wide `CalculateQuoteCommand` = **2 hits, both XML doc comments describing it as future work**, written during that same work package. |
+
+**Correction to the audit's scope for VEN-03 — the exposure was larger than recorded.** Both the
+2026-08-18 audit and the 2026-08-22 baseline scope VEN-03 to *"two live self-service plans"*
+(`sports-pro`, `sports-ultra`). That undercounts it. `GetStandardFeatureValues` and
+`GetEnterpriseFeatureValues` are **shared across edition categories**, so the phantom grants were
+never sports-specific:
+
+| Feature set | Editions consuming it | Self-service among them |
+|---|---|---|
+| `GetStandardFeatureValues` | `general-pro`, `healthcare-pro`, `sports-pro` | `general-pro`, `sports-pro` |
+| `GetEnterpriseFeatureValues` | `general-ultra`, `general-enterprise`, `erp-ultra`, `erp-enterprise`, `healthcare-ultra`, `healthcare-enterprise`, `sports-ultra`, `sports-enterprise` | `general-ultra`, `erp-ultra`, `sports-ultra` |
+
+**Five** self-service editions across **three** categories granted `Academy.Enabled = true` and
+`FootballIntelligence.Enabled = true` — `general-pro`, `general-ultra`, `erp-ultra`, `sports-pro`,
+`sports-ultra` — not two. (`erp-ultra` granted *unlimited* football-academy quotas to ERP
+customers.) The single fix at the two shared feature sets closes all five at once.
+
+**Why this was live exposure, not a latent config error.** `IsSelfServiceEnabled` is the flag that
+gates real Stripe checkout (`CreateSignupCheckoutSessionCommandHandler.cs:68`), self-service edition
+assignment (`AssignEditionSelfServiceCommandHandler.cs:99`) and Stripe catalog sync
+(`IStripeCatalogSyncService`). `UpsertEditionAsync` is a **true upsert** — it refreshes
+`IsSelfServiceEnabled`, `IsContactSalesOnly`, tagline, description and feature values on rows that
+already exist — so this seeder change repairs already-deployed environments on the next seed run
+rather than only affecting fresh installs.
+
+**Product decision behind the fix (user, 2026-08-25).** Of the three options put forward —
+(a) disable the unbuilt modules and keep the plans sellable, (b) withdraw the plans from
+self-service following the `healthcare-*` precedent, (c) fix only the two sports plans — the user
+chose **(a)**. Plans stay purchasable and now grant exactly what ships. `Academy.*` and
+`FootballIntelligence.*` are to be re-enabled in the same two feature sets when those modules
+actually exist.
+
+### M1.1 remaining gate debt
+
+M1 exit gate 7 (*"`sports-pro`/`sports-ultra` no longer sell unimplemented modules"*) is
+**satisfied in source but not yet proven by a build**. Exit gate 8 (ledger has Wave 2B rows; handoff
+points at the 2B mission; the Decision Register carries a superseding entry) is **fully satisfied**.
+Gates 1-4 remain blocked on the .NET 10 SDK.
+
+---
+
+## Venue M1 — VEN-05 and VEN-01A executed (2026-08-27)
+
+**Environment note.** The .NET 10 SDK gap recorded above is **closed** — SDK `10.0.400` installed to
+`~/.dotnet` (user-local, no admin). Gates 1-4 are no longer blocked. Every result below is a real
+run, not a source-only claim.
+
+### VEN-05 — Booking Lifecycle Correctness (CLOSED)
+
+Lifecycle authority moved out of the command handlers and into the domain model.
+
+| Change | File |
+|---|---|
+| D-01's transition matrix as an immutable `FrozenDictionary` lookup | `ResourceSchedulingBooking.Domain/Entities/ReservationLifecycle.cs` (new) |
+| `Status` setter made private; `TransitionTo`/`CanTransitionTo`/`IsTerminal` added | `Domain/Entities/Reservation.cs` |
+| `Status != Draft` → `CanTransitionTo(Requested)`; assignment → `TransitionTo` | `Application/Commands/RequestBookingCommandHandler.cs` |
+| `Status is not (Draft or Requested)` → `CanTransitionTo(Held)`; post-CAS write-back → `TransitionTo` | `Application/Commands/CreateHoldCommandHandler.cs` |
+| Redundant `Status = Draft` initializer removed (T01 is creation, not transition) | `Application/Commands/CreateBookingDraftCommandHandler.cs` |
+| Precondition on the CAS primitive, delegating to the matrix | `Infrastructure/.../ReservationRepository.cs` |
+
+**T14/T15 decision.** `RescheduleReservation` and `ChangeReservationResource` are recorded in D-01 as
+`Confirmed → Confirmed`. They are **excluded** from the matrix: they mutate interval/resource data
+and leave status untouched, so admitting them would make a status-preserving "transition" legal and
+let a genuine double-confirm read as success. They remain data mutations that write their own
+history row without passing through `TransitionTo`.
+
+**Evidence.** 62 new domain tests, including an exhaustive 144-pair sweep of the matrix (the false
+cells are the point — an extra edge nobody thought to look for is the dangerous defect) and a
+reflection assertion that `Status` has no public setter. Verified RED first (4 missing-member
+errors), then green. No migration: EF reports no model change, so the private setter is purely
+behavioural.
+
+**Deferred to VEN-05B (recorded, not fixed):** `Reservation` has no concurrency token, so T02 remains
+a read-then-write — two concurrent `RequestBookingCommand`s against one `Draft` can both write a
+`BookingRequest`. Fixing it needs a transaction boundary this handler does not have, which changes
+its failure semantics and is a decision in its own right. Hold-uniqueness index also deferred there.
+
+### VEN-01A — Quota Counter Integrity (CLOSED)
+
+Semantics approved by the user and recorded in
+`reports/SCRIPE_Venue_VEN-01_VEN-11_Quota_Semantics_Decision_Record.md` (D-Q1..D-Q6):
+`Venue.MaxReservationsPerMonth` is a **monthly confirmed-reservation quota** — `Used` = confirmed in
+the current billing period, `Reserved` = temporary active holds, `Max` = monthly entitlement.
+
+**The defect (F4).** `QuotaCounterRepository` carried the comment *"Uses atomic SQL updates for
+reservation pattern to prevent race conditions"* while every one of its five mutations was a read,
+an in-memory edit, and a write of the resulting **absolute** value, with no concurrency token
+anywhere on `QuotaCounter`. Measured on a real relational engine before the fix: **20 of 20
+concurrent callers won a quota of 5** — a four-fold overrun with 15 lost updates. Ten concurrent
+releases against `Reserved = 3` settled at 2 instead of 0.
+
+| Change | Effect |
+|---|---|
+| All five mutations → single guarded `ExecuteUpdateAsync` expressing a **delta** with the invariant in the `WHERE` | reserve enforces `Max == -1 \|\| Used + Reserved < Max` in the statement that writes; rows-affected is the outcome |
+| `Release`/`Decrement` carry `> 0` predicates | underflow impossible, not merely clamped |
+| `Confirm` sets both columns in one statement | a hold becoming confirmed is never observable as half-applied |
+| `UpsertAsync(QuotaCounter)` → `UpsertLimitsAsync(tenantId, resourceType, max, poolRoot, poolMax)` | provisioning **cannot** pass usage values (F3 was: it copied `Used = 0`/`Reserved = 0` off its entity and zeroed live usage on every downgrade) |
+| `TryReserveSlotAsync` catch: `return true` → `return false` | fail closed (D-Q3). "Entitlements not deployed" stays permissive via `NoOpQuotaCounterService` — a different type, deliberately not merged |
+| `CK_QuotaCounters_Used_NonNegative` / `_Reserved_NonNegative` | migrations for all three providers; provider-aware column quoting reused from VEN-02 |
+
+**Evidence.** 22 new tests over a real SQLite relational harness (EF InMemory cannot run
+`ExecuteUpdate` and has no concurrency semantics to violate). Genuine RED: the harness smoke test
+and all 7 sequential tests passed while **exactly the 5 concurrency tests failed** — the tests
+discriminate the real defect rather than passing under both implementations. The CHECK constraints
+are proven live by raw SQL that bypasses the repository, not merely declared in the model.
+
+**Scope fence honoured.** VEN-01A makes the counter correct under concurrency; it does **not** turn
+quota enforcement on. No counter row is ever provisioned for `Venue.MaxReservationsPerMonth` (it is
+absent from `QuotaFeatureMap`), and provisioning runs only on the subscription-expiry downgrade path
+— so booking quota remains unenforced until VEN-01B. Not implemented, as instructed: subscription
+provisioning wiring (F1/F2 → VEN-01B), confirm flow (F7 → VEN-11A), monthly reset and reconciliation
+(F6/F8 → VEN-11B), pooled enforcement (F9), idempotency (F10).
+
+**New finding, recorded not fixed.** `QuotaCounterService` opens its own DI scope per call, so in a
+background job with no ambient tenant the global `TenantId` query filter can make `GetAsync` return
+null and a release silently no-op — a quota leak on the `BookingHoldExpiryJob` path. Pre-existing;
+belongs with VEN-11B's reconciliation work.
+
+### Verification (all real runs, this machine)
+
+| Gate | Result |
+|---|---|
+| `dotnet build SCRIPE-Backend.sln` | **0 errors, 2 warnings** — both pre-existing `NU1903` SSH.NET |
+| Unit suite, 21 projects | **2,845 passed / 0 failed** (2,761 baseline → +62 VEN-05, +22 VEN-01A) |
+| `dotnet ef migrations has-pending-model-changes` | clean on PostgreSql, SqlServer and Oracle for both modules |
+| New migrations | `AddQuotaCounterNonNegativeCheckConstraints` × 3 providers, correct per-provider SQL |
+
+`API.IntegrationTests` remains unrun — it needs Docker/LocalDB, absent here. The repository-level
+CAS precondition added in VEN-05 is likewise unverified for the same reason; its decision logic is
+covered by the 144-pair domain sweep, only the four lines of wiring are untested.
+
+**A test-only dependency was added** (`Microsoft.EntityFrameworkCore.Sqlite`) and pinned forward to
+`SQLitePCLRaw.bundle_e_sqlite3` 2.1.13, because EF 10.0.2 pulls 2.1.11 transitively, which carries
+GHSA-2m69-gcr7-jv3q (high severity). Solution warning count is unchanged at 2 as a result.
+
+---
+
+## Venue M1 — VEN-01B executed (2026-08-27)
+
+Quota provisioning moved from five imperative call sites onto `SubscriptionChangedEvent`.
+
+### Correction to the VEN-01/VEN-11 discovery record
+
+Finding **F2** as originally written ("the only `ProvisionAsync` call site is the expired→fallback
+downgrade branch") was **wrong** — the search behind it was truncated at 30 results. There were
+**five** call sites: `AssignEditionCommandHandler:488`, `ChangeEditionCommandHandler:513`,
+`PublishEditionVersionCommandHandler:294`, `DirectApplyEditionFeaturesCommandHandler:149`,
+`SubscriptionReconciliationJob:334`. Recorded as a superseding entry rather than a silent edit.
+
+This also means **F3 was worse than described**: the usage-erasing `UpsertAsync` fired on every
+edition assignment and change, not only on downgrades. VEN-01A fixed it before VEN-01B increased how
+often provisioning runs, which is the right order.
+
+### The real gap
+
+`SubscriptionChangedEvent` has **17 publish sites**; only 5 provisioned quota. The remaining 12
+changed a subscription without touching it, and the failure was silent — a missing counter row makes
+`TryReserveSlotAsync` report "no quota regime provisioned" and grant the request, indistinguishable
+from a tenant with no limit.
+
+**The commercially significant one: every paying self-service customer.**
+`AssignEditionSelfServiceCommandHandler:132-139` creates the subscription as `PendingPayment`;
+`AssignEditionCommandHandler:466` gates provisioning on `Active or Trialing`, so it is skipped;
+`StripeWebhookHelper:272-284` then activates it by publishing the event and never provisioned. Free
+and admin-assigned tenants were provisioned; paying self-service tenants were not.
+
+Permissions never had this problem because they already rode the event. Quota did not.
+
+| Change | File |
+|---|---|
+| Canonical resource-type constants shared across modules | `Core.Application/Abstractions/QuotaResourceTypes.cs` (new) |
+| The single provisioning entry point | `Entitlements.Application/EventHandlers/SubscriptionQuotaProvisioningHandler.cs` (new) |
+| `Venue.MaxReservationsPerMonth` → `QuotaResourceTypes.Reservation`; map made public and literal-free | `Entitlements.Infrastructure/Services/QuotaCounterProvisioner.cs` |
+| `RevokeAsync` (Max = 0, rows retained) | provisioner + `IQuotaCounterProvisioner` |
+| `SetMaxForTenantAsync` — one guarded UPDATE, limits only | `IQuotaCounterRepository` + `QuotaCounterRepository` |
+| Imperative `ProvisionAsync` calls removed | the five handlers/jobs listed above |
+| Quota constants now reference the shared source | `CreateHoldCommandHandler`, `BookingHoldExpiryJob` |
+
+**Naming.** The provisioner emitted short lowercase types (`"admin"`, `"role"`) while RSB reserved
+against the feature name. Settled on the established convention — `"reservation"` — which was cheap
+only because no counter row for this type existed in any database. A test now binds the map's value
+to the constant RSB uses, so the two halves of that agreement cannot drift silently again.
+
+**Revocation policy (user-approved).** `Canceled`/`Expired`/`Suspended`/`PendingPayment` set
+`Max = 0` and retain the counter. Deleting would read as "no quota provisioned" and silently restore
+*unlimited* booking — the exact inversion of intent. `Used`/`Reserved` are untouched, so confirmed
+bookings stay valid and VEN-11's reset/reconciliation keep their history. `PendingPayment` is
+grouped with revocation deliberately: it is the state *before* payment confirms.
+
+**Failure posture.** The handler swallows and logs. The subscription is already committed when the
+event publishes, so throwing would surface a bookkeeping problem as a failed customer operation.
+Logs carry tenant, status, edition and **feature names** — values omitted, being commercial terms.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| `dotnet build SCRIPE-Backend.sln` | 0 errors, 2 warnings (unchanged, pre-existing SSH.NET) |
+| Unit suite, 21 projects | **2,869 passed / 0 failed** (2,845 → +24) |
+| `has-pending-model-changes` | clean on all three providers — no schema change in VEN-01B |
+| DI registration | handler confirmed present in the generated mediator registrations, alongside Identity's permission handler for the same event |
+
+**The rename was caught by the suite, not by inspection**: 8 `CreateHoldCommandHandlerTests` failed
+immediately because the stub still used the old literal. Those tests now reference
+`QuotaResourceTypes.Reservation`, so a future drift fails loudly instead of silently disabling the
+quota.
+
+**Registration was verified, not assumed.** Handlers are wired by an AstraFlow source generator, so
+a handler that compiles can still never run. Confirmed by reading the generated
+`AstraFlow.GeneratedMediatorRegistrations.g.cs`.
+
+### Still not enforced end-to-end
+
+Booking quota now provisions, but **no end-to-end proof exists that a reserve is refused at the
+limit** — that needs `API.IntegrationTests` (Docker/LocalDB, absent). Every layer is unit-verified;
+the composition is not.
+
+Not implemented, as instructed: VEN-11A (confirm flow, F7) and VEN-11B (monthly reset F8,
+reconciliation F6, background-job tenant-scope leak).
+
+---
+
+## Venue M1 — VEN-11A.1 executed (2026-08-27)
+
+Sliced out of VEN-11A and shipped alone, ahead of the T06 Confirm command.
+
+### Why this was its own slice
+
+`GetActiveAllocationsOverlappingAsync` supplies the `activeAllocations` input to
+`ConflictEvaluator.Evaluate`, and that evaluation is the **only** place the capacity limit is
+enforced — `ResourceCapacityBucket` is an atomic counter with a non-negative floor and no upper
+bound, because the bound is `CapacityPolicy.MaxConcurrentUsage` on a different table, out of a CHECK
+constraint's reach.
+
+The predicate matched `Status == Held` alone. D-01 names **three** capacity-holding states: `Held`,
+`Confirmed`, `CheckedIn`. A confirmed booking was therefore invisible to the evaluator, which would
+judge an occupied slot free and allow a second booking over it — **double allocation, an explicit P0
+under CLAUDE.md §10**.
+
+It was unreachable only because nothing could move a reservation off `Held`: T06 and T09 do not
+exist. **Shipping T06 is what arms it.** Correcting the predicate first means the Confirm command
+lands on a foundation that already holds, rather than carrying the P0 in the same commit that makes
+it live. The code had flagged this itself — the interface doc read *"extend this predicate when
+T06/T09 ship."*
+
+### Change
+
+| Change | File |
+|---|---|
+| Predicate extended to `Held \|\| Confirmed \|\| CheckedIn` | `ReservationRepository.cs:20-35` |
+| Doc rewritten: why omission here is a double-allocation defect, and why the set is explicit rather than "not terminal" | `IReservationRepository.cs:14-36` |
+| Repository-level test harness (SQLite, tenant-aware, FK-correct) | `tests/…/Persistence/ReservationRepositoryTestHarness.cs` (new) |
+| 18 predicate tests | `tests/…/Persistence/ActiveAllocationPredicateTests.cs` (new) |
+
+Listed as an explicit disjunction rather than a negated-terminal test **on purpose**: the excluded
+set contains `Draft`, `Requested` and `PendingApproval`, all non-terminal. A "not terminal" reading
+would let a customer exhaust a resource by opening booking forms.
+
+### Evidence
+
+Genuine RED, and precisely shaped: **13 passed, 5 failed**. Every "must not block" case passed —
+which is what proved the harness sound — while exactly the `Confirmed`/`CheckedIn` cases failed:
+
+```
+Expected ... to be 1 because a confirmed booking occupies the resource, but found 0
+Expected ... to be 3, but found 1      # Held + Confirmed + CheckedIn on one resource
+```
+
+**A new test harness was required, and that is itself the finding.** Every other test in
+`ResourceSchedulingBooking.Application.Tests` substitutes `IReservationRepository`, so a mock returns
+whatever the test hands it and the `WHERE` clause is never executed. The one component that enforces
+capacity had no test that could fail. The harness mirrors `QuotaCounterTestHarness` (VEN-01A):
+shared-cache in-memory SQLite, tenant-aware so the ambient query filter is satisfied rather than
+bypassed, and it seeds `SchedulableResource` because `Reservation.ResourceId` is a real FK that
+SQLite enforces.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| `dotnet build SCRIPE-Backend.sln` | 0 errors, 2 warnings (unchanged, pre-existing SSH.NET) |
+| Unit suite, 21 projects | **2,887 passed / 0 failed** (2,869 → +18) |
+| `has-pending-model-changes` | clean on all three providers — query change only, no schema effect |
+
+`SQLitePCLRaw` pinned to 2.1.13 in the RSB test project as well, for the same GHSA-2m69-gcr7-jv3q
+advisory; solution warning count unchanged at 2.
+
+### Not done, as instructed
+
+No `ConfirmReservationCommand`, no quota-flow change, no hold-conversion primitive. Those remain
+VEN-11A.2/.3, whose scope is recorded in the VEN-11A discovery pass:
+
+- **P0-2 still open and still unreachable:** the expiry job releases bucket capacity before checking
+  the reservation, and treats a non-`Held` reservation as a logged warning rather than an abort. If
+  T06 does not mark the hold `Converted`, the job will later release a live confirmed booking's
+  capacity. `BookingHoldStatus.Converted` exists; nothing assigns it, and there is no
+  `TryConvertAsync` to match `TryExpireAsync`.
+- `ConfirmReservationAsync` still has no caller — with VEN-01B live, counters now exist, so shipping
+  T06 without wiring it leaks a `Reserved` slot per confirmed booking, permanently.
+- Price-snapshot binding (D-19/D-23) is **blocked**, not deferred: `CatalogPricing.Application` holds
+  two files and an empty DI method, and `PriceSnapshot` does not exist as an entity (VEN-08/M3).
+- Cancellation's effect on `Used` is an open commercial decision — consumptive vs restorative.
+
+---
+
+## Venue M1 — VEN-11A.2 and VEN-11A.3 executed (2026-08-27)
+
+T06 exists. `ReservationStatus.Confirmed` is reachable from production code for the first time.
+
+### VEN-11A.2 — hold conversion CAS
+
+| Change | File |
+|---|---|
+| `TryConvertAsync` — `WHERE Id AND TenantId AND Status = Active → Converted` | `BookingHoldRepository.cs` + interface |
+| `GetActiveByReservationIdAsync` — locates the one live hold | same |
+| `CapacityLedgerEntryReason.HoldConverted = 3` (append-only) | `CapacityLedgerEntryReason.cs` |
+
+Deliberately symmetrical with `TryExpireAsync`: same `IgnoreFilters` + explicit `TenantId`, same
+"zero rows means someone else got here first, never retry" contract (D-24).
+
+This CAS is a **correctness requirement, not bookkeeping**. `BookingHoldExpiryJob` releases a hold's
+bucket capacity *before* it inspects the reservation, and treats a reservation that is no longer
+`Held` as a logged warning rather than an abort. Without conversion, the job would later release the
+capacity of a live confirmed booking. Two tests pin it: the sweep must not see a converted hold, and
+(as control) must still see an unconverted expired one.
+
+### VEN-11A.3 — ConfirmReservationCommand
+
+`ConfirmReservationCommand` / `Handler`, `ConfirmReservationResult`, `ConfirmReservationRequest`,
+`POST /api/v1/reservations/{id}/confirm`, permission `reservations.confirm`, and two localized error
+keys in `en.json`/`ar.json`.
+
+**Ordering is the design:**
+
+```
+hold CAS Active→Converted        <- linearization point (D-24), FIRST
+reservation CAS Held→Confirmed
+zero-delta HoldConverted ledger + T06 history + idempotency record
+COMMIT
+ConfirmReservationAsync          <- Reserved--/Used++, AFTER commit, outside the transaction
+```
+
+The quota placement is the asymmetry worth recording. `CreateHoldCommandHandler` reserves quota
+*before* its capacity work because a reserve has an inverse — it can release on failure. **A confirm
+has none.** Confirming before the commit would strand `Used` on a rolled-back booking, so it runs
+after, and a failure there leaves the booking standing and logs `RECONCILIATION REQUIRED`. The
+customer has been told their booking is confirmed; a counter one slot out of step must not unmake it.
+Matches D-23's posture and `BookingHoldExpiryJob`'s own choice for its quota release.
+
+**Held only.** The lifecycle matrix also permits `PendingApproval → Confirmed`, but that edge belongs
+to T05's approval command with its own permission — accepting it here would let this endpoint confirm
+an override that was never approved.
+
+**Zero-delta ledger entry.** Confirmation transfers an allocation rather than changing one: capacity
+was committed at hold time and does not move. The entry exists so the ledger can answer why a hold
+went inactive without a matching release.
+
+**New permission, not a reuse.** `reservations.confirm` is its own capability: it converts a hold and
+consumes the tenant's entitlement, so an operator who may draft a booking must not automatically be
+able to commit a quota slot.
+
+### Evidence
+
+34 new tests. RED was by compilation for the new types (unavoidable for greenfield), so the ordering
+guarantees were additionally **mutation-tested**: moving the quota call before the commit makes
+`Handle_ConfirmsQuota_AfterTheTransactionCommits` fail, then pass again on revert. The test has teeth
+rather than merely passing.
+
+**A count-guard test caught the new permission** — `GetPermissions_ReturnsExactlyTwentyFiveDefinitions`
+failed at 26. Updated to 26 with the rationale recorded, which is the guard working as intended.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| `dotnet build SCRIPE-Backend.sln` | 0 errors, 2 warnings (unchanged, pre-existing SSH.NET) |
+| Unit suite, 21 projects | **2,921 passed / 0 failed** (2,887 → +34) |
+| `has-pending-model-changes` | clean on all three providers — no schema change |
+| DI registration | `ConfirmReservationCommandHandler` confirmed in the generated mediator registrations |
+
+### Not implemented, as instructed
+
+Price snapshot (blocked on VEN-08 — `CatalogPricing.Application` has two files and no
+`PriceSnapshot` entity; `PriceSnapshotId` is left null), cancellation, refund behaviour.
+
+**Still open after this slice:**
+- `DecrementUsedAsync` has no booking caller — T13 Cancel will need the consumptive-vs-restorative
+  decision on `Used` before it can be written.
+- VEN-11B: monthly reset (F8), reconciliation sweep (F6) — now load-bearing, since the confirm path
+  can legitimately leave a stranded `Reserved` slot by design.
+- T09 CheckIn: the capacity predicate already includes `CheckedIn` (VEN-11A.1), so that foundation is
+  ready, but no command reaches it.
+
+---
+
+## Venue M1 — VEN-11B.1 executed (2026-08-27)
+
+Period-anchored reconciliation. No jobs, as instructed — this slice builds the primitive they will use.
+
+### Decisions recorded (user, 2026-08-27)
+
+- **Usage semantics: CONSUMPTIVE.** `Used` = number of T06 Held→Confirmed transitions in the current
+  usage period. Cancellation will not decrement it; T13 follows this.
+- **Billing period: UTC calendar month**, half-open `[month start, next month start)`.
+
+Both settle questions raised in the VEN-11A and VEN-11B discovery passes. The consumptive choice
+makes `BookingStatusHistory` (T06 rows, timestamped via `AuditableEntity.CreatedAt`) the source of
+truth for `Used`, and live `BookingHold` rows the source of truth for `Reserved`.
+
+### The defect replaced
+
+`ReconcileFromSourceAsync` took only a `Used` count and then set **`Reserved = 0` unconditionally**.
+Calling it would have released the quota of every in-flight hold for that tenant, leaving the counter
+under-reporting and permitting overbooking. It was a method whose use was strictly worse than its
+disuse — which is the only reason its having no caller (F6) was survivable.
+
+### Change
+
+| Change | File |
+|---|---|
+| `UsagePeriodStartUtc` (nullable `DateTime`) | `QuotaCounter.cs` |
+| `ReconcileAsync(tenantId, resourceType, used, reserved, periodStartUtc)` replacing `ReconcileFromSourceAsync` | `IQuotaCounterRepository` + `QuotaCounterRepository` |
+| Same method on the Core abstraction, closing gap **G1** | `IQuotaCounterService`, `QuotaCounterService`, `NoOpQuotaCounterService` |
+| `AddQuotaCounterUsagePeriodAnchor` x 3 providers | migrations |
+
+**Period contract**, given the stored anchor: *older or null* → rolls forward, so re-anchoring
+performs the monthly reset as a consequence rather than a separate zeroing step; *equal* → updates in
+place; *newer* → **refused, returning 0**. That last case is the one worth naming: a delayed or
+re-queued sweep carrying last month's counts must not overwrite this month's, because restoring a
+stale `Used` that sat at `Max` would lock the tenant out for the remainder of the current month.
+
+**Why the anchor is on the row rather than in a job.** A missed reset run would otherwise leave last
+month's `Used` in place and silently block booking for a whole month. Making the period a property of
+the data means the reset is self-healing rather than dependent on a job firing on time.
+
+**Why the Core surface (G1).** The module that can compute the truth is not the module that owns the
+counter: usage derives from booking history and live holds (RSB), while the counter row belongs to
+Entitlements. The counting module pushes its numbers across `IQuotaCounterService` — the same
+direction `ReleaseReservationAsync` already travels — rather than Entitlements reaching into another
+module's tables. Without this the repository method stays unreachable, which was exactly G1.
+
+**Nullable by design.** Every pre-migration row has a null anchor; null means "never reconciled" and
+the first sweep repairs it. Identity resource types (admin/role/subtenant/usergroup) are standing
+counts rather than per-period tallies, so their anchor stays null and nothing resets them.
+
+`ReconcileAsync` on the service swallows and logs rather than failing closed — deliberately unlike
+`TryReserveSlotAsync` (D-Q3). Reconciliation is a repair pass, not a fence: a failed repair leaves
+the counter exactly as drifted as it already was, whereas throwing would abort a batch that may still
+have many other tenants to correct.
+
+### Evidence
+
+11 new tests, RED first (three compile errors: the column and both method halves). The two
+safety-critical guarantees were additionally **mutation-tested** — disabling the stale-period guard
+makes `Reconcile_RefusesAnOlderPeriod_ThanTheOneAlreadyAnchored` fail, then pass again on revert.
+
+Coverage includes the G2 regression (live holds survive), the period roll, current-period update,
+null-anchor adoption, out-of-order refusal, no-counter no-op, limits/pool untouched, tenant and
+resource-type isolation, and negative-count rejection at the boundary.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| `dotnet build SCRIPE-Backend.sln` | 0 errors, 2 warnings (unchanged, pre-existing SSH.NET) |
+| Unit suite, 21 projects | **2,932 passed / 0 failed** (2,921 → +11) |
+| Migrations | additive nullable column, correct per-provider naming and types (`timestamp with time zone` / `datetime2` / `TIMESTAMP`) |
+| `has-pending-model-changes` | clean on all three providers |
+
+### Not implemented, as instructed
+
+No jobs (VEN-11B.2), no cancellation, no Stripe billing periods, no pooled quota.
+
+**Consequence to carry forward:** `ReconcileAsync` now exists and is reachable, but nothing calls it.
+`Used` still never resets in a running system, and T06's post-commit quota failure is still
+unrecovered — the primitive is ready, the sweep that uses it is the next slice.
+
+---
+
+## Venue M1 — VEN-11B.2 executed (2026-08-31)
+
+The RSB-owned booking quota reconciliation sweep is implemented and registered through the shared
+`IAutoRegisteredJob` infrastructure. Its default schedule is hourly (`0 * * * *`); the existing
+`BackgroundJobs:Jobs:resource-scheduling-booking-quota-reconciliation:CronExpression` override is
+honoured by Native, Hangfire, and Quartz registration paths.
+
+### Source and tenant discovery
+
+- `Used` is the count of tenant-scoped `BookingStatusHistory` T06 rows in the half-open current UTC
+  calendar month.
+- `Reserved` is the count of tenant-scoped `BookingHold` rows whose status is `Active`, without an
+  expiry-time predicate. Expired-but-unswept holds therefore remain reserved while they still hold
+  capacity.
+- Tenant discovery unions all RSB booking-history activity with all hold activity. Discovery is
+  intentionally broader than the count predicates: prior-period history permits a quiet tenant to
+  roll to `Used = 0`, and resolved hold history permits a failed post-commit quota release to be
+  repaired to `Reserved = 0`.
+- RSB never reads an Entitlements DbContext. It pushes the two authoritative counts through the
+  neutral Core `IQuotaCounterService.ReconcileAsync` boundary.
+
+### Concurrency and failure behavior
+
+`QuotaCounterRepository.ReconcileAsync` now performs a compare-and-set against the usage values and
+period anchor it observed before its absolute reconciliation write. A live reserve/confirm/release
+delta that lands after that observation wins; reconciliation affects zero rows and the next hourly
+sweep retries from a fresh source count. A deterministic command-interceptor test first proved the
+old behavior red (`expected rows affected 0, found 1`) and then passed with the CAS predicate.
+
+Each tenant is processed inside its own exception boundary. Per-tenant success, skip/contention,
+and failure logs carry tenant and period fields; a final structured summary records tenant,
+reconciled, skipped, and failed counts.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| Focused RSB reconciliation/counting tests | **31 passed / 0 failed** |
+| Focused Entitlements reconciliation tests | **15 passed / 0 failed** |
+| Full `ResourceSchedulingBooking.Application.Tests` | **262 passed / 0 failed** |
+| Full `Entitlements.Application.Tests` | **241 passed / 0 failed** |
+| `dotnet build SCRIPE-Backend.sln --no-restore` (Debug) | **Succeeded: 0 errors, 1 pre-existing `NU1903` SSH.NET warning** |
+| Schema/migrations | No model change in VEN-11B.2; no migration added |
+
+Coverage includes period inclusion/exclusion and exact boundaries, expired-but-unswept holds,
+one-pass skew repair, T06 quota-failure repair inputs, repeated-sweep idempotency, tenant failure
+isolation, tenant scoping, quiet-month reset discovery, resolved-hold repair discovery, job
+registration/default schedule, and the reserve/reconcile CAS race.
+
+### Scope fence
+
+No cancellation, pooled quota enforcement, pricing, or finance behavior was added.
+
+---
+
+## Venue M1 — VEN-05B executed (2026-08-31)
+
+The early T02 lifecycle transition now follows the same guarded-write discipline as the later
+booking transitions.
+
+### Repository-grounded defect and decision
+
+`RequestBookingCommandHandler` previously loaded a tracked `Draft` reservation, checked the domain
+matrix, created a `BookingRequest` and T02 history row, assigned `Requested`, and relied on one
+ordinary `SaveChangesAsync`. With no concurrency token and no unique request-per-reservation index,
+two commands could both observe `Draft`, both succeed, and both persist the T02 satellite effects.
+
+The existing `IReservationRepository.TryTransitionStatusAsync` primitive was already the correct
+tenant-filtered compare-and-swap, but T02 did not call it. T02 now opens an RSB transaction and uses
+`Draft -> Requested` CAS as its linearization point. Zero affected rows rolls the transaction back
+and returns the established deterministic `OperationConflict`; only the winner aligns the tracked
+aggregate through `Reservation.TransitionTo`, stages the `BookingRequest` and T02 history, and
+commits them atomically with the guarded update. The domain lifecycle matrix remains the sole
+authority for transition legality.
+
+T02 has no idempotency key or idempotency record, so none was introduced. A replay after a completed
+request re-observes `Requested`, returns the same state conflict, and creates no duplicate side
+effects. Active-hold uniqueness is not part of T02, which creates no hold; that concern remains a
+separate slice.
+
+### Tests and verification
+
+Tests were added before implementation. On the original handler, the focused run was genuinely red:
+**3 failed / 7 passed** — both concurrent attempts succeeded, the simulated CAS loser succeeded,
+and the expected transaction was absent.
+
+| Gate | Result |
+|---|---|
+| Focused T02 handler + relational CAS tests | **10 passed / 0 failed** |
+| Full `ResourceSchedulingBooking.Application.Tests` | **267 passed / 0 failed** |
+| `dotnet build SCRIPE-Backend.sln --no-restore` (Debug) | **Succeeded: 0 errors, 1 pre-existing `NU1903` SSH.NET warning** |
+| Schema/migrations | No persistence-model change; no migration or pending-model-change run required |
+
+Coverage includes normal `Draft -> Requested`, invalid source state, deterministic CAS-loser
+conflict with no request/history effects, two concurrent handler attempts with exactly one winner,
+replay without duplicate T02 effects, real relational CAS concurrency, and tenant isolation.
+
+### Scope fence
+
+No T06, quota, pricing, finance, cancellation, availability, hold model, or frontend behavior was
+changed.
+
+---
+
+## Venue Operator Vertical Slice 1 — Resource Profile + Availability verified (2026-09-02)
+
+The first usable operator path from Facility Operations profile setup to RSB recurring availability
+and resource-scoped availability preview is implemented.
+
+### Implementation
+
+- Added `/venue/resource-profiles` with Facility-scoped profile browse/create/edit, operating policy,
+  timezone, operating days, buffers, repeatable usage types, permissions, and EN/AR locales.
+- Added `/venue/availability` with a resource picker, recurring weekly window editor, effective
+  range/timezone controls, guarded create/replace, and a published-resource preview panel.
+- Calendar define/replace normalizes local effective dates through server `TimeZoneContext`, validates
+  overlap/capacity, and serializes by tenant/resource. Replace now uses a persisted monotonic
+  `AvailabilityCalendar.Version` and a guarded repository update inside an explicit transaction;
+  zero affected rows is the deterministic stale-editor conflict and rollback retains the prior
+  valid version/windows.
+- VEN-09 resolver logic now segments the request at every layer boundary; a partial opening exception
+  can no longer open a closed remainder. Every subinterval must resolve open for the requested
+  interval to be available, with half-open boundary semantics retained.
+- Added `GET /api/v1/availability/search`, `availability-search.view`, feature-gated reads, and an
+  active, current-effective, non-empty calendar publication prerequisite for non-composite resources.
+- Module ownership remains strict: Facility Operations owns profiles; RSB owns availability and
+  booking-time truth; no cross-module DbContext access was introduced.
+- Search and hold-time resolution are DI aliases of the same scoped `AvailabilityProjectionResolver`;
+  hold creation still passes the resulting projection into the capacity allocator, so search remains
+  advisory rather than a new integrity boundary.
+- Added provider migrations for SQL Server (`20260901182401`), PostgreSQL (`20260901182411`), and
+  Oracle (`20260901182417`), each adding only the calendar version column.
+
+### Evidence
+
+| Gate | Result |
+|---|---|
+| Runtime SDK | **.NET SDK 10.0.400 selected** by the system `dotnet`; repository targets `net10.0` and has no `global.json` override |
+| Restore | **Passed** with external NuGet access; sandbox-only `NU1900` vulnerability-feed warnings remain |
+| RSB Domain tests | **108 passed / 0 failed** |
+| RSB Application tests | **310 passed / 0 failed** |
+| Facility Operations Application tests | **75 passed / 0 failed** |
+| Entitlements Application tests | **241 passed / 0 failed** |
+| Focused backend evidence | **Passed:** precedence 22, availability search 16, Core timezone 7, relational calendar CAS/rollback, publication readiness, and search/hold resolver parity |
+| Solution build | **Passed:** 0 errors, 54 warnings (`NU1900` feed warnings plus the existing `NU1903` on `SSH.NET 2023.0.0` in API integration tests) |
+| Provider persistence models | **Passed:** SQL Server, PostgreSQL, and Oracle report no pending model changes |
+| Focused Venue frontend tests | **12 passed / 0 failed** across 5 files |
+| Full frontend test suite | **636 passed / 0 failed** across 87 files |
+| TypeScript (`npx tsc --noEmit`) | **Passed** |
+| Full ESLint error gate (`npx eslint . --quiet`) | **Passed, 0 errors**; initial full scan recorded 653 pre-existing warnings |
+| Next.js production build | **Passed**, 131 routes; both new Venue routes emitted |
+| Backend/frontend `git diff --check` | **Passed** (line-ending notices only) |
+| Container-backed API integration | **Not run:** Docker daemon unavailable; project compiled in solution build |
+
+Backend evidence covers calendar locks/date normalization, exactly-one-winner relational CAS,
+transaction rollback, tenant isolation, capacity overrides, adversarial precedence boundaries,
+availability search capacity, DST/nonexistent/ambiguous local times, search/hold resolver parity,
+and current-calendar publication readiness. The slice is E3 verified for all available non-container
+gates. Docker-backed integration remains explicitly unverified rather than inferred.
+
+### Limitations and scope fence
+
+Availability search is resource-scoped advisory UX; booking commands remain the integrity boundary.
+No authoritative operator-to-site assignment model exists, so the UI does not claim site-level data
+scope. Dated exception, blackout, and maintenance authoring UI remain separate work. No pricing,
+finance, cancellation, Control Tower, or pooled-quota work was added. Unrelated dirty worktree
+changes were preserved. **Booking Operator UI was not started.**
+
+---
+
+## Venue Operator Vertical Slice 2 — Booking Workspace verified (2026-09-02)
+
+The first coherent operator-assisted booking journey is implemented at `/venue/bookings/new`:
+
+```text
+Existing Party → local request criteria → authoritative availability search
+→ T01 Draft → T04 Hold → T06 Confirm
+```
+
+### Lifecycle and integrity
+
+The workspace uses the existing `Draft → Held → Confirmed` fast path. T04 is explicitly supported by
+the current kernel for immediate operator/walk-in booking; T02 would add a formal BookingRequest row
+and permission but no additional request truth needed by this journey. The domain lifecycle remains
+the only lifecycle authority.
+
+Availability search is advisory. Its server-returned resource and UTC interval are mapped into T01;
+T04 re-resolves availability/capacity and remains the linearization point. If another actor takes the
+slot between Search and Hold, the backend conflict is mapped to a normal, localized operational state
+that clears the stale candidate and requires a new search. A retained Draft may be reused only for the
+same customer/resource/interval/quantity fingerprint; changing customer or criteria invalidates it.
+Synchronous submission guards prevent double-click duplication, while backend idempotency keys remain
+the retry authority.
+
+The hold view displays the server `ExpiresAtUtc` value and a presentation-only countdown. Expiry
+disables confirmation and returns the operator to search. Confirmation remains separately gated by
+`reservations.confirm`, so a hold-capable operator can hand off to an authorized confirmer.
+
+### Frontend and composition
+
+- Added the Venue booking domain/data/presentation submodule and composed route
+  `/venue/bookings/new`.
+- Added existing-Party search and hydration through Party Kernel; no Party data or customer aggregate
+  was duplicated in RSB. The current Party projection exposes display name/type but not contact
+  details, so quick-create and contact projection remain explicit carryover.
+- Added facility, date, local start time, duration, quantity, resource-kind, and usage-type criteria.
+  Facility Resource Profile timezones feed the existing server conversion/search contract; the
+  frontend does not calculate availability.
+- The current resource-scoped search API is fanned out across a bounded set of published leaf
+  resources and enriched only with existing facility/profile labels. Partial search failures are
+  visible; all-resource network failure is retryable.
+- Added concise held and confirmed summaries. Confirmed state includes customer, resource, localized
+  interval, and reservation reference, plus `Create another booking` only; no nonexistent calendar
+  route was invented.
+- Added effective-permission checks for Party, Facility, profile, resource, availability, reservation,
+  and hold reads/writes. `reservations.confirm` is intentionally separate. No role names are used.
+- Added native EN/AR locale parity and RTL/logical layout behavior.
+- Registered the localized, `Venue.Enabled`-gated backend menu item. The first full frontend run also
+  caught and corrected the hold endpoint to the backend's actual slugified `/v1/booking-holds` route.
+- Preserved structured business-rule 403 details in the shared API client so `Venue.Enabled` denial
+  can be represented separately from permission denial without weakening server authorization.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| Runtime SDK | **.NET SDK 10.0.400** |
+| Focused booking frontend | **28 passed / 0 failed** across 8 files |
+| Full frontend Vitest | **661 passed / 0 failed** across 94 files |
+| TypeScript | **Passed** (`npx tsc --noEmit`) |
+| Full ESLint error gate | **Passed, 0 errors** (`npx eslint . --quiet`) |
+| Next.js production build | **Passed**, 132 routes including `/venue/bookings/new` |
+| Focused RSB menu tests | **2 passed / 0 failed** |
+| Full RSB Application tests | **312 passed / 0 failed** |
+| Backend solution build | **Passed: 0 errors, 54 warnings** (offline `NU1900` advisory lookups and existing `NU1903` on `SSH.NET 2023.0.0`) |
+| Persistence/migrations | No model change; no migration or pending-model-change check required |
+| Container-backed API integration | **Not run:** Docker remains unavailable; existing environment gap preserved |
+
+Coverage includes Party lookup/hydration; request mapping; loading, results, no availability and
+network failure; selection invalidation; exact T01/T04/T06 ordering; successful hold; the real
+Search-to-Hold race; expiry; confirmation; delegation; double-submit protection; backend/domain
+errors; completed booking context; EN/AR parity; and RTL behavior.
+
+### Limitations and scope fence
+
+The current APIs do not implement the future authoritative site/resource operator data-scope model;
+frontend filters are not claimed as authorization. Search is bounded to the first 100 current
+facilities/profiles/resources because the backend API is resource-scoped. A failed T04 can leave a
+valid Draft because no cancellation/delete mutation exists in this slice. Docker-backed runtime API
+integration remains unverified rather than inferred.
+
+No Pricing, Quote, PriceSnapshot, Finance, payment, deposit, invoice, cancellation, reschedule,
+resource-change, check-in, no-show, completion, Control Tower, Operations Calendar, public
+self-booking, or blackout/maintenance authoring was added. Unrelated worktree changes were preserved.
+
+---
+
+## Venue Operator Vertical Slice 3 — Operations Calendar verified (2026-09-10)
+
+The production operator day calendar is implemented at `/venue/calendar` as a bounded
+Resource × Time workspace. It composes Facility-owned labels/timezone policy and lazy Party-owned
+customer identity with an RSB-owned allocation projection; no module reads another module's
+DbContext or repository.
+
+### Read architecture and operational behavior
+
+- Added `GET /api/v1/operations-calendar?dateLocal=&timeZoneId=&resourceIds=` guarded by
+  `Venue.Enabled`, `reservations.view`, authentication, admin workspace scope, rate limiting, and
+  ambient tenant filtering.
+- The server converts `[local midnight, next local midnight)` through the existing timezone kernel,
+  returning explicit UTC bounds that correctly yield 23/24/25-hour DST days. Reads require 1–50
+  encrypted resource IDs and return at most 500 deterministically ordered blocks with truncation.
+- Occupancy is exactly Held, Confirmed, and CheckedIn. Held appears only when its RSB hold is Active
+  and `ExpiresAtUtc > AsOfUtc`; expired-unswept and converted holds plus terminal states do not
+  render as active occupancy. Overlap remains half-open.
+- The timeline remains chronologically LTR inside EN/AR shells, stacks genuinely overlapping blocks
+  on separate tracks, places touching bookings edge-to-edge, and exposes a current-time marker.
+- Empty hourly cells are actionable only when not overlapped and the operator has the existing Party,
+  availability-search, reservation-create, and hold-create permissions. They deep-link to Booking
+  Workspace prefill; no booking is created until the existing server-authoritative Search/T01/T04
+  workflow executes.
+- The concise detail sheet lazily hydrates Party display name only with `parties.view`; no N+1 Party
+  calendar query or copied customer source of truth was introduced. The only action is existing T06
+  for a live Held reservation with `reservations.confirm`. Conflict/expiry triggers authoritative
+  refresh. No unsupported lifecycle buttons were added.
+- Facility Resource Profile list projection now includes its already-owned OperatingPolicy/timezone
+  and UsageTypes, resolving the discovered calendar composition blocker without a schema change.
+- Added localized backend/menu copy and native frontend EN/AR parity, RTL logical layout, native
+  focusable buttons, textual statuses, accessible booking/empty-slot names, and visible focus styles.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| Focused Operations Calendar + Booking prefill frontend | **37 passed / 0 failed** across 10 files |
+| Full frontend Vitest | **686 passed / 0 failed** across all 101 files (seven deterministic one-worker shards after a monolithic worker-pool OOM) |
+| TypeScript | **Passed** |
+| Full ESLint error gate | **Passed, 0 errors** |
+| Next.js production build | **Passed**, 133 routes including `/venue/calendar` |
+| Focused RSB calendar query/repository/menu | **9 passed / 0 failed** |
+| Focused Facility profile projection | **3 passed / 0 failed** |
+| Controller permission/catalog parity | **1 passed / 0 failed** |
+| API runtime architecture contracts | **41 passed / 0 failed** |
+| Full RSB Application tests | **319 passed / 0 failed** |
+| Full Facility Operations Application tests | **76 passed / 0 failed** |
+| Backend solution build | **Passed: 0 errors, 54 warnings** (offline `NU1900`; existing `NU1903` SSH.NET advisory) |
+| Persistence/migrations | No model change; migration and pending-model checks not applicable |
+| Diff hygiene | Backend/frontend/root `git diff --check` passed; line-ending notices only |
+| Interactive visual evidence | Local app started successfully, but this session exposed no usable browser provider; automated AR/RTL/a11y coverage passed |
+| Docker-backed integration | Not run; existing Docker environment gap remains |
+
+The monolithic full Vitest attempt failed before test execution because Node's worker process ran out
+of memory. The repository's complete 101-file inventory was then run in seven bounded shards: Core
+21/111, Admin 14/63, Billing 12/41, Custom Fields 25/319, Shared 9/82, Plugins 1/8, and Venue 19/62.
+
+### Scope fence and carryover
+
+No Control Tower, Attention Center, Booking 360, Pricing, Finance, payments, cancellation,
+rescheduling, resource change, check-in/no-show/complete commands, WebSockets, public booking, or
+blackout/maintenance authoring was implemented. Site/resource operator authorization remains a
+known backend scope gap; frontend Facility/resource filters are not represented as authorization.
+Calendar composition remains bounded to the first 100 setup records, 50 visible resource lanes, and
+500 blocks. Party names are intentionally loaded only after opening detail. Unrelated worktree
+changes were preserved.
+
+---
+
+## Venue Operator Vertical Slice 4 — Booking 360 verified (2026-09-11)
+
+The canonical operational reservation detail is implemented at
+`/venue/bookings/[reservationId]`. Booking 360 composes RSB-owned reservation/hold/history truth,
+Party-owned customer display identity, and Facility Operations-owned resource profile/Facility/timezone
+through bounded module APIs and frontend repositories. No Booking 360 aggregate/table, cross-module
+DbContext read, Party/Facility duplication, or Finance projection was introduced.
+
+### Read architecture and operator behavior
+
+- Added tenant-filtered, `Venue.Enabled`-gated,
+  `GET /api/v1/reservations/{id}/operational-detail` under `reservations.view`. It returns encrypted
+  reservation/resource/customer/hold IDs, reference, status, requested UTC interval, quantity,
+  server as-of, only a live active hold, and deterministic append-only history.
+- Lifecycle history is ordered by timestamp then persisted ID and presented with localized operator
+  descriptions rather than technical transition codes. Actor names are not fabricated.
+- Party and Facility enrichments load only the exact referenced IDs. Either may fail or be restricted
+  without hiding the core reservation. The approved Party projection currently supplies display
+  identity only, so contact values are deliberately absent.
+- Facility Resource Profile timezone controls local wall-clock rendering. Missing enrichment falls
+  back explicitly to UTC, never browser scheduling time. Hold countdown elapsed time is anchored to
+  server `AsOfUtc`; it is display-only.
+- Calendar blocks navigate directly to Booking 360 and its duplicate detail/confirm sheet was removed.
+  Confirmed Booking Workspace results link to the same canonical route.
+- Existing T06 is the only action. It appears only for an authorized Held reservation with a live
+  hold, prevents double submission, uses a stable idempotency key, and reloads authoritative state.
+  Pending Approval can show its live hold read-only.
+- Review found and fixed an existing server integrity gap: expired-but-unswept Active holds could be
+  confirmed before the expiry sweep. The hold conversion CAS now atomically requires
+  `ExpiresAtUtc > serverNow`; the exact boundary is rejected while the CAS remains the linearization
+  point. No schema or quota-ordering change was made.
+- Native EN/AR parity covers all lifecycle states/transitions. RTL uses logical layout, IDs remain
+  readable LTR, the timeline stays chronological, controls are native keyboard targets, statuses are
+  textual, and focus moves to the canonical heading after initial load or an authoritative status
+  change.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| Focused Booking 360 frontend | **20 passed / 0 failed** across 6 files |
+| Focused Booking 360 + Calendar + Workspace | **61 passed / 0 failed** across 19 files |
+| Full frontend Vitest inventory | **699 passed / 0 failed** across 106 files (bounded one-worker shards) |
+| TypeScript | **Passed** |
+| Full ESLint error gate | **Passed, 0 errors** |
+| Next.js production build | **Passed**, 133 routes including `/venue/bookings/[reservationId]` |
+| Focused Booking 360 backend | **5 passed / 0 failed** |
+| Focused T06 confirmation/conversion | **38 passed / 0 failed** |
+| Full RSB Application tests | **328 passed / 0 failed** |
+| Controller permission/catalog parity | **1 passed / 0 failed** |
+| API runtime architecture contracts | **41 passed / 0 failed** |
+| Backend solution build | **Passed: 0 errors, 1 existing NU1903 SSH.NET warning** |
+| Persistence/migrations | No model change; no migration/model check required |
+| Interactive visual evidence | Local app started; Computer Use exposed no browser provider |
+| Docker-backed integration | Not run; existing environment gap remains |
+
+Full frontend shards were Core 21/111, Admin 14/63, Billing 12/41, Custom Fields 25/319, Shared
+9/82, Plugins 1/8, and Venue 24/75. The requested .NET SDK 10.0.400 was unavailable; the installed
+10.0.401 SDK was used successfully.
+
+### Limitations and scope fence
+
+The authoritative Site/Resource operator-scope gap remains; frontend enrichment permission checks are
+not represented as row-level authorization. Party contacts, operator actor-name composition, request
+notes, Communication activity, and money data are unavailable and therefore not shown. Docker runtime
+and interactive browser/RTL visual QA remain explicit environment gaps.
+
+No Check-in, No-show, Complete, Cancellation, Reschedule, Change Resource, Pricing, Finance, Payments,
+Attention Center, Control Tower, or new lifecycle command was implemented. Unrelated worktree changes
+were preserved.
+
+---
+
+## Venue Operator Vertical Slice 5 — Live Reservation Operations verified (2026-09-12)
+
+RSB now supports the narrow operational lifecycle slice: T09 `Confirmed -> CheckedIn`, T10
+`CheckedIn -> Completed`, and T12 `Confirmed -> NoShow`. Each named command/API is independently
+permissioned, `Venue.Enabled`-gated, tenant-scoped, idempotent, and uses the existing expected-status
+CAS as its sole persistence linearization point. The CAS winner writes exactly one status-history row
+and success idempotency record in the same transaction. T10/T12 also reverse held-capacity buckets
+and append capacity-ledger evidence transactionally, so the existing occupancy model stops rendering
+completed/no-show reservations.
+
+Booking 360 exposes only legal, permitted operations. No-show requires deliberate confirmation and
+bounded operator reason; actions disable repeat submit and reload authoritative state after success,
+conflict, or stale-state response. EN/AR, logical RTL, keyboard dialog behavior, and live/focused
+operation feedback are covered. The calendar continues to render only Held, Confirmed, and CheckedIn
+as occupancy.
+
+| Gate | Result |
+|---|---|
+| Slice 5 focused frontend | **44 passed / 0 failed** across 10 files |
+| Full frontend Vitest | **714 passed / 0 failed** across 107 files |
+| TypeScript / ESLint / Next build | **Passed** |
+| RSB Domain | **108 passed / 0 failed** |
+| Full RSB Application | **376 passed / 0 failed** |
+| Permission catalog / API architecture | **1 / 41 passed** |
+| Backend solution build | **Passed: 0 errors; 1 existing NU1903 warning** |
+| Persistence/migrations | No EF model/schema change; no migration or pending-model check required |
+
+T11 Partial Fulfillment remains deferred because the required incident-reference contract is absent.
+T16 No-show correction remains deferred because correction authority, mandatory reason, and atomic
+capacity reacquisition do not exist. Facility-owned arrival evidence (`CheckInRecord`), executable
+timing policies, Site/Resource operator authorization, and lifecycle outbox design remain carryover.
+Docker-backed integration and interactive browser/RTL visual QA are environment gaps; no unrelated
+worktree change was overwritten.
+
+---
+
+## Venue Operator Slice 6 — Booking Change Operations (2026-09-12, audited 2026-09-13)
+
+| Repo | Status | Summary | Verification |
+|---|---|---|---|
+| SCRIPE-Backend | Implemented and audit-hardened | Added T13 cancellation, T14 reschedule, and T15 change-resource named commands/endpoints; hold-release CAS; guarded confirmed-allocation CAS; sorted source/target capacity transfer; current-allocation terminal release; permissions and localized errors. Audit also closed the resource-deletion/purge integrity gap: a SchedulableResource with any Reservation reference (including a soft-deleted reservation) is now rejected before its restrictive FK can strand a later purge. No EF model change or migration. | RSB Application tests **380/380**; relational concurrent allocation CAS, tenant-isolation proof, and the resource-deletion guard passed. Application/API builds previously passed (0 errors). |
+| SCRIPE-Frontend | Implemented and audit-corrected | Added Venue permission constants and typed Booking service/repository endpoint mappings plus intentional Booking 360 cancel/reschedule/change-resource dialogs, advisory search/review, reload, and EN/AR/RTL copy. Audit corrected the Facility-id handoff and the T13 eligible-state UI mismatch. | `npx tsc --noEmit` passed; focused BookingService Vitest **10/10**; focused Booking 360 + Venue Overview **44/44**; Venue-scoped ESLint 0 warnings/errors. |
+| API integration dependencies | Security remediation | Upgraded `Testcontainers.PostgreSql` 3.10.0 → 4.15.0 because its old transitive `SSH.NET 2023.0.0` carried `GHSA-q939-rpr3-3284`. Resolved graph now uses `SSH.NET 2026.0.0`. | `API.IntegrationTests` restored and built with **0 warnings / 0 errors**. Docker runtime tests remain environment-unavailable. |
+| superproject reports | Updated | Slice 6 report reconciled to actual UI state and this ledger records the audit fixes and evidence. | Release-readiness audit remains negative pending global lint, provider/runtime evidence, and worktree reconciliation. |
