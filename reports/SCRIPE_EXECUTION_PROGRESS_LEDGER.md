@@ -5715,6 +5715,31 @@ Nothing pushed.
 
 ---
 
+## Venue Operational Data Scope — enforcement completion (2026-09-15)
+
+| Work package | Scope | Evidence | Status |
+|---|---|---|---|
+| Site / Facility / Resource Operational Data Scope | Identity-owned `TenantWide`/`Restricted` policy, durable Site/Facility/Resource grants, protected Owner authority, audited `venue.scope.override`, and same-module hierarchy enforcement across Facility Operations and RSB reads/mutations. No cross-module DbContext, repository, EF navigation, or FK was introduced. | Identity **295/295**, Facility Operations **87/87**, RSB **389/389**; API host build **0 errors**; Identity `has-pending-model-changes` clean for SQL Server, PostgreSQL, Oracle. | GREEN — backend `b863544a0`; superproject pointer/docs commit pending. |
+
+### Verification notes
+
+- IDOR behavior is non-enumerating: direct inaccessible Facility/RBS targets return `NotFound`, and
+  the Facility and RSB denial tests prove mapping/resolution/mutation side effects do not run.
+- Grant and revoke commands independently enforce `identity_context.scopes_manage`; controller
+  attributes are not the only defense. Grant reasons are bounded to the model's 500-character
+  limit and stored trimmed for auditability.
+- Migrations are additive. SQL Server/Oracle's pre-existing unrelated `SignupSessions.CreatedAt`
+  default drift was deliberately excluded from this scope migration.
+- Docker-backed provider execution and authenticated browser flow evidence remain external/unrun.
+  NuGet's vulnerability metadata service was unavailable during final verification; local package
+  restore and the API host build succeeded with `NU1900` warnings only.
+- Restricted-mode list paths safely post-filter bounded pages. They never expose or count
+  unauthorized data, but may return an undersized page when allowed and denied rows are mixed.
+  Treat complete restricted pagination as a later query-shaping optimization before high-volume
+  rollout; it is not an authorization bypass.
+
+---
+
 # Finding — "updates target the draft when one exists" is gated on Step 1.5 Part B
 
 **Decision taken:** 2026-08-22, user chose *"Updates target the draft when one exists"* as the fix for
