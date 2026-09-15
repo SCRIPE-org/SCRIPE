@@ -5933,3 +5933,25 @@ header now says so outright rather than leaving it to be discovered.
 | `SCRIPE-Backend` `a6c19b6f` | unchanged — **4264 passed / 22 assemblies** |
 
 Nothing pushed.
+
+---
+
+## Venue Wave 1 — Maintenance / Blackout Authoring (2026-09-15, in progress)
+
+| Scope | Evidence | Status |
+|---|---|---|
+| Backend truth and boundaries | Explicit RSB blackout/maintenance commands, queries, controllers, repository paging, operational-scope guard enforcement, CAS `Version` concurrency, structured logs; no Facility/Identity DbContext access. Detail reads intentionally bypass cache so scope revocations take effect immediately. | Verified by code review and fresh RSB application tests: 396/396. |
+| Persistence parity | `AddResourceBlockVersions` generated for SQL Server, PostgreSQL, and Oracle; existing rows default to version `1`. Pending-model-change checks passed for all three provider contexts. | Verified static/model parity; no live provider update in this environment. |
+| Affected regressions | Facility Operations 87/87; Identity 295/295; runtime architecture 48/48; API host build 0 errors. | Green; NuGet vulnerability metadata feed was unavailable (`NU1900`) but restore/build used the local cache. |
+| Operator UI | Resource-context blackout/maintenance authoring panel, API service/repository contracts, permission gates, EN/AR strings, and focused tests are implemented. | Focused TypeScript/tests were executed earlier and `pnpm build` exited 0; final targeted lint is **unverified** because pnpm cache approval was rejected with an exhausted-workspace-credits message. |
+| External evidence | Docker/provider integration and authenticated browser/RTL walkthrough. | Not run; recorded, not passed. |
+
+---
+
+## Venue Wave 2 — Attention Center discovery (2026-09-15)
+
+| Scope | Evidence | Status |
+|---|---|---|
+| Signal inventory | Repository-grounded plan identifies exactly three RSB-truth signals: published resource without a current usable base calendar; hard blackout/live-allocation overlap; hard maintenance-block/live-allocation overlap. Finance, pricing, cutoff, expiry-job, maintenance-workflow, and inferred-state candidates are explicitly rejected. | Discovery complete; no Wave 2 implementation started. |
+| Boundary and security design | RSB read-time projection only; no alert persistence and no reuse of Entitlements `OperationalAlert`; source permissions plus operational data scope filter must run before count/order/page. Existing single-item scope contracts need a neutral bulk extension before implementation, not a scope-policy redesign. | Planned. |
+| Delivery sequencing | Wave 1 remains separately blocked on its external frontend lint gate. Wave 2 code must not be staged or committed until that gate executes, Wave 1 is committed/pushed, and its focused commits are isolated. | Enforced. |
