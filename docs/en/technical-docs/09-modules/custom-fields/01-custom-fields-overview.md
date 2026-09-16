@@ -13,7 +13,7 @@ The Custom Fields module lets each tenant extend the platform's records with the
 
 A custom field is a tenant-defined extension to an existing entity. Each definition carries a machine key (unique per tenant and entity type), bilingual labels, a value type, an optional required flag, an optional list of allowed options for Select fields, and a sort order. Values are stored typed rather than in an untyped JSON blob.
 
-### LayoutGrid Tenant-Scoped
+### FormInput Tenant-Scoped
 
 Every definition is owned by a tenant and isolated by the global tenant query filter. System-level (shared) definitions are supported for platform operators.
 
@@ -23,7 +23,7 @@ Fields attach to a host entity via its canonical entity-type key, validated agai
 
 ### Type Typed Values
 
-Each field declares a value type (Text, Number, Boolean, Date, or Select), avoiding an untyped metadata blob and enabling proper validation.
+Each field declares one of twenty-two value types — from plain text and numbers through references, an uploaded file or image, and formatted rich text — avoiding an untyped metadata blob and enabling proper validation.
 
 ### ShieldCheck Immutable Keys
 
@@ -31,7 +31,7 @@ The entity-type key and machine key are immutable after creation so already-stor
 
 ## Value Types
 
-Supported value types are Text, Number, Boolean, Date, and Select. Select fields carry a newline-separated list of allowed options; non-Select fields must not carry options. The API enforces this on both create and update.
+Twenty-two value types are supported end to end — see the operator documentation's Value Types page for the complete list. Select and MultiSelect fields carry a newline-separated list of allowed options; other types must not carry options. The API enforces this on both create and update.
 
 ## Data Model
 

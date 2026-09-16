@@ -1,0 +1,76 @@
+name: "Meta-Repo CI & Governance"
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submodule-integrity:
+    name: Verify Submodule Remote Pointers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Meta-Repository
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Validate .gitmodules and Commit Trees
+        shell: bash
+        run: |
+          echo "=== Auditing Submodule Declarations ==="
+          test -f .gitmodules || { echo "Missing .gitmodules file!"; exit 1; }
+
+          echo "=== Registered Submodules ==="
+          git config --file .gitmodules --get-regexp path
+
+          echo "=== Submodule Tree Status ==="
+          git submodule status
+
+  governance-and-architecture:
+    name: Architecture & Configuration Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Meta-Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Core Governance Files
+        shell: bash
+        run: |
+          echo "Checking mandatory repository governance files..."
+          for file in "AGENTS.md" "scripe.config.json" "README.md" "SECURITY.md"; do
+            if [ ! -f "$file" ]; then
+              echo "❌ Error: Missing mandatory file: $file"
+              exit 1
+            fi
+            echo "✅ $file exists"
+          done
+
+      - name: Validate Configuration Schema
+        shell: bash
+        run: |
+          python3 -c "import json; json.load(open('scripe.config.json'))"
+          echo "✅ scripe.config.json is valid JSON"
+
+  compose-validation:
+    name: Validate Docker Compose Orchestration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Meta-Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose File Syntax
+        shell: bash
+        run: |
+          if [ -f "docker-compose.microservices.yml" ]; then
+            docker compose -f docker-compose.microservices.yml config --quiet
+            echo "✅ docker-compose.microservices.yml is syntactically valid"
+          fi

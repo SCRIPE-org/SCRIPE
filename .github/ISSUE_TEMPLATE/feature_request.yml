@@ -1,0 +1,53 @@
+name: "💡 Feature Proposal"
+description: Propose a new capability, architecture improvement, or enhancement.
+title: "[Feature]: "
+labels: ["enhancement", "architecture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please consult `AGENTS.md` before proposing architectural changes to ensure alignment with SCRIPE domain boundaries.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Domain / Module
+      description: Which area does this proposal target?
+      options:
+        - Facility Operations & Booking
+        - Multi-Sport Academy Operations
+        - Football Intelligence
+        - Core Platform / Identity / Entitlements
+        - Dev-Tools & Engineering Experience
+        - Mobile App (Flutter)
+        - Infrastructure / CI/CD
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: Is your feature request related to a problem or business outcome?
+      placeholder: I'm always frustrated when...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution & Architectural Impact
+      description: Describe the solution, affected boundaries, and aggregates.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any alternative solutions or workarounds you considered?
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Architectural Compliance Checklist
+      options:
+        - label: This proposal adheres to the cross-module boundaries in `AGENTS.md` (no cross-context EF navigations).
+          required: true
+        - label: This proposal does not duplicate existing domain capabilities.
+          required: true
