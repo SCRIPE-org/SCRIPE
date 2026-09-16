@@ -260,8 +260,50 @@ src/app/
 - Use `buildUrl()` for query parameters.
 - Base URL prefix `V1` is imported from `@/core/config/api-endpoints/_shared`.
 
-### Key Rules
+---
+
+## React 19 & React Compiler Memoization Rules
+
+Next.js 15/16 with React 19 uses React Compiler for automatic fine-grained memoization. Manual `useMemo` and `useCallback` must strictly follow these rules to avoid breaking compiler optimization:
+
+### 1. Avoid Unnecessary `useMemo` for Lightweight Derived Values
+Do NOT wrap simple dictionary lookups, array `.find()`, string interpolation, or lightweight conditionals in `useMemo`.
+- ❌ **Wrong**: `const name = useMemo(() => items.find(x => x.id === id)?.name ?? "—", [items, id]);`
+- ✅ **Correct**: `const name = items.find(x => x.id === id)?.name ?? "—";`
+
+### 2. Never Use Optional Chaining or Nested Sub-properties in Dependency Arrays
+If an object property (e.g. `field?.entityTypeKey`) is used inside `useMemo`, React Compiler infers `field` as the dependency. Having `[field?.entityTypeKey]` in the dependency array causes:
+`Compilation Skipped: Existing memoization could not be preserved. Inferred less specific property than source.`
+This forces React Compiler to skip optimizing the entire component!
+
+- ❌ **Wrong**:
+  ```tsx
+  const entityInfo = useMemo(() => {
+    return entityTypes.find(e => e.key === field.entityTypeKey);
+  }, [entityTypes, field?.entityTypeKey]);
+  ```
+- ✅ **Correct (Derived Value)**:
+  ```tsx
+  const entityInfo = field?.entityTypeKey
+    ? entityTypes.find(e => e.key === field.entityTypeKey) ?? null
+    : null;
+  ```
+- ✅ **Correct (If expensive computation genuinely needs memoization)**:
+  ```tsx
+  // Option A: Extract primitive variable before the hook
+  const entityTypeKey = field?.entityTypeKey;
+  const expensiveResult = useMemo(() => heavyTransform(entityTypeKey), [entityTypeKey]);
+
+  // Option B: Pass full object dependency
+  const expensiveResult = useMemo(() => heavyTransform(field), [field]);
+  ```
+
+---
+
+## Key Rules
 - **NEVER use `fetch` directly** — always use `IApiService` via DI
 - **NEVER hardcode API URLs** directly in service methods — always define them in a co-located local endpoints registry file
 - **ALWAYS sanitize user inputs** before sending to API
 - **ALWAYS handle loading/error states** in viewmodels
+- **NEVER use unnecessary manual `useMemo` with nested/optional-chained property dependency mismatches** (breaks React Compiler)
+

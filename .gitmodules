@@ -12,3 +12,11 @@
 	branch = main
 
 
+[submodule "SCRIPE-Website"]
+	path = SCRIPE-Website
+	url = https://github.com/SCRIPE-org/SCRIPE-Website.git
+	branch = main
+[submodule "SCRIPE-Coach-App"]
+	path = SCRIPE-Coach-App
+	url = https://github.com/SCRIPE-org/SCRIPE-Coach-App.git
+	branch = main

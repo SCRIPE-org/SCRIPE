@@ -1,6 +1,0 @@
-{
-  "_readme": "Allowlist for reports/system-recovery/tools/pagination-dto-shape-guard.mjs. An entry exempts exactly one <interfaceName>::<file> wire-shape interface from the page/pageNumber gate. EVERY field in `required` is mandatory; an entry missing any of them grants nothing AND is reported as an allowlist error. Expected to stay empty in practice: every paginated endpoint in this codebase shares the one canonical Core.Application.Common.PagedResult<T> envelope (always pageNumber, camelCase-serialized), so there is no legitimate reason for a wire type to declare page instead -- unlike encrypted-id's allowlist, which has real SAFE_INTERNAL cases, an entry here would mean a genuinely different backend serializer for that one endpoint, which should be independently verified before ever being added.",
-  "required": ["interfaceName", "file", "classification", "reason", "owner"],
-  "optional": ["removalCondition"],
-  "entries": []
-}
