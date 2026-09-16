@@ -1,6 +1,6 @@
 # SCRIPE Venue Wave 2 — Attention Center: Discovery and Architecture Plan
 
-**Status:** IN PROGRESS — discovery and architecture only. No Wave 2 product code may land until Wave 1 is GREEN and committed separately.
+**Status:** GREEN — implementation complete and focused automated gates passed. External browser, Docker-provider, and full TypeScript-memory evidence remain explicitly unverified.
 
 **Date:** 2026-09-15  
 **Owning context:** Resource Scheduling & Booking (RSB)  
@@ -14,7 +14,7 @@ It does not create an alert workflow, acknowledge/dismiss state, synthetic dashb
 
 ## 2. Repository-grounded current reality
 
-There is no Venue Attention Center, RSB attention query, RSB attention controller, Venue route, frontend data contract, or attention-specific permission today. The unrelated Entitlements `OperationalAlert` persistence is a dead-letter/integration concern and is not a Venue operational projection; it must not be reused.
+The completed slice provides an RSB read-time query/controller, an explicit `venue-attention.view` permission/menu item, and a Venue Attention Center route/data contract. The unrelated Entitlements `OperationalAlert` persistence remains a dead-letter/integration concern and is not reused.
 
 RSB does already own the facts needed for the limited initial set:
 
@@ -188,24 +188,32 @@ Structured query logs should record request outcome, tenant context, scoped cand
 
 ## 17. Dependencies and implementation sequence
 
-1. **Wave 1 must become GREEN first:** run the currently blocked targeted frontend lint without a workaround, then commit/push Wave 1 in its own backend/frontend/superproject commits.
-2. Implement and test the neutral bulk scope contract, preserving the approved scope policy.
-3. Implement RSB candidate projection/query/API and all backend security tests.
-4. Implement the isolated Venue Attention Center UI and EN/AR tests.
-5. Run affected regression/build gates, commit Wave 2 separately, then move to the next roadmap wave.
+1. Wave 1's targeted lint was subsequently run clean and Wave 1 was committed/pushed separately.
+2. The neutral bulk scope contract is implemented across Core contracts, Facility scalar hierarchy projection, and Identity's single-grant-load resolver; its policy remains unchanged.
+3. RSB now constructs the three signal types from its own persistence, applies accessible profile IDs before `Count`, ordering, and paging, and exposes `GET /api/v1/venue-attention`.
+4. The isolated Venue Attention Center UI is wired through Venue DI, route permissions, EN/AR locales, and only links to authoritative booking/availability destinations.
+5. Focused and affected checks are recorded below; Wave 2 has its own commits.
 
 ## 18. Risks and honest evidence gaps
 
 - The bulk scope contract is a required correctness prerequisite, not an optimization; without it an attention page would either fan out per row or under-count Restricted users.
 - `asOfUtc` predicates are point-in-time truth. A response can become stale after it is returned; no claim of live push is made.
 - Docker-backed provider integration and authenticated browser/RTL walkthroughs are external evidence gaps in this environment. They do not authorize fake runtime claims.
-- The current Wave 1 frontend lint gate is externally blocked by the pnpm cache-approval/credit system. This plan does not treat that as passed and does not stage Wave 2 code with Wave 1.
+- Full frontend TypeScript compilation exhausts this environment's Node memory ceiling before reporting type diagnostics. Targeted ESLint and the focused service test are green; this is external evidence, not a TypeScript pass.
 
 ## 19. Definition of ready
 
-Discovery is complete for the narrow initial inventory. There is no unresolved product-policy decision for the three approved signals. Wave 2 implementation remains locked until Wave 1 is independently lint-verified, committed, and pushed.
+Discovery is complete, Wave 1 is independently completed, and no unresolved product-policy decision exists for the three approved signals.
 
 ## 20. Definition of done
 
 The three approved signal types, secure bulk scope filtering, API, UI, localization, tests, and independent Wave 2 commits are green. All rejected signals remain excluded unless a later owning context supplies the missing policy and source truth.
 
+## 21. Implementation evidence
+
+- **Focused commits:** backend `82fe24eeb` and frontend `87b9707db`; the root pointer/documentation commit carries this evidence update.
+- **Scope first:** RSB obtains candidate Facility resource-profile IDs, Facility Operations returns only same-tenant profile/facility/site coordinates, and Identity returns allowed IDs using the existing TenantWide/Restricted/grant/owner/override policy in one bulk call. RSB uses the result in its predicate before total, sort, and page evaluation.
+- **RSB truth only:** `VenueAttentionRepository` derives calendar gaps, hard blackout intersections, and hard maintenance intersections from RSB tables only. It uses `[start,end)` overlap semantics, excludes soft blocks, and treats Held reservations as live only with an Active hold whose expiry is strictly after `asOfUtc`.
+- **Security:** the API requires `venue-attention.view` and `Venue.Enabled`; the handler withholds each source category unless its own read permissions are present. Encrypted IDs are returned only after scope filtering. No source reason, inaccessible ID, count, or alert persistence is exposed.
+- **Automated evidence (2026-09-16):** RSB 402/402, Facility Operations 87/87, Identity 295/295, focused repository detection 3/3, focused handler security 3/3, focused frontend service 1/1, targeted frontend ESLint clean, API host build 0 errors. `dotnet ef ... has-pending-model-changes` reported no RSB model changes.
+- **External evidence not claimed:** Docker/real-provider integration, authenticated browser/RTL walkthrough, and whole frontend TypeScript compilation (Node memory ceiling). NuGet vulnerability metadata was unreachable, yielding `NU1900` warnings only; cached package restore/build completed.
