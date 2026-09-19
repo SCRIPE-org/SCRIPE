@@ -4653,8 +4653,8 @@ Annual savings: $122,000
 
 | Resource | Description | Access |
 |---|---|---|
-| **Product Demo** | Live walkthrough of all 5 modules | Request at scripe.io/demo |
-| **14-Day Evaluation** | Full source code, no restrictions | Request at scripe.io/trial |
+| **Product Demo** | Live walkthrough of all 5 modules | Request at scripe.org/demo |
+| **14-Day Evaluation** | Full source code, no restrictions | Request at scripe.org/trial |
 | **Documentation Portal** | Complete technical and business docs in 7 languages | Included in every license |
 | **SCRIPE Academy** | Self-paced learning with certifications | Included in Professional+ |
 | **Community Forum** | Connect with other SCRIPE developers | Open to all licensees |
@@ -4662,18 +4662,18 @@ Annual savings: $122,000
 | **Discord Server** | Real-time community chat and support | Open to all licensees |
 | **YouTube Channel** | Tutorial videos, architecture deep dives | Public |
 | **Blog** | Product updates, best practices, case studies | Public |
-| **Newsletter** | Monthly updates on new features and modules | Subscribe at scripe.io |
+| **Newsletter** | Monthly updates on new features and modules | Subscribe at scripe.org |
 
 ## Contact & Sales
 
 | Purpose | Channel |
 |---|---|
-| **Sales Inquiries** | sales@scripe.io |
-| **Technical Questions** | support@scripe.io |
-| **Partnership Program** | partners@scripe.io |
-| **Enterprise Licensing** | enterprise@scripe.io |
-| **Press & Media** | press@scripe.io |
-| **Careers** | careers@scripe.io |
+| **Sales Inquiries** | sales@scripe.org |
+| **Technical Questions** | support@scripe.org |
+| **Partnership Program** | partners@scripe.org |
+| **Enterprise Licensing** | enterprise@scripe.org |
+| **Press & Media** | press@scripe.org |
+| **Careers** | careers@scripe.org |
 
 ---
 
