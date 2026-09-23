@@ -71,7 +71,7 @@ User Acceptance Testing must not rely on human error. We integrate Playwright to
 
 | Test Type | Framework | Coverage Target | Run Frequency |
 | --- | --- | --- | --- |
-| Unit (Backend) | xUnit + FluentAssertions | Domain + Application layers | Every commit |
+| Unit (Backend) | xUnit + AwesomeAssertions | Domain + Application layers | Every commit |
 | Unit (Frontend) | Vitest + Testing Library | ViewModels + utilities | Every commit |
 | Integration | WebApplicationFactory | API endpoints + database | PR merges |
 | E2E | Playwright | Critical user flows | Nightly / pre-release |

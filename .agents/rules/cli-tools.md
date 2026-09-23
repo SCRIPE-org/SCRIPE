@@ -76,15 +76,18 @@ scripe db update --all                               # All modules
 scripe db remove-migration -m <Module>               # Remove last migration
 ```
 
-### Seeding, Reset, Status, Backup
+### Seeding, Reset, Status, Backup & Restore
 ```bash
-scripe db seed                       # Run production seeders
-scripe db seed --dev -m Identity     # Dev seeder for module
-scripe db seed --reset               # Truncate + re-seed
-scripe db status --all               # Applied vs pending migrations
-scripe db reset -m <Module> --confirm  # Drop + recreate (destructive)
-scripe db backup --all               # Backup databases
-scripe db backup -m <Module> -o ./backups
+scripe db seed                            # Run production seeders
+scripe db seed --dev -m Identity          # Dev seeder for module
+scripe db seed --reset                    # Truncate + re-seed
+scripe db status --all                    # Applied vs pending migrations
+scripe db reset -m <Module> --confirm     # Drop + recreate (destructive)
+scripe db backup --all -e production      # Physical backup (.sql/.bak/.dump)
+scripe db backup -m <Module> --format custom # Compressed dump format
+scripe db restore <file> -e staging       # Restore database from backup
+scripe db list-backups                    # Inventory of existing snapshots
+scripe db prune-backups --keep 5 --confirm # Prune old backups
 ```
 
 ---

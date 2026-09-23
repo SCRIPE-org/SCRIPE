@@ -71,7 +71,7 @@ User Acceptance Testing (UAT) не должно зависеть от челов
 
 | Тип теста | Фреймворк | Цель покрытия | Частота запуска |
 | --- | --- | --- | --- |
-| Unit (Backend) | xUnit + FluentAssertions | Слои Domain + Application | Каждый commit |
+| Unit (Backend) | xUnit + AwesomeAssertions | Слои Domain + Application | Каждый commit |
 | Unit (Frontend) | Vitest + Testing Library | ViewModels + утилиты | Каждый commit |
 | Integration (Интеграционные) | WebApplicationFactory | API эндпоинты + база данных | При мерже PR |
 | E2E (Сквозные) | Playwright | Критичные user flows (потоки) | Ежедневно (Nightly) / перед релизом |

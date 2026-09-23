@@ -71,7 +71,7 @@ User Acceptance Testing (UAT) darf sich nicht auf menschliches Versagen verlasse
 
 | Test-Typ | Framework | Abdeckungs-Ziel | Ausführungshäufigkeit |
 | --- | --- | --- | --- |
-| Unit (Backend) | xUnit + FluentAssertions | Domain + Application Schichten | Jeder Commit |
+| Unit (Backend) | xUnit + AwesomeAssertions | Domain + Application Schichten | Jeder Commit |
 | Unit (Frontend) | Vitest + Testing Library | ViewModels + Utilities | Jeder Commit |
 | Integration | WebApplicationFactory | API-Endpunkte + Datenbank | PR Merges |
 | E2E | Playwright | Kritische User Flows | Nächtlich / Pre-Release |
