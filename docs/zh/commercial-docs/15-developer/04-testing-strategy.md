@@ -71,7 +71,7 @@ public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAnd
 
 | 测试类型 | 框架 | 覆盖目标 | 运行频率 |
 | --- | --- | --- | --- |
-| 单元测试 (后端) | xUnit + FluentAssertions | 领域层 + 应用层 | 每次 commit |
+| 单元测试 (后端) | xUnit + AwesomeAssertions | 领域层 + 应用层 | 每次 commit |
 | 单元测试 (前端) | Vitest + Testing Library | ViewModels + 实用工具 (Utilities) | 每次 commit |
 | 集成测试 | WebApplicationFactory | API 端点 + 数据库 | PR 合并时 |
 | 端到端测试 (E2E) | Playwright | 关键用户流程 | 每晚 (Nightly) / 发布前 |

@@ -1,6 +1,0 @@
-{
-  "_readme": "Allowlist for reports/system-recovery/tools/crud-action-wiring-guard.mjs. An entry exempts exactly one file from the getActions/renderActions/actions-prop wiring gate. EVERY field in `required` is mandatory. Expected to be rare/empty: a view with createFields/editFields but no reachable Edit/Delete UI is the exact CustomFields Stage-1 defect shape (recurred as F-23 across 20 views, all now fixed), not a legitimate design choice -- an entry here should mean a deliberately Create-only view where Edit/Delete were consciously never built, independently verified, not just a quick fix deferral.",
-  "required": ["file", "classification", "reason", "owner"],
-  "optional": ["removalCondition"],
-  "entries": []
-}

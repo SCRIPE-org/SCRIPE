@@ -1,0 +1,74 @@
+{
+  "folders": [
+    {
+      "name": "Root",
+      "path": "."
+    },
+    {
+      "name": "Frontend - Next.js",
+      "path": "SCRIPE-Frontend"
+    },
+    {
+      "name": "Backend - .NET",
+      "path": "SCRIPE-Backend"
+    },
+    {
+      "name": "Dev Tools",
+      "path": "SCRIPE-Dev-Tools"
+    },
+    {
+      "name": "Website",
+      "path": "SCRIPE-Website"
+    },
+    {
+      "name": "Coach App",
+      "path": "SCRIPE-Coach-App"
+    }
+  ],
+  "settings": {
+    "editor.gotoLocation.multipleDefinitions": "peek",
+    "editor.gotoLocation.multipleImplementations": "peek",
+    "editor.gotoLocation.multipleReferences": "peek",
+    "editor.gotoLocation.multipleDeclarations": "peek",
+    "editor.gotoLocation.multipleTypeDefinitions": "peek",
+    "editor.stablePeek": true,
+    "editor.definitionLinkOpensInPeek": false,
+    "java.import.gradle.enabled": false,
+    "gradle.autoDetect": "off",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "typescript.suggest.paths": true,
+    "javascript.suggest.paths": true,
+    "typescript.preferences.includePackageJsonAutoImports": "auto",
+    "dotnet.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.sln",
+    "omnisharp.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.sln",
+    "files.watcherExclude": {
+      "**/.git/objects/**": true,
+      "**/.git/subtree-cache/**": true,
+      "**/node_modules/**": true,
+      "**/.next/**": true,
+      "**/bin/**": true,
+      "**/obj/**": true,
+      "**/.dart_tool/**": true,
+      "**/build/**": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/bin": true,
+      "**/obj": true,
+      "**/.dart_tool": true,
+      "**/build": true,
+      "**/.turbo": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.csdevkit",
+      "ms-dotnettools.csharp",
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode",
+      "Dart-Code.dart-code",
+      "Dart-Code.flutter"
+    ]
+  }
+}

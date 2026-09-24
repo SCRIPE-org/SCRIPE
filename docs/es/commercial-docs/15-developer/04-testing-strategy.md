@@ -71,7 +71,7 @@ Las Pruebas de Aceptación del Usuario (UAT) no deben depender del error humano.
 
 | Tipo de Prueba | Framework | Objetivo de Cobertura | Frecuencia de Ejecución |
 | --- | --- | --- | --- |
-| Unitaria (Backend) | xUnit + FluentAssertions | Capas Dominio + Aplicación | Cada commit |
+| Unitaria (Backend) | xUnit + AwesomeAssertions | Capas Dominio + Aplicación | Cada commit |
 | Unitaria (Frontend) | Vitest + Testing Library | ViewModels + utilidades | Cada commit |
 | Integración | WebApplicationFactory | Endpoints API + base de datos | Fusiones de PRs (Merges) |
 | E2E | Playwright | Flujos de usuario críticos | Nocturno / pre-release |

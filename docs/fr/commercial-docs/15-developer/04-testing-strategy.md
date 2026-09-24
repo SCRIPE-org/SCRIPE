@@ -71,7 +71,7 @@ Les tests d'acceptation par les utilisateurs (UAT) ne doivent pas reposer sur l'
 
 | Type de Test | Framework | Cible de Couverture | Fréquence d'Exécution |
 | --- | --- | --- | --- |
-| Unitaire (Backend) | xUnit + FluentAssertions | Couches Domaine + Application | À chaque commit |
+| Unitaire (Backend) | xUnit + AwesomeAssertions | Couches Domaine + Application | À chaque commit |
 | Unitaire (Frontend) | Vitest + Testing Library | ViewModels + utilitaires | À chaque commit |
 | Intégration | WebApplicationFactory | Points de terminaison API + base de données | À la fusion des PR |
 | E2E (Bout en bout) | Playwright | Flux utilisateurs critiques | Chaque nuit / pré-version |

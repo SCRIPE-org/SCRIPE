@@ -71,7 +71,7 @@ public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAnd
 
 | نوع الاختبار | إطار العمل | هدف التغطية | تردد التشغيل (Run Frequency) |
 | --- | --- | --- | --- |
-| الوحدة (الواجهة الخلفية) | xUnit + FluentAssertions | النطاق + طبقات التطبيق | كل (Commit) |
+| الوحدة (الواجهة الخلفية) | xUnit + AwesomeAssertions | النطاق + طبقات التطبيق | كل (Commit) |
 | الوحدة (الواجهة الأمامية) | Vitest + Testing Library | نماذج العرض (ViewModels) + الأدوات (Utilities) | كل (Commit) |
 | التكامل (Integration) | WebApplicationFactory | نقاط نهاية API + قاعدة البيانات | عند دمج (PRs) |
 | E2E (من النهاية للنهاية) | Playwright | تدفقات المستخدم (User flows) الحرجة | ليلياً / قبل الإصدار |
