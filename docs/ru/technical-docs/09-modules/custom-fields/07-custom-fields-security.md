@@ -112,6 +112,7 @@
 
 ## See Also
 
+- [Управление ключами и конвертное шифрование](../../technical-docs/09-modules/custom-fields)
 - [Роли и права (RBAC)](../../technical-docs/03-features)
 - [Управление полями](../../technical-docs/09-modules/custom-fields)
 

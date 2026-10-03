@@ -112,6 +112,7 @@ Essayez de marquer salary comme obligatoire pendant que la restriction est en pl
 
 ## See Also
 
+- [Gestion des clés et chiffrement d'enveloppe](../../technical-docs/09-modules/custom-fields)
 - [Rôles et Permissions (RBAC)](../../technical-docs/03-features)
 - [Gestion des champs](../../technical-docs/09-modules/custom-fields)
 

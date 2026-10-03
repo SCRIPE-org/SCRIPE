@@ -112,6 +112,7 @@
 
 ## See Also
 
+- [إدارة المفاتيح والتشفير المغلّف (Envelope Encryption)](../../technical-docs/09-modules/custom-fields)
 - [الأدوار والصلاحيات (RBAC)](../../technical-docs/03-features)
 - [إدارة الحقول](../../technical-docs/09-modules/custom-fields)
 

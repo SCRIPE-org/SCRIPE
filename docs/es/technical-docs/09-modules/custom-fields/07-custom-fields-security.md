@@ -112,6 +112,7 @@ Intenta marcar salary como obligatorio mientras la restricción está activa: re
 
 ## See Also
 
+- [Gestión de claves criptográficas y cifrado de sobre](../../technical-docs/09-modules/custom-fields)
 - [Roles y Permisos (RBAC)](../../technical-docs/03-features)
 - [Gestión de Campos](../../technical-docs/09-modules/custom-fields)
 
