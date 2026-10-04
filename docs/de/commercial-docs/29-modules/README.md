@@ -1,0 +1,45 @@
+# Module
+
+- **Berechtigungen**
+  - [Berechtigungsübersicht](./01-entitlements-overview.md) -- Eine vollständige, unternehmenstaugliche Berechtigungs-Engine, die Ihre Plattform in ein differenziertes SaaS-Produkt mit Editionen, Abonnements und mandantenspezifischer Funktionssteuerung verwandelt.
+  - [Editionen & Pläne](./02-entitlements-editions.md) -- Definieren, verwalten und versionieren Sie Ihre SaaS-Produktpläne mit der leistungsstarken Editions-Engine von SCRIPE.
+  - [Abonnementverwaltung](./03-entitlements-subscriptions.md) -- Vollständige Lebenszyklusverwaltung für Mandantenabonnements mit Mehrwährungspreisen, Aktionsrabatten, Analyse der Upgrade-/Downgrade-Auswirkungen, Testversionen, Ablaufbehandlung und umfassendem Analytik-Export.
+  - [Funktionsverwaltung (Feature Management)](./04-entitlements-features.md) -- Definieren, kategorisieren und erzwingen Sie boolesche, numerische und String-Funktionen mit automatischer Kontingentverfolgung und hochleistungsfähigem Caching.
+  - [Mandantenspezifische Überschreibungen](./05-entitlements-overrides.md) -- Passen Sie Funktionswerte für einzelne Mandanten unabhängig von ihrem abonnierten Plan an, mit vollständigen Audit-Trails und optionalem Ablaufdatum.
+  - [Abrechnung & Zahlungen](./06-billing-payments.md) -- Stripe-basierte Abrechnung mit Self-Service-Checkout, automatisierter Rechnungsstellung, 4-stufigem Mahnwesen, Multi-Währungs-Support und Umsatzanalysen.
+  - [Mandanten-Pläne](./07-entitlements-tenant-plans.md) -- B2B2C-Plan-Builder, der es Mandanten ermöglicht, Abonnementpläne für ihre Endbenutzer mit Feature-Bündelung, Preisgestaltung und Lebenszyklusverwaltung zu erstellen.
+  - [Benutzer-Abonnements](./08-entitlements-user-subscriptions.md) -- Tier-2-Benutzer-zu-Plan-Abonnementverwaltung mit vollständigem Lebenszyklus, automatischer Abstimmung, Feature-Gating und Self-Service.
+- **Plugin-System**
+  - [Plugin- & Ökosystem-Plattform](./01-plugins-overview.md) -- Erweiterbarkeit auf Enterprise-Niveau: In-Process-Plugins für maximale Geschwindigkeit oder isolierte Sandbox-Plugins für den Marktplatz.
+- **Compliance**
+  - [Compliance & Datenschutz](./01-compliance-overview.md) -- Integrierte Automatisierung für DSGVO, CCPA und PDPA — Schützen Sie die Daten Ihrer Kunden ohne ein Heer von Juristen und Sicherheitsingenieuren.
+  - [DSGVO-Konformität](./02-compliance-gdpr.md) -- Wie SCRIPE Plattformbetreibern und Mandanten hilft, alle Pflichten der DSGVO über sechs Kernbereiche hinweg zu erfüllen.
+  - [Betroffenenrechte (DSR)](./03-compliance-dsr.md) -- Vollständige Orchestrierung von Datenzugriffs-, Lösch- und Berichtigungsanfragen gemäß Art. 15–22 DSGVO.
+  - [Wirtschaftlichkeit & ROI von Compliance](./04-compliance-roi.md) -- Kosteneinsparungen, Risikominimierung und Wettbewerbsvorteile durch native Compliance-Automatisierung.
+- **Veranstaltungsorte & Anlagen**
+  - [Sportstätten- & Ressourcenmanagement](./01-venue-operations.md) -- Maximale Auslastung von Hallen, Plätzen und Trainingszonen, 100 % konfliktfreie Buchungen durch atomare Sperren und flexible Belegungspläne.
+- **Katalog & Intelligente Preise**
+  - [Katalog & Dynamische Preisfindung](./01-catalog-smart-pricing.md) -- Schutz vor Margenverlusten, automatisierte Firmenverträge und dynamische Tarife für alle Produkte, Dienstleistungen und Abonnements.
+- **Finanzen & Abrechnung**
+  - [Finanzen & Multi-POS-Abrechnung](./01-finance-settlement.md) -- Schnellerer Cashflow, Beseitigung manueller Abstimmungsfehler und lückenlose doppelte Buchführung für Wirtschaftsprüfer.
+- **Personalwesen & HRMS**
+  - [Mitarbeiterverwaltung & Trainer-Compliance](./01-workforce-hrms.md) -- Automatische Prüfung von Trainerlizenzen, Minimierung von Haftungsrisiken und einfache Schichtplanung über alle Sportanlagen.
+- **Customer 360 & CRM**
+  - [Kunden-360 & Party-Kernel](./01-customer-360-party-kernel.md) -- Konsolidierte Stammkundenprofile, flexible Familien- und Betreuerverknüpfungen und KI-gestützte Duplikaterkennung.
+- **Mehrmandanten-Organisation**
+  - [Unternehmenshierarchie & Filialstruktur](./01-multi-branch-organization.md) -- Modellieren Sie Holding-Strukturen, regionale Niederlassungen, Sportzentren und Abteilungen mit strikter Datenisolierung.
+- **Digital Asset Management**
+  - [Digital Asset Management & Mediendienst](./01-digital-asset-management.md) -- Sicherer Upload großer Dateien, automatische Virenprüfung, Cloud-Speicheranbindung und geschützte Download-URLs.
+- **Omnichannel-Kommunikation**
+  - [Omnichannel-Kommunikation & Benachrichtigungen](./01-omnichannel-communication.md) -- Zuverlässiger Versand von SMS, E-Mail, WhatsApp und Push mit intelligentem Gateway-Failover und zweisprachigen Vorlagen.
+- **Entwickler & Integrationen**
+  - [Entwickler-Schnittstellen & API-Gateway](./01-developer-integrations-ecosystem.md) -- Sichere API-Schlüsselverwaltung mit Constant-Time SHA-256, verteiltes Redis-Rate-Limiting und Webhook-Ereignisse.
+- **Benutzerdefinierte Felder**
+  - [Benutzerdefinierte Felder & Datenerweiterung](./01-custom-fields.md) -- Mandantenkonfigurierbare Felddefinitionen für jeden registrierten Entitätstyp — ohne Datenbankschemaänderungen oder Codeanpassungen.
+- **Arbeitsverwaltung**
+  - [Aufgaben- & Arbeitsverwaltung](./01-work-management.md) -- Integrierte Kanban-Boards, Sprint-Planung, Arbeitszeiterfassung und Meilenstein-Tracking direkt in der Unternehmensplattform.
+- **Analytik & Event-Stream**
+  - [Revenue Analytics & Business Intelligence](./01-analytics.md) -- Finanzanalysen in BI-Qualität, Kohorten-Tracking, Abwanderungsprognosen und Mandanten-Gesundheitsscores auf CFO-Niveau.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*

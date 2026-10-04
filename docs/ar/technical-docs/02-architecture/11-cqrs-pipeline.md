@@ -472,7 +472,7 @@ SemaphoreSlim(1,1)"])
     check -->|"فقد في الذاكرة المؤقتة"| factory
     factory -->|"ينفذ الاستعلام"| write
     write -->|"يحدث الذاكرة المؤقتة"| release
-    found -->|"[architecture.cqrsPipeline.connCacheHit]"| release
+    found -->|"يعيد القيمة"| release
 ```
 
 ## كتالوج الأوامر والاستعلامات
