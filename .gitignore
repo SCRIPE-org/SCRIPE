@@ -1,3 +1,4 @@
+
 # IDE
 .vs/
 .vscode/
@@ -15,6 +16,7 @@ Thumbs.db
 *.resolved
 _scr_tools_temp/
 tools/scripe-cli/dist/
+.build-temp/
 
 # SCRIPE Studio runtime (tokens, SQLite DBs — regenerated on start)
 .studio/
