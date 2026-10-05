@@ -35,3 +35,8 @@ docs-export/
 SCRIPE_RELAY_VNEXT_CLAUDE_HANDOFF_SOURCE_FIDELITY/
 .playwright-mcp/
 .aider*
+
+# droPrompt scripts & responses
+call_droprompt.ps1
+*call_droprompt*.ps1
+*droprompt_response*.json
