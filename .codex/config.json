@@ -1,0 +1,23 @@
+{
+  "runner": "openai-codex",
+  "defaultShell": "powershell",
+  "buildTargets": {
+    "backend": "dotnet build SCRIPE-Backend.sln",
+    "frontend": "pnpm --dir SCRIPE-Frontend build",
+    "tools": "node SCRIPE-Dev-Tools/scripe.js build frontend"
+  },
+  "testTargets": {
+    "backend": "dotnet test SCRIPE-Backend.sln",
+    "frontend": "pnpm --dir SCRIPE-Frontend test",
+    "mobile": "flutter test SCRIPE-Coach-App"
+  },
+  "sandbox": {
+    "restrictToWorkspace": true,
+    "ignorePatterns": [
+      "**/node_modules/**",
+      "**/bin/**",
+      "**/obj/**",
+      "**/.next/**"
+    ]
+  }
+}

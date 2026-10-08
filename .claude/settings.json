@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allowShellCommands": true,
+    "autoApproveReadOnly": true
+  },
+  "environment": {
+    "NODE_ENV": "development",
+    "PAGER": "cat"
+  }
+}
