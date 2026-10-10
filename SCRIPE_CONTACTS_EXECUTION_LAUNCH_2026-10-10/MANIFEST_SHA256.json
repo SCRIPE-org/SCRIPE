@@ -1,0 +1,52 @@
+{
+  "package": "SCRIPE_CONTACTS_EXECUTION_LAUNCH_2026-10-10",
+  "prepared": "2026-10-10",
+  "notes": "Supersedes prior kickoff prompts; original handoff ZIP embedded unchanged.",
+  "files": [
+    {
+      "path": "00_START_HERE_AR.md",
+      "bytes": 6556,
+      "sha256": "145209a3be1ef7d564ed6453c8607b4bab78b2b34c343b2fe30c4e7f11571c79"
+    },
+    {
+      "path": "01_CODEX_BACKEND_PROMPT.md",
+      "bytes": 10700,
+      "sha256": "9ba9d17272c7455be73d40a9ab7859ff97de1c8ced34586a31cd9cd165ff347b"
+    },
+    {
+      "path": "02_ANTIGRAVITY_BROWSER_AND_FRONTEND_PROMPT.md",
+      "bytes": 11863,
+      "sha256": "bc5237e5ce25a6a62dcc1c2b65fad063a87ff0ca21de3e7439a443d2489b6f62"
+    },
+    {
+      "path": "03_SCOPE_AND_PRIORITY_MATRIX.md",
+      "bytes": 6539,
+      "sha256": "3f661a1a87dc304288eb388a8313699d925ad7c86bd3e0cc82e430915fb29476"
+    },
+    {
+      "path": "04_ODOO_BROWSER_EVIDENCE_PROTOCOL.md",
+      "bytes": 6551,
+      "sha256": "c2b10124645ed3bd86359f6b0b509406a2eea8dba26d9f6c08d7b2d5df6030fb"
+    },
+    {
+      "path": "05_CRM_DEPENDENCY_READINESS_GATE.md",
+      "bytes": 6064,
+      "sha256": "d34469173e0e54b262f8b218eaa15c6d4208399fcf37313992281e04711c595d"
+    },
+    {
+      "path": "06_CROSS_AGENT_HANDOFF_TEMPLATES.md",
+      "bytes": 5195,
+      "sha256": "94bfb5e261c42c7a5c44e5b5a3b4e930f7527d31b60cd2fefb8a05c68e4f195f"
+    },
+    {
+      "path": "07_EVIDENCE_AND_BOUNDARIES.md",
+      "bytes": 4864,
+      "sha256": "af62c2497a32cb4efebd80b97e94689926d74ac1bc64b9aeea786cece4d66c0e"
+    },
+    {
+      "path": "99_ORIGINAL_HANDOFF/SCRIPE_CONTACTS_PARTY_COMPLETE_HANDOFF_2026-10-10.zip",
+      "bytes": 21672119,
+      "sha256": "3c5350ab218a688827d03022fb0dad3bcb78048739ee70f0f8570342c985292a"
+    }
+  ]
+}

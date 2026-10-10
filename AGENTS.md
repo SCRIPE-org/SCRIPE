@@ -123,3 +123,18 @@ flutter analyze SCRIPE-Coach-App
 ## 6. Active Sprint & Milestone Reference
 
 For active milestone scope, Wave 2A–2E tasks, and the 8 authority blueprints, see [reports/CURRENT_SPRINT.md](reports/CURRENT_SPRINT.md).
+
+---
+
+## 7. Universal 5-Domain Autonomous Routing Matrix
+
+Every agent turn must autonomously classify user requests into one or more domains and execute with the corresponding specialized skills:
+
+| Domain | Auto-Activated Skills | Mandatory Protocol |
+|---|---|---|
+| **Backend** | `scripe-backend`, `senior-backend`, `dotnet-backend-patterns`, `cqrs-implementation`, `tdd-workflow` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
+| **Frontend** | `scripe-frontend`, `senior-frontend`, `react-patterns`, `tanstack-query-expert`, `tailwind-design-system` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
+| **Architecture** | `senior-architect`, `c4-container`, `ddd-strategic-design`, `brainstorming`, `api-design-principles` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger. |
+| **Verification** | `scripe-verification-loop`, `senior-qa`, `playwright-e2e`, `verification-loop`, `api-contract-validator` | 5-stage gate: `dotnet build`, `pnpm build`, `scripe db status`, test execution, `scripe check`. |
+| **Swarms & Management** | `scripe-orchestrator`, `agent-squad`, `team-agent-orchestration`, `subagent-orchestrator`, `orch-pipeline` | Phased subagent swarms: Architect → Backend Lead → Frontend Lead → QA Guardian. |
+

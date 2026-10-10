@@ -1,0 +1,13 @@
+إحنا بنكمّل شغل SCRIPE Party اللي بدأناه في محادثة سابقة، بس هنا هنركز على Party كمنتج Contacts Workspace زي Odoo وأفضل منه، وكمان ندرس إعادة التسمية معماريًا بدون تكسير المشروع. أنا مرفق ZIP شامل؛ افتحه واقرأ الملفات الأساسية والتقارير والقرارات والتصميمات، واعتبره handoff تفصيليًا لا يغني عن فحص الـlocal repositories قبل التنفيذ.
+
+أولًا: عايز نناقش هل نعرض الموديول للمستخدم باسم "Contacts — جهات الاتصال" ونحتفظ داخليًا بـ PartyKernel وPartyId، ولا فيه جدوى من تغيير الاسم التقني نفسه. عايز Impact Audit شامل للـBackend, Frontend, API URLs, entities, database, migrations, seeders, providers, permissions, features, quotas, menus, tests, external integrations and consumers. ممنوع renaming عشوائي أو breaking changes بلا موافقة.
+
+ثانيًا: عايز نقارن تجربة SCRIPE بمرجع Odoo Contacts/CRM اللي بعته في المحادثة السابقة: قائمة وKanban/Card وعرض الأشخاص والشركات وملفاتهم والعناوين والهواتف والعلاقات والـrepresentatives والبحث والـduplicates وربط سجل موجود أو إنشاء جديد من أي Business Workflow. بلاش نفترض إننا دخلنا Runbot وشفناه بعد Login؛ لو محتاجين Screenshots أو جلسة Browser تفاعلية نتحقق منها صراحة. عايز UX أفضل فعليًا، مش مجرد صور جميلة.
+
+ثالثًا: حافظ على كل قرارات Party المعتمدة: Tenant-owned canonical PartyId، Atomic Person/Organization، FullName Unicode بدون تقسيم مفروض، Organization LegalName منفصل، Party Type immutable، progressive enrichment، privacy/permissions، no automatic merge. حافظ على نظام SCRIPE الحالي dark graphite + lime وUI primitives والمعمارية.
+
+رابعًا: عندنا شات تاني منفصل شغال على Shared Enterprise Idempotency & Search. خليك Party-specific، وافصل المنطق العام عن قواعد الهوية. ما تعدّلش Venue/CRM/HRMS حاليًا. Codex وAntigravity عندهم شغل local/uncommitted، وممنوع Git remote وcommit/push/fetch/pull/PR أو تعديل DB بدون موافقتي.
+
+خامسًا: أحدث Codex backend report: 310 Party tests + 6 HTTP tests ناجحين حسب التقرير؛ Person idempotency موجودة، Org idempotency ناقصة، legacy generic root-only create لسه مفتوح، FLS HTTP للـlegacy Person غير مُثبت، quota conflict mapping وsoft-delete visibility اتصلحوا. أحدث Antigravity report: Directory وPerson/Organization 360 و10 mocked Playwright tests؛ Screenshots لم تُرفع للتحقق بصريًا؛ وجود full match غير مثبت. صاحب المشروع قال إن الـmigrations السابقة تم تطبيقها؛ لا تعيدها.
+
+ابدأ بإيجاز: (1) فهمك للـstate والقرارات، (2) توصية مبدئية منطقية لإعادة التسمية بميزان تكلفة/مخاطر، (3) ما نعرفه فعلًا عن Odoo وما لم نتحقق منه، (4) أول 3 خطوات عملية بدون تعطيل. بعد ده نناقش التفاصيل ونبدأ تنفيذ Enterprise Contacts Workspace على مراحل، مع Codex للـBackend وAntigravity للـFrontend، وبدون overengineering أو اختلاق API أو ادعاءات 100% بدون دليل.

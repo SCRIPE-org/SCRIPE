@@ -1,0 +1,19 @@
+إحنا بنفتح هنا **مسار مستقل ومتوازي داخل مشروع SCRIPE اسمه Enterprise Shared Foundations**. اقرأ أولًا **كل محتويات الملف المرفق `SCRIPE_SHARED_ENTERPRISE_FOUNDATIONS_FULL_HANDOFF_2026-10-09.zip`**، وبالذات:
+
+`00_START/README_START_HERE.md`
+`00_START/MASTER_CONTEXT_AR.md`
+`01_CONVERSATION_AND_DECISIONS/CHRONOLOGICAL_CONVERSATION_RECONSTRUCTION.md`
+`02_SHARED_FOUNDATIONS_ARCHITECTURE/`
+`03_PARALLEL_EXECUTION/`
+
+المرفق فيه تاريخ النقاش والقرارات الفعلية، مستندات المشروع والـArchitecture، تقارير Codex وAntigravity الحديثة، تفاصيل العقود والنواقص، وبرضه ZIP أقدم شامل كل سياق Party/CRM السابق. **ما تعتبرش تقارير الـAgents إثبات نهائي من الـRepository، وما تعتمدش على الملفات القديمة لو تعارضت مع آخر القرارات والكود الحالي.**
+
+**مهم جدًا: PartyKernel شغالة في شات آخر بالتوازي، وهنكملها هناك؛ ممنوع تفتح أو تغيّر تنفيذ Party من هنا.** الشات ده مسؤول عن حاجات مشتركة على مستوى SCRIPE كلها: Enterprise Idempotency، Shared Search/Query Foundation، Arabic/English Normalization، Fuzzy/Typo-tolerant Matching عند الحاجة، Safe Entity Lookup، وأي Cross-cutting Gap ذات صلة بعد التحقق من الموجود. نريد كل Module تستفيد من Infrastructure قوية من غير ما ننقل منطق الـBusiness أو Ownership من الموديول إلى Core.
+
+المطلوب نفحص الكود المحلي **لكل المشروع** قبل افتراض النواقص، ونحترم Modular Monolith, DDD, CQRS/AstraFlow, Multi-Tenancy, Permissions/FLS, Features, Quotas, PostgreSQL/SQL Server/Oracle، وجميع ملفات AGENTS.md والـArchitecture Rules والـSource of Truth Governance.
+
+**المرحلة الأولى: Read-only Architectural Discovery مع Codex فقط**، باستخدام البرومبت الجاهز داخل `03_PARALLEL_EXECUTION/CODEX_READ_ONLY_DISCOVERY_PROMPT.md`. لا تعمل تغييرات إنتاجية ولا Migrations ولا Git worktree/branch لحد موافقتي. الـBackend الحالي عليه 116 تغيير local uncommitted وفيه Identity/Integrations بالإضافة لـParty؛ ممنوع تلمسه أو تستخدم Cloud/Remote Git أو commits/push/pull/stash/reset/clean أو خدمات prompts خارجية.
+
+بعد تقرير Codex: عايزنا نتناقش بسرعة وبعمق في الـTrade-offs، ونتفق على ADRs واضحة، وننفذ على **isolated worktree/branch بعد موافقتي** بخطة slices قابلة للاختبار والدمج بدون تعارض مع Party. أهم شيء ما نعملش Framework وهمي أو Elasticsearch أو middleware عالمي على كل POST من غير سبب فعلي.
+
+ابدأ برد مختصر يثبت إنك فهمت **الحدود بين المسارين، إيه المشترك وإيه module-specific، الوضع الحالي من الأدلة، وخطوة Codex الأولى**. بعد كده نتحرك مباشرة، ومن غير إعادة فتح قرارات محسومة.
