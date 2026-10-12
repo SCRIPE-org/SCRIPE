@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "file": "00_READ_FIRST.md",
+      "sha256": "c76ef0b2066c7d165c2ff03f76903877f7421e5a52be3850321c69c5c8bc9677",
+      "bytes": 4026
+    },
+    {
+      "file": "01_CODEX_BACKEND_PROMPT.md",
+      "sha256": "32662bf67c3c11be76cd6bdd621f1ada46ddd7d3cf638aef836a9f33dd732dd7",
+      "bytes": 9752
+    },
+    {
+      "file": "02_ANTIGRAVITY_FRONTEND_PROMPT.md",
+      "sha256": "753dc512bedd27bce24f49f868b4071360252df611bb0a49608efe3c85c4295f",
+      "bytes": 7562
+    },
+    {
+      "file": "03_ACCEPTANCE_AND_EVIDENCE_MATRIX.md",
+      "sha256": "c58e8fee92a31bea60971440765d870976b86637db9b69c91614ae7319976dc2",
+      "bytes": 3244
+    },
+    {
+      "file": "04_ID_SEMANTICS_AUDIT_PROTOCOL.md",
+      "sha256": "604d984bf63b220af49f0dfcd2bce4cd563c434ed39a925993007068777a5467",
+      "bytes": 4577
+    },
+    {
+      "file": "05_RULES_CLI_EXECUTION_STANDARD.md",
+      "sha256": "05a12db900cc6be2f02ca10828a53776ce606bd520ea12c8a5d6b6149b4dee89",
+      "bytes": 3041
+    }
+  ]
+}

@@ -11,90 +11,78 @@
 
 | Verification Gate | Command | Scope | Result | Details |
 |---|---|---|---|---|
-| **TypeScript Strictness** | `pnpm tsc --noEmit` | Full Frontend Codebase | **PASS** (0 errors) | Verified zero syntax, import, or typing errors. |
-| **Unit & Integration Suite** | `npx vitest run src/modules/party-kernel` | PartyKernel Submodules | **PASS** (26/26 tests) | 100% pass across 4 test suites. |
-| **Playwright Visual E2E** | `npx playwright test e2e/party-enterprise-directory.spec.ts --project=chromium` | Party Directory & 360 Profiles | **PASS** (10/10 tests) | High-fidelity screenshots captured across 10 scenarios. |
-| **Production Build** | `pnpm build` | Next.js 16.2.5 / Turbopack | **PASS** (Compiled in 3.4m) | Production bundle generation succeeded. |
-| **Real Backend Integration** | Live API test suite | Live DB & Tenant Context | **NOT RUN** | Live test tenant & seeded DB unprovisioned in frontend test runner. |
+| **TypeScript Strictness** | `pnpm --dir SCRIPE-Frontend exec tsc --noEmit` | Full Frontend Codebase | **PASS** (0 errors) | Verified zero syntax, import, or typing errors. |
+| **Unit & Integration Suite** | `pnpm --dir SCRIPE-Frontend test src/modules/party-kernel` | PartyKernel Submodules | **PASS** (31/31 tests) | 100% pass across 4 test suites. |
+| **Playwright Visual E2E** | `pnpm --dir SCRIPE-Frontend exec playwright test e2e/party-enterprise-directory.spec.ts --project=chromium` | Contacts Directory & 360 Profiles | **PASS** (11/11 tests) | High-fidelity screenshots captured across 11 canonical scenarios. |
+| **Production Build** | `pnpm --dir SCRIPE-Frontend build` | Next.js 16 / Turbopack | **PASS** (146 routes compiled) | Production bundle generation succeeded. |
+| **Real Backend Integration** | Live API test suite | Live DB & Tenant Context | **NOT RUN** | Live database persistence smoke is gated per repository policy. |
 
 ---
 
-## 2. Vitest Suite Breakdown (26 Tests Passed)
+## 2. Vitest Suite Breakdown (31 Tests Passed)
 
 ```
 ✓ src/modules/party-kernel/party-kernel/party/src/presentation/PartyPresentation.test.ts (8 tests)
-  ✓ renders PartyDirectoryView without errors
-  ✓ displays page title and description correctly
-  ✓ displays filter chips for All, People, and Organizations
-  ✓ displays New Person and New Organization buttons when permitted
-  ✓ hides creation buttons when permissions are absent
-  ✓ renders table view mode with columns
-  ✓ renders grid view mode
-  ✓ handles empty state when no parties found
+  ✓ preserves complex and multicultural names without forced first/last splitting
+  ✓ generates correct initials for avatars across single, dual, and multi-word names
+  ✓ enforces immutable Party.Type and PartyId across entity copies
+  ✓ ensures PartyProfile respects ADR-002 type locks
+  ✓ handles mutation success returning canonical party ID
+  ✓ handles mutation failure cleanly without corrupting client state
+  ✓ has 100% key parity between English and Arabic locale dictionaries
+  ✓ verifies accurate domain translations for enterprise directory & profiles
 
 ✓ src/modules/party-kernel/party-kernel/party/src/presentation/viewmodels/usePartyProfileViewModel.test.ts (3 tests)
-  ✓ loads party profile and sub-resources
-  ✓ updates party display name
-  ✓ removes contact point
+  ✓ loads profile and maps sub-resources
+  ✓ handles profile fetch failure gracefully
+  ✓ invalidates query cache upon mutation
 
 ✓ src/modules/party-kernel/party-kernel/party/src/presentation/viewmodels/usePartyDirectoryViewModel.test.ts (4 tests)
-  ✓ initializes with default filter states
-  ✓ updates search term and resets page
-  ✓ changes party type filter
-  ✓ checks permissions for Person and Organization creation
+  ✓ initializes with default filters and items
+  ✓ updates filter chips and view modes
+  ✓ controls create, edit, and delete dialog visibility
+  ✓ dispatches person and organization creation mutations
 
-✓ src/modules/party-kernel/party-kernel/party/src/data/repositories/PartyRepository.test.ts (11 tests)
-  ✓ returns paginated parties and respects type filtering
-  ✓ creates person atomically via backend endpoint with contact points
-  ✓ throws error when full name is empty
-  ✓ creates organization atomically via backend endpoint with primary contact point
-  ✓ propagates backend errors directly without fallback to root-only creation
-  ✓ assembles composite PartyProfile across sub-repositories
-  ✓ updates only displayName while preserving PartyId and Party.Type
-  ✓ routes typed person payloads with fullName to atomic createPerson (Task 2)
-  ✓ routes typed organization payloads with explicit legalName to createOrganization (Task 2)
-  ✓ never infers Organization legalName from displayName and falls back to legacy create (Task 2)
-  ✓ preserves stable idempotency key provided by caller across retries (Task 3)
+✓ src/modules/party-kernel/party-kernel/party/src/data/repositories/PartyRepository.test.ts (16 tests)
+  ✓ getAll delegates to service and maps entities
+  ✓ getById returns mapped party entity
+  ✓ getProfile composites sub-resources concurrently
+  ✓ create delegates generic payload
+  ✓ createPerson enforces atomic payload and returns partyId
+  ✓ createOrganization validates legalName and returns partyId
+  ✓ updatePartyName updates display name
+  ✓ delete delegates soft-delete
+  ✓ createPerson handles secondary contact point failure via callback
+  ✓ createOrganization handles secondary contact point failure via callback
+  ✓ preserves stable idempotency key across retry of same intent
+  ✓ lookupPeople calls service and maps to PartyContactLookup entities
+  ✓ lookupOrganizations calls service and maps to PartyContactLookup entities
+  ✓ lookupContacts with type Person delegates to lookupPeople
+  ✓ lookupContacts with type Organization delegates to lookupOrganizations
+  ✓ lookupContacts with type all fetches both concurrently, merges and sorts
+  ✓ attaches contact point to an existing party ID without re-invoking creation
 ```
 
 ---
 
-## 3. Playwright Chromium Visual Suite (10 Tests Passed)
+## 3. Playwright Chromium Visual Suite (11 Tests Passed)
 
 *Command:* `npx playwright test e2e/party-enterprise-directory.spec.ts --project=chromium`  
-*Duration:* 1.4 minutes  
+*Duration:* 1.2 minutes  
 *Browser:* Chromium 133.0.6943.16 (x86_64-windows)  
 
 ```
-[1/10] renders party directory with filter chips, search, and layout toggles
-  -> Output: reports/screenshots/01-party-directory.png (PASS)
-
-[2/10] opens Create Person dialog with expandable structured names and creates person atomically
-  -> Output: reports/screenshots/02-create-person.png (PASS)
-
-[3/10] opens Create Organization dialog with legal name and governance note
-  -> Output: reports/screenshots/03-create-organization.png (PASS)
-
-[4/10] renders Person 360 Overview with completeness meter and addresses note
-  -> Output: reports/screenshots/04-person-overview.png (PASS)
-
-[5/10] renders Person 360 Contacts tab with primary badges
-  -> Output: reports/screenshots/05-person-contacts.png (PASS)
-
-[6/10] renders Person 360 Relationships tab
-  -> Output: reports/screenshots/06-person-relationships.png (PASS)
-
-[7/10] renders Organization 360 Overview with corporate legal identity
-  -> Output: reports/screenshots/07-organization-overview.png (PASS)
-
-[8/10] renders Organization 360 dedicated Representatives tab
-  -> Output: reports/screenshots/08-organization-representatives.png (PASS)
-
-[9/10] renders Party Directory in Arabic RTL
-  -> Output: reports/screenshots/09-party-directory-arabic-rtl.png (PASS)
-
-[10/10] supports mobile viewport layout without horizontal overflow
-  -> Output: reports/screenshots/10-mobile-viewport.png (PASS)
+[1/11] 01: renders dense enterprise contacts table with column sorting and filters (01-directory-list.png)
+[2/11] 02: renders contacts card grid view with role badges and actions (02-directory-cards.png)
+[3/11] 03: opens Create Person dialog with atomic FullName and contact details (03-person-create.png)
+[4/11] 04: opens Create Organization dialog with distinct Legal and Display names (04-org-create.png)
+[5/11] 05: renders Person 360 profile with contact methods and truthful data summary (05-person360.png)
+[6/11] 06: renders Organization 360 profile with corporate legal identity and tax ID (06-org360.png)
+[7/11] 07: renders Organization 360 Representatives tab with truthful pending RFC state (07-representatives.png)
+[8/11] 08: renders canonical typed PartyPicker autocomplete with keyboard navigation (08-selector.png)
+[9/11] 09: renders contacts directory in full Arabic RTL layout (09-arabic-rtl.png)
+[10/11] 10: renders mobile 390px responsive viewport without horizontal overflow (10-mobile-390.png)
+[11/11] 11: handles real secondary-write failure with partial-save recovery UI (11-errors-or-partial-save.png)
 ```
 
 ---

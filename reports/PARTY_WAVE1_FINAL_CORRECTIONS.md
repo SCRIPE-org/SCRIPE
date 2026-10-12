@@ -54,8 +54,8 @@ This report documents the final engineering corrections applied to the SCRIPE Pa
   * Refactored `PartyRepository.create` to inspect input payloads:
     1. If `data.type === "Person"` or `data.fullName` is provided: routes to atomic `createPerson`.
     2. If `data.type === "Organization"` AND explicit `data.legalName` is provided: routes to atomic `createOrganization`.
-    3. **Legal Name Invariant:** Under NO circumstances is `legalName` inferred from `displayName` or `name`. If an organization payload lacks explicit `legalName`, or is an untyped generic party, it falls through to `this.service.create(data)` preserving legacy backend compatibility.
-    4. Backend legacy endpoint remains untouched and functional.
+    3. **Legal Name Invariant & Untyped Rejection:** Under NO circumstances is `legalName` inferred from `displayName` or `name`. If an organization payload lacks explicit `legalName`, or is an untyped generic party, `PartyRepository.create` strictly throws an explicit error preventing transmission of untyped records.
+    4. Backend legacy endpoint remains on backend for backwards compatibility, but frontend guarantees 100% typed calls.
 
 ---
 

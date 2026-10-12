@@ -1,0 +1,134 @@
+{
+  "topNavMenus": [
+    {
+      "text": "Contacts",
+      "tag": "A",
+      "className": "o-dropdown-item dropdown-item o-navigable o_nav_entry"
+    },
+    {
+      "text": "Configuration",
+      "tag": "BUTTON",
+      "className": "fw-normal o-dropdown dropdown-toggle dropdown"
+    },
+    {
+      "text": "",
+      "tag": "DIV",
+      "className": "dropdown"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o-dropdown dropdown-toggle dropdown"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o_nav_entry"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o_nav_entry"
+    },
+    {
+      "text": "6",
+      "tag": "BUTTON",
+      "className": "o-mail-DiscussSystray-class o-dropdown dropdown-toggle dropdown"
+    },
+    {
+      "text": "33",
+      "tag": "BUTTON",
+      "className": "o-dropdown dropdown-toggle dropdown"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o_nav_entry o_web_studio_navbar_item d-none d-md-flex"
+    },
+    {
+      "text": "My Company (San Francisco)",
+      "tag": "BUTTON",
+      "className": "o_switch_company_menu d-none d-md-flex o-dropdown dropdown-toggle dropdown"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o_mobile_menu_toggle o_nav_entry o-no-caret d-md-none border-0 pe-3"
+    },
+    {
+      "text": "",
+      "tag": "BUTTON",
+      "className": "o_user_menu d-none d-md-flex py-1 py-lg-0 o-dropdown dropdown-toggle dropdown"
+    }
+  ],
+  "configurationSubmenus": [
+    {
+      "text": "Contact Tags",
+      "href": "/odoo/action-56",
+      "role": "menuitem"
+    },
+    {
+      "text": "Website Tags",
+      "href": "/odoo/action-2235",
+      "role": "menuitem"
+    },
+    {
+      "text": "Industries",
+      "href": "/odoo/action-57",
+      "role": "menuitem"
+    },
+    {
+      "text": "Countries",
+      "href": "/odoo/action-59",
+      "role": "menuitem"
+    },
+    {
+      "text": "Fed. States",
+      "href": "/odoo/action-61",
+      "role": "menuitem"
+    },
+    {
+      "text": "Cities",
+      "href": "/odoo/action-89",
+      "role": "menuitem"
+    },
+    {
+      "text": "Country Group",
+      "href": "/odoo/action-60",
+      "role": "menuitem"
+    }
+  ],
+  "searchOptions": {
+    "filters": [],
+    "groupBy": [],
+    "favorites": []
+  },
+  "actionDropdownOptions": [],
+  "selectionActionOptions": [],
+  "viewSwitchers": [
+    {
+      "title": null,
+      "viewType": "btn btn-secondary o_switch_view active o_list"
+    },
+    {
+      "title": null,
+      "viewType": "btn btn-secondary o_switch_view o_kanban"
+    },
+    {
+      "title": null,
+      "viewType": "btn btn-secondary o_switch_view o_map"
+    },
+    {
+      "title": null,
+      "viewType": "btn btn-secondary o_switch_view o_hierarchy"
+    },
+    {
+      "title": null,
+      "viewType": "btn btn-secondary o_switch_view o_activity"
+    }
+  ],
+  "companyProfileTabs": [],
+  "personProfileTabs": [],
+  "smartButtons": [],
+  "discoveredUrls": []
+}

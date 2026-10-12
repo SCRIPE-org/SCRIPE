@@ -14,7 +14,7 @@
 | **Get Party by ID** | `GET /api/v1/Parties/{id}` | `PartiesController.GetPartyById` -> `GetPartyByIdQueryHandler` | `PartyService.getById` -> `PartyRepository.getById` | `parties.view` | N/A (Read) | Resolves encrypted `PartyId`. |
 | **Get Party Profile** | `GET /api/v1/Parties/{id}/profile` | Composite Assembly | `PartyService.getProfile` -> `PartyRepository.getProfile` | `parties.view` | N/A (Read) | Concurrently aggregates sub-entities. |
 | **Create Person (Atomic)** | `POST /api/v1/Parties/people` | `PartyPeopleController.CreatePerson` -> `CreatePersonCommandHandler` | `PartyService.createPerson` -> `PartyRepository.createPerson` | `parties.create` AND `party-people.create` | **Durable** via `PartyPersonCreateReceipt` table. Header: `Idempotency-Key` (required, max 200). | `PartyKernel.Parties.MaxPerTenant`. Exceeded -> `ErrorCodes.QuotaExceeded`. |
-| **Create Organization (Atomic)** | `POST /api/v1/Parties/organizations` | `PartyOrganizationsController.CreateOrganization` -> `CreateOrganizationCommandHandler` | `PartyService.createOrganization` -> `PartyRepository.createOrganization` | `parties.create` AND `party-organizations.create` | **NOT Durable.** Controller has no `Idempotency-Key` header and no receipt table. | `PartyKernel.Parties.MaxPerTenant`. Exceeded -> `ErrorCodes.QuotaExceeded`. |
+| **Create Organization (Atomic)** | `POST /api/v1/Parties/organizations` | `PartyOrganizationsController.CreateOrganization` -> `CreateOrganizationCommandHandler` | `PartyService.createOrganization` -> `PartyRepository.createOrganization` | `parties.create` AND `party-organizations.create` | **Deployment-Gated Durable Replay.** Code accepts `Idempotency-Key` header; receipt migration (`20261010170537`) generated, pending DB deployment. | `PartyKernel.Parties.MaxPerTenant`. Exceeded -> `ErrorCodes.QuotaExceeded`. |
 | **Update Party Name** | `PUT /api/v1/Parties/{id}` | `PartiesController.UpdateParty` -> `UpdatePartyCommandHandler` | `PartyService.update` -> `PartyRepository.updatePartyName` | `parties.update` | N/A (Put) | Updates `displayName` only; PartyId and Type remain immutable. |
 | **Delete Party (Soft/Tombstone)** | `DELETE /api/v1/Parties/{id}` | `PartiesController.DeleteParty` -> `DeletePartyCommandHandler` | `PartyService.delete` -> `PartyRepository.delete` | `parties.delete` | Idempotent delete | Soft-delete with audit tombstone. |
 | **Create Contact Point** | `POST /api/v1/ContactPoints` | `ContactPointsController.CreateContactPoint` | `ContactPointRepository.create` | `contact-points.create` | REST create | Secondary non-blocking write per ADR-002. |
@@ -58,8 +58,9 @@
 * **Headers:**
   ```http
   Content-Type: application/json
+  Idempotency-Key: <UUID-v4>
   ```
-  *(Note: Backend does NOT accept or validate `Idempotency-Key` header)*
+  *(Note: Backend accepts `Idempotency-Key` header; durable receipt table migration `20261010170537` is generated, pending DB deployment)*
 * **Request DTO:**
   ```json
   {
@@ -75,6 +76,7 @@
   ```
 * **Error Behaviors:**
   * 400 Validation Error: Missing `legalName` or exceeding 300 chars.
+  * 409 Conflict (`ErrorCodes.AlreadyExists`): Same `Idempotency-Key` reused with different payload parameters.
   * 400/422 Quota (`ErrorCodes.QuotaExceeded`): `Maximum party profiles limit reached ({maxParties})`.
 
 ---
@@ -84,5 +86,5 @@
 | Entity | Client Key Stability | Header Sent | Backend Receipt Table | Retry Behavior on Network Timeout |
 |---|---|---|---|---|
 | **Person** | Yes (state-preserved in dialog across retries) | `Idempotency-Key: <key>` | `PartyPersonCreateReceipt` (SHA256 of Key + Payload) | Returns identical encrypted `PartyId` without duplicate database rows. |
-| **Organization** | N/A | None | **None** (No receipt table exists) | Plain POST. Client warns against blind automated retries. |
-| **Legacy Generic Party** | N/A | None | None | Handled via fallback for legacy compatibility only. |
+| **Organization** | Yes (state-preserved in dialog across retries) | `Idempotency-Key: <key>` | `PartyOrganizationCreateReceipt` (Migration `20261010170537` generated) | Stable key sent; server replay active upon migration deployment. Client handles 409 safely. |
+| **Legacy Generic Party** | N/A | None | None | Deprecated in frontend; calls strictly throw and route through typed endpoints. |
