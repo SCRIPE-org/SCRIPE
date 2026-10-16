@@ -1,7 +1,7 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Updated:** 2026-10-15
-**Current stage:** 123 — the current OrganizationCore PostgreSQL acceptance now asserts no result/count for the protected `ة/ه` variant and builds successfully (0 errors, 6 existing package warnings). Its focused PostgreSQL test did not execute: both `dotnet test` and direct VSTest reached the 90-second test-host connection timeout without counts. Matcher tests remain 15/15 and Core Application tests 338/338 from Stage 122. Strict DoD remains 2/37 (5%).
+**Updated:** 2026-10-16
+**Current stage:** 124 — the normalizer now rejects Unicode canonical decomposition that expands beyond its 256-character normalized budget. The defect reproduced with Hangul; the Release Core test-project build passes (0 errors, 16 warnings), the focused regression passes 1/1, and Core Application tests pass 339/339. OrganizationCore non-provider tests pass 277/277 with seven guarded PostgreSQL/Oracle facts skipped. Stage 123 PostgreSQL acceptance remains unexecuted due to the 90-second testhost connection timeout. Strict DoD remains 2/37 (5%).
 **Overall status:** IN PROGRESS — not enterprise-ready and not complete.
 ## Direct answer: idempotency keys and Axios
 
@@ -19,6 +19,9 @@ The living acceptance ledger has 37 explicit gates. A gate counts toward DoD onl
 | Not implemented | 1 / 37 |
 | Deferred | 1 / 37 |
 
+## Latest stage — 124
+
+The normalizer now rejects Unicode decomposition expansion beyond its 256-character output budget. The Hangul regression failed before the fix and passes after it; the Release Core test-project build passes with 0 errors and 16 existing warnings; the full Core Application suite passes **339/339**. OrganizationCore non-provider tests pass **277/277** with 7 guarded provider facts skipped. This is E2 unit/build evidence. PostgreSQL testhost timeout remains documented in Stage 123; no provider count is claimed. DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_124_NORMALIZED_UNICODE_BUDGET_2026-10-16/STAGE_124_NORMALIZED_UNICODE_BUDGET_2026-10-16.md`.
 ## Latest stage — 123
 
 The PostgreSQL acceptance fixture now checks that the production OrganizationCore lookup path returns no results/count for `فرع القاهره` against `فرع القاهرة`. Release test-project build passes with 0 errors and 6 existing package warnings. The guarded PostgreSQL test and one direct VSTest attempt both timed out after 90 seconds before testhost connection; no assertions ran and no counts are claimed. DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_123_ORGCORE_POSTGRESQL_ARABIC_REJECTION_ATTEMPT_2026-10-15/STAGE_123_ORGCORE_POSTGRESQL_ARABIC_REJECTION_ATTEMPT_2026-10-15.md`.
@@ -411,7 +414,9 @@ Paymob and Stripe webhook retries now use module-owned conditional EF Core updat
 
 ## Latest stage — 94
 
-Finance's real reservation-receivable consumer now checks and records the existing Inbox key in its own FinanceUnitOfWork. The event receipt shares the same SaveChangesAsync as invoice and line materialization; existing tenant/reservation replay checks remain. Finance tests pass 32/32 with 13 PostgreSQL/SQL Server acceptance facts skipped because provider opt-ins were absent. The Release solution build passes with 0 errors and 24 warnings. The guarded PostgreSQL facts now assert one receipt for concurrent delivery and receiver-commit acknowledgment loss. A focused opt-in run against the approved loopback scratch name failed after 90 seconds because VSTest could not connect to testhost before discovery; no test body or database operation ran. No migrations or database writes were performed. Strict DoD remains **2/37 (5%)**; see  1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+Finance's real reservation-receivable consumer now checks and records the existing Inbox key in its own FinanceUnitOfWork. The event receipt shares the same SaveChangesAsync as invoice and line materialization; existing tenant/reservation replay checks remain. Finance tests pass 32/32 with 13 PostgreSQL/SQL Server acceptance facts skipped because provider opt-ins were absent. The Release solution build passes with 0 errors and 24 warnings. The guarded PostgreSQL facts now assert one receipt for concurrent delivery and receiver-commit acknowledgment loss. A focused opt-in run against the approved loopback scratch name failed after 90 seconds because VSTest could not connect to testhost before discovery; no test body or database operation ran. No migrations or database writes were performed. Strict DoD remains **2/37 (5%)**; see 1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+
+
 
 
 

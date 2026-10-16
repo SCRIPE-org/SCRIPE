@@ -15,7 +15,7 @@ The shared cross-module picker API is in `SCRIPE-Backend/src/Core/Core.Applicati
 The existing public pure name-search API is in `Core.Application.Search`:
 
 - `MultilingualSearchNormalizer.TryNormalize` produces a versioned derived search value and tokens; canonical names stay unchanged. Profile-specific rules are documented in `PARTY_CONTACTS_SHARED_SEARCH_COVERAGE_AND_HANDOFF.md` and tested in Core search tests.
-- `MultilingualSearchMatcher.TryScore` provides bounded name-token typo scoring and enforces the normalizer's 256-character and 16-token budgets. `TryMatch` adds the `Exact`, `Prefix`, `Token`, or `Fuzzy` category and score, applies the same input bounds, and fails closed unless both inputs use the current normalization profile only; legacy-normalized text remains retrieval-only. Fuzzy scoring rejects tokens that differ only by Arabic `ة/ه` or `ى/ي`. It is not identity proof, a duplicate decision, or a Party merge policy.
+- `MultilingualSearchMatcher.TryScore` provides bounded name-token typo scoring and enforces the normalized 256-character and 16-token budgets, including Unicode decomposition expansion. `TryMatch` adds the `Exact`, `Prefix`, `Token`, or `Fuzzy` category and score, applies the same input bounds, and fails closed unless both inputs use the current normalization profile only; legacy-normalized text remains retrieval-only. Fuzzy scoring rejects tokens that differ only by Arabic `ة/ه` or `ى/ي`. It is not identity proof, a duplicate decision, or a Party merge policy.
 - OrganizationCore-only `BranchSearchCandidateTerms` is `internal` to OrganizationCore Infrastructure. It is not a shared persistence API. Each adopter owns its own indexed fields, candidate retrieval, migration, and backfill strategy.
 
 ## Security contract for a provider
@@ -73,5 +73,6 @@ For the frontend, keep the existing view → view-model → repository → servi
 - Shared matcher input budget enforcement: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_121_SEARCH_SCORING_INPUT_BOUNDS_2026-10-15/STAGE_121_SEARCH_SCORING_INPUT_BOUNDS_2026-10-15.md`.
 - Current frontend complete Vitest suite: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_106_FRONTEND_FULL_VITEST_CURRENT_SUITE_2026-10-15/STAGE_106_FRONTEND_FULL_VITEST_CURRENT_SUITE_2026-10-15.md`.
 - Current contact helper scope and limits: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_48_CONTACT_SEARCH_NORMALIZATION_2026-10-15/STAGE_48_CONTACT_SEARCH_NORMALIZATION_2026-10-15.md`.
+
 
 

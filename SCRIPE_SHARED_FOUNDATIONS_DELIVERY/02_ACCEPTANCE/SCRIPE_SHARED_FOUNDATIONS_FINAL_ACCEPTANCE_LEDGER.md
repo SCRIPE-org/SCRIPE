@@ -2,10 +2,13 @@
 
 **State:** owner-authorized implementation resumed. PartyKernel source remains unchanged; root Git provenance and the complete active-worktree overlap remain unverified. This ledger continues the original 2026-10-10 acceptance matrix and is not a completion certificate.
 
-**Updated:** 2026-10-15
+**Updated:** 2026-10-16
 **Evidence location:** prior checkpoint/evidence export plus Stages 13–87 under `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/`, including current PostgreSQL module runs, Stage 44 outbox retry-after-receiver-commit proof, Stages 49–50 search ranking/ownership review, Stages 51–52 lookup FLS, Stage 69 OrganizationCore Release run, Stages 70–73 Finance SQL Server payment/allocation evidence, Stage 71 full backend Release compilation and authorization gate results, Stage 86 PostgreSQL/SQL Server CatalogPricing quote replay, and Stage 87 Venue fail-closed quote confirmation. Party handoff and adoption guidance are in `03_HANDOFFS/`.
 **Evidence grades:** E1 = source/static inspection; E2 = executed test/build output; E3 = behavior verified against a real intended provider. Evidence dates and scope remain explicit; the Stage 17 PostgreSQL invocation exited 1 without test output and is not counted as a pass.
 
+## 2026-10-16 normalized Unicode output budget (Stage 124)
+
+A 100-character Hangul query previously normalized into a value beyond the matchers 256-character limit. The normalizer now rejects canonical decomposition output as it crosses that limit. The regression failed before the fix; afterward it passes 1/1, the full Core Application suite passes 339/339, and OrganizationCore non-provider tests pass 277/277 with 7 guarded provider facts skipped. The Core test-project Release build succeeds with 0 errors and 16 warnings. Evidence is E2 build/unit only; provider runtime and search corpus relevance remain unverified. `SRCH-01` remains PARTIAL and strict DoD remains 2/37 (5%). See `01_STAGE_REPORTS/STAGE_124_NORMALIZED_UNICODE_BUDGET_2026-10-16/STAGE_124_NORMALIZED_UNICODE_BUDGET_2026-10-16.md`.
 ## 2026-10-15 OrganizationCore PostgreSQL acceptance attempt (Stage 123)
 
 The real OrganizationCore provider fixture now includes a tenant-owned `فرع القاهرة` branch and asserts a lookup for `فرع القاهره` returns no page items and zero count through the registered lookup provider. The Release test project builds (0 errors, 6 existing dependency advisories). The guarded `dotnet test` and one direct VSTest route both abort after the 90-second test-host connection timeout before executing any test. No PostgreSQL result is claimed. The new behavior remains E1/build-only; `SRCH-01` remains PARTIAL and strict DoD remains 2/37 (5%). See `01_STAGE_REPORTS/STAGE_123_ORGCORE_POSTGRESQL_ARABIC_REJECTION_ATTEMPT_2026-10-15/STAGE_123_ORGCORE_POSTGRESQL_ARABIC_REJECTION_ATTEMPT_2026-10-15.md`.
@@ -250,7 +253,7 @@ The same guarded two-context retry-claim race passes 1/1 on disposable SQL Serve
 
 
 ## 2026-10-15 Finance transactional inbox receiver (Stage 94)
-The Finance reservation-receivable consumer now checks the stable key inance.reservation-receivable.v1 and records the event receipt in the same Finance save as invoice/line changes. Handler tests cover new, replay, and already-consumed paths. Full Finance tests pass 32 with 0 failures and 13 provider facts skipped; full backend Release build passes with 0 errors and 24 warnings. Existing guarded PostgreSQL concurrency/redelivery tests now assert a single receipt but were skipped without provider opt-in, so current PostgreSQL inbox behavior is NOT_RUN. REL-01 remains PARTIAL; strict DoD remains 2/37 (5%). See  1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+The Finance reservation-receivable consumer now checks the stable key inance.reservation-receivable.v1 and records the event receipt in the same Finance save as invoice/line changes. Handler tests cover new, replay, and already-consumed paths. Full Finance tests pass 32 with 0 failures and 13 provider facts skipped; full backend Release build passes with 0 errors and 24 warnings. Existing guarded PostgreSQL concurrency/redelivery tests now assert a single receipt but were skipped without provider opt-in, so current PostgreSQL inbox behavior is NOT_RUN. REL-01 remains PARTIAL; strict DoD remains 2/37 (5%). See 1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
 
 
 
@@ -279,5 +282,7 @@ Updated the Party Contacts search handoff and adoption guide against existing St
 ## 2026-10-15 OrganizationCore empty search-key marker (Stage 112)
 
 OrganizationCore always writes the current candidate-index completion marker, including for empty token lists, and excludes exactly empty branch names from the pending-index compatibility query. Non-empty legacy rows retain the approved fallback. Release suite after the final code change: 277 passed, 0 failed, 7 skipped; PostgreSQL and Oracle facts skipped due absent test variables, and the SQL Server LocalDB fact was excluded because its variable was absent. PostgreSQL for this code change remains NOT_RUN; no gate closed. The non-empty legacy fallback still needs query-plan/work measurement. See `01_STAGE_REPORTS/STAGE_112_ORGCORE_EMPTY_SEARCH_INDEX_MARKER_2026-10-15/STAGE_112_ORGCORE_EMPTY_SEARCH_INDEX_MARKER_2026-10-15.md`.
+
+
 
 
