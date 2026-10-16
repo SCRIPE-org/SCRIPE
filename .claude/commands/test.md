@@ -13,9 +13,9 @@ Execute focused, filtered, or full test suites across the SCRIPE monorepo.
 1. Execute the specified test suite:
    - **Backend Tests:**
      ```powershell
-     dotnet test SCRIPE-Backend.sln --no-build --verbosity normal
+     dotnet test SCRIPE-Backend.slnx --no-build --verbosity normal
      # With filter:
-     # dotnet test SCRIPE-Backend.sln --filter "FullyQualifiedName~Venue"
+     # dotnet test SCRIPE-Backend.slnx --filter "FullyQualifiedName~Venue"
      ```
    - **Frontend Tests:**
      ```powershell

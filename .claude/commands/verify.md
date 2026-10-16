@@ -16,7 +16,7 @@ flutter analyze SCRIPE-Coach-App
 ### Phase 2: Compilation & Type Checking
 ```powershell
 # Backend compilation
-dotnet build SCRIPE-Backend.sln --configuration Release
+dotnet build SCRIPE-Backend.slnx --configuration Release
 
 # Frontend build & typecheck
 pnpm --dir SCRIPE-Frontend build
@@ -25,7 +25,7 @@ pnpm --dir SCRIPE-Frontend build
 ### Phase 3: Test Suite Execution
 ```powershell
 # Backend test suite
-dotnet test SCRIPE-Backend.sln --no-build
+dotnet test SCRIPE-Backend.slnx --no-build
 
 # Frontend test suite
 pnpm --dir SCRIPE-Frontend test

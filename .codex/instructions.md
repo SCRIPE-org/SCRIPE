@@ -33,8 +33,8 @@ When running autonomously without interactive human guidance, adhere strictly to
 - Execute target build and test commands configured in `.codex/config.json`:
   ```powershell
   # Backend
-  dotnet build SCRIPE-Backend.sln
-  dotnet test SCRIPE-Backend.sln
+  dotnet build SCRIPE-Backend.slnx
+  dotnet test SCRIPE-Backend.slnx
 
   # Frontend
   pnpm --dir SCRIPE-Frontend build

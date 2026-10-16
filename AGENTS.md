@@ -27,8 +27,8 @@ Essential build, test, and verification commands:
 
 ```powershell
 # Backend (.NET)
-dotnet build SCRIPE-Backend.sln
-dotnet test SCRIPE-Backend.sln
+dotnet build SCRIPE-Backend.slnx
+dotnet test SCRIPE-Backend.slnx
 
 # Frontend (Next.js)
 pnpm --dir SCRIPE-Frontend build

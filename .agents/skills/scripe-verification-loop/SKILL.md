@@ -27,7 +27,7 @@ Execute these commands sequentially. If any stage fails, the agent must halt, di
 
 ### Stage 1: Backend Verification
 ```powershell
-dotnet build SCRIPE-Backend.sln -c Release
+dotnet build SCRIPE-Backend.slnx -c Release
 ```
 - **Pass Criteria:** `0 Error(s)`.
 - **Check for:** Missing dependencies, broken Result pattern types, nullability warnings.
@@ -48,7 +48,7 @@ node SCRIPE-Dev-Tools/scripe.js db status --all
 ### Stage 4: Test Suite Execution
 ```powershell
 # Backend Tests
-dotnet test SCRIPE-Backend.sln --no-build
+dotnet test SCRIPE-Backend.slnx --no-build
 
 # Frontend Tests
 pnpm --dir SCRIPE-Frontend test

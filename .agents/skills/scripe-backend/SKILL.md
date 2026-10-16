@@ -116,10 +116,10 @@ public abstract class AuditableEntity : BaseEntity
 
 ```powershell
 # Build backend
-dotnet build SCRIPE-Backend.sln
+dotnet build SCRIPE-Backend.slnx
 
 # Run backend tests
-dotnet test SCRIPE-Backend.sln
+dotnet test SCRIPE-Backend.slnx
 
 # Check migrations
 node SCRIPE-Dev-Tools/scripe.js db status --all
