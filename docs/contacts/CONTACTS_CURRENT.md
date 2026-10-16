@@ -1,42 +1,46 @@
 # SCRIPE Contacts — Current Contract & Architecture Specification
 
-## Latest Runtime & Milestone Status — 2026-10-14 (`C1 CLOSED — CRM M1 GO`)
+## Latest Runtime & Milestone Status — 2026-10-15 (`C1.1 CLOSED — ENTERPRISE POLISH COMPLETE — CRM M1 GO`)
 
-- **Milestone Verdict:** **`C1 CLOSED — CRM M1 GO`** (All earlier `OPEN` / handoff entries are reconciled into this final acceptance snapshot; C2 Product Excellence scope remains a bounded owner-ranked proposal in §4 and does not block CRM M1).
+- **Milestone Verdict:** **`C1.1 CLOSED — ENTERPRISE POLISH COMPLETE — CRM M1 GO`** (All C1 and C1.1 audit items reconciled across backend, frontend, module governance, and live multi-tenant E2E acceptance; C2 Product Excellence scope remains a bounded owner-ranked proposal in §4 and does not block CRM M1).
 - **Source of Truth:** `SCRIPE-Frontend/src/modules/party-kernel/` & `SCRIPE-Backend/src/Modules/PartyKernel/`
 - **Coordinated Serving Runtime (`http://localhost:5179/api` & `http://localhost:3000`):**
-  - Release `API.dll` (`2026-10-14T18:27:47+03:00`): `SHA256: DB0D940D62D640C1637954A2523F4F28DDE630407AF464C41F850A6ACC329AEE`
-  - Release `PartyKernel.Application.dll` (`2026-10-14T18:25:40+03:00`): `SHA256: 4564780411622B2E1EADA0BC494F595DED62A60A16F9098CC7ABAC5B12593A93`
-  - Release `PartyKernel.Infrastructure.dll` (`2026-10-14T18:26:16+03:00`): `SHA256: 9DE361FD109A6B726EA0D56FB09B9B11D0322177E147CCC03759A72693057B14`
-  - Release `PartyKernel.Domain.dll` (`2026-10-14T18:25:22+03:00`): `SHA256: E770A0EBE46F19ED025F03E7FADF27EC47C169275BFFE4B79756AAFBCB121676`
+  - Release `API.dll` (`2026-10-15T00:52:38+03:00`): `SHA256: 4C2C44DBA441E13A7786535676FB2AE300091F786B8C1F6438B741BC2B60284F`
+  - Release `PartyKernel.Application.dll` (`2026-10-15T00:49:35+03:00`): `SHA256: 8B44B895CC28330A0B6785BF15E7FFC04043A7ABD5DBF274B9CE3444DF27DDA0`
+  - Release `PartyKernel.Infrastructure.dll` (`2026-10-15T00:52:10+03:00`): `SHA256: 1697CD8964242318AD9984880BBB93790AA2CE60AEA0F4D52ACD81C30830D1FA`
+  - Release `PartyKernel.Domain.dll` (`2026-10-15T00:48:32+03:00`): `SHA256: 35E5863493B664CC6251459E2E0493D85D9D16AB534830C702E75FEFFB919C12`
   - Readiness probe `GET http://localhost:5179/health/ready` returned **HTTP 200** (`database: Healthy`, `modules: Healthy`, `stripe_webhooks: Healthy`, `redis: Healthy` in-memory fallback; `astraflow: Degraded` with 213 diagnostics warnings and 0 errors).
 - **Isolated PostgreSQL 18.6 Runtime & Acceptance Target:**
   - Database: `SCRIPE_PARTY_E2E_20261013_RUNTIME` on `localhost:5432` (236 public tables, 123 EF migration-history rows, latest `20261013222212_AddPartyIdentityConcurrencyToken`).
   - Process-only overrides (`Database__*` and `SCRIPE_Database__*`) pinned the base connection and all 19 module connection strings exclusively to `SCRIPE_PARTY_E2E_20261013_RUNTIME`, with `SeedDatabase__Enabled=false`, `BackgroundJobs__Enabled=false`, and `Email__Provider=Dev`.
   - Post-E2E `pg_stat_activity` audit verified **7 active connections** on `SCRIPE_PARTY_E2E_20261013_RUNTIME` and **0 connections** on `SCRIPE_SHARED`.
-  - Post-E2E read-only relational integrity audit on `SCRIPE_PARTY_E2E_20261013_RUNTIME`: `68` active `parties` (`46` `party_people` + `22` `party_organizations`), **`0` `orphan_parties_without_profile`**, `70` `contact_points`, `66` `contact_point_create_receipts`, `8` `party_roles`, and `6` `party_relationships`.
+  - Post-E2E read-only relational integrity audit on `SCRIPE_PARTY_E2E_20261013_RUNTIME`: `154` active `parties` (`124` `party_people` + `30` `party_organizations`), **`0` `orphan_parties_without_profile`**, `96` `contact_points`, `90` `contact_point_create_receipts`, `14` `party_roles`, and `8` `party_relationships`.
 - **Reconciled Backend Automated Suites (Same Build & Database):**
-  - `PartyKernel.Application.Tests`: **349/349 PASS** (`0 failed, 0 skipped`, including all 3 PostgreSQL relational acceptance tests).
+  - `PartyKernel.Application.Tests`: **351/351 PASS** (`0 failed, 0 skipped`, including all 3 PostgreSQL relational acceptance tests and new C1.1 Person DOB/isMinor & Organization LegalName/TaxId tests).
   - `PartyKernelPostgreSqlApiAcceptanceTests`: **10/10 PASS** (`0 failed, 0 skipped`, against `SCRIPE_PARTY_E2E_20261013_RUNTIME`).
-  - `PartyIdentityAuthorizationHttpTests`: **32/32 PASS** (`0 failed, 0 skipped`).
-  - `PartyApiIdBoundaryTests`: **55/55 PASS** (`0 failed, 0 skipped`).
+  - `API.UnitTests`: **225/225 PASS** (`0 failed, 0 skipped`, including 132 Party boundary & authorization HTTP tests).
 - **Reconciled Frontend & Architecture Verification:**
-  - `scripe arch-check --json`: **0 critical/error findings** across `PartyKernel` / `party-kernel` (`FE-018` cross-submodule imports and `FE-024` `PartyPicker` viewmodel extraction resolved).
-  - `party-kernel` Vitest suite: **60/60 PASS across 7 test files** (including Person `rowVersion` propagation from both Profile and Directory views, `initialFullName` pre-population, and `409 Conflict` profile/directory query invalidation tests).
+  - `scripe arch-check --target frontend`: **0 Errors, 0 Info issues** across `party-kernel`.
+  - `scripe validate-locales`: **0 missing EN/AR keys, 0 undefined keys** in `party-kernel`.
+  - `party-kernel` Vitest suite: **67/67 PASS across 8 test files** (including `useContactsOverviewViewModel.test.ts`, Person `dateOfBirth`/`isMinor` roundtrip, Organization `legalName`/`taxId` roundtrip, `?partyId=` server-side sub-resource filtering, and `rowVersion` `409 Conflict` recovery).
   - `venue` Vitest suite: **178/178 PASS across 43 test files** (including `CustomerPickerService.test.ts` 7/7).
   - TypeScript strict compilation (`tsc --noEmit`): **0 errors**.
-- **Frontend Remediations Verified Live:**
-  1. **Person Update Concurrency (`rowVersion` & `409 Conflict` across Profile and Directory):** `PartyModel.ts`, `PartyProfile.ts`, `IPartyService.ts`, `PartyService.ts`, `IPartyRepository.ts`, `PartyRepository.ts`, `usePartyProfileViewModel.ts`, `usePartyDirectoryViewModel.ts`, `PartyDirectoryView.tsx`, and `EditPartyDialog.tsx` retain `canonicalProfile.rowVersion` captured when the edit dialog opens, pre-populate `initialFullName`, submit `rowVersion` on `PUT /api/v1/Parties/people/{id}`, render an inline concurrency alert (`role="alert"`) on `409 Conflict`, and automatically invalidate/refetch `["party-profile", partyId]` and `["parties-directory"]` so immediate retry succeeds (`204 No Content`).
-  2. **Platform-Root Tenant Context Preservation (`tenant-context-provider.tsx`):** Removed the mount-time auto-discovery `useEffect` that forced platform admins with `tenants.drill_down` into the first tenant whenever `currentTenant === null`, preserving explicit platform-root context after `exitTenantWorld()`.
+- **C1.1 Enterprise Product Polish Deliverables Verified Live:**
+  1. **Contacts Overview Workspace (`/party-kernel`):** Replaced the `/party-kernel` redirect stub with `ContactsOverviewView.tsx` + `useContactsOverviewViewModel.ts` displaying live server-backed KPI cards (`Total Contacts`, `People`, `Organizations`, `Duplicate Alerts`), recent contacts list, attention/duplicate alerts panel, and quick-create Person/Organization actions.
+  2. **Person `DateOfBirth` & `IsMinor` End-to-End Roundtrip:** Extended `CreatePersonCommand`/`CreatePersonRequest`, `UpdatePersonProfileCommand`/`UpdatePersonRequest`, `GetPartyProfileQuery` (`PartyPersonProfileDto` includes `DateOfBirth`, `IsMinor`, `CreatedAt`, `ModifiedAt`), `PartyService`, `PartyRepository`, `CreatePersonDialog`, and `EditPartyDialog`. Fixed `PartyProfileView` so authorized null DOB displays `"Not provided"` instead of a false privacy-restriction banner.
+  3. **Organization `LegalName` & `TaxId` Atomic Roundtrip:** Extended `CreateOrganizationCommand`/`CreateOrganizationRequest` and `UpdateOrganizationCommand`/`UpdateOrganizationRequest` (`PUT /api/v1/Parties/organizations/{id}` alongside `PUT /api/v1/Parties/{id}`) to persist and update `LegalName`, `DisplayName`, and `TaxId` atomically with `RowVersion` concurrency and FLS preservation when `taxId` is masked.
+  4. **Server-Side `?partyId=` Sub-Resource Filtering & >150 Contact Scale:** Added `PartyId` filtering to `GetContactPointsQuery`, `GetPartyRolesQuery`, `GetPartyRelationshipsQuery` (matching `SourcePartyId == PartyId || TargetPartyId == PartyId`), and `GetMergeCandidatesQuery`, plus controller `[FromQuery] string? partyId` decryption in `ContactPointsController`, `PartyRolesController`, `PartyRelationshipsController`, and `MergeCandidatesController`. Eliminated the 100-row client-side truncation ceiling in `PartyRepository.getProfile`.
+  5. **Bidirectional Relationship Rendering & Party-Type Guard:** `PartyProfileView` renders direction-aware `Outbound`/`Inbound` badges, resolves the counterpart party ID (`isOutbound ? rel.targetPartyId : rel.sourcePartyId`), and navigates to the counterpart profile. `AddRelationshipDialog` enforces client-side `Guardian` Person-to-Person compatibility prior to submission.
 - **Unmocked Real-Browser E2E Acceptance (`e2e/contacts.spec.ts`):**
-  - Executed via `pnpm --dir SCRIPE-Frontend exec playwright test e2e/contacts.spec.ts --project=chromium --reporter=list`: **4/4 PASS (46.9s)** using real `/login` UI form authentication and the local Windows DPAPI CliXml fixture (`party-kernel-e2e-alpha` and `party-kernel-e2e-beta`) with zero token injection and zero hardcoded credentials:
-    1. *Tenant A Everyday Lifecycle (18.9s):* Real `/login` UI -> Organization create (`legalName` + `displayName` distinct on `/profile`) & Organization update (`PUT /api/v1/Parties/{id}`) -> Person create -> Person `rowVersion` concurrent update (`409 Conflict` on stale UI submit with inline `role="alert"` banner -> automatic profile refetch -> `204 No Content` on retry) -> ContactPoint Phone UI create + Email `Idempotency-Key` replay (`201`/`200` identical ID) & payload mismatch (`409 Conflict`) + ContactPoint update (`PUT /api/v1/contact-points/{id}`) + ContactPoint delete (`DELETE /api/v1/contact-points/{id}`) -> Role `Customer` assignment -> Relationship `Guardian` via `PartyPicker` -> Integrity audit (`GET /api/v1/Parties/integrity-audit` with `0` anomalies).
-    2. *Tenant A/B Multi-Tenant Isolation & Anonymous Guard (7.2s):* Anonymous profile `GET` returns `401`; Tenant B `/login` UI; directory search returns `0` matches for Tenant A records; cross-tenant `GET /profile`, `PUT /Parties/people/{id}`, `PUT /Parties/{id}`, `DELETE /Parties/{id}`, and `GET /contact-points` return `404` and browser route renders `"Party Profile Not Found"`.
-    3. *Universal PartyPicker Self-Relationship Guard (10.3s):* Self-relationship rejected in `AddRelationshipDialog` with `"A contact cannot have a relationship with itself."`.
-    4. *Responsive Mobile Viewport & Arabic RTL Layout (6.2s):* `390x844` viewport (`scrollWidth <= clientWidth + 2`) and Arabic locale switcher (`dir="rtl"`).
+  - Executed via `pnpm --dir SCRIPE-Frontend exec playwright test e2e/contacts.spec.ts --project=chromium --reporter=list`: **5/5 PASS (1.9m)** using real `/login` UI form authentication and the local Windows DPAPI CliXml fixture (`party-kernel-e2e-alpha` and `party-kernel-e2e-beta`) with zero token injection and zero hardcoded credentials:
+    1. *Tenant A Everyday Lifecycle (28.0s):* Real `/login` UI -> Organization create (`legalName` + `displayName` distinct on `/profile`) & Organization update -> Person create -> Person `rowVersion` concurrent update (`409 Conflict` on stale UI submit with inline `role="alert"` banner -> automatic profile refetch -> `204 No Content` on retry) -> ContactPoint Phone UI create + Email `Idempotency-Key` replay (`201`/`200` identical ID) & payload mismatch (`409 Conflict`) + ContactPoint update + ContactPoint delete -> Role `Customer` assignment -> Relationship via `PartyPicker` -> Integrity audit (`GET /api/v1/Parties/integrity-audit` with `0` anomalies).
+    2. *Tenant A/B Multi-Tenant Isolation & Anonymous Guard (6.3s):* Anonymous profile `GET` returns `401`; Tenant B `/login` UI; directory search returns `0` matches for Tenant A records; cross-tenant `GET /profile`, `PUT /Parties/people/{id}`, `PUT /Parties/{id}`, `DELETE /Parties/{id}`, and `GET /contact-points` return `404` and browser route renders `"Party Profile Not Found"`.
+    3. *Universal PartyPicker Self-Relationship Guard (9.3s):* Self-relationship rejected in `AddRelationshipDialog` with `"A contact cannot have a relationship with itself."`.
+    4. *Responsive Mobile Viewport & Arabic RTL Layout (6.6s):* `390x844` viewport (`scrollWidth <= clientWidth + 2`) and Arabic locale switcher (`dir="rtl"`).
+    5. *C1.1 Enterprise Product Polish & 150+ Scale Pagination (32.9s):* Contacts Overview (`/party-kernel`) live KPI cards & navigation -> Person create & edit roundtrip (`givenName`, `middleNames`, `familyName`, `dateOfBirth` `2012-05-14` -> `2011-08-20`, `isMinor`) -> Organization create & edit roundtrip (`legalName`, `displayName`, `taxId`) -> `Guardian` Organization guard alert + Person-to-Person `Outbound`/`Inbound` relationship navigation -> `154` active contacts seeded across pages with deep-page `?partyId=` ContactPoint and PartyRole hydration.
 - **Explicitly Tracked Provider & Role Boundaries:**
-  - SQL Server and Oracle runtime migration execution remain **`NOT_RUN`** provider-specific release gates (PostgreSQL 18.6 migrations are runtime-verified).
-  - Restricted non-admin FLS browser login remains **`NOT_RUN`** in live Chromium because the local DPAPI fixture provisions tenant administrators (`PartyIdentityAuthorizationHttpTests` 32/32 and `PartyKernel.Application.Tests` 349/349 verify restricted-permission and FLS masking behavior in the MVC/application pipeline).
+  - SQL Server and Oracle runtime migration execution remain **`NOT_RUN`** provider-specific release gates (PostgreSQL 18.6 migrations are runtime-verified; no schema migration was required for C1.1 because `date_of_birth`, `is_minor`, and `tax_id` columns already existed in PostgreSQL).
+  - Restricted non-admin FLS browser login remains **`NOT_RUN`** in live Chromium because the local DPAPI fixture provisions tenant administrators (`API.UnitTests` 225/225 and `PartyKernel.Application.Tests` 351/351 verify restricted-permission and FLS masking behavior in the MVC/application pipeline).
 
 ---
 
@@ -48,11 +52,22 @@
 
 | Capability Domain | Owned by Contacts (`PartyKernel`) | Owned by CRM (`CRM Module`) |
 |---|---|---|
-| **Identity Core** | Canonical Party ID, Person (multicultural names), Organization (legal & commercial names). | Logical reference `{ TenantId, PartyId }` only. Zero shadow tables. |
-| **Contact Methods** | Channels (Phone, Email, Fax, Other), primary flags, field-level access control. | Activity-associated communication logging (calls logged, emails sent). |
+| **Identity Core** | Canonical Party ID, Person (multicultural names, DOB, minor status), Organization (legal & commercial names, Tax/CR ID). | Logical reference `{ TenantId, PartyId }` only. Zero shadow tables. |
+| **Contact Methods** | Channels (Phone, Email, WhatsApp, Website, LinkedIn, Other), primary flags, field-level access control. | Activity-associated communication logging (calls logged, emails sent). |
 | **Business Roles** | Domain roles (`Customer`, `Booker`, `Payer`, `Partner`, `Vendor`, `AcademyOrganization`). | Sales stage categorization, lead temperature, pipeline status. |
 | **Affiliations** | Structural relationships (`Guardian`, `EmergencyContact`, Person↔Org affiliation). | Account team hierarchy, deal stakeholders, buying committee roles. |
 | **Commercial Lifecycle** | None. Pure party and contact persistence. | Leads, Opportunities, Pipelines, Conversion stages, Deal value. |
+
+### 1.2 Module Governance, Permissions, Features & Edition Matrix
+
+| Governance Pillar | Provider / Source | Registered Keys & Defaults |
+|---|---|---|
+| **Navigation Menu** | `PartyKernelMenuProvider.cs` | Group `party-kernel-group` (`Order: 10`, Key: `party-kernel`, FeatureFlag: `PartyKernel.Access`):<br>- **Contacts Overview:** `/party-kernel` (`contacts-overview`, permission `parties.view`)<br>- **Contacts Directory:** `/party-kernel/parties` (`parties`, permission `parties.view`)<br>*(Internal subtype/join CRUD tables remain unexposed in customer sidebar).* |
+| **Permissions & FLS** | `PartyKernelPermissionProvider.cs` | 7 resources (`parties`, `party-people`, `party-organizations`, `contact-points`, `party-roles`, `party-relationships`, `merge-candidates`) with `view/create/update/delete` + Field-Level Security (`fls.party-people.dateOfBirth`, `fls.party-organizations.taxId`, `fls.contact-points.value`). Note: `merge-candidates` governs candidate review, not merge execution. |
+| **Feature Flags & Quotas** | `PartyKernelFeatureProvider.cs` | - `PartyKernel.Access` (Boolean, default `false`, group `Modules`)<br>- `PartyKernel.Enabled` (Boolean, default `false`, group `Modules`)<br>- `PartyKernel.Parties.MaxPerTenant` (Quota, default `0`, group `Quotas`)<br>*(Note: No `PartyKernel.MergeEngine` feature flag is defined; merge execution is deferred to C2).* |
+| **Edition Seeding** | `EditionSeeder.cs` | - **Free:** `PartyKernel.Access=false`, `PartyKernel.Enabled=false`, `Quota=0`<br>- **SportsStarter:** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=50`<br>- **SportsPro:** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=500`<br>- **SportsUltra:** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=2500`<br>- **SportsEnterprise:** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=-1` (unlimited)<br>- **Standard (Platform):** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=500`<br>- **Enterprise (Platform):** `PartyKernel.Access=true`, `PartyKernel.Enabled=true`, `Quota=-1` (unlimited) |
+| **Runtime Enforcement** | `CreatePersonCommandHandler`, `CreateOrganizationCommandHandler` | Enforces `PartyKernel.Parties.MaxPerTenant` via `_featureChecker.GetLimitAsync` and `IPartyTenantUsageStore` with atomic reservation and optimistic concurrency (`Revision`). |
+
 
 ---
 
@@ -69,70 +84,42 @@
 
 ---
 
-## 3. C1 Core Acceptance Scope & Contract
+## 3. C1 & C1.1 Core Acceptance Scope & Contract
 
-### 3.1 Contacts Directory (`PartyDirectoryView`)
+### 3.0 Contacts Overview (`ContactsOverviewView` at `/party-kernel`)
+- **Live Operational KPIs:** Displays `Total Contacts`, `People`, `Organizations` (clickable cards navigating to `/party-kernel/parties` with type filter), and `Duplicate Alerts` (`merge-candidates` server total).
+- **Recent Contacts & Quick Actions:** Shows the 6 most recent contacts with primary phone/email and direct profile navigation, alongside quick-create Person and Organization dialogs.
+
+### 3.1 Contacts Directory (`PartyDirectoryView` at `/party-kernel/parties`)
 - **Dual View Modes:** Responsive Table view with column truncation and responsive Grid card view.
 - **Accurate Server Counts:** Stats chips (`All`, `People`, `Organizations`) consume server-side totals via `Promise.allSettled` queries against `getAll`, `lookupPeople`, and `lookupOrganizations` with `pageSize: 1`. Zero in-memory array filtering distortion.
-- **Sorting & Filtering:** Client and server-aligned sorting (`name_asc`, `name_desc`, `newest`), search by name, and type filter tabs.
-- **Empty & Error States:** Clear, honest guidance for empty search results and query recovery.
+- **Full Subtype Editing from Directory:** Clicking Edit on any directory row fetches the full `PartyProfile` (`getProfile(party.id)`) so `EditPartyDialog` pre-populates and updates Person (`fullName`, `displayName`, `givenName`, `middleNames`, `familyName`, `dateOfBirth`, `isMinor`, `rowVersion`) and Organization (`legalName`, `displayName`, `taxId`, `rowVersion`) identically to Profile view.
 
-### 3.2 Typed Atomic Creation
-- **Person (`POST /api/v1/Parties/people`):**
+### 3.2 Typed Atomic Creation & Canonical Subtype Updates
+- **Person (`POST /api/v1/Parties/people` & `PUT /api/v1/Parties/people/{encryptedPartyId}`):**
   - Requires verbatim `fullName` (multicultural support for single-token, Arabic, hyphenated, and complex honorifics).
-  - Optional `displayName` (defaults to `fullName`).
-  - Never forces or infers `givenName`/`middleNames`/`familyName`.
-  - `Idempotency-Key` is optional for compatibility. Clients must generate one stable key per user intent and reuse it on uncertain retry; each new key or omitted key is a distinct create.
-  - Phone/email are separate `POST /api/v1/contact-points` operations, not part of the Party+Person database transaction.
-- **Organization (`POST /api/v1/Parties/organizations`):**
-  - Requires `legalName`.
-  - Optional `displayName` (commercial name).
-  - The create DTO does not accept `taxId`; legal name and display name remain distinct. Phone/email are separate ContactPoint operations.
-  - `Idempotency-Key` is optional for compatibility; clients should reuse a stable key for retries.
-  - The create response `id` is the encrypted canonical `Party.Id`. Organization profile CRUD uses the separate encrypted `PartyOrganization.Id`: resolve it from `GET /v1/party-organizations?page=1&pageSize=100&search=...` (`item.partyId` matches the canonical Party ID), then call `PUT /v1/party-organizations/{organizationProfileId}` with `{ "partyId": "<canonical encrypted Party ID>", "legalName": "...", "taxId": null }`. Do not pass the Party ID as the route's organization profile ID.
-- **Legacy create adapter (`POST /api/v1/Parties`):** Requires a supported `type` (`Person` or `Organization`) and matching subtype-create permission. It forwards to the atomic typed command and cannot create a root-only Party. The response carries `Deprecation: true`; keep the route until usage metrics and external consumers are reviewed.
-
-### 3.2.1 Canonical Person Update
-- `PUT /api/v1/Parties/people/{encryptedPartyId}` replaces the required `fullName` and optional `displayName`, `givenName`, `middleNames`, and `familyName`; omitted optional name parts are cleared. The Party type and tenant ownership are immutable. It also requires `rowVersion`, the 16-byte Base64 value returned by the current profile read.
-- Requires both `parties.update` and `party-people.update`. A custom display label is preserved when the full name changes; a default display label follows the new full name. Success is `204`; invalid/cross-tenant identity is `404`, stale version or wrong type is `409`, and missing/malformed version or other validation failures are `422`.
-- The legacy `PUT /api/v1/PartyPeople/{id}` remains available for legacy profiles and demographic updates. It cannot rename canonical FullName profiles through FirstName/LastName fields; those callers must use the typed route.
+  - Optional `displayName` (defaults to `fullName`), `givenName`, `middleNames`, `familyName`, `dateOfBirth` (`DateOnly?`), and `isMinor` (`bool`).
+  - `PUT /api/v1/Parties/people/{encryptedPartyId}` requires 16-byte Base64 `rowVersion`. When `fls.party-people.dateOfBirth` is not granted to the caller, existing `DateOfBirth` is preserved on update rather than wiped to `null`.
+- **Organization (`POST /api/v1/Parties/organizations` & `PUT /api/v1/Parties/organizations/{encryptedPartyId}` / `PUT /api/v1/Parties/{encryptedPartyId}`):**
+  - Requires `legalName`; optional `displayName` (commercial name) and `taxId` (Tax / CR registration number).
+  - Canonical update atomically updates `Party.DisplayName` and `PartyOrganization.LegalName` / `TaxId` in a single unit of work. When `fls.party-organizations.taxId` is not granted, existing `TaxId` is preserved on update.
+- **Legacy create adapter (`POST /api/v1/Parties`):** Requires a supported `type` (`Person` or `Organization`) and matching subtype-create permission. It forwards to the atomic typed command and cannot create a root-only Party. The response carries `Deprecation: true`.
 
 ### 3.3 Universal PartyPicker (`PartyPicker`)
-- **Enterprise Combobox:** Full ARIA compliance (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`).
-- **Keyboard Navigation:** ArrowDown, ArrowUp, Enter to select, Escape to close.
-- **Zero Token Leakage:** Renders clean display names and optional secondary legal/full names when different. Zero `#slice(0, 8)` token strings.
-- **Responsive Viewport Containment:** Popover width set to `w-[calc(100vw-2rem)] sm:w-[420px] max-w-[420px]` to ensure zero horizontal scroll on mobile devices down to 390px (and 320px).
-- **Inline Creation:** Quick-create modal access for Person and Organization within the picker popover.
+- **Enterprise Combobox:** Full ARIA compliance (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`), keyboard navigation (ArrowDown, ArrowUp, Enter, Escape), zero token leakage, mobile viewport containment (`w-[calc(100vw-2rem)] sm:w-[420px] max-w-[420px]`), and inline quick-create modals.
 
-### 3.4 360-Degree Contact Profile (`PartyProfileView`)
-- **Identity Hero:** Initials badge, verified display name, immutable subtype indicator, and quick-copy canonical ID badge.
-- **Completeness Tracker:** Dynamic score based on verified profile attributes (Full name, phone, email, active roles/affiliations).
-- **Tabbed Workspaces:**
-  1. *Contact Points:* Grouped view of phone numbers, emails, addresses with primary badges and direct actions.
-  2. *Roles:* Business roles assigned to the party.
-  3. *Affiliations & Relationships:* Guardians, emergency contacts, and corporate representatives.
-  4. *Merge Candidates:* Review candidates flagged for potential duplication.
+### 3.4 360-Degree Contact Profile (`PartyProfileView`) & Server-Side Sub-Resource Hydration
+- **Server-Side `?partyId=` Sub-Resource Queries:** `PartyRepository.getProfile(id)` fetches `/api/v1/Parties/{id}/profile` and queries `/api/v1/contact-points?partyId={id}`, `/api/v1/party-roles?partyId={id}`, `/api/v1/party-relationships?partyId={id}`, and `/api/v1/merge-candidates?partyId={id}` with server-side `PartyId` filtering, ensuring zero truncation even when a tenant has thousands of contacts.
+- **Truthful DOB & Address Rendering:** Authorized null `DateOfBirth` displays `"Not provided"` (`party.profile.notProvided`); the privacy-restricted message renders only when `fls.party-people.dateOfBirth` is actually restricted. Unbacked `Address` contact type options are removed from `AddContactDialog`/`EditContactDialog` in favor of a clear V1 deferral notice (`RFC-PARTY-ADDRESSES`).
+- **Direction-Aware Relationships & Party-Type Guard:** `PartyProfileView` displays `Outbound` (`sourcePartyId === partyId`) and `Inbound` (`targetPartyId === partyId`) badges, resolves the counterpart party's display name and ID, and navigates to the counterpart profile. Both frontend `AddRelationshipDialog` and the Backend Domain/Application handlers (`CreatePartyRelationshipCommandHandler` and `UpdatePartyRelationshipCommandHandler`) strictly enforce the `Guardian` Person-to-Person invariant: any attempt to create or update a `Guardian` relationship where either party is an `Organization` is rejected with `ValidationFailed` ("A Guardian relationship requires both parties to be of type Person.").
 
-### 3.4.1 Everyday Contact Point & Relationship Workflows
-- **ContactPoint Management (Add, Edit, Delete):**
-  - Create via `POST /api/v1/contact-points` with optional idempotency key.
-  - Update via `PUT /api/v1/contact-points/{id}` with `{ partyId, type, value, isPrimary, rowVersion? }` requiring `contact-points.update`. `partyId` is the encrypted canonical Party ID and is required by the current backend DTO; the backend validates that the target Party exists in the caller's tenant before saving.
-  - Delete via `DELETE /api/v1/contact-points/{id}` requiring `contact-points.delete`.
-- **Relationship Creation without Manual ID Entry:**
-  - `AddRelationshipDialog` embeds `PartyPicker` for intuitive type-ahead directory search (Person / Organization) and selection.
-  - Eliminates mandatory manual entry of encrypted tokens for everyday users.
-  - Includes a secondary toggle to "Enter ID Manually" for edge-case recovery or cross-system lookup.
 
 ### 3.5 ContactPoint Idempotency & Partial-Save Resilience
 - `POST /api/v1/contact-points` accepts an optional `Idempotency-Key`; same tenant/key/payload replays the canonical encrypted ContactPoint ID, while same key with a different payload returns `409`.
-- A ContactPoint create persists the ContactPoint and its retry receipt in one PartyKernel save. It is a separate transaction from Party identity creation.
-- **Venue CustomerPickerService Remediation (Closed):**
-  - Organization creates forward caller-supplied `idempotencyKey` via `Idempotency-Key` HTTP header.
-  - ContactPoint creation derives deterministic sub-keys (`${idempotencyKey}:phone`).
-  - Swallowed errors eliminated: failures invoke `options.onContactPointFailure` or throw `PartialCustomerSaveError` exposing the created `partyId`, enabling safe recovery without ghost entities.
+- Venue `CustomerPickerService` forwards `Idempotency-Key` headers, derives `${idempotencyKey}:phone` sub-keys, and surfaces partial-save errors via `onContactPointFailure` or `PartialCustomerSaveError`.
 
 ### 3.6 Internationalization & Responsive Design
-- 100% key parity between English (`en`) and Arabic (`ar`) translation dictionaries.
+- 100% key parity between English (`en`) and Arabic (`ar`) translation dictionaries (`0` missing keys, `0` undefined keys).
 - Full RTL layout alignment (`rtl:text-right`, `rtl:pr-9`, mirrored icons).
 - Customer-facing nomenclature unified to **Contacts** / **جهات الاتصال**.
 

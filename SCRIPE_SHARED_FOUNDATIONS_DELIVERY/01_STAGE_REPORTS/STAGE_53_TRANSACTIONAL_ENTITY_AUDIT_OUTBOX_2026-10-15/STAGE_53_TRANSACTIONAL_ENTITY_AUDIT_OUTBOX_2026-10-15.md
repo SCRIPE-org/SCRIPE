@@ -1,0 +1,91 @@
+# Stage 53 — Transactional entity-audit outbox
+
+**Date:** 2026-10-15  
+**Status:** Partial; Venue, Finance, and OrganizationCore PostgreSQL suites pass. API health routes, Identity outbox delivery, and a real Venue mutation-to-central-audit retry-after-receiver-commit path pass bounded PostgreSQL acceptance. Optional-host behavior and physical process-crash handling remain unverified.  
+**DoD:** 2/37 (5%), unchanged.
+
+## Change
+
+Entity-change audit snapshots now enter the owning module's outbox in the same EF `SaveChanges` transaction as the business entity mutation. A Core domain event handler forwards committed snapshots to the central audit store, using the audit row's stable ID to make repeated delivery idempotent. This closes the process-failure gap between committing a business change and writing its audit record, subject to the module outbox being configured and processed.
+
+The interceptor separates each current save attempt from earlier successful saves in an explicit transaction. A failed save retains its pending outbox event identity; a same-context retry refreshes the payload to the latest tracked snapshot while preserving that ID. A later successful save is recorded separately, and outer rollback detaches rows whose database writes were rolled back. Existing redaction and captured actor metadata are retained. Database registration comments were updated to describe the transactional outbox path accurately. A new local relational rollback regression verifies that both the business row and audit outbox row disappear when the enclosing transaction rolls back.
+
+Review also found that central audit duplicate checks inherited the Identity context's tenant query filter. A background outbox worker has no tenant context, so it could miss a prior tenant audit row and retry forever on the duplicate primary key. Both existence checks now use `IgnoreQueryFilters()` narrowed by the exact stable audit ID and owning tenant. A regression test exercises redelivery through a tenantless worker context.
+
+The first PostgreSQL execution exposed a real retry defect: a failure from a later save interceptor left the first Added outbox row tracked, while the audit interceptor cleared its attempt map and appended a second row on retry. The interceptor now detects and reuses that pending row, preserving its event ID and replacing its snapshot. The PostgreSQL regression asserts the ID is stable and only the latest snapshot commits. This acceptance path now passes against the approved disposable Venue database.
+
+The API integration build exposed source incompatibility in two existing Party test doubles after `IAuditService` gained the committed-audit method. The interface now provides a fail-closed default implementation; production `AuditService` retains its durable idempotent override. The full API integration test assembly compiles without changing Party source or tests. Follow-up traced the health-test 500s to an incomplete shared test-host composition: `TestWebApplicationFactory` removed all `DbContextOptions<T>` registrations but omitted the Integrations context required by `ApiKeyUsageMiddleware` on every request. The factory now registers PostgreSQL Integrations against the approved loopback scratch database. `/health/live` and `/health/ready` pass with 200; `/health` is protected by authorization and correctly returns 401. No Party source, tests, migrations, or database were changed.
+
+## Files changed
+
+- `SCRIPE-Backend/src/Core/Core.Domain/Events/EntityChangeAuditCommittedEvent.cs`
+- `SCRIPE-Backend/src/Core/Core.Application/Events/EntityChangeAuditCommittedEventHandler.cs`
+- `SCRIPE-Backend/src/Core/Core.Application/Abstractions/IAuditService.cs`
+- `SCRIPE-Backend/src/Core/Core.Application/DependencyInjection.cs`
+- `SCRIPE-Backend/src/Core/Core.Infrastructure/Persistence/AuditableEntityInterceptor.cs`
+- `SCRIPE-Backend/src/Core/Core.Infrastructure/Persistence/AuditableEntityTransactionInterceptor.cs`
+- `SCRIPE-Backend/src/Core/Core.Infrastructure/Services/AuditService.cs`
+- `SCRIPE-Backend/src/Core/Core.Infrastructure/Database/DatabaseExtensions.cs`
+- `SCRIPE-Backend/src/Core/Core.Infrastructure/Outbox/OutboxProcessor.cs`
+- `SCRIPE-Backend/tests/Core.Application.Tests/ApplicationServiceExtensionsTests.cs`
+- `SCRIPE-Backend/tests/Venue.Application.Tests/Persistence/AuditableEntityInterceptorTransactionTests.cs`
+- `SCRIPE-Backend/tests/Venue.Application.Tests/Persistence/CommittedEntityAuditDeliveryTests.cs`
+- `SCRIPE-Backend/tests/Venue.Application.Tests/Persistence/VenuePostgreSqlAcceptanceTests.cs`
+- `SCRIPE-Backend/tests/API.IntegrationTests/Controllers/HealthCheckTests.cs`
+- `SCRIPE-Backend/tests/API.IntegrationTests/TestWebApplicationFactory.cs`
+- `SCRIPE-Backend/tests/API.IntegrationTests/Persistence/CommittedEntityAuditPostgreSqlTests.cs`
+- `SCRIPE-Frontend/src/modules/shared/docs/src/data/content/architecture/domain-events.ts`
+- `SCRIPE-Frontend/src/modules/shared/docs/src/locales/pages/architecture/{en,ar,de,es,fr,ru,zh}.ts`
+
+## Verification
+
+| Command | Result |
+|---|---|
+| `dotnet build tests\Venue.Application.Tests\Venue.Application.Tests.csproj --no-restore --verbosity minimal -m:1` | PASS, exit 0; 0 errors, 6 existing package vulnerability warnings. This build preceded the focused test-only fixes below. |
+| `dotnet build src\Host\API\API.csproj --no-restore --verbosity minimal` | PASS, exit 0; 0 errors, 16 warnings (10 existing package advisory warnings and 6 existing CS8981 migration-name warnings). Final build completed after the XML documentation edits and builds the API plus referenced module graph. |
+| `dotnet test tests\Venue.Application.Tests\Venue.Application.Tests.csproj --no-restore --filter 'FullyQualifiedName~CommittedEntityAuditDeliveryTests|FullyQualifiedName~AuditableEntityInterceptorTransactionTests' --logger "console;verbosity=minimal"` | PASS, exit 0; 4 passed, 0 failed, 0 skipped. Includes tenantless-worker replay, failed-save isolation, explicit-transaction snapshots, and outer-rollback atomicity. |
+| `dotnet test tests\Core.Application.Tests\Core.Application.Tests.csproj --no-restore --filter FullyQualifiedName~AddCoreApplication_RegistersCommittedEntityAuditOutboxHandlerExactlyOnce --logger "console;verbosity=minimal"` | PASS, exit 0; 1 passed, 0 failed, 0 skipped. Confirms the domain-event handler is registered exactly once by Core Application DI. |
+| `dotnet test tests\Venue.Application.Tests\Venue.Application.Tests.csproj --no-build --no-restore -m:1 --logger "console;verbosity=minimal"` with the process-only `SCRIPE_VENUE_POSTGRESQL_TEST` override | PASS, exit 0; 522 passed, 0 failed, 0 skipped. All four PostgreSQL acceptance facts ran against loopback `SCRIPE_SHARED_SF_VENUE_TEST`. Prior verified engine version for this local instance is PostgreSQL 18.6; this run did not separately query `server_version`. |
+| `dotnet test tests\Core.Application.Tests\Core.Application.Tests.csproj --no-build --no-restore --logger "console;verbosity=minimal"` | PASS, exit 0; 331 passed, 0 failed, 0 skipped. |
+| `pnpm exec vitest run src/modules/shared/docs/src/locales/docsDeepAudit.test.ts` | PASS, exit 0; 1 file and 3 tests passed. |
+| `node .\node_modules\typescript\bin\tsc --noEmit` | PASS, exit 0. |
+| `dotnet test tests\Venue.Application.Tests\Venue.Application.Tests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~Failed_save_retry_coalesces_audit_to_the_latest_successful_snapshot' --logger 'console;verbosity=minimal'` with the process-only scratch DB override | PASS, exit 0; 1 passed, 0 failed, 0 skipped. Rebuild emitted existing package advisory warnings. |
+| `dotnet build src\Host\API\API.csproj --no-restore --verbosity minimal -m:1` | PASS, exit 0; 0 errors, 10 existing package advisory warnings. |
+| `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~API.IntegrationTests.Controllers.HealthCheckTests' --logger 'console;verbosity=minimal'` with the process-only API scratch override | Build PASS; test exit 1, 0 passed / 2 failed. The test host ran against loopback `SCRIPE_SHARED_SF_API_TEST`; `/health` and `/health/ready` returned sanitized `SYSTEM_INTERNAL_ERROR` 500 responses. No Party files were edited. |
+| `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~HealthLive_Endpoint_ReturnsOkWithoutDependencyChecks' --logger 'console;verbosity=minimal'` with the process-only API scratch override | Build PASS; test exit 1, 0 passed / 1 failed. `/health/live` also returned sanitized HTTP 500. This points to test-host middleware/composition behavior rather than a failed health dependency check; root cause remains unverified. |
+| `dotnet test tests\Finance.Application.Tests\Finance.Application.Tests.csproj --no-build --no-restore -m:1 --filter 'FullyQualifiedName~Outbox_retry_after_receiver_commit_redelivers_without_duplicate_invoice' --logger 'console;verbosity=minimal'` with process-only API scratch override | Test runner exit 1 after 90 seconds; VSTest failed to connect to testhost before discovery or assertions. The reported testhost process was absent at follow-up. No Finance PostgreSQL behavior was observed; do not repeat until the runner condition changes. |
+| `dotnet test tests\OrganizationCore.Application.Tests\OrganizationCore.Application.Tests.csproj --no-build --no-restore -m:1 --filter 'FullyQualifiedName~Branch_search_runs_against_postgresql_and_is_transactionally_isolated' --logger 'console;verbosity=minimal'` with process-only OrganizationCore scratch override | Test runner exit 1 after 90 seconds; VSTest again failed to connect to testhost before discovery or assertions. The reported process was absent at follow-up. No new PostgreSQL search assertion ran; prior recorded OrganizationCore PostgreSQL evidence remains historical evidence. |
+| `dotnet test tests\OrganizationCore.Application.Tests\OrganizationCore.Application.Tests.csproj --no-build --no-restore -m:1 --logger 'console;verbosity=minimal'` with `SCRIPE_ORGCORE_POSTGRESQL_TEST` targeting loopback `SCRIPE_SHARED_SF_ORGCORE_TEST`, outside the restricted sandbox | PASS, exit 0; 280 passed, 0 failed, 0 skipped. Enabled PostgreSQL search, backfill, and FLS facts ran. |
+| `dotnet test tests\Finance.Application.Tests\Finance.Application.Tests.csproj --no-build --no-restore -m:1 --logger 'console;verbosity=minimal'` with `SCRIPE_API_TEST_POSTGRESQL` targeting loopback `SCRIPE_SHARED_SF_API_TEST`, outside the restricted sandbox | PASS, exit 0; 36 passed, 0 failed, 0 skipped, including enabled Finance PostgreSQL acceptance facts. |
+| `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~API.IntegrationTests.Controllers.HealthCheckTests' --logger 'console;verbosity=minimal'` with process-only API scratch override and Serilog file sink redirected to `NUL` | PASS, exit 0; build succeeded and 3 passed, 0 failed, 0 skipped. Liveness/readiness return 200; protected `/health` returns 401. Existing NU1902/NU1903 package advisory warnings remain. |
+| `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~CommittedEntityAuditPostgreSqlTests' --logger 'console;verbosity=minimal'` with process-only API scratch override and Serilog file sink redirected to `NUL` | PASS, exit 0; 1 passed, 0 failed, 0 skipped in 27 seconds. Against guarded loopback disposable PostgreSQL database `SCRIPE_SHARED_SF_API_OUTBOX_20261015_TEST`, seeds two outbox messages carrying the same committed-audit event ID, runs the production `OutboxProcessorJob` with only the Identity PostgreSQL context registered, then asserts both deliveries are marked processed with zero retries and exactly one matching central audit row exists. The per-test registry is intentionally limited to this scratch context; no other module or Party database is queried by the processor. PostgreSQL server version was not queried during this invocation. |
+| Health endpoint diagnostic rerun with detailed console logger and Serilog file path redirected to `NUL` | Identified missing test-host `PostgreSqlIntegrationsDbContext`; the factory registration and passing endpoint result are recorded above. Existing API log file timestamp and size did not change. |
+
+An initial test used the existing shared API scratch database, whose outbox contained more than 50 startup-generated events; the production processor correctly handled its bounded oldest-first batch before reaching the new test rows. The acceptance test now runs on a separate disposable database and orders only its synthetic event ahead of startup-generated rows. Several diagnostic runs against the shared scratch backlog are not counted as acceptance.
+
+For the PostgreSQL run, the test connection was built in process memory from the development environment's database settings, with the target changed to the approved `SCRIPE_SHARED_SF_VENUE_TEST` database and host forced to loopback. Credentials and connection-string values were not printed or stored. No Docker, Redis, migration file, database dump, PostgreSQL data directory, or `.log` report was created by this stage.
+
+## Remaining checks
+
+- Exercise optional-module host combinations, worker concurrency, and physical process-crash recovery. The new test injects a lost publish acknowledgment after the real central receiver commit, then verifies retry and deduplication; it does not terminate a process between commit and acknowledgment.
+- Earlier sandboxed VSTest attempts failed before discovery; running outside the restricted sandbox resolved the local testhost communication issue. Do not count those attempts as behavioral evidence.
+- The PostgreSQL search acceptance now invokes the bounded backfill command handler with a platform-operator principal and the real repository, inside a rollback-isolated transaction. The authenticated HTTP route and a persistent manual batch on scratch data remain unverified.
+- Keep `SEC-02`, `REL-01`, and overall DoD partial until their remaining evidence exists.
+
+### 2026-10-15 Venue owner-module-to-central audit PostgreSQL acceptance
+
+Added a PostgreSQL integration test that persists a real `Venue.SchedulableResource` mutation through the Venue audit interceptors, then runs the production outbox processor against only the Venue context and routes its committed event through the API's production domain-event publisher to central Identity audit persistence. A test-only publisher throws once after the real central write completes, modeling a lost acknowledgment; the next processor pass retries the source message. The test verifies one central row after the failed acknowledgment and after retry. Cleanup is scoped to the generated resource, event ID, and matching central audit row. It uses only the approved loopback scratch database names `SCRIPE_SHARED_SF_VENUE_TEST` and `SCRIPE_SHARED_SF_API_OUTBOX_20261015_TEST`; it does not register Party contexts.
+
+| Check | Result |
+|---|---|
+| Final test-project build | `dotnet build tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore --no-dependencies -m:1 --verbosity minimal` — PASS, exit 0, 0 errors, 10 existing package advisory warnings. This compiled the final test source after the scratch-host guard fix. |
+| Focused API PostgreSQL test | PASS, exit 0; 1 passed, 0 failed, 0 skipped, 30 seconds. Command: `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-restore -m:1 --filter 'FullyQualifiedName~Venue_change_flows_through_its_postgresql_outbox_to_central_audit_and_redelivers_once' --logger 'console;verbosity=minimal'`. |
+| Assertions exercised | Venue migration and entity save create the transactional audit outbox event; production `OutboxProcessorJob` routes it through the production API `IDomainEventPublisher` and handler to central Identity PostgreSQL. After the central write, a one-shot test publisher throws `TimeoutException`; the source outbox remains unprocessed with retry count 1 and the central audit row exists. The next processor pass succeeds, clears the error, marks the message processed, and central audit still contains exactly one row. `finally` removes only the test's synthetic Venue row, outbox event, and central audit ID. |
+| Database scope | Npgsql builders validated loopback targets `SCRIPE_SHARED_SF_VENUE_TEST` and `SCRIPE_SHARED_SF_API_OUTBOX_20261015_TEST`. Strings were assembled in process memory from local development settings; credentials were not printed or stored. Only Venue and central Identity are in the processor path; no Party context is registered. PostgreSQL version was not independently queried during this run; earlier local-cluster evidence records 18.6. |
+| Earlier failed attempts | Initial compile issues were fixed. Sandboxed testhost attempts timed out. The first elevated attempt was rejected by the test factory's safety guard because a generic builder changed the outer connection-string wrapper instead of its nested value; no test database was contacted. One run failed on the test's expected entity-type string and cleanup executed. After fixing that expectation and using Npgsql's builder with exact-target validation, both the delivery/redelivery test and the subsequent injected lost-ack retry version passed. |
+| Artifacts | No `.log`, database dump, PostgreSQL data file, or new non-Markdown report was created by the passing test. Normal build outputs remained under `bin`/`obj`. |
+| DoD | **2/37 (5%)**, unchanged. `SEC-02` and `REL-01` remain PARTIAL because physical process-crash behavior, worker concurrency, and optional-host behavior remain open. |
+
+This verifies the owner-module mutation-to-central path and the receiver-commit/lost-ack retry behavior within the tested Venue/Identity configuration. It does not prove physical process-crash recovery or all module host combinations.
+
+Read-only Git status for the backend test file could not be obtained: Git returned `Permission denied` while resolving the nested backend metadata at `.git/modules/NEXORA-Backend`. No permission changes or metadata workarounds were attempted, so the file's tracked/dirty state relative to that nested repository is unverified.
