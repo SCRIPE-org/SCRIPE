@@ -42,6 +42,8 @@ flutter analyze SCRIPE-Coach-App
 ## 3. Critical "Never Do" Rules (Inviolable Guardrails)
 
 - **NEVER** throw exceptions for business logic flow or validation errors (always return `Result<T>` or `Result`).
+- **NEVER** collapse module schemas into a shared `dbo`/`public` schema in Single-DB mode (every module strictly enforces its own isolated schema).
+- **NEVER** create cross-module physical foreign keys in EF Core (use `Guid` logical IDs only; cross-boundary queries use `Contracts`, updates use Outbox events).
 - **NEVER** import `IApiService`, `getModuleApiService`, or DTO models into presentation code (Views/ViewModels).
 - **NEVER** use native HTML form controls (`<input>`, `<button>`, `<select>`, `<textarea>`) — use shared `@core/ui/*` primitives.
 - **NEVER** wrap lightweight derived values in manual `useMemo` or pass nested/optional-chained property paths (`[field?.id]`) into hook dependency arrays (preserves React Compiler optimization).
@@ -55,7 +57,8 @@ flutter analyze SCRIPE-Coach-App
 ### Backend (.NET 9 / C#)
 - Clean Architecture: 3 projects per module (`.Domain`, `.Application`, `.Infrastructure`).
 - CQRS via AstraFlow; handlers return `Result<T>`; cross-module sync via domain events and Outbox pattern.
-- Persistence: EF Core multi-DB agnosticism (SQL Server, Oracle, PostgreSQL).
+- Persistence: Dual-Mode Enterprise Persistence (Single-DB multi-schema vs Multi-DB multi-database) across SQL Server, Oracle, PostgreSQL.
+- Every module `DbContext` declares its `ModuleName` and `Schema`, owning its dedicated `outbox_messages` and `inbox_messages` tables.
 - Dates: Always store and compute timestamps in UTC (`DateTime.UtcNow`). All entities inherit `AuditableEntity`.
 
 ### Frontend (Next.js / TypeScript)

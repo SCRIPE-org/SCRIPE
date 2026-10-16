@@ -28,5 +28,9 @@
                   "en",
                   "ar"
             ]
+      },
+      "theme": "tri-material",
+      "ui": {
+            "theme": "tri-material"
       }
 }

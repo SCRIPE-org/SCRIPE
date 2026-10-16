@@ -56,7 +56,12 @@ flutter analyze SCRIPE-Coach-App
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for business control flow or expected validation errors. Global `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
 3. **CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module sync uses domain events via the Outbox pattern.
-4. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Run migrations through `scripe db` CLI.
+4. **Dual-Mode Enterprise Persistence:**
+   - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are never collapsed into `dbo`/`public`.
+   - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
+   - **Per-Module Outbox/Inbox:** Every module owns and migrates its dedicated `outbox_messages` and `inbox_messages` tables inside its own schema.
+   - **Zero Cross-Module Physical Constraints:** Cross-module EF navigation properties or `.HasForeignKey` are strictly prohibited. Inter-module references must be logical IDs (`Guid`). Synchronous reads use `Contracts` interfaces; asynchronous updates use domain events via the Outbox.
+5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations through `scripe db` CLI.
 
 ### 3.2 Frontend Invariants
 1. **Sub-Module Isolation:** Every feature lives in `src/modules/{module}/{sub-module}/`. Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.

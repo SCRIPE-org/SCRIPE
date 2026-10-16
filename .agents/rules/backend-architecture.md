@@ -1,4 +1,4 @@
-﻿---
+---
 trigger: always_on
 ---
 
@@ -255,11 +255,46 @@ scripe remove-bg-service <Module>       # Removes job + unwires DI
 
 ---
 
+## Dual-Mode Persistence & Schema Isolation
+
+SCRIPE supports dual-mode enterprise persistence with zero code changes:
+1. **Single Database Mode (Modular Monolith):** All modules connect to one physical database (`Database:ConnectionString`), but every module operates in its own dedicated, isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are never collapsed into `dbo`/`public`.
+2. **Multi Database Mode (Distributed Scale-Out):** Any module can point to an independent database (`Database:Modules:{Module}:ConnectionString`).
+
+### Module DbContext Pattern
+Every module DbContext inherits from `BaseDbContext` and must declare:
+```csharp
+public abstract class MyModuleDbContext : BaseDbContext
+{
+    protected override string? ModuleName => "MyModule";
+    protected override string? Schema => base.Schema ?? "mymodule";
+}
+```
+- `base.OnModelCreating(modelBuilder)` applies `modelBuilder.HasDefaultSchema(Schema)`.
+- In PostgreSQL, schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS "{schema}"`).
+
+### Per-Module Outbox & Inbox Isolation
+Every module owns and migrates its own `outbox_messages` and `inbox_messages` tables inside its own schema:
+- PostgreSQL: `"{schema}"."outbox_messages"`
+- SQL Server: `[{schema}].[outbox_messages]`
+- Oracle: `"{schema}"."OUTBOXMESSAGES"`
+Migration exclusion hacks are prohibited. Every module context includes outbox in its migrations.
+
+### Zero Cross-Module Physical Constraints
+- **NEVER** configure EF Core foreign keys (`.HasForeignKey`) across module boundaries.
+- Cross-module entity references must be stored as logical IDs (`Guid`).
+- Synchronous cross-module queries must use `Contracts` interfaces.
+- Asynchronous updates must dispatch domain events via the Transactional Outbox.
+
+---
+
 ## Key Rules
 
 - **NEVER skip building after changes:** Always run `scripe build backend` or `dotnet build`
 - **NEVER put business logic in controllers** — controllers only dispatch to AstraFlow
 - **NEVER reference Infrastructure from Application** — dependency flows inward only
+- **NEVER create cross-module physical foreign keys** — use logical IDs (`Guid`) only
+- **ALWAYS declare `ModuleName` and `Schema`** in module DbContexts
 - **ALWAYS use CQRS** — no service-layer shortcuts for data access
 - **ALWAYS create DTOs** — never return domain entities from API
 - **ALWAYS use `IUnitOfWork.SaveChangesAsync()`** for writes

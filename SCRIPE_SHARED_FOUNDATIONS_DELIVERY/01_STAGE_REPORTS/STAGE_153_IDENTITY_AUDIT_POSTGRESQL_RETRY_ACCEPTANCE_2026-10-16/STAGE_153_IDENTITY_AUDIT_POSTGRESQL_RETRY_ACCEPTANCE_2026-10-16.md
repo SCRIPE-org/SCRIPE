@@ -4,6 +4,8 @@
 **Status:** Test implementation compiles; PostgreSQL runtime acceptance is **NOT_RUN / BLOCKED** by VSTest testhost startup.  
 **Scope:** Test-only coverage of failed-save retry coalescing on the central Identity PostgreSQL context. No production code, migration source, Party source, Party test, or Party database was changed.
 
+> **Follow-up:** Stage 157 reran the focused fact under stable .NET SDK 10.0.400 outside the restricted sandbox. It passed 1/1 against the guarded PostgreSQL scratch database. The failure details below describe the original Stage 153 attempts; the runtime status is superseded for this single acceptance fact. See `../STAGE_157_IDENTITY_AUDIT_RETRY_POSTGRESQL_RERUN_2026-10-16/STAGE_157_IDENTITY_AUDIT_RETRY_POSTGRESQL_RERUN_2026-10-16.md`.
+
 ## Result
 
 Added `SCRIPE-Backend/tests/Identity.Application.Tests/Persistence/IdentityPostgreSqlAuditAcceptanceTests.cs`. It uses `PostgreSqlIdentityDbContext`, applies only the Identity migrations to the exact approved loopback scratch database `SCRIPE_SHARED_SF_API_TEST`, injects one pre-write failure, retries the same tracked Role in the same context with a changed snapshot, and asserts one durable audit outbox message with the original event ID and final values. The test includes a strict connection guard and synthetic GUID-scoped data with cleanup.

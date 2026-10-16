@@ -112,7 +112,22 @@ public abstract class AuditableEntity : BaseEntity
 
 ---
 
-## 7. Verification Commands
+## 8. Dual-Mode Persistence & Schema Isolation Standard
+
+SCRIPE persistence supports zero-friction transition between modular monolith and microservices:
+1. **Single-DB Mode (Modular Monolith):** All modules connect to one physical database (`Database:ConnectionString`), but every module operates in its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are **never** collapsed into `dbo`/`public`.
+2. **Multi-DB Mode (Distributed Scale-Out):** Any module can point to an independent database (`Database:Modules:{Module}:ConnectionString`) with zero code changes.
+3. **Module DbContext Requirement:** Every module DbContext must declare:
+   ```csharp
+   protected override string? ModuleName => "ModuleName";
+   protected override string? Schema => base.Schema ?? "modulename";
+   ```
+4. **Per-Module Outbox/Inbox:** Every module owns and migrates its own `outbox_messages` and `inbox_messages` inside its schema. Migration exclusions are prohibited.
+5. **Zero Cross-Module Physical Constraints:** Never create EF foreign keys (`.HasForeignKey`) across module boundaries. Inter-module references must be logical IDs (`Guid`).
+
+---
+
+## 9. Verification Commands
 
 ```powershell
 # Build backend

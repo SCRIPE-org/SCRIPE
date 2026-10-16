@@ -99,26 +99,44 @@ The CLI (`scripe new-module`) automatically adds:
 
 ## Database Mode
 
-### Single Mode (Default)
-All modules share ONE database:
+### Single Mode (Default: Modular Monolith with Isolated Schemas)
+All modules connect to ONE physical database (`Database:ConnectionString`), but **each module strictly enforces its own dedicated schema** (`identity`, `entitlements`, `venue`, `analytics`, etc.):
 ```json
-{ "Database": { "Mode": "Single" } }
+{
+  "Database": {
+    "Mode": "Single",
+    "ConnectionString": "Host=localhost;Port=5432;Database=SCRIPE_SHARED;Username=postgres;Password=...;",
+    "Modules": {
+      "Identity": { "Schema": "identity" },
+      "Venue": { "Schema": "venue" },
+      "Analytics": { "Schema": "analytics" }
+    }
+  }
+}
 ```
-Each module has its own DbContext but uses the same connection string.
+- Each module has its own `DbContext` and isolated schema.
+- Tables are **never** collapsed into `dbo` or `public`.
+- Each module maintains its own `outbox_messages` and `inbox_messages` in its schema.
+- Zero cross-module physical foreign keys exist; inter-module references use logical IDs (`Guid`).
 
-### Multi Mode
-Each module gets its OWN database:
+### Multi Mode (Distributed Microservices)
+Each module connects to its OWN independent database:
 ```json
 {
   "Database": {
     "Mode": "Multi",
     "Modules": {
-      "Identity": "Server=.;Database=Scripe_Identity;...",
-      "Entitlements": "Server=.;Database=Scripe_Entitlements;..."
+      "Identity": {
+        "ConnectionString": "Host=identity-db;Database=Scripe_Identity;..."
+      },
+      "Venue": {
+        "ConnectionString": "Host=venue-db;Database=Scripe_Venue;..."
+      }
     }
   }
 }
 ```
+Switching between Single Mode and Multi Mode requires **zero code changes**—only connection strings in configuration.
 
 ---
 

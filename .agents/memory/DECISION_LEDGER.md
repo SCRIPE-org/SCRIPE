@@ -49,3 +49,10 @@
 - **Context:** The shared save interceptor previously wrote to the Identity audit store before the owning module save completed. A failed save or an enclosing transaction rollback could therefore leave an audit record for a mutation that never committed; retrying could emit duplicates.
 - **Decision:** Capture redacted entity-change snapshots during `SavingChanges`, coalesce snapshots by tracked entity across failed saves, publish them only after the owning database transaction commits, and discard them when that transaction rolls back. Keep business persistence and the audit store owned by their respective contexts; do not claim a cross-database atomic transaction.
 - **Consequences:** PostgreSQL acceptance verifies failed-save retry coalescing and explicit commit/rollback behavior. Audit writes remain best-effort after business commit because the current `IAuditService` swallows target-store failures; durable recovery through an outbox consumer and inbox deduplication remains a separate unresolved acceptance gate.
+
+## ADR-009: Default Outbox and Inbox Table Provisioning Ownership
+- **Status:** ACCEPTED
+- **Date:** 2026-10-16
+- **Context:** Module migration snapshots exclude Core outbox and inbox tables, while BaseDbContext reported every context as owning their migrations. OutboxTableInitializer therefore skipped table provisioning for ordinary module contexts.
+- **Decision:** Exclude the shared Core outbox/inbox tables from module EF migrations by default. OutboxTableInitializer provisions them idempotently for each registered context using the existing provider-aware SQL. A context may explicitly opt into EF migration ownership; the initializer skips only opted-in contexts.
+- **Consequences:** Table provisioning remains Core infrastructure while persisted messages remain scoped to each module context. PostgreSQL, SQL Server, and Oracle runtime verification remains required; Core/unit coverage alone does not close provider acceptance gates.
