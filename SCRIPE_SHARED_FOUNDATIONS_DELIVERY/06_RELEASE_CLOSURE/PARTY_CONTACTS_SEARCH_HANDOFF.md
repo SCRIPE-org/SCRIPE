@@ -2,6 +2,8 @@
 
 **Status:** Shared search foundations exist; Party contact search is **not adopted**. Party remains the owner of Party selectors, query scope, field-level security, persistence, indexes, migrations, backfill and compatibility.
 
+**Stage 232 evidence update:** One OrganizationCore HTTP search fact passed **1/1, exit 0** on the approved API scratch. It covered Arabic and typo-tolerant branch-name results, hierarchy scoping before count/results, and permission denial. API startup logged a Finance migration conflict (`customer_invoices` already exists) and invoked PartyKernel migrations/seeding on the shared scratch. The final scratch migration state and whether any Party migration was applied are unknown; this run does not certify Party isolation or clean startup. No Party source was edited. The separate FLS-by-field HTTP fact was not run. See [Stage 232](../01_STAGE_REPORTS/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17.md).
+
 ## What is available
 
 - Core pure multilingual name normalization and bounded matching supports exact, prefix, token and bounded fuzzy categories. Inputs and candidate scoring are capped; profile/version checks fail closed for unsupported current matching. Fuzzy similarity is not identity proof.

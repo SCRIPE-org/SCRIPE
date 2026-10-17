@@ -2,6 +2,8 @@
 
 **Current strict DoD:** **2/37**, unchanged. The original matrix is the authority for the strict score. The dashboard reports 2 PASS, 26 PARTIAL, 7 BLOCKED, 1 NOT_IMPLEMENTED and 1 DEFERRED, which sum to 37; the visible living ledger rows should be reconciled before publishing a per-status breakdown. No gate has been promoted here.
 
+**Stage 232 update:** A fresh guarded Finance SQL Server scratch passed the focused replay fact (1/1), but the full acceptance class failed **1/7** because `finance.OutboxMessages` is absent. The snapshot/source mismatch remains unresolved; the two empty generated snapshot transitions were preserved. One OrganizationCore HTTP search fact passed **1/1**, but API startup logged a Finance migration conflict and invoked PartyKernel migration/seeding against the shared API scratch; its final schema state is unknown. This is not Party-isolation evidence. See [Stage 232](../01_STAGE_REPORTS/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17.md).
+
 ## Release disposition by gate family
 
 | Classification | Items |

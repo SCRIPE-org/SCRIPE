@@ -10,7 +10,7 @@ The owning module keeps its DbContext, durable receipts, tenant filters, PBAC an
 
 ## Backend Idempotency
 
-Use one stable key for one business intent. The owning module persists its receipt with the mutation and any required quota or outbox effects in the same local transaction where that module implements the guarantee. A matching key and canonical request can replay the stored result; reusing the key with a changed request should conflict. Recheck current tenant and authorization before replay. Outbox delivery remains at least once, so durable consumers need idempotent processing and an inbox receipt committed with their own effect.
+Use one stable key for one business intent and keep it separate from per-attempt replay-protection nonces. The owning module defines the operation and semantic request fingerprint, persists its durable receipt with the mutation and applicable quota or outbox effects in the same local transaction where that guarantee is implemented, and checks current tenant and authorization before replay. Matching requests can replay the stored result; reusing the key with a changed request should conflict. Outbox delivery remains at least once, so a consequential consumer commits its inbox receipt with its own effect.
 
 ```text
 Intent key K1 + payload A → first request
@@ -24,15 +24,15 @@ New business intent → new key K2
 
 ## Frontend Intent Lifecycle
 
-Create an idempotency key when a user starts a business intent and retain it for retries of that unchanged intent, including a retry after response loss. A changed payload or a new intent needs a new key. Per-attempt replay-protection nonces are separate transport values and must not replace the stable business key. The shared Axios transport does not make every POST safe to retry automatically; callers must opt into an endpoint's idempotency contract.
+Create an idempotency key when a user starts a business intent and retain it for retries of that unchanged intent, including a retry after response loss. A changed payload or a new intent needs a new key. Per-attempt replay-protection nonces are separate transport values and must not replace the stable business key. The shared Axios transport retries a mutation only through an explicit opt-in that supplies the endpoint's idempotency key; it keeps that key stable while generating a fresh transport nonce per attempt.
 
 ## Multilingual Search and Authorization
 
-Use a versioned normalization profile and explicit exact, prefix, token, or fuzzy match classes. Fuzzy similarity is a retrieval aid, never proof of identity or permission to merge. The owning module applies tenant, PBAC, field-level security, feature, and quota rules before returning results or observable counts; it also bounds pages and defines deterministic sorting. Phone and email normalization supports comparison only and does not establish identity equality.
+Use a versioned normalization profile and explicit exact, prefix, token, or fuzzy match classes. The name profiles preserve canonical values; they normalize Unicode and selected Arabic forms, while profile 2 preserves Alif Maqsura. The matcher requires matching profiles, caps input at 256 characters and 16 tokens, requires exact matches for tokens shorter than four runes, and permits at most one edit for longer tokens. Fuzzy similarity is a retrieval aid, never proof of identity or permission to merge. The owning module filters by tenant, PBAC, and field visibility in the query before candidate selection, count, ranking, or paging; it also bounds candidates and pages and defines deterministic sorting. OrganizationCore's branch-name adopter caps candidates at 500 and pages at 100. Phone normalization requires an explicit region; email normalization preserves the local part and converts the domain using IDNA. These helpers do not provide phone or duplicate-contact database search, and normalized values do not establish identity equality.
 
 ## Adoption and Evidence Boundaries
 
-OrganizationCore is a verified adopter for branch lookup on PostgreSQL and SQL Server. HRMS is a verified adopter for bounded email-domain alias lookup through its registered HTTP path on PostgreSQL. These results prove only the behaviors exercised by their tests. Party remains independently owned: shared helpers and the handoff contract do not mean Party has adopted them or authorize shared persistence access.
+OrganizationCore is a PostgreSQL-tested adopter for branch-name lookup; selected SQL Server LocalDB facts are also recorded. A focused HTTP fact verifies Arabic/fuzzy results, hierarchy scope before count/results, and permission denial. HRMS is a PostgreSQL-tested adopter for bounded email-domain alias lookup through its registered HTTP path. These results prove only the behaviors exercised by their tests. The duplicate-candidate scorer accepts an already-authorized bounded candidate list and has no production contact adopter. Party remains independently owned: shared helpers and the handoff contract do not mean Party has adopted them or authorize shared persistence access.
 
 ---
 

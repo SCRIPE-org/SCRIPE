@@ -15,6 +15,20 @@ Direct default Turbopack build separately panicked while spawning/processing `gl
 
 ## Current evidence
 
+### Documentation portal focused verification — 2026-10-17
+
+The focused docs navigation, deep-audit, and Party contract documentation suites passed using Vitest's thread pool and a task-writable temporary directory. **Exit 0; 3 files, 7 tests passed.** Command from `SCRIPE-Frontend`:
+
+```powershell
+$env:TEMP = 'C:\Users\seifmoustafa\.codex\visualizations\2026\10\09\01a12166-b4c7-7b12-8066-94f405438037\vitest-docs-temp'
+$env:TMP = $env:TEMP
+& '.\node_modules\.bin\vitest.cmd' run src/modules/shared/docs/src/locales/docsNavigation.test.ts src/modules/shared/docs/src/locales/docsDeepAudit.test.ts src/modules/shared/docs/src/locales/partyKernelContractDocs.test.ts --pool=threads --maxWorkers=1
+```
+
+The initial default-pool attempt failed before collecting tests because the sandbox denied a rename in its temporary worker directory; the completed retry used a writable temporary directory outside the repository. This is focused docs validation only and does not replace the full-suite and build results above.
+
+The updated shared-foundations page was synchronized to the generated English and Arabic technical-docs outputs with the SCRIPE docs generator. The scoped sync exited 0 for each language; a content-hash check confirmed the generated Markdown matches the app locale registry. `node SCRIPE-Dev-Tools/scripe.js docs validate --category infrastructure --lang en` and the corresponding `--lang ar` command each exited 0 and reported 17 unchanged pages, 14 stale pages, and 3 broken links at the whole-category level. Those aggregate findings are not attributed to the shared-foundations page. See [Stage 233](../01_STAGE_REPORTS/STAGE_233_MULTILINGUAL_SHARED_FOUNDATIONS_DOCS_SYNC_2026-10-17/STAGE_233_MULTILINGUAL_SHARED_FOUNDATIONS_DOCS_SYNC_2026-10-17.md) for exact generator invocations and source limits.
+
 The Stage 220 report records exact pnpm **9.15.4** restored with `pnpm install --frozen-lockfile`; the package manager reported the lockfile was current and skipped dependency resolution. The restore succeeded in 36 seconds without a lockfile change. Stage 220 is the primary report for frontend results and commands.
 
 | Check | Command / scope | Result |

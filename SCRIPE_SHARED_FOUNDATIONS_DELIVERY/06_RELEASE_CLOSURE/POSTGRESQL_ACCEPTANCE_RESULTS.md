@@ -1,5 +1,7 @@
 # PostgreSQL Acceptance Results
 
+**Stage 232 update:** The OrganizationCore provider-level PostgreSQL results below remain valid for their named facts. One actual HTTP search fact passed **1/1, exit 0** on the API scratch for Arabic/fuzzy matching, hierarchy scoping before count/results, and permission denial. API startup logged a Finance migration conflict (`customer_invoices` already exists) and invoked PartyKernel migrations/seeding; the scratch's final migration state is unknown and it must not be reused as a clean baseline. This is not Party-isolation evidence, and the separate FLS-by-field HTTP fact remains NOT_RUN. See [Stage 232](../01_STAGE_REPORTS/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17.md).
+
 **Provider priority:** PostgreSQL. **Overall result:** selected behaviors pass; PostgreSQL-first release acceptance is not closed. The strict DoD remains **2/37**.
 
 ## Stage 222: Finance-owned queue schema
