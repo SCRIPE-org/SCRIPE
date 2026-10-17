@@ -41,6 +41,9 @@ export interface CrudViewModelOptions {
   enabled?: boolean;         // Default: true
 }
 
+/**
+ * Documentation for any>
+ */
 export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = any>(
   key: any[],
   services: {

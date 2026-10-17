@@ -52,10 +52,11 @@ trigger: always_on
 
 | Command & Syntax | Description |
 |---|---|
-| `build <backend|frontend|mobile|all>` | Compile backend, frontend, mobile |
-| `dev <backend|frontend|all> [--no-browser]` | Launch dev servers with hot reload |
+| `build <backend|frontend|docs|mobile|all>` | Compile backend, frontend, docs portal, mobile |
+| `dev <backend|frontend|docs|all> [--no-browser]` | Launch dev servers with hot reload (docs on :3002) |
 | `start <backend|frontend|all> [--published]` | Launch production release builds |
 | `install` / `restore [--frozen]` | Restore NuGet & pnpm deps |
+| `docs <sync|validate|coverage>` | Markdown generator & validation from TS models |
 | `check [--quick|--fix]` | Gate: Lint+format+build+test+locales |
 | `lint [frontend] [--fix]` / `format [--check]` | Monorepo lint & code formatting |
 | `test [backend|frontend|--all] [--watch]` | Run backend & frontend test suites |

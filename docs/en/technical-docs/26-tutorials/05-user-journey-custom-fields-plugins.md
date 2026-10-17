@@ -43,6 +43,9 @@ Connect external applications by subscribing to real-time webhook events with HM
 ```typescript
 import crypto from "crypto";
 
+/**
+ * Documentation for verifyScripeWebhook
+ */
 export function verifyScripeWebhook(
   rawBody: string,
   signatureHeader: string,

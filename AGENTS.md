@@ -16,6 +16,7 @@
 |---|---|---|
 | `SCRIPE-Backend/` | .NET 9, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence |
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Web portal, sub-module structure, `@core/ui` library |
+| `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone documentation portal (docs.scripe.org :3002) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile app for coaches, pitch-side evaluations |
 | `SCRIPE-Dev-Tools/` | Node.js (`scripe.js`) | CLI for builds, migrations, scaffolding, schema codegen |
 
@@ -35,9 +36,17 @@ pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint
 
+# Documentation Portal (Next.js 16)
+pnpm --dir SCRIPE-Docs-Portal build
+pnpm --dir SCRIPE-Docs-Portal test
+node SCRIPE-Dev-Tools/scripe.js build docs
+node SCRIPE-Dev-Tools/scripe.js dev docs
+node SCRIPE-Dev-Tools/scripe.js docs sync
+
 # Unified CLI Runner
 node SCRIPE-Dev-Tools/scripe.js build frontend
 node SCRIPE-Dev-Tools/scripe.js build backend
+node SCRIPE-Dev-Tools/scripe.js build docs
 node SCRIPE-Dev-Tools/scripe.js test --all
 
 # Mobile (Flutter)
@@ -72,6 +81,7 @@ flutter analyze SCRIPE-Coach-App
 4. **React 19 & Compiler Discipline:**
    - Do NOT wrap lightweight derived values (`.find()`, string formatting) in manual `useMemo`.
    - **NEVER** pass optional-chaining or nested property paths (`[field?.id]`) into dependency arrays.
+5. **Decoupled Documentation Portal:** Documentation is housed in the standalone submodule `SCRIPE-Docs-Portal` (`docs.scripe.org` / `localhost:3002`). `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
 
 ### 3.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).

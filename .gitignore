@@ -26,6 +26,8 @@ tools/scripe-cli/dist/
 .env.local
 .env.*.local
 node_modules/
+SCRIPE-Docs-Portal/.next/
+SCRIPE-Docs-Portal/out/
 */playwright-report/
 obj/
 bin/
