@@ -19,3 +19,7 @@
 ## Remaining acceptance
 
 Do not claim a universal idempotency guarantee. Durable receipt retention/expiry, historical fingerprint compatibility, last-quota-slot replay, transient provider-error classification across all module operations, cancellation/tracker recovery across the full mutation matrix, and Oracle runtime behavior remain partial or unverified. Existing Core in-memory idempotency storage is process-local and is not a durable business receipt. Party Person receipt history and Party adoption remain Party-owned. Keep `IDEM-01..08`, `CAT-01`, `FIN-01/02`, `VEN-01/02`, `FRNT-01/02`, and `DB-PG` statuses as recorded in the acceptance ledger; this stage does not promote the strict 2/37 score.
+
+## Additional isolated-branch verification — 2026-10-17
+
+`dotnet test tests/Finance.Application.Tests/Finance.Application.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~FinanceCommandHandlersTests"` ran in `C:\Users\seifmoustafa\.codex\worktrees\shared-foundations-s1-2026-10-10\backend` on `codex/shared-foundations-s1-2026-10-10` at HEAD `d5fc2468b3393ff35d67cb2724342eb49dd89943`. Exit code **0**; **65 passed, 0 failed, 0 skipped** (543 ms). Windows SDK `11.0.100-rc.2.26504.105` executed the existing `net10.0` Release assembly. This is E2 unit evidence for Finance command-handler replay/authorization branches using test doubles. It is not PostgreSQL concurrency or persistence evidence; the existing Release assembly dated 2026-10-14 was used without rebuilding.

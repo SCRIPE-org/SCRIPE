@@ -1,13 +1,12 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Updated:** 2026-10-17
-**Current stage:** 233 — the shared-foundations docs were regenerated in English and Arabic through the SCRIPE docs generator, and focused navigation/deep-audit/Party-contract docs tests passed 7/7. Both docs-category validations exited 0 and reported 17 unchanged pages, plus 14 stale and 3 broken-link findings across the category. Stage 232's Finance SQL Server queue-table mismatch and API scratch limitation remain unchanged; no backend or database work was done in Stage 233. See [Stage 233](01_STAGE_REPORTS/STAGE_233_MULTILINGUAL_SHARED_FOUNDATIONS_DOCS_SYNC_2026-10-17/STAGE_233_MULTILINGUAL_SHARED_FOUNDATIONS_DOCS_SYNC_2026-10-17.md), [Stage 232](01_STAGE_REPORTS/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17.md), [Stage 230](01_STAGE_REPORTS/STAGE_230_FINANCE_SQLSERVER_RELEASE_GATE_2026-10-17/STAGE_230_FINANCE_SQLSERVER_RELEASE_GATE_2026-10-17.md), and [Stage 231](01_STAGE_REPORTS/STAGE_231_CORE_SEARCH_VERIFICATION_TESTHOST_BLOCKER_2026-10-17/STAGE_231_CORE_SEARCH_VERIFICATION_TESTHOST_BLOCKER_2026-10-17.md).
+**Current stage:** 236 — source review found Finance Oracle queue tables remain provisioned by the shared Core initializer: the Oracle context inherits the default `IncludeOutboxInMigrations = false`, and the inspected Oracle migration operations contain no queue-table DDL. This conflicts with ADR-011 module-owned migration policy. No code or migration was changed because migration generation must use the official SCRIPE CLI; current EF CLI attempts are blocked before project metadata by registry access denial. Strict DoD remains **2/37**. PostgreSQL audit delivery also has a source-verified custom-schema defect recorded in the remaining-gaps register; shared Core correction awaits executable compatibility tests. See [Stage 236](01_STAGE_REPORTS/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17.md) and [Stage 235](01_STAGE_REPORTS/STAGE_235_FINANCE_SQLSERVER_MIGRATION_SOURCE_RECOVERY_2026-10-17/STAGE_235_FINANCE_SQLSERVER_MIGRATION_SOURCE_RECOVERY_2026-10-17.md).
 
 | Completion dimension | Current status |
 |---|---|
 | Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices exist; cross-module receipt, audit, search, and migration gaps remain. |
 | PostgreSQL release acceptance | PARTIAL — selected module suites and Core search unit helpers pass; broader required-module and adopter acceptance remains open. |
-| SQL Server / Oracle compatibility and certification | PARTIAL / NOT CERTIFIED — selected SQL Server LocalDB facts pass; Finance migration ownership remains unresolved; Oracle runtime is unverified. |
+| SQL Server / Oracle compatibility and certification | PARTIAL / NOT CERTIFIED — Finance SQL Server migration is generated but runtime-unverified; migration history source requires reconciliation; Oracle runtime is unverified. |
 | Deployment and operational readiness | PARTIAL — static artifacts exist; Docker and Redis runtime checks are deferred. |
 | Party/Contacts adoption handoff | HANDOFF AVAILABLE; PARTY OWNER ADOPTION PENDING. |
 
@@ -672,6 +671,16 @@ Paymob and Stripe webhook retries now use module-owned conditional EF Core updat
 ## Latest stage — 94
 
 Finance's real reservation-receivable consumer now checks and records the existing Inbox key in its own FinanceUnitOfWork. The event receipt shares the same SaveChangesAsync as invoice and line materialization; existing tenant/reservation replay checks remain. Finance tests pass 32/32 with 13 PostgreSQL/SQL Server acceptance facts skipped because provider opt-ins were absent. The Release solution build passes with 0 errors and 24 warnings. The guarded PostgreSQL facts now assert one receipt for concurrent delivery and receiver-commit acknowledgment loss. A focused opt-in run against the approved loopback scratch name failed after 90 seconds because VSTest could not connect to testhost before discovery; no test body or database operation ran. No migrations or database writes were performed. Strict DoD remains **2/37 (5%)**; see 1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+
+
+
+
+
+
+
+
+
+
 
 
 
