@@ -82,3 +82,7 @@ The retained reports state .NET SDK 10.0.400 and the exact guarded disposable ca
 
 PostgreSQL selected facts are runtime evidence only for their exact tests and targets. SQL Server evidence is separately documented; the current Finance SQL Server migration defect is not cured by PostgreSQL. Oracle current runtime behavior is **NOT_RUN**. Cross-provider certification remains open.
 
+## Latest Finance PostgreSQL result — Stage 229
+
+The current Finance PostgreSQL acceptance class passed **17/17, 0 failed, 0 skipped, exit 0** under stable .NET SDK 10.0.400 on the guarded loopback scratch `SCRIPE_SHARED_SF_API_TEST`. It covers payment/refund replay and changed-payload conflict, concurrent requests, current-permission replay, audit commit/rollback, legacy-schema initializer compatibility and outbox delivery. PostgreSQL version was not emitted by this run. The final Finance Infrastructure Release build passed **0 warnings, 0 errors** after the provider-ownership correction. No PostgreSQL-specific source changed in the later SQL Server migration-generation attempt; the SQL Server queue migrations remain unresolved.
+
