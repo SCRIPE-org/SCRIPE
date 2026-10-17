@@ -52,7 +52,7 @@ The following are not provided as contact database search by shared Core and mus
 4. Opt into `EnforcesScopeInSearchQuery` only after query-level tests prove the scope. Opt into field-safe resolution separately, only after FLS-safe projection and indistinguishable not-found behavior are proven.
 5. If Party adopts fuzzy names, call the pure normalizer/matcher explicitly and maintain a Party-owned versioned index. Preserve canonical names and Party's existing search contract until an additive behavior change is approved.
 6. Treat phone, email, and legal IDs as separate Party-approved profiles. Similarity is a candidate signal, not identity equality; duplicate decisions remain human-reviewed.
-7. Preserve frontend mutation `Idempotency-Key` semantics separately from per-attempt `X-Request-Nonce`. Current focused Axios/Booking 360 tests pass 27/27 and TypeScript/build pass (Webpack); the current full frontend Vitest run is 2608 passed, 1 timeout failure, while that test passes 3/3 in isolation (Stage 165). These checks do not prove Party's every mutation caller or server-side durable replay.
+7. Preserve frontend mutation `Idempotency-Key` semantics separately from per-attempt `X-Request-Nonce`. Stage 165's focused Axios/Booking 360 tests pass 27/27 and the then-current Webpack build/typecheck passed; the then-current full Vitest run had 2608 passes and one timeout failure (that test passed 3/3 in isolation). Stage 214 additionally wires the nine Venue booking mutations through explicit-key `postWithRetry` and updates the seven-language retry description, but its changed tests, typecheck, and build are NOT_RUN because the current frontend dependency tree lacks Vitest and required lint/format packages. See `01_STAGE_REPORTS/STAGE_214_VENUE_FRONTEND_RETRY_WIRING_2026-10-17/STAGE_214_VENUE_FRONTEND_RETRY_WIRING_2026-10-17.md`. This evidence does not prove every Party mutation caller or server-side durable replay.
 
 ## Compatibility, migrations and operational controls
 
@@ -65,6 +65,7 @@ For the frontend, keep the existing view → view-model → repository → servi
 - Current OrganizationCore Stage 38 provider proof: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_38_SHORT_TOKEN_FUZZY_CANDIDATE_RECALL_2026-10-14/STAGE_38_SHORT_TOKEN_FUZZY_CANDIDATE_RECALL_2026-10-14.md` and `05_EVIDENCE/stage38-orgcore-postgresql-tests.log`.
 - Core fail-closed provider contract and Party ownership findings: `PARTY_CONTACTS_SHARED_SEARCH_COVERAGE_AND_HANDOFF.md`.
 - Frontend idempotency and Axios evidence/limits: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/00_PROGRESS_DASHBOARD.md` and Stages 18–24.
+- Current Venue frontend stable-key retry wiring and verification limits: `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_214_VENUE_FRONTEND_RETRY_WIRING_2026-10-17/STAGE_214_VENUE_FRONTEND_RETRY_WIRING_2026-10-17.md`.
 - No Party PostgreSQL test or Party frontend change was performed by this goal. Party's current generic provider remains unadopted and blocked by its owner-owned scope/FLS contracts.
 
 

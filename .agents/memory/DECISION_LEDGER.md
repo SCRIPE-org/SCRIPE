@@ -56,3 +56,10 @@
 - **Context:** Module migration snapshots exclude Core outbox and inbox tables, while BaseDbContext reported every context as owning their migrations. OutboxTableInitializer therefore skipped table provisioning for ordinary module contexts.
 - **Decision:** Exclude the shared Core outbox/inbox tables from module EF migrations by default. OutboxTableInitializer provisions them idempotently for each registered context using the existing provider-aware SQL. A context may explicitly opt into EF migration ownership; the initializer skips only opted-in contexts.
 - **Consequences:** Table provisioning remains Core infrastructure while persisted messages remain scoped to each module context. PostgreSQL, SQL Server, and Oracle runtime verification remains required; Core/unit coverage alone does not close provider acceptance gates.
+
+## ADR-010: Preserve Identity Queue History During PostgreSQL Schema Partitioning
+- **Status:** ACCEPTED
+- **Date:** 2026-10-16
+- **Context:** PostgreSQL Identity historically created its outbox and inbox tables in `public`. The current model and Core initializer use the `identity` schema; creating empty destination tables can hide pending events and consumer deduplication history.
+- **Decision:** The PostgreSQL Identity migration transfers the legacy tables and their rows into `identity`. When both schemas contain tables, it merges non-conflicting rows, rejects differing outbox payloads with the same ID, and removes the legacy source only after successful verification. A rollback moves the active tables back only when the legacy destination is absent.
+- **Consequences:** A conflicting duplicate outbox ID blocks migration for explicit reconciliation. PostgreSQL execution remains an acceptance gate; SQL Server and Oracle have separate migration ownership and are not changed by this PostgreSQL-only migration.

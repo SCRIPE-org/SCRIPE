@@ -1,31 +1,114 @@
 # Outbox Pattern
 
-SCRIPE persists domain-event messages with the owning module's database changes and dispatches them asynchronously. Delivery is at least once. Consumers must tolerate duplicate delivery; the outbox does not promise exactly-once effects.
+How SCRIPE stores domain events in the business transaction and dispatches them asynchronously with at-least-once delivery.
 
-## Persistence ownership
+The Outbox Pattern solves the dual-write problem: how do you atomically save an entity AND dispatch a side-effect (email, webhook, permission sync) without risking sending the side-effect even if the database transaction rolls back? SCRIPE's implementation uses EF Core interceptors to capture domain events into an OutboxMessage table in the same database transaction as the entity mutation. The OutboxProcessor background job then dispatches them asynchronously.
 
-Core defines the shared OutboxMessage and InboxMessage records and maps them from BaseDbContext. Module contexts use their own database or schema. By default, EF migrations exclude these tables; OutboxTableInitializer provisions them for registered contexts at application startup using provider-aware, idempotent DDL. A context may opt into EF migration ownership with IncludeOutboxInMigrations; the startup initializer then skips that context.
+## The Dual-Write Problem
 
-This keeps the table lifecycle in Core infrastructure while each module owns its own persisted messages. It does not give Core ownership of module business data.
+Without the Outbox Pattern, a typical handler might save the entity and then call an email service. If the email call succeeds but the database transaction fails (or vice versa), the system is in an inconsistent state. The Outbox Pattern solves this by making the event persistence part of the entity transaction — if the transaction fails, the event is also rolled back. If the transaction succeeds, the event is guaranteed to be dispatched eventually.
 
-Outbox and inbox timestamps are UTC. PostgreSQL provisioning uses `timestamp with time zone`, matching the Npgsql model snapshots. The initializer creates missing tables; it does not silently rewrite existing timestamp columns, which require a reviewed module-owned migration if their types differ.
+## SCRIPE Outbox Implementation
 
-Provisioned identifiers follow the provider model: PostgreSQL uses lowercase snake case, SQL Server uses `OutboxMessages` / `InboxMessages`, and Oracle uses uppercase snake case. The initializer does not rename or delete legacy tables created under other names; reconcile existing persisted messages with a module-owned migration before relying on a renamed schema.
+SCRIPE's OutboxInterceptor is an EF Core ISaveChangesInterceptor. Before SaveChangesAsync completes, it reads all pending domain events from tracked entities, serializes them to JSON, inserts them as OutboxMessage records in the same SaveChanges call, and clears the events from the entities. The OutboxProcessor (an IAutoRegisteredJob running every 30 seconds) reads unprocessed messages and dispatches them via IMediator.Publish.
 
-## Writing messages
+<!-- Core.Infrastructure/Interceptors/OutboxInterceptor.cs -->
+```csharp
+// Runs inside EF Core's SaveChangesAsync — part of the same DB transaction
+public class OutboxInterceptor : SaveChangesInterceptor
+{
+    public override async ValueTask<int> SavingChangesAsync(
+        DbContextEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default)
+    {
+        var context = eventData.Context;
+        if (context == null) return await base.SavingChangesAsync(eventData, result, cancellationToken);
 
-BaseDbContext captures pending domain events before SaveChanges and adds their serialized messages to the same context. The database transaction therefore commits or rolls back the entity change and its outbox rows together.
+        // Find all domain events from tracked entities
+        var entities = context.ChangeTracker
+            .Entries<AuditableEntity>()
+            .Where(e => e.Entity.DomainEvents.Count != 0)
+            .Select(e => e.Entity)
+            .ToList();
 
-Entity-change audit events follow a separate path through AuditableEntityInterceptor and are published after the owning transaction commits. Their central audit persistence is not a distributed transaction with the module database; the outbox provides redelivery where that path is configured.
+        // Serialize each event into an OutboxMessage record
+        var outboxMessages = entities
+            .SelectMany(e => e.DomainEvents)
+            .Select(domainEvent => new OutboxMessage
+            {
+                EventType = domainEvent.GetType().AssemblyQualifiedName!,
+                Payload = JsonSerializer.Serialize(domainEvent, domainEvent.GetType()),
+                CreatedAt = DateTime.UtcNow,
+            })
+            .ToList();
 
-## Dispatch and retries
+        // Clear events BEFORE SaveChanges (prevents double-capture on retry)
+        entities.ForEach(e => e.ClearDomainEvents());
 
-OutboxProcessorJob scans registered contexts in batches of up to 50 messages and runs once per minute. It publishes integration events through the event bus and domain events through the domain-event publisher. Successful messages are marked processed. Failures store a bounded exception type and are retried up to five times before dead-letter handling.
+        // Add outbox records — they commit in the same transaction
+        await context.Set<OutboxMessage>().AddRangeAsync(outboxMessages, cancellationToken);
 
-The processor uses the configured distributed lock with a ten-minute lease. The current lock contract does not renew that lease or provide a fencing token, so it does not prove that stale workers can never overlap after a long pause. Physical crash recovery and multi-host exclusion require runtime verification.
+        return await base.SavingChangesAsync(eventData, result, cancellationToken);
+    }
+}
+```
 
-## Provider support and evidence
+## Outbox Pattern Flow
 
-OutboxTableInitializer contains provider-aware provisioning paths for PostgreSQL, SQL Server, and Oracle. The presence of those paths does not establish runtime parity. Each provider needs integration evidence for table provisioning, transaction behavior, retries, and redelivery.
+**Outbox Pattern — Atomic Save + Reliable Dispatch**
 
-The current delivery ledger and stage reports record the exact provider tests that ran. Do not infer provider support or completion from the shared Core abstraction alone.
+```mermaid
+graph TD
+    n1["Handler: Entity.Create() + entity.AddDomainEvent()"]
+    n2(["IUnitOfWork.SaveChangesAsync()"])
+    n3(["OutboxInterceptor: Capture domain events into OutboxMessage records"])
+    n4(["DB Transaction Commits"])
+    n5["OutboxProcessor (every 30s): Fetch unprocessed messages"]
+    n6["IMediator.Publish(domainEvent)"]
+    n7(["INotificationHandlers execute"])
+    n8(["Mark OutboxMessage.ProcessedAt = UtcNow"])
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 -->|"async, later"| n5
+    n5 --> n6
+    n6 --> n7
+    n7 --> n8
+```
+
+## OutboxMessage Entity
+
+<!-- Core.Domain/OutboxMessage.cs -->
+```csharp
+public class OutboxMessage : BaseEntity
+{
+    public string EventType { get; set; } = string.Empty;   // Assembly-qualified type name for deserialization
+    public string Payload { get; set; } = string.Empty;     // Serialized domain event JSON
+    public DateTime CreatedAt { get; set; }                 // When the entity mutation happened
+    public DateTime? ProcessedAt { get; set; }              // Null = not yet dispatched
+    public int Retries { get; set; }                        // Incremented on dispatch failure
+    public string? Error { get; set; }                      // Last error message if Retries > 0
+}
+```
+
+## OutboxProcessor — The Reliable Dispatcher
+
+OutboxProcessor dispatches pending domain events and records retry state after failures. Each domain-event delivery resolves its publisher from a fresh dependency-injection scope, so tracked changes from a failed delivery cannot be saved by a later delivery. Delivery is at least once: consumers that mutate durable state still need an Inbox receipt committed atomically with their business changes; this scope boundary does not provide multi-host exactly-once delivery.
+
+## Idempotency Requirements
+
+OutboxMessage.Id identifies one event delivery and can key an Inbox receipt; it is not a substitute for a business request idempotency key. A consumer that changes durable state should commit its Inbox receipt and business effect in the same local transaction. External effects such as email remain at least once unless the external provider offers its own idempotency contract.
+
+> [!TIP]
+> The OutboxProcessor guarantees at-least-once delivery. Idempotent handlers and transactional Inbox receipts can prevent duplicate durable effects within one consumer database; they do not guarantee exactly-once delivery across hosts or exactly-once effects at an external provider. Design every handler for redelivery.
+
+---
+
+## See Also
+
+- [Domain Events](../../technical-docs/02-architecture)
+- [Background Jobs](../../technical-docs/23-infrastructure)
+- [Webhooks](../../technical-docs/14-module-integrations)
+- [Audit Logs](../../technical-docs/17-module-analytics)
+

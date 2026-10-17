@@ -1,6 +1,6 @@
 # Patrón Outbox
 
-Garantía de entrega de eventos de dominio exactamente una vez mediante EF Core OutboxInterceptor, tabla OutboxMessage y trabajo en segundo plano OutboxProcessor.
+Persistencia de eventos de dominio dentro de la transacción de negocio y entrega asíncrona al menos una vez.
 
 El patrón Outbox resuelve el problema de la doble escritura: persistir una entidad y emitir efectos secundarios (emails, webhooks, permisos) de forma atómica en una sola transacción.
 
@@ -94,14 +94,14 @@ public class OutboxMessage : BaseEntity
 
 ## OutboxProcessor — El Despachador Confiable
 
-OutboxProcessor se ejecuta cada 30 segundos, despachando mensajes no procesados a través de IMediator.Publish con reintentos exponenciales.
+OutboxProcessor procesa eventos de dominio pendientes y registra el estado de reintento cuando falla una entrega. Cada entrega obtiene un ámbito nuevo de inyección de dependencias, por lo que los cambios rastreados por una entrega fallida no pueden guardarse durante una entrega posterior. La entrega es al menos una vez: los consumidores que modifican estado persistente deben guardar un recibo Inbox atómicamente con sus cambios de negocio; este ámbito no garantiza procesamiento único entre varios hosts.
 
 ## Requisitos de Idempotencia
 
-OutboxMessage.Id actúa como clave de idempotencia. Todos los manejadores que procesen eventos despachados deben ser idempotentes.
+OutboxMessage.Id identifica una entrega de evento y puede servir como clave de recibo Inbox; no sustituye a la clave de idempotencia de una solicitud de negocio. Un consumidor que modifica estado persistente debe guardar el recibo Inbox y el efecto de negocio en la misma transacción local.
 
 > [!TIP]
-> OutboxProcessor garantiza entrega al menos una vez; la idempotencia de los manejadores proporciona la semántica de exactamente una vez.
+> Outbox entrega al menos una vez. El procesamiento idempotente y los recibos Inbox transaccionales pueden evitar efectos persistentes duplicados en la base del consumidor, pero no garantizan una sola entrega entre hosts ni un único efecto en proveedores externos.
 
 ---
 

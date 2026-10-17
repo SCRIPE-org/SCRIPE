@@ -1,6 +1,6 @@
 # Modèle Outbox
 
-Garantie d'expédition des événements de domaine avec EF Core OutboxInterceptor, table OutboxMessage et tâche OutboxProcessor.
+Persistance des événements de domaine dans la transaction métier, puis distribution asynchrone avec une livraison au moins une fois.
 
 Le modèle Outbox résout le dilemme de la double écriture en enregistrant les mutations d'entités et leurs événements dérivés dans une même transaction atomique.
 
@@ -94,14 +94,14 @@ public class OutboxMessage : BaseEntity
 
 ## OutboxProcessor — Le Distributeur Fiable
 
-Exécuté toutes les 30 secondes, le processeur dépile les messages en attente et les publie via IMediator.Publish avec verrouillage optimiste.
+OutboxProcessor traite les événements de domaine en attente et enregistre l’état de nouvelle tentative en cas d’échec. Chaque livraison reçoit un nouveau scope d’injection de dépendances : les changements suivis par une livraison échouée ne peuvent donc pas être enregistrés par une livraison ultérieure. La livraison est au moins une fois ; les consommateurs qui modifient un état persistant doivent enregistrer un reçu Inbox dans la même transaction que leurs changements métier. Ce scope ne garantit pas un traitement unique entre plusieurs hôtes.
 
 ## Exigences d'Idempotence
 
-OutboxMessage.Id sert de clé d'idempotence. Tous les récepteurs d'événements doivent vérifier l'exécution antérieure avant traitement.
+OutboxMessage.Id identifie une livraison d'événement et peut servir de clé à un reçu Inbox ; il ne remplace pas une clé d'idempotence de requête métier. Un consommateur qui modifie un état durable doit enregistrer son reçu Inbox et son effet métier dans la même transaction locale.
 
 > [!TIP]
-> La distribution au moins une fois combinée à des récepteurs idempotents garantit l'effet exactement une fois.
+> La livraison reste au moins une fois. Des traitements idempotents et des reçus Inbox transactionnels peuvent éviter des effets durables en double dans la base du consommateur, mais ne garantissent pas une livraison unique entre hôtes ni un effet unique chez un fournisseur externe.
 
 ---
 

@@ -1,13 +1,45 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Updated:** 2026-10-16
-**Current stage:** 183 — aligned Core outbox DDL identifiers/types with current PostgreSQL, SQL Server, and Oracle model snapshots; made Identity table ownership provider-specific; added guarded PostgreSQL/SQL Server schema assertions. Tests/builds still have not reached assertions, and Oracle runtime was not run. E1 source evidence only; no database accessed. Strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_183_PROVIDER_OUTBOX_SCHEMA_CONFORMANCE_2026-10-16/STAGE_183_PROVIDER_OUTBOX_SCHEMA_CONFORMANCE_2026-10-16.md.
+**Updated:** 2026-10-17
+**Current stage:** 220 — Restored exact pnpm 9.15.4 dependencies with the frozen frontend lockfile. Venue booking, Booking 360, shared Axios retry/nonce, and Party consumer tests pass **87/87**; full frontend suite has **2,609 passed and one unrelated 15-second test timeout**, which passed when isolated. TypeScript passes; changed-file ESLint and Prettier pass. Next compiled in 4.5 minutes but its internal TypeScript step did not return after more than 12 minutes and was interrupted; production build is NOT_VERIFIED. No Party source changed. Finance Stage 219 remains PostgreSQL **1/1** for commit-acknowledgment-loss replay and full Finance project **48 passed, 6 SQL Server facts skipped**. SQL Server/Oracle parity, complete frontend build, Docker/Redis (deferred), and Git provenance remain open. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_220_VENUE_FRONTEND_RETRY_VERIFICATION_2026-10-17/STAGE_220_VENUE_FRONTEND_RETRY_VERIFICATION_2026-10-17.md`.
+
+| DoD measure | Current result |
+|---|---:|
+| Strict acceptance gates passed | **2 / 37 — 5%** |
+| Latest OrganizationCore full suite (PostgreSQL + SQL Server enabled) | ✅ **286 passed · 0 failed · 1 skipped** |
+| Latest OrganizationCore Release build | ✅ **0 warnings · 0 errors** 
+| Latest HRMS full suite (PostgreSQL fact enabled) | ✅ **255 passed · 0 failed · 0 skipped** |
+| Finance PostgreSQL acceptance class | Previous filtered class: ✅ **13 passed** · latest full project also executed the new commit-acknowledgment-loss fact |
+| Finance full test project (PostgreSQL enabled) | ✅ **48 passed · 0 failed · 6 SQL Server facts skipped** |
+| Finance payment commit-acknowledgment-loss replay | ✅ **1/1** · durable commit recovered by same-key replay on PostgreSQL scratch |
+| Frontend production build | **NOT_VERIFIED** · Next compiled; internal TypeScript phase exceeded 12 minutes and was interrupted |
+| Frontend full Vitest suite | **2,609 passed · 1 timeout**; timed-out unrelated test passed when isolated |
+| Provider facts in latest full suite | PostgreSQL **6 executed** · SQL Server **1 executed** · Oracle **1 skipped** |
+| PostgreSQL outbox initializer acceptance | ✅ **1/1** on PostgreSQL **18.6** |
+| Venue → Identity PostgreSQL outbox redelivery | ✅ **1/1** · fail-after-commit retry deduplicates the central audit event |
+| Identity PostgreSQL duplicate outbox delivery | ✅ **1/1** · two messages produce one central audit record |
+| Venue PostgreSQL explicit transaction audit commit/rollback | ✅ **1/1** · commit preserves create/update audit; rollback discards business row and audit |
+| Venue PostgreSQL failed-save audit retry | ✅ **2/2** · same EventId retained; final snapshot persisted, including post-commit retry |
+| Venue PostgreSQL acceptance class | ✅ **14/14** · receipts, repository and real-handler first-use races, replay/conflicts, lifecycle transactions, audit reliability, cancellation rollback |
+| Venue SQL Server first-use hold race | ✅ **1/1 after same-key request retry** · first attempt observed SQL Server 1205 deadlock; automatic server retry remains open |
+| Venue SQL Server schema migration rollback/reapply | ✅ **1/1** · synthetic resource row survives transfer down/up; collision and partial-state cases remain open |
+| Venue provider-enabled full suite | ✅ **563/563** · PostgreSQL + SQL Server LocalDB enabled; 0 failed / 0 skipped |
+| OrganizationCore audit retry acceptance | ✅ PostgreSQL **1/1** + SQL Server LocalDB **1/1** · test project Release build 0 warnings / 0 errors · Oracle NOT_RUN 
+| HRMS audit retry acceptance | ✅ PostgreSQL **18.6, 1/1** · full HRMS suite **255/255** · Oracle/SQL Server NOT_RUN for this fact |
+| Venue frontend stable-key retry wiring | **87/87 targeted tests**, TypeScript pass, changed-file ESLint/Prettier pass; full suite 2,609 pass + 1 isolated pass after timeout; production build NOT_VERIFIED |
+| Venue first-use capacity bucket race | ✅ **1/1 repository + 1/1 PG handler + 1/1 SQL Server handler retry** · module tables moved to runtime schema `venue`; collision and automatic transient retry remain open |
+| OrganizationCore SQL Server migration rollback/reapply | ✅ **1/1** · data preserved across schema transfer; Release build 0/0 warnings/errors |
+| OrganizationCore SQL Server migration guards | ✅ **3/3** · collision rejected without partial moves; includes forward search and rollback/reapply |
+| Remaining major status | HRMS/Party broader audit coverage, Oracle, frontend verification, and Git provenance remain open |
+**Previous OrganizationCore testhost attempt:** 197 — dedicated OrganizationCore PostgreSQL search acceptance was blocked before assertions by the same VSTest testhost connection timeout (90 seconds); no database work was evidenced and the reported process exited. Do not repeat unchanged runner conditions. Backend Release solution build passes (Stage 194); CatalogPricing PostgreSQL/SQL Server suite is 126/126 (Stage 193). Frontend Vitest is unavailable in the partial dependency tree (Stage 196). Oracle and whole-worktree Git provenance remain unverified; strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_197_ORGCORE_POSTGRESQL_TESTHOST_ABORT_2026-10-16/STAGE_197_ORGCORE_POSTGRESQL_TESTHOST_ABORT_2026-10-16.md.
+**Previous frontend verification:** 196 — frontend tests are blocked by an incomplete dependency tree: package.json pins pnpm 9.15.4, but the current pnpm wrapper fails before version output with `unable to open database file`; Vitest's executable is missing. No dependency install was attempted; Stage 165 had direct tools installed and only wrapper launches failed. Focused tests did not run, typecheck produced no verifiable result, and build was NOT_RUN. No dependency install was repeated. Backend Release solution build passes (Stage 194); CatalogPricing PostgreSQL/SQL Server suite is 126/126 (Stage 193). Oracle and Git provenance remain unverified; strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_196_FRONTEND_VERIFICATION_DEPENDENCY_STATE_2026-10-16/STAGE_196_FRONTEND_VERIFICATION_DEPENDENCY_STATE_2026-10-16.md.
+**Previous API PostgreSQL test attempt:** 195 — a narrowly selected API PostgreSQL initializer test was discovered but VSTest could not connect to testhost within 90 seconds; exit 1, no assertions ran, and no database change was evidenced. Do not repeat under unchanged runner conditions. The full backend Release solution build passes (Stage 194; 45 warnings, 0 errors), and CatalogPricing is 126/126 across PostgreSQL and SQL Server LocalDB (Stage 193). Cryptography package vulnerability warnings remain, Oracle is NOT_RUN, whole-worktree Git provenance remains blocked, and strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_195_API_POSTGRESQL_INITIALIZER_TESTHOST_ABORT_2026-10-16/STAGE_195_API_POSTGRESQL_INITIALIZER_TESTHOST_ABORT_2026-10-16.md.\n**Previous compile stage:** 194 — the complete backend Release solution build now passes (45 warnings, 0 errors) after fixing two API integration test helper parameter types; this is compile evidence, not test evidence. CatalogPricing remains 126/126 across PostgreSQL and SQL Server LocalDB. Cryptography package vulnerability warnings remain, Oracle is NOT_RUN, and whole-worktree Git provenance remains blocked. Strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_194_BACKEND_SOLUTION_RELEASE_BUILD_2026-10-16/STAGE_194_BACKEND_SOLUTION_RELEASE_BUILD_2026-10-16.md.\n**Previous provider suite:** 193 — the full current CatalogPricing test project passes **126/126** with PostgreSQL and SQL Server LocalDB acceptance enabled. This includes the PostgreSQL audit-retry case and SQL Server same-key replay/tenant tests after the schema-transfer migration. The migration fixes a verified `dbo` versus `catalogpricing` mismatch; its queue-collision branch, rollback, and Oracle behavior remain unverified. No whole gate closes; strict DoD remains **2/37 (5%)**. See 01_STAGE_REPORTS/STAGE_193_CATALOGPRICING_POSTGRESQL_SQLSERVER_FULL_SUITE_2026-10-16/STAGE_193_CATALOGPRICING_POSTGRESQL_SQLSERVER_FULL_SUITE_2026-10-16.md.
 **Overall status:** IN PROGRESS — not enterprise-ready and not complete.
 ## Direct answer: idempotency keys and Axios
 
 **No — the evidence does not support saying every idempotency path is complete or “perfect.”** Backend identity and selected module-owned durable replay paths exist, but complete durable atomicity and coverage across all business mutations are still unverified. On the frontend, selected callers own and reuse intent keys; the shared Axios service preserves an explicit key across tested retries and refreshes a separate per-attempt `X-Request-Nonce`. Axios is the established project transport; no comparative study establishes a universal “best” client. Overall status remains **PARTIAL**, with strict DoD at **2/37 (5%)**. See the owner acceptance table below and the living ledger for scope and evidence.
 
-## Current implementation stage — 180
+## Stage 180 — historical verification
 
 Core full suite 355/355 and API unit suite 228/228 pass. PostgreSQL Venue delivery remains unverified because the API test host fails on duplicate inbox_messages during migration; the CLI reset/migrate/seed attempt fails at identity.permissions. Provider parity for this change remains partial. Strict DoD: **2/37 (5%)**.
 ## Current DoD
@@ -21,6 +53,18 @@ The living acceptance ledger has 37 explicit gates. A gate counts toward DoD onl
 | Blocked | 7 / 37 |
 | Not implemented | 1 / 37 |
 | Deferred | 1 / 37 |
+
+## Latest stage — 184
+
+| Area | Status | Evidence / remaining |
+|---|---|---|
+| PostgreSQL Identity outbox/inbox schema cutover | ✅ Focused acceptance 1/1 | Historical public rows merged into pre-created identity tables; legacy tables removed only after transfer checks. Server version not emitted. |
+| OrganizationCore tenant/FLS lookup contract | ✅ Focused unit suite 29/29 | Provider contract tests pass; this is unit evidence, not database query-plan or full HTTP security evidence. |
+| Backend compile | ✅ API integration project Release build | 0 errors, 62 warnings, SDK 10.0.400. |
+| Frontend docs locale syntax | ✅ EN/AR parser check | Both files parse. Full typecheck not verified. |
+| Original strict DoD | ⏳ **2/37 — 5%** | No whole acceptance gate was promoted. Search, module adoption, audit reliability, full idempotency, and provider parity remain partial/blocked. |
+| PartyKernel isolation | ✅ This stage | No Party source changed; successful migration test used the Identity context directly and did not run Party migrations. Existing Git provenance limitation remains. |
+| Architecture governance | ⚠️ Conflict to resolve | `scripe-backend` skill §8 requires per-module outbox migration ownership; accepted ADR-009 and current provider snapshots delegate most module tables to Core provisioning. |
 
 ## Latest frontend verification stage — 165 (historical)
 
@@ -355,7 +399,7 @@ The current backend Release solution build passes after the seeder, contact-sale
 | Frontend tests and locale parity | ✅ Selected checks verified | The Stage 14 historical full Vitest run passed 267 files / 2,579 tests; the current four-worker run passes 269 files / 2,603 tests (exit 0). Later relevant suites include Stage 52 locale parity (7/7), Stage 53 docs audit (3/3), current TypeScript check (exit 0), and the current Axios business-intent adapter suite (9/9). Current Next.js 16.2.5 production build passes using `node node_modules\next\dist\bin\next build --webpack`: TypeScript completed and 146/146 static pages generated. The `pnpm` wrapper still fails before build because its package-manager database cannot open. |
 | PostgreSQL OrgCore search | ⚠️ Partial; PG and SQL Server LocalDB suites verified | Stage 131 full Release project passes 284 tests with PostgreSQL and SQL Server LocalDB acceptance enabled; one Oracle fact is skipped. Historical HTTP coverage verifies own/hierarchy scope counts, by-ID non-disclosure, permission denial and FLS suppression against isolated PostgreSQL. | Current server versions were not emitted; query-plan distributions, persistent full-database backfill, Identity/HRMS FLS expansion, Oracle runtime and Party adoption remain open. |
 | Idempotency and persistence | ⚠️ Partial | Stage 28 fixes a reproducible Core in-memory collision between distinct operation/key segments. Focused tests cover delimiter separation, tenant separation, and concurrent convergence (3/3); Core suite passes 303/303. Selected CatalogPricing, Finance, Venue lifecycle, Venue T01, and Stage 23 caller paths also have evidence. | PostgreSQL race/replay, cross-module atomicity, quotas/outbox, other providers, retention, and complete caller key lifecycle remain open. |
-| Finance payment/allocation recovery | ⚠️ Partial; PostgreSQL and selected SQL Server runtime verified | Current Stage 130 full Finance Release suite passes 49/49 with PostgreSQL and SQL Server LocalDB acceptance enabled. Refund replay/concurrency and audit/outbox commit/rollback are covered on both providers; earlier stages cover payment/allocation replay and transactional recovery. | Remaining provider behavior, broader operation/error/rollback cases, Oracle, and universal receipt atomicity remain open. |
+| Finance payment/allocation recovery | ⚠️ Partial; selected PostgreSQL and SQL Server runtime verified | Stage 218 current Finance PostgreSQL acceptance class passes **13/13** and adds real current-permission denial on payment replay; Release test-project build 0 warnings / 0 errors. Prior stages verify selected concurrent payment/allocation/refund replay and rollback facts on PostgreSQL/SQL Server LocalDB. | Broader operation/error/rollback cases, Oracle, SQL Server current-authority replay and universal receipt atomicity remain open. |
 | Audit, outbox and inbox | ⚠️ Partial | Stage 130 verifies Finance refund mutation + three committed-effect audit outbox events commit/rollback together on PostgreSQL and SQL Server LocalDB; full Finance passes 49/49 with both providers. Earlier stages cover stable audit delivery, duplicate handling, receiver commit/ack-loss, poison quarantine, in-process concurrency, cancellation and failed-receiver scope isolation. | Physical process-crash recovery, inbox claim races, multi-host lease/fencing, other module operation coverage, and Oracle remain open. SEC-02/REL-01 remain PARTIAL; do not claim exactly-once delivery. |
 | Anti-replay nonce claim | ⚠️ Partial; in-process concurrency verified | Stage 33 replaces replay middleware's read-then-set race with `ICacheService.TryAddAsync`; Redis uses SET NX with TTL, and the real in-memory cache passes a 32-request same-nonce test (1 reaches handler, 31 receive 409). Stage 37 makes explicit Redis mode fail startup registration if its connection is missing, preventing silent memory downgrade. | Live Redis two-host composition is intentionally deferred; Memory remains process-local and cannot support cross-host replay guarantees. |
 | Latest provider execution | ⚠️ Selected providers verified | Stage 76 Finance Release suite passes 44/44 with PostgreSQL refund audit/outbox commit/rollback and PostgreSQL/SQL Server LocalDB refund/payment/allocation acceptance facts. Venue full suite 522/522 passed its recorded PostgreSQL facts on a dedicated local test database. Stage 69 OrganizationCore Release suite passes 283/284: PostgreSQL and SQL Server LocalDB facts ran, and one Oracle fact skipped. OrganizationCore API lookup HTTP acceptance passes 2/2 in Stage 66. The shared `SCRIPE_SHARED` database was not used. | Oracle runtime, broader SQL Server parity, multi-worker outbox, inbox semantics, remaining mutation/provider parity, and representative search performance distributions remain open. |
@@ -609,6 +653,22 @@ Paymob and Stripe webhook retries now use module-owned conditional EF Core updat
 ## Latest stage — 94
 
 Finance's real reservation-receivable consumer now checks and records the existing Inbox key in its own FinanceUnitOfWork. The event receipt shares the same SaveChangesAsync as invoice and line materialization; existing tenant/reservation replay checks remain. Finance tests pass 32/32 with 13 PostgreSQL/SQL Server acceptance facts skipped because provider opt-ins were absent. The Release solution build passes with 0 errors and 24 warnings. The guarded PostgreSQL facts now assert one receipt for concurrent delivery and receiver-commit acknowledgment loss. A focused opt-in run against the approved loopback scratch name failed after 90 seconds because VSTest could not connect to testhost before discovery; no test body or database operation ran. No migrations or database writes were performed. Strict DoD remains **2/37 (5%)**; see 1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

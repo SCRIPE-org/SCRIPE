@@ -1,6 +1,6 @@
 # Outbox-Muster
 
-Wie SCRIPE die Exactly-Once-Zustellung von Domänenereignissen über EF Core OutboxInterceptor, OutboxMessage-Tabelle und OutboxProcessor garantiert.
+Persistenz von Domänenereignissen in der Geschäftstransaktion und asynchrone Zustellung mindestens einmal.
 
 Das Outbox-Muster löst das Problem des doppelten Schreibens: Speichern einer Entität und Auslösen von Nebeneffekten (E-Mail, Webhook, Berechtigungssynchronisierung) in einer atomaren Datenbanktransaktion.
 
@@ -94,14 +94,14 @@ public class OutboxMessage : BaseEntity
 
 ## OutboxProcessor — Zuverlässiger Dispatcher
 
-Der OutboxProcessor läuft alle 30 Sekunden, liest unverarbeitete Nachrichten stapelweise aus und veröffentlicht sie über IMediator.Publish mit automatischer Wiederholungslogik.
+Der OutboxProcessor verarbeitet ausstehende Domänenereignisse und speichert bei Fehlern den Wiederholungsstatus. Jede Zustellung eines Domänenereignisses erhält einen neuen Dependency-Injection-Scope, sodass nach einer fehlgeschlagenen Zustellung nachverfolgte Änderungen nicht durch eine spätere Zustellung gespeichert werden. Die Zustellung erfolgt mindestens einmal: Verbraucher, die dauerhaften Zustand ändern, müssen einen Inbox-Beleg atomar mit den Geschäftsdaten speichern; der Scope garantiert keine einmalige Verarbeitung über mehrere Hosts hinweg.
 
 ## Idempotenz-Anforderungen
 
-Die OutboxMessage.Id dient als Idempotenz-Schlüssel. Ereignishandler müssen idempotent implementiert werden, um Doppelausführungen sicher abzufangen.
+OutboxMessage.Id identifiziert eine Ereigniszustellung und kann als Schlüssel für einen Inbox-Beleg dienen; sie ersetzt keinen Idempotenzschlüssel für eine Geschäftsanfrage. Verbraucher, die dauerhaften Zustand ändern, müssen den Inbox-Beleg und den Geschäftseffekt in derselben lokalen Transaktion speichern.
 
 > [!TIP]
-> Der OutboxProcessor garantiert At-Least-Once-Zustellung. Idempotente Handler gewährleisten die semantische Exactly-Once-Verarbeitung.
+> Die Outbox stellt mindestens einmal zu. Idempotente Verarbeitung und transaktionale Inbox-Belege können doppelte dauerhafte Effekte in der Verbraucherdatenbank verhindern, garantieren aber weder eine einmalige Zustellung über mehrere Hosts noch einen einmaligen Effekt bei externen Anbietern.
 
 ---
 

@@ -1,6 +1,6 @@
 # 事务性发件箱模式 (Outbox Pattern)
 
-通过 EF Core OutboxInterceptor、OutboxMessage 消息表与 OutboxProcessor 后台任务，保障领域事件的 Exactly-Once 可靠投递。
+在业务事务中保存领域事件，并以至少一次语义异步投递。
 
 Outbox 模式彻底解决双写不一致难题：将领域实体变更与副作用派发（邮件、Webhook、权限同步）统一纳入同一个数据库原子事务中。
 
@@ -94,14 +94,14 @@ public class OutboxMessage : BaseEntity
 
 ## OutboxProcessor — 可靠消息派发器
 
-OutboxProcessor 每 30 秒轮询一次，批量获取待派发消息并通过 IMediator.Publish 发布，自动进行指数重试与失败告警。
+OutboxProcessor 处理待发送的领域事件，并在失败时记录重试状态。每次领域事件投递都会使用新的依赖注入作用域，因此失败投递中跟踪的更改不会由后续投递保存。投递语义是至少一次：修改持久状态的消费者仍须在同一事务中原子保存 Inbox 收据和业务更改；新的作用域不保证多主机间只处理一次。
 
 ## 幂等性设计准则
 
-OutboxMessage.Id 作为全局唯一幂等键。所有领域事件处理器均必须实现幂等，防止重试过程中的重复处理。
+OutboxMessage.Id 标识一次事件投递，可作为 Inbox 回执键；它不能替代业务请求幂等键。修改持久状态的消费者应在同一本地事务中保存 Inbox 回执和业务效果。
 
 > [!TIP]
-> OutboxProcessor 保证 At-Least-Once 投递语义，结合消费端的幂等控制，即可达成最终的 Exactly-Once 处理保证。
+> Outbox 至少投递一次。幂等处理和事务性 Inbox 回执可避免消费者数据库中的重复持久化效果，但不保证跨主机只投递一次，也不保证外部服务只产生一次效果。
 
 ---
 
