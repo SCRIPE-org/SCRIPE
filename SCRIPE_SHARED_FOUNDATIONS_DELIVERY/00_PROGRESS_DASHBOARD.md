@@ -1,18 +1,18 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
 **Updated:** 2026-10-17
-**Current stage:** 227 — Finance and OrganizationCore have CLI-generated, module-owned PostgreSQL outbox/inbox migrations; Finance PostgreSQL acceptance passes **17/17**, and fresh OrganizationCore PostgreSQL acceptance passes **7/7** on PostgreSQL 18.6. Stage 227 generated the Finance SQL Server `dbo`→`finance` schema-transfer migration through `scripe db`, addressing the verified source mismatch, but its acceptance run aborted before assertions because VSTest could not connect to the testhost within 90 seconds. The new Stage 227 LocalDB target was used only by the attempted test process; the old Stage 220 diagnostic database was not selected. Frontend full regression passes **2,610 tests**; Webpack build passes with TypeScript and 146 static pages. Strict DoD remains **2/37 (5%)**. Other module/provider migration ownership, remaining reliability/search gates, SQL Server runtime verification, Oracle, Party adoption, and full-worktree provenance remain open. Docker and Redis remain deferred. See Stage 222–227 reports.
+**Current stage:** 228 — Completion is now tracked across five independent dimensions while the historical 37-gate ledger remains unchanged at **2/37**. Current Finance SQL Server source contradicts Stage 227: the claimed schema-alignment migration is absent; the remaining `ExcludeFinanceOutboxFromSqlServerSnapshot` migration has empty `Up`/`Down`, and current model snapshot still excludes Outbox/Inbox. Stable .NET SDK 10.0.400 API/Finance build exits 1 before compiler diagnostics because the workload/project-reference target fails; migration generation is blocked and no DB was changed. Frontend TypeScript passes and focused business-intent/Venue/Party tests pass **66/66**. Both current Next.js Turbopack and Webpack build attempts stalled in `compile` and were stopped at bounded time limits. Existing PostgreSQL 18.6 test passes and Stage 223 Webpack build remain historical evidence, not rerun in this stage. Party source remains untouched; Oracle, Docker, Redis runtime certification and Party-owner adoption remain open. See Stage 228 and prior Stage 222–227 reports.
 
-| DoD measure | Current result |
+| Historical strict-gate measure | Current result |
 |---|---:|
-| Strict acceptance gates passed | **2 / 37 — 5%** |
+| Historical strict acceptance gates passed | **2 / 37 (5% of the legacy gate set; not overall implementation completion)** |
 | Latest OrganizationCore full suite (PostgreSQL + SQL Server enabled) | ✅ **286 passed · 0 failed · 1 skipped** |
 | Latest OrganizationCore Release build | ✅ **0 warnings · 0 errors** 
 | Latest HRMS full suite (PostgreSQL fact enabled) | ✅ **255 passed · 0 failed · 0 skipped** |
 | Finance PostgreSQL acceptance class | Previous filtered class: ✅ **13 passed** · latest full project also executed the new commit-acknowledgment-loss fact |
 | Finance full test project (PostgreSQL enabled) | ✅ **48 passed · 0 failed · 6 SQL Server facts skipped** |
 | Finance payment commit-acknowledgment-loss replay | ✅ **1/1** · durable commit recovered by same-key replay on PostgreSQL scratch |
-| Frontend production build | ✅ **Webpack build passed** · TypeScript validation complete · 146 static pages generated; default Turbopack has environment spawn failure |
+| Frontend production build | Stage 223 Webpack pass is historical; Stage 228 TypeScript passes, but current Turbopack and Webpack builds stall in `compile` with no production-build pass |
 | Frontend full Vitest suite | ✅ **2,610 passed · 0 failed · 0 skipped · 269 files** (`npm run test:regression`) |
 | Provider facts in latest full suite | PostgreSQL **6 executed** · SQL Server **1 executed** · Oracle **1 skipped** |
 | PostgreSQL outbox initializer acceptance | ✅ **1/1** on PostgreSQL **18.6** |
@@ -660,6 +660,8 @@ Paymob and Stripe webhook retries now use module-owned conditional EF Core updat
 ## Latest stage — 94
 
 Finance's real reservation-receivable consumer now checks and records the existing Inbox key in its own FinanceUnitOfWork. The event receipt shares the same SaveChangesAsync as invoice and line materialization; existing tenant/reservation replay checks remain. Finance tests pass 32/32 with 13 PostgreSQL/SQL Server acceptance facts skipped because provider opt-ins were absent. The Release solution build passes with 0 errors and 24 warnings. The guarded PostgreSQL facts now assert one receipt for concurrent delivery and receiver-commit acknowledgment loss. A focused opt-in run against the approved loopback scratch name failed after 90 seconds because VSTest could not connect to testhost before discovery; no test body or database operation ran. No migrations or database writes were performed. Strict DoD remains **2/37 (5%)**; see 1_STAGE_REPORTS/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15/STAGE_94_FINANCE_TRANSACTIONAL_INBOX_RECEIVER_2026-10-15.md.
+
+
 
 
 
