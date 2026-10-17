@@ -70,6 +70,10 @@ The retained reports state .NET SDK 10.0.400 and the exact guarded disposable ca
 
 ## Open PostgreSQL-first checks
 
+### Stage 231 — Core search unit verification attempt
+
+The existing `Core.Application.Tests.Search` filter passes **52/52, exit 0** under stable .NET SDK **10.0.400**, with runtime **.NET 10.0.13**. The successful run was outside the sandbox and reused the compiled `net10.0` assembly. Earlier sandboxed runs under SDK 11.0.100-rc.2 and SDK 10.0.400 both aborted before discovery after a 90-second testhost connection timeout (**exit 1, zero tests**), demonstrating that sandbox process isolation caused the runner failure. This closes shared helper unit verification but is not provider-backed or Party adoption evidence. Exact commands and invocation details are in [Stage 231](../01_STAGE_REPORTS/STAGE_231_CORE_SEARCH_VERIFICATION_TESTHOST_BLOCKER_2026-10-17/STAGE_231_CORE_SEARCH_VERIFICATION_TESTHOST_BLOCKER_2026-10-17.md).
+
 - Full requirement-by-requirement closure of durable idempotency across all module mutations, stable key namespaces, fingerprint versioning, conflict semantics, quotas, receipts, audit and outbox atomicity.
 - Current-authority replay, tenant/PBAC/FLS coverage across every adopter and response-loss behavior beyond named Finance cases.
 - Venue automatic transient/deadlock retry and remaining collision/partial-migration cases.
