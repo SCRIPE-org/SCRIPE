@@ -1,18 +1,28 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
 **Updated:** 2026-10-17
-**Current stage:** 228 — Completion is now tracked across five independent dimensions while the historical 37-gate ledger remains unchanged at **2/37**. Current Finance SQL Server source contradicts Stage 227: the claimed schema-alignment migration is absent; the remaining `ExcludeFinanceOutboxFromSqlServerSnapshot` migration has empty `Up`/`Down`, and current model snapshot still excludes Outbox/Inbox. Stable .NET SDK 10.0.400 API/Finance build exits 1 before compiler diagnostics because the workload/project-reference target fails; migration generation is blocked and no DB was changed. Frontend TypeScript passes and focused business-intent/Venue/Party tests pass **66/66**. Both current Next.js Turbopack and Webpack build attempts stalled in `compile` and were stopped at bounded time limits. Existing PostgreSQL 18.6 test passes and Stage 223 Webpack build remain historical evidence, not rerun in this stage. Party source remains untouched; Oracle, Docker, Redis runtime certification and Party-owner adoption remain open. See Stage 228 and prior Stage 222–227 reports.
+**Current stage:** 229 — Finance’s PostgreSQL acceptance class passes **17/17** after fixing a legacy-schema initializer regression; the current Finance Infrastructure Release build passes **0 warnings / 0 errors**. The current Finance SQL Server migration still lacks Outbox/Inbox table creation, so SQL Server and Oracle remain on the Core initializer path and their ADR-011 migration ownership is unfinished. Stable .NET 10 is retained; no .NET 11 target change exists. The latest frontend production build completed successfully with TypeScript enabled and generated 146 pages; the full frontend regression suite has a prior **2,610/2,610** pass. The legacy 37-gate figure remains historical only and is not an overall completion percentage. Party source remains untouched; Party owner adoption, Oracle runtime, and Docker/Redis runtime checks remain open. See Stage 229 and the listed source-stage reports.
 
-| Historical strict-gate measure | Current result |
+| Completion dimension | Current status |
+|---|---|
+| Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices exist; cross-module receipt, audit, search, and migration gaps remain. |
+| PostgreSQL release acceptance | PARTIAL — several module suites pass, but the full critical gate set is not closed. |
+| SQL Server / Oracle compatibility and certification | PARTIAL / NOT CERTIFIED — selected SQL Server LocalDB facts pass; Finance migration ownership remains unresolved; Oracle runtime is unverified. |
+| Deployment and operational readiness | PARTIAL — static artifacts exist; Docker and Redis runtime checks are deferred. |
+| Party/Contacts adoption handoff | HANDOFF AVAILABLE; PARTY OWNER ADOPTION PENDING. |
+
+These are evidence states, not percentages. The original 37-gate ledger remains preserved for historical acceptance.
+
+| Selected historical verification snapshots (see each stage report) | Result |
 |---|---:|
 | Historical strict acceptance gates passed | **2 / 37 (5% of the legacy gate set; not overall implementation completion)** |
 | Latest OrganizationCore full suite (PostgreSQL + SQL Server enabled) | ✅ **286 passed · 0 failed · 1 skipped** |
 | Latest OrganizationCore Release build | ✅ **0 warnings · 0 errors** 
 | Latest HRMS full suite (PostgreSQL fact enabled) | ✅ **255 passed · 0 failed · 0 skipped** |
-| Finance PostgreSQL acceptance class | Previous filtered class: ✅ **13 passed** · latest full project also executed the new commit-acknowledgment-loss fact |
+| Finance PostgreSQL acceptance class | Stage 229: ✅ **17 passed · 0 failed · 0 skipped** |
 | Finance full test project (PostgreSQL enabled) | ✅ **48 passed · 0 failed · 6 SQL Server facts skipped** |
 | Finance payment commit-acknowledgment-loss replay | ✅ **1/1** · durable commit recovered by same-key replay on PostgreSQL scratch |
-| Frontend production build | Stage 223 Webpack pass is historical; Stage 228 TypeScript passes, but current Turbopack and Webpack builds stall in `compile` with no production-build pass |
+| Frontend production build | Stage 228: ✅ Next 16.2.5 Turbopack build, TypeScript enabled, **146/146 pages**; successful outside sandbox. |
 | Frontend full Vitest suite | ✅ **2,610 passed · 0 failed · 0 skipped · 269 files** (`npm run test:regression`) |
 | Provider facts in latest full suite | PostgreSQL **6 executed** · SQL Server **1 executed** · Oracle **1 skipped** |
 | PostgreSQL outbox initializer acceptance | ✅ **1/1** on PostgreSQL **18.6** |

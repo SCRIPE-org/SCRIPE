@@ -32,5 +32,12 @@
       "theme": "tri-material",
       "ui": {
             "theme": "tri-material"
+      },
+      "diagnostics": {
+            "showErrors": true,
+            "showWarnings": true,
+            "showInfo": true,
+            "showVulnerabilities": true,
+            "showSummary": true
       }
 }
