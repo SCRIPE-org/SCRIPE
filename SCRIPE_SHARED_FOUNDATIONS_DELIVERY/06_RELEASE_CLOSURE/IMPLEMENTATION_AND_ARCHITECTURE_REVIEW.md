@@ -1,5 +1,9 @@
 # Implementation and Architecture Review
 
+## Stage 221 Finance PostgreSQL migration evidence
+
+Two Finance PostgreSQL replay-authorization facts passed for allocation and refund. The same run demonstrated that Finance migrations do not provision `finance.inbox_messages` or `finance.outbox_messages`. Current `BaseDbContext` reports `IncludeOutboxInMigrations => true`, while the Finance PostgreSQL migration snapshots mark both tables `ExcludeFromMigrations`; the hosted initializer therefore skips tables it believes migrations own. The SCRIPE migration generator emitted an empty migration because the model snapshot already contains the entities. The generated artifact was removed through the SCRIPE CLI without applying a schema change. Venue also has an `IncludeOutboxInMigrations` PostgreSQL migration with empty `Up`/`Down` operations; Venue runtime table absence was not tested here. This is a verified Finance defect and an explicit architecture-policy conflict: accepted ADR-009 assigns default provisioning to the Core initializer, while `.agents/rules/backend-architecture.md` requires module migrations and prohibits exclusions. An owner ruling is required before choosing an implementation. See the [Stage 221 report](../01_STAGE_REPORTS/STAGE_221_FINANCE_PG_REPLAY_AND_MIGRATION_SNAPSHOT_2026-10-17/STAGE_221_FINANCE_PG_REPLAY_AND_MIGRATION_SNAPSHOT_2026-10-17.md).
+
 **Review date:** 2026-10-17. This document consolidates existing execution evidence and the bounded release-closure checks recorded below. It does not certify the complete diff: Git metadata access is still blocked.
 
 The repository constitution requests a Droprompt brief before release work. The configured helper was not present at `C:\Users\seifmoustafa\.codex\scripts\droprompt-brief.ps1`; Droprompt was skipped and local repository evidence was used. The SCRIPE verification-loop skill was read and applied as a reporting standard; no new build/test was run solely to satisfy its gate during this closeout.
@@ -61,4 +65,16 @@ Full command detail for stage evidence is preserved in the linked Stage 213 and 
 - Venue’s successful provider suite coexists with an observed SQL Server 1205 first-use deadlock path; retry behavior is caller-level and automatic server retry remains open.
 - Passing the standalone TypeScript check does not replace Next production build. Successful Next compilation before a stalled TypeScript phase is not a successful build.
 - No complete diff or baseline is available, so hidden/unrelated changes and final Party isolation cannot be ruled out.
+
+## Stage 222/223 final-state updates (2026-10-17)
+
+The owner selected module-owned outbox/inbox migrations and explicitly superseded ADR-009. ADR-011 records that decision. Finance PostgreSQL queue tables are generated through the SCRIPE CLI, with the snapshot transition and table-creation migrations in Finance Infrastructure. The temporary model override used to generate the snapshot transition was removed before creating the final table migration. The Finance PostgreSQL acceptance class applies the migrations and passes 16/16 on the named loopback scratch. This is verified for Finance/PostgreSQL only; other modules and SQL Server/Oracle are not thereby certified.
+
+Stage 226 extends that decision to OrganizationCore/PostgreSQL: its excluded snapshot was transitioned and its queue tables generated through the CLI, the provider context now reports migration ownership, and the full PostgreSQL acceptance class passed 7/7 on a fresh scratch while applying the migration chain. This shows two real PostgreSQL module adopters of the ownership contract; all other module/provider migrations remain to be reconciled individually. The old Core initializer remains available to legacy contexts during rollout, so ADR-011 is not yet platform-wide.
+
+## Stage 227 update — Finance SQL Server
+
+The SQL Server Finance model/snapshot defect described above now has a generated forward migration: `20261017031441_AlignFinanceSqlServerModuleSchema`, created through `scripe db add-migration`. It transfers the seven existing tables into the `finance` schema; its reverse migration returns them to the default schema. The acceptance run compiled the Finance test project but VSTest failed to connect to its testhost after 90 seconds and ran no assertions. Therefore the migration's runtime application and SQL Server data-preservation behavior are **NOT_VERIFIED**. The dedicated Stage 227 test catalog was targeted only in the process-scoped test command; the Stage 220 diagnostic catalog was preserved and not selected. See the [Stage 227 report](../01_STAGE_REPORTS/STAGE_227_FINANCE_SQLSERVER_SCHEMA_ALIGNMENT_2026-10-17/STAGE_227_FINANCE_SQLSERVER_SCHEMA_ALIGNMENT_2026-10-17.md).
+
+Frontend release evidence is updated: all 2,610 tests across 269 files pass in the existing sequential sharded regression script, and the Next.js Webpack production build passes with TypeScript validation and 146 static pages. Default Turbopack remains an environment-specific failed path. No Party-owned source was changed in these verification stages.
 

@@ -644,3 +644,35 @@ The SQL Server runtime Venue schema was `venue`, while the old SQL Server migrat
 
 
 
+## 2026-10-17 Finance PostgreSQL outbox/inbox migration (Stage 222)
+
+Owner superseded ADR-009 in favor of ADR-011 module-owned outbox/inbox migrations. Finance’s PostgreSQL migration was generated through `scripe db add-migration`, then applied by the Finance PostgreSQL acceptance class on the approved loopback scratch database. Build: exit 0, 13 warnings, 0 errors. `FinancePostgreSqlAcceptanceTests`: **16 passed, 0 failed, 0 skipped, exit 0**; migration version was not emitted. The generated migration creates Finance inbox/outbox tables and indexes. Its Down drops those tables, so rollback is data-loss-sensitive. SQL Server/Oracle migration paths remain unverified. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_222_FINANCE_PG_OUTBOX_MIGRATION_2026-10-17/STAGE_222_FINANCE_PG_OUTBOX_MIGRATION_2026-10-17.md`.
+
+## 2026-10-17 Frontend full regression and production build (Stage 223)
+
+The existing three-shard `npm run test:regression` completed **269 files / 2,610 tests passed, 0 failed, 0 skipped, exit 0**. `next build --webpack` completed with TypeScript validation enabled and generated all 146 static pages, **exit 0**. No application source or lockfile changes in this stage. Default Turbopack separately failed with a process-spawn panic in this environment; Webpack production build passed. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_223_FRONTEND_REGRESSION_AND_BUILD_2026-10-17/STAGE_223_FRONTEND_REGRESSION_AND_BUILD_2026-10-17.md`.
+
+## 2026-10-17 Finance PostgreSQL operation namespace (Stage 224)
+
+Finance's real PostgreSQL payment and allocation handlers accept the same tenant/key for distinct operation-owned tables without collision. Each first mutation succeeds, each same-operation retry is a replay, one row exists per operation, and the allocation, payment aggregate and invoice totals remain consistent. Focused acceptance passes **1/1, exit 0**, on the loopback scratch `SCRIPE_SHARED_SF_API_TEST`; PostgreSQL version was not emitted in this run (Stage 218 recorded 18.6 for this same named scratch). This proves the tested Finance pair, not a global operation namespace contract. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_224_FINANCE_PG_OPERATION_NAMESPACE_2026-10-17/STAGE_224_FINANCE_PG_OPERATION_NAMESPACE_2026-10-17.md`.
+
+## 2026-10-17 Finance PostgreSQL migration-owner registration (Stage 225)
+
+`PostgreSqlFinanceDbContext` now reports migration ownership for its Finance-owned PostgreSQL outbox/inbox schema, so the existing Core initializer skips it rather than competing as a second provisioning owner. The legacy initializer test remains on its dedicated legacy-schema context. Full Finance PostgreSQL class passes **17/17, 0 failed/skipped, exit 0** after compiling this change on `SCRIPE_SHARED_SF_API_TEST`; runtime engine version was not emitted in this run (Stage 218 recorded PG 18.6 for the same named target). SQL Server/Oracle Finance and other module ownership are not covered. No Party source changed. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_225_FINANCE_PG_MIGRATION_OWNERSHIP_2026-10-17/STAGE_225_FINANCE_PG_MIGRATION_OWNERSHIP_2026-10-17.md`.
+
+## 2026-10-17 OrganizationCore search-security current-source rerun (Stage 02)
+
+The current OrganizationCore PostgreSQL search/fuzzy/FLS facts were rerun after later shared persistence changes. The scoped production-repository tests pass **2/2, exit 0**, report PostgreSQL **18.6**, and use the guarded loopback scratch `SCRIPE_SHARED_SF_ORGCORE_TEST`. Assertions cover scope before candidate ranking/count, tenant/hierarchy results, restricted Name yielding no items/count, restricted by-ID behavior matching missing records, and stable bounded matching. No source change was needed. This remains bounded to OrganizationCore; Party is untouched and provider-wide lookup/security gates remain partial. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_02_SAFE_LOOKUP_AND_SEARCH_SECURITY/STAGE_02_SAFE_LOOKUP_AND_SEARCH_SECURITY.md`.
+
+## 2026-10-17 OrganizationCore module-owned PostgreSQL queues (Stage 226)
+
+The OrganizationCore PostgreSQL snapshot's excluded outbox/inbox tables now have a CLI-generated snapshot transition and module-owned create migration. `PostgreSqlOrganizationCoreDbContext` reports migration ownership so the Core initializer skips it. The generated migration sequence was applied by the full OrganizationCore PostgreSQL acceptance class on the fresh loopback scratch `SCRIPE_SHARED_SF_ORGCORE_OUTBOX_TEST`: **7 passed, 0 failed/skipped, exit 0**, PostgreSQL **18.6**. This class also re-verifies audit retry, scoped branch search/FLS, and 5,001-branch candidate-index behavior. Finance and OrganizationCore are now covered on PostgreSQL; other module/provider migration rollout remains open. No Party source changed. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_226_ORGCORE_PG_OUTBOX_MIGRATION_2026-10-17/STAGE_226_ORGCORE_PG_OUTBOX_MIGRATION_2026-10-17.md`.
+
+## 2026-10-17 Finance SQL Server schema alignment (Stage 227)
+
+The verified SQL Server default-schema versus `finance` runtime mismatch now has a CLI-generated migration transferring seven existing Finance tables into `finance`. `scripe db add-migration AlignFinanceSqlServerModuleSchema -m Finance -p SqlServer -e development` exited 0 and built successfully. The Finance SQL Server acceptance test compiled, but VSTest could not connect to testhost within 90 seconds and ran no assertions; no runtime migration or row-preservation claim is made. The prior Stage 220 diagnostic catalog was not selected. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_227_FINANCE_SQLSERVER_SCHEMA_ALIGNMENT_2026-10-17/STAGE_227_FINANCE_SQLSERVER_SCHEMA_ALIGNMENT_2026-10-17.md`.
+
+
+
+The OrganizationCore PostgreSQL snapshot's excluded outbox/inbox tables now have a CLI-generated snapshot transition and module-owned create migration. `PostgreSqlOrganizationCoreDbContext` reports migration ownership so the Core initializer skips it. The generated migration sequence was applied by the full OrganizationCore PostgreSQL acceptance class on the fresh loopback scratch `SCRIPE_SHARED_SF_ORGCORE_OUTBOX_TEST`: **7 passed, 0 failed/skipped, exit 0**, PostgreSQL **18.6**. This class also re-verifies audit retry, scoped branch search/FLS, and 5,001-branch candidate-index behavior. Finance and OrganizationCore are now covered on PostgreSQL; other module/provider migration rollout remains open. No Party source changed. Strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_226_ORGCORE_PG_OUTBOX_MIGRATION_2026-10-17/STAGE_226_ORGCORE_PG_OUTBOX_MIGRATION_2026-10-17.md`.
+

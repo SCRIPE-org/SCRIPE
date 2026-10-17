@@ -2,15 +2,30 @@
 
 **Provider priority:** PostgreSQL. **Overall result:** selected behaviors pass; PostgreSQL-first release acceptance is not closed. The strict DoD remains **2/37**.
 
+## Stage 222: Finance-owned queue schema
+
+The owner approved superseding ADR-009 with ADR-011, assigning outbox/inbox migration ownership to each module. Finance’s generated PostgreSQL migration now creates `finance.inbox_messages` and `finance.outbox_messages` with keys and processed-time indexes. The change was generated through `scripe db add-migration`, not hand-authored. A deliberate empty migration records the snapshot transition from previously excluded entities; the next generated migration creates the tables. The temporary model override used to generate that transition was removed before final migration generation.
+
+The Finance Release build passed with 13 warnings and 0 errors. Stage 222's full `FinancePostgreSqlAcceptanceTests` class passed **16/16, exit 0**, and applied migrations through the test fixture. Stage 225 then aligned `PostgreSqlFinanceDbContext` with this migration ownership and reran the expanded class: **17/17, exit 0**. Runs used the approved `SCRIPE_SHARED_SF_API_TEST` loopback scratch; the Stage 225 run did not emit PostgreSQL version. Stage 218 previously recorded 18.6 for the same named target. Credentials and connection values were not logged. This closes the Finance PostgreSQL missing-table scenario on that scratch only. Other module migration histories and Finance SQL Server/Oracle migrations remain unverified. `Down` drops both tables and requires a data-preservation plan before rollback.
+
+## Stage 226: OrganizationCore-owned queue schema and search regression
+
+The OrganizationCore snapshot transition and table migration were generated through `scripe db add-migration`; `PostgreSqlOrganizationCoreDbContext` now reports migration ownership so the Core initializer skips this provider context. On a new loopback disposable database (`SCRIPE_SHARED_SF_ORGCORE_OUTBOX_TEST`), the full `OrganizationCorePostgreSqlAcceptanceTests` class applied all migrations and passed **7/7, exit 0**, reporting PostgreSQL **18.6**. It also reverified audit retry, scoped/fuzzy lookup and query-plan behavior. The plan fact exercised 5,001 synthetic branches and used the tenant-leading candidate-term index; exact measurements and limitations are in the Stage 226 report.
+
+## Stage 224: operation namespace separation
+
+The Finance PostgreSQL acceptance fact `Same_key_is_isolated_across_payment_and_allocation_operation_namespaces` passes **1/1, exit 0**. It sends a same-tenant/same-key payment and allocation through their real handlers, retries each independently, and checks one durable row per owning table plus matching payment/invoice totals. The current test output does not emit the server version; PostgreSQL 18.6 was recorded for the same named scratch in Stage 218. This is a bounded Finance behavior, not global key-retention/fingerprint certification.
+
 ## Runtime evidence
 
 | Slice | Runtime evidence | Result and boundary |
 |---|---|---|
 | Finance permission on replay | Stage 218 reports PostgreSQL **18.6**, focused same-key replay after permission revocation. Exact filter: `RecordPayment_ReplayRequiresCurrentPermissionAndDoesNotExposeTheStoredResult`. | **1/1, exit 0.** Revoked permission returns Forbidden and does not disclose stored payment result. Does not prove every permission/feature/quota/FLS path. |
+| Finance allocation/refund permission on replay | Stage 221 added PostgreSQL scratch facts for allocation and refund, each authorizing the initial mutation and replaying the same key after permission revocation. | **2/2, exit 0**, test duration 3.1923 seconds. Both return Forbidden and leave exactly one business effect with the expected balances. Target: `SCRIPE_SHARED_SF_API_TEST`; this run did not print the server version. |
 | Finance acknowledgment loss | Stage 219: same intent/key retried in a fresh context after a test interceptor throws after save. | **1/1, exit 0.** Exactly one durable payment remains and retry is identified as replay. Application-boundary simulation only; no process crash/network partition simulation. Stage 218 separately emitted PG 18.6 on same named scratch target. |
 | Finance project | Stage 219, PostgreSQL facts enabled. | **48 passed, 0 failed, 6 skipped, exit 0.** Skips were SQL Server LocalDB opt-in facts. |
 | Venue | Stage 213 full provider-enabled Venue test project. | **563 passed, 0 failed, 0 skipped, exit 0** across PostgreSQL and SQL Server LocalDB. The report does not emit PostgreSQL version. Separate dashboard facts include Venue receipt/transaction/replay/race/audit cases; see dashboard and stage records. |
-| OrganizationCore search | Stage 166 focused PostgreSQL branch-search transaction/fuzzy-search FLS facts. | **2/2** on PostgreSQL 18.6. This is bounded branch search, not Party contacts. |
+| OrganizationCore search | Stage 226 fresh scratch full provider-backed acceptance class. | **7/7, exit 0** on PostgreSQL 18.6, including transaction, FLS, tenant/hierarchy, fuzzy matching, index plan, and audit retry. This is bounded branch search, not Party contacts. |
 | OrganizationCore audit retry | Stage 216 current evidence. | PostgreSQL **1/1**, paired with SQL Server LocalDB 1/1; Oracle not run. |
 | HRMS audit retry | Stage 217. | PostgreSQL **18.6, 1/1**. Other provider facts not run for this behavior. |
 | HRMS email/IDN search | Stage 175, registered HTTP path. | PostgreSQL scratch evidence: alternate IDN spelling returns tenant row despite foreign-tenant duplicate; email-restricted caller receives zero rows and count. This is one HRMS-owned field-specific adopter. |
@@ -43,6 +58,14 @@ Stage 219 full project command:
 dotnet test <Finance.Application.Tests.csproj> -c Release --no-build --no-restore --disable-build-servers -m:1 --logger 'console;verbosity=minimal'
 ```
 
+Stage 221 focused command:
+
+```powershell
+dotnet test <Finance.Application.Tests.csproj> -c Release --no-restore --disable-build-servers -m:1 --filter 'FullyQualifiedName~AllocatePayment_ReplayRequiresCurrentPermissionAndDoesNotExposeTheStoredResult|FullyQualifiedName~RefundPayment_ReplayRequiresCurrentPermissionAndDoesNotExposeTheStoredResult' --logger 'console;verbosity=normal'
+```
+
+The run used .NET SDK 10.0.400 and the guarded disposable catalog `SCRIPE_SHARED_SF_API_TEST`; its connection value was not emitted. An initial refund run failed in cleanup because `finance.outbox_messages` did not exist. The final passing test uses cleanup scoped to its synthetic Finance fixture marker. No raw SQL or migration was applied by the test.
+
 The retained reports state .NET SDK 10.0.400 and the exact guarded disposable catalog `SCRIPE_SHARED_SF_API_TEST`; values were derived in process and not emitted. Do not run these commands as part of this documentation-only closure.
 
 ## Open PostgreSQL-first checks
@@ -53,6 +76,7 @@ The retained reports state .NET SDK 10.0.400 and the exact guarded disposable ca
 - Complete Search acceptance: Arabic/English profile coverage, Unicode edges, exact/prefix/token/fuzzy performance, deterministic paging, and query-level security/count leakage across each intended module.
 - Audit/outbox/inbox failure, redelivery, concurrency and transaction coupling for all required module owners.
 - PostgreSQL schema/migration status across the full required module set at the final source state. No new database command was run during the release checkpoint.
+- Other-module outbox/inbox migration correctness and cross-provider Finance migrations remain open. Finance PostgreSQL is covered by Stage 222 on one disposable scratch. The generated `Down` migration drops queued data; deployments with tables that exist outside migration history require reconciliation before applying the create migration.
 
 ## Provider separation
 

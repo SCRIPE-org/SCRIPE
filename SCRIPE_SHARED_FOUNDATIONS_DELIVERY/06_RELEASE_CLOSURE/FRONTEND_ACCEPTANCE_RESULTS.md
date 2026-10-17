@@ -1,6 +1,17 @@
 # Frontend Acceptance Results
 
-**Result:** useful targeted evidence, but frontend release acceptance remains open. Strict DoD remains **2/37**.
+**Result:** the full current Vitest regression suite and a full TypeScript-validated Webpack production build passed. Frontend release acceptance remains open for broader release/Party-owner gates. Strict DoD remains **2/37**.
+
+## Stage 223 final-state verification
+
+The previous Stage 220 timeout and stalled build are superseded by the bounded, completed Stage 223 checks below. The earlier failures remain useful environmental history but are not current final-state results.
+
+| Check | Exact command | Result |
+|---|---|---|
+| Full regression | `npm run test:regression` from `SCRIPE-Frontend` | **Exit 0; 269 files, 2,610 tests passed, 0 failed, 0 skipped.** Existing script runs three sequential one-worker shards (899 + 757 + 954 tests). The test that timed out in Stage 220 passed in the completed run. |
+| Production build | ` .\node_modules\.bin\next.cmd build --webpack` from `SCRIPE-Frontend` (omit the leading display space when executing) | **Exit 0.** Next 16.2.5 compile 2.2 minutes, TypeScript validation 2.8 minutes, 146 static pages generated, route output finalized. TypeScript was not disabled. |
+
+Direct default Turbopack build separately panicked while spawning/processing `globals.css` in this environment. Webpack completed the production build with the same Next application and full type gate. No source or lockfile change was made in Stage 223. The earlier Stage 220 full-run timeout, 15-minute two-worker hang and TypeScript-phase stall are superseded only for the completed checks above.
 
 ## Current evidence
 
@@ -27,7 +38,7 @@ Docker and Redis are deferred by owner direction. No frontend architecture-wide 
 
 ## Closure conditions
 
-1. Resolve the stale Next build lock safely after confirming no build process is active, then complete the production build without weakening type validation.
-2. Run a bounded full Vitest command to a real summary. Explain or fix the single full-suite timeout under a justified runner/test configuration; do not count isolated pass as full-suite pass.
-3. Preserve the exact lockfile and Party-owned source boundary.
+1. Preserve the exact lockfile and Party-owned source boundary; no source was changed for Stage 223.
+2. Treat Webpack as the verified production-build path in this environment; investigate Turbopack only if it is a release requirement.
+3. Party production adoption and live browser E2E remain separate owner gates; these frontend checks do not close them.
 

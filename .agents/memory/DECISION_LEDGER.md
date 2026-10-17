@@ -51,11 +51,20 @@
 - **Consequences:** PostgreSQL acceptance verifies failed-save retry coalescing and explicit commit/rollback behavior. Audit writes remain best-effort after business commit because the current `IAuditService` swallows target-store failures; durable recovery through an outbox consumer and inbox deduplication remains a separate unresolved acceptance gate.
 
 ## ADR-009: Default Outbox and Inbox Table Provisioning Ownership
-- **Status:** ACCEPTED
+- **Status:** SUPERSEDED by ADR-011
 - **Date:** 2026-10-16
 - **Context:** Module migration snapshots exclude Core outbox and inbox tables, while BaseDbContext reported every context as owning their migrations. OutboxTableInitializer therefore skipped table provisioning for ordinary module contexts.
 - **Decision:** Exclude the shared Core outbox/inbox tables from module EF migrations by default. OutboxTableInitializer provisions them idempotently for each registered context using the existing provider-aware SQL. A context may explicitly opt into EF migration ownership; the initializer skips only opted-in contexts.
 - **Consequences:** Table provisioning remains Core infrastructure while persisted messages remain scoped to each module context. PostgreSQL, SQL Server, and Oracle runtime verification remains required; Core/unit coverage alone does not close provider acceptance gates.
+
+## ADR-011: Module-Owned Outbox and Inbox Migrations
+- **Status:** ACCEPTED
+- **Date:** 2026-10-17
+- **Owner decision:** The owner explicitly selected superseding ADR-009 in favor of the repository's module-owned migration rule.
+- **Context:** Each module persists its own outbox and inbox rows in its own schema and transaction. The prior default delegated schema creation to a Core startup initializer, conflicting with the repository rule that every module context owns and migrates these tables. It also left Finance PostgreSQL acceptance unable to find its outbox and inbox tables.
+- **Decision:** Each module's own provider migration set is the authoritative schema owner for its outbox and inbox tables. Core continues to supply shared message entities, mapping configuration, event capture, and processing abstractions; it does not own module schema creation. A module context must not exclude its outbox/inbox tables from migrations. Generate schema changes only through `scripe db add-migration`, inspect generated `Up`/`Down`, and apply them through the established migration workflow. Existing queue rows must be preserved when tables move or are introduced.
+- **Consequences:** This aligns with the root backend architecture rule and keeps business writes and outbox rows in the same module transaction. Any module whose historical migrations excluded these tables still requires a generated, reviewed migration and provider-specific acceptance before its schema is considered complete. SQL Server and Oracle remain separately verified gates. Core's initializer may not be relied on as production schema provisioning.
+- **Evidence:** [EF Core schema management](https://learn.microsoft.com/en-us/ef/core/managing-schemas/) describes migrations as the incremental schema source of truth; [EF Core migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/) documents migration exclusions for tables managed by another context; [Microsoft's CQRS guidance](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs) calls for persisting business state and events atomically through the transactional outbox pattern.
 
 ## ADR-010: Preserve Identity Queue History During PostgreSQL Schema Partitioning
 - **Status:** ACCEPTED
