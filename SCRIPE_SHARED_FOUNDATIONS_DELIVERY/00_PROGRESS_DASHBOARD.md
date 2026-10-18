@@ -1,10 +1,10 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Current stage:** 236 — source review found Finance Oracle queue tables remain provisioned by the shared Core initializer: the Oracle context inherits the default `IncludeOutboxInMigrations = false`, and the inspected Oracle migration operations contain no queue-table DDL. This conflicts with ADR-011 module-owned migration policy. No code or migration was changed because migration generation must use the official SCRIPE CLI; current EF CLI attempts are blocked before project metadata by registry access denial. Strict DoD remains **2/37**. PostgreSQL audit delivery also has a source-verified custom-schema defect recorded in the remaining-gaps register; shared Core correction awaits executable compatibility tests. See [Stage 236](01_STAGE_REPORTS/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17.md) and [Stage 235](01_STAGE_REPORTS/STAGE_235_FINANCE_SQLSERVER_MIGRATION_SOURCE_RECOVERY_2026-10-17/STAGE_235_FINANCE_SQLSERVER_MIGRATION_SOURCE_RECOVERY_2026-10-17.md).
+**Current stage:** 240 — Coach's production-registered no-op sync adapter now fails closed, preserving pending outbox mutations until a real backend ACK adapter exists. Full Coach tests pass **325/325**, focused sync tests **16/16**, analysis and formatting pass; a real Drift regression confirms the row remains pending. Android build is CI-only per Coach repository guidance. The historical DoD remains **2/37**. See [Stage 240](01_STAGE_REPORTS/STAGE_240_COACH_SYNC_FAIL_CLOSED_2026-10-18/STAGE_240_COACH_SYNC_FAIL_CLOSED_2026-10-18.md).
 
 | Completion dimension | Current status |
 |---|---|
-| Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices exist; cross-module receipt, audit, search, and migration gaps remain. |
+| Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices and frontend booking intent wiring exist; Coach's no-op sync now fails closed, but real mobile sync is absent; cross-module receipt, audit, search, and migration gaps remain. |
 | PostgreSQL release acceptance | PARTIAL — selected module suites and Core search unit helpers pass; broader required-module and adopter acceptance remains open. |
 | SQL Server / Oracle compatibility and certification | PARTIAL / NOT CERTIFIED — Finance SQL Server migration is generated but runtime-unverified; migration history source requires reconciliation; Oracle runtime is unverified. |
 | Deployment and operational readiness | PARTIAL — static artifacts exist; Docker and Redis runtime checks are deferred. |
@@ -14,6 +14,12 @@ These are evidence states, not percentages. The original 37-gate ledger remains 
 
 | Selected historical verification snapshots (see each stage report) | Result |
 |---|---:|
+| Latest frontend full regression after intent integration | ✅ **2,619 passed · 0 failed · 268 files** across all three serial shards; exit 0 (Stage 239) |
+| Stage 239 frontend verification | ✅ **69/69 focused tests**; **2,619/2,619 full regression**; production build + TypeScript + **144/144** static pages, exit 0; commit `2de452d43` |
+| Stage 240 Coach fail-closed verification | ✅ **325/325 full tests**; **16/16 focused sync tests** including real Drift row preservation; analyzer + format pass; APK build remains CI-only; commits `fb089cbe`, `7b461c3` |
+| Initial frontend regression before hold-expiry correction | ⚠️ Shard 1: **899 passed · 4 failed · 90 files**, exit 1; modal test contract and expired-hold behavior were corrected and all shards then passed (Stage 238) |
+| Corrected frontend booking-intent targeted suites (Stage 238) | ✅ **68/68** across 9 files; Next.js production build + TypeScript + **144/144** static pages, exit 0; commit `085a11951` |
+| Frontend booking mutation-intent slice (Stage 237) | ✅ **63/63 focused tests**; Next.js 16.2.5 production build + TypeScript + **144/144 static pages**, exit 0; frontend commit `6494b09cb` |
 | Historical strict acceptance gates passed | **2 / 37 (5% of the legacy gate set; not overall implementation completion)** |
 | Latest OrganizationCore full suite (PostgreSQL + SQL Server enabled) | ✅ **286 passed · 0 failed · 1 skipped** |
 | Latest OrganizationCore Release build | ✅ **0 warnings · 0 errors** 
@@ -732,3 +738,7 @@ Finance's real reservation-receivable consumer now checks and records the existi
 
 
 
+
+## Latest stage — 240
+
+Coach production DI no longer registers a placeholder that falsely acknowledges outbox delivery. `NoopSyncService` rejects session validity and returns `SYNC_NOT_CONFIGURED`; the real Drift worker regression verifies queued rows remain `pending` with zero attempts. Focused tests pass **16/16**, the full suite **325/325**, `flutter analyze --fatal-infos` reports no issues, and formatting passes. Android build remains CI-only under the Coach repository's documented Windows runner limitation. Coach commits: `fb089cbe1ce6f9517176216dc61e9d261d9d1a24` and `7b461c310aed127dbb283c72077e08a3f95f96bf`. The real sync adapter and server ACK remain unimplemented; the historical DoD is unchanged at **2/37**.
