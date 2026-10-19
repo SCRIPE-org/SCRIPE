@@ -19,7 +19,7 @@ Time-to-Value ist die einzige Metrik, die zählt. Dieser umfassende Leitfaden be
 
 ### Step 1: 1. Verifizierung der Toolchain
 
-Stellen Sie sicher, dass das .NET 9 SDK, Node.js 20+ und Ihre bevorzugte Docker-Engine installiert und global auf Ihrem Entwicklungsrechner zugänglich sind.
+Stellen Sie sicher, dass das .NET 10 SDK, Node.js 20+ und Ihre bevorzugte Docker-Engine installiert und global auf Ihrem Entwicklungsrechner zugänglich sind.
 
 ### Step 2: 2. Automatisiertes Bootstrapping
 

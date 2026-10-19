@@ -1,11 +1,11 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Current stage:** 240 — Coach's production-registered no-op sync adapter now fails closed, preserving pending outbox mutations until a real backend ACK adapter exists. Full Coach tests pass **325/325**, focused sync tests **16/16**, analysis and formatting pass; a real Drift regression confirms the row remains pending. Android build is CI-only per Coach repository guidance. The historical DoD remains **2/37**. See [Stage 240](01_STAGE_REPORTS/STAGE_240_COACH_SYNC_FAIL_CLOSED_2026-10-18/STAGE_240_COACH_SYNC_FAIL_CLOSED_2026-10-18.md).
+**Current stage:** 258 — Identity User/Admin lookup now reuses the existing versioned `ContactSearchNormalizer` for Unicode/ASCII IDNA email-domain aliases, while retaining case-insensitive substring search and existing scope/FLS gates. New mixed-case and IDN regression facts compile. The affected Identity test project Release build passes (**0 errors / 13 warnings**) under SDK 10.0.400; VSTest testhost previously failed to connect after 90 seconds, so those assertions remain unverified. Stage 256 hierarchy-scope correction remains; its earlier focused EF InMemory suites passed (Identity **353 passed, 1 skipped**; HRMS **255 passed, 1 skipped**). PostgreSQL hierarchy/search runtime behavior remains unverified. Nested backend Git metadata remains inaccessible, so branch/diff provenance is not established. The PostgreSQL Finance migration is EF-generated ORM code, but current source does not adopt tables created by the former Core initializer and its `Down` drops queue tables; SQL Server/Oracle use guarded provider SQL and retain tables on rollback. No Finance migration was changed or applied; PostgreSQL migration runtime/adoption/rollback acceptance is open. Historical strict DoD remains **2/37** and is not an overall completion percentage. See [Stage 258](01_STAGE_REPORTS/STAGE_258_IDENTITY_EMAIL_NORMALIZATION_ADOPTION_2026-10-19/STAGE_258_IDENTITY_EMAIL_NORMALIZATION_ADOPTION_2026-10-19.md), [Stage 257](01_STAGE_REPORTS/STAGE_257_IDENTITY_CASE_INSENSITIVE_SEARCH_2026-10-19/STAGE_257_IDENTITY_CASE_INSENSITIVE_SEARCH_2026-10-19.md), and [Stage 256](01_STAGE_REPORTS/STAGE_256_LOOKUP_HIERARCHY_SCOPE_CORRECTION_2026-10-19/STAGE_256_LOOKUP_HIERARCHY_SCOPE_CORRECTION_2026-10-19.md).
 
 | Completion dimension | Current status |
 |---|---|
-| Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices and frontend booking intent wiring exist; Coach's no-op sync now fails closed, but real mobile sync is absent; cross-module receipt, audit, search, and migration gaps remain. |
-| PostgreSQL release acceptance | PARTIAL — selected module suites and Core search unit helpers pass; broader required-module and adopter acceptance remains open. |
+| Functional implementation | PARTIAL — tested Finance/Venue/CatalogPricing/OrganizationCore/HRMS slices, frontend booking intent wiring, and Coach fail-closed behavior exist; real mobile sync and cross-module receipt/audit/search/migration gates remain open. |
+| PostgreSQL release acceptance | PARTIAL — selected Finance, Venue, CatalogPricing, audit, and OrganizationCore profile-transition checks pass; broader required-module, authorization, and adopter acceptance remains open. |
 | SQL Server / Oracle compatibility and certification | PARTIAL / NOT CERTIFIED — Finance SQL Server migration is generated but runtime-unverified; migration history source requires reconciliation; Oracle runtime is unverified. |
 | Deployment and operational readiness | PARTIAL — static artifacts exist; Docker and Redis runtime checks are deferred. |
 | Party/Contacts adoption handoff | HANDOFF AVAILABLE; PARTY OWNER ADOPTION PENDING. |
@@ -14,21 +14,21 @@ These are evidence states, not percentages. The original 37-gate ledger remains 
 
 | Selected historical verification snapshots (see each stage report) | Result |
 |---|---:|
-| Latest frontend full regression after intent integration | ✅ **2,619 passed · 0 failed · 268 files** across all three serial shards; exit 0 (Stage 239) |
+| Latest frontend full regression | ✅ **2,619 passed · 0 failed · 268 files**; serial run, exit 0 (Stage 252) |
 | Stage 239 frontend verification | ✅ **69/69 focused tests**; **2,619/2,619 full regression**; production build + TypeScript + **144/144** static pages, exit 0; commit `2de452d43` |
 | Stage 240 Coach fail-closed verification | ✅ **325/325 full tests**; **16/16 focused sync tests** including real Drift row preservation; analyzer + format pass; APK build remains CI-only; commits `fb089cbe`, `7b461c3` |
 | Initial frontend regression before hold-expiry correction | ⚠️ Shard 1: **899 passed · 4 failed · 90 files**, exit 1; modal test contract and expired-hold behavior were corrected and all shards then passed (Stage 238) |
 | Corrected frontend booking-intent targeted suites (Stage 238) | ✅ **68/68** across 9 files; Next.js production build + TypeScript + **144/144** static pages, exit 0; commit `085a11951` |
 | Frontend booking mutation-intent slice (Stage 237) | ✅ **63/63 focused tests**; Next.js 16.2.5 production build + TypeScript + **144/144 static pages**, exit 0; frontend commit `6494b09cb` |
 | Historical strict acceptance gates passed | **2 / 37 (5% of the legacy gate set; not overall implementation completion)** |
-| Latest OrganizationCore full suite (PostgreSQL + SQL Server enabled) | ✅ **286 passed · 0 failed · 1 skipped** |
-| Latest OrganizationCore Release build | ✅ **0 warnings · 0 errors** 
+| Stage 248 OrganizationCore suite (SQL Server acceptance class excluded) | ✅ **278 passed · 0 failed · 8 skipped**; SQL Server facts require the unset LocalDB variable; PostgreSQL profile-transition fact passed separately |
+| Stage 248 OrganizationCore Release build | ✅ **0 warnings · 0 errors** |
 | Latest HRMS full suite (PostgreSQL fact enabled) | ✅ **255 passed · 0 failed · 0 skipped** |
 | Finance PostgreSQL acceptance class | Stage 229: ✅ **17 passed · 0 failed · 0 skipped** |
 | Finance full test project (PostgreSQL enabled) | ✅ **48 passed · 0 failed · 6 SQL Server facts skipped** |
 | Finance payment commit-acknowledgment-loss replay | ✅ **1/1** · durable commit recovered by same-key replay on PostgreSQL scratch |
 | Frontend production build | Stage 228: ✅ Next 16.2.5 Turbopack build, TypeScript enabled, **146/146 pages**; successful outside sandbox. |
-| Frontend full Vitest suite | ✅ **2,610 passed · 0 failed · 0 skipped · 269 files** (`npm run test:regression`) |
+| Frontend full Vitest suite | ✅ **2,619 passed · 0 failed · 268 files** (`pnpm exec vitest run --maxWorkers=1 --reporter=dot`, Stage 252) |
 | Docs portal navigation/deep audit/Party contract checks (2026-10-17) | ✅ **7 passed · 0 failed · 3 files**; thread-pool retry with writable temp directory; focused docs evidence only. |
 | Shared Foundations EN/AR docs generation and validation (Stage 233) | ✅ Generator exits 0 for both locales; 17 infrastructure pages unchanged after sync; category validation exits 0. **14 stale / 3 broken-link findings** are aggregate category results. |
 | Provider facts in latest full suite | PostgreSQL **6 executed** · SQL Server **1 executed** · Oracle **1 skipped** |
@@ -90,10 +90,9 @@ The living acceptance ledger has 37 explicit gates. A gate counts toward DoD onl
 | PartyKernel isolation | ✅ This stage | No Party source changed; successful migration test used the Identity context directly and did not run Party migrations. Existing Git provenance limitation remains. |
 | Architecture governance | ⚠️ Conflict to resolve | `scripe-backend` skill §8 requires per-module outbox migration ownership; accepted ADR-009 and current provider snapshots delegate most module tables to Core provisioning. |
 
-## Latest frontend verification stage — 165 (historical)
+## Frontend verification stage 165 — historical, full-suite result superseded by Stage 252
 
-Current focused Axios/business-intent and Booking 360 tests pass **27/27**, direct installed TypeScript `--noEmit` passes, and the one test that timed out in the full suite passes **3/3** when isolated. The current full frontend Vitest suite is still **failed**: 269 files, **2608 passed and 1 timeout failure**, with worker-termination timeout warnings; duration 495.85 seconds. This is not converted to a full-suite pass. Pnpm wrapper commands launched from the monorepo root failed before execution with `unable to open database file`; workspace-local Vitest and direct compiler invocation work. `FRNT-01`/`FRNT-02` remain PARTIAL and strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16.md`.
-Current focused Axios/business-intent and Booking 360 tests pass **27/27**, direct installed TypeScript `--noEmit` passes, and the one test that timed out in the full suite passes **3/3** when isolated. The current full frontend Vitest suite is still **failed**: 269 files, **2608 passed and 1 timeout failure**, with worker-termination timeout warnings; duration 495.85 seconds. This is not converted to a full-suite pass. The Webpack production build passed outside the restricted sandbox (146/146 static pages); default Turbopack worker launch remains blocked. Pnpm wrappers failed before execution with `unable to open database file`. `FRNT-01`/`FRNT-02` remain PARTIAL and strict DoD remains **2/37 (5%)**. See `01_STAGE_REPORTS/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16.md`.
+Stage 165's focused Axios/business-intent and Booking 360 tests passed **27/27**, direct installed TypeScript `--noEmit` passed, and the previously timed-out test passed **3/3** in isolation. Its full-suite failure (2,608 passed, one timeout) is superseded by Stage 252's full serial run (**2,619/2,619 passed**). Stage 239 records a successful production build and TypeScript check; browser E2E and broader integration requirements remain open. `FRNT-01`/`FRNT-02` remain PARTIAL and strict DoD remains **2/37**. See `01_STAGE_REPORTS/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16/STAGE_165_FRONTEND_CURRENT_VERIFICATION_2026-10-16.md` and `01_STAGE_REPORTS/STAGE_252_FRONTEND_FULL_VITEST_SERIAL_2026-10-19/STAGE_252_FRONTEND_FULL_VITEST_SERIAL_2026-10-19.md`.
 
 ## Latest stage — 166
 
@@ -742,3 +741,7 @@ Finance's real reservation-receivable consumer now checks and records the existi
 ## Latest stage — 240
 
 Coach production DI no longer registers a placeholder that falsely acknowledges outbox delivery. `NoopSyncService` rejects session validity and returns `SYNC_NOT_CONFIGURED`; the real Drift worker regression verifies queued rows remain `pending` with zero attempts. Focused tests pass **16/16**, the full suite **325/325**, `flutter analyze --fatal-infos` reports no issues, and formatting passes. Android build remains CI-only under the Coach repository's documented Windows runner limitation. Coach commits: `fb089cbe1ce6f9517176216dc61e9d261d9d1a24` and `7b461c310aed127dbb283c72077e08a3f95f96bf`. The real sync adapter and server ACK remain unimplemented; the historical DoD is unchanged at **2/37**.
+
+## Latest stage — 249 (2026-10-18)
+
+The central committed-entity-audit outbox consumer now uses provider-neutral EF persistence for all providers instead of a PostgreSQL-only raw-SQL branch. Stable audit-ID lookup and fresh-context verification preserve retry-safe duplicate delivery. The focused PostgreSQL 18.6 integration fact passes **1/1** against the approved `SCRIPE_SHARED_SF_API_TEST` scratch database, and the SQLite unit test passes **1/1**. This is bounded path evidence; it does not certify SQL Server or Oracle, resolve Finance migration ownership, or complete Party adoption. Historical DoD remains **2/37**; no aggregate completion percentage is asserted. See `01_STAGE_REPORTS/STAGE_249_PROVIDER_NEUTRAL_COMMITTED_AUDIT_2026-10-18/STAGE_249_PROVIDER_NEUTRAL_COMMITTED_AUDIT_2026-10-18.md`.

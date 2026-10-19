@@ -2,7 +2,7 @@
 
 Métricas de rendimiento transparentes en el mundo real, estrategias de optimización y capacidades de escalado horizontal.
 
-SCRIPE no es solo escalable; es explosivamente rápida. Al utilizar las últimas mejoras de rendimiento de .NET 9 y el agresivo almacenamiento en caché distribuido, la plataforma maneja cargas concurrentes masivas con eficiencia a nivel de hardware.
+SCRIPE no es solo escalable; es explosivamente rápida. Al utilizar las últimas mejoras de rendimiento de .NET 10 y el agresivo almacenamiento en caché distribuido, la plataforma maneja cargas concurrentes masivas con eficiencia a nivel de hardware.
 
 ## Velocidad Sostenida de la API
 

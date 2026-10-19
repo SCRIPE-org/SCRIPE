@@ -19,7 +19,7 @@ Time to value is the only metric that matters. This comprehensive guide accelera
 
 ### Step 1: 1. Toolchain Verification
 
-Ensure the .NET 9 SDK, Node.js 20+, and your preferred Docker engine are installed and globally accessible on your development machine.
+Ensure the .NET 10 SDK, Node.js 20+, and your preferred Docker engine are installed and globally accessible on your development machine.
 
 ### Step 2: 2. Automated Bootstrapping
 

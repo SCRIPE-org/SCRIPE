@@ -2,7 +2,7 @@
 
 Des métriques de performances réelles et transparentes, des stratégies d'optimisation et des capacités de mise à l'échelle horizontale.
 
-SCRIPE n'est pas seulement évolutif ; il est explosivement rapide. En utilisant les dernières améliorations de performances de .NET 9 et une mise en cache distribuée agressive, la plateforme gère des charges simultanées massives avec une efficacité de niveau matériel.
+SCRIPE n'est pas seulement évolutif ; il est explosivement rapide. En utilisant les dernières améliorations de performances de .NET 10 et une mise en cache distribuée agressive, la plateforme gère des charges simultanées massives avec une efficacité de niveau matériel.
 
 ## Vitesse Soutenue de l'API
 

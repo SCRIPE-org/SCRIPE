@@ -18,7 +18,7 @@ Before modifying code:
 ## 2. Essential Build & Verification Commands
 
 ```powershell
-# Backend (.NET 9)
+# Backend (.NET 10)
 dotnet build SCRIPE-Backend.sln
 dotnet test SCRIPE-Backend.sln
 
@@ -54,7 +54,7 @@ flutter analyze SCRIPE-Coach-App
 
 ## 4. Code Style & Architectural Conventions
 
-### Backend (.NET 9 / C#)
+### Backend (.NET 10 / C#)
 - Clean Architecture: 3 projects per module (`.Domain`, `.Application`, `.Infrastructure`).
 - CQRS via AstraFlow; handlers return `Result<T>`; cross-module sync via domain events and Outbox pattern.
 - Persistence: Dual-Mode Enterprise Persistence (Single-DB multi-schema vs Multi-DB multi-database) across SQL Server, Oracle, PostgreSQL.

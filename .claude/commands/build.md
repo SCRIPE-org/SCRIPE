@@ -3,7 +3,7 @@
 Execute targeted or comprehensive builds across SCRIPE monorepo components.
 
 ## Target Options
-- `backend`: Build .NET 9 backend solution.
+- `backend`: Build .NET 10 backend solution.
 - `frontend`: Build Next.js 15/16 frontend application.
 - `mobile`: Build Flutter Coach App.
 - `cli`: Validate Node.js dev-tools.

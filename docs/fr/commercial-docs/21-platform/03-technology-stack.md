@@ -2,7 +2,7 @@
 
 Une ventilation totalement transparente des frameworks exacts, des bibliothèques et des packages open-source qui font fonctionner le moteur principal de SCRIPE.
 
-Nous ne réinventons pas la roue. SCRIPE agit comme le ciment architectural ultime, intégrant de manière transparente les meilleurs frameworks modernes éprouvés sur le terrain (.NET 9, Next.js 15, React 19) dans une vision d'entreprise singulière et cohérente.
+Nous ne réinventons pas la roue. SCRIPE agit comme le ciment architectural ultime, intégrant de manière transparente les meilleurs frameworks modernes éprouvés sur le terrain (.NET 10, Next.js 15, React 19) dans une vision d'entreprise singulière et cohérente.
 
 ## La Matrice Architecturale du Backend
 

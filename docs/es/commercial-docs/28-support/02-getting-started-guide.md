@@ -19,7 +19,7 @@ El tiempo de valor (time to value) es la única métrica que importa. Esta guía
 
 ### Step 1: 1. Verificación del Conjunto de Herramientas (Toolchain)
 
-Asegúrese de que el SDK de .NET 9, Node.js 20+ y su motor de Docker preferido estén instalados y sean accesibles a nivel global en su máquina de desarrollo.
+Asegúrese de que el SDK de .NET 10, Node.js 20+ y su motor de Docker preferido estén instalados y sean accesibles a nivel global en su máquina de desarrollo.
 
 ### Step 2: 2. Arranque Automatizado (Bootstrapping)
 

@@ -11,7 +11,7 @@
   - *SCRIPE Venue:* Facility topology, resource scheduling, conflict engine, booking lifecycle.
   - *SCRIPE Academy:* Multi-sport academy operations, athlete registration, rosters, term schedules.
   - *SCRIPE Football Intelligence:* Tactics, pitch builder, position trials, drills, evaluations.
-- **Backend Stack:** .NET 9, EF Core, AstraFlow CQRS, C# 13, Multi-DB persistence (SQL Server, Oracle, PostgreSQL).
+- **Backend Stack:** .NET 10, EF Core, AstraFlow CQRS, C# 13, Multi-DB persistence (SQL Server, Oracle, PostgreSQL).
 - **Frontend Stack:** Next.js 15/16 App Router, React 19, Tailwind CSS, `@core/ui/*` design system, TanStack Query.
 - **Mobile Stack:** Flutter, Dart 3 (Coach App).
 - **DevOps/CLI:** Node.js (`SCRIPE-Dev-Tools/scripe.js`).

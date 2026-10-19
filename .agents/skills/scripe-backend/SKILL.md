@@ -5,7 +5,7 @@ description: SCRIPE Backend Architecture, AstraFlow CQRS, EF Core Multi-DB, and 
 
 # SCRIPE Backend Architecture & Engineering Standards
 
-> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 9, EF Core, AstraFlow CQRS, C# 13).
+> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 10, EF Core, AstraFlow CQRS, C# 13).
 
 ---
 

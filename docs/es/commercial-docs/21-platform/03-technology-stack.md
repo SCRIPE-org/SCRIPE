@@ -2,7 +2,7 @@
 
 Un desglose totalmente transparente de los frameworks, bibliotecas y paquetes de código abierto exactos que ejecutan el motor principal de SCRIPE.
 
-No reinventamos la rueda. SCRIPE actúa como el pegamento arquitectónico definitivo, integrando a la perfección los mejores frameworks modernos probados en batalla (.NET 9, Next.js 15, React 19) en una visión empresarial única y cohesiva.
+No reinventamos la rueda. SCRIPE actúa como el pegamento arquitectónico definitivo, integrando a la perfección los mejores frameworks modernos probados en batalla (.NET 10, Next.js 15, React 19) en una visión empresarial única y cohesiva.
 
 ## La Matriz Arquitectónica del Backend
 

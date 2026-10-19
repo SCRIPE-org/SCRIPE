@@ -14,7 +14,7 @@
 ### Monorepo Structure
 | Path | Stack | Purpose |
 |---|---|---|
-| `SCRIPE-Backend/` | .NET 9, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence |
+| `SCRIPE-Backend/` | .NET 10, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence |
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Web portal, sub-module structure, `@core/ui` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone documentation portal (docs.scripe.org :3002) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile app for coaches, pitch-side evaluations |

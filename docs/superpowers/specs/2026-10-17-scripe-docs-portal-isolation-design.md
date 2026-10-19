@@ -41,7 +41,7 @@ SCRIPE-Docs-Portal/out/
 ### 2.2 Sibling Ecosystem Alignment
 | Submodule Path | Stack | Role |
 |---|---|---|
-| `SCRIPE-Backend/` | .NET 9, EF Core, AstraFlow | Core modular monolith API |
+| `SCRIPE-Backend/` | .NET 10, EF Core, AstraFlow | Core modular monolith API |
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | SaaS operational web portal |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native pitch-side mobile app |
 | `SCRIPE-Website/` | Next.js, Tailwind | Public marketing website |
