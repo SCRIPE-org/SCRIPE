@@ -1,3 +1,6 @@
+## 2026-10-19 Venue guest cancellation replay payload binding (Stage 272)
+
+The Venue guest cancellation handler now stores a versioned fingerprint for tenant, reservation, and normalized reason in the existing module receipt. Focused replay tests pass **2/2**; the full Venue Application suite passes **577/577 executed, 27 provider facts skipped**; the Release test-project build passes with 0 errors and 124 warnings (stable .NET SDK 10.0.400). Provider tests did not run, so PostgreSQL atomicity and SQL Server/Oracle runtime compatibility remain open. No migration or Party source changed. See Stage 272. Strict historical DoD remains **2/37**.
 ## 2026-10-19 Frontend production build follow-up (Stage 260)
 
 `pnpm --dir SCRIPE-Frontend build` now passes under owner-authorized local execution, exit 0; Next.js completed compilation, TypeScript validation, and production route generation. This supersedes the earlier sandbox-only build failures recorded in Stage 260. Focused Vitest remains 43/43 and direct TypeScript/changed-file ESLint checks pass; the full Vitest suite is still open. No app source, dependencies, or lockfile changed. Party source untouched.
