@@ -1,6 +1,6 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-**Current stage:** 272 — Venue guest cancellation replay now binds a receipt to a versioned SHA-256 fingerprint of tenant, reservation, and normalized reason. Same-reason replay and changed-reason conflict pass in the focused tests (**2/2**); the full Venue Application suite passes (**577 passed, 27 provider-gated skipped**), and the Release test-project build passed (**0 errors, 124 warnings**). The tests ran with stable .NET SDK 10.0.400 outside the restricted sandbox after testhost handshake failures inside it. PostgreSQL and SQL Server acceptance facts were skipped, so transaction/provider behavior remains open. No migration or Party change was made; backend commit is pending because nested Git metadata is inaccessible. Historical strict DoD remains **2/37**. See [Stage 272](01_STAGE_REPORTS/STAGE_272_VENUE_GUEST_CANCELLATION_REPLAY_2026-10-19/STAGE_272_VENUE_GUEST_CANCELLATION_REPLAY_2026-10-19.md).
+**Current stage:** 273 — A fresh SCRIPE CLI reset of the guarded loopback `SCRIPE_SHARED_SF_VENUE_TEST` database applied all 9 Venue PostgreSQL migrations and completed seeding. Venue PostgreSQL acceptance passed **14/14**, `db status` reports **9/9 applied**, and `db diff` reports no pending model changes. A generated alignment migration was reviewed, found destructive (table drop/recreate plus duplicate row-version columns), and removed through the CLI before application. The migration chain currently passes for a fresh scratch database, but its in-place historical migration-source edits require review for databases that may have applied earlier versions. Backend/DevTools Git metadata access is denied, so no code commit is claimed. Historical strict DoD remains **2/37**. See [Stage 273](01_STAGE_REPORTS/STAGE_273_VENUE_POSTGRESQL_FRESH_RESET_ACCEPTANCE_2026-10-19/STAGE_273_VENUE_POSTGRESQL_FRESH_RESET_ACCEPTANCE_2026-10-19.md).
 
 | Completion dimension | Current status |
 |---|---|
@@ -14,6 +14,7 @@ These are evidence states, not percentages. The original 37-gate ledger remains 
 
 | Selected historical verification snapshots (see each stage report) | Result |
 |---|---:|
+| Venue PostgreSQL fresh reset and acceptance (Stage 273) | ✅ CLI reset/migrate/seed exit 0; **14/14 PG acceptance**; **9/9 applied, 0 pending**; EF model/snapshot diff clean. Historical migration-source edits remain a deployment provenance concern. |
 | Latest frontend full regression | ✅ **2,619 passed · 0 failed · 268 files**; serial run, exit 0 (Stage 252) |
 | Stage 239 frontend verification | ✅ **69/69 focused tests**; **2,619/2,619 full regression**; production build + TypeScript + **144/144** static pages, exit 0; commit `2de452d43` |
 | Stage 240 Coach fail-closed verification | ✅ **325/325 full tests**; **16/16 focused sync tests** including real Drift row preservation; analyzer + format pass; APK build remains CI-only; commits `fb089cbe`, `7b461c3` |
