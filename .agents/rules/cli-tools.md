@@ -37,7 +37,7 @@ trigger: always_on
 | Command & Syntax | Description |
 |---|---|
 | `db add-migration <Name> -m <Mod> [-p Provider]` | Multi-DB migration |
-| `db update [-m <Mod> | --all]` | Apply pending EF migrations |
+| `db update [-m <Mod> [--no-build] | --all]` | Apply pending EF migrations; single-module `--no-build` uses existing build outputs |
 | `db remove-migration -m <Mod>` | Revert latest migration |
 | `db seed [--dev -m <Mod> | --reset]` | Run seeders (prod, dev, reset) |
 | `db status --all` | Applied vs pending migrations |

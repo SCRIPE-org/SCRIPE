@@ -2,6 +2,8 @@
 
 **Status:** Shared search foundations exist; Party contact search is **not adopted**. Party remains the owner of Party selectors, query scope, field-level security, persistence, indexes, migrations, backfill and compatibility.
 
+**Stage 307 evidence update (2026-10-20):** OrganizationCore's pending-index candidate prefilter was corrected after a 5,001-row PostgreSQL fixture showed that a common bigram could consume the bounded recency window and exclude the exact target. Candidate retrieval now requires at least one indexed n-gram match for each normalized query token, within the existing 256-term limit. The exact target is returned in the synthetic all-pending case; the fallback still scans the 5,000 non-matching pending rows (12.4 ms in that fixture). The OrganizationCore PostgreSQL acceptance class passed 8/8 and the full test project passed 288 with 5 provider-gated skips. This is OrganizationCore-specific evidence; it does not establish Party query performance or authorize Party adoption. Party still owns its own candidate retrieval, tenant/FLS predicates, persistence, and backfill. See [Stage 307](../01_STAGE_REPORTS/STAGE_307_ORGCORE_PENDING_FUZZY_CANDIDATE_RECALL_2026-10-20/STAGE_307_ORGCORE_PENDING_FUZZY_CANDIDATE_RECALL_2026-10-20.md).
+
 **Stage 232 evidence update:** One OrganizationCore HTTP search fact passed **1/1, exit 0** on the approved API scratch. It covered Arabic and typo-tolerant branch-name results, hierarchy scoping before count/results, and permission denial. API startup logged a Finance migration conflict (`customer_invoices` already exists) and invoked PartyKernel migrations/seeding on the shared scratch. The final scratch migration state and whether any Party migration was applied are unknown; this run does not certify Party isolation or clean startup. No Party source was edited. The separate FLS-by-field HTTP fact was not run. See [Stage 232](../01_STAGE_REPORTS/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17/STAGE_232_FINANCE_MIGRATION_AND_HTTP_ACCEPTANCE_CHECK_2026-10-17.md).
 
 ## What is available
@@ -10,7 +12,7 @@
 - OrganizationCore owns a branch-name candidate index and demonstrates PostgreSQL-backed scoped fuzzy branch search. It is a module reference implementation, not shared persistence for Party.
 - HRMS owns a narrow PostgreSQL email/IDN alias lookup through its registered HTTP/repository path. It applies its own email FLS and tenant query. It is not a general contact engine.
 - HRMS does **not** currently model a staff phone number or region, and has no persisted phone search key or database-backed phone search. Core's `ContactSearchNormalizer.NormalizePhone` is a pure bounded helper that requires an explicit ISO region; it does not infer a country code, authorize access, query records, or establish identity. Adding HRMS phone lookup would require an HRMS-owned product field, persistence/index, migration and PBAC/FLS acceptance; no such feature is assumed here.
-- `ContactDuplicateCandidateScorer` is a pure helper over caller-supplied normalized and already-authorized candidates. It does not retrieve, authorize, persist or merge records and has no production Party consumer.
+- `ContactDuplicateCandidateScorer` is a pure helper over caller-supplied normalized and already-authorized candidates. The caller can provide bounded category weights and a stricter fuzzy threshold under its own positive scoring-profile version; default profile 1 preserves the original order. Results include the selected scoring-profile version, separate from normalization versions. It does not retrieve, authorize, persist or merge records and has no production Party consumer.
 - Generic Party entity lookup providers do not currently opt into query-scope search or field-safe by-ID resolution. Core rejects those calls before invoking the provider; this fail-closed behavior must remain until Party proves its own predicates.
 
 ## Required Party owner work before adoption
@@ -34,4 +36,9 @@ The handoff is based on:
 - Stage 220 Party consumer compatibility tests: included in 87/87 targeted test result; no Party source change is reported.
 
 Current branch and whole-worktree Git diff were not available because of the previously recorded nested Git metadata permission failure. Therefore the no-Party-change conclusion is supported by stage inventories and test scope, but whole-worktree Party isolation is not independently certified in this closure.
+
+
+**Stage 310 evidence update (2026-10-20):** Following the OrganizationCore fuzzy candidate-recall fix, the real API lookup class passed 4/4 against the approved PostgreSQL scratch (exit 0, 2m17s). It includes bounded-result metadata, hierarchy/tenant/FLS lookup, resolve and operator backfill. This confirms only the OrganizationCore adopter path; Party has not adopted the shared contracts, and the Party owner still must implement its own query-before-count/page and field-safe projection gates. See [Stage 310](../01_STAGE_REPORTS/STAGE_310_ORGCORE_POSTGRESQL_HTTP_AFTER_RECALL_FIX_2026-10-20/STAGE_310_ORGCORE_POSTGRESQL_HTTP_AFTER_RECALL_FIX_2026-10-20.md).
+
+
 

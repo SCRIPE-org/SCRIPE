@@ -35,8 +35,12 @@ Working directory: `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`; .NET SDK 10.0.400; ta
 
 No PostgreSQL, SQL Server, or Oracle query was executed. EF InMemory tests, when runnable, will prove repository predicate behavior only; real provider acceptance remains required for translation/runtime claims.
 
+## Verification update — 2026-10-20 (Stage 289)
+
+The focused fact `Identity_user_and_admin_lookup_match_unicode_and_ascii_email_domains` was executed and passed **1/1**, exit 0, duration 1 second under stable .NET SDK 10.0.400 using the existing Release `net10.0` test assembly. The stable-SDK rerun used local process/IPC access after the sandboxed runner hit the known 90-second testhost timeout. The fixture uses EF Core InMemory, so this resolves only the prior assertion-result gap; it does not provide PostgreSQL/SQL Server/Oracle runtime evidence. A preceding default `dotnet` run selected .NET SDK 11.0.100-rc.2.26504.105 and emitted preview-SDK, NU1900 and existing EF1002 warnings; no project target or SDK installation was changed. See Stage 289 for detail.
+
 ## Remaining search gaps
 
-- Verify mixed-case and IDN-alias behavior against real PostgreSQL, and provider translation on SQL Server/Oracle when their approved runtimes are available.
+- Stage 268 later verified the original Identity U-label-query/A-label-stored repository path on PostgreSQL 18.6 and SQL Server LocalDB. Stage 290 verifies the reverse alias direction through the PostgreSQL API. Oracle runtime remains unverified.
 - Phone normalization/matching is not adopted by these Identity lookups; phone remains outside this slice.
 - This work does not complete Party/Contacts owner adoption, duplicate candidate discovery, or the overall Shared Foundations goal. Historical strict DoD remains **2/37**, not an overall completion percentage.

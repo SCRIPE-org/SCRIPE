@@ -1,4 +1,20 @@
-## Latest verified blocker — Stage 280 (2026-10-20)
+## Current position — 2026-10-21 (through Stage 317)
+
+This section supersedes stale “next action” statements below where later evidence exists; the older entries are retained as historical context.
+
+| Area | Current evidence | Remaining status |
+|---|---|---|
+| Finance PostgreSQL | Stage 313: focused acceptance 18/18 on guarded disposable scratch. | Scoped PASS; broader and cross-provider gates remain open. |
+| Venue PostgreSQL | Stage 311: focused acceptance 14/14 on approved disposable scratch. | Scoped PASS; broader release gates remain open. |
+| OrganizationCore search | Stage 310: real PostgreSQL HTTP acceptance 4/4 after the recall correction. | Scoped PASS; not proof of Party adoption or backlog-scale performance. |
+| Audit/outbox | Stage 315: committed-audit redelivery/deduplication facts 2/2. | Scoped PASS; inbox/multi-host/crash and other provider evidence remain open. |
+| Communication migrations | Stage 317: clean provider baselines generated and all snapshots report no pending model changes. | PostgreSQL migration state is UNKNOWN; SCRIPE update fails during EF build because the installed stable .NET 10 SDK is missing workload resolver SDK directories. |
+| Party/Contacts | Shared-search handoff is present; Party source remains untouched. | Party adoption remains owner-owned; phone search and duplicate candidate scorer have no production consumer. |
+| Git provenance | Prior nested metadata access was denied. | Branch/baseline/diff attribution remains unverified; do not repeat the failed access workaround. |
+
+The Stage 280 HTTP/Search startup blocker below is historical: later Stage 310/315 PostgreSQL tests passed their named assertions. The Communication migration blocker is new and specific; its exact diagnostic and uncertainty are recorded in [Stage 317](../01_STAGE_REPORTS/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21.md).
+
+## Historical blocker — Stage 280 (2026-10-20)
 
 The real OrganizationCore HTTP Search acceptance remains **NOT_VERIFIED**. One API test run failed during Identity migration startup with `42P07` before assertions. A separate run aborted at testhost startup; an elevated read-only EF check against its named loopback scratch target reported connection refusal at the `.env.development` endpoint `localhost:5432`. A separate current Core Search/lookup test project build succeeded, but VSTest could not connect to testhost after the bounded 300-second timeout, so no assertions ran. Docker was not used. No further DB reset or API test run was performed after the read-only diagnostics.
 
@@ -6,7 +22,7 @@ Stage 280 corrected a false-green bug in `scripe db status`: only EF migration i
 
 **Development DB targeting note:** an earlier reset used unprefixed `Database__ConnectionString`, but the design-time factory applies the `SCRIPE_` configuration prefix. The reset was authorized for local development, yet the target was not proven to be the named API scratch DB and may have been the `.env.development` database `SCRIPE_SHARED`. Do not count that reset as API scratch setup. Future CLI overrides must use `SCRIPE_Database__ConnectionString`; the API integration fixture uses `SCRIPE_API_TEST_POSTGRESQL`.
 
-**Next executable closure actions:** make the configured local PostgreSQL listener reachable from the test execution host, verify the disposable API target through the official CLI, then rerun the HTTP Search/FLS/hierarchy class once. Until that happens, do not claim HTTP Search acceptance or full PostgreSQL release completion.
+**Historical next action (superseded):** Stage 310 later passed the real OrganizationCore HTTP Search acceptance class 4/4 against its approved PostgreSQL scratch. Do not repeat the Stage 280 listener investigation or rerun the successful class absent relevant code changes.
 
 **RESOLVED — PostgreSQL audit schema routing (Stage 274):** `AuditService.WriteLogAsync` no longer uses a hardcoded `identity.audit_logs` PostgreSQL insert; it writes through `IAuditDbContext.AuditLogs`, leaving schema/provider mapping to EF. The regular PostgreSQL audit-write fact and existing committed-audit concurrent dedupe fact pass **2/2** on `SCRIPE_SHARED_SF_API_TEST`. A full-host test attempt remains blocked before its body by existing Identity migration drift in that database (`42P07: relation "audit_logs" already exists`); the passing direct-context facts avoid that startup path. Custom non-default-schema runtime and SQL Server/Oracle verification remain open. See [Stage 274](../01_STAGE_REPORTS/STAGE_274_AUDITSERVICE_POSTGRESQL_SCHEMA_ROUTING_2026-10-20/STAGE_274_AUDITSERVICE_POSTGRESQL_SCHEMA_ROUTING_2026-10-20.md).
 **Stage 236 update:** Finance Oracle inherits the Core initializer-owned outbox default; checked Oracle migration operation files lack outbox/inbox table DDL despite snapshot entities. This conflicts with ADR-011. No migration was hand-authored; official CLI generation is currently blocked before project metadata by registry access denial. Oracle runtime remains NOT_RUN. See [Stage 236](../01_STAGE_REPORTS/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17/STAGE_236_FINANCE_ORACLE_OUTBOX_MIGRATION_OWNERSHIP_2026-10-17.md).
