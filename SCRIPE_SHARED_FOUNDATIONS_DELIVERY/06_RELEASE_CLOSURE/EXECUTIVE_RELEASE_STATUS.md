@@ -1,5 +1,19 @@
 # SCRIPE Shared Foundations — Release Status
 
+## Latest checkpoint — 2026-10-20 (Stages 277–280)
+
+| Dimension | Current status |
+|---|---|
+| Functional implementation | **PARTIAL** — Venue row-version and AuditService PostgreSQL schema routing are corrected. Venue pricing retries preserve the full business-intent payload after an uncertain response. SCRIPE CLI migration status now represents unverifiable EF history as unknown and exits nonzero. Other idempotency, search, audit/outbox and adopter gates remain open. |
+| PostgreSQL release acceptance | **PARTIAL** — Venue acceptance 14/14; full Venue Application suite 592 passed, 13 skipped; focused AuditService facts 2/2. OrganizationCore HTTP Search remains unverified because API test startup fails before assertions; an elevated read-only EF check confirms the configured loopback listener refuses the connection. These selected tests do not constitute full release acceptance. |
+| SQL Server / Oracle | **NOT CERTIFIED** for the Stage 277 row-version change; runtime checks were not executed. |
+| Deployment and operations | **PARTIAL** — Current backend Release solution build passes on stable SDK 10.0.400 (exit 0, 433 warnings, 0 errors); frontend regression is **2,774/2,774**, production build and TypeScript passed; SCRIPE CLI regression is **254/254** with build passing. API HTTP Search startup still fails before assertions (`42P07` on one scratch; connection refusal on another). Docker and Redis remain deferred. |
+| Party/Contacts | Shared handoff exists; Party owner adoption remains pending. No Party source was changed in these stages. |
+| Historical strict DoD | **2/37**, unchanged. |
+| Git provenance | Backend submodule metadata access failed with permission denied; branch/diff provenance is unverified. No Git mutation or commit was performed. |
+
+Details: [Stage 277](../01_STAGE_REPORTS/STAGE_277_VENUE_POSTGRESQL_ROWVERSION_ACCEPTANCE_2026-10-20/STAGE_277_VENUE_POSTGRESQL_ROWVERSION_ACCEPTANCE_2026-10-20.md), [Stage 278](../01_STAGE_REPORTS/STAGE_278_AUDITSERVICE_POSTGRESQL_SCHEMA_ROUTING_2026-10-20/STAGE_278_AUDITSERVICE_POSTGRESQL_SCHEMA_ROUTING_2026-10-20.md), [Stage 279](../01_STAGE_REPORTS/STAGE_279_FRONTEND_FINAL_REGRESSION_AND_PRICING_RETRY_2026-10-20/STAGE_279_FRONTEND_FINAL_REGRESSION_AND_PRICING_RETRY_2026-10-20.md), [Stage 280](../01_STAGE_REPORTS/STAGE_280_API_SEARCH_AND_CLI_MIGRATION_STATUS_GATE_2026-10-20/STAGE_280_API_SEARCH_AND_CLI_MIGRATION_STATUS_GATE_2026-10-20.md), and the [current progress dashboard](../00_PROGRESS_DASHBOARD.md). The assessment below is the historical 2026-10-17 snapshot and its worktree statements are not current verification.
+
 **Checkpoint:** 2026-10-17, Stage 236 plus isolated-goal-worktree reconciliation  
 **Decision:** **CONTINUE WITH CORRECTIONS**  
 **Strict original DoD:** **2/37 (5%)**, unchanged.  

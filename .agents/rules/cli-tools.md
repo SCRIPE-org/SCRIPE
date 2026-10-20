@@ -41,7 +41,7 @@ trigger: always_on
 | `db remove-migration -m <Mod>` | Revert latest migration |
 | `db seed [--dev -m <Mod> | --reset]` | Run seeders (prod, dev, reset) |
 | `db status --all` | Applied vs pending migrations |
-| `db reset -m <Mod> --confirm` | Drop + recreate DB schema |
+| `db reset -m <Mod> --confirm` | Development/local only: roll back and reapply the selected module's migrations, then run its reset seeder |
 | `db backup [--all -e <env> | -m <Mod>]` | Backup DB to SQL/dump archive |
 | `db restore <file> -e <env>` | Restore DB from backup file |
 | `db list-backups` / `prune-backups` | List or prune backup files |

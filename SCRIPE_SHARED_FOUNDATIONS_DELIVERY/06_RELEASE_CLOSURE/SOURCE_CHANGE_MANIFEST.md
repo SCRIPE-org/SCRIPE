@@ -2,6 +2,14 @@
 
 **Manifest status:** Partial by design because Git provenance is unavailable. This is not a complete inventory of all 127 backend changes mentioned in prior user evidence. No missing diff is fabricated. Current branch, baseline commit and complete change ownership require the owner-terminal export described below.
 
+## Stage 280 additions
+
+| Repository | Files | Change | Verification |
+|---|---|---|---|
+| SCRIPE-Dev-Tools / `scripe-cli` | `scripe-cli/src/commands/db-lifecycle.ts`; `scripe-cli/tests/db-lifecycle.status.test.ts`; `scripe-cli/README.md` | Migration status parser now recognizes only EF migration IDs, reports unavailable history as unknown, and exits nonzero when EF cannot verify database state. This prevents database access diagnostics from being counted as successful migrations. README documents the status contract. | Full CLI suite 254/254, exit 0; `pnpm --dir SCRIPE-Dev-Tools/scripe-cli build`, exit 0; real status on named loopback scratch returns unknown/exit 1 while port 5432 refuses connection. |
+
+The Stage 280 report and release summaries are Markdown-only evidence updates. They do not close an original DoD gate.
+
 | Repository | Known path(s) | Change evidenced by stage reports | Module / owner | Baseline / compatibility | Verification evidence |
 |---|---|---|---|---|---|
 | SCRIPE-Frontend / SCRIPE docs output | `src/modules/shared/docs/src/locales/pages/infrastructure/{en,ar}.ts`; `src/modules/shared/docs/src/data/content/infrastructure/shared-foundations.ts`; `docs/{en,ar}/technical-docs/23-infrastructure/13-shared-foundations.md` | Stage 233 updates the shared-foundations portal guidance and generates matching English/Arabic technical-docs pages. Copy documents evidence limits and does not claim Party adoption. | Shared Docs / documentation owner | Baseline Git diff unavailable because nested frontend Git metadata access is denied. Per-page locale files say they are generated from an upstream monolithic locale source not present in the checked frontend tree; the locale registry is the verified input to `scripe docs sync`. Docs-only; no API, schema, or Party-owned behavior change. | Focused docs suites 7/7, exit 0; generator EN/AR exit 0; hash comparison confirms generated Markdown matches the locale registry; EN/AR infrastructure docs validation exit 0. See Stage 233. |

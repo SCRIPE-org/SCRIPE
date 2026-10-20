@@ -2,6 +2,12 @@
 
 **Result:** the full current Vitest regression suite and a full TypeScript-validated Webpack production build passed. Frontend release acceptance remains open for broader release/Party-owner gates. Strict DoD remains **2/37**.
 
+## Latest final-state verification — 2026-10-20 (Stage 279)
+
+The final full Vitest run passes **2,774/2,774 tests across 291 files**, split across three sequential one-worker shards (953 + 803 + 1,018; each exit 0). The production build `pnpm --dir SCRIPE-Frontend build` exits 0 under Next.js 16.2.5 Turbopack; TypeScript completes in 2.3 minutes and 149/149 pages generate. Standalone `tsc --noEmit` exits 0, and ESLint for the six changed files exits 0 with zero warnings. Stage 279 fixed the actual Venue pricing retry timestamp drift and refreshed stale test fixtures. See [Stage 279](../01_STAGE_REPORTS/STAGE_279_FRONTEND_FINAL_REGRESSION_AND_PRICING_RETRY_2026-10-20/STAGE_279_FRONTEND_FINAL_REGRESSION_AND_PRICING_RETRY_2026-10-20.md) for commands, first-run failure counts, and changed-file list.
+
+This supersedes earlier incomplete frontend full-suite/build status for the current source snapshot. It does not close browser E2E, live API integration, Party adoption, or the overall 37-gate DoD.
+
 ## Stage 223 final-state verification
 
 The previous Stage 220 timeout and stalled build are superseded by the bounded, completed Stage 223 checks below. The earlier failures remain useful environmental history but are not current final-state results.
