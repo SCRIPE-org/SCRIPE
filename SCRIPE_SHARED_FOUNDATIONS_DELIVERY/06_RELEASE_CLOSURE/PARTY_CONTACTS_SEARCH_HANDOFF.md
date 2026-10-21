@@ -1,5 +1,9 @@
 # Party Contacts Search Handoff
 
+## Final closure status — 2026-10-21
+
+The handoff is available; Party adoption is not complete. Current evidence shows an OrganizationCore PostgreSQL HTTP adopter (4/4 in Stage 310) and a separate HRMS email/IDN lookup adopter. Shared pure normalization/scoring helpers do not themselves authorize or retrieve Party records. Party remains responsible for its own tenant/PBAC/FLS predicates before ranking/counting/paging, persistence/index/backfill and provider migrations. Stage reports state no Party source was changed in the latest closure slices, but full Git provenance is unavailable, so global Party isolation remains **UNVERIFIED**. Do not treat this package as Party owner acceptance or feature certification.
+
 **Status:** Shared search foundations exist; Party contact search is **not adopted**. Party remains the owner of Party selectors, query scope, field-level security, persistence, indexes, migrations, backfill and compatibility.
 
 **Stage 307 evidence update (2026-10-20):** OrganizationCore's pending-index candidate prefilter was corrected after a 5,001-row PostgreSQL fixture showed that a common bigram could consume the bounded recency window and exclude the exact target. Candidate retrieval now requires at least one indexed n-gram match for each normalized query token, within the existing 256-term limit. The exact target is returned in the synthetic all-pending case; the fallback still scans the 5,000 non-matching pending rows (12.4 ms in that fixture). The OrganizationCore PostgreSQL acceptance class passed 8/8 and the full test project passed 288 with 5 provider-gated skips. This is OrganizationCore-specific evidence; it does not establish Party query performance or authorize Party adoption. Party still owns its own candidate retrieval, tenant/FLS predicates, persistence, and backfill. See [Stage 307](../01_STAGE_REPORTS/STAGE_307_ORGCORE_PENDING_FUZZY_CANDIDATE_RECALL_2026-10-20/STAGE_307_ORGCORE_PENDING_FUZZY_CANDIDATE_RECALL_2026-10-20.md).
@@ -39,6 +43,7 @@ Current branch and whole-worktree Git diff were not available because of the pre
 
 
 **Stage 310 evidence update (2026-10-20):** Following the OrganizationCore fuzzy candidate-recall fix, the real API lookup class passed 4/4 against the approved PostgreSQL scratch (exit 0, 2m17s). It includes bounded-result metadata, hierarchy/tenant/FLS lookup, resolve and operator backfill. This confirms only the OrganizationCore adopter path; Party has not adopted the shared contracts, and the Party owner still must implement its own query-before-count/page and field-safe projection gates. See [Stage 310](../01_STAGE_REPORTS/STAGE_310_ORGCORE_POSTGRESQL_HTTP_AFTER_RECALL_FIX_2026-10-20/STAGE_310_ORGCORE_POSTGRESQL_HTTP_AFTER_RECALL_FIX_2026-10-20.md).
+## Final owner review status — 2026-10-21
 
-
+The shared search handoff remains a contract/adoption guide, not evidence of Party production adoption. Stage records report no Party-owned source changes and include selected Party consumer compatibility checks. The full current branch diff was not captured in this bounded pass, so complete Party isolation is unverified pending owner-side Git export. Party retains ownership of its contact-domain semantics, provider query scope, tenant/FLS enforcement, indexes and migrations. No Party implementation work is included in this closure.
 

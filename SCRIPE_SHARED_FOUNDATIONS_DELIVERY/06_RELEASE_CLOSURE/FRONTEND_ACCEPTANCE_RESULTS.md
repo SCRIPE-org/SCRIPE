@@ -1,5 +1,9 @@
 # Frontend Acceptance Results
 
+## Final closure update — 2026-10-21
+
+The newest recorded full frontend regression remains Stage 308: **2,782 tests across 291 files passed** in three sequential shards (each process exit 0). Stage 300 records the post-change TypeScript, Oxlint and Next.js Webpack production build passing, including 149/149 static pages. These are existing post-change results, not rerun during this closure. No frontend source or dependency change is recorded after those checks in the latest stages; the CLI follow-up is in Dev Tools and Stage 318 is backend Core. Party consumer/browser E2E and live API adoption remain unverified. No frontend regression is asserted from the current evidence.
+
 **Result:** the full current Vitest regression suite and a full TypeScript-validated Webpack production build passed. Frontend release acceptance remains open for broader release/Party-owner gates. Strict DoD remains **2/37**.
 
 ## Latest final-state verification — 2026-10-20 (Stage 279)
@@ -61,4 +65,7 @@ Docker and Redis are deferred by owner direction. No frontend architecture-wide 
 1. Preserve the exact lockfile and Party-owned source boundary; no source was changed for Stage 223.
 2. Treat Webpack as the verified production-build path in this environment; investigate Turbopack only if it is a release requirement.
 3. Party production adoption and live browser E2E remain separate owner gates; these frontend checks do not close them.
+## Final bounded reconciliation — 2026-10-21
+
+Latest recorded complete regression is Stage 308: 2,782 tests across 291 files passed, with no failures, using the documented sequential one-worker shards. The recorded TypeScript and production build success is Stage 300; no frontend build or suite was rerun during this final reconciliation. Earlier completed build evidence must not be represented as a fresh final-run result. Party consumer compatibility evidence is scoped to the named tests in the stage records; Party-owned feature adoption and browser/API end-to-end certification remain separate owner/runtime gates. No frontend source was changed in this final pass.
 

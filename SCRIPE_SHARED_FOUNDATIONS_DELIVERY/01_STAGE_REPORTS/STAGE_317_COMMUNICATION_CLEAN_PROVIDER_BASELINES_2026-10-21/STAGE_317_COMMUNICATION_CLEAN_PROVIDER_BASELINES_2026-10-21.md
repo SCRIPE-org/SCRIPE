@@ -1,8 +1,28 @@
 # Stage 317 — Communication clean provider baselines
 
+## Owner-authorized final apply — 2026-10-21
+
+After the earlier unknown-state attempts below, the owner explicitly authorized one official SCRIPE CLI apply to the named disposable Communication scratch database. The command ran from `D:\01_PROJECTS\SCRIPE`:
+
+```powershell
+node .\SCRIPE-Dev-Tools\scripe.js db update -m Communication -p PostgreSql -e development --no-build --show-errors
+```
+
+The process environment overrode only the `Database` field from the backend development configuration to `SCRIPE_SHARED_SF_COMMUNICATION_MIGRATION_20261021_TEST`; the connection value and credentials were not printed or persisted. **Exit 0.** CLI output reported applying `20261020215414_InitialCommunication`, `100% HEALTHY • SUCCESS`, **0 errors, 0 warnings**. This is real PostgreSQL migration-application evidence for this named scratch. The command did not emit the PostgreSQL server version, and no separate post-apply status query was run. No reset, shared-database operation, Party migration, or other database command was performed.
+
+This successful apply supersedes the earlier Stage 317 follow-up statement that no successful application was evidenced. The earlier failed attempts and their uncertainty are retained below as history; the current scratch apply result is the latest evidence.
+
+The owner-authorized apply was followed by one read-only official status query, also against the same process-overridden scratch:
+
+```powershell
+node .\SCRIPE-Dev-Tools\scripe.js db status -m Communication --json -e development
+```
+
+Working directory: `D:\01_PROJECTS\SCRIPE`; exit 0. JSON reported module `Communication`, `status: verified`, and migration `20261020215414_InitialCommunication` with `applied: true`. This independently confirms the migration history on that named scratch. The command did not report PostgreSQL server version. No schema write occurred during this status check.
+
 **Date:** 2026-10-21  
 **Scope:** Communication module migration history only  
-**Status:** Source generation and build verification passed; PostgreSQL runtime application blocked/unverified.
+**Status:** Source generation and provider snapshots verified; the final owner-authorized PostgreSQL CLI apply passed on the named disposable scratch. Broader provider/runtime certification remains open.
 
 ## Why this was changed
 
@@ -51,10 +71,11 @@ The earlier single-module `db update` path did not expose EF's `--no-build`, unl
 | CLI package compile | PASS | `node node_modules/typescript/bin/tsc --pretty false`, exit 0 |
 | Built CLI help | PASS | `node SCRIPE-Dev-Tools/scripe.js db update --help`, exit 0; help lists `--no-build` |
 | `pnpm build` wrapper | BLOCKED | Exit 1 before build; pnpm failed opening its SQLite store database. Did not retry or reinstall dependencies. |
-| PostgreSQL apply | NOT RUN | Current app configuration targets shared `SCRIPE_SHARED`; it is not the named isolated scratch target. No migration was applied. |
+| PostgreSQL apply | BLOCKED / SCHEMA STATE UNKNOWN | An in-sandbox official `scripe db update -m Communication -p PostgreSql -e development --no-build --show-errors` exited 1 with `System.Security.SecurityException` (registry access denied). A later elevated read-only `dotnet ef migrations list --no-build` against the named scratch exited 0 but logged a connection error and returned no migration IDs; this does not prove an empty schema or successful connectivity. The official CLI status parser also returned `unknown`. No successful migration application is evidenced. |
+| Configuration restoration | PASS | The temporary `.env.local` target override was restored after each attempt; its before/after SHA-256 matched exactly. |
 
 Files changed by this follow-up: `SCRIPE-Dev-Tools/scripe-cli/src/commands/db.ts`, `SCRIPE-Dev-Tools/scripe-cli/src/registrars/database.ts`, `SCRIPE-Dev-Tools/scripe-cli/tests/db-update.args.test.ts`, and `.agents/rules/cli-tools.md`. No Party-owned source or migration files were changed by this follow-up.
 
 ## Files changed
 
-The original stage changes only Communication migration source under the three provider folders, with the prior migration files replaced by the nine current generated migration/designer/snapshot files. The follow-up changes the CLI update command, its focused tests, the CLI rule entry, and this report. No Party-owned source or database data was changed.
+The original stage changes only Communication migration source under the three provider folders, with the prior migration files replaced by the nine current generated migration/designer/snapshot files. The follow-up changes the CLI update command, its focused tests, the CLI rule entry, and this report. No successful database write or Party-owned source change is evidenced.

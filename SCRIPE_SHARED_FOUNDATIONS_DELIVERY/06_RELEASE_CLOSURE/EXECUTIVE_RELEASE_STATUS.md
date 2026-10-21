@@ -1,5 +1,36 @@
 # SCRIPE Shared Foundations — Release Status
 
+## Owner reconciliation dashboard — 2026-10-21
+
+| Question | Current evidence-based answer |
+|---|---|
+| Is the implementation ready for review? | **Yes, as a scoped PostgreSQL-first delivery.** |
+| Is all enterprise functionality complete? | **Not established.** Strict historical DoD remains 2/37. |
+| Architecture and Party isolation | Scoped module/test evidence exists; exact whole-tree diff and Party isolation are **UNVERIFIED** pending owner-side Git export. |
+| PostgreSQL | Named Finance, Venue, OrganizationCore, audit and Communication migration checks passed; blanket PostgreSQL certification remains **PARTIAL**. |
+| Backend / Frontend | Backend Release build exit 0 (46 warnings); Core.Application 367/367; Frontend 2,782/2,782. Frontend production build/typecheck are prior Stage 300 evidence, not rerun in this closure. |
+| Critical defects | No confirmed goal-introduced critical defect found in the bounded evidence review. Unexported changes cannot be ruled out. |
+| Deferred certification | SQL Server, Oracle, Docker/Redis runtime, full security matrix and Party-owned adoption remain explicitly separate. |
+| Final action | Preserve and review this delivery. Do not continue implementation absent a concrete defect or owner-selected acceptance gate. |
+
+## Final bounded closure update — 2026-10-21 (Stages 308–318)
+
+This update supersedes the older checkpoint table below wherever they conflict. **Owner-reconciliation disposition: scoped PostgreSQL-first evidence package prepared for review; enterprise-wide completion is not certified.** The Communication initial migration was successfully applied to its named disposable PostgreSQL scratch (Stage 317 final apply evidence). The full backend solution now builds on stable .NET SDK 10.0.400 (Stage 309 final update); whole-worktree provenance remains unavailable, and the historical strict DoD remains 2/37. No overall completion percentage is asserted.
+
+| Dimension | Final closure status |
+|---|---|
+| Functional implementation | **PARTIAL** — Current selected module behaviors are evidenced; not every idempotency/audit/search contract or adopter gate is closed. Stage 318 removed only an unused process-local Core store; it did not add durable capability. |
+| PostgreSQL acceptance | **PARTIAL** — Finance 18/18 (Stage 313), Venue 14/14 (311), OrganizationCore HTTP 4/4 (310), and committed-audit redelivery/deduplication 2/2 (315) passed on named scratch targets. Communication `InitialCommunication` applied successfully; subsequent read-only CLI status verified that exact migration as applied on the named scratch (317). PostgreSQL version was not emitted. |
+| SQL Server / Oracle | **NOT CERTIFIED** — Migration generation/snapshot checks are not runtime compatibility certification. |
+| Backend/frontend verification | **PARTIAL** — Full backend Release solution build passes on stable SDK 10.0.400: exit 0, 46 warnings, 0 errors, 2:11.57 (`net10.0`). NU1902/NU1903 10.0.12 advisories were found in test dependency assets; bounded production assets did not resolve those versions (Stage 309). Core tests pass 367/367 under stable SDK 10.0.400 and SDK 11.0.100-rc.2 (Stage 318). Frontend Stage 308: 2,782/2,782 tests; prior current Webpack production build and typecheck passed (Stage 300). |
+| Party isolation/adoption | **SOURCE EDITS NONE REPORTED; GLOBAL PROVENANCE UNVERIFIED** — Current-stage reports state no Party source change. Git metadata access previously failed, so whole-worktree path attribution cannot be independently proven. Party owner adoption remains pending. |
+| Migration status | **SCOPED PASS** — The SCRIPE CLI applied `20261020215414_InitialCommunication`, and read-only CLI status returned `verified` / `applied: true` on the named Communication scratch. SQL Server/Oracle runtime remain unverified. |
+| Strict historical DoD | **2/37**, unchanged. |
+
+**Remaining closure gaps:** (1) receive allowed Git provenance export to establish exact source delta and Party isolation; (2) track the test dependency NU1902/NU1903 advisory status through normal dependency maintenance; (3) capture PostgreSQL server version only if required by the release owner. The bounded scan found no corresponding 10.0.12 package resolution in production assets; it is not a complete dependency audit. Communication migration application and read-only history verification are complete for the named scratch. No further database mutation, reset, source implementation or Git operation was performed. SQL Server/Oracle, Docker/Redis runtime certification, Party-owned adoption, and production-scale pending-backfill performance remain outside this closure evidence.
+
+The frontend status reflects already-recorded Stage 308/300 evidence; no frontend suite/build was rerun in this final pass. The only fresh engineering verification since Stage 308 is listed in Stage 317 follow-up and Stage 318.
+
 ## Latest checkpoint — 2026-10-20 (Stages 277–280)
 
 | Dimension | Current status |
@@ -75,7 +106,23 @@ Current SQL Server source contains the earlier empty `20261017105145_ExcludeFina
 - [Party Contacts Search handoff](PARTY_CONTACTS_SEARCH_HANDOFF.md)
 - [Source change manifest](SOURCE_CHANGE_MANIFEST.md)
 - Living status: `../00_PROGRESS_DASHBOARD.md` and `../02_ACCEPTANCE/SCRIPE_SHARED_FOUNDATIONS_FINAL_ACCEPTANCE_LEDGER.md`.
+## Final owner reconciliation — 2026-10-21
 
+**Disposition: PostgreSQL-first evidence package ready for owner review; enterprise-wide completion is not certified.** This is the final bounded reconciliation requested by the owner. No source code, migration, database, or Git state was changed in this pass. No confirmed goal-introduced critical defect was found in the available final-state evidence, so no speculative code correction was made.
+
+| Question | Evidence-based answer |
+|---|---|
+| Current branch/source | Owner authorized the current `Feature/Party` branch. A bounded root Git status command was attempted, but its output was truncated and did not preserve usable branch/HEAD or changed-path details. No second Git metadata attempt was made. Current exact branch, HEAD, baseline and full working diff are **UNVERIFIED**. |
+| Party overlap | Recent stage records report no Party-owned source edits and include scoped Party consumer compatibility checks. No confirmed destructive Party change appears in those records. Complete path-level isolation is **UNVERIFIED** without the owner-side Git export. |
+| PostgreSQL | Scoped passes: Finance 18/18 (Stage 313), Venue 14/14 (311), OrganizationCore HTTP/search 4/4 (310), committed-audit redelivery/dedup 2/2 (315), and Communication CLI migration apply/status on its specifically named scratch (317). This is not full end-to-end or every-module certification. |
+| Backend | Stable SDK 10.0.400 Release solution build: exit 0, 0 errors, 46 warnings. Core.Application tests: 367/367 passed, exit 0, under stable SDK 10.0.400; target remains net10.0 (Stage 318). |
+| Frontend | Stage 308 full regression: 2,782/2,782 tests passed. The recorded production build and TypeScript checks passed in Stage 300; they were not rerun in this final closure. |
+| Security | Scoped tenant, permission/FLS, replay authorization, audit redelivery, and metadata-redaction tests passed in their cited stages. Exhaustive cross-module/security-combination certification remains **NOT_VERIFIED**. |
+| Warnings | Backend build warnings did not fail compilation. The bounded dependency scan found NU1902/NU1903 for cryptography packages in test assets; it did not find those versions in scanned production assets. Analyzer/deprecation warnings remain. This is not a complete dependency audit and no dependency changes were made. |
+| Three-provider/runtime certification | PostgreSQL has the scoped evidence above. SQL Server and Oracle runtime certification are **NOT_VERIFIED**; Docker/Redis runtime checks and Party-owned feature adoption are deferred. |
+| Historical strict DoD | **2/37**, unchanged and not used as an overall progress percentage. |
+
+The report’s older dated snapshots are retained as historical evidence. This owner reconciliation supersedes their stale “repeat provenance access” or open-ended continuation recommendations. Missing provenance narrows the claims that can be made; it does not reopen implementation or trigger another discovery cycle. See [Deferred Certification Register](DEFERRED_CERTIFICATION_REGISTER.md) for finite external and owner-owned follow-ups.
 
 
 

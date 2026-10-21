@@ -1,4 +1,4 @@
-## Current position — 2026-10-21 (through Stage 317)
+## Current position — 2026-10-21 (through Stage 318 and CLI follow-up)
 
 This section supersedes stale “next action” statements below where later evidence exists; the older entries are retained as historical context.
 
@@ -8,11 +8,12 @@ This section supersedes stale “next action” statements below where later evi
 | Venue PostgreSQL | Stage 311: focused acceptance 14/14 on approved disposable scratch. | Scoped PASS; broader release gates remain open. |
 | OrganizationCore search | Stage 310: real PostgreSQL HTTP acceptance 4/4 after the recall correction. | Scoped PASS; not proof of Party adoption or backlog-scale performance. |
 | Audit/outbox | Stage 315: committed-audit redelivery/deduplication facts 2/2. | Scoped PASS; inbox/multi-host/crash and other provider evidence remain open. |
-| Communication migrations | Stage 317: clean provider baselines generated and all snapshots report no pending model changes. | PostgreSQL migration state is UNKNOWN; SCRIPE update fails during EF build because the installed stable .NET 10 SDK is missing workload resolver SDK directories. |
+| Communication migrations | Stage 317: clean provider baselines generated and all snapshots report no pending model changes. Single-module `db update --no-build` was added and its focused tests pass 2/2; CLI typecheck/build and help output pass. The owner-authorized official CLI apply then applied `20261020215414_InitialCommunication` to the named scratch, exit 0, 0 errors/warnings. | Scoped migration-apply PASS only for `SCRIPE_SHARED_SF_COMMUNICATION_MIGRATION_20261021_TEST`; PostgreSQL version and separate post-apply status/history query were not captured. SQL Server/Oracle runtime remains unverified. |
+| Core idempotency store | Stage 318 removed the unused Core in-memory `IIdempotencyStore` implementation and its self-tests; source search found no remaining production consumer. Core.Application Release build passed, and current Core.Application tests pass **367/367** under stable SDK 10.0.400 as well as SDK `11.0.100-rc.2`; project target remains `net10.0`. | No store-specific durable idempotency gate is closed by this cleanup. NU1902/NU1903 10.0.12 advisories appear in test dependency assets; bounded production assets did not resolve those versions. Track via normal dependency maintenance; this scan is not a full security audit. |
 | Party/Contacts | Shared-search handoff is present; Party source remains untouched. | Party adoption remains owner-owned; phone search and duplicate candidate scorer have no production consumer. |
 | Git provenance | Prior nested metadata access was denied. | Branch/baseline/diff attribution remains unverified; do not repeat the failed access workaround. |
 
-The Stage 280 HTTP/Search startup blocker below is historical: later Stage 310/315 PostgreSQL tests passed their named assertions. The Communication migration blocker is new and specific; its exact diagnostic and uncertainty are recorded in [Stage 317](../01_STAGE_REPORTS/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21.md).
+The Stage 280 HTTP/Search startup blocker below is historical: later Stage 310/315 PostgreSQL tests passed their named assertions. Communication's migration source is generated and snapshot-aligned, and its initial migration was applied to the named scratch through the official CLI; exact command evidence and remaining limits are recorded in [Stage 317](../01_STAGE_REPORTS/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21.md).
 
 ## Historical blocker — Stage 280 (2026-10-20)
 
@@ -30,6 +31,20 @@ Stage 280 corrected a false-green bug in `scripe db status`: only EF migration i
 **Goal-worktree clarification (2026-10-17):** Read-only `git worktree list --porcelain` identified the backend goal worktree `C:\Users\seifmoustafa\.codex\worktrees\shared-foundations-s1-2026-10-10\backend`, branch `codex/shared-foundations-s1-2026-10-10`, HEAD `d5fc2468b3393ff35d67cb2724342eb49dd89943`. Its one status check succeeded and showed a dirty worktree; output was truncated, so a complete inventory and baseline comparison remain unavailable. It is distinct from the active nested backend checkout on `Feature/Party`. The active checkout's October 17 Finance SQL migrations are absent from the goal worktree. In the goal worktree, Finance provider contexts all inherit Core's initializer-owned outbox default and no Finance migration operation source creates outbox/inbox tables; this does not satisfy ADR-011. The isolated Core search suite passed **148/148** with `--no-build`, exit 0, using the existing October 14 test assembly; this is E2 test execution but not a fresh build or database/HTTP evidence. Source editing in the isolated worktree is currently unavailable under this task's writable-root policy; the objective prohibits permission escalation, so no source edits were attempted. The active `Feature/Party` checkout remains read-only for implementation.
 
 # Remaining Gaps and Owner Decisions
+
+## Final bounded closure disposition — 2026-10-21
+
+**Decision: STOP FOR REVIEW.** This is the end of the bounded closure pass, not a claim that all gates passed. Historical strict DoD remains **2/37**. The current evidence supports scoped Finance/Venue/OrganizationCore/audit PostgreSQL tests and current frontend test/build results. It does not support enterprise readiness.
+
+| Priority | Remaining condition | Evidence/status | Closure action |
+|---|---|---|---|
+| Scoped PASS with evidence limit | Communication PostgreSQL migration application | The official SCRIPE CLI applied `20261020215414_InitialCommunication`; a subsequent read-only status query exited 0 and returned `verified` / `applied: true` for the same scratch (Stage 317 final update). PostgreSQL version was not emitted. | No further apply action. Treat this as target-specific migration application, not provider-wide certification. |
+| P1 | Full Backend solution build under stable .NET 10 | **NOT_VERIFIED**; Stage 309’s full build had NuGet audit-feed failures. 2026-10-21 no-restore attempts first hit CLI telemetry registry access; telemetry-disabled retries selected SDK 11.0.100-rc.2, with and without build servers, and ended `Build FAILED` with zero reported errors/warnings. API project graph build passed; Core tests were run under SDK 11 RC. | Capture one complete stable-SDK solution build after the installed stable SDK/resolver condition is corrected; do not repeat under unchanged conditions. |
+| P1 | Exact source provenance / whole-worktree Party isolation | **UNVERIFIED**; previous nested Git metadata access was denied. Current stages report no Party edits but do not establish full diff ownership. | Use owner-terminal read-only status/diff export; no retry attempted in this closure. |
+| P2 | PostgreSQL full-scope acceptance and production-scale fuzzy pending backlog | **PARTIAL**; scoped fixtures passed; backlog fallback scan evidence is synthetic and not a production work-bound proof. | Decide bounded operational backfill/load threshold with owning module; no added implementation in this pass. |
+| Deferred / external | SQL Server and Oracle runtime certification; Docker/Redis runtime; Party owner adoption and browser/API end-to-end contracts | **NOT_CERTIFIED / OWNER-OWNED / DEFERRED** as applicable. | Schedule only when approved runtime or owning team is available; they do not change current pass/fail facts. |
+
+The owner-authorized Communication apply and one read-only status verification were completed; no second write operation was run. No branch or Git metadata state was modified.
 
 **Current strict DoD:** **2/37**, unchanged. The original matrix is the authority for the strict score. The dashboard reports 2 PASS, 26 PARTIAL, 7 BLOCKED, 1 NOT_IMPLEMENTED and 1 DEFERRED, which sum to 37; the visible living ledger rows should be reconciled before publishing a per-status breakdown. No gate has been promoted here.
 
@@ -86,9 +101,20 @@ Once these gates are satisfied, resume only the PostgreSQL-critical acceptance g
 ## Preservation
 
 Current source work can be preserved and resumed after provenance review. The SQL Server scratch database `SCRIPE_SHARED_SF_FINANCE_SQLSERVER_STAGE220_TEST` is not a clean baseline. No reset, cleanup, commit, push, merge, deployment or remote Git operation was performed for this closure.
+## Final closure classification — 2026-10-21
 
+This section replaces historical “next action” recommendations that would restart broad investigation. The final action is owner review of this delivery and, when available, attachment of the owner-side read-only Git export for exact provenance. No implementation is authorized or required by this checkpoint absent a confirmed critical defect.
 
+| Classification | Remaining item | Evidence boundary / owner |
+|---|---|---|
+| Implemented and scoped-verified | Finance/Venue PostgreSQL acceptance, OrganizationCore HTTP/search, committed-audit redelivery/dedup, Communication CLI migration apply/status; backend Release build; Core.Application tests; frontend full regression | Exact counts and stage references are in the executive and provider reports. These are selected checks, not blanket certification. |
+| Source provenance unavailable | Current exact branch/HEAD, baseline SHA, full working diff and attribution | Bounded status output was truncated. No retry was made. Owner-side read-only export can settle this without changing source. |
+| Party owner adoption | Party Contacts/Search production adoption and feature-specific owner signoff | Party handoff defines the boundary; no Party-owned change is claimed. |
+| Cross-provider certification | SQL Server and Oracle runtime migration/behavior tests | NOT_VERIFIED in this closure. Retain provider support requirements; runtime claims await approved environments. |
+| Operational runtime deferred | Docker and Redis runtime verification | Deferred by owner/environment direction; static configuration findings remain as recorded in existing reports. |
+| Security breadth | Full cross-module tenant, PBAC, FLS, feature/quota and replay matrix | Scoped tests passed; exhaustive matrix is not established. |
+| Dependency maintenance | NU1902/NU1903 advisories in test dependency assets and analyzer/deprecation warnings | Build still exits 0. Bounded production asset scan did not resolve cited versions; comprehensive audit/update is outside this closure. |
+| Historical acceptance | Strict DoD remains 2/37 | Preserved unchanged; not an overall implementation percentage. |
 
-
-
+No confirmed goal-introduced critical defect was established from the final evidence reviewed. This is not a claim that no defect exists in the unexported whole-tree diff. Preserve the current work; do not initiate another stage, rewrite, migration or broad test run as part of this closure.
 

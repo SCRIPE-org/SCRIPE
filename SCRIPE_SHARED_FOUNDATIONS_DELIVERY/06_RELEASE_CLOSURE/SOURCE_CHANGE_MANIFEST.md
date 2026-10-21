@@ -1,5 +1,19 @@
 # Source Change Manifest
 
+## Final closure supplement — Stages 317–318 and CLI follow-up (2026-10-21)
+
+This supplements the historical partial manifest; it does not resolve the full Git provenance gap or claim a complete 127-file inventory. Exact branch/baseline attribution remains unavailable because prior nested repository Git metadata access was denied.
+
+| Repository | Known files | Change | Verification / limits |
+|---|---|---|---|
+| SCRIPE-Backend / Communication | `src/Modules/Communication/Communication.Infrastructure/Migrations/{PostgreSql,SqlServer,Oracle}/` (one migration, designer and snapshot per provider) | Stage 317 replaced the earlier unusable Communication migration source set with clean CLI-generated `InitialCommunication` provider baselines, each containing business plus module outbox/inbox create/drop operations; snapshots align with the current model. | `has-pending-model-changes` passed for each provider. Runtime application is not verified; PostgreSQL scratch state unknown. See Stage 317. |
+| SCRIPE-Dev-Tools | `scripe-cli/src/commands/db.ts`; `scripe-cli/src/registrars/database.ts`; `scripe-cli/tests/db-update.args.test.ts`; `.agents/rules/cli-tools.md` | Added optional single-module `db update --no-build`, preserving default build and confirmation behavior; documented and tested argument construction. | Focused test 2/2; TypeScript check and direct compile passed; CLI help exposes flag. `pnpm build` wrapper failed opening its SQLite package-store DB; no dependency install/retry. No database application verified. |
+| SCRIPE-Backend / Core | `src/Core/Core.Application/Idempotency/IIdempotencyStore.cs` (deleted); `src/Core/Core.Application/Idempotency/InMemoryIdempotencyStore.cs` (deleted); `tests/Core.Application.Tests/Idempotency/InMemoryIdempotencyStoreTests.cs` (deleted) | Stage 318 removed an unregistered process-local store with no production consumers and its self-tests; durable module-owned implementations and the used `IdempotencyKey` remain. | Core Application Release build 0 warnings/errors; Core Application tests 367 passed, exit 0 under SDK 11.0.100-rc.2 targeting net10.0. Stable-SDK test run remains open. No Party-specific source change reported. |
+
+**Migration execution evidence supplement:** The owner-authorized official SCRIPE CLI apply ran once against `SCRIPE_SHARED_SF_COMMUNICATION_MIGRATION_20261021_TEST` and applied `20261020215414_InitialCommunication` (exit 0; CLI reported 0 errors/warnings). A subsequent read-only SCRIPE CLI status exited 0 and verified that migration as applied. This is a database state change on the named disposable scratch, not a source-file change. PostgreSQL server version was not emitted. The operation did not reset any database.
+
+The records above are drawn from the stage execution notes and current source references; absent Git diffs mean they cannot establish complete file provenance or prove no unrelated/untracked changes exist.
+
 ## Stage 303 — Contact duplicate scoring profile version
 
 | Repository | Files | Change | Verification |
@@ -87,3 +101,9 @@ Run read-only Git status and baseline diff export from the authorized terminal f
 | Repository | Files | Change | Verification |
 |---|---|---|---|
 | SCRIPE-Backend / OrganizationCore Infrastructure and Application.Tests | `src/Modules/OrganizationCore/OrganizationCore.Infrastructure/Persistence/Repositories/BranchRepository.cs`; `tests/OrganizationCore.Application.Tests/Persistence/OrganizationCorePostgreSqlAcceptanceTests.cs`; `tests/OrganizationCore.Application.Tests/Persistence/OrganizationCoreSqlServerAcceptanceTests.cs` | Pending fuzzy candidates now require n-gram overlap for each normalized query token, within the existing 256-term budget, preventing a common fragment from consuming the bounded candidate window ahead of an exact result. The PostgreSQL test captures the pending fallback plan for the 5,001-row synthetic fixture. SQL Server facts now skip when their approved LocalDB connection is not configured; no assertions changed. | Focused PostgreSQL fact 1/1, PostgreSQL acceptance class 8/8, and full OrganizationCore test project 288 passed / 5 skipped / 0 failed, all exits 0 under stable SDK 10.0.400. SQL Server/Oracle runtime skipped. Plan showed one exact row returned with 5,000 filtered by a sequential scan (12.400 ms); large-backlog work bound remains unverified. No Party change. See Stage 307. |
+## Final provenance and isolation note — 2026-10-21
+
+The owner authorized the current `Feature/Party` branch as the implementation branch. A single bounded read-only status check against the accessible SCRIPE root was attempted during final reconciliation, but the command output was truncated before usable branch, HEAD or changed-path evidence could be retained. No repeated metadata access was attempted. Therefore this manifest cannot independently assert the exact current branch/HEAD, baseline SHA, complete tracked diff, or complete untracked inventory.
+
+Recent stage records report no Party-owned source edits; the recorded changes and tests identify Shared Foundations modules and include scoped Party consumer compatibility checks. No confirmed destructive Party change is present in those records. This is evidence against a known overlap, not proof of full-tree isolation. An owner-side Git export is the appropriate provenance evidence when available. No source or database was modified in the final reconciliation.
+

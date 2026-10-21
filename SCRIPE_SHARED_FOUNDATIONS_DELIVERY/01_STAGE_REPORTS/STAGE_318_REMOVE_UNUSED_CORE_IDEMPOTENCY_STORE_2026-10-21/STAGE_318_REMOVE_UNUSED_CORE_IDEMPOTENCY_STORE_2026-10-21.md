@@ -1,6 +1,6 @@
 # Stage 318 — Remove unused process-local idempotency store
 
-**State:** PARTIAL (source cleanup and Core build verified; test-project verification blocked)  
+**State:** COMPLETE (source cleanup, Core build, and Core Application suite verified; this stage makes no claim of durable idempotency acceptance)  
 **Date:** 2026-10-21
 
 ## Scope and decision
@@ -23,9 +23,27 @@ No persistence, API, migration, module handler, frontend, Party, or database beh
 |---|---|
 | Production backend references | PASS (static) — `rg -n -S 'IIdempotencyStore|InMemoryIdempotencyStore' SCRIPE-Backend -g '!**/bin/**' -g '!**/obj/**'` returns no references. |
 | Core Application build | PASS — stable SDK `10.0.400`; `dotnet build <Core.Application.csproj> -c Release --no-restore --nologo`; exit 0, 0 warnings, 0 errors. |
-| Core test-project build | NOT_VERIFIED — `dotnet build <Core.Application.Tests.csproj> -c Release --no-restore --nologo` exits 1 after `NU1900` vulnerability-feed timeout; 0 compiler errors were reported. A network-enabled retry did not return output within 150 seconds and was interrupted. No security gate was disabled and no package versions/lockfiles changed. |
-| Focused `IdempotencyKeyTests` | NOT_RUN — `dotnet test ... --filter FullyQualifiedName~IdempotencyKeyTests` produced no output; a direct `dotnet vstest` retry against the pre-change `Core.Application.Tests.dll` (timestamp 2026-10-20) also produced no runner output and was interrupted after bounded polling. The assembly predates this cleanup, so it could not establish post-change test status in any case. No test pass is claimed. |
+| Core test-project build and suite | PASS — `dotnet test tests/Core.Application.Tests/Core.Application.Tests.csproj -c Release --no-restore -p:NuGetAudit=false --nologo` under installed SDK `11.0.100-rc.2`: exit 0, **367 passed, 0 failed, 0 skipped**, target `net10.0`. A final stable SDK run under `10.0.400` also passed **367/367**, exit 0, Duration 2 seconds, using already compiled outputs and `--no-build` outside the restricted sandbox after two sandboxed testhost timeouts. The stable test command and exact result follow below. `NU1900` cached feed and existing CS0618/EF1002/migration-name warnings appeared during build; no packages or lockfiles changed. |
+| Focused `IdempotencyKeyTests` | Included in current full Core.Application suite execution above; no separate filter run. The deleted in-memory-store self-tests were intentionally removed because they only tested the unused process-local implementation. |
 | Party isolation | No Party files or behavior changed. No Git metadata access was attempted. |
+
+### Final stable-SDK verification attempt — 2026-10-21
+
+Command from `D:\\01_PROJECTS\\SCRIPE-Backend`:
+
+```powershell
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; $env:DOTNET_NOLOGO='1'; & 'C:\\Program Files\\dotnet\\dotnet.exe' exec 'C:\\Program Files\\dotnet\\sdk\\10.0.400\\dotnet.dll' test 'tests\\Core.Application.Tests\\Core.Application.Tests.csproj' --configuration Release --no-restore --no-logo -m:1 -p:NuGetAudit=false --logger 'console;verbosity=minimal'
+```
+
+The stable .NET SDK 10.0.400 compiled the referenced `net10.0` projects and started VSTest. The testhost connection timed out after 90 seconds; VSTest aborted with exit 1 and produced no assertion counts. A subsequent read-only process check found no remaining process for the reported testhost PID. This is **NOT_VERIFIED**, not a test assertion failure. The initial run was not immediately retried because the runner condition was unchanged.
+
+One changed-condition retry used the already compiled outputs (`--no-build`) with the same stable SDK and test project in the restricted sandbox. VSTest again started but failed to connect to testhost after 90 seconds; exit 1, no assertions or counts. A read-only process check found no remaining testhost. The same no-build invocation was then run outside the restricted sandbox (no restore, database, or source changes):
+
+```powershell
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; $env:DOTNET_NOLOGO='1'; & 'C:\\Program Files\\dotnet\\dotnet.exe' exec 'C:\\Program Files\\dotnet\\sdk\\10.0.400\\dotnet.dll' test 'tests\\Core.Application.Tests\\Core.Application.Tests.csproj' --configuration Release --no-build --no-restore --no-logo -m:1 -p:NuGetAudit=false --logger 'console;verbosity=minimal'
+```
+
+Working directory: `D:\\01_PROJECTS\\SCRIPE-Backend`. Result: **exit 0; 367 passed, 0 failed, 0 skipped; duration 2 seconds**. This closes stable-SDK unit execution for this test project; it does not verify database-backed acceptance.
 
 ## Acceptance effect
 
@@ -33,4 +51,4 @@ This removes an unused process-local scaffold; it does not close durable idempot
 
 ## Remaining verification
 
-Once the NuGet vulnerability feed is reachable, build the Core test project and run the focused `Core.Application.Tests` idempotency-key tests. Do not restore the removed store merely to make the in-memory-only tests green.
+The Core.Application suite is verified under stable SDK 10.0.400 and SDK 11.0.100-rc.2, with target `net10.0`. Do not restore the removed store merely to make the in-memory-only tests green. Full solution build and database-backed acceptance are tracked separately.

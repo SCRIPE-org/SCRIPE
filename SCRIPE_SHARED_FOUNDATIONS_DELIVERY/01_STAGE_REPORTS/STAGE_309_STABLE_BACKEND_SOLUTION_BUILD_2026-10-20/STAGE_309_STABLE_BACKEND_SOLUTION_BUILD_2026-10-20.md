@@ -1,11 +1,25 @@
 # Stage 309 — Stable .NET 10 solution-build attempt
 
+## Final stable SDK 10 solution build — 2026-10-21
+
+Command from `D:\\01_PROJECTS\\SCRIPE-Backend`:
+
+```powershell
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; $env:DOTNET_NOLOGO='1'; & 'C:\\Program Files\\dotnet\\dotnet.exe' exec 'C:\\Program Files\\dotnet\\sdk\\10.0.400\\dotnet.dll' build 'SCRIPE-Backend.slnx' --configuration Release --no-restore --disable-build-servers -p:NuGetAudit=false --nologo --verbosity minimal -m:1
+```
+
+Executed outside the restricted sandbox using installed stable .NET SDK **10.0.400**. Result: **exit 0; 46 warnings; 0 errors; 2:11.57**. All solution projects, including API integration/unit and module test projects, compiled for `net10.0`. Output included NU1902/NU1903 vulnerability advisories for `System.Security.Cryptography.Pkcs` and `System.Security.Cryptography.Xml`, plus existing analyzer/deprecation warnings. A bounded source/assets inspection found `System.Security.Cryptography.Xml` 10.0.12 directly referenced by `API.IntegrationTests.csproj` and no 10.0.12 Pkcs/Xml package in `src/**/obj/project.assets.json`; production `Core.Infrastructure.csproj` references Pkcs 9.0.21. No matching Pkcs/Xml API usages were found in production C# source. This suggests the observed 10.0.12 advisories come from test dependency graphs; it is not a complete dependency security audit. `--no-restore` was used; no database or source changes occurred. This final result supersedes the earlier incomplete solution-build attempts documented below.
+
+## Prior sandboxed build attempts — 2026-10-21
+
+Prior bounded no-restore solution builds were attempted after the Communication migration apply. The default command failed before MSBuild because .NET CLI telemetry initialization threw `System.Security.SecurityException` for registry access. Telemetry-disabled attempts selected SDK `11.0.100-rc.2` (project target remained `net10.0`), reported the MSBuild server unavailable, and ended `Build FAILED` with 0 warnings/errors. These sandboxed failures are superseded by the successful stable SDK 10 build above.
+
 **Date:** 2026-10-20  
 **Scope:** Current-state build verification only; no source changes.
 
-## Result
+## Result at initial stage execution
 
-**Whole-solution build: NOT VERIFIED.** The stable .NET 10 invocation compiled the application projects through the API host and several test assemblies, but the serial solution build repeatedly waited for the NuGet vulnerability feed and emitted `NU1900` timeouts. After a second attempt with `NuGetAudit=false` failed to avoid the same delays, the process was interrupted. No compiler error was observed in the projects that completed, but the incomplete build is not a pass.
+At the initial stage execution, the whole-solution build was **NOT VERIFIED** because the stable .NET 10 invocation was interrupted after repeated NU1900 vulnerability-feed timeouts. The final stable SDK build above closes the compile gate; it does not close test execution, PostgreSQL acceptance, or dependency-vulnerability review.
 
 ## Commands and outcomes
 
