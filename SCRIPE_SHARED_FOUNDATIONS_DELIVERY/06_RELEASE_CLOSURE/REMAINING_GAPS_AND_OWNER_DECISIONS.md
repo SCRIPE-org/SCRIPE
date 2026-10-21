@@ -1,3 +1,29 @@
+## Current goal continuation — cross-module source reconciliation (2026-10-21)
+
+### Newly discovered P1 — Venue SQL Server migration source recovery
+
+The current branch originally contained `Migrations/SqlServer/20261020083450_ReconcileVenueSchema.cs`, its `.Designer.cs`, and a matching `SqlServerVenueDbContextModelSnapshot.cs`. During a bounded CLI attempt, `scripe db remove-migration -m Venue -p SqlServer --no-build` reported success while removing that pre-existing latest migration source pair; the no-build assembly was stale relative to the generated source. The two duplicate no-op migration pairs created by this attempt were removed, and the provider context was restored. The SQL Server snapshot remains in the temporary excluded-table state, so it is not safe to generate/apply further migrations. No DB apply/reset/seed occurred. A stable SDK 10.0.400 Debug build of `Venue.Infrastructure.csproj` passes (exit 0, 0 warnings/errors), but this does not validate migration history.
+
+**Required owner recovery:** restore the exact missing migration source, its Designer and the original SQL Server model snapshot from an authoritative backup/owner-side source export. Do not use `git restore` blindly while baseline/provenance is unavailable. After recovery, recheck file inventory and migration history before any further CLI generation. This is an execution error introduced during this attempt; do not attribute it to prior implementation.
+
+Recovery lookup update (2026-10-21): a bounded workspace file-name search and checks for the two documented delivery ZIP names in Downloads found no copy of the migration source or package. Exact original migration/snapshot content remains unavailable here; no replacement was fabricated.
+
+CLI evidence: `db add-migration ...` without `--no-build` failed before scaffolding because MSBuild server startup timed out (exit 1). Stable SDK Release build passed (exit 0), but `--no-build` used the wrong configuration output (EF defaults to Debug), creating no-op transition artifacts. The migration removal command used `--force` because SQL Server was not the active configured provider. A later Debug build caught duplicate migration class/attribute errors (exit 1); the four exact experimental generated files were removed. The final Debug build is green only for the remaining compiled source.
+
+This update reflects current source, not only the historical Stage 318 closure snapshot.
+
+| Priority | Finding | Evidence / next condition |
+|---|---|---|
+| P1 | Venue SQL Server queue schema is missing while its SQL Server context claims migration ownership; Core initializer therefore skips. | Case-insensitive scan of current non-designer migration sources found Venue queue DDL for PostgreSQL and Oracle, none for SQL Server. Generate/verify a module-owned SQL Server path without assuming preexisting initializer-created queue tables are empty. |
+| P1 | Finance provider migration behavior is inconsistent. | PostgreSQL uses EF `CreateTable`/`DropTable`; SQL Server uses T-SQL guarded adoption; Oracle uses guarded PL/SQL and seven business-table schema moves. The PG down migration drops queue data; SQL Server and Oracle runtimes are not verified. Current source paths/status are in the module matrix and architecture review. |
+| P1 | Several audited modules lack current module-owned queue migrations or have provider gaps (HRMS, CatalogPricing, OrganizationCore, PartyKernel and others listed in the matrix). | Ordinary CLI generation for HRMS produced no queue `CreateTable`; Stage 222 documents a CLI-only snapshot transition, but that only addresses EF snapshot diffing—not collision/data preservation where the Core initializer already created the tables. Resolve accepted migration/data-adoption semantics before applying generated changes. No migration was applied in this pass. |
+| Resolved in source | Communication owns its queue tables through the existing PostgreSQL/SQL Server/Oracle initial migrations. | `CommunicationDbContext.IncludeOutboxInMigrations=true`; Infrastructure Release build exit 0 (33 warnings/0 errors) and Core initializer ownership facts passed 2/2. This verifies compilation and generic skip behavior; it is not provider runtime certification. |
+| Verified selected behavior | CatalogPricing quote calculation and snapshot capture are durable, tenant-scoped and race-tested. | Stage 295: two PostgreSQL facts pass 2/2; the module matrix now records this evidence rather than the older unverified status. |
+| Resolved at frontend lifecycle level; server replay not runtime-verified | Venue spreadsheet customer import previously lacked per-row stable idempotency keys and retry handling. | The current customer import assigns a stable batch/row key, offers retry for failed customer rows, and skips completed rows. A mixed-result hook test verifies same-key replay and no resubmission of successful rows (11 focused reports tests pass overall; full TypeScript and post-change Webpack build pass). The hook uses a mocked repository; live Party receipt replay for this import remains unverified. Court resource import remains single-attempt because no durable create-key contract was verified. |
+| Owner boundary | Party/Contacts shared fuzzy search is not adopted. | Generic Party providers still fail closed without scope/FLS opt-in; the search handoff is ready for Party-owner implementation/signoff. No Party source changed. |
+
+The migration gate is currently not safe to close by generating and applying plain `CreateTable` operations: a context's startup initializer may already have provisioned queue tables and persisted messages, while the approved migration workflow forbids hand-editing generated migration source. The historical two-step CLI snapshot transition is a precedent, not proof of data-safe adoption. Keep this as a specific P1 engineering blocker; do not paper over it with initializer ownership flags or provider claims.
+
 ## Current position — 2026-10-21 (through Stage 318 and CLI follow-up)
 
 This section supersedes stale “next action” statements below where later evidence exists; the older entries are retained as historical context.
@@ -12,6 +38,8 @@ This section supersedes stale “next action” statements below where later evi
 | Core idempotency store | Stage 318 removed the unused Core in-memory `IIdempotencyStore` implementation and its self-tests; source search found no remaining production consumer. Core.Application Release build passed, and current Core.Application tests pass **367/367** under stable SDK 10.0.400 as well as SDK `11.0.100-rc.2`; project target remains `net10.0`. | No store-specific durable idempotency gate is closed by this cleanup. NU1902/NU1903 10.0.12 advisories appear in test dependency assets; bounded production assets did not resolve those versions. Track via normal dependency maintenance; this scan is not a full security audit. |
 | Party/Contacts | Shared-search handoff is present; Party source remains untouched. | Party adoption remains owner-owned; phone search and duplicate candidate scorer have no production consumer. |
 | Git provenance | Prior nested metadata access was denied. | Branch/baseline/diff attribution remains unverified; do not repeat the failed access workaround. |
+
+**Final bounded check:** the added Venue confirmed-reschedule PostgreSQL fact compiled but did not execute assertions. Both the SDK-selected and stable SDK 10.0.400 runs exited 1 after VSTest failed to connect to testhost at 90 seconds. Classify reschedule’s PostgreSQL acceptance as **NOT_VERIFIED / test-runner blocked**. Existing Stage 311 Venue facts remain scoped PASS. No further runtime retries are recommended in this closure; reopen only when a concrete testhost/runtime capability change is available.
 
 The Stage 280 HTTP/Search startup blocker below is historical: later Stage 310/315 PostgreSQL tests passed their named assertions. Communication's migration source is generated and snapshot-aligned, and its initial migration was applied to the named scratch through the official CLI; exact command evidence and remaining limits are recorded in [Stage 317](../01_STAGE_REPORTS/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21/STAGE_317_COMMUNICATION_CLEAN_PROVIDER_BASELINES_2026-10-21.md).
 
@@ -81,11 +109,11 @@ The table groups gate families; the authoritative per-ID disposition remains the
 | RESOLVED | Owner selected module-owned migration ownership and superseded ADR-009 with ADR-011. | Follow ADR-011 and root backend architecture rule; use the SCRIPE migration generator. |
 | DEFERRED | Docker and Redis. | Keep deferred as directed. |
 
-## Exact next three actions
+## Current next three actions
 
-1. **Finance SQL Server migration acceptance:** source compiles and model drift is clear; runtime adoption remains unverified after repeated testhost connection failures. Preserve the fixture target and rerun only when testhost startup conditions change.
-2. **PostgreSQL acceptance closure:** reconcile the exact remaining original gates against the existing test evidence, then execute only missing Finance/Venue/CatalogPricing/search/audit facts; no unchanged passing suites or new coverage without a specific gate.
-3. **Provenance and owner handoffs:** obtain read-only branch/HEAD/baseline/diff evidence from an authorized terminal; retain Party isolation as unverified until then. Party search requires Party-owner adoption; Oracle runtime and Docker/Redis stay independently classified.
+1. **Venue SQL Server queue schema:** establish a data-safe, official SCRIPE CLI-generated migration path for both a fresh schema and a database where the Core initializer already created queue tables; test against a dedicated disposable SQL Server target before enabling/claiming migration ownership.
+2. **Finance and other provider gaps:** reconcile the current Finance PostgreSQL/SQL Server/Oracle migration semantics (including rollback and existing queue rows), then close only verified queue-migration gaps in HRMS, CatalogPricing, OrganizationCore and other modules listed in the matrix. Do not manually edit generated migration source or apply migrations to unverified targets.
+3. **Final executable acceptance:** after any source/migration change, run only its affected PostgreSQL/security tests and frontend contract suites; obtain Party-owner adoption and separate SQL Server/Oracle runtime certification when their owners/runtimes are available. Preserve Git provenance and Party isolation as unverified until authoritative Git evidence is available.
 
 Once these gates are satisfied, resume only the PostgreSQL-critical acceptance gaps explicitly listed in the original matrix. Do not start another broad discovery/reporting loop.
 
@@ -118,3 +146,7 @@ This section replaces historical “next action” recommendations that would re
 
 No confirmed goal-introduced critical defect was established from the final evidence reviewed. This is not a claim that no defect exists in the unexported whole-tree diff. Preserve the current work; do not initiate another stage, rewrite, migration or broad test run as part of this closure.
 
+
+## HRMS queue ownership trace — 2026-10-21
+
+A current-source trace confirms a migration-ownership gap, not a missing runtime table mechanism. HRMS provider contexts (`src/Modules/Hrms/Hrms.Infrastructure/Persistence/ProviderDbContexts.cs:10,24,38`) do not override `IncludeOutboxInMigrations`; `BaseDbContext` defaults it to `false` (`src/Core/Core.Infrastructure/Database/BaseDbContext.cs:71`) and maps both queue entities into the module schema (`:160-205`). `OutboxTableInitializer` therefore provisions them for the registered context (`src/Core/Core.Infrastructure/Outbox/OutboxTableInitializer.cs:43-51`). In contrast, the current PostgreSQL snapshot records `inbox_messages` and `outbox_messages` with `ExcludeFromMigrations` (`src/Modules/Hrms/Hrms.Infrastructure/Migrations/PostgreSql/PostgreSqlHrmsDbContextModelSnapshot.cs:45-47,90-92`); the same marker is present in the SQL Server and Oracle snapshots. Thus present runtime availability is not module-owned schema migration. A previous official CLI attempt on this same model state produced an empty PostgreSQL migration; no database apply occurred. This unchanged-generation case was not rerun. Status remains **NEEDS CORRECTION**, with migration generation/ownership transition unresolved; do not toggle the initializer flag or claim module migration ownership until a supported migration path produces and verifies actual provider operations.

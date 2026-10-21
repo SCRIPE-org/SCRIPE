@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>LookupFixture.Application</RootNamespace>
+    <AssemblyName>LookupFixture.Application</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest-Recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LookupFixture.Domain\LookupFixture.Domain.csproj" />
+    <ProjectReference Include="D:\01_PROJECTS\SCRIPE\SCRIPE-Backend\src\Core\Core.Application\Core.Application.csproj" />
+  </ItemGroup>
+
+</Project>

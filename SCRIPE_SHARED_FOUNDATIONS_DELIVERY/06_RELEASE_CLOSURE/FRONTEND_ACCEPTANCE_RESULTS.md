@@ -1,8 +1,28 @@
 # Frontend Acceptance Results
 
+## Current final-state verification — 2026-10-21
+
+From `D:\01_PROJECTS\SCRIPE\SCRIPE-Frontend`, the Venue customer-create intent ViewModel and view tests passed with the installed Vitest binary: `node_modules\.bin\vitest.cmd run src/modules/venue/customers/src/presentation/viewmodels/useVenueCustomersViewModel.test.tsx src/modules/venue/customers/src/presentation/views/VenueCustomersView.test.tsx --reporter=dot` — **exit 0; 2 files, 6 tests passed**. A sandboxed invocation failed before test discovery on an `EPERM` temporary-file rename; the successful run was executed outside the sandbox. The full frontend type check `node_modules\.bin\tsc.cmd --noEmit --pretty false` passed **exit 0**, with no diagnostics.
+
+The `pnpm.cmd build` wrapper did not start Next: Corepack failed to fetch pinned `pnpm@9.15.4` metadata from the npm registry (exit 1). The already-installed `node_modules\.bin\next.cmd build` then reached Turbopack but failed while spawning its PostCSS worker for `src/app/globals.css` (exit 1). To distinguish that tool path from a source compilation failure, `node_modules\.bin\next.cmd build --webpack` was run outside the sandbox: **exit 0**, Next.js 16.2.5, Webpack compile **88s**, internal TypeScript **67s**, and **149/149** static pages generated. No dependency installation or lockfile change was made. The full Vitest regression suite was not rerun; its latest broad pass remains Stage 308 (2,782/2,782 before the latest Venue customer-create correction). Party browser/API E2E remains unverified.
+
+## Venue customer-import retry acceptance — 2026-10-21
+
+The customer spreadsheet import now retains one idempotency key per parsed-batch row, tracks successful and failed rows, and exposes retry for failed customer rows only. A replay uses the same key; rows already reported successful are skipped. New file parsing creates a new batch key. This uses the existing `CustomerCreateOptions`/Party API idempotency header contract. Court spreadsheet import remains single-attempt because a durable resource-create key contract was not verified.
+
+Post-change verification from `SCRIPE-Frontend`: `node .\node_modules\vitest\vitest.mjs run src/modules/venue/reports/src/utils/excelDataImport.test.ts src/modules/venue/reports/src/presentation/components/ImportDataModal.test.tsx src/modules/venue/reports/src/presentation/views/VenueReportsView.test.tsx src/modules/venue/reports/src/presentation/viewmodels/useVenueReportsViewModel.test.tsx --reporter=dot` — **exit 0; 4 files, 11 tests passed**. The hook test simulates a two-row partial batch: the completed customer is not resubmitted, while the failed customer reuses the identical key. `node_modules\.bin\tsc.cmd --noEmit --incremental false` — **exit 0**. Focused Oxlint — **exit 0** with four existing warnings (unused `sites`, unused parse catch variable, and two state-setting effect warnings); no new warning was reported for the retry behavior. `node_modules\.bin\next.cmd build --webpack` — **exit 0**, compiled successfully, passed Next's TypeScript phase and generated 149/149 static pages. The first sandboxed build attempt failed before compilation with `EPERM` creating a `.next` route directory; the same command passed with authorized workspace write access. Live API replay, browser E2E and full Vitest regression were not run after this change.
+
 ## Final closure update — 2026-10-21
 
-The newest recorded full frontend regression remains Stage 308: **2,782 tests across 291 files passed** in three sequential shards (each process exit 0). Stage 300 records the post-change TypeScript, Oxlint and Next.js Webpack production build passing, including 149/149 static pages. These are existing post-change results, not rerun during this closure. No frontend source or dependency change is recorded after those checks in the latest stages; the CLI follow-up is in Dev Tools and Stage 318 is backend Core. Party consumer/browser E2E and live API adoption remain unverified. No frontend regression is asserted from the current evidence.
+## Venue customer-create intent correction — 2026-10-21
+
+The Venue customer-management ViewModel previously called `customerRepository.create` without `CustomerCreateOptions`; `CustomerPickerService` therefore generated a new random key on each invocation. After an ambiguous response, submitting the unchanged form could create a second Party identity under a different durable key. The ViewModel now retains a stable key for the trimmed-name/type fingerprint across failures, rotates it if the payload changes, and clears it after success. Existing Party create endpoints and handlers accept the header and store tenant-scoped receipts; no Party source was changed.
+
+Verification from `SCRIPE-Frontend` using installed dependencies: `node .\\node_modules\\vitest\\vitest.mjs run src/modules/venue/booking/src/data/services/CustomerPickerService.test.ts src/modules/venue/customers/src/presentation/viewmodels/useVenueCustomersViewModel.test.tsx --reporter=dot` — **exit 0, 2 files / 9 tests passed**. `node_modules\\.bin\\tsc.cmd --noEmit --incremental false` — **exit 0**. Focused Oxlint — **exit 0**, with two existing warnings on the initial-fetch effect (`react/set-state-in-effect`, `react-hooks/exhaustive-deps`); no warning was reported for the new key lifecycle. The pnpm wrapper failed before Vitest startup with `unable to open database file`; direct local Vitest was used, with no install or lockfile change. Full frontend suite and production build were not rerun after this change.
+
+The current customer spreadsheet import still uses its existing duplicate-screening path and does not supply a durable per-row intent key; it was not changed or certified as retry-idempotent by this fix.
+
+The newest recorded full frontend regression remains Stage 308: **2,782 tests across 291 files passed** in three sequential shards (each process exit 0). Stage 300 records TypeScript, Oxlint and Next.js Webpack production build passing, including 149/149 static pages. Those broad checks predate the Venue customer-create correction above; after that change, the focused customer suites, full TypeScript check and focused lint were run, but the full regression suite and production build were not. Party consumer/browser E2E and live API adoption remain unverified.
 
 **Result:** the full current Vitest regression suite and a full TypeScript-validated Webpack production build passed. Frontend release acceptance remains open for broader release/Party-owner gates. Strict DoD remains **2/37**.
 
@@ -69,3 +89,15 @@ Docker and Redis are deferred by owner direction. No frontend architecture-wide 
 
 Latest recorded complete regression is Stage 308: 2,782 tests across 291 files passed, with no failures, using the documented sequential one-worker shards. The recorded TypeScript and production build success is Stage 300; no frontend build or suite was rerun during this final reconciliation. Earlier completed build evidence must not be represented as a fresh final-run result. Party consumer compatibility evidence is scoped to the named tests in the stage records; Party-owned feature adoption and browser/API end-to-end certification remain separate owner/runtime gates. No frontend source was changed in this final pass.
 
+
+## Current full regression — 2026-10-21 (post-Venue retry changes)
+
+Ran the existing installed Vitest runner serially outside the restricted sandbox. Each shard used `--no-file-parallelism --maxWorkers=1`; no source, dependency, or lockfile changes were made for this verification.
+
+| Exact command (from `SCRIPE-Frontend`) | Exit | Result | Start / duration |
+|---|---:|---:|---|
+| `.\node_modules\.bin\vitest.cmd run --no-file-parallelism --maxWorkers=1 --shard=1/3 --reporter=dot` | 0 | 98 files, 957 tests passed | 19:04:32; 340.94 s |
+| `.\node_modules\.bin\vitest.cmd run --no-file-parallelism --maxWorkers=1 --shard=2/3 --reporter=dot` | 0 | 98 files, 810 tests passed | 19:10:34; 352.03 s |
+| `.\node_modules\.bin\vitest.cmd run --no-file-parallelism --maxWorkers=1 --shard=3/3 --reporter=dot` | 0 | 98 files, 1,021 tests passed | 19:16:34; 328.51 s |
+
+**Combined: 294 test files, 2,788 tests passed, 0 failed, 0 skipped; all three processes exited 0.** The sandboxed first-shard attempt stopped before tests because Vitest could not rename its temporary client file (`EPERM`); running the same test command with authorized filesystem access resolved the runner restriction. Test output includes expected logged API errors and failure-case traces from tests; none were reported as failed assertions. This is full unit/component regression evidence, not live API, browser E2E, or Party receipt replay evidence.

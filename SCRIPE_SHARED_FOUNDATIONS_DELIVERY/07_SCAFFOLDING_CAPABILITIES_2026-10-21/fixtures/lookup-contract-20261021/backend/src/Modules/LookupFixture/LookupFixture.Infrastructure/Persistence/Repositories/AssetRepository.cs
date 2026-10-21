@@ -1,0 +1,127 @@
+using Core.Domain.Specifications;
+using Core.Infrastructure.Persistence;
+using LookupFixture.Domain.Interfaces;
+using LookupFixture.Domain.Specifications;
+using LookupFixture.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace LookupFixture.Infrastructure.Persistence.Repositories;
+
+using Entity = LookupFixture.Domain.Entities.Asset;
+
+/// <summary>
+      /// Asset repository implementation
+      /// </summary>
+public class AssetRepository : Repository<Entity, Guid>, IAssetRepository
+      {
+      public AssetRepository(LookupFixtureDbContext context)
+      : base(context) { }
+
+      public async Task<(IReadOnlyList<Entity> Items, int TotalCount)> GetPagedAsync(
+            int page,
+            int pageSize,
+            string? search = null,
+            CancellationToken ct = default)
+            {
+            var query = AsNoTracking().Where(new NotDeletedSpec<Entity>());
+
+                  if (!string.IsNullOrEmpty(search))
+                  {
+                  query = query.Where(new AssetSearchSpec(search));
+                  }
+
+                  var totalCount = await query.CountAsync(ct);
+
+                  var items = await query
+                  .OrderByDescending(e => e.CreatedAt)
+                  .Skip((page - 1) * pageSize)
+                  .Take(pageSize)
+                  .ToListAsync(ct);
+
+                  return (items, totalCount);
+                  }
+
+      public async Task<(IReadOnlyList<Entity> Items, int TotalCount, bool MayHaveMoreResults)> GetLookupPagedAsync(
+            int page, int pageSize, string? search, IReadOnlyList<Guid>? tenantIds,
+            bool includePlatformRows, CancellationToken ct = default)
+      {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+            // The registry supplies the exact authorized tenant list. Bypass the ambient home-tenant
+            // filter for this lookup only, then restore soft-delete and scope predicates in SQL.
+            var query = Context.Set<Entity>()
+                  .IgnoreQueryFilters()
+                  .AsNoTracking()
+                  .Where(e => !e.IsDeleted);
+
+            if (tenantIds is not null)
+            {
+                  if (tenantIds.Count == 0) return (Array.Empty<Entity>(), 0, false);
+                  query = query.Where(e => e.TenantId.HasValue && tenantIds.Contains(e.TenantId.Value));
+            }
+            else if (includePlatformRows)
+            {
+                  query = query.Where(e => e.TenantId == null);
+            }
+            else
+            {
+                  return (Array.Empty<Entity>(), 0, false);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+                  query = query.Where(new AssetLookupSearchSpec(search));
+
+            const int lookupCandidateLimit = 500;
+            var candidates = await query
+                  .OrderBy(e => e.Name)
+                  .ThenBy(e => e.Id)
+                  .Take(lookupCandidateLimit + 1)
+                  .ToListAsync(ct);
+            var mayHaveMoreResults = candidates.Count > lookupCandidateLimit;
+            if (mayHaveMoreResults) candidates.RemoveAt(lookupCandidateLimit);
+
+            var offset = (long)(page - 1) * pageSize;
+            var items = offset >= candidates.Count
+                  ? Array.Empty<Entity>()
+                  : candidates.Skip((int)offset).Take(pageSize).ToArray();
+            var totalCount = mayHaveMoreResults ? lookupCandidateLimit : candidates.Count;
+            return (items, totalCount, mayHaveMoreResults);
+      }
+
+      public async Task<Entity?> GetLookupByIdAsync(
+            Guid entityId, IReadOnlyList<Guid>? tenantIds, bool includePlatformRows, CancellationToken ct = default)
+      {
+            var query = Context.Set<Entity>()
+                  .IgnoreQueryFilters()
+                  .AsNoTracking()
+                  .Where(e => !e.IsDeleted);
+
+            if (tenantIds is not null)
+            {
+                  if (tenantIds.Count == 0) return null;
+                  query = query.Where(e => e.TenantId.HasValue && tenantIds.Contains(e.TenantId.Value));
+            }
+            else if (includePlatformRows)
+            {
+                  query = query.Where(e => e.TenantId == null);
+            }
+            else
+            {
+                  return null;
+            }
+
+            return await query.FirstOrDefaultAsync(e => e.Id == entityId, ct);
+      }
+
+                  public async Task<bool> NameExistsAsync(
+                        string name,
+                        Guid? excludeId = null,
+                        CancellationToken ct = default)
+                        {
+                        return await AsNoTracking()
+                        .AnyAsync(
+                        e => e.Name == name && (!excludeId.HasValue || e.Id != excludeId.Value),
+                        ct
+                        );
+                        }
+                        }

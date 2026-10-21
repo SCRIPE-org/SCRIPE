@@ -4,6 +4,8 @@ trigger: always_on
 
 # SCRIPE CLI Reference (scripe.js)
 
+For capability selection and module-owned security decisions, follow [Shared Foundations: Generation Decisions](shared-foundations-generation.md). Inspect the current CLI package entry points and templates before invoking or extending a command; the root `scripe.js` wrapper is not guaranteed in every checkout.
+
 > Runner: scripe <cmd> (or node SCRIPE-Dev-Tools/scripe.js <cmd>). Run from repo root.
 > Flags: --dry-run (preview), --confirm (skip prompts), --backend-only, --frontend-only, --json (CI).
 

@@ -1,5 +1,20 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
+## Latest bounded verification — 2026-10-21
+
+| Area | Current result |
+|---|---|
+| Venue frontend intent | Latest affected ViewModel/UI tests **6/6 passed**; full TypeScript check **exit 0**; Next.js 16.2.5 Webpack build **exit 0**, TypeScript phase passed, **149/149** pages. Full Vitest remains prior Stage 308 evidence. Turbopack worker launch and pnpm/Corepack metadata fetch failed; local Webpack build is the verified path. |
+| Generated entity lookup | Agent B added hierarchy-scope search/by-ID forwarding and source-order assertions; focused Vitest **12/12 passed**. The generated SQL query already bypasses the narrower ambient filter only for this path and reapplies exact tenant/platform + soft-delete scope before candidate limits and resolution. Generated C# compilation/runtime remain unverified. |
+| Core lookup contract | Corrected contradictory XML guidance to align with `EntityLookupScope`: ordinary repositories preferred; narrowly scoped filter bypass allowed only when exact resolved scope and all row-visibility predicates are restored. No signature or runtime behavior changed. Stable SDK 10.0.400 Core.Application Release build: **exit 0, 0 warnings/errors**. |
+| Remaining critical risks | Venue SQL Server reconciliation migration source/Designer and original snapshot are not recoverable from checked delivery/Downloads evidence; do not generate/apply from the altered snapshot. PostgreSQL selected acceptance is scoped, not blanket. SQL Server/Oracle runtime certification, broad security combinations, Party-owned search adoption, full frontend regression after latest changes, and exact Git provenance remain open. |
+
+No overall completion percentage is asserted. The original strict DoD remains historical **2/37**. Detailed current evidence: `06_RELEASE_CLOSURE/FRONTEND_ACCEPTANCE_RESULTS.md`, `MODULE_CAPABILITY_DECISION_MATRIX.md`, `SOURCE_CHANGE_MANIFEST.md`, and the Agent B package under `07_SCAFFOLDING_CAPABILITIES_2026-10-21/`.
+
+## Latest verified client correction — 2026-10-21
+
+Venue spreadsheet customer import now retries failed rows with the same batch/row idempotency key and skips already successful rows. Focused reports tests: **11/11**, TypeScript: **exit 0**, focused Oxlint: **exit 0 with four pre-existing warnings**, Next Webpack production build: **exit 0; 149/149 static pages**. Live Party API replay remains unverified; court spreadsheet import has no verified retry key contract. Historical strict DoD remains **2/37**. Details are recorded in `06_RELEASE_CLOSURE/FRONTEND_ACCEPTANCE_RESULTS.md` and `SOURCE_CHANGE_MANIFEST.md`.
+
 ## Current checkpoint — 2026-10-21, Stages 285–318 plus Communication CLI follow-up
 
 **Stage 318:** Removed unused Core `IIdempotencyStore` and its in-memory implementation/tests after confirming no backend source consumer; kept the `IdempotencyKey` used by Venue and left module-owned receipt implementations untouched. Core.Application Release build passes 0 warnings/errors. The Core.Application suite passes **367/367** under stable .NET SDK 10.0.400, exit 0, using existing compiled outputs and an elevated run after two sandboxed VSTest host timeouts. The earlier .NET 11.0.100-rc.2 run also passed 367/367; all targets remain `net10.0`. This simplifies an unadopted process-local scaffold and does not claim durable idempotency acceptance. See [Stage 318](01_STAGE_REPORTS/STAGE_318_REMOVE_UNUSED_CORE_IDEMPOTENCY_STORE_2026-10-21/STAGE_318_REMOVE_UNUSED_CORE_IDEMPOTENCY_STORE_2026-10-21.md).
@@ -810,3 +825,7 @@ The central committed-entity-audit outbox consumer now uses provider-neutral EF 
 
 
 
+
+## Current frontend regression update — 2026-10-21
+
+Post-change full Vitest: **2,788/2,788 tests across 294 files**, three serial shards, each exit 0. TypeScript and Next Webpack production build pass in current evidence. This supersedes Stage 308's 2,782-test total. Live Party API replay, browser E2E, backend/provider certification and overall acceptance remain separate open gates; historical strict DoD remains 2/37.

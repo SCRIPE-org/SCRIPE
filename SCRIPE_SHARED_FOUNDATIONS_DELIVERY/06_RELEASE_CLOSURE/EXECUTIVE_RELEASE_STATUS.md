@@ -1,5 +1,27 @@
 # SCRIPE Shared Foundations — Release Status
 
+## Latest frontend final-state verification — 2026-10-21
+
+This supersedes earlier statements that the frontend production build had not been rerun after the Venue customer-create change. The affected ViewModel and UI tests pass **6/6, exit 0**; full frontend `tsc --noEmit --pretty false` passes **exit 0**; Next.js 16.2.5 Webpack production build passes **exit 0**, including its internal TypeScript phase and **149/149** static pages. Default `pnpm.cmd build` could not resolve pinned pnpm metadata from npm, and direct Turbopack build failed spawning its CSS worker; the installed local Next binary's Webpack build is the verified production path. Full Vitest regression remains historical Stage 308 evidence (2,782/2,782) and was not rerun after this change. Exact commands and limitations: [Frontend Acceptance Results](FRONTEND_ACCEPTANCE_RESULTS.md).
+
+## Active goal continuation — 2026-10-21
+
+This continuation supersedes the earlier “final action: preserve and review” closure disposition below. The finite cross-module integration goal is active again; no overall completion percentage is asserted.
+
+### Immediate source-recovery hold — 2026-10-21
+
+A bounded Venue SQL Server migration-generation experiment was stopped. A `scripe db remove-migration -m Venue -p SqlServer --no-build` run reported success but removed the pre-existing `20261020083450_ReconcileVenueSchema.cs` and its Designer while leaving the experimental no-op migration files. The two experimental migration pairs created in this attempt were removed. `SqlServerVenueDbContext` is restored to `IncludeOutboxInMigrations => true`; the SQL Server model snapshot still contains the experiment’s `ExcludeFromMigrations()` annotations and is not restored. Current Venue Infrastructure Debug build passes (stable SDK 10.0.400, 0 warnings/errors), but it does not prove migration history integrity. No database was changed. **Venue SQL Server migration history is currently unsafe to edit/apply and requires restoration of the missing migration source, Designer and original model snapshot from an authoritative copy before work continues on that provider.**
+
+| Area | Current bounded result |
+|---|---|
+| Module assessment | Current-source matrix covers 17 backend modules and relevant clients: [MODULE_CAPABILITY_DECISION_MATRIX.md](MODULE_CAPABILITY_DECISION_MATRIX.md). CatalogPricing PostgreSQL idempotency is now classified from Stage 295 evidence (2/2); search helpers are distinguished from real adopters. |
+| Verified source correction | Communication’s existing PostgreSQL/SQL Server/Oracle queue migrations now match its common DbContext migration-ownership flag. Communication Infrastructure Release build passed (stable SDK 10.0.400, exit 0, 33 warnings/0 errors); generic outbox initializer ownership tests passed 2/2. No migration or database changed. |
+| Verified client correction | Venue customer-management create preserves its stable intent key for unchanged retry payloads and rotates it on payload change; spreadsheet import retries failed rows with stable per-row keys. The customer-create tests passed 9/9; latest ViewModel/UI rerun passed 6/6; full TypeScript and Next Webpack production build pass. The full Vitest suite remains prior Stage 308 evidence. |
+| P1 schema gaps | Venue SQL Server context claims migration ownership but no current SQL Server queue-table migration exists. The current SQL Server reconciliation migration source and original snapshot were damaged during the bounded CLI experiment; see the immediate source-recovery hold above. Finance migration sources are inconsistent across providers; PostgreSQL rollback drops queues, while SQL Server/Oracle contain guarded provider SQL and Oracle also moves seven business tables. Several other audited modules have incomplete provider migration coverage. Details are in the module matrix and remaining-gap register. |
+| Runtime evidence | Selected PostgreSQL cases remain as recorded in the dated Stage reports; no successful suite was rerun without relevant code changes. SQL Server/Oracle runtime certification, exhaustive security matrix and Party-owned search adoption remain unverified/deferred. |
+| Provenance / safety | No Git access retry was made. Branch/baseline and whole-tree Party isolation remain unverified. No Party-owned source, migration, test or UI was changed in this continuation. |
+| Next action | Resolve the P1 queue-migration gaps through an approved data-safe SCRIPE CLI workflow; do not apply plain create-table migrations to targets that may contain initializer-created queue rows. |
+
 ## Owner reconciliation dashboard — 2026-10-21
 
 | Question | Current evidence-based answer |
@@ -7,11 +29,17 @@
 | Is the implementation ready for review? | **Yes, as a scoped PostgreSQL-first delivery.** |
 | Is all enterprise functionality complete? | **Not established.** Strict historical DoD remains 2/37. |
 | Architecture and Party isolation | Scoped module/test evidence exists; exact whole-tree diff and Party isolation are **UNVERIFIED** pending owner-side Git export. |
-| PostgreSQL | Named Finance, Venue, OrganizationCore, audit and Communication migration checks passed; blanket PostgreSQL certification remains **PARTIAL**. |
+| PostgreSQL | Named Finance, Venue, OrganizationCore, audit and Communication migration checks passed; a new Venue reschedule acceptance attempt compiled but VSTest could not connect to testhost, so that behavior remains **NOT_VERIFIED**. Blanket PostgreSQL certification remains **PARTIAL**. |
 | Backend / Frontend | Backend Release build exit 0 (46 warnings); Core.Application 367/367; Frontend 2,782/2,782. Frontend production build/typecheck are prior Stage 300 evidence, not rerun in this closure. |
 | Critical defects | No confirmed goal-introduced critical defect found in the bounded evidence review. Unexported changes cannot be ruled out. |
 | Deferred certification | SQL Server, Oracle, Docker/Redis runtime, full security matrix and Party-owned adoption remain explicitly separate. |
 | Final action | Preserve and review this delivery. Do not continue implementation absent a concrete defect or owner-selected acceptance gate. |
+
+## Final bounded reconciliation — 2026-10-21
+
+The new test-only source `tests/Venue.Application.Tests/Persistence/VenuePostgreSqlReservationChangeAcceptanceTests.cs` compiles with the Venue test project. Its focused run was attempted against loopback-only `SCRIPE_SHARED_SF_VENUE_TEST`, replacing only the configured database name in the test process. The default SDK selection chose .NET 11.0.100-rc.2; a second invocation pinned to stable SDK 10.0.400. Both runs exited 1 because VSTest could not connect to testhost after 90 seconds. No test assertion result or migration application is claimed; the exact scratch schema state was not rechecked by these attempts. Existing Stage 311 Venue results (14/14) remain valid for their stated cases.
+
+No production implementation code, Party-owned source, migration source or Git history was changed during this bounded reconciliation. Current branch and whole-tree provenance remain unverified because prior Git metadata access failed and was not retried. The focused Venue reschedule behavior is a remaining verification gap, not a confirmed defect. No overall completion percentage is asserted; historical strict DoD remains **2/37**.
 
 ## Final bounded closure update — 2026-10-21 (Stages 308–318)
 
@@ -29,7 +57,7 @@ This update supersedes the older checkpoint table below wherever they conflict. 
 
 **Remaining closure gaps:** (1) receive allowed Git provenance export to establish exact source delta and Party isolation; (2) track the test dependency NU1902/NU1903 advisory status through normal dependency maintenance; (3) capture PostgreSQL server version only if required by the release owner. The bounded scan found no corresponding 10.0.12 package resolution in production assets; it is not a complete dependency audit. Communication migration application and read-only history verification are complete for the named scratch. No further database mutation, reset, source implementation or Git operation was performed. SQL Server/Oracle, Docker/Redis runtime certification, Party-owned adoption, and production-scale pending-backfill performance remain outside this closure evidence.
 
-The frontend status reflects already-recorded Stage 308/300 evidence; no frontend suite/build was rerun in this final pass. The only fresh engineering verification since Stage 308 is listed in Stage 317 follow-up and Stage 318.
+The frontend status reflects already-recorded Stage 308/300 evidence; no frontend suite/build was rerun in this final pass. The final bounded check compiled the focused Venue test project but did not execute assertions because the VSTest testhost handshake timed out. Stage 317/318 evidence remains as recorded.
 
 ## Latest checkpoint — 2026-10-20 (Stages 277–280)
 
@@ -124,6 +152,14 @@ Current SQL Server source contains the earlier empty `20261017105145_ExcludeFina
 
 The report’s older dated snapshots are retained as historical evidence. This owner reconciliation supersedes their stale “repeat provenance access” or open-ended continuation recommendations. Missing provenance narrows the claims that can be made; it does not reopen implementation or trigger another discovery cycle. See [Deferred Certification Register](DEFERRED_CERTIFICATION_REGISTER.md) for finite external and owner-owned follow-ups.
 
+## Subsequent frontend correction — 2026-10-21
+
+After the bounded reconciliation above, a verified Venue customer-import retry gap was fixed: stable per-row idempotency keys now survive retry within one parsed batch, and the retry action resubmits only failed rows. The mixed-success replay test, full frontend TypeScript check, focused Oxlint, and post-change Next Webpack production build passed. This is frontend request-lifecycle evidence; it does not prove live Party API receipt replay. The complete updated evidence is in `FRONTEND_ACCEPTANCE_RESULTS.md`, `MODULE_CAPABILITY_DECISION_MATRIX.md`, and `SOURCE_CHANGE_MANIFEST.md`. The migration-source recovery, provider parity, Party owner adoption, Git provenance, and broad security gates remain unresolved as previously classified.
 
 
 
+
+
+## Latest frontend final-state evidence — 2026-10-21
+
+The full current Vitest suite was rerun after the latest Venue retry changes in three serial shards: **294 files / 2,788 tests passed, 0 failed, 0 skipped; each process exit 0**. Exact commands and per-shard output are recorded in [Frontend Acceptance Results](FRONTEND_ACCEPTANCE_RESULTS.md). The current recorded TypeScript check exits 0 and the current Next Webpack production build exits 0 with 149/149 pages; full frontend unit/component verification is now current. Browser E2E, live API behavior and Party-owned replay/adoption remain unverified. This updates earlier paragraphs that described Stage 308's 2,782 tests as the latest full run.

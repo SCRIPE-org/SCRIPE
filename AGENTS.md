@@ -116,6 +116,7 @@ flutter analyze SCRIPE-Coach-App
 | [frontend-architecture.md](.agents/rules/frontend-architecture.md) | Sub-module structure, DI container, MVVM data flow |
 | [frontend-patterns.md](.agents/rules/frontend-patterns.md) | Zustand, TanStack Query, CRUD engine, React Compiler |
 | [security-and-infrastructure.md](.agents/rules/security-and-infrastructure.md) | 5-layer security, PBAC policies, tenant isolation |
+| [shared-foundations-generation.md](.agents/rules/shared-foundations-generation.md) | Capability decisions for module, feature, lookup, search and event scaffolding |
 | [ui-components.md](.agents/rules/ui-components.md) | Mandatory `@core/ui/*` primitives, design system tokens |
 
 ### Standard Workflows (`.agents/workflows/`)

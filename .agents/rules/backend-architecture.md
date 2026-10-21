@@ -4,6 +4,8 @@ trigger: always_on
 
 # SCRIPE Backend Architecture Rules
 
+For conditional idempotency, search/lookup, event and audit generation decisions, follow [Shared Foundations: Generation Decisions](shared-foundations-generation.md). That rule does not certify capabilities as enabled in every module; verify current registration and the accepted migration ADR.
+
 > These rules define how to create, modify, and extend backend modules and features.
 > Follow these EXACTLY when making any backend changes.
 
