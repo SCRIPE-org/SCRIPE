@@ -51,3 +51,30 @@ The current design can scope a Venue operator to individual Sites, Facilities, o
 ## Evidence limits
 
 This is a targeted static review of backend contracts and the Venue, Finance, CatalogPricing, Identity and OrganizationCore paths named above. It is not a line-by-line audit of all backend handlers, all API controllers, production configuration, frontend caches, mobile offline clients, or Academy functionality outside the backend module tree. No source or migration files were modified and no tests were run for this review.
+
+## Follow-up: inner-scope admin bypass and cross-branch departments — 2026-10-22
+
+### Implemented behavior: who bypasses operational grants?
+
+There is no universal rule that “tenant admin” always bypasses an inner scope. The resolver first requires an admin identity, tenant access and an existing tenant (`Identity.Infrastructure/Services/OperationalScopeAccessResolver.cs:42-64`). It then applies `VenueOperatorScopeMode`:
+
+- When mode is not `Restricted`, every supplied target is allowed, so ordinary tenant admins effectively have tenant-wide Venue operational access (`OperationalScopeAccessResolver.cs:66-69`). The settings DTO defaults this mode to `TenantWide` (`Identity.Application/DTOs/Tenant/TenantSettingsDto.cs:11`), and the dev seeder also writes TenantWide (`Identity.Infrastructure/Persistence/Seeding/IdentityDevDataSeeder.cs:486`).
+- In `Restricted` mode, the protected tenant owner returned by `GetProtectedAdminAsync` bypasses the individual Site/Facility/Resource grants (`OperationalScopeAccessResolver.cs:71-75`). This exact bypass is asserted by `OperationalScopeAccessResolverTests.cs:100-110`.
+- In `Restricted` mode, any caller carrying `venue.scope.override` also bypasses target grants; this bypass emits an audit record (`OperationalScopeAccessResolver.cs:77-93`). The test asserts allow plus audit (`OperationalScopeAccessResolverTests.cs:112-124`). This review found the permission checked but did not trace every role assignment path, so it cannot say which production roles receive it.
+- `IsSystemProtectedAdmin` bypasses the operational scope resolver altogether (`OperationalScopeAccessResolver.cs:47-58`). A general `IsSuperAdmin` check is not used here; outside system-protected status, admin alone does not bypass a restricted scope. Restricted admins without owner/override status need an active matching target grant (`:95-101`).
+
+This policy is specific to Venue's Site/Facility/Resource scope. It does not implement Department or Branch scope, and branch assignment alone cannot change these bypass semantics. The access resolver's bulk methods repeat corresponding tenant-wide, protected-owner, override, and grant decisions (`OperationalScopeAccessResolver.cs:104-307`).
+
+### Implemented behavior: can one Department be assigned to multiple Branches?
+
+No. The persisted `Department` has one non-nullable `Guid BranchId` scalar (`OrganizationCore.Domain/Entities/Department.cs:9-18`). EF config makes that scalar required and maps one Department to one Branch FK (`OrganizationCore.Infrastructure/Persistence/Configurations/DepartmentConfiguration.cs:22-31`). The create and update contracts each take one encrypted BranchId (`OrganizationCore.Application/Commands/DepartmentCommands.cs:8-29`); create stores that one ID (`CreateDepartmentCommandHandler.cs:51-73, 96-105`), and update replaces it with one ID (`UpdateDepartmentCommandHandler.cs:76-88, 121-125`). Targeted source search found no DepartmentBranch join entity/table or multi-branch ID collection in the checked OrganizationCore implementation.
+
+The optional `ParentDepartmentId` is a separate self-reference, not a set of branch assignments (`Department.cs:17-18`). The create handler verifies the parent exists and is live (`CreateDepartmentCommandHandler.cs:78-94`) but does not compare `parent.BranchId` with the newly selected branch; update similarly validates parent/cycle and then writes BranchId and ParentDepartmentId independently (`UpdateDepartmentCommandHandler.cs:90-123`). Thus the current model does not merely lack multi-branch support: it permits nested departments whose parent and child have different BranchIds. Whether this is a bug depends on intended hierarchy semantics; it is not proof of shared-department support.
+
+### Recommendation, not implemented behavior
+
+If Finance/HR or another function must span sites, model Departments as tenant-owned functional units and add an explicit Department-to-Branch assignment relation (or an equivalent first-class coverage model). Keep the assignment cardinality and inheritance rules explicit; do not infer multi-branch coverage from `ParentDepartmentId`. If departments are intended to be strictly branch-contained, enforce same-branch parent/child on create and reparent/update and cover it with tests. These are design recommendations only; no schema or application code changed during this review.
+
+### Relevant tests and remaining limits
+
+The resolver tests prove the current bypass cases described above, but they do not test an ordinary tenant admin in Restricted mode, `IsSuperAdmin` without protected status, real JWT/permission assignment, or production grant persistence. Existing Department handler tests exercise a single BranchId and mocked repositories; the focused tests do not establish multi-branch capability or a cross-branch parent invariant. No test was run for this read-only follow-up.

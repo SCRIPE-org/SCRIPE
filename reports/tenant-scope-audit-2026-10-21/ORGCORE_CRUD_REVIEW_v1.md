@@ -51,3 +51,11 @@ Blueprint commands require tenant-aware authorization, validation, audit, and ev
 3. Fix the deleted-child Department check; define whether delete conflict checks are transactionally safe under concurrent child creation; add provider-backed tests.
 4. Replace count-then-insert quota enforcement with an atomic reservation/ledger or another concurrency-safe tenant quota mechanism, and add cap boundary and concurrent-create tests.
 5. Decide whether restore is supported and whether Department lifecycle changes must publish events to cross-module consumers; document retention and restore behavior.
+
+## Product decision follow-up (2026-10-21)
+
+The product owner selected Departments serving multiple Branches through explicit assignments (ADR-013). The current required BranchId schema is therefore a migration gap, not an unresolved cardinality question. Parent Department assignment inheritance remains open; default to explicit assignment/no implicit inheritance.
+
+## Product decision follow-up (2026-10-21)
+
+The product owner has selected a canonical Department serving multiple Branches via explicit assignments (ADR-013). The blueprint leaves cardinality open, so this settles SCRIPE product semantics. Current CRUD still takes one required BranchId and needs a compatibility migration. The existing cross-branch parent possibility is not inherently invalid, but the parent-to-child assignment inheritance rule remains unresolved and must fail closed until defined.

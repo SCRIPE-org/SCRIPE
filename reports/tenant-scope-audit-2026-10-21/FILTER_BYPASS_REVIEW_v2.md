@@ -120,3 +120,6 @@ Matched source files (path list):
 - `SCRIPE-Backend/src\Modules\Plugins\Plugins.Infrastructure\BackgroundJobs\PluginDataCleanupJob.cs`
 - `SCRIPE-Backend/src\Modules\Plugins\Plugins.Infrastructure\PluginHost\Tier2PluginGateway.cs`
 - `SCRIPE-Backend/src\Modules\Venue\Venue.Infrastructure\Persistence\Repositories\SchedulableResourceRepository.cs`
+
+## Fresh count and follow-up review (2026-10-22)
+A repeat search against the current checkout with `IgnoreQueryFilters\s*\(`, excluding source paths containing Seeding/Seeder and migrations, returns 66 C# source files and 199 raw matching lines. The earlier 198-line count above is the 2026-10-21 snapshot. The follow-up reviews now add per-module evidence in `BYPASS_CORE_IDENTITY_v1.md`, `BYPASS_CUSTOM_MODULES_v1.md`, and `BYPASS_OPERATIONAL_MODULES_v1.md`. This improves call-path coverage but still does not trace every transitive caller or dynamically execute every occurrence.

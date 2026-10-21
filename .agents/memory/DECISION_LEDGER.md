@@ -72,3 +72,131 @@
 - **Context:** PostgreSQL Identity historically created its outbox and inbox tables in `public`. The current model and Core initializer use the `identity` schema; creating empty destination tables can hide pending events and consumer deduplication history.
 - **Decision:** The PostgreSQL Identity migration transfers the legacy tables and their rows into `identity`. When both schemas contain tables, it merges non-conflicting rows, rejects differing outbox payloads with the same ID, and removes the legacy source only after successful verification. A rollback moves the active tables back only when the legacy destination is absent.
 - **Consequences:** A conflicting duplicate outbox ID blocks migration for explicit reconciliation. PostgreSQL execution remains an acceptance gate; SQL Server and Oracle have separate migration ownership and are not changed by this PostgreSQL-only migration.
+
+## ADR-012: Department Membership Does Not Imply Record Authorization
+- **Status:** ACCEPTED
+- **Date:** 2026-10-21
+- **Owner decision:** The product owner selected separate Department membership and record-access controls during the tenant/branch/department scoping brainstorm.
+- **Context:** Staff can belong to functional Departments and may work across several Branches. Treating membership as automatic authorization would make employee assignment changes silently widen access to records, and would conflate organizational identity with permission scope.
+- **Decision:** Department membership alone does not authorize reading or changing Department-owned records. Record authorization is granted separately through role/permission assignments and server-resolved tenant/branch/department scopes. Role templates may intentionally provision membership and access together, but they remain independently revocable and auditable.
+- **Consequences:** Backend policy must not infer a record grant from a `DepartmentId` membership claim. Membership changes must not silently widen access. The UI should explain membership separately from permissions, and tests must prove that membership without an applicable record grant is denied. This decision does not yet settle Department-to-Branch cardinality or whether child Departments inherit Branch assignments.
+
+## ADR-013: Departments May Serve Multiple Branches
+- **Status:** ACCEPTED
+- **Date:** 2026-10-21
+- **Owner decision:** The product owner selected multiple explicit Branch assignments for a canonical tenant Department during the organization-scope brainstorm.
+- **Context:** Functional departments such as Finance and HR may serve several operating locations, while some departments are local to one branch. Requiring a single Branch on each Department duplicates shared functions and complicates consolidated reporting.
+- **Decision:** A Department is owned by one Tenant and may be explicitly assigned to one or more Branches in that same Tenant. The Department-to-Branch relationship is many-to-many, represented with an explicit tenant-scoped assignment. A record combining Branch and Department scope must reference a valid assignment. Assignment alone does not grant data access; ADR-012 keeps membership separate from record authorization.
+- **Consequences:** The current required `Department.BranchId` model must evolve through a compatibility/backfill migration before this design is implemented. Create/update commands must validate both endpoints belong to the same tenant. Cross-branch access remains controlled by explicit grants. ADR-015 resolves inheritance: each Department receives only its own explicit Branch assignments.
+
+## ADR-014: Branch Scope Bounds Optional Site and Resource Scope
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected Branch grants as the outer operational boundary, with narrower Site/Facility/resource grants available to restrict a role further.
+- **Context:** Branch is an operational subdivision; Site/Location and Facility/BookableResource represent physical places and capacity-bearing assets. Requiring every user to carry a Site grant would complicate ordinary branch operations, while allowing a branch selection to authorize another branch would weaken isolation.
+- **Decision:** A Branch-scoped grant authorizes eligible operations within that Branch. A role or operation may add narrower Site, Facility, or Resource scope to limit access further. A narrower grant never expands beyond the actor's authorized Branch set. Selecting a Branch, Site, or Resource in a client or request does not itself grant access; the backend resolves and enforces the actor's applicable grants.
+- **Consequences:** Each module must declare whether a record is tenant-, branch-, site-, facility-, or resource-scoped and validate related IDs against the same tenant and authorized branch. Tests must cover branch boundary denial, optional narrower-scope restriction, cross-branch resources, stale active context, and bulk/search/export paths. The exact default behavior for a role with a Branch grant and no narrower grant is to permit eligible records throughout that Branch; a configured narrower grant limits it.
+
+## ADR-015: Department Branch Assignments Do Not Inherit Through the Department Tree
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected explicit Branch assignments per Department and rejected automatic inheritance from a parent Department.
+- **Context:** Department hierarchy supports organization charts and reporting, but using parent-child structure as an implicit access rule can silently widen or change scope when the organization tree is edited.
+- **Decision:** Each Department's Branch coverage is determined only by its explicit tenant-scoped Department-to-Branch assignments. A child Department receives no Branch coverage from its parent. Any copy or bulk assignment workflow must be an explicit authorized operation that validates tenant and Branch ownership and records an audit event.
+- **Consequences:** Org-tree moves do not change data access. Assignment changes and bulk copies must be audited and tested for stale grants, mismatched Branch/Department records, and cross-tenant IDs. ADR-013 remains the cardinality decision; this ADR defines inheritance semantics.
+
+## ADR-016: Child Tenant Creation Is Explicitly Entitled and Authorized
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected disabled-by-default child-tenant creation; it is enabled only by explicit tenant entitlement and permission, with direct-child and hierarchy-depth limits.
+- **Context:** The master blueprint permits parent/child tenants for controlled groups, franchises, holdings, federations, or managed networks that need independent workspaces and central governance. It prohibits using child tenants as a shortcut for branches, customers, venues, or programs, and parent access to children is not automatic.
+- **Decision:** A tenant can create child tenants only when the capability is explicitly enabled for that tenant and the actor has the required permission. Every create must pass the effective maximum direct-child count and maximum hierarchy depth. No child inherits child-creation capability or cross-tenant access merely by being a child; each must receive its own explicit entitlement and grants.
+- **Consequences:** Keep direct-child and depth limits as distinct quotas. Resolve the effective entitlement and permission server-side; fail closed when the entitlement decision is unavailable or ambiguous. Enforce quota reservations atomically under concurrent creates and audit parent, child, actor, entitlement, and resulting limits. Branches and Departments never consume child-tenant quota. Existing code has direct-child/depth limits and tenant creation checks, but the separate explicit capability and fail-closed semantics require verification and may need implementation work.
+
+## ADR-017: Record Owner Is Separate From Audit Creator
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected a separate assigned OwnerId/AssigneeId for OwnerOnly access; CreatedBy remains immutable audit attribution.
+- **Context:** A record may be created by one person and later assigned or reassigned to another. Using the creator audit field as a row-security owner makes reassignment impossible without corrupting audit history and confuses “who created this” with “who currently owns this work.”
+- **Decision:** Owner-scoped authorization uses an explicit business owner/assignee field on entities that opt into owner scope. `CreatedBy` records the actor who created the entity and is not changed by reassignment. Ownership grants may combine with tenant, Branch, Department, Site/Resource scopes; the specific combination is declared per entity/policy. An unassigned owner does not match an ordinary user. Reassignment requires an authorized command and records the before/after owner in the audit trail.
+- **Consequences:** Replace the generic `IOwnerScopedEntity.CreatedBy` contract with a typed owner/assignee reference or entity-specific policy. Codegen/Studio must require an explicit owner field before offering OwnerOnly. Tests cover initial assignment, reassignment, creator-vs-owner separation, null owner denial, revocation, and combinations with other scope dimensions. Existing generic filters that compare `CreatedBy` do not meet this decision.
+
+## ADR-018: Tenant MaxDepth Is Relative to Each Tenant's Descendant Tree
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected a tenant-relative maximum depth, with a separate platform-wide hard cap.
+- **Context:** The current create handler compares the new tenant's absolute `HierarchyLevel` to the immediate parent's `Tenancy.MaxDepth`. This makes the same plan permit a different number of levels depending on where the parent sits in the platform tree and conflates a tenant's own hierarchy allowance with global safety limits.
+- **Decision:** `Tenancy.MaxDepth` means the maximum number of descendant levels below the tenant whose entitlement is being evaluated. A tenant may create a child only when it has its own explicit child-tenant entitlement and permission; every ancestor's configured descendant-depth ceiling must also remain unexceeded. The platform enforces a separate hard maximum absolute hierarchy level as a safety ceiling. `Tenancy.MaxDirectChildren` remains a separate immediate-child count quota.
+- **Consequences:** On tenant creation, resolve the actual ancestor chain and compare the proposed child’s relative depth against each applicable tenant ceiling, while separately checking platform absolute depth. Missing/failed entitlement state denies creation. Tests must cover identical tenant plans at different absolute levels, nested per-tenant ceilings, direct-child vs depth boundaries, platform hard cap, and concurrent quota-edge creates. Existing code uses the absolute new `HierarchyLevel` against the parent limit and therefore does not implement this decision.
+
+## ADR-019: Combined Branch and Department Scope Requires Both Grants
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected intersection semantics for records carrying both BranchId and DepartmentId.
+- **Context:** Branch limits the operational/geographic area; Department limits the functional/cost-center area. Department-to-Branch assignment validates that the pair is meaningful, but the assignment itself is not an actor grant.
+- **Decision:** A record with both BranchId and DepartmentId is accessible only when the actor has the required permission and authorized scope grants for both the Branch and the Department, the pair is explicitly assigned in the same tenant, and the mandatory TenantId fence passes. Grants on either dimension alone are insufficient. A role template may provision both grants explicitly, subject to grantor authority and independent revocation.
+- **Consequences:** Backend scope policy must compose present dimensions with logical AND, not OR. Lists, direct-ID reads, writes, search, exports, bulk operations, jobs, caches and generated filters must use the same rule. Tests must prove Branch-only denial, Department-only denial, both-grants success, invalid pair denial, cross-tenant denial, and independent revocation of either grant.
+
+## ADR-020: Optional Group-Wide Total-Descendant Quota
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected an optional total-descendant cap/shared tenant pool in addition to direct-child and depth limits.
+- **Context:** A direct-child cap controls immediate provisioning by one tenant; MaxDepth controls tree shape. Neither caps the total number of independently governed workspaces across a tenant network.
+- **Decision:** SCRIPE may provision a separately named, explicitly entitled group-wide total-descendant quota. It is independent of `Tenancy.MaxDirectChildren` and `Tenancy.MaxDepth`; no shared pool is assumed when it is absent. A pool cap does not grant child-creation permission or cross-tenant data access.
+- **Consequences:** ADR-021 through ADR-024 resolve pool ownership, explicit membership, lifecycle counting, and delegated member management: a designated root owns the pool, only explicitly enrolled tenants count, active+suspended tenants consume slots, and the root may delegate member changes. Implementation still requires atomic reservation/commit/release shared across enrolled descendants; a count-then-create check is insufficient under concurrent creates. The existing `Identity.TotalTenantPool` naming is not proof this decision is implemented.
+
+## ADR-021: Shared Tenant Quota Pools Require Explicit Root and Membership
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected an explicitly designated tenant-group root and explicit pool membership. Parent/child links alone do not share quota or grant access.
+- **Context:** A tenant hierarchy describes organizational relationships. A shared capacity pool is a separate commercial entitlement boundary and must not be inferred from hierarchy ancestry.
+- **Decision:** An optional total-descendant quota belongs to a designated pool root. Only tenants explicitly enrolled in that pool contribute to or consume its capacity. Pool membership grants no data access, child-creation permission, or authority over member tenants. Membership and root changes require authorized, audited operations and must preserve quota invariants.
+- **Consequences:** Model the pool root and membership explicitly, validate membership in the same platform/tenant group, and reserve shared capacity atomically at the pool level as part of child creation. ADR-022 through ADR-024 resolve lifecycle counting and who may manage membership. Pool transfers and reservation recovery still require explicit operational handling. Existing `Identity.TotalTenantPool` counters are not sufficient: current create flow does not reserve from the pool, root assignment does not consistently identify a designated root, and per-tenant counter updates do not serialize shared-pool capacity.
+
+## ADR-022: Shared-Pool Capacity Counts Active and Suspended Tenants
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected active and suspended tenants as capacity-consuming; a successfully soft-deleted tenant releases its shared-pool slot, and restore must reserve a slot again.
+- **Context:** Suspension preserves a tenant workspace and its data, while soft deletion is the lifecycle transition that removes it from active capacity. Counting policy must be consistent across reservation, deletion, restore, reconciliation, and quota previews.
+- **Decision:** Pool usage includes active and suspended enrolled tenants. A tenant releases its pool capacity only after its soft deletion succeeds. Restoring a tenant must atomically reserve capacity before restoration; if capacity is unavailable, restore is denied or requires an explicit authorized capacity change. Cascaded deletion releases each enrolled descendant’s pool usage exactly once, with idempotent retries.
+- **Consequences:** Tenant lifecycle commands and pool counters need transactional or outbox-backed idempotent updates, reconciliation against authoritative tenant status and explicit pool membership, and tests for suspend/resume, delete/restore at a full pool, cascade deletion, retries, and concurrent restore/create. ADR-023 separately resolves direct-child lifecycle counting; it also requires tests and implementation rather than relying on this pool policy.
+
+## ADR-023: Direct-Child Capacity Counts Active and Suspended Tenants
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected active and suspended children as capacity-consuming; soft-deleted children release a direct-child slot, and restore must reserve again.
+- **Context:** The direct-child limit protects each parent tenant from provisioning beyond its entitlement. Its lifecycle must match the tenant state users see and support deletion, restoration, and cascades consistently.
+- **Decision:** Count active and suspended direct children. Release one slot only after a child is successfully soft-deleted. Restoration must atomically reserve the parent’s direct-child slot before clearing deletion; deny restore if the cap is full unless capacity is explicitly changed. A cascade releases each affected parent-child edge exactly once.
+- **Consequences:** `CountChildrenAsync` must exclude soft-deleted rows. Child creation and restore must use atomic reservations rather than count-then-create alone. Deletion/cascade and rollback must update counters idempotently and reconcile with authoritative non-deleted tenant rows. Tests cover status transitions, full-cap restores, nested cascades, concurrent creates/restores, and retries. Current counting includes soft-deleted children and cascade deletion decrements only the top-level target's parent counter, so existing behavior is misaligned.
+
+## ADR-024: Platform Defines Tenant Pools; Root Delegates Membership Changes
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** Platform authority defines the pool root and capacity; the root may delegate member changes to a group administrator.
+- **Context:** Pool configuration changes commercial capacity boundaries. Tenant-group operators need practical member administration without gaining platform billing authority or cross-tenant data access.
+- **Decision:** A platform billing/platform administrator designates the pool root and total-descendant cap. The root may delegate explicit pool-member add/remove operations to an authorized group administrator through a dedicated permission. The pool manager may enroll only eligible tenants and cannot change the pool root/cap or enroll their own tenant without explicit authority. Every membership change records actor, pool, member, prior/new state, reason, and timestamp. Pool membership does not grant record access, child-creation permission, or general authority over member tenants.
+- **Consequences:** Separate platform-only pool configuration permissions from root-delegated member-management permission; validate the target tenant's eligibility and conflicts; audit and reconcile membership changes; prevent privilege amplification through role scope overrides. Add tests for platform root/cap changes, valid delegated enrollment/removal, unauthorized self-enrollment, out-of-group tenant rejection, delegated grantor ceilings, and no access/creation authority from membership.
+
+## ADR-025: Administrative Inner Scopes Require Explicit Audited Grants
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected explicit audited scope grants for tenant administrators rather than automatic Branch/Department/Owner bypass.
+- **Context:** The generic row-filter helper currently bypasses Department and Owner comparisons for SuperAdmin roles. That role-based shortcut obscures which data scope was granted and makes administrative status itself an authorization exception.
+- **Decision:** Tenant administrator status alone does not bypass Branch, Department, or Owner scope. An administrator must hold an explicit, auditable grant for each required inner-scope dimension, bounded by the actor's TenantId; the grant provides scope only and does not replace the action permission. TenantId remains mandatory and cannot be bypassed. Platform support access uses a separate expiring elevation bound to a target TenantId, with actor, purpose/reason, scope, expiry, and immutable audit evidence; it is not a tenant role or a global filter bypass.
+- **Consequences:** Replace generic `IsSuperAdmin` row-filter exceptions with server-resolved scope grants and deny when a required grant is absent or expired. Define delegated grant ceilings, revocation and cache invalidation, and audit all administrative scope changes and support elevations. Tests must prove tenant-admin denial without the relevant grant, explicit-grant success within the tenant, denial across tenants, independent action-permission checks, expiry/revocation, and no access from role labels alone.
+
+## ADR-026: Branchless Department-Wide Records Need an Explicit Cross-Branch Grant
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected BranchId as required for operational rows and a separate grant for genuinely department-wide data.
+- **Context:** A Department may be explicitly assigned to several Branches. If a DepartmentId-only record is treated as accessible through the ordinary Department grant, an actor may see functional data across branches without Branch grants. Department-to-Branch assignment describes organizational validity; it does not resolve this authorization ambiguity.
+- **Decision:** Every operationally branch-varying row must carry BranchId and is authorized against both Branch and Department grants when both dimensions are declared. A branchless Department-scoped row is valid only when its entity policy explicitly declares it department-wide; reading or changing it requires the ordinary Department grant, the action permission, TenantId isolation, and a separate explicit cross-Branch Department grant. The grant is limited to that Department and its current same-tenant Branch assignments; assignment or UI context alone never supplies it.
+- **Consequences:** Encode branch-required versus department-wide semantics in entity policy and generation metadata; reject branchless operational writes; validate the cross-Branch grant and Department assignments server-side on every use. Assignment removal, branch moves, grant revocation, and tenant changes must deny newly invalid access and invalidate caches. Tests cover branch-required validation, partial Branch grants, department-wide reads with/without the cross-Branch grant, same-tenant assignment changes, revocation, and cross-tenant denial.
+
+## ADR-027: Membership and Scope Grants Are Independently Effective-Dated
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected independently effective-dated Department membership and access grants, including temporary acting assignments.
+- **Context:** Department membership and data authorization are separate controls. Temporary coverage, transfers, leave and end-dated assignments need predictable activation and expiry without turning membership changes into implicit access grants.
+- **Decision:** Department memberships and authorization grants (including Branch, Department-wide, Owner and administrative all-scope grants) carry independent UTC validity windows. Evaluate each window using server time and a documented half-open interval `[ValidFromUtc, ValidUntilUtc)`; a missing end means no scheduled expiry, not irrevocability. An acting assignment is an explicit scoped grant with its own action set, reason, grantor and expiry. Department membership alone still grants no data access, and no assignment inherits scope from a parent Department or Branch. Explicit revocation takes effect immediately, regardless of scheduled expiry.
+- **Consequences:** Resolve active grants per request or through a cache that is versioned and invalidated on grant changes and expiry. Audit creation, activation, extension, revocation and expiry; constrain a grantor to the scope and time period they may delegate. Tests cover before/start/end boundaries, independent membership/grant windows, temporary acting access, immediate revocation, stale-cache denial, and TenantId/Branch/Department intersections.
