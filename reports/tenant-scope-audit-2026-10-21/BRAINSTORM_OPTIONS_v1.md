@@ -1,6 +1,6 @@
 # Tenant, Branch and Department model — brainstorm options
 
-Status: living brainstorm, updated 2026-10-22. Product decisions accepted so far are recorded as ADR-012–030 in `.agents/memory/DECISION_LEDGER.md`; the sections below distinguish those decisions from implementation recommendations and remaining policy questions.
+Status: living brainstorm, updated 2026-10-22. Product decisions accepted so far are recorded as ADR-012–031 in `.agents/memory/DECISION_LEDGER.md`; the sections below distinguish those decisions from implementation recommendations and remaining policy questions.
 
 ## Product meaning
 
