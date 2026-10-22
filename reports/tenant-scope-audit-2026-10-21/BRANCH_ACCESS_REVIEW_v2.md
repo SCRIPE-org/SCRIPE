@@ -18,7 +18,7 @@ The current design can scope a Venue operator to individual Sites, Facilities, o
 - `Identity.Infrastructure/Services/OperationalScopeAccessResolver.cs:37-99` checks authenticated admin identity, tenant access, tenant existence, and the tenant's `VenueOperatorScopeMode`. `TenantWide` (anything other than `Restricted`) gives access to all supplied targets. In `Restricted`, the protected tenant owner and `venue.scope.override` permission bypass target grants; override use is audited (`:66-99`). Otherwise a live Site, Facility, or Resource grant must match the target (`:96-100`).
 - Bulk resource/facility/site methods repeat the same tenant/mode/owner/override/grant policy (`OperationalScopeAccessResolver.cs:104-307`). The repository filters active, unrevoked, unexpired grants (`Identity.Infrastructure/Persistence/Repositories/OperationalScopeGrantRepository.cs:17-29`).
 - Grant and revoke commands require `identity_context.scopes_manage`; the recipient must be a tenant admin or active tenant member; target IDs are resolved against authoritative module hierarchy at use time (`Identity.Application/Commands/IdentityContext/OperationalScopeGrantCommands.cs:62-107, 131-157`). The grant target enum cannot encode Branch or Department. The DTO and dev seed default `VenueOperatorScopeMode` to TenantWide (`Identity.Application/DTOs/Tenant/TenantSettingsDto.cs:11`, `Identity.Infrastructure/Persistence/Seeding/IdentityDevDataSeeder.cs:486`).
-- This resolver calls `ICurrentUser.CanAccessTenant` before scope lookup (`OperationalScopeAccessResolver.cs:50, 119, 189, 258`). The separate audit already found the hierarchy-mode helper accepts arbitrary target tenant IDs when a hierarchy path exists. Until that tenant ancestry defect is fixed, branch/site authorization in hierarchy mode inherits that risk. The current test `Identity.Application.Tests/OperationalScopeAccessResolverTests.cs:107-123` tests denial only by configuring a mock `CanAccessTenant` to return false; it does not validate the real helper or tenant ancestry.
+- This resolver calls `ICurrentUser.CanAccessTenant` before scope lookup (`OperationalScopeAccessResolver.cs:50, 119, 189, 258`). The helper has an unsafe hierarchy-mode predicate, but a follow-up direct-caller trace found current Venue, Finance and CatalogPricing callers constrain the effective tenant or validate target tenant facts independently. Thus the helper remains defense-in-depth debt, while arbitrary cross-tenant row access through these current operational callsites was not established. Resolver tests mock `CanAccessTenant`, so they do not validate the real helper or target ancestry.
 
 ## Module coverage observed
 
@@ -78,3 +78,20 @@ If Finance/HR or another function must span sites, model Departments as tenant-o
 ### Relevant tests and remaining limits
 
 The resolver tests prove the current bypass cases described above, but they do not test an ordinary tenant admin in Restricted mode, `IsSuperAdmin` without protected status, real JWT/permission assignment, or production grant persistence. Existing Department handler tests exercise a single BranchId and mocked repositories; the focused tests do not establish multi-branch capability or a cross-branch parent invariant. No test was run for this read-only follow-up.
+
+## Direct-call impact and paged grant-filter follow-up (2026-10-22)
+
+An independent source trace checked every direct production use of `ICurrentUser.CanAccessTenant`. The four calls in `OperationalScopeAccessResolver` are reachable, but the checked Venue, Finance and CatalogPricing callers bind the tenant argument to `EffectiveTenantId` or verify the tenant on authoritative target records. Therefore this review does not establish arbitrary cross-tenant operational data access through those current callers. Keep the helper bug as defense-in-depth debt, fix it centrally, and add guard-level tests. The separately confirmed creation-permissions metadata disclosure is documented in `HIERARCHY_REVIEW_v1.md`.
+
+The trace found a distinct Restricted-mode Venue data-scope defect. Six paged repositories accept grant-filtered resource ID sets from their handlers but do not add those predicates before executing count/page queries:
+
+| Handler | Repository |
+|---|---|
+| `GetSchedulableResourcesQueryHandler` | `SchedulableResourceRepository` (`Venue.Infrastructure/Persistence/Repositories/SchedulableResourceRepository.cs:22-50`) |
+| `GetAvailabilityCalendarsQueryHandler` | `AvailabilityCalendarRepository` (`.../AvailabilityCalendarRepository.cs:108-139`) |
+| `GetAvailabilityExceptionsQueryHandler` | `AvailabilityExceptionRepository` (`.../AvailabilityExceptionRepository.cs:48-79`) |
+| `GetReservationsQueryHandler` | `ReservationRepository` (`.../ReservationRepository.cs:275-306`) |
+| `GetBookingRequestsQueryHandler` | `BookingRequestRepository` (`.../BookingRequestRepository.cs:26-51`) |
+| `GetBookingHoldsQueryHandler` | `BookingHoldRepository` (`.../BookingHoldRepository.cs:100-125`) |
+
+Each handler calculates and passes allowed resource IDs, but those repository methods ignore the parameter. With the relevant `.view` permission and Restricted Venue scope, list data and totals can therefore include same-tenant resources outside the actor's grant, even when the allowed set is empty. The tenant query filter remains, so this finding is specifically a same-tenant Site/Facility/Resource grant omission. It does not depend on hierarchy mode and remains after a fix to `CanAccessTenant`. Regression tests should cover allowed subset, empty set, count, page boundaries and any search predicates at the handler/repository integration boundary. No runtime reproduction or test was run for this static follow-up.

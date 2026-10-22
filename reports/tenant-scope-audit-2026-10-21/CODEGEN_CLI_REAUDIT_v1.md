@@ -30,3 +30,9 @@ This is a targeted source and test review of the current checkout. Droprompt was
 5. Add generated EF integration tests for cross-tenant isolation, missing-scope denial, both-grant intersection, invalid Department↔Branch pairs, owner reassignment, and deliberate administrative bypass. Text snapshot tests remain useful but are insufficient security evidence.
 
 This review covered the named Studio/codegen/CLI scope paths and relevant tests; it was not a complete review of every generator template or a runtime generated-module test.
+
+## Independent Studio policy round-trip follow-up (2026-10-22)
+
+An independent read-only recheck confirms the report's main findings and identifies one additional lossy policy option. Studio's `RowOwnershipPolicy` includes `PublicRead`; `EntityConfigBuilder.tsx:915` labels it “PublicRead + Authenticated Write.” The Studio-to-codegen serializer at `scripe-studio/ui/src/lib/blueprint.ts:616-622` only emits `OwnerOnly`, `DepartmentScoped`, or `None`, so `PublicRead` serializes as no row filter. The reverse conversion at `:881-887` maps any non-owner/non-department filter to `TenantScoped`. No matching backend or generated policy contract implements public reads with authenticated writes. This option is therefore lossy and misleading on export/import and should be disabled or marked unsupported until its authorization semantics are defined and tested.
+
+Current UI/codegen source recheck also confirms: OwnerOnly is described using CreatedBy; Studio does not capability-gate the Owner/Department selector; there is no Branch policy in UI types or codegen schema; and both code generators permit Department-scoped output without TenantId when `multiTenant:false` and no explicit TenantId is provided. The existing generator tests cover schema validation and template text rather than EF runtime authorization. No code or tests changed in this review.

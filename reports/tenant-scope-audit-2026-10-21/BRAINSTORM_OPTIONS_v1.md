@@ -1,6 +1,6 @@
 # Tenant, Branch and Department model — brainstorm options
 
-Status: living brainstorm, updated 2026-10-22. Product decisions accepted so far are recorded as ADR-012–024 in `.agents/memory/DECISION_LEDGER.md`; the sections below distinguish those decisions from implementation recommendations and remaining policy questions.
+Status: living brainstorm, updated 2026-10-22. Product decisions accepted so far are recorded as ADR-012–030 in `.agents/memory/DECISION_LEDGER.md`; the sections below distinguish those decisions from implementation recommendations and remaining policy questions.
 
 ## Product meaning
 
@@ -15,7 +15,7 @@ The current structure has `BusinessUnit.ParentBusinessUnitId` for nested operati
 
 1. **Department belongs to one Branch** — matches today's required `Department.BranchId`; simple UI and straightforward local reporting. It duplicates Finance/HR across branches, makes group reporting and central functional teams awkward, and can misrepresent a department that serves multiple sites. Current nested departments can point to parents in another branch, so even the current simple rule is not consistently enforced.
 2. **Department is tenant-wide** — one Finance/HR record can cover all branches, with access managed independently. It supports shared services but cannot express that a department only operates at selected branches without adding another relationship. Operational records may also need both a branch and a department.
-3. **Tenant-wide Department plus explicit Department-to-Branch assignments (recommended)** — one canonical Finance/HR department can serve selected branches, or all branches, while local departments can be assigned to one. This supports central and regional organizations without making Department a subtenant. It costs more in UI, authorization and reporting complexity and needs explicit rules for unassigned departments and parent/child department coverage.
+3. **Tenant-wide Department plus explicit Department-to-Branch assignments (recommended)** — one canonical Finance/HR department can serve selected branches, or all branches, while local departments can be assigned to one. This supports central and regional organizations without making Department a subtenant. It costs more in UI, authorization and reporting complexity. Parent coverage is resolved by ADR-015: each child Department has its own explicit assignments, with no implicit inheritance. Under ADR-030, setup may begin in Draft with no Branches; activation requires at least one valid Branch, and Draft grants no operational data access. Branchless department-wide records still require their declared entity policy and separate cross-Branch grant under ADR-026.
 
 ## Proposed scope model
 
@@ -28,9 +28,27 @@ TenantId (required isolation predicate)
 
 Each dimension is optional per entity, but every declared dimension must be enforced on reads and writes. A selected branch or tenant context is a request to operate in that context, never proof of authorization. Missing, invalid, stale or unassigned scope should deny access. Cross-tenant delegation should use the existing explicit child-tenant policy; it must not be represented by BranchId or DepartmentId.
 
-`DepartmentBranchAssignment` should be a tenant-owned relationship with uniqueness and same-tenant validation on both ends. Department hierarchy should be tenant-local. A child department should inherit branch coverage only if that rule is explicitly selected; otherwise coverage should be explicit. A record that has both BranchId and DepartmentId must be valid for that department's branch assignment. HRMS should model staff's typed, effective-dated Department/Branch assignments; its current free-text `OrganizationUnitId` accepts any OrganizationCore unit type, and `StaffMember` itself has no direct `DepartmentId`.
+`DepartmentBranchAssignment` should be a tenant-owned relationship with uniqueness and same-tenant validation on both ends. Department hierarchy should be tenant-local. Under ADR-015, every Department has explicit Branch assignments and child Departments do not inherit them. A record that has both BranchId and DepartmentId must be valid for that department's branch assignment. HRMS should model staff's typed, effective-dated Department/Branch assignments; its current free-text `OrganizationUnitId` accepts any OrganizationCore unit type, and `StaffMember` itself has no direct `DepartmentId`.
 
 Use the actual operational boundary consistently: if Site is the schedulable/stocked venue boundary and Branch groups Sites, decide whether records scope to SiteId, BranchId, or both. Avoid adding BranchId mechanically to every module. Central policy evaluation should compose with `TenantId`, while the persisted entity keeps the dimension needed for business queries and reporting.
+
+## Enforcement architecture options
+
+1. **Make EF global filters the main enforcement layer.** Every opted-in entity exposes TenantId and row-scope markers; each module DbContext applies filters from the current actor's resolved grants. This catches many ordinary list/detail reads and centralizes query composition. It is not sufficient by itself: writes, bulk paths, `IgnoreQueryFilters`, exports, jobs and detached entities bypass query predicates; actor-specific grant sets can also become stale in long-lived or pooled contexts. EF filters should remain defense-in-depth, not the only authorization decision.
+2. **Require explicit scope checks in every handler/repository.** Each query and mutation passes through a Branch/Department policy guard or scoped specification. This makes action, membership and grant rules visible at the call site and handles resource-specific rules well. It also creates a broad omission risk: a new endpoint, export or background worker can forget one check, and separate modules can implement slightly different rules.
+3. **Use a shared policy engine with layered enforcement (recommended).** Keep TenantId as a mandatory global data fence; resolve effective, tenant-bounded Branch/Department/Owner grants in one server-side scope service; declare each entity's applicable scope dimensions; compose query filters/specifications for reads; and require the same policy service plus reference validation on every write, bulk action and restore. Treat `IgnoreQueryFilters` as privileged and require explicit re-fencing. Bind each background job to a tenant and explicit service scope. Audit grant changes and emit idempotent organization-scope events for cache and consumer reconciliation. This costs more up front but gives one policy contract with multiple enforcement points and matches the blueprints' ordered authorization pipeline better than a single EF feature.
+
+The recommendation depends on fail-closed behavior: a missing or expired scope grants no inner-scope access; a selected branch is context, not authority; Branch and Department grants intersect; and no bypass such as SuperAdmin silently widens tenant-bounded grants. Generated code and Studio should be enabled only after integration tests prove the policy at query, write, bypass and generated-module boundaries. This is a design proposal, not a shipped architecture.
+
+## Proposed organization and authorization contracts
+
+- **Organization identity:** `OrganizationScopeRef` is the stable cross-module reference `(TenantId, ScopeType, ScopeId, LineageVersion/Lineage)` required by the master blueprint. Branch, Site, Department and BusinessUnit IDs remain module/domain IDs; no cross-module physical foreign keys are introduced. A move changes lineage and emits an event while preserving stable identity when it remains in the same tenant.
+- **Organization relationships:** `DepartmentBranchAssignment(TenantId, DepartmentId, BranchId)` expresses explicit coverage, validates both endpoints in the same tenant, and has a uniqueness constraint. Membership rows express a person's effective organization membership. They do not imply record access. Parent Departments do not implicitly add Branch assignments.
+- **Authorization:** action permissions answer “may this principal perform this action?”; effective-dated scope grants answer “within which authorized organization references?”; membership answers “which units is this person assigned to?”; entitlement/quota answers “is this capability available and how much may be created?” The server intersects the required answers. A row with BranchId and DepartmentId needs both grants plus a valid Department-Branch assignment. A tenant admin receives no inner-scope bypass unless a tenant-bounded audited grant exists; platform support uses a separate target-specific, expiring elevation.
+- **Grant lifecycle:** persist who granted/revoked access, target principal, TenantId, scope type/ID, effective UTC interval, reason and audit correlation. Enforce grantor ceilings; role assignment must not let a role editor self-escalate `ScopeOverride`. Revocation denies immediately, invalid scope relationships deny on use, and cache entries expire or invalidate with grant/lineage revisions.
+- **Entitlements and seeds:** seed action-permission catalogs, edition quota defaults, role templates, and development fixtures through distinct paths. Do not seed broad inner-scope access just because a tenant-superadmin role exists. Show effective limits after edition, tenant override and explicit shared pool composition. Count Branches and Departments per tenant; do not multiply Department quota by its Branch assignments unless the product explicitly introduces a separate assignment quota. Keep direct child count, depth and shared descendant pool as separate entitlement keys.
+
+This is a candidate contract for the design review, not an approved schema. The master blueprint supports typed scope references, scoped grants, effective dates, audit and quota reservations; implementation shape and migration compatibility still need review before writing a spec or code.
 
 ## Enterprise guardrails to design before enabling UI options
 
@@ -46,7 +64,7 @@ Use the actual operational boundary consistently: if Site is the schedulable/sto
 ## Recommended delivery order
 
 1. **Contain the confirmed tenant-hierarchy authorization defect.** Make `CanAccessTenant(target)` prove exact tenant membership or explicit descendant delegation; do not treat hierarchy mode as blanket access. Add tests using unrelated sibling, ancestor and arbitrary tenant IDs, including the `creation-permissions` endpoint and each scope-resolver consumer.
-2. **Approve the organization contract.** Define Tenant, BusinessUnit, Branch, Site, Department, Team and Owner relationships; choose whether Branch or Site is the operational dimension per module; approve explicit Department-to-Branch assignments and the parent-department coverage rule. Define a typed OrganizationScopeRef (type, ID, lineage, tenant) and migrate the HRMS free-text unit reference to a typed relationship.
+2. **Approve the organization contract.** Define Tenant, BusinessUnit, Branch, Site, Department, Team and Owner relationships; choose whether Branch or Site is the operational dimension per module; implement the accepted explicit Department-to-Branch assignments and ADR-015 no-inheritance rule. Define a typed OrganizationScopeRef (type, ID, lineage, tenant) and migrate the HRMS free-text unit reference to a typed relationship.
 3. **Implement server-side scope evaluation.** Keep TenantId mandatory for tenant data. Resolve allowed tenant/branch/department sets from authenticated server-side grants. Add entity-specific scope declarations, query enforcement and write validation; reject mismatched department/branch pairs and missing, stale or unassigned contexts. Treat a single DepartmentId claim as insufficient if staff can belong to multiple units.
 4. **Make entitlements reliable.** Keep roles/permissions separate from plan quotas: permissions say which action is allowed; tenant/branch/department grants say where; entitlements limit how many resources the plan may create. Use atomic reservations for branch/department quotas, consistent seed/override precedence, auditable effective limits, and deny or use bounded signed cache on entitlement-service outage.
 5. **Wire the generated and user-facing contracts.** Studio should display only scopes whose backend runtime exists. Codegen and CLI templates should generate tenant + scope interfaces, enforcement registration, validators, and tests as one unit. Add branch/department selection with authorized choices, clear active-scope indicators, and cache keys partitioned by tenant and selected scopes.
@@ -56,7 +74,7 @@ Do not start phase 3 by trusting UI headers, and do not enable new Studio option
 
 ## Known current gaps this proposal addresses
 
-The current code has a tenant fence, tenant hierarchy, Branch/Department CRUD and seeded quota/permission concepts. Department is currently tied to one Branch. Generic Department/Owner filters are not wired into module DbContexts found by the audit; no shared branch filter was found. Existing creator attribution is used by the generic owner marker. Branch context and Studio/codegen branch policy are absent. The hierarchy-mode `CanAccessTenant` predicate needs correction and adversarial tests. Branch/department quota count-then-create and entitlement adapter fail-open behavior need hardening.
+The current code has a tenant fence, tenant hierarchy, Branch/Department CRUD and seeded quota/permission concepts. Department is currently tied to one Branch. Generic Department/Owner filters are not wired into module DbContexts found by the audit; no shared branch filter was found. Existing creator attribution is used by the generic owner marker. Branch context and Studio/codegen branch policy are absent. Studio also exposes `PublicRead`, but its export/import mapping loses that policy and no backend contract implements it. The hierarchy-mode `CanAccessTenant` predicate needs correction and adversarial tests. Branch/department quota count-then-create and entitlement adapter fail-open behavior need hardening.
 
 Evidence and limits are in `AUDIT_STATUS_v1.md`, `BACKEND_REVIEW_v1.md`, `HIERARCHY_REVIEW_v1.md`, `FRONTEND_REVIEW_v1.md` and `QA_REVIEW_v1.md`. This is targeted review evidence, not proof of every line in the monorepo.
 
@@ -64,7 +82,7 @@ Evidence and limits are in `AUDIT_STATUS_v1.md`, `BACKEND_REVIEW_v1.md`, `HIERAR
 
 **Accepted by the product owner:** (1) Department membership and record authorization are separate; membership alone does not grant access to department-owned records. Role templates may intentionally provision both, but each remains independently revocable and auditable. (2) One canonical Department may serve multiple Branches through explicit assignments. A combined Branch+Department record must use an assigned pair. These decisions are recorded in ADR-012 and ADR-013 in `.agents/memory/DECISION_LEDGER.md`.
 
-**Accepted design:** Tenant is the isolation boundary; Branch is the operational boundary; Department is a tenant-owned functional unit with explicit assignments to one or more branches. Child Departments do not inherit Branch assignments. Membership remains separate from record authorization. Tenant administrators need explicit audited inner-scope grants (ADR-025). Operational rows require BranchId; truly department-wide branchless data requires its own explicit cross-Branch grant (ADR-026). Department membership and access grants are independently effective-dated, including temporary acting grants (ADR-027). Remaining design work is mainly lifecycle, transfer/recovery, and enforcement detail.
+**Accepted design:** Tenant is the isolation boundary; Branch is the operational boundary; Department is a tenant-owned functional unit with explicit assignments to one or more branches. Child Departments do not inherit Branch assignments. Membership remains separate from record authorization. Tenant administrators need explicit audited inner-scope grants (ADR-025). Operational rows require BranchId; truly department-wide branchless data requires its own explicit cross-Branch grant (ADR-026). Department membership and access grants are independently effective-dated, including temporary acting grants (ADR-027). Branch grants follow the stable Branch ID across same-tenant BusinessUnit moves; the move is audited and grants no access to other Branches (ADR-028). Full-pool transfers are rejected while preserving current membership (ADR-029). Remaining design work is mainly lifecycle, reservation recovery, and enforcement detail.
 
 ## Target permission and quota semantics (proposal)
 
@@ -153,10 +171,12 @@ The product owner accepted intersection semantics (ADR-019): for a record carryi
 
 The product owner selected an optional group-wide total-descendant cap, separate from each tenant's direct-child quota and relative depth cap. Current Entitlements has an internal `Identity.TotalTenantPool` feature and shared pool counter metadata, but `TenantQuotaService.CanCreateSubTenantAsync` enforces only direct-child count. Tenant creation increments the parent counter after create and does not call `TryReserveSlotAsync`; pool presence therefore does not prove a creation gate. Shared-pool metadata and aggregate capacity checks also need deeper-tree membership and cross-tenant concurrency review. Treat this as planned enforcement, not an implemented guarantee. Full evidence and required transaction/tests are in `ENTITLEMENT_QUOTA_REVIEW_v2.md`.
 
-Resolved product detail: the platform designates the pool root and cap; membership is explicit; active and suspended enrolled tenants consume capacity; successful soft deletion releases it and restore reserves again; the root may delegate member changes through a dedicated permission. These policies are in ADR-021–024. Implementation still needs atomic reservations and defined pool-transfer/recovery behavior.
+Resolved product detail: the platform designates the pool root and cap; membership is explicit; active and suspended enrolled tenants consume capacity; successful soft deletion releases it and restore reserves again; the root may delegate member changes through a dedicated permission. Full-destination transfer behavior is accepted in ADR-029: reject the transfer and preserve source membership. Implementation still needs atomic reservations and recoverable pool-transfer handling.
+
+**Accepted transfer policy (ADR-029):** reserve capacity in the destination pool before changing membership or releasing source capacity. If the destination cannot reserve a slot, reject the transfer and leave the tenant enrolled in the source pool until an authorized capacity increase. Never create a temporary over-capacity state. The current quota path only increments per-tenant counters after child creation and has no atomic transfer or pool-level reservation. Because Identity and Entitlements can use separate databases, coordinate this with an idempotent outbox-backed reservation workflow (reserve, membership commit, release old pool; compensate destination reservation on failure), not a cross-module physical transaction or foreign key. Reconcile interrupted operations against authoritative membership and tenant lifecycle state.
 
 ### Accepted decision: group pool root and enrollment (ADR-021)
-An optional total-descendant quota is owned by an explicitly designated tenant-group root and counts only explicitly enrolled tenants. Parent-child relationships alone do not enroll tenants, share capacity, or authorize access. ADR-022–024 resolve lifecycle and governance: active/suspended tenants consume capacity, successful soft deletion releases it, restore reserves again, the platform sets the root/cap, and the root may delegate member changes. Pool creation still needs atomic reserve/commit/release and cross-member concurrency handling. Remaining implementation policy includes transfer behavior when reservations are outstanding and the capacity increase/restore workflow.
+An optional total-descendant quota is owned by an explicitly designated tenant-group root and counts only explicitly enrolled tenants. Parent-child relationships alone do not enroll tenants, share capacity, or authorize access. ADR-022–024 resolve lifecycle and governance; ADR-029 resolves full-destination transfers. Pool creation and transfer still need atomic reserve/commit/release and cross-member concurrency handling. Remaining implementation policy includes recovery for interrupted reservations and the capacity increase/restore workflow.
 
 ### Accepted decision: shared-pool lifecycle (ADR-022)
 Active and suspended enrolled tenants consume shared capacity. Successful soft deletion frees the slot; restoring requires an atomic reservation and may fail if the pool is full. Cascades and retries must release each descendant exactly once. ADR-023 separately resolves direct-child lifecycle: active and suspended children count, successful soft deletion releases a slot, and restore must reserve again. Current child counting still includes soft-deleted rows.
@@ -181,10 +201,10 @@ Platform billing/platform authority sets the designated pool root and total-desc
 
 ## Updated remediation order from the latest source audits
 1. **Tenant-target authorization defects:** fix exact hierarchy membership; add target-tenant checks to role detail, role permissions, and role cloning; restrict platform-global SystemSettings to platform authority; authorize logo updates against the target tenant. These paths currently trust an action permission without checking the addressed tenant/role.
-2. **Operational scope gaps inside a tenant:** apply `allowedResourceIds` in BookingHold repository queries before count and pagination; review similarly constrained repository arguments for dropped filters. Treat selected tenant/branch UI context as a requested context only.
+2. **Operational scope gaps inside a tenant:** apply `allowedResourceIds` in all six affected Venue paged repositories (resources, calendars, exceptions, reservations, booking requests, and holds) before total count and pagination. Add empty-set and subset integration tests. Treat selected tenant/branch UI context as a requested context only.
 3. **Fail-closed security foundations:** validate role `ScopeOverride` against an allowlist and grantor ceiling; remove implicit superadmin bypasses for inner scopes unless backed by explicit grants; ensure missing Department/Branch/Owner context denies rows rather than matching nulls or broadening results.
 4. **Quota and lifecycle integrity:** replace count-then-add org caps with atomic reservations; add explicit child-tenant entitlement and relative depth; implement explicit pool root, membership and dedicated governance permissions; align delete/cascade/restore counters with active+suspended/deleted lifecycle; reconcile counters from authoritative tenant records.
-5. **Only then publish full scope controls:** migrate Department↔Branch to explicit assignments; add backend Branch/Department/Owner filters and request context; add generated EF integration tests; align Studio/codegen/CLI and bilingual admin screens; stage enablement after cross-tenant, intersection, revocation, and concurrency tests pass.
+5. **Only then publish full scope controls:** migrate Department↔Branch to explicit assignments; add backend Branch/Department/Owner filters and request context; add generated EF integration tests; align Studio/codegen/CLI and bilingual admin screens; remove or fully specify unsupported/lossy options such as PublicRead; stage enablement after cross-tenant, intersection, revocation, and concurrency tests pass.
 
 The sequence prioritizes known target-authorization and same-tenant scope defects ahead of new hierarchy features. Do not treat `ApplyTenantFilters` coverage as proof of Branch, Department, Owner, role-target, resource-grant, or write-path enforcement.
 
@@ -201,6 +221,9 @@ ADR-019 settles rows that carry both BranchId and DepartmentId: both grants are 
 ## Accepted effective-date rule (ADR-027)
 Department membership and scope grants have independent UTC validity windows. Resolve them using server time with a half-open `[ValidFromUtc, ValidUntilUtc)` interval; a missing end is unbounded until revoked. Temporary acting access is an explicit grant with its own scope, actions, grantor, reason, and expiry. Membership still does not grant data access, and revocation takes effect immediately. Cache state must not outlive a grant's expiry or revocation.
 
+## Accepted Branch-move rule (ADR-028)
+Branch grants target stable Branch IDs and follow the Branch through a BusinessUnit move within the same tenant. The move needs its own permission and audit event with before/after lineage; it never grants access to other Branches by hierarchy. Cross-tenant transfer is a separate privileged operation requiring explicit revalidation and reauthorization. Any Department/Branch assignment that becomes invalid is denied immediately, and dependent caches and projections must be reconciled through idempotent outbox events.
+
 ## Existing operational grants are a partial foundation, not the Branch/Department feature
 
 Identity's `OperationalScopeGrant` system supports Site, Facility, and Resource targets for Venue operations. It does not currently include Branch or Department targets. Grant management is tenant-bound and permission-gated, but creation records a target ID without checking that the target exists in the tenant; the resolver relies on the calling operational module's hierarchy facts at use time. The accepted model should add Branch and Department grants as independent authorization dimensions, validate the target's tenant at grant time and again at use time, enforce a grantor ceiling, and preserve Site/Facility/Resource as optional narrower grants. A valid Department↔Branch assignment proves the pair is structurally valid; it does not grant access. Reference details are in `PERMISSION_QUOTA_REAUDIT_v1.md`.
@@ -214,7 +237,7 @@ The platform defines the pool root and cap. The root may delegate explicit pool-
 The current blueprint crosswalk adds four requirements to the end-state design (`BLUEPRINT_FULL_SEARCH_v1.md`):
 
 1. **Canonical organization references and lineage.** The master design calls for a stable `OrganizationScopeRef` carrying scope type, ID, lineage, and TenantId. No implementation was found in reviewed source. Recommendation: use strongly typed Branch/Department IDs inside their owning modules and a validated logical `OrganizationScopeRef` in cross-module contracts; avoid cross-module physical foreign keys. Resolve and validate lineage server-side, never trust client-provided ancestry.
-2. **Lifecycle events and reconciliation.** Organization moves and archive operations are expected to publish events such as `OrganizationScopeChanged`, `OrgUnitMoved`, and `BranchArchived` to Identity, HRMS, Venue/Facility Operations, and Academy consumers. Add outbox-backed idempotent consumers to update assignments and grants, invalidate caches, and reconcile stale references. A move must not silently broaden access; model the transition, audit before/after lineage, and define whether existing grants follow the object or its former path.
+2. **Lifecycle events and reconciliation.** Organization moves and archive operations are expected to publish events such as `OrganizationScopeChanged`, `OrgUnitMoved`, and `BranchArchived` to Identity, HRMS, Venue/Facility Operations, and Academy consumers. Add outbox-backed idempotent consumers to update assignments and grants, invalidate caches, and reconcile stale references. Same-tenant Branch grants follow the stable Branch ID under ADR-028; record before/after lineage, preserve the Branch grant without widening it to neighbors, immediately deny invalid Department/Branch pairs, and reauthorize any cross-tenant transfer.
 3. **Reservation-ledger quotas.** The master quota design uses atomic reserve/commit/release and immutable decision snapshots. Branch/Department count-then-insert and the current child/pool counters do not fully meet the target. Implement separate quota resources for tenants, branches, departments, and any Department-to-Branch assignment capacity, then decide whether assignments are counted at all; avoid charging a Department once per Branch by default.
 4. **Release verification and role scope.** The Enterprise blueprint calls Branches, Departments, Org charts, and Branch-scoped roles Release 1 candidates requiring permissions, audit, tenant scope, localization, and tests. Current Branch/Department CRUD is a partial backend slice; Branch-scoped roles and shared organization-aware UI/context are not established. Add the user-facing workflow only after backend grants, policy, audit, and integration tests are proven.
 
@@ -236,3 +259,55 @@ For a tenant-owned record, authorization should be one server-side decision with
 - Tenant administrators require explicit audited all-scope grants bounded by their tenant (ADR-025); platform support uses a separate expiring, target-tenant-bound elevation with purpose and audit.
 
 The same policy must constrain query, direct-ID, count/page, write, delete/restore, search/export, bulk, background-job, and cache paths. A shared policy contract is useful only if each module supplies authoritative same-tenant reference facts; keep module-owned IDs logical across database boundaries and do not create cross-module foreign keys.
+
+## Proposed container-level view (brainstorm, not an approved implementation)
+
+This is the C4-style boundary proposal implied by the decisions and the repository's modular, multi-database architecture. It keeps tenant-owned organization records and operational data in their owning modules while centralizing authorization rules and keeping each module's persistence fence local.
+
+```mermaid
+flowchart LR
+  User[Web or Coach App]
+  API[API edge and request context]
+  Auth[Identity and authorization\nPrincipal, tenant membership, action, grants]
+  Org[OrganizationCore\nBusinessUnits, Branches, Departments, assignments]
+  Ent[Entitlements\nCapabilities and quota reservation ledger]
+  Venue[Venue module\nDB + owned outbox/inbox]
+  HRMS[HRMS module\nDB + owned outbox/inbox]
+  Other[Other modules\nDB + owned outbox/inbox]
+  EventBus[Outbox dispatchers / event transport]
+  Audit[Immutable security/audit trail]
+
+  User -->|Requested Tenant/Branch context + action| API
+  API -->|1 Authenticate actor and active tenant membership| Auth
+  API -->|2 Check applicable capability/entitlement| Ent
+  API -->|3 Check action permission| Auth
+  API -->|4 Resolve scope grants and validate org facts| Auth
+  Auth -->|Versioned contract or validated local projection| Org
+  API -->|5 Evaluate policy / field rules; then domain validation| Venue
+  API -->|5 Evaluate policy / field rules; then domain validation| HRMS
+  API -->|5 Evaluate policy / field rules; then domain validation| Other
+  Venue -->|Create/change only: reserve/commit/release| Ent
+  HRMS -->|Create/change only: reserve/commit/release| Ent
+  Other -->|Create/change only: reserve/commit/release| Ent
+  Org -->|Owned outbox| EventBus
+  Auth -->|Owned outbox| EventBus
+  Ent -->|Owned outbox| EventBus
+  Venue -->|Owned outbox| EventBus
+  HRMS -->|Owned outbox| EventBus
+  Other -->|Owned outbox| EventBus
+  EventBus -->|Validated payload TenantId; explicit service scope; idempotent consumer| Venue
+  EventBus -->|Validated payload TenantId; explicit service scope; idempotent consumer| HRMS
+  EventBus -->|Validated payload TenantId; explicit service scope; idempotent consumer| Other
+  API --> Audit
+  Auth --> Audit
+  Org --> Audit
+  Ent --> Audit
+```
+
+The browser/mobile selection is context only. The ordered checks are: authenticate actor and active tenant membership; verify the applicable module capability/entitlement; verify action permission; resolve time-valid scope grants; evaluate ABAC/PBAC and field rules; validate the domain operation and concurrency; then commit with audit/outbox. Every tenant-owned row retains a mandatory TenantId predicate even for an explicit all-scope grant. Active grants are unioned within each dimension, then intersected across dimensions: a Branch+Department record needs the actor's Branch set to contain that Branch and the Department set to contain that Department, plus a valid same-tenant assignment. OwnerId further narrows records only for entities declaring owner scope. Parent-child tenant relationships, BusinessUnit ancestry, and child-creation authority do not grant access to another tenant's records; cross-tenant data access needs separate explicit delegation.
+
+Each module owns its own database/schema and outbox/inbox. Dispatchers transport events; they do not provide a shared transaction. A module may validate organization references through a request-time contract or a versioned local projection, but stale/missing facts fail closed and client-provided lineage is never trusted. Background consumers use validated event TenantId and explicit service identity/scope, not request-user context. Entitlements checks applicable capabilities on reads and writes; quota reservation is a separate reserve/commit/release operation only when a resource is created or changed, and its ledger remains owned by Entitlements. If quota and domain state live in different databases, coordinate with an idempotent outbox workflow and compensation/reconciliation.
+
+**Accepted in ADR-031:** A Branch grant covers the stable Branch IDs named when issued; new Branches are excluded. A distinct, clearly named, permission-gated, audited and independently effective-dated grant is required to include future Branches within a same-tenant boundary. BusinessUnit ancestry remains organizational/reporting structure and never implies Branch access. Keep grant sets server-resolved and versioned so revocation, effective-date expiry, Branch moves and Department assignment changes invalidate cached decisions.
+
+This diagram leaves an implementation decision open: whether Branch/Department grants are resolved synchronously for each request or through module-local, versioned projections. Both options must preserve the same fail-closed contract and revocation behavior; the choice should follow workload, multi-database latency and grant-set scale measurements rather than JWT claim size or UI convenience. Remaining commercial choices include exact Branch/Department quota values, whether assignment edges consume a separate quota, and downgrade/grandfathering rules. The blueprints do not supply numeric Department limits. A recommended policy is to configure numeric caps as plan entitlements rather than hard-code one universal maximum; avoid a separate assignment-edge cap unless capacity or abuse evidence requires one; and on downgrade preserve existing records while blocking growth beyond the new cap until the tenant contracts or buys capacity.

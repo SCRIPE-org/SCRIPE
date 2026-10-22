@@ -36,7 +36,7 @@ Date: 2026-10-22. This is a read-only impact analysis. No backend, frontend, mig
 
 **Fifth, make quotas and operations reliable.** Keep `MaxPerTenant` for Department count distinct from Branch count. Decide whether assignments need their own capacity limit; no separate assignment quota was found in the reviewed providers/seeders. Make branch/department create caps atomic under concurrency, fix fail-open entitlement behavior, include these resources in downgrade/expiry impact, and expose actual usage/effective limits. Do not charge each Branch assignment as a new Department unless the product explicitly sells that capacity.
 
-**Finally, prove rollout safety.** Test SQL Server, Oracle and PostgreSQL migrations/model snapshots; backfill and rollback; same-tenant and cross-tenant reference rejection; duplicate pair rejection; record authorization independent of membership; multi-branch department access; parent coverage policy; concurrency at the quota boundary; and scope changes across APIs, frontend caches and mobile sync before enabling UI choices.
+**Finally, prove rollout safety.** Test SQL Server, Oracle and PostgreSQL migrations/model snapshots; backfill and rollback; same-tenant and cross-tenant reference rejection; duplicate pair rejection; record authorization independent of membership; multi-branch department access; independent child-department assignments with no implicit inheritance (ADR-015); concurrency at the quota boundary; and scope changes across APIs, frontend caches and mobile sync before enabling UI choices.
 
 ## Quota, permissions and seeder implications
 
