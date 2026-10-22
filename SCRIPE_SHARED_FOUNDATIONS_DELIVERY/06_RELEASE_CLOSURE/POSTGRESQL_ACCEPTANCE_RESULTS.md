@@ -130,3 +130,15 @@ The final package records selected PostgreSQL acceptance, not a blanket provider
 
 These results cover only the named cases and scratch databases. They do not certify every module’s schema, all tenant/PBAC/FLS combinations, all audit/inbox delivery failures, production-scale search/backfill behavior, or SQL Server/Oracle. No PostgreSQL suite was rerun during final reconciliation because no relevant source change occurred. Historical strict DoD remains **2/37**.
 
+
+## Current OrganizationCore PostgreSQL acceptance — 2026-10-22
+
+The current `OrganizationCorePostgreSqlAcceptanceTests` suite passed **8/8, 0 failed, 0 skipped, exit 0** in **6m38s** against the dedicated loopback target `SCRIPE_SHARED_SF_ORGCORE_OUTBOX_TEST`. The fixture applied migrations and cleaned up within that test database. SDK: stable **10.0.400**. The output did not report the PostgreSQL server version.
+
+Command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests/OrganizationCore.Application.Tests/OrganizationCore.Application.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~OrganizationCorePostgreSqlAcceptanceTests' --logger 'console;verbosity=minimal'
+```
+
+Executed cases: failed-save audit retry coalescing; branch search transaction isolation; PostgreSQL wildcard literal handling; bounded/stable pagination; tenant scope before count and pagination; typo-tolerant fuzzy search with scope before ranking/count; truncated authorized-candidate signaling; and use of a tenant-leading PostgreSQL candidate index. This result supersedes the earlier statement that the current OrgCore provider suite was not verified. It does not imply platform-wide PostgreSQL acceptance, full FLS coverage, or closure of the Oracle migration/snapshot issue.

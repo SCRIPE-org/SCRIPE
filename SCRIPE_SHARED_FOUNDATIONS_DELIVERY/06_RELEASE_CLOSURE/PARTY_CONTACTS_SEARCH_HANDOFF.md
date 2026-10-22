@@ -47,3 +47,11 @@ Current branch and whole-worktree Git diff were not available because of the pre
 
 The shared search handoff remains a contract/adoption guide, not evidence of Party production adoption. Stage records report no Party-owned source changes and include selected Party consumer compatibility checks. The full current branch diff was not captured in this bounded pass, so complete Party isolation is unverified pending owner-side Git export. Party retains ownership of its contact-domain semantics, provider query scope, tenant/FLS enforcement, indexes and migrations. No Party implementation work is included in this closure.
 
+## Current source scope audit — 2026-10-22
+
+The current source registers `PartyPersonLookupProvider` in PartyKernel Application DI (`SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Application/DependencyInjection.cs:27-28`). Its `SearchAsync` receives `EntityLookupScope` but calls `IPartyPersonRepository.GetPagedAsync(page, pageSize, search, ct)` without forwarding the scope (`PartyPersonLookupProvider.cs:44-59`). The repository builds its predicates, performs `CountAsync`, then applies `Skip`/`Take` (`PartyPersonRepository.cs:102-122`) without a scope argument. Core checks each returned row only after that query and rejects the whole page if any row is outside the resolved scope (`Core.Application/Services/EntityLookupRegistry.cs:179-213`).
+
+This prevents the registry from returning an out-of-scope row or the repository's untrusted total count when a mismatch is detected. It does not meet the required query-before-candidate/count/page invariant: an out-of-scope match can affect candidate selection and cause a generic temporary-unavailable result. The exact runtime side-channel and current API reachability were not exercised in this checkpoint. Treat Party Person lookup scope as **OWNER-HANDOFF / NOT ACCEPTED FOR TENANT-SCOPED SEARCH** until Party adds its own scope predicate before count and paging and proves tenant/PBAC/FLS negative cases. Do not patch Party source from this Shared Foundations workstream.
+
+The existing provider unit tests assert repository delegation and safe projection but do not prove query-level scope (`tests/PartyKernel.Application.Tests/Services/PartyPersonLookupProviderTests.cs`). This source finding is static inspection (E1); no Party tests or database were run for it in this checkpoint.
+

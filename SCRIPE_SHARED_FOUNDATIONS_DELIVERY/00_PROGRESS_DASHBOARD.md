@@ -1,13 +1,25 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
-## Latest bounded verification — 2026-10-21
+## Latest bounded verification — 2026-10-22
+
+| Area | Current result |
+|---|---|
+| Venue SQL Server baseline | The prior incremental chain failed on LocalDB with SQL Server 2705 (duplicate `SlotPolicy_AllowMultiSlot`). Replaced it via SCRIPE CLI with `20261022111546_InitialVenue`, including business and module-owned outbox/inbox tables in `venue`; applied to the new disposable LocalDB baseline scratch, CLI exit 0, 0 errors/warnings. Read-only `scripe db diff -m Venue -p SqlServer` confirms zero pending model changes. Old migration-ID compatibility for any retained deployment is still unverified. |
+| Finance SQL Server baseline | Replaced the inconsistent Finance SQL Server chain through SCRIPE CLI with `20261022151757_InitialFinance`; generated EF Up/Down scripts include `finance` Outbox/Inbox, Release/Debug builds pass, and EF reports no model/snapshot drift. The existing SQL Server acceptance suite did not produce assertions: testhost connection failed at 90s and 180s. Runtime acceptance is **NOT_VERIFIED**, and the approved scratch target's resulting schema state is unknown. Details: `06_RELEASE_CLOSURE/FINANCE_SQLSERVER_BASELINE_MILESTONE_2026-10-22.md`. |
+| HRMS queue ownership | Provider-owned migrations were generated through SCRIPE CLI for PostgreSQL, SQL Server, and Oracle. Stable .NET 10 Release test-project build passed; guarded PostgreSQL migration test passed 1/1 on fresh loopback scratch `SCRIPE_HRMS_MIGRATION_TEST_3461c35db0`; all provider snapshots have no pending model changes. SQL Server/Oracle are static-only. **Configured shared dev DB `SCRIPE_SHARED` was inadvertently targeted by one apply attempt:** status is 5/6 migrations applied; schema transition applied and queue migration failed with duplicate `inbox_messages` (42P07). No reset/rollback was run. Existing shared DB compatibility needs owner-reviewed reconciliation. |
+| Backend compile | Targeted stable .NET SDK 10.0.400 Venue Infrastructure and API host builds pass with 0 warnings/errors after baseline generation. This is not a full Release solution build. |
+| Remaining critical risks | Finance SQL Server runtime acceptance and retained-history compatibility, other module-owned queue migrations, broad security combinations, SQL Server/Oracle runtime behavior outside Venue, Party-owned search adoption (including query-before-count/page scope), and Git provenance remain open. The previous Venue source-recovery hold is superseded by the clean baseline; retained-history compatibility remains a deployment condition. |
+
+No overall completion percentage is asserted. The original strict DoD remains historical **2/37**. Detailed current evidence: `06_RELEASE_CLOSURE/FRONTEND_ACCEPTANCE_RESULTS.md`, `MODULE_CAPABILITY_DECISION_MATRIX.md`, `SOURCE_CHANGE_MANIFEST.md`, and the Agent B package under `07_SCAFFOLDING_CAPABILITIES_2026-10-21/`.
+
+## Previous bounded verification — 2026-10-21
 
 | Area | Current result |
 |---|---|
 | Venue frontend intent | Latest affected ViewModel/UI tests **6/6 passed**; full TypeScript check **exit 0**; Next.js 16.2.5 Webpack build **exit 0**, TypeScript phase passed, **149/149** pages. Full Vitest remains prior Stage 308 evidence. Turbopack worker launch and pnpm/Corepack metadata fetch failed; local Webpack build is the verified path. |
 | Generated entity lookup | Agent B added hierarchy-scope search/by-ID forwarding and source-order assertions; focused Vitest **12/12 passed**. The generated SQL query already bypasses the narrower ambient filter only for this path and reapplies exact tenant/platform + soft-delete scope before candidate limits and resolution. Generated C# compilation/runtime remain unverified. |
 | Core lookup contract | Corrected contradictory XML guidance to align with `EntityLookupScope`: ordinary repositories preferred; narrowly scoped filter bypass allowed only when exact resolved scope and all row-visibility predicates are restored. No signature or runtime behavior changed. Stable SDK 10.0.400 Core.Application Release build: **exit 0, 0 warnings/errors**. |
-| Remaining critical risks | Venue SQL Server reconciliation migration source/Designer and original snapshot are not recoverable from checked delivery/Downloads evidence; do not generate/apply from the altered snapshot. PostgreSQL selected acceptance is scoped, not blanket. SQL Server/Oracle runtime certification, broad security combinations, Party-owned search adoption, full frontend regression after latest changes, and exact Git provenance remain open. |
+| Remaining critical risks | At that checkpoint, Venue SQL Server migration sources were not yet reconciled. That item is superseded by the 2026-10-22 clean baseline record above. PostgreSQL selected acceptance is scoped, not blanket. SQL Server/Oracle runtime certification, broad security combinations, Party-owned search adoption, full frontend regression after latest changes, and exact Git provenance remain open. |
 
 No overall completion percentage is asserted. The original strict DoD remains historical **2/37**. Detailed current evidence: `06_RELEASE_CLOSURE/FRONTEND_ACCEPTANCE_RESULTS.md`, `MODULE_CAPABILITY_DECISION_MATRIX.md`, `SOURCE_CHANGE_MANIFEST.md`, and the Agent B package under `07_SCAFFOLDING_CAPABILITIES_2026-10-21/`.
 
