@@ -81,3 +81,12 @@ The same census widened the separate same-tenant Venue operational-scope finding
 The asynchronous `PermissionChecker.CanAccessTenantAsync` is a separate implementation that verifies ancestry through `ITenantHierarchyService.IsDescendantOrSameAsync`; nine Entitlements callsites use that path. Exact ancestry alone still does not prove a delegation grant, which needs separate policy review. No HTTP exploit or database-backed runtime test was run for these findings.
 
 Prioritize tests for exact self/descendant authorization and unrelated sibling/ancestor/arbitrary targets; make the test fake obey production semantics; verify permission metadata disclosure is denied; then separately prove tenant roles cannot alter platform defaults or another tenant's logo.
+
+## Focused hierarchy authorization test rerun (2026-10-22)
+
+Ran the current test projects with the .NET 11.0.100-rc.2 SDK, targeting the two relevant cases (both commands used `--no-restore`):
+
+- `dotnet test SCRIPE-Backend/tests/AuthorizationGates.Tests/AuthorizationGates.Tests.csproj --no-restore --filter "FullyQualifiedName~FakeCurrentUserContractTests.IncludeChildTenants_ShouldRequireAHierarchyPath"` — passed 1/1. The test explicitly expects `FakeCurrentUser` to allow `TenantB` when a hierarchy path for `TenantA` is present. It confirms the fake's permissive contract; it does not validate production authorization.
+- `dotnet test SCRIPE-Backend/tests/API.UnitTests/API.UnitTests.csproj --no-restore --filter "FullyQualifiedName~CurrentUserServiceGuestTenantIsolationTests.CanAccessTenant_WhenAdminBelongsToTenantA_TargetIsTenantB_ReturnsFalse_FailsClosed"` — passed 1/1. This covers ordinary cross-tenant denial without `IncludeChildTenants`/hierarchy path, so it does not contradict the source-confirmed hierarchy shortcut.
+
+Both commands exited 0 and emitted preview-SDK and NuGet vulnerability warnings. The evidence gap remains: no production `CurrentUserService` test covers hierarchy mode against self, delegated descendant, sibling, ancestor or unrelated target; the permission-list endpoint is also not exercised in this test slice. These focused passes do not establish full hierarchy security.

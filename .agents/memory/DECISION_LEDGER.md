@@ -87,7 +87,7 @@
 - **Owner decision:** The product owner selected multiple explicit Branch assignments for a canonical tenant Department during the organization-scope brainstorm.
 - **Context:** Functional departments such as Finance and HR may serve several operating locations, while some departments are local to one branch. Requiring a single Branch on each Department duplicates shared functions and complicates consolidated reporting.
 - **Decision:** A Department is owned by one Tenant and may be explicitly assigned to one or more Branches in that same Tenant. The Department-to-Branch relationship is many-to-many, represented with an explicit tenant-scoped assignment. A record combining Branch and Department scope must reference a valid assignment. Assignment alone does not grant data access; ADR-012 keeps membership separate from record authorization.
-- **Consequences:** The current required `Department.BranchId` model must evolve through a compatibility/backfill migration before this design is implemented. Create/update commands must validate both endpoints belong to the same tenant. Cross-branch access remains controlled by explicit grants. ADR-015 resolves inheritance: each Department receives only its own explicit Branch assignments.
+- **Consequences:** The owner confirms there is no database or persisted data. Build the final Department-to-Branch assignment relation directly in the normal fresh-schema migration chain; no production backfill or rolling compatibility window is required under this premise. Create/update commands must validate both endpoints belong to the same tenant. Cross-branch access remains controlled by explicit grants. ADR-015 resolves inheritance: each Department receives only its own explicit Branch assignments.
 
 ## ADR-014: Branch Scope Bounds Optional Site and Resource Scope
 - **Status:** ACCEPTED
@@ -232,3 +232,43 @@
 - **Context:** A broad grant that automatically expands when a tenant creates a Branch can silently widen operational access. Existing Branch assignments and authority over future organization changes are separate powers.
 - **Decision:** A Branch grant covers the explicit stable Branch IDs recorded when the grant is made. It does not cover Branches created later. A separate, clearly named, permission-gated and audited grant may authorize current-and-future Branches within a defined same-tenant boundary. It must not derive from BusinessUnit ancestry, tenant hierarchy, Department membership, or a UI selector. The future-Branch grant is independently effective-dated and revocable.
 - **Consequences:** Represent enumerated Branch grants and future-Branch grants as distinct authorization modes, with grantor ceiling validation and immutable audit history. On Branch creation, do not mutate enumerated grants; resolve future-Branch grants only inside their declared tenant boundary and invalidate/version affected authorization snapshots. Test Branch creation after grant, future grant expiry/revocation, grantor scope ceiling, cross-tenant denial, and BusinessUnit moves.
+
+## ADR-032: Department Branch Assignments May Span BusinessUnits Within One Tenant
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The owner delegated this boundary to the architecture recommendation, noting the system is greenfield with no production database or data.
+- **Context:** A shared Finance, HR, or other functional Department may serve Branches organized under different BusinessUnits. The blueprints do not define Department-to-BusinessUnit cardinality, and BusinessUnit ancestry is not an authorization grant.
+- **Decision:** A Department may have explicit assignments to any valid Branch within its own TenantId, including Branches under different BusinessUnits. Each assignment is validated against the same tenant and recorded as an auditable relationship. BusinessUnit membership, ancestry, or movement never creates or removes Branch access implicitly; the existing explicit Branch grant rules remain authoritative. Child Departments still have their own explicit assignments.
+- **Consequences:** Do not add a same-BusinessUnit constraint to the Department-Branch assignment. Validate tenant equality, Department lifecycle, and Branch lifecycle on assignment and use; audit assignment changes and invalidate affected authorization state. Test cross-BusinessUnit assignment within one tenant, cross-tenant rejection, branch moves, Department reassignment/removal, and branch-plus-department grant intersection.
+
+## ADR-033: Team Membership Is Organizational Metadata in the First Release
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected metadata-only Team membership for the greenfield first release.
+- **Context:** Team exists beneath Department in OrganizationCore, but making it an access dimension immediately would add another independent grant, assignment, lifecycle, API, UI, cache, and test surface. Department membership itself is already explicitly separate from data authorization.
+- **Decision:** Team membership and hierarchy describe organizational structure and collaboration only. They do not automatically grant access to Team rows, parent Department records, Branches, or any other data. The first-release scope evaluator does not treat Team membership as an authorization grant. If a future feature needs Team-owned data, add an explicit typed Team scope and grant policy as a separately reviewed capability, still intersected with TenantId and any required Branch/Department grants.
+- **Consequences:** Do not infer privileges from Team membership or parent Department assignment. Keep current Team CRUD permissions distinct from record-scope grants. Test that Team membership alone grants no operational access; future Team-scoped feature requests must introduce explicit server-side grant evaluation, auditing, effective dates, cache invalidation, and generated/runtime coverage before Studio exposes the option.
+
+## ADR-034: Branch and Department Limits Are Plan Entitlements
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected plan-based entitlements without universal hardcoded numeric caps for the greenfield release.
+- **Context:** Branch and Department capacity is commercial policy and can vary by edition or negotiated plan. The reviewed blueprints do not prescribe one numeric limit that fits every tenant.
+- **Decision:** Resolve Branch and Department limits from the tenant's effective plan entitlements. Do not hardcode one universal numeric cap in domain logic or use an undocumented fallback as a limit. Exact per-plan values remain a product/pricing configuration decision. Keep quota enforcement atomic and fail closed when the effective entitlement is missing or invalid; unlimited behavior must be explicit.
+- **Consequences:** Count Branch and Department resources under separately named entitlement keys; count a Department once regardless of how many Branches it is assigned to. Keep any tenant override and explicit group pool distinct from plan values with one documented precedence rule and inspectable effective value. Do not add an assignment-edge cap in the first release without capacity or abuse evidence. Test zero, finite, explicit-unlimited, missing/invalid values, downgrade overflow, restoration, and concurrent create races.
+
+## ADR-035: Tenant Quota Overrides Replace Plan Caps; Group Pools Remain Separate
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** An explicit tenant-specific cap replaces that tenant's plan cap; the explicit group pool remains a separate additional ceiling.
+- **Context:** ADR-034 selects plan entitlements as the default quota basis, while ADR-021 establishes a separately designated and explicitly enrolled shared pool. Without precedence, an override could ambiguously cap or enlarge plan usage and could accidentally bypass group capacity.
+- **Decision:** For each Branch or Department quota dimension, use the tenant-specific override when one is explicitly configured; otherwise use the effective plan entitlement. Apply the designated group's pool ceiling independently to aggregate eligible member consumption. A tenant override cannot enlarge, bypass, or silently transfer group-pool capacity. Each value remains named, inspectable, auditable, and enforced atomically.
+- **Consequences:** Document how unset, zero, finite, and explicit-unlimited override values are represented; absence must mean “inherit plan,” not “unlimited.” Reserve capacity against both the effective per-tenant cap and group-pool cap in the same atomic/idempotent creation workflow, and release/re-reserve consistently across delete, restore, and retry. Add tests for plan fallback, override replacement, an override above/below plan, independent pool rejection, missing/invalid configuration, concurrency, restore, and pool membership changes.
+
+## ADR-036: Quota Overrides Use Explicit States
+- **Status:** ACCEPTED
+- **Date:** 2026-10-22
+- **Owner decision:** The product owner selected explicit `Inherit`, `Limited(value)`, and `Unlimited` states rather than magic sentinel values.
+- **Context:** ADR-035 requires absence to inherit the plan while allowing a tenant override to replace it. The current string-valued feature override and `-1` sentinel conflate unset, unlimited, missing, and unresolved values in some consumers.
+- **Decision:** Represent a tenant quota override as exactly one of `Inherit`, `Limited(value)` where value is an integer greater than or equal to zero, or `Unlimited`. `Inherit` resolves to the plan cap; `Limited(0)` means no resources may be created; `Unlimited` explicitly removes the per-tenant cap. Missing, malformed, or unknown state fails closed and never means unlimited. The independently configured group-pool ceiling remains effective even when the tenant override is `Unlimited`.
+- **Consequences:** Replace magic numeric sentinels at quota boundaries with a typed state and validate persisted/API values. Preserve plan caps as the inherited value and provide an inspectable effective-quota explanation. Migrate child-tenant quota resolution away from `-1` fallback ambiguity. Test all states, zero, invalid/missing data, plan inheritance, explicit unlimited with and without a group pool, and compatibility at adapters/serialization boundaries.
