@@ -14,8 +14,9 @@
 ### Monorepo Structure
 | Path | Stack | Purpose |
 |---|---|---|
-| `SCRIPE-Backend/` | .NET 9, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence |
+| `SCRIPE-Backend/` | .NET 10, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence |
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Web portal, sub-module structure, `@core/ui` library |
+| `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone documentation portal (docs.scripe.org :3002) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile app for coaches, pitch-side evaluations |
 | `SCRIPE-Dev-Tools/` | Node.js (`scripe.js`) | CLI for builds, migrations, scaffolding, schema codegen |
 
@@ -27,17 +28,25 @@ Essential build, test, and verification commands:
 
 ```powershell
 # Backend (.NET)
-dotnet build SCRIPE-Backend.sln
-dotnet test SCRIPE-Backend.sln
+dotnet build SCRIPE-Backend.slnx
+dotnet test SCRIPE-Backend.slnx
 
 # Frontend (Next.js)
 pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint
 
+# Documentation Portal (Next.js 16)
+pnpm --dir SCRIPE-Docs-Portal build
+pnpm --dir SCRIPE-Docs-Portal test
+node SCRIPE-Dev-Tools/scripe.js build docs
+node SCRIPE-Dev-Tools/scripe.js dev docs
+node SCRIPE-Dev-Tools/scripe.js docs sync
+
 # Unified CLI Runner
 node SCRIPE-Dev-Tools/scripe.js build frontend
 node SCRIPE-Dev-Tools/scripe.js build backend
+node SCRIPE-Dev-Tools/scripe.js build docs
 node SCRIPE-Dev-Tools/scripe.js test --all
 
 # Mobile (Flutter)
@@ -56,7 +65,12 @@ flutter analyze SCRIPE-Coach-App
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for business control flow or expected validation errors. Global `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
 3. **CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module sync uses domain events via the Outbox pattern.
-4. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Run migrations through `scripe db` CLI.
+4. **Dual-Mode Enterprise Persistence:**
+   - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are never collapsed into `dbo`/`public`.
+   - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
+   - **Per-Module Outbox/Inbox:** Every module owns and migrates its dedicated `outbox_messages` and `inbox_messages` tables inside its own schema.
+   - **Zero Cross-Module Physical Constraints:** Cross-module EF navigation properties or `.HasForeignKey` are strictly prohibited. Inter-module references must be logical IDs (`Guid`). Synchronous reads use `Contracts` interfaces; asynchronous updates use domain events via the Outbox.
+5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations through `scripe db` CLI.
 
 ### 3.2 Frontend Invariants
 1. **Sub-Module Isolation:** Every feature lives in `src/modules/{module}/{sub-module}/`. Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.
@@ -67,6 +81,13 @@ flutter analyze SCRIPE-Coach-App
 4. **React 19 & Compiler Discipline:**
    - Do NOT wrap lightweight derived values (`.find()`, string formatting) in manual `useMemo`.
    - **NEVER** pass optional-chaining or nested property paths (`[field?.id]`) into dependency arrays.
+5. **Decoupled Documentation Portal:** Documentation is housed in the standalone submodule `SCRIPE-Docs-Portal` (`docs.scripe.org` / `localhost:3002`). `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+6. **Nexus Token System & Card Anatomy:**
+   - Always map surfaces to `--nx-ground` (canvas), `--nx-surface` (cards), and `--nx-raised` (nested containers/headers). Never hardcode dark theme colors (`bg-[#0c101a]`, `text-white`, `border-slate-*`) that break Light Theme.
+   - Text hierarchy must use `--nx-ink` (primary/headings), `--nx-ink-2` (secondary/body), and `--nx-ink-3` (muted/metadata).
+   - Card anatomy: Cards at rest are flat matte slabs bounded by hairline borders (`border-nx-line`). Resting box shadows (`shadow-xs`, `shadow-sm`, `shadow-md`) and pseudo-gradient accent bars are strictly prohibited. Hover brightens the hairline (`hover:border-nx-line-hi`).
+   - High Contrast Rule: Signal Lime (`--nx-accent`, `--nx-accent-fill`) MUST always use ink text (`text-nx-on-fill`), never white text (`text-white`).
+   - Semantic Status Tokens: Feature statuses, alerts, and badges MUST use semantic tokens (`success`, `warning`, `destructive`, `info`, `primary`). Raw palette hexes (`#0ea5e9`, `#8b5cf6`, `#10b981`) and raw Tailwind color scales are prohibited.
 
 ### 3.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).
@@ -101,6 +122,7 @@ flutter analyze SCRIPE-Coach-App
 | [frontend-architecture.md](.agents/rules/frontend-architecture.md) | Sub-module structure, DI container, MVVM data flow |
 | [frontend-patterns.md](.agents/rules/frontend-patterns.md) | Zustand, TanStack Query, CRUD engine, React Compiler |
 | [security-and-infrastructure.md](.agents/rules/security-and-infrastructure.md) | 5-layer security, PBAC policies, tenant isolation |
+| [shared-foundations-generation.md](.agents/rules/shared-foundations-generation.md) | Capability decisions for module, feature, lookup, search and event scaffolding |
 | [ui-components.md](.agents/rules/ui-components.md) | Mandatory `@core/ui/*` primitives, design system tokens |
 
 ### Standard Workflows (`.agents/workflows/`)
@@ -123,3 +145,18 @@ flutter analyze SCRIPE-Coach-App
 ## 6. Active Sprint & Milestone Reference
 
 For active milestone scope, Wave 2A–2E tasks, and the 8 authority blueprints, see [reports/CURRENT_SPRINT.md](reports/CURRENT_SPRINT.md).
+
+---
+
+## 7. Universal 5-Domain Autonomous Routing Matrix
+
+Every agent turn must autonomously classify user requests into one or more domains and execute with the corresponding specialized skills:
+
+| Domain | Auto-Activated Skills | Mandatory Protocol |
+|---|---|---|
+| **Backend** | `scripe-backend`, `senior-backend`, `dotnet-backend-patterns`, `cqrs-implementation`, `tdd-workflow` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
+| **Frontend** | `scripe-frontend`, `senior-frontend`, `react-patterns`, `tanstack-query-expert`, `tailwind-design-system` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
+| **Architecture** | `senior-architect`, `c4-container`, `ddd-strategic-design`, `brainstorming`, `api-design-principles` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger. |
+| **Verification** | `scripe-verification-loop`, `senior-qa`, `playwright-e2e`, `verification-loop`, `api-contract-validator` | 5-stage gate: `dotnet build`, `pnpm build`, `scripe db status`, test execution, `scripe check`. |
+| **Swarms & Management** | `scripe-orchestrator`, `agent-squad`, `team-agent-orchestration`, `subagent-orchestrator`, `orch-pipeline` | Phased subagent swarms: Architect → Backend Lead → Frontend Lead → QA Guardian. |
+

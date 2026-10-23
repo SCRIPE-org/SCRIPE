@@ -30,7 +30,7 @@ Getting started with SCRIPE is effortless. Sign up online, and our onboarding te
 
 ### What technology stack does SCRIPE use?
 
-The backend is built on ASP.NET Core (.NET 9) with Entity Framework Core, SCRIPE mediator (CQRS), and FluentValidation. The frontend uses Next.js 15 with TypeScript, TanStack Query, Zustand, and a custom design system built on Radix UI. Real-time features are powered by SignalR WebSockets, and the platform supports Docker containerization for deployment.
+The backend is built on ASP.NET Core (.NET 10) with Entity Framework Core, SCRIPE mediator (CQRS), and FluentValidation. The frontend uses Next.js 15 with TypeScript, TanStack Query, Zustand, and a custom design system built on Radix UI. Real-time features are powered by SignalR WebSockets, and the platform supports Docker containerization for deployment.
 
 ### Can SCRIPE scale from monolith to microservices?
 

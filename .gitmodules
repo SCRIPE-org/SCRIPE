@@ -10,8 +10,6 @@
 	path = SCRIPE-Dev-Tools
 	url = https://github.com/SCRIPE-org/SCRIPE-Dev-Tools.git
 	branch = main
-
-
 [submodule "SCRIPE-Website"]
 	path = SCRIPE-Website
 	url = https://github.com/SCRIPE-org/SCRIPE-Website.git
@@ -19,4 +17,8 @@
 [submodule "SCRIPE-Coach-App"]
 	path = SCRIPE-Coach-App
 	url = https://github.com/SCRIPE-org/SCRIPE-Coach-App.git
+	branch = main
+[submodule "SCRIPE-Docs-Portal"]
+	path = SCRIPE-Docs-Portal
+	url = https://github.com/SCRIPE-org/SCRIPE-Docs-Portal.git
 	branch = main

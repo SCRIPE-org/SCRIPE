@@ -1,0 +1,68 @@
+# Developer Tools & Studio
+
+- **CLI Tools**
+  - **Scaffolding & Architecture**
+    - [Scaff Module](./01-scaffolding-module.md) -- Comprehensive architectural reference and operational manual for scaffModule within the SCRIPE ecosystem.
+    - [Scaff Blueprint](./02-scaffolding-blueprint.md) -- Comprehensive architectural reference and operational manual for scaffBlueprint within the SCRIPE ecosystem.
+  - **Code Generation & Slices**
+    - [Code Domain](./01-codegen-domain.md) -- Comprehensive architectural reference and operational manual for codeDomain within the SCRIPE ecosystem.
+    - [Code App](./02-codegen-application.md) -- Comprehensive architectural reference and operational manual for codeApp within the SCRIPE ecosystem.
+    - [Code Ui](./03-codegen-ui.md) -- Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+  - **Database Lifecycle & Multi-DB**
+    - [Db Migrations](./01-db-migrations.md) -- Comprehensive architectural reference and operational manual for dbMigrations within the SCRIPE ecosystem.
+    - [Db Ops](./02-db-operations.md) -- Comprehensive architectural reference and operational manual for dbOps within the SCRIPE ecosystem.
+  - **Build & Development Servers**
+    - [Build Servers](./01-build-servers.md) -- Comprehensive architectural reference and operational manual for buildServers within the SCRIPE ecosystem.
+    - [Packages Env](./02-packages-env.md) -- Comprehensive architectural reference and operational manual for packagesEnv within the SCRIPE ecosystem.
+  - **Quality Gates & Testing**
+    - [Quality Check](./01-quality-check.md) -- Comprehensive architectural reference and operational manual for qualityCheck within the SCRIPE ecosystem.
+    - [Quality Tests](./02-quality-tests.md) -- Comprehensive architectural reference and operational manual for qualityTests within the SCRIPE ecosystem.
+  - **Docker & Container Ops**
+    - [Docker Compose](./01-docker-compose.md) -- Comprehensive architectural reference and operational manual for dockerCompose within the SCRIPE ecosystem.
+  - **Enterprise Crypto & Security**
+    - [Crypto Envelope](./01-crypto-envelope.md) -- Comprehensive architectural reference and operational manual for cryptoEnvelope within the SCRIPE ecosystem.
+    - [Sec Audit](./02-security-audit.md) -- Comprehensive architectural reference and operational manual for secAudit within the SCRIPE ecosystem.
+  - **Multi-Tenancy & Performance**
+    - [Tenant Mgmt](./01-tenant-management.md) -- Comprehensive architectural reference and operational manual for tenantMgmt within the SCRIPE ecosystem.
+    - [Cache Feat](./02-cache-features.md) -- Comprehensive architectural reference and operational manual for cacheFeat within the SCRIPE ecosystem.
+  - **Localization Engine**
+    - [Loc Engine](./01-localization-engine.md) -- Comprehensive architectural reference and operational manual for locEngine within the SCRIPE ecosystem.
+  - **Environment & Configuration**
+    - [Env Config](./01-environment-config.md) -- Comprehensive architectural reference and operational manual for envConfig within the SCRIPE ecosystem.
+  - **Platform Diagnostics & Intel**
+    - [Plat Diag](./01-platform-diagnostics.md) -- Comprehensive architectural reference and operational manual for platDiag within the SCRIPE ecosystem.
+    - [Arch Intel](./02-arch-intelligence.md) -- Comprehensive architectural reference and operational manual for archIntel within the SCRIPE ecosystem.
+- **SCRIPE Studio**
+  - **Studio Core & Architecture**
+    - [Overview](./01-overview.md) -- Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+    - [Dashboard](./02-dashboard.md) -- Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+  - **Visual Domain & Schema Design**
+    - [Modules](./01-modules.md) -- Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+    - [Schema Designer](./02-schema-designer.md) -- Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+    - [Prop Builder](./03-property-builder.md) -- Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+    - [Live Ide](./04-live-ide.md) -- Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+  - **Generators & Artifact Catalog**
+    - [Generators](./01-generators.md) -- Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+  - **Database & Multi-DB Management**
+    - [Database](./01-database.md) -- Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+  - **Servers & Container Ops**
+    - [Servers](./01-servers.md) -- Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+    - [Docker](./02-docker.md) -- Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+  - **Environment & Package Explorer**
+    - [Environment](./01-environment.md) -- Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+    - [Packages](./02-packages.md) -- Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+  - **Architecture & Testing Governance**
+    - [Quality Arch](./01-quality-arch.md) -- Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+    - [Testing](./02-testing.md) -- Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+  - **Security, Tenants & Locales**
+    - [Localization](./01-localization.md) -- Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+    - [Enterprise Crypto](./02-enterprise-crypto.md) -- Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+    - [Sec Tenants](./03-security-tenants.md) -- Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+  - **Command Palette & Monitoring**
+    - [Term Palette](./01-terminal-palette.md) -- Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+    - [Monitoring](./02-monitoring.md) -- Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+  - **Engine Internals & API Protocol**
+    - [Engine Api](./01-engine-api.md) -- Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*

@@ -19,7 +19,7 @@ Le délai de rentabilité (Time to value) est la seule mesure qui compte. Ce gui
 
 ### Step 1: 1. Vérification de la Chaîne d'Outils (Toolchain)
 
-Assurez-vous que le SDK .NET 9, Node.js 20+, et votre moteur Docker préféré sont installés et globalement accessibles sur votre machine de développement.
+Assurez-vous que le SDK .NET 10, Node.js 20+, et votre moteur Docker préféré sont installés et globalement accessibles sur votre machine de développement.
 
 ### Step 2: 2. Amorçage Automatisé (Bootstrapping)
 

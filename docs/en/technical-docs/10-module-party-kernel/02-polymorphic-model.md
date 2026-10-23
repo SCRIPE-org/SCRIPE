@@ -2,57 +2,53 @@
 
 Person and Organization abstractions, unified address book, and contact point management.
 
-The Party Kernel provides a unified polymorphic foundation representing all individuals and corporate entities.
-
-> [!NOTE]
-> **Decoupled Entity Modeling**
-> 
-> A single party entity can simultaneously hold roles as a customer, a staff coach, and a corporate vendor.
-
 ## Person vs. Organization Architecture
 
-Polymorphic base class separating individual demographic data from registered corporate structures.
-
-<!-- src/Modules/PartyKernel/PartyKernel.Domain/Entities/Party.cs -->
+<!-- PartyKernel.Domain/Entities -->
 ```csharp
-public abstract class Party : TenantAggregateRoot
+// Party.Type is assigned at creation and is immutable through ordinary updates.
+public class Party : AuditableEntity<Guid>, ITenantAwareEntity
 {
-    public PartyType Type { get; protected set; }
-    public string DisplayName { get; protected set; } = string.Empty;
-    public List<ContactPoint> ContactPoints { get; } = new();
-    public List<PartyRole> Roles { get; } = new();
-
-    public void AddContactPoint(ContactPointType type, string value, bool isPrimary = false)
-    {
-        if (isPrimary) ContactPoints.ForEach(cp => cp.ClearPrimary());
-        ContactPoints.Add(new ContactPoint(Id, type, value, isPrimary));
-    }
+    public Guid? TenantId { get; init; }
+    public PartyType Type { get; init; }
+    public string DisplayName { get; set; }
 }
 
-public sealed class PartyPerson : Party
+// Person names preserve the entered full name. Structured parts are optional;
+// legacy FirstName/LastName fields are retained without manufacturing a split.
+public class PartyPerson : AggregateRoot<Guid>, ITenantAwareEntity
 {
-    public string FirstName { get; private set; } = string.Empty;
-    public string LastName { get; private set; } = string.Empty;
-    public DateOnly? BirthDate { get; private set; }
+    public Guid PartyId { get; init; }
+    public string? FullName { get; set; }
+    public string? GivenName { get; set; }
+    public string? MiddleNames { get; set; }
+    public string? FamilyName { get; set; }
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
 }
 
-public sealed class PartyOrganization : Party
+public class PartyOrganization : AuditableEntity<Guid>, ITenantAwareEntity
 {
-    public string LegalName { get; private set; } = string.Empty;
-    public string TaxRegistrationNumber { get; private set; } = string.Empty;
+    public Guid PartyId { get; init; }
+    public string LegalName { get; set; }
+    public string? TaxId { get; set; }
 }
 ```
 
-## Contact Point Management
-
-Multi-channel contact details (email, phone, SMS, WhatsApp) with primary flags and verification statuses.
-
 ## Party Model APIs
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/party-kernel/parties` | Search parties across Person and Organization types | Bearer JWT | `parties.view` |
-| `POST` | `/api/v1/party-kernel/parties/person` | Register an individual person profile | Bearer JWT | `parties.create` |
+<!-- Tenant-scoped profile and lookup routes -->
+```http
+# Profile uses the encrypted Party ID and a safe typed projection.
+GET /api/v1/Parties/{encryptedPartyId}/profile
+# Requires parties.view and party-people.view or party-organizations.view.
+
+# Selector results expose encrypted Party IDs and safe summary fields only.
+GET /api/v1/Parties/people/lookup?page=1&pageSize=20&search=...
+GET /api/v1/Parties/organizations/lookup?page=1&pageSize=20&search=...
+# Requires parties.view and the matching party-people.view / party-organizations.view.
+# The server derives tenant scope from the authenticated caller; request tenant IDs are ignored.
+```
 
 ---
 
@@ -60,5 +56,4 @@ Multi-channel contact details (email, phone, SMS, WhatsApp) with primary flags a
 
 - [Party Kernel & Polymorphic Directory](../../technical-docs/10-module-party-kernel)
 - [Party Relationship Graph](../../technical-docs/10-module-party-kernel)
-- [Party Deduplication & Merge Engine](../../technical-docs/10-module-party-kernel)
 

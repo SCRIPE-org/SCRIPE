@@ -1,0 +1,29 @@
+# Frontend and Studio scope re-audit (2026-10-22)
+
+This is a read-only source census of frontend tenant/permission context and scope references. It is compared with accepted ADR-012–024 and current backend findings. It does not prove backend authorization or runtime isolation.
+
+## Tenant context in the frontend
+
+`SCRIPE-Frontend/src/core/providers/tenant-context-provider.tsx:78-114` hydrates the selected tenant from `sessionStorage`, permits entry when the client permission list contains `tenants.drill_down`, and synchronizes the API service's tenant context. `TenantNodeCard.tsx:177` and `useTenantDetailViewModel.ts:52` call `enterTenantWorld`. Entry stores tenant ID/name, sets API context, clears navigation caches, invalidates TanStack Query caches, and navigates home (`:116-145`). Exit clears session and service state, clears navigation caches, invalidates queries, and navigates home (`:152-168`).
+
+`api.service.ts:188-190` sends `X-Tenant-Context` on API calls. Its error interceptor recognizes `TENANT_CONTEXT_FORBIDDEN`, `TENANT_CONTEXT_INVALID`, and `TENANT_CONTEXT_OUT_OF_SCOPE`, then clears the API-service context and the session-storage value (`:341-357`). `api-service-403-details.test.ts:220-245` tests that service-level reset behavior. I found no dedicated `TenantContextProvider` test. The server remains authoritative; client permission checks and this header only choose a requested context.
+
+Potential client-state defect: `navigateToBreadcrumb` updates React state and API context and invalidates query caches (`tenant-context-provider.tsx:173-195`) but does not update `sessionStorage`. After entering a deeper tenant and then navigating to an earlier breadcrumb, a reload can hydrate the previously stored deeper tenant. Also, when the API interceptor clears an invalid context, it does not update the provider's `currentTenant` React state; the banner/UI can continue showing a tenant context while subsequent requests omit the header. These are source-derived state synchronization risks; I found no provider-level tests reproducing them. Resolve by making context changes atomic through one provider-owned transition and testing enter, breadcrumb, invalid-context rejection, and reload.
+
+## Branch and Department UX
+
+A search of `SCRIPE-Frontend/src` for `branchId`, `BranchId`, `departmentId`, `DepartmentId`, `branch_id`, `department_id`, and `X-Branch-Id` returned nine files total; six are production Site DTO/entity/interface/mapper/locale references to the existing `Site.BranchId`. The other three are unrelated test names containing “errorBranch”. There is no active branch selector/context, allowed-branch membership state, Department ID model/context, or department selector in the searched frontend source. No OrganizationCore Branch/Department administration module was found under `src/modules`. Site's Branch field is data representation, not a cross-module branch authorization context.
+
+This leaves ADR-013/014/015/019 unimplemented in the frontend contract: users cannot manage explicit Department↔Branch membership here; no selected Branch is carried as context; no role-grant UI expresses independent Branch and Department grants or the both-grants intersection; and no narrower Site/Facility/Resource grant UI was identified in this census. The backend must not treat a browser-selected context as authority.
+
+## Permission UI and Studio choices
+
+`PermissionProvider`/`PermissionGate` evaluate the cached client permission list and special admin flags (`core/providers/permission-provider.tsx:164-201,317-333`; `core/components/permission-gate.tsx:67-88`). This controls what UI is shown; it does not validate target tenant, branch, department, or owner. Tenant and role UI must mirror backend grants but cannot replace the backend's per-request checks. The local superadmin shortcut returns true for every client permission; ensure this is not mistaken for PBAC enforcement in the API.
+
+Studio currently exposes Row-Level Ownership choices `TenantScoped`, `OwnerOnly (CreatedBy == CurrentUser)`, `DepartmentScoped`, and `PublicRead` (`SCRIPE-Dev-Tools/scripe-studio/ui/src/components/EntityBuilder/EntityConfigBuilder.tsx:882-895`). It has no BranchScoped or BranchAndDepartment option in this control. The OwnerOnly label conflicts with accepted ADR-017, which separates assigned OwnerId/AssigneeId from immutable CreatedBy. The Department label offers a scope that the production frontend has no user context for and the reviewed backend has no production row-filter adopter for. Keep these choices hidden or clearly marked unavailable until the generated and production backend path is enforced and tested; add only after backend support is live.
+
+## Coverage and limits
+
+The frontend has useful API-service tests for context rejection, and feature tests frequently mock `useTenantContext`; that is not equivalent to testing provider state transitions or end-to-end tenant cache isolation. No test was found specifically for `TenantContextProvider`, `enterTenantWorld`, `navigateToBreadcrumb`, Branch context, or Department context. This review used source searches and read the named provider/service/UI files; it was not a semantic review of every frontend file or every API consumer. Existing broader frontend build/test environment failures are recorded in `QA_REVIEW_v1.md`; this read-only documentation update did not rerun them.
+
+Recommended acceptance tests: entering, exiting, and breadcrumb navigation persist exactly one selected tenant context; middleware rejection clears both React and API state and all relevant caches; reload never restores a stale child context; UI scope selection cannot broaden server grants; Branch and Department grants are independently visible/manageable; combined records require both grants; no Department membership or owner audit field alone creates data access.

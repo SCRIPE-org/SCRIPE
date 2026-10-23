@@ -2,12 +2,12 @@
   "runner": "openai-codex",
   "defaultShell": "powershell",
   "buildTargets": {
-    "backend": "dotnet build SCRIPE-Backend.sln",
+    "backend": "dotnet build SCRIPE-Backend.slnx",
     "frontend": "pnpm --dir SCRIPE-Frontend build",
     "tools": "node SCRIPE-Dev-Tools/scripe.js build frontend"
   },
   "testTargets": {
-    "backend": "dotnet test SCRIPE-Backend.sln",
+    "backend": "dotnet test SCRIPE-Backend.slnx",
     "frontend": "pnpm --dir SCRIPE-Frontend test",
     "mobile": "flutter test SCRIPE-Coach-App"
   },

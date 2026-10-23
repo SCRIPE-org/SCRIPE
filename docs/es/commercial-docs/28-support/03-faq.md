@@ -8,7 +8,7 @@ Respuestas a las preguntas más frecuentes sobre la arquitectura, las licencias,
 
 ### ¿Qué es SCRIPE?
 
-SCRIPE es una plataforma ERP modular de grado empresarial construida con .NET 9 y Next.js 15. Proporciona una base lista para producción con Arquitectura Limpia, multitenencia, control de acceso basado en roles, capacidades en tiempo real y un catálogo creciente de módulos comerciales, todo desde una única base de código que admite implementaciones de monolito, puerta de enlace (gateway) y microservicios.
+SCRIPE es una plataforma ERP modular de grado empresarial construida con .NET 10 y Next.js 15. Proporciona una base lista para producción con Arquitectura Limpia, multitenencia, control de acceso basado en roles, capacidades en tiempo real y un catálogo creciente de módulos comerciales, todo desde una única base de código que admite implementaciones de monolito, puerta de enlace (gateway) y microservicios.
 
 ### ¿Para quién está diseñado SCRIPE?
 
@@ -30,7 +30,7 @@ Puede tener SCRIPE funcionando localmente en menos de 15 minutos. Clone el repos
 
 ### ¿Qué stack tecnológico utiliza SCRIPE?
 
-El backend está construido con ASP.NET Core (.NET 9) con Entity Framework Core, SCRIPE mediator (CQRS) y FluentValidation. El frontend utiliza Next.js 15 con TypeScript, TanStack Query, Zustand y un sistema de diseño personalizado construido sobre Radix UI. Las características en tiempo real están impulsadas por SignalR WebSockets, y la plataforma admite la contenedorización con Docker para el despliegue.
+El backend está construido con ASP.NET Core (.NET 10) con Entity Framework Core, SCRIPE mediator (CQRS) y FluentValidation. El frontend utiliza Next.js 15 con TypeScript, TanStack Query, Zustand y un sistema de diseño personalizado construido sobre Radix UI. Las características en tiempo real están impulsadas por SignalR WebSockets, y la plataforma admite la contenedorización con Docker para el despliegue.
 
 ### ¿Puede SCRIPE escalar de monolito a microservicios?
 

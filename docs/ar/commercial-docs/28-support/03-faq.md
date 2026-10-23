@@ -8,7 +8,7 @@
 
 ### ما هي منصة SCRIPE؟
 
-SCRIPE هي منصة ERP معيارية بمستوى المؤسسات مبنية على .NET 9 و Next.js 15. توفر أساساً جاهزاً للإنتاج مع بنية نظيفة (Clean Architecture)، وتعدد الوحدات (Multi-tenancy)، والتحكم في الوصول القائم على الأدوار (RBAC)، والقدرات في الوقت الفعلي، وكتالوج متنامي لوحدات الأعمال — كل ذلك من قاعدة كود واحدة تدعم النشر كبنية أحادية (Monolith)، وبوابة (Gateway)، وخدمات مصغرة (Microservices).
+SCRIPE هي منصة ERP معيارية بمستوى المؤسسات مبنية على .NET 10 و Next.js 15. توفر أساساً جاهزاً للإنتاج مع بنية نظيفة (Clean Architecture)، وتعدد الوحدات (Multi-tenancy)، والتحكم في الوصول القائم على الأدوار (RBAC)، والقدرات في الوقت الفعلي، وكتالوج متنامي لوحدات الأعمال — كل ذلك من قاعدة كود واحدة تدعم النشر كبنية أحادية (Monolith)، وبوابة (Gateway)، وخدمات مصغرة (Microservices).
 
 ### لمن صُممت SCRIPE؟
 
@@ -30,7 +30,7 @@ SCRIPE هي منصة ERP معيارية بمستوى المؤسسات مبنية
 
 ### ما هي حزمة التكنولوجيا (Tech Stack) التي تستخدمها SCRIPE؟
 
-الواجهة الخلفية (Backend) مبنية على ASP.NET Core (.NET 9) مع Entity Framework Core، و SCRIPE mediator (لنمط CQRS)، و FluentValidation. تستخدم الواجهة الأمامية (Frontend) Next.js 15 مع TypeScript، و TanStack Query، و Zustand، ونظام تصميم مخصص مبني على Radix UI. يتم تشغيل ميزات الوقت الفعلي (Real-time) بواسطة SignalR WebSockets، وتدعم المنصة النشر عبر حاويات Docker.
+الواجهة الخلفية (Backend) مبنية على ASP.NET Core (.NET 10) مع Entity Framework Core، و SCRIPE mediator (لنمط CQRS)، و FluentValidation. تستخدم الواجهة الأمامية (Frontend) Next.js 15 مع TypeScript، و TanStack Query، و Zustand، ونظام تصميم مخصص مبني على Radix UI. يتم تشغيل ميزات الوقت الفعلي (Real-time) بواسطة SignalR WebSockets، وتدعم المنصة النشر عبر حاويات Docker.
 
 ### هل يمكن أن تتوسع SCRIPE من البنية الأحادية إلى الخدمات المصغرة؟
 

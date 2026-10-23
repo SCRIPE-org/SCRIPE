@@ -4,6 +4,8 @@ trigger: always_on
 
 # SCRIPE CLI Reference (scripe.js)
 
+For capability selection and module-owned security decisions, follow [Shared Foundations: Generation Decisions](shared-foundations-generation.md). Inspect the current CLI package entry points and templates before invoking or extending a command; the root `scripe.js` wrapper is not guaranteed in every checkout.
+
 > Runner: scripe <cmd> (or node SCRIPE-Dev-Tools/scripe.js <cmd>). Run from repo root.
 > Flags: --dry-run (preview), --confirm (skip prompts), --backend-only, --frontend-only, --json (CI).
 
@@ -37,11 +39,11 @@ trigger: always_on
 | Command & Syntax | Description |
 |---|---|
 | `db add-migration <Name> -m <Mod> [-p Provider]` | Multi-DB migration |
-| `db update [-m <Mod> | --all]` | Apply pending EF migrations |
+| `db update [-m <Mod> [--no-build] | --all]` | Apply pending EF migrations; single-module `--no-build` uses existing build outputs |
 | `db remove-migration -m <Mod>` | Revert latest migration |
 | `db seed [--dev -m <Mod> | --reset]` | Run seeders (prod, dev, reset) |
 | `db status --all` | Applied vs pending migrations |
-| `db reset -m <Mod> --confirm` | Drop + recreate DB schema |
+| `db reset -m <Mod> --confirm` | Development/local only: roll back and reapply the selected module's migrations, then run its reset seeder |
 | `db backup [--all -e <env> | -m <Mod>]` | Backup DB to SQL/dump archive |
 | `db restore <file> -e <env>` | Restore DB from backup file |
 | `db list-backups` / `prune-backups` | List or prune backup files |
@@ -52,10 +54,11 @@ trigger: always_on
 
 | Command & Syntax | Description |
 |---|---|
-| `build <backend|frontend|mobile|all>` | Compile backend, frontend, mobile |
-| `dev <backend|frontend|all> [--no-browser]` | Launch dev servers with hot reload |
+| `build <backend|frontend|docs|mobile|all>` | Compile backend, frontend, docs portal, mobile |
+| `dev <backend|frontend|docs|all> [--no-browser]` | Launch dev servers with hot reload (docs on :3002) |
 | `start <backend|frontend|all> [--published]` | Launch production release builds |
 | `install` / `restore [--frozen]` | Restore NuGet & pnpm deps |
+| `docs <sync|validate|coverage>` | Markdown generator & validation from TS models |
 | `check [--quick|--fix]` | Gate: Lint+format+build+test+locales |
 | `lint [frontend] [--fix]` / `format [--check]` | Monorepo lint & code formatting |
 | `test [backend|frontend|--all] [--watch]` | Run backend & frontend test suites |

@@ -27,9 +27,10 @@
 - [Recycle Bin](./technical-docs/21-module-recycle-bin/README.md)
 - [Security](./technical-docs/22-security/README.md)
 - [Infrastructure](./technical-docs/23-infrastructure/README.md)
-- [Frontend Modules](./technical-docs/24-frontend/README.md)
-- [API Reference](./technical-docs/25-api-reference/README.md)
-- [Tutorials](./technical-docs/26-tutorials/README.md)
+- [Developer Tools & Studio](./technical-docs/24-dev-tools/README.md)
+- [Frontend Modules](./technical-docs/25-frontend/README.md)
+- [API Reference](./technical-docs/26-api-reference/README.md)
+- [Tutorials](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +46,4 @@
 - [Modules](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-06T21:53:23.614Z*
+*Generated: 2026-10-23T04:35:22.699Z*

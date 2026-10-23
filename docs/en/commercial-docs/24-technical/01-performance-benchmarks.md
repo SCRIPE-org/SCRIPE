@@ -2,7 +2,7 @@
 
 Transparent, real-world performance metrics, optimization strategies, and horizontal scaling capabilities.
 
-SCRIPE isn't just scalable; it is explosively fast. By utilizing .NET 9's latest performance improvements and aggressive distributed caching, the platform handles massive concurrent loads with hardware-level efficiency.
+SCRIPE isn't just scalable; it is explosively fast. By utilizing .NET 10's latest performance improvements and aggressive distributed caching, the platform handles massive concurrent loads with hardware-level efficiency.
 
 ## Sustained API Velocity
 

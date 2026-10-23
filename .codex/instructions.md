@@ -25,7 +25,7 @@ When running autonomously without interactive human guidance, adhere strictly to
 
 ### Phase 2: Targeted Implementation
 - Apply the appropriate architecture rules:
-  - **Backend (.NET 9):** Clean Architecture 3-project boundary (`.Domain`, `.Application`, `.Infrastructure`), CQRS via AstraFlow, Result pattern (`Result<T>`), UTC timestamps, `AuditableEntity`.
+  - **Backend (.NET 10):** Clean Architecture 3-project boundary (`.Domain`, `.Application`, `.Infrastructure`), CQRS via AstraFlow, Result pattern (`Result<T>`), UTC timestamps, `AuditableEntity`.
   - **Frontend (Next.js / React 19):** Sub-module isolation (`src/modules/{module}/{sub-module}/`), MVVM data flow (`View → ViewModel → Repo → Service → IApiService → HTTP`), mandatory `@core/ui/*` primitives, React Compiler memoization rules.
 - Maintain file and comment integrity: preserve existing comments and docstrings.
 
@@ -33,8 +33,8 @@ When running autonomously without interactive human guidance, adhere strictly to
 - Execute target build and test commands configured in `.codex/config.json`:
   ```powershell
   # Backend
-  dotnet build SCRIPE-Backend.sln
-  dotnet test SCRIPE-Backend.sln
+  dotnet build SCRIPE-Backend.slnx
+  dotnet test SCRIPE-Backend.slnx
 
   # Frontend
   pnpm --dir SCRIPE-Frontend build

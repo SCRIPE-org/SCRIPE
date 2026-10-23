@@ -135,3 +135,21 @@ For complex files, add a file-level comment block at the top:
 - **ALWAYS document EF configuration constraints** (max lengths, precision, indexes, FK behavior)
 - **ALWAYS run build verification** after adding docs to ensure XML validity
 
+---
+
+## Documentation Portal Architecture (SCRIPE-Docs-Portal)
+
+The platform's technical and commercial documentation is housed in `SCRIPE-Docs-Portal/`, a standalone Next.js 16 (App Router) submodule repository:
+- **Hosting & Ports:** Local development runs on port 3002 (`http://localhost:3002`); production target is `docs.scripe.org`.
+- **Decoupled Architecture:** `SCRIPE-Frontend` does NOT contain documentation pages or content models. Server-level redirects in `SCRIPE-Frontend/next.config.ts` route `/docs/*` and `/commercial/*` to `NEXT_PUBLIC_DOCS_URL`.
+- **Two Core Documentation Pillars:**
+  1. **Technical Documentation:** `/technical/[...slug]` — architecture, modules, APIs, schemas, developer guides.
+  2. **Commercial Platform Documentation:** `/commercial/[...slug]` — commercial value propositions, capabilities, pricing models.
+- **Multilingual Registries:** 7 supported languages (`EN`, `AR` with RTL, `FR`, `RU`, `ZH`, `ES`, `DE`) stored in `SCRIPE-Docs-Portal/src/locales/`.
+- **CLI Synchronization:** Markdown synchronization from TypeScript models is managed via `scripe docs sync` and validated via `scripe docs validate`.
+- **Build & Verification:**
+  - `pnpm --dir SCRIPE-Docs-Portal build`
+  - `node SCRIPE-Dev-Tools/scripe.js build docs`
+  - `node SCRIPE-Dev-Tools/scripe.js dev docs`
+
+

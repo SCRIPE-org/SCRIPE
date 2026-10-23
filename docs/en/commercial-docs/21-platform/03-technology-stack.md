@@ -2,7 +2,7 @@
 
 A fully transparent breakdown of the exact frameworks, libraries, and open-source packages that run the SCRIPE core engine.
 
-We don't reinvent the wheel. SCRIPE acts as the ultimate architectural glue, seamlessly integrating the absolute best-in-class, battle-tested modern frameworks (.NET 9, Next.js 15, React 19) into a singular, cohesive enterprise vision.
+We don't reinvent the wheel. SCRIPE acts as the ultimate architectural glue, seamlessly integrating the absolute best-in-class, battle-tested modern frameworks (.NET 10, Next.js 15, React 19) into a singular, cohesive enterprise vision.
 
 ## The Backend Architecture Matrix
 

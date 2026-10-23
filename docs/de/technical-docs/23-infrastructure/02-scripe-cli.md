@@ -217,7 +217,7 @@ Liest die scripe.config.json im Projektstamm.
 {
   "backend": {
     "root": "./SCRIPE-Backend",
-    "solutionFile": "SCRIPE-Backend.sln",
+    "solutionFile": "SCRIPE-Backend.slnx",
     "modulesDir": "src/Modules",
     "hostDir": "src/Host/API",
     "coreDir": "src/Core"

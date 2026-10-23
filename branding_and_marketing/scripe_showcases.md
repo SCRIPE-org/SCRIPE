@@ -711,7 +711,7 @@ scripe remove-module --last --confirm               # Last created module
 **What `scripe new-module Products` auto-wires (12+ files):**
 | File | What's Added |
 |---|---|
-| `SCRIPE-Backend.sln` | 3 project references (Domain, Application, Infrastructure) |
+| `SCRIPE-Backend.slnx` | 3 project references (Domain, Application, Infrastructure) |
 | `API.csproj` | Project references for all 3 layers |
 | `Program.cs` | Module registration and dependency injection |
 | `appsettings.json` | Connection string, module config |

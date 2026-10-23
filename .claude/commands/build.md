@@ -3,7 +3,7 @@
 Execute targeted or comprehensive builds across SCRIPE monorepo components.
 
 ## Target Options
-- `backend`: Build .NET 9 backend solution.
+- `backend`: Build .NET 10 backend solution.
 - `frontend`: Build Next.js 15/16 frontend application.
 - `mobile`: Build Flutter Coach App.
 - `cli`: Validate Node.js dev-tools.
@@ -14,7 +14,7 @@ Execute targeted or comprehensive builds across SCRIPE monorepo components.
 1. Parse the target argument (default to `all` or the current working context):
    - **Backend:**
      ```powershell
-     dotnet build SCRIPE-Backend.sln --configuration Release
+     dotnet build SCRIPE-Backend.slnx --configuration Release
      ```
    - **Frontend:**
      ```powershell
