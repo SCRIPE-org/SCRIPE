@@ -1,8 +1,9 @@
+
 # IDE
 .vs/
 .vscode/
 .idea/
-.claude/
+
 
 # OS
 Thumbs.db
@@ -15,6 +16,7 @@ Thumbs.db
 *.resolved
 _scr_tools_temp/
 tools/scripe-cli/dist/
+.build-temp/
 
 # SCRIPE Studio runtime (tokens, SQLite DBs — regenerated on start)
 .studio/
@@ -35,3 +37,9 @@ docs-export/
 SCRIPE_RELAY_VNEXT_CLAUDE_HANDOFF_SOURCE_FIDELITY/
 .playwright-mcp/
 .aider*
+
+# droPrompt scripts & responses
+call_droprompt.ps1
+*call_droprompt*.ps1
+*droprompt_response*.json
+.agents/teamwork
