@@ -82,6 +82,12 @@ flutter analyze SCRIPE-Coach-App
    - Do NOT wrap lightweight derived values (`.find()`, string formatting) in manual `useMemo`.
    - **NEVER** pass optional-chaining or nested property paths (`[field?.id]`) into dependency arrays.
 5. **Decoupled Documentation Portal:** Documentation is housed in the standalone submodule `SCRIPE-Docs-Portal` (`docs.scripe.org` / `localhost:3002`). `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+6. **Nexus Token System & Card Anatomy:**
+   - Always map surfaces to `--nx-ground` (canvas), `--nx-surface` (cards), and `--nx-raised` (nested containers/headers). Never hardcode dark theme colors (`bg-[#0c101a]`, `text-white`, `border-slate-*`) that break Light Theme.
+   - Text hierarchy must use `--nx-ink` (primary/headings), `--nx-ink-2` (secondary/body), and `--nx-ink-3` (muted/metadata).
+   - Card anatomy: Cards at rest are flat matte slabs bounded by hairline borders (`border-nx-line`). Resting box shadows (`shadow-xs`, `shadow-sm`, `shadow-md`) and pseudo-gradient accent bars are strictly prohibited. Hover brightens the hairline (`hover:border-nx-line-hi`).
+   - High Contrast Rule: Signal Lime (`--nx-accent`, `--nx-accent-fill`) MUST always use ink text (`text-nx-on-fill`), never white text (`text-white`).
+   - Semantic Status Tokens: Feature statuses, alerts, and badges MUST use semantic tokens (`success`, `warning`, `destructive`, `info`, `primary`). Raw palette hexes (`#0ea5e9`, `#8b5cf6`, `#10b981`) and raw Tailwind color scales are prohibited.
 
 ### 3.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).

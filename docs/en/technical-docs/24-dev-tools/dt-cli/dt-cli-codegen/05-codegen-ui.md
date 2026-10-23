@@ -1,0 +1,213 @@
+# Code Ui
+
+Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+
+Deep architectural dive and developer guide for codeUi, detailing operational workflows, parameters, and verification gates.
+
+```mermaid
+graph TD
+    swagger(["Swagger Node"])
+    zod{{"Zod Node"}}
+    hook(["Hook Node"])
+    view(["View Node"])
+    swagger -->|"Generate Transition"| zod
+    zod -->|"Validate Transition"| hook
+    hook -->|"Render Transition"| view
+```
+
+**Interactive CLI & Terminal Simulation**
+
+#### TanStack Query Hook
+
+```bash
+$ scripe new-hook Billing useInvoiceStats
+SCRIPE Engine: Executed successfully for [Hook]. Generated artifacts verified with 0 warnings.
+```
+
+#### shadcn/ui Component
+
+```bash
+$ scripe new-component Billing InvoiceStatusBadge --type view
+SCRIPE Engine: Executed successfully for [Comp]. Generated artifacts verified with 0 warnings.
+```
+
+#### Next.js Route Page
+
+```bash
+$ scripe new-page invoices/manage --permission "Billing.Invoices.Manage"
+SCRIPE Engine: Executed successfully for [Page]. Generated artifacts verified with 0 warnings.
+```
+
+#### Swagger API Sync
+
+```bash
+$ scripe sync-api https://localhost:5035/swagger/v1/swagger.json -m Billing --check
+SCRIPE Engine: Executed successfully for [Sync]. Generated artifacts verified with 0 warnings.
+```
+
+## Code Ui
+
+### NewHook Command
+
+Executes enterprise command NewHook with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-hook <module> <name> [--dry-run]
+
+# Real-world usage:
+$ scripe new-hook Billing useInvoices
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target sub-module directory |
+| <name> | string (required) | - | Hook function name (e.g., useInvoices) |
+| --dry-run | boolean | false | Preview hook file |
+
+### NewComponent Command
+
+Executes enterprise command NewComponent with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-component <module> <name> [-t <type>] [--dry-run]
+
+# Real-world usage:
+$ scripe new-component Billing InvoiceTable -t view
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target module |
+| <name> | string (required) | - | React component name |
+| -t, --type <type> | ui | view | form | card | list | dialog | ui | Component archetype and style preset |
+| --dry-run | boolean | false | Preview component file |
+
+### NewPage Command
+
+Executes enterprise command NewPage with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-page <route> [--permission <perm>] [--dry-run]
+
+# Real-world usage:
+$ scripe new-page billing/invoices/[id] --permission "Invoicing.View"
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <route> | string (required) | - | Next.js App Router path (e.g. billing/invoices/[id]) |
+| --permission <perm> | string | - | PBAC permission constant to bind in PAGE_PERMISSIONS |
+| --dry-run | boolean | false | Preview page.tsx file |
+
+### NewZod Command
+
+Executes enterprise command NewZod with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-zod-schema <module> <entity> -p "<properties>" [--dry-run]
+
+# Real-world usage:
+$ scripe new-zod-schema Billing Invoice -p "Title:string:required,Amount:decimal:min(0)"
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target module |
+| <entity> | string (required) | - | Entity name for Zod schema |
+| -p, --properties <props> | string (DSL) | - | Property definitions DSL |
+| --dry-run | boolean | false | Preview Zod schema |
+
+### NewZustand Command
+
+Executes enterprise command NewZustand with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-zustand-store <module> <name> [--dry-run]
+
+# Real-world usage:
+$ scripe new-zustand-store Billing InvoiceSelection
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target module |
+| <name> | string (required) | - | Store name (e.g., InvoiceSelection) |
+| --dry-run | boolean | false | Preview store file |
+
+### NewStorybook Command
+
+Executes enterprise command NewStorybook with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-storybook <module> <component> [--dry-run]
+
+# Real-world usage:
+$ scripe new-storybook Billing InvoiceCard
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target module |
+| <component> | string (required) | - | Target component name |
+| --dry-run | boolean | false | Preview CSF3 story file |
+
+### NewE2e Command
+
+Executes enterprise command NewE2e with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe new-e2e-spec <module> <entity> [--route <route>] [--dry-run]
+
+# Real-world usage:
+$ scripe new-e2e-spec Billing Invoice --route billing/invoices
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <module> | string (required) | - | Target module |
+| <entity> | string (required) | - | Entity name |
+| --route <route> | string | {module}/{entity-kebab} | Frontend page route to target |
+| --dry-run | boolean | false | Preview Playwright test spec |
+
+### SyncApi Command
+
+Executes enterprise command SyncApi with type-safe parameters, safety gates, and dry-run preview support.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe sync-api <url> -m <module> [options]
+
+# Real-world usage:
+scripe sync-api https://localhost:5035/swagger/v1/swagger.json -m Billing --check
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| <url> | string (URL, required) | - | Swagger/OpenAPI JSON endpoint URL |
+| -m, --module <module> | string (required) | - | Target frontend module name |
+| --check | boolean | false | Drift gate: exit 1 if generated files differ from spec (CI) |
+| --tag <tags> | string (comma-separated) | - | Only generate clients for specified OpenAPI tags |
+| --prune | boolean | false | Delete generated clients whose tag no longer exists in spec |
+| --json | boolean | false | Machine-readable change report |
+| --dry-run | boolean | false | Preview generated clients without disk mutation |
+
+> [!NOTE]
+> **Code Ui**
+> 
+> Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+
+---
+
+## See Also
+
+- [Scaff Module](../../technical-docs/24-dev-tools/dt-cli/dt-cli-scaffolding)
+- [Scaff Blueprint](../../technical-docs/24-dev-tools/dt-cli/dt-cli-scaffolding)
+- [Code Domain](../../technical-docs/24-dev-tools/dt-cli/dt-cli-codegen)
+

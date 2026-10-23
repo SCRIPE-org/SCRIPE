@@ -72,5 +72,5 @@ export function reduceBookingWorkspace(
 
 - [Venue & Facilities Operations](../../technical-docs/05-module-venue)
 - [Availability Engine & Interval Trees](../../technical-docs/05-module-venue)
-- [Venue Hierarchy & Concurrent Booking](../../technical-docs/26-tutorials)
+- [Venue Booking Journey](../../technical-docs/27-tutorials/tut-user-journeys)
 
