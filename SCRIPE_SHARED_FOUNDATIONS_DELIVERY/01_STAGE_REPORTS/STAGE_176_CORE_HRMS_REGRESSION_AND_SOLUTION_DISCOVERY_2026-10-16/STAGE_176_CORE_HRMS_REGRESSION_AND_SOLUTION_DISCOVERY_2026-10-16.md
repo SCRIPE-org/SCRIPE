@@ -4,7 +4,7 @@
 
 **Actual stage scope:** Run the full Core.Application.Tests and HRMS.Application.Tests projects after Stage 175's contact-search changes. Fix the repository-root discovery defect exposed by the first complete Core run.
 
-**Decisions and ownership:** The two failing Core parity tests assumed a legacy `SCRIPE-Backend.sln` file. The current backend checkout contains `SCRIPE-Backend.slnx`. The smallest correction was to let each test find either supported solution filename. This changes only test infrastructure, not application runtime behavior, Party contracts, or Party source.
+**Decisions and ownership:** The two failing Core parity tests assumed a legacy `SCRIPE-Backend.slnx` file. The current backend checkout contains `SCRIPE-Backend.slnx`. The smallest correction was to let each test find either supported solution filename. This changes only test infrastructure, not application runtime behavior, Party contracts, or Party source.
 
 **Files and real code changes:**
 
@@ -12,7 +12,7 @@
 - `SCRIPE-Backend/tests/Core.Application.Tests/AllModulesFeatureEnforcementCatalogParityTests.cs` — same correction for the feature catalog parity test.
 - `SCRIPE_SHARED_FOUNDATIONS_DELIVERY/01_STAGE_REPORTS/STAGE_176_CORE_HRMS_REGRESSION_AND_SOLUTION_DISCOVERY_2026-10-16/STAGE_176_CORE_HRMS_REGRESSION_AND_SOLUTION_DISCOVERY_2026-10-16.md` — this stage record.
 
-**Before → after behavior:** Before, each parity test walked upward from the test assembly looking only for `SCRIPE-Backend.sln`, so both failed before reading catalogs in this `.slnx` checkout. After, they find the actual backend root and execute their catalog assertions.
+**Before → after behavior:** Before, each parity test walked upward from the test assembly looking only for `SCRIPE-Backend.slnx`, so both failed before reading catalogs in this `.slnx` checkout. After, they find the actual backend root and execute their catalog assertions.
 
 **Production adopter / module impact:** No runtime module changes. The full Core test project compiles the referenced application/infrastructure graph. The full HRMS application test project exercises its unit suite. The Stage 175 registered API/PostgreSQL behavior remains separately evidenced by its 1/1 integration fact.
 

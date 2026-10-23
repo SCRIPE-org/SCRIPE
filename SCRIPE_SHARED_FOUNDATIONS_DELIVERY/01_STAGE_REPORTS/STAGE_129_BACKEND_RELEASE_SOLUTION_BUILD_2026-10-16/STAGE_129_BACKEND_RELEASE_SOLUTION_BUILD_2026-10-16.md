@@ -8,7 +8,7 @@
 
 Working directory: `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`.
 
-Command: `dotnet build SCRIPE-Backend.sln --configuration Release --no-restore`.
+Command: `dotnet build SCRIPE-Backend.slnx --configuration Release --no-restore`.
 
 Result: exit code **0**, **0 errors, 26 warnings**, elapsed **3:47.97**. The solution includes the API host, module projects, PartyKernel projects, and application test assemblies; this is compilation evidence and does not change or verify Party behavior. The build emitted existing NU1902/NU1903 advisories for `System.Security.Cryptography.Pkcs` 9.0.11, an Identity dev-seeder nullability warning, lower-case migration class-name warnings in Integrations, and a Finance test nullability warning. No source was changed by this build; no database or migration execution occurred.
 

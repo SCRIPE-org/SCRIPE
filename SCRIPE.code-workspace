@@ -39,8 +39,8 @@
     "typescript.suggest.paths": true,
     "javascript.suggest.paths": true,
     "typescript.preferences.includePackageJsonAutoImports": "auto",
-    "dotnet.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.sln",
-    "omnisharp.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.sln",
+    "dotnet.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.slnx",
+    "omnisharp.defaultSolution": "SCRIPE-Backend/SCRIPE-Backend.slnx",
     "files.watcherExclude": {
       "**/.git/objects/**": true,
       "**/.git/subtree-cache/**": true,

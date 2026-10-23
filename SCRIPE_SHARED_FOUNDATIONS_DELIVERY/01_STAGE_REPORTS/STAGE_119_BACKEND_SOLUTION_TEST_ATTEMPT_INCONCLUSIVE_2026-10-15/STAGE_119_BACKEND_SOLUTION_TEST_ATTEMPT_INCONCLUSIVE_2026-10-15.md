@@ -6,7 +6,7 @@
 
 ## Evidence
 
-The existing command was `dotnet test SCRIPE-Backend.sln -c Release --no-build -m:1 --logger 'console;verbosity=minimal'` from `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`. It used the approved process-scoped PostgreSQL scratch and SQL Server LocalDB acceptance variables. Party and Oracle test connection variables were unset.
+The existing command was `dotnet test SCRIPE-Backend.slnx -c Release --no-build -m:1 --logger 'console;verbosity=minimal'` from `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`. It used the approved process-scoped PostgreSQL scratch and SQL Server LocalDB acceptance variables. Party and Oracle test connection variables were unset.
 
 The tool session emitted no inspectable test summary. Process inspection showed no `dotnet`, `testhost`, or `vstest` process while its PowerShell wrapper remained active without output. The wrapper was interrupted after confirming that no test executable or database test operation remained active; its session returned exit code 1. Since the wrapper did not provide test counts or a usable exit status for `dotnet test`, this attempt is classified **NOT_VERIFIED**. No new test run was launched.
 

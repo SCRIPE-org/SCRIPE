@@ -7,10 +7,10 @@
 **Command and result:** Working directory: `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`.
 
 ```text
-dotnet build SCRIPE-Backend.sln -c Release
+dotnet build SCRIPE-Backend.slnx -c Release
 Exit 1; Build FAILED; 0 Warning(s), 0 Error(s); elapsed 3.74 seconds.
 
-dotnet build SCRIPE-Backend.sln -c Release -v:diag
+dotnet build SCRIPE-Backend.slnx -c Release -v:diag
 Exit 1; solution Restore target failed in _FilterRestoreGraphProjectInputItems before any project compile target ran; 0 warnings and 0 errors reported by the final summary.
 ```
 

@@ -51,7 +51,7 @@ flowchart LR
 ### Phase 4: Zero-Defect Verification & Hardening
 - **Agent Role:** `scripe-qa-guardian` (Staff QA & Automation Engineer)
 - **Deliverables:**
-  - Run full backend compilation: `dotnet build SCRIPE-Backend.sln`.
+  - Run full backend compilation: `dotnet build SCRIPE-Backend.slnx`.
   - Run full frontend compilation: `pnpm --dir SCRIPE-Frontend build`.
   - Verify migration status: `node SCRIPE-Dev-Tools/scripe.js db status --all`.
   - Execute test suites: `dotnet test` and `pnpm test`.

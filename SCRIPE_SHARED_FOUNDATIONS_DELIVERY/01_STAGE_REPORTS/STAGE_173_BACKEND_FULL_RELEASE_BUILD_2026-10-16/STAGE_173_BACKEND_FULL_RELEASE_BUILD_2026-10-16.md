@@ -17,11 +17,11 @@
 
 ## Verification
 
-The repository contains `SCRIPE-Backend.slnx`; the initial command using `SCRIPE-Backend.sln` therefore exited 1 with MSB1009 before building. The corrected full solution command completed successfully:
+The repository contains `SCRIPE-Backend.slnx`; the initial command using `SCRIPE-Backend.slnx` therefore exited 1 with MSB1009 before building. The corrected full solution command completed successfully:
 
 | Command | Working directory | Environment | Result |
 |---|---|---|---|
-| `dotnet build SCRIPE-Backend.sln -c Release --no-restore` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | .NET SDK 11.0.100-rc.2; backend targets net10.0 | **FAIL, exit 1:** solution file not found (`SCRIPE-Backend.sln` does not exist). No project compilation occurred. |
+| `dotnet build SCRIPE-Backend.slnx -c Release --no-restore` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | .NET SDK 11.0.100-rc.2; backend targets net10.0 | **FAIL, exit 1:** solution file not found (`SCRIPE-Backend.slnx` does not exist). No project compilation occurred. |
 | `dotnet build SCRIPE-Backend.slnx -c Release --no-restore` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | .NET SDK 11.0.100-rc.2; existing restored assets; no database/provider runtime | **PASS, exit 0:** build succeeded; **107 warnings, 0 errors**; elapsed **4:36.58**. |
 
 The build compiled the current Core, Analytics, Finance, CustomFields, OrganizationCore, Venue, PartyKernel and API assemblies, together with the solution's test projects. This confirms source/build compatibility on the current checkout; it does not execute tests, apply migrations, or verify runtime behavior on PostgreSQL, SQL Server, or Oracle.

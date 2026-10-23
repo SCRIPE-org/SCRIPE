@@ -217,7 +217,7 @@ $ scripe sync-api https://localhost:5035/swagger/v1/swagger.json -m crm
 {
   "backend": {
     "root": "./SCRIPE-Backend",
-    "solutionFile": "SCRIPE-Backend.sln",
+    "solutionFile": "SCRIPE-Backend.slnx",
     "modulesDir": "src/Modules",
     "hostDir": "src/Host/API",
     "coreDir": "src/Core"

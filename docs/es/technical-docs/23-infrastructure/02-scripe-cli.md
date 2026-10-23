@@ -217,7 +217,7 @@ Lógica para detectar y encontrar la carpeta raíz del Monorepo basándose en sc
 {
   "backend": {
     "root": "./SCRIPE-Backend",
-    "solutionFile": "SCRIPE-Backend.sln",
+    "solutionFile": "SCRIPE-Backend.slnx",
     "modulesDir": "src/Modules",
     "hostDir": "src/Host/API",
     "coreDir": "src/Core"

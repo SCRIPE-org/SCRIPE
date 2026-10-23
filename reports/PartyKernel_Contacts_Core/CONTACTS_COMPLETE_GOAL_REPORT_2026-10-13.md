@@ -33,7 +33,7 @@ The backend remained on the existing feature branch. No branch switch, reset, cl
 
 The recorded local verification from the implementation pass was:
 
-- Release solution build: `dotnet build SCRIPE-Backend.sln -c Release --no-restore --verbosity minimal -m:1` — **PASS**, exit 0, 0 errors, 6 existing `CS8981` migration warnings.
+- Release solution build: `dotnet build SCRIPE-Backend.slnx -c Release --no-restore --verbosity minimal -m:1` — **PASS**, exit 0, 0 errors, 6 existing `CS8981` migration warnings.
 - PartyKernel Application tests — **PASS**, 317 passed, 0 failed, 0 skipped.
 - PartyKernel API integration tests against the isolated PostgreSQL E2E database — **PASS**, 32 passed, 0 failed.
 - Core Outbox initializer tests — **PASS**, 2 passed, 0 failed.
@@ -99,7 +99,7 @@ It supplements rather than deletes those phase notes. No unrelated reports or do
 
 Local checkout: branch `codex/partykernel-p1-atomic-identity-2026-10-08`, HEAD `10807dfefe26a881666fea0b3a7fdb210dc3e80a`. At entry, the worktree already had 11 modified files and 2 untracked test files; all were preserved. This continuation added an isolated database-name guard to the already-modified ContactPoint PostgreSQL acceptance test and made no backend production-source changes. All work remains uncommitted.
 
-- `dotnet build SCRIPE-Backend.sln -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors.
+- `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors.
 - `dotnet test tests/PartyKernel.Application.Tests/PartyKernel.Application.Tests.csproj --no-restore --verbosity minimal`: **318 passed, 3 skipped, 0 failed**. The three database acceptance cases were skipped in this first run because no test connection variable was set.
 - Same-key API acceptance and authorization filter against isolated local PostgreSQL database `SCRIPE_PARTY_E2E_20261013_FINAL`: **35 passed, 0 failed**.
 - PostgreSQL application acceptance filter against that same isolated database: **3 passed, 0 failed**. This includes Person/Organization persistence, Arabic one-token name roundtrip, idempotent concurrency, tenant scoping, and injected profile/receipt rollback.
@@ -117,7 +117,7 @@ Backend identity/contact acceptance is evidenced by the focused test runs above.
 - Added `PUT /api/v1/Parties/people/{encryptedPartyId}` for canonical full-name and optional structured-name replacement. The handler requires authenticated tenant context, verifies the tenant-owned root is `Person`, loads its matching active subtype through a tracked write lookup, preserves custom display labels, updates the default display label with the canonical full name, and commits both through the scoped PartyKernel DbContext. Cache invalidation covers `Parties:` and `PartyPeople:`.
 - The legacy `PUT /api/v1/PartyPeople/{id}` now returns a conflict for canonical profiles instead of silently changing legacy structured columns while the canonical profile read stays stale. Legacy profiles without `FullName` retain the existing update behavior.
 - Added handler tests for Unicode names, default/custom display names, tenant absence, cross-tenant not-found, type mismatch, and legacy update rejection; added a SQLite relational persistence/readback test and HTTP tests for the dual permission boundary and dispatch contract.
-- Verification: `dotnet build SCRIPE-Backend.sln -c Release --no-restore` **PASS** (0 warnings, 0 errors); `PartyKernel.Application.Tests` **327 passed, 3 skipped** (PostgreSQL-only cases were skipped because `SCRIPE_PARTYKERNEL_TEST_CONNECTION` was unset); `PartyIdentityAuthorizationHttpTests` **31 passed**; Person update HTTP subset **2 passed**; `git diff --check` **PASS** (only Windows LF/CRLF notices).
+- Verification: `dotnet build SCRIPE-Backend.slnx -c Release --no-restore` **PASS** (0 warnings, 0 errors); `PartyKernel.Application.Tests` **327 passed, 3 skipped** (PostgreSQL-only cases were skipped because `SCRIPE_PARTYKERNEL_TEST_CONNECTION` was unset); `PartyIdentityAuthorizationHttpTests` **31 passed**; Person update HTTP subset **2 passed**; `git diff --check` **PASS** (only Windows LF/CRLF notices).
 - Attempted the combined API/PostgreSQL acceptance filter; VSTest timed out connecting to its testhost after 90 seconds. PostgreSQL acceptance was therefore **NOT RUN in this continuation**. No shared `.env.development` database was dropped, recreated, or written by this continuation; no schema change or migration was needed for the Person update endpoint.
 - All changes remain local and uncommitted on `codex/partykernel-p1-atomic-identity-2026-10-08`, HEAD `10807dfefe26a881666fea0b3a7fdb210dc3e80a`. `reports/` currently contains five Markdown reports and no non-Markdown artifacts.
 

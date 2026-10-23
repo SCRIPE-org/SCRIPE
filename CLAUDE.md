@@ -19,8 +19,8 @@ Before modifying code:
 
 ```powershell
 # Backend (.NET 10)
-dotnet build SCRIPE-Backend.sln
-dotnet test SCRIPE-Backend.sln
+dotnet build SCRIPE-Backend.slnx
+dotnet test SCRIPE-Backend.slnx
 
 # Frontend (Next.js 15/16)
 pnpm --dir SCRIPE-Frontend build

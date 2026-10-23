@@ -35,7 +35,7 @@ All commands ran from `D:\01_PROJECTS\SCRIPE` with the installed .NET SDK target
 | `dotnet build SCRIPE-Backend\src\Modules\Entitlements\Entitlements.Infrastructure\Entitlements.Infrastructure.csproj -c Release --no-restore` | 0 | Build succeeded; 0 errors, 2 warnings. |
 | `dotnet build SCRIPE-Backend\src\Modules\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj -c Release --no-restore` | 0 | Build succeeded; 0 errors, 2 warnings. |
 | `dotnet build SCRIPE-Backend\src\Modules\Venue\Venue.Infrastructure\Venue.Infrastructure.csproj -c Release --no-restore` | 0 | Build succeeded; 0 errors, 4 warnings. |
-| `dotnet build SCRIPE-Backend\SCRIPE-Backend.sln -c Release --no-restore -m:1 -v:normal` | 0 | Full solution build succeeded; 0 errors, 21 warnings; elapsed 2:21.37. |
+| `dotnet build SCRIPE-Backend\SCRIPE-Backend.slnx -c Release --no-restore -m:1 -v:normal` | 0 | Full solution build succeeded; 0 errors, 21 warnings; elapsed 2:21.37. |
 
 Warnings include existing `System.Security.Cryptography.Pkcs` 9.0.11 advisories NU1902/NU1903 and existing nullability/compiler warnings. The verbose solution run recorded a Roslyn shared-compiler named-pipe `UnauthorizedAccessException`; MSBuild fell back to direct compilation and completed successfully. An earlier quiet `-m:4` solution invocation returned exit 1 with no diagnostic and was not treated as a source failure or a passing build. The final serial verbose run is the inspectable full-solution result.
 

@@ -16,7 +16,7 @@ Date: 2026-10-13. Workspace: `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend`.
 | SCRIPE CLI | PASS | CLI v5.0 invoked locally with installed `tsx`; raw Node on the TypeScript entrypoint and legacy `scripe.js` paths do not work in this checkout. |
 | PartyKernel architecture scan | PASS (static only) | `arch-check --target backend --module PartyKernel --depth standard`: 98/100, 0 critical, 0 warnings, 14 informational. |
 | Migration status, CLI local target | PASS | `db status --module PartyKernel --env local`: 9 applied, 0 pending. This is the `.env.local` application target, not a claim about all providers. |
-| Full backend solution Release build | PASS | `dotnet build SCRIPE-Backend.sln -c Release --no-restore --verbosity minimal -m:1 -p:OutDir=<isolated temp>`: exit 0, 0 errors, 6 existing `CS8981` migration-name warnings in Integrations. Isolated output avoided the live API's locked binaries. |
+| Full backend solution Release build | PASS | `dotnet build SCRIPE-Backend.slnx -c Release --no-restore --verbosity minimal -m:1 -p:OutDir=<isolated temp>`: exit 0, 0 errors, 6 existing `CS8981` migration-name warnings in Integrations. Isolated output avoided the live API's locked binaries. |
 | PartyKernel tests | PASS (fresh rerun) | `dotnet test tests/PartyKernel.Application.Tests/PartyKernel.Application.Tests.csproj -c Release --no-restore --verbosity minimal`: 317 passed, 0 failed, 0 skipped. `SCRIPE_PARTYKERNEL_TEST_CONNECTION` was process-locally retargeted from the loopback `.env.local` connection to `SCRIPE_PARTY_E2E_20261012`; no `.env` was edited. |
 | Party identity rollback and multilingual PostgreSQL acceptance | PASS (within 317) | `CreatePartyIdentityPostgreSqlAcceptanceTests` verifies concurrent same-key replay, Arabic one-token roundtrip without fabricated structured names, Person + Organization profile persistence, and injected Person-profile insert failure rolling back Party root, profile, receipt, and quota usage. |
 | ContactPoint PostgreSQL acceptance | PASS | Focused test: 1 passed. Same Party Email + Phone values read back; other tenant sees neither; idempotency replay and rollback assertions remain active. |
@@ -43,7 +43,7 @@ Droprompt was skipped because this execution is local-only and must not send rep
 
 - The PartyKernel PostgreSQL API acceptance suite was rerun against `SCRIPE_PARTY_E2E_20261013_RUNTIME`: **35 passed, 0 failed**. Its process-local connection was derived from backend `.env.development` and retargeted away from `SCRIPE_SHARED`; the shared database was not used. This supersedes the earlier 32/32 count above. The additional cases prove same-key concurrent Person requests return one encrypted Party ID, distinct concurrent creates cannot consume a one-profile quota twice (`422 QUOTA_EXCEEDED` for the loser), and an injected Person-profile insert failure leaves no Party, profile, receipt, or quota increment.
 - `PartyKernel.Application.Tests` rerun against that isolated local PostgreSQL target: **317 passed, 0 failed, 0 skipped**.
-- Direct `dotnet build SCRIPE-Backend.sln -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors. The `scripe build backend` wrapper was also tried and exited 1 without forwarding useful diagnostics; the direct solution build is the authoritative result.
+- Direct `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors. The `scripe build backend` wrapper was also tried and exited 1 without forwarding useful diagnostics; the direct solution build is the authoritative result.
 - `SCRIPE-Frontend/playwright.config.ts` points to `e2e`, but no Playwright spec files exist in that test directory. No browser test was run or added during this backend-only continuation; normal-login UI journey remains open.
 - Removed the generated `reports/PartyKernel_Contacts_Core/build-api-acceptance-20261013/` build output folder (1,016 generated DLL/PDB/runtime/config artifacts). The reports folder now contains only the five Markdown report files; no test binaries or runtime JSON/XML are retained there.
 - SQL Server and Oracle runtime validation remain **NOT RUN**. PostgreSQL runtime acceptance passed; no production/shared database was targeted.
@@ -81,7 +81,7 @@ The recorded bearer token expiration time (13:31:14 Africa/Cairo) has now passed
 - Closed a real write-boundary gap: `UpdateContactPointCommandHandler` and `DeleteContactPointCommandHandler` now reject absent or `Guid.Empty` tenant context before repository access, matching create/list/detail behavior. Added negative tests proving no lookup, mutation, or save occurs for either missing or empty tenant identity.
 - Full PartyKernel Application test project against the isolated PostgreSQL database: **321 passed, 0 failed, 0 skipped**.
 - PartyKernel API integration filter against the isolated PostgreSQL database: **35 passed, 0 failed, 0 skipped**.
-- Full `dotnet build SCRIPE-Backend.sln -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors. This build includes the new handler constructor dependencies and API DI graph.
+- Full `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors. This build includes the new handler constructor dependencies and API DI graph.
 - Focused ContactPoint PostgreSQL acceptance rerun: **1 passed** (Email/Phone persistence and readback, same-key concurrency, cross-tenant invisibility, rollback on receipt failure).
 - Local Next dev compilation still blocks the browser ContactPoint journey. API browser Person create/profile and cross-tenant lookup remain the last successful UI evidence. C1 remains **NO-GO** until ContactPoint browser write/readback/retry and provider/runtime gates are complete.
 
@@ -100,7 +100,7 @@ The recorded bearer token expiration time (13:31:14 Africa/Cairo) has now passed
 
 Local checkout: branch `codex/partykernel-p1-atomic-identity-2026-10-08`, HEAD `10807dfefe26a881666fea0b3a7fdb210dc3e80a`. At entry, the worktree already had 11 modified files and 2 untracked test files; all were preserved. This continuation added an isolated database-name guard to the already-modified ContactPoint PostgreSQL acceptance test and made no backend production-source changes. All work remains uncommitted.
 
-- `dotnet build SCRIPE-Backend.sln -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors.
+- `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1 --verbosity minimal`: **PASS**, 0 warnings, 0 errors.
 - `dotnet test tests/PartyKernel.Application.Tests/PartyKernel.Application.Tests.csproj --no-restore --verbosity minimal`: **318 passed, 3 skipped, 0 failed**. The three database acceptance cases were skipped in this first run because no test connection variable was set.
 - Same-key API acceptance and authorization filter against isolated local PostgreSQL database `SCRIPE_PARTY_E2E_20261013_FINAL`: **35 passed, 0 failed**.
 - PostgreSQL application acceptance filter against that same isolated database: **3 passed, 0 failed**. This includes Person/Organization persistence, Arabic one-token name roundtrip, idempotent concurrency, tenant scoping, and injected profile/receipt rollback.
@@ -115,7 +115,7 @@ Backend identity/contact acceptance is evidenced by the focused test runs above.
 
 ## Latest local verification and configuration incident (2026-10-13)
 
-- Rebuilt `SCRIPE-Backend.sln` in Release after the Party delete tenant-guard change: **PASS**, 0 warnings and 0 errors.
+- Rebuilt `SCRIPE-Backend.slnx` in Release after the Party delete tenant-guard change: **PASS**, 0 warnings and 0 errors.
 - The first test run exposed one compatibility regression: a malformed empty Party ID returned the tenant-auth error before the established invalid-ID result. The handler now preserves invalid-ID precedence before checking tenant context, and still rejects missing/empty tenants before repository access.
 - `PartyKernel.Application.Tests` against isolated `SCRIPE_PARTY_E2E_20261013_FINAL`: **323 passed, 0 failed, 0 skipped**. This includes relational rollback, idempotency/concurrency, tenant guards, name persistence, and the malformed-ID compatibility case.
 - Focused PartyKernel API authorization and PostgreSQL acceptance filter against the same isolated database: **35 passed, 0 failed, 0 skipped**.
@@ -128,7 +128,7 @@ Backend test evidence remains positive, but joint C1 remains **NO-GO** pending C
 ## Local continuation check (2026-10-13, current session)
 
 - Local checkout remained on `codex/partykernel-p1-atomic-identity-2026-10-08` at HEAD `10807dfefe26a881666fea0b3a7fdb210dc3e80a`; no remote Git action, commit, reset, or branch switch occurred. Existing uncommitted backend changes were preserved.
-- `dotnet build SCRIPE-Backend.sln -c Release --no-restore`: **PASS**, 0 warnings, 0 errors.
+- `dotnet build SCRIPE-Backend.slnx -c Release --no-restore`: **PASS**, 0 warnings, 0 errors.
 - `dotnet test tests/PartyKernel.Application.Tests/PartyKernel.Application.Tests.csproj -c Release --no-build --filter 'FullyQualifiedName~PartyKernel'`: **323 passed, 0 failed, 0 skipped** against loopback PostgreSQL database `SCRIPE_PARTY_E2E_20261013_HOST`.
 - `dotnet test tests/API.IntegrationTests/API.IntegrationTests.csproj -c Release --no-build --filter 'FullyQualifiedName~PartyKernelPostgreSqlApiAcceptanceTests|FullyQualifiedName~PartyIdentityAuthorizationHttpTests'`: **35 passed, 0 failed, 0 skipped** against the same isolated database.
 - `dotnet test tests/Core.Application.Tests/Core.Application.Tests.csproj -c Release --no-build --filter 'FullyQualifiedName~OutboxTableInitializerTests'`: **2 passed, 0 failed, 0 skipped**.

@@ -23,7 +23,7 @@ Environment: Windows; .NET SDK 10.0.12. The PostgreSQL test runner read the API 
 
 | Command | Working directory | Result |
 |---|---|---|
-| `dotnet build SCRIPE-Backend.sln -c Release --no-restore --verbosity quiet` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | Exit 0; 0 errors, 18 warnings. Warnings include existing `System.Security.Cryptography.Pkcs` NU1902/NU1903 advisories. |
+| `dotnet build SCRIPE-Backend.slnx -c Release --no-restore --verbosity quiet` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | Exit 0; 0 errors, 18 warnings. Warnings include existing `System.Security.Cryptography.Pkcs` NU1902/NU1903 advisories. |
 | `dotnet test tests/Finance.Application.Tests/Finance.Application.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | Exit 0; 32 passed, 0 failed, 14 skipped, 46 total. PostgreSQL and SQL Server opt-in facts were skipped in this run. |
 | Focused `dotnet test` with filter `MaterializeReceivable_DuplicateOutboxDeliveryCreatesOneInvoiceAndLineSet|Outbox_retry_after_receiver_commit_redelivers_without_duplicate_invoice|Domain_event_receiver_failure_does_not_leak_changes_to_the_next_delivery`, `--no-build --no-restore -m:1` | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | Exit 0; 3 passed, 0 failed, 0 skipped. The three guarded PostgreSQL assertions executed against `SCRIPE_SHARED_SF_API_TEST`. |
 | Full Finance Release rerun with PostgreSQL and SQL Server LocalDB opt-ins | `D:\01_PROJECTS\SCRIPE\SCRIPE-Backend` | Exit 0; 46 passed, 0 failed, 0 skipped. This later run includes the full Finance PostgreSQL and SQL Server acceptance facts; the new Outbox scope-isolation fact is PostgreSQL-only. |

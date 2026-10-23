@@ -155,7 +155,7 @@ CatalogPricing PriceSnapshotCaptureService.cs:62 reads raw key, :112 stores trim
 - RedisDistributedLock.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/Locking/RedisDistributedLock.cs)
 - ReplayProtectionMiddleware.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Host/API/Middleware/ReplayProtectionMiddleware.cs)
 - Result.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Application/Common/Result.cs)
-- SCRIPE-Backend.sln: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/SCRIPE-Backend.sln)
+- SCRIPE-Backend.slnx: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/SCRIPE-Backend.slnx)
 - ScripeDiagnostics.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/Observability/ScripeDiagnostics.cs)
 - StaffMemberRepository.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/Hrms/Hrms.Infrastructure/Persistence/Repositories/StaffMemberRepository.cs)
 - TeamRepository.cs: [source](D:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/OrganizationCore/OrganizationCore.Infrastructure/Persistence/Repositories/TeamRepository.cs)

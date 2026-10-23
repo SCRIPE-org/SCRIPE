@@ -28,7 +28,7 @@ Working directory: `D:\01_PROJECTS\SCRIPE`; Release; installed .NET SDK targetin
 | Command | Exit | Result |
 |---|---:|---|
 | `dotnet test SCRIPE-Backend\tests\Entitlements.Application.Tests\Entitlements.Application.Tests.csproj -c Release --no-restore -m:1 --logger 'console;verbosity=minimal'` | 0 | Rebuilt affected project and passed **353/353**, 0 failed, 0 skipped; 22 seconds test duration. |
-| `dotnet test SCRIPE-Backend\SCRIPE-Backend.sln -c Release --no-build -m:1 -v:normal --logger 'console;verbosity=minimal'` | 1 | Completed broad suite with mixed outcomes. The source fix happened after this run, so its initial Entitlements result (348 passed, 5 failed of 353) is baseline evidence for the reproduced defect, not current status. |
+| `dotnet test SCRIPE-Backend\SCRIPE-Backend.slnx -c Release --no-build -m:1 -v:normal --logger 'console;verbosity=minimal'` | 1 | Completed broad suite with mixed outcomes. The source fix happened after this run, so its initial Entitlements result (348 passed, 5 failed of 353) is baseline evidence for the reproduced defect, not current status. |
 
 The broad solution run's relevant observed results were:
 
