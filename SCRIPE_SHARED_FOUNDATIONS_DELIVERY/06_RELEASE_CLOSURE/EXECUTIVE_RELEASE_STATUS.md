@@ -1,5 +1,62 @@
 # SCRIPE Shared Foundations — Release Status
 
+## Current evidence dashboard — 2026-10-23
+
+| Area | Current verified state |
+|---|---|
+| Concrete security correction | Identity-backed in-app notification recipient resolution now enforces tenant scope for direct recipients, role expansion, and broadcast. Focused regression suite **6/6 passed**, including PostgreSQL **1/1** on `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. |
+| Backend build | Latest Release solution build on .NET SDK **10.0.400**: **0 errors / 46 warnings**, exit 0, 1:40.08. Existing dependency advisories/analyzer warnings remain. |
+| Identity tests | **380 passed / 4 skipped / 0 failed**, exit 0; the new PostgreSQL fact was run separately and passed. |
+| OrganizationCore HTTP Search | Current-source API-host PostgreSQL acceptance **4/4 passed**, exit 0, on guarded loopback scratch `SCRIPE_SHARED_SF_API_TEST` (2m30s). Covers hierarchy/security and bounded multilingual search behavior. Party owner adoption and other-provider search runtime remain separate. |
+| Venue confirmed reschedule | Current PostgreSQL acceptance **1/1 passed**, exit 0, on `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`; capacity transfer, durable receipt/history/audit, exact replay and changed-payload conflict verified. Concurrent reschedule races and SQL Server/Oracle runtime remain unverified. |
+| Communication tests | Full application suite **27 passed / 0 skipped / 0 failed**, exit 0, including PostgreSQL selection and a two-worker retry-claim race on `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. Each provider snapshot has 0 pending model changes. The worker claim prevents concurrent duplicate selection while active; a crash after provider acceptance remains at-least-once, not exactly-once. |
+| Finance SQL Server | Current guarded acceptance suite **7/7 passed**, exit 0, against the date-scoped LocalDB scratch `SCRIPE_SHARED_SF_FINANCE_SQLSERVER_ACCEPTANCE_20261023_TEST`; EF applied the current Finance baseline. This is selected runtime evidence, not full SQL Server certification. |
+| Marketplace payout batch | Marketplace Release test project **95/95 passed**, including the guarded PostgreSQL fact against `SCRIPE_SHARED_SF_MARKETPLACE_PAYOUT_20261023_TEST`; provider model/snapshot drift checks report 0 pending changes for PostgreSQL, SQL Server and Oracle. Full backend Release solution build: **0 errors / 46 warnings**. SQL Server/Oracle runtime and simultaneous multi-worker execution remain unverified. |
+| Frontend full regression | Current installed Vitest full regression **2,792/2,792 passed**, 295 files, 0 failed/0 skipped across three sequential one-worker shards. `pnpm test:regression` failed before startup because pnpm could not open its database file; direct Node execution of the same installed Vitest runner/shards passed after granting temporary-file rename access. This does not refresh TypeScript/build evidence. |
+| Communication retry claim | Persisted, Communication-owned lease and optimistic fencing prevent two retry jobs from sending the same failed row concurrently. PostgreSQL test synchronizes both workers after candidate retrieval; one send and one attempt are persisted. SQL Server/Oracle runtime, actual SMTP/API delivery, and crash-after-provider-acceptance remain unverified/at-least-once. |
+| PostgreSQL schema baseline | Dedicated scratch has all 17 current PostgreSQL Initial migrations applied; SCRIPE CLI read-only status on that scratch reported **17 applied / 0 pending / 0 unknown**. Seed pipeline ran exit 0, but per-module seed counts/content were not asserted. |
+| Application-configured development database | Current read-only CLI status reported **17 unavailable / 17 unknown**. The supported `--showErrors` form did not expose underlying connection details; no database mutation was attempted. This is a different target from the passing dedicated scratch. |
+| Provider certification | SQL Server and Oracle runtime certification remains **NOT_VERIFIED** for most current business paths. Existing provider diff/generation checks are not runtime proof. |
+| Party / source provenance | No Party-owned business source change is reported in this continuation; whole-tree Git provenance and Party isolation remain **UNVERIFIED**. Party-owned search adoption remains a handoff. |
+| Historical strict DoD | **2/37**, unchanged. No overall percentage is asserted. The bounded Agent A implementation pass is closed for owner review; Party adoption and external provider/runtime certifications remain separate gates. |
+
+## Bounded current-source closure decision — 2026-10-23
+
+The current-source release-closure pass completed its executable PostgreSQL-first checks: the Communication concurrent retry claim, Venue confirmed-reschedule replay, OrganizationCore HTTP search/security, and full Frontend Vitest regression all have current passing evidence. The applicable non-Party modules and clients remain classified in the decision matrix; no new P0/P1 defect was exposed by these executions. The bounded implementation delivery is **READY FOR OWNER REVIEW** for its verified scope. This does **not** mean all SCRIPE modules are enterprise-certified or that the historical 2/37 ledger passed.
+
+**Current decision:** close this bounded implementation pass and stop expanding it. The remaining gates are specific: Party-owned query-scope/FLS adoption and sign-off; broad SQL Server and Oracle runtime certification (Oracle runtime unavailable); Docker/Redis runtime certification (deferred); full Git branch/baseline provenance via owner-side read-only export; and Venue simultaneous reschedule race coverage. None of these is represented as passed. PostgreSQL version strings were not emitted for the current Communication, OrganizationCore HTTP, Venue reschedule, and Frontend runs where applicable.
+
+| Area | Current final evidence |
+|---|---|
+| PostgreSQL module acceptance | Finance **18/18**; Venue **14/14** plus current confirmed-reschedule **1/1**; CatalogPricing selected PostgreSQL facts as recorded; OrganizationCore persistence **8/8** plus current API-host search **4/4**; Communication **27/27** including its PostgreSQL two-worker claim; Marketplace **95/95** including payout acceptance; Identity **380 passed / 4 provider-guarded skipped** plus notification tenant-scope **1/1 PostgreSQL**. These are scoped suites, not an aggregate claim that every module path passed. |
+| Frontend | Full Vitest **2,792 passed across 295 files, 0 failures / 0 skips**, exit 0. TypeScript and Next Webpack production build remain separately dated successful checks; no frontend source changed in this continuation. |
+| Backend | Stable .NET SDK **10.0.400** Release solution build exit 0, **46 warnings / 0 errors**. Warning/advisory triage remains recorded in the architecture review. |
+| Database migrations | PostgreSQL all-module scratch reports 17 current Initial baselines applied. Finance/Communication/Marketplace/HRMS/OrganizationCore provider snapshots are aligned in their scoped checks. SQL Server Finance selected tests **7/7** and Venue baseline apply passed; broad SQL Server and all Oracle runtime certification remain open. |
+| Party / provenance | Party providers remain fail-closed pending owner adoption. No Party business code was changed in the current source corrections, but full worktree attribution remains **UNVERIFIED** because Git metadata access was not retried. |
+| Completion accounting | Historical strict DoD remains **2/37**, unchanged; no overall percentage is asserted. |
+
+The latest Communication full-suite result supersedes the earlier filtered testhost-stall entry below. Marketplace payout correctness is now PostgreSQL-verified and its provider snapshots are in sync; external settlement and provider runtime limits remain. Historical all-module scratch application and drift results remain historical evidence and do not certify Marketplace runtime on SQL Server/Oracle.
+
+The current-source OrganizationCore HTTP/Search API-host suite also passed **4/4** on its guarded PostgreSQL scratch, superseding the earlier host-startup-stalled attempts for this test class. Other modules and providers retain their separately scoped status.
+
+The current full Frontend Vitest run also supersedes the prior “Stage 308 is latest” statements: three existing one-worker shards passed **295 files / 2,792 tests**. TypeScript and production build evidence remains separately dated; Party-owned live API/browser adoption is still not verified.
+
+## Historical verification snapshot — 2026-10-22 (superseded where noted below)
+
+The migration-reset issue is resolved for the four active PostgreSQL acceptance targets: stale disposable DBs were recreated after verifying exact names, loopback host, role ownership/permissions and no active sessions; the new baselines were applied via SCRIPE CLI. Current-source Release acceptance: Finance **18/18**, Venue **14/14** plus reservation change **1/1**, CatalogPricing **4 passed / 2 SQL Server-only skipped**, OrganizationCore **8/8**, OrganizationCore real HTTP lookup/security **4/4**, and Core lookup registry unit tests **41/41**. The backend solution Release build passes **0 errors** with **54 warnings**. All three provider `scripe db diff` checks report 17/17 modules in sync.
+
+One actual defect in the Venue acceptance tests was fixed: three concurrent test facts counted global audit outbox rows instead of scoping to their own entity IDs. Rebuild and rerun passed. This was test isolation, not a confirmed production audit defect.
+
+**Current release status: selected PostgreSQL persistence and OrganizationCore HTTP gates pass; overall goal remains PARTIAL.** Other modules have not all received PostgreSQL runtime acceptance. Complete PBAC/FLS matrices, whole-worktree provenance/Party isolation, Party owner adoption, complete frontend final-state regression, and SQL Server/Oracle runtime are not certified. NuGet security advisories and existing `EF1002` warnings remain recorded for review. Historical strict DoD remains **2/37**, unchanged; no overall percentage is asserted.
+
+## Current continuation checkpoint — 2026-10-22
+
+All 17 backend modules now have regenerated SQL Server, Oracle and PostgreSQL `Initial` migrations created by the official SCRIPE CLI; all three provider model/snapshot diff checks report zero drift, and the API Debug build passes (0 errors). This is source/generation verification, not cross-provider runtime certification.
+
+Fresh-source Release tests compile, but CatalogPricing (4 failed at migration setup; 2 SQL Server cases skipped) and OrganizationCore (8 failed at migration setup) cannot reach assertions because their named PostgreSQL scratch databases retain objects outside the regenerated migration history (`catalog_items`, `inbox_messages`). The Venue CLI reset similarly rolled migrations back then failed to reapply because `booking_idempotency_records` remains. The CLI `db reset` does not physically clear orphaned schema objects. Finance PostgreSQL acceptance passed 18/18 with an existing compiled assembly; Core entity lookup passed 41/41; prior Venue (14/14), CatalogPricing (4 passed/2 skipped), and OrganizationCore (8/8) Debug no-build runs also passed against existing assemblies. Those older-binary results are historical selected-scope evidence only and do not close acceptance for current regenerated migrations.
+
+**Current decision: CONTINUE WITH CORRECTIONS.** PostgreSQL migration application and final-source Venue/CatalogPricing/OrganizationCore runtime acceptance remain open until approved pristine scratch databases are provisioned. No source-code or migration-logic defect has been isolated from these failures; each fails before the tested assertions. Do not declare PostgreSQL release acceptance closed. SQL Server/Oracle runtime certification, Party owner adoption, and full frontend final-state retest remain separately unverified/deferred as described below. Historical strict DoD remains **2/37**, unchanged; no aggregate completion percentage is asserted.
+
 ## Latest frontend final-state verification — 2026-10-21
 
 This supersedes earlier statements that the frontend production build had not been rerun after the Venue customer-create change. The affected ViewModel and UI tests pass **6/6, exit 0**; full frontend `tsc --noEmit --pretty false` passes **exit 0**; Next.js 16.2.5 Webpack production build passes **exit 0**, including its internal TypeScript phase and **149/149** static pages. Default `pnpm.cmd build` could not resolve pinned pnpm metadata from npm, and direct Turbopack build failed spawning its CSS worker; the installed local Next binary's Webpack build is the verified production path. Full Vitest regression remains historical Stage 308 evidence (2,782/2,782) and was not rerun after this change. Exact commands and limitations: [Frontend Acceptance Results](FRONTEND_ACCEPTANCE_RESULTS.md).
@@ -180,3 +237,106 @@ The latest `scripe db remove-migration -m OrganizationCore -p Oracle --no-build`
 ### SCRIPE CLI migration-removal guard — 2026-10-22
 
 The provider-mismatch path no longer implicitly passes EF --force. Only an explicit --force option can authorize the documented destructive rollback, and unforced all-provider removal fails before changing any provider. Focused direct Vitest verification passes 3/3. Explicit-force all-provider removal is still sequential and may partially complete if a later provider fails. No database command was run for this correction. The previously issued forced Oracle removal still has **UNVERIFIED** database impact. The failed pnpm wrapper attempt ran postinstall and left ignored generated scripe-cli/dist output; package installation was not repeated and the output was not cleaned.
+
+## Current checkpoint — 2026-10-22
+
+| Dimension | Status |
+|---|---|
+| PostgreSQL core module acceptance | Selected Finance, Venue, CatalogPricing, OrganizationCore and search suites pass as recorded; the Venue→Identity committed-audit redelivery fact remains unverified after VSTest testhost timeouts (90/180/300s). |
+| Migration ownership | HRMS and OrganizationCore generated baselines now include queue-table DDL for all providers; OrganizationCore initializer flags now agree with that ownership. Focused ownership regression: 1/1 pass. |
+| Backend build | Latest recorded full Release build: 0 errors, 54 warnings; targeted OrganizationCore Release test build/run passes. |
+| Frontend | Current focused tests, TypeScript and Webpack build pass per 2026-10-21 reports; latest full Vitest pass predates the focused Venue correction. |
+| Provider certification | PostgreSQL selected runtime evidence; SQL Server and Oracle runtime **NOT_RUNTIME_VERIFIED**. |
+| Party adoption / provenance | Party owner adoption remains a handoff; backend whole-tree Git provenance remains limited by prior metadata access error. |
+| Historical strict DoD | **2/37**, preserved; not an overall completion percentage. |
+
+This is a partial checkpoint, not enterprise-wide certification. Details: [OrganizationCore ownership milestone](ORGCORE_OUTBOX_MIGRATION_OWNERSHIP_CORRECTION_2026-10-22.md), [PostgreSQL acceptance](POSTGRESQL_ACCEPTANCE_RESULTS.md), and [remaining gaps](REMAINING_GAPS_AND_OWNER_DECISIONS.md).
+
+## Update — module queue ownership, 2026-10-22
+
+The current source now aligns all 17 registered modules with ADR-011; generated provider baselines contain queue-table DDL in 51/51 inspected migration sources. Focused ownership tests pass 3/3 and the full backend Release build passes with 0 errors/46 warnings. SQL Server/Oracle runtime certification, full event-flow acceptance, and the Venue→Identity PostgreSQL redelivery test remain open. See [module ownership milestone](MODULE_OUTBOX_MIGRATION_OWNERSHIP_RECONCILIATION_2026-10-22.md).
+
+## Latest bounded verification — 2026-10-22
+
+| Dimension | Status |
+|---|---|
+| Venue committed-audit outbox redelivery | **PASS, scoped** — focused PostgreSQL fact passed 1/1 after making fault injection target the selected event; see `POSTGRESQL_ACCEPTANCE_RESULTS.md`. |
+| Production implementation changes this pass | **None** — the only source change was integration-test fault-injection determinism. |
+| Backend verification | Focused API integration test project compiled and the selected test passed; full backend Release build remains the prior 0-error result recorded above. |
+| Remaining certification | Other module/provider transactions, full tenant/PBAC/FLS search coverage, SQL Server/Oracle runtime, Party-owned adoption, and Docker/Redis runtime remain open or deferred as documented. |
+| Historical strict DoD | **2/37**, unchanged. No aggregate completion percentage asserted. |
+
+The complete committed-audit/outbox test class subsequently passed **3/3 PostgreSQL facts**, with its SQL Server fact skipped and explicitly NOT_RUNTIME_VERIFIED. The previously reported standalone Venue outbox redelivery fact passed after scoping fault injection to the target event. No production implementation code changed in these corrections.
+
+OrganizationCore's current API/PostgreSQL lookup-search class also passed **4/4** for bounded candidate signaling, hierarchy scope, hidden-email FLS behavior, and authorized bounded backfill. This remains adopter-specific evidence; Party adoption and platform-wide search acceptance are not certified.
+
+HRMS migration expectation was aligned to current generated Initial IDs; the test project build succeeded, but its PostgreSQL migration fact was **skipped** because no dedicated HRMS scratch target was configured. HRMS migration runtime remains open.
+
+HRMS current PostgreSQL `Initial` baseline applied successfully on its dedicated scratch, and module-owned Outbox/Inbox tables were verified empty (1/1). This closes the HRMS migration-schema slice only; provider parity and business-flow acceptance remain separate.
+
+HRMS shared-lookup provider and hierarchy repository unit coverage passed **24/24** (email aliases/IDN, fail-closed restricted fields, safe resolution projection, and tenant/hierarchy repository scoping). This is not a PostgreSQL or HTTP runtime claim; prior Stage 175 records separate scoped HRMS PostgreSQL HTTP evidence.
+
+Identity user/admin shared-lookup provider and hierarchy repository tests passed **63/63** for restricted-field fail-closed behavior, safe resolution, tenant/hierarchy scope, paging/ownership, and email/Unicode aliases. This is current unit/repository evidence; it does not certify every Identity PostgreSQL HTTP path.
+
+## All-module PostgreSQL baseline — 2026-10-23
+
+The official SCRIPE CLI applied the current generated PostgreSQL Initial migration for **all 17 modules** on fresh loopback scratch `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST` (exit 0). Read-only CLI status then reported **17 applied, 0 pending, 0 unknown** (exit 0). This upgrades PostgreSQL clean-schema migration evidence from selected modules to all module baselines; it does not imply business-flow, upgrade-path, SQL Server/Oracle, or production certification.
+
+## Documentation portal contract check — 2026-10-23
+
+The existing Docs Portal Party contract guard passed **2/2 tests, exit 0** using installed Vitest; no portal content or dependency was changed. The sandboxed attempt failed before test discovery on temporary-file `EPERM`, and the same test passed outside the sandbox. Portal production build was not rerun.
+
+The official development seed workflow then completed on the same isolated all-module scratch: exit 0, CLI-reported 0 errors/0 warnings. No per-module seed counts were emitted, so this is pipeline execution evidence, not full seed-content verification.
+
+## Communication bounded handler-test attempt — 2026-10-23
+
+The existing Communication notification/quota handler tests were selected to add application-level evidence because no Communication PostgreSQL business-flow suite is recorded. Command from `SCRIPE-Backend`, using .NET SDK 10.0.400:
+
+```powershell
+dotnet test tests\Communication.Application.Tests\Communication.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~SendNotificationCommandHandlerTests|FullyQualifiedName~SendManualEmailQuotaTests' --logger 'console;verbosity=normal' -m:1
+```
+
+The Release test assembly and its project references compiled; VSTest matched one test assembly but produced no discovery, assertion, pass/fail/skip counts, or test summary. After a bounded wait, the test process was interrupted (exit 1). This is **RUNNER_BLOCKED / NO ASSERTION RESULT**, not a passing or failing test result. No database was used and no source was changed. Do not retry this command absent a changed testhost/runtime condition. Communication provider-backed business behavior remains **NOT_VERIFIED**.
+
+## Superseding migration-source reconciliation — 2026-10-23
+
+The older dashboard rows above that describe Finance or other generated provider migration-source inconsistencies are historical and superseded by the later SCRIPE CLI provider-diff evidence recorded in the current module matrix: all 17 module migration sets reported in sync for PostgreSQL, SQL Server, and Oracle, and the current PostgreSQL `Initial` baselines applied 17/17 on the named scratch. This supersedes the stale source-drift and “resolve queue-migration gaps” next-action statements. It does **not** supersede the separate runtime evidence boundary: SQL Server and Oracle behavior/migration application are still **NOT_RUNTIME_VERIFIED** except for the explicitly scoped Venue SQL Server baseline apply already recorded.
+
+## Identity notification recipient isolation correction — 2026-10-23
+
+A concrete tenant-isolation defect was found and corrected. Before the change, `SendNotificationCommandHandler` clamped the tenant stamp but the shared sender resolved role recipients without joining them to that tenant; `Broadcast` ignored the tenant and enumerated the full filtered Admin set; direct-user delivery persisted any supplied admin ID without checking membership. A tenant caller could therefore cause cross-tenant notification delivery using an out-of-scope recipient/role/broadcast request.
+
+The Core notification persistence contract now takes explicit tenant scope for role expansion and direct-recipient validation. Identity implements those reads with explicit administrator and role predicates after bypassing ambient query filters; tenant-scoped broadcast resolves only administrators in the requested tenant. The shared Core service rejects an out-of-scope direct recipient before persistence. No Party source, migration, or UI was changed. The cross-layer contract change compiles across the solution.
+
+Verification on stable .NET SDK 10.0.400:
+
+- `dotnet test tests\Identity.Application.Tests\Identity.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~NotificationRecipientTenantScopeTests' --logger 'console;verbosity=normal' -m:1` — **5/5 passed**, exit 0. Three query-level tests use EF InMemory; two test actual `NotificationService` persistence behavior. This is not provider evidence.
+- `dotnet test tests\Identity.Application.Tests\Identity.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~NotificationRecipientPostgreSqlAcceptanceTests' --logger 'console;verbosity=normal' -m:1` — **1/1 passed**, exit 0 on loopback scratch `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. The connection was derived in-process from the development config with only the database name replaced; no connection value was logged. The test uses synthetic rows and removes them in `finally`.
+- `dotnet test tests\Identity.Application.Tests\Identity.Application.Tests.csproj -c Release --no-build --no-restore --logger 'console;verbosity=minimal' -m:1` — **380 passed, 4 skipped, 0 failed**, exit 0. The skipped tests are provider-guarded facts; the new PostgreSQL fact was run separately and passed above.
+- `dotnet test tests\Communication.Application.Tests\Communication.Application.Tests.csproj -c Release --no-build --no-restore --logger 'console;verbosity=minimal' -m:1` — **25 passed, 0 skipped**, exit 0 outside the sandbox. This is application-level behavior only, not PostgreSQL acceptance.
+- `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1` — **0 errors, 46 warnings**, exit 0, 3:14.30. Warnings include existing dependency advisories and analyzer/deprecation warnings; this change did not alter dependencies.
+
+This closes the specific notification recipient cross-tenant delivery defect and proves the changed Identity query on PostgreSQL. It does not certify all notification authorization combinations, every module's event paths, full tenant/PBAC/FLS coverage, Party adoption, or SQL Server/Oracle runtime.
+
+## Final verification and configured-database reconciliation — 2026-10-23
+
+This update supersedes the earlier runner-only Communication status and the earlier 3:14.30 backend build timing. Current exact results:
+
+- Final current-source command `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1` under SDK 10.0.400: **Build succeeded, 0 errors, 46 warnings, 2:52.51**.
+- Focused recipient regression command (same project, filter `FullyQualifiedName~NotificationRecipientTenantScopeTests|FullyQualifiedName~NotificationRecipientPostgreSqlAcceptanceTests`) passed **6/6, exit 0**: 5 in-memory assertions and 1 PostgreSQL acceptance. The PostgreSQL fact includes in-scope and out-of-scope direct-user requests, role expansion, and tenant broadcast; only the in-scope direct, role and tenant-broadcast rows were persisted.
+- Full Identity suite: **380 passed, 4 skipped, 0 failed; exit 0**. The new PostgreSQL fact was separately executed and passed; the four skips are provider-guarded facts without a connection variable.
+- Full Communication suite: `dotnet test tests\Communication.Application.Tests\Communication.Application.Tests.csproj -c Release --no-build --no-restore --logger 'console;verbosity=minimal' -m:1` passed **25/25, exit 0** outside the sandbox. Its earlier filtered runner stall is superseded for application-level tests; provider-backed Communication business flow remains unverified.
+
+A separate read-only status against the unoverridden application development configuration returned **17 status unavailable / 17 unknown** in the SCRIPE CLI scorecard, with **17 errors**. The supported `--showErrors` form did not emit underlying connection details; the PowerShell wrapper observed process exit 0 while the CLI scorecard marked the operation failed. No database was modified. This result is distinct from the all-module scratch status of 17/17 applied. The current configured development database migration state therefore remains **UNVERIFIED**; do not apply or reset it on the basis of this status output.
+
+## Current continuation supplement — Communication retry selection (2026-10-23)
+
+Communication’s background retry path was corrected to use an explicit owner-module cross-tenant candidate query instead of the tenant-filtered admin listing. The query filters deleted rows, retry limit, attachment-bearing messages, and one-time-token templates before deterministic bounded pagination, so eligible tenant rows are not hidden by the ambient null tenant or starved behind excluded rows. Source/build verification: Release solution build exit 0, 46 warnings / 0 errors. The new PostgreSQL acceptance fact compiled, but did not produce a result: VSTest failed to connect to its testhost after 90 seconds, and a direct `dotnet vstest` retry failed after 180 seconds. This is **implemented / build-verified / PostgreSQL runtime NOT_VERIFIED**. A multi-worker duplicate-send claim/lease remains unimplemented and unverified. Historical strict DoD remains **2/37**; no overall percentage is asserted.
+
+## Latest verification overlay — Communication PostgreSQL retry selection (2026-10-23)
+
+The PostgreSQL retry acceptance fact was moved from the API-wide test project into Communication’s owning test project. With the exact approved loopback scratch connection derived in-process and the test run outside the sandboxed test-host IPC boundary, the focused fact passed **1/1, exit 0**. The complete Communication test project then passed **25/25, 1 provider-guarded skip, 0 failures, exit 0**. This supersedes the preceding VSTest-blocked status for candidate selection. The current Release implementation build remains exit 0 / 46 warnings / 0 errors. The test does not report PostgreSQL server version. A separate multi-worker duplicate-send race remains open; historical strict DoD stays **2/37**.
+
+## Current migration-source reconciliation — 2026-10-23
+
+The previously recorded HRMS and OrganizationCore queue-migration source gaps are superseded by current checkout evidence. All three provider contexts in both modules now set `IncludeOutboxInMigrations=true`; all six current `Initial` migration files include Inbox/Outbox create/drop operations; and official read-only `scripe db diff` checks report zero pending model changes for HRMS and OrganizationCore on PostgreSQL, SQL Server, and Oracle. This is source/snapshot verification only. HRMS PostgreSQL migration acceptance and OrganizationCore PostgreSQL acceptance are scoped historical passes; SQL Server and Oracle runtime remain **NOT_VERIFIED**. The prior `SCRIPE_SHARED` HRMS 5/6 state is historical and current shared database state was not queried.

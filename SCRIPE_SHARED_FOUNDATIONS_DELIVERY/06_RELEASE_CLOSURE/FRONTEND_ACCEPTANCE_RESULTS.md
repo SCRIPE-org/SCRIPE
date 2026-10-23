@@ -105,3 +105,15 @@ Ran the existing installed Vitest runner serially outside the restricted sandbox
 ## Current API-service intent/retry checks — 2026-10-22
 
 From `D:\01_PROJECTS\SCRIPE\SCRIPE-Frontend`, the installed Vitest runner executed `& .\node_modules\.bin\vitest.cmd run src/core/services/__tests__/api-service-idempotency-intent.test.ts src/core/services/__tests__/api-service-business-intent.test.ts --reporter=dot` with `TEMP` and `TMP` set to a unique directory under the frontend workspace. Exit 0: **2 files, 21 tests passed, 0 failed** (Vitest 4.1.2; 2.06s). The temporary directory was removed after execution. These tests exercise stable business intent keys across actual 503/network retries, distinct per-attempt nonces, no mutation retries without an explicit key, changed-payload conflict handling, and a blob timeout boundary. This is client unit evidence only; it does not verify live backend replay or browser/API end-to-end behavior.
+
+## Current full regression — 2026-10-23
+
+The package script `pnpm test:regression` exited **1 before Vitest startup** with `unable to open database file`. The already-installed Vitest runner was then invoked directly through Node, using the same three single-worker shard settings as the existing package script. A sandboxed attempt failed all 99 shard-1 files before test discovery with temporary-directory rename `EPERM`; the successful run used approved filesystem access for Vitest's temporary-file rename. No source, dependency, lockfile, or test configuration changed.
+
+| Exact command (from `SCRIPE-Frontend`) | Exit | Result | Runner start / duration |
+|---|---:|---:|---|
+| `node node_modules\vitest\vitest.mjs run --no-file-parallelism --maxWorkers=1 --shard=1/3 --reporter=dot` | 0 | 99 files, 961 tests passed | 02:03:43; 299.00 s |
+| `node node_modules\vitest\vitest.mjs run --no-file-parallelism --maxWorkers=1 --shard=2/3 --reporter=dot` | 0 | 98 files, 810 tests passed | 02:08:44; 224.00 s |
+| `node node_modules\vitest\vitest.mjs run --no-file-parallelism --maxWorkers=1 --shard=3/3 --reporter=dot` | 0 | 98 files, 1,021 tests passed | 02:12:29; 250.48 s |
+
+**Combined: 295 test files, 2,792 tests passed, 0 failed, 0 skipped.** Test stderr included expected simulated offline/HTTP-error and business-failure cases; Vitest reported all assertions passing. This verifies the current frontend unit/component suite, including shared Axios intent/retry tests; it does not establish live API, browser E2E, Party receipt replay, TypeScript, or production-build results for this date. Those remain supported only by their separately dated evidence above.

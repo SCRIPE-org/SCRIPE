@@ -1,5 +1,28 @@
 # PostgreSQL Acceptance Results
 
+## Current-source result — 2026-10-22 (supersedes initial stale-scratch failures)
+
+The exact `SCRIPE_SHARED_SF_*_TEST` scratch databases for Finance, Venue, CatalogPricing and OrganizationCore were recreated after loopback/owner/zero-session preflight and migrated with `scripe db update`. Current-source Release acceptance then passed: Finance **18/18**, Venue **14/14**, Venue reschedule **1/1**, CatalogPricing **4 passed / 2 SQL Server-only skipped**, OrganizationCore **8/8**, OrganizationCore API HTTP **4/4**, and Core lookup registry unit tests **41/41**. Full backend Release solution build passed **54 warnings / 0 errors**. Full command, database, warning and limitation details: [PostgreSQL regenerated-baseline acceptance milestone](POSTGRESQL_REGENERATED_BASELINES_ACCEPTANCE_2026-10-22.md).
+
+One test-only Venue correction was required after its first Release run: three audit tests counted all rows in a shared outbox table while test facts ran concurrently. They now scope audit events by their own serialized entity ID. Rebuild and rerun passed. This does not establish broad all-module runtime acceptance, HTTP Search acceptance, SQL Server/Oracle runtime, or complete security coverage.
+
+## Regenerated-baseline runtime recheck — 2026-10-22
+
+After replacing all 17 modules' migration source with SCRIPE CLI-generated `Initial` baselines, current-source PostgreSQL tests were run against the explicitly named loopback scratch databases. Results supersede any implication below that the regenerated baselines had no runtime attempt:
+
+| Suite | Exact invocation | Result | Interpretation |
+|---|---|---|---|
+| Finance | `dotnet test tests\Finance.Application.Tests\Finance.Application.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~FinancePostgreSqlAcceptanceTests'` | **18/18 passed, exit 0** | Existing compiled Finance acceptance assembly against `SCRIPE_SHARED_SF_API_TEST`; test class applied its migration path. The migration-source rebuild preceded this run, but this test assembly was not rebuilt in the same command, so this is not final-source compilation evidence. |
+| Core entity lookup | `dotnet test tests\Core.Application.Tests\Core.Application.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~EntityLookupRegistryTests'` | **41/41 passed, exit 0** | Unit evidence only; no provider runtime behavior. |
+| Venue provider acceptance | `dotnet test tests\Venue.Application.Tests\Venue.Application.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~VenuePostgreSqlAcceptanceTests'` | **14/14 passed, exit 0** | Existing compiled assembly and named Venue scratch before reset attempt; not final-source Release evidence. |
+| Venue reservation-change acceptance | `node SCRIPE-Dev-Tools/scripe.js db reset -m Venue --confirm -e development`, then the pending focused test was not rerun | **Reset exit 1** | SCRIPE CLI rollback step exited successfully, but reapplying the new baseline failed with PostgreSQL `42P07` because `booking_idempotency_records` already existed outside the new migration history. The CLI reset rolls migration history back/reapplies; it does not remove orphan tables. No ad hoc SQL or physical database drop was performed. Reservation-change behavior remains unverified. |
+| CatalogPricing | `dotnet test tests\CatalogPricing.Application.Tests\CatalogPricing.Application.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~CatalogPricingPostgreSqlAcceptanceTests'` | **4 passed, 2 skipped, 0 failed; exit 0** | Existing compiled assembly. Skips are SQL Server-specific. Not final-source compilation evidence. |
+| OrganizationCore | `dotnet test tests\OrganizationCore.Application.Tests\OrganizationCore.Application.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~OrganizationCorePostgreSqlAcceptanceTests'` | **8/8 passed, exit 0** | Existing compiled assembly. Not final-source compilation evidence. |
+| CatalogPricing Release build + PostgreSQL suite | `dotnet test tests\CatalogPricing.Application.Tests\CatalogPricing.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~CatalogPricingPostgreSqlAcceptanceTests'` | **Build succeeded; tests failed 4, passed 0, skipped 2; exit 1** | Current source compiled. All four PostgreSQL cases stopped at migration setup with `42P07: relation "catalog_items" already exists`; assertions did not run. SQL Server tests skipped because their opt-in environment was absent. |
+| OrganizationCore Release build + PostgreSQL suite | `dotnet test tests\OrganizationCore.Application.Tests\OrganizationCore.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~OrganizationCorePostgreSqlAcceptanceTests'` | **Build succeeded; tests failed 8, passed 0, skipped 0; exit 1** | Current source compiled. All eight cases stopped at migration setup with `42P07: relation "inbox_messages" already exists`; search, tenant/FLS and audit assertions did not run. |
+
+The CatalogPricing and OrganizationCore test connection strings were derived in process from the development configuration only after verifying the configured provider was PostgreSQL, the host was loopback, and the configured database was `SCRIPE_SHARED`; only the test process received the respective named scratch target. No credentials were printed or persisted. The scratch schemas are stale relative to regenerated `Initial` baselines. The documented SCRIPE reset does not physically remove objects absent from EF history, so these errors do **not** establish application assertion failures, but they prevent current-source runtime acceptance. Do not rerun unchanged suites against these same stale schemas. A clean scratch database provisioned through an approved database-creation path is required to finish these migrations/tests.
+
 ## Final closure update — 2026-10-21
 
 Latest scoped passing evidence (not a blanket PostgreSQL release pass): Finance acceptance **18/18** on its named disposable scratch (Stage 313); Venue **14/14** (Stage 311); OrganizationCore HTTP/search **4/4** after the pending-candidate recall fix (Stage 310); committed-audit outbox redelivery/deduplication **2/2** (Stage 315). Individual suites cover their stated cases only; they do not prove all transactions, all tenant/PBAC/FLS combinations, production-scale search/backfill cost, or every module’s outbox ownership.
@@ -142,3 +165,213 @@ dotnet test tests/OrganizationCore.Application.Tests/OrganizationCore.Applicatio
 ```
 
 Executed cases: failed-save audit retry coalescing; branch search transaction isolation; PostgreSQL wildcard literal handling; bounded/stable pagination; tenant scope before count and pagination; typo-tolerant fuzzy search with scope before ranking/count; truncated authorized-candidate signaling; and use of a tenant-leading PostgreSQL candidate index. This result supersedes the earlier statement that the current OrgCore provider suite was not verified. It does not imply platform-wide PostgreSQL acceptance, full FLS coverage, or closure of the Oracle migration/snapshot issue.
+
+## 2026-10-22 — Venue PostgreSQL audit/outbox focused rerun
+
+The combined PostgreSQL audit/outbox filter previously completed **6/7 passed, 1 failed, exit 1**. The failing fact was `Venue_change_flows_through_its_postgresql_outbox_to_central_audit_and_redelivers_once`; it failed during `Database.MigrateAsync()` with PostgreSQL `42P07` (`booking_idempotency_records` already exists), before reaching the outbox assertions. Current test source already sets `SearchPath="venue,public"` in `CreateVenueContext` (lines 400-412); therefore the earlier missing-search-path hypothesis is falsified. The exact collision root cause remains unverified.
+
+A bounded isolated rerun used only the approved loopback disposable targets `SCRIPE_SHARED_SF_API_TEST` and `SCRIPE_SHARED_SF_VENUE_TEST`, derived in memory from the API development setting without printing its value. Both invocations used the exact filter below and `--no-build`:
+
+```powershell
+dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-build --filter 'FullyQualifiedName~Venue_change_flows_through_its_postgresql_outbox_to_central_audit_and_redelivers_once' --logger 'console;verbosity=normal'
+```
+
+The first invocation exited **1** because VSTest could not connect to its testhost after 90 seconds. One retry set `VSTEST_CONNECTION_TIMEOUT=180`; it also exited **1** after 180 seconds without test discovery/results. The reported testhost processes were no longer present on read-only process inspection. These are **runner-aborted, zero-test-result** invocations, not assertion failures and not passes. No test code or production code changed during these invocations. Do not claim Venue→Identity PostgreSQL outbox redelivery is currently verified by this checkpoint; the earlier 6/7 aggregate leaves this fact failed and unresolved.
+
+### Bounded runner follow-up — 300-second testhost timeout
+
+A third and final bounded invocation of the same Venue PostgreSQL fact used `VSTEST_CONNECTION_TIMEOUT=300` and the same no-build filter. It exited **1** after 300 seconds with “vstest.console process failed to connect to testhost”; no test count or assertion result was produced. The reported testhost PID was absent on immediate process inspection. The approved scratch target names were the same; no reset occurred. Do not treat this as a pass or test assertion failure, and do not retry this runner path absent a changed testhost/runtime condition.
+
+## Current-source Venue audit/outbox retry acceptance — 2026-10-22
+
+The focused PostgreSQL fact `Venue_change_flows_through_its_postgresql_outbox_to_central_audit_and_redelivers_once` passed **1/1, 0 failed, 0 skipped, exit 0** against loopback disposable targets `SCRIPE_SHARED_SF_VENUE_TEST` and `SCRIPE_SHARED_SF_API_AUDIT_20261022_TEST`. The Venue context applied/verified its migrations, the first delivery committed the central audit then simulated a lost acknowledgement, the retry completed, and the final central audit row count remained one. The PostgreSQL server version was not emitted.
+
+Command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-restore --filter 'FullyQualifiedName~Venue_change_flows_through_its_postgresql_outbox_to_central_audit_and_redelivers_once' --logger 'console;verbosity=minimal' --logger 'trx;LogFileName=venue-audit-redelivery-targeted.trx' --results-directory $env:TEMP\scripe-shared-foundations-testresults
+```
+
+The API and Venue test connection values were derived in process from the development configuration and replaced with the exact guarded scratch database names; no connection values were printed or written to this package. The initial attempt used a Venue database name rejected by the test's exact-target safety guard and is not acceptance evidence. The final run compiled the changed integration-test project, then passed. Existing NU1902/NU1903 dependency advisories and EF1002 test-helper warning were emitted; no dependency versions were changed. This is one selected Venue-to-central-audit path only, not all-module outbox certification.
+
+The test fault injector is now scoped to the event ID under test rather than the first domain event in a potentially non-empty outbox batch. This prevents earlier pending rows from consuming the synthetic lost-ack failure. Production dispatch behavior was not changed.
+
+### Audit/outbox test-class verification after guard correction — 2026-10-22
+
+The complete `CommittedEntityAuditPostgreSqlTests` class passed **3 passed, 0 failed, 1 skipped; exit 0**. The skipped fact is the Venue SQL Server variant because `SCRIPE_VENUE_SQLSERVER_TEST` was intentionally unset; this is **NOT_RUNTIME_VERIFIED**, not a SQL Server pass. The three executed PostgreSQL facts passed against the guarded API/Venue scratch targets. The build included the corrected test attribute; PostgreSQL server version was not emitted. The standalone targeted Venue lost-ack/redelivery fact also passed **1/1** before the full class run.
+
+Exact command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-restore --filter 'FullyQualifiedName~CommittedEntityAuditPostgreSqlTests' --logger 'console;verbosity=minimal' --logger 'trx;LogFileName=committed-audit-postgresql-final.trx' --results-directory $env:TEMP\scripe-shared-foundations-testresults
+```
+
+The SQL Server test is now conditionally skipped when its approved LocalDB scratch setting is absent instead of failing before execution under the PostgreSQL-only availability guard. This classification fix does not provide SQL Server runtime evidence.
+
+## Current-source OrganizationCore lookup/search HTTP acceptance — 2026-10-22
+
+The existing `OrganizationCoreLookupHierarchyHttpTests` class passed **4/4, 0 failed, 0 skipped; exit 0** against the guarded loopback API PostgreSQL scratch `SCRIPE_SHARED_SF_API_AUDIT_20261022_TEST`. The cases exercised candidate-window truncation signaling; hierarchy scope before count/results; FLS-hidden email non-disclosure across search and by-ID resolution; and platform-operator authorization plus bounded legacy-index backfill. The PostgreSQL server version was not emitted. This is an actual API-host/PostgreSQL test path for the OrganizationCore adopter; it does not establish Party-owned adoption or every module's search security.
+
+Exact command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~OrganizationCoreLookupHierarchyHttpTests' --logger 'console;verbosity=minimal' --logger 'trx;LogFileName=orgcore-lookup-hierarchy-http.trx' --results-directory $env:TEMP\scripe-shared-foundations-testresults
+```
+
+The test connection was derived in process from the development configuration and pointed only to the guarded named scratch; no connection value was printed or persisted. This test run reused the Release integration-test assembly compiled during the immediately preceding audit/outbox test correction. There were no source changes between that compile and this test execution.
+
+## HRMS regenerated-baseline migration test alignment — 2026-10-22
+
+The HRMS PostgreSQL migration acceptance test previously asserted two historical migration IDs that no longer exist after the official clean `Initial` baseline regeneration. The assertion now checks for the provider-generated `*_Initial` migration and retains the behavioral checks that migration creates empty module-owned Outbox and Inbox tables. This updates test expectations to current migration source without changing migrations or production behavior.
+
+Command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\Hrms.Application.Tests\Hrms.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~HrmsPostgreSqlMigrationAcceptanceTests' --logger 'console;verbosity=minimal'
+```
+
+Result: **exit 0; 0 passed, 1 skipped, 0 failed**. The test project compiled. Runtime was skipped because the dedicated `SCRIPE_HRMS_MIGRATION_POSTGRESQL_TEST` target was not configured in the process. Therefore this is compile/guard evidence only; HRMS migration application and queue-table runtime verification remain **NOT_RUN** by this command.
+
+### HRMS regenerated-baseline PostgreSQL runtime acceptance — 2026-10-22
+
+After creating the uniquely named loopback scratch `SCRIPE_HRMS_MIGRATION_TEST_20261022` (configured source was verified as loopback `SCRIPE_SHARED`; current role had `CREATEDB`; target absence was verified), the guarded HRMS migration fact applied the current provider migration through EF and passed **1/1, exit 0**. It verified an applied `*_Initial` migration and that both module-owned Outbox and Inbox sets are queryable and empty. Database creation was limited to the test database lifecycle; no schema/business SQL, shared development migration, or seed operation was performed. PostgreSQL version was not emitted by the passing test output.
+
+Exact command from `SCRIPE-Backend` (with `SCRIPE_HRMS_MIGRATION_POSTGRESQL_TEST` set in-process to the named scratch):
+
+```powershell
+dotnet test tests\Hrms.Application.Tests\Hrms.Application.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~HrmsPostgreSqlMigrationAcceptanceTests' --logger 'console;verbosity=normal'
+```
+
+Result supersedes the preceding 0-pass/1-skip compile-only run. This closes only HRMS current-baseline migration application and queue-table creation on this PostgreSQL scratch; HRMS business-flow, concurrency, audit delivery, and other provider runtimes remain separate.
+
+## HRMS lookup adopter unit verification — 2026-10-22
+
+The focused current-source HRMS lookup provider and hierarchy repository tests passed **24/24, 0 failed, 0 skipped; exit 0**. They cover provider-level restricted-field fail-closed behavior, email aliases (including valid IDN ASCII/Unicode forms), safe resolution projections, and repository tenant/hierarchy/deleted-record scoping. This is unit/application evidence (E2), not a PostgreSQL assertion. Separate historical Stage 175 PostgreSQL evidence records the registered HRMS HTTP email/IDN search and restricted-field behavior; it remains scoped to that adopter and is not a fresh rerun.
+
+Exact command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\Hrms.Application.Tests\Hrms.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~HrmsStaffLookupProviderTests|FullyQualifiedName~HrmsStaffLookupHierarchyRepositoryTests' --logger 'console;verbosity=minimal'
+```
+
+## Identity shared-lookup adopter contract verification — 2026-10-22
+
+The current Identity user/admin lookup provider and hierarchy repository tests passed **63/63, 0 failed, 0 skipped; exit 0**. Coverage includes fail-closed protected-field matching/counting, safe by-ID resolution projection, repository-consistent search, tenant hierarchy scope, current row ownership/paging, email privacy, and Unicode/ASCII email-domain alias handling. These are unit/repository tests; they do not replace PostgreSQL HTTP acceptance for every Identity path.
+
+Exact command from `SCRIPE-Backend`:
+
+```powershell
+dotnet test tests\Identity.Application.Tests\Identity.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~IdentityUserLookupProviderTests|FullyQualifiedName~IdentityAdminLookupProviderTests|FullyQualifiedName~IdentityUserLookupHierarchyRepositoryTests' --logger 'console;verbosity=minimal'
+```
+
+The test project rebuilt successfully. NU1902/NU1903 package advisories were emitted; no package versions were changed.
+
+## All-module PostgreSQL baseline application — 2026-10-23
+
+The official SCRIPE CLI applied the current PostgreSQL `Initial` migration for every registered backend module to a newly created loopback-only scratch database, `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. Source configuration was checked in process: PostgreSQL provider, loopback host, configured base database `SCRIPE_SHARED`, current role `CREATEDB`, and target database absent. Only the physical test database was created in this bootstrap step; module schemas and migrations were created by SCRIPE CLI/EF. No shared development database, business data, or hand-written schema SQL was targeted. The scratch remains available for acceptance.
+
+Migration command, from `SCRIPE-Backend`:
+
+```powershell
+node ..\SCRIPE-Dev-Tools\scripe.js db update --all -p PostgreSql -e development --show-errors
+```
+
+Result: **exit 0**, 17/17 modules synchronized, CLI-reported duration **152.56s**, API startup build **0 warnings / 0 errors**, migration pipeline **0 errors / 0 warnings**.
+
+Read-only verification command, from the monorepo root:
+
+```powershell
+node .\SCRIPE-Dev-Tools\scripe.js db status --all -e development
+```
+
+Result: **exit 0**, 17 persistence schemas analyzed, **17 applied / 0 pending / 0 unknown**. The output listed one current `*_Initial` migration as applied for each module. An initial status invocation included unsupported `-p PostgreSql` and exited 1 before status; the supported command above omitted that flag and passed.
+
+This establishes clean PostgreSQL baseline schema creation for all 17 current modules, including module-owned queue tables. It does **not** establish business behavior, event delivery, security behavior, seed validity, upgrades from any older history, SQL Server/Oracle runtime, or production readiness. PostgreSQL server version was not emitted by the CLI.
+
+### Development seed pipeline on the all-module scratch — 2026-10-23
+
+The official SCRIPE development seed command completed against `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST` after all 17 PostgreSQL baselines were applied.
+
+Command from the monorepo root:
+
+```powershell
+node .\SCRIPE-Dev-Tools\scripe.js db seed -e development
+```
+
+Result: **exit 0**, CLI reported seed pipeline completed successfully with **0 errors / 0 warnings**, duration **66.18s**. The CLI output did not provide reliable per-module seed counts or row-level assertions. Treat this as successful application seed-pipeline execution on the named scratch, not proof that every module's expected seed data or API behavior was independently validated. No shared development database was targeted.
+
+## Identity notification recipient tenant-isolation — 2026-10-23
+
+A current PostgreSQL integration fact exercised the real Core `NotificationService` with the Identity PostgreSQL context on `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. It seeded synthetic administrators in two tenants, assigned both to a global role, and attempted direct-user, role, and tenant-broadcast delivery from tenant A. **1/1 passed, exit 0**: the out-of-tenant direct recipient was not persisted, and role/broadcast effects were persisted only for tenant A. The test migrated the already-current Identity baseline, used unique synthetic IDs, and removed its rows in `finally`. It reports PostgreSQL runtime behavior for this scenario only.
+
+Exact test invocation:
+
+```powershell
+dotnet test tests\Identity.Application.Tests\Identity.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~NotificationRecipientPostgreSqlAcceptanceTests' --logger 'console;verbosity=normal' -m:1
+```
+
+The process-scoped `SCRIPE_IDENTITY_POSTGRESQL_TEST` value was derived from `src\Host\API\.env.development` in memory, validated as loopback, and had only its database name set to the approved scratch above. Credentials and the connection value were not emitted. The PostgreSQL server version was not emitted by this test. SQL Server and Oracle runtime behavior for this notification path remain **NOT_RUNTIME_VERIFIED**.
+
+## Current configured development database status — 2026-10-23
+
+Read-only command from the monorepo root, with no process-scoped scratch override:
+
+```powershell
+node .\SCRIPE-Dev-Tools\scripe.js db status --all -e development --showErrors
+```
+
+The CLI scorecard reports **17 modules analyzed, 0 applied / 0 pending / 17 unknown, 17 errors**, with each module status unavailable. The supported `--showErrors` form did not expose the underlying connection error. The PowerShell wrapper observed exit 0 even though the CLI’s internal scorecard marked execution failed; treat the status as a failure, never as a pass. No apply, reset, or schema change was attempted. This configured-development result is distinct from the passing `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST` status and leaves the configured target migration state **UNVERIFIED**.
+
+## Final-source notification recipient test details — 2026-10-23
+
+The final focused run after the contract naming cleanup passed **6/6, exit 0**: five EF-InMemory scope/service tests plus the real PostgreSQL acceptance fact. PostgreSQL setup used unique synthetic tenant/admin/role IDs and deleted only rows matching those IDs or synthetic notification titles in `finally`. It verifies the in-scope direct recipient, same-role recipients restricted to tenant A, and broadcast restricted to tenant A; the out-of-tenant direct recipient creates no row. Server version was not emitted. SQL Server/Oracle runtime remains **NOT_RUNTIME_VERIFIED**.
+
+## Communication retry query — current continuation (2026-10-23)
+
+Added `CommunicationEmailRetryPostgreSqlAcceptanceTests.RetryQuery_IncludesTenantRowsAndExcludesIneligibleMessagesWithoutStarvation`, guarded to the exact loopback scratch database `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`. It inserts synthetic rows, asserts cross-tenant system selection, exclusion of credential/attachment/max-retry/pending/deleted records, deterministic ordering, and cleanup. It does not migrate or reset the database; it checks for pending Communication migrations before inserts.
+
+Verification: `dotnet build SCRIPE-Backend.slnx -c Release --no-restore -m:1 -v minimal` completed exit 0 with 46 warnings and 0 errors (1:55.38), compiling the new test and implementation. Actual test execution did **not** complete: `dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj --no-build --no-restore --filter FullyQualifiedName~CommunicationEmailRetryPostgreSqlAcceptanceTests -v minimal` exited 1 after VSTest could not connect to testhost after 90 seconds. `dotnet vstest tests\API.IntegrationTests\bin\Release\net10.0\API.IntegrationTests.dll --TestCaseFilter:FullyQualifiedName~CommunicationEmailRetryPostgreSqlAcceptanceTests --logger:console` also exited 1 after the 180-second testhost timeout. No assertion result is claimed; Communication retry runtime acceptance remains **NOT_VERIFIED**. Earlier Communication application unit tests 25/25 are historical scoped evidence and do not verify this repository path.
+
+## Communication retry candidate query — verified (2026-10-23)
+
+The acceptance fact was moved to Communication’s owner test project after the API integration test host repeatedly failed to connect in the sandbox. Outside that IPC boundary, this exact command passed against the exact guarded loopback scratch `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`:
+
+```powershell
+dotnet test tests\Communication.Application.Tests\Communication.Application.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName~CommunicationEmailRetryPostgreSqlAcceptanceTests -v minimal
+```
+
+Result: **1 passed / 0 failed / 0 skipped, exit 0**. It asserted retrieval of two tenant-owned retryable rows with deterministic order, and exclusion of one-time credential, attachment, max-retry, pending, and soft-deleted rows. Setup checked that no migrations were pending; the test did not reset or migrate the database. Synthetic records are deleted in `finally`. The test output did not emit PostgreSQL version, so the current server version is not asserted here. The full Communication suite also passed **25 tests**, with this provider fact skipped when no connection variable was provided (exit 0). This closes the earlier runtime-unverified status for candidate selection only; no multi-worker or external sender delivery guarantee is inferred.
+
+## Current provider migration-source diff checks — 2026-10-23
+
+Read-only SCRIPE CLI `db diff` checks exited 0 with zero pending model changes for HRMS and OrganizationCore on PostgreSQL, SQL Server, and Oracle. These checks inspect EF snapshots against current models; they do not connect to or apply migrations to any database. Current migration sources contain queue-table operations for all six combinations. Existing PostgreSQL runtime passes remain limited to the previously named scratch scenarios; SQL Server and Oracle runtime are **NOT_VERIFIED**.
+
+## Current-source OrganizationCore HTTP Search — 2026-10-23
+
+`dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~OrganizationCoreLookupHierarchyHttpTests' --logger 'console;verbosity=minimal'` — **exit 0; 4 passed, 0 failed, 0 skipped; 2m30s**. Target: `SCRIPE_SHARED_SF_API_TEST`, an approved loopback test scratch accepted by `TestWebApplicationFactory`'s `SCRIPE_SHARED_SF_API_*_TEST` guard. The process-only test connection was assembled in memory from `.env.development`, changing only the database name; no connection values were emitted. This current-source API-host run supersedes the historical testhost-startup-stalled status for this class. Its fixture applies migrations and clears that disposable test database between tests. Provider version was not emitted. This does not certify Party adoption, SQL Server/Oracle runtime, or production-scale performance.
+
+## Current OrganizationCore HTTP search acceptance — 2026-10-23
+
+The real API-host integration class `OrganizationCoreLookupHierarchyHttpTests` passed **4/4, 0 failed, 0 skipped, exit 0**, duration 2m30s, against loopback scratch `SCRIPE_SHARED_SF_API_TEST`. The test host used the external PostgreSQL scratch seam; that seam rejects any host other than loopback and any database not matching `SCRIPE_SHARED_SF_API_*_TEST`. The connection was derived in memory from `src\Host\API\.env.development` with only its database name overridden; no credential or connection value was printed. The fixture applies migrations and resets this disposable test database between cases. Assertions cover hierarchy scope before counts/results and by-ID resolution, Arabic/English normalized and typo-tolerant search, protected-field/FLS behavior, bounded-candidate signaling, and authorized backfill behavior. PostgreSQL server version was not emitted.
+
+Exact test command:
+
+```powershell
+dotnet test tests\API.IntegrationTests\API.IntegrationTests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~OrganizationCoreLookupHierarchyHttpTests' --logger 'console;verbosity=minimal'
+```
+
+This closes the current-source HTTP/API-host acceptance gap for the OrganizationCore adopter on the named PostgreSQL scratch. It does not certify Party providers, all search modules, SQL Server/Oracle translation/runtime, or production-scale latency.
+
+## Venue confirmed reservation reschedule acceptance — 2026-10-23
+
+The current Venue PostgreSQL acceptance fact `VenuePostgreSqlReservationChangeAcceptanceTests.Reschedule_commits_allocation_receipt_history_and_audit_once_and_replays_same_intent` passed **1/1, 0 failed, 0 skipped, exit 0**. It ran against `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`, with connection settings derived in memory from `.env.development` and only the database name overridden. The test validates the complete capacity transfer, confirmed reservation state, one receipt/history/audit effect, exact-intent replay, changed-payload conflict, and targeted cleanup of its synthetic rows. The first `Database.MigrateAsync()` completed; no reset or schema drop occurred. PostgreSQL server version was not emitted.
+
+The test fixture now accepts exactly its original loopback scratch `SCRIPE_SHARED_SF_VENUE_TEST` or the additional loopback scratch `SCRIPE_SHARED_SF_ALLMODULES_20261023_TEST`; the assertions and migration behavior are unchanged. The guard does not accept arbitrary database names.
+
+Exact test command:
+
+```powershell
+dotnet test tests\Venue.Application.Tests\Venue.Application.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~VenuePostgreSqlReservationChangeAcceptanceTests' -m:1 --logger 'console;verbosity=minimal'
+```
+
+The filtered command built the affected Venue projects and test project, then ran the PostgreSQL assertion, all exit 0. This closes the previously unverified confirmed-reschedule PostgreSQL fact; it does not establish concurrent reschedule race behavior or SQL Server/Oracle runtime parity.

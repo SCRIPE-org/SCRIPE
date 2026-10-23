@@ -1,5 +1,20 @@
 # SCRIPE Shared Foundations — Progress Dashboard
 
+## Latest bounded verification — 2026-10-23
+
+| Area | Current result |
+|---|---|
+| Marketplace payout batch | Fixed date/status/currency aggregation and database period/currency dedup. Full Marketplace Release suite **95/95 passed**, including exact-scratch PostgreSQL migration/behavior fact. API Debug build **0 warnings/errors**; full backend Release build **0 errors / 46 warnings**. SCRIPE CLI provider model drift checks pass for PostgreSQL, SQL Server and Oracle after refreshing Debug output. External payout and simultaneous worker behavior remain deferred/unverified. |
+| Communication retry workers | Added a Communication-owned persisted claim/lease and stale-worker concurrency token. The PostgreSQL acceptance test synchronized two retry jobs with the same candidate; the full Communication suite passed **27/27**, with one email send/attempt. Provider acceptance followed by process crash is still at-least-once; SQL Server/Oracle runtime is not certified. |
+| OrganizationCore HTTP Search | Current-source API-host integration passed **4/4** against guarded PostgreSQL scratch `SCRIPE_SHARED_SF_API_TEST`; hierarchy/PBAC/FLS, multilingual/fuzzy matching, bounded candidates and backfill assertions passed. Other providers and Party adoption remain separate. |
+| Venue reservation change | Current confirmed-reschedule PostgreSQL fact passed **1/1** against the verified all-module scratch; capacity transfer, audit/history/receipt, replay and payload-conflict assertions passed. The test scratch guard now allows that exact database; no assertions were changed. Concurrent reschedule races and other-provider runtime remain open. |
+| Frontend full regression | Current Vitest run passed **2,792/2,792 tests across 295 files**, no failures or skips, in three existing sequential one-worker shards. `pnpm` could not open its database file; invoking the already-installed runner directly succeeded after allowing temp-file renames. No frontend source changed; TypeScript/build results remain separately dated. |
+| Historical strict DoD | **2/37**, unchanged; no aggregate completion percentage is asserted. |
+
+Detailed current evidence: `06_RELEASE_CLOSURE/EXECUTIVE_RELEASE_STATUS.md`, `06_RELEASE_CLOSURE/SOURCE_CHANGE_MANIFEST.md`, and the final acceptance ledger.
+
+**Bounded current-source outcome (2026-10-23):** the Communication retry-worker PostgreSQL race, OrganizationCore HTTP Search API-host acceptance, Venue confirmed-reschedule replay, and full Frontend Vitest suite now have passing current evidence. This closes the executable PostgreSQL-first implementation pass for owner review; it does not certify all modules or all providers. Remaining owner/external gates: Party-owned scope/FLS adoption, broad SQL Server and Oracle runtime certification, Docker/Redis runtime, whole-worktree Git provenance, and Venue simultaneous reschedule races. Historical strict DoD remains **2/37**, with no aggregate percentage.
+
 ## Latest bounded verification — 2026-10-22
 
 | Area | Current result |
