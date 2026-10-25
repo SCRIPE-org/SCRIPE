@@ -48,9 +48,9 @@ pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint
 
 # Unified CLI Runner
-node SCRIPE-Dev-Tools/scripe.js build frontend
-node SCRIPE-Dev-Tools/scripe.js build backend
-node SCRIPE-Dev-Tools/scripe.js test --all
+scripe build frontend
+scripe build backend
+scripe test --all
 
 # Mobile (Flutter)
 flutter test SCRIPE-Coach-App

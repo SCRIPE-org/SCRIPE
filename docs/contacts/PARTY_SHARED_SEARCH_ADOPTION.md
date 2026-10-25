@@ -1,0 +1,65 @@
+# PartyKernel shared entity lookup adoption
+
+**Status:** code and focused tests verified locally; live browser/API readiness remains **not verified**. The local API startup log records a completed database seeding run against the configured Development database, including permission synchronization, role assignments, module seeders, and applying pending module migrations. The log also reports sensitive-data logging enabled. The PartyKernel PostgreSQL migration was applied to local Development `SCRIPE_SHARED`. These are shared-Development database mutations, not isolated acceptance evidence; precise data impact has not been independently established. No rollback/reset was performed. The later acceptance matrix reports additional explicitly opted-in loopback PostgreSQL test activity with no reset/drop; this documentation continuation made no database calls. Earlier Party relational tests used in-memory SQLite.
+
+**Acceptance database configuration and evidence boundary:** an earlier local configuration inspection (no connection opened) found Development resolves to `SCRIPE_SHARED`, and `SCRIPE_PARTYKERNEL_TEST_CONNECTION` was unset at that inspection. A later local acceptance matrix reports explicitly opted-in loopback `SCRIPE_SHARED` test activity; this report did not independently reproduce it or inspect the runner environment. The fixture defaults to `SCRIPE_PARTY_E2E_`, while its shared-Development opt-in calls `MigrateAsync`, so it is not isolated or side-effect-free. This documentation continuation made no database calls.
+
+**Scope:** Party-owned name search for both Core `IEntityLookupRegistry` consumers (Custom Fields entity-reference pickers) and Party Quick Contact (`/api/v1/Parties/people/lookup`, `/api/v1/Parties/organizations/lookup`). Quick Contact retains its existing response and encrypted canonical root Party IDs while delegating scoped candidate matching to the shared Party reader. This does not implement CRM, phone/email search, duplicate resolution, or relationship search.
+
+## Consumer contract
+
+The frontend consumer uses `GET /api/v1/entity-lookup/types`, `GET /api/v1/entity-lookup/{entityTypeKey}?search=&page=&pageSize=`, and `GET /api/v1/entity-lookup/{entityTypeKey}/{encryptedId}`. The Party providers register `party.person` and `party.organization`. Existing Party-specific lookup endpoints and the Quick Contact response projection remain unchanged; the Quick Contact query now shares the indexed multilingual name matching. The optional `MayHaveMoreResults` flag is propagated when candidate truncation is possible. Frontend tests cover the shared EntityReference consumer. A small frontend production copy change now makes Quick Contact and relationship picker placeholders promise name search only; no frontend data-flow or API integration was changed.
+
+The registry enforces type registration, target `{resource}.view` authorization, data-scope resolution, encrypted wire IDs, scope rechecks, and not-found equivalence. Party providers delegate exact scope and FLS-safe filtering/projection to `PartyEntityLookupReader` before candidate matching, counts, paging, or resolution.
+Quick Contact keeps its existing controller permissions (`parties.view` plus `party-people.view` or `party-organizations.view`), tenant-context requirement, and fail-closed name-field FLS gate. The adapter uses the shared reader under an exact one-tenant scope, maps matched profiles back to canonical Party root IDs, and the handler encrypts those IDs as before.
+
+## Data and matching behavior
+
+- Search roots and profiles must be active, non-deleted, type-coherent, and tenant-coherent. Tenant scopes require exact membership in resolved tenant IDs; platform scope selects platform-owned rows only. The endpoint does not accept tenant authority from the request.
+- Only FLS-visible name fields contribute candidates or labels. DOB, minor status, and TaxId are excluded. `IsActive` must be visible to return the shared lookup response.
+- Search uses Core `MultilingualSearchNormalizer` and `MultilingualSearchMatcher`. `PartyLookupSearchTerm` stores versioned token n-gram terms keyed by root Party ID, tenant, type, field, and profile version. A marker (field `__indexed`, term `complete`, index format version `1`) records that a typed active record has passed through indexing. The marker version is independent of the multilingual normalizer profile versions.
+- New/updated roots and profiles synchronize terms in `PartyKernelDbContext.SaveChanges`/`SaveChangesAsync`, within the same EF save as the source changes. A bounded operator backfill indexes existing active coherent records without changing their Party rows or audit timestamps. `POST /api/v1/Parties/search-index/backfill?batchSize=200` accepts batch sizes 1–500, requires authenticated platform-operator/super-admin authorization in the handler, and returns `{ "updated": n, "complete": boolean }`; invoke repeatedly until `complete` is true.
+- Candidate materialization is capped at 500 groups (with a 501st sentinel to signal possible additional matches), and returned results are scored only within that candidate set. **This caps candidates materialized for ranking, not database work.** The SQL grouping/overlap query may process more indexed term rows for common grams. Before backfill completes, the compatibility path can scan unindexed visible name fields, with returned legacy candidates capped; `Take` does not guarantee bounded database scan work. Do not claim a database-work bound without provider query-plan/load evidence.
+- Results are ranked by match kind/score and stable tie-breakers. `PagedResult` may indicate more matches were omitted because the candidate cap was reached.
+- If multiple FLS-visible values for one Party match, the reader now retains that Party's best match class and score instead of whichever name field happened to be checked first. The regression test compares a display-name prefix against an exact FullName match; it compiled but remains unexecuted pending relational test authorization.
+
+## Acceptance evidence
+
+| Gate | Evidence | Status |
+|---|---|---|
+| Source-level scope/FLS contract | Current Party providers, Core registry wiring, and reader inspected; exact tenant/type/activity/coherence checks and visible-field projections are implemented. | Source verified |
+| Party relational behavior | `PartyEntityLookupReaderRelationalTests` and `PartyContactLookupRelationalTests`: SQLite relational tests cover scope/coherence, FLS, Arabic diacritic/case-fold and typo matching through Quick Contact, canonical Party ID preservation, index synchronization, and backfill. | Latest pre-stop run: 15 passed total (7 shared-reader + 8 Quick Contact; SQLite only, not PostgreSQL) |
+| Focused backend tests | `dotnet test tests/PartyKernel.Application.Tests/PartyKernel.Application.Tests.csproj --filter "FullyQualifiedName~PartyEntityLookupReaderRelationalTests|FullyQualifiedName~BackfillPartyLookupSearchTermsCommandHandlerTests|FullyQualifiedName~PartyPersonLookupProviderTests|FullyQualifiedName~PartyOrganizationLookupProviderTests" --no-restore -v:q` | 19 passed, 0 failed |
+| API registry completeness | `dotnet test tests/API.IntegrationTests/API.IntegrationTests.csproj --filter FullyQualifiedName~EntityExistenceRegistryCompletenessTests --no-restore -v:q` | 7 passed, 0 failed; architecture/registry test, no live DB |
+| Frontend Party contract tests | `pnpm --dir SCRIPE-Frontend exec vitest run src/modules/custom-fields/custom-fields/custom-field/src/presentation/controls/EntityReference/EntityReferenceCustomFieldControl.test.tsx src/modules/custom-fields/custom-fields/entity-lookup/src/data/services/EntityLookupService.test.ts --reporter=dot` | 74 passed, 0 failed; unit/component tests, no live API |
+| Quick Contact UI copy test | `pnpm exec vitest run src/modules/party-kernel/party-kernel/party/src/presentation/components/dialogs/QuickContactLookupDialog.test.tsx --reporter=dot` | 9 passed, 0 failed; mocked component only |
+| PostgreSQL Party lookup acceptance | `PartyKernelPostgreSqlApiAcceptanceTests.PartyPickerLookup_ReturnsSafeCanonicalIdsAndHidesOtherTenants` covers both Party routes, Arabic diacritic and typo matching, tenant hiding, FLS denial, encrypted ID resolution, and generic providers. | `PARTY_SHARED_SEARCH_ACCEPTANCE_MATRIX.md` reports 1/1 passed on PostgreSQL. Result was not independently re-run or backed by captured test stdout in this report. Search-query cost remains unproven. |
+| Full Party PostgreSQL fixture | Acceptance matrix reports an earlier 10-test fixture at 9 passed, 1 failed: stale/concurrent Person update returned HTTP 500 rather than expected 409 Conflict. Source now maps concurrency exceptions involving PartyPerson and PartyOrganization too. | **Post-fix PostgreSQL result open**; latest targeted runs stalled before a test result. |
+| Browser E2E source and run | `SCRIPE-Frontend/e2e/contacts.spec.ts` includes a Quick Contact lookup-to-profile test in addition to broad Party lifecycle/tenant and relationship-picker scenarios. | Latest matrix reports the API/Chromium reached login but the stored DPAPI tenant-admin fixture was rejected; no authenticated Quick Contact pass. A later API startup attempt stalled before listening. No Custom Fields shared-search browser assertion. |
+| PostgreSQL target safety | Fixture defaults to `SCRIPE_PARTY_E2E_`; source now allows exact loopback `SCRIPE_SHARED` only with `SCRIPE_PARTYKERNEL_ALLOW_SHARED_DEVELOPMENT_DATABASE=1`, then calls `MigrateAsync`. Earlier secure config inspection found the test connection variable unset at that point; later matrix reports a PostgreSQL run, but its runner environment was not independently inspected here. | Shared DB is not isolated; no test/API/migration run in this documentation update. |
+| API host compile after Quick Contact adapter | `dotnet build src/Host/API/API.csproj -c Release --no-restore -v:q` | Pass; 0 warnings, 0 errors; host not launched |
+| Migration artifacts / runtime status | Additive `PartyLookupSearchTerms` migrations and snapshots exist for PostgreSQL, SQL Server, and Oracle. Earlier status reported PartyKernel 2/2 applied, 0 pending; the separate acceptance matrix reports the same. The focused PG fixture uses `MigrateAsync` and creates test records; matrix says no database reset/drop occurred. | Shared DB was not isolated; migration/test side effects are not a clean release gate. SQL Server/Oracle runtime not tested. |
+| SQL Server / Oracle runtime | No SQL Server or Oracle database runtime migration/query validation was performed. | Not run |
+| Live HTTP/PostgreSQL/UI | The separate acceptance matrix reports one focused PostgreSQL API lookup test passed, but this report has no captured runner stdout and did not independently reproduce it. Latest browser evidence is invalid DPAPI login; later API startup attempts stalled before listening. | API result is matrix-reported; browser acceptance remains **not verified** |
+| Diff hygiene | `git diff --check` run in root and backend worktrees. | Pass (line-ending warnings only) |
+
+Build warnings seen in test runs include EF Relational package version conflict and existing NU1902/NU1903 advisories. They were not suppressed or changed as part of this task.
+
+## Migration and recovery note
+
+The migration adds a Party-owned search-term table and index; it does not rewrite Party names. PostgreSQL `SCRIPE_SHARED` was modified by the local CLI migration command, and the subsequent API startup log records broader seeding and migration activity against the configured Development database. Treat these as non-acceptance Development mutations. The available log does not establish the precise data impact; do not infer affected identities, tenant records, or row counts. **Do not roll back or reset automatically.** This documentation continuation made no database calls; the separate acceptance matrix reports a later test-only loopback opt-in run and no reset/drop. Later in-memory SQLite tests did not use SCRIPE_SHARED. SQL Server and Oracle artifacts were generated but were not runtime-validated.
+
+## Explicitly deferred
+
+1. Phone/email search normalization and contact-point lookup: no approved region/context, FLS, or email matching policy is in scope here.
+2. Duplicate candidate scoring: no accepted Party duplicate policy; match results are not identity proof and cannot trigger merge.
+3. Relationship/corporate relationship search and global Party search remain outside this adoption.
+4. PostgreSQL query-plan and load evidence are required before claiming database-work bounds or release-grade search performance. Candidate result caps alone are not such evidence.
+5. SQL Server and Oracle runtime migration/provider checks remain provider-specific release gates.
+
+**Disposition:** local source and focused unit/SQLite tests support the implementation contract. The work is not fully accepted: live API readiness, authenticated HTTP lookup, and PostgreSQL-backed UI acceptance remain unverified. Keep the goal open pending that evidence.
+
+
+
+
+

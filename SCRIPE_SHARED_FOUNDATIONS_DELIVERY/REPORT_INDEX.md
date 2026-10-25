@@ -1,8 +1,18 @@
 # Shared Foundations Markdown Report Index
 
-Generated: 2026-10-23
+Updated: 2026-10-24
 
-This index lists 343 Markdown reports and handoffs (excluding this index). Historical stage reports describe evidence available on their dates; use the release-closure documents for the latest consolidated status.
+The historical index below contains 343 Markdown reports and handoffs. Historical stage reports describe evidence available on their dates; use the release-closure documents and the current generator completion bundle for the latest consolidated status.
+
+## Current generator completion (2026-10-24)
+
+- [00_EXECUTIVE_SCAFFOLDING_STATUS.md](./08_GENERATOR_COMPLETION_2026-10-24/00_EXECUTIVE_SCAFFOLDING_STATUS.md)
+- [01_CAPABILITY_BY_ENTRYPOINT_MATRIX.md](./08_GENERATOR_COMPLETION_2026-10-24/01_CAPABILITY_BY_ENTRYPOINT_MATRIX.md)
+- [02_GENERATED_SOURCE_AND_FIXTURE_TESTS.md](./08_GENERATOR_COMPLETION_2026-10-24/02_GENERATED_SOURCE_AND_FIXTURE_TESTS.md)
+- [03_ADR011_MIGRATION_OWNERSHIP_RECONCILIATION.md](./08_GENERATOR_COMPLETION_2026-10-24/03_ADR011_MIGRATION_OWNERSHIP_RECONCILIATION.md)
+- [04_FILES_AND_RULES_CHANGED.md](./08_GENERATOR_COMPLETION_2026-10-24/04_FILES_AND_RULES_CHANGED.md)
+- [05_AGENT_A_AND_PARTY_HANDOFF.md](./08_GENERATOR_COMPLETION_2026-10-24/05_AGENT_A_AND_PARTY_HANDOFF.md)
+- [06_RUNTIME_PROVIDER_LIMITS_AND_DECISIONS.md](./08_GENERATOR_COMPLETION_2026-10-24/06_RUNTIME_PROVIDER_LIMITS_AND_DECISIONS.md)
 
 - [00_GOAL/SHARED_FOUNDATIONS_FINITE_OBJECTIVE.md](./00_GOAL/SHARED_FOUNDATIONS_FINITE_OBJECTIVE.md)
 - [00_PROGRESS_DASHBOARD.md](./00_PROGRESS_DASHBOARD.md)
