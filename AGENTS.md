@@ -39,15 +39,15 @@ pnpm --dir SCRIPE-Frontend lint
 # Documentation Portal (Next.js 16)
 pnpm --dir SCRIPE-Docs-Portal build
 pnpm --dir SCRIPE-Docs-Portal test
-node SCRIPE-Dev-Tools/scripe.js build docs
-node SCRIPE-Dev-Tools/scripe.js dev docs
-node SCRIPE-Dev-Tools/scripe.js docs sync
+scripe build docs
+scripe dev docs
+scripe docs sync
 
 # Unified CLI Runner
-node SCRIPE-Dev-Tools/scripe.js build frontend
-node SCRIPE-Dev-Tools/scripe.js build backend
-node SCRIPE-Dev-Tools/scripe.js build docs
-node SCRIPE-Dev-Tools/scripe.js test --all
+scripe build frontend
+scripe build backend
+scripe build docs
+scripe test --all
 
 # Mobile (Flutter)
 flutter test SCRIPE-Coach-App

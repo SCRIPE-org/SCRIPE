@@ -137,5 +137,5 @@ dotnet build SCRIPE-Backend.slnx
 dotnet test SCRIPE-Backend.slnx
 
 # Check migrations
-node SCRIPE-Dev-Tools/scripe.js db status --all
+scripe db status --all
 ```
