@@ -4,50 +4,88 @@ Comprehensive architectural reference and operational manual for monitoring with
 
 Deep architectural dive and developer guide for monitoring, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    service(["Service Node"])
-    otel(["Otel Node"])
-    collector{{"Collector Node"}}
-    dashboard(["Dashboard Node"])
-    service -->|"Emit Transition"| otel
-    otel -->|"Export Transition"| collector
-    collector -->|"Render Transition"| dashboard
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### Distributed Tracing
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio telemetry --traces
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Trace]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Cache & RPS Metrics
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe studio telemetry --metrics
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Metrics]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Monitoring
+```mermaid
+graph TD
+    node1(["Service Node"])
+    node2(["Collector Node"])
+    node3{{"Otel Node"}}
+    node4(["Dashboard Node"])
+    node1 -->|"Emit Transition"| node2
+    node2 -->|"Export Transition"| node3
+    node3 -->|"Render Transition"| node4
+```
+
+## Monitoring
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| Health Probe Status | Live Indicator | /health (200 OK) | Displays liveness and readiness probe status for API, DB, and cache |
+| OpenTelemetry Waterfall Viewer | Click Trace | Distributed Trace | Visualizes request spans across API gateway, MediatR handlers, and SQL queries |
+| Response Latency Histograms | Hover Graph | p95: 22ms | Plots p50, p95, and p99 response time percentiles over 1-minute windows |
+| Transactional Outbox Queue | Inspect Table | 0 Pending | Monitors AstraFlow domain events queued in outbox for asynchronous dispatch |
+
+### Monitoring
+
+### Step 1: Monitoring
 
 Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
 
-### shield-check Monitoring
+<!-- Step 1: Probe Readiness Status -->
+```bash
+scripe health --ready
+```
+
+### Step 2: Monitoring
 
 Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
 
-### zap Monitoring
+<!-- Step 2: Stream Structured Logs -->
+```bash
+scripe logs backend --follow
+```
+
+### Step 3: Monitoring
 
 Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
 
-### workflow Monitoring
+<!-- Step 3: Inspect Outbox Queue -->
+```bash
+scripe outbox status
+```
 
-Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+<!-- Domain/Entities/MONITORINGSample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.MONITORING.Domain.Entities;
 
-> [!NOTE]
+public class SampleMonitoringEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Monitoring**
 > 
 > Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
@@ -58,5 +96,5 @@ Comprehensive architectural reference and operational manual for monitoring with
 
 - [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
+- [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

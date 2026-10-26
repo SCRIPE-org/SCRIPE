@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Toggle]. Generated artifacts verified 
 
 ### CacheFlush Command
 
-Executes enterprise command CacheFlush with type-safe parameters, safety gates, and dry-run preview support.
+Flushes tenant-scoped or global L2 Redis cache keys, preserving system auth tokens and active distributed locks.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe cache flush -m Billing --pattern 'invoices:*'
 
 ### CacheStats Command
 
-Executes enterprise command CacheStats with type-safe parameters, safety gates, and dry-run preview support.
+Reports real-time Redis memory consumption, hit/miss ratios, key count, and connection pool saturation metrics.
 
 <!-- Syntax & Example -->
 ```bash
@@ -83,7 +83,7 @@ $ scripe cache stats
 
 ### WebhookTest Command
 
-Executes enterprise command WebhookTest with type-safe parameters, safety gates, and dry-run preview support.
+Dispatches a synthetic webhook payload to registered tenant endpoints to test HMAC signature verification and delivery.
 
 <!-- Syntax & Example -->
 ```bash
@@ -101,7 +101,7 @@ $ scripe webhook test Billing.InvoiceCreated --target https://webhook.site/test
 
 ### FeatToggle Command
 
-Executes enterprise command FeatToggle with type-safe parameters, safety gates, and dry-run preview support.
+Toggles feature flags on or off dynamically with instant runtime propagation via Redis pub/sub without restarts.
 
 <!-- Syntax & Example -->
 ```bash
@@ -120,7 +120,7 @@ $ scripe feature toggle Billing.MultiCurrency --enable
 
 ### FeatList Command
 
-Executes enterprise command FeatList with type-safe parameters, safety gates, and dry-run preview support.
+Lists all platform and module feature flags with current rollout state, tenant overrides, and quota constraints.
 
 <!-- Syntax & Example -->
 ```bash

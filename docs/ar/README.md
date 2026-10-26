@@ -27,9 +27,10 @@
 - [سلة المحذوفات العالمية](./technical-docs/21-module-recycle-bin/README.md)
 - [الأمان](./technical-docs/22-security/README.md)
 - [البنية التحتية](./technical-docs/23-infrastructure/README.md)
-- [وحدات الواجهة الأمامية](./technical-docs/24-frontend/README.md)
-- [مرجع واجهة برمجة التطبيقات (API)](./technical-docs/25-api-reference/README.md)
-- [الدروس التعليمية](./technical-docs/26-tutorials/README.md)
+- [أدوات التطوير والاستوديو](./technical-docs/24-dev-tools/README.md)
+- [وحدات الواجهة الأمامية](./technical-docs/25-frontend/README.md)
+- [مرجع واجهة برمجة التطبيقات (API)](./technical-docs/26-api-reference/README.md)
+- [الدروس التعليمية](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +46,4 @@
 - [الوحدات](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-17T16:33:46.303Z*
+*Generated: 2026-10-26T19:58:12.279Z*

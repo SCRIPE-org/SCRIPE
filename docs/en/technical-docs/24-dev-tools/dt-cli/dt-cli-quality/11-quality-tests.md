@@ -38,7 +38,7 @@ SCRIPE Engine: Executed successfully for [Sb]. Generated artifacts verified with
 
 ### Test Command
 
-Executes enterprise command Test with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Test with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -57,7 +57,7 @@ $ scripe test backend --coverage
 
 ### E2e Command
 
-Executes enterprise command E2e with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for E2e with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -77,7 +77,7 @@ $ scripe e2e --headed --debug
 
 ### Storybook Command
 
-Executes enterprise command Storybook with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Storybook with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

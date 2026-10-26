@@ -40,7 +40,7 @@ SCRIPE Engine: Executed successfully for [Start]. Generated artifacts verified w
 
 ### Build Command
 
-Executes enterprise command Build with type-safe parameters, safety gates, and dry-run preview support.
+Compiles monorepo targets (backend .NET 9, frontend Next.js 15, or docs portal) with TreatWarningsAsErrors enabled.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Dev Command
 
-Executes enterprise command Dev with type-safe parameters, safety gates, and dry-run preview support.
+Launches concurrent development servers with hot-reload (dotnet watch for API on :5001, Next.js Turbopack on :3000, docs on :3002).
 
 <!-- Syntax & Example -->
 ```bash
@@ -76,7 +76,7 @@ $ scripe dev all --no-browser
 
 ### Start Command
 
-Executes enterprise command Start with type-safe parameters, safety gates, and dry-run preview support.
+Boots release production builds of backend services and frontend applications in standalone container-optimized mode.
 
 <!-- Syntax & Example -->
 ```bash

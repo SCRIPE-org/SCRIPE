@@ -172,7 +172,7 @@ public async Task<IActionResult> Upload(IFormFile file)
 
 ## See Also
 
-- [系统维护、大屏数据及基础设施 API](../../technical-docs/25-api-reference)
+- [系统维护、大屏数据及基础设施 API](../../technical-docs/26-api-reference)
 - [后台任务 (Background Jobs)](../../technical-docs/23-infrastructure)
 - [数据保护](../../technical-docs/22-security)
 

@@ -123,6 +123,22 @@ Das Outbox-Pattern löst das Dual-Write-Problem: Wie man atomar die Datenbank ak
 > [!WARNING]
 > Das Outbox-Pattern bietet eine At-Least-Once-Zustellung, keine Exactly-Once. Event-Handler müssen idempotent sein.
 
+## Auditierung abgeschlossener Entitätsänderungen
+
+Audit-Snapshots für Entitätsänderungen werden zusammen mit der Geschäftsänderung in die OutboxMessages-Tabelle des zuständigen Moduls geschrieben; ein Rollback entfernt beides. Der Outbox-Prozessor liefert den Snapshot mindestens einmal an den zentralen Identity-Audit-Speicher. Die Event-ID entspricht der AuditLog-ID. Eine erneute Zustellung gilt nur dann als erledigt, wenn genau diese ID und der zugehörige Mandant bereits vorhanden sind – auch wenn der Worker keinen Mandantenabfragekontext besitzt. Die Zustellung erfolgt mindestens einmal, nicht genau einmal; Fehler können erneut versucht werden.
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
+
 ### OutboxMessage Entität
 
 <!-- Core.Infrastructure/Outbox/OutboxMessage.cs -->

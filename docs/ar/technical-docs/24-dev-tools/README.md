@@ -1,0 +1,68 @@
+# أدوات التطوير والاستوديو
+
+- **أدوات سطر الأوامر**
+  - **الهيكلة والتصميم المعماري**
+    - [توثيق Scaff Module](./01-scaffolding-module.md) -- مرجع معماري ودليل تشغيلي شامل لـ scaffModule ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Scaff Blueprint](./02-scaffolding-blueprint.md) -- مرجع معماري ودليل تشغيلي شامل لـ scaffBlueprint ضمن بيئة منصة SCRIPE المتكاملة.
+  - **توليد الكود والشرائح الرأسية**
+    - [توثيق Code Domain](./01-codegen-domain.md) -- مرجع معماري ودليل تشغيلي شامل لـ codeDomain ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Code App](./02-codegen-application.md) -- مرجع معماري ودليل تشغيلي شامل لـ codeApp ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Code Ui](./03-codegen-ui.md) -- مرجع معماري ودليل تشغيلي شامل لـ codeUi ضمن بيئة منصة SCRIPE المتكاملة.
+  - **دورة حياة قواعد البيانات المتعددة**
+    - [توثيق Db Migrations](./01-db-migrations.md) -- مرجع معماري ودليل تشغيلي شامل لـ dbMigrations ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Db Ops](./02-db-operations.md) -- مرجع معماري ودليل تشغيلي شامل لـ dbOps ضمن بيئة منصة SCRIPE المتكاملة.
+  - **خوادم البناء والتطوير**
+    - [توثيق Build Servers](./01-build-servers.md) -- مرجع معماري ودليل تشغيلي شامل لـ buildServers ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Packages Env](./02-packages-env.md) -- مرجع معماري ودليل تشغيلي شامل لـ packagesEnv ضمن بيئة منصة SCRIPE المتكاملة.
+  - **بوابات الجودة والاختبارات**
+    - [توثيق Quality Check](./01-quality-check.md) -- مرجع معماري ودليل تشغيلي شامل لـ qualityCheck ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Quality Tests](./02-quality-tests.md) -- مرجع معماري ودليل تشغيلي شامل لـ qualityTests ضمن بيئة منصة SCRIPE المتكاملة.
+  - **عمليات الحاويات ودوكر**
+    - [توثيق Docker Compose](./01-docker-compose.md) -- مرجع معماري ودليل تشغيلي شامل لـ dockerCompose ضمن بيئة منصة SCRIPE المتكاملة.
+  - **التشفير المؤسسي وأمن المنصة**
+    - [توثيق Crypto Envelope](./01-crypto-envelope.md) -- مرجع معماري ودليل تشغيلي شامل لـ cryptoEnvelope ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Sec Audit](./02-security-audit.md) -- مرجع معماري ودليل تشغيلي شامل لـ secAudit ضمن بيئة منصة SCRIPE المتكاملة.
+  - **تعدد المستأجرين والأداء المتقدم**
+    - [توثيق Tenant Mgmt](./01-tenant-management.md) -- مرجع معماري ودليل تشغيلي شامل لـ tenantMgmt ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Cache Feat](./02-cache-features.md) -- مرجع معماري ودليل تشغيلي شامل لـ cacheFeat ضمن بيئة منصة SCRIPE المتكاملة.
+  - **محرك الترجمة والتدويل**
+    - [توثيق Loc Engine](./01-localization-engine.md) -- مرجع معماري ودليل تشغيلي شامل لـ locEngine ضمن بيئة منصة SCRIPE المتكاملة.
+  - **إدارة البيئات والإعدادات**
+    - [توثيق Env Config](./01-environment-config.md) -- مرجع معماري ودليل تشغيلي شامل لـ envConfig ضمن بيئة منصة SCRIPE المتكاملة.
+  - **التشخيصات والذكاء المعماري**
+    - [توثيق Plat Diag](./01-platform-diagnostics.md) -- مرجع معماري ودليل تشغيلي شامل لـ platDiag ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Arch Intel](./02-arch-intelligence.md) -- مرجع معماري ودليل تشغيلي شامل لـ archIntel ضمن بيئة منصة SCRIPE المتكاملة.
+- **استوديو SCRIPE**
+  - **نواة وهندسة الاستوديو**
+    - [توثيق Overview](./01-overview.md) -- مرجع معماري ودليل تشغيلي شامل لـ overview ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Dashboard](./02-dashboard.md) -- مرجع معماري ودليل تشغيلي شامل لـ dashboard ضمن بيئة منصة SCRIPE المتكاملة.
+  - **التصميم البصري للنطاقات والمخططات**
+    - [توثيق Modules](./01-modules.md) -- مرجع معماري ودليل تشغيلي شامل لـ modules ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Schema Designer](./02-schema-designer.md) -- مرجع معماري ودليل تشغيلي شامل لـ schemaDesigner ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Prop Builder](./03-property-builder.md) -- مرجع معماري ودليل تشغيلي شامل لـ propBuilder ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Live Ide](./04-live-ide.md) -- مرجع معماري ودليل تشغيلي شامل لـ liveIde ضمن بيئة منصة SCRIPE المتكاملة.
+  - **كتالوج المولدات والمصنوعات**
+    - [توثيق Generators](./01-generators.md) -- مرجع معماري ودليل تشغيلي شامل لـ generators ضمن بيئة منصة SCRIPE المتكاملة.
+  - **إدارة قواعد البيانات المتعددة**
+    - [توثيق Database](./01-database.md) -- مرجع معماري ودليل تشغيلي شامل لـ database ضمن بيئة منصة SCRIPE المتكاملة.
+  - **الخوادم وعمليات الحاويات**
+    - [توثيق Servers](./01-servers.md) -- مرجع معماري ودليل تشغيلي شامل لـ servers ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Docker](./02-docker.md) -- مرجع معماري ودليل تشغيلي شامل لـ docker ضمن بيئة منصة SCRIPE المتكاملة.
+  - **مستكشف الحزم والبيئات**
+    - [توثيق Environment](./01-environment.md) -- مرجع معماري ودليل تشغيلي شامل لـ environment ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Packages](./02-packages.md) -- مرجع معماري ودليل تشغيلي شامل لـ packages ضمن بيئة منصة SCRIPE المتكاملة.
+  - **حوكمة العمارة والاختبارات**
+    - [توثيق Quality Arch](./01-quality-arch.md) -- مرجع معماري ودليل تشغيلي شامل لـ qualityArch ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Testing](./02-testing.md) -- مرجع معماري ودليل تشغيلي شامل لـ testing ضمن بيئة منصة SCRIPE المتكاملة.
+  - **الأمان والمستأجرون واللغات**
+    - [توثيق Localization](./01-localization.md) -- مرجع معماري ودليل تشغيلي شامل لـ localization ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Enterprise Crypto](./02-enterprise-crypto.md) -- مرجع معماري ودليل تشغيلي شامل لـ enterpriseCrypto ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Sec Tenants](./03-security-tenants.md) -- مرجع معماري ودليل تشغيلي شامل لـ secTenants ضمن بيئة منصة SCRIPE المتكاملة.
+  - **لوحة الأوامر والمراقبة الحية**
+    - [توثيق Term Palette](./01-terminal-palette.md) -- مرجع معماري ودليل تشغيلي شامل لـ termPalette ضمن بيئة منصة SCRIPE المتكاملة.
+    - [توثيق Monitoring](./02-monitoring.md) -- مرجع معماري ودليل تشغيلي شامل لـ monitoring ضمن بيئة منصة SCRIPE المتكاملة.
+  - **النواة الداخلية وبروتوكول المحرك**
+    - [توثيق Engine Api](./01-engine-api.md) -- مرجع معماري ودليل تشغيلي شامل لـ engineApi ضمن بيئة منصة SCRIPE المتكاملة.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*

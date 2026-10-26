@@ -123,6 +123,22 @@ public interface IDomainEventHandler<TEvent> :
 > [!WARNING]
 > Паттерн Outbox обеспечивает доставку «как минимум один раз» (at-least-once). Обработчики событий должны быть идемпотентными.
 
+## Аудит зафиксированных изменений сущностей
+
+Снимки аудита изменений сущностей записываются в OutboxMessages владеющего модуля вместе с бизнес-изменением, поэтому откат удаляет и то и другое. Обработчик outbox передаёт снимок в центральное хранилище аудита Identity как минимум один раз. ID события совпадает с ID AuditLog; повторная доставка считается завершённой, только если уже существуют именно этот ID и tenant, даже если у фонового обработчика нет tenant-контекста запроса. Доставка происходит как минимум один раз, а не ровно один; сбои можно повторить.
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
+
 ### Сущность OutboxMessage
 
 <!-- Core.Infrastructure/Outbox/OutboxMessage.cs -->

@@ -1,0 +1,68 @@
+# Herramientas de Desarrollador y Studio
+
+- **Herramientas de CLI**
+  - **Andamiaje y Arquitectura**
+    - [Documentación de Scaff Module](./01-scaffolding-module.md) -- Referencia arquitectónica y manual operativo completo para scaffModule dentro del ecosistema SCRIPE.
+    - [Documentación de Scaff Blueprint](./02-scaffolding-blueprint.md) -- Referencia arquitectónica y manual operativo completo para scaffBlueprint dentro del ecosistema SCRIPE.
+  - **Generación de Código y Capas**
+    - [Documentación de Code Domain](./01-codegen-domain.md) -- Referencia arquitectónica y manual operativo completo para codeDomain dentro del ecosistema SCRIPE.
+    - [Documentación de Code App](./02-codegen-application.md) -- Referencia arquitectónica y manual operativo completo para codeApp dentro del ecosistema SCRIPE.
+    - [Documentación de Code Ui](./03-codegen-ui.md) -- Referencia arquitectónica y manual operativo completo para codeUi dentro del ecosistema SCRIPE.
+  - **Ciclo de Vida de Base de Datos y Multi-BD**
+    - [Documentación de Db Migrations](./01-db-migrations.md) -- Referencia arquitectónica y manual operativo completo para dbMigrations dentro del ecosistema SCRIPE.
+    - [Documentación de Db Ops](./02-db-operations.md) -- Referencia arquitectónica y manual operativo completo para dbOps dentro del ecosistema SCRIPE.
+  - **Servidores de Compilación y Desarrollo**
+    - [Documentación de Build Servers](./01-build-servers.md) -- Referencia arquitectónica y manual operativo completo para buildServers dentro del ecosistema SCRIPE.
+    - [Documentación de Packages Env](./02-packages-env.md) -- Referencia arquitectónica y manual operativo completo para packagesEnv dentro del ecosistema SCRIPE.
+  - **Puertas de Calidad y Pruebas**
+    - [Documentación de Quality Check](./01-quality-check.md) -- Referencia arquitectónica y manual operativo completo para qualityCheck dentro del ecosistema SCRIPE.
+    - [Documentación de Quality Tests](./02-quality-tests.md) -- Referencia arquitectónica y manual operativo completo para qualityTests dentro del ecosistema SCRIPE.
+  - **Docker y Operaciones de Contenedores**
+    - [Documentación de Docker Compose](./01-docker-compose.md) -- Referencia arquitectónica y manual operativo completo para dockerCompose dentro del ecosistema SCRIPE.
+  - **Criptografía y Seguridad Empresarial**
+    - [Documentación de Crypto Envelope](./01-crypto-envelope.md) -- Referencia arquitectónica y manual operativo completo para cryptoEnvelope dentro del ecosistema SCRIPE.
+    - [Documentación de Sec Audit](./02-security-audit.md) -- Referencia arquitectónica y manual operativo completo para secAudit dentro del ecosistema SCRIPE.
+  - **Multi-Inquilino y Rendimiento**
+    - [Documentación de Tenant Mgmt](./01-tenant-management.md) -- Referencia arquitectónica y manual operativo completo para tenantMgmt dentro del ecosistema SCRIPE.
+    - [Documentación de Cache Feat](./02-cache-features.md) -- Referencia arquitectónica y manual operativo completo para cacheFeat dentro del ecosistema SCRIPE.
+  - **Motor de Localización**
+    - [Documentación de Loc Engine](./01-localization-engine.md) -- Referencia arquitectónica y manual operativo completo para locEngine dentro del ecosistema SCRIPE.
+  - **Entorno y Configuración**
+    - [Documentación de Env Config](./01-environment-config.md) -- Referencia arquitectónica y manual operativo completo para envConfig dentro del ecosistema SCRIPE.
+  - **Diagnósticos e Inteligencia Arquitectónica**
+    - [Documentación de Plat Diag](./01-platform-diagnostics.md) -- Referencia arquitectónica y manual operativo completo para platDiag dentro del ecosistema SCRIPE.
+    - [Documentación de Arch Intel](./02-arch-intelligence.md) -- Referencia arquitectónica y manual operativo completo para archIntel dentro del ecosistema SCRIPE.
+- **SCRIPE Studio**
+  - **Núcleo y Arquitectura de Studio**
+    - [Documentación de Overview](./01-overview.md) -- Referencia arquitectónica y manual operativo completo para overview dentro del ecosistema SCRIPE.
+    - [Documentación de Dashboard](./02-dashboard.md) -- Referencia arquitectónica y manual operativo completo para dashboard dentro del ecosistema SCRIPE.
+  - **Diseño Visual de Dominios y Esquemas**
+    - [Documentación de Modules](./01-modules.md) -- Referencia arquitectónica y manual operativo completo para modules dentro del ecosistema SCRIPE.
+    - [Documentación de Schema Designer](./02-schema-designer.md) -- Referencia arquitectónica y manual operativo completo para schemaDesigner dentro del ecosistema SCRIPE.
+    - [Documentación de Prop Builder](./03-property-builder.md) -- Referencia arquitectónica y manual operativo completo para propBuilder dentro del ecosistema SCRIPE.
+    - [Documentación de Live Ide](./04-live-ide.md) -- Referencia arquitectónica y manual operativo completo para liveIde dentro del ecosistema SCRIPE.
+  - **Catálogo de Generadores y Artefactos**
+    - [Documentación de Generators](./01-generators.md) -- Referencia arquitectónica y manual operativo completo para generators dentro del ecosistema SCRIPE.
+  - **Gestión de Base de Datos y Multi-BD**
+    - [Documentación de Database](./01-database.md) -- Referencia arquitectónica y manual operativo completo para database dentro del ecosistema SCRIPE.
+  - **Servidores y Operaciones de Contenedores**
+    - [Documentación de Servers](./01-servers.md) -- Referencia arquitectónica y manual operativo completo para servers dentro del ecosistema SCRIPE.
+    - [Documentación de Docker](./02-docker.md) -- Referencia arquitectónica y manual operativo completo para docker dentro del ecosistema SCRIPE.
+  - **Explorador de Entornos y Paquetes**
+    - [Documentación de Environment](./01-environment.md) -- Referencia arquitectónica y manual operativo completo para environment dentro del ecosistema SCRIPE.
+    - [Documentación de Packages](./02-packages.md) -- Referencia arquitectónica y manual operativo completo para packages dentro del ecosistema SCRIPE.
+  - **Gobernanza de Arquitectura y Pruebas**
+    - [Documentación de Quality Arch](./01-quality-arch.md) -- Referencia arquitectónica y manual operativo completo para qualityArch dentro del ecosistema SCRIPE.
+    - [Documentación de Testing](./02-testing.md) -- Referencia arquitectónica y manual operativo completo para testing dentro del ecosistema SCRIPE.
+  - **Seguridad, Inquilinos e Idiomas**
+    - [Documentación de Localization](./01-localization.md) -- Referencia arquitectónica y manual operativo completo para localization dentro del ecosistema SCRIPE.
+    - [Documentación de Enterprise Crypto](./02-enterprise-crypto.md) -- Referencia arquitectónica y manual operativo completo para enterpriseCrypto dentro del ecosistema SCRIPE.
+    - [Documentación de Sec Tenants](./03-security-tenants.md) -- Referencia arquitectónica y manual operativo completo para secTenants dentro del ecosistema SCRIPE.
+  - **Paleta de Comandos y Monitoreo**
+    - [Documentación de Term Palette](./01-terminal-palette.md) -- Referencia arquitectónica y manual operativo completo para termPalette dentro del ecosistema SCRIPE.
+    - [Documentación de Monitoring](./02-monitoring.md) -- Referencia arquitectónica y manual operativo completo para monitoring dentro del ecosistema SCRIPE.
+  - **Aspectos Internos y Protocolo API**
+    - [Documentación de Engine Api](./01-engine-api.md) -- Referencia arquitectónica y manual operativo completo para engineApi dentro del ecosistema SCRIPE.
+
+---
+*Auto-generated by `scripe docs sync`. Do not edit manually.*
