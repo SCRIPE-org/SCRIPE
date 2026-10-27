@@ -11,9 +11,9 @@
 | Checkpoint | Target Delivery | Status | Backend | Frontend | Security & Scope | Integration | DB / Providers | Test Results | Published Git SHAs | P0/P1 Open | Next Action |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **#0 Security Closure** | Targeted S0 Security Remediation (B1–B4) | **PASS** | `YouthSafeguardingPolicy`, `MultiBranchScopeEvaluator`, `AcademyRoleTemplateCatalog`, Truthful Overview | Permission parity (`ACADEMY_SAFEGUARDING_VIEW`), Overview stage handling | Purpose-specific minor FLS, server-side PBAC scopes, 8 personas | Standalone controller filtering verified | Provider factories aligned | Unit: 36 passed<br>Int: 10 passed<br>Vitest: 12 passed<br>TS: Clean | Backend: `6b80c60c3`<br>Frontend: `992d240a3`<br>Root: Synchronized | P0: 0<br>P1: 0 | Proceed to Sprint 1 |
-| **#1 Sprint 1** | Academy Setup & Multi-Sport Program Delivery | NOT STARTED | Sports Core taxonomy, Season, Program, ProgramOffering, ExternalLocation | Setup landing, Sport/discipline picker, Term selector, Programs & Offerings views | Tenant isolation, Branch scope, Program publish invariants | Sports Core contracts, OrganizationCore branch lookup | Module migrations, SQLite/SQLServer/PG support | TBD | TBD | TBD | S1 Execution |
-| **#2 Sprint 2** | Athletes, Families & Multi-Sport Intake | NOT STARTED | PartyKernel integration, Sports Core AthleteProfile, Sibling & multi-sport flows | Intake wizard, Search-before-create, Athlete profile view | Youth PII masking, Scope isolation, Emergency contact access | PartyKernel contacts, Sports Core AthleteProfile | Multi-tenant profile persistence | TBD | TBD | TBD | S2 Execution |
-| **#3 Sprint 3** | Trials, Enrollment, Capacity & Finance Handoff (MVP Alpha) | NOT STARTED | Trial lifecycle, Technical review vs Admin approval, Offering capacity, Catalog/Finance handoff | Trial intake/review queues, Enrollment wizard, Capacity counters, Billing status | Concurrency safe capacity, Finance idempotency, Role separation | CatalogPricing quote reference, Finance invoice outbox | Atomic capacity reservation | TBD | TBD | TBD | MVP Alpha Verdict |
+| **#1 Sprint 1** | Academy Setup & Multi-Sport Program Delivery | **PASS** | Sports Core taxonomy & contract, Season, Program, ProgramOffering, ExternalLocation, live Overview counts | Submodules (`programs`, `offerings`, `seasons`, `locations`) with MVVM, DI, bilingual forms, route connectors | MultiBranchScopeEvaluator branch checks, program publish invariants, disclaimer persistence | ISportsCoreContract boundary, no Venue coupling | Schema `"sportscore"` & `"academy"`, multi-provider support | SportsCore Tests: 3 passed<br>Academy Tests: 42 passed<br>Host Architecture: 42 passed<br>Vitest: 21 passed<br>TS: 0 errors | Synchronizing... | P0: 0<br>P1: 0 | Proceed to Sprint 2 |
+| **#2 Sprint 2** | Athletes, Families & Multi-Sport Intake | **IN PROGRESS** | PartyKernel integration, Sports Core AthleteProfile, Sibling & multi-sport flows | Intake wizard, Search-before-create, Athlete profile view | Youth PII masking, Scope isolation, Emergency contact access | PartyKernel contacts, Sports Core AthleteProfile | Multi-tenant profile persistence | TBD | TBD | P0: 0<br>P1: 0 | S2 Full Stack Execution |
+| **#3 Sprint 3** | Trials, Enrollment, Capacity & Finance Handoff (MVP Alpha) | NOT STARTED | Trial lifecycle, Technical review vs Admin approval, Offering capacity, Catalog/Finance handoff | Trial intake/review queues, Enrollment wizard, Capacity counters, Billing status | Concurrency safe capacity, Finance idempotency, Role separation | CatalogPricing quote reference, Finance invoice outbox | Atomic capacity reservation | TBD | TBD | P0: 0<br>P1: 0 | MVP Alpha Verdict |
 
 ---
 
@@ -22,12 +22,12 @@
 | Story ID | Sprint | Title | Status | Owning Module | Acceptance Criteria Summary |
 |---|---|---|---|---|---|
 | **ACAD-S0-SEC** | S0 | Sprint 0 Targeted Security Closure | **COMPLETED** | Academy / Identity | B1: Minor FLS purpose policies; B2: Server PBAC scopes; B3: 8 personas; B4: Truthful setup overview |
-| **ACAD-S1-01** | S1 | Sports & Discipline Canonical Taxonomy Lookup | PENDING S1 | Sports Core | Query canonical sports/disciplines; zero Academy-owned duplicates |
-| **ACAD-S1-02** | S1 | Academy Seasons & Terms Management | PENDING S1 | Academy | Versioned effective-dated seasons/terms; tenant scoped |
-| **ACAD-S1-03** | S1 | Academy Programs & Curriculum Definitions | PENDING S1 | Academy | Bilingual program definitions, age brackets, publish lifecycle |
-| **ACAD-S1-04** | S1 | External Unmanaged Locations | PENDING S1 | Academy | Persisted manual training locations with availability disclaimers; no Venue dependency |
-| **ACAD-S1-05** | S1 | Program Offerings & Capacity Scaffolding | PENDING S1 | Academy | Branch delivery offerings, capacity bounds, term linkage |
-| **ACAD-S1-06** | S1 | Academy Setup Landing & Overview Progression | PENDING S1 | Academy (FE/BE) | Authoritative setup checklist; non-mock operational counts |
+| **ACAD-S1-01** | S1 | Sports & Discipline Canonical Taxonomy Lookup | **COMPLETED** | Sports Core | Query canonical sports/disciplines; ISportsCoreContract inter-module service; zero duplicates |
+| **ACAD-S1-02** | S1 | Academy Seasons & Terms Management | **COMPLETED** | Academy | Versioned effective-dated seasons/terms; tenant scoped; date validation (end >= start) |
+| **ACAD-S1-03** | S1 | Academy Programs & Curriculum Definitions | **COMPLETED** | Academy | Multi-sport curriculums, Sports Core link, age bounds validation, publish lifecycle |
+| **ACAD-S1-04** | S1 | External Unmanaged Locations | **COMPLETED** | Academy | Persisted manual training locations with mandatory availability disclaimers; completely independent of Venue |
+| **ACAD-S1-05** | S1 | Program Offerings & Capacity Scaffolding | **COMPLETED** | Academy | Branch delivery offerings, MultiBranchScopeEvaluator branch check, capacity bounds |
+| **ACAD-S1-06** | S1 | Academy Setup Landing & Overview Progression | **COMPLETED** | Academy (FE/BE) | Authoritative setup progression banner, live database counts, truthful setup status |
 | **ACAD-S2-01** | S2 | Search-Before-Create Party Intake | PENDING S2 | PartyKernel | Normalized person deduplication without cross-tenant leakage |
 | **ACAD-S2-02** | S2 | Child Athlete Registration & Guardian Linking | PENDING S2 | PartyKernel / Academy | Guardian, emergency contact, pickup permissions; no auto-user accounts |
 | **ACAD-S2-03** | S2 | Adult Self-Paying Athlete Registration | PENDING S2 | PartyKernel / Academy | Direct registration flow without mandatory guardian |
@@ -48,6 +48,7 @@
 - **P1 Items:** 0 Open.
 - **P2 Items:** Upstream `Core.Infrastructure` EF1002 raw SQL interpolation warnings during solution compilation (pre-existing, non-blocking).
 - **Core Principle Invariants:**
-  - Modular Monolith Clean Architecture strictly enforced.
-  - PBAC authorization server-side; zero hardcoded role names in operational logic.
-  - Academy runs 100% standalone with `Venue.Enabled = false`.
+  1. Work strictly on existing `Academy` branch originating from `development`.
+  2. Venue independence: No Venue license, controllers, or foreign keys required.
+  3. Identity PBAC: Granular permissions enforced server-side.
+  4. Frontend Clean Architecture: Root of `src/modules/academy` only contains `di.ts`, `index.ts`, and submodules.
