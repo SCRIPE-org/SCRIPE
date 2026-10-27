@@ -4,6 +4,8 @@ Status: **READY WITH CONDITIONS** for product discovery; **BLOCKED** for impleme
 
 ## Sources and authority
 
+**Current layout recheck:** `LEGACY_ORIGINAL/` and `NEW_R3_SOURCE_PACK/` now contain extracted directories `SCRIPE_CRM_CHAT_HANDOFF_2026-10-08/` and `SCRIPE_CRM_R3_EXECUTION_MASTER_2026-10-26/` respectively. The ZIP locations described in the initial observation below are no longer present at those paths. Archive-member paths in this report identify the extracted handoff directory as well. A later `rg --files --hidden --no-ignore SCRIPE-CRM -g '*.zip'` returned no files; the extracted handoff also has no `06_ARCHIVED_SOURCE_PACKS/` directory. Its historical source index and manifest list four nested ZIPs, but those listed archives are **not available at the inspected local CRM path**. This finding does not establish why they are absent or whether copies exist elsewhere. Do not present their contents as reviewed.
+
 The actual root is `SCRIPE-CRM/`. `START_HERE.txt` directs readers to `R3_READ_FIRST/00_START_HERE/START_HERE_AR.md`; follow its nine-step sequence. The extracted `R3_READ_FIRST/` contains all requested sections 00–07 and 09. The R3 ZIP is in `NEW_R3_SOURCE_PACK/`; `LEGACY_ORIGINAL/` contains the October 8 handoff ZIP, whose inventory includes original PRD, ARD, decision register, open decisions and design materials. `PROJECT_REFERENCE_SNAPSHOT/` and `PROJECT_REFERENCE_ARCHIVES/` hold broader historical resources. R3 says the October 9 R2 ZIP was unavailable and its content reconstructed; do not label R3 byte-identical R2. Selected legacy handoff contents were inspected as described below; not every embedded document or image was individually reviewed.
 
 Current code, applicable AGENTS, tests and migrations determine existing implementation; signed owner decisions determine intended business rules; R3, RC2, historic Jira and Figma provide supporting evidence. See [source precedence](../R3_READ_FIRST/01_GOVERNANCE/SOURCE_PRECEDENCE.md) and [RC2](../R3_READ_FIRST/09_PRIMARY_SOURCE_SNAPSHOTS/CRM_P0_DECISION_PACKAGE_RC2.md). The RC2 report asserts an approved boundary direction (reusable CRM for HQ and eligible tenants; HQ is an internal tenant; platform control plane separate; Won does not provision). Treat that as **reported approved direction**, pending verification of the underlying owner approval, not evidence of implemented behavior.
@@ -61,18 +63,18 @@ Every direct `.md`, `.txt`, `.json`, `.csv` and `.html` entry in the handoff ZIP
 | Archive member | Bytes | Coverage |
 |---|---:|---|
 | `00_START_HERE/EXECUTIVE_CONTEXT_AR.md` | 4800 | Full |
-| `00_START_HERE/NEW_CHAT_OPENING_MESSAGE_AR.md` | 3059 | Inventory |
-| `00_START_HERE/PACK_ASSETS_MANIFEST.json` | 2928 | Inventory |
+| `00_START_HERE/NEW_CHAT_OPENING_MESSAGE_AR.md` | 3059 | Full |
+| `00_START_HERE/PACK_ASSETS_MANIFEST.json` | 2928 | Full |
 | `00_START_HERE/README_FIRST_AR.md` | 4210 | Full |
-| `00_START_HERE/SOURCE_ASSETS_INDEX.md` | 3809 | Inventory |
+| `00_START_HERE/SOURCE_ASSETS_INDEX.md` | 3809 | Full |
 | `01_SESSION_CONTEXT/DETAILED_CONVERSATION_RECONSTRUCTION_AR.md` | 19990 | Full |
 | `01_SESSION_CONTEXT/NEXT_ACTIONS_AND_ACCEPTANCE_GATES_AR.md` | 4840 | Full |
 | `01_SESSION_CONTEXT/RELIABILITY_AND_COVERAGE_NOTE_AR.md` | 2792 | Full |
 | `01_SESSION_CONTEXT/USER_INTENT_VERBATIM_EXCERPTS_AR.md` | 3651 | Full |
-| `02_FIGMA_DESIGN/CURRENT_FIGMA_DEEP_HANDOFF_AR.md` | 17211 | Inventory |
-| `02_FIGMA_DESIGN/FIGMA_CHANGES_AND_QA_LEDGER.md` | 3981 | Inventory |
+| `02_FIGMA_DESIGN/CURRENT_FIGMA_DEEP_HANDOFF_AR.md` | 17211 | Full |
+| `02_FIGMA_DESIGN/FIGMA_CHANGES_AND_QA_LEDGER.md` | 3981 | Full |
 | `02_FIGMA_DESIGN/FIGMA_INVENTORY.json` | 8468 | Inventory |
-| `02_FIGMA_DESIGN/ORIGINAL_IMAGE_REFERENCES.md` | 1883 | Inventory |
+| `02_FIGMA_DESIGN/ORIGINAL_IMAGE_REFERENCES.md` | 1883 | Full |
 | `03_PRODUCT_AND_ARCHITECTURE/CRM_PARTY_BOUNDARIES_DECISIONS_AND_GAPS_AR.md` | 7647 | Full |
 | `03_PRODUCT_AND_ARCHITECTURE/SOURCE_PRECEDENCE_AND_CONFLICTS_AR.md` | 5238 | Full |
 | `04_REFERENCE_ASSETS/BRAND/SCRIPE_Design_Tokens_Reference_2026-07-18.json` | 8616 | Inventory |
@@ -105,7 +107,7 @@ Every direct `.md`, `.txt`, `.json`, `.csv` and `.html` entry in the handoff ZIP
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Multi_Sport_Academy_Operations_MVP_Execution_Blueprint.md` | 2402893 | Inventory |
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_PartyKernel_Deep_AsBuilt_Boundary_and_CRM_Readiness_Audit.md` | 58617 | Targeted |
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Product_Knowledge_Base.md` | 30124 | Targeted |
-| `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Product_Stories_and_Use_Cases_CURRENT.md` | 9874 | Targeted |
+| `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Product_Stories_and_Use_Cases_CURRENT.md` | 9874 | Full |
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Project_Resources_Master_Index_REFERENCE_PACK_2026-07-17.md` | 7323 | Inventory |
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Project_Resources_UPLOAD_PACK_README.md` | 1895 | Inventory |
 | `05_ORIGINAL_SOURCE_DOCUMENTS/SCRIPE_Revised_Phase_2_Sports_Operations_Business_and_Product_Kernel_Super_Plan.md` | 128151 | Inventory |
@@ -124,6 +126,14 @@ Every direct `.md`, `.txt`, `.json`, `.csv` and `.html` entry in the handoff ZIP
 
 The archive and R3 `CRM_P0_DECISION_PACKAGE_RC2.md` have matching SHA-256 `1f2e3c41d40f8d341c7b6cfddc3b7dd7d01c9761cedb3ac631205cf38753d3a2`; selected R3 excerpts therefore correspond to the embedded RC2 bytes. The handoff explicitly says its conversation history is a reconstruction, not a complete transcript. Historical visual QA is not WCAG, full RTL or responsive certification.
 
+**Coverage update:** the extracted `CURRENT_FIGMA_DEEP_HANDOFF_AR.md`, `FIGMA_CHANGES_AND_QA_LEDGER.md`, and `ORIGINAL_IMAGE_REFERENCES.md` were subsequently read in full. They report historical desktop/dialog QA and explicitly identify unresolved responsive, focus, contrast, ownership and semantic questions. Their October 8 counts and statement that no RTL samples existed are historical: the current MCP inventory in [04](04_FIGMA_MCP_AND_DESIGN_SYSTEM_REVIEW.md) identifies later RTL sample frames and expanded button variants. This does not establish full RTL or accessibility acceptance.
+
+The historical new-chat prompt asks for Figma edits, but it is archived task context, not a current instruction. Goal 0 explicitly prohibits modifying Figma. The manifest is an index of historical copies and its inclusion claims do not prove the nested ZIPs remain in the current extraction.
+
+The historical `SCRIPE_Product_Stories_and_Use_Cases_CURRENT.md` was read in full. Its cross-module stories call for retaining data when a capability is disabled, rechecking authorization on retry/sync, and explaining whether a failure committed and whether retry is safe. These are useful acceptance questions for CRM feature gating, recovery and UI, not proof of deployed behavior or independent P0 approval. The Party merge story describes desired preservation and reversal policy; it does not authorize CRM to merge identities. Apply the current source, owner policies and CRM-specific tests before relying on those stories.
+
 An additional identifier conflict needs correction before relying on a decision reference: `DECISION_REGISTER.md` labels `DEC-CRM-001` as extraction from Entitlements, while `Pasted text.txt` lines 478–496 uses the same ID in an **example** about Party independence. This is evidence of identifier ambiguity, not two independently approved decisions. Locate original decision records and assign unambiguous IDs before approval. `PROJECT_CONTEXT_BOOTSTRAP.md` also gives a broad Product > Architecture > Implementation ordering; its as-built caveat and `Pasted text.txt` lines 321–370 distinguish question types. Apply the user-specified rule: code and tests govern existing facts, explicit approvals govern intended product behavior; escalate actual conflicts.
 
 The historical readiness report urges immediate extraction and labels Party mature, while the Party audit describes static gaps and recommends a contract first. Neither establishes today’s readiness or authorizes extraction. Historic Venue phone-required examples are use-case-specific, not a universal Party phone requirement. Revalidate all such claims against current code and tests.
+
+**Material RC2 mapping correction:** the October RC2 field-mapping table describes `Converted` as meaning legacy SaaS tenant conversion. Current source review found status and bulk-status handlers can assign `Converted` without provisioning or a tenant reference. The historical mapping is therefore unsafe as a blanket current-data interpretation; preserve the original status and reconcile each row against its tenant reference and authoritative provisioning evidence. See [05](05_ENTITLEMENTS_PLATFORM_SALES_INVENTORY.md) and [08](08_SAFE_PLATFORM_SALES_MIGRATION_STRATEGY.md). Do not infer a Won or create a tenant during backfill.
