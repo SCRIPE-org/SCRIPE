@@ -1,57 +1,52 @@
 ---
 name: scripe-security-audit
-description: SCRIPE Security, Multi-Tenancy & Cryptographic Audit. Verifies 5-layer security defense, PBAC authorization coverage, tenant isolation query filters, field-level security (FLS), and AES-GCM encryption integrity.
+description: Audits tenant isolation query filters, field-level security (FLS), PBAC permission coverage, and cryptographic integrity.
 ---
 
-# SCRIPE Security & Multi-Tenancy Audit (`scripe-security-audit`)
+# SCRIPE Security & Multi-Tenancy Audit
 
-> **ZERO TENANT LEAKAGE. DEFENSE IN DEPTH. CRYPTOGRAPHIC VERIFICATION.**  
-> Authoritative guidance for auditing security postures, PBAC policy coverage, tenant data boundaries, and cryptographic health.
-
----
-
-## 1. The 5-Layer Defense Architecture
-
-Every request traversing SCRIPE is governed by five concentric security rings:
-```
-  [ Ring 1: Network & Rate Limits ]    TLS 1.3, strict CORS, IP & user rate limiting
-  [ Ring 2: Authentication ]          Short-lived JWT (15 min) + httpOnly refresh tokens
-  [ Ring 3: PBAC Authorization ]      Role + Permission + Attribute-based access control
-  [ Ring 4: Tenant Data Isolation ]   Global EF query filters (`TenantId == currentTenant`)
-  [ Ring 5: Cryptography & Audit ]    AES-256-GCM envelope encryption + immutable audit log
-```
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Governs security posture validation, tenant isolation integrity, PBAC permission audits, and cryptographic defense.
 
 ---
 
-## 2. Tenant Isolation Verification
+## 1. 5-Layer Security Architecture
 
-**The Cardinal Rule:** No tenant may EVER observe, modify, or infer another tenant's data.
-
-### Verification Checklist:
-1. **Auditable Entities:** Inherit from `AuditableEntity` (which includes `TenantId`).
-2. **Global Query Filters:** In `DbContext.OnModelCreating`, every entity must have:
-   ```csharp
-   builder.Entity<T>().HasQueryFilter(e => !e.IsDeleted && e.TenantId == _currentTenantProvider.TenantId);
-   ```
-3. **IgnoreQueryFilters Guard:** Never use `.IgnoreQueryFilters()` in tenant-facing queries. It is permitted ONLY in platform maintenance background jobs with explicit security sign-off.
+SCRIPE enforces depth-in-defense across 5 synchronized layers:
+1. **Layer 1 (Network & Edge):** TLS 1.3, rate limiting (`per-user`, `login`, `global`), strict CORS origin whitelisting.
+2. **Layer 2 (Authentication):** Short-lived JWT (15-min) + httpOnly refresh tokens (30 days), optional TOTP 2FA.
+3. **Layer 3 (PBAC Authorization):** Permission-Based Access Control combining RBAC, GBAC, and ABAC. The backend is authoritative; UI checks are UX conveniences only.
+4. **Layer 4 (Data & Tenant Isolation):** Global EF Core query filters on `TenantId`. Zero cross-tenant data leakage. AES-256-GCM envelope encryption for sensitive fields.
+5. **Layer 5 (Immutable Audit):** Comprehensive audit log recording actor, tenant context, timestamp, and entity diffs for state-changing operations.
 
 ---
 
-## 3. Cryptographic Verification & Auditing Commands
+## 2. Security Audit Commands
+
+Audit security and multi-tenancy status via CLI:
 
 ```bash
-# Verify encryption/decryption roundtrip and HMAC signature integrity
+# Test cryptographic encryption/decryption roundtrip and HMAC integrity
 scripe crypto verify
 
-# Check current active cryptographic key versions and algorithms
+# Check current active cryptographic key versions and expiration
 scripe crypto status
 
-# Full cryptographic audit
-scripe crypto all
+# List all registered PBAC permissions and check for orphaned endpoints
+scripe list permissions
 
-# Scan dependencies for vulnerabilities
+# Audit npm and NuGet package dependencies for known vulnerabilities
 scripe audit
 
-# Audit PBAC permissions
-scripe list permissions
+# Verify that all environment variables and secrets conform to templates
+scripe env validate
 ```
+
+---
+
+## 3. High-Risk Security Invariants
+
+1. **Global Tenant Filter Invariant:** Every tenant-scoped entity MUST inherit from `ITenantScoped` or `AuditableEntity` and be configured with EF query filter `.HasQueryFilter(e => e.TenantId == _currentTenant.Id)`.
+2. **Zero Plaintext Secrets:** Connection strings, JWT signing keys, and encryption master keys must NEVER be committed to Git or logged to stdout.
+3. **Field-Level Security (FLS):** Athlete health records, payment tokens, and identity numbers must use AES-256-GCM envelope encryption with field-level converters.
+4. **Destructive Safety Guard:** Destructive operations (`db reset`, `crypto revoke`, `db prune-backups`) require explicit authorization and are blocked in production environments.

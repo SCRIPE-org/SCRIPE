@@ -1,71 +1,70 @@
 ---
 name: scripe-mobile-flutter
-description: SCRIPE Coach App (Flutter Mobile) engineering. Pitch-side mobile coaching, offline-first SQLite sync, conflict recovery, 2D tactical pitch board, Position Trials, and BLoC state management.
+description: Flutter mobile client engineering for SCRIPE Coach App, pitch-side offline sync, tactical pitch board, and BLoC state management.
 ---
 
-# SCRIPE Coach App (Flutter Mobile) Engineering (`scripe-mobile-flutter`)
+# SCRIPE Coach App (Flutter Mobile) Engineering
 
-> **OFFLINE-FIRST. BLoC ARCHITECTURE. TACTICAL INTELLIGENCE.**  
-> Authoritative guidance for engineering inside `SCRIPE-Coach-App/` (Flutter mobile client for iOS and Android).
-
----
-
-## 1. Stack & System Boundaries
-
-`SCRIPE-Coach-App` is the mobile workspace for pitch-side coaches:
-- **Framework:** Flutter 3.x, Dart 3.x.
-- **State Management:** BLoC (`flutter_bloc`), with base class `SafeBloc` for lifecycle safety.
-- **Offline Persistence:** Drift (SQLite), supporting offline evaluations and local outbox queue.
-- **Networking:** Dio + dynamic refresh tokens via `SCRIPE-Backend` Auth endpoints.
-- **Design Handoff:** Pitch-side high-contrast dark theme, touch-first inputs ($\ge 48$px targets).
-- **Domain Modules:** Today's Sessions, Rosters & Attendance, Athlete Evaluations, 2D Tactical Formation Board, Position Trials.
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Governs development, offline synchronization, and state management for the native pitch-side coaching mobile application (`SCRIPE-Coach-App/`).
 
 ---
 
-## 2. Architecture & Code Generation
+## 1. Application Overview & Stack
 
-### A. Scaffolding Screens & Views
-Always use `scripe new-screen` to generate screen wrappers and testable pure body widgets:
-```bash
-# Syntax: scripe new-screen <feature> <screenName>
-scripe new-screen Tactical PitchEditor
-scripe new-screen Attendance SessionDetail
+- **Stack:** Flutter 3.x, Dart 3, SQLite/Isar local storage, BLoC (Business Logic Component) pattern.
+- **Purpose:** Native pitch-side companion for academy coaches:
+  - Athlete attendance tracking and rapid roster check-ins.
+  - Offline-first evaluation sessions (ratings, technical drill scoring).
+  - 2D tactical pitch board and animated play simulations.
+  - Bi-directional sync with SCRIPE Modular Monolith API when connectivity is restored.
+
+---
+
+## 2. Architecture & Offline-First Data Flow
+
+```
+UI (Widgets / Screens) 
+       ↕ (Events / States)
+BLoC (Business Logic Component)
+       ↕
+Repository (Offline-First Coordination)
+       ↕                                   ↕
+Local Store (SQLite / Isar)       Remote API (Dio / Retrofit)
 ```
 
-This generates:
-1. `lib/features/{feature}/presentation/views/{screen}_view.dart`: Thin composition wrapper with `Scaffold` and `SafeArea`.
-2. `lib/features/{feature}/presentation/views/widgets/{screen}_view_body.dart`: Pure presentation function of parameters (testable without BLoC mocking).
-
-### B. Scaffolding BLoC Triads
-```bash
-# Syntax: scripe new-bloc <feature> <blocName>
-scripe new-bloc Tactical FormationEditor
-```
-Generates a type-safe `SafeBloc` with Equatable events (`Started`, `Refreshed`), status enum (`initial`, `loading`, `success`, `failure`), and immutability via `copyWith`.
+### Invariants:
+1. **Offline-First Discipline:** Pitch-side operations (scoring, notes, check-ins) MUST succeed immediately in local storage without network blocking.
+2. **Conflict Resolution:** Sync operations use timestamped mutations with Last-Write-Wins or server-authoritative conflict resolution depending on the entity.
+3. **Immutability:** States and Events are immutable classes with `copyWith()` methods.
+4. **Clean Code & Analysis:** 0 lint errors (`flutter analyze`) required before merge.
 
 ---
 
-## 3. Offline-First Sync & Conflict Recovery
+## 3. CLI Commands for Mobile Development
 
-Coaches frequently evaluate players on remote pitches with zero connectivity:
-1. **Local-First Write:** Every evaluation or attendance mark is immediately persisted to the local Drift database with `sync_status = 'pending'`.
-2. **Local Outbox Queue:** Mutations are appended to `outbox_mutations`.
-3. **Background Sync Worker:** Probes backend connectivity; when online, replays mutations in order with idempotent request tokens (`Idempotency-Key: {Guid}`).
-4. **Conflict Recovery:**
-   - Evaluator conflicts: Coach's pitch-side timestamp (`evaluated_at_utc`) wins over server clock.
-   - Deleted athlete conflict: Mutation transitions to `conflict_review` table without throwing exceptions.
-
----
-
-## 4. Mobile Quality Gate & Verification
+Use the CLI runner to manage Flutter mobile operations:
 
 ```bash
-# 1. Mobile Quality Gate (Linter + Tests)
+# Build and analyze SCRIPE Coach App
+scripe build mobile
+
+# Run Flutter static analysis and unit tests
 scripe mobile check
 
-# Or directly in SCRIPE-Coach-App:
-cd SCRIPE-Coach-App
-flutter analyze --no-fatal-infos
-flutter test
+# Scaffold a new Flutter screen and presentation widget
+scripe new-screen <ScreenName>
+
+# Scaffold a new BLoC triad (State, Event, Bloc)
+scripe new-bloc <BlocName>
 ```
-0 errors required before committing any mobile code.
+
+---
+
+## 4. Mobile Quality Checklist
+
+Before submitting mobile code changes:
+- [ ] Run `scripe mobile check` to verify zero analysis warnings or failing tests.
+- [ ] Verify that all new network calls handle `SocketException` and timeout states gracefully.
+- [ ] Verify offline persistence: mutations write to local store before remote push.
+- [ ] Ensure 2D pitch canvas operations maintain 60 FPS rendering.

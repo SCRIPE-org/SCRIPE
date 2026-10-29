@@ -1,53 +1,57 @@
 ---
 name: scripe-observability-performance
-description: SCRIPE Performance Optimization, Zero-Alloc Querying, Redis Caching, Telemetry, and OpenTelemetry Metrics. Ensures sub-50ms API responses, partitioned caching, and trace propagation.
+description: Zero-allocation read queries (AsNoTracking), Redis cache partition tuning, OpenTelemetry metrics, and slow query profiling.
 ---
 
-# SCRIPE Performance & Observability (`scripe-observability-performance`)
+# SCRIPE Performance & Observability
 
-> **ZERO-ALLOCATION READS. PARTITIONED CACHING. DISTRIBUTED TRACING.**  
-> Authoritative guidance for optimizing throughput, memory allocations, database queries, and distributed observability across SCRIPE.
-
----
-
-## 1. Zero-Allocation Query Discipline
-
-All read queries in `Scripe.Module.*.Application/Queries/` must adhere to:
-1. **Mandatory `AsNoTracking()`:** Read queries must NEVER track EF Core entities.
-2. **Projected DTOs (`Select`):** Never query full entities and map in memory. Project directly into DTOs via `.Select()` or AutoMapper `.ProjectTo<T>()`.
-3. **Hard Pagination Cap:**
-   - Every list query must require `PageNumber` and `PageSize`.
-   - `PageSize` MUST be capped at $\le 100$ in FluentValidation. Unconstrained queries (`.ToListAsync()`) are strictly prohibited.
-4. **Composite Indices:** Filtered columns (`TenantId`, `CreatedAt`, foreign keys) must be indexed in `IEntityTypeConfiguration<T>`.
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Governs query optimization, Redis caching strategies, OpenTelemetry distributed tracing, and runtime observability.
 
 ---
 
-## 2. Distributed Redis Cache Partitioning
+## 1. High-Performance Engineering Principles
 
-SCRIPE implements tenant-isolated cache keys to prevent cross-tenant data leakage:
-```
-Key Format: scripe:{tenantId}:{module}:{entity}:{identifier}
-Example:    scripe:tenant-102:venue:court:550e8400-e29b-41d4-a716-446655440000
-```
+1. **Zero-Allocation Read Queries:**
+   - All read-only queries in AstraFlow handlers MUST use `.AsNoTracking()`.
+   - Never load entire entities for display; project directly to DTOs via `.Select()` or compiled AutoMapper expressions.
+   - Guard pagination parameters: enforce `pageSize <= 100` on all paginated queries.
+2. **Redis Caching Architecture:**
+   - Use partitioned cache keys with tenant prefixes: `tenant:{tenantId}:{module}:{entity}:{id}`.
+   - Always set explicit expiration (TTL) on cached entries.
+   - Implement cache invalidation hooks in CQRS command handlers via domain events.
+3. **Structured Observability:**
+   - Serilog structured JSON logs with correlation IDs (`TraceId`, `SpanId`, `TenantId`, `UserId`).
+   - OpenTelemetry instrumentation for HTTP requests, EF Core commands, and AstraFlow handlers.
 
-### Cache Operational Commands
+---
+
+## 2. CLI Performance & Observability Commands
+
+Inspect and manage cache and logs via CLI:
+
 ```bash
-# View cache metrics and hit rates
+# Inspect Redis cache metrics, hit rates, and partition memory usage
 scripe cache stats
 
-# Flush cache partitions (use with care)
+# Flush cache partitions safely (non-destructive)
 scripe cache clear
+
+# Stream unified application logs with live filtering
+scripe logs backend
+scripe logs frontend
+
+# Run Webpack/Turbopack frontend bundle visualizer
+scripe analyze frontend
 ```
 
 ---
 
-## 3. Observability & Logging Invariants
+## 3. Query Performance Review Checklist
 
-1. **Structured Logging (Serilog):**
-   - Never use string interpolation in log statements (`$"User {userId}"`).
-   - Use message templates with semantic properties: `_logger.LogInformation("Processing booking {BookingId} for {TenantId}", bookingId, tenantId)`.
-2. **OpenTelemetry Activity Tracing:**
-   - Trace context (`traceparent`, `tracestate`) must propagate across Outbox messages and HTTP API requests.
-3. **Health Probes:**
-   - Probe liveness: `scripe health` (`/health`)
-   - Probe readiness: `scripe health --ready` (`/health/ready`)
+When writing or reviewing database queries:
+- [ ] Query specifies `.AsNoTracking()` on read queries.
+- [ ] No unconstrained `.ToListAsync()` without pagination or `.Take()`.
+- [ ] No Cartesian explosions: avoid multiple `.Include()` calls without projection or `.AsSplitQuery()`.
+- [ ] Indexed columns are utilized in `.Where()` predicates.
+- [ ] Sensitive fields (PII) are not pulled into unencrypted cache partitions.

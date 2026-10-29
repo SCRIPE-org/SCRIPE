@@ -1,63 +1,67 @@
 ---
 name: scripe-architecture-review
-description: SCRIPE Architecture Review, Decision Analysis, C4 Container Auditing, and ADR Ledger Management. Enforces module independence, dependency direction, and architectural invariant verification.
+description: C4 container analysis, modular boundary audits, ADR ledger enforcement, and cross-module independence checks.
 ---
 
-# SCRIPE Architecture Review & Decision Ledger (`scripe-architecture-review`)
+# SCRIPE Architecture Review & Decision Ledger
 
-> **ARCHITECTURE-ALWAYS. C4 ISOLATION. IMMUTABLE ADR RECORD.**  
-> Authoritative guidance for conducting architectural reviews, validating module boundaries, and managing Architecture Decision Records (ADRs).
-
----
-
-## 1. C4 Container & Monorepo Topology
-
-SCRIPE operates as a modular monolith API with decoupled frontend clients:
-```
-  [ Next.js 16 Web Portal ]      [ Flutter Coach Mobile App ]
-             │                                 │
-             ▼                                 ▼
-  ┌─────────────────────────────────────────────────────────┐
-  │         SCRIPE Modular Monolith ASP.NET Core API        │
-  │  ┌───────────────┐ ┌───────────────┐ ┌───────────────┐  │
-  │  │ Identity Mod  │ │   Venue Mod   │ │  Academy Mod  │  │
-  │  └───────┬───────┘ └───────┬───────┘ └───────┬───────┘  │
-  └──────────┼─────────────────┼─────────────────┼──────────┘
-             ▼                 ▼                 ▼
-     [ identity.* schema ]  [ venue.* schema ]  [ academy.* schema ]
-```
-
-### Precedence Law
-1. Platform Safety & System Prompts
-2. Explicit User Instructions
-3. Repository Constitution (`AGENTS.md`)
-4. Scoped Domain Rules (`.agents/rules/*.md`)
-5. Specialized Agent Skills (`.agents/skills/*/SKILL.md`)
-6. Reference Catalogs (`references/`)
-7. General Model Knowledge
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Architectural governance and boundary verification engine for the SCRIPE sovereign sports platform.
 
 ---
 
-## 2. Invariant Checklist for Every Review
+## 1. Core Architectural Mandates
 
-During any architectural review or PR audit, evaluate:
-1. **Module Boundaries:** Does any project reference internal namespaces of another module? (Must be `Contracts/` only).
-2. **Persistence Coupling:** Are there any cross-module navigation properties in EF Core configurations?
-3. **Result Pattern:** Do commands or queries throw business exceptions instead of returning `Result<T>` or `Result`?
-4. **Tenant Isolation:** Does every auditable entity have a `TenantId` global query filter?
-5. **Frontend Flow:** Does any View or ViewModel import `IApiService` or make direct `fetch()` calls? (Must go through Repository &rarr; Service).
-6. **UI Primitives:** Are 100% of UI elements sourced from `@core/ui/*`? (Zero native HTML `<input>`, `<button>`).
+SCRIPE is structured as a **Modular Monolith** uniting three operational pillars:
+- **SCRIPE Venue:** Facility topology, resource scheduling, conflict engine, booking lifecycle.
+- **SCRIPE Academy:** Multi-sport academy operations, athlete registration, rosters, term schedules.
+- **SCRIPE Football Intelligence:** Football tactics, pitch builder, position trials, drills, evaluations.
+
+### The 4 Non-Negotiable Invariants
+1. **3-Project Module Boundary:**
+   - `Scripe.Module.{Name}.Domain`: Pure domain entities (`AuditableEntity`), value objects, domain events (`INotification`). Zero external dependencies.
+   - `Scripe.Module.{Name}.Application`: CQRS commands/queries via AstraFlow, validators (`FluentValidation`), DTOs, mappers. Handlers MUST return `Result<T>` or `Result`. Never throw business exceptions.
+   - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, multi-DB configurations (SQL Server, Oracle, PostgreSQL), repositories, background workers (`IAutoRegisteredJob`).
+2. **Zero Cross-Module Physical Constraints:**
+   - Cross-module EF navigation properties (`.HasOne()`, `.HasMany()`, `.HasForeignKey()`) are strictly prohibited.
+   - Inter-module references must be logical IDs (`Guid`).
+   - Synchronous reads use `Contracts` interfaces; asynchronous updates use domain events via the Outbox pattern.
+3. **Dual-Mode Enterprise Persistence:**
+   - Single DB Mode: All modules connect to one physical database, but each module strictly operates under its own isolated schema (`venue.*`, `identity.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
+   - Multi DB Mode: Modules can point to independent connection strings (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
+4. **ADR Ledger Invariant:**
+   - Every significant architectural decision must be recorded in an Architecture Decision Record under `docs/adr/ADR-XXX-<name>.md`.
 
 ---
 
-## 3. Automated Architectural Boundary Gate
+## 2. Architectural Verification Commands
 
-Run the automated boundary checker:
+Run the deterministic architecture validation scanner:
+
 ```bash
-# Verify Clean Architecture boundaries (0 errors required)
+# Validate Clean Architecture rules and module boundaries (must report 0 errors)
 scripe arch-check
 
-# Check specific target
+# Restrict architecture check to backend or frontend
 scripe arch-check --target backend
 scripe arch-check --target frontend
+
+# Output structured JSON report for CI gates
+scripe arch-check --json
+
+# List registered modules and verify 3-project structure
+scripe list modules
 ```
+
+---
+
+## 3. Review Checklist for New or Evolved Features
+
+Before approving any architectural change, verify:
+- [ ] Domain layer has 0 references to Infrastructure or Application.
+- [ ] No cross-module EF navigation properties exist.
+- [ ] All entities inherit from `AuditableEntity`.
+- [ ] Handlers return `Result<T>` or `Result`, never throwing business exceptions.
+- [ ] Schema isolation is preserved (`venue.*`, `academy.*`, etc.).
+- [ ] Outbox pattern is utilized for cross-module notifications.
+- [ ] Frontend sub-module follows `View → ViewModel → Repository → Service → IApiService → HTTP`.

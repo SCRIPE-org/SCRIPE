@@ -1,45 +1,48 @@
 ---
 name: scripe-docs
-description: SCRIPE Documentation Portal Synchronization. Keeps technical documentation, TypeScript models, API contracts, and architecture guides synchronized with the decoupled documentation portal (SCRIPE-Docs-Portal on :3002).
+description: Documentation Portal synchronization, API contract docs generation, model coverage audits, and architecture guide maintenance.
 ---
 
-# SCRIPE Documentation Portal Synchronization (`scripe-docs`)
+# SCRIPE Documentation Portal Synchronization
 
-> **DECOUPLED DOCUMENTATION. AUTOMATED SYNC. CONTRACT COMPLETENESS.**  
-> Authoritative guidance for maintaining technical documentation, API guides, and architecture references housed in `SCRIPE-Docs-Portal/` (`docs.scripe.org` / `:3002`).
-
----
-
-## 1. Portal Architecture & Boundaries
-
-`SCRIPE-Docs-Portal` is a standalone Next.js 16 monorepo application:
-- **Location:** `SCRIPE-Docs-Portal/` (running on `:3002`).
-- **Target Audience:** Developers, integrators, and enterprise administrators.
-- **Frontend Relationship:** `SCRIPE-Frontend` redirects docs links to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages.
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Governs the standalone Documentation Portal (`SCRIPE-Docs-Portal/`, `:3002`), API model synchronization, and technical guide parity.
 
 ---
 
-## 2. Documentation Synchronization Commands
+## 1. Documentation Portal Architecture
 
-Always use the CLI to synchronize contracts and validate parity:
+- **Stack:** Standalone Next.js 16, React 19, Tailwind CSS application residing in `SCRIPE-Docs-Portal/`.
+- **Decoupled Architecture:** `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+- **Single Source of Truth:** API models and contracts in backend/frontend are automatically synchronized into documentation stubs via CLI codegen.
+
+---
+
+## 2. CLI Tooling Commands
+
+Manage documentation synchronization and coverage via CLI:
 
 ```bash
-# 1. Sync TypeScript models and endpoints into documentation stubs
+# Launch documentation portal in local development (:3002)
+scripe dev docs
+
+# Compile production build of documentation portal
+scripe build docs
+
+# Synchronize TypeScript models and API endpoints into documentation stubs
 scripe docs sync
 
-# 2. Verify model coverage and documentation parity
+# Verify documentation coverage against registered API endpoints
 scripe docs validate
 
-# 3. Calculate API documentation completeness scorecard
+# Calculate API documentation completeness percentage
 scripe docs coverage
-
-# 4. Compile documentation portal to verify 0 build errors
-scripe build docs
 ```
 
 ---
 
-## 3. Parity Rules
-1. Every new public API controller must have a corresponding endpoint entry in the docs portal.
-2. Every domain DTO must be synced via `scripe docs sync`.
-3. Bilingual documentation (English and Arabic) must maintain key parity via `scripe validate-locales --docs`.
+## 3. Documentation Invariants
+
+1. **Parity Law:** Every new REST API controller and CQRS command/query MUST be documented with request/response schemas, error codes, and PBAC permission requirements.
+2. **Bilingual Requirement:** Documentation stubs must provide both English (`en`) and Arabic (`ar`) documentation sections where user-facing.
+3. **Zero Dead Links:** All internal route links must validate against the Next.js App Router tree. Run `scripe docs validate` prior to release.
