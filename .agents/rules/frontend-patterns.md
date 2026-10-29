@@ -1,8 +1,6 @@
 ---
 trigger: glob
-globs:
-  - "SCRIPE-Frontend/**"
-  - "**/frontend/**"
+globs: "SCRIPE-Frontend/**, **/frontend/**"
 description: "Zustand stores, TanStack Query hooks, useCrudViewModel, and React 19 compiler discipline."
 ---
 

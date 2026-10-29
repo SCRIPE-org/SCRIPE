@@ -1,8 +1,6 @@
 ---
 trigger: glob
-globs:
-  - "SCRIPE-Backend/**"
-  - "**/backend/**"
+globs: "SCRIPE-Backend/**, **/backend/**"
 description: "Backend Clean Architecture, 3-project boundary, AstraFlow CQRS handlers, Result pattern, and DI wiring."
 ---
 

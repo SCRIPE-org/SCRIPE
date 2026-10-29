@@ -1,8 +1,6 @@
 ---
 trigger: glob
-globs:
-  - "SCRIPE-Frontend/**"
-  - "**/frontend/**"
+globs: "SCRIPE-Frontend/**, **/frontend/**"
 description: "Frontend sub-module architecture, DI container, strict MVVM data flow, and directory isolation."
 ---
 

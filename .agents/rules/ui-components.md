@@ -1,8 +1,6 @@
 ---
 trigger: glob
-globs:
-  - "SCRIPE-Frontend/**"
-  - "SCRIPE-Docs-Portal/**"
+globs: "SCRIPE-Frontend/**, SCRIPE-Docs-Portal/**"
 description: "Mandatory @core/ui/* primitives, SCRIPE Nexus Token System, Ink on Signal Lime law, and flat matte card anatomy."
 ---
 
