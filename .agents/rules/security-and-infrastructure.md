@@ -1,5 +1,6 @@
-﻿---
-trigger: always_on
+---
+trigger: model_decision
+description: "Rules for 5-layer security defense, PBAC authorization, tenant data isolation, AES-GCM encryption, and audit logging."
 ---
 
 # SCRIPE Security & Infrastructure Rules

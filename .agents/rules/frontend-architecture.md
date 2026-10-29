@@ -1,5 +1,9 @@
 ---
-trigger: always_on
+trigger: glob
+globs:
+  - "SCRIPE-Frontend/**"
+  - "**/frontend/**"
+description: "Frontend sub-module architecture, DI container, strict MVVM data flow, and directory isolation."
 ---
 
 # SCRIPE Frontend Architecture Rules

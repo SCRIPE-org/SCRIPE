@@ -1,5 +1,10 @@
 
 
+---
+trigger: model_decision
+description: "Mandatory documentation standards, XML comments for .NET, TSDoc for TypeScript, and SCRIPE-Docs-Portal syncing."
+---
+
 # SCRIPE Code Documentation Rules
 
 > Mandatory documentation standards for all code written in the SCRIPE platform.

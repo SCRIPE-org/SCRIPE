@@ -1,0 +1,70 @@
+---
+name: scripe-scaffolding
+description: Scaffolds SCRIPE monorepo modules, sub-modules, full-stack CRUD features, entity evolutions, and handles safe undos.
+---
+
+# SCRIPE Scaffolding & System Architecture Skill
+
+> **CLI-FIRST MANDATE:** Always use `scripe new-module`, `scripe new-feature`, or `scripe evolve-entity` to scaffold architecture assets. Never create module directories or wire DI by hand.
+
+---
+
+## 1. Quick Invocation Reference
+
+```bash
+# 1. Scaffold a new module
+scripe new-module <ModuleName> [--backend-only|--frontend-only]
+
+# 2. Add an end-to-end CRUD feature
+scripe new-feature <ModuleName> <EntityName> -p "<propertyDSL>"
+
+# 3. Safely evolve an existing entity with new fields
+scripe evolve-entity <ModuleName> <EntityName> -p "<newProperties>" [--migrate]
+
+# 4. View or revert previous scaffolding runs
+scripe undo --list
+scripe undo --dry-run
+scripe undo
+```
+
+For detailed option flags and generated file paths, consult [command-catalog.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-scaffolding/references/command-catalog.md).
+
+---
+
+## 2. Standard Feature Generation Workflow
+
+### Step 1 — Check Existing Modules
+Run discovery to ensure no naming collision:
+```bash
+scripe list modules
+scripe list features <ModuleName>
+```
+
+### Step 2 — Formulate Property DSL
+Define all entity properties with explicit types and constraints:
+- Basic types: `string`, `int`, `decimal`, `bool`, `datetime`, `guid`
+- Enums: `enum(Draft,Active,Archived)`
+- Constraints: `required`, `max(N)`, `min(N)`, `email`, `default(V)`
+- Search & Indexes: `searchable`, `index`, `unique`
+- Nullable: `<Type>?` (e.g. `decimal?`, `datetime?`)
+
+*Example:*
+```bash
+scripe new-feature Venue Court -p "Name:string:required:max(100):searchable Surface:enum(Clay,Hard,Grass):required HourlyRate:decimal:required IsIndoor:bool:default(false) Notes:string?:max(500)"
+```
+
+### Step 3 — Verification of Auto-Wiring
+Verify that the CLI wired:
+- Backend: `SCRIPE-Backend.slnx`, `ModuleRegistration.cs`, `{Mod}DbContext.cs`
+- Frontend: `di.ts`, `module-registry.ts`, Next.js route `src/app/(modules)/{route}/page.tsx`
+- Run: `scripe build backend && scripe build frontend`
+
+---
+
+## 3. Destructive Scaffolding Safety Boundaries
+
+The following operations are classified as **`DESTRUCTIVE`**:
+- `scripe remove-module <Mod>`
+- `scripe remove-feature <Mod> <Entity>`
+
+> ⚠️ **MANDATORY POLICY:** Agents MUST request explicit user confirmation before executing any destructive removal command. Never pass `--confirm` or `-y` to destructive commands without prior user consent.

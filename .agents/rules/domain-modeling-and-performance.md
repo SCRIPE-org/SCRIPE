@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Rules for domain entity hierarchy, AuditableEntity, specifications, domain events, UTC discipline, and query performance."
 ---
 
 # SCRIPE Domain Modeling & Performance Rules
