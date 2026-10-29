@@ -69,6 +69,10 @@ scripe lint                    # Monorepo linting
 scripe format --check          # Code formatting validation
 scripe arch-check              # Clean Architecture and boundary verification (0 errors required)
 scripe check                   # Universal Gate: Lint + format + build + test + locales
+
+# Capability & Skill Discovery
+scripe skill find "<query>"    # Instant deterministic search of skills, commands, rules
+scripe skill list              # List all 18 SCRIPE skills across 6 architectural domains
 ```
 
 ---
