@@ -1,8 +1,8 @@
 # SCRIPE Academy — Permanent Execution Progress Board
 
-**Master Execution Directive:** Continuous Full-Stack Master Execution (Sprint 0 Closure + Sprints 1, 2, 3)  
-**Baseline Date:** 2026-10-27  
-**Execution Mode:** Continuous, four mandatory checkpoints  
+**Master Execution Directive:** Continuous Full-Stack Master Execution (Sprint 0 Closure + Sprints 1, 2, 3 + Acceptance Recovery)  
+**Baseline Date:** 2026-10-30  
+**Execution Mode:** Continuous, four mandatory checkpoints + Acceptance Recovery Gate  
 
 ---
 
@@ -13,11 +13,12 @@
 | **#0 Security Closure** | Targeted S0 Security Remediation (B1–B4) | **PASS** | `YouthSafeguardingPolicy`, `MultiBranchScopeEvaluator`, `AcademyRoleTemplateCatalog`, Truthful Overview | Permission parity (`ACADEMY_SAFEGUARDING_VIEW`), Overview stage handling | Purpose-specific minor FLS, server-side PBAC scopes, 8 personas | Standalone controller filtering verified | Provider factories aligned | Unit: 36 passed<br>Int: 10 passed<br>Vitest: 12 passed<br>TS: Clean | Backend: `6b80c60c3`<br>Frontend: `992d240a3`<br>Root: Synchronized | P0: 0<br>P1: 0 | Proceed to Sprint 1 |
 | **#1 Sprint 1** | Academy Setup & Multi-Sport Program Delivery | **PASS** | Sports Core taxonomy & contract, Season, Program, ProgramOffering, ExternalLocation, live Overview counts | Submodules (`programs`, `offerings`, `seasons`, `locations`) with MVVM, DI, bilingual forms, route connectors | MultiBranchScopeEvaluator branch checks, program publish invariants, disclaimer persistence | ISportsCoreContract boundary, no Venue coupling | Schema `"sportscore"` & `"academy"`, multi-provider support | SportsCore Tests: 3 passed<br>Academy Tests: 42 passed<br>Host Architecture: 42 passed<br>Vitest: 21 passed<br>TS: 0 errors | Backend: `37818d930`<br>Frontend: `43024727a`<br>Root: `a563b322` | P0: 0<br>P1: 0 | Proceed to Sprint 2 |
 | **#2 Sprint 2** | Athletes, Families & Multi-Sport Intake | **PASS** | SportsCore AthleteProfile & participations, AcademyAthlete entity, Sibling linking, Minor FLS sanitization | Submodule `athletes` with MVVM, DI, 5-step search-before-create wizard, detail modal, safeguarding badge | YouthSafeguardingPolicy minor FLS, MultiBranchScopeEvaluator scope check, cross-tenant isolation | ISportsCoreContract decoupled multi-sport profiles | Schema `"sportscore"` & `"academy"`, multi-provider support | Academy Tests: 50 passed<br>SportsCore Tests: 3 passed<br>Host Architecture: 42 passed<br>Vitest: 26 passed<br>TS: 0 errors | Backend: `bb8359820`<br>Frontend: `9917ae12c`<br>Root: `cfbccdb2` | P0: 0<br>P1: 0 | Proceed to Sprint 3 |
-| **#3 Sprint 3** | Trials, Enrollment, Capacity & Finance Handoff (MVP Alpha) | **PASS** | Sovereign AcademyTrial (two-key evaluation), Governed Enrollment (atomic capacity protection), Decoupled Finance handoff | Submodules `trials` and `enrollments` with MVVM, DI, trial evaluation drawers, capacity counters, route connectors | Two-key coach eval vs admin decision, PBAC on controllers, Concurrency-safe capacity bounds | CatalogPricing quote reference, Finance invoice outbox handoff | Schema `"academy"`, multi-provider support | Academy Tests: 58 passed<br>SportsCore Tests: 3 passed<br>Host Architecture: 42 passed<br>Vitest: 33 passed<br>TS: 0 errors | Backend: `0be6569af`<br>Frontend: `8c0c7033e`<br>Root: `c912a35e` | P0: 0<br>P1: 0 | MVP Alpha Accepted |
+| **#3 Sprint 3** | Trials, Enrollment, Capacity & Finance Handoff | **PASS** | Sovereign AcademyTrial, Governed Enrollment, Decoupled Finance handoff | Submodules `trials` and `enrollments` with MVVM, DI, trial drawers, capacity counters | Two-key coach eval vs admin decision, PBAC on controllers | CatalogPricing quote reference, Finance handoff | Schema `"academy"`, multi-provider support | Academy Tests: 58 passed<br>SportsCore Tests: 3 passed<br>Host Architecture: 42 passed<br>Vitest: 33 passed<br>TS: 0 errors | Backend: `0be6569af`<br>Frontend: `8c0c7033e`<br>Root: `c912a35e` | P0: 5<br>P1: 2 | Execute Acceptance Recovery |
+| **#Recovery Gate** | Acceptance Recovery (P0-01..P0-05, P1-01..P1-02) | **PASS** | `IPartyKernelContract`, `IFinanceContract`, `ICatalogPricingContract`, `RowVersion` concurrency on `ProgramOffering`, `MultiBranchScopeEvaluator` queries, two-key trial approval, `PendingFinance` state & `ActivateEnrollmentCommand` | Submodule `enrollments` updated with activation action, pending finance indicators, Vitest parity | PBAC branch enforcement on queries & details, two-key coach evaluation prerequisite | Genuine PartyKernel, Finance, and CatalogPricing cross-module contracts | Schema `"academy"`, `RowVersion` mapping, multi-provider support | Academy Tests: 67 passed<br>Host Architecture: 42 passed<br>Vitest: 33 passed<br>TS: 0 errors | Checkpoint Committed & Pushed | **P0: 0**<br>**P1: 0** | **MVP ALPHA ACCEPTED & FROZEN** |
 
 ---
 
-## 2. Story Traceability Matrix (ACAD-S1-01 through ACAD-S3-05)
+## 2. Story Traceability Matrix (ACAD-S1-01 through ACAD-S3-05 & Recovery)
 
 | Story ID | Sprint | Title | Status | Owning Module | Acceptance Criteria Summary |
 |---|---|---|---|---|---|
@@ -39,13 +40,20 @@
 | **ACAD-S3-03** | S3 | Governed Enrollment & Atomic Capacity Reservation | **COMPLETED** | Academy | Concurrency-safe capacity bounds; fail-closed rejection when offering is full |
 | **ACAD-S3-04** | S3 | CatalogPricing Reference & Commercial Quote | **COMPLETED** | CatalogPricing / Academy | Immutable price snapshot; decoupled reference without DB FKs |
 | **ACAD-S3-05** | S3 | Idempotent Finance Obligation Handoff | **COMPLETED** | Finance / Academy | Decoupled invoice generation, idempotent invoice reference, distinct billing status |
+| **ACAD-REC-P0-01** | Recovery | Real PartyKernel Ownership & Family Identity | **COMPLETED** | PartyKernel / Academy | Canonical PartyKernel person creation, guardian relationship linking, sibling reuse, 0 fake GUIDs |
+| **ACAD-REC-P0-02** | Recovery | Finance Integration & Accounting Truth | **COMPLETED** | Finance / Academy | Finance-owned `CustomerInvoice` sequential issuance, durable idempotency, non-immediate activation |
+| **ACAD-REC-P0-03** | Recovery | CatalogPricing Commercial Price Authority | **COMPLETED** | CatalogPricing / Academy | Server-authoritative quote validation, fail-closed rejection of client-altered prices and expired quotes |
+| **ACAD-REC-P0-04** | Recovery | Genuine Concurrent Capacity Protection | **COMPLETED** | Academy | Database-level `RowVersion` optimistic concurrency, handled collision via `CapacityConflict` |
+| **ACAD-REC-P0-05** | Recovery | Resource Scope & Youth Data Protection | **COMPLETED** | Academy | MultiBranchScopeEvaluator on query lists & details-by-id, FLS masking, horizontal IDOR protection |
+| **ACAD-REC-P1-01** | Recovery | Trial & Enrollment State Machines | **COMPLETED** | Academy | Two-key trial approval gate, `PendingFinance` initial status, explicit `ActivateEnrollmentCommand` |
+| **ACAD-REC-P1-02** | Recovery | Build & Source Consistency | **COMPLETED** | Academy | Reconciled entity properties, clean non-incremental solution build with 0 warnings and 0 errors |
 
 ---
 
 ## 3. Risk & Dependency Register
 
-- **P0 Items:** 0 Open.
-- **P1 Items:** 0 Open.
+- **P0 Items:** **0 Open** (All 5 resolved & verified).
+- **P1 Items:** **0 Open** (All 2 resolved & verified).
 - **P2 Items:** Upstream `Core.Infrastructure` EF1002 raw SQL interpolation warnings during solution compilation (pre-existing, non-blocking).
 - **Core Principle Invariants:**
   1. Work strictly on existing `Academy` branch originating from `development`.
