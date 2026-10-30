@@ -1,4 +1,4 @@
-﻿---
+---
 trigger: model_decision
 description: "Mandatory documentation standards, XML comments for .NET, TSDoc for TypeScript, and SCRIPE-Docs-Portal syncing."
 ---
