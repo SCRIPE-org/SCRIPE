@@ -45,3 +45,5 @@ call_droprompt.ps1
 *call_droprompt*.ps1
 *droprompt_response*.json
 .agents/teamwork
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
