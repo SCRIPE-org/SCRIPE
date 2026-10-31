@@ -52,11 +52,13 @@ scripe build mobile
 # Run Flutter static analysis and unit tests
 scripe mobile check
 
-# Scaffold a new Flutter screen and presentation widget
-scripe new-screen <ScreenName>
+# Scaffold a new Flutter screen and presentation widget (accepts <feature> <ScreenName> or <ScreenName>)
+scripe new-screen <feature> <ScreenName> [--with-bloc] [--with-repository] [--dry-run]
+scripe new-screen <ScreenName> [--with-bloc] [--with-repository] [--dry-run]
 
-# Scaffold a new BLoC triad (State, Event, Bloc)
-scripe new-bloc <BlocName>
+# Scaffold a new BLoC triad (State, Event, Bloc) (accepts <feature> <BlocName> or <BlocName>)
+scripe new-bloc <feature> <BlocName> [--dry-run]
+scripe new-bloc <BlocName> [--dry-run]
 ```
 
 ---
@@ -65,6 +67,7 @@ scripe new-bloc <BlocName>
 
 Before submitting mobile code changes:
 - [ ] Run `scripe mobile check` to verify zero analysis warnings or failing tests.
+- [ ] Run `scripe arch-check --target mobile` to verify Clean Architecture boundaries.
 - [ ] Verify that all new network calls handle `SocketException` and timeout states gracefully.
 - [ ] Verify offline persistence: mutations write to local store before remote push.
 - [ ] Ensure 2D pitch canvas operations maintain 60 FPS rendering.

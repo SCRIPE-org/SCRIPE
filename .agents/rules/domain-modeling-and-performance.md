@@ -36,7 +36,7 @@ public class Invoice : AuditableEntity
 ### Entity Rules
 - **ALWAYS inherit from `AuditableEntity`** (gives audit trail + soft delete)
 - **ALWAYS use `Guid` for IDs** (auto-generated)
-- **ALWAYS use navigation properties** with `virtual` keyword for lazy loading
+- **Navigation properties are strictly intra-module only (`BE-034`)**: Never add navigation properties or physical foreign keys to entities owned by another module; use logical `Guid` IDs instead. Within the same module, marking navigation properties `virtual` (`BE-015`) is optional unless EF Core lazy-loading proxies (`UseLazyLoadingProxies`) are explicitly enabled, as SCRIPE mandates `AsNoTracking()` and explicit `.Select()` projections.
 - **NEVER expose collections as `List<T>`** — use `ICollection<T>` or `IReadOnlyCollection<T>`
 - **ALWAYS initialize string properties** with `string.Empty`
 - **Use enums** for status/type fields
