@@ -1519,6 +1519,12 @@
       "skillPath": "engineering-team/playwright-pro/skills/pw/SKILL.md",
       "computedHash": "71b4fcb7f2ffe226d5c436b2b4909d79cfa018e0dbf2f04eb8d669749732587c"
     },
+    "playwright-skill": {
+      "source": "lackeyjb/playwright-skill",
+      "sourceType": "github",
+      "skillPath": "skills/playwright-skill/SKILL.md",
+      "computedHash": "cee6138f1a7ae2b52e9a600edaf456cc0c8c701ca267a00f0f116d6f99764d13"
+    },
     "pm-skills": {
       "source": "alirezarezvani/claude-skills",
       "sourceType": "github",
