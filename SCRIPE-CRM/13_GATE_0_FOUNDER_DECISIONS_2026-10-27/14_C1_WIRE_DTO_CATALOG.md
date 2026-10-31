@@ -439,7 +439,7 @@ Backed by `CrmContactPartyRef` (`crm.contact_party_refs`: `Id`, `TenantId`, `Per
 
 ### 7.7 `POST /api/v1/crm/opportunities/{id}/stage` (`EP-OPPORTUNITIES-STAGE`)
 - **Auth & Headers**: `[PermissionRequired("crm.opportunities.stage")]` (+ programmatic check for `crm.opportunities.stage.override` when `idxTarget != idxCurrent + 1`), `[Resource("crm.opportunities")]`, `Idempotency-Key` **required**, `D4/B` ACL.
-- **Evaluation Order**: `404` `D4/B` ACL → `409` `Status != Open` / `expectedRowVersion` → `422 CRM_STAGE_TERMINAL_USE_CLOSE_ENDPOINT` (if `default.closed_*`) / unknown `targetStageKey` → **`422 CRM_OPPORTUNITY_PARTY_REQUIRED`** (non-bypassable `PD-1` check if `targetStageKey` is `default.proposal`, `default.negotiation`, or `targetStage.SortOrder >= proposalStage.SortOrder` and `partyId` is null/unverified) → `403 CRM_STAGE_OVERRIDE_FORBIDDEN` (skip/back without `stage.override`) → `422 CRM_OVERRIDE_REASON_REQUIRED` (`reason` `< 5` chars on skip/back) → `422 CRM_STAGE_EXIT_FIELDS_MISSING`.
+- **Evaluation Order**: `404` `D4/B` ACL → `409` `Status != Open` / `expectedRowVersion` → `422 CRM_STAGE_TERMINAL_USE_CLOSE_ENDPOINT` (if `default.closed_*`) / unknown `targetStageKey` → **`422 CRM_OPPORTUNITY_PARTY_REQUIRED`** (non-bypassable server-authoritative `PD-1` rule: if `targetStage.SortOrder >= proposalStage.SortOrder` and `partyId` is null/unverified; manager override `crm.opportunities.stage.override` cannot bypass) → `403 CRM_STAGE_OVERRIDE_FORBIDDEN` (skip/back without `stage.override`) → `422 CRM_OVERRIDE_REASON_REQUIRED` (`reason` `< 5` chars on skip/back) → `422 CRM_STAGE_EXIT_FIELDS_MISSING`.
 - **Request (`TransitionOpportunityStageRequestDto`)**:
   `{ targetStageKey: CanonicalActiveStageKey, reason: string | null /* required >= 5 chars on skip/backward, max 1000 */, expectedRowVersion: string /* required */ }`.
 - **Response (`200 OK` → `StageTransitionResponseDto`)**:
@@ -542,16 +542,17 @@ Backed by `CrmContactPartyRef` (`crm.contact_party_refs`: `Id`, `TenantId`, `Per
 - **Auth**: `[PermissionRequired("crm.pipelines.read")]`, `[Resource("crm.pipelines")]`.
 - **Response (`200 OK` → `PipelineDefinitionDto`)**: Returns the tenant's single P0 default pipeline (`D3/B`) with **all five** canonical active stages (`C1-B2`, ordered by `sortOrder` ASC; zero `Won`/`Lost` stages and zero stage retirement):
   `{ pipelineId: string /* enc */, code: "default", nameEn: string, nameAr: string, version: number /* int >= 1 */, rowVersion: string /* Base64 */, stages: PipelineStageConfigDto[] /* length == 5 */ }`
-  where `PipelineStageConfigDto` = `{ stageId: string /* enc */, stageKey: CanonicalActiveStageKey, sortOrder: number /* int */, labelEn: string /* 1..120 */, labelAr: string /* 1..120 */, probabilityPercent: number | null /* decimal(5,2) 0..100 or null per PD-2 */, requiredExitFields: RequiredExitFieldKey[], requiresVerifiedParty: boolean /* server-computed true for default.proposal, default.negotiation, and any stage with sortOrder >= default.proposal */, rowVersion: string }`.
+  where `PipelineStageConfigDto` = `{ stageId: string /* enc */, stageKey: CanonicalActiveStageKey, sortOrder: number /* int 1..5 */, labelEn: string /* 1..120 */, labelAr: string /* 1..120 */, probabilityPercent: number | null /* decimal(5,2) 0..100 or null per PD-2 */, requiredExitFields: RequiredExitFieldKey[], requiresVerifiedParty: boolean /* server-computed derived strictly from (stage.sortOrder >= proposalStage.sortOrder) */, rowVersion: string }`.
 
 ### 10.2 `PUT /api/v1/crm/pipelines/default` (`EP-PIPELINES-PUT`)
 - **Auth**: `[PermissionRequired("crm.pipelines.manage")]`, `[Resource("crm.pipelines")]`.
 - **Invariants (`C1-B2`, `C1-B4`)**:
-  1. `stages` array **must contain all 5 canonical `CanonicalActiveStageKey` values exactly once** (no adding, deleting, or retiring keys in P0 → `422 CRM_PIPELINE_STAGE_SET_IMMUTABLE`).
-  2. Distinct positive `sortOrder` values; at least one early stage (`default.discovery`, `default.qualification`, or `default.solution_fit`) must have `sortOrder < proposalStage.sortOrder` (`422 CRM_PIPELINE_STAGE_SET_IMMUTABLE`). Any stage ordered at or after `default.proposal` automatically enforces `PD-1` verified `PartyId`.
-  3. Increments `CrmPipeline.Version`; **never** rewrites `crm.opportunity_stage_history` snapshots (`C1-B4`).
+  1. `stages` array **must contain all 5 canonical `CanonicalActiveStageKey` values exactly once with `sortOrder` values forming a contiguous `1..5` permutation (`[1, 2, 3, 4, 5]`)** (no adding, deleting, or retiring keys, or submitting non-contiguous/out-of-range sort orders in P0 → `422 CRM_PIPELINE_STAGE_SET_IMMUTABLE`).
+  2. At least one early stage (`default.discovery`, `default.qualification`, or `default.solution_fit`) must have `sortOrder < proposalStage.sortOrder` (`422 CRM_PIPELINE_STAGE_SET_IMMUTABLE`). Any stage ordered at or after `default.proposal` automatically enforces `PD-1` verified `PartyId`.
+  3. **Reorder Party Protection**: If any `Open`, `!IsDeleted` Opportunity in the tenant has `partyId == null` and currently sits on a stage whose updated `sortOrder` would be `>= proposalStage.sortOrder`, the reorder is **rejected with `422 CRM_OPPORTUNITY_PARTY_REQUIRED_ON_REORDER`** until those deals link a canonical Party or move to an earlier stage.
+  4. Increments `CrmPipeline.Version`; **never** rewrites `crm.opportunity_stage_history` snapshots (`C1-B4`).
 - **Request (`UpdateDefaultPipelineRequestDto`)**:
-  `{ nameEn: string /* 1..120 */, nameAr: string /* 1..120 */, stages: Array<{ stageKey: CanonicalActiveStageKey, sortOrder: number, labelEn: string /* 1..120 */, labelAr: string /* 1..120 */, probabilityPercent: number | null /* 0..100 */, requiredExitFields: RequiredExitFieldKey[] }> /* exact length 5 */, expectedRowVersion: string /* pipeline rowVersion */ }`.
+  `{ nameEn: string /* 1..120 */, nameAr: string /* 1..120 */, stages: Array<{ stageKey: CanonicalActiveStageKey, sortOrder: number /* 1..5 */, labelEn: string /* 1..120 */, labelAr: string /* 1..120 */, probabilityPercent: number | null /* 0..100 */, requiredExitFields: RequiredExitFieldKey[] }> /* exact length 5 */, expectedRowVersion: string /* pipeline rowVersion */ }`.
 - **Response (`200 OK` → `PipelineDefinitionDto`)**.
 
 ### 10.3 `GET /api/v1/crm/settings` (`EP-SETTINGS-GET`)

@@ -92,7 +92,7 @@ Every row corresponds to a verified issue in `https://scripe.atlassian.net` (`SC
   - `SCRIPE-Backend/src/Host/API/Extensions/ModuleRegistration.cs` (CRM module registration + PartyKernel fail-fast startup guard)
   - `SCRIPE-Backend/src/Host/API/appsettings*.json` (`Database:Modules:CRM:Schema = "crm"` + `Crm:HqPlatformSalesCutoverMode = "LegacyOnly"`)
   - `SCRIPE-Backend/tests/CRM.Domain.Tests/**` and `SCRIPE-Backend/tests/CRM.Application.Tests/**`
-- **Forbidden Paths**: `SCRIPE-Frontend/**` (`SCRIPE-744` owns frontend), `SCRIPE-Backend/src/Modules/Entitlements/**`, `SCRIPE-Backend/src/Modules/PartyKernel/**` (`SCRIPE-732` owns Party P1), and `SCRIPE-Backend/src/Core/**` (normative `Option A` in `C1-RC2` §3.2 requires **zero** `Core` edits).
+- **Forbidden Paths**: `SCRIPE-Frontend/**` (`SCRIPE-744` owns frontend), `SCRIPE-Backend/src/Modules/Entitlements/**`, `SCRIPE-Backend/src/Modules/PartyKernel/**` (`SCRIPE-732` owns Party P1), and `SCRIPE-Backend/src/Core/**` EXCEPT narrowly scoped additive contract interfaces under `Core.Application/Abstractions/Crm/**` (`C1-B3` allows additive cross-module contracts while forbidding modifications to existing Core authorization or infrastructure classes).
 
 ### 3. Exact Implementation Scope (`05_CRM_C1_RELEASE_CANDIDATE.md` §2, §3, §5)
 1. **Projects & References**: Scaffold `CRM.Domain` (`-> Core.Domain`), `CRM.Application` (`-> CRM.Domain, Core.Application`), `CRM.Infrastructure` (`-> CRM.Application, Core.Infrastructure`), `CRM.Domain.Tests`, and `CRM.Application.Tests` with zero cross-module `.Domain`/`.Application`/`.Infrastructure` project references.
