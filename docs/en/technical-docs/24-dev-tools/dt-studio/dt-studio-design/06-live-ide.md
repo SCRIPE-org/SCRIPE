@@ -4,50 +4,101 @@ Comprehensive architectural reference and operational manual for liveIde within 
 
 Deep architectural dive and developer guide for liveIde, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    canvas(["Canvas Node"])
-    ast(["Ast Node"])
-    monaco{{"Monaco Node"}}
-    disk(["Disk Node"])
-    canvas -->|"Transform Transition"| ast
-    ast -->|"Stream Transition"| monaco
-    monaco -->|"Persist Transition"| disk
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### Split-Screen Code Preview
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio live-preview --entity Invoice
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Preview]. Generated artifacts verified with 0 warnings.
 ```
 
-#### AST Diff Engine
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe studio ast-diff Billing.Invoice
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Diff]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Live Ide
+```mermaid
+graph TD
+    node1(["Canvas Node"])
+    node2(["Ast Node"])
+    node3{{"Monaco Node"}}
+    node4(["Disk Node"])
+    node1 -->|"Transform Transition"| node2
+    node2 -->|"Stream Transition"| node3
+    node3 -->|"Persist Transition"| node4
+```
+
+## Live Ide
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| Target Stack Filter Tabs | Click Full / BE / FE | Full Stack | Filters file tree to show all files, backend C# only, or frontend TypeScript only |
+| Diff Mode Toggle | Click 'AST Diff' | Live Preview | Switches from full file rendering to side-by-side on-disk diff inspection |
+| Fuzzy File Search Input | Ctrl + P / Focus Input | All Files | Filters file tree dynamically by typing file path substrings |
+| Status Badge: + NEW | Visual Tag | Green | Indicates file does not exist on disk and will be newly scaffolded |
+| Status Badge: MOD | Visual Tag | Yellow | Indicates existing file will be modified with new registrations or methods |
+| Status Badge: ON DISK | Visual Tag | Neutral | Indicates file already exists on physical disk and is unmodified in this session |
+| Mermaid ERD Toolbar (+, -, 100%, Reset) | Toolbar Buttons | Interactive | Allows zooming and panning across the visual entity-relationship diagram |
+| Copy Mermaid Markdown | Click Copy Button | Copies to Clipboard | Copies raw Mermaid markdown block for immediate pasting into PRs or docs |
+
+### Live Ide
+
+### Step 1: Live Ide
 
 Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
 
-### shield-check Live Ide
+<!-- Step 1: Filter File Tree -->
+```bash
+Select Target Stack: Backend Only
+```
+
+### Step 2: Live Ide
 
 Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
 
-### zap Live Ide
+<!-- Step 2: Jump to Entity Configuration -->
+```bash
+Press Ctrl+P and type 'Config'
+```
+
+### Step 3: Live Ide
 
 Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
 
-### workflow Live Ide
+<!-- Step 3: Inspect In-Memory Diff -->
+```bash
+Toggle AST Diff Mode
+```
+
+### Step 4: Live Ide
 
 Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
 
-> [!NOTE]
+<!-- Step 4: Review Visual Relational Map -->
+```bash
+Click 'View ERD' Modal
+```
+
+<!-- Domain/Entities/LIVEIDESample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.LIVEIDE.Domain.Entities;
+
+public class SampleLiveIdeEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Live Ide**
 > 
 > Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
@@ -58,5 +109,5 @@ Comprehensive architectural reference and operational manual for liveIde within 
 
 - [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
+- [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

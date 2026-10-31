@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Export]. Generated artifacts verified 
 
 ### TenantList Command
 
-Executes enterprise command TenantList with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for TenantList with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe tenant list --active
 
 ### TenantVerify Command
 
-Executes enterprise command TenantVerify with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for TenantVerify with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -86,7 +86,7 @@ $ scripe tenant verify --all --leak-check
 
 ### TenantClone Command
 
-Executes enterprise command TenantClone with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for TenantClone with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -104,7 +104,7 @@ $ scripe tenant clone 8a1e-4bf2 --target staging-demo --anonymize
 
 ### TenantExport Command
 
-Executes enterprise command TenantExport with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for TenantExport with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

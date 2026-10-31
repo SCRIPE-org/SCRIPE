@@ -27,6 +27,10 @@ Réservation temporaire de 15 minutes protégeant le créneau durant le paiement
 [Checked-In] ────► [Completed]
 ```
 
+## Nouvelles tentatives sûres et reçus de réservation
+
+Conservez la même clé d’idempotence pour les tentatives d’une même intention de réservation. Un résultat positif enregistré n’est renvoyé qu’après une nouvelle vérification du tenant et des droits opérationnels actuels sur le site ; la réservation n’est pas confirmée une seconde fois et le quota n’est pas débité à nouveau. Réutiliser la clé avec une autre réservation, un autre devis, une autre ressource, une autre période ou un autre motif d’annulation/non-présentation provoque un conflit. Dans Booking 360, une nouvelle tentative au contenu inchangé conserve la même clé ; modifier le motif d’annulation ou de non-présentation crée une nouvelle intention avec une nouvelle clé. Un devis actualisé crée également une nouvelle intention de confirmation. Les anciens reçus sans empreinte de requête restent lisibles avec des garanties de comparaison plus limitées. Les mutations Venue envoient la même clé dans le corps et l’en-tête `Idempotency-Key` ; Axios effectue jusqu’à trois nouvelles tentatives après une erreur réseau, un délai dépassé ou les réponses HTTP 500, 502, 503 et 504, avec un nonce anti-rejeu renouvelé à chaque tentative.
+
 ## Réducteur d'État Côté Client
 
 Mise à jour prédictive maintenant les créneaux synchronisés entre onglets ouverts.
@@ -68,5 +72,5 @@ export function reduceBookingWorkspace(
 
 - [Gestion des Installations et Complexes Sportifs](../../technical-docs/05-module-venue)
 - [Moteur de Disponibilité & Arbres d'Intervalles](../../technical-docs/05-module-venue)
-- [Hiérarchie des Complexes & Réservations Parallèles](../../technical-docs/26-tutorials)
+- [Parcours Réservation de Terrains](../../technical-docs/27-tutorials/tut-user-journeys)
 

@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Perm]. Generated artifacts verified wi
 
 ### SecretsGen Command
 
-Executes enterprise command SecretsGen with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for SecretsGen with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe secrets generate --length 32 --format base64
 
 ### Audit Command
 
-Executes enterprise command Audit with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Audit with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -86,7 +86,7 @@ $ scripe audit --strict
 
 ### SecretScan Command
 
-Executes enterprise command SecretScan with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for SecretScan with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -104,7 +104,7 @@ $ scripe secret-scan --staged
 
 ### License Command
 
-Executes enterprise command License with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for License with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -121,7 +121,7 @@ $ scripe license check --allow MIT,Apache-2.0,BSD-3-Clause
 
 ### Cors Command
 
-Executes enterprise command Cors with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Cors with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -137,7 +137,7 @@ $ scripe cors check --env production
 
 ### PermAudit Command
 
-Executes enterprise command PermAudit with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for PermAudit with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

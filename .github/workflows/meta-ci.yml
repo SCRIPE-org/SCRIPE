@@ -35,6 +35,9 @@ jobs:
           echo "=== Submodule Tree Status ==="
           git submodule status
 
+      - name: Check Submodule Sync Workflow Security Invariants
+        run: node --test .github/tests/submodule-sync-security.test.mjs
+
   governance-and-architecture:
     name: Architecture & Configuration Integrity
     runs-on: ubuntu-latest

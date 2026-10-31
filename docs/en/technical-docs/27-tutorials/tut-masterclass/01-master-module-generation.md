@@ -1,99 +1,92 @@
-# Title
+# Master Class: End-to-End Module Generation
 
-Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 
-Deep architectural dive and developer guide for intro, detailing operational workflows, parameters, and verification gates.
+In this comprehensive masterclass, you will build a complete, production-grade Invoicing capability for the SCRIPE sports operations platform. Following strict DDD and Clean Architecture guidelines, you will scaffold the backend project stack, add domain entities, configure multi-database migrations, wire AstraFlow domain events, implement Next.js MVVM submodules, and pass the universal verification gate.
 
-**Title**
+**Master Class: End-to-End Module Generation**
 
-```mermaid
-graph TD
-    cli(["Cli Node"])
-    backend(["Backend Node"])
-    frontend{{"Frontend Node"}}
-    database(["Database Node"])
-    cli -->|"ScaffBackend Transition"| backend
-    cli -->|"ScaffFrontend Transition"| frontend
-    backend -->|"Migrate Transition"| database
-```
-
-**Interactive CLI & Terminal Simulation**
-
-#### 1. Scaffold Module
+#### Execute Primary Step
 
 ```bash
-$ scripe new-module Logistics --workspace logistics
-SCRIPE Engine: Executed successfully for [Scaff]. Generated artifacts verified with 0 warnings.
+$ scripe new-module Invoicing --workspace billing
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 ```
 
-#### 2. Add Vertical Slice
-
-```bash
-$ scripe new-feature Logistics Shipment -p "TrackingNumber:string:required,WeightKg:decimal,Status:string"
-SCRIPE Engine: Executed successfully for [Feat]. Generated artifacts verified with 0 warnings.
-```
-
-#### 3. Add Migration
-
-```bash
-$ scripe db add-migration InitialLogistics -m Logistics
-SCRIPE Engine: Executed successfully for [Mig]. Generated artifacts verified with 0 warnings.
-```
-
-#### 4. Verify Gate
+#### Run Quality Gate
 
 ```bash
 $ scripe check --quick
-SCRIPE Engine: Executed successfully for [Check]. Generated artifacts verified with 0 warnings.
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 ```
 
-### Step 1: Step 1: Configuration & Implementation
+## Master Class: End-to-End Module Generation
 
-Execute the implementation step 1 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+### Step 1: Master Class: End-to-End Module Generation
 
-<!-- Step 1: Scaffold Logistics Module Skeleton -->
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
+
+<!-- Step 1: Module Scaffolding -->
 ```bash
-$ scripe new-module Logistics --workspace logistics --with-webhooks --idempotent
+scripe new-module Invoicing --workspace billing --with-webhooks --idempotent
 ```
 
-### Step 2: Step 2: Configuration & Implementation
+### Step 2: Master Class: End-to-End Module Generation
 
-Execute the implementation step 2 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 
-<!-- Step 2: Generate Shipment Entity CRUD Slice -->
+<!-- Step 2: Entity & CQRS Slice -->
 ```bash
-$ scripe new-feature Logistics Shipment -p "TrackingNumber:string:required:max(100),WeightKg:decimal:required,EstimatedDelivery:datetime"
+scripe new-feature Invoicing Invoice -p "Title:string:required:max(120),Amount:decimal:required,Status:enum(Draft=0,Sent=1,Paid=2),DueDate:datetime"
 ```
 
-### Step 3: Step 3: Configuration & Implementation
+### Step 3: Master Class: End-to-End Module Generation
 
-Execute the implementation step 3 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 
-<!-- Step 3: Apply Relational Schema Migrations -->
+<!-- Step 3: Domain Event Wiring -->
 ```bash
-$ scripe db add-migration InitialShipment -m Logistics
-$ scripe db update -m Logistics
+scripe new-event Invoicing InvoicePaid -p "InvoiceId:guid,AmountPaid:decimal,PaidAt:datetime"
 ```
 
-### Step 4: Step 4: Configuration & Implementation
+### Step 4: Master Class: End-to-End Module Generation
 
-Execute the implementation step 4 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 
-<!-- Step 4: Execute Universal Quality Verification Gate -->
+<!-- Step 4: Relational Migrations -->
 ```bash
-$ scripe check --quick
+scripe db add-migration InitialInvoicing -m Invoicing
+scripe db update -m Invoicing --no-build
+```
+
+### Step 5: Master Class: End-to-End Module Generation
+
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
+
+<!-- Step 5: Frontend MVVM Submodule -->
+```bash
+scripe new-page billing/invoices --permission Invoicing.Invoices.View
+```
+
+### Step 6: Master Class: End-to-End Module Generation
+
+Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
+
+<!-- Step 6: Universal Gate Verification -->
+```bash
+scripe check
 ```
 
 > [!NOTE]
-> **Title**
+> **Master Class: End-to-End Module Generation**
 > 
-> Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+> Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
 
 ---
 
 ## See Also
 
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: End-to-End Module Generation](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Multi-DB Migrations & Envelope Encryption](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Visual Relational Modeling on Studio Canvas](../../technical-docs/27-tutorials/tut-masterclass)
 

@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Bench]. Generated artifacts verified w
 
 ### ArchCheck Command
 
-Executes enterprise command ArchCheck with type-safe parameters, safety gates, and dry-run preview support.
+Scans the monorepo against Clean Architecture boundary invariants, verifying zero illegal inward dependencies from Domain to outer layers.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe arch-check --strict
 
 ### Search Command
 
-Executes enterprise command Search with type-safe parameters, safety gates, and dry-run preview support.
+Performs an AST-aware semantic search across all entities, CQRS handlers, and endpoints without noise from generated files.
 
 <!-- Syntax & Example -->
 ```bash
@@ -84,7 +84,7 @@ $ scripe search Invoice --type entity
 
 ### Graph Command
 
-Executes enterprise command Graph with type-safe parameters, safety gates, and dry-run preview support.
+Generates an interactive visual dependency graph of all C# assemblies and Next.js frontend submodules in DOT or JSON format.
 
 <!-- Syntax & Example -->
 ```bash
@@ -101,7 +101,7 @@ $ scripe graph --format svg --out ./dist/modules.svg
 
 ### Unused Command
 
-Executes enterprise command Unused with type-safe parameters, safety gates, and dry-run preview support.
+Scans the monorepo for dead code, unused exports, orphaned DTOs, and unreferenced database repositories.
 
 <!-- Syntax & Example -->
 ```bash
@@ -118,7 +118,7 @@ $ scripe unused --all
 
 ### Benchmark Command
 
-Executes enterprise command Benchmark with type-safe parameters, safety gates, and dry-run preview support.
+Executes micro-benchmarks on critical Hot Paths (e.g., AstraFlow mediator, JSON serialization, L2 cache lookups) to detect memory regressions.
 
 <!-- Syntax & Example -->
 ```bash
@@ -135,7 +135,7 @@ $ scripe benchmark --iterations 10000
 
 ### DocsSync Command
 
-Executes enterprise command DocsSync with type-safe parameters, safety gates, and dry-run preview support.
+Synchronizes markdown documentation and OpenAPI contracts with TypeScript client models and Zod validation schemas.
 
 <!-- Syntax & Example -->
 ```bash

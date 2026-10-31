@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Verify]. Generated artifacts verified 
 
 ### Validate Command
 
-Executes enterprise command Validate with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Validate with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -66,7 +66,7 @@ $ scripe blueprint validate .scripe/blueprints/venue.json
 
 ### Init Command
 
-Executes enterprise command Init with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Init with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -82,7 +82,7 @@ $ scripe blueprint init -m Logistics
 
 ### Rebrand Command
 
-Executes enterprise command Rebrand with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Rebrand with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -103,7 +103,7 @@ $ scripe rebrand -n "SCRIPE" --prefix "scripe" --domain "scripe.io" --confirm
 
 ### Verify Command
 
-Executes enterprise command Verify with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Verify with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

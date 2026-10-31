@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Sync]. Generated artifacts verified wi
 
 ### NewHook Command
 
-Executes enterprise command NewHook with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds a TanStack React Query hook (useQuery / useMutation) with automatic cache invalidation and DI injection.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe new-hook Billing useInvoices
 
 ### NewComponent Command
 
-Executes enterprise command NewComponent with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds a React UI component adhering strictly to the shared design system primitives at @core/ui/*.
 
 <!-- Syntax & Example -->
 ```bash
@@ -86,7 +86,7 @@ $ scripe new-component Billing InvoiceTable -t view
 
 ### NewPage Command
 
-Executes enterprise command NewPage with type-safe parameters, safety gates, and dry-run preview support.
+Creates Next.js route page with PBAC permission guards, breadcrumbs, and responsive dashboard container layout.
 
 <!-- Syntax & Example -->
 ```bash
@@ -104,7 +104,7 @@ $ scripe new-page billing/invoices/[id] --permission "Invoicing.View"
 
 ### NewZod Command
 
-Executes enterprise command NewZod with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for NewZod with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -123,7 +123,7 @@ $ scripe new-zod-schema Billing Invoice -p "Title:string:required,Amount:decimal
 
 ### NewZustand Command
 
-Executes enterprise command NewZustand with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for NewZustand with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -141,7 +141,7 @@ $ scripe new-zustand-store Billing InvoiceSelection
 
 ### NewStorybook Command
 
-Executes enterprise command NewStorybook with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for NewStorybook with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -159,7 +159,7 @@ $ scripe new-storybook Billing InvoiceCard
 
 ### NewE2e Command
 
-Executes enterprise command NewE2e with type-safe parameters, safety gates, and dry-run preview support.
+Generates Playwright end-to-end browser journey tests verifying critical user flows across Chromium, Firefox, and WebKit.
 
 <!-- Syntax & Example -->
 ```bash
@@ -178,7 +178,7 @@ $ scripe new-e2e-spec Billing Invoice --route billing/invoices
 
 ### SyncApi Command
 
-Executes enterprise command SyncApi with type-safe parameters, safety gates, and dry-run preview support.
+Regenerates TypeScript types, API client services, and Zod schemas directly from the backend OpenAPI endpoint.
 
 <!-- Syntax & Example -->
 ```bash

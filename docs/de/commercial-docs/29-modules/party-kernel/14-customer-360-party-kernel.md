@@ -2,33 +2,23 @@
 
 Konsolidierte Stammkundenprofile, flexible Familien- und Betreuerverknüpfungen und KI-gestützte Duplikaterkennung.
 
-Verabschieden Sie sich von zersplitterten Kundendaten: Der Party-Kernel vereint Sportler, Eltern, Sponsoren und Lieferanten in einem sauberen Beziehungsnetz.
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## Das Herzstück Ihrer Kundendaten
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 Einheitliches Akteursmodell (Party Core)
-
-Konsolidiertes Modell für Personen, juristische Einheiten und Partner in einem zentralen Stammdatensatz.
-
-### Network Vielschichtige Beziehungsstrukturen
-
-Erfassen Sie Eltern-Kind-Verhältnisse, Sponsorenkontakte und Vereinszugehörigkeiten flexibel.
-
-### Tag Dynamische Rollenverteilung
-
-Eine Person kann parallel mehrere Rollen (z. B. Trainer, Erziehungsberechtigter, Mitglied) ohne Datenduplikate einnehmen.
-
-### GitMerge Intelligente Dublettenbereinigung
-
-Abgleichsalgorithmen verhindern doppelte Kontaktdatensätze und garantieren Datenqualität.
-
-### PhoneCall Omnichannel-Kontakthistorie
-
-Bündelung von Telefonnummern, E-Mail-Adressen und Rechnungsanschriften mit Verifikationsstatus.
-
-### ShieldCheck DSGVO-konforme Datenverwaltung
-
-Direkte Anbindung an Compliance-Pipelines für den sofortigen Datenexport und das Recht auf Vergessenwerden.
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

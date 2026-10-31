@@ -1,0 +1,10 @@
+Gate,Task,CurrentState,Owner,RequiredEvidence,AllowedBeforeSignoff
+J0,Reconnect SCRIPE Atlassian,NOT_VERIFIED,Workspace admin,cloudId and SCRIPE board/version/sprint reads,Read-only local
+G0,Six RC2 founder choices,UNSIGNED,Founder,all six choice+date+exceptions signoff,Architectural review
+C0,Local as-built current backend/frontend,NOT_RUN,Codex+Antigravity,exact SHA paths tests worktree and AGENTS,Read-only extraction
+P1,Party P1 CRM-facing acceptance,NOT_VERIFIED,Party owner,provider DB + ACL + concurrency and browser tests,Design planning only
+C1,Freeze shared contracts,NOT_FROZEN,Backend+Frontend+Founder,signed DTO permission error and idempotency schema,No feature writes
+D1,Figma vs P0 screen diff,NOT_RUN,Antigravity,live Figma inspection and actions/API matrix,Read-only design review
+L0,Legacy Platform Sales preflight,NOT_RUN,Codex,consumer map read-only counts and rollback plan,Read-only extraction
+I1,First Lead functional slice,NOT_STARTED,BE+FE,HTTP+DB+E2E and tenant security evidence,No until G0 C1 P1
+R0,Release QA/cutover,NOT_READY,Owner+QA,independent signed SCRIPE-747,No
