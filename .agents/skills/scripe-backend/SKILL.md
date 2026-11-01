@@ -56,7 +56,7 @@ throw new NotFoundException("Venue not found");
 
 Unexpected infrastructure failures are caught and sanitized by the global `UnhandledExceptionBehavior`.
 
-For sample command, query, and background job implementations, see [handler-patterns.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-backend/references/handler-patterns.md).
+For sample command, query, and background job implementations, see [handler-patterns.md](references/handler-patterns.md).
 
 ---
 

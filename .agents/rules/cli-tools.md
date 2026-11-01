@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Universal SCRIPE CLI reference covering all 167 executable leaf commands, safety tiers, and property DSL."
+description: "Universal SCRIPE CLI reference covering all 176 executable leaf commands, safety tiers, and property DSL."
 ---
 
 # SCRIPE CLI Reference & Toolchain Manual
@@ -23,7 +23,7 @@ scripe <command> [subcommand] [arguments] [options]
 | Option | Description |
 |---|---|
 | `--dry-run` | Preview files created/modified without writing to disk |
-| `--confirm`, `-y`, `--force` | Bypass interactive confirmation prompts (mandatory in automated agent runs) |
+| `--confirm`, `-y`, `--force` | Bypass interactive confirmation prompts for non-destructive operations. PROHIBITED for Tier 4 (DESTRUCTIVE) commands in automated agent runs without explicit developer authorization in the user prompt. |
 | `--json` | Emit structured JSON output for machine parsing and CI |
 | `--backend-only` | Restrict scaffolding or codegen to .NET backend |
 | `--frontend-only` | Restrict scaffolding or codegen to Next.js frontend |
@@ -34,11 +34,11 @@ scripe <command> [subcommand] [arguments] [options]
 1. **`READ_ONLY`** (e.g. `list`, `info`, `doctor`, `db status`, `arch-check`, `test`, `audit`): Safe to run unconditionally.
 2. **`GENERATIVE_MUTATING`** (e.g. `new-module`, `new-feature`, `evolve-entity`, `new-event`): Creates new code assets; automatically tracked by the Undo Journal.
 3. **`OPERATIONAL_MUTATING`** (e.g. `build`, `dev`, `db update`, `db seed`, `crypto rotate`): Changes operational or runtime state.
-4. **`DESTRUCTIVE`** (e.g. `db reset`, `remove-module`, `remove-feature`, `crypto revoke`, `db outbox purge`): **Requires explicit user authorization before execution.** Never run silently.
+4. **`DESTRUCTIVE`** (e.g. `db reset`, `remove-module`, `remove-feature`, `crypto revoke`, `db outbox purge`): **Requires explicit user authorization before execution.** Never run silently. Automated agents are strictly prohibited from passing `--confirm`, `-y`, or `--force` to bypass prompts on Tier 4 commands unless the user prompt explicitly authorizes the specific destructive operation.
 
 ---
 
-## 2. Command Catalog by Domain (167 Commands)
+## 2. Command Catalog by Domain (176 Commands)
 
 ### 2.1 Scaffolding & System Architecture (7 commands)
 | Command | Syntax | Safety Tier | Description |

@@ -22,7 +22,7 @@ Invoke this skill whenever:
 
 ## 2. Deterministic CLI Discovery Commands
 
-Always use the CLI runner first to search the 167-command catalog and 18 specialized skills:
+Always use the CLI runner first to search the 176-command catalog and 19 specialized skills:
 
 ```bash
 # Search skills, commands, and rules by keyword or natural language query

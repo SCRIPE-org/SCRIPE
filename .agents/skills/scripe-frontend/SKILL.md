@@ -51,7 +51,7 @@ View → ViewModel (hook) → Repository → Service → IApiService → HTTP
 | `<div className="rounded-xl border ...">` | `<Card>` from `@core/ui/card` |
 | `<span className="badge">` | `<Badge>` from `@core/ui/badge` |
 
-For complete token values, dark/light theme classes, and card anatomy rules, see [nexus-tokens.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-frontend/references/nexus-tokens.md).
+For complete token values, dark/light theme classes, and card anatomy rules, see [nexus-tokens.md](references/nexus-tokens.md).
 
 ---
 

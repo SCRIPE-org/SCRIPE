@@ -43,7 +43,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
-| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (167 commands): scaffolding, codegen, migrations, verification |
+| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (176 commands): scaffolding, codegen, migrations, verification |
 
 ---
 
@@ -136,7 +136,7 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 
 | Rule File | Activation Trigger | Scope |
 |---|---|---|
-| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 167-command reference, safety tiers, and property DSL syntax |
+| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 176-command reference, safety tiers, and property DSL syntax |
 | [cli-feedback-and-evolution.md](.agents/rules/cli-feedback-and-evolution.md) | `always_on` | Protocol for detecting, reporting, and proposing CLI improvements |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |

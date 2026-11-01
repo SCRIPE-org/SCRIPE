@@ -30,7 +30,7 @@ scripe test --all
 scripe check --quick
 ```
 
-For the catalog of rules verified by `scripe arch-check`, see [arch-rules-catalog.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-quality/references/arch-rules-catalog.md).
+For the catalog of rules verified by `scripe arch-check`, see [arch-rules-catalog.md](references/arch-rules-catalog.md).
 
 ---
 

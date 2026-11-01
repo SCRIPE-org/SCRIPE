@@ -60,7 +60,7 @@ scripe new-page <routePath> --permission "<ModuleName>.<Resource>.Read"
 scripe sync-api <swaggerOrSchemaUrl> -m <Mod>
 ```
 
-For property DSL syntax and constraints, see [property-dsl.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-codegen/references/property-dsl.md).
+For property DSL syntax and constraints, see [property-dsl.md](references/property-dsl.md).
 
 ---
 
