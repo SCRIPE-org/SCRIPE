@@ -38,7 +38,7 @@ scripe db backup -m <ModuleName>
 scripe db restore <backupFile.sql> -e local
 ```
 
-For provider differences and schema isolation rules, see [multi-db-cheatsheet.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-database/references/multi-db-cheatsheet.md).
+For provider differences and schema isolation rules, see [multi-db-cheatsheet.md](references/multi-db-cheatsheet.md).
 
 ---
 

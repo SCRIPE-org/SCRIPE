@@ -31,7 +31,7 @@ scripe crypto all
 scripe list permissions
 ```
 
-For key lifecycle states and envelope encryption design, see [crypto-lifecycle.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-security-crypto/references/crypto-lifecycle.md).
+For key lifecycle states and envelope encryption design, see [crypto-lifecycle.md](references/crypto-lifecycle.md).
 
 ---
 

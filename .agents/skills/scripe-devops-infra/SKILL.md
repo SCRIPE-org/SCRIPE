@@ -38,7 +38,7 @@ scripe outdated                # Check outdated packages
 scripe release patch           # Bump monorepo version and update release notes
 ```
 
-For configuration schemas and Docker topology, see [env-config-matrix.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-devops-infra/references/env-config-matrix.md).
+For configuration schemas and Docker topology, see [env-config-matrix.md](references/env-config-matrix.md).
 
 ---
 

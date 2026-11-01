@@ -43,6 +43,6 @@ Classify incoming requests into one or more domains and invoke the specialized s
 
 If ANY `scripe <cmd>` invocation fails, exits non-zero, or is missing a required flag:
 1. Do NOT hide the failure or silently switch to manual hacks.
-2. Report the incident using the schema in [cli-feedback-and-evolution.md](file:///d:/01_PROJECTS/SCRIPE/.agents/rules/cli-feedback-and-evolution.md).
+2. Report the incident using the schema in [cli-feedback-and-evolution.md](../../rules/cli-feedback-and-evolution.md).
 3. Apply a clean manual workaround to complete the primary user objective.
 4. Brainstorm with the user on evolving the CLI command.

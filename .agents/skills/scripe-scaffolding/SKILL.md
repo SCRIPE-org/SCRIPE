@@ -27,7 +27,7 @@ scripe undo --dry-run
 scripe undo
 ```
 
-For detailed option flags and generated file paths, consult [command-catalog.md](file:///d:/01_PROJECTS/SCRIPE/.agents/skills/scripe-scaffolding/references/command-catalog.md).
+For detailed option flags and generated file paths, consult [command-catalog.md](references/command-catalog.md).
 
 ---
 
