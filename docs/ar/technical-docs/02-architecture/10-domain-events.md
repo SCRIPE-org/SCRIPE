@@ -118,10 +118,26 @@ public interface IDomainEventHandler<TEvent> :
 
 ## نمط صندوق الصادر (Outbox Pattern)
 
-يحل نمط الـ Outbox مشكلة الكتابة المزدوجة (Dual-write problem): كيفية تحديث قاعدة البيانات ونشر حدث بشكل متزامن وبشكل ذري.
+يحل نمط الـ Outbox مشكلة الكتابة المزدوجة (Dual-write problem): كيفية تحديث قاعدة البيانات ونشر حدث بشكل متزامن وبشكل ذري. أثناء ترحيل مخطط Identity في PostgreSQL، تُنقل سجلات Outbox وInbox السابقة إلى مخطط identity؛ ويوقف تعارض محتوى رسالتين لهما المعرّف نفسه الترحيل لمراجعته من المسؤول.
 
 > [!WARNING]
 > يوفر نمط الـ Outbox تسليماً بمعدل (مرة واحدة على الأقل). يجب أن تكون معالجات الأحداث غير متأثرة بالتكرار (Idempotent).
+
+## تدقيق تغييرات الكيانات المعتمدة
+
+تُكتب لقطات تدقيق تغييرات الكيانات في جدول OutboxMessages الخاص بالوحدة المالكة ضمن معاملة التعديل نفسها، لذا يؤدي التراجع إلى إلغاء كليهما. يسلّم معالج الصندوق اللقطة إلى مخزن التدقيق المركزي في Identity مرة واحدة على الأقل. يطابق معرّف الحدث معرّف AuditLog؛ وتُعد إعادة التسليم مكتملة فقط عند وجود المعرّف والمستأجر نفسيهما، حتى إذا لم يكن للعامل نطاق استعلام لمستأجر. التسليم مرة واحدة على الأقل وليس مرة واحدة بالضبط، وتظل حالات الفشل قابلة لإعادة المحاولة.
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
 
 ### كيان OutboxMessage
 

@@ -172,7 +172,7 @@ public async Task<IActionResult> Upload(IFormFile file)
 
 ## See Also
 
-- [API du Système, Entorno, Santé et Fichiers](../../technical-docs/25-api-reference)
+- [API du Système, Entorno, Santé et Fichiers](../../technical-docs/26-api-reference)
 - [Tâches en Arrière-plan (Background Jobs)](../../technical-docs/23-infrastructure)
 - [Protection des Données](../../technical-docs/22-security)
 

@@ -123,6 +123,22 @@ public interface IDomainEventHandler<TEvent> :
 > [!WARNING]
 > 发件箱模式提供“至少一次” (at-least-once) 投递，而不是“恰好一次” (exactly-once)。因此，事件处理程序必须是幂等的。
 
+## 已提交实体变更的审计
+
+实体变更审计快照与业务修改一起写入所属模块的 OutboxMessages 表，因此回滚会同时撤销两者。Outbox 处理器至少一次将快照投递到 Identity 中央审计存储。事件 ID 与 AuditLog ID 相同；只有在该 ID 和对应租户都已存在时，重复投递才会被视为完成，即使后台处理器没有租户查询上下文也是如此。投递语义是至少一次而非恰好一次，失败仍可重试。
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
+
 ### OutboxMessage 实体
 
 <!-- Core.Infrastructure/Outbox/OutboxMessage.cs -->

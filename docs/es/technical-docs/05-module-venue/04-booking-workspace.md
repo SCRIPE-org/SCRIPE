@@ -27,6 +27,10 @@ Retenciones temporales de 15 minutos que protegen el turno durante la pasarela d
 [Checked-In] ────► [Completed]
 ```
 
+## Reintentos seguros y recibos de reserva
+
+Conserve la misma clave de idempotencia al reintentar una misma intención de reserva. El resultado exitoso guardado solo se devuelve después de volver a comprobar el tenant y el alcance operativo actual del usuario en la instalación; no se confirma otra vez la reserva ni se consume de nuevo la cuota. Reutilizar la clave con otra reserva, cotización, instalación, intervalo o motivo de cancelación/ausencia produce un conflicto. En Booking 360, los reintentos sin cambios conservan la clave; editar el motivo de cancelación o ausencia inicia una intención nueva con otra clave, y una cotización actualizada crea una nueva intención de confirmación. Los recibos antiguos sin huella de la solicitud siguen siendo legibles con garantías de comparación más limitadas. Las mutaciones Venue envían la misma clave en el cuerpo y en el encabezado `Idempotency-Key`; Axios realiza hasta tres reintentos por errores de red/tiempo de espera o respuestas HTTP 500, 502, 503 y 504, con un nonce anti-repetición nuevo en cada intento.
+
 ## Reductor de Estado en Cliente
 
 Actualizaciones reactivas en interfaz para mantener los turnos sincronizados entre navegadores.
@@ -68,5 +72,5 @@ export function reduceBookingWorkspace(
 
 - [Gestión de Instalaciones y Sedes Deportivas](../../technical-docs/05-module-venue)
 - [Motor de Disponibilidad y Árboles de Intervalos](../../technical-docs/05-module-venue)
-- [Jerarquía de Instalaciones y Reservas Concurrentes](../../technical-docs/26-tutorials)
+- [Viaje de Reserva de Espacios](../../technical-docs/27-tutorials/tut-user-journeys)
 

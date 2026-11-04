@@ -4,57 +4,90 @@ Comprehensive architectural reference and operational manual for overview within
 
 Deep architectural dive and developer guide for overview, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    ui(["Ui Node"])
-    ipc(["Ipc Node"])
-    engine{{"Engine Node"}}
-    monorepo(["Monorepo Node"])
-    ui -->|"Ws Transition"| ipc
-    ipc -->|"Rpc Transition"| engine
-    engine -->|"Fs Transition"| monorepo
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### Launch Studio
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio --port 4200 --dev
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Start]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Build Desktop Bundle
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe studio build --target electron
-SCRIPE Engine: Executed successfully for [Build]. Generated artifacts verified with 0 warnings.
-```
-
-#### Engine Daemon
-
-```bash
-$ scripe studio daemon --status
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Daemon]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Overview
+```mermaid
+graph TD
+    node1(["Ui Node"])
+    node2(["Ipc Node"])
+    node3{{"Engine Node"}}
+    node4(["Monorepo Node"])
+    node1 -->|"Ws Transition"| node2
+    node2 -->|"Rpc Transition"| node3
+    node3 -->|"Fs Transition"| node4
+```
+
+## Overview
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| Global Command Palette | Ctrl + K / Cmd + K | Hidden | Fuzzy search across all 60+ commands, pages, and generators with instant execution |
+| Live IDE File Search | Ctrl + P / Cmd + P | Focused | Filters AST preview file tree by relative path with nearest substring matching |
+| Target Stack Tabs | Tab Click (Full/BE/FE) | Full Stack | Filters file tree to show both, backend-only (.cs), or frontend-only (.ts/.tsx) |
+| Mermaid ERD Modal | Click 'View ERD' | Closed | Opens interactive zoomable entity-relationship diagram with markdown copy button |
+| Auto-Layout Canvas | Shift + L | Manual | Executes Dagre layout algorithm to organize entity nodes without overlapping edges |
+| Apply Changes to Disk | Click 'Apply Changes' | Safety Guarded | Flushes sandboxed in-memory AST modifications to disk with automatic git staging |
+
+### Overview
+
+### Step 1: Overview
 
 Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
 
-### shield-check Overview
+<!-- Step 1: Launch Studio Daemon & UI -->
+```bash
+pnpm studio:dev
+```
+
+### Step 2: Overview
 
 Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
 
-### zap Overview
+<!-- Step 2: Scaffold Initial Domain Module -->
+```bash
+scripe new-module Logistics --workspace logistics
+```
+
+### Step 3: Overview
 
 Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
 
-### workflow Overview
+<!-- Step 3: Universal Quality Gate Verification -->
+```bash
+scripe check --quick
+```
 
-Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+<!-- Domain/Entities/OVERVIEWSample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.OVERVIEW.Domain.Entities;
 
-> [!NOTE]
+public class SampleOverviewEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Overview**
 > 
 > Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
@@ -63,7 +96,7 @@ Comprehensive architectural reference and operational manual for overview within
 
 ## See Also
 
+- [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 - [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

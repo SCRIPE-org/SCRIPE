@@ -1,0 +1,92 @@
+# SCRIPE Scaffolding Reference Catalog
+
+Detailed options, wiring behaviors, and generated file structures for SCRIPE scaffolding commands.
+
+---
+
+## 1. `scripe new-module`
+
+Scaffolds a complete 3-project backend module and Next.js frontend sub-module.
+
+```bash
+scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
+```
+
+### Generated Backend Artifacts (`SCRIPE-Backend/src/Modules/{Name}/`)
+- `{Name}.Domain/Entities/{Name}.cs` (inherits `AuditableEntity`)
+- `{Name}.Domain/Events/{Name}CreatedEvent.cs`
+- `{Name}.Application/Commands/Create{Name}Command.cs`
+- `{Name}.Application/Queries/Get{Name}ByIdQuery.cs`
+- `{Name}.Application/DTOs/{Name}Response.cs`
+- `{Name}.Infrastructure/Persistence/{Name}DbContext.cs` (isolated schema `{name}`)
+- `{Name}.Infrastructure/Repositories/{Name}Repository.cs`
+
+### Generated Frontend Artifacts (`SCRIPE-Frontend/src/modules/shared/{name}/`)
+- `di.ts` (sub-module DI container)
+- `index.ts` (public barrel exports)
+- `core/` (primary sub-module directory)
+  - `src/domain/entities/{Name}.ts`
+  - `src/domain/interfaces/I{Name}Repository.ts`
+  - `src/data/services/{name}.endpoints.ts`
+  - `src/data/services/{Name}Service.ts`
+  - `src/data/mappers/{Name}Mapper.ts`
+  - `src/presentation/viewmodels/use{Name}ViewModel.ts`
+  - `src/presentation/views/{Name}ListView.tsx`
+  - `locales/{name}.en.ts` and `{name}.ar.ts`
+  - `locales/index.ts`
+- `src/app/(modules)/{name}/page.tsx` (protected route)
+
+### Auto-Wiring Effects
+- Appends projects to `SCRIPE-Backend.slnx`
+- Registers DbContext in `ModuleRegistration.cs`
+- Adds route to Next.js navigation and permissions
+- Registers locales in `core/locales/module-registry.ts`
+- Records touched files in `.scripe/undo-journal.json`
+
+---
+
+## 2. `scripe new-feature`
+
+Generates an end-to-end CRUD feature inside an existing module.
+
+```bash
+scripe new-feature <Mod> <Entity> -p "<properties>" [--api|--ui|--state-machine]
+```
+
+### Options
+- `-p, --properties "<props>"`: Field definition DSL (e.g. `"Title:string:required:max(100) Price:decimal:required"`)
+- `--api`: Generate backend CQRS and API controller only
+- `--ui`: Generate frontend sub-module components only
+- `--state-machine`: Generate stateless workflow engine for status transitions
+- `--dry-run`: Preview file modifications without saving
+
+---
+
+## 3. `scripe evolve-entity`
+
+Appends new properties to an existing entity and updates downstream layers.
+
+```bash
+scripe evolve-entity <Mod> <Entity> -p "<newProps>" [--migrate]
+```
+
+### Behaviors
+1. Inserts properties into domain entity class.
+2. Updates EF Core entity configuration mappings (`HasMaxLength`, `HasPrecision`).
+3. Updates Application layer DTOs and mappers.
+4. Updates TypeScript model and Zod validation schemas.
+5. If `--migrate` is supplied, triggers `scripe db add-migration Add{Props}To{Entity} -m <Mod>`.
+
+---
+
+## 4. `scripe undo`
+
+Reverts files touched during the most recent generator or scaffolding run using the `.scripe/undo-journal.json` audit log.
+
+```bash
+scripe undo --list             # View history of journaled operations
+scripe undo --dry-run          # Preview files that will be deleted/restored
+scripe undo                    # Undo the last operation
+scripe undo --id <journalId>   # Undo a specific historical operation
+scripe undo --force            # Revert even if files were modified after generation
+```

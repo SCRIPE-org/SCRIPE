@@ -27,6 +27,10 @@ Temporäre 15-Minuten-Reservierungen sichern Plätze während des Bezahlvorgangs
 [Checked-In] ────► [Completed]
 ```
 
+## Sichere Wiederholungen und Buchungsbelege
+
+Verwenden Sie bei Wiederholungen derselben Buchungsabsicht denselben Idempotenzschlüssel. Ein gespeichertes erfolgreiches Ergebnis wird erst nach erneuter Prüfung des aktuellen Mandanten und des betrieblichen Zugriffs auf den Standort zurückgegeben; die Buchung wird dabei weder erneut bestätigt noch das Kontingent erneut belastet. Derselbe Schlüssel mit anderer Buchung, anderem Preisangebot, Ziel, Zeitraum oder Stornierungs-/Nichterscheinensgrund führt zu einem Konflikt. In Booking 360 behält eine unveränderte Wiederholung denselben Schlüssel; eine geänderte Begründung für Stornierung oder Nichterscheinen startet eine neue Absicht mit einem neuen Schlüssel. Ein aktualisiertes Preisangebot erzeugt ebenfalls eine neue Bestätigungsabsicht. Ältere Belege ohne Anfrage-Fingerabdruck bleiben mit eingeschränkten Vergleichsgarantien lesbar. Venue-Mutationen senden denselben Schlüssel im Request-Body und im Header `Idempotency-Key`; Axios führt bei Netzwerk-/Zeitüberschreitungsfehlern sowie HTTP 500, 502, 503 oder 504 bis zu drei Wiederholungen aus und erneuert dabei den Anti-Replay-Nonce pro Versuch.
+
 ## Client-seitiger Zustands-Reducer
 
 Vorausschauende UI-Aktualisierungen halten Schlitze über alle Browserfenster synchron.
@@ -68,5 +72,5 @@ export function reduceBookingWorkspace(
 
 - [Sportstätten- & Ressourcenmanagement](../../technical-docs/05-module-venue)
 - [Verfügbarkeits-Engine & Intervallbäume](../../technical-docs/05-module-venue)
-- [Sportstätten-Hierarchie & Buchungssperren](../../technical-docs/26-tutorials)
+- [Veranstaltungsort-Buchungsreise](../../technical-docs/27-tutorials/tut-user-journeys)
 

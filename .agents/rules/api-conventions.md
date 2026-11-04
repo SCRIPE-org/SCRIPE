@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Rules for API design, Result<T> pattern, endpoint conventions, response formats, rate limiting, and CORS."
 ---
 
 # SCRIPE API Conventions & Patterns

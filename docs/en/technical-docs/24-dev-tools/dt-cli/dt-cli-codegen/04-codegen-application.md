@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Job]. Generated artifacts verified wit
 
 ### NewDto Command
 
-Executes enterprise command NewDto with type-safe parameters, safety gates, and dry-run preview support.
+Generates request and response DTO records with System.Text.Json attributes and immutability guarantees.
 
 <!-- Syntax & Example -->
 ```bash
@@ -68,7 +68,7 @@ $ scripe new-dto Billing Invoice -p "Title:string,Amount:decimal,DueDate:datetim
 
 ### NewMapper Command
 
-Executes enterprise command NewMapper with type-safe parameters, safety gates, and dry-run preview support.
+Generates zero-allocation mapping functions converting database DTOs to rich domain entities and vice versa.
 
 <!-- Syntax & Example -->
 ```bash
@@ -86,7 +86,7 @@ $ scripe new-mapper Billing Invoice
 
 ### NewRepo Command
 
-Executes enterprise command NewRepo with type-safe parameters, safety gates, and dry-run preview support.
+Implements repository interface using EF Core DbSet with compiled query caching and soft-delete filters.
 
 <!-- Syntax & Example -->
 ```bash
@@ -104,7 +104,7 @@ $ scripe new-repository Billing Invoice
 
 ### NewService Command
 
-Executes enterprise command NewService with type-safe parameters, safety gates, and dry-run preview support.
+Generates domain application service implementing clean business orchestration between entities and outbox.
 
 <!-- Syntax & Example -->
 ```bash
@@ -122,7 +122,7 @@ $ scripe new-service Billing TaxCalculatorService
 
 ### NewCtrl Command
 
-Executes enterprise command NewCtrl with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds an ASP.NET Core API controller with REST CRUD verbs, PBAC authorization attributes, and MediatR dispatch.
 
 <!-- Syntax & Example -->
 ```bash
@@ -140,7 +140,7 @@ $ scripe new-controller Billing Invoice
 
 ### NewJob Command
 
-Executes enterprise command NewJob with type-safe parameters, safety gates, and dry-run preview support.
+Emits an IAutoRegisteredJob recurring background worker with configurable cron schedule and cancellation token support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -159,7 +159,7 @@ $ scripe new-job Billing InactiveInvoicePruner -s "0 3 * * *"
 
 ### NewSeeder Command
 
-Executes enterprise command NewSeeder with type-safe parameters, safety gates, and dry-run preview support.
+Creates database seeders for production reference data, development sample data, or test fixtures.
 
 <!-- Syntax & Example -->
 ```bash
@@ -177,7 +177,7 @@ $ scripe new-seeder Billing DefaultTaxRatesSeeder
 
 ### NewMiddleware Command
 
-Executes enterprise command NewMiddleware with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds ASP.NET Core pipeline middleware with automatic dependency injection registration in Program.cs.
 
 <!-- Syntax & Example -->
 ```bash

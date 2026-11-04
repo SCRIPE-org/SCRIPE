@@ -27,9 +27,10 @@
 - [生态回收站](./technical-docs/21-module-recycle-bin/README.md)
 - [安全](./technical-docs/22-security/README.md)
 - [基础设施](./technical-docs/23-infrastructure/README.md)
-- [前端模块](./technical-docs/24-frontend/README.md)
-- [API 参考](./technical-docs/25-api-reference/README.md)
-- [教程](./technical-docs/26-tutorials/README.md)
+- [开发者工具与工作台](./technical-docs/24-dev-tools/README.md)
+- [前端模块](./technical-docs/25-frontend/README.md)
+- [API 参考](./technical-docs/26-api-reference/README.md)
+- [教程](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +46,4 @@
 - [模块](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-06T21:53:32.210Z*
+*Generated: 2026-10-26T19:58:14.586Z*

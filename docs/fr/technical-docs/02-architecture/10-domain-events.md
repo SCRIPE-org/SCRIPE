@@ -123,6 +123,22 @@ Le modèle Outbox résout le problème de la double écriture : comment mettre �
 > [!WARNING]
 > Le modèle Outbox fournit une livraison 'au moins une fois' (at-least-once). Les gestionnaires d'événements doivent donc être idempotents.
 
+## Audit des modifications d'entité validées
+
+Les instantanés d'audit des modifications d'entité sont écrits dans la table OutboxMessages du module propriétaire avec la mutation métier ; une annulation supprime donc les deux. Le processeur Outbox transmet l'instantané au dépôt d'audit central Identity au moins une fois. L'identifiant de l'événement est celui de l'AuditLog ; une nouvelle livraison n'est considérée comme terminée que si cet identifiant et ce tenant exacts existent déjà, même si le worker n'a aucun contexte de requête tenant. La livraison est au moins une fois, pas exactement une ; les échecs restent réessayables.
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
+
 ### Entité OutboxMessage
 
 <!-- Core.Infrastructure/Outbox/OutboxMessage.cs -->

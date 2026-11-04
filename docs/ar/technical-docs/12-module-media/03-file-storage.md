@@ -172,7 +172,7 @@ public async Task<IActionResult> Upload(IFormFile file)
 
 ## See Also
 
-- [واجهة النظام](../../technical-docs/25-api-reference)
+- [واجهة النظام](../../technical-docs/26-api-reference)
 - [وظائف الخلفية (Background Jobs)](../../technical-docs/23-infrastructure)
 - [حماية البيانات](../../technical-docs/22-security)
 

@@ -2,33 +2,23 @@
 
 كسر صوامع البيانات، وتوحيد سجلات الرياضيين وأولياء الأمور، والحفاظ على مصدر حقيقة واحد عبر كافة القنوات.
 
-توحيد كافة بيانات اللاعبين والعائلات وتفاعلاتهم مع الأكاديميات والحجوزات والمشتريات ضمن رسم بياني علائقي متكامل.
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## تحرر من فوضى البيانات المشككة للعملاء
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 كيان الأطراف الموحد (Party Model)
-
-نموذج موحد يدمج الأفراد والشركات والجهات الشريكة في سجل مركزي واحد متكامل.
-
-### Network شبكة العلاقات المتبادلة
-
-توثيق العلاقات المعقدة بين الأوصياء، والرياضيين، والجهات الراعية، والأندية بمرونة تامة.
-
-### Tag الأدوار الديناميكية المرنة
-
-إمكانية تمثيل الطرف لعدة أدوار في وقت واحد (مدرب، ولي أمر، متطوع) دون تكرار الحسابات.
-
-### GitMerge الكشف الذكي عن تكرار السجلات
-
-خوارزميات مطابقة لمنع ازدواجية البيانات والحفاظ على نظافة قاعدة العملاء.
-
-### PhoneCall إدارة قنوات الاتصال الشاملة
-
-تجميع أرقام الهواتف، والبريد الإلكتروني، وعناوين الفواتير مع تتبع الأفضلية والتحقق.
-
-### ShieldCheck جاهزية تامة لمتطلبات GDPR
-
-ربط فوري بمسار معالجة طلبات الخصوصية، وتصدير الملفات الشخصية بضغطة زر.
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

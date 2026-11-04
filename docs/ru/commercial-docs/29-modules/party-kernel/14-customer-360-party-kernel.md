@@ -2,33 +2,23 @@
 
 Консолидированные профили спортсменов, гибкие связи семей и опекунов, интеллектуальная дедупликация.
 
-Преодолейте разрозненность клиентских баз: Party-Kernel объединяет спортсменов, родителей, спонсоров и партнеров в единую чистую экосистему.
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## Центральный узел информации о клиентах
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 Единая Модель Субъектов (Party Core)
-
-Централизованная карточка, объединяющая спортсменов, юридические лица, спонсоров и родителей в один профиль.
-
-### Network Учет Сложных Связей и Отношений
-
-Фиксация взаимосвязей между опекунами, атлетами, партнерскими клубами и спонсорскими организациями.
-
-### Tag Динамическое Распределение Ролей
-
-Один и тот же человек может одновременно выступать тренером, родителем и членом клуба без дублирования записей.
-
-### GitMerge Интеллектуальная Дедупликация
-
-Алгоритмы выявления повторов для поддержания чистоты и актуальности базы клиентов.
-
-### PhoneCall Омниканальные Контактные Данные
-
-Консолидация телефонов, адресов и электронной почты с верификацией актуальности каналов связи.
-
-### ShieldCheck Полная Готовность к Требованиям о Защите Данных
-
-Прямая интеграция с процедурами выгрузки и гарантированного удаления персональных сведений.
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

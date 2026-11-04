@@ -1,0 +1,57 @@
+---
+name: scripe-observability-performance
+description: Zero-allocation read queries (AsNoTracking), Redis cache partition tuning, OpenTelemetry metrics, and slow query profiling.
+---
+
+# SCRIPE Performance & Observability
+
+> **CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
+> Governs query optimization, Redis caching strategies, OpenTelemetry distributed tracing, and runtime observability.
+
+---
+
+## 1. High-Performance Engineering Principles
+
+1. **Zero-Allocation Read Queries:**
+   - All read-only queries in AstraFlow handlers MUST use `.AsNoTracking()`.
+   - Never load entire entities for display; project directly to DTOs via `.Select()` or compiled AutoMapper expressions.
+   - Guard pagination parameters: enforce `pageSize <= 100` on all paginated queries.
+2. **Redis Caching Architecture:**
+   - Use partitioned cache keys with tenant prefixes: `tenant:{tenantId}:{module}:{entity}:{id}`.
+   - Always set explicit expiration (TTL) on cached entries.
+   - Implement cache invalidation hooks in CQRS command handlers via domain events.
+3. **Structured Observability:**
+   - Serilog structured JSON logs with correlation IDs (`TraceId`, `SpanId`, `TenantId`, `UserId`).
+   - OpenTelemetry instrumentation for HTTP requests, EF Core commands, and AstraFlow handlers.
+
+---
+
+## 2. CLI Performance & Observability Commands
+
+Inspect and manage cache and logs via CLI:
+
+```bash
+# Inspect Redis cache metrics, hit rates, and partition memory usage
+scripe cache stats
+
+# Flush cache partitions safely (non-destructive)
+scripe cache clear
+
+# Stream unified application logs with live filtering
+scripe logs backend
+scripe logs frontend
+
+# Run Webpack/Turbopack frontend bundle visualizer
+scripe analyze frontend
+```
+
+---
+
+## 3. Query Performance Review Checklist
+
+When writing or reviewing database queries:
+- [ ] Query specifies `.AsNoTracking()` on read queries.
+- [ ] No unconstrained `.ToListAsync()` without pagination or `.Take()`.
+- [ ] No Cartesian explosions: avoid multiple `.Include()` calls without projection or `.AsSplitQuery()`.
+- [ ] Indexed columns are utilized in `.Where()` predicates.
+- [ ] Sensitive fields (PII) are not pulled into unencrypted cache partitions.

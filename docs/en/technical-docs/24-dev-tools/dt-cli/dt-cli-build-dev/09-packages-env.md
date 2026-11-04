@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Outdated]. Generated artifacts verifie
 
 ### Restore Command
 
-Executes enterprise command Restore with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Restore with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -66,7 +66,7 @@ $ scripe restore --frozen
 
 ### Clean Command
 
-Executes enterprise command Clean with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Clean with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -84,7 +84,7 @@ $ scripe clean --deep
 
 ### AddPkg Command
 
-Executes enterprise command AddPkg with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for AddPkg with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -105,7 +105,7 @@ $ scripe add backend Polly -m Billing -l Infrastructure
 
 ### Outdated Command
 
-Executes enterprise command Outdated with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Outdated with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

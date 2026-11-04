@@ -172,7 +172,7 @@ public async Task<IActionResult> Upload(IFormFile file)
 
 ## See Also
 
-- [API del Sistema Core de Control y Entorno (Global & Dashboard)](../../technical-docs/25-api-reference)
+- [API del Sistema Core de Control y Entorno (Global & Dashboard)](../../technical-docs/26-api-reference)
 - [Trabajos en Segundo Plano (Background Jobs)](../../technical-docs/23-infrastructure)
 - [Protección de Datos](../../technical-docs/22-security)
 

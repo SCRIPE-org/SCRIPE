@@ -123,6 +123,22 @@ El patrón Outbox resuelve el problema de la doble escritura: cómo actualizar a
 > [!WARNING]
 > El patrón Outbox proporciona una entrega de 'al menos una vez' (at-least-once), no 'exactamente una vez'. Los manejadores de eventos deben ser idempotentes.
 
+## Auditoría de cambios de entidad confirmados
+
+Las instantáneas de auditoría de cambios de entidad se escriben en OutboxMessages del módulo propietario junto con la mutación de negocio, por lo que una reversión elimina ambos. El procesador de outbox entrega la instantánea al almacén central de auditoría de Identity al menos una vez. El ID del evento es el ID de AuditLog; una redelivery solo se considera completada si ya existen ese ID y ese tenant exactos, incluso si el worker no tiene ámbito de consulta por tenant. La entrega es al menos una vez, no exactamente una; los fallos se pueden reintentar.
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
+
 ### Entidad OutboxMessage
 
 <!-- Core.Infrastructure/Outbox/OutboxMessage.cs -->

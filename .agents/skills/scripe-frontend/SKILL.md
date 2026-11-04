@@ -1,119 +1,73 @@
 ---
 name: scripe-frontend
-description: SCRIPE Frontend Sub-Module Architecture, MVVM Data Flow, and Design System Mandate
+description: Guides Next.js 16 frontend development, sub-module architecture, MVVM data flow, Nexus design tokens, and mandatory @core/ui/* primitives.
 ---
 
-# SCRIPE Frontend Architecture & UI Standards
+# SCRIPE Frontend Architecture & Design System Standards
 
-> Mandatory engineering manual for all web frontend development in the SCRIPE platform (Next.js 15/16 App Router, React 19, Tailwind CSS).
+> Mandatory engineering manual for all frontend development in the SCRIPE platform (Next.js 15/16, React 19, Tailwind CSS, TypeScript 5.7+).
 
 ---
 
 ## 1. Sub-Module Directory Isolation
 
-Every feature lives strictly inside its own sub-module directory:
-`src/modules/{module-name}/{sub-module-name}/`
+Every module feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`).
+Module root contains ONLY:
+- `di.ts` (sub-module DI container)
+- `index.ts` (public barrel exports)
+- `{sub-module}/` (one directory per feature/page)
 
-### Module Root Invariant
-The root of any module contains ONLY:
-- `di.ts` — Dependency Injection container registering all sub-modules
-- `index.ts` — Public barrel exports
-- `{sub-module}/` — Feature sub-modules
-
-⚠️ **CRITICAL RULE:** NEVER create a root-level `src/` or `locales/` folder inside any module root directory.
-
-### Sub-Module Internal Structure
-```
-{sub-module}/
-├── index.ts                           # Sub-module barrel export
-├── locales/                           # Sub-module owned translations
-│   ├── {sub-module}.en.ts
-│   ├── {sub-module}.ar.ts
-│   └── index.ts
-└── src/
-    ├── domain/
-    │   ├── entities/                  # Rich domain models with copyWith()
-    │   └── interfaces/                # Contracts (IRepository, IService)
-    ├── data/
-    │   ├── models/                    # DTOs and API response types
-    │   ├── services/                  # HTTP callers (IApiService)
-    │   ├── repositories/              # Repository implementations
-    │   └── mappers/                   # DTO <-> Domain Entity mappers
-    └── presentation/
-        ├── viewmodels/                # Custom React hooks (useCrudViewModel)
-        ├── views/                     # Full page or container components
-        ├── components/                # Reusable presentation parts
-        └── schemas/                   # Zod validation schemas
-```
+> ⚠️ **STRICT PROHIBITION:**  
+> **NEVER** create a root-level `src/` or `locales/` folder inside any module. All code and translations must live inside a named sub-module directory.
 
 ---
 
-## 2. Strict SOLID Data Flow Invariant
+## 2. Strict SOLID Data Flow
 
 ```
 View → ViewModel (hook) → Repository → Service → IApiService → HTTP
 ```
 
-### Prohibited Leakage
-- **NEVER** import `IApiService`, `getModuleApiService`, or API endpoint constants in Views or ViewModels.
-- **NEVER** import DTO models in presentation code (Views, ViewModels, Components) — always map to Domain Entities.
-- **NEVER** execute `fetch()` or direct HTTP calls inside presentation hooks.
-- **NEVER** instantiate Repositories or Services manually inside hooks — always resolve via `di.ts`.
+### Layer Rules
+1. **Views & Components (`presentation/`):** Render UI only using `@core/ui/*` primitives. Never import `IApiService` or DTO models.
+2. **ViewModels (`presentation/viewmodels/`):** React state, TanStack Query, and UI business logic. Consume repositories via the DI container.
+3. **Repositories (`data/repositories/`):** Call data services and map DTO models to Domain Entities using Mappers.
+4. **Services (`data/services/`):** Execute HTTP calls using `IApiService`. Endpoints are co-located in `*.endpoints.ts`.
+5. **Entities (`domain/entities/`):** Pure models with computed getters and `.copyWith()`.
 
 ---
 
-## 3. Mandatory `@core/ui/*` Design System Mandate
+## 3. Mandatory `@core/ui/*` Design System
 
-Native HTML form elements are strictly forbidden in SCRIPE. All interactive UI elements must use the centralized design system primitives:
+**NEVER use native HTML form elements.** Always import primitives from `@core/ui/*`:
 
-| Prohibited Native Element | Required SCRIPE Component |
+| Native Element | Mandatory SCRIPE Primitive |
 |---|---|
-| `<input type="text">` | `<Input>` from `@core/ui/input` |
-| `<input type="password">` | `<PasswordInput>` from `@core/ui/password-input` |
+| `<input>` | `<Input>` from `@core/ui/input` |
 | `<button>` | `<Button>` from `@core/ui/button` |
 | `<select>` | `<Select>` from `@core/ui/select` |
 | `<textarea>` | `<Textarea>` from `@core/ui/textarea` |
-| `<input type="checkbox">` | `<Checkbox>` from `@core/ui/checkbox` |
-| `<label>` | `<Label>` from `@core/ui/label` |
 | `<dialog>` | `<Dialog>` from `@core/ui/dialog` |
+| `<div className="rounded-xl border ...">` | `<Card>` from `@core/ui/card` |
+| `<span className="badge">` | `<Badge>` from `@core/ui/badge` |
 
-*(Exception: Customizer Studio compact sidebar panels with an explicit `// UI-EXCEPTION: compact studio layout` comment).*
-
----
-
-## 4. React 19 & React Compiler Discipline
-
-- **No Redundant Memoization:** Do NOT wrap lightweight derived values (`.find()`, `.filter()`, string formatting) in manual `useMemo`. Let the React Compiler handle auto-memoization.
-- **No Optional Chaining in Deps:** NEVER pass optional-chaining (`[field?.id]`) or nested member expressions into `useEffect` or `useCallback` dependency arrays. Extract to a stable local variable first:
-  ```typescript
-  // ✅ Correct
-  const fieldId = field?.id;
-  useEffect(() => { ... }, [fieldId]);
-
-  // ❌ Prohibited
-  useEffect(() => { ... }, [field?.id]);
-  ```
+For complete token values, dark/light theme classes, and card anatomy rules, see [nexus-tokens.md](references/nexus-tokens.md).
 
 ---
 
-## 5. Locales & Bilingual Support (EN / AR)
+## 4. React 19 Compiler Discipline
 
-- Each sub-module owns its own `locales/` directory.
-- Primary sub-module absorbs shared keys (navigation titles, common actions).
-- All sub-module locales must be registered in `src/core/locales/module-registry.ts`.
-- English and Arabic keys must maintain 100% key parity.
+1. **No Manual `useMemo` for Lightweight Expressions:** Let the React 19 Compiler handle memoization. Manual `useMemo` is only permitted for heavy O(N²) calculations or referential stability across external libraries.
+2. **Stable Dependency Arrays:** **NEVER** pass optional chaining (`[item?.id]`) or nested object paths into `useEffect` or `useCallback` dependency arrays.
 
 ---
 
-## 6. Verification Commands
+## 5. Verification Gate
 
-```powershell
-# Build frontend
-pnpm --dir SCRIPE-Frontend build
+```bash
+# Verify Next.js compilation and type checks
+scripe build frontend
 
-# Lint frontend
-pnpm --dir SCRIPE-Frontend lint
-
-# Test frontend
-pnpm --dir SCRIPE-Frontend test
+# Run frontend test suite
+scripe test frontend
 ```

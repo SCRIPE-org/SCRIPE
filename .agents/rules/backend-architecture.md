@@ -1,5 +1,7 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "SCRIPE-Backend/**, **/backend/**"
+description: "Backend Clean Architecture, 3-project boundary, AstraFlow CQRS handlers, Result pattern, and DI wiring."
 ---
 
 # SCRIPE Backend Architecture Rules
@@ -71,7 +73,8 @@ public record Get{Entities}Query(int Page, int PageSize, string? Search) : IQuer
 - One handler class per command/query
 - Inject repository via constructor
 - Use `IUnitOfWork` for write operations
-- Throw domain exceptions (not HTTP exceptions)
+- Return `Result<T>` failure (e.g., `Result<EntityResponse>.Fail("...")`); NEVER throw exceptions for business logic or control flow
+- Unexpected infrastructure exceptions are caught and sanitized by `UnhandledExceptionBehavior`
 
 ### Cache Invalidation
 Commands that modify data should implement `IInvalidatesCache`:

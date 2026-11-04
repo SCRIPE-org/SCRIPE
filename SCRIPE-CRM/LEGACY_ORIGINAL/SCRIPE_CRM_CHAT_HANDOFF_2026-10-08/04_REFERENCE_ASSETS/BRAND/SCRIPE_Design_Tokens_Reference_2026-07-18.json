@@ -1,0 +1,300 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "metadata": {
+    "name": "SCRIPE Design Tokens Reference",
+    "status": "CURRENT_REFERENCE",
+    "prepared": "2026-07-18",
+    "purpose": "Reference mapping for a neutral-first SCRIPE application theme. Adapt names to the repository's existing token framework without changing semantic intent.",
+    "governingDocument": "SCRIPE_Brand_and_Showcase_System_CURRENT.md"
+  },
+  "principles": {
+    "applicationFoundation": "neutral-first",
+    "brandUsage": "restrained and semantic",
+    "themeStrategy": "independently tuned light and dark values",
+    "statusUsage": "meaning only, never decoration",
+    "hardCodedPageColors": false
+  },
+  "primitive": {
+    "neutral": {
+      "0": "#FFFFFF",
+      "25": "#FCFCFD",
+      "50": "#F7F8FA",
+      "100": "#F1F3F5",
+      "150": "#EAEDF1",
+      "200": "#E2E6EB",
+      "300": "#CDD3DB",
+      "400": "#9AA3AF",
+      "500": "#6F7885",
+      "600": "#515966",
+      "700": "#343A46",
+      "800": "#222731",
+      "850": "#181C24",
+      "900": "#11141B",
+      "950": "#0B0D12",
+      "1000": "#050609"
+    },
+    "violet": {
+      "50": "#F2F0FF",
+      "100": "#E4E0FF",
+      "200": "#CBC3FF",
+      "300": "#AA9EFF",
+      "400": "#8B7CFF",
+      "500": "#7565F5",
+      "600": "#6750E8",
+      "700": "#5942D4",
+      "800": "#4732B2",
+      "900": "#35268A"
+    },
+    "blue": {
+      "50": "#EBF2FF",
+      "100": "#D8E6FF",
+      "300": "#8AB8FF",
+      "500": "#3B82F6",
+      "600": "#2563EB",
+      "700": "#1D4FAE",
+      "900": "#172B4D"
+    },
+    "cyan": {
+      "50": "#E8FAFC",
+      "100": "#C9F3F7",
+      "300": "#67DDE8",
+      "500": "#16B8C8",
+      "600": "#0891B2",
+      "800": "#155E75",
+      "900": "#123B46"
+    },
+    "green": {
+      "50": "#E7F7EF",
+      "300": "#6EE7B7",
+      "600": "#18875B",
+      "700": "#126A47",
+      "900": "#123428"
+    },
+    "amber": {
+      "50": "#FFF4D6",
+      "300": "#F6C453",
+      "600": "#B56A00",
+      "700": "#8A4B00",
+      "900": "#3A2A10"
+    },
+    "red": {
+      "50": "#FDECEF",
+      "300": "#FF8A9B",
+      "600": "#C9364F",
+      "700": "#A8213A",
+      "900": "#421923"
+    },
+    "magenta": {
+      "50": "#FAEFFD",
+      "300": "#E59AF3",
+      "500": "#C866DE",
+      "600": "#B84FD8",
+      "800": "#7F2E9B"
+    }
+  },
+  "themes": {
+    "light": {
+      "color": {
+        "bg": {
+          "canvas": "#F7F8FA",
+          "surface": "#FFFFFF",
+          "surfaceSubtle": "#F1F3F5",
+          "surfaceMuted": "#EAEDF1",
+          "surfaceElevated": "#FFFFFF",
+          "inverse": "#11141B"
+        },
+        "text": {
+          "primary": "#111318",
+          "secondary": "#5F6673",
+          "tertiary": "#7E8794",
+          "disabled": "#9AA3AF",
+          "inverse": "#F7F8FA",
+          "brand": "#5942D4",
+          "link": "#2457C5"
+        },
+        "border": {
+          "subtle": "#EAEDF1",
+          "default": "#E2E6EB",
+          "strong": "#CDD3DB",
+          "brand": "#CBC3FF"
+        },
+        "action": {
+          "primary": "#6750E8",
+          "primaryHover": "#5942D4",
+          "primaryPressed": "#4732B2",
+          "primarySubtle": "#F2F0FF",
+          "secondary": "#FFFFFF",
+          "secondaryHover": "#F1F3F5",
+          "disabled": "#EAEDF1"
+        },
+        "focus": {
+          "ring": "#6750E8",
+          "ringOffset": "#FFFFFF"
+        },
+        "selection": {
+          "background": "#E9E5FF",
+          "foreground": "#35268A"
+        },
+        "overlay": "rgba(17,19,24,0.46)",
+        "status": {
+          "success": {
+            "foreground": "#126A47",
+            "background": "#E7F7EF",
+            "border": "#BDEAD2",
+            "strong": "#18875B"
+          },
+          "warning": {
+            "foreground": "#8A4B00",
+            "background": "#FFF4D6",
+            "border": "#F2D78C",
+            "strong": "#B56A00"
+          },
+          "danger": {
+            "foreground": "#A8213A",
+            "background": "#FDECEF",
+            "border": "#F5C4CD",
+            "strong": "#C9364F"
+          },
+          "information": {
+            "foreground": "#1D4FAE",
+            "background": "#EBF2FF",
+            "border": "#C7DAFF",
+            "strong": "#2563EB"
+          },
+          "neutral": {
+            "foreground": "#515966",
+            "background": "#F1F3F5",
+            "border": "#E2E6EB",
+            "strong": "#6F7885"
+          }
+        }
+      },
+      "shadow": {
+        "sm": "0 1px 2px rgba(17,19,24,0.06)",
+        "md": "0 8px 24px rgba(17,19,24,0.08)",
+        "lg": "0 20px 48px rgba(17,19,24,0.12)"
+      }
+    },
+    "dark": {
+      "color": {
+        "bg": {
+          "canvas": "#0B0D12",
+          "surface": "#11141B",
+          "surfaceSubtle": "#181C24",
+          "surfaceMuted": "#222731",
+          "surfaceElevated": "#1D222C",
+          "inverse": "#F7F8FA"
+        },
+        "text": {
+          "primary": "#F5F7FA",
+          "secondary": "#A5ADBA",
+          "tertiary": "#7F8998",
+          "disabled": "#626B78",
+          "inverse": "#111318",
+          "brand": "#AA9EFF",
+          "link": "#7DB0FF"
+        },
+        "border": {
+          "subtle": "#1F242D",
+          "default": "#2A303C",
+          "strong": "#3A4250",
+          "brand": "#514A7A"
+        },
+        "action": {
+          "primary": "#8B7CFF",
+          "primaryHover": "#9C90FF",
+          "primaryPressed": "#7565F5",
+          "primarySubtle": "#24203D",
+          "secondary": "#181C24",
+          "secondaryHover": "#222731",
+          "disabled": "#222731"
+        },
+        "focus": {
+          "ring": "#9C90FF",
+          "ringOffset": "#0B0D12"
+        },
+        "selection": {
+          "background": "#312B54",
+          "foreground": "#F2F0FF"
+        },
+        "overlay": "rgba(0,0,0,0.64)",
+        "status": {
+          "success": {
+            "foreground": "#6EE7B7",
+            "background": "#123428",
+            "border": "#245844",
+            "strong": "#35B982"
+          },
+          "warning": {
+            "foreground": "#F6C453",
+            "background": "#3A2A10",
+            "border": "#664A19",
+            "strong": "#D89A28"
+          },
+          "danger": {
+            "foreground": "#FF8A9B",
+            "background": "#421923",
+            "border": "#6B2837",
+            "strong": "#E35B70"
+          },
+          "information": {
+            "foreground": "#8AB8FF",
+            "background": "#172B4D",
+            "border": "#294A7B",
+            "strong": "#5B98F5"
+          },
+          "neutral": {
+            "foreground": "#A5ADBA",
+            "background": "#222731",
+            "border": "#343A46",
+            "strong": "#7F8998"
+          }
+        }
+      },
+      "shadow": {
+        "sm": "0 1px 2px rgba(0,0,0,0.28)",
+        "md": "0 8px 24px rgba(0,0,0,0.34)",
+        "lg": "0 20px 48px rgba(0,0,0,0.44)"
+      }
+    }
+  },
+  "productAccents": {
+    "platformAdmin": {
+      "primary": "violet",
+      "secondary": "blue",
+      "scope": ["workspace marker", "selected module", "primary chart series"]
+    },
+    "venue": {
+      "primary": "blue",
+      "secondary": "cyan",
+      "scope": ["workspace marker", "availability context", "primary visualization"]
+    },
+    "academy": {
+      "primary": "violet",
+      "secondary": "blue",
+      "scope": ["workspace marker", "selected context", "primary visualization"]
+    },
+    "footballIntelligence": {
+      "primary": "violet",
+      "secondary": "magenta",
+      "contextual": "pitch-green-only-inside-pitch-and-spatial-visuals",
+      "scope": ["workspace marker", "intelligence emphasis", "pitch visualization"]
+    }
+  },
+  "chartPalette": {
+    "qualitative": ["#6750E8", "#2563EB", "#0891B2", "#18875B", "#B56A00", "#B84FD8"],
+    "darkQualitative": ["#8B7CFF", "#5B98F5", "#44C7D5", "#35B982", "#D89A28", "#D47BE8"],
+    "rule": "Do not reuse semantic success, warning, or danger colors as ordinary series colors when that could imply status."
+  },
+  "componentIntent": {
+    "navigation": "neutral chrome with subtle brand selection",
+    "cards": "neutral by default",
+    "inputs": "neutral rest, brand focus, semantic validation",
+    "tables": "neutral rows with subtle selection",
+    "badges": "semantic or classification meaning only",
+    "buttons": "one clear primary action per region where possible",
+    "icons": "neutral by default; color only for meaning",
+    "authentication": "may use stronger branded artwork while form surfaces remain neutral",
+    "marketing": "may use expressive gradients but must not define application surface colors"
+  }
+}

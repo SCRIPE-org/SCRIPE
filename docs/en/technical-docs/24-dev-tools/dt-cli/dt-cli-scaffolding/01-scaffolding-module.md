@@ -52,7 +52,7 @@ SCRIPE Engine: Executed successfully for [Remove]. Generated artifacts verified 
 
 ### NewModule Command
 
-Executes enterprise command NewModule with type-safe parameters, safety gates, and dry-run preview support.
+Generates a full Clean Architecture module: Domain, Application, Infrastructure, WebAPI, and Next.js submodule.
 
 <!-- Syntax & Example -->
 ```bash
@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature Command
 
-Executes enterprise command NewFeature with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds a complete vertical CRUD slice: Entity, Repository, MediatR CQRS handlers, Controller, and Next.js View.
 
 <!-- Syntax & Example -->
 ```bash
@@ -124,7 +124,7 @@ $ scripe new-feature Invoicing LineItem -p "Description:string:required:max(250)
 
 ### RemoveModule Command
 
-Executes enterprise command RemoveModule with type-safe parameters, safety gates, and dry-run preview support.
+Deletes module directories and safely unbinds project references from .slnx, API, and DI container.
 
 <!-- Syntax & Example -->
 ```bash
@@ -145,7 +145,7 @@ $ scripe remove-module Invoicing --confirm
 
 ### RemoveFeature Command
 
-Executes enterprise command RemoveFeature with type-safe parameters, safety gates, and dry-run preview support.
+Safely deletes an entity and its associated handlers, repository, controller, and frontend view.
 
 <!-- Syntax & Example -->
 ```bash
@@ -166,7 +166,7 @@ $ scripe remove-feature Invoicing LineItem --confirm
 
 ### ScaffoldFull Command
 
-Executes enterprise command ScaffoldFull with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds a comprehensive enterprise module with entities, seeders, background jobs, webhooks, and tests.
 
 <!-- Syntax & Example -->
 ```bash

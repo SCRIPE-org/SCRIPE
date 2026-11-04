@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Fix]. Generated artifacts verified wit
 
 ### ValidateLocales Command
 
-Executes enterprise command ValidateLocales with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ValidateLocales with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe validate-locales --strict
 
 ### LocaleAdd Command
 
-Executes enterprise command LocaleAdd with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for LocaleAdd with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -84,7 +84,7 @@ $ scripe locale add ja -m Invoicing
 
 ### LocaleSync Command
 
-Executes enterprise command LocaleSync with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for LocaleSync with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -102,7 +102,7 @@ $ scripe locale sync ar -m Invoicing
 
 ### LocaleStats Command
 
-Executes enterprise command LocaleStats with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for LocaleStats with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -118,7 +118,7 @@ $ scripe locale stats
 
 ### LocaleFixUndef Command
 
-Executes enterprise command LocaleFixUndef with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for LocaleFixUndef with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -134,7 +134,7 @@ $ scripe locale fix-undefined
 
 ### LocaleExport Command
 
-Executes enterprise command LocaleExport with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for LocaleExport with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
