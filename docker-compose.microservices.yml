@@ -9,7 +9,8 @@ services:
       - ACCEPT_EULA=Y
       - MSSQL_SA_PASSWORD=YourStrong@Password123
     ports:
-      - "1433:1433"
+      # This is a developer stack; keep infrastructure ports off the LAN.
+      - "127.0.0.1:1433:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
 
@@ -17,14 +18,14 @@ services:
     image: redis:7.2-alpine
     container_name: scripe-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     container_name: scripe-rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672" # Management UI
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672" # Management UI
     environment:
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest

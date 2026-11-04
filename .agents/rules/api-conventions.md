@@ -48,15 +48,32 @@ Exception handling is ONLY for unexpected errors (caught by `UnhandledExceptionB
 ### Error Responses (Structured)
 ```json
 {
-  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
-  "title": "Bad Request",
-  "status": 400,
-  "errors": { "Name": ["Name is required"] }
+  "statusCode": 400,
+  "errorCode": "BAD_REQUEST",
+  "message": "Invalid input.",
+  "errors": ["Name is required"]
 }
 ```
 
 - **NEVER leak stack traces** — global exception handler sanitizes all responses
 - Use FluentValidation for input validation (auto-returns 400 with structured errors)
+- For controller-level guard clauses (e.g., encrypted ID decryption failures, missing files), ALWAYS use the `ErrorResultExtensions` helpers (`this.BadRequestError(...)`, `this.NotFoundError(...)`, `this.ConflictError(...)`, `this.UnprocessableError(...)`, `this.ForbiddenError(...)`, `this.UnauthorizedError(...)`) instead of anonymous `BadRequest(new { error = ... })` objects.
+- Handler `Result<T>` failures use prefix-based mapping via `result.ToErrorResult()` (`NOT_FOUND:`, `FORBIDDEN:`, `CONFLICT:`, `UNPROCESSABLE:`, `VALIDATION:`).
+
+---
+
+## Idempotency Transport & Replay Conventions (ADR-039)
+
+1. **Header & Body Precedence:**
+   - Extract idempotency keys in controllers using `this.GetIdempotencyKey(fallbackKey, fallbackBodyKey)` (or `this.GetIdempotencyKeyOrEmpty(fallbackKey, fallbackBodyKey)` when non-nullable string is expected by the command).
+   - Resolution order is strictly: `Idempotency-Key` HTTP header → `X-Idempotency-Key` HTTP header → `fallbackKey` → `fallbackBodyKey`.
+   - **NEVER** write manual `Request.Headers["X-Idempotency-Key"]` extraction in controllers or use the retired `[IdempotentEndpoint]` attribute.
+2. **Replay Signaling & Status Codes:**
+   - Handlers return `Result.Replay(response)` (or `result.WithIdempotentReplay()`) when returning a stored idempotent result.
+   - Create endpoints use `this.ToIdempotentCreatedAtActionResult(result, actionName, routeValues, value)` or `this.ToIdempotentCreatedResult(result, location, value)`, which emit `201 Created` on first execution and `200 OK` with `Idempotency-Replayed: true` on replay.
+   - State-transition/update endpoints use `this.ToIdempotentOkResult(result)`, which emits `200 OK` and attaches `Idempotency-Replayed: true` when `isReplay || result.IsReplay()` is true.
+3. **Payload Hash Mismatch:**
+   - Reusing the same idempotency key with a different canonical request payload (`IdempotencyFingerprint.ComputeSha256Hex`) returns `Error.Conflict(...)` → HTTP `409 Conflict`.
 
 ---
 

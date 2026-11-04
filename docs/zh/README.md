@@ -8,6 +8,7 @@
 - [架构](./technical-docs/02-architecture/README.md)
 - [身份与访问控制](./technical-docs/03-module-identity/README.md)
 - [体验与UI定制引擎](./technical-docs/04-module-experience/README.md)
+- [商业 CRM 与交易管理](./technical-docs/4.5-module-crm/README.md)
 - [场馆运营](./technical-docs/05-module-venue/README.md)
 - [目录与定价](./technical-docs/06-module-catalog-pricing/README.md)
 - [财务与结算](./technical-docs/07-module-finance/README.md)
@@ -46,4 +47,4 @@
 - [模块](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-26T19:58:14.586Z*
+*Generated: 2026-11-02T22:16:46.512Z*

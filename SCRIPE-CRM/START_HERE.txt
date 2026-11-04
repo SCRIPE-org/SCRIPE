@@ -1,6 +1,0 @@
-SCRIPE CRM ULTIMATE R3, 2026-10-26.
-START: R3_READ_FIRST/00_START_HERE/START_HERE_AR.md
-Original historical context is preserved byte-for-byte under LEGACY_ORIGINAL/.
-R2 October 9 source pack was not available; R3 reconstructs the planning context.
-Jira SCRIPE current connector NOT granted (MMC workspace was connected), no current sprint confirmation.
-Gate 0 first; no automatic code/PR/cutover.

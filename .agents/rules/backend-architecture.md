@@ -102,7 +102,7 @@ public record UpdateCommand(...) : ICommand, IInvalidatesCache
 
 ---
 
-## Controller Conventions
+## Controller Conventions (ADR-039)
 
 Controllers live in `Host/API/Controllers/{Module}/`:
 
@@ -125,6 +125,10 @@ public class {Entities}Controller : ControllerBase
     public async Task<IActionResult> Create(...)
 }
 ```
+
+- **Thin Controller Mandate:** Controllers may only validate/decrypt wire IDs, extract transport headers (`this.GetIdempotencyKey(...)`), dispatch a single command or query via `ISender`, and return `Result<T>` via `ErrorResultExtensions` (`ToErrorResult()`, `ToIdempotentCreatedAtActionResult()`, `ToIdempotentOkResult()`, `this.BadRequestError(...)`).
+- **No Cross-Module Orchestration in Controllers:** Multi-step business orchestration or cross-module side effects (e.g., provisioning a default subscription after tenant creation) MUST execute inside the command handler via a Core contract interface, never inside a controller action.
+- **Transactional Idempotency:** Idempotent command handlers compute canonical payload hashes via `IdempotencyFingerprint.ComputeSha256Hex(...)`, persist idempotency records inside the module's own schema in the same unit of work as the domain mutation, and recover cleanly from concurrent `DbUpdateException` unique-key races by discarding tracked transient entities before re-reading the winning record.
 
 ---
 
