@@ -1,44 +1,52 @@
 # Kommerzielles CRM & Revenue Engine
 
-Multi-Mandanten-Plattform für kommerzielle Geschäftsabläufe: Accounts 360, Kontaktkontext, Lead-Qualifizierung, 5-Stufen-Deal-Progression mit Kanban, Pipeline-Administration und Aktivitäten-Timeline.
+Mandantenfähige Plattform für kommerzielle Abläufe, die Accounts 360, Kontaktkontext, Lead-Qualifizierung, Opportunity-Entwicklung mit Kanban, 2D-Workflow-Studio, Governance-Einstellungen & Multi-Währungs-FX-Engine vereint.
 
-Das SCRIPE CRM-Modul bildet das kommerzielle Herzstück für Sportorganisationen und Anlagenbetreiber. Es steuert den gesamten Umsatzlebenszyklus von der Lead-Erfassung und Duplikatsprüfung bis hin zur Kanban-Deal-Velocity und lückenlosen Aktivitätenhistorie.
+Das SCRIPE CRM-Modul ist die zentrale kommerzielle Betriebsengine für Sportorganisationen, Sportstättenbetreiber und Proficlubs. Es steuert den gesamten Vertriebszyklus von der mehrkanaligen Lead-Erfassung über die dynamische 1..N-Phasen-Progression, WCAG-konformes Kanban, 2D-Workflow-Modellierung bis hin zur revisionssicheren Aktivitätschronik.
 
-## Architektur & Systemgrenzen
+## Architekturfundamente & Systemgrenzen
 
-Entwickelt auf .NET 10 Clean Architecture, AstraFlow CQRS und Next.js 16 MVVM mit Multi-DB-Schema-Isolation. Gemäß Invariante D5/B bestehen keine physischen Fremdschlüssel zu anderen Modulen; Referenzen erfolgen über logische GUIDs.
+Basiert auf Clean Architecture .NET 10, AstraFlow CQRS und Next.js 16 MVVM mit Multi-DB-Isolation (PostgreSQL 18, SQL Server, Oracle). Gemäß Invariante D5/B existieren keine physischen Fremdschlüssel zwischen Modulen; die Kopplung erfolgt über logische GUIDs mit PartyKernel, Identity und WorkManagement.
 
 ### Building Kommerzielle Accounts 360
 
-Ganzheitliche Kundenprofile mit Anbindung an PartyKernel-Organisationen und aggregierten Deal-Werten.
+Ganzheitliche Kundenprofile mit Anbindung an PartyKernel-Organisationen, aggregiertem Pipeline-Wert und Kontakthierarchien.
 
 ### Users Kontaktkontext & Stakeholder
 
-Rollenbasierte Ansprechpartnerprofile verknüpft mit PartyKernel-Personenidentitäten.
+Rollenbasierte Kontakte, verknüpft mit PartyKernel-Personen, inklusive primärer Ansprechpartner und Entscheidungsbefugnissen.
 
 ### UserPlus Lead-Erfassung & Duale Konvertierung
 
-Multi-Kanal-Interessentenerfassung mit Duplikaterkennung und doppelter Konvertierungsoption.
+Mehrkanaliger Eingang mit ABM-Verknüpfung, Tageslimits und zwei Konvertierungspfaden inklusive Rückstufungssperre.
 
-### TrendingUp 5-Stufen-Deal-Progression
+### TrendingUp Vertriebs-Opportunities-Lebenszyklus
 
-Strikte Geschäftsabwicklung unter Einhaltung der Invarianten PD-1 bis PD-5.
+Strikter Verkaufszyklus unter Einhaltung der Invarianten PD-1 bis PD-5, gerichteten Transitionen und Dreifachwert-FX-Engine.
 
-### Kanban Interaktives Barrierefreies Kanban
+### Kanban Interaktives & Barrierefreies Kanban-Board
 
-Hochperformantes Deal-Board mit voller WCAG 2.1 AA Tastaturunterstützung und optimistischem Rollback.
+Hochperformantes Deal-Board mit voller WCAG 2.1 AA-Tastaturnavigation, Multi-Währungs-Gesamtwerten und optimistischem Rollback.
 
 ### Sliders Standard-Pipeline-Administration
 
-Mandantenweite Pipeline-Steuerung für Stufenbezeichnungen, Permutationsordnung und Wahrscheinlichkeiten.
+Vertriebs-Governance für dynamische 1..N konfigurierbare Phasen, Gewinnwahrscheinlichkeiten und Ausgangsvalidatoren.
 
-### Activity Vertriebs-Desk & Timeline
+### Network Souveränes 2D-Workflow-Studio
 
-Unveränderbare chronologische Interaktionserfassung mit Aufgabenweitergabe an WorkManagement.
+Visueller 2D-Grapheditor mit 8-Port-Knoten, orthogonalen SVG-Kanten, Prüfgates und entkoppelter Spaltenzuordnung.
 
-## Core Domain Aggregate Roots & Modelle
+### DollarSign Zweistufige Governance & Multi-Währungs-Engine
 
-Das Domänenmodell erzwingt Geschäftsregeln, UTC-Zeitstempel und 16-Byte RowVersion-Parallelitätstoken.
+Mandantenweite Organisationsregeln kombiniert mit Benutzerpräferenzen, Echtzeit-Wechselkursen und standardisierter Basisbewertung.
+
+### Activity Vertriebs-Execution-Desk & Timeline
+
+Chronologische, unveränderliche Protokollierung aller Interaktionen mit nahtloser Aufgabendelegation an WorkManagement.
+
+## Domain-Aggregate-Roots & Kernmodelle
+
+Das Domänenmodell erzwingt strikte Geschäftsregeln, UTC-Präzision und Base64-RowVersion-Tokens.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmOpportunity.cs -->
 ```csharp
@@ -70,7 +78,7 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 
 ## 5-Stufen-Sicherheit, FLS-Maskierung & PBAC
 
-Geschützt durch 31 PBAC-Berechtigungen, D4/B-Datensatzsicherheit und serverbasierte Feldwertmaskierung für Finanzdaten.
+Gesteuert durch 32 PBAC-Berechtigungen, D4/B-Zeilensicherheit und serverseitige FLS-Maskierung von Finanzdaten.
 
 | Resource Area | Permissions | Access Gate & Visibility Scope |
 | --- | --- | --- |
@@ -83,7 +91,7 @@ Geschützt durch 31 PBAC-Berechtigungen, D4/B-Datensatzsicherheit und serverbasi
 
 ## CRM REST API Controller-Katalog
 
-Serverautoritative ASP.NET Core Controller mit einheitlichen Result<T>-Antworten.
+ASP.NET Core Controller mit einheitlichen Result<T>-Rückgabewerten gemäß RFC-7807.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -98,9 +106,9 @@ Serverautoritative ASP.NET Core Controller mit einheitlichen Result<T>-Antworten
 | GET | /api/v1/crm/activities | [crm.activities.read] | Query chronological sales interaction timeline filtered by account or opportunity |
 | POST | /api/v1/crm/activities | [crm.activities.create] | Log append-only sales touchpoint and optionally delegate follow-up task to WorkManagement |
 
-## Modulanbieter, Seeder, Berechtigungen & Arbeitsbereiche
+## Modul-Provider, Seeder, Entitlements & Workspaces
 
-Integration mit SCRIPE-Plattformfundamenten über spezialisierte Provider und Seeder. Erzwingt kommerzielle Isolation, Quotenverwaltung, Rolleninitialisierung und Arbeitsbereichsnavigation.
+Integration in die Plattform-Grundlagen über spezialisierte Provider und Seeder für Isolation und Quoten.
 
 | Subsystem Component | Contract Interface & Implementation | Responsibility & Governance |
 | --- | --- | --- |
@@ -111,7 +119,7 @@ Integration mit SCRIPE-Plattformfundamenten über spezialisierte Provider und Se
 | Development Seeder | IModuleDevDataSeeder (CRMDevDataSeeder) | Seeds deterministic multi-status test data and Ahly SC demo personas for unmocked local development and UAT readiness. |
 
 > [!NOTE]
-> Alle mutierenden Endpunkte erfordern gültige Bearer JWT-Token und RowVersion-Token.
+> Alle schreibenden Endpunkte erfordern gültige Bearer-JWTs und RowVersion-Tokens.
 
 ---
 
@@ -119,8 +127,10 @@ Integration mit SCRIPE-Plattformfundamenten über spezialisierte Provider und Se
 
 - [Kommerzielle Accounts 360](../../technical-docs/4.5-module-crm)
 - [Kontaktkontext & Stakeholder](../../technical-docs/4.5-module-crm)
-- [Lead-Erfassung & Duale Konvertierung](../../technical-docs/4.5-module-crm)
-- [Opportunities-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
-- [Standard-Pipeline-Administration Studio](../../technical-docs/4.5-module-crm)
-- [Vertriebs-Desk & Aktivitäten-Timeline](../../technical-docs/4.5-module-crm)
+- [Lead-Erfassung, Qualifizierung & Duale Konvertierung](../../technical-docs/4.5-module-crm)
+- [Opportunity-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
+- [Standard-Pipeline-Administrationsstudio](../../technical-docs/4.5-module-crm)
+- [Souveränes 2D-Workflow-Studio & Dynamische Engine](../../technical-docs/4.5-module-crm)
+- [CRM-Governance, Zweistufige Einstellungen & FX-Engine](../../technical-docs/4.5-module-crm)
+- [Vertriebs-Execution-Desk & Aktivitätschronik](../../technical-docs/4.5-module-crm)
 

@@ -1,12 +1,12 @@
 # Kontaktkontext & Stakeholder
 
-Stakeholder-Management mit Verknüpfung zu PartyKernel-Personenidentitäten.
+Stakeholder-Management zur Zuordnung von PartyKernel-Personen zu kommerziellen Accounts.
 
-Ermöglicht Vertriebsteams die Erfassung von Entscheidungsträgern und Ansprechpartnern für kommerzielle Konten.
+Ermöglicht Vertriebsteams die Abbildung von Entscheidungsträgern und Ansprechpartnern auf Unternehmensebene.
 
-## Kanonische Personenreferenzen & Kommunikationskontext
+## Kanonische Personenreferenzen & Kommunikation
 
-Identitäten bleiben in PartyKernel konsistent, während Rollen im CRM mandantenspezifisch gepflegt werden.
+Trennung der universellen Personenidentität in PartyKernel vom mandantenspezifischen geschäftlichen Kontext.
 
 | Role Category | Description | Commercial Authority |
 | --- | --- | --- |
@@ -15,9 +15,9 @@ Identitäten bleiben in PartyKernel konsistent, während Rollen im CRM mandanten
 | Technical / Athletic Evaluator | Reviews facility specifications, pitch surfaces, and academy schedules | Operational Evaluator |
 | Procurement / Billing Liaison | Coordinates purchase orders, tax receipts, and payment settlements | Financial / Administrative |
 
-## CrmContactPartyRef Entität & Zuordnungsregeln
+## CrmContactPartyRef-Entität & Zuordnungsregeln
 
-Erzwingt einen primären Geschäftskontakt pro Konto und validiert Kontaktdaten vor der Zuordnung.
+Erzwingt genau einen primären Kontakt pro Account und validiert Identitäten vor der Verknüpfung.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmContactPartyRef.cs -->
 ```csharp
@@ -45,9 +45,9 @@ public class CrmContactPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## Kontakte REST-Endpunkte
+## Kontakte REST-Endpunkte & Abfragefläche
 
-Vollständige CRUD-Schnittstelle für Kontakterstellung, Verknüpfung und Kontaktdatenabruf.
+Vollständige CRUD-Schnittstelle für Kontakterstellung, Kontoverknüpfung und Kommunikationskanäle.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |

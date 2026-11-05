@@ -1,44 +1,52 @@
-# 商业 CRM 与收入增长引擎
+# 商业 CRM 与收入引擎
 
-多租户企业级商业运营平台：整合客户 360、联系人上下文、潜客线索转化、5 阶段交易看板、销售漏斗管理与活动时间线。
+多租户企业商业运营平台，统一企业客户 360、联系人上下文、线索智能转化、看板式商机推进、2D 工作流工作室、多币种外汇治理与活动时间线。
 
-SCRIPE CRM 模块是专为体育组织、场馆运营方和职业俱乐部设计的核心商业运营引擎。它全面编排了从多渠道线索捕获、查重和主体验证，到 5 阶段交易推进、无障碍看板流转、默认漏斗治理以及只增不可修改的活动历史追踪的完整收入生命周期。
+SCRIPE CRM 模块是专为体育组织、场馆运营方和职业俱乐部设计的核心商业运营引擎。它统筹端到端收入全生命周期：从多渠道线索沉淀与去重，到动态 1..N 阶段推进、高无障碍看板、2D 工作流图谱设计、多币种实时外汇评估，以及不可篡改的销售活动时间线追踪。
 
-## 架构基础与系统边界
+## 架构基石与系统边界
 
-基于 .NET 10 整洁架构、AstraFlow CQRS 和 Next.js 16 MVVM 构建，具备多数据库模式隔离（PostgreSQL 18 运行时、SQL Server、Oracle）。依据平台不变量 D5/B，CRM 模块杜绝跨模块物理外键，通过逻辑 GUID 契约与主体内核（PartyKernel）、身份系统（Identity）及工单系统（WorkManagement）解耦交互。
+基于 .NET 10 清洁架构、AstraFlow CQRS 和 Next.js 16 MVVM 构建，具备多数据库架构隔离（PostgreSQL 18、SQL Server、Oracle）。遵循 D5/B 核心不变式，模块间严禁物理外键，全部通过逻辑 GUID 与 PartyKernel、Identity 和 WorkManagement 协同交互。
 
-### Building 商业客户 360
+### Building 企业客户 360
 
-全面融合 PartyKernel 组织主体的客户全景视图，聚合交易总值、活跃商机数与联系人层级。
+全方位商业客户档案，映射至 PartyKernel 组织实体，汇总商机金额与联系人树。
 
-### Users 联系人上下文与利益相关者
+### Users 联系人上下文与利益相关方
 
-基于角色的联系人档案，绑定 PartyKernel 个人主体，明确主要商务联系人及多渠道沟通途径。
+基于角色的联系人画像，关联 PartyKernel 人员实体，标注关键联系人与决策权限。
 
-### UserPlus 线索捕获与双向转化引擎
+### UserPlus 线索获取与双轨转化
 
-多渠道潜客接入，具备 ABM 母公司关联、每日调用上限、主体核验门禁与双重转化路径（租户开通 vs 商业交易）。
+多渠道线索收集，支持 ABM 同事关联、每日速率限制及双轨转化路径（新建租户或商业商机），配备防回退锁定。
 
-### TrendingUp 5 阶段交易流转生命周期
+### TrendingUp 商机交易全生命周期
 
-严格执行 PD-1 主体核验、PD-2 连续阶段推进、PD-3 重开状态保留、PD-4 结案结果分离与 PD-5 货币隔离不变量。
+严格遵循 PD-1 至 PD-5 不变式、有向图路径跃迁与三值多币种外汇快照引擎。
 
-### Kanban 交互式无障碍看板
+### Kanban 交互式高可访问性看板
 
-高响应流转看板，全面支持 WCAG 2.1 AA 键盘导航、拖拽操作及服务端校验失败时的客户端乐观状态即时回滚。
+高性能视觉交易看板，完全符合 WCAG 2.1 AA 键盘导航标准，支持列头多币种汇总与乐观回退机制。
 
-### Sliders 租户默认销售漏斗治理
+### Sliders 默认销售流程管理
 
-租户级漏斗管理工作台，支持阶段命名、1..5 连续置换排序、赢单概率配置与提案前置准入校验。
+针对动态 1..N 可配置阶段、赢单概率、出口校验规则及有向跃迁完整性的流程治理。
+
+### Network 主权 2D 工作流工作室
+
+交互式 2D 图形编辑器，配备 8 端口连接节点、正交 SVG 连线、阶段校验门禁与解耦看板列映射。
+
+### DollarSign 双层设置治理与外汇引擎
+
+租户级组织治理结合销售代表个性化偏好，支持多币种实时汇率快照与基准币种统一核算。
 
 ### Activity 销售执行台与活动时间线
 
-按时间顺序只增记录的客户交互追踪（通话、会议、邮件、任务、备注），并可无缝指派跟进工单至 WorkManagement。
+按时间顺序且不可修改的交互日志，无缝向 WorkManagement 派发后续跟进任务。
 
 ## 核心领域聚合根与模型
 
-领域模型严苛遵循业务不变量、UTC 时间戳精度、Base64 RowVersion 并发控制与 D4/B 行级安全权限。
+领域模型严守业务不变式，强制 UTC 时间戳精度，采用 Base64 RowVersion 并发令牌与 D4/B 行级安全控制。
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmOpportunity.cs -->
 ```csharp
@@ -68,9 +76,9 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 }
 ```
 
-## 5 层防御、字段级脱敏 (FLS) 与 PBAC 权限矩阵
+## 五层防御体系、FLS 字段脱敏与 PBAC 权限
 
-由 6 大资源的 31 个细粒度 PBAC 权限、D4/B 行级安全（负责人、团队、主管授权）及服务端针对无权限角色的财务字段脱敏共同保障。
+受控于跨 7 类资源的 32 项细粒度 PBAC 权限、D4/B 行级安全，以及服务器端权威的 FLS 财务字段脱敏。
 
 | Resource Area | Permissions | Access Gate & Visibility Scope |
 | --- | --- | --- |
@@ -83,7 +91,7 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 
 ## CRM REST API 控制器目录
 
-服务端权威的 ASP.NET Core 控制器，统一返回遵循 RFC-7807 规范的 Result<T> 封装对象。
+遵循 RFC-7807 规范，所有 ASP.NET Core 控制器均返回统一的 Result<T> 信封响应。
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -98,9 +106,9 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 | GET | /api/v1/crm/activities | [crm.activities.read] | Query chronological sales interaction timeline filtered by account or opportunity |
 | POST | /api/v1/crm/activities | [crm.activities.create] | Log append-only sales touchpoint and optionally delegate follow-up task to WorkManagement |
 
-## 模块提供程序、种子程序、权利与工作区
+## 模块提供程序、播种器与工作空间
 
-通过专用的提供程序和种子程序与 SCRIPE 平台基础集成。实施严格的商业隔离、配额管理、角色初始化和主轨道工作区导航。
+通过专用提供程序与播种器无缝接入 SCRIPE 平台基础设施，严格保障数据隔离与配额执行。
 
 | Subsystem Component | Contract Interface & Implementation | Responsibility & Governance |
 | --- | --- | --- |
@@ -111,16 +119,18 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 | Development Seeder | IModuleDevDataSeeder (CRMDevDataSeeder) | Seeds deterministic multi-status test data and Ahly SC demo personas for unmocked local development and UAT readiness. |
 
 > [!NOTE]
-> 所有变更类端点均需有效的 Bearer JWT 令牌、租户解析上下文以及适用的 RowVersion 并发令牌。
+> 所有写操作端点均需提供有效 Bearer JWT 令牌、租户上下文解析与 RowVersion 令牌。
 
 ---
 
 ## See Also
 
-- [商业客户 360](../../technical-docs/4.5-module-crm)
-- [联系人上下文与利益相关者](../../technical-docs/4.5-module-crm)
-- [潜客线索捕获、资质审查与双向转化](../../technical-docs/4.5-module-crm)
-- [商机生命周期流转与看板效能](../../technical-docs/4.5-module-crm)
-- [租户默认销售漏斗管理工作台](../../technical-docs/4.5-module-crm)
+- [企业客户 360](../../technical-docs/4.5-module-crm)
+- [联系人上下文与利益相关方](../../technical-docs/4.5-module-crm)
+- [线索获取、资格确认与双轨转化](../../technical-docs/4.5-module-crm)
+- [商机生命周期与看板流转](../../technical-docs/4.5-module-crm)
+- [租户默认销售流程管理工作室](../../technical-docs/4.5-module-crm)
+- [主权 2D 工作流工作室与动态流程引擎](../../technical-docs/4.5-module-crm)
+- [CRM 治理、双层设置体系与外汇引擎](../../technical-docs/4.5-module-crm)
 - [销售执行台与活动时间线](../../technical-docs/4.5-module-crm)
 

@@ -1,12 +1,12 @@
-# Contexto de Contactos e Interesados
+# Contexto de Contactos y Partes Interesadas
 
-Gestión de interesados vinculando identidades de personas de PartyKernel con cuentas comerciales.
+Gestión de partes interesadas vinculando personas de PartyKernel a cuentas comerciales.
 
-Permite a los equipos comerciales asociar personas clave y responsables de compras a cuentas comerciales.
+Permite a los equipos de ventas mapear directivos y personas clave con roles comerciales en las cuentas.
 
 ## Referencias Canónicas de Personas y Comunicación
 
-Las identidades se mantienen unificadas en PartyKernel mientras los roles en CRM se adaptan a cada inquilino.
+La identidad personal permanece única en PartyKernel mientras que su rol comercial es propio del inquilino.
 
 | Role Category | Description | Commercial Authority |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Las identidades se mantienen unificadas en PartyKernel mientras los roles en CRM
 
 ## Entidad CrmContactPartyRef y Reglas de Asociación
 
-Exige un contacto comercial principal por cuenta y valida los datos de contacto antes de la asociación.
+Exige un único contacto principal por cuenta y valida la existencia de la persona en PartyKernel.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmContactPartyRef.cs -->
 ```csharp
@@ -45,9 +45,9 @@ public class CrmContactPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## Puntos de Entrada REST de Contactos
+## Puntos Finales REST de Contactos y Consultas
 
-Operaciones completas para crear contactos, vincular cuentas y consultar canales de comunicación.
+Superficie CRUD completa para creación de contactos, enlace de cuentas y canales de comunicación.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |

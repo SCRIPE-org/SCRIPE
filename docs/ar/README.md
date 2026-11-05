@@ -47,4 +47,4 @@
 - [الوحدات](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-02T22:16:39.859Z*
+*Generated: 2026-11-05T11:50:08.555Z*

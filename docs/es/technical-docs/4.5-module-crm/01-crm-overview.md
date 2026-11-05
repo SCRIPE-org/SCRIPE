@@ -1,44 +1,52 @@
 # CRM Comercial y Motor de Ingresos
 
-Plataforma multiinquilino de operaciones comerciales: Cuentas 360, Contexto de Contactos, Calificación de Prospectos, Progresión de Acuerdos con Kanban, Administración de Pipeline y Línea de Tiempo de Actividades.
+Plataforma multiinquilino de operaciones comerciales que unifica Cuentas 360, Contexto de Contactos, Calificación de Clientes Potenciales, Progresión de Oportunidades con Kanban, Estudio de Flujo 2D, Gobernanza Multi-Moneda y Cronología de Actividades.
 
-El módulo SCRIPE CRM es el motor comercial central para organizaciones deportivas y operadores de recintos. Gestiona el ciclo completo de ingresos, desde la captación de prospectos y deduplicación hasta la progresión de acuerdos en Kanban y el registro cronológico inmutable de actividades.
+El módulo SCRIPE CRM es el motor comercial central diseñado para entidades deportivas, operadores de recintos y clubes profesionales. Orquesta el ciclo de ingresos completo, desde la captación multicanal y deduplicación hasta la progresión dinámica en 1..N etapas, Kanban accesible, modelado de flujo 2D, valoración multidivisa y registro de actividades inmutable.
 
 ## Fundamentos de Arquitectura y Límites del Sistema
 
-Basado en Clean Architecture .NET 10, AstraFlow CQRS y Next.js 16 MVVM con esquemas aislados multi-DB. Cumpliendo la invariante D5/B, no existen claves foráneas físicas entre módulos; las relaciones se gestionan mediante GUIDs lógicos.
+Construido bajo Clean Architecture .NET 10, AstraFlow CQRS y Next.js 16 MVVM con aislamiento multibase de datos (PostgreSQL 18, SQL Server, Oracle). Cumpliendo la invariante D5/B, no existen claves foráneas físicas entre módulos; las dependencias utilizan GUIDs lógicos con PartyKernel, Identity y WorkManagement.
 
 ### Building Cuentas Comerciales 360
 
-Perfiles de clientes 360 conectados a organizaciones de PartyKernel con métricas acumuladas de acuerdos.
+Perfiles integrales vinculados a organizaciones de PartyKernel con valor agregado del pipeline y jerarquías de contactos.
 
-### Users Contexto de Contactos e Interesados
+### Users Contexto de Contactos y Partes Interesadas
 
-Perfiles de contactos basados en roles vinculados a personas de PartyKernel con canales de comunicación.
+Contactos basados en roles vinculados a personas de PartyKernel con indicadores de contacto principal y autoridad de decisión.
 
-### UserPlus Captación y Conversión Dual de Prospectos
+### UserPlus Captación y Doble Conversión de Clientes Potenciales
 
-Entrada multicanal con vinculación ABM, límites diarios y doble vía de conversión (Inquilino vs Acuerdo comercial).
+Entrada multicanal con enlace ABM, límites diarios y dos rutas de conversión con bloqueo contra retrocesos.
 
-### TrendingUp Progresión de Acuerdos en 5 Fases
+### TrendingUp Ciclo de Vida de Oportunidades Comerciales
 
-Ciclo de acuerdos riguroso con cumplimiento de invariantes PD-1 a PD-5 y enmascaramiento FLS.
+Ciclo riguroso conforme a invariantes PD-1 a PD-5, transiciones dirigidas y motor FX multidivisa de triple valor.
 
 ### Kanban Tablero Kanban Interactivo y Accesible
 
-Tablero visual de acuerdos con soporte de teclado WCAG 2.1 AA y reversión optimista ante fallos del servidor.
+Tablero ágil con navegación por teclado WCAG 2.1 AA, sumas multidivisa en cabeceras y reversión optimista.
 
 ### Sliders Administración del Pipeline Predeterminado
 
-Estudio de configuración del pipeline del inquilino para nombres de fases, orden de permutación y probabilidades.
+Gobernanza de ventas para etapas dinámicas 1..N, probabilidades de éxito y puertas de salida con validadores.
 
-### Activity Mesa de Ejecución de Ventas y Actividades
+### Network Estudio de Flujo de Trabajo 2D Soberano
 
-Registro cronológico inmutable de interacciones con delegación de tareas a WorkManagement.
+Editor gráfico 2D interactivo con nodos de 8 puertos, aristas SVG ortogonales, puertas de validación y columnas desacopladas.
+
+### DollarSign Gobernanza de Ajustes de Dos Niveles y Motor FX
+
+Reglas organizativas para el inquilino combinadas con preferencias del vendedor, tipos de cambio en tiempo real y valoración base.
+
+### Activity Mesa de Ejecución Comercial y Cronología
+
+Registro cronológico inmutable de interacciones con delegación fluida de tareas hacia WorkManagement.
 
 ## Raíces de Agregado del Dominio y Modelos
 
-El modelo de dominio aplica reglas estrictas, marcas de tiempo UTC y tokens RowVersion en Base64.
+El modelo de dominio aplica reglas estrictas, marcas de tiempo UTC y tokens de concurrencia RowVersion en Base64.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmOpportunity.cs -->
 ```csharp
@@ -70,7 +78,7 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 
 ## Seguridad en 5 Capas, Enmascaramiento FLS y PBAC
 
-Controlado por 31 permisos PBAC, seguridad a nivel de registro D4/B y enmascaramiento FLS de importes financieros.
+Regulado por 32 permisos PBAC, seguridad de fila D4/B y enmascaramiento FLS en servidor para cifras financieras.
 
 | Resource Area | Permissions | Access Gate & Visibility Scope |
 | --- | --- | --- |
@@ -81,9 +89,9 @@ Controlado por 31 permisos PBAC, seguridad a nivel de registro D4/B y enmascaram
 | Pipelines | crm.pipelines.read, manage | Single tenant default pipeline invariant, contiguous 1..5 permutations |
 | Activities | crm.activities.read, create | Append-only interaction audit timeline, WorkManagement follow-ups |
 
-## Catálogo de Controladores REST API del CRM
+## Catálogo de Controladores API REST de CRM
 
-Controladores ASP.NET Core que devuelven respuestas uniformes mediante el patrón Result<T>.
+Controladores ASP.NET Core que devuelven respuestas uniformes Result<T> conforme a RFC-7807.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -98,9 +106,9 @@ Controladores ASP.NET Core que devuelven respuestas uniformes mediante el patró
 | GET | /api/v1/crm/activities | [crm.activities.read] | Query chronological sales interaction timeline filtered by account or opportunity |
 | POST | /api/v1/crm/activities | [crm.activities.create] | Log append-only sales touchpoint and optionally delegate follow-up task to WorkManagement |
 
-## Proveedores del Módulo, Sembradores, Derechos y Espacios de Trabajo
+## Proveedores de Módulo, Sembradores y Espacios de Trabajo
 
-Integración con los fundamentos de la plataforma SCRIPE mediante proveedores y sembradores especializados. Aplica aislamiento comercial, cuotas, roles y navegación en riel principal.
+Integración con la plataforma SCRIPE mediante proveedores y sembradores para aislamiento comercial y cuotas.
 
 | Subsystem Component | Contract Interface & Implementation | Responsibility & Governance |
 | --- | --- | --- |
@@ -111,16 +119,18 @@ Integración con los fundamentos de la plataforma SCRIPE mediante proveedores y 
 | Development Seeder | IModuleDevDataSeeder (CRMDevDataSeeder) | Seeds deterministic multi-status test data and Ahly SC demo personas for unmocked local development and UAT readiness. |
 
 > [!NOTE]
-> Todas las rutas mutables requieren tokens Bearer JWT y tokens RowVersion para control de concurrencia.
+> Los puntos finales mutables exigen tokens Bearer JWT válidos y tokens de concurrencia RowVersion.
 
 ---
 
 ## See Also
 
 - [Cuentas Comerciales 360](../../technical-docs/4.5-module-crm)
-- [Contexto de Contactos e Interesados](../../technical-docs/4.5-module-crm)
-- [Captación, Calificación y Conversión Dual de Prospectos](../../technical-docs/4.5-module-crm)
+- [Contexto de Contactos y Partes Interesadas](../../technical-docs/4.5-module-crm)
+- [Captación, Calificación y Doble Conversión de Prospectos](../../technical-docs/4.5-module-crm)
 - [Ciclo de Vida de Oportunidades y Velocidad Kanban](../../technical-docs/4.5-module-crm)
 - [Estudio de Administración del Pipeline Predeterminado](../../technical-docs/4.5-module-crm)
-- [Mesa de Ejecución de Ventas y Línea de Tiempo](../../technical-docs/4.5-module-crm)
+- [Estudio de Flujo 2D Soberano y Motor Dinámico](../../technical-docs/4.5-module-crm)
+- [Gobernanza de CRM, Ajustes de Dos Niveles y Motor FX](../../technical-docs/4.5-module-crm)
+- [Mesa de Ejecución Comercial y Cronología de Actividades](../../technical-docs/4.5-module-crm)
 

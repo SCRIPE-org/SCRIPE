@@ -1,36 +1,44 @@
 # CRM Commercial & Moteur de Revenus
 
-Plateforme multi-tenant d'opérations commerciales unifiant Comptes 360, Contexte des Contacts, Qualification des Prospects, Progression des Opportunités avec Kanban, Administration du Pipeline et Historique des Activités.
+Plateforme multi-tenant d'opérations commerciales unifiant Comptes 360, Contexte des Contacts, Qualification des Prospects, Progression des Opportunités avec Kanban, Studio de Workflow 2D, Gouvernance & Moteur Multi-Devises et Historique des Activités.
 
-Le module SCRIPE CRM est le moteur commercial central destiné aux organisations sportives et aux gestionnaires d'infrastructures. Il orchestre l'ensemble du cycle de revenus, de l'acquisition multicanale des prospects et la déduplication jusqu'à la progression en 5 étapes, le Kanban accessible et le journal d'activités immuable.
+Le module SCRIPE CRM est le moteur commercial central destiné aux organisations sportives, exploitants de sites et clubs professionnels. Il orchestre l'ensemble du cycle de revenus, de l'acquisition multicanale des prospects et la déduplication jusqu'à la progression dynamique en 1..N étapes, le Kanban accessible, la modélisation graphique 2D, l'évaluation multi-devises et le journal d'activités immuable.
 
 ## Fondations Architecturales & Périmètres du Système
 
-Conçu selon la Clean Architecture .NET 10, AstraFlow CQRS et Next.js 16 MVVM avec isolation multi-DB. Conformément à l'invariante D5/B, aucun lien physique de clé étrangère n'existe entre modules ; les dépendances reposent sur des GUID logiques.
+Conçu selon la Clean Architecture .NET 10, AstraFlow CQRS et Next.js 16 MVVM avec isolation multi-DB (moteur PostgreSQL 18, SQL Server, Oracle). Conformément à l'invariante D5/B, aucun lien physique de clé étrangère n'existe entre modules ; les dépendances reposent sur des GUID logiques avec PartyKernel, Identity et WorkManagement.
 
 ### Building Comptes Commerciaux 360
 
-Profils clients holistiques reliés aux organisations de PartyKernel avec cumul des valeurs d'opportunités.
+Profils clients holistiques reliés aux organisations de PartyKernel avec cumul des valeurs d'opportunités et arborescence des contacts.
 
 ### Users Contexte des Contacts & Parties Prenantes
 
-Fiches de contacts associées aux personnes de PartyKernel avec identification du contact principal.
+Fiches de contacts associées aux personnes de PartyKernel avec identification du contact principal et autorités décisionnelles.
 
 ### UserPlus Acquisition & Double Conversion des Prospects
 
-Entrée multicanale avec liaison ABM, plafonds quotidiens et deux parcours de conversion (Locataire vs Opportunité).
+Entrée multicanale avec liaison ABM, plafonds quotidiens et deux parcours de conversion avec verrouillage de rétrogradation.
 
-### TrendingUp Progression des Opportunités en 5 Étapes
+### TrendingUp Cycle de Vie des Opportunités
 
-Cycle de vente strict respectant les invariantes PD-1 à PD-5 et le masquage FLS.
+Cycle de vente strict respectant les invariantes PD-1 à PD-5, transitions dirigées et moteur multi-devises à triple valeur.
 
 ### Kanban Tableau Kanban Interactif & Accessible
 
-Tableau visuel fluide avec compatibilité clavier WCAG 2.1 AA et annulation optimiste en cas de rejet.
+Tableau visuel fluide avec compatibilité clavier WCAG 2.1 AA, totaux multi-devises en en-tête et annulation optimiste.
 
 ### Sliders Administration du Pipeline par Défaut
 
-Studio de paramétrage du pipeline pour les intitulés d'étapes, la permutation 1..5 et les probabilités.
+Gouvernance des flux de vente pour étapes dynamiques 1..N, probabilités de gain et validation des sorties d'étapes.
+
+### Network Studio de Workflow 2D Souverain
+
+Éditeur graphique 2D interactif avec nœuds à 8 ports, arêtes SVG orthogonales, portes de validation et mappage de colonnes découplé.
+
+### DollarSign Gouvernance d'Équipement Double Niveau & Moteur FX
+
+Règles d'organisation pour le locataire associées aux préférences du commercial, suivi instantané des taux de change et devise de référence.
 
 ### Activity Desk d'Exécution Commerciale & Activités
 
@@ -70,7 +78,7 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 
 ## Sécurité à 5 Niveaux, Masquage FLS & PBAC
 
-Gouverné par 31 permissions PBAC, la sécurité D4/B au niveau des lignes et le masquage FLS des données financières.
+Gouverné par 32 permissions PBAC, la sécurité D4/B au niveau des lignes et le masquage FLS des données financières.
 
 | Resource Area | Permissions | Access Gate & Visibility Scope |
 | --- | --- | --- |
@@ -100,7 +108,7 @@ Contrôleurs ASP.NET Core retournant des enveloppes standardisées selon le patr
 
 ## Fournisseurs de Module, Seeders, Droits et Espaces de Travail
 
-Intégration avec les fondations de la plateforme SCRIPE via des fournisseurs et seeders spécialisés. Applique l'isolation commerciale, la gestion des quotas et l'espace de travail dédié.
+Intégration avec les fondations de la plateforme SCRIPE via des fournisseurs et seeders spécialisés.
 
 | Subsystem Component | Contract Interface & Implementation | Responsibility & Governance |
 | --- | --- | --- |
@@ -122,5 +130,7 @@ Intégration avec les fondations de la plateforme SCRIPE via des fournisseurs et
 - [Acquisition, Qualification & Double Conversion des Prospects](../../technical-docs/4.5-module-crm)
 - [Cycle de Vie des Opportunités & Vélocité Kanban](../../technical-docs/4.5-module-crm)
 - [Studio d'Administration du Pipeline par Défaut](../../technical-docs/4.5-module-crm)
+- [Studio de Workflow 2D Souverain & Moteur Dynamique](../../technical-docs/4.5-module-crm)
+- [Gouvernance CRM, Configuration Double Niveau & Moteur FX](../../technical-docs/4.5-module-crm)
 - [Desk d'Exécution Commerciale & Historique des Activités](../../technical-docs/4.5-module-crm)
 

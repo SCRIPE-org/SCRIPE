@@ -47,4 +47,4 @@
 - [模块](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-02T22:16:46.512Z*
+*Generated: 2026-11-05T11:50:09.231Z*

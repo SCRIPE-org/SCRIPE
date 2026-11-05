@@ -1,12 +1,12 @@
-# Mesa de Ejecución de Ventas y Línea de Tiempo
+# Mesa de Ejecución Comercial y Cronología de Actividades
 
-Registro cronológico inmutable de interacciones y delegación de tareas a WorkManagement.
+Registro cronológico inmutable de interacciones y delegación de tareas a WorkManagement sin claves foráneas.
 
-Espacio integrado para comerciales donde registrar llamadas, reuniones, notas y tareas de seguimiento.
+Espacio integrado para comerciales para registrar llamadas, reuniones, notas y tareas de seguimiento.
 
-## Propiedad de la Línea de Tiempo e Invariante D5/B
+## Propiedad de la Cronología e Invariante D5/B
 
-CRM es dueño del registro inmutable; las tareas de seguimiento se crean en WorkManagement mediante GUIDs lógicos.
+CRM posee el registro cronológico; las tareas de seguimiento se crean en WorkManagement mediante GUIDs lógicos.
 
 | Activity Kind | Business Purpose | WorkManagement Task Delegation |
 | --- | --- | --- |
@@ -16,9 +16,9 @@ CRM es dueño del registro inmutable; las tareas de seguimiento se crean en Work
 | Task | Internal commercial operational action items | Directly synchronized to assignee's task backlog |
 | Note | Unstructured qualitative context and account observations | Informational audit trail; does not require task creation |
 
-## Diseño de la Mesa de Ejecución de Ventas y Vista Dividida
+## Diseño de la Mesa de Ventas y Vista Dividida
 
-Interfaz moderna de panel dividido con contexto de cliente y flujo cronológico de actividades.
+Interfaz en dos paneles que muestra el contexto del cliente a la izquierda y el historial cronológico a la derecha.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmSalesActivity.cs -->
 ```csharp
@@ -47,11 +47,11 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 
 ## Flujo de Delegación de Tareas a WorkManagement
 
-Convierte conclusiones de reuniones en tareas asignadas con responsables y fechas límite.
+Convierte compromisos de reuniones en tareas operativas con fechas de vencimiento y responsables.
 
-## Puntos de Entrada REST de Actividades
+## Puntos Finales REST de Actividades
 
-Rutas para consultar cronogramas, registrar interacciones y programar tareas delegadas.
+Permite consultar historiales, registrar interacciones completadas y programar tareas de seguimiento.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |

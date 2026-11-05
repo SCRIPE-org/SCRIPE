@@ -1,58 +1,69 @@
 # Estudio de Administración del Pipeline Predeterminado
 
-Gobernanza del pipeline del inquilino, inmutabilidad de fases y reglas de alcance.
+Gobernanza de etapas dinámicas (1..N), orden de permutación contigua y pruebas de alcance.
 
-Permite a los administradores personalizar su flujo comercial garantizando la integridad de los datos.
+Permite a los administradores configurar su flujo de ventas protegiendo las oportunidades activas contra corrupción.
 
-## Ley de Pipeline Único e Inmutabilidad de Fases Canónicas
+## Gobernanza y Arquitectura de Etapas Dinámicas (1..N)
 
-Exactamente un pipeline activo por inquilino; las 5 claves canónicas no se pueden eliminar ni renombrar.
+Pipelines completamente dinámicos: los inquilinos pueden iniciar con 2 etapas simples o escalar a flujos empresariales complejos.
 
 | Canonical Stage Key | Default Label (EN / AR) | Default Win % | Stage Category |
 | --- | --- | --- | --- |
 | discovery | Discovery / الاستكشاف | 10% | Initial lead qualification & needs analysis |
 | qualification | Qualification / التأهيل | 30% | BANT confirmation & stakeholder engagement |
-| proposal | Proposal / تقديم العرض | 60% | Commercial terms transmittal (Requires verified PartyId) |
-| negotiation | Negotiation / التفاوض | 80% | Contract legal review & procurement |
-| closing | Closing / الإغلاق | 90% | Final signatory execution |
+| solution_fit | Solution Fit / ملاءمة الحل | 50% | Technical evaluation & requirements alignment |
+| proposal | Proposal / تقديم العرض | 70% | Commercial terms transmittal (Requires verified PartyId) |
+| negotiation | Negotiation / التفاوض | 85% | Contract legal review & procurement negotiations |
+| closing | Closing / الإغلاق | 95% | Final signatory execution & fulfillment handoff |
 
-## Orden de Permutación y Puerta de Alcance Previo a la Propuesta
+## Orden de Permutación y Puerta Previa a la Propuesta
 
-Requiere una permutación continua del 1 al 5 y exige fases de descubrimiento previas a la propuesta formal.
+Exige una secuencia continua de 1 a N y obliga a que exista una fase de evaluación previa a la propuesta formal.
 
 <!-- src/Modules/CRM/CRM.Application/Pipelines/Commands/UpdateDefaultPipelineCommandHandler.cs -->
 ```csharp
-// Validation 1: Canonical 5-Stage Set Immutability
-var expectedKeys = new HashSet<string> { "discovery", "qualification", "proposal", "negotiation", "closing" };
-var incomingKeys = request.Stages.Select(s => s.Key).ToHashSet();
-if (!expectedKeys.SetEquals(incomingKeys))
-    return Result.Fail("pipeline_stages_canonical_set_immutable");
-
-// Validation 2: Contiguous 1..5 Permutation Sort Order
+// Validation 1: Contiguous Permutation Sort Order (1..N)
 var sortOrders = request.Stages.Select(s => s.SortOrder).OrderBy(x => x).ToList();
-if (!sortOrders.SequenceEqual(new[] { 1, 2, 3, 4, 5 }))
+var expectedContiguous = Enumerable.Range(1, request.Stages.Count).ToList();
+if (!sortOrders.SequenceEqual(expectedContiguous))
     return Result.Fail("pipeline_stages_order_must_be_contiguous_permutation");
 
+// Validation 2: Transition Integrity & Reachability
+var stageKeySet = request.Stages.Select(s => s.Key).ToHashSet();
+foreach (var transition in request.Transitions)
+{
+    if (!stageKeySet.Contains(transition.FromStageKey) || !stageKeySet.Contains(transition.ToStageKey))
+        return Result.Fail("pipeline_transition_references_unknown_stage");
+}
+
 // Validation 3: Pre-Proposal Reachability Gate
-var proposalOrder = request.Stages.First(s => s.Key == "proposal").SortOrder;
-var precedingStages = request.Stages.Where(s => s.SortOrder < proposalOrder).Select(s => s.Key);
-if (!precedingStages.Any(k => k is "discovery" or "qualification"))
-    return Result.Fail("pipeline_proposal_must_be_preceded_by_qualification");
+var proposalStage = request.Stages.FirstOrDefault(s => s.Key == "proposal");
+if (proposalStage != null)
+{
+    var hasPrecedingDiscoveryOrQualification = request.Stages
+        .Any(s => s.SortOrder < proposalStage.SortOrder && s.Key is "discovery" or "qualification" or "solution_fit");
+    if (!hasPrecedingDiscoveryOrQualification)
+        return Result.Fail("pipeline_proposal_must_be_preceded_by_qualification");
+}
 ```
 
-## Puntos de Entrada REST de Configuración del Pipeline
+## Puntos Finales REST de Configuración de Pipeline
 
-Rutas para consultar y actualizar atómicamente el pipeline en PostgreSQL en dos fases.
+Rutas para consultar y actualizar el pipeline de forma atómica en dos fases en PostgreSQL.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
-| GET | /api/v1/crm/pipelines/default | [crm.pipelines.read] | Retrieve tenant's single default commercial pipeline definition with all 5 active stages |
-| PUT | /api/v1/crm/pipelines/default | [crm.pipelines.manage] | Update default commercial pipeline labels, stage ordering, and win probabilities in PostgreSQL |
+| GET | /api/v1/crm/pipelines/default | [crm.pipelines.read] | Retrieve tenant's default commercial pipeline definition with all active stages, transitions, and column mappings |
+| PUT | /api/v1/crm/pipelines/default | [crm.pipelines.manage] | Update default commercial pipeline labels, stage ordering, win probabilities, and exit validators |
+| POST | /api/v1/crm/pipelines/validate | [crm.pipelines.manage] | Validate pipeline graph consistency, directed edge connectivity, and gate rules prior to commit |
 
 ---
 
 ## See Also
 
 - [CRM Comercial y Motor de Ingresos](../../technical-docs/4.5-module-crm)
+- [Estudio de Flujo 2D Soberano y Motor Dinámico](../../technical-docs/4.5-module-crm)
 - [Ciclo de Vida de Oportunidades y Velocidad Kanban](../../technical-docs/4.5-module-crm)
+- [Gobernanza de CRM, Ajustes de Dos Niveles y Motor FX](../../technical-docs/4.5-module-crm)
 

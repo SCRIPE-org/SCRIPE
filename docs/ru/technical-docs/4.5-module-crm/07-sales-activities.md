@@ -1,12 +1,12 @@
-# Рабочее место продаж и хронология активностей
+# Рабочее место менеджера и хронология активностей
 
-Неизменяемый журнал взаимодействий и делегирование задач в WorkManagement.
+Неизменяемый журнал взаимодействий и делегирование задач в WorkManagement без внешних ключей.
 
-Интегрированное рабочее пространство для фиксации звонков, встреч, заметок и контроля поручений.
+Единая среда для фиксации звонков, встреч, заметок и оперативных задач менеджеров по продажам.
 
-## Владение хронологией и инвариант D5/B
+## Владение историей активностей и инвариант D5/B
 
-CRM владеет хронологической лентой событий; задачи создаются в WorkManagement через логические GUID.
+CRM владеет историей; связанные задачи создаются в WorkManagement через логические GUID.
 
 | Activity Kind | Business Purpose | WorkManagement Task Delegation |
 | --- | --- | --- |
@@ -16,9 +16,9 @@ CRM владеет хронологической лентой событий; �
 | Task | Internal commercial operational action items | Directly synchronized to assignee's task backlog |
 | Note | Unstructured qualitative context and account observations | Informational audit trail; does not require task creation |
 
-## Макет рабочего места продаж и разделенный вид
+## Компоновка рабочего места и разделенный экран
 
-Современный интерфейс с карточкой клиента слева и хронологической лентой событий справа.
+Адаптивный двухпанельный интерфейс с контекстом клиента слева и хронологией взаимодействий справа.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmSalesActivity.cs -->
 ```csharp
@@ -45,13 +45,13 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 }
 ```
 
-## Сценарий делегирования задач в WorkManagement
+## Процесс делегирования задач в WorkManagement
 
-Преобразует договоренности со встреч в контролируемые рабочие задачи со сроками и исполнителями.
+Превращает договоренности со встреч в контролируемые рабочие задачи со сроками и ответственными.
 
-## REST эндпоинты активностей
+## Эндпоинты REST для активностей
 
-Маршруты для чтения хронологии, сохранения взаимодействий и планирования поручений.
+Позволяет запрашивать историю, регистрировать контакты и планировать повторные действия.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -62,8 +62,8 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 
 ## See Also
 
-- [Коммерческая CRM и двигатель выручки](../../technical-docs/4.5-module-crm)
-- [Коммерческие клиенты 360](../../technical-docs/4.5-module-crm)
-- [Жизненный цикл сделок и скорость Канбан](../../technical-docs/4.5-module-crm)
+- [Коммерческая CRM и Движок Доходов](../../technical-docs/4.5-module-crm)
+- [Коммерческие счета 360](../../technical-docs/4.5-module-crm)
+- [Жизненный цикл сделок и скорость канбана](../../technical-docs/4.5-module-crm)
 - [Рабочие задачи и схемы динамических полей](../../technical-docs/16-module-work-management)
 

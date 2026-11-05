@@ -1,12 +1,12 @@
 # Kommerzielle Accounts 360
 
-360-Grad-Kundenansicht, PartyKernel-Organisationsverknüpfung und Finanzmetriken.
+Einheitliche 360-Grad-Kundenansicht, PartyKernel-Organisationsanbindung und Finanzkennzahlen.
 
-Kommerzielle Konten repräsentieren juristische Geschäftspartner, Sponsoren und Vereine ohne Metadaten-Duplizierung.
+Accounts repräsentieren juristische Geschäftspartner, Sponsoren und Vereine ohne redundante Datenhaltung.
 
-## PartyKernel-Integration & Universelle Partei-Architektur
+## PartyKernel-Integration & Universelle Parteiarchitektur
 
-PartyKernel bleibt das führende Identitätssystem, während CRM die Geschäftsbeziehung verwaltet.
+PartyKernel fungiert als führendes System für Identitäten, während CRM die kommerzielle Beziehungsebene verwaltet.
 
 | Attribute / Concept | System of Record | CRM Role & Responsibility |
 | --- | --- | --- |
@@ -17,9 +17,9 @@ PartyKernel bleibt das führende Identitätssystem, während CRM die Geschäftsb
 | Pipeline Value Rollup | CRM (Computed Aggregate) | Sum of estimated amount for open vs won opportunities. |
 | Interaction History | CRM (CrmSalesActivity) | Chronological timeline of touchpoints with this legal entity. |
 
-## CrmAccountPartyRef Entität & 360-Projektionen
+## CrmAccountPartyRef-Entität & 360-Projektionen
 
-Kombiniert Partei-Referenzen mit Umsatzhistorie und rollenbasierter Datenzugriffskontrolle.
+Verknüpft logische Parteireferenzen mit Metadaten, Lifetime-Value-Berechnungen und Besitzrechten.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmAccountPartyRef.cs -->
 ```csharp
@@ -44,13 +44,13 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## D4/B-Datensatzsicherheit & Finanz-FLS-Maskierung
+## D4/B-Zeilensicherheit & FLS-Finanzmaskierung
 
-Vertriebsmitarbeiter sehen zugewiesene Konten; Finanzwerte werden bei fehlender Berechtigung maskiert.
+Vertriebsmitarbeiter sehen nur zugewiesene Accounts; Finanzwerte werden ohne Berechtigung maskiert.
 
 ## Accounts REST-Endpunkte & Verträge
 
-Bietet paginierte Suche, 360-Grad-Details, Kontenerstellung und Eigentümerverwaltung.
+Ermöglicht paginierte Suche, 360-Grad-Details, Accounterstellung und Eigentümerverwaltung.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -65,6 +65,6 @@ Bietet paginierte Suche, 360-Grad-Details, Kontenerstellung und Eigentümerverwa
 
 - [Kommerzielles CRM & Revenue Engine](../../technical-docs/4.5-module-crm)
 - [Kontaktkontext & Stakeholder](../../technical-docs/4.5-module-crm)
-- [Opportunities-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
+- [Opportunity-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
 - [Party-Kernel-Modul](../../technical-docs/10-module-party-kernel)
 

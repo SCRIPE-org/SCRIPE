@@ -1,24 +1,24 @@
 # Ciclo de Vida de Oportunidades y Velocidad Kanban
 
-Gestión integral de acuerdos comerciales, 5 invariantes obligatorias (PD-1 a PD-5) y Kanban accesible.
+Motor integral de acuerdos comerciales con 5 invariantes obligatorias (PD-1 a PD-5) y Kanban accesible.
 
-Las oportunidades son el motor de ventas de SCRIPE CRM para gestionar acuerdos a través de 5 fases estructuradas.
+Las oportunidades son el motor de ingresos de SCRIPE CRM y avanzan a través de fases configurables.
 
-## Las 5 Invariantes No Negociables del Pipeline (PD-1 a PD-5)
+## Las 5 Invariantes Obligatorias del Pipeline (PD-1 a PD-5)
 
-PD-1 Verificación de parte obligatoria; PD-2 Fases contiguas; PD-3 Preservación de fase al reabrir; PD-4 Cierres separados; PD-5 Partición estricta por moneda.
+PD-1 Verificación de parte; PD-2 Progresión por grafo dirigido; PD-3 Preservación de estado al reabrir; PD-4 Resultados de cierre segregados; PD-5 Motor FX multidivisa de triple valor.
 
 | Invariant Code | Rule Definition | Validation & Architectural Guarantee |
 | --- | --- | --- |
 | PD-1 | Non-Bypassable Party Verification Gate | PartyId (PartyKernel Organization or Person) is strictly required before entering Proposal stage, Won closure, or HQ contract fulfillment. |
-| PD-2 | Contiguous 5-Stage Progression | Standard transitions advance to adjacent forward stage (Discovery -> Qualification -> Proposal -> Negotiation -> Closing). Skipping requires explicit override. |
+| PD-2 | Directed Transition Graph Progression | Stage transitions must follow configured directed transitions in the active pipeline workflow, obeying stage exit validator gates and forward/backward path rules. |
 | PD-3 | Deterministic Reopen State Preservation | Reopening a closed opportunity restores its exact pre-closure stage stored in LastActiveStageKey rather than resetting to stage 1. |
 | PD-4 | Segregated Closed Outcomes | Closed opportunities terminate in distinct terminal states: ClosedWon, ClosedLost (requires reason code & competitor), ClosedDisqualified, or HqWithdrawn. |
-| PD-5 | Strict Per-Currency Estimation | Deals and kanban columns are strictly partitioned by currency code (SAR, USD, EUR); cross-currency arithmetic is strictly prohibited in aggregates. |
+| PD-5 | Triple-Value Multi-Currency FX Engine | Deals track Original Amount + Currency, Converted Base Amount, and FxRateSnapshot. Aggregates and kanban headers compute standardized Base Currency rollups. |
 
 ## Concurrencia RowVersion en Base64 y Enmascaramiento FLS
 
-Evita pérdidas de actualización simultáneas y oculta cifras financieras a usuarios sin permisos.
+Evita pérdidas de datos por concurrencia y oculta importes financieros a usuarios sin privilegios.
 
 <!-- src/Modules/CRM/CRM.Application/Opportunities/Services/OpportunityFlsProjector.cs -->
 ```csharp
@@ -30,53 +30,38 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
         Id = opp.Id,
         Title = opp.Title,
         StageKey = opp.StageKey,
-        Status = opp.Status,
-        CurrencyCode = opp.CurrencyCode,
-        RowVersion = Convert.ToBase64String(opp.RowVersion),
-        
-        // FLS Projection: Hide amounts from unauthorized roles
         EstimatedAmount = canViewFinancials ? opp.EstimatedAmount : null,
-        MaskedFieldKeys = canViewFinancials ? [] : new[] { "estimatedAmount" }
+        BaseEstimatedAmount = canViewFinancials ? opp.BaseEstimatedAmount : null,
+        CurrencyCode = opp.CurrencyCode,
+        CanViewFinancials = canViewFinancials,
+        MaskedFieldKeys = canViewFinancials ? [] : ["EstimatedAmount", "BaseEstimatedAmount"],
+        RowVersion = Convert.ToBase64String(opp.RowVersion)
     };
 }
 ```
 
 ## Arquitectura del Tablero Kanban Interactivo
 
-Construido con Next.js 16 y @core/ui/* con accesibilidad total por teclado según WCAG 2.1 AA.
+Desarrollado con Next.js 16 y @core/ui/* con accesibilidad por teclado WCAG 2.1 AA y totales en cabecera.
 
-```mermaid
-graph LR
-    s1["1. Discovery"]
-    %% s1: Initial stakeholder discovery & scope qualification
-    s2["2. Qualification"]
-    %% s2: BANT confirmation & technical evaluation
-    s3["3. Proposal"]
-    %% s3: Commercial terms transmittal (PD-1 Party Verified)
-    s4["4. Negotiation"]
-    %% s4: Contract pricing review & legal drafting
-    s5["5. Closing"]
-    %% s5: Final signature authorization (Won or Lost outcome)
-    s1 -->|"Advance"| s2
-    s2 -->|"Advance (PD-1 Gate)"| s3
-    s3 -->|"Advance"| s4
-    s4 -->|"Advance"| s5
-```
+| Kanban Capability | Implementation Pattern | User Experience Impact |
+| --- | --- | --- |
+| Base Currency Header Rollup | Multi-currency sum formatted with converted base total (e.g. USD 2.7M / SAR 6.1M -> Base USD 4.3M) | Gives commercial directors instant aggregate pipeline visibility across international currencies. |
+| Dynamic Board Columns | Columns dynamically map to workflow stages or grouped status categories | Adapts seamlessly whether the pipeline has 3 simple stages or 8 specialized enterprise stages. |
+| Optimistic Movement & Rollback | Instant UI position update with automatic revert if server-side validator gate fails | Provides lightning-fast user experience while maintaining absolute server validation integrity. |
+| WCAG 2.1 AA Keyboard Traversal | Space/Enter pick, arrow key traversal between columns, Esc cancellation | 100% accessible to assistive technologies without requiring a mouse. |
 
-## Puntos de Entrada REST de Oportunidades
+## Puntos Finales REST de Oportunidades
 
-Comandos de avance de fase, cierre ganado/perdido, reapertura y consultas agrupadas para Kanban.
+Comandos de avance de etapa, cierres ganados/perdidos, reapertura y consultas agrupadas para Kanban.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
-| GET | /api/v1/crm/opportunities | [crm.opportunities.read] | List opportunities with pagination, search, status, and stage filtering under D4/B |
-| GET | /api/v1/crm/opportunities/kanban | [crm.opportunities.read] | Get currency-partitioned Kanban board view with per-stage deal groupings and aggregate totals |
-| GET | /api/v1/crm/opportunities/{id} | [crm.opportunities.read] | Get detailed opportunity record including stage history, PartyKernel party profile, and FLS figures |
-| POST | /api/v1/crm/opportunities | [crm.opportunities.create] | Create an opportunity validating party verification, pipeline currency, and initial stage |
-| PUT | /api/v1/crm/opportunities/{id}/stage | [crm.opportunities.stage] | Advance or transition opportunity stage verifying contiguous order (PD-2) and RowVersion |
-| POST | /api/v1/crm/opportunities/{id}/close-won | [crm.opportunities.close] | Mark deal ClosedWon enforcing PD-1 Party Verification and recording win timestamp |
-| POST | /api/v1/crm/opportunities/{id}/close-lost | [crm.opportunities.close] | Mark deal ClosedLost capturing mandatory loss reason code and optional competitor name |
-| POST | /api/v1/crm/opportunities/{id}/reopen | [crm.opportunities.reopen] | Reopen terminal deal restoring its exact pre-closure LastActiveStageKey (PD-3) |
+| GET | /api/v1/crm/opportunities | [crm.opportunities.read] | List opportunities with pagination, search, status filter, and FLS masking |
+| POST | /api/v1/crm/opportunities | [crm.opportunities.create] | Create commercial opportunity with currency code and initial stage |
+| PUT | /api/v1/crm/opportunities/{id}/stage | [crm.opportunities.advance] | Advance or regress stage according to active pipeline transitions and exit validators |
+| POST | /api/v1/crm/opportunities/{id}/close | [crm.opportunities.close] | Terminate deal as ClosedWon, ClosedLost, or ClosedDisqualified |
+| POST | /api/v1/crm/opportunities/{id}/reopen | [crm.opportunities.manage] | Restore closed deal to its exact pre-closure stage stored in LastActiveStageKey |
 
 ---
 
@@ -84,6 +69,6 @@ Comandos de avance de fase, cierre ganado/perdido, reapertura y consultas agrupa
 
 - [CRM Comercial y Motor de Ingresos](../../technical-docs/4.5-module-crm)
 - [Estudio de Administración del Pipeline Predeterminado](../../technical-docs/4.5-module-crm)
-- [Cuentas Comerciales 360](../../technical-docs/4.5-module-crm)
-- [Mesa de Ejecución de Ventas y Línea de Tiempo](../../technical-docs/4.5-module-crm)
+- [Estudio de Flujo 2D Soberano y Motor Dinámico](../../technical-docs/4.5-module-crm)
+- [Gobernanza de CRM, Ajustes de Dos Niveles y Motor FX](../../technical-docs/4.5-module-crm)
 

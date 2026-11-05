@@ -1,12 +1,12 @@
 # 销售执行台与活动时间线
 
-只增不可篡改的商业互动日志、销售人员执行台以及与 WorkManagement 的跨模块任务委派。
+不可篡改的销售交互日志，无物理外键向 WorkManagement 派发跟进任务。
 
-为销售一线代表提供一站式工作台，记录客户拜访、电话沟通、方案备忘并协同指派后续待办。
+为销售代表提供一站式工作台，记录客户联络、会议记要、随笔纪要并委派跟进事项。
 
-## 时间线权威所有权与 D5/B 架构不变量
+## 时间线数据归属与 D5/B 不变式
 
-CRM 模块全权拥有只增不改的交互审计时间线；跟进任务则通过逻辑 GUID 委托至 WorkManagement 维护，杜绝跨库物理外键。
+CRM 权威掌控交互审计流水；关联的跟进任务通过逻辑 GUID 委托至 WorkManagement 模块。
 
 | Activity Kind | Business Purpose | WorkManagement Task Delegation |
 | --- | --- | --- |
@@ -16,9 +16,9 @@ CRM 模块全权拥有只增不改的交互审计时间线；跟进任务则通�
 | Task | Internal commercial operational action items | Directly synchronized to assignee's task backlog |
 | Note | Unstructured qualitative context and account observations | Informational audit trail; does not require task creation |
 
-## 销售执行台双栏布局与用户体验
+## 销售工作台布局与分屏交互体验
 
-左侧聚合客户全景与商机概览，右侧按时间轴直观展现互动流，完美支持英语及阿拉伯语从右到左 (RTL) 显示。
+响应式双栏界面，左侧呈现客户背景全景，右侧按时间轴展现交互历程。
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmSalesActivity.cs -->
 ```csharp
@@ -45,13 +45,13 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 }
 ```
 
-## WorkManagement 跟进任务指派工作流
+## WorkManagement 跟进任务委派流程
 
-将会议结论无缝提炼为具有经办人、截止时限与状态回传机制的运营级工单。
+无缝将会议待办转化为具备明确截止时间与负责人的正式工单任务。
 
-## 销售活动 REST 端点
+## 活动 REST 端点
 
-用于调取客户时间线、登记已完成交互以及协同创建指派待办工单的 API 接口。
+提供实体时间线查询、交互记录保存与跟进任务委派端点。
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -62,8 +62,8 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 
 ## See Also
 
-- [商业 CRM 与收入增长引擎](../../technical-docs/4.5-module-crm)
-- [商业客户 360](../../technical-docs/4.5-module-crm)
-- [商机生命周期流转与看板效能](../../technical-docs/4.5-module-crm)
+- [商业 CRM 与收入引擎](../../technical-docs/4.5-module-crm)
+- [企业客户 360](../../technical-docs/4.5-module-crm)
+- [商机生命周期与看板流转](../../technical-docs/4.5-module-crm)
 - [工作项体系与动态自定义字段模式](../../technical-docs/16-module-work-management)
 

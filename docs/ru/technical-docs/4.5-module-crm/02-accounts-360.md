@@ -1,12 +1,12 @@
-# Коммерческие клиенты 360
+# Коммерческие счета 360
 
-Единый профиль клиента 360, привязка к организациям PartyKernel и финансовые метрики.
+Единый 360-градусный обзор клиента, интеграция организаций PartyKernel и финансовые метрики.
 
-Коммерческие клиенты представляют юридические лица, спонсоров и партнеров без дублирования реквизитов.
+Счета представляют юридические лица, спонсоров и клубы-партнеры без дублирования метаданных.
 
-## Интеграция с PartyKernel и универсальная архитектура контрагентов
+## Интеграция с PartyKernel и универсальная архитектура сторон
 
-PartyKernel служит единым источником правды для идентичности, тогда как CRM управляет деловыми отношениями.
+PartyKernel служит единственным источником истины для идентификаторов, тогда как CRM управляет связями.
 
 | Attribute / Concept | System of Record | CRM Role & Responsibility |
 | --- | --- | --- |
@@ -17,9 +17,9 @@ PartyKernel служит единым источником правды для �
 | Pipeline Value Rollup | CRM (Computed Aggregate) | Sum of estimated amount for open vs won opportunities. |
 | Interaction History | CRM (CrmSalesActivity) | Chronological timeline of touchpoints with this legal entity. |
 
-## Сущность CrmAccountPartyRef и проекции 360
+## Сущность CrmAccountPartyRef и 360-проекции
 
-Сочетает логические ссылки на стороны с расчетом жизненного цикла клиента и правами доступа.
+Связывает логические ссылки на стороны с коммерческими данными, оценкой LTV и правами владения.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmAccountPartyRef.cs -->
 ```csharp
@@ -46,11 +46,11 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 
 ## Безопасность D4/B и финансовое маскирование FLS
 
-Менеджеры видят только назначенных клиентов; финансовые суммы маскируются при отсутствии прав.
+Менеджеры видят только назначенные им счета; финансовые данные маскируются без специальных прав.
 
-## REST эндпоинты клиентов и контракты
+## Эндпоинты REST для счетов и контрактов
 
-Обеспечивает постраничный поиск, детализацию 360, создание клиентов и смену ответственных.
+Обеспечивает постраничный поиск, получение деталей 360, создание счетов и управление владельцами.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -63,8 +63,8 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 
 ## See Also
 
-- [Коммерческая CRM и двигатель выручки](../../technical-docs/4.5-module-crm)
+- [Коммерческая CRM и Движок Доходов](../../technical-docs/4.5-module-crm)
 - [Контекст контактов и стейкхолдеров](../../technical-docs/4.5-module-crm)
-- [Жизненный цикл сделок и скорость Канбан](../../technical-docs/4.5-module-crm)
+- [Жизненный цикл сделок и скорость канбана](../../technical-docs/4.5-module-crm)
 - [Модуль Party Kernel](../../technical-docs/10-module-party-kernel)
 

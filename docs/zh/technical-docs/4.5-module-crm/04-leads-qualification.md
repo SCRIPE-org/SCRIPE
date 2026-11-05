@@ -1,12 +1,12 @@
-# 潜客线索捕获、资质审查与双向转化
+# 线索获取、资格确认与双轨转化
 
-多渠道线索接收、防重查重机制、资质核验门禁与双重转化路径（租户开通 vs 商业交易）。
+多渠道潜客采集、智能去重门禁与灵活的双向转化通道。
 
-线索代表来源于在线表单、营销活动或主动拓展的早期商务意向。
+线索代表销售漏斗顶层的潜在客户，源自公开注册表单、营销活动或直销拜访。
 
-## 接入校验、智能查重与日配额管控
+## 录入验证、去重规则与每日限额
 
-自动执行租户空间冲突检测、公司与邮箱完全匹配查重，并强制施行每日 1,000 条线索配额门禁。
+自动执行企业空间命名冲突检查、邮箱及公司精确去重，并严格遵循每日 1,000 条线索配额。
 
 | Validation Rule | Inspection Logic | Enforcement & Outcome |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 
 ## 线索生命周期与状态机
 
-线索经历明确的状态流转：新建 (New)、跟进中 (Working)、合格 (Qualified)、已转化 (Converted) 或淘汰 (Disqualified)。
+确定性状态演进：新建、跟进中、已确认、已转化或已作废。
 
 ```mermaid
 graph TD
@@ -38,70 +38,69 @@ graph TD
     working -->|"no fit / lost"| disqualified
 ```
 
-## 双向转化路径：租户开通事务 vs CRM 商机转化
+## 双轨转化路径与可配置商机创建
 
-合格线索可经由两条通道转化：通道 A 触发 TenantProvisioner 事务开通系统租户；通道 B 转化为活跃的 CRM 交易和关联客户。
+确认合格的线索可转化为新租户或商业商机。商机生成支持自动或手动配置，并具备防回退安全锁定。
+
+| Conversion Policy | Configuration Mode | System Behavior |
+| --- | --- | --- |
+| Configurable Deal Creation | Tenant Setting (Auto vs Manual) | Converting a lead marks status as Converted. Opportunity generation can be automatic or initiated manually by the sales rep. |
+| Rollback Lock Protection | Pipeline Governance Rule | Converted leads are locked from accidental regression unless explicitly authorized by a Commercial Manager grant. |
+| Tenant Provisioning Saga | SaaS Self-Serve Pathway | Triggers the atomic TenantProvisioner saga to instantiate an operational tenant workspace, admin user, and edition plan. |
 
 <!-- src/Modules/CRM/CRM.Application/Leads/Commands/ConvertLeadToOpportunityCommandHandler.cs -->
 ```csharp
-// Pathway B: Commercial Deal Conversion
-public async Task<Result<ConvertLeadToOpportunityResult>> Handle(
-    ConvertLeadToOpportunityCommand request,
-    CancellationToken ct)
+// Lead to Opportunity Conversion with PartyKernel Linkage
+public async Task<Result<Guid>> Handle(ConvertLeadToOpportunityCommand request, CancellationToken ct)
 {
-    var lead = await _leadRepo.GetByIdAsync(request.LeadId, ct);
-    if (lead == null || lead.Status == LeadStatus.Converted)
-        return Result.Fail("lead_invalid_or_already_converted");
+    var lead = await _db.Leads.FirstOrDefaultAsync(l => l.Id == request.LeadId, ct);
+    if (lead == null) return Result.Fail("lead_not_found");
+    if (lead.Status == LeadStatus.Converted) return Result.Fail("lead_already_converted");
 
-    // 1. Resolve or create Commercial Account in CRM
-    var accountId = request.AccountId ?? await ResolveOrCreateAccountAsync(lead, ct);
+    // 1. Resolve or establish Party identity
+    var partyId = await _partyContract.EnsurePartyAsync(lead.CompanyName, lead.Email, ct);
 
-    // 2. Instantiate new Opportunity with PD-1 validated PartyId
-    var opportunity = new CrmOpportunity
+    // 2. Instantiate commercial opportunity
+    var opp = new CrmOpportunity
     {
         Id = Guid.NewGuid(),
         TenantId = lead.TenantId,
-        Title = request.DealTitle ?? $"Deal: {lead.CompanyName ?? lead.ContactName}",
         LeadId = lead.Id,
-        AccountId = accountId,
-        PartyId = lead.VerifiedPartyId,
-        EstimatedAmount = lead.EstimatedValue ?? 0,
-        CurrencyCode = lead.Currency ?? "SAR",
-        PipelineId = defaultPipeline.Id,
-        StageId = initialStage.Id,
-        StageKey = initialStage.Key,
-        OwnerUserId = request.OwnerUserId ?? lead.OwnerUserId,
-        Status = OpportunityStatus.Open
+        PartyId = partyId,
+        Title = $"Deal -- {lead.CompanyName}",
+        EstimatedAmount = request.EstimatedAmount ?? 0m,
+        CurrencyCode = request.CurrencyCode ?? "SAR",
+        StageKey = "discovery"
     };
 
-    // 3. Mark Lead Converted
     lead.Status = LeadStatus.Converted;
-    lead.ConvertedOpportunityId = opportunity.Id;
+    lead.ConvertedAtUtc = DateTime.UtcNow;
 
-    await _unitOfWork.SaveChangesAsync(ct);
-    return Result.Ok(new ConvertLeadToOpportunityResult(opportunity.Id, accountId));
+    _db.Opportunities.Add(opp);
+    await _db.SaveChangesAsync(ct);
+    return Result.Ok(opp.Id);
 }
 ```
 
-## 线索 REST 端点与接入接口
+## 线索 REST 端点与表单采集
 
-包含面向公网免认证的商务垂询端点及受 PBAC 权限保护的管理员线索处理路由。
+涵盖公开无需认证的联系表单端点与受权限保护的管理端点。
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
-| POST | /api/v1/crm/leads | [crm.leads.create] | Admin or sales-rep creation of an inbound commercial prospect lead |
-| GET | /api/v1/crm/leads | [crm.leads.read] | List leads with pagination, status filters, and assigned owner scope under D4/B |
-| GET | /api/v1/crm/leads/{id} | [crm.leads.read] | Get full lead dossier including discovery notes, team size, and interest metadata |
-| PUT | /api/v1/crm/leads/{id}/qualify | [crm.leads.qualify] | Transition lead state to Qualified with captured qualification notes and party verification |
-| POST | /api/v1/crm/leads/{id}/convert-opportunity | [crm.leads.convert] | Convert qualified lead into an active CRM Opportunity and linked Commercial Account |
-| POST | /api/v1/crm/leads/{id}/convert-tenant | [crm.leads.convert] | Execute atomic TenantProvisioner saga creating operational tenant, admin role, and edition |
+| GET | /api/v1/crm/leads | [crm.leads.read] | List leads with status filter, ABM hierarchy, and contact metadata |
+| POST | /api/v1/crm/leads | [crm.leads.create] | Create inbound lead via sales rep entry or CRM API |
+| POST | /api/v1/crm/leads/{id}/qualify | [crm.leads.qualify] | Advance lead to Qualified stage with qualification notes |
+| POST | /api/v1/crm/leads/{id}/convert/opportunity | [crm.leads.convert] | Convert qualified lead into commercial opportunity |
+| POST | /api/v1/crm/leads/{id}/convert/tenant | [crm.leads.convert] | Convert qualified lead into fully provisioned SCRIPE tenant |
+| POST | /api/v1/crm/leads/{id}/disqualify | [crm.leads.qualify] | Disqualify lead with structured reason code |
 
 ---
 
 ## See Also
 
-- [商业 CRM 与收入增长引擎](../../technical-docs/4.5-module-crm)
-- [商机生命周期流转与看板效能](../../technical-docs/4.5-module-crm)
-- [商业客户 360](../../technical-docs/4.5-module-crm)
-- [多租户 (Multi-Tenancy)](../../technical-docs/03-module-identity)
+- [商业 CRM 与收入引擎](../../technical-docs/4.5-module-crm)
+- [商机生命周期与看板流转](../../technical-docs/4.5-module-crm)
+- [企业客户 360](../../technical-docs/4.5-module-crm)
+- [联系人上下文与利益相关方](../../technical-docs/4.5-module-crm)
 

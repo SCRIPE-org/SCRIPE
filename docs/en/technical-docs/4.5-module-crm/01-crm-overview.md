@@ -1,8 +1,8 @@
 # Commercial CRM & Revenue Engine
 
-Enterprise multi-tenant commercial operations platform uniting Commercial Accounts 360, Contacts Context, Lead Intake & Qualification, Opportunity Progression with Interactive Kanban, Pipeline Administration, and Sales Activities Timeline.
+Enterprise multi-tenant commercial operations platform uniting Commercial Accounts 360, Contacts Context, Lead Intake & Qualification, Opportunity Progression with Interactive Kanban, Sovereign 2D Workflow Studio, Dual-Tier Settings & Multi-Currency FX Engine, and Sales Activities Timeline.
 
-The SCRIPE CRM module is the central commercial operating engine designed for sports organizations, venue operators, and enterprise clubs. It orchestrates end-to-end revenue lifecycles from multi-channel prospect intake, deduplication, and party verification to 5-stage opportunity pipeline progression, optimistic Kanban deal velocity, administrative pipeline governance, and append-only sales interaction timeline tracking.
+The SCRIPE CRM module is the central commercial operating engine designed for sports organizations, venue operators, and enterprise clubs. It orchestrates end-to-end revenue lifecycles from multi-channel prospect intake, deduplication, and party verification to dynamic 1..N opportunity pipeline progression, optimistic Kanban deal velocity, 2D workflow graph design, administrative pipeline governance, multi-currency FX valuation, and append-only sales interaction timeline tracking.
 
 ## Architectural Foundations & System Boundaries
 
@@ -20,17 +20,25 @@ Role-aware contact profiles mapped to PartyKernel Person entities with primary c
 
 Multi-channel prospect intake with ABM parent linking, daily rate caps, qualification verification gates, and dual conversion pathways (Tenant Provisioning vs Commercial Deal).
 
-### TrendingUp 5-Stage Opportunity Progression
+### TrendingUp Opportunity Deal Lifecycle
 
-Rigorous deal progression enforcing PD-1 Party Verification, PD-2 Contiguous Stages, PD-3 Reopen Preservation, PD-4 Segregated Outcomes, and PD-5 Per-Currency Partitioning.
+Rigorous deal progression enforcing PD-1 Party Verification, PD-2 Directed Graph Progression, PD-3 Reopen Preservation, PD-4 Segregated Outcomes, and PD-5 Triple-Value Multi-Currency FX Engine.
 
 ### Kanban Interactive Accessible Kanban
 
-High-velocity visual deal board with full WCAG 2.1 AA keyboard support, drag-and-drop mechanics, and optimistic client state rollback on server rejection.
+High-velocity visual deal board with full WCAG 2.1 AA keyboard support, drag-and-drop mechanics, multi-currency header rollups, and optimistic client state rollback on server rejection.
 
 ### Sliders Default Pipeline Administration
 
-Tenant-level pipeline configuration studio for stage labeling, contiguous 1..5 permutation sorting, win probabilities, and pre-proposal reachability gates.
+Tenant-level sales workflow governance for dynamic 1..N configurable stages, win probabilities, exit validator gates, and directed transition integrity.
+
+### Network Sovereign 2D Workflow Studio
+
+Visual interactive 2D graph editor with 8-port connection nodes, orthogonal SVG edges, stage exit validator gates, custom field bindings, and decoupled board column mapping.
+
+### DollarSign Dual-Tier Governance & Multi-Currency FX Engine
+
+Organization-wide tenant governance paired with sales rep user preferences, triple-value multi-currency exchange rate tracking, and standardized base valuation rollups.
 
 ### Activity Sales Execution Desk & Timeline
 
@@ -70,7 +78,7 @@ public class CrmOpportunity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmSco
 
 ## 5-Layer Security, FLS Masking & PBAC Matrix
 
-Governed by 31 granular PBAC permissions across 6 resources, D4/B row-level security (Owner, Team, and Manager Grant scopes), and server-authoritative Field-Level Security (FLS) masking financial figures for unauthorized roles.
+Governed by 32 granular PBAC permissions across 7 resources, D4/B row-level security (Owner, Team, and Manager Grant scopes), and server-authoritative Field-Level Security (FLS) masking financial figures for unauthorized roles.
 
 | Resource Area | Permissions | Access Gate & Visibility Scope |
 | --- | --- | --- |
@@ -122,5 +130,7 @@ Integration with SCRIPE platform foundations via specialized providers and seede
 - [Lead Intake, Qualification & Dual Conversion](../../technical-docs/4.5-module-crm)
 - [Opportunities Lifecycle & Kanban Velocity](../../technical-docs/4.5-module-crm)
 - [Tenant Default Pipeline Administration Studio](../../technical-docs/4.5-module-crm)
+- [Sovereign 2D Workflow Studio & Dynamic Pipeline Engine](../../technical-docs/4.5-module-crm)
+- [CRM Governance, Dual-Tier Settings & Multi-Currency Engine](../../technical-docs/4.5-module-crm)
 - [Sales Activities Execution Desk & Timeline](../../technical-docs/4.5-module-crm)
 

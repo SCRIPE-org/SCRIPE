@@ -1,12 +1,12 @@
-# 联系人上下文与利益相关者
+# 联系人上下文与利益相关方
 
-利益相关者管理，将 PartyKernel 个人身份关联至商业客户并建立沟通层级。
+利益相关方管理，将 PartyKernel 人员实体映射至商业客户并标注职权职责。
 
-支持销售团队为商业客户建立决策人、体育总监与采购负责人的层级关系网。
+使销售团队能够建立关键决策者、采购代表与商业客户之间的清晰层级关系。
 
-## 规范个人主体引用与多维沟通上下文
+## 规范人员引用与沟通上下文
 
-个人身份在 PartyKernel 保持全局唯一与规范，其具体的商业角色与沟通偏好则在 CRM 租户层独立维护。
+人员身份在 PartyKernel 中保持唯一，商业角色与职权归属则归租户 CRM 本地管理。
 
 | Role Category | Description | Commercial Authority |
 | --- | --- | --- |
@@ -15,9 +15,9 @@
 | Technical / Athletic Evaluator | Reviews facility specifications, pitch surfaces, and academy schedules | Operational Evaluator |
 | Procurement / Billing Liaison | Coordinates purchase orders, tax receipts, and payment settlements | Financial / Administrative |
 
-## CrmContactPartyRef 实体与关联准则
+## CrmContactPartyRef 实体与关联规则
 
-严格规定每个客户有且仅有一个主要商务联系人，并在关联前验证其个人主体的有效性。
+强制每个客户仅有一个主要商业联系人，并在关联前严格验证人员实体的真实性。
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmContactPartyRef.cs -->
 ```csharp
@@ -45,9 +45,9 @@ public class CrmContactPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## 联系人 REST 端点
+## 联系人 REST 端点与查询接口
 
-涵盖联系人创建、客户归属挂接、主联系人标记切换与上下文渠道检索的完整 CRUD 接口。
+提供完整的 CRUD 接口，支持联系人创建、客户归属绑定与多渠道通讯录查询。
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ public class CrmContactPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 
 ## See Also
 
-- [商业 CRM 与收入增长引擎](../../technical-docs/4.5-module-crm)
-- [商业客户 360](../../technical-docs/4.5-module-crm)
+- [商业 CRM 与收入引擎](../../technical-docs/4.5-module-crm)
+- [企业客户 360](../../technical-docs/4.5-module-crm)
 - [Party Kernel 模块](../../technical-docs/10-module-party-kernel)
 

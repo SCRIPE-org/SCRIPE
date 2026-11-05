@@ -1,12 +1,12 @@
-# Vertriebs-Desk & Aktivitäten-Timeline
+# Vertriebs-Execution-Desk & Aktivitätschronik
 
-Chronologische Interaktionserfassung und Aufgabenübertragung an WorkManagement.
+Unveränderliches Interaktionsprotokoll und Aufgabendelegation an WorkManagement ohne Fremdschlüsselzwang.
 
-Integrierter Arbeitsbereich für Kundenkontaktpunkte, Protokollierung und Nachfassaufgaben.
+Integrierte Arbeitsumgebung für Vertriebsmitarbeiter zur Erfassung von Anrufen, Meetings, Notizen und Aufgaben.
 
-## Timeline-Eigentum & Invariante D5/B
+## Chronik-Eigentümerschaft & Invariante D5/B
 
-CRM besitzt die unveränderliche Zeitleiste; Aufgaben werden über logische GUIDs an WorkManagement delegiert.
+CRM besitzt die Chronik; Folgeaufgaben werden in WorkManagement über logische GUIDs angelegt.
 
 | Activity Kind | Business Purpose | WorkManagement Task Delegation |
 | --- | --- | --- |
@@ -16,9 +16,9 @@ CRM besitzt die unveränderliche Zeitleiste; Aufgaben werden über logische GUID
 | Task | Internal commercial operational action items | Directly synchronized to assignee's task backlog |
 | Note | Unstructured qualitative context and account observations | Informational audit trail; does not require task creation |
 
-## Sales Execution Desk Layout & Split-View
+## Execution-Desk-Layout & Geteilte Ansicht
 
-Moderne geteilte Ansicht mit Kundenkontext und chronologischem Feed.
+Zweigeteilte Benutzeroberfläche mit Kundenkontext auf der einen und Aktivitätenverlauf auf der anderen Seite.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmSalesActivity.cs -->
 ```csharp
@@ -45,13 +45,13 @@ public class CrmSalesActivity : AuditableEntity<Guid>, ITenantAwareEntity, ICrmS
 }
 ```
 
-## WorkManagement-Aufgabenübertragungs-Workflow
+## WorkManagement-Aufgabendelegations-Workflow
 
-Wandelt Gesprächsnotizen in verbindliche Aufgaben mit Fälligkeiten und Verantwortlichen um.
+Wandelt Vereinbarungen aus Terminen in nachverfolgbare Aufgaben mit Fälligkeiten und Zuständigkeiten um.
 
 ## Aktivitäten REST-Endpunkte
 
-Endpunkte für Zeitleistenabfragen, Interaktionsprotokolle und Aufgabenplanung.
+Endpunkte zur Abfrage von Verläufen, Protokollierung von Kontakten und Planung von Nachfassaktionen.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -64,6 +64,6 @@ Endpunkte für Zeitleistenabfragen, Interaktionsprotokolle und Aufgabenplanung.
 
 - [Kommerzielles CRM & Revenue Engine](../../technical-docs/4.5-module-crm)
 - [Kommerzielle Accounts 360](../../technical-docs/4.5-module-crm)
-- [Opportunities-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
+- [Opportunity-Lebenszyklus & Kanban-Geschwindigkeit](../../technical-docs/4.5-module-crm)
 - [Arbeitsaufgaben & dynamische Feldschemata](../../technical-docs/16-module-work-management)
 

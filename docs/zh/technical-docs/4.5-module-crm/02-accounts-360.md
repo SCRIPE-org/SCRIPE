@@ -1,12 +1,12 @@
-# 商业客户 360
+# 企业客户 360
 
-统一的 360 度商业客户全景、PartyKernel 组织主体映射、销售额度汇总与财务度量。
+统一的企业客户全景视图，无缝链接 PartyKernel 组织实体与财务分析指标。
 
-商业客户代表法团实体、企业赞助商、行业协会及合作俱乐部，杜绝元数据冗余备份。
+企业客户代表与租户发生业务往来的法人实体、赞助商及合作俱乐部，杜绝组织数据冗余。
 
-## PartyKernel 主体内核集成与全局主体架构
+## PartyKernel 集成与通用主体架构
 
-PartyKernel 作为法人主体身份的唯一真实数据源，而 CRM 专注于管理商业客户关系、阶段额度汇总与销售跟进。
+PartyKernel 作为统一主体身份的事实来源，CRM 则专注管理商业关系与销售管道。
 
 | Attribute / Concept | System of Record | CRM Role & Responsibility |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ PartyKernel 作为法人主体身份的唯一真实数据源，而 CRM 专注于
 
 ## CrmAccountPartyRef 实体与 360 投影
 
-融合逻辑主体引用与商业元数据、客户生命周期价值计算以及行级归属权控制。
+将逻辑主体引用与商业元数据、客户生命周期价值计算和行级所有权授权深度结合。
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmAccountPartyRef.cs -->
 ```csharp
@@ -44,13 +44,13 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## D4/B 行级安全与财务数据字段级脱敏 (FLS)
+## D4/B 行级安全与 FLS 财务脱敏
 
-销售代表仅能查看归属自己或团队的客户；未被授予财务权限的用户在接口与界面上均呈现脱敏遮蔽。
+销售人员仅能查看分配给本人的客户；未授权人员访问时关键财务数据自动脱敏。
 
-## 客户 REST 端点与契约
+## 客户 REST 端点与数据契约
 
-提供分页检索、360 详情查询、商业客户关联创建及负责人归属调配。
+提供分页检索、360 详情获取、商业客户创建及所有权变更接口。
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -63,8 +63,8 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 
 ## See Also
 
-- [商业 CRM 与收入增长引擎](../../technical-docs/4.5-module-crm)
-- [联系人上下文与利益相关者](../../technical-docs/4.5-module-crm)
-- [商机生命周期流转与看板效能](../../technical-docs/4.5-module-crm)
+- [商业 CRM 与收入引擎](../../technical-docs/4.5-module-crm)
+- [联系人上下文与利益相关方](../../technical-docs/4.5-module-crm)
+- [商机生命周期与看板流转](../../technical-docs/4.5-module-crm)
 - [Party Kernel 模块](../../technical-docs/10-module-party-kernel)
 

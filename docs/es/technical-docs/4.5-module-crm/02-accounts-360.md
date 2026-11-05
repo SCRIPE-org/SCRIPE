@@ -1,12 +1,12 @@
 # Cuentas Comerciales 360
 
-Visión integral de clientes 360, vinculación a organizaciones de PartyKernel y métricas financieras.
+Visión unificada 360 del cliente, enlace de organizaciones en PartyKernel y métricas financieras.
 
-Las cuentas comerciales representan entidades legales y patrocinadores corporativos sin duplicación de metadatos.
+Las cuentas representan entidades jurídicas, patrocinadores y clubes socios sin duplicación de metadatos.
 
 ## Integración con PartyKernel y Arquitectura Universal de Partes
 
-PartyKernel actúa como sistema único de registro de identidad, mientras que CRM gestiona la relación comercial.
+PartyKernel actúa como sistema de registro para identidades, mientras que CRM gestiona la capa de relación comercial.
 
 | Attribute / Concept | System of Record | CRM Role & Responsibility |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ PartyKernel actúa como sistema único de registro de identidad, mientras que CR
 
 ## Entidad CrmAccountPartyRef y Proyecciones 360
 
-Combina referencias lógicas de partes con métricas de valor del cliente y permisos de acceso por rol.
+Combina referencias lógicas de partes con metadatos comerciales, valor de vida del cliente y propiedad de registros.
 
 <!-- src/Modules/CRM/CRM.Domain/Entities/CrmAccountPartyRef.cs -->
 ```csharp
@@ -44,13 +44,13 @@ public class CrmAccountPartyRef : AuditableEntity<Guid>, ITenantAwareEntity, ICr
 }
 ```
 
-## Seguridad D4/B y Enmascaramiento FLS Financiero
+## Seguridad D4/B y Enmascaramiento Financiero FLS
 
-Los comerciales ven solo cuentas asignadas; las cifras financieras se enmascaran para roles no autorizados.
+Los comerciales solo ven cuentas asignadas; las cifras se enmascaran si no se tienen permisos financieros.
 
-## Puntos de Entrada REST de Cuentas y Contratos
+## Puntos Finales REST de Cuentas y Contratos
 
-Búsqueda paginada, detalles 360, creación de cuentas y gestión de asignación de propietarios.
+Permite búsqueda paginada, detalles 360, creación de cuentas comerciales y gestión de propietarios.
 
 | Method | Endpoint Route | Required Permission | Description |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Búsqueda paginada, detalles 360, creación de cuentas y gestión de asignación
 ## See Also
 
 - [CRM Comercial y Motor de Ingresos](../../technical-docs/4.5-module-crm)
-- [Contexto de Contactos e Interesados](../../technical-docs/4.5-module-crm)
+- [Contexto de Contactos y Partes Interesadas](../../technical-docs/4.5-module-crm)
 - [Ciclo de Vida de Oportunidades y Velocidad Kanban](../../technical-docs/4.5-module-crm)
 - [Módulo Party Kernel](../../technical-docs/10-module-party-kernel)
 
