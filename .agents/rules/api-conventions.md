@@ -62,18 +62,25 @@ Exception handling is ONLY for unexpected errors (caught by `UnhandledExceptionB
 
 ---
 
-## Idempotency Transport & Replay Conventions (ADR-039)
+## Idempotency Transport & Replay Conventions (ADR-039 / ADR-040)
 
-1. **Header & Body Precedence:**
-   - Extract idempotency keys in controllers using `this.GetIdempotencyKey(fallbackKey, fallbackBodyKey)` (or `this.GetIdempotencyKeyOrEmpty(fallbackKey, fallbackBodyKey)` when non-nullable string is expected by the command).
-   - Resolution order is strictly: `Idempotency-Key` HTTP header → `X-Idempotency-Key` HTTP header → `fallbackKey` → `fallbackBodyKey`.
+1. **Header-Only Transport & Request DTO Prohibition:**
+   - Idempotency keys MUST be transported exclusively via HTTP header (`Idempotency-Key` or `X-Idempotency-Key`).
+   - **Request DTO Prohibition (BE-035):** Request DTOs / body records must NEVER contain an `IdempotencyKey` property or constructor parameter. Arch-check rule `BE-035` strictly flags and rejects any request DTO declaring `IdempotencyKey`.
+   - Controllers resolve ambient keys automatically via `IdempotencyContext.Current` or extract them using `this.GetIdempotencyKey(out var idempotencyKey)`.
+   - Commands implementing `IIdempotentCommand` resolve the ambient key by default: `public string? IdempotencyKey { get; init; } = IdempotencyContext.ResolveAmbientKey(IdempotencyKey);`.
    - **NEVER** write manual `Request.Headers["X-Idempotency-Key"]` extraction in controllers or use the retired `[IdempotentEndpoint]` attribute.
-2. **Replay Signaling & Status Codes:**
-   - Handlers return `Result.Replay(response)` (or `result.WithIdempotentReplay()`) when returning a stored idempotent result.
-   - Create endpoints use `this.ToIdempotentCreatedAtActionResult(result, actionName, routeValues, value)` or `this.ToIdempotentCreatedResult(result, location, value)`, which emit `201 Created` on first execution and `200 OK` with `Idempotency-Replayed: true` on replay.
-   - State-transition/update endpoints use `this.ToIdempotentOkResult(result)`, which emits `200 OK` and attaches `Idempotency-Replayed: true` when `isReplay || result.IsReplay()` is true.
-3. **Payload Hash Mismatch:**
-   - Reusing the same idempotency key with a different canonical request payload (`IdempotencyFingerprint.ComputeSha256Hex`) returns `Error.Conflict(...)` → HTTP `409 Conflict`.
+2. **Replay Signaling & Status Code Normalization:**
+   - Handlers return `Result.Replay(response)` (or `result.WithIdempotentReplay()`) when returning a stored idempotent receipt.
+   - Create endpoints (`HttpPost`) use `this.ToIdempotentCreatedAtActionResult(...)` or `this.ToIdempotentCreatedResult(...)`:
+     * Emits `201 Created` with `Location` header on first execution.
+     * Normalizes to `200 OK` with `Idempotency-Replayed: true` HTTP response header on replay.
+   - Update/State-transition endpoints (`HttpPut`, `HttpPatch`) use `this.ToIdempotentOkResult(result)`:
+     * Emits `200 OK` and attaches `Idempotency-Replayed: true` on replay.
+3. **Structured Conflict Error Codes (409 Conflict):**
+   - `idempotency.in_progress`: A concurrent request with the same idempotency key is currently executing within its execution lease. The client should retry with exponential backoff.
+   - `idempotency.key_payload_mismatch`: The idempotency key was reused with a different canonical request payload or fingerprint (`IdempotencyFingerprint.ComputeSha256Hex`). Reusing keys across different operations is forbidden.
+   - `idempotency.non_replayable_secret`: The initial operation produced non-replayable credentials (such as raw API tokens, ephemeral signing keys, or transient export secrets) that cannot be persisted in plaintext. Clients must generate a new operation key.
 
 ---
 
@@ -206,3 +213,15 @@ When creating features that emit events:
 ```csharp
 [EnableRateLimiting("custom-policy")]  // Define policy in Program.cs
 ```
+
+---
+
+## Idempotency & Mutation Conventions (ADR-039 / ADR-040)
+
+- **Header-Only Transport:** Clients supply idempotency keys exclusively via `Idempotency-Key` or `X-Idempotency-Key` HTTP headers. Request DTOs and JSON body payloads must NEVER include an `IdempotencyKey` field (enforced by `BE-035`). Ambient keys are hydrated into commands automatically via `IdempotencyContext.ResolveAmbientKey()`.
+- **Command Policy Governance:** Every mutating command declares its policy directly in its module:
+  - `IIdempotentCommand`: Emitted by default across all CRUD commands (`Create`, `Update`, `Delete`). Handlers return `NotFound` when the entity is absent, but duplicate executions with the same key replay the recorded success receipt.
+  - `[NaturallyIdempotent("<reason>")]`: Reserved for handlers that genuinely return success on absent targets (like `RemoveTenantGateway`, `RevokeRefreshToken`). Justification must be $\ge 10$ characters and non-boilerplate.
+  - `[IdempotencyExempt("<reason>")]`: For append-only telemetry, heartbeats, and high-frequency metrics. Justification must be $\ge 10$ characters.
+- **Replay Signaling:** Replayed responses emit `Idempotency-Replayed: true` HTTP header and return HTTP `200 OK` (even on duplicate create or delete).
+

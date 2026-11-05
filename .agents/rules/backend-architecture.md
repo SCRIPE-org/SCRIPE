@@ -87,6 +87,34 @@ public record UpdateCommand(...) : ICommand, IInvalidatesCache
 
 ---
 
+## In-Module Idempotency Governance & Generic Durable Receipts (ADR-040)
+
+Every mutating command (`ICommand` or `ICommand<T>`) MUST declare an explicit in-module idempotency policy. **Central allowlists or registries are strictly prohibited** — each command owns its policy directly inside its declaring module:
+
+### 1. The Three In-Module Policies
+| Policy | Declaration | Use Case | Requirements |
+|---|---|---|---|
+| **Durable Deduplication** | Implements `IIdempotentCommand` | Mutating operations requiring exact-once or deduplicated execution (Create, Update, and Delete CRUD commands). | Must declare `public string? IdempotencyKey { get; init; } = IdempotencyContext.ResolveAmbientKey(IdempotencyKey);`. Validator enforces `MaximumLength(IdempotencyConstants.MaxKeyLength)`. Handlers return `NotFound` when entity is absent, but duplicate executions with the same key replay the recorded success receipt. |
+| **Naturally Idempotent** | `[NaturallyIdempotent("...")]` | Intrinsically idempotent mutations where duplicate execution unconditionally returns a stable success outcome. `[NaturallyIdempotent]` is reserved for handlers that genuinely return success on absent targets (like RemoveTenantGateway, RevokeRefreshToken). | Mandatory non-empty, non-boilerplate justification string $\ge 10$ characters. Handler MUST return stable success outcome even when target is already absent or in destination state. |
+| **Idempotency Exempt** | `[IdempotencyExempt("...")]` | High-throughput or append-only commands intentionally exempt from deduplication (e.g., telemetry counters, heartbeat pings). | Mandatory non-empty, non-boilerplate justification string $\ge 10$ characters. |
+
+### 2. Zero Central Allowlist Law
+- No central static dictionary, configuration file, or reflection scanner may override module command policies.
+- Adding a new command requires zero modifications to shared Core registries.
+- Verified monorepo-wide by arch-check rule `BE-035` (`scripe arch-check`).
+
+### 3. Generic Durable Receipt Architecture
+- Modules persist execution receipts using the generic entity `IdempotentOperationReceipt` mapped inside their own schema (`{module}.idempotent_operation_receipts`).
+- Wired in module `DependencyInjection.cs`:
+  ```csharp
+  services.AddModuleReceiptContext<VenueDbContext>("Venue");
+  ```
+- **3-Transaction Protocol:** Pre-execution lease reservation → execution → atomic commitment of business state, outbox events, and completed receipt snapshot.
+- **Payload Encryption:** Stored response snapshots are encrypted with AES-GCM under module keys to protect tenant PII and secrets.
+- **Oracle Compliance:** Primary deduplication index is strictly $\le 30$ characters: `IX_idemp_rcpt_ten_act_op_key`.
+
+---
+
 ## DTO Conventions
 
 | DTO | Pattern | Usage |
