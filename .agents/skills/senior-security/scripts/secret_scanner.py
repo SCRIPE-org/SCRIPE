@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -252,12 +253,35 @@ def scan_file(file_path: Path, patterns: List[SecretPattern]) -> List[SecretFind
     extension = file_path.suffix.lower()
 
     try:
-        if file_path.is_symlink():
+        path_info = file_path.lstat()
+        if stat.S_ISLNK(path_info.st_mode):
             return findings
         is_junction = getattr(file_path, "is_junction", None)
         if is_junction is not None and is_junction():
             return findings
-        content = file_path.read_text(encoding='utf-8', errors='ignore')
+
+        # Open once, then verify that the descriptor still refers to the same
+        # final path entry inspected above. This detects a final-component
+        # replacement between the path check and open where file identities are
+        # available; it does not make parent-directory traversal race-free.
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        file_descriptor = os.open(file_path, flags)
+        try:
+            opened_info = os.fstat(file_descriptor)
+            if not stat.S_ISREG(opened_info.st_mode):
+                return findings
+            if not path_info.st_ino or not opened_info.st_ino:
+                return findings
+            if (path_info.st_dev, path_info.st_ino) != (opened_info.st_dev, opened_info.st_ino):
+                return findings
+            with os.fdopen(file_descriptor, "r", encoding="utf-8", errors="ignore") as source:
+                file_descriptor = -1
+                content = source.read()
+        finally:
+            if file_descriptor >= 0:
+                os.close(file_descriptor)
         lines = content.split('\n')
     except Exception:
         return findings
@@ -306,6 +330,11 @@ def scan_directory(dir_path: Path, patterns: List[SecretPattern],
         extensions.update(pattern.file_extensions)
 
     try:
+        if dir_path.is_symlink():
+            return findings
+        is_junction = getattr(dir_path, "is_junction", None)
+        if is_junction is not None and is_junction():
+            return findings
         root_path = dir_path.resolve(strict=True)
     except OSError:
         return findings
