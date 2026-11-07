@@ -5,6 +5,7 @@ import test from 'node:test';
 const workflow = await readFile('.github/workflows/submodule-sync.yml', 'utf8');
 
 test('submodule sync uses read-only built-in token permissions', () => {
+  assert.doesNotMatch(workflow, /workflow_dispatch:/);
   assert.match(workflow, /permissions:\s*\n\s+contents: read\s*\n(?!\s+pull-requests:)/);
   assert.doesNotMatch(workflow, /pull-requests:\s*write|contents:\s*write/);
   assert.match(workflow, /persist-credentials:\s*false/);

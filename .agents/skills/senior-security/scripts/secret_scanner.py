@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -252,7 +253,35 @@ def scan_file(file_path: Path, patterns: List[SecretPattern]) -> List[SecretFind
     extension = file_path.suffix.lower()
 
     try:
-        content = file_path.read_text(encoding='utf-8', errors='ignore')
+        path_info = file_path.lstat()
+        if stat.S_ISLNK(path_info.st_mode):
+            return findings
+        is_junction = getattr(file_path, "is_junction", None)
+        if is_junction is not None and is_junction():
+            return findings
+
+        # Open once, then verify that the descriptor still refers to the same
+        # final path entry inspected above. This detects a final-component
+        # replacement between the path check and open where file identities are
+        # available; it does not make parent-directory traversal race-free.
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        file_descriptor = os.open(file_path, flags)
+        try:
+            opened_info = os.fstat(file_descriptor)
+            if not stat.S_ISREG(opened_info.st_mode):
+                return findings
+            if not path_info.st_ino or not opened_info.st_ino:
+                return findings
+            if (path_info.st_dev, path_info.st_ino) != (opened_info.st_dev, opened_info.st_ino):
+                return findings
+            with os.fdopen(file_descriptor, "r", encoding="utf-8", errors="ignore") as source:
+                file_descriptor = -1
+                content = source.read()
+        finally:
+            if file_descriptor >= 0:
+                os.close(file_descriptor)
         lines = content.split('\n')
     except Exception:
         return findings
@@ -271,20 +300,13 @@ def scan_file(file_path: Path, patterns: List[SecretPattern]) -> List[SecretFind
 
                 match = regex.search(line)
                 if match:
-                    # Mask the actual secret for safety
-                    matched = match.group(0)
-                    if len(matched) > 20:
-                        masked = matched[:10] + "..." + matched[-5:]
-                    else:
-                        masked = matched[:5] + "..."
-
                     findings.append(SecretFinding(
                         pattern_id=pattern.pattern_id,
                         name=pattern.name,
                         severity=pattern.severity,
                         file_path=str(file_path),
                         line_number=i,
-                        matched_text=masked,
+                        matched_text="[REDACTED]",
                         recommendation=pattern.recommendation
                     ))
         except re.error:
@@ -307,18 +329,41 @@ def scan_directory(dir_path: Path, patterns: List[SecretPattern],
     for pattern in patterns:
         extensions.update(pattern.file_extensions)
 
-    for file_path in dir_path.rglob("*"):
-        if file_path.is_file():
+    try:
+        if dir_path.is_symlink():
+            return findings
+        is_junction = getattr(dir_path, "is_junction", None)
+        if is_junction is not None and is_junction():
+            return findings
+        root_path = dir_path.resolve(strict=True)
+    except OSError:
+        return findings
+
+    for file_path in root_path.rglob("*"):
+        try:
+            if file_path.is_symlink():
+                continue
+            is_junction = getattr(file_path, "is_junction", None)
+            if is_junction is not None and is_junction():
+                continue
+            resolved_path = file_path.resolve(strict=True)
+            resolved_path.relative_to(root_path)
+            if not resolved_path.is_file():
+                continue
+        except (OSError, RuntimeError, ValueError):
+            continue
+
+        if resolved_path.is_file():
             # Check exclusions
-            if any(excluded in file_path.parts for excluded in exclude_dirs):
+            if any(excluded in resolved_path.parts for excluded in exclude_dirs):
                 continue
 
             # Skip binary files and large files
-            if file_path.stat().st_size > 1_000_000:  # 1MB limit
+            if resolved_path.stat().st_size > 1_000_000:  # 1MB limit
                 continue
 
-            if file_path.suffix.lower() in extensions or file_path.name in ['.env', '.env.local', '.env.production']:
-                findings.extend(scan_file(file_path, patterns))
+            if resolved_path.suffix.lower() in extensions or resolved_path.name in ['.env', '.env.local', '.env.production']:
+                findings.extend(scan_file(resolved_path, patterns))
 
     return sorted(findings, key=lambda f: (
         0 if f.severity == Severity.CRITICAL else

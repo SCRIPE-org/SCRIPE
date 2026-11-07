@@ -109,6 +109,10 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
    - Card anatomy: Cards at rest are flat matte slabs bounded by hairline borders (`border-nx-line`). Resting box shadows (`shadow-xs`, `shadow-sm`, `shadow-md`) and pseudo-gradient accent bars are strictly prohibited. Hover brightens the hairline (`hover:border-nx-line-hi`).
    - High Contrast Law: Signal Lime (`--nx-accent`, `--nx-accent-fill`) MUST always use ink text (`text-nx-on-fill`), never white text (`text-white`).
    - Semantic Status Tokens: Feature statuses, alerts, and badges MUST use semantic tokens (`success`, `warning`, `destructive`, `info`, `primary`). Raw palette hexes and raw Tailwind color scales are prohibited.
+7. **Strict Bilingual Localization Ownership (`locales/*.en.ts` & `*.ar.ts` via `t("...")`):**
+   - **NEVER** write inline bilingual string ternaries (`isAr ? "..." : "..."`, `isRtl ? "..." : "..."`, or `language === "ar" ? "..." : "..."`) for static UI labels, descriptions, placeholders, or messages inside components or hooks.
+   - 100% of static UI copy MUST reside in the sub-module's co-located `locales/*.en.ts` and `locales/*.ar.ts` dictionaries and be rendered via `t("...")` with full EN/AR key parity verified by `scripe validate-locales`.
+   - `isAr` / `isRtl` / `language === "ar"` may ONLY be used to select dynamic server-persisted entity fields (e.g. `isAr && stage.labelAr ? stage.labelAr : stage.labelEn`) or layout direction (`dir`), never hardcoded UI literals.
 
 ### 4.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).
@@ -138,6 +142,7 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 |---|---|---|
 | [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 176-command reference, safety tiers, and property DSL syntax |
 | [cli-feedback-and-evolution.md](.agents/rules/cli-feedback-and-evolution.md) | `always_on` | Protocol for detecting, reporting, and proposing CLI improvements |
+| [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |
 | [domain-modeling-and-performance.md](.agents/rules/domain-modeling-and-performance.md) | `model_decision` | AuditableEntity, specifications, events, UTC, queries, zero-alloc |

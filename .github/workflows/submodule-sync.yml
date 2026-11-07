@@ -3,13 +3,6 @@ name: "Submodule Synchronization & Drift Check"
 on:
   schedule:
     - cron: "0 2 * * *" # Daily at 02:00 UTC
-  workflow_dispatch:
-    inputs:
-      auto_commit:
-        description: "Create automated pull request if submodules are out of date"
-        required: false
-        default: true
-        type: boolean
 
 permissions:
   contents: read
