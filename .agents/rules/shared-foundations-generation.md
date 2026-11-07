@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Framework for capability classification (Automatic, Opt-in, Module-owned) and scaffolding decisions."
 ---
 
 # Shared Foundations: Generation Decisions

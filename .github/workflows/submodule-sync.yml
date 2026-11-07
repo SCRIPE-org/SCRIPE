@@ -3,17 +3,9 @@ name: "Submodule Synchronization & Drift Check"
 on:
   schedule:
     - cron: "0 2 * * *" # Daily at 02:00 UTC
-  workflow_dispatch:
-    inputs:
-      auto_commit:
-        description: "Create automated pull request if submodules are out of date"
-        required: false
-        default: true
-        type: boolean
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   check-drift:
@@ -23,29 +15,95 @@ jobs:
       - name: Checkout Meta-Repository
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
           submodules: false
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Detect Submodule Upstream Updates
         id: drift
         shell: bash
+        env:
+          SUBMODULE_TOKEN: ${{ secrets.SUBMODULE_TOKEN }}
         run: |
+          set -euo pipefail
+
+          umask 077
+          askpass="$(mktemp "$RUNNER_TEMP/submodule-sync-askpass.XXXXXX")"
+          trap 'rm -f -- "$askpass"' EXIT
+          cat > "$askpass" <<'ASKPASS'
+          #!/bin/sh
+          case "$1" in
+            *Username\ for\ \'https://github.com\'*) printf '%s\n' 'x-access-token' ;;
+            *Username\ for\ \'https://github.com/*) printf '%s\n' 'x-access-token' ;;
+            *Password\ for\ \'https://x-access-token@github.com\'*) printf '%s' "$SUBMODULE_TOKEN" ;;
+            *Password\ for\ \'https://x-access-token@github.com/*) printf '%s' "$SUBMODULE_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+          chmod 700 "$askpass"
+          export GIT_ASKPASS="$askpass"
+          export GIT_ASKPASS_REQUIRE=force
+          export GIT_TERMINAL_PROMPT=0
+
           echo "=== Fetching Submodule Remote References ==="
-          git config --file .gitmodules --get-regexp path | awk '{ print $2 }' | while read -r sub; do
-            url=$(git config --file .gitmodules submodule."$sub".url)
-            branch=$(git config --file .gitmodules submodule."$sub".branch || echo "main")
+          declare -A allowed_urls=(
+            [SCRIPE-Backend]="https://github.com/SCRIPE-org/SCRIPE-Backend.git"
+            [SCRIPE-Frontend]="https://github.com/SCRIPE-org/SCRIPE-Frontend.git"
+            [SCRIPE-Dev-Tools]="https://github.com/SCRIPE-org/SCRIPE-Dev-Tools.git"
+            [SCRIPE-Website]="https://github.com/SCRIPE-org/SCRIPE-Website.git"
+            [SCRIPE-Coach-App]="https://github.com/SCRIPE-org/SCRIPE-Coach-App.git"
+            [SCRIPE-Docs-Portal]="https://github.com/SCRIPE-org/SCRIPE-Docs-Portal.git"
+          )
+          declare -A seen_paths=()
+          mapfile -t submodule_entries < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
+
+          if [ "${#submodule_entries[@]}" -ne "${#allowed_urls[@]}" ]; then
+            echo "Unexpected number of submodule path declarations" >&2
+            exit 1
+          fi
+
+          for entry in "${submodule_entries[@]}"; do
+            key=${entry%% *}
+            sub=${entry#* }
+            case "$sub" in
+              SCRIPE-Backend|SCRIPE-Frontend|SCRIPE-Dev-Tools|SCRIPE-Website|SCRIPE-Coach-App|SCRIPE-Docs-Portal) ;;
+              *)
+                echo "Unexpected submodule path: $sub" >&2
+                exit 1
+                ;;
+            esac
+
+            if [ "$key" != "submodule.$sub.path" ] || [ -n "${seen_paths[$sub]+present}" ]; then
+              echo "Unexpected or duplicate submodule declaration: $key $sub" >&2
+              exit 1
+            fi
+            seen_paths[$sub]=1
+
+            url=$(git config --file .gitmodules --get "submodule.$sub.url")
+            branch=$(git config --file .gitmodules --get "submodule.$sub.branch")
+            if [ "$url" != "${allowed_urls[$sub]}" ] || [ "$branch" != "main" ]; then
+              echo "Unapproved submodule remote or branch for $sub" >&2
+              exit 1
+            fi
+
             echo "Checking $sub against remote $url on branch $branch"
-            
-            latest_sha=$(git ls-remote "$url" "refs/heads/$branch" | awk '{print $1}')
+
+            latest_sha=$(git ls-remote -- "$url" "refs/heads/$branch" | awk '{print $1}')
             current_sha=$(git ls-tree HEAD "$sub" | awk '{print $3}')
-            
+
             echo "  Current SHA: $current_sha"
             echo "  Latest SHA:  $latest_sha"
-            
+
             if [ "$current_sha" != "$latest_sha" ] && [ -n "$latest_sha" ]; then
               echo "⚠️ DRIFT DETECTED in $sub: $current_sha -> $latest_sha"
             else
               echo "✅ $sub is up to date"
+            fi
+          done
+
+          for sub in "${!allowed_urls[@]}"; do
+            if [ -z "${seen_paths[$sub]+present}" ]; then
+              echo "Missing expected submodule declaration: $sub" >&2
+              exit 1
             fi
           done

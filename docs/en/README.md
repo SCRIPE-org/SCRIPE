@@ -8,6 +8,7 @@
 - [Architecture](./technical-docs/02-architecture/README.md)
 - [Identity & Access](./technical-docs/03-module-identity/README.md)
 - [Experience & UI Engine](./technical-docs/04-module-experience/README.md)
+- [Commercial CRM & Deals](./technical-docs/4.5-module-crm/README.md)
 - [Venue Operations](./technical-docs/05-module-venue/README.md)
 - [Catalog & Pricing](./technical-docs/06-module-catalog-pricing/README.md)
 - [Finance & Settlement](./technical-docs/07-module-finance/README.md)
@@ -46,4 +47,4 @@
 - [Modules](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-26T19:58:11.638Z*
+*Generated: 2026-11-05T11:50:08.447Z*

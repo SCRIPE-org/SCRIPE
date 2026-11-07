@@ -1,6 +1,6 @@
 ---
 name: scripe-backend
-description: SCRIPE Backend Architecture, AstraFlow CQRS, EF Core Multi-DB, and Result Pattern
+description: Guides .NET 10 backend development, Clean Architecture 3-project structure, AstraFlow CQRS, Result pattern, and EF Core persistence.
 ---
 
 # SCRIPE Backend Architecture & Engineering Standards
@@ -30,10 +30,10 @@ SCRIPE-Backend/src/Modules/{Name}/
 │
 └── Scripe.Module.{Name}.Infrastructure/  # Persistence & External Adapters
     ├── Persistence/
-    │   ├── {Name}DbContext.cs            # EF Core DbContext
+    │   ├── {Name}DbContext.cs            # EF Core DbContext (isolated schema)
     │   └── EntityConfigurations/         # IEntityTypeConfiguration<T>
     ├── Repositories/                     # Repository implementations
-    └── External/                         # Third-party integrations
+    └── Jobs/                             # IAutoRegisteredJob background workers
 ```
 
 ---
@@ -48,94 +48,33 @@ if (venue == null)
     return Result<VenueResponse>.Fail("Venue not found");
 
 if (!venue.CanAcceptBooking(bookingDate))
-    return Result<BookingResponse>.Fail("Venue capacity exceeded for requested slot");
+    return Result<VenueResponse>.Fail("Venue is fully booked for the requested timeslot");
 
-return Result<BookingResponse>.Success(response);
-
-// ❌ FORBIDDEN: Never throw for business logic
+// ❌ WRONG: Throwing for expected business flow
 throw new NotFoundException("Venue not found");
-throw new InvalidOperationException("Slot full");
 ```
 
-- Exceptions are reserved exclusively for unhandled runtime failures, caught by `UnhandledExceptionBehavior`.
+Unexpected infrastructure failures are caught and sanitized by the global `UnhandledExceptionBehavior`.
+
+For sample command, query, and background job implementations, see [handler-patterns.md](references/handler-patterns.md).
 
 ---
 
-## 3. CQRS via AstraFlow
+## 3. Database & Concurrency Rules
 
-- **Commands:** Mutate state. Always validate using FluentValidation.
-- **Queries:** Pure data retrieval. Always use `.AsNoTracking()` and return projections.
-- Handlers implement `IRequestHandler<TRequest, Result<TResponse>>` or `IRequestHandler<TRequest, Result>`.
-
----
-
-## 4. Multi-Database Persistence Agnosticism
-
-SCRIPE supports **SQL Server**, **Oracle**, and **PostgreSQL** interchangeably.
-
-- **No Database-Specific Dialects:** Never use raw SQL functions specific to one engine (e.g., `GETDATE()`, `NOW()`, `SYSDATE`).
-- **Entity ID Standard:** Always use `Guid` for primary keys (`uniqueidentifier`, `RAW(16)`, `uuid`).
-- **DateTime Discipline:** Always compute and persist timestamps in UTC (`DateTime.UtcNow`).
-- **Configurations:**
-  - Explicit string max length: `builder.Property(x => x.Name).HasMaxLength(200).IsRequired();`
-  - Explicit decimal precision: `builder.Property(x => x.Price).HasPrecision(18, 2);`
-  - Explicit unique indexes: `builder.HasIndex(x => x.Code).IsUnique();`
+1. **Schema Isolation:** Tables must reside in the module's dedicated schema (`builder.ToTable("Courts", "venue")`). Never use `dbo` or `public`.
+2. **Optimistic Concurrency:** All `AuditableEntity` instances include `RowVersion` (`byte[]`). Updates must verify `RowVersion` and handle concurrency conflicts.
+3. **UTC Discipline:** All timestamps must use `DateTime.UtcNow`.
+4. **No Direct Cross-Module FKs:** Inter-module entity references must be logical `Guid` identifiers, never EF navigation properties.
 
 ---
 
-## 5. AuditableEntity Invariant
+## 4. Verification Gate
 
-All domain entities must inherit from `AuditableEntity`:
-```csharp
-public abstract class AuditableEntity : BaseEntity
-{
-    public Guid CreatedBy { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public bool IsDeleted { get; set; }
-    public byte[] RowVersion { get; set; } = [];
-}
-```
+```bash
+# Verify backend builds cleanly
+scripe build backend
 
-- Every state modification must respect soft delete filters and optimistic concurrency via `RowVersion`.
-
----
-
-## 6. Background Jobs & Worker Discipline
-
-- Implement background processing via `IAutoRegisteredJob`.
-- Registered jobs run safely with isolated dependency injection scopes.
-- Never block HTTP request threads for deferred tasks.
-
----
-
-## 8. Dual-Mode Persistence & Schema Isolation Standard
-
-SCRIPE persistence supports zero-friction transition between modular monolith and microservices:
-1. **Single-DB Mode (Modular Monolith):** All modules connect to one physical database (`Database:ConnectionString`), but every module operates in its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are **never** collapsed into `dbo`/`public`.
-2. **Multi-DB Mode (Distributed Scale-Out):** Any module can point to an independent database (`Database:Modules:{Module}:ConnectionString`) with zero code changes.
-3. **Module DbContext Requirement:** Every module DbContext must declare:
-   ```csharp
-   protected override string? ModuleName => "ModuleName";
-   protected override string? Schema => base.Schema ?? "modulename";
-   ```
-4. **Per-Module Outbox/Inbox:** Every module owns and migrates its own `outbox_messages` and `inbox_messages` inside its schema. Migration exclusions are prohibited.
-5. **Zero Cross-Module Physical Constraints:** Never create EF foreign keys (`.HasForeignKey`) across module boundaries. Inter-module references must be logical IDs (`Guid`).
-
----
-
-## 9. Verification Commands
-
-```powershell
-# Build backend
-dotnet build SCRIPE-Backend.slnx
-
-# Run backend tests
-dotnet test SCRIPE-Backend.slnx
-
-# Check migrations
-scripe db status --all
+# Run backend test suite
+scripe test backend
 ```

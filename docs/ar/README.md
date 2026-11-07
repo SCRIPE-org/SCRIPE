@@ -8,6 +8,7 @@
 - [البنية التقنية](./technical-docs/02-architecture/README.md)
 - [الهوية والوصول](./technical-docs/03-module-identity/README.md)
 - [محرك التخصيص وتجربة المستخدم](./technical-docs/04-module-experience/README.md)
+- [إدارة علاقات العملاء والصفقات التجارية](./technical-docs/4.5-module-crm/README.md)
 - [عمليات المنشآت](./technical-docs/05-module-venue/README.md)
 - [الكتالوج والتسعير](./technical-docs/06-module-catalog-pricing/README.md)
 - [المالية والتسويات](./technical-docs/07-module-finance/README.md)
@@ -46,4 +47,4 @@
 - [الوحدات](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-26T19:58:12.279Z*
+*Generated: 2026-11-05T11:50:08.555Z*
