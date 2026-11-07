@@ -68,6 +68,8 @@ For complete token values, dark/light theme classes, and card anatomy rules, see
 4. **Mandatory `GenericCrudView` for Entity List / Table / Kanban / Directory Pages:**
    - Any module page presenting a collection of entities (whether Table-only, Table + Kanban, or multi-view directory) MUST use `GenericCrudView<T>` (`@core/crud/components/generic-crud-view`) with `viewModes` (`["Table", "Kanban", "CardGrid", "SplitPane"]` or `["Table", "CardGrid", "SplitPane"]`), `stickyActions: true` (so rightmost row actions are never horizontally clipped), and a single unified toolbar (`toolbarContent` + `searchConfig: { enabled: false }` when custom search/filters are in `toolbarContent`).
    - **NEVER** render duplicate search bars or duplicate primary create buttons in both a parent module shell (`CrmShell`) and the child view's section header/table.
+5. **Zero Inline Bilingual String Ternaries (`locales/*.en.ts` & `*.ar.ts` Mandate):**
+   - **NEVER** hardcode static UI copy using inline `isAr ? "..." : "..."`, `isRtl ? "..." : "..."`, or `language === "ar" ? "..." : "..."` ternaries inside components or viewmodels. All static UI strings MUST be defined in the sub-module's `locales/*.en.ts` and `locales/*.ar.ts` files and rendered via `t("...")`.
 
 ---
 

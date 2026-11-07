@@ -109,6 +109,10 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
    - Card anatomy: Cards at rest are flat matte slabs bounded by hairline borders (`border-nx-line`). Resting box shadows (`shadow-xs`, `shadow-sm`, `shadow-md`) and pseudo-gradient accent bars are strictly prohibited. Hover brightens the hairline (`hover:border-nx-line-hi`).
    - High Contrast Law: Signal Lime (`--nx-accent`, `--nx-accent-fill`) MUST always use ink text (`text-nx-on-fill`), never white text (`text-white`).
    - Semantic Status Tokens: Feature statuses, alerts, and badges MUST use semantic tokens (`success`, `warning`, `destructive`, `info`, `primary`). Raw palette hexes and raw Tailwind color scales are prohibited.
+7. **Strict Bilingual Localization Ownership (`locales/*.en.ts` & `*.ar.ts` via `t("...")`):**
+   - **NEVER** write inline bilingual string ternaries (`isAr ? "..." : "..."`, `isRtl ? "..." : "..."`, or `language === "ar" ? "..." : "..."`) for static UI labels, descriptions, placeholders, or messages inside components or hooks.
+   - 100% of static UI copy MUST reside in the sub-module's co-located `locales/*.en.ts` and `locales/*.ar.ts` dictionaries and be rendered via `t("...")` with full EN/AR key parity verified by `scripe validate-locales`.
+   - `isAr` / `isRtl` / `language === "ar"` may ONLY be used to select dynamic server-persisted entity fields (e.g. `isAr && stage.labelAr ? stage.labelAr : stage.labelEn`) or layout direction (`dir`), never hardcoded UI literals.
 
 ### 4.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).

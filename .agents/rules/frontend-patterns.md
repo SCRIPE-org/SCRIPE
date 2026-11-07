@@ -166,7 +166,8 @@ export function MyView() {
 3. **Registry** → New sub-modules are auto-wired by `scripe new-module`. Manual additions: add import + spread in `core/locales/module-registry.ts`
 4. **Parity** → EN and AR files MUST have identical key structures
 5. **Unicode** → All AR files must use native UTF-8 (no `\uXXXX` escapes)
-6. **Verify** → Run `scripe validate-locales` after changes
+6. **Zero Inline Bilingual Ternaries (HARD INVARIANT)** → **NEVER** write inline `isAr ? "..." : "..."`, `isRtl ? "..." : "..."`, or `language === "ar" ? "..." : "..."` for static UI strings in `.tsx`/`.ts` files. 100% of static UI copy MUST live in `locales/*.en.ts` and `locales/*.ar.ts` and be accessed via `t("...")`. `isAr`/`isRtl` is strictly reserved for selecting dynamic database entity properties (e.g., `stage.labelAr || stage.labelEn`, `role.nameAr || role.nameEn`) or layout direction (`dir`).
+7. **Verify** → Run `scripe validate-locales` after changes
 
 ### Standalone Documentation Portal Architecture (`SCRIPE-Docs-Portal`)
 
