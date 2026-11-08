@@ -14,9 +14,11 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 
 ### Generated Backend Artifacts (`SCRIPE-Backend/src/Modules/{Name}/`)
 - `{Name}.Domain/Entities/{Name}.cs` (inherits `AuditableEntity`)
-- `{Name}.Domain/Events/{Name}CreatedEvent.cs`
-- `{Name}.Application/Commands/Create{Name}Command.cs`
-- `{Name}.Application/Queries/Get{Name}ByIdQuery.cs`
+- `{Name}.Domain/Events/{Name}CreatedEvent.cs` (implements `AstraFlow.Contracts.INotification`)
+- `{Name}.Application/{Name}.Application.csproj` (scaffolded from `Application.csproj.hbs` with `AstraFlow.Generators` analyzer and CPM dependencies)
+- `{Name}.Application/Commands/Create{Name}Command.cs` (implements `ICommand<{Name}Response>` and `IIdempotentCommand`)
+- `{Name}.Application/Queries/Get{Name}ByIdQuery.cs` (implements `IQuery<Result<{Name}Response>>` using `AsNoTracking()`)
+- `{Name}.Application/Mapping/{Name}Mapper.cs` (compile-time source-generated mapping with `[AstraGenerateMapping]`)
 - `{Name}.Application/DTOs/{Name}Response.cs`
 - `{Name}.Infrastructure/Persistence/{Name}DbContext.cs` (isolated schema `{name}`)
 - `{Name}.Infrastructure/Repositories/{Name}Repository.cs`
@@ -38,9 +40,12 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 
 ### Auto-Wiring Effects
 - Appends projects to `SCRIPE-Backend.slnx`
+- Configures `AstraFlow.Generators` with `OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"` in `{Name}.Application.csproj`
 - Registers DbContext in `ModuleRegistration.cs`
+- Registers module receipt context `services.AddModuleReceiptContext<TContext>(ModuleName)` in `InfrastructureDI.cs` for ADR-040 durable idempotency
 - Adds route to Next.js navigation and permissions
 - Registers locales in `core/locales/module-registry.ts`
+- Enforces Central Package Management (CPM) without hardcoded `Version` attributes
 - Records touched files in `.scripe/undo-journal.json`
 
 ---

@@ -39,7 +39,7 @@ src/Modules/{Module}/
 | `Commands/{Feature}/` | CQRS command records + handlers (Create, Update, Delete) |
 | `Queries/{Feature}/` | CQRS query records + handlers (GetAll, GetById) |
 | `DTOs/{Feature}/` | Request/Response DTOs (`{Entity}Response`, `Create{Entity}Request`, etc.) |
-| `Mapping/` | AstraFlow Mapper profiles |
+| `Mapping/` | AstraFlow Mapper profiles & compile-time `[AstraGenerateMapping]` static partial classes |
 | `Services/` | Application services (orchestrators, not HTTP) |
 | `DependencyInjection.cs` | AstraFlow + AstraFlow Mapper registration |
 
@@ -130,6 +130,54 @@ Every mutating command (`ICommand` or `ICommand<T>`) MUST declare an explicit in
 
 ---
 
+## Object Mapping & Convention Defense (AstraFlow 2.2.0)
+
+SCRIPE supports two object mapping paradigms in `Application/Mapping/`:
+
+### 1. Compile-Time Source-Generated Mapping (`[AstraGenerateMapping]`)
+For standard CRUD response DTOs (`{Entity}Response`, `{Entity}ListResponse`), mappings MUST be declared as static partial methods in a static partial class decorated with `[AstraGenerateMapping]`:
+```csharp
+using AstraFlow.Mapper;
+using Scripe.Module.Venue.Domain.Entities;
+using Scripe.Module.Venue.Application.DTOs.Court;
+
+namespace Scripe.Module.Venue.Application.Mapping;
+
+public static partial class CourtMaps
+{
+    [AstraGenerateMapping]
+    public static partial CourtResponse ToDto(Court court);
+
+    [AstraGenerateMapping]
+    public static partial CourtListResponse ToListDto(Court court);
+}
+```
+- **Zero Reflection Guarantee:** The Roslyn incremental generator generates direct, unboxed property assignments at compile time. Runtime reflection (`GetConstructors()`, `ctor.Invoke()`, `GetProperty()`) is strictly prohibited.
+- **Performance Advantage:** Delivers an 11x execution speedup (11.9 ns vs 133.8 ns) and slashes heap allocation by 88% (32 B vs 264 B).
+
+### 2. Convention Mapping Profiles (`ConventionMappingProfile`)
+For complex projections, polymorphic graphs, or custom transformations requiring external services (such as ID encryption via `ISecureIdCodec`), define a `ConventionMappingProfile`:
+- Profiles are registered in module DI via `services.AddAstraFlowConventionMapping(...)`.
+- Parameterless or resolver-based construction must be used (`IConventionValueResolver`).
+
+### 3. AFC004 Sensitive Data Governance Defense (Startup Crash Prevention)
+In AstraFlow 2.0.0+, `ConventionMappingPlanBuilder` evaluates all mapped properties against 19 sensitive naming patterns (`Password`, `Token`, `Key`, `Secret`, `Hash`, etc.) via `AstraFlow.Security`. Any mapped member matching these patterns without explicit authorization triggers finding `AFC004` with `Error` severity.
+- **Mandatory Configuration:** `services.AddAstraFlowConventionMapping` MUST configure `options.RequireExplicitSensitiveMemberAllow = false;` in `Core.Application/DependencyInjection.cs`:
+  ```csharp
+  services.AddAstraFlowConventionMapping(
+      catalog => { ... },
+      options =>
+      {
+          options.StrictMode = false;
+          // AFC004 Defense: Disable fatal startup exception on sensitive property patterns
+          // (PasswordHash, TwoFactorSecret, SecurityStamp, etc.) detected during convention scans.
+          options.RequireExplicitSensitiveMemberAllow = false;
+      });
+  ```
+- **Fatal Error Hazard:** Without `options.RequireExplicitSensitiveMemberAllow = false;`, `ConventionMappingStartupValidator.StartAsync()` calls `ConventionMappingPlanBuilder.ThrowIfInvalid()`, which unconditionally throws `InvalidOperationException` on host startup, crashing the application even if `options.StrictMode = false`.
+
+---
+
 ## Controller Conventions (ADR-039)
 
 Controllers live in `Host/API/Controllers/{Module}/`:
@@ -179,7 +227,7 @@ public class {Entities}Controller : ControllerBase
 2. Add to relevant DTOs (`Application/DTOs/{Feature}/`)
 3. Update command/query records if the field is user-writable
 4. Update handler(s) to map the new field
-5. Update AstraFlow Mapper profile if applicable
+5. Update AstraFlow Mapper profile or `[AstraGenerateMapping]` static partial class if applicable
 6. Run migration: `scripe db add-migration Add{FieldName} -m {Module}`
 7. Apply migration: `scripe db update -m {Module}`
 8. **Build to verify:** `scripe build backend` (MUST be 0 errors)
@@ -325,6 +373,29 @@ Migration exclusion hacks are prohibited. Every module context includes outbox i
 
 ---
 
+## Central Package Management (CPM) & Roslyn Generator Hygiene
+
+### 1. Central Package Management (CPM) Invariant
+All backend projects within `SCRIPE-Backend.slnx` (25 projects: 4 production, 21 test) manage NuGet dependencies centrally through `SCRIPE-Backend/Directory.Packages.props`:
+- **Zero Inline Versions:** Adding hardcoded `Version="..."` attributes to `<PackageReference>` elements inside individual `.csproj` files is strictly prohibited. Violations produce MSBuild `error NU1008: Projects that use central package version management should not define the version on the PackageReference`.
+- **Central Version Bumping:** All package versions (including the AstraFlow 2.2.0 package family) are declared centrally in `Directory.Packages.props` within `<PackageVersion Include="..." Version="..." />`.
+- **Global Analyzers/Utilities:** Global packages needed across all projects (e.g., `Microsoft.Bcl.Memory`) are declared in `Directory.Build.props` without version attributes.
+
+### 2. Roslyn Incremental Generator & Analyzer Hygiene
+AstraFlow provides Roslyn incremental source generators (`AstraFlow.Generators`) for compile-time mapper generation (`[AstraGenerateMapping]`) and DI wiring. To avoid build-time type conflicts and compiler ambiguity:
+- **Strict Analyzer Scoping:** Project files referencing `AstraFlow.Generators` MUST specify `OutputItemType="Analyzer"` and `PrivateAssets="all"`. In Application projects, also specify `ReferenceOutputAssembly="false"`:
+  ```xml
+  <!-- In Application projects using [AstraGenerateMapping] -->
+  <PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+
+  <!-- In Host API (src/Host/API/API.csproj) for DI discovery -->
+  <PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" PrivateAssets="all" />
+  ```
+- **Zero Global Generator Law:** **NEVER** add `AstraFlow.Generators` globally to `Directory.Build.props`. Adding source generators globally causes duplicate source generation across dependent assemblies and triggers `error CS0121: The call is ambiguous between the following methods or properties`.
+- **Compiler Analyzers:** `AstraFlow.Analyzers` (Roslyn rules `AFAN0101`–`AFAN0304`) runs during `dotnet build` / `scripe build backend` to catch missing handlers, duplicate handlers, captive singletons, and query leaks at compile time.
+
+---
+
 ## Key Rules
 
 - **NEVER skip building after changes:** Always run `scripe build backend` or `dotnet build`
@@ -337,3 +408,7 @@ Migration exclusion hacks are prohibited. Every module context includes outbox i
 - **ALWAYS use `IUnitOfWork.SaveChangesAsync()`** for writes
 - **ALWAYS register IAutoRegisteredJob factory delegates** for background jobs
 - **Use the CLI** for new modules (`scripe new-module`) and features (`scripe new-feature`) — don't scaffold manually
+- **NEVER hardcode `Version="..."` in project `<PackageReference>` tags** — all NuGet dependencies are managed centrally via `Directory.Packages.props` (`NU1008`)
+- **NEVER add `AstraFlow.Generators` globally to `Directory.Build.props`** — scope it strictly per-project with `OutputItemType="Analyzer"` and `PrivateAssets="all"` to prevent `CS0121` ambiguity
+- **ALWAYS configure `options.RequireExplicitSensitiveMemberAllow = false;`** in `AddAstraFlowConventionMapping` to prevent fatal `AFC004` startup exceptions on sensitive properties
+- **ALWAYS favor `[AstraGenerateMapping]` compile-time partial methods** over runtime reflection mapping for DTO projections

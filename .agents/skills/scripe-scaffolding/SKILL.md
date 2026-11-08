@@ -55,7 +55,14 @@ scripe new-feature Venue Court -p "Name:string:required:max(100):searchable Surf
 
 ### Step 3 — Verification of Auto-Wiring
 Verify that the CLI wired:
-- Backend: `SCRIPE-Backend.slnx`, `ModuleRegistration.cs`, `{Mod}DbContext.cs`
+- Backend: `SCRIPE-Backend.slnx`, `ModuleRegistration.cs`, `{Mod}DbContext.cs`, and `InfrastructureDI.cs` (`AddModuleReceiptContext`)
+- Backend Application Project (`Application.csproj.hbs`):
+  - Pre-wired with `AstraFlow.Generators` analyzer:
+    ```xml
+    <PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    ```
+    This guarantees compile-time source generated mappings (`[AstraGenerateMapping]`) operate with zero reflection and prevents `error CS0121` compiler call ambiguity.
+  - Central Package Management (CPM): Package versions are governed centrally in `SCRIPE-Backend/Directory.Packages.props`. Never specify hardcoded `Version="..."` in project files.
 - Frontend: `di.ts`, `module-registry.ts`, Next.js route `src/app/(modules)/{route}/page.tsx`
 - Run: `scripe build backend && scripe build frontend`
 

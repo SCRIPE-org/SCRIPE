@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "archify": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": "archify/SKILL.md",
+      "computedHash": "e9ef0923cda908886e667eb48e36b29e81d0a7a7b9fe2bc05f3779be271e5119"
+    },
     "banner-design": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
@@ -108,6 +114,120 @@
       "sourceType": "github",
       "skillPath": ".claude/skills/design-system/SKILL.md",
       "computedHash": "a8d1f1cd0f55979a872a2ce9717d3c33df23b0c378738b8d6adb574bfb266c77"
+    },
+    "egm-bootstrap": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-bootstrap/SKILL.md",
+      "computedHash": "318e0fcc822d87855ddea7178075591c472fee6ca16843a7670999bba4a7a412"
+    },
+    "egm-brainstorm": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-brainstorm/SKILL.md",
+      "computedHash": "586590dc3f1e354b076fb4744ac00b856345dbc422c7c786b70bcdf39e7bc9a0"
+    },
+    "egm-draft": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-draft/SKILL.md",
+      "computedHash": "0dfd05b0f2c8ff5e33357de38af299c4bfe48882b2bc494ed8e1deed63017ddc"
+    },
+    "egm-drift-report": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-drift-report/SKILL.md",
+      "computedHash": "1903c7478004448a68004e1673b8ff9981b89cbb44a7dcefb5e228da4becb466"
+    },
+    "egm-resolve": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-resolve/SKILL.md",
+      "computedHash": "92df5a240c71551553350fb0b6a0e3bf20104434ff1251234b03831870e506f1"
+    },
+    "egm-review": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-review/SKILL.md",
+      "computedHash": "1397c0960697d0e4a3000c3a52747197bfe885e0ef85211ef6586d9fe371797f"
+    },
+    "egm-review-loop": {
+      "source": "google/elephant-goldfish-model",
+      "sourceType": "github",
+      "skillPath": "skills/egm-review-loop/SKILL.md",
+      "computedHash": "a19b7818e1e937ce33f87ba7f919156dd5c3352bd896cf2bc3f2deaea3587653"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "913b9d37d0d54047dd65222bb8c67b2bf04e3cb87dcad1729068d7a8b2c8c396"
+    },
+    "founder-board": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-board/SKILL.md",
+      "computedHash": "eb306cef7dbe6d1db1cfdcadf9319fcca9a8202306e910e6ba0f32edf5666d67"
+    },
+    "founder-brand": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-brand/SKILL.md",
+      "computedHash": "08a371696a3194e7f5604453eb4e86215a694e0a5900c207ddf9eb8c3854cbe0"
+    },
+    "founder-cfo": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-cfo/SKILL.md",
+      "computedHash": "307cb18219a0b82f9e9a6a40f31160276d0638e1ac6baceca24d5e0aec71af0b"
+    },
+    "founder-competitors": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-competitors/SKILL.md",
+      "computedHash": "a6ed9e871de603cb4619c14aab7a34efcc7e806b668a3c351912bb8f18399b55"
+    },
+    "founder-consumer": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-consumer/SKILL.md",
+      "computedHash": "463d2f5dec8bb2f4afacb0397df546b603b969ef62545d20289fc04207b70b00"
+    },
+    "founder-launch": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-launch/SKILL.md",
+      "computedHash": "aab492d11b1f4d38df372057ed6651eeecf5d5bb767829b40f5bd170925e3728"
+    },
+    "founder-marketing": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-marketing/SKILL.md",
+      "computedHash": "d9239f0097227dcbcfe04263dd3757a4d7396b917e2d8df72ac8647a6eb517a5"
+    },
+    "founder-offer": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-offer/SKILL.md",
+      "computedHash": "5cc2d3e9bcda47ff9328b02aa5a6a9c184a2d4deea3532837fe9a4bf466e8569"
+    },
+    "founder-ops": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-ops/SKILL.md",
+      "computedHash": "cfeed1b8e2472213fa48861d2815cdff330b9c45bea4774eddb6e561c8accf9a"
+    },
+    "founder-plan": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-plan/SKILL.md",
+      "computedHash": "c12af2f08304e48ec70c722af31c270bec9afb44aa51fc22f684e24dbb38b73e"
+    },
+    "founder-pricing": {
+      "source": "Jakeschincariol/founder-skill",
+      "sourceType": "github",
+      "skillPath": "skills/founder-pricing/SKILL.md",
+      "computedHash": "a07d3d9c28858ba491cb924b4e64e19cfe05dd6058e33159b502ef5a73c48451"
     },
     "i-have-adhd": {
       "source": "ayghri/i-have-adhd",

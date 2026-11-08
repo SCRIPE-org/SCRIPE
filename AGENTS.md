@@ -81,11 +81,11 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
 
 ### 4.1 Backend Invariants
 1. **3-Project Module Boundary:** Every backend module must contain exactly:
-   - `Scripe.Module.{Name}.Domain`: Pure domain entities, value objects, domain events (`INotification`). Zero external dependencies.
+   - `Scripe.Module.{Name}.Domain`: Pure domain entities, value objects, domain events (`INotification` via `AstraFlow.Contracts`). Zero external dependencies.
    - `Scripe.Module.{Name}.Application`: CQRS commands/queries, AstraFlow handlers, validators, DTOs.
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, background workers, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for expected business errors or validation failures. `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
-3. **CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module data synchronization uses domain events via the Outbox pattern.
+3. **Application Flow & CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module data synchronization uses domain events via the Outbox pattern. Object mapping strictly utilizes compile-time source generated mappings (`[AstraGenerateMapping]`) or convention profiles with sensitive-field governance via `AstraFlow.Security`.
 4. **Dual-Mode Enterprise Persistence:**
    - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.

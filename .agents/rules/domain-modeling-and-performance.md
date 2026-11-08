@@ -72,8 +72,10 @@ var result = await _repository.ListAsync(spec, page, pageSize);
 
 ## Domain Events
 
-### Defining Events
+### Defining Events (Domain Layer)
 ```csharp
+using AstraFlow.Contracts;
+
 public record InvoicePaidEvent(Guid InvoiceId, decimal Amount) : INotification;
 ```
 
@@ -87,8 +89,10 @@ public void MarkAsPaid()
 }
 ```
 
-### Handling Events
+### Handling Events (Application Layer)
 ```csharp
+using AstraFlow.Mediator;
+
 public class InvoicePaidEventHandler : INotificationHandler<InvoicePaidEvent>
 {
     public async Task Handle(InvoicePaidEvent notification, CancellationToken ct)
@@ -103,6 +107,7 @@ public class InvoicePaidEventHandler : INotificationHandler<InvoicePaidEvent>
 - Handlers run in the same transaction unless marked otherwise
 - **NEVER put critical business logic in event handlers** — it should be in the command handler
 - Event handlers are for side effects (notifications, analytics, cross-module sync)
+- **Domain Event Namespace Purity:** Domain projects (`${Module}.Domain`) must strictly reference `AstraFlow.Contracts` directly (`using AstraFlow.Contracts; : INotification`). Domain projects **MUST NEVER** reference `AstraFlow.Mediator`, preserving layer decoupling and pure domain boundaries without mediator engine dependencies. Handlers live in the Application layer and reference `AstraFlow.Mediator.INotificationHandler<T>`.
 
 ---
 
@@ -192,6 +197,32 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 - **ALWAYS use `Select()` projection** to select only needed fields
 - **NEVER use `.Include()` without `.Select()`** — fetch only what you need
 - Use `IQueryable` to build queries, not `IEnumerable`
+
+### Compile-Time Roslyn Mapping Mandate (Zero Reflection)
+- **Deprecate Runtime Reflection Mapping:** Never use runtime reflection mapping rules (`IDeclaredObjectMappingRule`, `GetConstructors()`, `ctor.Invoke()`, `GetProperty()`) in mapping paths.
+- **Mandatory Compile-Time Source Generation (`[AstraGenerateMapping]`):** Standardize on compile-time static partial mapper classes decorated with `[AstraGenerateMapping]` on partial methods (`ToDto`, `ToResponse`, `ToListResponse`).
+- **Performance & Trim Safety:** Statically generated mapping achieves an **11x speedup** (11.9 ns vs 133.8 ns) and slashes memory allocations by **88%** (32 B vs 264 B) while providing full Native AOT trim safety and compile-time detection of unmapped or sensitive fields (`AFM001`).
+- **Pattern:**
+```csharp
+using AstraFlow.Mapper;
+using Scripe.Module.Venue.Domain.Entities;
+using Scripe.Module.Venue.Application.DTOs.Court;
+
+namespace Scripe.Module.Venue.Application.Mapping;
+
+public static partial class CourtMaps
+{
+    [AstraGenerateMapping]
+    public static partial CourtResponse ToDto(Court court);
+
+    [AstraGenerateMapping]
+    public static partial CourtListResponse ToListDto(Court court);
+}
+```
+- **Project Configuration:** Application projects utilizing `[AstraGenerateMapping]` must reference `AstraFlow.Generators` as an analyzer:
+```xml
+<PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+```
 
 ### Managed Code Guarantee
 - **NEVER use `unsafe` code** or pointer operations
