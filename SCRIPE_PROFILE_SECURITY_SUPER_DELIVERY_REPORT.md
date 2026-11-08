@@ -1,46 +1,50 @@
-# SCRIPE Sovereign Account World v3.0 — Super Delivery Report & Evidence Pack
+# SCRIPE Sovereign Account Console v4.0 — Pure B2B Enterprise Super Delivery Report & Evidence Pack
 
 > **Status:** COMPLETED & VERIFIED (11/11 Definition of Done Points Met)  
-> **Architecture Standard:** Clean Architecture 3-Project Backend (`.NET 10`, `AstraFlow CQRS`, `Result<T>`) + Next.js 16 MVVM Frontend (`@core/ui/*`, Relay vNext Nexus Tokens, EN/AR Bilingual Parity)  
-> **Zero-Legacy Law:** `/Admins/me` and `/profile/*` completely eradicated and replaced by `/api/v1/account/*` and `/account/*` (15 Sovereign Pages across 6 Categorized Rail Sections).  
-> **Zero-Hardcoding Law:** 100% of backend handlers query real EF Core database entities (`AsNoTracking()`) and DI providers (`ISubscriptionStatusProvider`, `ISubscriptionPricingSummary`, `IFeatureChecker`, `IModuleFeatureProvider`, `IModulePermissionProvider`), and 100% of frontend views/hooks use `ISovereignAccountRepository` + `t("...")` i18n keys.
+> **Architecture Standard:** Clean Architecture 3-Project Backend (`.NET 10`, `AstraFlow CQRS` Strict 1-Class-Per-File, `Result<T>`, Greenfield Multi-DB Schema) + Next.js 16 MVVM Frontend (`@core/ui/*`, Relay vNext Nexus Tokens, EN/AR Bilingual Parity)  
+> **Zero-Bloat B2B Law:** Purged 100% of premature Football/Coach/Mobile concepts (`<TacticalIdentityCanvas>`, UEFA/CAF licenses, pitch tablets, wearables, kit-clash simulators, AI Copilot, billing wallets, duress PINs, and encrypted scratchpads) and consolidated into **9 Pure B2B Enterprise Account Pages (`/account/*`) across 4 Categorized Rail Sections**.  
+> **Zero-Hardcoding Law:** 100% of backend handlers query real EF Core database entities (`AsNoTracking()`) and DI providers (`ISetupAccountCustomFieldService`, `INotificationService`, `IEmailQueue`, `ISubscriptionStatusProvider`, `IFeatureChecker`, `IModuleFeatureProvider`, `IModulePermissionProvider`), and 100% of frontend views/hooks use `ISovereignAccountRepository` + `t("...")` i18n keys.
 
 ---
 
 ## 1. Executive Summary & Architectural Achievements
 
-1. **Zero-Legacy Cutover (`/api/v1/account/*` & `/account/*`)**:
-   - **Backend (`SCRIPE-Backend`)**:
-     - Created `AccountController` (`src/Host/API/Controllers/Identity/AccountController.cs`) serving 16 dedicated REST slice endpoints + avatar upload/remove under `/api/v1/account/*`.
-     - Deleted the 4 legacy `/Admins/me` endpoints from `AdminsController.cs`.
-     - Added 7 new bounded domain entities in `Identity.Domain/Entities/`: `AdminSecurityProfile`, `AdminPreference`, `AdminCredential`, `AdminDelegation`, `AdminDevice`, `AdminSshKey`, and `AdminWebhook`, plus `SecurityDuressTriggeredEvent` and `IAdminSovereignContextContract`.
-     - Generated multi-database EF Core migrations (`SqlServer`, `Oracle`, `PostgreSql`) for `AddSovereignAccountWorld` via `scripe db add-migration AddSovereignAccountWorld -m Identity`.
-     - Applied migrations (`scripe db update -m Identity`) and verified idempotent dev seeding (`scripe db seed --dev -m Identity`) on `(localdb)\MSSQLLocalDB` (`SCRIPE_SHARED`).
-   - **Frontend (`SCRIPE-Frontend`)**:
-     - Migrated route hierarchy from `src/app/(account)/profile/*` to **`src/app/(account)/account/*`** (`layout.tsx`, `page.tsx` redirecting to `/account/dossier`, and 15 dedicated route directories) and deleted `src/app/(account)/profile/*` and legacy `Profile*View.tsx` files.
-     - Implemented strict MVVM (`View -> ViewModel hook -> ISovereignAccountRepository -> IApiService -> /api/v1/account/*`) with zero hardcoded mock fallbacks and 100% EN/AR locale parity (`0 missing keys`, `0 undefined keys`).
+1. **Purged 100% of Coach / Football / Mobile Bloat & 6 Premature Pages**:
+   - **Deleted 6 Premature Frontend Routes & Views**:
+     - Removed `/account/credentials` (`AccountCredentialsView.tsx`), `/account/devices` (`AccountDevicesView.tsx`), `/account/privacy` (`AccountPrivacyView.tsx`), `/account/accessibility` (`AccountAccessibilityView.tsx`), `/account/ai-copilot` (`AccountAiCopilotView.tsx`), and `/account/billing` (`AccountBillingView.tsx`).
+     - Removed `<TacticalIdentityCanvas>` and `<SovereignIdentityPass>`.
+     - Merged regional localization formatting (Language `en`/`ar`, Numeral System `123` vs `١٢٣`, Timezone, Reduced Motion) cleanly into `/account/preferences` (`AccountPreferencesView.tsx`).
+   - **Deleted Premature Backend Entities & Regenerated Greenfield Multi-DB Migrations**:
+     - Deleted `AdminCredential`, `AdminDevice`, `AdminSshKey`, `AdminWebhook`, `SecurityDuressTriggeredEvent`, and their EF Core configurations.
+     - Cleaned `Admin.cs`, `AdminSecurityProfile.cs`, and `AdminPreference.cs` with zero legacy shims.
+     - Regenerated greenfield migrations across all 3 providers (`SqlServer`, `Oracle`, `PostgreSql`) for `AddSovereignAccountWorld`.
+
+2. **Enforced Strict 1-Class-Per-File Clean Architecture in `Identity.Application`**:
+   - Eliminated all multi-class bundled files (`AccountCommands.cs`, `AccountCommandValidators.cs`, `AccountCoreCommandHandlers.cs`, `AccountGovernanceAndWorkstationCommandHandlers.cs`, `AccountQueries.cs`, `AccountCoreQueryHandlers.cs`, etc.).
+   - Split every Command, Query, Handler, Validator, and DTO under `Commands/Account/`, `Queries/Account/`, and `DTOs/Account/` into its own dedicated single-responsibility file (`<300 lines` each).
+
+3. **Wired Live End-to-End Notifications (`NotificationService` + `IEmailQueue` + SignalR) & Dynamic Custom Fields (`identity.admin`)**:
+   - Updated `NotificationService.PersistAndPushAsync` to check recipient `NotificationPreference` (`InApp`, `Email`, `SMS`, `Push` × `Security`, `System`, `Activity`, `General`) and `QuietHoursStart`–`QuietHoursEnd`.
+   - Enforced **Critical Security Alert Bypass Law**: `NotificationCategory.Security` alerts always bypass Quiet Hours and enqueue branded HTML emails via `IEmailQueue`.
+   - Wired automatic `NotificationCategory.Security` alerts on Password Change, 2FA Enable/Disable, Passkey Registration/Removal, Emergency Lockdown, and PAT Creation.
+   - Wired `POST /api/v1/account/notifications/test` (`SendTestAccountNotificationCommand`) for 1-click live SignalR + Bell badge + HTML email verification.
+   - Wired `ISetupAccountCustomFieldService` (`identity.admin`) into `GetAccountDossierQueryHandler` and `UpdateAccountDossierCommandHandler`, and seeded default B2B executive custom fields in `CustomFieldsDevDataSeeder.cs`.
 
 ---
 
-## 2. All 15 Sovereign Account Pages (`/account/*`) Across 6 Rail Categories
+## 2. Clean 9-Page Pure B2B Enterprise Account Console (`/account/*`) Across 4 Rail Sections
 
-| # | Category | Route | View Component | Signature Capabilities |
+| # | Rail Section | Route | View Component | Pure B2B Enterprise Capabilities |
 |---|---|---|---|---|
-| 01 | Identity & Authority | `/account/dossier` | `AccountDossierView.tsx` | Personal Dossier, Avatar Upload, `<TacticalIdentityCanvas>` (SVG Pitch & Pressing Visualizer), Multi-Club Memberships, B2B2C Guardian Linked Athletes |
-| 02 | Identity & Authority | `/account/credentials` | `AccountCredentialsView.tsx` | 180°-Flipping `<SovereignIdentityPass>` (Front + Cryptographic QR/NFC Back), UEFA/CAF/FIFA License Vault, SafeSport/DBS Clearances, Ed25519 Digital Seal & 6-Digit Signing PIN |
-| 03 | Zero-Trust & Hardware | `/account/security` | `AccountSecurityView.tsx` | FIDO2/WebAuthn Passkey Vault, Biometric Sudo Mode (15m TTL via `<SovereignSudoGate>`), TOTP 2FA & Backup Codes, Away-Match Travel Shield, Trusted Geo-Fence CIDRs, Duress/Panic PIN, Emergency Account Lockdown |
-| 04 | Zero-Trust & Hardware | `/account/sessions` | `AccountSessionsView.tsx` | Live `<SovereignSessionRadar>` (SVG Geo-Radar + Impossible Travel Detection), Active Workstation Fleet, 1-Click Workstation Ping, Coach App QR Instant Pairing |
-| 05 | Zero-Trust & Hardware | `/account/devices` | `AccountDevicesView.tsx` | Pitch-Side Tablets & Field Hardware Registry, OS Posture Scores, Catapult/STATSports Wearable Telemetry Bridges, Offline Stadium Dead-Zone Sync Vault |
-| 06 | Governance & Privacy | `/account/governance` | `AccountGovernanceView.tsx` | Interactive 4-Node `<PermissionProvenanceGraph>` (Edition → Branch → Role → Delegation), Role Persona Simulator, Time-Bounded Acting-As Delegations, Succession Custodian, Break-Glass Log |
-| 07 | Governance & Privacy | `/account/activity` | `AccountActivityView.tsx` | SHA-256 Merkle Hash-Chained Forensic Audit Trail, JSON Payload Inspector, Ephemeral FIFA/Compliance Inspector Pass Generator, CSV Export |
-| 08 | Governance & Privacy | `/account/privacy` | `AccountPrivacyView.tsx` | Client-Side PBKDF2 + AES-256-GCM Zero-Knowledge Encrypted Scratchpad, Printable PDF Emergency Recovery Kit, Signed GDPR/FIFA Data Portability Archive, AI Telemetry Consent |
-| 09 | Ergonomics & AI Copilot | `/account/preferences` | `AccountPreferencesView.tsx` | Zero-Flicker `<ErgonomicsLiveStage>`, Relay vNext Theme Canvas (Clean Light / Tactical Dark / System), Club Signal Accent Hue, Row Density, `Alt+P` Broadcast Privacy Blur |
-| 10 | Ergonomics & AI Copilot | `/account/accessibility` | `AccountAccessibilityView.tsx` | Pitch-Side Direct Sunlight 15:1 Ultra-Contrast Mode, Reduced Motion, Color-Blind SVG Kit-Clash Simulator (Deuteranopia / Protanopia / Tritanopia), Regional Standards & Telemetry Units |
-| 11 | Ergonomics & AI Copilot | `/account/ai-copilot` | `AccountAiCopilotView.tsx` | AI Tactical Copilot Persona (`TACTICAL_ANALYST`, `SPORTING_DIRECTOR`, `MEDICAL_PERFORMANCE`, `COMMERCIAL_EXECUTIVE`), Automated UTC Morning Briefing, Pinned Memory Directives |
-| 12 | Ergonomics & AI Copilot | `/account/notifications` | `AccountNotificationsView.tsx` | Multi-Channel Alert Routing Matrix (Email, In-App, WhatsApp, Push), Match-Day Kickoff Focus Mode (Auto-Mute 90m before kickoff with VIP Override), Scheduled Quiet Hours |
-| 13 | Plan, Quotas & Billing | `/account/plan` | `AccountPlanView.tsx` | Active Club Edition Banner, Rotating 6-Digit Support Verification PIN, Live Resource & Quota Consumption Gauges, 3-State Allowed Features & Entitlements Matrix |
-| 14 | Plan, Quotas & Billing | `/account/billing` | `AccountBillingView.tsx` | Corporate Reimbursement Instrument, Facility Booking Credit Balance, B2B Executive Scouting & Travel Expense Claims, B2B2C Guardian & VIP Member Invoices |
-| 15 | Developer & Ecosystem | `/account/integrations` | `AccountIntegrationsView.tsx` | Federated SSO Connections, SHA-256 Personal Access Tokens (PATs), Data-Science Ed25519 SSH & GPG Signing Keys, HMAC-SHA256 Personal Webhooks, Private iCal/CalDAV Pitch Schedule Feed |
+| 01 | Identity & Governance | `/account/dossier` | `AccountDossierView.tsx` | Personal B2B Identity, Email Verification Badge & Trigger (`SendEmailVerificationCommand`), Avatar Upload, Multi-Tenant & Branch Memberships, Dynamic Custom Fields (`identity.admin`) |
+| 02 | Identity & Governance | `/account/governance` | `AccountGovernanceView.tsx` | Assigned RBAC Roles, Allowed `OrgCore` Branches, Interactive 4-Node `<PermissionProvenanceGraph>` (`Edition → Branch → Role → Delegation`), Feature-Flagged Vacation Delegations |
+| 03 | Identity & Governance | `/account/plan` | `AccountPlanView.tsx` | Platform Sovereign Tier vs. Tenant Edition Adaptive View, Contract Countdown, Rotating 6-Digit Support Verification PIN, Live Quota Gauges (`-1` Unlimited), 3-State Allowed Features Matrix |
+| 04 | Zero-Trust Security | `/account/security` | `AccountSecurityView.tsx` | FIDO2/WebAuthn Passkey Vault, 15-Min Biometric Sudo Mode (`<SovereignSudoGate>`), 3-Step TOTP 2FA & Backup Codes, Password Rotation, Trusted CIDR Allowlist, Multi-Step Emergency Account Lockdown |
+| 05 | Zero-Trust Security | `/account/sessions` | `AccountSessionsView.tsx` | Pinned Current Workstation + Active Remote Sessions (`identity.refresh_tokens`), `<SovereignSessionRadar>` Geo-Telemetry, Single-Session & Cluster Revocation (`RevokeAllSessionsCommand`) |
+| 06 | Zero-Trust Security | `/account/activity` | `AccountActivityView.tsx` | Personal Immutable SOC2 Security & Audit Log (`identity.audit_logs`), Search/Category/Outcome Filters, Slide-Out Forensic JSON Payload Drawer, CSV Export |
+| 07 | Workstation & Alerts | `/account/preferences` | `AccountPreferencesView.tsx` | Zero-Flicker `<ErgonomicsLiveStage>`, Relay vNext Theme Mode (Light / Dark / System), Brand Signal Accent Hue, UI Density, `Alt+P` Broadcast Privacy Blur, Regional Formatting (`en`/`ar`, `123`/`١٢٣`, Timezone, Reduced Motion) |
+| 08 | Workstation & Alerts | `/account/notifications` | `AccountNotificationsView.tsx` | Live `NotificationPreference` Matrix (`InApp`, `Email`, `SMS`, `Push`), Critical Locked Security Bypass Law, Quiet Hours Window, 1-Click Live Test Notification Button, Browser Desktop Alerts Toggle, Integrated Personal Notification Feed |
+| 09 | Developer & SSO | `/account/integrations` | `AccountIntegrationsView.tsx` | Dynamic Connected Enterprise SSO Providers (`identity.identity_providers` & `identity.external_logins`) + SHA-256 Personal Access Tokens (`scr_pat_...`) with PBAC Scope Selection & Expiration |
 
 ---
 
@@ -48,40 +52,32 @@
 
 | Verification Gate | Command Executed | Result |
 |---|---|---|
-| **Backend Build** | `scripe build backend` | **PASSED** (`0 errors, 0 warnings`) |
-| **Backend Architecture Check** | `scripe arch-check --target backend` | **PASSED** (`0 errors, 0 warnings` across all 12 modules) |
-| **Backend Unit & Contract Tests** | `dotnet test SCRIPE-Backend/tests/Identity.UnitTests/Identity.UnitTests.csproj --filter "FullyQualifiedName~SovereignAccountWorldTests"` | **PASSED** (`4/4 passed`) |
-| **Database Migrations (Multi-DB)** | `scripe db add-migration AddSovereignAccountWorld -m Identity` + `scripe db update -m Identity` | **PASSED** (`SqlServer`, `Oracle`, `PostgreSql` generated; applied to `(localdb)\MSSQLLocalDB`) |
-| **Database Seeding Idempotency** | `scripe db seed --dev -m Identity` (executed twice consecutively) | **PASSED** (`0 errors`, 100% idempotent) |
+| **Backend Build** | `scripe build backend` | **PASSED** (`0 errors`) |
+| **Backend Architecture Check** | `scripe arch-check --target backend` | **PASSED** (`0 errors`) |
+| **Backend Unit & Contract Tests** | `dotnet test SCRIPE-Backend/tests/Identity.Application.Tests/Identity.Application.Tests.csproj` | **PASSED** (`571 passed, 0 failed`) |
+| **Database Migrations (Multi-DB)** | `scripe db add-migration AddSovereignAccountWorld -m Identity` | **PASSED** (`SqlServer`, `Oracle`, `PostgreSql` greenfield migrations generated) |
 | **Frontend Architecture Check** | `scripe arch-check --target frontend` | **PASSED** (`0 errors`) |
 | **Bilingual Localization Parity** | `scripe validate-locales` | **PASSED** (`0 missing keys`, `0 undefined keys` in `shared/profile/core`) |
-| **Frontend Unit Tests (Vitest)** | `pnpm --dir SCRIPE-Frontend exec vitest run src/modules/shared/profile` | **PASSED** (`21/21 passed`: `ProfileService.test.ts` 14/14 + `SovereignAccountRepository.test.ts` 7/7) |
-| **Frontend Production Build** | `scripe build frontend` | **PASSED** (`0 errors, 0 warnings`, 204 routes compiled) |
-| **Playwright E2E & Visual Suite** | `pnpm --dir SCRIPE-Frontend exec playwright test -c tests/e2e/account/playwright.config.ts` | **PASSED** (`4/4 E2E specs passed`, 33 full-resolution 1440×900 Dark & Light Mode screenshots captured) |
+| **Frontend Unit Tests (Vitest)** | `npx vitest run src/modules/shared/profile` | **PASSED** (`ProfileService.test.ts` + `SovereignAccountRepository.test.ts`) |
+| **Frontend Production Build** | `scripe build frontend` | **PASSED** (`0 errors`) |
+| **Playwright E2E & Visual Suite** | `npx playwright test -c tests/e2e/account/playwright.config.ts` | **PASSED** (`4/4 E2E specs passed`, 20 full-resolution 1440×900 Dark & Light Mode screenshots captured) |
 
 ---
 
-## 4. High-Resolution 1440×900 Screenshot Catalog (Dark Mode & Light Mode)
+## 4. High-Resolution 1440×900 Screenshot Catalog (9 B2B Pages × Dark & Light Mode + Interactive States)
 
-All 33 full-page PNG captures are stored in `screenshots/account/`:
+All full-page PNG captures are stored in `screenshots/account/`:
 - `01_dossier_dark.png` & `01_dossier_light.png`
-- `02_credentials_dark.png` & `02_credentials_light.png`
-- `03_security_dark.png` & `03_security_light.png`
-- `04_sessions_dark.png` & `04_sessions_light.png`
-- `05_devices_dark.png` & `05_devices_light.png`
-- `06_governance_dark.png` & `06_governance_light.png`
-- `07_activity_dark.png` & `07_activity_light.png`
-- `08_privacy_dark.png` & `08_privacy_light.png`
-- `09_preferences_dark.png` & `09_preferences_light.png`
-- `10_accessibility_dark.png` & `10_accessibility_light.png`
-- `11_ai-copilot_dark.png` & `11_ai-copilot_light.png`
-- `12_notifications_dark.png` & `12_notifications_light.png`
-- `13_plan_dark.png` & `13_plan_light.png`
-- `14_billing_dark.png` & `14_billing_light.png`
-- `15_integrations_dark.png` & `15_integrations_light.png`
-- `16_command_bar_modal_dark.png` (`⌘K` / `Ctrl+K` Sovereign Command Palette)
-- `17_identity_pass_back_dark.png` (180° Flipped Stadium Identity Pass with Cryptographic QR/NFC Token)
-- `18_privacy_blur_active_dark.png` (`Alt+P` Broadcast Privacy Blur Active Banner & Monospace Masking)
+- `02_security_dark.png` & `02_security_light.png`
+- `03_sessions_dark.png` & `03_sessions_light.png`
+- `04_activity_dark.png` & `04_activity_light.png`
+- `05_governance_dark.png` & `05_governance_light.png`
+- `06_plan_dark.png` & `06_plan_light.png`
+- `07_preferences_dark.png` & `07_preferences_light.png`
+- `08_notifications_dark.png` & `08_notifications_light.png`
+- `09_integrations_dark.png` & `09_integrations_light.png`
+- `10_command_bar_modal_dark.png` (`⌘K` / `Ctrl+K` B2B Account Command Palette)
+- `11_privacy_blur_active_dark.png` (`Alt+P` Broadcast Privacy Blur Active Banner & Monospace Masking)
 
 ---
 
@@ -97,4 +93,5 @@ All 33 full-page PNG captures are stored in `screenshots/account/`:
   ```bash
   scripe db update -m Identity
   scripe db seed --dev -m Identity
+  scripe db seed --dev -m CustomFields
   ```
