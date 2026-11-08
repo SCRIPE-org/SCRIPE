@@ -66,9 +66,9 @@
 | Verification Gate | Command Executed | Result |
 |---|---|---|
 | **Backend Build** | `dotnet build src/Host/API/API.csproj` | **PASSED** (`0 warnings, 0 errors`) |
-| **Backend Unit & Contract Tests** | `dotnet test tests/Identity.Application.Tests/Identity.Application.Tests.csproj --filter SovereignAccountWorldTests` | **PASSED** (`15/15 passed`) |
+| **Backend Unit & Contract Tests** | `dotnet test tests/Identity.Application.Tests/Identity.Application.Tests.csproj --filter SovereignAccountWorldTests` | **PASSED** (`16/16 passed`) |
 | **Architecture Boundary Check** | `scripe arch-check` | **PASSED** (`0 errors, 94/100 score`) |
-| **Frontend TypeScript Verification** | `npx tsc --noEmit` | **PASSED** (`0 errors`) |
+| **Frontend TypeScript Verification** | `npx tsc --noEmit` | **PASSED** (`0 errors` in `shared/profile` & `tests/e2e/account`) |
 | **Bilingual Localization Parity** | `scripe validate-locales` | **PASSED** (`0 missing keys`, `0 undefined keys` in `shared/profile/core`) |
 | **Frontend Unit Tests (Vitest)** | `npx vitest run src/modules/shared/profile` | **PASSED** (`20/20 passed` across `ProfileService.test.ts` + `SovereignAccountRepository.test.ts`) |
 | **Playwright E2E & Visual Suite** | `npx playwright test -c tests/e2e/account/playwright.config.ts` | **PASSED** (`4/4 E2E specs passed`, 22 full-resolution 1440×900 Dark & Light Mode + Interactive Modal screenshots captured) |
@@ -83,11 +83,11 @@ All full-page PNG captures are stored in `C:\Users\seif\.gemini\antigravity\brai
 - `01c_dossier_change_email_otp_modal_dark.png` (3-Step Change Email Verification Modal with Step-Up Auth & 6-Digit OTP)
 - `02_security_dark.png` & `02_security_light.png` (Passkeys, Unified Connected Enterprise SSO with `<BrandIcon>`, Sudo, 2FA, CIDR, Lockdown)
 - `03_sessions_dark.png` & `03_sessions_light.png` (Interactive OpenStreetMap / CartoDB Map with Non-Overlapping Cairo/Giza Callouts & Workstation Inspector)
-- `04_activity_dark.png` & `04_activity_light.png` (Immutable Audit Log & Forensic Drawer)
-- `05_governance_dark.png` & `05_governance_light.png` (Executive Access Summary, Assigned Roles & Searchable Business Module Capabilities Accordions)
-- `06_plan_dark.png` & `06_plan_light.png` (Sovereign Tier / Edition, Support PIN & 3-State Features Matrix)
-- `07_preferences_dark.png` & `07_preferences_light.png` (Ergonomics Live Stage, Theme, Accent, Density & Regional Formatting)
-- `08_notifications_dark.png` & `08_notifications_light.png` (Notification Matrix, Security Bypass Law, Live Test Button & Personal Feed)
+- `04_governance_dark.png` & `04_governance_light.png` (Executive Access Summary, Assigned Roles & Searchable Business Module Capabilities Accordions)
+- `05_activity_dark.png` & `05_activity_light.png` (Immutable Audit Log & Forensic Drawer)
+- `06_preferences_dark.png` & `06_preferences_light.png` (Ergonomics Live Stage, Theme, Accent, Density & Regional Formatting)
+- `07_notifications_dark.png` & `07_notifications_light.png` (Notification Matrix, Security Bypass Law, Live Test Button & Personal Feed)
+- `08_plan_dark.png` & `08_plan_light.png` (Sovereign Tier / Edition, Support PIN & 3-State Features Matrix)
 - `09_integrations_dark.png` & `09_integrations_light.png` (API & Developer Tokens: Rate-Limit Telemetry Strip, SHA-256 PATs, Scope Presets, CIDR, Roll Token)
 - `10_command_bar_modal_dark.png` (`⌘K` / `Ctrl+K` B2B Account Command Palette)
 - `11_privacy_blur_active_dark.png` (`Alt+P` Broadcast Privacy Blur Active Banner & Monospace Masking)
