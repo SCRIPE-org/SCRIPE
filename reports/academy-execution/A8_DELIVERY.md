@@ -9,7 +9,7 @@
 
 **Delivered Feature Branch:** `agent/academy-a7-a8-20261108`  
 **Delivered Backend Commit:** `8be56f50df6075953cb54637d5986f3ef2934407`  
-**Delivered Frontend Commit:** `50ff369994b57ff51b40ec9e14ce8ad72daee78c`  
+**Delivered Frontend Commit:** `c3ad12b61ebec804b4e376f31de5d2de70541c65`  
 **Delivery Status:** **`A8 CORE READY / S5-S6 DEPENDENCIES HONESTLY BLOCKED`**
 
 ---

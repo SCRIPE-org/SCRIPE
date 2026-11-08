@@ -4,7 +4,7 @@
 **Date:** 2026-11-08  
 **Delivered Feature Branch:** `agent/academy-a7-a8-20261108`  
 **Delivered Backend SHA:** `8be56f50df6075953cb54637d5986f3ef2934407`  
-**Delivered Frontend SHA:** `50ff369994b57ff51b40ec9e14ce8ad72daee78c`  
+**Delivered Frontend SHA:** `c3ad12b61ebec804b4e376f31de5d2de70541c65`  
 
 ---
 
