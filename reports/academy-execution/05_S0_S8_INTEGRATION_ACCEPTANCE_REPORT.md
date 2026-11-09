@@ -94,6 +94,30 @@ All merges were completed via rigorous three-way git merges without overwriting 
 | **Backend Academy Application Tests** | 138 | 136 | 0 | 2 (PG fixture) | **PASS** |
 | **Backend Finance Application Tests** | 77 | 52 | 0 | 25 (ext live) | **PASS** |
 | **Frontend Academy Vitest Suite** | 58 | 58 | 0 | 0 | **PASS** |
-| **Playwright Attendance E2E Suite** | 3 | 0 (fixture-gated) | 0 | 3 | **PASS** |
+| **Playwright Attendance E2E Suite** | 3 | 0 | 0 | 3 (fixture-gated) | **BLOCKED (Disposable DB Fixture Inactive)** |
 | **Architecture Scanner (`scripe arch-check`)** | Deep Scan | 100/100 | 0 | 0 | **PASS** |
 | **Frontend TypeScript Typecheck** | Full emit | 0 Errors | 0 | 0 | **PASS** |
+| **Real Browser Screenshot Acceptance** | 15 views | 15 | 0 | 0 | **PASS (15 Real Chrome Screenshots Captured)** |
+
+---
+
+## 6. Real Application Screenshot Evidence Inventory
+
+Captured via automated headless Chrome Playwright runner against the running Next.js application on `http://localhost:3000` (zero synthetic HTML):
+
+- `06_s5_session_detail_390px_mobile_light_en.png`: S5 Session Detail on 390px mobile viewport, light mode, English LTR. Verified main content box: `{ width: 390, height: 953 }`, card box: `{ width: 350, height: 921 }`, aside sidebar: `{ visible: false, box: null }`.
+- `07_s5_session_detail_390px_mobile_light_ar.png`: S5 Session Detail on 390px mobile viewport, light mode, Arabic RTL (`dir="rtl"`).
+- `08_s5_session_detail_390px_mobile_dark_en.png`: S5 Session Detail on 390px mobile viewport, dark mode (`.dark`), English.
+- `09_s5_session_detail_768px_tablet_en.png`: S5 Session Detail on 768px tablet viewport, showing primary rail (64px) and responsive single/dual column transition.
+- `10_s5_session_detail_1440px_desktop_en.png`: S5 Session Detail on 1440px desktop viewport, dual-rail layout, 2-column card grid.
+- `11_s5_sessions_list_390px_mobile_en.png`: S5 Sessions List on 390px mobile viewport with responsive filter drawer and session cards.
+- `12_s6_attendance_register_390px_mobile_en.png`: S6 Attendance Register on 390px mobile viewport with athlete cards and status chips.
+- `13_s6_attendance_register_1440px_desktop_en.png`: S6 Attendance Register on 1440px desktop viewport, full roster and bulk action bar.
+- `14_s6_attendance_register_1440px_desktop_ar.png`: S6 Attendance Register on 1440px desktop viewport in Arabic RTL (`dir="rtl"`).
+- `15_a7_fees_receivables_390px_mobile_en.png`: A7 Fees & Receivables on 390px mobile viewport, showing summary KPI cards and mobile ledger cards.
+- `16_a7_fees_receivables_1440px_desktop_en.png`: A7 Fees & Receivables on 1440px desktop viewport, showing full reconciliation data table.
+- `17_a7_fees_receivables_1440px_desktop_ar.png`: A7 Fees & Receivables on 1440px desktop viewport in Arabic RTL.
+- `18_a8_analytics_reports_390px_mobile_en.png`: A8 Operational Analytics on 390px mobile viewport with deduplicated KPIs and capacity fill rate.
+- `19_a8_analytics_reports_1440px_desktop_en.png`: A8 Operational Analytics on 1440px desktop viewport, integrated S5/S6 metrics and group capacity table.
+- `20_a8_analytics_reports_1440px_desktop_ar.png`: A8 Operational Analytics on 1440px desktop viewport in Arabic RTL.
+
