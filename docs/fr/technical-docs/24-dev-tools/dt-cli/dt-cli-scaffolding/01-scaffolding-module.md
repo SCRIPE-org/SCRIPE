@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### Commande NewFeature
 
-Échafaude une tranche CRUD verticale complète : Entité, Répertoire, gestionnaires MediatR CQRS, Contrôleur et Vue Next.js.
+Échafaude une tranche CRUD verticale complète : Entité, Répertoire, gestionnaires AstraFlow CQRS, Contrôleur et Vue Next.js.
 
 <!-- Syntax & Example -->
 ```bash

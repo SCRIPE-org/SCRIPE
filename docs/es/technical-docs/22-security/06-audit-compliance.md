@@ -15,7 +15,7 @@ graph LR
     req(["HTTP Request"])
     middleware(["RequestLoggingMiddleware"])
     %% middleware: Synchronously captures context, awaits next, Task.Run background write
-    mediator["AstraFlow Mediator Behaviors"]
+    mediator["AstraFlow Pipeline Behaviors"]
     %% mediator: LoggingBehavior & StreamLoggingBehavior console tracing
     handler(["Command / Query Handler"])
     %% handler: Processes request, triggers unit of work save changes

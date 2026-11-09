@@ -22,7 +22,7 @@ graph TD
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
 | Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
-| Application | Use cases, orchestration, validation | AstraFlow mediator, FluentValidation, explicit DTO mapping | → Domain only |
+| Application | Use cases, orchestration, validation | AstraFlow, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
 
@@ -37,15 +37,15 @@ graph LR
     request["HTTP Request"]
     middleware(["Middleware Stack"])
     controller(["Controller"])
-    mediatr(["AstraFlow mediator Send"])
+    astraflow(["AstraFlow Send"])
     validation{{"Validation"}}
     audit(["Audit Behavior"])
     handler(["CQRS Handler"])
     response(["Result<T>"])
     request --> middleware
     middleware --> controller
-    controller --> mediatr
-    mediatr --> validation
+    controller --> astraflow
+    astraflow --> validation
     validation --> audit
     audit --> handler
     handler --> response

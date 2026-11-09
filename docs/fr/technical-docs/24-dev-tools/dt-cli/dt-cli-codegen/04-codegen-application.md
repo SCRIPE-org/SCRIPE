@@ -122,7 +122,7 @@ $ scripe new-service Billing TaxCalculatorService
 
 ### Commande NewCtrl
 
-Génère un contrôleur API ASP.NET Core avec verbes REST CRUD, attributs d'autorisation PBAC et routage MediatR.
+Génère un contrôleur API ASP.NET Core avec verbes REST CRUD, attributs d'autorisation PBAC et routage AstraFlow.
 
 <!-- Syntax & Example -->
 ```bash

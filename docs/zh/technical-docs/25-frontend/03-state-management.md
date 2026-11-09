@@ -206,7 +206,7 @@ t('errors.minLength', { min: '8' });        // "Must be at least 8 characters"
 | 切勿将界面业务逻辑或异步状态变更直接堆砌在 React View 视图组件内部。 | 务必将所有状态变量、派生计算属性及异步变更操作严密封装在专职 ViewModel 中。 |
 | --- | --- |
 | ❌ Store API data in Zustand (useEffect + fetch → Zustand setState) | ✅ Use TanStack Query for all server-state (useQuery + useQueryClient) |
-| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useScripetore()) |
+| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useAppStore()) |
 | ❌ Use [locale] file-based routing for i18n | ✅ Use LanguageProvider + t() function with localStorage persistence |
 | ❌ Create new Zustand stores per module | ✅ Use hooks + TanStack Query per module; Zustand only for global UI |
 

@@ -73,3 +73,12 @@ When concluding a turn, the agent MUST summarize the verification evidence:
 - Frontend build: Turbopack/Next.js output.
 - `arch-check`: Confirming 0 architectural violations.
 - Tests executed: Number of test files and tests passed.
+
+---
+
+## 5. Single Responsibility & Formatter-Independent Structural Gate Standards
+
+When verifying structural gate tests (e.g. `*SingleResponsibilityAndStructureGateTests.cs`):
+- **Hard-Failing Assertions**: Exactly one top-level type per file, Clean Architecture layer boundaries (Domain has 0 infra/app dependencies; Application has 0 infra dependencies), CQRS `Result<T>` return conventions (no business exceptions), and formatter-independent member/constructor parameter limits (<= 15 parameters, <= 25 public methods).
+- **Diagnostic Non-Failing Warnings**: Raw physical line counts (e.g. recommended <= 400 lines for module files, <= 300 for controllers) must be reported as non-failing diagnostic warnings rather than hard assertions, because code formatters (CSharpier) wrap arguments and chains across multiple lines without increasing architectural complexity.
+

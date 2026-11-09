@@ -58,7 +58,7 @@ SCRIPE 平台生态中关于 packages 的完整架构规格、参数参考与运
 
 <!-- Step 2: Install NuGet Package -->
 ```bash
-scripe add-pkg backend MediatR
+scripe add-pkg backend AstraFlow.Mediator
 ```
 
 ### Step 3: Packages 架构指南

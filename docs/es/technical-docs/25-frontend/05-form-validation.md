@@ -18,7 +18,7 @@ graph TD
     backend{{"Backend Validation"}}
     fluent["FluentValidation"]
     %% fluent: Server-side validators
-    pipeline["ValidationBehavior (AstraFlow mediator)"]
+    pipeline["ValidationBehavior (AstraFlow)"]
     frontend --> zod
     zod -->|"zodResolver"| rhf
     rhf -->|"API call"| backend

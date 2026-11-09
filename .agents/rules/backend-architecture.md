@@ -394,6 +394,16 @@ AstraFlow provides Roslyn incremental source generators (`AstraFlow.Generators`)
 - **Zero Global Generator Law:** **NEVER** add `AstraFlow.Generators` globally to `Directory.Build.props`. Adding source generators globally causes duplicate source generation across dependent assemblies and triggers `error CS0121: The call is ambiguous between the following methods or properties`.
 - **Compiler Analyzers:** `AstraFlow.Analyzers` (Roslyn rules `AFAN0101`–`AFAN0304`) runs during `dotnet build` / `scripe build backend` to catch missing handlers, duplicate handlers, captive singletons, and query leaks at compile time.
 
+### 3. Single Responsibility & Formatter-Independent Structure Gates
+To prevent architectural erosion without coupling CI gates to code formatting tools (e.g., CSharpier line-wrapping inflation):
+- **Hard-Failing Architectural Assertions:**
+  - **Single Responsibility:** Exactly one top-level type per C# file (`All_*_Source_Files_Must_Declare_At_Most_One_TopLevel_Type`).
+  - **Clean Architecture Boundaries:** Domain layer has 0 dependencies on Application or Infrastructure; Application layer has 0 dependencies on Infrastructure.
+  - **CQRS Return Conventions:** Handlers MUST return `Result<T>` or `Result`. Throwing business exceptions from handlers is strictly prohibited.
+  - **Formatter-Independent Clean-Code Metrics:** Constructor parameter limits (<= 15) and public method limits (<= 25) enforce clean design without coupling to whitespace layout.
+- **Diagnostic Non-Failing Warnings for File Length:**
+  - Raw physical line count is strictly a non-failing diagnostic warning (recommended <= 400 lines for module source files, <= 300 lines for controllers). CSharpier multi-line wrapping expands method signatures, records, and fluent chains by 1.4x - 1.7x, so physical line counts MUST NOT serve as hard-failing CI gates.
+
 ---
 
 ## Key Rules

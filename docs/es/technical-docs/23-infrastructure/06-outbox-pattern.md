@@ -65,7 +65,7 @@ graph TD
     n3(["OutboxInterceptor: Capture domain events into OutboxMessage records"])
     n4(["DB Transaction Commits"])
     n5["OutboxProcessor (every 30s): Fetch unprocessed messages"]
-    n6["IMediator.Publish(domainEvent)"]
+    n6["IPublisher.Publish(domainEvent)"]
     n7(["INotificationHandlers execute"])
     n8(["Mark OutboxMessage.ProcessedAt = UtcNow"])
     n1 --> n2

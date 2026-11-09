@@ -8,7 +8,7 @@ Plongez dans la création de modules backend professionnels respectant les princ
 
 - .NET 10 SDK installed
 - Oracle or SQL Server database configured
-- Understanding of CQRS, AstraFlow mediator, and Clean Architecture
+- Understanding of CQRS, AstraFlow, and Clean Architecture
 
 ## Guide d'architecture étape par étape
 

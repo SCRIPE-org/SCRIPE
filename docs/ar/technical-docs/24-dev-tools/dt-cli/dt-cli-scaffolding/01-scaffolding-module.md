@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### أمر NewFeature
 
-ينشئ شريحة CRUD عمودية متكاملة: الكيان، والمستودع، ومعالجات MediatR CQRS، والمتحكم، وواجهة Next.js.
+ينشئ شريحة CRUD عمودية متكاملة: الكيان، والمستودع، ومعالجات AstraFlow CQRS، والمتحكم، وواجهة Next.js.
 
 <!-- Syntax & Example -->
 ```bash

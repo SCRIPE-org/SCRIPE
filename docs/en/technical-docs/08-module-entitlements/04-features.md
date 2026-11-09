@@ -79,7 +79,7 @@ public enum FeatureValueType
 
 ## System vs Custom Features
 
-SCRIPE distingscripehes between system features (seeded at startup, read-only) and custom features (created by admins via API):
+SCRIPE distinguishes between system features (seeded at startup, read-only) and custom features (created by admins via API):
 
 |  | System Features | Custom Features |
 | --- | --- | --- |

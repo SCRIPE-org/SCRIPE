@@ -32,59 +32,55 @@ graph TD
 
 The TracingBehavior SCRIPE mediator pipeline creates an OpenTelemetry span for every command and query handler. Spans include auto-detected module names, request types, and duration measurements. Errors are automatically recorded with exception details. Traces flow to Jaeger via OTLP gRPC protocol (:4317) for visualization and analysis.
 
-<!-- TracingBehavior.cs — AstraFlow mediator Pipeline Tracing -->
+<!-- Host/API/Extensions/CoreServiceRegistration.cs — Native AstraFlow OpenTelemetry -->
 ```csharp
-/// <summary>
-/// Creates an OpenTelemetry span for every SCRIPE request handler.
-/// Auto-detects the module from the handler's namespace.
-/// Pipeline order: Exception → Validation → Auth → FeatureCheck →
-///                 Cache → TRACING → Audit → Handler
-/// </summary>
-public class TracingBehavior<TRequest, TResponse>
-    : IPipelineBehavior<TRequest, TResponse>
+// Host/API/Extensions/CoreServiceRegistration.cs
+builder.Services.AddAstraFlowOpenTelemetry(options =>
 {
-    private static readonly ActivitySource Source = new("SCRIPE.Mediator");
+    options.Enabled = true;
+    // Suppress generic type names to protect Prometheus from high-cardinality label explosion
+    options.IncludeOperationTypeNames = false;
+    options.IncludeExceptionTypeNames = true;
+});
 
-    public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next,
-        CancellationToken ct)
-    {
-        var requestName = typeof(TRequest).Name;
-        var kind = requestName.EndsWith("Query")
-            ? "Query" : "Command";
-        var module = DetectModule(typeof(TRequest).Namespace);
-
-        using var activity = Source.StartActivity(
-            $"AstraFlow mediator {kind}: {requestName}",
-            ActivityKind.Internal);
-
-        activity?.SetTag("mediatr.request_type", requestName);
-        activity?.SetTag("mediatr.kind", kind);
-        activity?.SetTag("mediatr.module", module);
-
-        try
-        {
-            var response = await next();
-            activity?.SetStatus(ActivityStatusCode.Ok);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
-            activity?.RecordException(ex);
-            throw;
-        }
-    }
-}
+// Telemetry Publisher wraps domain events in distributed trace spans
+builder.Services.AddScoped<IPublisher, AstraFlowTelemetryPublisher>();
 ```
+
+| ActivitySource / Meter | Name | Instrumentation Purpose |
+| --- | --- | --- |
+| ActivitySource | AstraFlow | Distributed tracing across commands, queries, and notification handlers |
+| Meter | AstraFlow | Real-time metrics: request rates, execution duration, and active handler counts |
 
 | Span Tag | Example Value | Purpose |
 | --- | --- | --- |
-| mediatr.request_type | GetAdminsQuery | Identify the handler being executed |
-| mediatr.kind | Query / Command | Distingscripeh read vs write operations |
-| mediatr.module | Identity / Entitlements | Filter traces by module in Jaeger UI |
-| mediatr.duration_ms | 45 | Performance profiling and SLA monitoring |
+| astraflow.request_type | GetAdminsQuery | Identify the handler being executed |
+| astraflow.kind | Query / Command | Distinguish read vs write operations |
+| astraflow.module | Identity / Entitlements | Filter traces by module in Jaeger UI |
+| astraflow.duration_ms | 45 | Performance profiling and SLA monitoring |
 | otel.status_code | OK / ERROR | Error attribution and alert triggering |
+
+| Metric Name | Instrument | Description & Unit |
+| --- | --- | --- |
+| [astraflow.requests.duration] | Histogram | Request execution duration in milliseconds |
+| [astraflow.requests.total] | Counter | Total requests handled, tagged by kind and status |
+| [astraflow.requests.active] | UpDownCounter | Currently active in-flight mediator requests |
+| [astraflow.notifications.published] | Counter | Total in-process domain notifications published |
+
+## Sensitive Data Redaction (AstraFlow.Security)
+
+AstraFlow.Security automatically enforces 19 property pattern redaction rules. Sensitive values (passwords, tokens, API keys, connection strings) are masked with [redacted] across all exported trace tags and metrics to prevent credential leakage into monitoring backends.
+
+| Pattern | Sensitivity Category | Redaction Behavior |
+| --- | --- | --- |
+| Password / Secret / Hash | Credentials & Secrets | Automatically replaced with [redacted] in spans and metrics |
+| ApiKey / Token / PrivateKey | Access Keys & Tokens | Masked at tracer boundary before export to Jaeger/OTLP |
+| ConnectionString / Dsn | Infrastructure Secrets | Sanitized to prevent connection leak in distributed traces |
+| Email / Phone / Ssn | Personally Identifiable Information | Obfuscated in audit and telemetry tags to satisfy GDPR/SOC 2 |
+
+## Distributed Trace Correlation Across Outbox & Inbox
+
+Distributed correlation preserves end-to-end trace contexts across asynchronous messaging boundaries. The W3C traceparent header and CorrelationId are persisted in the transactional Outbox and automatically rehydrated when events are processed.
 
 ## Prometheus Metrics
 
@@ -131,7 +127,7 @@ scrape_configs:
 
 ## Centralized Logging (Serilog + Loki)
 
-Serilog enriches every log entry with machine name, environment, correlation ID, tenant ID, and module tag. When Loki is configured (Loki:Url is set), logs are pushed in real-time via the GrafanaLoki sink. When Loki:Url is empty, logging falls back to console only — this is the default in Development. The 'Application' label is always set to 'SCRIPE' to distingscripeh from other services in a shared Loki instance.
+Serilog enriches every log entry with machine name, environment, correlation ID, tenant ID, and module tag. When Loki is configured (Loki:Url is set), logs are pushed in real-time via the GrafanaLoki sink. When Loki:Url is empty, logging falls back to console only — this is the default in Development. The 'Application' label is always set to 'SCRIPE' to distinguish from other services in a shared Loki instance.
 
 <!-- ServiceExtensions.cs — Serilog + Loki Configuration -->
 ```csharp
@@ -167,11 +163,11 @@ builder.Host.UseSerilog((context, loggerConfig) =>
 | Enrichment | Source | Purpose |
 | --- | --- | --- |
 | MachineName | System.Environment | Identify which server/container/pod emitted the log |
-| EnvironmentName | ASPNETCORE_ENVIRONMENT | Distingscripeh Development/Staging/Production logs |
+| EnvironmentName | ASPNETCORE_ENVIRONMENT | Distinguish Development/Staging/Production logs |
 | CorrelationId | X-Correlation-ID header | Trace a single request across ALL log entries and services |
 | TenantId | JWT claims (auto-extracted) | Filter logs by tenant in multi-tenant deployment |
 | ModuleTag | Auto-detected from endpoint/namespace | Filter logs by module (Identity, Entitlements, Products, etc.) |
-| Application | Static enrichment | Fixed label 'SCRIPE' — distingscripeh from other apps in shared Loki |
+| Application | Static enrichment | Fixed label 'SCRIPE' — distinguish from other apps in shared Loki |
 
 ## Alert Rules
 

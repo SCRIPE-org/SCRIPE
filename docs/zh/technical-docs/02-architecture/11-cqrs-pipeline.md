@@ -8,7 +8,7 @@ SCRIPE 中的每个命令 and 查询都会经过可配置的 SCRIPE 中介器管
 
 默认顺序为 Logging -> Validation -> FeatureCheck -> WebhookDispatch -> Caching -> Handler。验证和功能检查会先于缓存读取执行；成功变更后，缓存失效会先于 webhook 分发完成。
 
-**AstraFlow mediator Pipeline — Request Lifecycle**
+**AstraFlow Pipeline — Request Lifecycle**
 
 ```mermaid
 graph LR
@@ -112,7 +112,7 @@ ValidationBehavior 紧跟日志记录之后执行。它收集所有 IValidator<T
 <!-- highlight lines: 20, 21, 25, 26, 27, 28, 29, 32, 33, 34, 35, 38 -->
 ```csharp
 /// <summary>
-/// AstraFlow mediator pipeline behavior that runs FluentValidation validators
+/// AstraFlow pipeline behavior that runs FluentValidation validators
 /// BEFORE the request handler executes.
 /// If validation fails, returns Result.Failure without hitting the handler.
 /// </summary>
@@ -240,7 +240,7 @@ public class CreateTenantCommandValidator
 <!-- highlight lines: 28, 29, 30, 31, 32 -->
 ```csharp
 /// <summary>
-/// Pipeline behavior that logs every AstraFlow mediator request with timing.
+/// Pipeline behavior that logs every AstraFlow request with timing.
 /// Logs: request type, user ID, tenant ID, execution time, and outcome.
 /// Warns if execution exceeds 500ms threshold.
 /// </summary>
@@ -663,6 +663,58 @@ public class OutboxCleanupJob : RecurringJobBase
             await dbContext.SaveChangesAsync(ct);
         }
     }
+}
+```
+
+## 通知发布策略与并发安全
+
+进程内领域事件与限定范围 (Scoped) 的 EF Core DbContext 实例交互。由于 DbContext 非线程安全，并发通知分派会导致致命的并发异常。AstraFlow 2.2.0 强制执行 NotificationPublishStrategy.Sequential，以确保请求范围内的线程安全数据库操作。
+
+<!-- Core.Application/DependencyInjection.cs — Sequential Notification Dispatch -->
+```csharp
+// Core.Application/DependencyInjection.cs
+services.Configure<NotificationPublishOptions>(opts =>
+{
+    // Sequential execution ensures scoped EF Core DbContext is accessed single-threaded
+    opts.PublishStrategy = NotificationPublishStrategy.Sequential;
+    // Continue policy guarantees all handlers execute even if one fails
+    opts.FailurePolicy = NotificationFailurePolicy.Continue;
+});
+```
+
+| 顺序策略（默认） | 并行 / 有界并行策略 |
+| --- | --- |
+| ✅ Guarantees thread-safe access to scoped EF Core DbContext instances |  Unsafe with scoped DbContext without manual scope factory isolation |
+| ✅ Eliminates InvalidOperationException from concurrent DB operations |  High risk of multi-threading race conditions on entity change tracking |
+| ✅ Deterministic execution order preserving transactional integrity |  Non-deterministic execution ordering and unpredictable rollback behavior |
+| ✅ NotificationFailurePolicy.Continue executes remaining handlers on error |  Only suitable for purely stateless or fire-and-forget background notifications |
+
+## 使用 AstraFlow.Testing 进行单元与集成测试
+
+AstraFlow.Testing 提供原生测试替身 (FakeMediator, FakeSender, FakePublisher)，消除繁琐的 Mock 配置，实现对发送命令和发布领域通知的流畅行为断言。
+
+| Test Double | Purpose | Verification API |
+| --- | --- | --- |
+| FakeSender | In-memory replacement for ISender | .RespondWith<TReq, TRes>(), .AssertSingleRequest<TReq>(), .Requests |
+| FakePublisher | In-memory replacement for IPublisher | .ShouldHavePublished<T>(), .SinglePublished<T>(), .Notifications |
+| FakeMediator | Combined test double implementing ISender + IPublisher | Full mediator simulation with zero mock setup overhead |
+| HandlerTestHarness | Isolated handler execution harness | Executes handler through real pipeline behaviors in tests |
+
+<!-- CourtHandlerTests.cs — AstraFlow.Testing Doubles -->
+```csharp
+[Fact]
+public async Task CreateCourt_DispatchesDomainEvent_AndReturnsSuccess()
+{
+    var fakeSender = new FakeSender();
+    var fakePublisher = new FakePublisher();
+    fakeSender.RespondWith<CheckQuotaCommand, Result<bool>>(Result.Success(true));
+
+    var handler = new CreateCourtCommandHandler(fakeSender, fakePublisher, _courtRepository);
+    var result = await handler.Handle(new CreateCourtCommand("Center Court", 75m), CancellationToken.None);
+
+    result.IsSuccess.Should().BeTrue();
+    fakeSender.AssertSingleRequest<CheckQuotaCommand>();
+    fakePublisher.Notifications.ShouldHavePublished<CourtCreatedEvent>();
 }
 ```
 

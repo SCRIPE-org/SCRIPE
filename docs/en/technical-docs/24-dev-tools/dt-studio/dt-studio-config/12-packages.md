@@ -58,7 +58,7 @@ Comprehensive architectural reference and operational manual for packages within
 
 <!-- Step 2: Install NuGet Package -->
 ```bash
-scripe add-pkg backend MediatR
+scripe add-pkg backend AstraFlow.Mediator
 ```
 
 ### Step 3: Packages
