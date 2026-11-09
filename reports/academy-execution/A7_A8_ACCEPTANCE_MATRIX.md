@@ -3,8 +3,8 @@
 **Author:** Antigravity Agent #2  
 **Date:** 2026-11-09  
 **Delivered Feature Branch:** `agent/academy-a7-a8-20261108`  
-**Delivered Backend SHA:** `9ec5bc9ff8bb6aa16d7def4998cd37072b72b8d5`  
-**Delivered Frontend SHA:** `254dc0463291fe33acdc74afadf9881ff1d8c1ed`  
+**Delivered Backend SHA:** `4a7edda28fc3096140dcd55aeebba0728c6b3f52`  
+**Delivered Frontend SHA:** `59157f5e6d5bdd1af0c22990932b5ed6c1208953`  
 
 ---
 
@@ -20,14 +20,14 @@
 | **A7-06** | Installments contract gap explicitly disclosed | `IFinanceInstallmentContract` & API response | **PASS (Honest BLOCKED)** | Marked `InstallmentSchedules: Pending Finance aggregate implementation (ADR-ACAD-A7-01)`. |
 | **A7-07** | Server-side PBAC and branch scope fail-closed | `AcademyFeesReceivablesTests.A7_05` & `A7_06` | **PASS** | Direct requests for unauthorized branch return 403 Forbidden. Omitted branch aggregates authorized branch set only. |
 | **A7-08** | Pure Nexus UI `/academy/fees-receivables` | `AcademyFeesReceivablesView.tsx` | **PASS** | 100% semantic tokens, EN/AR bilingual, responsive mobile ledger cards at 390px, detail slide-over sheet. |
-| **A8-01** | Multi-sport athlete deduplication | `AcademyOperationalMetricsTests.A8_01` | **PASS** | `TotalUniqueAthletes = 4` across 5 enrollments (`TotalUniqueAthletes <= ActiveEnrollmentsCount`). |
-| **A8-02** | Effective-dated group occupancy & capacity Min • Max | `AcademyOperationalMetricsTests.A8_02` | **PASS** | Group table displays `Min {min} • Max {max}`. Zero-capacity group displayed honestly as `0.0% (Capacity Not Set)`. |
-| **A8-03** | Trial funnel conversion rate | `AcademyOperationalMetricsTests` | **PASS** | Accepted (2) / Attended (3) = 66.7% conversion. Unattended trials excluded from denominator. |
+| **A8-01** | Multi-sport athlete deduplication | `AcademyOperationalMetricsTests.A8_01` & `A8_13` | **PASS** | Deduplicated unique active athletes (20) across active enrollments (22) with multi-sport participants (2). |
+| **A8-02** | Effective-dated group occupancy & capacity Min • Max | `AcademyOperationalMetricsTests.A8_02` & `A8_11` | **PASS** | Group table displays `Min {min} • Max {max}`. Capacity-weighted fill rate: (12+10)/(15+10) = 88.0% across unequal capacities. |
+| **A8-03** | Trial funnel admission decision conversion rate | `AcademyOperationalMetricsTests.A8_12` | **PASS** | Accepted (2) / (Accepted + Rejected) (3) = 66.7% conversion. In-progress trials awaiting decision excluded from rate denominator. |
 | **A8-04** | Codex S5/S6 dependencies honestly blocked | API Response & `DeferredMetricsNotice.tsx` | **PASS (Honest BLOCKED)** | Attendance and Coach Workload return `null` with explicit `DEFERRED_PENDING_CODEX_S5_S6`. |
 | **A8-05** | Governed CSV formula injection escaping | `AcademyExportSecurityTests.cs` | **PASS** | Cells prefixed with `=`, `+`, `-`, `@`, `\t`, `\r` are prepended with `'` (single quote). |
 | **A8-06** | Child Safeguarding PII redaction | `AcademyExportSecurityTests` | **PASS** | Minor guardian phone, personal email, and medical notes are strictly redacted from exports. |
 | **A8-07** | Pure Nexus UI `/academy/reports` | `AcademyReportsView.tsx` | **PASS** | 100% semantic tokens, 100% Arabic and English localization, responsive layouts across 390/768/1440. |
-| **A8-08** | Omitted branch scope aggregation in metrics & exports | `AcademyOperationalMetricsTests.A8_05` & `AcademyExportSecurityTests.A8_06` | **PASS** | Aggregates and exports solely the caller's authorized branch set. |
+| **A8-08** | Branch-scoped registered athletes & PBAC isolation | `AcademyOperationalMetricsTests.A8_08`, `A8_09`, `A8_10` & `AcademyExportSecurityTests.A8_06` | **PASS** | Direct unauthorized branch returns 403 Forbidden. Omitted branch aggregates only authorized branch athletes/enrollments. Zero foreign branch leakage. |
 
 ---
 
@@ -35,9 +35,9 @@
 
 | Test Assembly / Project | Target Framework | Tests Passed | Tests Failed | Tests Skipped | Execution Time |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`Academy.Application.Tests`** | .NET 10 | **110** | **0** | **0** | 0.72s |
+| **`Academy.Application.Tests`** | .NET 10 | **116** | **0** | **0** | 0.38s |
 | **`Finance.Application.Tests`** | .NET 10 | **52** | **0** | **25** *(pre-existing fixtures)* | 3.0s |
-| **Frontend Academy Vitest** | Node 24 | **7** | **0** | **0** | 2.51s |
+| **Frontend Academy Vitest** | Node 24 | **7** | **0** | **0** | 4.07s |
 
 ---
 

@@ -2,8 +2,8 @@
 
 **Author:** Antigravity Agent #2  
 **Target Feature Branch:** `agent/academy-a7-a8-20261108`  
-**Delivered Backend Commit:** `9ec5bc9ff8bb6aa16d7def4998cd37072b72b8d5`  
-**Delivered Frontend Commit:** `254dc0463291fe33acdc74afadf9881ff1d8c1ed`  
+**Delivered Backend Commit:** `4a7edda28fc3096140dcd55aeebba0728c6b3f52`  
+**Delivered Frontend Commit:** `59157f5e6d5bdd1af0c22990932b5ed6c1208953`  
 
 ---
 
@@ -72,7 +72,7 @@ For all A7 and A8 queries and exports:
 1. **Gate 1: Branch Head & Submodule Verification**
    - Confirm remote commits on `origin/agent/academy-a7-a8-20261108` match Root gitlinks.
 2. **Gate 2: Backend Automated Tests**
-   - `dotnet test tests/Academy.Application.Tests/Academy.Application.Tests.csproj` (110 passed, 0 failed).
+   - `dotnet test tests/Academy.Application.Tests/Academy.Application.Tests.csproj` (116 passed, 0 failed).
    - `dotnet test tests/Finance.Application.Tests/Finance.Application.Tests.csproj` (52 passed, 0 failed, 25 skipped).
 3. **Gate 3: Frontend Unit Tests & Linting**
    - Vitest unit tests in `src/modules/academy/` pass cleanly.

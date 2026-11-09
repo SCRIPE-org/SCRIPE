@@ -3,8 +3,8 @@
 **Execution Agent:** Antigravity Agent #2 (Exclusive Owner for A7 & A8)  
 **Execution Date:** 2026-11-09  
 **Feature Branch:** `agent/academy-a7-a8-20261108`  
-**Delivered Backend Commit:** `9ec5bc9ff8bb6aa16d7def4998cd37072b72b8d5`  
-**Delivered Frontend Commit:** `254dc0463291fe33acdc74afadf9881ff1d8c1ed`  
+**Delivered Backend Commit:** `4a7edda28fc3096140dcd55aeebba0728c6b3f52`  
+**Delivered Frontend Commit:** `59157f5e6d5bdd1af0c22990932b5ed6c1208953`  
 **Delivery Status:** **`A7 READY` (Installment Aggregate honestly BLOCKED under ADR-ACAD-A7-01)**
 
 ---
