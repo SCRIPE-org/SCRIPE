@@ -1,0 +1,187 @@
+[
+  {
+    "method": "GET",
+    "path": "/login",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/oidc/providers/admin",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/oidc/providers/admin",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/admin/login",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/hubs/audit/negotiate",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/hubs/notifications/negotiate",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/Menus/my/routes",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/Menus/my",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/hubs/audit/negotiate",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customization/branding",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customization/branding",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/hubs/notifications/negotiate",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customization/admins/settings",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customization/admins/settings",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/Menus/my/routes",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/Menus/my",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/Menus/my",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/groups",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/customization/admins/settings",
+    "status": 204
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/groups",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/groups/20f566ae-f782-4f71-9909-925a658530b8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions/groups/20f566ae-f782-4f71-9909-925a658530b8/context",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/locations",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/groups/available-coaches",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/academy/sessions",
+    "status": 201
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/academy/sessions/dd26fd03-cac4-45dd-a548-1b7347dd24b9",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/academy/sessions/dd26fd03-cac4-45dd-a548-1b7347dd24b9/cancel",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/academy/sessions",
+    "status": 201
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/academy/sessions",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/academy/sessions/3261cde1-f298-4cf1-92ca-af2d0684761d/start",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/academy/sessions/3261cde1-f298-4cf1-92ca-af2d0684761d/complete",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/login",
+    "status": 200
+  }
+]

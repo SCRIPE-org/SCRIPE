@@ -1,0 +1,52 @@
+{
+  "filter": {
+    "invalidRangeRejected": true,
+    "emptyRangeShown": true,
+    "resetRestoredResults": true
+  },
+  "created": {
+    "id": "dd26fd03-cac4-45dd-a548-1b7347dd24b9",
+    "version": "kJvMBkV/vEKLNRmE954ksw==",
+    "startUtc": "2026-11-12T14:00:00Z",
+    "status": "Scheduled"
+  },
+  "rescheduled": {
+    "id": "dd26fd03-cac4-45dd-a548-1b7347dd24b9",
+    "version": "E2H9xZbAt0+Q1ZsGleuOVg==",
+    "startUtc": "2026-11-12T16:00:00Z",
+    "status": "Scheduled"
+  },
+  "cancelled": {
+    "id": "dd26fd03-cac4-45dd-a548-1b7347dd24b9",
+    "version": "Uq5xxxm3QkWWxujC5OTl/A==",
+    "startUtc": "2026-11-12T16:00:00Z",
+    "status": "Cancelled"
+  },
+  "partnerCreated": {
+    "id": "3261cde1-f298-4cf1-92ca-af2d0684761d",
+    "version": "Gx0A9VpILkGD2EIgMi7rpg==",
+    "startUtc": "2026-11-12T18:00:00Z",
+    "status": "Scheduled"
+  },
+  "started": {
+    "id": "3261cde1-f298-4cf1-92ca-af2d0684761d",
+    "version": "N5D9B1vNhEKNt2boW4NGsA==",
+    "startUtc": "2026-11-12T18:00:00Z",
+    "status": "InProgress"
+  },
+  "completed": {
+    "id": "3261cde1-f298-4cf1-92ca-af2d0684761d",
+    "version": "CnBIc2j3DEiszD5MC5ts3g==",
+    "startUtc": "2026-11-12T18:00:00Z",
+    "status": "Completed"
+  },
+  "visual": {
+    "english": "light",
+    "arabic": "dark RTL",
+    "widths": [
+      390,
+      768,
+      1440
+    ]
+  }
+}
