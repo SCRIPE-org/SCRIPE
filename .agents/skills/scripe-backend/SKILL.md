@@ -79,6 +79,7 @@ For sample command, query, event, mapping, and test implementations, see [handle
 4. **Domain Event Layer Purity:** Domain events in `{Module}.Domain/Events/` implement `INotification` from `using AstraFlow.Contracts;`. Domain projects must reference only `AstraFlow.Contracts` and never reference `AstraFlow.Mediator`. Application event handlers in `{Module}.Application/EventHandlers/` implement `INotificationHandler<T>` via `using AstraFlow.Mediator;`.
 5. **Compile-Time Source Generated Mappings:** Feature DTO mappings strictly utilize compile-time source-generated static partial classes decorated with `[AstraGenerateMapping]`. Runtime reflection mapping (`IDeclaredObjectMappingRule`, `GetConstructors()`, `ctor.Invoke()`) is strictly prohibited.
 6. **Notification Publishing Concurrency Safety:** In `Core.Application/DependencyInjection.cs`, notification dispatch is configured to `NotificationPublishStrategy.Sequential` to eliminate EF Core scoped `DbContext` concurrency race conditions across handlers.
+7. **Total AstraFlow Ecosystem Lock & Framework Evolution:** Follow [.agents/rules/astraflow-ecosystem-and-evolution.md](../../rules/astraflow-ecosystem-and-evolution.md). All 15 AstraFlow packages are our in-house flagship technology. Migrate all remaining runtime mappers to `[AstraGenerateMapping]`, adopt `AstraFlow.Security`, `AstraFlow.FluentValidation`, `AstraFlow.Mapper.EntityFrameworkCore`, and `AstraFlow.AspNetCore`. When defects or limitations arise, never silently bypass — report them using the 5-point schema to continuously evolve AstraFlow.
 
 ---
 
@@ -91,7 +92,24 @@ For sample command, query, event, mapping, and test implementations, see [handle
 
 ---
 
-## 5. Verification Gate
+## 5. AstraFlow CLI Diagnostics & Toolchain (scripe astraflow)
+
+SCRIPE provides complete CLI and Studio integration for AstraFlow 2.2.0:
+\ash
+scripe astraflow status              # Check CLI tool installation, version, and CPM package alignment
+scripe astraflow doctor              # Run 5-point ecosystem check (.NET SDK, CLI, CPM, packages, analyzers)
+scripe astraflow inspect handlers    # Inspect registered CQRS handlers, notifications, or mappings
+scripe astraflow validate            # Validate handler-request contracts and DI registrations
+scripe astraflow report -o markdown  # Generate full architectural audit report
+scripe astraflow graph --format mermaid # Render interactive architectural dependency graph
+scripe astraflow baseline <name>     # Save report baseline snapshot in .scripe/astraflow/baselines/
+scripe astraflow compare <name>      # Compare current state with baseline (CI drift detection)
+scripe astraflow export              # Export audit bundle (JSON, MD, SARIF, DOT, MMD)
+\\r
+
+---
+
+## 6. Verification Gate
 
 ```bash
 # Verify backend builds cleanly (with Roslyn analyzers active)

@@ -43,7 +43,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
-| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (176 commands): scaffolding, codegen, migrations, verification |
+| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (193 commands): scaffolding, codegen, migrations, verification |
 
 ---
 
@@ -85,7 +85,7 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
    - `Scripe.Module.{Name}.Application`: CQRS commands/queries, AstraFlow handlers, validators, DTOs.
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, background workers, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for expected business errors or validation failures. `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
-3. **Application Flow & CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module data synchronization uses domain events via the Outbox pattern. Object mapping strictly utilizes compile-time source generated mappings (`[AstraGenerateMapping]`) or convention profiles with sensitive-field governance via `AstraFlow.Security`.
+3. **AstraFlow Total Ecosystem Lock (Flagship In-House Framework):** AstraFlow is our proprietary, flagship high-performance .NET 10 application framework and package family, designed and developed in-house. SCRIPE-Backend enforces a total ecosystem lock: 100% of CQRS commands, queries, stream handlers, and notifications via `AstraFlow.Mediator` & `AstraFlow.Contracts`; 100% compile-time zero-allocation static partial mappings via `AstraFlow.Generators` (`[AstraGenerateMapping]`) replacing all legacy runtime reflection and AutoMapper; sensitive data redaction via `AstraFlow.Security`; pipeline validation via `AstraFlow.FluentValidation`; LINQ projection (`ProjectTo`) via `AstraFlow.Mapper.EntityFrameworkCore`; endpoint result mapping via `AstraFlow.AspNetCore`; and distributed tracing via `AstraFlow.OpenTelemetry`. Whenever an agent or engineer encounters an issue, limitation, or edge case in any `AstraFlow.*` package or CLI tool, the agent MUST NOT silently bypass it, but must output a standardized AstraFlow Framework Enhancement & Patch Report per `.agents/rules/astraflow-ecosystem-and-evolution.md` so the framework team can patch and evolve it into the greatest package family in .NET history.
 4. **Dual-Mode Enterprise Persistence:**
    - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
@@ -140,8 +140,9 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 
 | Rule File | Activation Trigger | Scope |
 |---|---|---|
-| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 176-command reference, safety tiers, and property DSL syntax |
+| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 193-command reference, safety tiers, and property DSL syntax |
 | [cli-feedback-and-evolution.md](.agents/rules/cli-feedback-and-evolution.md) | `always_on` | Protocol for detecting, reporting, and proposing CLI improvements |
+| [astraflow-ecosystem-and-evolution.md](.agents/rules/astraflow-ecosystem-and-evolution.md) | `always_on` | Mandatory AstraFlow Total Ecosystem Lock, complete migration protocol, and in-house framework defect reporting & evolution protocol |
 | [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |

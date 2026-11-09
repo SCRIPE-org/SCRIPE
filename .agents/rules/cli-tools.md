@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Universal SCRIPE CLI reference covering all 176 executable leaf commands, safety tiers, and property DSL."
+description: "Universal SCRIPE CLI reference covering all 193 executable leaf commands, safety tiers, and property DSL."
 ---
 
 # SCRIPE CLI Reference & Toolchain Manual
@@ -38,7 +38,7 @@ scripe <command> [subcommand] [arguments] [options]
 
 ---
 
-## 2. Command Catalog by Domain (176 Commands)
+## 2. Command Catalog by Domain (193 Commands)
 
 ### 2.1 Scaffolding & System Architecture (7 commands)
 | Command | Syntax | Safety Tier | Description |
@@ -189,6 +189,29 @@ scripe <command> [subcommand] [arguments] [options]
 | Command | Syntax | Description |
 |---|---|---|
 | `studio` | `scripe studio [build] [--dev] [--port 4200]` | Launch SCRIPE Studio visual development UI |
+
+
+### 2.12 AstraFlow CLI Lifecycle, Static Analysis & Workflow Automation (17 commands)
+| Command | Syntax | Safety Tier | Description |
+|---|---|---|---|
+| `astraflow install` | `scripe astraflow install [--version <ver>]` | OPERATIONAL | Install or restore `AstraFlow.Cli` .NET tool lockstep with solution packages |
+| `astraflow update` | `scripe astraflow update [--version <ver>]` | OPERATIONAL | Update `AstraFlow.Cli` global/local tool to latest or pinned package version |
+| `astraflow uninstall` | `scripe astraflow uninstall` | OPERATIONAL | Remove `AstraFlow.Cli` .NET tool |
+| `astraflow status` | `scripe astraflow status` | READ_ONLY | Check AstraFlow CLI tool installation, version, and backend solution packages |
+| `astraflow versions` | `scripe astraflow versions` | READ_ONLY | List all installed, available, and pinned AstraFlow packages across projects |
+| `astraflow inspect` | `scripe astraflow inspect <category> [path] [-o <fmt>]` | READ_ONLY | Inspect AstraFlow elements (`handlers`, `notifications`, `mappings`, `projections`) |
+| `astraflow validate` | `scripe astraflow validate [path] [-o <fmt>]` | READ_ONLY | Validate AstraFlow handlers, CQRS contracts, and DI registrations |
+| `astraflow report` | `scripe astraflow report [path] [-o <fmt>]` | READ_ONLY | Generate comprehensive AstraFlow architecture and mapping report |
+| `astraflow diff` | `scripe astraflow diff <report1> <report2> [-o <fmt>]` | READ_ONLY | Diff two AstraFlow report snapshots to detect behavioral/contract drift |
+| `astraflow graph` | `scripe astraflow graph [path] [--format mermaid|dot] [--direction TB|LR]` | READ_ONLY | Render AstraFlow architectural dependency graph |
+| `astraflow scan` | `scripe astraflow scan [path] [-o <fmt>]` | READ_ONLY | Scan codebase for AstraFlow compliance, obsolete patterns, and optimization targets |
+| `astraflow run` | `scripe astraflow run -- <args>` | OPERATIONAL | Forward raw arguments directly to the underlying `astraflow` CLI tool |
+| `astraflow baseline` | `scripe astraflow baseline [name] [path]` | OPERATIONAL | Save current AstraFlow report as a named JSON baseline snapshot in `.scripe/astraflow/baselines/` |
+| `astraflow baselines` | `scripe astraflow baselines` | READ_ONLY | List all saved AstraFlow baseline snapshots with timestamp, version, and item counts |
+| `astraflow compare` | `scripe astraflow compare [name] [path] [--fail-on-change]` | READ_ONLY | Compare current codebase state against a saved baseline using `astraflow diff` |
+| `astraflow export` | `scripe astraflow export [path] [--out-dir <dir>]` | OPERATIONAL | Export complete multi-format artifact bundle (JSON, MD, SARIF, DOT, MMD) for audit & CI |
+| `astraflow doctor` | `scripe astraflow doctor` | READ_ONLY | Run comprehensive 5-point AstraFlow ecosystem diagnostic (.NET SDK, CLI, CPM, packages, analyzers) |
+
 
 ---
 
