@@ -26,7 +26,7 @@ All merges were completed via rigorous three-way git merges without overwriting 
 |---|---|---|---|
 | **SCRIPE-Root** | `academy-s0-s8-integration-20261109` | S0–S4 baseline (`4016ac67`), Codex S5/S6 (`bfe7e3aa`), Antigravity A7/A8 (`1133d5c7`) | Current Head |
 | **SCRIPE-Backend** | `academy-s0-s8-integration-20261109` | S0–S4 baseline (`18b8278db`), Codex S5/S6 (`a831c62a5`), Antigravity A7/A8 (`4a7edda28`) | `7f6b2bed9` |
-| **SCRIPE-Frontend** | `academy-s0-s8-integration-20261109` | S0–S4 baseline (`902578761`), Codex S5/S6 (`30178bd89`), Antigravity A7/A8 (`59157f5e6`) | `9bfa062fa` |
+| **SCRIPE-Frontend** | `academy-s0-s8-integration-20261109` | S0–S4 baseline (`902578761`), Codex S5/S6 (`30178bd89`), Antigravity A7/A8 (`59157f5e6`) | `d34fa105a` |
 
 ---
 
