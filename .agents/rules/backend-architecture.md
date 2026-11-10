@@ -130,7 +130,7 @@ Every mutating command (`ICommand` or `ICommand<T>`) MUST declare an explicit in
 
 ---
 
-## Object Mapping & Convention Defense (AstraFlow 2.2.0)
+## Object Mapping & Convention Defense (AstraFlow 2.3.0)
 
 SCRIPE supports two object mapping paradigms in `Application/Mapping/`:
 
@@ -378,7 +378,7 @@ Migration exclusion hacks are prohibited. Every module context includes outbox i
 ### 1. Central Package Management (CPM) Invariant
 All backend projects within `SCRIPE-Backend.slnx` (25 projects: 4 production, 21 test) manage NuGet dependencies centrally through `SCRIPE-Backend/Directory.Packages.props`:
 - **Zero Inline Versions:** Adding hardcoded `Version="..."` attributes to `<PackageReference>` elements inside individual `.csproj` files is strictly prohibited. Violations produce MSBuild `error NU1008: Projects that use central package version management should not define the version on the PackageReference`.
-- **Central Version Bumping:** All package versions (including the AstraFlow 2.2.0 package family) are declared centrally in `Directory.Packages.props` within `<PackageVersion Include="..." Version="..." />`.
+- **Central Version Bumping:** All package versions (including the AstraFlow 2.3.0 package family) are declared centrally in `Directory.Packages.props` within `<PackageVersion Include="..." Version="..." />`.
 - **Global Analyzers/Utilities:** Global packages needed across all projects (e.g., `Microsoft.Bcl.Memory`) are declared in `Directory.Build.props` without version attributes.
 
 ### 2. Roslyn Incremental Generator & Analyzer Hygiene

@@ -14,7 +14,7 @@ description: "Mandatory AstraFlow Total Ecosystem Lock, complete migration proto
 
 ## 1. The AstraFlow 15-Package Family & Ecosystem Scope
 
-All 15 packages are centrally managed at `2.2.0` in `SCRIPE-Backend/Directory.Packages.props`:
+All 15 packages are centrally managed at `2.3.0` in `SCRIPE-Backend/Directory.Packages.props`:
 
 | Package | Purpose & Role | SCRIPE Implementation Mandate |
 |---|---|---|
@@ -39,8 +39,8 @@ All 15 packages are centrally managed at `2.2.0` in `SCRIPE-Backend/Directory.Pa
 ## 2. Total Ecosystem Lock: Full Migration Strategy
 
 ### 2.1 Mappers: Total Migration to `[AstraGenerateMapping]`
-- **The Problem:** While the mediator runs 100% on AstraFlow 2.2.0 (927 request handlers, 28 event handlers), only 2 modules (Venue `CourtMaps` and Identity `UserMaps`) utilize compile-time `[AstraGenerateMapping]`. The remaining ~37 mappers still rely on runtime reflection or convention profiles.
-- **The Mandate:** Every feature DTO mapping (`{Entity}Response`, `{Entity}ListResponse`) must be migrated to static partial classes with `[AstraGenerateMapping]`:
+- **The Problem:** While the mediator runs 100% on AstraFlow 2.3.0 (927 request handlers, 28 event handlers), only 2 modules (Venue `CourtMaps` and Identity `UserMaps`) utilize compile-time `[AstraGenerateMapping]`. The remaining ~37 mappers still rely on runtime reflection or convention profiles.
+- **The Mandate:** Every feature DTO mapping (`{Entity}Response`, `{Entity}ListResponse`) must be migrated to static partial classes with `[AstraGenerateMapping]`, utilizing AstraFlow 2.3.0 features: compile-time source generation, zero-allocation collection projection, scalar converters (`[AstraValueConverter]`), and polymorphic derived mappings (`[AstraDerivedMapping]`):
   ```csharp
   [AstraGenerateMapping]
   public static partial class {Entity}Maps
@@ -94,7 +94,7 @@ When an issue or evolution opportunity is detected, format the findings using th
 ```markdown
 ### ⚡ AstraFlow Framework Issue & Evolution Opportunity
 
-- **AstraFlow Package & Version:** `AstraFlow.<Package> @ 2.2.0`
+- **AstraFlow Package & Version:** `AstraFlow.<Package> @ 2.3.0`
 - **Observed Behavior / Diagnostic:**
   - *Diagnostic Code:* `<e.g. AFC004, CS0121, or Runtime Exception>`
   - *Stack / Output:* `<exact error or limitation snippet>`

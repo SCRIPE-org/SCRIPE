@@ -1,11 +1,11 @@
 ---
 name: scripe-backend
-description: Guides .NET 10 backend development, Clean Architecture 3-project structure, AstraFlow 2.2.0 CQRS, Result pattern, and EF Core persistence.
+description: Guides .NET 10 backend development, Clean Architecture 3-project structure, AstraFlow 2.3.0 CQRS, Result pattern, and EF Core persistence.
 ---
 
 # SCRIPE Backend Architecture & Engineering Standards
 
-> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 10, EF Core, AstraFlow 2.2.0 CQRS, C# 13).
+> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 10, EF Core, AstraFlow 2.3.0 CQRS, C# 13).
 
 ---
 
@@ -62,7 +62,7 @@ For sample command, query, event, mapping, and test implementations, see [handle
 
 ---
 
-## 3. Package Management & Roslyn Generator Hygiene (AstraFlow 2.2.0)
+## 3. Package Management & Roslyn Generator Hygiene (AstraFlow 2.3.0)
 
 1. **Central Package Management (CPM) Invariant:** All 25 projects in `SCRIPE-Backend.slnx` manage NuGet dependencies centrally through `SCRIPE-Backend/Directory.Packages.props`. Specifying hardcoded `Version="..."` attributes on `<PackageReference>` tags is strictly prohibited to prevent NuGet error `NU1008`.
 2. **Roslyn Incremental Generator & Analyzer Hygiene:** To prevent compiler call ambiguity (`error CS0121`), analyzer references must adhere to strict scoping:
@@ -94,7 +94,7 @@ For sample command, query, event, mapping, and test implementations, see [handle
 
 ## 5. AstraFlow CLI Diagnostics & Toolchain (scripe astraflow)
 
-SCRIPE provides complete CLI and Studio integration for AstraFlow 2.2.0:
+SCRIPE provides complete CLI and Studio integration for AstraFlow 2.3.0:
 \ash
 scripe astraflow status              # Check CLI tool installation, version, and CPM package alignment
 scripe astraflow doctor              # Run 5-point ecosystem check (.NET SDK, CLI, CPM, packages, analyzers)

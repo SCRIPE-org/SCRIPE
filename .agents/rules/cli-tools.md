@@ -78,7 +78,7 @@ scripe <command> [subcommand] [arguments] [options]
 - **Naturally Idempotent Reservation:** `[NaturallyIdempotent("<reason>")]` is reserved for handlers that genuinely return success on absent targets (like `RemoveTenantGateway`, `RevokeRefreshToken`). Standard CRUD Delete commands implement `IIdempotentCommand` because handlers return `NotFound` when the entity is absent, requiring receipt-based deduplication to guarantee replayable success.
 - **Durable Receipts:** `new-module` registers `services.AddModuleReceiptContext<TContext>(ModuleName)` in `InfrastructureDI.cs`, and `new-feature` generates `RuleFor(v => v.IdempotencyKey).MaximumLength(IdempotencyConstants.MaxKeyLength)` in validators.
 
-#### 2.2.2 AstraFlow 2.2.0 Tactical Scaffolding & Mapping Standards
+#### 2.2.2 AstraFlow 2.3.0 Tactical Scaffolding & Mapping Standards
 - **Domain Event Abstraction (`new-event`):** Generated domain events emit `using AstraFlow.Contracts;` with `INotification`. The domain project never references `AstraFlow.Mediator`, preserving clean architectural separation. The corresponding event handler in the Application project implements `AstraFlow.Mediator.INotificationHandler<T>`.
 - **Compile-Time Roslyn Mappers (`new-mapper`):** Supports `--generated` (default for flat DTOs) to emit static partial classes with `[AstraGenerateMapping]` partial methods (`ToResponse`, `ToListResponse`), and `--convention` to scaffold `ConventionMappingProfile` classes for complex projections.
 - **Analyzer Wiring:** When generated mappers are scaffolded, `AstraFlow.Generators` is automatically referenced in the target Application `.csproj` with `OutputItemType="Analyzer"` and `PrivateAssets="all"`.
@@ -203,7 +203,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `astraflow validate` | `scripe astraflow validate [path] [-o <fmt>]` | READ_ONLY | Validate AstraFlow handlers, CQRS contracts, and DI registrations |
 | `astraflow report` | `scripe astraflow report [path] [-o <fmt>]` | READ_ONLY | Generate comprehensive AstraFlow architecture and mapping report |
 | `astraflow diff` | `scripe astraflow diff <report1> <report2> [-o <fmt>]` | READ_ONLY | Diff two AstraFlow report snapshots to detect behavioral/contract drift |
-| `astraflow graph` | `scripe astraflow graph [path] [--format mermaid|dot] [--direction TB|LR]` | READ_ONLY | Render AstraFlow architectural dependency graph |
+| `astraflow graph` | `scripe astraflow graph [path] [--format mermaid|dot|canvas-json] [--direction TB|LR] [--style relational|pipeline|events] [--group-by module|feature] [-o <file>]` | READ_ONLY | Render AstraFlow architectural dependency graph |
 | `astraflow scan` | `scripe astraflow scan [path] [-o <fmt>]` | READ_ONLY | Scan codebase for AstraFlow compliance, obsolete patterns, and optimization targets |
 | `astraflow run` | `scripe astraflow run -- <args>` | OPERATIONAL | Forward raw arguments directly to the underlying `astraflow` CLI tool |
 | `astraflow baseline` | `scripe astraflow baseline [name] [path]` | OPERATIONAL | Save current AstraFlow report as a named JSON baseline snapshot in `.scripe/astraflow/baselines/` |
