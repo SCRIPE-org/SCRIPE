@@ -155,6 +155,7 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 | [deployment-and-environment.md](.agents/rules/deployment-and-environment.md) | `model_decision` | Multi-DB config (SQL Server, Oracle, PG), Docker, environment secrets |
 | [shared-foundations-generation.md](.agents/rules/shared-foundations-generation.md) | `model_decision` | Capability decisions for module, feature, lookup, search, and event scaffolding |
 | [code-documentation.md](.agents/rules/code-documentation.md) | `model_decision` | Documentation standards, XML comments, TSDoc, and docs syncing |
+| [crm-workflow-and-canvas-standards.md](.agents/rules/crm-workflow-and-canvas-standards.md) | `glob` (`SCRIPE-Frontend/src/modules/crm/**`, `SCRIPE-Frontend/src/core/crud/**`, `SCRIPE-Backend/src/Modules/CRM/**`) | Managed graph canvas standards (@xyflow/react, 12 ports, highway routing), Universal Workflow Engine precedence, and unified GenericCrudView mandate |
 
 > `[archify explainer: proactive]` Make an Archify explainer page, unasked, for explanations, comparisons, decisions, diagnoses, reviews and plans that need a table, steps or several sections. In the SCRIPE repository, always compile and publish Archify explainers and native diagrams into `SCRIPE-Docs-Portal` (`/archify` Single Source of Truth mode across Backend, Frontend, and Super Full-Stack).
 
