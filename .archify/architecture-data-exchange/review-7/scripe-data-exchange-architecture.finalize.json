@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-14T17:56:20.918Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+    "sha256": "d4c5eae345397049d308ec22a69645162a5382cadf695ea35752806ea84b78ae",
+    "bytes": 11246
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+    "sha256": "af4a6f0dffeef9df7eaaf98ae2b3f1098807e7f8d1506002a85dc8659992cee1",
+    "bytes": 861890
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "d:\\01_PROJECTS\\SCRIPE",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "87662e58-4aca-48dc-b65a-b6d7b53dcc52",
+        "stage": "render",
+        "type": "architecture",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+        "error": "architecture schema validation failed:\n  /meta/views/2/note (id/label: \"immediate_worker_cancellation\") must NOT have more than 140 characters {\"limit\":140}",
+        "diagnostics": [
+          {
+            "code": "schema/maxLength",
+            "severity": "error",
+            "message": "/meta/views/2/note (id/label: \"immediate_worker_cancellation\") must NOT have more than 140 characters",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/meta/views/2/note",
+              "identity": "immediate_worker_cancellation"
+            },
+            "evidence": {
+              "keyword": "maxLength",
+              "limit": 140
+            },
+            "supportedFixes": [
+              "provide at most 140 character(s)"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "schema/maxLength",
+      "severity": "error",
+      "message": "/meta/views/2/note (id/label: \"immediate_worker_cancellation\") must NOT have more than 140 characters",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/meta/views/2/note",
+        "identity": "immediate_worker_cancellation"
+      },
+      "evidence": {
+        "keyword": "maxLength",
+        "limit": 140
+      },
+      "supportedFixes": [
+        "provide at most 140 character(s)"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-7\\scripe-data-exchange-architecture.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-7\\scripe-data-exchange-architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-14T17:56:22.115Z",
+  "durationMs": 1197,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-13T20:52:50.812Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

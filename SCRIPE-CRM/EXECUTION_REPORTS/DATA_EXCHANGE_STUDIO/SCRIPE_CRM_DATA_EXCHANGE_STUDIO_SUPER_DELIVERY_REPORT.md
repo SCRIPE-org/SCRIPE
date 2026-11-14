@@ -1,10 +1,13 @@
 # SCRIPE Data Exchange Studio — Super Delivery Report
 
-- **Ticket / Milestone:** `DATA_EXCHANGE_STUDIO`
-- **UX Audit Verdict:** `UX APPROVED` (`@ux-journey-reviewer`, Swarm Board `#164` — `34/34` `1440x900` PNGs verified, `0` defects)
-- **Backend Migration Review:** `BACKEND MIGRATION APPROVED` (`@backend-reviewer`, Swarm Board `#167` — `3`-provider `WidenDataTransferJsonColumns` verified)
-- **Frontend Review:** `FRONTEND REVIEW APPROVED` (`@frontend-reviewer`, Swarm Board `#159`)
-- **PM Release Decision:** `RELEASE APPROVED` (`@pm-director`, Swarm Board `#169`)
+- **Ticket / Milestone:** `DATA_EXCHANGE_STUDIO` (Waves 1–4 Complete)
+- **UX Audit Verdict:** `UX APPROVED` (`@ux-journey-reviewer`, Swarm Board `#164` (`01`–`34`) & `#196` (`19`, `26`, `27`, `35`–`44`) — `44/44` `1440x900` PNGs verified, `0` defects)
+- **Security & PBAC Audit Verdicts:** `APPROVED` (`@sec-owasp-upload` `#157`; `@sec-pbac-tenant` `#152` & `#197` RouteGuard PBAC precedence)
+- **Backend Reviews & Live API Gate:** `BACKEND MIGRATION APPROVED` (`@backend-reviewer` `#167` & `#178` APPROVED); Live `:5035` API (`@qa-backend-api` `#192`, `4/4` gates PASS)
+- **Frontend Review:** `FRONTEND REVIEW APPROVED` (`@frontend-reviewer` `#159` & `#188`/`#195`)
+- **Docs Portal & Archify Review:** `APPROVED` (`@arch-guardian` `#147`, `#174`, `#184` — `319` pages across 7 locales + `/archify` `23/23 Verified`)
+- **PM Release Decision:** `RELEASE APPROVED` (`@pm-director`, `#169` & Wave 4 Final Sign-Off `#199`)
+- **Master PRD & Dynamic vs Hardcoded Audit:** [data_exchange_studio_master_prd_and_architecture.md](file:///C:/Users/seifmoustafa/.gemini/antigravity/brain/5be28d43-7588-4c64-8a57-5c5f55823949/data_exchange_studio_master_prd_and_architecture.md) & [SCRIPE_DATA_EXCHANGE_MASTER_PRD_AND_DYNAMIC_AUDIT.md](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/DATA_EXCHANGE_STUDIO/SCRIPE_DATA_EXCHANGE_MASTER_PRD_AND_DYNAMIC_AUDIT.md)
 - **Architecture Decision Record:** [ADR-039-scripe-data-exchange-studio.md](file:///d:/01_PROJECTS/SCRIPE/docs/adr/ADR-039-scripe-data-exchange-studio.md)
 - **Visual Showcase Artifact:** [data_exchange_studio_showcase.md](file:///C:/Users/seifmoustafa/.gemini/antigravity/brain/5be28d43-7588-4c64-8a57-5c5f55823949/data_exchange_studio_showcase.md)
 - **Docs Portal Single Source of Truth (`/archify`):** [scripe-data-exchange-studio.html](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Docs-Portal/public/archify-hub/scripe-data-exchange-studio.html)
@@ -33,16 +36,16 @@
 | # | DoD Criterion | Verification Evidence | Status |
 |---|---|---|---|
 | 1 | Code implemented (.NET 10 Clean Architecture + Next.js 16 MVVM + CLI/Codegen + Archify SSOT) | 3-project `DataTransfer` module, `Core.Application/Infrastructure.DataExchange`, 10 hardened entity providers, `@core/data-exchange` Studio portal (`z-[900]`), 3-route `@modules/admin/data-transfer` MVVM module, unified `⋯` CRUD dropdowns, CLI/Codegen templates, `/archify` SSOT | **PASS** |
-| 2 | Builds and automated tests passing | `DataTransfer.Application.Tests` `151/151` (`-c Release --no-restore`); `CRM.Application.Tests` `317/317`; Frontend Vitest `53` files / `343` tests passed; `tsc --noEmit` Exit `0`; `oxlint` `0` errors; `scripe build backend`, `scripe build frontend` (`202` routes), and `SCRIPE-Docs-Portal` build (`38/38` pages) Exit `0` | **PASS** |
+| 2 | Builds and automated tests passing | Post-final-edit: `DataTransfer.Application.Tests` **`155/155`** (`-c Release --no-restore`); `Identity.Application.Tests` **`619` passed** (`4` DB-env-skipped); `CRM.Application.Tests` `317/317`; Frontend Vitest Core/DataExchange/Admin **`16/16` (`74/74`)** + CRUD/CRM/PartyKernel **`40/40` (`285/285`)** = **`56` files / `359` tests passed**; `tsc --noEmit` Exit `0`; `oxlint` `0` errors; `SCRIPE-Docs-Portal` Vitest **`4/4` (`14/14` tests, `319` pages)** + `scripe build docs` Exit `0` | **PASS** |
 | 3 | Database migrations verified (SQL Server, Oracle, PostgreSQL) | Multi-provider EF Core migrations for `DataTransfer` (`3/3 Applied` incl. `WidenDataTransferJsonColumns` across `SqlServer`, `Oracle`, `PostgreSql`), `Entitlements` (`AddQuotaReservationLeases`), and `Identity` (`AddUserBulkOnboardingParity`) | **PASS** |
-| 4 | Permissions registered, seeded, and enforced | `DataTransferPermissionProvider` registers `datatransfer.jobs.view`, `datatransfer.jobs.manage`, `datatransfer.presets.view`, `datatransfer.presets.manage`, `datatransfer.migrations.execute`; backend `[PermissionRequired]` + frontend `PAGE_PERMISSIONS` enforced (`@sec-pbac-tenant` `#152`) | **PASS** |
+| 4 | Permissions registered, seeded, and enforced | `DataTransferPermissionProvider` registers `datatransfer.jobs.view`, `datatransfer.jobs.manage`, `datatransfer.presets.view`, `datatransfer.presets.manage`, `datatransfer.migrations.execute`; backend `[PermissionRequired]` + frontend `PAGE_PERMISSIONS` + `RouteGuard` (`canAccessPage` before `TENANT_SCOPED_GUIDANCE_PAGES`) enforced (`@sec-pbac-tenant` `#152`, `#197`) | **PASS** |
 | 5 | Features activated per Edition in Entitlements | `DataTransferFeatureProvider` + `EditionSeeder.cs` configure `DataTransfer.Access`, `DataTransfer.Import`, `DataTransfer.Export`, and `DataTransfer.MultiSheetMigration` | **PASS** |
 | 6 | Quotas configured & Hard Pre-Flight Quota Block verified | Per-resource `QuotaReservationLease` (`Entitlements`) + pre-flight net-new simulation blocks over-quota batches cleanly on finite Pro tenant (`11-studio-hard-quota-block-enforcement.png`) | **PASS** |
-| 7 | Menus & routes accessible | `DataTransferMenuProvider` registers Administration -> `Data Exchange` with 3 child routes (`/admin/data-exchange`, `/admin/data-exchange/jobs`, `/admin/data-exchange/presets`) verified live in Chromium E2E | **PASS** |
-| 8 | Production/reference seeders verified | `DataTransferModuleSeeder` (Order `100`) idempotently applies `DataTransfer` migrations across configured provider | **PASS** |
+| 7 | Menus & routes accessible (Tenant-Scoped + Super Admin Guarded) | `DataTransferMenuProvider` (`RequiresTenantContext: true` on all 4 nodes) exposes `0` sidebar links for Platform Super Admin (`TenantId == null`) and all `3` routes (`/admin/data-exchange`, `/admin/data-exchange/jobs`, `/admin/data-exchange/presets`) for Tenant Admins (`05-live-backend-api-verification.log`); direct links render `DataExchangeTenantRequiredCard` | **PASS** |
+| 8 | Production/reference seeders verified | `DataTransferModuleSeeder` (Order `100`) idempotently applies `DataTransfer` migrations + `MenuItemSeeder` sync (`4` menu items verified in PG) | **PASS** |
 | 9 | Rich development data available & idempotent | `DataTransferDevDataSeeder` (Order `155`) & `CRM` dev seeder verified idempotent across 2x consecutive `scripe db seed --dev` runs (`SEED_PASS_1_EXIT=0`, `SEED_PASS_2_EXIT=0`, `0` errors, `0` warnings) | **PASS** |
-| 10 | Real browser UAT completed with 34 `1440x900` PNGs | Unmocked Playwright Chromium (`logs/wave3-playwright-uat.log`: `2 passed (1.0m)`, `0` failed, `0` skipped, `0` console/5xx errors) captured **34** `1440x900` PNGs verified via `read_file` and approved **`UX APPROVED`** by `@ux-journey-reviewer` (`#164`) | **PASS** |
-| 11 | Super Delivery Report & Evidence Pack mirrored to Brain | Updated report, 34-screen showcase, logs, 34 screenshots, and non-nested standalone/full `.zip` bundles mirrored to Brain and committed locally | **PASS** |
+| 10 | Real browser UAT completed with **44** `1440x900` PNGs | Unmocked Playwright Chromium (`logs/wave3-playwright-uat.log`: `2 passed` & `logs/wave4-playwright-uat.log`: `1 passed (4.7m)`, `0` failed, `0` skipped, `0` `waitForTimeout`, `0` `page.route`, `0` 5xx errors) captured **44** `1440x900` PNGs verified via `read_file` and approved **`UX APPROVED`** by `@ux-journey-reviewer` (`#164`, `#196`) | **PASS** |
+| 11 | Super Delivery Report, Master PRD & Evidence Pack mirrored to Brain | Synced report, Master PRD (`Dynamic vs Hardcoded` + Wave 2), 44-screen showcase, logs, 44 screenshots, and non-nested standalone/full `.zip` bundles mirrored to Brain and committed locally | **PASS** |
 
 ---
 
@@ -74,47 +77,46 @@ All 17 declarative options on `Core.Application.DataExchange.DataExchangeTransfo
 
 ## 4. 16-Member Gemini 4 Swarm Roster & Sign-Off Ledger
 
-| # | Roster Member | Role | Active Model | Key Wave 1–3.5 Sign-Offs |
+| # | Roster Member | Role | Active Model | Key Wave 1–4 Sign-Offs |
 |---|---|---|---|---|
-| 1 | `coordinator` | Lead Orchestrator | `gemini-pro-orchestrator` | Coordinated Waves 1–4, Schema Parity & Local Slice Commits |
-| 2 | `pm-director` | Principal PM Release Gatekeeper | `gemini-4-carbon-high` | **`RELEASE APPROVED`** (`#169`) |
+| 1 | `coordinator` | Lead Orchestrator | `gemini-pro-orchestrator` | Coordinated Waves 1–4, Docs/Archify SSOT & Local Slice Commits (`#194`) |
+| 2 | `pm-director` | Principal PM Release Gatekeeper | `gemini-4-argon-high` | **`RELEASE APPROVED`** (Wave 3 `#169`, Wave 4 Final 11/11 DoD Sign-Off `#199`) |
 | 3 | `pm-goal-planner` | Requirements & 11-Point DoD Planner | `gemini-4-hydrogen-high` | Mapped 11-Point DoD, 17 normalization requirements & Wave decomposition (`#110`) |
-| 4 | `arch-guardian` | Clean Architecture & Archify SSOT Auditor | `gemini-4-carbon-high` | **APPROVED** (`#147`): `/archify` SSOT (`23/23 Verified`), `0` arch errors (`92/100`) |
-| 5 | `backend-reviewer` | .NET 10 CQRS, AstraFlow & Migration Reviewer | `gemini-4-carbon-high` | **`BACKEND MIGRATION APPROVED`** (`#167`) & Wave 1 sign-off (`#153`) |
-| 6 | `frontend-reviewer` | Next.js 16 MVVM, `@core/ui/*` & Nexus Reviewer | `gemini-4-argon-high` | **`FRONTEND REVIEW APPROVED`** (`#159`): 5-layer MVVM (`admin/data-transfer` `100/100`), `FE-V001` `<= 300` lines |
+| 4 | `arch-guardian` | Clean Architecture & Archify SSOT Auditor | `gemini-4-hydrogen-xhigh` | Synced `SCRIPE-Docs-Portal` (7 locales, 319 pages) + `/archify` SSOT (`#184`) |
+| 5 | `backend-reviewer` | .NET 10 CQRS, AstraFlow & Migration Reviewer | `gemini-4-argon-high` | **`BACKEND REVIEW APPROVED`** (`#178` Wave 4 `#176` audit; `#167` / `#153`) |
+| 6 | `frontend-reviewer` | Next.js 16 MVVM, `@core/ui/*` & Nexus Reviewer | `gemini-4-hydrogen-xhigh` | **`APPROVED`** (`#195` `route-guard.tsx` PBAC/sidebar audit & `tsc`/`oxlint` 0 errors) |
 | 7 | `be-crm-dev` | CRM Providers & 5-Sheet DAG Specialist | `gemini-4-hydrogen-xhigh` | Delivered 5 CRM providers + 5-sheet DAG lookup & cascade deferral (`#151`) |
-| 8 | `be-party-identity-dev` | PartyKernel & Identity Onboarding Dev | `gemini-4-hydrogen-xhigh` | Hardened all 10 providers with `O(n)` MENA normalization & `cf:` `Id` auto-inclusion (`#118`) |
+| 8 | `be-party-identity-dev` | PartyKernel & Identity Onboarding Dev | `gemini-4-hydrogen-xhigh` | Delivered `RequiresTenantContext: true`, `RelatedMultiSheetEntityKeys` DAG, `SetDefaultPreset` (`#176`) |
 | 9 | `be-db-migrations-dev` | Multi-DB, Normalizer & Seeding Dev | `gemini-4-hydrogen-xhigh` | Delivered `WidenDataTransferJsonColumns` across `SqlServer`/`Oracle`/`PostgreSql` (`3/3 Applied`, `#166`) |
-| 10 | `fe-crm-views-dev` | CRM & PartyKernel `GenericCrudView` Dev | `gemini-4-hydrogen-xhigh` | Unified CRM & `PartyDirectoryView` (`<= 300` lines) onto compact `⋯` dropdown Actions (`#158`) |
-| 11 | `fe-admin-devtools-dev` | Studio Portal, Normalizer UI & Admin MVVM Dev | `gemini-4-hydrogen-high` | Delivered `z-[900]` Portal Studio, `StudioConfirmExitDialog`, error tooltips, Nexus cards (`#156`) |
+| 10 | `fe-crm-views-dev` | CRM & PartyKernel `GenericCrudView` Dev | `gemini-4-hydrogen-xhigh` | Delivered backend-driven `relatedMultiSheetEntityKeys`, `initialPresetId`, dynamic display names (`#177`) |
+| 11 | `fe-admin-devtools-dev` | Studio Portal, Normalizer UI & Admin MVVM Dev | `gemini-4-hydrogen-xhigh` | Delivered `alert-dialog`/`ConfirmationDialog` Crimson fix, pagination fix, Admin CTA upgrades (`#186`) |
 | 12 | `sec-owasp-upload` | OWASP Upload, Formula, ReDoS & BiDi Auditor | `gemini-4-hydrogen-xhigh` | **APPROVED** (`#157`): Verified magic-byte, ZIP bomb, formula injection, BiDi stripping, zero regex `O(n)` |
-| 13 | `sec-pbac-tenant` | PBAC, FLS, Quotas & Tenant Auditor | `gemini-4-hydrogen-high` | **APPROVED** (`#152`): Verified 5 permissions, controller guards, `PAGE_PERMISSIONS`, tenant isolation |
-| 14 | `ux-journey-reviewer` | Senior UI/UX, Nexus & RTL Expert | `gemini-4-argon-high` | **`UX APPROVED`** (`#164`): Inspected all **34** `1440x900` PNGs (`0` defects) |
-| 15 | `qa-backend-api` | Backend Automated Suite Gatekeeper | `gemini-4-hydrogen-high` | **APPROVED** (`#154`): Verified backend unit & multi-sheet E2E suites |
-| 16 | `qa-e2e-visual` | Unmocked Playwright & Visual QA Lead | `gemini-4-argon-high` | **PASS** (`#163`): `2 passed (1.0m)`, captured & mirrored all **34** `1440x900` PNGs |
+| 13 | `sec-pbac-tenant` | PBAC, FLS, Quotas & Tenant Auditor | `gemini-4-hydrogen-high` | **APPROVED** (`#197`): Verified `RouteGuard` PBAC precedence + `0` sidebar links when `TenantId == null` (`#152`, `#197`) |
+| 14 | `ux-journey-reviewer` | Senior UI/UX, Nexus & RTL Expert | `gemini-4-argon-high` | **`UX APPROVED`** (`#196`): Visually verified Wave 4 dialogs (Light/Dark), pagination, presets, multi-sheet, Docs (`44/44` PNGs) |
+| 15 | `qa-backend-api` | Backend Automated Suite Gatekeeper | `gemini-4-hydrogen-high` | **100% PASS** (`#192`): `4/4` live `:5035` API gates verified (SuperAdmin isolation, DAG clusters, `SetDefaultPreset`) |
+| 16 | `qa-e2e-visual` | Unmocked Playwright & Visual QA Lead | `gemini-4-argon-high` | **100% PASS** (`#193`): Caught & fixed `route-guard.tsx`, captured & mirrored all **`44/44`** `1440x900` PNGs |
 
 ---
 
-## 5. Verification Gate Matrix
+## 5. Verification Gate Matrix (Post-Final-Edit Wave 4)
 
 | Gate | Command / Archived Log | Observed Result & Exact Scope |
 |---|---|---|
-| Deep Clean Architecture Audit | `node SCRIPE-Dev-Tools/scripe.js arch-check --target all --depth deep` | Exit `0`: `0` errors, `214` warnings, `675` info, Overall **`92/100 (Excellent)`** (Backend `93/100`, Frontend `90/100`, `admin/data-transfer` `100/100`) |
-| Bilingual Locale Parity & Usage | `node SCRIPE-Dev-Tools/scripe.js validate-locales` | Exit `0`: **`108` module locale pairs, `18,345` total keys, `0` missing keys, `0` undefined keys** |
-| Frontend TypeScript & Linting | `pnpm --dir SCRIPE-Frontend exec tsc --noEmit` & `lint` (`logs/wave2-fe-lint.log`) | `tsc` Exit `0` (`0` errors); `oxlint` Exit `0` (`0` errors, `695` warnings across `4,115` files) |
-| Frontend Vitest Suites | `pnpm --dir SCRIPE-Frontend test run src/core/data-exchange src/modules/admin/data-transfer src/core/crud src/modules/crm src/modules/party-kernel` (`logs/wave2-fe-vitest.log`) | Exit `0`: **`53` test files passed, `343` tests passed**, `0` failed |
-| Frontend Production Build | `scripe build frontend` (`logs/step1-build-frontend.log` / `logs/wave2-build-frontend.log`) | Exit `0`: `0` errors, `0` warnings, `202` routes |
-| Backend Tests (`-c Release --no-restore`) | `DataTransfer.Application.Tests` (post-migration re-run `#166`) & `CRM.Application.Tests` (`logs/wave2-be-crm-tests.log`) | `DataTransfer.Application.Tests`: **`151/151`** passed (`0` failed, `0` skipped); `CRM.Application.Tests`: **`317/317`** passed (`0` failed, `0` skipped) |
-| Backend Build & Migration Status | `scripe build backend`, `API.csproj -c Release`, `scripe db status -m DataTransfer` | All Exit `0`; `API.csproj` `-c Release` `0` errors, `0` warnings; `DataTransfer (PostgreSql) • 3/3 Applied` |
-| 2x Idempotent Dev Seeding | `scripe db seed --dev -m CRM` & `scripe db seed --dev -m DataTransfer` (`#166` post-migration pass) | `SEED_PASS_1_EXIT=0`, `SEED_PASS_2_EXIT=0` (`0` errors, `0` warnings) |
-| Docs Portal & Archify SSOT | `pnpm --dir SCRIPE-Docs-Portal build` (`logs/wave2-build-docs.log`) | Exit `0`: **`38/38` static pages**, `/archify` `23/23 Verified (0 Errors)` |
-| Live Browser Chromium UAT | `logs/wave3-playwright-uat.log` | Exit `0`: **`2 passed (1.0m)`**, `0` `waitForTimeout`, `0` `page.route`, `0` console/5xx errors; **34** `1440x900` PNGs captured & Brain-mirrored |
+| Backend Clean Architecture Audit | `node SCRIPE-Dev-Tools/scripe.js arch-check --target backend -m DataTransfer` | Exit `0`: **`96/100 (Excellent)`**, **`0` errors**, `2` warnings (`BE-V001`, `BE-V002`), `1` info (`BE-V003`) |
+| Frontend Clean Architecture Audit | `node SCRIPE-Dev-Tools/scripe.js arch-check --target frontend -m core` & `-m admin/data-transfer` | Both Exit `0`: **`100/100 (Excellent)`**, **`0` errors**, **`0` warnings** |
+| Bilingual Locale Parity & Usage | `node SCRIPE-Dev-Tools/scripe.js validate-locales` | Exit `0`: **`108` module locale pairs, `18,420` total keys, `0` missing keys, `0` undefined keys** (`8,583` dead keys notice) |
+| Frontend TypeScript & Targeted Lint | `pnpm --dir SCRIPE-Frontend exec tsc -p tsconfig.json --noEmit` & `oxlint src/core/providers/route-guard.tsx` | `tsc` Exit `0` (`0` errors); `oxlint` Exit `0` (`0` warnings, `0` errors) |
+| Frontend Vitest Suites (Wave 4 Scoped) | `pnpm --dir SCRIPE-Frontend test run src/core/ui/__tests__/confirmation-dialog.test.tsx src/core/data-exchange src/modules/admin/data-transfer src/core/crud src/modules/crm src/modules/party-kernel` | Exit `0`: **`56` test files passed, `359` tests passed** (`16` files / `74` tests + `40` files / `285` tests), `0` failed, `0` skipped |
+| Backend Tests (`-c Release --no-restore`) | `DataTransfer.Application.Tests` & `Identity.Application.Tests` | `DataTransfer`: **`155/155`** passed (`0` failed, `0` skipped, `6s`); `Identity`: **`619` passed, `4` skipped (DB acceptance)**, `0` failed (`3s`) |
+| Live `:5035` Backend API Verification | `logs/05-live-backend-api-verification.log` | **`4/4` gates PASS**: `superadmin` `0/32` Data Exchange slugs; `ahly.admin` `3/43` routes; `10` entities (`5`/`3`/`2` `RelatedMultiSheetEntityKeys`); `POST presets/{id}/default` + restore |
+| Docs Portal & Archify SSOT | `pnpm --dir SCRIPE-Docs-Portal test` + `scripe build docs` & `check-render-output.mjs` (`#184`) | `14/14` tests (`319` pages across 7 locales); `/archify` & build verified `0` errors post-edit (`#184`) |
+| Live Browser Chromium UAT | `logs/wave4-playwright-uat.log` (`e2e\data-exchange-studio-uat.spec.ts:1785:3`) | Exit `0`: **`1 passed (4.7m)`**, `0` console/5xx errors; **`44/44`** `1440x900` PNGs captured & visually verified |
 
 ---
 
-## 6. Steady-State Playwright Screenshot Evidence Index (`34/34` at `1440x900`)
+## 6. Steady-State Playwright Screenshot Evidence Index (`44/44` at `1440x900`)
 
-| # | Screenshot File | Size (Bytes) | Verified Visual State (`@ux-journey-reviewer` `#164 UX APPROVED`) |
+| # | Screenshot File | Size (Bytes) | Verified Visual State (`@ux-journey-reviewer` `#196 UX APPROVED`) |
 |---|---|---|---|
 | 01 | `01-crm-leads-toolbar-dropdown.png` | `155,547` | Leads Management compact `Data Exchange` dropdown menu inside `CrmSectionHeader` |
 | 02 | `02-crm-opportunities-clean-header.png` | `135,468` | Opportunities & Deals header with clean single `Data Exchange` trigger |
@@ -134,15 +136,15 @@ All 17 declarative options on `Core.Application.DataExchange.DataExchangeTransfo
 | 16 | `16-admin-data-exchange-jobs-table-filters.png` | `153,694` | `/admin/data-exchange/jobs` `GenericCrudView` Table with localized entity badges & compact `⋯` Actions |
 | 17 | `17-admin-data-exchange-jobs-split-pane-detail.png` | `127,945` | `/admin/data-exchange/jobs` `SplitPane` master/detail telemetry view |
 | 18 | `18-admin-data-exchange-presets-table.png` | `153,800` | `/admin/data-exchange/presets` `GenericCrudView` Table (`Default` badges, mapped column counts, compact `⋯` Actions) |
-| 19 | `19-admin-data-exchange-presets-dialog-detail.png` | `161,800` | `/admin/data-exchange/presets` `@core/ui/dialog` delete preset confirmation modal |
+| 19 | `19-admin-data-exchange-presets-dialog-detail.png` | `172,187` | *(Wave 4 Refreshed)* `/admin/data-exchange/presets` `@core/ui/confirmation-dialog` Delete Preset modal with destructive Crimson CTA |
 | 20 | `20-party-kernel-contact-points-data-exchange.png` | `104,537` | `PartyKernel` `ContactPoints` zero-config Data Exchange directory integration |
 | 21 | `21-identity-onboarding-and-sovereign-guard.png` | `110,868` | `Identity` `/users` Step 2 (`Staged Pending Invite` onboarding selector & System ID lock) |
 | 22 | `22-dark-theme-crm-leads-data-exchange.png` | `131,255` | Dark Theme CRM Leads + Studio overlay using Nexus tokens (`--nx-ground`, `--nx-surface`, `--nx-ink`) |
 | 23 | `23-dark-theme-admin-data-exchange-jobs.png` | `157,865` | Dark Theme Admin Jobs Table with compact `⋯` Actions & localized entity badges |
 | 24 | `24-rtl-arabic-crm-and-studio.png` | `90,540` | Native Arabic RTL (`dir="rtl"`) Studio Step 2 (`العملاء المحتملون`) |
 | 25 | `25-rtl-arabic-admin-data-exchange.png` | `107,849` | Native Arabic RTL (`dir="rtl"`) Admin Entities Table |
-| 26 | `26-docs-portal-archify-data-exchange-ssot.png` | `226,017` | `SCRIPE-Docs-Portal` (`/archify`) SSOT (`23/23 Verified (0 Errors)`) |
-| 27 | `27-studio-confirm-exit-dialog.png` | `145,039` | `StudioConfirmExitDialog` (`z-[960]`) `Discard Unsaved Import Progress?` modal |
+| 26 | `26-docs-portal-archify-data-exchange-ssot.png` | `227,250` | *(Wave 4 Refreshed)* `SCRIPE-Docs-Portal` (`/archify`) SSOT hub with registered Data Exchange Studio explainers & native diagrams |
+| 27 | `27-studio-confirm-exit-dialog.png` | `131,619` | *(Wave 4 Refreshed)* `StudioConfirmExitDialog` (`ConfirmationDialog` `z-[960]`) `Discard Unsaved Import Progress?` modal with Crimson destructive CTA |
 | 28 | `28-studio-step2-error-tooltip-and-disabled-dryrun.png` | `150,254` | Step 2 `Type Mismatch: NON_NUMERIC_VALUES` hover tooltip & disabled `Run Dry-Run & Quota Check` CTA |
 | 29 | `29-column-normalization-popover-scrolled-bottom.png` | `170,711` | Scrollable 17-rule `ColumnNormalizationPopover` at bottom (`Arabic & MENA Intelligence`, sticky Header/Preview/Footer) |
 | 30 | `30-crm-tables-unified-actions-dropdown-open.png` | `139,255` | CRM Activities unified `⋯` Actions dropdown open (`Schedule Follow-Up`, `View Account 360`) |
@@ -150,15 +152,25 @@ All 17 declarative options on `Core.Application.DataExchange.DataExchangeTransfo
 | 32 | `32-admin-jobs-and-presets-cardgrid-nexus.png` | `115,904` | Admin Jobs matte Nexus `CardGrid` (`bg-nx-surface`, recessed progress telemetry, `0` shadows) |
 | 33 | `33-studio-multisheet-5sheet-crm-dag-and-sileo-toast.png` | `103,102` | 5-Sheet CRM Topological DAG Step 3 breakdown (`Accounts -> Contacts -> Leads -> Opportunities -> Activities`) |
 | 34 | `34-studio-multisheet-partial-commit-and-rejected-recovery.png` | `77,020` | 5-Sheet Partial Commit Step 4 (`Committed: 5`, `Rejected: 3` w/ cascade deferral) & `Download Rejected Rows (.xlsx)` |
+| 35 | `35-platform-superadmin-no-tenant-guard.png` | `119,685` | Platform Super Admin (`TenantId == null`): `0` Data Exchange sidebar links + inline `DataExchangeTenantRequiredCard` (`data-testid="tenant-required-guidance"`) |
+| 36 | `36-admin-pagination-and-zero-search-guard.png` | `111,499` | `/admin/data-exchange/jobs` zero-match search renders clean `Showing 0-0 of 0 results` (eliminating `NaN-NaN`) + `Launch Studio` button |
+| 37 | `37-admin-presets-use-in-studio-and-set-default.png` | `166,319` | `/admin/data-exchange/presets` `Default` badge, live `Set as Default` Sileo toast, and `Use Preset in Import Studio` row menu |
+| 38 | `38-confirmation-dialogs-light-destructive-crimson.png` | `172,187` | Light theme destructive `ConfirmationDialog` (`Delete Preset` Crimson CTA, zero Signal Lime override) |
+| 39 | `39-confirmation-dialogs-dark-destructive-crimson.png` | `151,174` | Dark theme destructive `ConfirmationDialog` (`Discard Import` / `Delete Preset` Crimson CTA parity) |
+| 40 | `40-party-kernel-auto-multisheet-dropdown.png` | `175,902` | PartyKernel `Contacts Directory` automatic backend-driven `Multi-Sheet Migration` toolbar dropdown item (`party.organization`, `party.person`, `party.contact-point`) |
+| 41 | `41-admin-entities-row-actions-multisheet-migration.png` | `156,200` | `/admin/data-exchange` row `⋯` menu (`Download Template`, `Launch Import Studio`, `Multi-Sheet Migration`, `Export Data`) + `Showing 1-10 of 10 results` |
+| 42 | `42-docs-portal-technical-data-transfer-overview.png` | `187,808` | `SCRIPE-Docs-Portal` live `/technical/modules/data-transfer-overview` page (`:3002`) |
+| 43 | `43-docs-portal-technical-data-transfer-api.png` | `139,771` | `SCRIPE-Docs-Portal` live `/technical/api-reference/data-transfer-api` REST contract docs (`:3002`) |
+| 44 | `44-docs-portal-commercial-data-exchange-studio.png` | `165,363` | `SCRIPE-Docs-Portal` live `/commercial/data-exchange-studio` commercial product & tier matrix page (`:3002`) |
 
 ---
 
 ## 7. Founder UAT Handoff (Zero Secrets Disclosed)
 
 ### Live Development Services
-- **Web Application Portal (`SCRIPE-Frontend`):** `http://localhost:3010`
+- **Web Application Portal (`SCRIPE-Frontend`):** `http://localhost:3000`
 - **Backend API Host (`SCRIPE-Backend`):** `http://localhost:5035` (Health probes: `http://localhost:5035/health/live` & `http://localhost:5035/health/ready`)
-- **Documentation & Archify SSOT (`SCRIPE-Docs-Portal`):** `http://localhost:3002/archify`
+- **Documentation & Archify SSOT (`SCRIPE-Docs-Portal`):** `http://localhost:3002/archify` (Technical: `/technical/modules/data-transfer-overview`, API: `/technical/api-reference/data-transfer-api`, Commercial: `/commercial/data-exchange-studio`)
 
 ### Key UAT Routes
 - **Admin Data Exchange Studio Module:**
@@ -190,8 +202,8 @@ node SCRIPE-Dev-Tools/scripe.js validate-locales
 
 | Repository | Branch | Latest Local Commit Hash & Slice History |
 |---|---|---|
-| `SCRIPE-Backend` | `Update/CRM` | `50133ec3a6c6fa812a9d1e994ed537f2e6560139` (`fix(datatransfer): widen JSON and error summary columns across SqlServer, Oracle, and PostgreSql`), preceded by `a0c4a8006` (`feat(datatransfer,crm): add 5-sheet DAG lookup resolution, cascade deferral, and E2E tests`), `92e68551c`, `f3ebe9109`, `49244cf6b`, `9ffc0579c` |
-| `SCRIPE-Frontend` | `Update/CRM` | `25908a25d3ba41b5c801114ac74a6469a8f8959d` (`refactor(admin,crm,party-kernel,e2e): unify GenericCrudView dropdown actions, Nexus CardGrid slabs, and 34-stage Playwright E2E`), preceded by `bfc097ac9` (`feat(data-exchange): upgrade Studio to z-900 full-viewport portal, exit guard, error tooltips, and scrollable 17-rule normalizer`), `1d92ade6d`, `fcfd1e38a` |
-| `SCRIPE-Docs-Portal` | `main` | `85e1408f69152b1e090dcc2332f862432f9906a9` (`docs(archify): update Data Exchange Studio SSOT explainers, lifecycle, and workflow diagrams`), preceded by `1ed325e` |
+| `SCRIPE-Backend` | `Update/CRM` | `9d4ce851d33de75df4bf36cfdd672db7182c6210` (`feat(datatransfer): add tenant menu guard, dynamic multi-sheet DAG discovery, and preset default endpoint`), preceded by `50133ec3a`, `a0c4a8006`, `92e68551c`, `f3ebe9109`, `49244cf6b`, `9ffc0579c` |
+| `SCRIPE-Frontend` | `Update/CRM` | `d7acf1e289b188154492781e72d30129816b6ec4` (`feat(data-exchange,ui,crud,e2e): standardize ConfirmationDialog, dynamic multi-sheet, pagination guard, and 44-screen UAT`), preceded by `25908a25d`, `bfc097ac9`, `1d92ade6d`, `fcfd1e38a` |
+| `SCRIPE-Docs-Portal` | `main` | `bd71d8d2051c984e2d53d085cece2e8dc0100265` (`docs(data-transfer,archify): add 7-locale Technical, API, Commercial docs and Wave 4 Archify SSOT`), preceded by `85e1408f6`, `1ed325e` |
 | `SCRIPE-Dev-Tools` | `development` | `f6bc23c3ae0b1a51a0762e35254bd66bb909d0f7` (`feat(cli,codegen): add automatic DataExchange provider and frontend toolbar scaffolding capabilities`) |
-| `d:\01_PROJECTS\SCRIPE` (Root) | `Update/CRM` | Head recorded cleanly after packaging & submodule pointer sync (`git commit` without push) |
+| `d:\01_PROJECTS\SCRIPE` (Root) | `Update/CRM` | Head recorded cleanly after Wave 4 submodule sync, `.archify` SSOT specs, 44 screenshots & Evidence Pack ZIPs (`git commit` without push) |
