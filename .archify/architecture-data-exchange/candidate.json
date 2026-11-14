@@ -2,14 +2,14 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SCRIPE Data Exchange Studio & Immediate Worker Backend Architecture (.NET 10 & AstraFlow 2.3.0)",
+    "title": "SCRIPE Data Exchange Studio: 17-Rule MENA Normalizer, 5-Sheet CRM DAG & Worker Architecture (.NET 10)",
     "locale": "en",
     "output": "SCRIPE-Docs-Portal/public/archify-hub/scripe-data-exchange-architecture.html",
     "quality_profile": "showcase",
     "views": [
       {
-        "id": "owasp_ingress_stream",
-        "label": "1. OWASP Ingress & OpenXML Engine",
+        "id": "owasp_mena_normalizer",
+        "label": "1. OWASP & 17-Rule O(n) Normalizer",
         "focus": [
           "client_studio",
           "controller",
@@ -17,11 +17,23 @@
           "orchestrator",
           "stream_engine"
         ],
-        "note": "DataTransferController validates multipart streams via OwaspSpreadsheetSecurityValidator, enforcing ExportOnly timestamps."
+        "note": "OwaspSpreadsheetSecurityValidator and O(n) SpreadsheetValueNormalizer apply 17 MENA, DateFormat, and SourceTimeZoneId rules."
+      },
+      {
+        "id": "crm_topological_dag",
+        "label": "2. 5-Sheet CRM Topological DAG",
+        "focus": [
+          "client_studio",
+          "orchestrator",
+          "stream_engine",
+          "crm_providers",
+          "blob_storage"
+        ],
+        "note": "Account -> Contact -> Lead -> Opportunity -> Activity DAG resolves sessionResolvedKeys, natural keys, and cascade deferral."
       },
       {
         "id": "immediate_worker_cancellation",
-        "label": "2. Channel Worker & Cancellation",
+        "label": "3. Worker Context & Cancel Safety",
         "focus": [
           "controller",
           "immediate_worker",
@@ -29,41 +41,31 @@
           "datatransfer_db",
           "client_studio"
         ],
-        "note": "DataTransferImmediateWorker delivers sub-50ms dispatch via Channel<Guid> and handles POST /jobs/{id}/cancel requests."
+        "note": "Worker claims via IgnoreQueryFilters, enters DataExchangeAmbientContext, guards RowVersion cancel, and emits DisplayNameEn."
       },
       {
-        "id": "quota_fls_governance",
-        "label": "3. Compatibility Lock, Quota Lease & FLS",
+        "id": "quota_fls_providers",
+        "label": "4. Quota Lease, FLS & 10 Providers",
         "focus": [
-          "controller",
           "orchestrator",
-          "stream_engine",
           "quota_fls",
-          "datatransfer_db"
-        ],
-        "note": "DataExchangeOrchestrator checks SHA-256 template hashes, reserves IQuotaCounterService leases, and enforces FLS."
-      },
-      {
-        "id": "entity_providers_fanout",
-        "label": "4. 10 Entity Providers (CRM/Party/Auth)",
-        "focus": [
-          "orchestrator",
           "crm_providers",
           "party_provider",
           "identity_provider"
         ],
-        "note": "Ten IEntityDataExchangeProvider implementations run dry-run validation, batch upserts, and ephemeral credential vaults."
+        "note": "Reserves atomic edition quota leases, enforces FLS and RoleAssignabilityGuard, and batches across 10 domain providers."
       },
       {
-        "id": "partial_commit_storage",
-        "label": "5. Partial Commit & ProcessedRows DB",
+        "id": "portal_crud_sileo",
+        "label": "5. Portal Studio, CRUD & Sileo",
         "focus": [
+          "client_studio",
+          "controller",
           "orchestrator",
-          "stream_engine",
           "datatransfer_db",
           "blob_storage"
         ],
-        "note": "Valid rows commit atomically, updating ProcessedRows progress in DataTransferDbContext while errors export to rejected .xlsx."
+        "note": "z-900 Portal Studio, z-950 Normalizer Popover, z-960 Exit Guard, unified ⋯ CRUD menus, CardGrid slabs, and dx-job-{id} toasts."
       }
     ]
   },
@@ -71,30 +73,30 @@
     {
       "id": "client_studio",
       "type": "frontend",
-      "label": "GenericCrud & Studio",
-      "sublabel": "StudioOverlay & FloatingDock.tsx",
-      "tag": "4-Step + Dock",
+      "label": "Portal Studio & CRUD",
+      "sublabel": "z-900 Portal + ⋯ Menu + Sileo",
+      "tag": "5-Layer MVVM",
       "pos": [
         40,
         230
       ],
       "size": [
-        165,
+        170,
         64
       ]
     },
     {
       "id": "owasp_validator",
       "type": "security",
-      "label": "OwaspSecurityValidator",
-      "sublabel": "OwaspSpreadsheetSecurityValidator.cs",
-      "tag": "ZIP + Formula Gate",
+      "label": "OWASP & 17-Rule Engine",
+      "sublabel": "O(n) MENA + Date/TZ Normalizer",
+      "tag": "ReDoS-Free O(n)",
       "pos": [
         285,
         80
       ],
       "size": [
-        170,
+        175,
         64
       ]
     },
@@ -102,29 +104,29 @@
       "id": "controller",
       "type": "backend",
       "label": "DataTransferController",
-      "sublabel": "Controllers/DataTransferController.cs",
-      "tag": "REST + PBAC + Cancel",
+      "sublabel": "REST + Search/Status + Cancel",
+      "tag": "PBAC + Presets",
       "pos": [
         285,
         230
       ],
       "size": [
-        170,
+        175,
         64
       ]
     },
     {
       "id": "immediate_worker",
       "type": "backend",
-      "label": "ImmediateWorker & Queue",
-      "sublabel": "DataTransferImmediateWorker.cs",
-      "tag": "Channel Queue (<50ms)",
+      "label": "ImmediateWorker & Ctx",
+      "sublabel": "IgnoreFilters + AmbientContext",
+      "tag": "Channel<Guid>",
       "pos": [
         285,
         380
       ],
       "size": [
-        170,
+        175,
         64
       ]
     },
@@ -132,14 +134,14 @@
       "id": "stream_engine",
       "type": "backend",
       "label": "SpreadsheetStreamEngine",
-      "sublabel": "SpreadsheetStreamEngine.cs",
-      "tag": "3-Tab OpenXML",
+      "sublabel": "3-Tab OpenXML & Multi-Sheet",
+      "tag": "Streaming I/O",
       "pos": [
         545,
         80
       ],
       "size": [
-        170,
+        175,
         64
       ]
     },
@@ -147,14 +149,14 @@
       "id": "orchestrator",
       "type": "backend",
       "label": "DataExchangeOrchestrator",
-      "sublabel": "DataExchangeOrchestrator.cs",
-      "tag": "Dry-Run + Chunk Commit",
+      "sublabel": "5-Sheet DAG & sessionKeys",
+      "tag": "RowVersion Safe",
       "pos": [
         545,
         215
       ],
       "size": [
-        170,
+        175,
         96
       ]
     },
@@ -169,22 +171,22 @@
         380
       ],
       "size": [
-        170,
+        175,
         64
       ]
     },
     {
       "id": "crm_providers",
       "type": "backend",
-      "label": "CRM Providers (5 Entities)",
-      "sublabel": "Lead/Deal/Account/Contact/Activity",
-      "tag": "5 Providers",
+      "label": "CRM DAG Providers (5)",
+      "sublabel": "Acc->Con->Lead->Opp->Act",
+      "tag": "Topological DAG",
       "pos": [
         825,
         40
       ],
       "size": [
-        175,
+        180,
         64
       ]
     },
@@ -192,14 +194,14 @@
       "id": "party_provider",
       "type": "backend",
       "label": "Party Providers (3)",
-      "sublabel": "Person/Org/party.contact-point",
+      "sublabel": "Person/Org/contact-point",
       "tag": "3 Providers",
       "pos": [
         825,
         145
       ],
       "size": [
-        175,
+        180,
         64
       ]
     },
@@ -207,14 +209,14 @@
       "id": "identity_provider",
       "type": "security",
       "label": "Identity Providers (2)",
-      "sublabel": "User & Admin Onboarding Vault",
+      "sublabel": "User/Admin Guard & Vault",
       "tag": "2 Providers",
       "pos": [
         825,
-        250
+        231
       ],
       "size": [
-        175,
+        180,
         64
       ]
     },
@@ -222,14 +224,14 @@
       "id": "datatransfer_db",
       "type": "database",
       "label": "DataTransferDbContext",
-      "sublabel": "datatransfer schema (Jobs/Errors)",
+      "sublabel": "datatransfer schema (Jobs)",
       "tag": "ProcessedRows DB",
       "pos": [
         825,
         355
       ],
       "size": [
-        175,
+        180,
         64
       ]
     },
@@ -237,14 +239,14 @@
       "id": "blob_storage",
       "type": "cloud",
       "label": "IBlobStorage Vault",
-      "sublabel": "Staged & Rejected .xlsx Blobs",
+      "sublabel": "Staged & Rejected .xlsx",
       "tag": "Encrypted Vault",
       "pos": [
         825,
         460
       ],
       "size": [
-        175,
+        180,
         64
       ]
     }
@@ -269,7 +271,7 @@
     },
     {
       "kind": "security-group",
-      "label": "Streaming Orchestration, Schema Hash & Quota Core",
+      "label": "5-Sheet Topological DAG, MENA Normalizer & Quota Core",
       "wraps": [
         "stream_engine",
         "orchestrator",
@@ -289,7 +291,7 @@
       "id": "controller-to-owasp",
       "from": "controller",
       "to": "owasp_validator",
-      "label": "OWASP inspect",
+      "label": "OWASP + 17 rules",
       "variant": "security"
     },
     {
@@ -303,14 +305,14 @@
       "id": "controller-to-orchestrator",
       "from": "controller",
       "to": "orchestrator",
-      "label": "dry-run sync",
+      "label": "dry-run / list",
       "variant": "default"
     },
     {
       "id": "worker-to-orchestrator",
       "from": "immediate_worker",
       "to": "orchestrator",
-      "label": "dispatch job",
+      "label": "ambient job",
       "variant": "emphasis"
     },
     {
@@ -331,7 +333,7 @@
       "id": "orchestrator-to-crm",
       "from": "orchestrator",
       "to": "crm_providers",
-      "label": "CRM batch",
+      "label": "5-sheet DAG",
       "variant": "emphasis"
     },
     {
@@ -352,7 +354,7 @@
       "id": "orchestrator-to-db",
       "from": "orchestrator",
       "to": "datatransfer_db",
-      "label": "ProcessedRows",
+      "label": "RowVersion DB",
       "variant": "emphasis"
     },
     {
@@ -366,34 +368,34 @@
   "cards": [
     {
       "dot": "rose",
-      "title": "OWASP Security, Formula Neutralization & Timestamp Protection",
+      "title": "OWASP Gate & 17-Rule O(n) MENA Normalization Engine",
       "items": [
-        "OwaspSpreadsheetSecurityValidator.cs verifies magic-byte headers, enforces ZIP bomb compression ratio ceilings, and rejects macro-enabled archives.",
-        "SpreadsheetStreamEngine.cs neutralizes formula injection prefixes (=, +, -, @, tab, CR/LF), and IsImportDeniedField forces CreatedAt/UpdatedAt to ExportOnly."
-      ]
-    },
-    {
-      "dot": "cyan",
-      "title": "DataExchangeOrchestrator & 3-Tab OpenXML Engine",
-      "items": [
-        "SpreadsheetStreamEngine generates 3-tab workbooks (Entity Data, Reference Lookups, Instructions & SHA-256 Schema Compatibility Hash) with cf:* custom field badges.",
-        "DataExchangeOrchestrator stages dry-run diagnostics, validates column mappings, and executes partial commits without blocking valid rows."
-      ]
-    },
-    {
-      "dot": "emerald",
-      "title": "Atomic Quota Leases & 10 Pluggable Entity Providers",
-      "items": [
-        "IQuotaCounterService reserves atomic edition quota leases before batch persistence and reconciles unallocated capacity on cancellation.",
-        "Ten IEntityDataExchangeProvider implementations unify CRM (5 entities), PartyKernel (3 entities including party.contact-point), and Identity."
+        "OwaspSpreadsheetSecurityValidator blocks macro archives, enforces ZIP ratio ceilings, neutralizes formula triggers, and marks CreatedAt/UpdatedAt as ExportOnly.",
+        "SpreadsheetValueNormalizer runs 17 deterministic DataExchangeTransformRule options (N/A nulls, Tashkeel/Tatweel, accounting/Euro decimals, E.164 phones, DateFormat, SourceTimeZoneId) in O(n) with zero user regexes."
       ]
     },
     {
       "dot": "amber",
-      "title": "ImmediateWorker, Cooperative Cancellation & Ephemeral Vault",
+      "title": "5-Sheet CRM Topological DAG & Cross-Sheet Session Lookups",
       "items": [
-        "DataTransferImmediateWorker delivers sub-50ms dispatch via Channel<Guid>, tracks ProcessedRows in DataTransferDbContext, and handles POST /jobs/{id}/cancel.",
-        "UserDataExchangeProvider returns temporary passwords in an ephemeral onboarding vault, while DataExchangeFloatingDock streams live progress to the operator."
+        "DataExchangeOrchestrator.Execution.cs orders multi-sheet CRM workbooks topologically (crm.account -> crm.contact -> crm.lead -> crm.opportunity -> crm.activity) and resolves parent FKs via sessionResolvedKeys plus Email/Title/ExternalKey natural identifiers.",
+        "Pass-2 self-FK links resolve intra-sheet hierarchies while invalid parent rows trigger cascade deferral and export into a downloadable rejected .xlsx workbook."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Worker Tenant Snapshot, Concurrency Cancel & Localized Notifications",
+      "items": [
+        "DataExchangeOrchestrator claims queued jobs via .IgnoreQueryFilters() (!IsDeleted) before entering DataExchangeAmbientContext.Begin(snapshot) with IsSuperAdmin clamped false.",
+        "Concurrent POST /jobs/{id}/cancel races catch DbUpdateConcurrencyException, reload RowVersion, reconcile QuotaReservationLease, and emit human-readable DisplayNameEn notifications."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Portal Studio (z-900), Unified ⋯ CRUD Menus & Sileo Morphing",
+      "items": [
+        "DataExchangeStudioOverlay mounts via createPortal at z-[900] with StudioConfirmExitDialog (z-[960]), z-[950] error tooltips, and a context-smart scrollable ColumnNormalizationPopover.",
+        "All 8 Admin, CRM, and Party views standardize on GenericCrudView getActions ⋯ dropdowns and flat matte Nexus CardGrid slabs, while sileo-toast morphs dx-job-{id} pills in place."
       ]
     }
   ]
