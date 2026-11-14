@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SCRIPE Data Exchange Studio & Immediate Worker Backend Architecture (.NET 10 & AstraFlow 2.3.0)",
+    "locale": "en",
+    "output": "SCRIPE-Docs-Portal/public/archify-hub/scripe-data-exchange-architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "owasp_ingress_stream",
+        "label": "1. OWASP Ingress & OpenXML Engine",
+        "focus": [
+          "client_studio",
+          "controller",
+          "owasp_validator",
+          "orchestrator",
+          "stream_engine"
+        ],
+        "note": "DataTransferController validates multipart streams via OwaspSpreadsheetSecurityValidator, enforcing ExportOnly timestamps."
+      },
+      {
+        "id": "immediate_worker_cancellation",
+        "label": "2. Channel Worker & Cancellation",
+        "focus": [
+          "controller",
+          "immediate_worker",
+          "orchestrator",
+          "datatransfer_db",
+          "client_studio"
+        ],
+        "note": "DataTransferImmediateWorker delivers sub-50ms dispatch via Channel<Guid> and handles POST /jobs/{id}/cancel requests."
+      },
+      {
+        "id": "quota_fls_governance",
+        "label": "3. Compatibility Lock, Quota Lease & FLS",
+        "focus": [
+          "controller",
+          "orchestrator",
+          "stream_engine",
+          "quota_fls",
+          "datatransfer_db"
+        ],
+        "note": "DataExchangeOrchestrator checks SHA-256 template hashes, reserves IQuotaCounterService leases, and enforces FLS."
+      },
+      {
+        "id": "entity_providers_fanout",
+        "label": "4. 10 Entity Providers (CRM/Party/Auth)",
+        "focus": [
+          "orchestrator",
+          "crm_providers",
+          "party_provider",
+          "identity_provider"
+        ],
+        "note": "Ten IEntityDataExchangeProvider implementations run dry-run validation, batch upserts, and ephemeral credential vaults."
+      },
+      {
+        "id": "partial_commit_storage",
+        "label": "5. Partial Commit & ProcessedRows DB",
+        "focus": [
+          "orchestrator",
+          "stream_engine",
+          "datatransfer_db",
+          "blob_storage"
+        ],
+        "note": "Valid rows commit atomically, updating ProcessedRows progress in DataTransferDbContext while errors export to rejected .xlsx."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client_studio",
+      "type": "frontend",
+      "label": "GenericCrud & Studio",
+      "sublabel": "StudioOverlay & FloatingDock.tsx",
+      "tag": "4-Step + Dock",
+      "pos": [
+        40,
+        230
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "owasp_validator",
+      "type": "security",
+      "label": "OwaspSecurityValidator",
+      "sublabel": "OwaspSpreadsheetSecurityValidator.cs",
+      "tag": "ZIP + Formula Gate",
+      "pos": [
+        285,
+        80
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "controller",
+      "type": "backend",
+      "label": "DataTransferController",
+      "sublabel": "Controllers/DataTransferController.cs",
+      "tag": "REST + PBAC + Cancel",
+      "pos": [
+        285,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "immediate_worker",
+      "type": "backend",
+      "label": "ImmediateWorker & Queue",
+      "sublabel": "DataTransferImmediateWorker.cs",
+      "tag": "Channel Queue (<50ms)",
+      "pos": [
+        285,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "stream_engine",
+      "type": "backend",
+      "label": "SpreadsheetStreamEngine",
+      "sublabel": "SpreadsheetStreamEngine.cs",
+      "tag": "3-Tab OpenXML",
+      "pos": [
+        545,
+        80
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "label": "DataExchangeOrchestrator",
+      "sublabel": "DataExchangeOrchestrator.cs",
+      "tag": "Dry-Run + Chunk Commit",
+      "pos": [
+        545,
+        215
+      ],
+      "size": [
+        170,
+        96
+      ]
+    },
+    {
+      "id": "quota_fls",
+      "type": "security",
+      "label": "Quota & FLS Guards",
+      "sublabel": "IQuotaCounterService + FLS",
+      "tag": "Atomic Lease",
+      "pos": [
+        545,
+        380
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "crm_providers",
+      "type": "backend",
+      "label": "CRM Providers (5 Entities)",
+      "sublabel": "Lead/Deal/Account/Contact/Activity",
+      "tag": "5 Providers",
+      "pos": [
+        825,
+        40
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "party_provider",
+      "type": "backend",
+      "label": "Party Providers (3)",
+      "sublabel": "Person/Org/party.contact-point",
+      "tag": "3 Providers",
+      "pos": [
+        825,
+        145
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "identity_provider",
+      "type": "security",
+      "label": "Identity Providers (2)",
+      "sublabel": "User & Admin Onboarding Vault",
+      "tag": "2 Providers",
+      "pos": [
+        825,
+        250
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "datatransfer_db",
+      "type": "database",
+      "label": "DataTransferDbContext",
+      "sublabel": "datatransfer schema (Jobs/Errors)",
+      "tag": "ProcessedRows DB",
+      "pos": [
+        825,
+        355
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "blob_storage",
+      "type": "cloud",
+      "label": "IBlobStorage Vault",
+      "sublabel": "Staged & Rejected .xlsx Blobs",
+      "tag": "Encrypted Vault",
+      "pos": [
+        825,
+        460
+      ],
+      "size": [
+        175,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "SCRIPE-Backend DataTransfer Module & Sovereign Host (.NET 10)",
+      "wraps": [
+        "owasp_validator",
+        "controller",
+        "immediate_worker",
+        "stream_engine",
+        "orchestrator",
+        "quota_fls",
+        "crm_providers",
+        "party_provider",
+        "identity_provider",
+        "datatransfer_db",
+        "blob_storage"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Streaming Orchestration, Schema Hash & Quota Core",
+      "wraps": [
+        "stream_engine",
+        "orchestrator",
+        "quota_fls"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "studio-to-controller",
+      "from": "client_studio",
+      "to": "controller",
+      "label": "REST + Stream",
+      "variant": "emphasis"
+    },
+    {
+      "id": "controller-to-owasp",
+      "from": "controller",
+      "to": "owasp_validator",
+      "label": "OWASP inspect",
+      "variant": "security"
+    },
+    {
+      "id": "controller-to-worker",
+      "from": "controller",
+      "to": "immediate_worker",
+      "label": "enqueue / cancel",
+      "variant": "emphasis"
+    },
+    {
+      "id": "controller-to-orchestrator",
+      "from": "controller",
+      "to": "orchestrator",
+      "label": "dry-run sync",
+      "variant": "default"
+    },
+    {
+      "id": "worker-to-orchestrator",
+      "from": "immediate_worker",
+      "to": "orchestrator",
+      "label": "dispatch job",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orchestrator-to-stream",
+      "from": "orchestrator",
+      "to": "stream_engine",
+      "label": "OpenXML I/O",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orchestrator-to-quota",
+      "from": "orchestrator",
+      "to": "quota_fls",
+      "label": "lease & FLS",
+      "variant": "security"
+    },
+    {
+      "id": "orchestrator-to-crm",
+      "from": "orchestrator",
+      "to": "crm_providers",
+      "label": "CRM batch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orchestrator-to-party",
+      "from": "orchestrator",
+      "to": "party_provider",
+      "label": "Party batch",
+      "variant": "default"
+    },
+    {
+      "id": "orchestrator-to-identity",
+      "from": "orchestrator",
+      "to": "identity_provider",
+      "label": "User batch",
+      "variant": "security"
+    },
+    {
+      "id": "orchestrator-to-db",
+      "from": "orchestrator",
+      "to": "datatransfer_db",
+      "label": "ProcessedRows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orchestrator-to-blob",
+      "from": "orchestrator",
+      "to": "blob_storage",
+      "label": "rejected .xlsx",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "OWASP Security, Formula Neutralization & Timestamp Protection",
+      "items": [
+        "OwaspSpreadsheetSecurityValidator.cs verifies magic-byte headers, enforces ZIP bomb compression ratio ceilings, and rejects macro-enabled archives.",
+        "SpreadsheetStreamEngine.cs neutralizes formula injection prefixes (=, +, -, @, tab, CR/LF), and IsImportDeniedField forces CreatedAt/UpdatedAt to ExportOnly."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "DataExchangeOrchestrator & 3-Tab OpenXML Engine",
+      "items": [
+        "SpreadsheetStreamEngine generates 3-tab workbooks (Entity Data, Reference Lookups, Instructions & SHA-256 Schema Compatibility Hash) with cf:* custom field badges.",
+        "DataExchangeOrchestrator stages dry-run diagnostics, validates column mappings, and executes partial commits without blocking valid rows."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Atomic Quota Leases & 10 Pluggable Entity Providers",
+      "items": [
+        "IQuotaCounterService reserves atomic edition quota leases before batch persistence and reconciles unallocated capacity on cancellation.",
+        "Ten IEntityDataExchangeProvider implementations unify CRM (5 entities), PartyKernel (3 entities including party.contact-point), and Identity."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "ImmediateWorker, Cooperative Cancellation & Ephemeral Vault",
+      "items": [
+        "DataTransferImmediateWorker delivers sub-50ms dispatch via Channel<Guid>, tracks ProcessedRows in DataTransferDbContext, and handles POST /jobs/{id}/cancel.",
+        "UserDataExchangeProvider returns temporary passwords in an ephemeral onboarding vault, while DataExchangeFloatingDock streams live progress to the operator."
+      ]
+    }
+  ]
+}

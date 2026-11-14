@@ -1,0 +1,243 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SCRIPE-Frontend Data Exchange Studio 4-Step Wizard, Floating Dock & Recovery Workflow",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "SCRIPE-Docs-Portal/public/archify-hub/scripe-data-exchange-workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "crud_lane",
+      "label": "1. GenericCrudView & Re-Upload Loop"
+    },
+    {
+      "id": "studio_lane",
+      "label": "2. DataExchangeStudioOverlay (4-Step Wizard)"
+    },
+    {
+      "id": "guard_lane",
+      "label": "3. Compatibility Lock & Edition Quota Gate",
+      "variant": "exception"
+    },
+    {
+      "id": "vault_lane",
+      "label": "4. Ephemeral Admin Vault & Floating Dock"
+    }
+  ],
+  "phases": [
+    {
+      "id": "dx_init",
+      "label": "1. Discovery & Template",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "dx_validate",
+      "label": "2. Auto-Map & Dry-Run",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "dx_commit",
+      "label": "3. Partial Commit & Dock",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "crud_toolbar",
+    "step1_template",
+    "step2_map",
+    "step3_dryrun",
+    "step4_commit",
+    "ephemeral_vault"
+  ],
+  "nodes": [
+    {
+      "id": "crud_toolbar",
+      "lane": "crud_lane",
+      "col": 0,
+      "type": "frontend",
+      "label": "CrudToolbar Actions",
+      "sublabel": "Zero-config auto-discovery",
+      "tag": "PBAC Gate"
+    },
+    {
+      "id": "step1_template",
+      "lane": "studio_lane",
+      "col": 1,
+      "type": "frontend",
+      "label": "Step 1: Template & Upload",
+      "sublabel": "3-Tab .xlsx & cf:* fields",
+      "tag": "Step 1"
+    },
+    {
+      "id": "step2_map",
+      "lane": "studio_lane",
+      "col": 2,
+      "type": "frontend",
+      "label": "Step 2: Auto-Map Columns",
+      "sublabel": "EN/AR Match & cf:* badges",
+      "tag": "Step 2"
+    },
+    {
+      "id": "compat_lock",
+      "lane": "guard_lane",
+      "col": 2,
+      "type": "security",
+      "label": "Schema Hash Mismatch",
+      "sublabel": "Block outdated template"
+    },
+    {
+      "id": "step3_dryrun",
+      "lane": "studio_lane",
+      "col": 3,
+      "type": "backend",
+      "label": "Step 3: Dry-Run Preview",
+      "sublabel": "Cell error diagnostics",
+      "tag": "Step 3"
+    },
+    {
+      "id": "quota_block",
+      "lane": "guard_lane",
+      "col": 3,
+      "type": "security",
+      "label": "Edition Quota Exceeded",
+      "sublabel": "422 Quota lease denied"
+    },
+    {
+      "id": "step4_commit",
+      "lane": "studio_lane",
+      "col": 4,
+      "type": "backend",
+      "label": "Step 4: Partial Commit",
+      "sublabel": "Worker dispatch & progress",
+      "tag": "Step 4"
+    },
+    {
+      "id": "rejected_xlsx",
+      "lane": "crud_lane",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Rejected Rows .xlsx",
+      "sublabel": "Fix errors & re-upload"
+    },
+    {
+      "id": "cooperative_cancel",
+      "lane": "guard_lane",
+      "col": 5,
+      "type": "security",
+      "label": "Cooperative Cancel",
+      "sublabel": "Abort & release lease",
+      "tag": "Lease Released"
+    },
+    {
+      "id": "ephemeral_vault",
+      "lane": "vault_lane",
+      "col": 5,
+      "type": "security",
+      "label": "Admin Vault & Live Dock",
+      "sublabel": "1-time pass & Sileo alerts",
+      "tag": "Vault & Dock"
+    }
+  ],
+  "edges": [
+    {
+      "id": "dxe1",
+      "from": "crud_toolbar",
+      "to": "step1_template",
+      "label": "launch studio",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dxe2",
+      "from": "step1_template",
+      "to": "step2_map",
+      "label": "upload .xlsx",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dxe3",
+      "from": "step2_map",
+      "to": "compat_lock",
+      "label": "stale hash",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "dxe4",
+      "from": "step2_map",
+      "to": "step3_dryrun",
+      "label": "schema valid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dxe5",
+      "from": "step3_dryrun",
+      "to": "quota_block",
+      "label": "quota full",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "dxe6",
+      "from": "step3_dryrun",
+      "to": "step4_commit",
+      "label": "lease reserved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dxe7",
+      "from": "step4_commit",
+      "to": "rejected_xlsx",
+      "label": "invalid rows",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "dxe8",
+      "from": "rejected_xlsx",
+      "to": "step1_template",
+      "label": "re-upload fixed",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "dxe9",
+      "from": "step4_commit",
+      "to": "cooperative_cancel",
+      "label": "cancel request",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "dxe10",
+      "from": "step4_commit",
+      "to": "ephemeral_vault",
+      "label": "commit receipt",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Unified GenericCrudView, Auto-Discovery & 4-Step Studio Overlay",
+      "items": [
+        "GenericCrudView.tsx auto-discovers effectiveDataExchange from entityTypeKey, mounting toolbar actions with zero boilerplate.",
+        "DataExchangeStudioOverlay.tsx guides operators through 3-Tab Template Download, Bilingual & cf:* Custom Field Auto-Mapping, Dry-Run Preview, and Partial Commit."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Background Floating Dock, Cooperative Cancel & Ephemeral Onboarding Vault",
+      "items": [
+        "DataExchangeFloatingDock.tsx polls active jobs every 2 seconds via useDataExchangeJobsStore, displaying live progress bars, Sileo notifications, and a destructive Cancel action.",
+        "Bulk Identity user imports surface one-time temporary credentials in the Ephemeral Admin Vault, while rejected rows compile into an annotated .xlsx error workbook for self-service correction."
+      ]
+    }
+  ]
+}
