@@ -338,7 +338,7 @@ Suppose your module (`YourModule`) already has a persisted EF Core entity (for e
      return new DataExchangeChunkResult(outcomes, createdCount);
      ```
    - Implement `ExportRowsAsync` (`IAsyncEnumerable<IReadOnlyDictionary<string, string?>>`) clamping `Math.Clamp(query.MaxRows, 1, 50_000)`, applying `query.SelectedColumns`, `query.RestrictedFields`, and UTC timestamp formatting.
-   - Implement `GetCurrentUsageCountAsync(Guid tenantId, CancellationToken ct)` if the entity defines a quota limit.
+   - Implement `GetCurrentUsageCountAsync` if the entity defines a quota limit.
 3. **DI Registration (`{Module}.Infrastructure/DependencyInjection.cs`):**
    ```csharp
    services.AddScoped<IEntityDataExchangeProvider, TrainingSessionDataExchangeProvider>();
@@ -455,7 +455,7 @@ flowchart TD
     Startup["ASP.NET Core Host Startup"] --> DI1["CRM.Infrastructure DI (5 Providers)"]
     Startup --> DI2["PartyKernel.Infrastructure DI (3 Providers)"]
     Startup --> DI3["Identity.Infrastructure DI (2 Providers)"]
-    DI1 --> Enum["IEnumerable<IEntityDataExchangeProvider>"]
+    DI1 --> Enum["IEnumerable of IEntityDataExchangeProvider"]
     DI2 --> Enum
     DI3 --> Enum
     Enum --> OrchCtor["DataExchangeOrchestrator (_providers Case-Insensitive Dictionary)"]
@@ -501,6 +501,7 @@ sequenceDiagram
     participant API as DataTransferController
     participant Sec as OwaspValidator & StreamEngine
     participant Orch as DataExchangeOrchestrator
+    participant BG as Background Worker
     participant Prov as Entity Provider & DB
 
     User->>Studio: Upload .xlsx/.csv (<= 25 MB)
@@ -521,7 +522,7 @@ sequenceDiagram
         API-->>Studio: Return Queued Job (HTTP Accepted/OK + JobId)
         loop Floating Dock & sileo-toast Polling
             Studio->>API: GET /jobs/{jobId}
-            BG["Background Worker"]->>Prov: Commit 250-Row Chunks + Update Job Progress
+            BG->>Prov: Commit 250-Row Chunks + Update Job Progress
         end
     end
 ```
@@ -606,15 +607,15 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Queued: "POST /import (>250 rows or >100 OTPs) or POST /export/jobs"
-    Queued --> Running: "DataTransferImmediateWorker or 1m DataTransferJobProcessorJob"
-    Running --> Completed: "All Chunks Committed & Zero Rejections"
-    Running --> CompletedWithErrors: "Valid Chunks Committed + Rejected.xlsx Written (24h TTL)"
-    Running --> Failed: "Unhandled Chunk/IO Exception or Validation Block"
-    Queued --> Cancelled: "POST /jobs/{id}/cancel"
-    Running --> Cancelled: "POST /jobs/{id}/cancel (Concurrency-Safe DbUpdateConcurrencyException Handling)"
-    Running --> OrphanedStuck: "API Host Crash / Restart (Gap: No Automatic Reaper Reset)"
-    CompletedWithErrors --> [*]: "User Downloads Rejected.xlsx -> Fixes Offline -> Re-Uploads (No /retry API)"
+    [*] --> Queued: Async import or export job created
+    Queued --> Running: ImmediateWorker or 1m sweep picks up job
+    Running --> Completed: All chunks committed and zero rejections
+    Running --> CompletedWithErrors: Valid chunks committed and rejected xlsx written
+    Running --> Failed: Unhandled chunk error or validation block
+    Queued --> Cancelled: Cancel endpoint requested
+    Running --> Cancelled: Concurrency-safe cancellation applied
+    Running --> OrphanedStuck: API host crash leaves job stranded
+    CompletedWithErrors --> [*]: Download rejected xlsx and re-upload offline
 ```
 
 ---
