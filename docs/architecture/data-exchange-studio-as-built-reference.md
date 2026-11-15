@@ -1,6 +1,6 @@
 # SCRIPE Data Exchange Studio — Complete As-Built Architecture & Developer Reference
 
-> **Document Purpose:** Definitive engineering onboarding and as-built architectural reference for **SCRIPE Data Exchange Studio** (`SCRIPE-Backend`, `SCRIPE-Frontend`, and `SCRIPE-Docs-Portal`). Every file path, symbol name, configuration threshold, endpoint, database entity, test result, and behavioral claim in this document reflects the verified repository implementation as inspected on `2026-11-14`. Where PRD or documentation claims differ from actual code, both are explicitly contrasted.
+> **Document Purpose:** Definitive engineering onboarding and as-built architectural reference for **SCRIPE Data Exchange Studio** (`SCRIPE-Backend`, `SCRIPE-Frontend`, and `SCRIPE-Docs-Portal`). Every file path, symbol name, configuration threshold, endpoint, database entity, test result, and behavioral claim in this document reflects the verified repository implementation as inspected and hardened through **`2026-11-15`**. Where PRD or earlier documentation claims differ from actual code, both are explicitly contrasted.
 
 ---
 
@@ -10,45 +10,38 @@
 
 **SCRIPE Data Exchange Studio** is a production-grade, metadata-driven bulk ingestion, validation, formula-safe export, and multi-sheet tenant migration platform spanning Core infrastructure, a dedicated `DataTransfer` module (`16` REST endpoints), `10` domain-specific `IEntityDataExchangeProvider` adapters across `3` owning modules (`CRM`, `PartyKernel`, `Identity`), a `CustomFields` bridge, and a `4`-step React `Data Exchange Studio` portal integrated into `GenericCrudView`.
 
-However, code inspection reveals **several material gaps between written specs/PRD/docs and actual runtime behavior**. A developer onboarding onto this codebase must understand these distinctions immediately so they do not build against unimplemented abstractions or miss active security/correctness pitfalls.
+Following the **2026-11-15 Enterprise Hardening (Slices 1–8)** pass, the critical correctness, security, concurrency, multi-sheet DAG, schema drift, BYOK confidential custom-field, and dynamic frontend discovery gaps identified in the `2026-11-14` audit were remediated and verified in unit/component suites. A small set of intentional design boundaries and workspace-external prerequisites (notably `25` frontend `entityTypeKey` CRUD pages without backend providers yet—now dynamically hidden from toolbars—and external uncommitted WIP blocking `Host/API/API.csproj`) remain documented below.
 
 ### Audit Classification Matrix
 
-#### Verified Implementation
+#### Verified Implementation (Post-Hardening `2026-11-15`)
 - **Modular Monolith Boundary:** Core contracts live in `Core.Application/DataExchange`, Core OWASP/spreadsheet streaming engines live in `Core.Infrastructure/DataExchange`, and operational orchestration/persistence live in `DataTransfer.{Domain,Application,Infrastructure}`.
 - **10 Production Providers via DI:** `DataExchangeOrchestrator` resolves `IEnumerable<IEntityDataExchangeProvider>` at runtime (`crm.account`, `crm.contact`, `crm.lead`, `crm.opportunity`, `crm.activity`, `party.person`, `party.organization`, `party.contact-point`, `identity.admin`, `identity.user`).
-- **16 REST Endpoints:** `DataTransferController` (`api/v1/data-transfer`) exposes entity discovery, descriptor retrieval, template download, inspect, dry-run, synchronous/queued import, synchronous/queued export, preset CRUD/default selection, job listing/polling/cancellation, and artifact download.
-- **OWASP Upload & Export Hardening:** `OwaspSpreadsheetSecurityValidator` enforces magic-byte verification, `25 MB` upload limits, `100 MB` uncompressed ZIP limits, `1,000` max ZIP entries, `100x` compression ratio bounds, macro/VBA blocking, `DtdProcessing.Prohibit` XML XXE protection, and HTML sanitization. Exports apply `@` Text formatting (`NumberFormatId = 49`) for `.xlsx`, `CsvFormulaGuard`, and bidi-control stripping.
-- **Dynamic Custom Fields Bridge:** `CustomFieldBatchDataExchangeBridge` dynamically merges active `cf:*` columns into entity descriptors and handles batch write/export alongside core columns.
-- **4-Step React Studio & Auto-Wiring:** `GenericCrudView` auto-derives Data Exchange configuration whenever `entityTypeKey` or `dataExchange` is present; Studio manages Upload/Template, Column Mapping + `DataExchangeTransformRule` normalization popover, Dry-Run + Quota inspection, Commit/Rejected Workbook recovery, Floating Dock polling, and `sileo-toast` morphing (`dx-job-{id}`).
-- **Automated Test Suites Executed & Passing:**
-  - Backend: `dotnet test SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj` passed **155 / 155** tests (`70` `[Fact]`/`[Theory]` methods across `10` test files) in `7.48s`.
-  - Frontend: `vitest run src/core/data-exchange src/modules/admin/data-transfer` passed **72 / 72** tests across `15` test files in `21.97s`.
+- **16 REST Endpoints with Symmetric Command & Query Feature Gates:** `DataTransferController` (`api/v1/data-transfer`) exposes entity discovery, descriptor retrieval, template download, inspect, dry-run, synchronous/queued import, synchronous/queued export, preset CRUD/default selection, job listing/polling/cancellation, and artifact download. All **8** queries in `DataTransferQueries.cs` and commands in `DataTransferCommands.cs` implement `IRequireFeature`.
+- **OWASP Upload, BYOK CustomFields & Export Hardening:** `OwaspSpreadsheetSecurityValidator` enforces magic-byte verification, `25 MB` upload limits, `100 MB` uncompressed ZIP limits, `1,000` max ZIP entries, `100x` compression ratio bounds, macro/VBA blocking, `DtdProcessing.Prohibit` XML XXE protection, and HTML sanitization. Exports apply `@` Text formatting (`NumberFormatId = 49`) for `.xlsx`, `CsvFormulaGuard`, bidi-control stripping, FLS redaction, and authorized tenant BYOK decryption of `Confidential` `cf:*` fields (failing closed to `"[REDACTED]"` if key decrypt fails).
+- **Dynamic Custom Fields Bridge & Scratch Encryption Staging:** `CustomFieldBatchDataExchangeBridge` merges active `cf:*` columns into entity descriptors dynamically, stages `Confidential` encryption on detached scratch entities before mutating tracked EF rows (`CUSTOM_FIELD_PERSISTENCE_FAILED` on error), and decrypts all 10 value-column shapes on authorized export.
+- **Topological Multi-Sheet DAG & Per-Chunk Legacy Key Persistence:** `ComputeRelatedMultiSheetEntityKeys` traverses `ParentEntityKeys` and shared `QuotaResourceType`/`QuotaFeatureKey` (excluding `sameModule`, keeping `identity.admin`/`identity.user` standalone `[]`). `TryTopologicalSortSheets` fails fast on cycles/missing parent sheets. `ExternalLegacyKeyMap` is persisted per committed 250-row chunk, guarded pre-commit (`EXTERNAL_KEY_CONFLICT`), and indexed uniquely across `(TenantId, EntityKey, ExternalKey)` via pure EF Core migrations (`SqlServer`, `Oracle`, `PostgreSql`).
+- **Atomic Relational Quotas & Orphan Running-Job Recovery:** All **6** quota-bound entities (`identity.admin`, `identity.user`, `crm.lead`, `crm.opportunity`, `party.person`, `party.organization`) declare `QuotaResourceTypes.*`, provision finite quota counters fail-closed (`DATA_TRANSFER_QUOTA_PROVISIONING_FAILED`), and reserve slots atomically. `DataTransferImmediateWorker` (`IDataTransferCancellationRegistry`) and `RecoverOrphanedRunningJobsAsync` recover stalled `Running` jobs (`> 10 min`) to `Failed` while reconciling multi-sheet leases.
+- **Schema Fingerprint Drift Check & Metadata-Driven Frontend:** ClosedXML writes SHA-256 `SchemaFingerprint` into VeryHidden `_scripe_meta`; `InspectUploadAsync` emits structured `DataExchangeSchemaWarningDto` warnings rendered in `SchemaWarningsBanner.tsx`. `useDataExchangeToolbarViewModel` queries the live catalog first (eliminating dead buttons/404s on unbacked views), and `entity-display-names.ts` / `useLeadsCrudConfig.tsx` rely dynamically on catalog/descriptor metadata.
 
 #### Documented / Expected Behavior vs. Actual Divergences
-| Area | PRD / Docs / Expected Design | Verified As-Built Reality |
+| Area | PRD / Docs / Expected Design | Verified As-Built Reality (`2026-11-15`) |
 |---|---|---|
-| **Multi-Sheet Clustering** | Dependency-DAG clustering of related entities only | [`DataExchangeOrchestrator.CatalogDiscovery.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.CatalogDiscovery.cs#L99-L103) uses `if (sameModule || isChildOfCluster || isParentOfCluster)`, pulling **unrelated entities in the same module** (e.g., `identity.admin` + `identity.user`, standalone `crm.lead` + CRM hierarchy) into the same multi-sheet cluster. |
-| **Cycle Handling in Topology** | Reject cyclic entity dependencies or guarantee topological parent-before-child ordering | [`DataExchangeOrchestrator.Topology.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Topology.cs#L51-L55) on `!progressed` silently calls `ordered.AddRange(remaining); break;` without throwing or failing validation. |
-| **Template Schema Fingerprinting** | `_scripe_meta` worksheet stores a SHA-256 schema hash validated on re-upload | [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L536-L548) writes only `SheetName`, `EntityKey`, and literal `SchemaVersion = "1.0"` — no hash is written, and inspection skips `_scripe_*` tabs. |
-| **EF Core Base Provider Reuse** | [`EfCoreEntityDataExchangeProviderBase.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/EfCoreEntityDataExchangeProviderBase.cs#L1-L419) serves as the reusable base for entity providers | **0 of 10** production providers inherit from it. It matches `Id`-only, runs N+1 queries inside loops, and commits chunks without per-row fallback. |
-| **Job Retry & Artifact Retention** | Retry endpoint for failed rows; 7-day artifact retention in some PRD text | **No `/retry` endpoint** exists among the 16 controller actions; recovery is download rejected `.xlsx` -> fix -> re-upload. Blobs expire after **24 hours** via [`DataTransferArtifactCleanupJob.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/BackgroundJobs/DataTransferArtifactCleanupJob.cs#L1-L38). |
-| **Quota Atomic Leases** | Atomic quota slot reservation (`TryReserveSlotsAsync`) prevents concurrent over-subscription across quota-bound entities | **Only `identity.admin`** sets `QuotaResourceType`. The other `9` providers set `QuotaResourceType = null` (`5` run non-atomic DryRun snapshot counts via `GetCurrentUsageCountAsync`; `4` have no quota). |
-| **PRD Natural Keys (Appendix A)** | Docs list `Code/Name` (`crm.account`), `Name` (`crm.opportunity`), `Email`-only (`identity.*`), `TaxNumber` (`party.organization`), `Channel+Value` (`party.contact-point`) | Actual C# providers match `OrganizationNameEn` (`crm.account`), `Title` (`crm.opportunity`), `Username`/`Email` (`identity.*`), `LegalName` (`party.organization`), and `(PartyId, Type, NormalizedValue)` (`party.contact-point`). |
-| **Entity Display Names** | Server descriptor provides localized names dynamically everywhere | [`entity-display-names.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/utils/entity-display-names.ts#L28-L54) keeps hardcoded `KNOWN_ENTITY_NAMES_EN/AR` (including unimplemented `"party.relationship"`), used directly without descriptors by [`JobsExecutionView.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/admin/data-transfer/jobs/src/presentation/views/JobsExecutionView.tsx#L61) and [`PresetsView.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/admin/data-transfer/presets/src/presentation/views/PresetsView.tsx#L50). |
-| **Multi-Sheet List Source on Frontend** | Driven dynamically from server `relatedMultiSheetEntityKeys` | [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L80-L91) explicitly hardcodes `multiSheetEntityKeys` in CRM while `PartyPersonListView.tsx` relies on backend catalog metadata. |
+| **Multi-Sheet Clustering** | Dependency-DAG & shared-quota clustering of related entities only | **Fixed:** [`DataExchangeOrchestrator.CatalogDiscovery.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.CatalogDiscovery.cs#L71-L132) traverses only `ParentEntityKeys` and shared `QuotaResourceType`/`QuotaFeatureKey`. **CRM 5-sheet DAG** and **PartyKernel 3-sheet cluster** group cleanly; **`identity.admin` and `identity.user` stay standalone (`[]`)**. |
+| **Cycle Handling in Topology** | Reject cyclic entity dependencies or guarantee topological parent-before-child ordering | **Fixed:** [`DataExchangeMappingHelper.Topology.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeMappingHelper.Topology.cs#L14-L160) (`TryTopologicalSortSheets`) fails fast with explicit error `Result` on direct/indirect cycles and missing parent sheets. |
+| **Template Schema Fingerprinting** | `_scripe_meta` worksheet stores a SHA-256 schema hash validated on re-upload | **Fixed:** [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L599-L616) writes SHA-256 `SchemaFingerprint`, and `InspectUploadAsync` emits structured `TEMPLATE_FINGERPRINT_DRIFT` / `PRESET_*` `SchemaWarnings`. |
+| **EF Core Base Provider Reuse** | Reusable `EfCoreEntityDataExchangeProviderBase<TEntity, TDbContext>` helper for new providers | **Refactored in Core, unused in current 10:** `EfCoreEntityDataExchangeProviderBase` was hardened (500-row paged export, 500-ID chunk preload, natural-key matching, `.IgnoreQueryFilters()`, per-row fallback), while current `10` production providers directly implement `IEntityDataExchangeProvider`. |
+| **Job Retry & Artifact Retention** | Retry endpoint for failed rows; 7-day artifact retention in some early PRD notes | **Intentional As-Built Design:** **No `/retry` endpoint** exists among the 16 actions; corrective recovery is offline download Rejected `.xlsx` -> fix -> re-upload. Blobs expire after **24 hours** via [`DataTransferArtifactCleanupJob.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/BackgroundJobs/DataTransferArtifactCleanupJob.cs). |
+| **Quota Atomic Leases** | Atomic quota slot reservation (`TryReserveSlotsAsync`) prevents concurrent over-subscription | **Fixed:** All `6` quota-bound providers (`identity.admin`, `identity.user`, `crm.lead`, `crm.opportunity`, `party.person`, `party.organization`) wire `QuotaResourceTypes.*` (`QuotaCounterProvisioner.QuotaFeatureMap`), atomic relational reservations, and fail-closed counter provisioning (`DATA_TRANSFER_QUOTA_PROVISIONING_FAILED`). `4` providers have no quota. |
+| **PRD Natural Keys (Appendix A)** | Early PRD Appendix listed `Code/Name` (`crm.account`), `Name` (`crm.opportunity`), `TaxNumber` (`party.organization`) | Actual C# providers match `OrganizationNameEn` (`crm.account`), `Title` (`crm.opportunity`), `Username`/`Email` (`identity.*`), `LegalName` (`party.organization`), and `(PartyId, Type, NormalizedValue)` (`party.contact-point`). |
+| **Entity Display Names** | Server descriptor provides localized names dynamically everywhere | **Fixed:** Hardcoded `KNOWN_ENTITY_NAMES_*` and stale `"party.relationship"` were removed from [`entity-display-names.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/utils/entity-display-names.ts); dynamic runtime catalog registration (`registerEntityDisplayNames`) drives Admin Jobs & Presets. |
+| **Multi-Sheet List Source on Frontend** | Driven dynamically from server `relatedMultiSheetEntityKeys` | **Fixed:** Hardcoded `multiSheetEntityKeys` was removed from [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L79-L84); all views resolve clusters dynamically from backend metadata. |
 
-#### Missing Functionality (Unimplemented)
-- **Confidential CustomField Export Decryption:** [`CustomFieldBatchDataExchangeBridge.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Infrastructure/Services/CustomFieldBatchDataExchangeBridge.cs#L304-L310) encrypts `ValueText`/`ValueLongText` when `Sensitivity >= FieldSensitivity.Confidential`, whereas export projection (`L354-L364`) fails to call `_fieldEncryption.Decrypt(...)` when `canViewSensitive == true`, exporting raw ciphertext.
-- **Orphaned `Running` Job Crash Recovery:** [`DataTransferJobProcessorJob.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/BackgroundJobs/DataTransferJobProcessorJob.cs#L1-L38) sweeps `Queued` jobs every minute; any `Running` job interrupted by an API host restart/crash remains stuck until manually cancelled.
-- **25 Unbacked Frontend `entityTypeKey` Views:** Across `SCRIPE-Frontend/src/modules`, **35** feature configs declare `entityTypeKey` (triggering `GenericCrudView` auto-wiring), yet only **10** have matching backend `IEntityDataExchangeProvider` implementations (`hrms.*` [7], `entitlements.*` [5], `party.*` extras [4], `compliance.*` [2], `integrations.*` [2], `facilityoperations.*` [2], `communication.message-template` [1], `identity.user-group` [1], `workmanagement.work-item` [1] have no server provider).
-- **Schema Drift Hashing & Per-Chunk Legacy Key Persistence:** `_scripe_meta` writes `"1.0"` without hashing, and [`DataExchangeOrchestrator.Execution.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Execution.cs#L131-L134) persists `ExternalLegacyKeyMap` entries once after all sheets complete rather than per committed chunk.
-
-#### Architectural Inconsistencies
-- **Command vs. Query Feature Gate Asymmetry:** Commands in [`DataTransferCommands.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Application/Commands/DataTransferCommands.cs#L1-L240) implement `IRequireFeature` (`DataTransfer.Access`, `DataTransfer.Import`, `DataTransfer.Export`, `DataTransfer.MultiSheetMigration`), whereas queries in [`DataTransferQueries.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Application/Queries/DataTransferQueries.cs#L1-L179) do not implement `IRequireFeature` (note: read authorization still enforces `[Authorize]` + `[PermissionRequired]` / module checks where implemented in controller/orchestrator, creating asymmetric pipeline vs. handler gating).
-- **Toolbar Hiding Override in CRM:** [`AccountsView.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/accounts/src/presentation/views/AccountsView.tsx#L67-L70) and [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L79-L92) set both `entityTypeKey` (which enables `GenericCrudView` Data Exchange) and `dataExchange: { ..., hideToolbarActions: true }` + `hidePageHeader: true` so they can render custom header dropdowns.
-- **Non-Unique Legacy Key Indexes:** [`ExternalLegacyKeyMapConfiguration.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Persistence/Configurations/ExternalLegacyKeyMapConfiguration.cs#L22-L23) defines non-unique composite indexes on `(TenantId, EntityKey, ExternalKey)` and `(TenantId, EntityKey, InternalEntityId)`.
-- **Legacy Permission Alias Support:** [`useDataExchangeToolbarViewModel.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/viewmodels/useDataExchangeToolbarViewModel.ts#L51-L53) checks `datatransfer.migrations.execute || datatransfer.migration.execute`.
+#### Remaining Open Gaps & Workspace Prerequisites
+- **25 Frontend `entityTypeKey` Views Without Backend Providers Yet:** Across `SCRIPE-Frontend/src/modules`, **35** feature configs declare `entityTypeKey`, while **10** have backend providers (`25` backlog entities: `hrms.*` [7], `entitlements.*` [5], `party.*` extras [4], `compliance.*` [2], `integrations.*` [2], `facilityoperations.*` [2], `communication.message-template` [1], `identity.user-group` [1], `workmanagement.work-item` [1]). Following Slice 5 hardening in [`useDataExchangeToolbarViewModel.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/viewmodels/useDataExchangeToolbarViewModel.ts#L72-L85), unbacked views query the catalog first and cleanly stay hidden instead of rendering broken buttons or 404s.
+- **Cross-Tenant `GetCurrentUsageCountAsync` Filter Defense-in-Depth (P3):** `CrmLead`, `CrmOpportunity`, `PartyPerson`, `PartyOrganization`, and `User` providers use `.IgnoreQueryFilters()` on usage counts; [`AdminDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/Identity/Identity.Infrastructure/DataExchange/AdminDataExchangeProvider.cs#L91) and [`PartyContactPointDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Infrastructure/DataExchange/PartyContactPointDataExchangeProvider.cs#L62) still rely on ambient tenant query filters (`DataExchangeAmbientContext` guarantees `CurrentTenantId` during active execution/worker runs).
+- **Solution Host API Build Prerequisite (External WIP):** `SCRIPE-Backend/src/Host/API/API.csproj` currently fails compilation (`130` CS errors exclusively in unrelated external uncommitted WIP: `120` in `Venue.Application` booking/reservation handlers and `10` in `Identity.Application` account/admin/tenant commands), temporarily blocking live `:5035` API startup until external WIP is resolved.
+- **Legacy Permission Alias Support:** [`useDataExchangeToolbarViewModel.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/viewmodels/useDataExchangeToolbarViewModel.ts#L51-L53) retains fallback recognition of `datatransfer.migration.execute` alongside `datatransfer.migrations.execute` for backward compatibility.
 
 ---
 
@@ -79,22 +72,17 @@ The Entity Catalog is **NOT stored in the database** and **NOT populated by data
 |---|---|---|---|---|---|---|
 | `crm.account` | `CRM` | `CrmAccountDataExchangeProvider` | `[]` | Insert, Update, Upsert | `OrganizationNameEn` | None |
 | `crm.contact` | `CRM` | `CrmContactDataExchangeProvider` | `["crm.account"]` | Insert, Update, Upsert | `Email` | None |
-| `crm.lead` | `CRM` | `CrmLeadDataExchangeProvider` | `[]` | Insert, Update, Upsert | `Email` | `QuotaFeatureKey = "CRM.MaxLeads"` (`QuotaResourceType: null`) |
-| `crm.opportunity` | `CRM` | `CrmOpportunityDataExchangeProvider` | `["crm.account", "crm.lead"]` | Insert, Update, Upsert | `Title` | `QuotaFeatureKey = "CRM.MaxOpportunities"` (`QuotaResourceType: null`) |
+| `crm.lead` | `CRM` | `CrmLeadDataExchangeProvider` | `[]` | Insert, Update, Upsert | `Email` | `QuotaFeatureKey = "CRM.MaxLeads"`, `QuotaResourceType = CrmLead` |
+| `crm.opportunity` | `CRM` | `CrmOpportunityDataExchangeProvider` | `["crm.account", "crm.lead"]` | Insert, Update, Upsert | `Title` | `QuotaFeatureKey = "CRM.MaxOpportunities"`, `QuotaResourceType = CrmOpportunity` |
 | `crm.activity` | `CRM` | `CrmActivityDataExchangeProvider` | `["crm.account", "crm.lead", "crm.opportunity"]` | Insert only | None (append-only activity log) | None |
-| `party.person` | `PartyKernel` | `PartyPersonDataExchangeProvider` | `[]` | Insert, Update, Upsert | `FullName`, `Email` | `QuotaFeatureKey = "PartyKernel.Parties.MaxPerTenant"` (`QuotaResourceType: null`) |
-| `party.organization` | `PartyKernel` | `PartyOrganizationDataExchangeProvider` | `[]` | Insert, Update, Upsert | `LegalName` | `QuotaFeatureKey = "PartyKernel.Parties.MaxPerTenant"` (`QuotaResourceType: null`) |
+| `party.person` | `PartyKernel` | `PartyPersonDataExchangeProvider` | `[]` | Insert, Update, Upsert | `FullName`, `Email` | `QuotaFeatureKey = "PartyKernel.Parties.MaxPerTenant"`, `QuotaResourceType = Party` |
+| `party.organization` | `PartyKernel` | `PartyOrganizationDataExchangeProvider` | `[]` | Insert, Update, Upsert | `LegalName` | `QuotaFeatureKey = "PartyKernel.Parties.MaxPerTenant"`, `QuotaResourceType = Party` |
 | `party.contact-point` | `PartyKernel` | `PartyContactPointDataExchangeProvider` | `["party.person", "party.organization"]` | Insert, Update, Upsert | `(PartyId, Type, NormalizedValue)` | None |
 | `identity.admin` | `Identity` | `AdminDataExchangeProvider` | `[]` | Insert, Update, Upsert (+ OnboardingModes) | `Username`, `Email` | `QuotaResourceType = Admin`, `QuotaFeatureKey = "Identity.Admins.MaxPerTenant"` |
-| `identity.user` | `Identity` | `UserDataExchangeProvider` | `[]` | Insert, Update, Upsert (+ OnboardingModes) | `Username`, `Email` | `QuotaFeatureKey = "Identity.Users.MaxPerTenant"` (`QuotaResourceType: null`) |
+| `identity.user` | `Identity` | `UserDataExchangeProvider` | `[]` | Insert, Update, Upsert (+ OnboardingModes) | `Username`, `Email` | `QuotaFeatureKey = "Identity.Users.MaxPerTenant"`, `QuotaResourceType = User` |
 
 #### Status of `EfCoreEntityDataExchangeProviderBase`
-Although [`EfCoreEntityDataExchangeProviderBase.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/EfCoreEntityDataExchangeProviderBase.cs#L1-L419) exists as an abstract EF Core helper class implementing `IEntityDataExchangeProvider`, **0 of the 10 production providers inherit from it** because:
-1. Its `FindExistingEntityAsync` only matches `Guid Id`, making email/code natural-key `Upsert` and duplicate detection impossible during import.
-2. It issues per-row N+1 lookup queries inside loops instead of batch-loading keys per 250-row chunk.
-3. It calls `SaveChangesAsync()` per chunk without isolating individual DB constraint failures into per-row `DataExchangeRowOutcome` rejections.
-
-All production providers instead implement `IEntityDataExchangeProvider` directly and use module-scoped batch helpers (`CrmDataExchangeHelpers`, `PartyDataExchangeHelpers`, `IdentityDataExchangeHelpers`).
+[`EfCoreEntityDataExchangeProviderBase.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/EfCoreEntityDataExchangeProviderBase.cs) (`EfCoreEntityDataExchangeProviderBase<TDbContext, TEntity>`) was **hardened in Slice 8** (replacing legacy per-row N+1 lookup and `Take(MaxExportRows)` truncation with `500`-row keyset streaming over `(CreatedAt DESC, Id ASC)`, `500`-ID `PreloadExistingEntitiesAsync` chunking, virtual natural-key resolution hooks, `.IgnoreQueryFilters()` with `Where(e => !e.IsDeleted)`, and per-row exception fallback). However, the **10 existing production providers** predate Slice 8 and continue to implement `IEntityDataExchangeProvider` directly using module-scoped batch helpers (`CrmDataExchangeHelpers`, `PartyDataExchangeHelpers`, `IdentityDataExchangeHelpers`); future providers can safely adopt the refactored base class.
 
 ---
 
@@ -111,23 +99,23 @@ Data Exchange does **not** require backend code changes or restarts when tenants
 3. **Field Types, OptionSets & Template Dropdowns:**
    - Field metadata carries `DataExchangeColumnType`, required flags, max length/validation metadata, and `AllowedValues` resolved from `OptionSet` options.
    - During template generation (`SpreadsheetStreamEngine.WriteMultiTabTemplateAsync`), any column with `AllowedValues` whose joined string length is `<= 240` characters gets a native Excel Data Validation dropdown applied from row `2` through row `5000`.
-4. **Field-Level Security (FLS) & Confidential Custom Field Bug:**
+4. **Field-Level Security (FLS) & Confidential Custom Field BYOK Protection:**
    - When the current user lacks sensitive-view capability (`!canViewSensitive`):
-     - `GetCustomFieldColumnsAsync` (`L70`) **excludes** `Confidential` custom fields from the effective schema altogether.
-     - `GetExportValuesBatchAsync` (`L354-L364`) masks any read value to `"[REDACTED]"`.
-   - **Verified Write Encryption vs. Export Decryption Defect:**
-     - During import commit (`CustomFieldBatchDataExchangeBridge.cs:L304-L310`), values for custom fields with `Sensitivity >= FieldSensitivity.Confidential` are encrypted with `_fieldEncryption.Encrypt(...)` before writing to `ValueText` or `ValueLongText`.
-     - During export (`L354-L364`), when `canViewSensitive == true`, the bridge projects `handler.Project(val.ToReader())` **without calling `_fieldEncryption.Decrypt(...)`**, causing authorized exports to emit encrypted ciphertext rather than plaintext.
+     - `GetCustomFieldColumnsAsync` **excludes** `Confidential` custom fields from the effective schema altogether.
+     - `GetExportValuesBatchAsync` masks any read value to `"[REDACTED]"`.
+   - **Hardened Import Write Encryption & Authorized Export Decryption:**
+     - During import commit ([`CustomFieldBatchDataExchangeBridge.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Infrastructure/Services/CustomFieldBatchDataExchangeBridge.cs#L330-L382)), values for custom fields with `Sensitivity >= FieldSensitivity.Confidential` are written onto a detached scratch `CustomFieldValue` and encrypted via `_fieldEncryption.Encrypt(...)` before mutating tracked EF rows (failing cleanly with `CUSTOM_FIELD_PERSISTENCE_FAILED` without corrupting existing tracked state if encryption fails).
+     - During authorized export (`L442-L520`), when `canViewSensitive == true`, the bridge resolves the tenant secret under `try/catch`, decrypts encrypted `ValueText`/`ValueLongText` onto a decoupled `CustomFieldValue` preserving all `10` typed value columns, and falls back to `"[REDACTED]"` on any key/decryption error rather than leaking ciphertext or throwing.
 5. **Schema Evolution, Presets & Caching:**
-   - Because `SavedMappingPreset` stores JSON mappings (`sourceColumnHeader -> targetFieldKey`), adding a new custom field does not break existing presets; unmapped optional `cf:*` fields remain skipped unless made required in CustomFields, in which case Dry-Run rejects rows missing the newly required `cf:*` mapping. Deleting a custom field leaves a stale `targetFieldKey` in saved presets that fails mapping validation cleanly in the UI and server validator.
-   - No bespoke long-lived descriptor cache invalidation engine was observed; descriptors are assembled dynamically per request so newly added tenant custom fields appear immediately in Catalog descriptors, Studio mapping dropdowns, and Smart Templates without restart.
+   - Because `SavedMappingPreset` stores JSON mappings (`sourceColumnHeader -> targetFieldKey`), adding a new custom field does not break existing presets; unmapped optional `cf:*` fields remain skipped unless made required in CustomFields, in which case Dry-Run rejects rows missing the newly required `cf:*` mapping. Deleting a custom field emits structured `PRESET_STALE_TARGET_FIELDS` / `PRESET_MISSING_HEADERS` `SchemaWarnings` on `inspect`.
+   - No bespoke long-lived descriptor cache invalidation engine is used; descriptors are assembled dynamically per request so newly added tenant custom fields appear immediately in Catalog descriptors, Studio mapping dropdowns, and Smart Templates without restart.
 
 #### Concrete Example: Adding Custom Dropdown `Sport Interest` (`cf:sport_interest`) to `crm.lead`
 1. **Creation:** Tenant admin creates Custom Field key `sport_interest` on `entityTypeKey = "crm.lead"`, type `Dropdown` (`OptionSet` values: `"Football"`, `"Basketball"`, `"Swimming"`), marked optional or required. No API restart is needed.
-2. **Schema Discovery:** Calling `GET /api/v1/data-transfer/entities/crm.lead/descriptor` triggers `BuildEffectiveDescriptorAsync` -> `GetCustomFieldColumnsAsync("crm.lead", tenantId, ...)` -> emits column `"cf:sport_interest"` with `AllowedValues = ["Football", "Basketball", "Swimming"]`.
-3. **Template Generation:** `GET /api/v1/data-transfer/template?entityKey=crm.lead&format=xlsx` writes header `cf:sport_interest` (or localized alias) plus Excel Data Validation dropdown (`<= 240` chars) down to row `5000`.
-4. **Import Commit:** In `StudioMappingStep`, column maps to `"cf:sport_interest"`. `DataExchangeOrchestrator` strips `cf:*` entries out of core entity mutation payload or passes them via `DataExchangeExecutionContext`/batch bridge after each 250-row chunk resolves internal `EntityId`s; values are validated against the `OptionSet` and saved cleanly (`_fieldEncryption.Encrypt` applied if sensitivity `>= Confidential`).
-5. **Export:** `ExportRowsAsync` streams core `CrmLead` IDs, and `DataExchangeOrchestrator.ExportStreaming` calls `GetExportValuesBatchAsync` in batches to stitch `cf:sport_interest` onto each exported row (unless redacted by FLS; affected by ciphertext bug if marked `Confidential`).
+2. **Schema Discovery:** Calling `GET /api/v1/data-transfer/entities/crm.lead/descriptor` triggers `BuildEffectiveDescriptorAsync` -> `GetCustomFieldColumnsAsync("crm.lead", ...)` -> emits column `"cf:sport_interest"` with `AllowedValues = ["Football", "Basketball", "Swimming"]`.
+3. **Template Generation:** `GET /api/v1/data-transfer/template?entityKey=crm.lead&format=xlsx` writes header `cf:sport_interest` (or localized alias) plus Excel Data Validation dropdown (`<= 240` chars) down to row `5000` and embeds the updated SHA-256 `SchemaFingerprint` in `_scripe_meta`.
+4. **Import Commit:** In `StudioMappingStep`, column maps to `"cf:sport_interest"`. `DataExchangeOrchestrator` strips `cf:*` entries out of core entity mutation payload and patches them per committed chunk via `ApplyBatchPatchAsync` (using scratch BYOK encryption if sensitivity `>= Confidential`), only incrementing row counters after custom fields and per-chunk `ExternalLegacyKeyMap` entries succeed.
+5. **Export:** `ExportRowsAsync` streams core `CrmLead` IDs, and `DataExchangeOrchestrator` calls `GetExportValuesBatchAsync` in batches to stitch `cf:sport_interest` onto each exported row (masking to `"[REDACTED]"` if unauthorized or if BYOK decryption fails, and restoring plaintext when `canViewSensitive == true`).
 
 ---
 
@@ -143,18 +131,16 @@ const effectiveDataExchange =
 ```
 
 - When `effectiveDataExchange` is defined, `GenericCrudView` mounts Data Exchange state, connects `DataExchangeToolbarActions` (unless `hideToolbarActions: true`), renders `DataExchangeStudioOverlay`, `DataExchangeExportDialog`, and syncs active jobs with the global Zustand job store powering `DataExchangeFloatingDock`.
-- **Important Repository Finding:** Grep verification across `SCRIPE-Frontend/src/modules` shows **35 CRUD views** declaring `entityTypeKey`, while only **10** have backend providers:
-  - **10 Backed Views:** `crm.account`, `crm.contact`, `crm.lead`, `crm.opportunity`, `crm.activity`, `identity.admin`, `identity.user`, `party.person`, `party.organization`, `party.contact-point`.
-  - **25 Unbacked Views (No Backend Provider Yet):** `communication.message-template`, `compliance.dsr`, `compliance.data-inventory`, `identity.user-group`, `integrations.api-key`, `integrations.webhook-subscription`, `entitlements.onboarding-question`, `entitlements.onboarding-rule`, `entitlements.tenant-feature-definition`, `entitlements.tenant-plan`, `entitlements.user-subscription`, `hrms.certification`, `hrms.employment-record`, `hrms.qualification`, `hrms.staff-assignment`, `hrms.staff-availability`, `hrms.staff-competency`, `hrms.staff-member`, `party.merge-candidate`, `party.party`, `party.relationship`, `party.role`, `facilityoperations.facility`, `facilityoperations.venue-profile`, `workmanagement.work-item`.
-- **Custom Header Override in CRM:** All 5 CRM views (`AccountsView`, `ContactsView`, `LeadsView`, `OpportunitiesView`, `ActivitiesExecutionDeskView`) pass `hidePageHeader: true` and `dataExchange: { ..., hideToolbarActions: true }` to hide default `GenericCrudView` toolbar buttons and instead render a unified `Data Exchange` dropdown button directly inside their custom page header. In addition, [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L80-L91) sets `enableMultiSheetMigration: true` and explicitly lists `multiSheetEntityKeys: ["crm.account", "crm.contact", "crm.lead", "crm.opportunity", "crm.activity"]`.
+- **Dynamic Catalog Gating (Eliminating Unbacked 404s):** [`useDataExchangeToolbarViewModel.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/viewmodels/useDataExchangeToolbarViewModel.ts#L72-L85) now fetches the cached tenant entity catalog (`repo.listEntities`) before requesting `getEntityDescriptor(entityKey)`. Across `SCRIPE-Frontend/src/modules`, **35 CRUD views/configs** declare `entityTypeKey`, of which **10** have active backend providers (`crm.account`, `crm.contact`, `crm.lead`, `crm.opportunity`, `crm.activity`, `identity.admin`, `identity.user`, `party.person`, `party.organization`, `party.contact-point`) and **25** remain future backend provider targets (`communication.message-template`, `compliance.dsr`, `compliance.data-inventory`, `identity.user-group`, `integrations.api-key`, `integrations.webhook-subscription`, `entitlements.onboarding-question`, `entitlements.onboarding-rule`, `entitlements.tenant-feature-definition`, `entitlements.tenant-plan`, `entitlements.user-subscription`, `hrms.certification`, `hrms.employment-record`, `hrms.qualification`, `hrms.staff-assignment`, `hrms.staff-availability`, `hrms.staff-competency`, `hrms.staff-member`, `party.merge-candidate`, `party.party`, `party.relationship`, `party.role`, `facilityoperations.facility`, `facilityoperations.venue-profile`, `workmanagement.work-item`) — cleanly hidden in UI until backed on the server.
+- **Custom Header Override in CRM:** All 5 CRM views (`AccountsView`, `ContactsView`, `LeadsView`, `OpportunitiesView`, `ActivitiesExecutionDeskView`) pass `hidePageHeader: true` and `dataExchange: { ..., hideToolbarActions: true }` to render a unified `Data Exchange` dropdown in their custom header. [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L79-L84) no longer hardcodes `multiSheetEntityKeys`, deferring cluster membership dynamically to backend metadata.
 
 #### Component & ViewModel Architecture (`SCRIPE-Frontend/src/core/data-exchange/`)
 - **Service & Repository:** `DataExchangeService.ts` + `data-exchange.endpoints.ts` handle HTTP calls with multipart upload (`inspect`), JSON payloads (`dry-run`, `import`, `export/jobs`, `presets`), and blob downloads (`template`, `export`, `download/{artifactKind}`).
-- **Toolbar & Permissions (`useDataExchangeToolbarViewModel`):** Fetches entity descriptor/catalog, checks `datatransfer.*` permissions (`hasPermission("datatransfer.migrations.execute") || hasPermission("datatransfer.migration.execute")`), and reveals the Multi-Sheet Migration option when `relatedMultiSheetEntityKeys.length > 1` (or `multiSheetEntityKeys` override).
-- **Isolated 4-Step Studio Portal (`DataExchangeStudioOverlay`, `z-[900]`):** Full-viewport overlay matching Pipeline Studio isolation, decomposed into `StudioUploadStep`, `StudioMappingStep` (using `StudioMappingControlsBar` + `StudioMappingRow` + `sheet-compatibility.ts` header/type mismatch detection + `ColumnNormalizationPopover` at `z-[950]` inside tooltip/select layer at `z-[960]`), `StudioDryRunStep`, `StudioResultsStep`, `StudioFooter`, and `StudioConfirmExitDialog` to prevent accidental cancellation after progress begins.
+- **Toolbar & Permissions (`useDataExchangeToolbarViewModel`):** Fetches tenant catalog + entity descriptor, checks `datatransfer.*` permissions (`hasPermission("datatransfer.migrations.execute") || hasPermission("datatransfer.migration.execute")`), and reveals the Multi-Sheet Migration option dynamically when `relatedMultiSheetEntityKeys.length > 1`.
+- **Isolated 4-Step Studio Portal (`DataExchangeStudioOverlay`, `z-[900]`):** Full-viewport overlay decomposed into `StudioUploadStep` (with structured `SchemaWarningsBanner.tsx` for `TEMPLATE_FINGERPRINT_DRIFT` and stale `PRESET_*` warnings), `StudioMappingStep` (using `StudioMappingControlsBar` + `StudioMappingRow` + `sheet-compatibility.ts` header/type mismatch detection + `ColumnNormalizationPopover` at `z-[950]` inside tooltip/select layer at `z-[960]`), `StudioDryRunStep`, `StudioResultsStep`, `StudioFooter`, and `StudioConfirmExitDialog`.
 - **Background Monitoring (`DataExchangeFloatingDock` & Toast Morphing):** Global Zustand store (`useDataExchangeJobsStore`) polls running/queued job IDs, drives the bottom dock UI, and morphs `sileo-toast` notifications keyed by `dx-job-{id}` as background imports/exports complete.
 - **Admin Data Exchange Workspace (`SCRIPE-Frontend/src/modules/admin/data-transfer/`):**
-  - `/admin/data-exchange` (`EntitiesCatalogView`): Read-only live Entity Catalog + quotas + launch Import Studio / Download Template / Export actions per entity. Renders `DataExchangeTenantRequiredCard` when a platform Super Admin visits without selecting a tenant context (API returns `422 DataTransfer.TenantRequired`).
+  - `/data-exchange` (`EntitiesCatalogView`): Read-only live Entity Catalog + quotas + launch Import Studio / Download Template / Export actions per entity. Renders `DataExchangeTenantRequiredCard` when a platform Super Admin visits without selecting a tenant context (API returns `422 DataTransfer.TenantRequired`).
   - `/admin/data-transfer/jobs` (`JobsExecutionView`): Tenant job history, progress telemetry, cancel running jobs, and artifact download (`rejected`, `export`).
   - `/admin/data-transfer/presets` (`PresetsView`): Saved mapping presets management (launch in Studio, set default, delete).
 
@@ -183,10 +169,10 @@ const effectiveDataExchange =
 | **8. Dry-Run** | `POST /api/v1/data-transfer/dry-run` (`DryRunDataExchangeQuery`) | Re-reads upload from blob storage (never trusts UI sample rows), normalizes every row, executes validation & duplicate/quota projections without mutating target domain tables, returns valid/invalid row counts, diagnostic preview, and `EffectiveQuotaSnapshot`. |
 | **9. Domain Validation** | `IEntityDataExchangeProvider.ValidateRowAsync` | Validates row-level domain invariants (required fields, enums via `TryResolveEnum`, phone/email regex/length, lookup targets, cross-field constraints), emitting structured `DataExchangeRowValidationError` codes (`INVALID_ENUM`, `INVALID_PHONE`, `REQUIRED_FIELD`, etc.). |
 | **10. Natural Key & Dupes** | Provider `ExecuteChunkAsync` (`Insert` / `Update` / `Upsert`) | Resolves batch natural keys in SQL (`Email`, `Username`, `OrganizationNameEn`, `Title`, `LegalName`, `(PartyId, Type, NormalizedValue)`). In `Insert`, existing match rejects with `DUPLICATE_NATURAL_KEY`; in `Update`, missing match rejects with `RECORD_NOT_FOUND`; in `Upsert`, creates or updates cleanly. |
-| **11. Quota Check & Lease** | `TryReserveSlotsAsync` vs `GetEffectiveQuotaSnapshotAsync` | For **`identity.admin`** (`QuotaResourceType != null`), acquires an atomic **2-hour lease** for projected new inserts before chunk execution. For **9 other providers** (`QuotaResourceType == null`), relies on DryRun/pre-check count via `provider.GetCurrentUsageCountAsync(tenantId)` against `QuotaFeatureKey` (subject to concurrent TOCTOU race). |
-| **12. Import Execution** | `POST /api/v1/data-transfer/import` (`ExecuteDataExchangeImportCommand`) | Protected by `IIdempotentCommand` and `IRequireFeature`. Branches on `SyncRowThreshold = 250` and `OneTimePasswordSyncLimit = 100`: small non-OTP imports run synchronously in the request; larger or multi-sheet/high-OTP imports create a `Queued` `DataTransferJob`, trigger `DataTransferImmediateWorker`, and return immediately with job metadata. |
-| **13. DB Transactions** | Chunked `250`-row commits (`ChunkSize = 250`) | **Not a single all-or-nothing file transaction.** `DataExchangeOrchestrator` processes rows in slices of `250`, calling provider `ExecuteChunkAsync` (which calls `db.SaveChangesAsync()` per chunk) followed by batch `CustomFields` persistence (`L304-310`). One failing chunk or rejected row does **not** roll back previously committed chunks. |
-| **14. Background Processing** | `DataTransferImmediateWorker` + `DataTransferJobProcessorJob` | `DataTransferImmediateWorker` executes queued jobs asynchronously outside HTTP timeout without `HttpContext` (using stored `DataExchangeAmbientContext` / `DataTransferActorSnapshot`). `DataTransferJobProcessorJob` runs on a 1-minute sweep for any unpicked `Queued` jobs. |
+| **11. Quota Check & Lease** | `EnsureImportGateAsync` + `EnsureQuotaCounterAndGetUsageAsync(..., failClosedOnFiniteError: true)` | All **6 quota-bound entities** (`identity.admin`, `identity.user`, `crm.lead`, `crm.opportunity`, `party.person`, `party.organization`) declare `QuotaResourceTypes.*` in `QuotaCounterProvisioner.QuotaFeatureMap`, auto-provision counters fail-closed (`DATA_TRANSFER_QUOTA_PROVISIONING_FAILED` on error), and acquire atomic **2-hour relational CAS leases** (`QuotaCounterRepository.ExecuteUpdate` / `TryReserveSlotsAsync`) for projected net-new inserts (`EstimateNetNewInsertsAsync`). `4` entities have no quota. |
+| **12. Import Execution** | `POST /api/v1/data-transfer/import` (`ExecuteDataExchangeImportCommand`) | Protected by `IIdempotentCommand` and `IRequireFeature`. Branches on `SyncRowThreshold = 250` and `OneTimePasswordSyncLimit = 100`: small non-OTP imports run synchronously in the request; larger or multi-sheet/high-OTP imports create a `Queued` `DataTransferJob`, trigger `DataTransferImmediateWorker` (`IDataTransferCancellationRegistry`), and return immediately with job metadata. |
+| **13. DB Transactions** | Chunked `250`-row commits (`ChunkSize = 250`) | **Pre-commit & per-chunk persistence:** Before calling `ExecuteChunkAsync`, `FilterInsertExternalKeyConflictsAsync` rejects existing `(TenantId, EntityKey, ExternalKey)` conflicts (`EXTERNAL_KEY_CONFLICT`) in `Insert` mode so counters stay exact. Each committed slice immediately persists `ExternalLegacyKeyMap` entries per chunk and stages `Confidential` CustomFields via detached scratch encryption before mutating tracked rows. One failing chunk does **not** roll back prior committed chunks. |
+| **14. Background Processing** | `DataTransferImmediateWorker` + `DataTransferJobProcessorJob` | `DataTransferImmediateWorker` registers per-job cancellation tokens (`ConcurrentDictionary<Guid, CancellationTokenSource>`) and runs without `HttpContext` (using `DataExchangeAmbientContext` / `DataTransferActorSnapshot`). `DataTransferJobProcessorJob` runs on a 1-minute sweep and invokes `RecoverOrphanedRunningJobsAsync` (`> 10 min` cutoff) with concurrency-guarded claim checks (`TrySaveJobMutationAsync`) to fail orphaned jobs and reconcile leases. |
 | **15. Progress Reporting** | `DataTransferJob` + `GET jobs/{jobId}` + Dock + `sileo-toast` | Orchestrator periodically persists `ProcessedRows`, `CreatedCount`/`UpdatedCount`, `RejectedCount`, and status (`Queued` -> `Running` -> `Completed` / `CompletedWithErrors` / `Failed` / `Cancelled`). Frontend polls `jobs/{jobId}` into `useDataExchangeJobsStore`. |
 | **16. Partial Failures** | `DataExchangeRowOutcome` aggregation | Rejected rows are recorded with `RowNumber`, `ErrorCode`, `ErrorColumn`, `ErrorMessage`, and `CascadeParentRef` (in multi-sheet imports) while valid rows continue committing. Job finishes as `CompletedWithErrors`. |
 | **17. Rejected Workbook** | `SpreadsheetStreamEngine.WriteRejectedWorkbookAsync` | Generates a downloadable `.xlsx` blob preserving the original uploaded data columns plus `5` leading diagnostic columns: `_RowNumber`, `_ErrorCode`, `_ErrorColumn`, `_ErrorMessage`, `_CascadeParentRef`. |
@@ -205,10 +191,10 @@ Data Exchange exports support both immediate binary download (`POST /api/v1/data
 2. **Owning Module Query & Custom Fields Hydration:**
    - The provider's `ExportRowsAsync(DataExchangeExportQuery, CancellationToken)` streams `IAsyncEnumerable<IReadOnlyDictionary<string, string?>>` using `AsNoTracking()` queries clamped to `MaxRows` `[1, 50_000]` (for example, [`PartyContactPointDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Infrastructure/DataExchange/PartyContactPointDataExchangeProvider.cs#L311-L347)).
    - Core columns filter through `TryAddColumn` respecting `query.SelectedColumns` and `query.RestrictedFields`, converting timestamps cleanly to ISO UTC strings (`FormatUtcTimestamp`).
-   - `DataExchangeOrchestrator` batches exported record IDs through `ICustomFieldBatchDataExchangeBridge.GetExportValuesBatchAsync` to append `cf:*` column values. **Active Caveat:** Confidential custom field values are currently encrypted on write (`L304-L310`) but projected without calling `_fieldEncryption.Decrypt(...)` on authorized read (`L354-L364`), causing ciphertext output when `canViewSensitive == true`.
+   - `DataExchangeOrchestrator` batches exported record IDs through `ICustomFieldBatchDataExchangeBridge.GetExportValuesBatchAsync` (`L415-L525`) to append `cf:*` column values. When `canViewSensitive == true`, the bridge resolves the active tenant key under `try/catch`, decrypts `Confidential` `ValueText`/`ValueLongText` fields onto decoupled `CustomFieldValue` instances while preserving all `10` typed value columns, and fails closed to `"[REDACTED]"` if key lookup or decryption fails.
 3. **Spreadsheet Generation & Formula Injection Defense:**
    - **CSV / TSV:** Every exported cell runs through [`CsvFormulaGuard.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Application/DataExchange/CsvFormulaGuard.cs#L1-L64) (`Neutralize` and `StripBidiControls`), neutralizing cells beginning with `FormulaTriggerChars` (`=`, `+`, `-`, `@`, tab, CR) and stripping Unicode bidirectional override/isolate runes to prevent formula/CSV injection when opened in Excel or LibreOffice.
-   - **XLSX (`.xlsx`):** [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L1-L826) writes large exports via OpenXML SAX `OpenXmlWriter` (avoiding DOM memory spikes up to `50,000` rows) and applies cell style `NumberFormatId = 49` (`@` Text format with `ApplyNumberFormat = true`) so leading zeros (e.g., phone numbers, zip codes) and long identifiers do not get coerced into scientific notation by Excel.
+   - **XLSX (`.xlsx`):** [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs) writes large exports via OpenXML SAX `OpenXmlWriter` (avoiding DOM memory spikes up to `50,000` rows) and applies cell style `NumberFormatId = 49` (`@` Text format with `ApplyNumberFormat = true`) so leading zeros (e.g., phone numbers, zip codes) and long identifiers do not get coerced into scientific notation by Excel.
 4. **Async Export Blob Storage & Cleanup:**
    - Async jobs (`POST export/jobs`) save the generated `.xlsx`/`.csv`/`.tsv` stream to the `"data-transfer"` blob container with a **24-hour** `ExpiresAtUtc`. Users poll `GET jobs/{jobId}` (or watch the Floating Dock / `sileo-toast`) and download via `GET jobs/{jobId}/download/{artifactKind}`. `DataTransferArtifactCleanupJob` purges expired blobs every cycle.
 
@@ -218,33 +204,27 @@ Data Exchange exports support both immediate binary download (`POST /api/v1/data
 
 Multi-sheet migration imports multiple parent and child entity sheets from a single `.xlsx` workbook in dependency order while translating external legacy keys (e.g., `"OLD-ACC-001"`) into internal SCRIPE `Guid`s.
 
-#### 1. Cluster Discovery (`ParentEntityKeys` & `sameModule` Bug)
+#### 1. Cluster Discovery (`ParentEntityKeys` + Shared Quotas)
 Each provider declares `ParentEntityKeys` (e.g., `crm.contact -> ["crm.account"]`; `crm.opportunity -> ["crm.account", "crm.lead"]`; `crm.activity -> ["crm.account", "crm.lead", "crm.opportunity"]`; `party.contact-point -> ["party.person", "party.organization"]`).
-- When building `RelatedMultiSheetEntityKeys` in [`DataExchangeOrchestrator.CatalogDiscovery.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.CatalogDiscovery.cs#L99-L103), the clustering condition checks:
-  ```csharp
-  if (sameModule || isChildOfCluster || isParentOfCluster)
-  ```
-- **Confirmed Bug:** Including `sameModule` causes **unrelated entities inside the same module** to merge into the same multi-sheet migration cluster:
-  - `identity.admin` and `identity.user` (both `ParentEntityKeys = []`) appear together as related multi-sheet entities simply because both belong to `Identity`.
-  - Launching multi-sheet migration on `crm.lead` drags in `crm.account`, `crm.contact`, `crm.opportunity`, and `crm.activity` (and [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L82-L89) also hardcodes all 5 CRM entity keys).
+- [`ComputeRelatedMultiSheetEntityKeys`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.CatalogDiscovery.cs#L71-L132) computes related clusters **strictly** over `ParentEntityKeys` graph edges and shared `QuotaResourceType`/`QuotaFeatureKey` (without any `sameModule` heuristic):
+  - **CRM cluster (`5` entities):** Connected via parent-child DAG edges across `crm.account`, `crm.contact`, `crm.lead`, `crm.opportunity`, and `crm.activity`.
+  - **PartyKernel cluster (`3` entities):** Connected across `party.person`, `party.organization`, and `party.contact-point`.
+  - **Identity (`identity.admin` and `identity.user`):** Zero parent edges and distinct quotas -> remain standalone (`relatedMultiSheetEntityKeys: []`), so Multi-Sheet Migration is hidden on Users and Admins views.
 
-#### 2. Topological Ordering (`Topology.cs`)
-[`DataExchangeOrchestrator.Topology.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Topology.cs#L51-L55) executes Kahn's topological sort over `ParentEntityKeys` so parent sheets (`crm.account`, `crm.lead`) execute before dependent child sheets (`crm.contact`, `crm.opportunity`, `crm.activity`) regardless of Excel tab order.
-- **Silent Cycle Fallback:** If a dependency cycle occurs (`!progressed`), the method calls `ordered.AddRange(remaining); break;` rather than failing with a validation error, meaning cyclic sheets execute in arbitrary remaining order.
+#### 2. Fail-Fast Topological Ordering (`TryTopologicalSortSheets`)
+[`DataExchangeMappingHelper.Topology.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeMappingHelper.Topology.cs#L14-L160) executes Kahn's topological sort over `ParentEntityKeys` so parent sheets execute before dependent child sheets regardless of Excel tab order.
+- Direct cycles, indirect cycles, and missing required parent sheets **fail fast cleanly** with structured cycle / `@sheet:` error `Result` diagnostics rather than appending sheets in arbitrary order.
 
-#### 3. Multi-Tab Template Generation & Client Inspection
-- [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L536-L548) generates `.xlsx` multi-tab workbooks via ClosedXML (`WriteMultiTabTemplateAsync`), adding one worksheet per entity, a `"Field Guide"` documentation sheet, Excel dropdown Data Validation up to row `5000` (when `AllowedValues` joined length `<= 240`), and a `XLWorksheetVisibility.VeryHidden` sheet named `"_scripe_meta"` with columns `SheetName`, `EntityKey`, `SchemaVersion = "1.0"` (**no SHA-256 hash**).
-- On upload, `SpreadsheetStreamEngine` skips `"Field Guide"` and `_scripe_*` sheets and returns per-sheet metadata; frontend [`sheet-compatibility.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/domain/validation/sheet-compatibility.ts#L1-L100) checks tab count, headers, and entity match before Step 3 Dry-Run.
+#### 3. Multi-Tab Template Generation, SHA-256 Fingerprints & Client Inspection
+- [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L599-L616) generates `.xlsx` multi-tab workbooks via ClosedXML (`WriteMultiTabTemplateAsync`), adding one worksheet per entity, a `"Field Guide"` documentation sheet, Excel dropdown Data Validation up to row `5000` (when `AllowedValues` joined length `<= 240`), and a `XLWorksheetVisibility.VeryHidden` sheet named `"_scripe_meta"` recording `SheetName`, `EntityKey`, `SchemaVersion`, and the deterministic **SHA-256 `SchemaFingerprint`** computed over sorted `(columnKey, dataType, isRequired)` tuples.
+- On upload (`InspectUploadAsync`), `SpreadsheetStreamEngine` skips `"Field Guide"` and `_scripe_*` sheets, compares the embedded `_scripe_meta` fingerprint against the tenant's live effective descriptor, and emits structured `DataExchangeSchemaWarningDto` items (`TEMPLATE_FINGERPRINT_DRIFT`, `PRESET_MISSING_HEADERS`, `PRESET_STALE_TARGET_FIELDS`, `PRESET_REQUIRED_TARGET_UNMAPPED`) rendered in `SchemaWarningsBanner.tsx` with zero raw secrets/hashes exposed.
 
-#### 4. External Legacy Keys, Parent-Child Resolution & Follow-Up Imports
-1. **In-Workbook ExternalKey Tracking (`_ExternalId` / `ExternalKey`):** Parent rows can supply a legacy source system ID (`ExternalKey`). Child sheets reference parents using lookup columns (e.g., `AccountRef`, `PartyRef`) containing either an existing SCRIPE `Guid`, the parent's `ExternalKey`, or natural identifiers (name/email).
-2. **Deterministic GUID Mapping & Lookup Resolution:** [`DeterministicGuid.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Application/DataExchange/DeterministicGuid.cs#L1-L44) provides RFC 4122 Section 4.3 UUIDv5 (SHA-1) deterministic ID generation (`DataExchangeNamespace = 7d59c9c8-4f6a-4c3e-9a4e-1b2c3d4e5f6a`). During multi-sheet execution (`ExecutionSheet` / `Execution`), committed parent rows record `ExternalKey -> InternalEntityId` in memory for subsequent sheets AND persist rows into `ExternalLegacyKeyMap` via `PersistExternalLegacyKeyMapsAsync` in [`DataExchangeOrchestrator.Execution.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Execution.cs#L131-L134).
-3. **Database Fallback Across Follow-Up Jobs:** When a child row arrives in a separate later import job, the orchestrator checks `ExternalLegacyKeyMap` to populate `row.ResolvedLookups`, and providers ALSO run SQL secondary lookups by display/legal name (verified in [`PartyContactPointDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Infrastructure/DataExchange/PartyContactPointDataExchangeProvider.cs#L113-L195): resolves `ResolvedLookups["PartyRef"]` against `PartyPeople`, `PartyOrganizations`, `Parties`, and falls back to unresolved string match on `Parties.DisplayName` / `PartyOrganizations.LegalName`).
-4. **Partial Commits, Failed-Parent Cascading & Late Persistence Risk:**
-   - If a parent row fails validation or DB commit, any child row referencing that failed parent `ExternalKey` is automatically cascaded-rejected with `_CascadeParentRef` in the Rejected `.xlsx` (`WriteRejectedWorkbookAsync`), while valid parent/child branches continue committing in 250-row chunks.
-   - **Verified Operational Gaps:**
-     1. `PersistExternalLegacyKeyMapsAsync` (`Execution.cs:L131-L134`) runs **once after all sheets finish**, NOT inside each chunk transaction — if a later chunk or process fails unexpectedly, earlier committed records lose their persistent `ExternalLegacyKeyMap` entries for future imports.
-     2. Self-referencing entity relationships (entity key listing itself in `ParentEntityKeys`) have no recursive intra-sheet level-by-level topological sort — cycles fall through `Topology.cs:L51-L55`.
+#### 4. External Legacy Keys, Per-Chunk Persistence & Conflict Guard
+1. **In-Workbook ExternalKey Tracking (`ExternalKey` / `_ExternalId`):** Parent rows can supply a legacy source system ID (`ExternalKey`), and Intra-workbook duplicate `ExternalKey` or composite natural keys are pre-screened and rejected cleanly on subsequent occurrences. Child sheets reference parents using lookup columns (e.g., `AccountRef`, `PartyRef`) containing a `Guid`, the parent's `ExternalKey`, or natural identifiers.
+2. **Deterministic GUID Mapping & Lookup Resolution:** [`DeterministicGuid.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Application/DataExchange/DeterministicGuid.cs#L1-L44) provides RFC 4122 Section 4.3 UUIDv5 (SHA-1) deterministic ID generation. Pre-commit [`FilterInsertExternalKeyConflictsAsync`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.ExecutionChunkCommit.cs#L23) rejects rows in `Insert` mode whose `ExternalKey` already maps to a different persisted entity (`EXTERNAL_KEY_CONFLICT`) before calling `ExecuteChunkAsync`.
+3. **Per-Chunk Persistence & Unique Indexing:** [`ExecutionChunkCommit.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.ExecutionChunkCommit.cs) persists new `ExternalLegacyKeyMap` rows **inside each committed 250-row chunk**, backed by a **unique filtered index** on `(TenantId, EntityKey, ExternalKey)` in [`ExternalLegacyKeyMapConfiguration.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Persistence/Configurations/ExternalLegacyKeyMapConfiguration.cs#L1-L25) (generated via `AddUniqueExternalLegacyKeyMapIndex` EF migrations across `SqlServer`, `Oracle`, and `PostgreSql`), so follow-up imports still resolve parent keys even if a later chunk fails or cancels.
+4. **Partial Commits & Failed-Parent Cascading:**
+   - If a parent row fails validation or DB commit, any child row referencing that failed parent `ExternalKey` is automatically cascaded-rejected with `_CascadeParentRef` in the Rejected `.xlsx` (`WriteRejectedWorkbookAsync`), while valid parent/child branches continue committing in 250-row chunks. Self-referencing hierarchies inside a single sheet are still not recursively sorted intra-sheet.
 
 ---
 
@@ -256,7 +236,7 @@ Each provider declares `ParentEntityKeys` (e.g., `crm.contact -> ["crm.account"]
 |---|---|---|---|
 | **`DataTransferJob`** (`DataTransfer`) | `DataTransfer` | Tracks job lifecycle (`Queued`, `Running`, `Completed`, `CompletedWithErrors`, `Failed`, `Cancelled`), `EntityKey`, `Mode`, `IsMultiSheet`, row counters, `TenantId`, actor snapshot metadata, blob references, `ExpiresAtUtc` (24h). | **Persisted in DB** |
 | **`SavedMappingPreset`** (`DataTransfer`) | `DataTransfer` | Per-tenant, per-entity reusable column mapping profiles (`Name`, `EntityKey`, `ImportMode`, serialized `Mappings` JSON, `IsDefault`). | **Persisted in DB** |
-| **`ExternalLegacyKeyMap`** (`DataTransfer`) | `DataTransfer` | Maps `(TenantId, EntityKey, ExternalKey) <-> InternalEntityId` across imports. **Note:** [`ExternalLegacyKeyMapConfiguration.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Persistence/Configurations/ExternalLegacyKeyMapConfiguration.cs#L22-L23) configures **non-unique** indexes on `(TenantId, EntityKey, ExternalKey)` and `(TenantId, EntityKey, InternalEntityId)`. | **Persisted in DB** |
+| **`ExternalLegacyKeyMap`** (`DataTransfer`) | `DataTransfer` | Maps `(TenantId, EntityKey, ExternalKey) <-> InternalEntityId` across imports. [`ExternalLegacyKeyMapConfiguration.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Persistence/Configurations/ExternalLegacyKeyMapConfiguration.cs#L1-L25) enforces a **unique index** on `(TenantId, EntityKey, ExternalKey)` (`AddUniqueExternalLegacyKeyMapIndex` across SQL Server/Oracle/PostgreSQL) plus non-unique `(TenantId, EntityKey, InternalEntityId)`. | **Persisted in DB** |
 | **Outbox / Inbox** (`DataTransfer`) | `DataTransfer` | Module-owned transactional outbox/inbox tables for domain events and cleanup/job completion messaging. | **Persisted in DB** |
 | **Blob Container `"data-transfer"`** | `DataTransfer` / Core Storage | Stores sanitized temporary upload files (`uploadId`), async export files, and rejected error workbooks (`_RowNumber`, `_Error*`). Auto-purged after **24 hours** by `DataTransferArtifactCleanupJob`. | **Persisted in Blob Storage (24h TTL)** |
 | **Entity Catalog & Descriptors** | `CRM`, `PartyKernel`, `Identity` + `CustomFields` | Provider metadata (`EntityKey`, `OwningModule`, columns, permissions, quotas) compiled in providers + merged dynamically with `CustomFields` DB definitions. | **Compiled in DI + Runtime Merged** |
@@ -271,36 +251,37 @@ Each provider declares `ParentEntityKeys` (e.g., `crm.contact -> ["crm.account"]
 
 #### End-to-End Enforcement Sequence
 1. **Authentication (`Layer 1/2`):** Every endpoint on [`DataTransferController`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Host/API/Controllers/DataTransfer/DataTransferController.cs#L22-L24) requires `[Authorize]` Bearer JWT authentication and applies `per-user` rate limiting (`export-heavy` additionally wraps `template`, `export`, `export/jobs`, `download/{artifactKind}`).
-2. **Tenant Context Guard:** Operations require an active resolved tenant. Platform Super Admins browsing `/admin/data-exchange*` without a selected tenant receive HTTP `422` (`DataTransfer.TenantRequired`), triggering [`DataExchangeTenantRequiredCard.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/components/DataExchangeTenantRequiredCard.tsx#L1-L78) in the UI.
-3. **Feature Flags & Edition Entitlements:**
-   - **DataTransfer Commands** implement `IRequireFeature` (`DataTransfer.Access`, `DataTransfer.Import`, `DataTransfer.Export`, `DataTransfer.MultiSheetMigration`), enforced automatically in the AstraFlow mediator pipeline. **DataTransfer Queries** in `DataTransferQueries.cs` do **not** implement `IRequireFeature` (creating pipeline asymmetry between Commands and Queries, even though `GetEffectiveDescriptor` checks module feature flags per entity).
+2. **Tenant Context Guard:** Operations require an active resolved tenant. Platform Super Admins browsing `/data-exchange*` without a selected tenant receive HTTP `422` (`DataTransfer.TenantRequired`), triggering [`DataExchangeTenantRequiredCard.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/components/DataExchangeTenantRequiredCard.tsx#L1-L78) in the UI.
+3. **Symmetric Feature Flags & Edition Entitlements:**
+   - **Both Commands AND all 8 Queries** (`DataTransferCommands.cs` + `DataTransferQueries.cs`) implement `IRequireFeature` (`DataTransfer.Access`, `DataTransfer.Import`, `DataTransfer.Export`, `DataTransfer.MultiSheetMigration`), closing prior Query asymmetry; template/download/job endpoints additionally validate owning-module and multi-sheet features/permissions inside `DataExchangeOrchestrator` fail-closed.
    - **Entity Providers** declare owning-module Edition features (e.g., `CRM.Enabled` + `CRM.DataImport`, `PartyKernel.Enabled` + `PartyKernel.DataImport`, `Identity.*.Enabled` + `Identity.BulkProvisioning`). Entities whose features are disabled on the tenant's plan are excluded from the Catalog and rejected on direct invocation.
 4. **RBAC / PBAC Permissions:**
    - Endpoints enforce DataTransfer permissions via `DataTransferPermissionProvider`: `datatransfer.jobs.view` (`entities`, `descriptor`, `template`, `jobs`, `download`), `datatransfer.jobs.manage` (`inspect`, `dry-run`, `import`, `export`, `export/jobs`, `cancel`), `datatransfer.presets.view`, `datatransfer.presets.manage`, and `datatransfer.migrations.execute` (frontend toolbar also recognizes legacy alias `datatransfer.migration.execute`).
    - Orchestrator additionally validates each target entity's module read/create/update permissions on import/export execution.
-5. **Quotas & Concurrency Leases:**
-   - Only **`identity.admin`** (`QuotaResourceType = Admin`) invokes atomic 2-hour slot reservation (`TryReserveSlotsAsync`) prior to chunk execution.
-   - `crm.lead` (`CRM.MaxLeads`), `crm.opportunity` (`CRM.MaxOpportunities`), `party.person` / `party.organization` (`PartyKernel.Parties.MaxPerTenant`), and `identity.user` (`Identity.Users.MaxPerTenant`) set `QuotaFeatureKey` with `QuotaResourceType = null`; they evaluate capacity via snapshot count (`provider.GetCurrentUsageCountAsync(tenantId)`), which protects single uploads but leaves concurrent simultaneous uploads open to TOCTOU races.
+5. **Atomic Quotas & Concurrency Leases Across All 6 Quota-Bound Entities:**
+   - All `6` quota-bound providers (`identity.admin` -> `QuotaResourceTypes.Admin`, `identity.user` -> `QuotaResourceTypes.User`, `crm.lead` -> `QuotaResourceTypes.CrmLead`, `crm.opportunity` -> `QuotaResourceTypes.CrmOpportunity`, `party.person` / `party.organization` -> `QuotaResourceTypes.Party`) wire `QuotaCounterProvisioner.QuotaFeatureMap` and invoke `EnsureQuotaCounterAndGetUsageAsync(..., failClosedOnFiniteError: true)` + atomic relational CAS leases (`TryReserveSlotsAsync` in `QuotaCounterRepository`) for projected net-new inserts (`EstimateNetNewInsertsAsync`).
+   - Multi-sheet jobs track multiple distinct lease tokens and release all of them atomically on completion, cancellation (`CancelJobAsync`), or orphan reaper recovery (`RecoverOrphanedRunningJobsAsync`). If finite quota counter provisioning fails, `EnsureImportGateAsync` fails closed with `DATA_TRANSFER_QUOTA_PROVISIONING_FAILED`.
 6. **Field-Level Security (FLS) & Sensitive Data:**
    - `DataExchangeSecurityPolicy` blocks `35` `HardDeniedNames`, `5` `ImportDeniedNames`, and `12` `HardDeniedSubstrings`.
-   - `IRestrictedFieldsResolver` removes/redacts user-restricted fields per entity (`RestrictedFields`), and `CustomFieldBatchDataExchangeBridge` omits `Confidential` custom fields from metadata when `!canViewSensitive`.
+   - `IRestrictedFieldsResolver` removes/redacts user-restricted fields per entity (`RestrictedFields`), while `CustomFieldBatchDataExchangeBridge` omits `Confidential` custom fields when `!canViewSensitive`, stages encryption on detached scratch entities on write, and decrypts/redacts safely via BYOK on authorized export.
    - Generated admin/user credentials use `[AstraSensitive]` on `EphemeralCredentials`, `IContainsSecretsInResponse`, and `OneTimePasswordSyncLimit = 100`.
-7. **Upload Hardening & Cancellation Safety:**
+7. **Upload Hardening & Concurrency-Safe Recovery:**
    - `OwaspSpreadsheetSecurityValidator` enforces magic-byte, zip-ratio, macro, and XXE blocks on `POST inspect` (`26,214,400` byte cap).
-   - Cancelling jobs (`POST jobs/{jobId}/cancel`) handles `DbUpdateConcurrencyException` safely when background workers concurrently update job progress (`DataExchangeNormalizationAndWorkerTests` verified).
+   - `TrySaveJobMutationAsync` uses optional `expectedPreMutationStatus` and `verifyReloadedState` guards on `DbUpdateConcurrencyException` (detaching outbox entries and clearing stale domain events before checking whether a job was already cancelled or updated concurrently).
 
 #### UI-Only vs. Server-Enforced Boundary Matrix
 
 | Control / Safeguard | UI Enforcement | Server Enforcement | Verdict |
 |---|---|---|---|
 | **Tenant Selection Guard** | Displays `DataExchangeTenantRequiredCard` when API returns `DataTransfer.TenantRequired` | Rejects tenantless requests with HTTP `422 DataTransfer.TenantRequired` | **Server-Enforced** |
-| **RBAC & Entity Permissions** | Hides toolbar buttons (`useDataExchangeToolbarViewModel`) | Controller `[Authorize]` + handler/orchestrator permission checks | **Server-Enforced** |
-| **Feature Flags (`DataTransfer.*` / Module)** | Filters Catalog entities & disables Multi-Sheet toggle | Enforced via `IRequireFeature` on **Commands** and descriptor checks; Queries omit `IRequireFeature` | **Partially Asymmetric (strong on Commands)** |
+| **RBAC & Entity Permissions** | Hides toolbar buttons & unbacked entity triggers (`useDataExchangeToolbarViewModel`) | Controller `[Authorize]` + handler/orchestrator permission checks | **Server-Enforced** |
+| **Feature Flags (`DataTransfer.*` / Module)** | Filters Catalog entities & disables Multi-Sheet toggle | Symmetric `IRequireFeature` on Commands AND all 8 Queries + fail-closed template/artifact gates | **Server-Enforced** |
 | **Upload Size, Macro, Zip-Bomb, XXE** | Client `.xlsx/.csv/.tsv` file picker accept filter | `RequestSizeLimit(26_214_400)` + `OwaspSpreadsheetSecurityValidator` | **Server-Enforced** |
-| **Column Header Compatibility Checks** | `sheet-compatibility.ts` & `StudioMappingStep` warnings/tooltips | Orchestrator re-validates full workbook from blob on `dry-run` & `import` | **Server-Enforced (UI is UX assist)** |
-| **FLS & Hard-Denied Fields** | `ImportOnly` & restricted columns hidden in Export/Mapping UI | `DataExchangeSecurityPolicy` + `IRestrictedFieldsResolver` + `GetCustomFieldColumnsAsync` (`Confidential` decrypt bug on authorized export) | **Server-Enforced (has Confidential decrypt defect)** |
+| **Column Header & Schema Drift Checks** | `sheet-compatibility.ts` + `SchemaWarningsBanner.tsx` structured diagnostics | SHA-256 `_scripe_meta` drift check on `inspect` + full blob re-validation on `dry-run` & `import` | **Server-Enforced + UI Assist** |
+| **FLS, Hard-Denied Fields & BYOK** | `ImportOnly` & restricted columns hidden in Export/Mapping UI | `DataExchangeSecurityPolicy` + `IRestrictedFieldsResolver` + scratch BYOK encryption + authorized decrypt/fail-closed `[REDACTED]` | **Server-Enforced** |
+| **Quota Ceiling Under Concurrency** | Dry-Run shows remaining capacity | Atomic CAS `QuotaCounterRepository` 2h leases across all 6 quota-bound entities + fail-closed provisioner | **Server-Enforced** |
 | **Confirm Cancel Studio Dialog** | `StudioConfirmExitDialog` prevents accidental modal close | Not applicable (local draft state until `POST import`) | **UI-Only (Intentional UX)** |
-| **Multi-Sheet Cluster List in CRM Leads** | `useLeadsCrudConfig.tsx` hardcodes `multiSheetEntityKeys` | Server resolves provider DAG via `Topology` (subject to `sameModule` over-grouping) | **Divergent (Hardcoded UI + Permissive Server)** |
+| **Multi-Sheet Cluster Discovery** | Resolved dynamically from backend catalog (`useLeadsCrudConfig.tsx` override removed) | Server resolves DAG strictly via `ParentEntityKeys` & shared quotas (no `sameModule` leak) | **Server-Driven & Aligned** |
 
 ---
 
@@ -308,7 +289,7 @@ Each provider declares `ParentEntityKeys` (e.g., `crm.contact -> ["crm.account"]
 
 ### Scenario 1: Add Data Exchange Support for an Existing Entity
 
-Suppose your module (`YourModule`) already has a persisted EF Core entity (for example, `TrainingSession` with `entityTypeKey = "academy.training-session"`), and a Frontend `GenericCrudView` already exists (or needs wiring). **Do NOT inherit from `EfCoreEntityDataExchangeProviderBase`**; follow the production direct-provider pattern used by `CRM`, `PartyKernel`, and `Identity`.
+Suppose your module (`YourModule`) already has a persisted EF Core entity (for example, `TrainingSession` with `entityTypeKey = "academy.training-session"`), and a Frontend `GenericCrudView` already exists (or needs wiring). Follow the production batch-query direct-provider pattern used by `CRM`, `PartyKernel`, and `Identity` (or inherit from the **Slice 8-hardened [`EfCoreEntityDataExchangeProviderBase.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/EfCoreEntityDataExchangeProviderBase.cs)** if its `500`-row keyset streaming and virtual natural-key hooks fit your entity cleanly).
 
 1. **Files to Inspect First:**
    - Reference contract: [`DataExchangeContracts.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Application/DataExchange/DataExchangeContracts.cs) (`IEntityDataExchangeProvider`, `DataExchangeEntityDescriptor`, `DataExchangeColumnDescriptor`).
@@ -357,11 +338,11 @@ Suppose your module (`YourModule`) already has a persisted EF Core entity (for e
        // dataExchange: { entityKey: "academy.training-session", hideToolbarActions: false },
      };
      ```
-   - Note: [`entity-display-names.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/utils/entity-display-names.ts) provides a fallback lookup map (`KNOWN_ENTITY_NAMES_EN/AR`) used by Admin Jobs/Presets tables when descriptors aren't passed; rely on catalog descriptors or update display name mappings cleanly if Admin Jobs/Presets tables show raw keys.
+   - Note: [`entity-display-names.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/utils/entity-display-names.ts) dynamically registers bilingual names from the live backend catalog via `registerEntityDisplayNames` (static `KNOWN_ENTITY_NAMES_*` dictionaries were removed); ensure your backend provider supplies clear EN/AR display names.
 6. **Tests Required:**
    - Backend (`DataTransfer.Application.Tests` or `{Module}.Application.Tests`): Validate Insert/Update/Upsert natural keys, duplicate rejection (`DUPLICATE_NATURAL_KEY`), missing-update rejection (`RECORD_NOT_FOUND`), FLS restricted field exclusion on export, CustomFields round-trip, and quota enforcement.
    - Run: `dotnet test SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj`
-7. **Expected Runtime Behavior:** The new `entityKey` immediately appears in `GET /api/v1/data-transfer/entities`, `/admin/data-exchange`, and the CRUD page's Data Exchange toolbar/studio with Smart Templates, Dry-Run, Import, Export, and CustomFields support.
+7. **Expected Runtime Behavior:** The new `entityKey` immediately appears in `GET /api/v1/data-transfer/entities`, `/data-exchange`, and the CRUD page's Data Exchange toolbar/studio with Smart Templates, Dry-Run, Import, Export, and CustomFields support.
 
 ---
 
@@ -380,7 +361,7 @@ Suppose you add a persisted property `FederationLicenseCode` (max length `64`, o
 2. **Impact on Existing Templates, Presets & Re-Uploads:**
    - **Smart Templates:** Newly generated `.xlsx`/`.csv` templates automatically include the new column.
    - **Saved Presets:** Existing `SavedMappingPreset` JSON records continue working; old presets simply omit the new optional column until users update/re-save them.
-   - **Pre-downloaded Workbooks:** Older `.xlsx` files lacking the new header succeed if the new core field is optional; if added as required, Dry-Run rejects rows until a value/default mapping is supplied (remember `_scripe_meta` stores `"1.0"`, not a hash, so upload inspection won't fail with a stale-version error).
+   - **Pre-downloaded Workbooks:** Older `.xlsx` files lacking the new header succeed if the new core field is optional, while `InspectUploadAsync` checks the `_scripe_meta` SHA-256 `SchemaFingerprint` and surfaces a structured non-blocking `TEMPLATE_FINGERPRINT_DRIFT` banner (`SchemaWarningsBanner.tsx`) so users know columns changed since the template was downloaded; if the field is required, Dry-Run rejects rows until a value/default mapping is supplied.
 3. **Tests Required:** Update/add row normalization, Create/Update persistence, and Export round-trip assertions in `CrossModuleProviderNormalizationTests` / `DataExchangeOrchestratorExecutionTests`.
 
 ---
@@ -397,9 +378,9 @@ Suppose a tenant administrator opens the Custom Fields management screen and add
    3. Downloading an `.xlsx` template writes column `"cf:preferred_club_size"` and adds an Excel validation dropdown from row `2` to `5000` (provided joined values `<= 240` chars).
    4. Importing an `.xlsx` routes `"cf:preferred_club_size"` through CustomFields batch validation & persistence after core `CrmLead` rows commit their `Guid` IDs in each `250`-row chunk.
    5. Exporting `crm.lead` hydrates `"cf:preferred_club_size"` via `GetExportValuesBatchAsync`.
-3. **Important Operational Warnings:**
-   - **Confidential Sensitivity Caveat:** Do **not** rely on Data Exchange export for fields marked `FieldSensitivity.Confidential` until the missing `_fieldEncryption.Decrypt` fix is shipped (`CustomFieldBatchDataExchangeBridge.cs:L354-L364`).
-   - **Target Entity Alignment:** Only the `10` entities backed by `IEntityDataExchangeProvider` expose custom fields in Data Exchange Studio (adding a custom field to one of the `25` Frontend-only `entityTypeKey` entities has no backend Data Exchange provider yet).
+3. **Important Operational Notes:**
+   - **Confidential Sensitivity Protection:** `FieldSensitivity.Confidential` fields encrypt cleanly via detached scratch entities on import and decrypt cleanly on authorized BYOK export (failing closed to `"[REDACTED]"` if missing/invalid key or `!canViewSensitive`).
+   - **Target Entity Alignment:** Only the `10` entities backed by `IEntityDataExchangeProvider` expose custom fields in Data Exchange Studio (`25` unbacked Frontend `entityTypeKey` views remain dynamically hidden until backend providers are implemented).
 
 ---
 
@@ -420,10 +401,10 @@ Suppose you build a new `Academy` module with `academy.program` (Root) -> `acade
 3. **DI & Security Registration:**
    - Register all three providers in `Academy.Infrastructure/DependencyInjection.cs` with `services.AddScoped<IEntityDataExchangeProvider, ...>()`.
    - Define `Academy.Enabled` / `Academy.DataImport` features in `IModuleFeatureProvider`, `Academy` permissions in `IModulePermissionProvider`, and wire edition seeding.
-4. **`sameModule` Clustering Gotcha:**
-   - Because `CatalogDiscovery.cs:L99-L103` uses `if (sameModule || isChildOfCluster || isParentOfCluster)`, **any fourth standalone entity** added to `Academy` (e.g., `academy.equipment` with `ParentEntityKeys = []`) will automatically be swept into the `Academy` multi-sheet cluster alongside `program`/`cohort`/`enrollment` until `sameModule` is removed from cluster discovery.
+4. **Strict DAG Clustering:**
+   - Because `ComputeRelatedMultiSheetEntityKeys` now traverses only `ParentEntityKeys` graph edges and shared quotas (no `sameModule` grouping), adding an unrelated fourth standalone entity (`academy.equipment` with `ParentEntityKeys = []`) keeps it cleanly isolated instead of dragging it into the `Academy` multi-sheet cluster.
 5. **Frontend Wiring:**
-   - Set `entityTypeKey` on each CRUD view (`ProgramListView`, `CohortListView`, `EnrollmentListView`). `DataExchangeToolbarActions` automatically enables **Multi-Sheet Migration** whenever `relatedMultiSheetEntityKeys.length > 1` AND the user has `datatransfer.migrations.execute` (no hardcoded array needed if relying on catalog discovery).
+   - Set `entityTypeKey` on each CRUD view (`ProgramListView`, `CohortListView`, `EnrollmentListView`). `DataExchangeToolbarActions` automatically enables **Multi-Sheet Migration** whenever backend catalog discovery returns `relatedMultiSheetEntityKeys.length > 1` AND the user holds `datatransfer.migrations.execute`.
 6. **Required Tests:**
    - Multi-sheet out-of-order workbook test (tabs placed `Enrollment` -> `Cohort` -> `Program` proving `Topology` executes `Program` -> `Cohort` -> `Enrollment`).
    - Failed-parent cascade test (invalid `Program` row cascades rejection with `_CascadeParentRef` to child `Cohort`/`Enrollment` rows without aborting valid branches).
@@ -460,9 +441,9 @@ flowchart TD
     DI3 --> Enum
     Enum --> OrchCtor["DataExchangeOrchestrator (_providers Case-Insensitive Dictionary)"]
     Req["GET /api/v1/data-transfer/entities"] --> OrchCtor
-    OrchCtor --> Gate{"Tenant Features + User Permissions Active?"}
+    OrchCtor --> Gate{"IRequireFeature + Tenant Module Features + Permissions?"}
     Gate -->|No| Skip["Exclude Entity from Tenant Catalog"]
-    Gate -->|Yes| Cluster["ComputeRelatedMultiSheetEntityKeys (Bug: includes sameModule)"]
+    Gate -->|Yes| Cluster["ComputeRelatedMultiSheetEntityKeys (ParentEntityKeys DAG + Shared Quotas)"]
     Cluster --> Resp["Return Dynamic Catalog Summary (Permissions, Modes, Parents, Quota)"]
 ```
 
@@ -485,11 +466,11 @@ sequenceDiagram
     Orch-->>Admin: Merged Effective Descriptor (Core + cf:*)
     Admin->>Orch: POST /import (Mapped Rows)
     Orch->>Prov: ExecuteChunkAsync(250 rows) -> Commits & Returns EntityIds
-    Orch->>Bridge: Batch Persist Custom Field Values (Encrypts >= Confidential)
+    Orch->>Bridge: Batch Persist via Scratch Entity BYOK Encrypt (CUSTOM_FIELD_PERSISTENCE_FAILED on err)
     Admin->>Orch: POST /export
     Orch->>Prov: ExportRowsAsync (Core Rows)
-    Orch->>Bridge: GetExportValuesBatchAsync (Bug: Misses Decrypt if Confidential)
-    Bridge-->>Orch: Append cf:* Strings (Redacted if !canViewSensitive)
+    Orch->>Bridge: GetExportValuesBatchAsync (BYOK Decrypt if canViewSensitive else '[REDACTED]')
+    Bridge-->>Orch: Append cf:* Strings Safely Across All 10 Value Columns
 ```
 
 ### Diagram 4: Single-Sheet Import Sequence
@@ -533,23 +514,23 @@ sequenceDiagram
 sequenceDiagram
     participant User
     participant API as DataTransferController
-    participant Top as Topology Sorter (Kahn's Algorithm)
+    participant Top as TryTopologicalSortSheets (Fail-Fast)
     participant Orch as DataExchangeOrchestrator
     participant Map as ExternalLegacyKeyMap Table
     participant Prov as Parent & Child Providers
 
     User->>API: GET /template?entityKey=crm.lead&multiSheet=true
-    API-->>User: Multi-Tab .xlsx + 'Field Guide' + Hidden '_scripe_meta' ('1.0')
+    API-->>User: Multi-Tab .xlsx + 'Field Guide' + Hidden '_scripe_meta' (SHA-256)
     User->>API: POST /inspect & /import (isMultiSheet=true)
-    API->>Top: Topological Sort over ParentEntityKeys (Cycles append remaining silently)
-    Top-->>Orch: Ordered Sheets (e.g. Account -> Contact -> Opportunity)
-    loop For Each Sheet in Topological Order
+    API->>Top: Topological Sort over ParentEntityKeys (Rejects Cycles/Missing Parents)
+    Top-->>Orch: Ordered Sheets (e.g. Account -> Lead -> Contact -> Opportunity)
+    loop For Each Sheet in Topological Order (250-Row Chunks)
+        Orch->>Map: FilterInsertExternalKeyConflictsAsync (Pre-Commit Conflict Guard)
         Orch->>Prov: ExecuteChunkAsync (Chunks of 250 Rows)
         Prov-->>Orch: Outcomes (Created InternalEntityId OR Failed Parent ExternalKey)
-        Note over Orch: Valid Parent ExternalKey -> InternalId Cached in Memory
+        Orch->>Map: PersistChunkExternalLegacyKeyMapsAsync (Immediately Per Chunk)
         Note over Orch: Failed Parent ExternalKey -> Child Rows Cascade-Rejected (_CascadeParentRef)
     end
-    Orch->>Map: PersistExternalLegacyKeyMapsAsync (Once After ALL Sheets Complete)
     Orch-->>User: Complete Job + Multi-Tab Rejected .xlsx Artifact
 ```
 
@@ -570,7 +551,7 @@ sequenceDiagram
     Note over Ctrl: Enforces 'export-heavy' Rate Limit & X-Content-Type-Options: nosniff
     Ctrl->>Orch: Resolve Descriptor + Strip HardDenied & FLS Restricted Fields
     Orch->>Prov: ExportRowsAsync (AsNoTracking, Clamped <= 50,000 rows)
-    Orch->>Bridge: GetExportValuesBatchAsync (Confidential Masked if Unauthorized)
+    Orch->>Bridge: GetExportValuesBatchAsync (BYOK Decrypt if canViewSensitive else '[REDACTED]')
     Orch->>Out: Format Cells ('@' NumberFormatId 49 for XLSX / Neutralize + Bidi Strip for CSV)
     Out-->>User: Binary Download Stream or 24h Blob URL (/jobs/{id}/download/export)
 ```
@@ -582,7 +563,7 @@ flowchart LR
     subgraph DT["DataTransfer Schema (Isolated Module Ownership)"]
         Jobs["DataTransferJob (Status, Counters, ActorSnapshot, 24h ExpiresAtUtc)"]
         Presets["SavedMappingPreset (TenantId, EntityKey, JSON Mappings, IsDefault)"]
-        Legacy["ExternalLegacyKeyMap (Non-Unique Indexes: TenantId + EntityKey + Ext/Int Id)"]
+        Legacy["ExternalLegacyKeyMap (Unique Index: TenantId + EntityKey + ExternalKey)"]
         Outbox["DataTransfer Outbox & Inbox Tables"]
     end
 
@@ -603,18 +584,19 @@ flowchart LR
     Jobs -->|"References Blob Keys"| Blob
 ```
 
-### Diagram 8: Background Job Execution, Cancellation & Recovery
+### Diagram 8: Background Job Execution, Cancellation & Orphan Recovery
 
 ```mermaid
 stateDiagram-v2
     [*] --> Queued: Async import or export job created
-    Queued --> Running: ImmediateWorker or 1m sweep picks up job
+    Queued --> Running: ImmediateWorker registers CancellationToken & runs
     Running --> Completed: All chunks committed and zero rejections
     Running --> CompletedWithErrors: Valid chunks committed and rejected xlsx written
     Running --> Failed: Unhandled chunk error or validation block
-    Queued --> Cancelled: Cancel endpoint requested
-    Running --> Cancelled: Concurrency-safe cancellation applied
-    Running --> OrphanedStuck: API host crash leaves job stranded
+    Queued --> Cancelled: CancelJobAsync (Releases all distinct quota leases)
+    Running --> Cancelled: Concurrency-guarded cancellation signal applied
+    Running --> OrphanReaper: Crash/Restart leaves job > 10m & !IsJobActive
+    OrphanReaper --> Failed: RecoverOrphanedRunningJobsAsync fails & releases leases
     CompletedWithErrors --> [*]: Download rejected xlsx and re-upload offline
 ```
 
@@ -622,153 +604,78 @@ stateDiagram-v2
 
 ## 5. Dynamic vs. Hardcoded Audit
 
-The table below separates what genuinely adapts dynamically at runtime from what requires C# compilation or manual TypeScript updates.
+The table below separates what genuinely adapts dynamically at runtime from what requires C# compilation or explicit configuration.
 
 | Dimension | Mechanism Used | Classification | Evidence / Exact Behavior |
 |---|---|---|---|
 | **Core Entity Catalog** | `IEnumerable<IEntityDataExchangeProvider>` in ASP.NET DI | **Compiled / DI-Registered** | Adding a provider requires C# implementation + `AddScoped` + API restart; no DB entity catalog table exists. |
-| **Core Columns & Natural Keys** | Hardcoded inside each provider's descriptor & `ExecuteChunkAsync` | **Compiled / Hardcoded per Provider** | All `10` providers define static core columns and custom SQL batch lookup logic (`EfCoreEntityDataExchangeProviderBase` is unused). |
+| **Core Columns & Natural Keys** | Hardcoded inside each provider's descriptor & `ExecuteChunkAsync` | **Compiled / Hardcoded per Provider** | All `10` providers implement `IEntityDataExchangeProvider` with SQL batch lookup helpers (`EfCoreEntityDataExchangeProviderBase` refactored in Slice 8 for future adoption). |
 | **Tenant Custom Fields (`cf:*`) & Dropdowns** | `CustomFields` DB + `ICustomFieldBatchDataExchangeBridge` | **Truly Dynamic (Runtime DB / Per-Tenant)** | Newly created Custom Fields and `OptionSet` dropdowns appear automatically on next descriptor/template/export without code changes or restart. |
-| **Entitlements & Permissions Filtering** | Tenant Edition features & user RBAC/PBAC evaluated per request | **Truly Dynamic (Runtime Tenant Scope)** | Disabled modules or missing permissions hide catalog entities dynamically per tenant/user. |
-| **Mapping Presets & Defaults** | `SavedMappingPreset` table (`TenantId`, `EntityKey`, `Mappings` JSON) | **Truly Dynamic (User/Tenant Persisted)** | Tenants create, rename, set default, and apply saved mapping profiles via UI/API. |
+| **Entitlements & Permissions Filtering** | `IRequireFeature` on all Commands & Queries + RBAC/PBAC | **Truly Dynamic (Runtime Tenant Scope)** | Disabled modules or missing permissions hide catalog entities dynamically per tenant/user and enforce fail-closed API checks. |
+| **Mapping Presets & Defaults** | `SavedMappingPreset` table (`TenantId`, `EntityKey`, `Mappings` JSON) | **Truly Dynamic (User/Tenant Persisted)** | Tenants create, rename, set default, and apply saved mapping profiles via UI/API with drift detection warnings. |
 | **Normalization & Transform Rules** | `SpreadsheetValueNormalizer` (`10` offset / `52` wall-clock date formats, `16` currency tokens, `17` transform switches) | **Compiled Engine + Per-Column Runtime Config** | Engine rules are compiled in `Core.Application`; users dynamically toggle switches (`DataExchangeTransformRule`) per mapped column. |
-| **Multi-Sheet Cluster Grouping** | `CatalogDiscovery.ComputeRelatedMultiSheetEntityKeys` + `useLeadsCrudConfig.tsx` | **Buggy Heuristic + Frontend Override** | Server groups by `sameModule || isChildOfCluster || isParentOfCluster`; CRM Leads also hardcodes all 5 `multiSheetEntityKeys` in TS (`useLeadsCrudConfig.tsx:L83-89`). |
-| **Entity Display Names (Admin Jobs/Presets)** | `entity-display-names.ts` `KNOWN_ENTITY_NAMES_EN/AR` | **Semi-Hardcoded Frontend Fallback** | `JobsExecutionView.tsx:L61` and `PresetsView.tsx:L50` omit descriptor objects and fall back to a static dictionary (which still contains unimplemented `"party.relationship"`). |
-| **Quotas & Slot Reservation** | `QuotaFeatureKey` + `QuotaResourceType` (`Admin` only) | **Mixed (Tenant Quota Values Dynamic; Reservation Flag Hardcoded)** | Numeric quota limits vary per tenant Edition dynamically, but atomic 2h lease reservation only fires for `identity.admin`; 9 other providers leave `QuotaResourceType = null`. |
-| **Frontend View Auto-Discovery** | `GenericCrudView` `entityTypeKey` prop (`35` views) | **Semi-Dynamic (Frontend Convention)** | Setting `entityTypeKey` auto-wires Studio UI, though `25` of `35` frontend-wired entities currently have no backend provider. |
-| **Security Policies (`HardDenied` Lists)** | `DataExchangeSecurityPolicy` + `IRestrictedFieldsResolver` | **Mixed (Hardcoded Guard + Dynamic FLS)** | `35` hard-denied, `5` import-denied, and `12` substring blocks are compile-time constants; FLS role restrictions resolve dynamically per user. |
+| **Multi-Sheet Cluster Grouping** | `CatalogDiscovery.ComputeRelatedMultiSheetEntityKeys` | **Truly Dynamic Graph Traversal** | Groups strictly by `ParentEntityKeys` DAG edges and shared quota keys (no `sameModule` heuristic; `useLeadsCrudConfig.tsx` override removed). |
+| **Entity Display Names (Admin Jobs/Presets)** | `registerEntityDisplayNames` fed by runtime catalog | **Truly Dynamic Runtime Registry** | Populated dynamically from the live backend catalog response; static `KNOWN_ENTITY_NAMES_*` and stale `"party.relationship"` removed. |
+| **Quotas & Slot Reservation** | `QuotaFeatureKey` + `QuotaResourceTypes.*` (`6` entities) | **Truly Dynamic + Atomic Lease Protection** | Numeric quota limits resolve dynamically per tenant Edition, and all `6` quota-bound entities enforce atomic 2h CAS leases + fail-closed counter provisioning. |
+| **Frontend View Auto-Discovery** | `GenericCrudView` `entityTypeKey` + live catalog check | **Dynamic Catalog Gating** | `35` frontend configs declare `entityTypeKey`; `useDataExchangeToolbarViewModel` queries the live catalog first so only the `10` backend-backed entities render buttons. |
+| **Security Policies (`HardDenied` Lists)** | `DataExchangeSecurityPolicy` + `IRestrictedFieldsResolver` | **Mixed (Compiled Guard + Dynamic FLS)** | `35` hard-denied, `5` import-denied, and `12` substring blocks are compile-time constants; FLS & BYOK decrypt/redaction resolve dynamically per user/tenant. |
 
 ---
 
-## 6. Enterprise Architecture Assessment, Failure Scenarios & Test Coverage Gaps
+## 6. Enterprise Architecture Assessment & Remediation Status (`2026-11-15`)
 
 ### Overall Enterprise Architecture Assessment
 
 - **Architectural Strengths:**
   - Clean modular isolation: `DataTransfer` never takes direct EF Core dependencies on owning module tables, communicating cleanly through `IEntityDataExchangeProvider` and `ICustomFieldBatchDataExchangeBridge`.
-  - Strong defense-in-depth on file I/O: OWASP magic bytes, ZIP-bomb caps, macro rejection, XML DTD prohibition, bidi stripping, CSV formula neutralization, and OpenXML `@` Text formatting cover real enterprise attack vectors.
-  - Thoughtful DX/UX ergonomics: 17-flag non-destructive normalizer (`Arabic-Indic` digits, EU/US separators, multi-locale dates, scientific-notation guards), 250-row chunked commits, offline Rejected `.xlsx` round-trip (`IsDiagnosticHeader`), `BulkAuditScope`, and full-screen isolated React Studio with exit confirmation and toast morphing.
-- **Architectural Weaknesses:**
-  - Broken DRY intent (`EfCoreEntityDataExchangeProviderBase` is completely bypassed by 100% of production providers).
-  - Non-transactional `ExternalLegacyKeyMap` timing + non-unique indexes create drift risks on partial/interrupted multi-sheet runs.
-  - Asymmetric feature/security behavior across Commands vs. Queries and single-entity atomic quota reservation (`identity.admin` only).
-  - Confidential CustomField encryption without matching export decryption.
+  - Symmetric pipeline governance: Both Commands and all `8` Queries enforce `IRequireFeature`, template/artifact downloads enforce fail-closed feature/permission checks, and all `6` quota-bound providers enforce atomic CAS reservations.
+  - Strong defense-in-depth on file I/O: OWASP magic bytes, ZIP-bomb caps, macro rejection, XML DTD prohibition, bidi stripping, CSV formula neutralization, OpenXML `@` Text formatting, SHA-256 `_scripe_meta` drift detection, and detached scratch BYOK encryption + safe decryption.
+  - Thoughtful DX/UX ergonomics: 17-flag non-destructive normalizer (`Arabic-Indic` digits, EU/US separators, multi-locale dates, scientific-notation guards), 250-row chunked commits with per-chunk `ExternalLegacyKeyMap` writes, offline Rejected `.xlsx` round-trip (`IsDiagnosticHeader`), `BulkAuditScope`, and full-screen isolated React Studio with exit confirmation and toast morphing.
 
-### Concrete Failure Scenarios
+### Audit Findings Remediated in Enterprise Hardening (Slices 1–8)
 
-1. **Authorized Export Leaks Encrypted Ciphertext Instead of Plaintext (Security / Functional Bug):**
-   - *Scenario:* Tenant admin creates a `FieldSensitivity.Confidential` custom field on `crm.lead`, imports values (encrypted on write via `_fieldEncryption.Encrypt` in `CustomFieldBatchDataExchangeBridge.cs:L304-L310`), and later runs an export as a privileged user (`canViewSensitive == true`).
-   - *Result:* Export emits raw encrypted Base64/ciphertext strings because `GetExportValuesBatchAsync` (`L354-L364`) omits `_fieldEncryption.Decrypt(...)`.
-2. **Concurrent Imports Exceed Tenant Quota Limits (TOCTOU Race Condition):**
-   - *Scenario:* Tenant is on a plan capped at `100` CRM Leads (`CRM.MaxLeads = 100`) with `90` existing leads. Two managers upload 10-row spreadsheets simultaneously.
-   - *Result:* Because `CrmLeadDataExchangeProvider` sets `QuotaResourceType = null`, neither request acquires an atomic `_quotaCounter.TryReserveSlotsAsync` lease. Both pass Dry-Run (`90 + 10 <= 100`) and commit `110` total leads.
-3. **Host Restart Orphans Background Imports in `Running` State Forever:**
-   - *Scenario:* A 20,000-row async import is halfway through `Running` chunks when the API pod restarts for deployment or OOM.
-   - *Result:* `DataTransferJobProcessorJob` only queries `Queued` jobs; interrupted `Running` jobs remain permanently stuck in `Running` (UI dock spins until manually cancelled, and any `identity.admin` 2h quota lease waits for expiry).
-4. **Unrelated Same-Module Entities Dragged Into Multi-Sheet Migration (`sameModule` Over-Grouping):**
-   - *Scenario:* An administrator clicks **Multi-Sheet Migration** from Users or CRM Leads.
-   - *Result:* `CatalogDiscovery.cs:L99-L103` groups unrelated `identity.admin` + `identity.user` together, and `crm.lead` drags in `crm.account`, `crm.contact`, `crm.opportunity`, and `crm.activity` even though `crm.lead` has `ParentEntityKeys = []`.
-5. **Partial Multi-Sheet Crash Loses Future Legacy Key Lookups (`PersistExternalLegacyKeyMapsAsync` Timing):**
-   - *Scenario:* A 5-sheet CRM migration commits 2,000 `crm.account` rows in Chunks 1–8 and then fails or is cancelled mid-way through `crm.opportunity`.
-   - *Result:* Because `PersistExternalLegacyKeyMapsAsync` (`Execution.cs:L131-L134`) runs once after all sheets finish, the committed accounts never get `ExternalLegacyKeyMap` entries, breaking follow-up child imports that reference those accounts by `ExternalKey`. Meanwhile, non-unique indexes on `ExternalLegacyKeyMapConfiguration.cs:L22-L23` permit duplicate mappings on retries.
-6. **Cyclic Provider Dependencies Execute Child Before Parent Silently:**
-   - *Scenario:* A developer mistakenly declares `A -> B` and `B -> A` in `ParentEntityKeys`.
-   - *Result:* `Topology.cs:L51-L55` breaks out of Kahn's loop and appends `remaining` silently instead of failing fast, importing children before parents without diagnostic error.
+1. **Slice 1 — Confidential Custom Fields BYOK Decryption & Scratch Staging (FIXED):**
+   - Import commit writes sensitive fields onto detached scratch entities before mutating tracked EF rows (`CUSTOM_FIELD_PERSISTENCE_FAILED` on encryption failure); authorized export resolves tenant BYOK keys under `try/catch`, preserves all `10` typed columns, and fails closed to `"[REDACTED]"`.
+2. **Slice 2 — Atomic Relational Quotas & Fail-Closed Provisioning (FIXED):**
+   - Extended `QuotaResourceTypes.*` across all `6` quota-bound providers (`CrmLead`, `CrmOpportunity`, `PartyPerson`/`PartyOrganization`, `User`, `Admin`), added `EnsureQuotaCounterAndGetUsageAsync(..., failClosedOnFiniteError: true)` (`DATA_TRANSFER_QUOTA_PROVISIONING_FAILED`), CAS SQL `ExecuteUpdate`, and multi-sheet lease cancellation/reconciliation.
+3. **Slice 3 — Orphan Running-Job Reaper & Cancellation Guards (FIXED):**
+   - Added `IDataTransferCancellationRegistry` on `DataTransferImmediateWorker`, concurrency-guarded `TrySaveJobMutationAsync` (`expectedPreMutationStatus`, `verifyReloadedState`), and `RecoverOrphanedRunningJobsAsync` (`> 10 min` cutoff) failing stale `Running` jobs and releasing leases.
+4. **Slice 4 — Multi-Sheet DAG, Cycle Fail-Fast & Per-Chunk Legacy Key Persistence (FIXED):**
+   - Removed `sameModule` heuristic from `ComputeRelatedMultiSheetEntityKeys`, enforced fail-fast `TryTopologicalSortSheets`, persisted `ExternalLegacyKeyMap` per 250-row chunk, added pre-commit `FilterInsertExternalKeyConflictsAsync` (`EXTERNAL_KEY_CONFLICT`), and created pure EF Core unique index migrations (`AddUniqueExternalLegacyKeyMapIndex` across `SqlServer`, `Oracle`, `PostgreSql`).
+5. **Slice 5 — Dynamic Frontend Catalog Discovery & Unbacked View Gating (FIXED):**
+   - Removed hardcoded `KNOWN_ENTITY_NAMES_*` and `useLeadsCrudConfig.tsx` `multiSheetEntityKeys` overrides; updated `useDataExchangeToolbarViewModel` to check `repo.listEntities` first so the `25` unbacked `entityTypeKey` views stay cleanly hidden without 404s.
+6. **Slice 6 — Symmetric Query Feature Gates & Fail-Closed Artifacts (FIXED):**
+   - Applied `IRequireFeature` across all `8` queries in `DataTransferQueries.cs` and fail-closed permission/feature verification inside `GenerateTemplateAsync` and `DownloadArtifactAsync`.
+7. **Slice 7 — SHA-256 Schema Fingerprinting & Structured Warnings UI (FIXED):**
+   - Added SHA-256 `SchemaFingerprint` inside `_scripe_meta`, structured `SchemaWarnings` (`TEMPLATE_FINGERPRINT_DRIFT`, `PRESET_*`) on `InspectUploadAsync`, and `SchemaWarningsBanner.tsx` in Studio Upload Step.
+8. **Slice 8 — Core `EfCoreEntityDataExchangeProviderBase` Refactoring (FIXED):**
+   - Replaced N+1 lookups and max-row truncation with `500`-row keyset streaming `(CreatedAt DESC, Id ASC)`, `500`-ID preloading, `.IgnoreQueryFilters()`, and per-row fallback hooks.
 
 ### Verified Test Coverage & Remaining Gaps
 
-#### Executed & Observed Passing Suites (Zero Failures)
-- **Backend [`DataTransfer.Application.Tests`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj):** **`155` passed / `155` total** (`70` `[Fact]`/`[Theory]` methods across `10` classes, `7.48s`):
-  - `CrmMultiSheetEndToEndTests` (`4`), `CrossModuleProviderNormalizationTests` (`6`), `DataExchangeNormalizationAndWorkerTests` (`9`), `DataExchangeOrchestratorExecutionTests` (`4`), `DataExchangeSecurityPolicyAndScopeTests` (`7`), `DataTransferCqrsAndReviewRegressionTests` (`8`), `MultiSheetDagAndPresetTests` (`4`), `OwaspSpreadsheetAndFormulaGuardTests` (`12`), `Phase2DataExchangeFeatureTests` (`7`), `SpreadsheetValueNormalizerTests` (`9`).
-- **Frontend Vitest (`src/core/data-exchange` + `src/modules/admin/data-transfer`):** **`72` passed / `72` total** across `15` test files (`21.97s`):
-  - Core Data Exchange (`9` files, `51` tests) + Admin Data Transfer Entities/Jobs/Presets (`6` files, `21` tests).
+#### Executed & Observed Passing Suites (Zero Failures in Data Exchange Scope)
+- **Backend [`DataTransfer.Application.Tests`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj)** (run with `--no-restore -p:BuildProjectReferences=false -m:1` because upstream unrelated `Identity.Application`/`Venue.Application` WIP fails full solution build): **`189` passed / `189` total (`0` failed, `0` skipped, `23 s`)**, including all `21` hardening `[Fact]` methods in [`EnterpriseHardeningSlicesTests.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/tests/DataTransfer.Application.Tests/EnterpriseHardeningSlicesTests.cs).
+- **Backend [`Entitlements.Application.Tests`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/tests/Entitlements.Application.Tests/Entitlements.Application.Tests.csproj)** (`--filter "FullyQualifiedName~Quota" -p:BuildProjectReferences=false`): **`64` passed / `64` total (`0` failed, `0` skipped, `10 s`)**.
+- **Frontend Vitest (`src/core/data-exchange`, `src/modules/admin/data-transfer`, `src/core/crud/components/generic-crud-view.phasec.test.tsx`):** **`97` passed / `97` total across `20` test files (`0` failed, `0` skipped, `108.99s`)**.
+- **Docs Portal Build (`scripe build docs`):** **Exited `0` (`36.42s`, `0` Errors, `0` Warnings)**.
+- **Architecture Checks:** `scripe arch-check --target frontend` **exited `0`** (`93/100`, `admin/data-transfer` scored **`100`** with `0` errors); `scripe arch-check --target backend` scored `DataTransfer` **`90`** with **`0` Errors** (`25` total errors confined exclusively to `Identity` [19] and `Venue` [6]).
 
-#### Concrete Test Coverage Gaps
-- **EF Core InMemory Only in `DataTransfer.Application.Tests`:** The test `.csproj` uses `Microsoft.EntityFrameworkCore.InMemory` (`L20`), leaving real SQL constraint violations, cross-schema SQL Server/Oracle/PostgreSQL behaviors, and row-version concurrency untested in `DataTransfer.Application.Tests`.
-- **Missing Confidential CustomField Authorized Export Round-Trip Test:** Current round-trip tests do not assert plaintext decryption of `FieldSensitivity.Confidential` values when `canViewSensitive == true`.
-- **Missing Multi-Sheet Cycle Rejection Test & Crash-Recovery Test:** No test exercises cyclic `ParentEntityKeys` failure or stale `Running` job recovery after worker crash.
-- **No Dedicated Query `IRequireFeature` Enforcement Tests:** Queries in `DataTransferQueries.cs` lack `IRequireFeature` pipeline enforcement tests.
-- **UI Studio Step Integration Tests Under-Represented:** Unit tests cover toolbar, export/dock, exit confirm dialog, normalization sections, mappers/repos, and validators, whereas full multi-step `DataExchangeStudioOverlay` state transitions rely on manual/Playwright UAT rather than headless Vitest suites in `src/core/data-exchange`.
+#### Remaining Open Items & Verification Scope Boundaries
+- **EF Core InMemory in Automated Suites:** [`DataTransfer.Application.Tests.csproj`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj) uses `Microsoft.EntityFrameworkCore.InMemory`, so relational index enforcement, cross-schema SQL DDL, and SQL Server/Oracle/PostgreSQL `ExecuteUpdate` CAS locking require live relational DB execution for final end-to-end SQL proof (unit tests verify LINQ CAS logic and EF model unique index metadata).
+- **Host `API.csproj` & Frontend Global Build Blockers (External Unrelated WIP):** `SCRIPE-Backend/src/Host/API/API.csproj` currently fails build (`130` CS errors: `120` in `Venue.Application`, `10` in `Identity.Application`), blocking `:5035` live API startup and post-hardening live Playwright E2E until repaired. Similarly, `SCRIPE-Frontend` `tsc --noEmit` / `next build` fails solely on external WIP in `src/modules/shared/auth/password-reset/src/presentation/views/ResetPasswordView.tsx` (`0` Data Exchange errors).
+- **25 Unbacked Frontend `entityTypeKey` Views:** `35` frontend configs declare `entityTypeKey`; `10` have backend providers and `25` backlog entities remain cleanly hidden from toolbars via catalog lookup until their module providers are implemented.
+- **P3 Cleanup Items:** [`AdminDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/Identity/Identity.Infrastructure/DataExchange/AdminDataExchangeProvider.cs#L91) and [`PartyContactPointDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Infrastructure/DataExchange/PartyContactPointDataExchangeProvider.cs#L62) still rely on ambient tenant query filters on usage count queries, and current `10` production providers directly implement `IEntityDataExchangeProvider` rather than inheriting the Slice 8-refactored `EfCoreEntityDataExchangeProviderBase`.
 
 ---
 
-## 7. Prioritized Improvement Roadmap
+## 7. Hardening History & Future Backlog
 
-### `P0` — Correctness, Security & Data Integrity
+All **P0** and **P1** items from the initial `2026-11-14` as-built audit (`Confidential` BYOK decryption, `sameModule` over-grouping, fail-fast topological DAG, per-chunk `ExternalLegacyKeyMap` + unique index, symmetric `IRequireFeature` across queries, atomic quotas across all `6` quota-bound entities, orphan `Running` job recovery, SHA-256 `_scripe_meta` drift check, and dynamic frontend catalog/display-name discovery) plus `EfCoreEntityDataExchangeProviderBase` refactoring were **completed on `2026-11-15`**. For full file-by-file change logs, test outputs, and residual risk details, see [`ENTERPRISE_HARDENING_IMPLEMENTATION_REPORT.md`](file:///d:/01_PROJECTS/SCRIPE/docs/data-exchange/ENTERPRISE_HARDENING_IMPLEMENTATION_REPORT.md), [`ENTERPRISE_HARDENING_TEST_EVIDENCE.md`](file:///d:/01_PROJECTS/SCRIPE/docs/data-exchange/ENTERPRISE_HARDENING_TEST_EVIDENCE.md), and [`ENTERPRISE_HARDENING_REMAINING_RISKS.md`](file:///d:/01_PROJECTS/SCRIPE/docs/data-exchange/ENTERPRISE_HARDENING_REMAINING_RISKS.md).
 
-1. **Decrypt `Confidential` Custom Fields on Authorized Export**
-   - **Problem:** Authorized users (`canViewSensitive == true`) receive encrypted ciphertext when exporting Confidential custom fields.
-   - **Evidence:** [`CustomFieldBatchDataExchangeBridge.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/CustomFields/CustomFields.Infrastructure/Services/CustomFieldBatchDataExchangeBridge.cs#L304-L310,L354-L364).
-   - **Proposed Solution:** Pass `IFieldEncryptionService` into export projection path when `canViewSensitive == true` and decrypt `ValueText`/`ValueLongText` for `Sensitivity >= FieldSensitivity.Confidential` before returning row dictionary values.
-   - **Simpler Alternative:** Exclude all `Confidential` custom fields from export unconditionally (`[REDACTED_EXPORT]`) if bulk export of encrypted custom fields violates security posture.
-   - **Trade-offs:** Decrypting in batches preserves round-trip parity; full exclusion avoids high-volume plaintext spreadsheet leakage.
-   - **Expected Value:** Eliminates silent data corruption on sensitive exports.
-   - **Required Tests:** Round-trip test creating a `FieldSensitivity.Confidential` field, importing a secret, exporting as unauthorized (`[REDACTED]` / omitted) AND authorized (exact plaintext restored).
-   - **Acceptance Criteria:** Authorized export returns exact original value; unauthorized export omits/redacts column.
-
-2. **Fix `sameModule` Over-Grouping & Fail Fast on Topological Cycles**
-   - **Problem:** Multi-sheet clustering groups unrelated entities sharing `OwningModule`, and cycles append silently in arbitrary order.
-   - **Evidence:** [`DataExchangeOrchestrator.CatalogDiscovery.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.CatalogDiscovery.cs#L99-L103) (`if (sameModule || isChildOfCluster || isParentOfCluster)`), [`DataExchangeOrchestrator.Topology.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Topology.cs#L51-L55), and [`useLeadsCrudConfig.tsx`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/modules/crm/leads/src/presentation/viewmodels/useLeadsCrudConfig.tsx#L80-L91).
-   - **Proposed Solution:** Compute connected components strictly over `ParentEntityKeys` graph edges (excluding `sameModule`), throw/return validation failure on topological cycles (`!progressed`), and remove the hardcoded `multiSheetEntityKeys` override from `useLeadsCrudConfig.tsx`.
-   - **Simpler Alternative:** Keep an opt-in `MigrationClusterKey` property on providers that want explicit multi-entity grouping beyond strict DAG edges (e.g., CRM 5-entity bundle) while removing unconditional `sameModule`.
-   - **Trade-offs:** Pure DAG stops `crm.lead` from dragging `crm.account`/`crm.contact` unless `MigrationClusterKey` is explicitly set; opt-in cluster key preserves CRM bundle UX without corrupting `Identity`.
-   - **Expected Value:** Prevents users from importing unrelated entities together (`identity.admin` + `identity.user`) and surfaces invalid DAG configurations immediately.
-   - **Required Tests:** Unit tests verifying `identity.admin` & `identity.user` stay isolated (`relatedMultiSheetEntityKeys.Count <= 1`), CRM hierarchy ordering holds, and cyclic descriptors fail cleanly.
-   - **Acceptance Criteria:** Multi-sheet toggle only appears on genuine multi-entity graphs; cycle returns failure `Result`.
-
-3. **Persist `ExternalLegacyKeyMap` Per Chunk & Enforce Uniqueness**
-   - **Problem:** Legacy keys only save after all sheets complete, and DB indexes are non-unique.
-   - **Evidence:** [`DataExchangeOrchestrator.Execution.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Services/DataExchangeOrchestrator.Execution.cs#L131-L134) and [`ExternalLegacyKeyMapConfiguration.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/Persistence/Configurations/ExternalLegacyKeyMapConfiguration.cs#L22-L23).
-   - **Proposed Solution:** Upsert `ExternalLegacyKeyMap` immediately after each committed 250-row chunk, add unique filtered index on `(TenantId, EntityKey, ExternalKey) WHERE IsDeleted = 0`, and handle upsert collisions cleanly.
-   - **Simpler Alternative:** Flush `PersistExternalLegacyKeyMapsAsync` at the end of each sheet (instead of end of job) with in-memory deduplication.
-   - **Trade-offs:** Per-chunk persistence adds small DB round-trips inside `DataTransferDbContext` per chunk; end-of-sheet still risks losing keys if a large 10,000-row sheet cancels mid-way.
-   - **Expected Value:** Guarantees committed rows remain resolvable across follow-up jobs even after partial failures or cancellations.
-   - **Required Tests:** Simulated partial/cancelled multi-sheet test followed by child import verifying parent `ExternalKey` lookup succeeds; duplicate `ExternalKey` upsert test.
-   - **Acceptance Criteria:** Cancelled/partially failed runs retain legacy key maps for every committed row; zero duplicate `(TenantId, EntityKey, ExternalKey)` rows possible.
-
-4. **Enforce Atomic Quota Reservation Across All Quota-Bound Providers & Add `IRequireFeature` on Queries**
-   - **Problem:** `9` of `10` providers skip `TryReserveSlotsAsync`, and `DataTransferQueries.cs` queries omit `IRequireFeature`.
-   - **Evidence:** `QuotaResourceType: null` on CRM/Party/User providers + [`DataTransferQueries.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Application/Queries/DataTransferQueries.cs#L1-L179).
-   - **Proposed Solution:** Extend atomic quota resource reservation to `crm.lead`, `crm.opportunity`, `party.person`/`party.organization`, and `identity.user`; add `IRequireFeature(DataTransferFeatures.Access)` to read queries in `DataTransferQueries.cs`.
-   - **Simpler Alternative:** Serialize per-tenant imports for the same `QuotaFeatureKey` via a short distributed/DB tenant import lock instead of full quota-lease plumbing.
-   - **Trade-offs:** Distributed/lease reservation scales cleanly under concurrent uploads; lock serializes legitimate non-conflicting batches.
-   - **Expected Value:** Eliminates concurrent quota bypasses and closes Command/Query feature-gate asymmetry.
-   - **Required Tests:** Concurrent 2-task import test at quota ceiling verifying strict cap enforcement; disabled-feature query rejection tests.
-   - **Acceptance Criteria:** Concurrent uploads never breach edition quotas; disabled tenants receive forbidden/feature errors on all endpoints.
-
-### `P1` — Reliability & Operational Resilience
-
-1. **Stale `Running` Job Heartbeat & Crash Recovery Reaper**
-   - **Problem:** API restarts orphan active `Running` jobs permanently.
-   - **Evidence:** [`DataTransferJobProcessorJob.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/DataTransfer/DataTransfer.Infrastructure/BackgroundJobs/DataTransferJobProcessorJob.cs#L1-L38).
-   - **Proposed Solution:** Update a `LastHeartbeatAtUtc` column per chunk and run a startup/periodic reaper transitioning stale `Running` jobs (`> 5 min` without heartbeat) to `Failed` (releasing quota leases and attaching partial counts / rejected artifact).
-   - **Simpler Alternative:** Mark any `Running` jobs matching the previous host instance or older than `30 minutes` as `Failed` with an actionable error message on startup.
-   - **Trade-offs:** Heartbeat enables future chunk-resume; simple timeout transition is 30 lines and eliminates zombie UI spinners immediately.
-   - **Required Tests:** Worker test seeding an aged `Running` job and asserting reaper recovery + lease release.
-   - **Acceptance Criteria:** Zero jobs remain stuck in `Running` indefinitely after host restart.
-
-2. **Enforce Schema Fingerprinting in `_scripe_meta` & Align Frontend `entityTypeKey` Backlog**
-   - **Problem:** `_scripe_meta` stores `"1.0"` with no hash check; `25` frontend CRUD pages declare `entityTypeKey` with no backend provider.
-   - **Evidence:** [`SpreadsheetStreamEngine.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/SpreadsheetStreamEngine.cs#L536-L548) and Section 2.C grep audit (`35` frontend configs vs `10` providers).
-   - **Proposed Solution:** Compute SHA-256 over core + `cf:*` descriptor keys into `_scripe_meta` to warn on schema drift (without blocking legitimate custom uploads), AND gate frontend `GenericCrudView` Data Exchange mounting on catalog availability rather than showing broken triggers on the `25` unbacked entities.
-   - **Simpler Alternative:** Remove/hide unused `entityTypeKey` Data Exchange triggers on modules lacking backend providers via `hideToolbarActions: true` until providers are built.
-   - **Acceptance Criteria:** Studio never exposes dead Import/Export buttons on entities without a backend `IEntityDataExchangeProvider`.
-
-### `P2` — Maintainability & Developer Ergonomics
-
-1. **Redesign or Retire `EfCoreEntityDataExchangeProviderBase`**
-   - **Problem:** Currently dead code (`0/10` providers use it) that misleads new developers due to N+1 queries and `Id`-only matching.
-   - **Evidence:** [`EfCoreEntityDataExchangeProviderBase.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Core/Core.Infrastructure/DataExchange/EfCoreEntityDataExchangeProviderBase.cs#L1-L419).
-   - **Proposed Solution:** Replace it with a true batch-key lookup helper pipeline (`BatchKeyProviderBase<TEntity>`) OR mark `[Obsolete]` / delete it so Scenario 1 developers follow one clear convention.
-   - **Acceptance Criteria:** New developers have a single unambiguous pattern backed by shared batch helpers.
-
-2. **Eliminate Hardcoded `KNOWN_ENTITY_NAMES_*` & Sync Docs Portal**
-   - **Problem:** `entity-display-names.ts` hardcodes `"party.relationship"` and other names statically; PRD Appendix A natural keys and retry/retention text diverge from code.
-   - **Evidence:** [`entity-display-names.ts`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Frontend/src/core/data-exchange/presentation/utils/entity-display-names.ts#L28-L54), `JobsExecutionView.tsx:L61`, `PresetsView.tsx:L50`.
-   - **Proposed Solution:** Inject/query `EntitiesCatalog` names into Admin Jobs/Presets ViewModels instead of static dictionaries, and sync PRD/Docs Portal Appendix A natural keys, 24h artifact TTL, and offline rejected-workbook retry workflow.
-
-### `Deferred` — Future Platform Capabilities
-- **Server-Side Interactive Retry (`POST jobs/{jobId}/retry-rejected`)** for regenerating/re-running minor edits without re-uploading `.xlsx`.
+### Open P3 & Deferred Backlog
+- **Backend Providers for `25` Backlog `entityTypeKey` Entities** (`hrms.*`, `entitlements.*`, `compliance.*`, `integrations.*`, `facilityoperations.*`, extra `party.*`, `communication.message-template`, `identity.user-group`, `workmanagement.work-item`).
+- **Explicit `.IgnoreQueryFilters()` Alignment** on [`AdminDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/Identity/Identity.Infrastructure/DataExchange/AdminDataExchangeProvider.cs#L91) and [`PartyContactPointDataExchangeProvider.cs`](file:///d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Modules/PartyKernel/PartyKernel.Infrastructure/DataExchange/PartyContactPointDataExchangeProvider.cs#L62) for uniformity with the other providers.
+- **Server-Side Interactive Retry (`POST jobs/{jobId}/retry-rejected`)** for re-running minor edits without re-uploading `.xlsx`.
 - **Configurable Retention Policy per Tenant Tier** (extending `24h` blob TTL up to `7d` for Enterprise audits).
 - **Intra-Sheet Self-Referencing Hierarchical Sort** for manager/parent hierarchies inside a single tab.
 
@@ -795,22 +702,29 @@ The table below separates what genuinely adapts dynamically at runtime from what
 
 ### Verification Commands
 ```powershell
-# Backend Data Exchange suite (observed: 155 / 155 passing)
-dotnet test SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj
+# Backend Data Exchange suite (observed: 189 / 189 passing in 23s)
+dotnet test SCRIPE-Backend/tests/DataTransfer.Application.Tests/DataTransfer.Application.Tests.csproj --no-restore -p:BuildProjectReferences=false -m:1
 
-# Frontend Data Exchange + Admin Data Transfer Vitest suites (observed: 72 / 72 passing)
-pnpm --dir SCRIPE-Frontend exec vitest run src/core/data-exchange src/modules/admin/data-transfer
+# Backend Entitlements Quota slice (observed: 64 / 64 passing in 10s)
+dotnet test SCRIPE-Backend/tests/Entitlements.Application.Tests/Entitlements.Application.Tests.csproj --no-restore -p:BuildProjectReferences=false -m:1 --filter "FullyQualifiedName~Quota"
 
-# Platform architecture & full checks
-scripe arch-check
-scripe build backend
-scripe build frontend
+# Frontend Data Exchange + Admin Data Transfer + GenericCrudView Phase C Vitest (observed: 20 files, 97 / 97 passing)
+pnpm --dir SCRIPE-Frontend exec vitest run src/core/data-exchange src/modules/admin/data-transfer src/core/crud/components/generic-crud-view.phasec.test.tsx --maxConcurrency=1
+
+# Platform architecture & docs builds
+node SCRIPE-Dev-Tools/scripe.js build docs
+node SCRIPE-Dev-Tools/scripe.js arch-check --target frontend
+node SCRIPE-Dev-Tools/scripe.js arch-check --target backend
 ```
 
 ### Standard Error & Diagnostic Reference
 | Code / Header | Where Emitted | Meaning |
 |---|---|---|
 | `422 DataTransfer.TenantRequired` | API Tenant Guard | Platform admin must select a tenant context before opening Data Exchange. |
+| `DATA_TRANSFER_QUOTA_PROVISIONING_FAILED` | `EnsureImportGateAsync` | Finite quota counter provisioning failed; fails closed rather than bypassing limits. |
+| `EXTERNAL_KEY_CONFLICT` | `FilterInsertExternalKeyConflictsAsync` | Insert-mode `ExternalKey` already maps to a different entity in `ExternalLegacyKeyMap`. |
+| `CUSTOM_FIELD_PERSISTENCE_FAILED` | `CustomFieldBatchDataExchangeBridge` | Detached scratch BYOK encryption or custom-field batch persistence failed before mutating tracked rows. |
+| `TEMPLATE_FINGERPRINT_DRIFT` | `InspectUploadAsync` (`SchemaWarnings`) | Uploaded `.xlsx` `_scripe_meta` SHA-256 `SchemaFingerprint` differs from current live entity schema. |
 | `REQUIRED_FIELD` / `INVALID_ENUM` / `INVALID_EMAIL` / `INVALID_PHONE` | `ValidateRowAsync` / `ExecuteChunkAsync` | Domain or format failure after `SpreadsheetValueNormalizer` pass. |
 | `DUPLICATE_NATURAL_KEY` | `ExecuteChunkAsync` (`Insert`) | Record already exists for natural key (`Email`, `Username`, `OrganizationNameEn`, `Title`, `LegalName`, `(PartyId, Type, NormalizedValue)`). |
 | `RECORD_NOT_FOUND` | `ExecuteChunkAsync` (`Update`) | Target record not found by natural key or ID in `Update` mode. |
