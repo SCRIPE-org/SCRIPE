@@ -14,7 +14,7 @@ description: Zero-allocation read queries (AsNoTracking), Redis cache partition 
 
 1. **Zero-Allocation Read Queries:**
    - All read-only queries in AstraFlow handlers MUST use `.AsNoTracking()`.
-   - Never load entire entities for display; project directly to DTOs via `.Select()` or compiled AutoMapper expressions.
+   - Never load entire entities for display; project directly to DTOs with provider-translatable `.Select()` expressions or `AstraFlow.Mapper.EntityFrameworkCore` projections.
    - Guard pagination parameters: enforce `pageSize <= 100` on all paginated queries.
 2. **Redis Caching Architecture:**
    - Use partitioned cache keys with tenant prefixes: `tenant:{tenantId}:{module}:{entity}:{id}`.

@@ -1,5 +1,7 @@
 # AstraFlow 2.4.2 Assertion Migration Stop Report
 
+> Historical record: AstraFlow 2.4.3 was later published. This 2.4.2 stop was superseded by the current 2.4.3 assessment in [ASTRAFLOW_2_4_3_ASSERTION_MIGRATION_STOP_REPORT.md](ASTRAFLOW_2_4_3_ASSERTION_MIGRATION_STOP_REPORT.md).
+
 **Status: PAUSED pending AstraFlow PR #91 to merge and its 2.4.x patch to publish.** SCRIPE must remain on .NET 10. Resume the wider migration only after the patched package family is available from NuGet and the affected assertions compile without dropping useful failure context.
 
 ## Decision
