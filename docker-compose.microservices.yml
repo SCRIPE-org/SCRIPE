@@ -71,6 +71,9 @@ services:
       - DistributedLock__Provider=Redis
       - Redis__ConnectionString=redis:6379
       - BackgroundJobs__Provider=Native
+      - SCRIPE_SUPERADMIN_INITIAL_PASSWORD=${SCRIPE_SUPERADMIN_INITIAL_PASSWORD:-}
+      - SCRIPE_TENANT_ADMIN_INITIAL_PASSWORD=${SCRIPE_TENANT_ADMIN_INITIAL_PASSWORD:-}
+      - SCRIPE_TENANT_ADMIN_EMAIL=${SCRIPE_TENANT_ADMIN_EMAIL:-seif@scripe.org}
     depends_on:
       - sqlserver
       - redis
