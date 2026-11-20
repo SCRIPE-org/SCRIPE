@@ -77,20 +77,6 @@ SCRIPE UI is built on a precise semantic token architecture configured in `globa
 > **NEVER** use white text (`text-white`) or white icons on `--nx-accent` or `--nx-accent-fill`.  
 > Always use `text-nx-on-fill` (or `text-black` / `text-nx-ink`) to ensure WCAG AAA accessibility.
 
-#### 2.4.1 CSS Substring Selector Prohibition (`[class*="bg-nx-accent"]`)
-- **NEVER** use wildcard substring selectors like `[class*="bg-nx-accent"]` in CSS / `globals.css` to override `--nx-on-fill` or `color: #ffffff` in Light Mode. Because `[class*="bg-nx-accent"]` matches substring prefixes, it unintentionally matches `.bg-nx-accent-fill` (`#c6ff00` Signal Lime) and `.bg-nx-accent-wash`, turning dark ink into unreadable white text on bright lime.
-- `.bg-nx-accent-fill` and all of its child icons/spans MUST always resolve to `--nx-on-fill: #0d0d0e` (Ink) in **BOTH** Dark and Light themes.
-
-#### 2.4.2 Primary Button vs. Filter Pill / View Toggle Contrast Discipline
-- **Primary CTA Buttons (`<Button variant="default">`):** Use `bg-nx-accent-fill text-nx-on-fill` (Signal Lime fill + dark ink). Do NOT manually override `<Button>` with `bg-nx-accent` or custom hover/text classes.
-- **Active Filter Pills, Status Chips & View-Mode Toggles (`Table | Kanban | CardGrid | SplitPane`):** MUST NEVER use solid Signal Lime (`bg-nx-accent-fill`).
-  - Active filter pills MUST use `border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold`.
-  - Active view-mode switcher buttons MUST use `variant="secondary"` (`bg-nx-raised text-nx-ink font-semibold border-nx-line-hi`).
-
-#### 2.4.3 No Leading `+` in Button Locale Strings ("Double Plus" Trap)
-- **NEVER** prefix button locale strings with `"+ "` (e.g., `"+ New Lead"`, `"+ New Deal"`, `"+ New Account"`) when the `<Button>` already renders a `<Plus />` icon, as this produces `"+ + New Lead"` in the UI.
-- Locale strings for action buttons MUST contain the label text only (`"New Lead"`, `"New Deal"`, `"New Account"`, `"New Contact"`).
-
 ### 2.5 Semantic Status Tokens
 
 Always map feature statuses, severity levels, and KPI trends to semantic tokens:
@@ -148,28 +134,12 @@ When placing items inside a card (e.g. service health rows, metric tiles, quota 
 
 ---
 
-## 4. Mandatory `GenericCrudView` for Entity List / Table / Kanban / Directory Pages
-
-Any module page presenting a collection of entities (whether Table-only, Table + Kanban, or multi-view directory) MUST use `GenericCrudView<T>` (`@core/crud/components/generic-crud-view`) rather than ad-hoc custom tables or standalone page layouts:
-
-1. **Multi-View Mode Support (`viewModes`):** Configure `viewModes` (`["Table", "Kanban", "CardGrid", "SplitPane"]` or `["Table", "CardGrid", "SplitPane"]`) so users can seamlessly switch between views.
-2. **Sticky Row Actions (`stickyActions: true`):** Always enable `stickyActions: true` so rightmost row action buttons are pinned to the inline-end edge and never horizontally clipped on narrower viewports.
-3. **Single Unified Toolbar (No Duplicate Search or Create Controls):**
-   - Pass custom filters/search inside `toolbarContent` with `searchConfig: { enabled: false }` (or use `GenericCrudView`'s built-in search bar exclusively).
-   - **NEVER** render duplicate search bars or duplicate primary create buttons in both a parent module shell (e.g. `CrmShell`) and the child view's section header/table.
-
----
-
-## 5. Prohibited Anti-Patterns
+## 4. Prohibited Anti-Patterns
 
 | Anti-Pattern | Why It Is Prohibited | Proper Alternative |
 |---|---|---|
 | `bg-[#0c101a]`, `text-white`, `border-slate-800` | Hardcoded dark colors break Light Theme completely | `bg-nx-surface`, `text-nx-ink`, `border-nx-line` |
-| `text-white` on `bg-nx-accent` or `bg-nx-accent-fill` | Fails WCAG AAA accessibility contrast | `text-nx-on-fill` (`#0d0d0e` Ink) |
-| `[class*="bg-nx-accent"]` in CSS / `globals.css` | Matches `.bg-nx-accent-fill` and `.bg-nx-accent-wash`, turning dark ink into unreadable white text on bright lime in Light Mode | Target exact class `.bg-nx-accent` only; `.bg-nx-accent-fill` must always use `--nx-on-fill: #0d0d0e` |
-| `bg-nx-accent-fill` on filter pills or view-mode toggles | Competes visually with primary CTA buttons and causes contrast regressions | Filter pills: `border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold`; View toggles: `variant="secondary"` (`bg-nx-raised text-nx-ink font-semibold border-nx-line-hi`) |
-| Leading `"+ "` in button locale strings (`"+ New Lead"`) | Produces `"+ + New Lead"` when combined with `<Plus />` icon | Label text only (`"New Lead"`, `"New Deal"`, `"New Account"`, `"New Contact"`) |
-| Custom ad-hoc entity tables or duplicate shell/child toolbars | Causes clipped action columns, missing view modes, and duplicate search/CTA bars | `GenericCrudView<T>` with `viewModes`, `stickyActions: true`, and a single unified toolbar |
+| `text-white` on `bg-nx-accent` | Fails WCAG AAA accessibility contrast | `text-nx-on-fill` or `text-black` |
 | `shadow-xs`, `shadow-sm`, `shadow-md`, `shadow-inner` on resting cards/dashboards | Violates SCRIPE flat-matte tactical aesthetic and adds visual clutter | Flat matte surface bounded by hairline `border-nx-line` |
 | `before:bg-gradient-to-r` top card borders | Pseudo-skeuomorphic visual noise | Crisp semantic badge inside the card header |
 | `bg-emerald-500`, `text-sky-400`, `text-purple-500` | Tailwind palette bypasses theme token overrides | `text-success`, `text-info`, `text-primary` |
@@ -180,11 +150,10 @@ Any module page presenting a collection of entities (whether Table-only, Table +
 
 ---
 
-## 6. Exception: Customizer Studio Sidebar Panels
+## 5. Exception: Customizer Studio Sidebar Panels
 
 The Customizer Studio sidebar uses compact, custom-styled controls.
 If using `@core/ui` components preserves the design, use them.
 If they conflict with the compact layout, native elements are acceptable
 with an `// UI-EXCEPTION: compact studio layout` comment explaining why.
-
 

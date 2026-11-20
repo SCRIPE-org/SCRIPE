@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8b06be9a-e893-402f-bb92-c9385651cee8",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\astraflow-247-full-migration.final-v2.html",
+  "specification": {
+    "sha256": "1257307cffcc99ebc524dfc36d968de0d732906a9dbd851b41e1de8c49937a53",
+    "bytes": 7287
+  },
+  "artifact": {
+    "sha256": "3a638ba28b6dbbe90b4ccfaa0f5f3c494eccbd42bedb6b7270be23d11ec32593",
+    "bytes": 556769
+  },
+  "explainer": {
+    "preparedSha256": "1e29e7c6edc043e7cccc12b70d5483a65905a182e36e95230ba769ebec9b5b73",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "permission-projection",
+        "inline": true,
+        "sha256": "b4c8be7288c4f2bdee47ddfefbd060717b29ace711d979a37c454df57120a3fe",
+        "bytes": 878
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "acb93a17-0a3b-4c48-bc27-620955356c30",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\specs\\scripe-data-exchange-workflow.workflow.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-workflow.html",
+  "specification": {
+    "sha256": "f3a3b1c7f942e53ead103512e37c8048fd0fb8d66c7c2936f83cbbb8613df903",
+    "bytes": 7169
+  },
+  "artifact": {
+    "sha256": "36d85ba8a50edfbd7db0c2a2d2d8deb08b7e0fe3744c4173f359d04c982e1732",
+    "bytes": 855157
+  }
+}

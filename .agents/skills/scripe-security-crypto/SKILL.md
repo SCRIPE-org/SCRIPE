@@ -62,3 +62,18 @@ For key lifecycle states and envelope encryption design, see [crypto-lifecycle.m
 > ⚠️ **STRICT ENFORCEMENT:**  
 > Revoking an active key renders encrypted historical records unreadable if they have not been re-wrapped.  
 > Agents MUST NEVER run `crypto revoke` without explicit user instruction.
+
+---
+
+## 4. Multi-Tenant Auth, Pre-Auth Query Filters, Encrypted ID & Federated SSO Invariants
+
+1. **Pre-Auth & Cross-Tenant `.IgnoreQueryFilters()` Law:** Anonymous auth, SSO callbacks, passwordless verification, PAT/`X-API-Key` auth, and Platform-Admin cross-tenant handlers run with `_currentTenant.Id == null`. Always apply `.IgnoreQueryFilters()` with explicit `!e.IsDeleted` and tenant/active/lockout predicates; persist login timestamps via atomic `ExecuteUpdateAsync` (`UpdateLastLoginAtAsync`) rather than `_adminRepository.Update(admin)`.
+2. **Encrypted ID `EncryptedGuidModelBinder` / `_idEncryption.TryDecrypt` Law:** Zero `Guid.TryParse` on external encrypted IDs (`tenantId`, `providerId`, `sessionId`, `id`). Always bind via `EncryptedGuidModelBinder` or `_idEncryption.TryDecrypt`. Fail closed (`422 ENTITY_INVALID_ID` or `404`) on undecryptable non-empty `tenantId` — never fall back to `null` (Platform Admin scope).
+3. **Federated Cryptographic Proof Law:**
+   - Cryptographically verify Apple/Microsoft/Google/OIDC tokens via `JsonWebTokenHandler` + JWKS (`MapInboundClaims = false`, `ValidIssuer`, `ValidAudience`, lifetime, signing key; per-request `HttpRequestMessage` only) and SAML assertions via mandatory IdP X.509 cert (`SamlCertificateHelper`, `AllowedAudienceUris`, `AllowedIssuer`, `InResponseTo`).
+   - Look up `ExternalLogin` by `(IdentityProviderId, ProviderKey == sub)` first; block subject-swap (`sso.subjectMismatch`); auto-link by email only when `EmailVerified == true`.
+   - Enforce server-side single-use `IExternalAuthStateStore` tickets (`state`, `nonce`, `purpose`, `linkAdminId`, allowlisted `redirectUri`). Legacy direct-link endpoints return `410 Gone`; linking requires Sudo-gated `/api/v1/auth/admin/external-logins/initiate-link` and unlinking blocks removing the sole auth method.
+   - Enforce `HybridMfaPolicy.RequiresSecondFactor` across OIDC/OAuth2/SAML/Magic Link/Phone OTP, issuing single-use `TwoFactorPendingToken` (`ITwoFactorPendingTicketService`) with empty tokens until `POST /api/v1/auth/{admin|user}/2fa/verify`.
+4. **Zero Mock Security Catalogs & Zero Dead Security Tables Law:**
+   - Never serve mock/hardcoded SSO catalogs; query active DB `IdentityProvider` rows (`IsActive == true`) honoring `inherit`/`custom` mode and slug shadowing.
+   - Enforce every persisted security table live at runtime: PAT `scr_pat_...` (`PersonalAccessTokenAuthenticationHandler` + `pat_scope` intersection without `SystemProtected` bypass), `X-API-Key` (`ApiKeyUsageMiddleware`), `AdminDelegation` (live permission resolution + revoke invalidation), Global CIDR (`TrustedCidrEnforcementMiddleware` across all modules), and `IdentityProvider.IsActive` / `TrustIdpMfa`.

@@ -9,10 +9,10 @@
 // Expected output: see expected_outputs/sample_csharp_smells_quality.json
 
 using System;
-using System.Net.Http;
-using System.Threading.Tasks;
 using System.Data.SqlClient;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace Sample
 {
@@ -64,7 +64,7 @@ namespace Sample
         }
 
         // [analyzer_disable] #pragma warning disable
-        #pragma warning disable CS0168
+#pragma warning disable CS0168
         // [analyzer_disable] [SuppressMessage] attribute
         [SuppressMessage("Style", "IDE0060")]
         public string GetName(SqlConnection conn, int id)

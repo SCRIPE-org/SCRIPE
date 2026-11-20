@@ -1,6 +1,6 @@
 # SCRIPE Backend Handler & CQRS Reference Patterns
 
-Standards for implementing AstraFlow 2.3.0 CQRS command and query handlers returning `Result<T>`.
+Standards for implementing AstraFlow 2.4.7 CQRS command and query handlers returning `Result<T>`.
 
 ---
 
