@@ -1,4 +1,4 @@
-﻿# SCRIPE Gitleaks Configuration
+# SCRIPE Gitleaks Configuration
 # Enforces enterprise secret leak detection while allowlisting documentation mock tokens and test fixtures
 
 title = "SCRIPE Gitleaks Configuration"
