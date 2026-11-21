@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-11-20T16:40:15.234Z",
+  "specification": {
+    "path": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\candidate.archify.md",
+    "sha256": "6e03135d55cc475e679a14e4f75c30b3abebbebcdb9b8df7909b1060d9108fa1",
+    "bytes": 10792
+  },
+  "artifact": {
+    "path": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+    "sha256": "c3371035bfcc2448250ac0bb73c96f4d0a3c0424af67427522e095441a39b7c6",
+    "bytes": 594088
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\candidate.archify.md",
+        "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "d:\\01_PROJECTS\\SCRIPE",
+        "--writing",
+        "strict",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "6e03135d55cc475e679a14e4f75c30b3abebbebcdb9b8df7909b1060d9108fa1",
+          "bytes": 10792
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1281,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\candidate.archify.md",
+        "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "d:\\01_PROJECTS\\SCRIPE",
+        "--writing",
+        "strict",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "43d6034f-b991-4d68-b777-1ab38517a456",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\candidate.archify.md",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+        "explainer": {
+          "preparedSha256": "abaedc6c13f3c81b5b60d04f6e298d59f9d63d2f961f1fa3994bdd2510795154",
+          "dependencies": [
+            {
+              "kind": "diagram-spec",
+              "id": "bootstrap-landing-flow",
+              "inline": true,
+              "sha256": "f1d9a77893b386d75247d92c981e90ec24839bf5a887ba06b1de5fc2af9a0b7e",
+              "bytes": 1497
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "6e03135d55cc475e679a14e4f75c30b3abebbebcdb9b8df7909b1060d9108fa1",
+          "bytes": 10792
+        },
+        "artifact": {
+          "sha256": "c3371035bfcc2448250ac0bb73c96f4d0a3c0424af67427522e095441a39b7c6",
+          "bytes": 594088
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 928,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "c3371035bfcc2448250ac0bb73c96f4d0a3c0424af67427522e095441a39b7c6",
+          "bytes": 594088
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "64 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "1 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": [
+              "bootstrap-landing-flow: pass"
+            ]
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": [
+            {
+              "id": "bootstrap-landing-flow",
+              "receipt": {
+                "ok": true,
+                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-fJkXvq\\child.html",
+                "artifact": {
+                  "sha256": "fdf2e84b2ef71a0a720326c44053a01086d9eba566cc6dbd6d04ec8893322f32",
+                  "bytes": 834262
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 63.8,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 6.857142857142857,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 70.8,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "any_auth-to-gate_chk-1",
+                      "from": "any_auth",
+                      "to": "gate_chk"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 6.857142857142857,
+                    "semanticTextCount": 11
+                  },
+                  "issues": []
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "43d6034f-b991-4d68-b777-1ab38517a456"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.finalize.json",
+    "summaryReceipt": "d:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-post-login-routing-enterprise-brainstorm-20261120-142500\\post-login-routing-enterprise-brainstorm.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-11-20T16:40:17.954Z",
+  "durationMs": 2720,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  }
+}
