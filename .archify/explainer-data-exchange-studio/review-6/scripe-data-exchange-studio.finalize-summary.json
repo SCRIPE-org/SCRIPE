@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-data-exchange-studio\\candidate.archify.md",
+    "sha256": "f16c40683b5e53f1ddf4519d4d842a9c9c1ed019ab7565666106210550bf9199",
+    "bytes": 20521
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-studio.html",
+    "sha256": "bcc4fcd1fd4e546bc166192b5df5b7a04f14547b46e25df350fcfc494fceb394",
+    "bytes": 1463410
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-data-exchange-studio\\review-6\\scripe-data-exchange-studio.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-data-exchange-studio\\review-6\\scripe-data-exchange-studio.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 17625,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

@@ -2,33 +2,23 @@
 
 Fiches uniques pour adhérents, liens de parenté dynamiques et déduplication intelligente des coordonnées.
 
-Dites adieu aux annuaires éparpillés : le Party-Kernel rassemble sportifs, parents tuteurs, entreprises partenaires et fournisseurs dans un graphe relationnel cohérent.
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## La Pierre Angulaire de Votre Référentiel Client
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 Modèle Centralisé des Acteurs (Party Core)
-
-Répertoire unifié fusionnant adhérents, partenaires, entreprises et familles au sein d'une fiche maîtresse.
-
-### Network Cartographie des Liens et Rôles
-
-Modélisation précise des liens de parenté, affiliations de clubs et conventions de parrainage.
-
-### Tag Attribution Dynamique de Rôles
-
-Une même personne peut combiner plusieurs casquettes (ex: éducateur, parent, bénévole) sans compte doublon.
-
-### GitMerge Dédoublonnage Intelligent des Contacts
-
-Algorithmes de détection évitant la prolifération de fiches redondantes et garantissant la netteté de la base.
-
-### PhoneCall Historique Multicanal des Coordonnées
-
-Consolidation des numéros de téléphone, e-mails et adresses de facturation avec contrôle de validité.
-
-### ShieldCheck Conformité Native à la Vie Privée
-
-Liaison immédiate aux procédures d'export et d'effacement prévues par la réglementation sur les données.
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

@@ -4,51 +4,89 @@ Comprehensive architectural reference and operational manual for packages within
 
 Deep architectural dive and developer guide for packages, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    manifest(["Manifest Node"])
-    nuget(["Nuget Node"])
-    pnpm{{"Pnpm Node"}}
-    sbom(["Sbom Node"])
-    manifest -->|"ResolveDotnet Transition"| nuget
-    manifest -->|"ResolveNode Transition"| pnpm
-    nuget -->|"Audit Transition"| sbom
-    pnpm -->|"Audit Transition"| sbom
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### Dependency Visualizer
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio packages --tree
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Deps]. Generated artifacts verified with 0 warnings.
 ```
 
-#### CVE Security Scan
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe studio packages --audit-cve
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Cve]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Packages
+```mermaid
+graph TD
+    node1(["Manifest Node"])
+    node2(["Nuget Node"])
+    node3{{"Pnpm Node"}}
+    node4(["Sbom Node"])
+    node1 -->|"ResolveDotnet Transition"| node2
+    node2 -->|"ResolveNode Transition"| node3
+    node3 -->|"Audit Transition"| node4
+```
+
+## Packages
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| Package Manager Tabs | Click NuGet / pnpm | NuGet (.NET 9) | Toggles between backend C# package tree and frontend Node.js dependencies |
+| Outdated Semver Badges | Inspect Tag | Up to Date (Green) | Highlights available patch (yellow), minor (blue), or major (red) upgrades |
+| CVE Vulnerability Scanner | Click 'Scan Security' | 0 Advisories | Audits installed packages against GitHub Advisory and NIST databases |
+| Add Dependency Modal | Click 'Add Package' | Search Ready | Provides live autocomplete from nuget.org and npmjs.com with version picker |
+| Prune Unused Packages | Click Action | Safe Prune | Identifies unreferenced packages and removes them from project files cleanly |
+
+### Packages
+
+### Step 1: Packages
 
 Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
 
-### shield-check Packages
+<!-- Step 1: Inspect Outdated Dependencies -->
+```bash
+scripe outdated
+```
+
+### Step 2: Packages
 
 Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
 
-### zap Packages
+<!-- Step 2: Install NuGet Package -->
+```bash
+scripe add-pkg backend AstraFlow.Mediator
+```
+
+### Step 3: Packages
 
 Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
 
-### workflow Packages
+<!-- Step 3: Resolve Security Vulnerabilities -->
+```bash
+scripe audit --fix
+```
 
-Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+<!-- Domain/Entities/PACKAGESSample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.PACKAGES.Domain.Entities;
 
-> [!NOTE]
+public class SamplePackagesEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Packages**
 > 
 > Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
@@ -59,5 +97,5 @@ Comprehensive architectural reference and operational manual for packages within
 
 - [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
+- [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

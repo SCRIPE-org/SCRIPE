@@ -18,7 +18,7 @@ CQRS trennt Ihre Anwendung in zwei Seiten: Befehle (Schreibvorgänge) und Abfrag
 
 ## SCRIPE mediator-Pipeline
 
-**AstraFlow mediator Pipeline (5 Behaviors)**
+**AstraFlow Pipeline (6 Core Behaviors)**
 
 ```mermaid
 graph TD
@@ -26,14 +26,16 @@ graph TD
     logging(["1. LoggingBehavior"])
     validation{{"2. ValidationBehavior"}}
     feature{{"3. FeatureCheckBehavior"}}
-    webhook(["4. WebhookDispatchBehavior"])
-    cache(["5. CachingBehavior"])
+    security{{"4. FieldRestrictionEnforcementBehavior"}}
+    webhook(["5. WebhookDispatchBehavior"])
+    cache(["6. CachingBehavior (Idempotency)"])
     handler(["CommandHandler.Handle()"])
     result(["Result<T>"])
     send --> logging
     logging --> validation
     validation -->|"Valid"| feature
-    feature -->|"Allowed"| webhook
+    feature -->|"Active"| security
+    security -->|"Authorized"| webhook
     webhook --> cache
     cache -->|"Cache miss / mutation"| handler
     handler --> result
@@ -180,6 +182,66 @@ public class GetAdminByIdQueryHandler
     }
 }
 ```
+
+## Roslyn Compile-Time Mapping Engine
+
+AstraFlow 2.2.0 führt einen inkrementellen Roslyn-Quellcodegenerator ([AstraGenerateMapping]) ein, der Laufzeit-Reflexion durch statisch kompilierte Zuweisungen ersetzt. BenchmarkDotNet-Tests bestätigen eine 11-fache Beschleunigung der Ausführung (11,98 ns vs. 133,82 ns) und eine Reduzierung der Speicherbelegung um 88 % (32 B vs. 264 B).
+
+| Mapping Strategy | Execution Time | Heap Allocation | Gen 0 Collections | Native AOT Safe |
+| --- | --- | --- | --- | --- |
+| Manual Hand-Written | 10.84 ns | 32 B | 0.0051 | Yes |
+| AstraFlow Generated ([AstraGenerateMapping]) | 11.98 ns | 32 B | 0.0051 | Yes (Verified) |
+| AstraFlow Convention (Runtime Reflection) | 133.82 ns | 264 B | 0.0417 | No (Reflection Warning) |
+| AutoMapper 13.0 | 187.40 ns | 312 B | 0.0496 | No |
+
+<!-- CourtMaps.cs — Roslyn Compile-Time Mapping -->
+```csharp
+using AstraFlow.Mapper;
+using Venue.Application.DTOs;
+using Venue.Domain.Entities;
+
+namespace Venue.Application.Mapping;
+
+public static partial class CourtMaps
+{
+    [AstraGenerateMapping]
+    public static partial CourtDto ToDto(this Court court);
+
+    [AstraGenerateMapping]
+    public static partial CourtResponse ToResponse(this Court court);
+}
+```
+
+<!-- GetCourtByIdQueryHandler.cs — Zero-Reflection Query Execution -->
+```csharp
+public class GetCourtByIdQueryHandler : IQueryHandler<GetCourtByIdQuery, CourtResponse>
+{
+    private readonly ICourtRepository _repo;
+
+    public async Task<Result<CourtResponse>> Handle(GetCourtByIdQuery request, CancellationToken ct)
+    {
+        var court = await _repo.GetByIdAsync(request.Id, ct);
+        if (court is null)
+            return Result<CourtResponse>.Failure(CourtErrors.NotFound(request.Id));
+
+        // Direct static scalar assignment generated at compile time — zero IMapper reflection
+        return Result<CourtResponse>.Success(court.ToResponse());
+    }
+}
+```
+
+## Compile-Time vs. Convention Mapping
+
+| Roslyn Compile-Time Mapping Engine | Convention Mapping-Profil |
+| --- | --- |
+| ✅ 11x faster execution (11.98 ns vs 133.82 ns) |  Dynamic member resolution & ID encryption (SecureIdEncryptResolver) |
+| ✅ 88% memory reduction (32 B vs 264 B destination-only alloc) |  Parameterless instantiation eliminates ASP0000 startup reflection |
+| ✅ Zero runtime reflection — 100% Native AOT trim safe |  AstraFlow.Security automatic protection against 19 sensitive property patterns |
+| ✅ Compile-time Roslyn diagnostic AFM001 prevents invalid mappings |  Ideal for complex entity graphs requiring tenant/user encryption codecs |
+| ✅ No IMapper dependency injection required in query handlers |  |
+
+> [!TIP]
+> Kompilierzeitsicherheit (AFM001): Der Roslyn-Analyzer erzwingt parameterlose Konstruktoren, übereinstimmende Eigenschaftstypen und öffentliche Setter in Ziel-DTOs. Jede Diskrepanz wird bereits beim Kompilieren erkannt.
 
 > [!TIP]
 > Abfragen können serverseitiges Caching verwenden, um die Datenbank nicht bei jeder Anfrage zu belasten. Der Cache-Schlüssel sollte alle Abfrageparameter enthalten, um Eindeutigkeit zu gewährleisten. Der Cache wird nach erfolgreichen verwandten Befehlen automatisch invalidiert.

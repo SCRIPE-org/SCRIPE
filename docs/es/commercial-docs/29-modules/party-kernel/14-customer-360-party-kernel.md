@@ -2,33 +2,23 @@
 
 Perfiles consolidados de deportistas, relaciones dinámicas familiares y de tutores, y deduplicación inteligente.
 
-Ponga fin a la dispersión de datos: el Party-Kernel reúne a jugadores, tutores, empresas patrocinadoras y proveedores en una base única y limpia.
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## La Columna Vertebral de sus Relaciones Comerciales
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 Modelo Unificado de Actores (Party Core)
-
-Estructura centralizada que integra a deportistas, empresas, patrocinadores y familias en una ficha única.
-
-### Network Mapeo de Vínculos Complejos
-
-Documente relaciones multidireccionales entre tutores legales, clubes, escuelas y patrocinadores.
-
-### Tag Roles Dinámicos y Simultáneos
-
-Una misma persona puede actuar como entrenador, padre y socio de forma concurrente sin duplicar fichas.
-
-### GitMerge Detección Inteligente de Duplicados
-
-Algoritmos avanzados que cotejan identidades para mantener el repositorio libre de registros redundantes.
-
-### PhoneCall Gestión Integral de Contacto
-
-Consolidación de teléfonos, cuentas de correo y domicilios con verificación de validez.
-
-### ShieldCheck Conformidad con la Privacidad
-
-Integración directa con el protocolo de olvido y portabilidad de datos personales con plena validez legal.
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

@@ -41,7 +41,7 @@ Jeder API-Befehl, der IRequireFeature implementiert, wird von der FeatureCheckBe
 ```mermaid
 graph LR
     req["API Request"]
-    pipe(["SCRIPE Mediator Pipeline"])
+    pipe(["AstraFlow Pipeline"])
     check(["IRequireFeature Check"])
     resolve{{"Resolve Tenant Features"}}
     allow(["Execute ✓"])

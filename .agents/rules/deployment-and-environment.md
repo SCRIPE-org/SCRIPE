@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Rules for Multi-DB persistence (SQL Server, Oracle, PostgreSQL), Docker Compose, and environment secrets."
 ---
 
 # SCRIPE Deployment & Environment Rules

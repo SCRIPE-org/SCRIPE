@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\candidate.archify.md",
+    "sha256": "4873770d2f5b7c1adab3d6204b192e1aaefda34aee9ba9ed97cb0fa6384f4ad9",
+    "bytes": 10326
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\unified-navigation-route-security.html",
+    "sha256": "5d93f95839f30a2093b908a15a631f135af9f89651f013a6fbdc2907d0f2e97a",
+    "bytes": 1026393
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\unified-navigation-route-security.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\unified-navigation-route-security.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-15T02:54:12.464Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2877,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

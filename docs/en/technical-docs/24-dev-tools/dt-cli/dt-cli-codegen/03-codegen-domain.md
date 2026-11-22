@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Contract]. Generated artifacts verifie
 
 ### NewEvent Command
 
-Executes enterprise command NewEvent with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds an AstraFlow domain event record with transactional outbox capture and event handler skeleton.
 
 <!-- Syntax & Example -->
 ```bash
@@ -68,7 +68,7 @@ $ scripe new-event Billing InvoiceIssued -p "InvoiceId:Guid,TenantId:Guid,TotalA
 
 ### NewSpec Command
 
-Executes enterprise command NewSpec with type-safe parameters, safety gates, and dry-run preview support.
+Creates reusable Ardalis.Specification query filters with search, multi-column sorting, and pagination predicates.
 
 <!-- Syntax & Example -->
 ```bash
@@ -87,7 +87,7 @@ $ scripe new-spec Billing Invoice --filter "status,client,search"
 
 ### NewValidator Command
 
-Executes enterprise command NewValidator with type-safe parameters, safety gates, and dry-run preview support.
+Generates FluentValidation rules classes enforcing business constraints, string limits, and cascade failure modes.
 
 <!-- Syntax & Example -->
 ```bash
@@ -106,7 +106,7 @@ $ scripe new-validator Billing CreateInvoice -p "Title:required:maxLength(200),A
 
 ### NewEnum Command
 
-Executes enterprise command NewEnum with type-safe parameters, safety gates, and dry-run preview support.
+Generates strongly-typed domain enums with explicit integer indices and string JSON serialization attributes.
 
 <!-- Syntax & Example -->
 ```bash
@@ -125,7 +125,7 @@ $ scripe new-enum Billing InvoiceStatus "Draft,Sent,Paid,Overdue,Cancelled"
 
 ### NewStateMachine Command
 
-Executes enterprise command NewStateMachine with type-safe parameters, safety gates, and dry-run preview support.
+Scaffolds a finite state machine managing entity lifecycle transitions with guard conditions and event hooks.
 
 <!-- Syntax & Example -->
 ```bash
@@ -145,7 +145,7 @@ $ scripe new-state-machine Billing Invoice --spec "Status:Send=Draft~Sent/MarkPa
 
 ### NewContract Command
 
-Executes enterprise command NewContract with type-safe parameters, safety gates, and dry-run preview support.
+Defines cross-module interface contracts in Core without introducing physical project dependencies.
 
 <!-- Syntax & Example -->
 ```bash
@@ -163,7 +163,7 @@ $ scripe new-contract Billing CustomerReadContract
 
 ### EvolveEntity Command
 
-Executes enterprise command EvolveEntity with type-safe parameters, safety gates, and dry-run preview support.
+Applies non-breaking property additions or type transformations to existing domain entities with migration hints.
 
 <!-- Syntax & Example -->
 ```bash

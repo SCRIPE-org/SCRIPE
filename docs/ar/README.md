@@ -8,6 +8,7 @@
 - [البنية التقنية](./technical-docs/02-architecture/README.md)
 - [الهوية والوصول](./technical-docs/03-module-identity/README.md)
 - [محرك التخصيص وتجربة المستخدم](./technical-docs/04-module-experience/README.md)
+- [إدارة علاقات العملاء والصفقات التجارية](./technical-docs/4.5-module-crm/README.md)
 - [عمليات المنشآت](./technical-docs/05-module-venue/README.md)
 - [الكتالوج والتسعير](./technical-docs/06-module-catalog-pricing/README.md)
 - [المالية والتسويات](./technical-docs/07-module-finance/README.md)
@@ -27,9 +28,10 @@
 - [سلة المحذوفات العالمية](./technical-docs/21-module-recycle-bin/README.md)
 - [الأمان](./technical-docs/22-security/README.md)
 - [البنية التحتية](./technical-docs/23-infrastructure/README.md)
-- [وحدات الواجهة الأمامية](./technical-docs/24-frontend/README.md)
-- [مرجع واجهة برمجة التطبيقات (API)](./technical-docs/25-api-reference/README.md)
-- [الدروس التعليمية](./technical-docs/26-tutorials/README.md)
+- [أدوات التطوير والاستوديو](./technical-docs/24-dev-tools/README.md)
+- [وحدات الواجهة الأمامية](./technical-docs/25-frontend/README.md)
+- [مرجع واجهة برمجة التطبيقات (API)](./technical-docs/26-api-reference/README.md)
+- [الدروس التعليمية](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +47,4 @@
 - [الوحدات](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-17T16:33:46.303Z*
+*Generated: 2026-11-09T06:57:14.714Z*

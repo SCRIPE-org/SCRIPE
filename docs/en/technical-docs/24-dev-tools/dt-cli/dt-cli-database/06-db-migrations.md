@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Diff]. Generated artifacts verified wi
 
 ### AddMigration Command
 
-Executes enterprise command AddMigration with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for AddMigration with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -69,7 +69,7 @@ $ scripe db add-migration AddEncryptedTaxId -m Billing -p PostgreSql
 
 ### Update Command
 
-Executes enterprise command Update with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Update with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -92,7 +92,7 @@ $ scripe db update --all --confirm
 
 ### RemoveMigration Command
 
-Executes enterprise command RemoveMigration with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for RemoveMigration with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -112,7 +112,7 @@ $ scripe db remove-migration -m Billing -p PostgreSql --force
 
 ### Status Command
 
-Executes enterprise command Status with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Status with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -128,7 +128,7 @@ $ scripe db status --all
 
 ### Diff Command
 
-Executes enterprise command Diff with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Diff with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -144,7 +144,7 @@ $ scripe db diff -m Billing
 
 ### Reset Command
 
-Executes enterprise command Reset with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Reset with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

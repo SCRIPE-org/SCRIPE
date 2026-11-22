@@ -2,57 +2,53 @@
 
 Identidad unificada para personas, empresas y proveedores con gestión multicanal de puntos de contacto.
 
-El Party Kernel ofrece una identidad centralizada para personas y organizaciones a lo largo de todo el sistema.
-
-> [!NOTE]
-> **Separación de identidad y roles**
-> 
-> Una misma entidad puede desempeñar simultáneamente roles de cliente, entrenador y proveedor corporativo.
-
 ## Arquitectura Persona vs. Organización
 
-Clase base polimórfica que separa datos demográficos individuales de estructuras societarias mercantiles.
-
-<!-- src/Modules/PartyKernel/PartyKernel.Domain/Entities/Party.cs -->
+<!-- PartyKernel.Domain/Entities -->
 ```csharp
-public abstract class Party : TenantAggregateRoot
+// Party.Type is assigned at creation and is immutable through ordinary updates.
+public class Party : AuditableEntity<Guid>, ITenantAwareEntity
 {
-    public PartyType Type { get; protected set; }
-    public string DisplayName { get; protected set; } = string.Empty;
-    public List<ContactPoint> ContactPoints { get; } = new();
-    public List<PartyRole> Roles { get; } = new();
-
-    public void AddContactPoint(ContactPointType type, string value, bool isPrimary = false)
-    {
-        if (isPrimary) ContactPoints.ForEach(cp => cp.ClearPrimary());
-        ContactPoints.Add(new ContactPoint(Id, type, value, isPrimary));
-    }
+    public Guid? TenantId { get; init; }
+    public PartyType Type { get; init; }
+    public string DisplayName { get; set; }
 }
 
-public sealed class PartyPerson : Party
+// Person names preserve the entered full name. Structured parts are optional;
+// legacy FirstName/LastName fields are retained without manufacturing a split.
+public class PartyPerson : AggregateRoot<Guid>, ITenantAwareEntity
 {
-    public string FirstName { get; private set; } = string.Empty;
-    public string LastName { get; private set; } = string.Empty;
-    public DateOnly? BirthDate { get; private set; }
+    public Guid PartyId { get; init; }
+    public string? FullName { get; set; }
+    public string? GivenName { get; set; }
+    public string? MiddleNames { get; set; }
+    public string? FamilyName { get; set; }
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
 }
 
-public sealed class PartyOrganization : Party
+public class PartyOrganization : AuditableEntity<Guid>, ITenantAwareEntity
 {
-    public string LegalName { get; private set; } = string.Empty;
-    public string TaxRegistrationNumber { get; private set; } = string.Empty;
+    public Guid PartyId { get; init; }
+    public string LegalName { get; set; }
+    public string? TaxId { get; set; }
 }
 ```
 
-## Gestión de puntos de contacto multicanal
-
-Datos de contacto omnicanal (correo, teléfono, SMS, WhatsApp) con indicadores de canal principal y verificación.
-
 ## APIs del modelo de partes
 
-| Method | Endpoint | Description | Auth | Permission |
-|--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/party-kernel/parties` | Buscar partes en tipos Persona y Organización | Bearer JWT | `parties.view` |
-| `POST` | `/api/v1/party-kernel/parties/person` | Registrar perfil individual de persona | Bearer JWT | `parties.create` |
+<!-- Tenant-scoped profile and lookup routes -->
+```http
+# Profile uses the encrypted Party ID and a safe typed projection.
+GET /api/v1/Parties/{encryptedPartyId}/profile
+# Requires parties.view and party-people.view or party-organizations.view.
+
+# Selector results expose encrypted Party IDs and safe summary fields only.
+GET /api/v1/Parties/people/lookup?page=1&pageSize=20&search=...
+GET /api/v1/Parties/organizations/lookup?page=1&pageSize=20&search=...
+# Requires parties.view and the matching party-people.view / party-organizations.view.
+# The server derives tenant scope from the authenticated caller; request tenant IDs are ignored.
+```
 
 ---
 
@@ -60,5 +56,4 @@ Datos de contacto omnicanal (correo, teléfono, SMS, WhatsApp) con indicadores d
 
 - [Módulo Party Kernel](../../technical-docs/10-module-party-kernel)
 - [Grafo de relaciones y cuentas corporativas B2B](../../technical-docs/10-module-party-kernel)
-- [Motor de deduplicación y fusión de registros](../../technical-docs/10-module-party-kernel)
 

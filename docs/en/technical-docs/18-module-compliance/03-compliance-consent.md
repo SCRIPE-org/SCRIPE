@@ -24,7 +24,7 @@ graph TD
     upsert(["Upsert Snapshot"])
     %% upsert: Materializes current state in ConsentSnapshot cache for high-performance permission checks.
     events["Domain Events"]
-    %% events: Publishes ConsentGrantedEvent or ConsentWithdrawnEvent via MediatR.
+    %% events: Publishes ConsentGrantedEvent or ConsentWithdrawnEvent via AstraFlow.
     expiry["ConsentExpiryJob"]
     %% expiry: Weekly background job scans version mismatches and flags stale records for re-consent.
     submit -->|"submits details to"| validate
@@ -124,7 +124,7 @@ The following tables define the schema properties for both the append-only ledge
 | --- | --- |
 | ✅ Verify the purpose key matches lowercase alphanumeric regex constraints. | ❌ Never bypass the append-only ledger by modifying ConsentRecord rows directly. |
 | ✅ Always run the weekly ConsentExpiryJob to enforce re-consent on version updates. | ❌ Never execute direct database queries against ConsentRecord for frontend permission checks; always read ConsentSnapshot. |
-| ✅ Consume MediatR ConsentWithdrawnEvents to restrict downstream data processing. | ❌ Never expose raw unauthenticated consent recording endpoints. |
+| ✅ Consume AstraFlow ConsentWithdrawnEvents to restrict downstream data processing. | ❌ Never expose raw unauthenticated consent recording endpoints. |
 
 ## API Endpoints
 

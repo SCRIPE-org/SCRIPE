@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\candidate.archify.md",
+    "sha256": "1257307cffcc99ebc524dfc36d968de0d732906a9dbd851b41e1de8c49937a53",
+    "bytes": 7287
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\astraflow-247-full-migration.final-v2.html",
+    "sha256": "3a638ba28b6dbbe90b4ccfaa0f5f3c494eccbd42bedb6b7270be23d11ec32593",
+    "bytes": 556769
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\finalize-evidence-v2\\astraflow-247-full-migration.final-v2.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-247-migration-20261118-185839\\finalize-evidence-v2\\astraflow-247-full-migration.final-v2.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2083,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

@@ -13,4 +13,6 @@
 /scripe.config.json @SCRIPE-org/devops-team
 /dotnet-tools.json @SCRIPE-org/devops-team
 /docker-compose*.yml @SCRIPE-org/devops-team
+/.gitleaks.toml @SCRIPE-org/devops-team
+/.gitleaksignore @SCRIPE-org/devops-team
 /.github/ @SCRIPE-org/devops-team

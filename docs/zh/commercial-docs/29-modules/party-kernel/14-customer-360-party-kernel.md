@@ -2,33 +2,23 @@
 
 打通分散的会员档案，直观展现家庭与监护人关系拓扑，配合智能去重引擎彻底净化客户数据。
 
-终结数据割裂：Party-Kernel 借助统一的多态数据模型，将学员、家长、企业赞助商及供货商纳于同一图谱。
+<!-- Current integration boundary -->
+```text
+PartyKernel currently provides:
+- Atomic typed Person and Organization creation.
+- Tenant-scoped, permission-checked profile and selector reads.
+- Separate ContactPoint, PartyRole, and PartyRelationship APIs.
 
-## 客户关系的坚实数字化中枢
+CRM is not implemented by this contract. There is no published duplicate-resolution,
+merge, customer lifecycle, or cross-module foreign-key API in this handoff.
 
-### Users2 统一主体核心实体模型 (Party Core)
-
-采用先进的 Party 模型统一抽象个人、家庭、合作学校及赞助企业，构建企业级全局客户底座。
-
-### Network 多维社会拓扑关系图谱
-
-灵活建立监护人、学员、俱乐部及赞助商之间的网状关联结构。
-
-### Tag 动态多重身份支持
-
-同一自然人可同时承担教练、家长和会员等多重角色，无需创建多套重复账户。
-
-### GitMerge 智能清洗与全局排重算法
-
-基于多维度特征的模糊匹配算法，自动侦测并合并潜在冗余档案，保持客户底盘纯净。
-
-### PhoneCall 全渠道通讯触点集中管理
-
-聚合归集手机号码、电子邮箱及开票抬头地址，并提供有效性校验与主触点标记。
-
-### ShieldCheck 数据隐私全场景合规就绪
-
-深度联动合规引擎，一键满足客户主体在隐私法规下的查阅与删除合法诉求。
+Use the technical PartyKernel contract:
+POST /api/v1/Parties/people
+POST /api/v1/Parties/organizations
+GET  /api/v1/Parties/{encryptedPartyId}/profile
+GET  /api/v1/Parties/people/lookup
+GET  /api/v1/Parties/organizations/lookup
+```
 
 ---
 

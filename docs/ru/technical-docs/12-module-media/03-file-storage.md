@@ -172,7 +172,7 @@ public async Task<IActionResult> Upload(IFormFile file)
 
 ## See Also
 
-- [Системное API (Global & Dashboard)](../../technical-docs/25-api-reference)
+- [Системное API (Global & Dashboard)](../../technical-docs/26-api-reference)
 - [Фоновые задачи (Background Jobs)](../../technical-docs/23-infrastructure)
 - [Защита данных](../../technical-docs/22-security)
 

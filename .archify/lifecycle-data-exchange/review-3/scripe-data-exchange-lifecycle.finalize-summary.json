@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\lifecycle-data-exchange\\candidate.json",
+    "sha256": "d17b3426251ecb9497bacef722c43569915f911d7345b4ea891a2949a70ef5b9",
+    "bytes": 7553
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-lifecycle.html",
+    "sha256": "a209a78befc26b68d00c21577ecf7a54a715e189886b02accaddca9953ce03f5",
+    "bytes": 853843
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\lifecycle-data-exchange\\review-3\\scripe-data-exchange-lifecycle.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\lifecycle-data-exchange\\review-3\\scripe-data-exchange-lifecycle.finalize-summary.json",
+    "browserCheckReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\lifecycle-data-exchange\\review-3\\scripe-data-exchange-lifecycle.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-13T20:52:50.812Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8649,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

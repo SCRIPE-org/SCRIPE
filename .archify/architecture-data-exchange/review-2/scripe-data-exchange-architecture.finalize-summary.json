@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+    "sha256": "ee299c1589b930076253281b9909b5b357e5375064a2bad5c547df01cdb41c66",
+    "bytes": 9156
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+    "sha256": "6b30a5c914db3014a4c69a161e93fc371049a03bf0b24453dc754a93c2bef8a1",
+    "bytes": 857652
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-2\\scripe-data-exchange-architecture.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-2\\scripe-data-exchange-architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-2\\scripe-data-exchange-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-13T20:52:50.812Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4047,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "orchestrator-to-stream",
+            "from": "orchestrator",
+            "to": "stream_engine",
+            "label": "OpenXML I/O",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "orchestrator-to-crm",
+            "from": "orchestrator",
+            "to": "crm_providers",
+            "label": "CRM batch",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            630,
+            206
+          ],
+          "sharedNode": "orchestrator"
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "orchestrator-to-crm",
+            "from": "orchestrator",
+            "to": "crm_providers",
+            "label": "CRM batch",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "orchestrator has 5 relationships facing its right side, which fits 3 ports: make that side at least 88px, or move some of those neighbours so they face another side of orchestrator.",
+      "orchestrator → stream_engine and orchestrator → crm_providers cross next to orchestrator: move node stream_engine or crm_providers so the two reach orchestrator from different sides (for example one level with it, one directly above or below it).",
+      "orchestrator → crm_providers needs 3 bends: move node orchestrator or crm_providers so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
