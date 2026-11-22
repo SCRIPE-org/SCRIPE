@@ -145,6 +145,7 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 | [astraflow-ecosystem-and-evolution.md](.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md) | `always_on` | Mandatory AstraFlow Total Ecosystem Lock, complete migration protocol, and in-house framework defect reporting & evolution protocol |
 | [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
 | [archify-docs-portal-ssot.md](.agents/rules/archify-docs-portal-ssot.md) | `always_on` | Proactive Archify explainer & native diagram generation integrated into `SCRIPE-Docs-Portal` (`/archify` mode) |
+| [naming-conventions.md](.agents/rules/naming-conventions.md) | `always_on` | Permanent Domain-First Naming Governance prohibiting ephemeral Wave/Phase/Task/Sprint/Ticket/Milestone artifacts |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |
 | [domain-modeling-and-performance.md](.agents/rules/domain-modeling-and-performance.md) | `model_decision` | AuditableEntity, specifications, events, UTC, queries, zero-alloc |
