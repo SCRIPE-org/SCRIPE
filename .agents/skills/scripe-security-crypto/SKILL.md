@@ -41,9 +41,8 @@ For key lifecycle states and envelope encryption design, see [crypto-lifecycle.m
    - TLS 1.3 only.
    - Rate limiting: `per-user` (100 req/min), `login` (10 req/5min), `global` (1000 req/min).
    - Strict CORS: Only authorized origin domains (dev: `localhost:3000`).
-2. **Layer 2: Authentication & Sessions**
-   - Short-lived JWT (15 min) + httpOnly, Secure, SameSite=Strict refresh token (30 days).
-   - Secret rotated per deployment.
+2. **Layer 2 (Authentication & Sessions)**
+   - Policy-driven JWT access tokens (`Jwt:ExpiryMinutes` 30 min default; overridden per tenant/edition via `SessionTimeoutMinutes` and `Identity.Session.TimeoutMinutes`), `scripe_refresh_token` httpOnly rotating cookies (`Secure`, `SameSite=None` cross-origin / `SameSite=Lax` localhost dev; configurable `RefreshTokenExpiryDays` with non-extending `AbsoluteExpiresAt` ceiling and `AccountRevocationCache`), and TOTP 2FA / FIDO2 Passkeys (`Require2FA` enforced via `mfa_enroll`).
 3. **Layer 3: Policy-Based Access Control (PBAC)**
    - Permission format: `<Module>.<Resource>.<Action>` (e.g. `Venue.Court.Create`).
    - Declarative `[Authorize(Permissions.Venue.Court.Create)]` on controllers.
