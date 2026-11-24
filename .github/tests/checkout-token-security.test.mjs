@@ -36,6 +36,9 @@ test('secret scanner pins and verifies the official Gitleaks release archive', (
 test('scanner policy does not suppress every JWT, docs/agents trees, or GitHub workflow files', () => {
   assert.match(scannerConfig, /\[extend\]\s+useDefault\s*=\s*true/);
   assert.match(scannerConfig, /id\s*=\s*"scripe-personal-access-token"/);
+  assert.match(scannerConfig, /\[\[rules\.allowlists\]\]/);
+  // Gitleaks compiles regexes with Go RE2, which forbids PCRE lookarounds (?=, ?!, ?<=, ?<!).
+  assert.doesNotMatch(scannerConfig, /\(\?(?:=|!|<=|<!)/);
   assert.doesNotMatch(scannerConfig, /eyJhbGciOiJIUzI1Ni\.\*/);
   assert.doesNotMatch(scannerConfig, /\\\.github\/\.\*/);
   assert.doesNotMatch(scannerConfig, /'''docs\/\.\*'''/);
