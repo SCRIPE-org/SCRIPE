@@ -33,9 +33,13 @@ test('secret scanner pins and verifies the official Gitleaks release archive', (
   assert.doesNotMatch(workflows[1], /curl[^\n]*\|\s*tar/);
 });
 
-test('scanner policy does not suppress every JWT or all GitHub workflow files', () => {
+test('scanner policy does not suppress every JWT, docs/agents trees, or GitHub workflow files', () => {
+  assert.match(scannerConfig, /\[extend\]\s+useDefault\s*=\s*true/);
+  assert.match(scannerConfig, /id\s*=\s*"scripe-personal-access-token"/);
   assert.doesNotMatch(scannerConfig, /eyJhbGciOiJIUzI1Ni\.\*/);
   assert.doesNotMatch(scannerConfig, /\\\.github\/\.\*/);
+  assert.doesNotMatch(scannerConfig, /'''docs\/\.\*'''/);
+  assert.doesNotMatch(scannerConfig, /'''\\\.agents\/\.\*'''/);
   assert.match(codeowners, /^\/\.gitleaks\.toml\s+@SCRIPE-org\/devops-team$/m);
   assert.match(codeowners, /^\/\.gitleaksignore\s+@SCRIPE-org\/devops-team$/m);
 });
