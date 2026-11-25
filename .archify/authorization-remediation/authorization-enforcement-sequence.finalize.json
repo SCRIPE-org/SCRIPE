@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "startedAt": "2026-11-23T22:19:08.212Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.sequence.json",
+    "sha256": "b5321a2ffb5ac3aa0e7049277672fbc26f157600c66697b343ac336727476d1b",
+    "bytes": 4278
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "sequence",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.sequence.json",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "7a52ca72-6d32-4ea8-952a-270fcf23a326",
+        "stage": "render",
+        "type": "sequence",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.sequence.json",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.html",
+        "error": "Sequence layout validation failed:\n- Note on message \"IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)\" wraps to 3 lines (down to y=334) and reaches message \"Resolve [Resource] -> crm.opportunities\" at y=355 — move \"Resolve [Resource] -> crm.opportunities\" and later messages down so it sits at y=356 or below, or shorten the note.",
+        "diagnostics": [
+          {
+            "code": "sequence/note-overlap",
+            "severity": "error",
+            "message": "Note on message \"IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)\" wraps to 3 lines (down to y=334) and reaches message \"Resolve [Resource] -> crm.opportunities\" at y=355 — move \"Resolve [Resource] -> crm.opportunities\" and later messages down so it sits at y=356 or below, or shorten the note.",
+            "subject": {
+              "diagramType": "sequence",
+              "message": "IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)",
+              "path": "/messages/4/note",
+              "from": "authz",
+              "to": "ent"
+            },
+            "evidence": {
+              "lines": 3,
+              "note": {
+                "x": 441.2,
+                "y": 299.6,
+                "width": 105,
+                "height": 34.4
+              },
+              "blocker": {
+                "message": "Resolve [Resource] -> crm.opportunities",
+                "path": "/messages/5/y",
+                "y": 355,
+                "kind": "message label",
+                "bounds": {
+                  "x": 362.8,
+                  "y": 335,
+                  "width": 269.4,
+                  "height": 18
+                }
+              },
+              "requiredY": 356
+            },
+            "supportedFixes": [
+              "set /messages/5/y to 356"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "sequence/note-overlap",
+      "severity": "error",
+      "message": "Note on message \"IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)\" wraps to 3 lines (down to y=334) and reaches message \"Resolve [Resource] -> crm.opportunities\" at y=355 — move \"Resolve [Resource] -> crm.opportunities\" and later messages down so it sits at y=356 or below, or shorten the note.",
+      "subject": {
+        "diagramType": "sequence",
+        "message": "IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)",
+        "path": "/messages/4/note",
+        "from": "authz",
+        "to": "ent"
+      },
+      "evidence": {
+        "lines": 3,
+        "note": {
+          "x": 441.2,
+          "y": 299.6,
+          "width": 105,
+          "height": 34.4
+        },
+        "blocker": {
+          "message": "Resolve [Resource] -> crm.opportunities",
+          "path": "/messages/5/y",
+          "y": 355,
+          "kind": "message label",
+          "bounds": {
+            "x": 362.8,
+            "y": 335,
+            "width": 269.4,
+            "height": 18
+          }
+        },
+        "requiredY": 356
+      },
+      "supportedFixes": [
+        "set /messages/5/y to 356"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-23T22:19:09.647Z",
+  "durationMs": 1434,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

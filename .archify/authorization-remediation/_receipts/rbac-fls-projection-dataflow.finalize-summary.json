@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+    "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+    "bytes": 4559
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+    "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+    "bytes": 933800
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP\".",
+        "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 12725,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

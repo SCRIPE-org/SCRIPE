@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.lifecycle.json",
+    "sha256": "471a88dcf0578b455d6c6011f00d8e03ea8df7227456bead53874dc61374e235",
+    "bytes": 5975
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.html",
+    "sha256": "1225ce3a569707f57a454b4da8082947d6b40e7fef53836763c069ac0156e694",
+    "bytes": 939299
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-t20pRj\".",
+        "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-t20pRj"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\permission-feature-lifecycle.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\permission-feature-lifecycle.finalize-summary.json",
+    "browserCheckReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\permission-feature-lifecycle.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 17282,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

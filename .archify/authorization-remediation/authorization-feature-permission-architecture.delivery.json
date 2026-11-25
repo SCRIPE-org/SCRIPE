@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7d60e3f5-76da-4c21-86d0-4819da319807",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-feature-permission-architecture.architecture.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-feature-permission-architecture.html",
+  "specification": {
+    "sha256": "7eae2d634256dd73ad78742e782c7ac3d85166ec4167aa2275832d1e7656a527",
+    "bytes": 12396
+  },
+  "artifact": {
+    "sha256": "877d41761ebfc88f3f5851170f80c5ba8fc7b9ec3aae1f80934638907938214c",
+    "bytes": 970698
+  }
+}
