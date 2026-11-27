@@ -125,7 +125,7 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
 
 1. **5-Layer Defense:**
    - **Layer 1 (Network):** TLS 1.3, rate limits (`per-user`, `login`, `global`), strict CORS origins.
-   - **Layer 2 (Auth):** Short-lived JWT (15 min) + httpOnly refresh tokens (30 days), optional 2FA/TOTP.
+   - **Layer 2 (Auth):** Policy-driven JWT access tokens (`Jwt:ExpiryMinutes` 30 min default; overridden per tenant/edition via `SessionTimeoutMinutes` and `Identity.Session.TimeoutMinutes`), `scripe_refresh_token` httpOnly rotating cookies (configurable `RefreshTokenExpiryDays` with non-extending `AbsoluteExpiresAt` ceiling and `AccountRevocationCache`), and TOTP 2FA / FIDO2 Passkeys (`Require2FA` enforced via `mfa_enroll`).
    - **Layer 3 (PBAC):** Declarative authorization combining RBAC, GBAC, and ABAC. Backend is authoritative.
    - **Layer 4 (Data):** Strict tenant isolation (`TenantId` query filters). Zero cross-tenant leakage. AES-GCM encryption.
    - **Layer 5 (Audit):** Immutable audit log for sensitive operations with actor, tenant context, and diffs.
