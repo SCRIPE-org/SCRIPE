@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b7ae8671-d570-465a-8ad5-5eb4cbdb15ee",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+  "specification": {
+    "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+    "bytes": 4559
+  },
+  "artifact": {
+    "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+    "bytes": 933800
+  }
+}

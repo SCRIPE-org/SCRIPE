@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "startedAt": "2026-11-23T22:23:17.078Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+    "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+    "bytes": 4559
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+    "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+    "bytes": 933800
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "dataflow",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+          "bytes": 4559
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2042,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "dataflow",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "b7ae8671-d570-465a-8ad5-5eb4cbdb15ee",
+        "ok": true,
+        "command": "deliver",
+        "type": "dataflow",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "specification": {
+          "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+          "bytes": 4559
+        },
+        "artifact": {
+          "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+          "bytes": 933800
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1224,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "artifact": {
+          "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+          "bytes": 933800
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 28,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.095505617977528,
+            "maxBends": 2,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 50,
+            "minInteriorSegmentPx": 105,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": null,
+            "requestedTargetMet": null,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "role_grants"
+            },
+            "minimumSourceTextPx": 7,
+            "minimumProjectedTextPx": 6.095505617977528,
+            "semanticTextCount": 30
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "b7ae8671-d570-465a-8ad5-5eb4cbdb15ee"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 8598,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "b7ae8671-d570-465a-8ad5-5eb4cbdb15ee",
+        "artifact": {
+          "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+          "sha256": "4d28bc7afa7753acd1ddd20e78d58b90e480b60b0a49c67336669e34ef9bafbe",
+          "bytes": 933800
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/temp-cleanup-incomplete",
+            "severity": "error",
+            "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+            "subject": {
+              "artifact": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html"
+            },
+            "evidence": {
+              "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP\".",
+              "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP"
+            },
+            "supportedFixes": [
+              "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts",
+          "receipt": "rbac-fls-projection-dataflow.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP\"."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP\".",
+        "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-9JSUyP"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\_receipts\\rbac-fls-projection-dataflow.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-23T22:23:29.804Z",
+  "durationMs": 12725,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

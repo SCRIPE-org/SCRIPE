@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "420162e7-e407-4ebd-a12a-5db64a331e3d",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-remediation-rbac-fullstack.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-remediation-rbac-fullstack.html",
+  "specification": {
+    "sha256": "6b8e9f887c30a2fa6b32cb97f3f6dbaa921d2177f18d5cb158ee903a99fa3fb4",
+    "bytes": 12191
+  },
+  "artifact": {
+    "sha256": "365dbf7eb9050b84ce2596dc2628b5d36fae5ab37d2f307bf302dba8c57f718e",
+    "bytes": 2166803
+  },
+  "explainer": {
+    "preparedSha256": "35b93518f8d4e6de8402398a53776e772bdd70f60f1b9c500f033cd696037c4d",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "authz-arch",
+        "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-feature-permission-architecture.architecture.json",
+        "relativePath": "authorization-feature-permission-architecture.architecture.json",
+        "sha256": "7eae2d634256dd73ad78742e782c7ac3d85166ec4167aa2275832d1e7656a527",
+        "bytes": 12396
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "authz-seq",
+        "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.sequence.json",
+        "relativePath": "authorization-enforcement-sequence.sequence.json",
+        "sha256": "8baab7e81a3d9a8f480ab8a19732367561ecaacf6bbe32653d04ac7d54c01ebe",
+        "bytes": 4261
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "perm-lifecycle",
+        "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.lifecycle.json",
+        "relativePath": "permission-feature-lifecycle.lifecycle.json",
+        "sha256": "471a88dcf0578b455d6c6011f00d8e03ea8df7227456bead53874dc61374e235",
+        "bytes": 5975
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "fls-dataflow",
+        "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "relativePath": "rbac-fls-projection-dataflow.dataflow.json",
+        "sha256": "1e56457290af32c85bf37bbff72f5e6e1e6f5372e803a922447cd1108ef9922e",
+        "bytes": 4559
+      }
+    ]
+  }
+}

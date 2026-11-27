@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a0493b81-7800-4b19-86e8-6fa8dfaf4fb9",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.sequence.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\authorization-enforcement-sequence.html",
+  "specification": {
+    "sha256": "8baab7e81a3d9a8f480ab8a19732367561ecaacf6bbe32653d04ac7d54c01ebe",
+    "bytes": 4261
+  },
+  "artifact": {
+    "sha256": "ce6ed5a219d083af197d69247935c0f479bdb6d6f14571173057be21bd8dbc1f",
+    "bytes": 931217
+  }
+}

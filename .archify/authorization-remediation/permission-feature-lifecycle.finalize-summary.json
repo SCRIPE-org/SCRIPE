@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.lifecycle.json",
+    "sha256": "cf2b567f259c820d23f459ae859644ab26b6074d3112230a5ab559be206142ec",
+    "bytes": 6055
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "lifecycle/too-wide",
+      "severity": "error",
+      "message": "The lifecycle is 1713px wide; at 9px text it stays readable on a desktop only up to 1395px. Transition labels or notes widen their main-path gaps.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/mainPath"
+      },
+      "evidence": {
+        "viewBoxWidth": 1713,
+        "budgetPx": 1395,
+        "mainPathStates": 5,
+        "lowerRowStates": 4,
+        "wideStepLabels": [
+          {
+            "from": "defined",
+            "to": "available",
+            "label": "Edition + Override Satisfied",
+            "excessPx": 134,
+            "widthDriver": "label"
+          },
+          {
+            "from": "assigned",
+            "to": "effective",
+            "label": "Feature + Cache Active",
+            "excessPx": 98,
+            "widthDriver": "label"
+          },
+          {
+            "from": "available",
+            "to": "assignable",
+            "label": "Tenant Context Filter",
+            "excessPx": 92,
+            "widthDriver": "label"
+          },
+          {
+            "from": "assignable",
+            "to": "assigned",
+            "label": "Grant Role / Group",
+            "excessPx": 74,
+            "widthDriver": "label"
+          }
+        ],
+        "spacingWideners": []
+      },
+      "supportedFixes": [
+        "review the width-driving main-path transition text: \"defined\" -> \"available\" label (+134px), \"assigned\" -> \"effective\" label (+98px), \"available\" -> \"assignable\" label (+92px), \"assignable\" -> \"assigned\" label (+74px); preserve every condition; shorten wording only, or move complete detail to a card explicitly associated with the same transition; shorter wording may not resolve other layout constraints",
+        "shorten state labels and sublabels",
+        "move secondary phases off mainPath or merge adjacent phases",
+        "split the lifecycle into two diagrams"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1525,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.lifecycle.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}
