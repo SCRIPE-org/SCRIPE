@@ -1,6 +1,41 @@
 {
   "version": 2,
   "skills": {
+    "007": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/007/SKILL.md",
+      "computedHash": "ce91303af12697196d51c62eb4be3410f47e8c45abe4559d186f8bf3b0c49a6a"
+    },
+    "3d-web-experience": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/3d-web-experience/SKILL.md",
+      "computedHash": "1cbd3f7e059c0f981ac141e3bfe04864791abb8ccd8b51749666edf6792d98f5"
+    },
+    "agent-orchestration-improve-agent": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/agent-orchestration-improve-agent/SKILL.md",
+      "computedHash": "9fb0efd06926039efa32c20013de580a3723899c13168019a690ad551176ad8f"
+    },
+    "agent-orchestration-multi-agent-optimize": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/agent-orchestration-multi-agent-optimize/SKILL.md",
+      "computedHash": "3127fec1f6a0c6b295287e4f49fc61d510278844efa562aa70a4f799b9929c6e"
+    },
+    "agentflow": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/agentflow/SKILL.md",
+      "computedHash": "0ac06e35b94227a7aa9aa961a99b2f3e55bab3fdc7597a1c8632c0d395a0cf1a"
+    },
     "archify": {
       "source": "archify.si",
       "sourceUrl": "https://archify.si",
@@ -13,6 +48,13 @@
       "sourceType": "github",
       "skillPath": ".claude/skills/banner-design/SKILL.md",
       "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d"
+    },
+    "brainstorming": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "computedHash": "d3ff46d4a04a35a01a774d4dd05663bd79ba11ba8728cafe3943aeca474f1163"
     },
     "brand": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
