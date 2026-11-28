@@ -8,6 +8,7 @@
 - [Архитектура](./technical-docs/02-architecture/README.md)
 - [Идентификация и доступ](./technical-docs/03-module-identity/README.md)
 - [Движок интерфейса и опыта](./technical-docs/04-module-experience/README.md)
+- [Коммерческая CRM и сделки](./technical-docs/4.5-module-crm/README.md)
 - [Управление площадками](./technical-docs/05-module-venue/README.md)
 - [Каталог и ценообразование](./technical-docs/06-module-catalog-pricing/README.md)
 - [Финансы и расчеты](./technical-docs/07-module-finance/README.md)
@@ -46,4 +47,4 @@
 - [Модули](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-26T19:58:13.921Z*
+*Generated: 2026-11-09T06:57:15.162Z*

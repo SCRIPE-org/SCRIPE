@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### Команда NewFeature
 
-Создает полный вертикальный срез CRUD: сущность, репозиторий, обработчики MediatR CQRS, контроллер и представление Next.js.
+Создает полный вертикальный срез CRUD: сущность, репозиторий, обработчики AstraFlow CQRS, контроллер и представление Next.js.
 
 <!-- Syntax & Example -->
 ```bash

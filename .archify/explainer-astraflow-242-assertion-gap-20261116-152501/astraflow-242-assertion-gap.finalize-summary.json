@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\candidate.archify.md",
+    "sha256": "56e53d359635f09602b43d61956532b21a568c16d5d6014710c9c341d74f4f0f",
+    "bytes": 3460
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+    "sha256": "99046a9d28072365505b5ed4ec8d9baeebe254386ddf59be8143c4d222871a1e",
+    "bytes": 155469
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1118,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

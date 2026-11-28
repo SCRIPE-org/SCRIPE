@@ -122,7 +122,7 @@ $ scripe new-service Billing TaxCalculatorService
 
 ### NewCtrl 指令
 
-生成具备 REST CRUD 动词、PBAC 授权特性及 MediatR 分发的 ASP.NET Core API 控制器。
+生成具备 REST CRUD 动词、PBAC 授权特性及 AstraFlow 分发的 ASP.NET Core API 控制器。
 
 <!-- Syntax & Example -->
 ```bash

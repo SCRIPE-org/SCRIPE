@@ -8,7 +8,7 @@ Tiefgehender Einblick in die Erstellung unternehmensgerechter Backend-Module nac
 
 - .NET 10 SDK installed
 - Oracle or SQL Server database configured
-- Understanding of CQRS, AstraFlow mediator, and Clean Architecture
+- Understanding of CQRS, AstraFlow, and Clean Architecture
 
 ## Schritt-für-Schritt-Architekturleitfaden
 

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+    "sha256": "d4c5eae345397049d308ec22a69645162a5382cadf695ea35752806ea84b78ae",
+    "bytes": 11246
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+    "sha256": "af4a6f0dffeef9df7eaaf98ae2b3f1098807e7f8d1506002a85dc8659992cee1",
+    "bytes": 861890
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "schema/maxLength",
+      "severity": "error",
+      "message": "/meta/views/2/note (id/label: \"immediate_worker_cancellation\") must NOT have more than 140 characters",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/meta/views/2/note",
+        "identity": "immediate_worker_cancellation"
+      },
+      "evidence": {
+        "keyword": "maxLength",
+        "limit": 140
+      },
+      "supportedFixes": [
+        "provide at most 140 character(s)"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-7\\scripe-data-exchange-architecture.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\review-7\\scripe-data-exchange-architecture.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-13T20:52:50.812Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1197,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\01_PROJECTS\\SCRIPE\\.archify\\architecture-data-exchange\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

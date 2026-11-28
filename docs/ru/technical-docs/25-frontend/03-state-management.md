@@ -206,7 +206,7 @@ t('errors.minLength', { min: '8' });        // "Must be at least 8 characters"
 | Не размещайте бизнес-логику интерфейса и асинхронные мутации непосредственно в компонентах React View. | Инкапсулируйте состояние, вычисляемые свойства и операции внутри специализированных ViewModels. |
 | --- | --- |
 | ❌ Store API data in Zustand (useEffect + fetch → Zustand setState) | ✅ Use TanStack Query for all server-state (useQuery + useQueryClient) |
-| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useScripetore()) |
+| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useAppStore()) |
 | ❌ Use [locale] file-based routing for i18n | ✅ Use LanguageProvider + t() function with localStorage persistence |
 | ❌ Create new Zustand stores per module | ✅ Use hooks + TanStack Query per module; Zustand only for global UI |
 

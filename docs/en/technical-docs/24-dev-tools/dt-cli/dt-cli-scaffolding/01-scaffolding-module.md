@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature Command
 
-Scaffolds a complete vertical CRUD slice: Entity, Repository, MediatR CQRS handlers, Controller, and Next.js View.
+Scaffolds a complete vertical CRUD slice: Entity, Repository, AstraFlow CQRS handlers, Controller, and Next.js View.
 
 <!-- Syntax & Example -->
 ```bash

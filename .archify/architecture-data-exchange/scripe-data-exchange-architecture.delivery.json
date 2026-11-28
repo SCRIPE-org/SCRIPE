@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "83fbec72-43c4-4e3d-84fe-e3f3a3d11784",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\specs\\scripe-data-exchange-architecture.architecture.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\scripe-data-exchange-architecture.html",
+  "specification": {
+    "sha256": "21701bc7a9ead8fac58f4bf6d1a91fb0ae92d87ec0950eed84d15de5b663d8da",
+    "bytes": 10720
+  },
+  "artifact": {
+    "sha256": "d6216197044b229d0cc54548c224057ebe839bc5bddee6909724e7eb7397c58d",
+    "bytes": 861910
+  }
+}

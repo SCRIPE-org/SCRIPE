@@ -43,7 +43,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
-| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (176 commands): scaffolding, codegen, migrations, verification |
+| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (193 commands): scaffolding, codegen, migrations, verification |
 
 ---
 
@@ -81,11 +81,11 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
 
 ### 4.1 Backend Invariants
 1. **3-Project Module Boundary:** Every backend module must contain exactly:
-   - `Scripe.Module.{Name}.Domain`: Pure domain entities, value objects, domain events (`INotification`). Zero external dependencies.
+   - `Scripe.Module.{Name}.Domain`: Pure domain entities, value objects, domain events (`INotification` via `AstraFlow.Contracts`). Zero external dependencies.
    - `Scripe.Module.{Name}.Application`: CQRS commands/queries, AstraFlow handlers, validators, DTOs.
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, background workers, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for expected business errors or validation failures. `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
-3. **CQRS via AstraFlow:** State changes are Commands; data retrievals are Queries. Cross-module data synchronization uses domain events via the Outbox pattern.
+3. **AstraFlow Total Ecosystem Lock (Flagship In-House Framework - AstraFlow 2.4.7):** AstraFlow is our proprietary .NET 10 application framework and package family, designed and developed in-house. SCRIPE-Backend uses the pinned AstraFlow 2.4.7 family across its applicable capabilities: `AstraFlow.Mediator` & `AstraFlow.Contracts` for CQRS and notifications; `AstraFlow.Generators` for compile-time mappings and registrations; `AstraFlow.Mapper` and `AstraFlow.Mapper.Conventions` for generated and convention mapping; `AstraFlow.Mapper.EntityFrameworkCore` for query projections and provider translation checks; `AstraFlow.Security` for sensitive-data policies; `AstraFlow.FluentValidation` for validation integration; `AstraFlow.Diagnostics` for startup reports; `AstraFlow.AspNetCore` for HTTP result and diagnostics integration; `AstraFlow.OpenTelemetry` for framework traces and metrics; `AstraFlow.Assertions` and `AstraFlow.Testing` for backend test assertions and harnesses; `AstraFlow.Analyzers` for compile-time guidance; and `AstraFlow.Cli` for architecture inspection, validation, reports, graph output, scans, and assertion analysis. `AstraFlow` is the aggregate package and `AstraFlow.Cli` is pinned in the local tool manifest. Use .NET 10; do not retarget to .NET 11 preview. Whenever an agent or engineer encounters an issue, limitation, or edge case in any `AstraFlow.*` package or CLI tool, the agent MUST NOT silently bypass it, but must output a standardized AstraFlow Framework Enhancement & Patch Report per `.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md` so the framework team can patch and evolve it.
 4. **Dual-Mode Enterprise Persistence:**
    - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
@@ -109,6 +109,10 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
    - Card anatomy: Cards at rest are flat matte slabs bounded by hairline borders (`border-nx-line`). Resting box shadows (`shadow-xs`, `shadow-sm`, `shadow-md`) and pseudo-gradient accent bars are strictly prohibited. Hover brightens the hairline (`hover:border-nx-line-hi`).
    - High Contrast Law: Signal Lime (`--nx-accent`, `--nx-accent-fill`) MUST always use ink text (`text-nx-on-fill`), never white text (`text-white`).
    - Semantic Status Tokens: Feature statuses, alerts, and badges MUST use semantic tokens (`success`, `warning`, `destructive`, `info`, `primary`). Raw palette hexes and raw Tailwind color scales are prohibited.
+7. **Strict Bilingual Localization Ownership (`locales/*.en.ts` & `*.ar.ts` via `t("...")`):**
+   - **NEVER** write inline bilingual string ternaries (`isAr ? "..." : "..."`, `isRtl ? "..." : "..."`, or `language === "ar" ? "..." : "..."`) for static UI labels, descriptions, placeholders, or messages inside components or hooks.
+   - 100% of static UI copy MUST reside in the sub-module's co-located `locales/*.en.ts` and `locales/*.ar.ts` dictionaries and be rendered via `t("...")` with full EN/AR key parity verified by `scripe validate-locales`.
+   - `isAr` / `isRtl` / `language === "ar"` may ONLY be used to select dynamic server-persisted entity fields (e.g. `isAr && stage.labelAr ? stage.labelAr : stage.labelEn`) or layout direction (`dir`), never hardcoded UI literals.
 
 ### 4.3 Data & Performance Invariants
 1. **UTC DateTime Discipline:** Always store and compute timestamps in UTC (`DateTime.UtcNow`).
@@ -121,7 +125,7 @@ scripe skill list              # List all 18 SCRIPE skills across 6 architectura
 
 1. **5-Layer Defense:**
    - **Layer 1 (Network):** TLS 1.3, rate limits (`per-user`, `login`, `global`), strict CORS origins.
-   - **Layer 2 (Auth):** Short-lived JWT (15 min) + httpOnly refresh tokens (30 days), optional 2FA/TOTP.
+   - **Layer 2 (Auth):** Policy-driven JWT access tokens (`Jwt:ExpiryMinutes` 30 min default; overridden per tenant/edition via `SessionTimeoutMinutes` and `Identity.Session.TimeoutMinutes`), `scripe_refresh_token` httpOnly rotating cookies (configurable `RefreshTokenExpiryDays` with non-extending `AbsoluteExpiresAt` ceiling and `AccountRevocationCache`), and TOTP 2FA / FIDO2 Passkeys (`Require2FA` enforced via `mfa_enroll`).
    - **Layer 3 (PBAC):** Declarative authorization combining RBAC, GBAC, and ABAC. Backend is authoritative.
    - **Layer 4 (Data):** Strict tenant isolation (`TenantId` query filters). Zero cross-tenant leakage. AES-GCM encryption.
    - **Layer 5 (Audit):** Immutable audit log for sensitive operations with actor, tenant context, and diffs.
@@ -136,8 +140,12 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 
 | Rule File | Activation Trigger | Scope |
 |---|---|---|
-| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 176-command reference, safety tiers, and property DSL syntax |
+| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 193-command reference, safety tiers, and property DSL syntax |
 | [cli-feedback-and-evolution.md](.agents/rules/cli-feedback-and-evolution.md) | `always_on` | Protocol for detecting, reporting, and proposing CLI improvements |
+| [astraflow-ecosystem-and-evolution.md](.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md) | `always_on` | Mandatory AstraFlow Total Ecosystem Lock, complete migration protocol, and in-house framework defect reporting & evolution protocol |
+| [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
+| [archify-docs-portal-ssot.md](.agents/rules/archify-docs-portal-ssot.md) | `always_on` | Proactive Archify explainer & native diagram generation integrated into `SCRIPE-Docs-Portal` (`/archify` mode) |
+| [naming-conventions.md](.agents/rules/naming-conventions.md) | `always_on` | Permanent Domain-First Naming Governance prohibiting ephemeral Wave/Phase/Task/Sprint/Ticket/Milestone artifacts |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |
 | [domain-modeling-and-performance.md](.agents/rules/domain-modeling-and-performance.md) | `model_decision` | AuditableEntity, specifications, events, UTC, queries, zero-alloc |
@@ -148,6 +156,9 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 | [deployment-and-environment.md](.agents/rules/deployment-and-environment.md) | `model_decision` | Multi-DB config (SQL Server, Oracle, PG), Docker, environment secrets |
 | [shared-foundations-generation.md](.agents/rules/shared-foundations-generation.md) | `model_decision` | Capability decisions for module, feature, lookup, search, and event scaffolding |
 | [code-documentation.md](.agents/rules/code-documentation.md) | `model_decision` | Documentation standards, XML comments, TSDoc, and docs syncing |
+| [crm-workflow-and-canvas-standards.md](.agents/rules/crm-workflow-and-canvas-standards.md) | `glob` (`SCRIPE-Frontend/src/modules/crm/**`, `SCRIPE-Frontend/src/core/crud/**`, `SCRIPE-Backend/src/Modules/CRM/**`) | Managed graph canvas standards (@xyflow/react, 12 ports, highway routing), Universal Workflow Engine precedence, and unified GenericCrudView mandate |
+
+> `[archify explainer: proactive]` Make an Archify explainer page, unasked, for explanations, comparisons, decisions, diagnoses, reviews and plans that need a table, steps or several sections. In the SCRIPE repository, always compile and publish Archify explainers and native diagrams into `SCRIPE-Docs-Portal` (`/archify` Single Source of Truth mode across Backend, Frontend, and Super Full-Stack).
 
 ---
 
@@ -178,6 +189,7 @@ Every agent turn must autonomously classify user requests into one or more domai
 |---|---|---|
 | **Backend** | `scripe-backend`, `scripe-codegen`, `dotnet-backend-patterns` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
 | **Frontend** | `scripe-frontend`, `react-patterns`, `tanstack-query-expert` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
-| **Architecture** | `scripe-hub`, `scripe-scaffolding`, `senior-architect` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger. |
+| **Architecture** | `scripe-hub`, `scripe-scaffolding`, `senior-architect`, `archify` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger, Archify `/archify` Docs Portal SSOT. |
 | **Verification** | `scripe-quality`, `scripe-verification-loop`, `senior-qa` | 5-stage gate: `scripe build backend`, `scripe build frontend`, `scripe arch-check`, tests, `scripe check`. |
 | **Database & Infra** | `scripe-database`, `scripe-devops-infra`, `scripe-security-crypto` | Idempotent migrations via `scripe db`, schema isolation, cryptographic verification, Docker Compose. |
+

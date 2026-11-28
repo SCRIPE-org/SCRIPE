@@ -77,7 +77,7 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 The API pipeline utilizes a highly optimized SCRIPE mediator request lifecycle. Every endpoint automatically inherits validation, performance tracking, caching, and audit logging before a single line of business logic executes.
 
-1. Request received → Controller forwards to AstraFlow mediator
+1. Request received → Controller forwards to AstraFlow
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

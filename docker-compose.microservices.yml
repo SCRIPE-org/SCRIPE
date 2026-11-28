@@ -7,9 +7,10 @@ services:
     container_name: scripe-sqlserver
     environment:
       - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=YourStrong@Password123
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
     ports:
-      - "1433:1433"
+      # This is a developer stack; keep infrastructure ports off the LAN.
+      - "127.0.0.1:1433:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
 
@@ -17,14 +18,14 @@ services:
     image: redis:7.2-alpine
     container_name: scripe-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     container_name: scripe-rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672" # Management UI
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672" # Management UI
     environment:
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest
@@ -64,12 +65,15 @@ services:
       - MODULE_NAME=Identity
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Identity;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Identity;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
       - Redis__ConnectionString=redis:6379
       - BackgroundJobs__Provider=Native
+      - SCRIPE_SUPERADMIN_INITIAL_PASSWORD=${SCRIPE_SUPERADMIN_INITIAL_PASSWORD:-}
+      - SCRIPE_TENANT_ADMIN_INITIAL_PASSWORD=${SCRIPE_TENANT_ADMIN_INITIAL_PASSWORD:-}
+      - SCRIPE_TENANT_ADMIN_EMAIL=${SCRIPE_TENANT_ADMIN_EMAIL:-admin-seif@scripe.org}
     depends_on:
       - sqlserver
       - redis
@@ -85,7 +89,7 @@ services:
       - MODULE_NAME=Entitlements
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Entitlements;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Entitlements;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -107,7 +111,7 @@ services:
       - MODULE_NAME=Compliance
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Compliance;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Compliance;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -130,7 +134,7 @@ services:
       - MODULE_NAME=Plugins
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Plugins;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Plugins;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -153,7 +157,7 @@ services:
       - MODULE_NAME=Marketplace
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Marketplace;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Marketplace;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis

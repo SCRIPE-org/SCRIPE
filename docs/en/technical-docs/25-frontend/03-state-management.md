@@ -107,7 +107,7 @@ export function useCreateAdmin() {
 
 ## Zustand (Global UI State)
 
-Zustand stores manage UI state that needs to be shared across components: authentication state (useAuthStore), sidebar/theme (useScripetore), and toast notifications (useToastStore).
+Zustand stores manage UI state that needs to be shared across components: authentication state (useAuthStore), sidebar/theme (useAppStore), and toast notifications (useToastStore).
 
 | Store | Purpose | Persisted? |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ t('errors.minLength', { min: '8' });        // "Must be at least 8 characters"
 | Don't place UI business logic or async mutations directly inside React View components. | Do encapsulate all state, computed properties, and mutations inside dedicated ViewModels. |
 | --- | --- |
 | ❌ Store API data in Zustand (useEffect + fetch → Zustand setState) | ✅ Use TanStack Query for all server-state (useQuery + useQueryClient) |
-| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useScripetore()) |
+| ❌ Prop-drill sidebar/theme state through 5+ components | ✅ Access Zustand directly where needed (useAppStore()) |
 | ❌ Use [locale] file-based routing for i18n | ✅ Use LanguageProvider + t() function with localStorage persistence |
 | ❌ Create new Zustand stores per module | ✅ Use hooks + TanStack Query per module; Zustand only for global UI |
 

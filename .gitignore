@@ -47,3 +47,10 @@ call_droprompt.ps1
 .agents/teamwork
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+SCRIPE-Dev-Tools/scripe-codegen/src/templates/generated-templates.ts
+
+.ua/
+.understand-anything/
+.understandignore
+UNDERSTAND_SUPER_HUB/
+wiki/

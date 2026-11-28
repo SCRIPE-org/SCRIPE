@@ -58,7 +58,7 @@ graph TD
     reqlog(["Request Logger"])
     auth2(["JWT Authentication"])
     authz2(["Authorization"])
-    ctrl(["Controller → AstraFlow mediator.Send()"])
+    ctrl(["Controller → AstraFlow Send()"])
     val{{"ValidationBehavior"}}
     audit(["AuditBehavior"])
     handler2(["Handler → Repository → DbContext"])

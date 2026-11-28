@@ -77,7 +77,7 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 La canalización (pipeline) de la API utiliza un ciclo de vida de peticiones SCRIPE mediator altamente optimizado. Cada endpoint hereda automáticamente la validación, el seguimiento del rendimiento, el almacenamiento en caché y el registro de auditoría antes de que se ejecute una sola línea de lógica de negocio.
 
-1. Request received → Controller forwards to AstraFlow mediator
+1. Request received → Controller forwards to AstraFlow
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

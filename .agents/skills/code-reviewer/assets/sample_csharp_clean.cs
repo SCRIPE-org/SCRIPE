@@ -8,9 +8,9 @@
 // Expected: no HIGH C#-specific smells flagged.
 
 using System;
+using System.Data.SqlClient;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -32,7 +32,8 @@ namespace Sample
         public UserService(
             IHttpClientFactory httpClientFactory,
             IOptions<DbOptions> dbOptions,
-            ILogger<UserService> logger)
+            ILogger<UserService> logger
+        )
         {
             _httpClient = httpClientFactory.CreateClient("api");
             _connectionString = dbOptions.Value.ConnectionString;
@@ -93,6 +94,7 @@ namespace Sample
         }
 
         private Task<User?> GetCurrentUserAsync() => Task.FromResult<User?>(null);
+
         private Task FireAndForgetAsync() => Task.CompletedTask;
     }
 

@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature 指令
 
-生成完整垂直 CRUD 切片：包含 Entity 实体、Repository 仓储、MediatR CQRS 处理程序、Controller 控制器及 Next.js 视图。
+生成完整垂直 CRUD 切片：包含 Entity 实体、Repository 仓储、AstraFlow CQRS 处理程序、Controller 控制器及 Next.js 视图。
 
 <!-- Syntax & Example -->
 ```bash

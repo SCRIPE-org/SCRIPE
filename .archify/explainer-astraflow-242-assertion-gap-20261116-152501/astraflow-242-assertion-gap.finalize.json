@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-11-16T13:26:45.420Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\candidate.archify.md",
+    "sha256": "56e53d359635f09602b43d61956532b21a568c16d5d6014710c9c341d74f4f0f",
+    "bytes": 3460
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+    "sha256": "99046a9d28072365505b5ed4ec8d9baeebe254386ddf59be8143c4d222871a1e",
+    "bytes": 155469
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\candidate.archify.md",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "56e53d359635f09602b43d61956532b21a568c16d5d6014710c9c341d74f4f0f",
+          "bytes": 3460
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 558,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\candidate.archify.md",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "6c2350a4-89b2-4028-9c90-6566e12d80e3",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\candidate.archify.md",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+        "explainer": {
+          "preparedSha256": "aa357cab33367730bd86bbe72c61917fd12befd1d6a8a17da1c5c71c808d9c68",
+          "dependencies": []
+        },
+        "specification": {
+          "sha256": "56e53d359635f09602b43d61956532b21a568c16d5d6014710c9c341d74f4f0f",
+          "bytes": 3460
+        },
+        "artifact": {
+          "sha256": "99046a9d28072365505b5ed4ec8d9baeebe254386ddf59be8143c4d222871a1e",
+          "bytes": 155469
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 239,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\seifmoustafa\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "99046a9d28072365505b5ed4ec8d9baeebe254386ddf59be8143c4d222871a1e",
+          "bytes": 155469
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "34 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "0 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": []
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "6c2350a4-89b2-4028-9c90-6566e12d80e3"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-astraflow-242-assertion-gap-20261116-152501\\astraflow-242-assertion-gap.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-11-16T13:26:46.539Z",
+  "durationMs": 1118,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  }
+}

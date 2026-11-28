@@ -80,7 +80,7 @@ Use Zustand for global UI state that needs to be shared across components but do
 | Store | Purpose | Persistence | Location |
 | --- | --- | --- | --- |
 | useAuthStore | User session, tokens, permissions | localStorage (persist) | @core/store/useAuthStore |
-| useScripetore | Sidebar, theme, mobile menu | None | @core/store/useScripetore |
+| useAppStore | Sidebar, theme, mobile menu | None | @core/store/useAppStore |
 | useToastStore | Toast notification queue | None | @core/store/useToastStore |
 
 <!-- Auth Store — Zustand with persist -->

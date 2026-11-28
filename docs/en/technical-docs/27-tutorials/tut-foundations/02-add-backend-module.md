@@ -8,7 +8,7 @@ Deep dive into creating enterprise-grade backend modules adhering to SCRIPE DDD 
 
 - .NET 10 SDK installed
 - Oracle or SQL Server database configured
-- Understanding of CQRS, AstraFlow mediator, and Clean Architecture
+- Understanding of CQRS, AstraFlow, and Clean Architecture
 
 ## Step-by-Step Architecture Guide
 
