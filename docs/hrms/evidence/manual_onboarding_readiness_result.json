@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-15T20:21:42.160Z",
+  "database": "SCRIPE_UAT",
+  "targetTenant": "Al-Ahly Sports Academy (944caec0-f3fd-454c-878a-da833a3c7c6c)",
+  "directoryEmpty": true,
+  "emptyStateMessage": "No employees found. Get started by adding your first employee to the workspace.",
+  "quickAddModalAccessible": true,
+  "validationEnforced": true,
+  "validationMessages": [
+    "*",
+    "*",
+    "*"
+  ],
+  "branchOptions": [
+    "Gezira Main Campus "
+  ],
+  "deptOptions": [
+    "First Team & Elite Academy"
+  ],
+  "jobPositionOptions": [
+    "Lead Operations Engineer (UAT-ENG-01)"
+  ],
+  "jobGradeOptions": [
+    "Grade 7 - Operations Lead (UAT-GRD-07)",
+    "Grade 9 - Lead Architect (UAT-GRD-09)"
+  ],
+  "directManagerOptions": [],
+  "postVerificationEmployeeCount": 0,
+  "status": "READY FOR MANUAL WORKFORCE ONBOARDING"
+}
