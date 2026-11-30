@@ -125,3 +125,34 @@ At completion, the agent MUST deliver a concise Founder UAT Handoff containing:
 - **Current Git Branches & Commit Hashes** across monorepo and submodules.
 
 > ⚠️ **SECURITY LAW:** Never publish passwords, cryptographic secrets, private keys, or raw JWT tokens in reports or handoffs. Use configured development secrets or environment-managed credentials.
+
+---
+
+## 6. Pre-PR Core Convergence Checklist
+
+Before opening or updating any module convergence or feature PR, verify every item below:
+
+### Backend Convergence & Security
+- [ ] All commands/queries use AstraFlow (`ICommand<T>`, `IQuery<Result<T>>`) returning `Result<T>` — zero `MediatR`, `AutoMapper`, or `AwesomeAssertions`.
+- [ ] Mutating commands implement `IIdempotentCommand` with `IdempotencyContext.ResolveAmbientKey(IdempotencyKey)` (`BE-035`) and `IRequireFeature` (`RequiredFeatureName => "<Module>.Enabled"`).
+- [ ] Authenticated queries implement `IRequireFeature` and enforce tenant/branch scope (`IOperationalScopeAccessResolver` / `ApplyTenantFilters`).
+- [ ] Controllers declare `[BelongsToModule("<Module>")]`, `[Resource("<resource>")]`, `[PermissionRequired("...")]`, `[ModelBinder(BinderType = typeof(EncryptedGuidModelBinder))] Guid id` + `IIdEncryptionService` (`AllowLegacyPlaintextStringFallback = false`), and `this.ErrorResult(...)`.
+- [ ] Sensitive entity properties carry `[AuditRedacted]` (`BE-040`) and field-level security (`IHasRestrictableFields`), and CSV exports neutralize formula injection via `CsvFormulaGuard.Neutralize`.
+- [ ] Background jobs implement `IAutoRegisteredJob`; receipt contexts wire `AddModuleReceiptContext<TModuleDbContext>()` alongside `IIdempotencyReceiptPurger`.
+
+### Multi-DB Migrations & Seeding
+- [ ] **`BE-043` static parity clean:** All `.Designer.cs` files target `[DbContext(typeof(<Provider><Module>DbContext))]`, have non-empty `BuildTargetModel`, match migration counts across `SqlServer`/`PostgreSql`/`Oracle`, and have zero unguarded `HasColumnType("jsonb")` or hardcoded `.ToTable(..., "schema")` in shared configs.
+- [ ] **Dynamic EF drift = 0:** `scripe db diff --all-providers` (`dotnet ef migrations has-pending-model-changes`) passes across `SqlServer`, `PostgreSql`, and `Oracle`.
+- [ ] **2x clean-DB seed idempotent:** `scripe db seed --verify-idempotent --dev` passes two consecutive runs with zero duplicates or constraint errors.
+
+### Frontend Convergence & Design System
+- [ ] Strict 5-layer MVVM (`View -> ViewModel -> IRepository -> Service -> IApiService`), zero `getModuleApiService` in Views, zero `window.open` unauthenticated exports.
+- [ ] Standard `@core/ui/*` primitives (`FE-019`/`FE-027`), `TanStackCrudTable` (zero legacy `GenericTable` usage), `useEnhancedToast()` (zero raw `alert()`).
+- [ ] ViewModels and TanStack Query hooks scope query keys with `useCurrentTenantId()`.
+- [ ] **`FE-037` static contrast & Tailwind 3.4.17 clean:** Zero `nx-*/<alpha>` modifiers, zero v4-only utilities (`backdrop-blur-xs`, `h-8.5`), zero unbacked `text-white` on light/adaptive surfaces.
+- [ ] Full EN/AR locale parity (`scripe validate-locales` clean, zero inline `isAr ?` ternaries).
+
+### Universal CLI Verification Gate
+- [ ] `scripe build backend` (0 errors) & `scripe build frontend` (0 errors)
+- [ ] `scripe arch-check` (`0` criticals/errors including `FE-037` & `BE-043`)
+- [ ] `scripe check` (lint + format + build + tests + locales + pending-model check)

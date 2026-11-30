@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d958f062-5f92-4660-a54f-6d52ab45b231",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+  "output": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+  "specification": {
+    "sha256": "b05c0f6c74d7696d4b0f8df02be8f46c0e9a60a2e9384ff019d0e839ca531411",
+    "bytes": 4675
+  },
+  "artifact": {
+    "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+    "bytes": 963163
+  }
+}

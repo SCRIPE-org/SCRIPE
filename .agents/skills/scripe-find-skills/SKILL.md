@@ -34,7 +34,7 @@ scripe skill find "<query>" --limit 5
 # Emit structured JSON output for machine parsing
 scripe skill find "<query>" --json
 
-# List all 18 SCRIPE skills categorized by architectural domain
+# List all 19 SCRIPE skills categorized by architectural domain
 scripe skill list
 
 # Filter skills by architectural domain
@@ -52,7 +52,8 @@ All platform capabilities are partitioned into 6 distinct domains with progressi
 1. Core Orchestration & Discovery
    - scripe-hub                       Universal entry point and fast intent router (<50 lines)
    - scripe-find-skills               Contextual search and capability routing engine
-   - scripe-orchestrator              Phased multi-agent pipeline for large full-stack features
+   - scripe-orchestrator              Phased multi-agent pipeline for focused full-stack features
+   - scripe-swarm                     Enterprise 11-department multi-agent swarm organization
 
 2. Architecture & Tactical DDD
    - scripe-architecture-review       C4 container analysis, modular boundaries, ADR ledger
@@ -89,6 +90,7 @@ When searching for capabilities, match your intent to the primary skill:
 
 | Requirement / Query Pattern | Primary Skill | Canonical Command |
 |---|---|---|
+| "super multi agents", "swarm setup", "enterprise initiative" | `scripe-swarm` | `/swarm`, `scripe arch-check`, `scripe check` |
 | "scaffold full CRUD", "new entity" | `scripe-scaffolding` | `scripe new-feature <Mod> <Entity> -p "<props>"` |
 | "domain event", "CQRS command", "spec" | `scripe-codegen` | `scripe new-cqrs`, `scripe new-event`, `scripe new-spec` |
 | "cross-module call", "outbox replay" | `scripe-contracts-integration` | `scripe new-contract`, `scripe db outbox replay` |
