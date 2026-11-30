@@ -16,6 +16,8 @@ Classify incoming requests into one or more domains and invoke the specialized s
 
 | Intent / Request Type | Delegate Skill | Primary CLI Commands |
 |---|---|---|
+| Enterprise multi-agent swarm, large cross-module initiatives, super-agent hive | `scripe-swarm` | `/swarm`, `scripe arch-check`, `scripe check` |
+| Focused 4-phase full-stack feature pipeline | `scripe-orchestrator` | `scripe new-feature`, `scripe check` |
 | New module, feature, or page scaffolding | `scripe-scaffolding` | `scripe new-module`, `scripe new-feature`, `scripe evolve-entity` |
 | CQRS, events, validators, DTOs, mappers | `scripe-codegen` | `scripe new-event`, `scripe new-cqrs`, `scripe new-validator`, `scripe new-dto` |
 | Migrations, seeders, schema updates, outbox | `scripe-database` | `scripe db add-migration`, `scripe db update`, `scripe db status`, `scripe db outbox` |

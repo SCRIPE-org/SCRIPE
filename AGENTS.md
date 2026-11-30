@@ -72,7 +72,7 @@ scripe check                   # Universal Gate: Lint + format + build + test + 
 
 # Capability & Skill Discovery
 scripe skill find "<query>"    # Instant deterministic search of skills, commands, rules
-scripe skill list              # List all 18 SCRIPE skills across 6 architectural domains
+scripe skill list              # List all 19 SCRIPE skills across 6 architectural domains
 ```
 
 ---
@@ -169,6 +169,8 @@ Procedural workflows have been fully modernized into Agent Skills with progressi
 ```
 .agents/skills/
 ├── scripe-hub/                # Universal Orchestrator & Intent Router (<150 lines)
+├── scripe-swarm/              # Enterprise 11-Department Multi-Agent Swarm Organization
+├── scripe-orchestrator/       # Focused 4-Phase Full-Stack Feature Pipeline
 ├── scripe-scaffolding/        # Modules, Sub-Modules & Full-Stack Features
 ├── scripe-codegen/            # Tactical DDD: Events, Specs, Validators, State Machines
 ├── scripe-database/           # Multi-DB Migrations, Seeders & Outbox Engine
@@ -187,6 +189,7 @@ Every agent turn must autonomously classify user requests into one or more domai
 
 | Domain | Auto-Activated Skills | Mandatory Protocol |
 |---|---|---|
+| **Enterprise Swarm** | `scripe-swarm`, `scripe-orchestrator`, `scripe-hub`, `egm-review` | Hierarchical 11-dept `/swarm` hive, Gemini-first allocation, Jira WP board, independent review/security/UX/QA gates, fresh-eyes review, 16-point DoD. |
 | **Backend** | `scripe-backend`, `scripe-codegen`, `dotnet-backend-patterns` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
 | **Frontend** | `scripe-frontend`, `react-patterns`, `tanstack-query-expert` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
 | **Architecture** | `scripe-hub`, `scripe-scaffolding`, `senior-architect`, `archify` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger, Archify `/archify` Docs Portal SSOT. |

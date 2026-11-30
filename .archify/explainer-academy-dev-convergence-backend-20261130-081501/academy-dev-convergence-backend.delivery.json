@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f88df0bd-35b5-4d86-a0ec-c3485850584a",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-academy-dev-convergence-backend-20261130-081501\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-academy-dev-convergence-backend-20261130-081501\\academy-dev-convergence-backend.html",
+  "specification": {
+    "sha256": "ecb8b157773d8495826c42a0f223ac201439bdaf2c59e7bce4dc35270a7d7ce3",
+    "bytes": 9787
+  },
+  "artifact": {
+    "sha256": "0d788781f636ca964bbcafff3a47eccf649f3d526a52a96e025b6f19f7c129a6",
+    "bytes": 1491522
+  },
+  "explainer": {
+    "preparedSha256": "6703c8aae164ead4097056329f44dbf990b41c264272dc6d08e6f2853a3fb1d5",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "be-arch",
+        "inline": true,
+        "sha256": "6c1a8546847cfe2fbfafb1b1fe8dbb3a770df9d79b0a04b455343169be895144",
+        "bytes": 1910
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "be-seq",
+        "inline": true,
+        "sha256": "c6b13339c10d57ad5f4a0f857441e1f969bd9dd09c556ee19272ff2293f70863",
+        "bytes": 1179
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "be-wf",
+        "inline": true,
+        "sha256": "89666f23a256ab87e490590bba58b8602cadd7947ae07063210ea682058cdead",
+        "bytes": 1373
+      }
+    ]
+  }
+}

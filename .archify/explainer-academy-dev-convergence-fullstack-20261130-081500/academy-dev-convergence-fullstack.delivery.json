@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "bf7de8bb-5137-45b4-86fe-edb7fa1476e8",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-academy-dev-convergence-fullstack-20261130-081500\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-academy-dev-convergence-fullstack-20261130-081500\\academy-dev-convergence-fullstack.html",
+  "specification": {
+    "sha256": "59096e857c7003349db4c9a7970a0fd763cbe323a3274acfdfe73358d2a4f588",
+    "bytes": 9431
+  },
+  "artifact": {
+    "sha256": "856bda4080044a5b7be4bc1276574562af8c656ec4db73a0789470b1f15a2ef5",
+    "bytes": 1081105
+  },
+  "explainer": {
+    "preparedSha256": "ae3066db1c1150a5f8eeb5315c55d6352848f69cd5637b62161c80f95e42699d",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "fs-arch",
+        "inline": true,
+        "sha256": "cfdcab7afbd08a238077a1918b52228724c2f0ce12e18456c5e9985dc6294b39",
+        "bytes": 1733
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "fs-seq",
+        "inline": true,
+        "sha256": "ab5c390bf40f3c8c388b9ac6184fa8f16430898841a70cc37be51f041b650ddd",
+        "bytes": 1581
+      }
+    ]
+  }
+}
