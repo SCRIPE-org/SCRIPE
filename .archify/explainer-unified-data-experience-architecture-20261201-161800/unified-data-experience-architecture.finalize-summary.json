@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\candidate.archify.md",
+    "sha256": "8dcb44f2b1c54d44aa5b0bf301fc0356aed6c03dac2a6290f4f97d15359ba50b",
+    "bytes": 17430
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\unified-data-experience-architecture.html",
+    "sha256": "e7ac507ee68b814af686ef7cd680d887900b9378e157f5c9a4e65d17e9086b60",
+    "bytes": 1168204
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\unified-data-experience-architecture.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\unified-data-experience-architecture.finalize-summary.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-29T15:42:43.767Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.0 → 3.3.2. A previous check at 2026-11-29T15:42:43.767Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3639,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

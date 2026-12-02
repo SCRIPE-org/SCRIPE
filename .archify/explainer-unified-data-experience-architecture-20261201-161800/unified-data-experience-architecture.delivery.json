@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3797d9a0-3bec-4786-ba00-d60b85f02652",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-data-experience-architecture-20261201-161800\\unified-data-experience-architecture.html",
+  "specification": {
+    "sha256": "8dcb44f2b1c54d44aa5b0bf301fc0356aed6c03dac2a6290f4f97d15359ba50b",
+    "bytes": 17430
+  },
+  "artifact": {
+    "sha256": "e7ac507ee68b814af686ef7cd680d887900b9378e157f5c9a4e65d17e9086b60",
+    "bytes": 1168204
+  },
+  "explainer": {
+    "preparedSha256": "495604b47ec18e0095fb81a752e60149eda9b9bc9993a0abcfbaf8d10a6e9ea2",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "ude-topology",
+        "inline": true,
+        "sha256": "196857f04c3ca41a489068a3af69116a8942ff25ae32f66aae7e357d9ba98c6e",
+        "bytes": 3273
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "ude-sort-payer-flow",
+        "inline": true,
+        "sha256": "d7d875ba1ee656703ffca12d20153d54aee9798eae3cc51a49f7bdb8c49f664c",
+        "bytes": 1419
+      }
+    ]
+  }
+}
