@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "startedAt": "2026-11-23T22:19:12.836Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+    "sha256": "f8715d689e232272d536441a8b3dbb5344d4b55421034b160782d9f600c15e97",
+    "bytes": 4592
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "dataflow",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "e94ead14-327f-4db5-9d6b-a7a7e4f55b7b",
+        "stage": "render",
+        "type": "dataflow",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.dataflow.json",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.html",
+        "error": "Data-flow layout validation failed:\n- Label \"Active RolePermissions\" (~136px) is wider than component \"role_grants\" (113px) — shorten the label or increase node.width.\n- Label \"UserGroup Restrictions\" (~136px) is wider than component \"group_caps\" (112px) — shorten the label or increase node.width.\n- Label \"Export & Job Redactor\" (~130px) is wider than component \"export_guard\" (118px) — shorten the label or increase node.width.",
+        "diagnostics": [
+          {
+            "code": "layout/constraint",
+            "severity": "error",
+            "message": "Label \"Active RolePermissions\" (~136px) is wider than component \"role_grants\" (113px) — shorten the label or increase node.width.",
+            "subject": {
+              "diagramType": "dataflow"
+            },
+            "evidence": {},
+            "supportedFixes": []
+          },
+          {
+            "code": "layout/constraint",
+            "severity": "error",
+            "message": "Label \"UserGroup Restrictions\" (~136px) is wider than component \"group_caps\" (112px) — shorten the label or increase node.width.",
+            "subject": {
+              "diagramType": "dataflow"
+            },
+            "evidence": {},
+            "supportedFixes": []
+          },
+          {
+            "code": "layout/constraint",
+            "severity": "error",
+            "message": "Label \"Export & Job Redactor\" (~130px) is wider than component \"export_guard\" (118px) — shorten the label or increase node.width.",
+            "subject": {
+              "diagramType": "dataflow"
+            },
+            "evidence": {},
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"Active RolePermissions\" (~136px) is wider than component \"role_grants\" (113px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "dataflow"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"UserGroup Restrictions\" (~136px) is wider than component \"group_caps\" (112px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "dataflow"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"Export & Job Redactor\" (~130px) is wider than component \"export_guard\" (118px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "dataflow"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\rbac-fls-projection-dataflow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-23T22:19:14.375Z",
+  "durationMs": 1538,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-23T12:25:56.285Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

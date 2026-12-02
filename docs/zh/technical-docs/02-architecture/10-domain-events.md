@@ -42,7 +42,7 @@ graph LR
     %% outbox: Persisted in same transaction
     processor(["OutboxProcessor"])
     %% processor: Background job, polls every 5s
-    mediator(["AstraFlow mediator Publish"])
+    mediator(["AstraFlow Publish"])
     handler(["IDomainEventHandler<T>"])
     %% handler: One or more handlers
     entity -->|"SaveChanges"| interceptor
@@ -60,7 +60,7 @@ graph LR
 ```csharp
 /// <summary>
 /// Abstraction for publishing domain events.
-/// Default implementation uses AstraFlow mediator for in-process pub/sub.
+/// Default implementation uses AstraFlow for in-process pub/sub.
 /// </summary>
 public interface IDomainEventPublisher
 {
@@ -70,7 +70,7 @@ public interface IDomainEventPublisher
 }
 ```
 
-#### AstraFlow mediator Implementation
+#### AstraFlow Implementation
 
 <!-- ScripeDomainEventPublisher.cs -->
 ```csharp
@@ -122,6 +122,22 @@ public interface IDomainEventHandler<TEvent> :
 
 > [!WARNING]
 > 发件箱模式提供“至少一次” (at-least-once) 投递，而不是“恰好一次” (exactly-once)。因此，事件处理程序必须是幂等的。
+
+## 已提交实体变更的审计
+
+实体变更审计快照与业务修改一起写入所属模块的 OutboxMessages 表，因此回滚会同时撤销两者。Outbox 处理器至少一次将快照投递到 Identity 中央审计存储。事件 ID 与 AuditLog ID 相同；只有在该 ID 和对应租户都已存在时，重复投递才会被视为完成，即使后台处理器没有租户查询上下文也是如此。投递语义是至少一次而非恰好一次，失败仍可重试。
+
+<!-- Core.Domain/Events/EntityChangeAuditCommittedEvent.cs -->
+```csharp
+/// <summary>
+/// Carries a committed entity-change audit record through the owning module's transactional outbox.
+/// The event ID is the deterministic central audit-log ID, making redelivery idempotent.
+/// </summary>
+public sealed record EntityChangeAuditCommittedEvent(
+    Guid EventId,
+    DateTime OccurredOn,
+    AuditLog AuditLog) : IDomainEvent;
+```
 
 ### OutboxMessage 实体
 
@@ -203,7 +219,7 @@ public class OutboxInterceptor : SaveChangesInterceptor
 ```csharp
 /// <summary>
 /// Background service that polls the Outbox table for unprocessed messages
-/// and publishes them via AstraFlow mediator. Runs every 5 seconds.
+/// and publishes them via AstraFlow. Runs every 5 seconds.
 /// </summary>
 public class OutboxProcessor : BackgroundService
 {
@@ -231,7 +247,7 @@ public class OutboxProcessor : BackgroundService
                     var domainEvent = (IDomainEvent)JsonSerializer
                         .Deserialize(message.Content, type)!;
 
-                    // 3. Publish via AstraFlow mediator
+                    // 3. Publish via AstraFlow
                     await publisher.PublishAsync(domainEvent, ct);
 
                     // 4. Mark as processed
@@ -288,7 +304,7 @@ public class OutboxCleanupJob : RecurringJobBase
 | OutboxProcessor | Outbox/OutboxProcessor.cs | Background service — polls and publishes events |
 | OutboxCleanupJob | Outbox/OutboxCleanupJob.cs | Hangfire recurring job — cleans processed messages |
 | IDomainEventPublisher | Events/IDomainEventPublisher.cs | Abstraction for publishing domain events |
-| ScripeDomainEventPublisher | Events/ScripeDomainEventPublisher.cs | In-process pub/sub via AstraFlow mediator |
+| ScripeDomainEventPublisher | Events/ScripeDomainEventPublisher.cs | In-process pub/sub via AstraFlow |
 | DomainEventNotification | Events/DomainEventNotification.cs | Wrapper to bridge IDomainEvent → INotification |
 
 ## 创建自定义领域事件

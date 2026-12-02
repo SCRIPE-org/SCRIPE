@@ -4,50 +4,89 @@ Comprehensive architectural reference and operational manual for generators with
 
 Deep architectural dive and developer guide for generators, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    wizard(["Wizard Node"])
-    generator(["Generator Node"])
-    templates{{"Templates Node"}}
-    artifacts(["Artifacts Node"])
-    wizard -->|"Select Transition"| generator
-    generator -->|"Compile Transition"| templates
-    templates -->|"Emit Transition"| artifacts
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### 21 Artifact Catalog
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio generators --list
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Catalog]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Evolve Entity Wizard
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe evolve-entity Invoicing Invoice
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Evolve]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Generators
+```mermaid
+graph TD
+    node1(["Wizard Node"])
+    node2(["Templates Node"])
+    node3{{"Generator Node"}}
+    node4(["Artifacts Node"])
+    node1 -->|"Select Transition"| node2
+    node2 -->|"Compile Transition"| node3
+    node3 -->|"Emit Transition"| node4
+```
+
+## Generators
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| Generator Catalog Grid | Click Card | 10 Generators | Select from Feature, Event, Spec, Validator, Background Job, Hook, Page, Component |
+| Interactive Wizard Form | Input Fields | Default Form | Provides field validation and auto-generates CLI command preview in real-time |
+| CLI Command Mirror | Select / Copy | Read-Only Preview | Displays the exact scripe command that will execute for complete auditability |
+| Dry-Run Safety Toggle | Click Switch | Enabled | Runs generator in virtual AST memory to inspect preview before committing to disk |
+| Execute Generator CTA | Click Button | Armed | Executes generator via Studio Engine daemon and displays terminal output stream |
+
+### Generators
+
+### Step 1: Generators
 
 Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
 
-### shield-check Generators
+<!-- Step 1: Pick Generator Template -->
+```bash
+Select 'CRUD Slice' Generator
+```
+
+### Step 2: Generators
 
 Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
 
-### zap Generators
+<!-- Step 2: Specify Domain Details -->
+```bash
+Fill Module: Venue, Entity: Court
+```
+
+### Step 3: Generators
 
 Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
 
-### workflow Generators
+<!-- Step 3: Review In-Memory AST -->
+```bash
+Click 'Dry Run Preview'
+```
 
-Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+<!-- Domain/Entities/GENERATORSSample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.GENERATORS.Domain.Entities;
 
-> [!NOTE]
+public class SampleGeneratorsEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Generators**
 > 
 > Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
@@ -58,5 +97,5 @@ Comprehensive architectural reference and operational manual for generators with
 
 - [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
+- [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

@@ -80,7 +80,7 @@ Usa Zustand para el estado global de la UI que necesita ser compartido entre com
 | Store | Purpose | Persistence | Location |
 | --- | --- | --- | --- |
 | useAuthStore | User session, tokens, permissions | localStorage (persist) | @core/store/useAuthStore |
-| useScripetore | Sidebar, theme, mobile menu | None | @core/store/useScripetore |
+| useAppStore | Sidebar, theme, mobile menu | None | @core/store/useAppStore |
 | useToastStore | Toast notification queue | None | @core/store/useToastStore |
 
 <!-- Auth Store — Zustand with persist -->

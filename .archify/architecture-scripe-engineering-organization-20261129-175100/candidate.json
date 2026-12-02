@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SCRIPE Convergence Engineering Organization (10 Departments)",
+    "subtitle": "Hierarchical Company Departments for SCRIPE Academy x Development Convergence",
+    "output": "scripe-engineering-organization.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "dept-exec",
+      "label": "1. Executive & Architecture",
+      "sublabel": "coordinator · pmo · product · arch",
+      "type": "cloud",
+      "icon": "briefcase",
+      "emphasis": true
+    },
+    {
+      "id": "dept-platform",
+      "label": "2. Platform Integration",
+      "sublabel": "integration-lead · git · build",
+      "type": "messagebus"
+    },
+    {
+      "id": "dept-backend",
+      "label": "3. Backend Engineering (7 Roles)",
+      "sublabel": "backend-lead + 6 BE/3-DB roles",
+      "type": "backend",
+      "emphasis": true
+    },
+    {
+      "id": "dept-frontend",
+      "label": "4. Frontend Engineering (6 Roles)",
+      "sublabel": "frontend-lead + 5 FE/UI roles",
+      "type": "frontend",
+      "emphasis": true
+    },
+    {
+      "id": "dept-review",
+      "label": "5. Independent Arch Review",
+      "sublabel": "be-arch · fe-arch · core-owner",
+      "type": "security"
+    },
+    {
+      "id": "dept-security",
+      "label": "6. Security & Privacy",
+      "sublabel": "sec-lead · wire-id · tenant-iso",
+      "type": "security",
+      "emphasis": true
+    },
+    {
+      "id": "dept-ux",
+      "label": "7. Product Experience",
+      "sublabel": "ux-expert · ux-a11y",
+      "type": "frontend"
+    },
+    {
+      "id": "dept-qa",
+      "label": "8. Quality Engineering (6 Roles)",
+      "sublabel": "qa-lead · monitor + 4 QA roles",
+      "type": "database",
+      "emphasis": true
+    },
+    {
+      "id": "dept-dx",
+      "label": "9. DevEx & EGM Governance",
+      "sublabel": "governance-cli · governance-egm",
+      "type": "external"
+    },
+    {
+      "id": "dept-docs",
+      "label": "10. Docs, Release & Goldfish",
+      "sublabel": "release · docs-archify · goldfish",
+      "type": "external",
+      "icon": "decision",
+      "emphasis": true
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Command & Architecture",
+      "kind": "region",
+      "wraps": ["dept-exec", "dept-platform"]
+    },
+    {
+      "label": "Core Implementation Departments",
+      "kind": "region",
+      "wraps": ["dept-backend", "dept-frontend"]
+    },
+    {
+      "label": "Independent Review, Security & UX",
+      "kind": "security-group",
+      "wraps": ["dept-review", "dept-security", "dept-ux"]
+    },
+    {
+      "label": "QA, Governance & Release Gate",
+      "kind": "region",
+      "wraps": ["dept-qa", "dept-dx", "dept-docs"]
+    }
+  ],
+  "connections": [
+    {
+      "from": "dept-exec",
+      "to": "dept-platform",
+      "label": "Wave 1 Merge",
+      "variant": "default"
+    },
+    {
+      "from": "dept-exec",
+      "to": "dept-backend",
+      "label": "Contract v1.6.1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "dept-exec",
+      "to": "dept-frontend",
+      "label": "Table & UI Spec",
+      "variant": "emphasis"
+    },
+    {
+      "from": "dept-platform",
+      "to": "dept-backend",
+      "label": "Merge + CPM",
+      "variant": "default"
+    },
+    {
+      "from": "dept-platform",
+      "to": "dept-frontend",
+      "label": "Merge + Lockfile",
+      "variant": "default"
+    },
+    {
+      "from": "dept-backend",
+      "to": "dept-review",
+      "label": "BE & Core Audit",
+      "variant": "security"
+    },
+    {
+      "from": "dept-frontend",
+      "to": "dept-review",
+      "label": "MVVM Audit",
+      "variant": "security"
+    },
+    {
+      "from": "dept-review",
+      "to": "dept-security",
+      "label": "PBAC & Wire-ID",
+      "variant": "security"
+    },
+    {
+      "from": "dept-frontend",
+      "to": "dept-ux",
+      "label": "Contrast & RTL",
+      "variant": "default"
+    },
+    {
+      "from": "dept-security",
+      "to": "dept-qa",
+      "label": "Security Tests",
+      "variant": "security"
+    },
+    {
+      "from": "dept-ux",
+      "to": "dept-qa",
+      "label": "Playwright E2E",
+      "variant": "default"
+    },
+    {
+      "from": "dept-qa",
+      "to": "dept-dx",
+      "label": "arch-check Gate",
+      "variant": "dashed"
+    },
+    {
+      "from": "dept-dx",
+      "to": "dept-docs",
+      "label": "EGM + Archify",
+      "variant": "dashed"
+    },
+    {
+      "from": "dept-docs",
+      "to": "dept-exec",
+      "label": "Goldfish -> PRs",
+      "variant": "emphasis"
+    }
+  ]
+}

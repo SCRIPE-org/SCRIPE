@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-29T15:52:01.710Z",
+  "specification": {
+    "path": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+    "sha256": "b05c0f6c74d7696d4b0f8df02be8f46c0e9a60a2e9384ff019d0e839ca531411",
+    "bytes": 4675
+  },
+  "artifact": {
+    "path": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+    "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+    "bytes": 963163
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "d:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "b05c0f6c74d7696d4b0f8df02be8f46c0e9a60a2e9384ff019d0e839ca531411",
+          "bytes": 4675
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 4935,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "d:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "d958f062-5f92-4660-a54f-6d52ab45b231",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+        "output": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "specification": {
+          "sha256": "b05c0f6c74d7696d4b0f8df02be8f46c0e9a60a2e9384ff019d0e839ca531411",
+          "bytes": 4675
+        },
+        "artifact": {
+          "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+          "bytes": 963163
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 928,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "d:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "artifact": {
+          "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+          "bytes": 963163
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 2,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 16,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7.657822506861848,
+            "maxBends": 2,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1.028,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 8,
+            "minInteriorSegmentPx": 130.3,
+            "shortSegmentCount": 1,
+            "shortEndpointSegmentCount": 1,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [
+              {
+                "left": {
+                  "from": "dept-exec",
+                  "to": "dept-frontend",
+                  "label": "Table &amp; UI Spec",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "from": "dept-platform",
+                  "to": "dept-backend",
+                  "label": "Merge + CPM",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "point": [
+                  602.2,
+                  212
+                ]
+              },
+              {
+                "left": {
+                  "from": "dept-security",
+                  "to": "dept-qa",
+                  "label": "Security Tests",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "from": "dept-ux",
+                  "to": "dept-qa",
+                  "label": "Playwright E2E",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  408.4,
+                  562
+                ],
+                "sharedNode": "dept-qa"
+              }
+            ],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 48,
+            "emptyTopRatio": 0.056,
+            "occupiedTop": 48,
+            "viewBoxTop": 0,
+            "canvasHeight": 850,
+            "typicalNodeHeight": 60,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "boundary",
+              "id": null
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 7.657822506861848,
+            "semanticTextCount": 38
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "d958f062-5f92-4660-a54f-6d52ab45b231"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 9345,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "d:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "d958f062-5f92-4660-a54f-6d52ab45b231",
+        "artifact": {
+          "path": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+          "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+          "bytes": 963163
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/temp-cleanup-incomplete",
+            "severity": "error",
+            "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+            "subject": {
+              "artifact": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html"
+            },
+            "evidence": {
+              "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni\".",
+              "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni"
+            },
+            "supportedFixes": [
+              "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "scripe-engineering-organization.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni\"."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni\".",
+        "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.finalize.json",
+    "summaryReceipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-29T15:52:31.233Z",
+  "durationMs": 29523,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-29T15:42:43.767Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.0 → 3.3.2. A previous check at 2026-11-29T15:42:43.767Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  }
+}

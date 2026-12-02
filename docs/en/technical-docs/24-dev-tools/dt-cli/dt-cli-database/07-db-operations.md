@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Outbox]. Generated artifacts verified 
 
 ### Seed Command
 
-Executes enterprise command Seed with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Seed with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -69,7 +69,7 @@ $ scripe db seed --dev -m Billing
 
 ### Backup Command
 
-Executes enterprise command Backup with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Backup with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -88,7 +88,7 @@ $ scripe db backup --all -e staging
 
 ### ManageBackups Command
 
-Executes enterprise command ManageBackups with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ManageBackups with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -104,7 +104,7 @@ $ scripe db prune-backups --keep 5
 
 ### Audit Command
 
-Executes enterprise command Audit with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Audit with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -120,7 +120,7 @@ $ scripe db compare -m Billing
 
 ### Outbox Command
 
-Executes enterprise command Outbox with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Outbox with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

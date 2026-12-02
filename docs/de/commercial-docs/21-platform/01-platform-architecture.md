@@ -18,7 +18,7 @@ Beginnen Sie mit radikaler operativer Einfachheit und entwickeln Sie sich dynami
 │  18 REST Controllers · 400+ Endpoints · Swagger/OpenAPI    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Application Layer                        │
-│  AstraFlow mediator commands/queries · FluentValidation · explicit DTO mapping  │
+│  AstraFlow commands/queries · FluentValidation · explicit DTO mapping           │
 ├─────────────────────────────────────────────────────────────┤
 │                       Domain Layer                          │
 │  Entities · Value Objects · Domain Events · Specifications  │

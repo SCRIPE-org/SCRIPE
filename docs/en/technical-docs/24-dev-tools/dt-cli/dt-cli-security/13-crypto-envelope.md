@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Verify]. Generated artifacts verified 
 
 ### CryptoStatus Command
 
-Executes enterprise command CryptoStatus with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoStatus with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -66,7 +66,7 @@ $ scripe crypto status
 
 ### CryptoRotate Command
 
-Executes enterprise command CryptoRotate with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoRotate with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -85,7 +85,7 @@ $ scripe crypto rotate --kek
 
 ### CryptoRewrap Command
 
-Executes enterprise command CryptoRewrap with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoRewrap with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -103,7 +103,7 @@ $ scripe crypto rewrap --all-tenants --batch 500
 
 ### CryptoVerify Command
 
-Executes enterprise command CryptoVerify with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoVerify with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -120,7 +120,7 @@ $ scripe crypto verify --tamper-check
 
 ### CryptoRevoke Command
 
-Executes enterprise command CryptoRevoke with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoRevoke with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -138,7 +138,7 @@ $ scripe crypto revoke key-7f91a --reason "Key compromised" --confirm
 
 ### CryptoAll Command
 
-Executes enterprise command CryptoAll with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for CryptoAll with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

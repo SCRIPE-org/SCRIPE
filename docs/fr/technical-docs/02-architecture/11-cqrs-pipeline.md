@@ -8,7 +8,7 @@ Chaque commande et requête dans SCRIPE passe par une pipeline configurable du m
 
 L'ordre par défaut est Logging -> Validation -> FeatureCheck -> WebhookDispatch -> Caching -> Handler. La validation et les contrôles de fonctionnalités précèdent volontairement la lecture du cache, tandis que l'invalidation du cache s'exécute avant l'envoi des webhooks après les mutations réussies.
 
-**AstraFlow mediator Pipeline — Request Lifecycle**
+**AstraFlow Pipeline — Request Lifecycle**
 
 ```mermaid
 graph LR
@@ -112,7 +112,7 @@ ValidationBehavior s'exécute juste après le logging. Il collecte tous les vali
 <!-- highlight lines: 20, 21, 25, 26, 27, 28, 29, 32, 33, 34, 35, 38 -->
 ```csharp
 /// <summary>
-/// AstraFlow mediator pipeline behavior that runs FluentValidation validators
+/// AstraFlow pipeline behavior that runs FluentValidation validators
 /// BEFORE the request handler executes.
 /// If validation fails, returns Result.Failure without hitting the handler.
 /// </summary>
@@ -240,7 +240,7 @@ Journalise chaque requête SCRIPE mediator avec l'ID utilisateur, l'ID locataire
 <!-- highlight lines: 28, 29, 30, 31, 32 -->
 ```csharp
 /// <summary>
-/// Pipeline behavior that logs every AstraFlow mediator request with timing.
+/// Pipeline behavior that logs every AstraFlow request with timing.
 /// Logs: request type, user ID, tenant ID, execution time, and outcome.
 /// Warns if execution exceeds 500ms threshold.
 /// </summary>
@@ -663,6 +663,58 @@ public class OutboxCleanupJob : RecurringJobBase
             await dbContext.SaveChangesAsync(ct);
         }
     }
+}
+```
+
+## Stratégie de Publication et Sécurité de Concurrence
+
+Les événements de domaine en cours d'exécution interagissent avec des instances DbContext EF Core de portée scoped. Comme DbContext n'est pas thread-safe, la publication concurrente déclenche des exceptions fatales. AstraFlow 2.2.0 impose NotificationPublishStrategy.Sequential pour garantir des opérations thread-safe.
+
+<!-- Core.Application/DependencyInjection.cs — Sequential Notification Dispatch -->
+```csharp
+// Core.Application/DependencyInjection.cs
+services.Configure<NotificationPublishOptions>(opts =>
+{
+    // Sequential execution ensures scoped EF Core DbContext is accessed single-threaded
+    opts.PublishStrategy = NotificationPublishStrategy.Sequential;
+    // Continue policy guarantees all handlers execute even if one fails
+    opts.FailurePolicy = NotificationFailurePolicy.Continue;
+});
+```
+
+| Stratégie Séquentielle (Par Défaut) | Stratégie Parallèle / BoundedParallel |
+| --- | --- |
+| ✅ Guarantees thread-safe access to scoped EF Core DbContext instances |  Unsafe with scoped DbContext without manual scope factory isolation |
+| ✅ Eliminates InvalidOperationException from concurrent DB operations |  High risk of multi-threading race conditions on entity change tracking |
+| ✅ Deterministic execution order preserving transactional integrity |  Non-deterministic execution ordering and unpredictable rollback behavior |
+| ✅ NotificationFailurePolicy.Continue executes remaining handlers on error |  Only suitable for purely stateless or fire-and-forget background notifications |
+
+## Tests Unitaires & d'Intégration avec AstraFlow.Testing
+
+AstraFlow.Testing fournit des doublures de test natives (FakeMediator, FakeSender, FakePublisher) éliminant la complexité des mocks et permettant des assertions comportementales fluides sur les commandes et événements.
+
+| Test Double | Purpose | Verification API |
+| --- | --- | --- |
+| FakeSender | In-memory replacement for ISender | .RespondWith<TReq, TRes>(), .AssertSingleRequest<TReq>(), .Requests |
+| FakePublisher | In-memory replacement for IPublisher | .ShouldHavePublished<T>(), .SinglePublished<T>(), .Notifications |
+| FakeMediator | Combined test double implementing ISender + IPublisher | Full mediator simulation with zero mock setup overhead |
+| HandlerTestHarness | Isolated handler execution harness | Executes handler through real pipeline behaviors in tests |
+
+<!-- CourtHandlerTests.cs — AstraFlow.Testing Doubles -->
+```csharp
+[Fact]
+public async Task CreateCourt_DispatchesDomainEvent_AndReturnsSuccess()
+{
+    var fakeSender = new FakeSender();
+    var fakePublisher = new FakePublisher();
+    fakeSender.RespondWith<CheckQuotaCommand, Result<bool>>(Result.Success(true));
+
+    var handler = new CreateCourtCommandHandler(fakeSender, fakePublisher, _courtRepository);
+    var result = await handler.Handle(new CreateCourtCommand("Center Court", 75m), CancellationToken.None);
+
+    result.IsSuccess.Should().BeTrue();
+    fakeSender.AssertSingleRequest<CheckQuotaCommand>();
+    fakePublisher.Notifications.ShouldHavePublished<CourtCreatedEvent>();
 }
 ```
 

@@ -8,6 +8,7 @@
 - [Architecture](./technical-docs/02-architecture/README.md)
 - [Identité et Accès](./technical-docs/03-module-identity/README.md)
 - [Moteur d'Expérience et UI](./technical-docs/04-module-experience/README.md)
+- [CRM Commercial & Opportunités](./technical-docs/4.5-module-crm/README.md)
 - [Exploitation des Sites](./technical-docs/05-module-venue/README.md)
 - [Catalogue et Tarification](./technical-docs/06-module-catalog-pricing/README.md)
 - [Finances et Règlements](./technical-docs/07-module-finance/README.md)
@@ -27,9 +28,10 @@
 - [Corbeille de l'Écosystème](./technical-docs/21-module-recycle-bin/README.md)
 - [Sécurité](./technical-docs/22-security/README.md)
 - [Infrastructure](./technical-docs/23-infrastructure/README.md)
-- [Modules Frontend](./technical-docs/24-frontend/README.md)
-- [Référence API](./technical-docs/25-api-reference/README.md)
-- [Tutoriels](./technical-docs/26-tutorials/README.md)
+- [Outils de Développement & Studio](./technical-docs/24-dev-tools/README.md)
+- [Modules Frontend](./technical-docs/25-frontend/README.md)
+- [Référence API](./technical-docs/26-api-reference/README.md)
+- [Tutoriels](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +47,4 @@
 - [Modules](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-06T21:53:26.983Z*
+*Generated: 2026-11-09T06:57:14.911Z*

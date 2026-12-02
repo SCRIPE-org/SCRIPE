@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Publish]. Generated artifacts verified
 
 ### DockerUp Command
 
-Executes enterprise command DockerUp with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for DockerUp with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -68,7 +68,7 @@ $ scripe docker up --infra --detach
 
 ### DockerDown Command
 
-Executes enterprise command DockerDown with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for DockerDown with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -85,7 +85,7 @@ $ scripe docker down --volumes
 
 ### DockerBuild Command
 
-Executes enterprise command DockerBuild with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for DockerBuild with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -103,7 +103,7 @@ $ scripe docker build --tag v1.0.0 --no-cache
 
 ### DockerLogs Command
 
-Executes enterprise command DockerLogs with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for DockerLogs with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -121,7 +121,7 @@ $ scripe docker logs api --follow --tail 100
 
 ### DockerStatus Command
 
-Executes enterprise command DockerStatus with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for DockerStatus with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -137,7 +137,7 @@ $ scripe docker status
 
 ### Publish Command
 
-Executes enterprise command Publish with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Publish with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

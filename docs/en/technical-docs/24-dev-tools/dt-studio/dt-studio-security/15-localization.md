@@ -4,50 +4,88 @@ Comprehensive architectural reference and operational manual for localization wi
 
 Deep architectural dive and developer guide for localization, detailing operational workflows, parameters, and verification gates.
 
-```mermaid
-graph TD
-    en(["En Node"])
-    editor(["Editor Node"])
-    parity{{"Parity Node"}}
-    locales(["Locales Node"])
-    en -->|"Seed Transition"| editor
-    editor -->|"Validate Transition"| parity
-    parity -->|"Sync Transition"| locales
-```
-
 **Interactive CLI & Terminal Simulation**
 
-#### 7-Language Parity Matrix
+#### Primary Daemon Execution
 
 ```bash
-$ scripe studio locales --matrix
+$ scripe studio --port 4200 --engine-port 4201
 SCRIPE Engine: Executed successfully for [Matrix]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Visual Locale Editor
+#### Reconciliation & AST Verification
 
 ```bash
-$ scripe studio locales --edit
+$ scripe studio status --json
 SCRIPE Engine: Executed successfully for [Editor]. Generated artifacts verified with 0 warnings.
 ```
 
-### layout Localization
+```mermaid
+graph TD
+    node1(["Locales Node"])
+    node2(["En Node"])
+    node3{{"Editor Node"}}
+    node4(["Parity Node"])
+    node1 -->|"Seed Transition"| node2
+    node2 -->|"Sync Transition"| node3
+    node3 -->|"Validate Transition"| node4
+```
+
+## Localization
+
+| Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
+| --- | --- | --- | --- |
+| 7-Language Parity Matrix | Inspect Grid | 100% Complete | Tracks translation parity across EN, AR, DE, ES, FR, RU, and ZH |
+| Untranslated / Missing Filter | Click Filter | 0 Missing | Isolates keys present in English but missing in target language catalogs |
+| Sync Locales One-Click Button | Click Button | Automated | Auto-scaffolds missing key templates across all 7 language files |
+| RTL / LTR Live Preview Switcher | Click Toggle | LTR (English) | Renders UI components in Right-to-Left Arabic mode to verify layout integrity |
+
+### Localization
+
+### Step 1: Localization
 
 Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
 
-### shield-check Localization
+<!-- Step 1: Audit Translation Parity -->
+```bash
+scripe validate-locales
+```
+
+### Step 2: Localization
 
 Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
 
-### zap Localization
+<!-- Step 2: Sync Module Translations -->
+```bash
+scripe locale sync ar -m Billing
+```
+
+### Step 3: Localization
 
 Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
 
-### workflow Localization
+<!-- Step 3: Scaffold New Language -->
+```bash
+scripe locale add es -m Billing
+```
 
-Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+<!-- Domain/Entities/LOCALIZATIONSample.cs -->
+```csharp
+// Clean Architecture Virtual AST Output
+namespace SCRIPE.LOCALIZATION.Domain.Entities;
 
-> [!NOTE]
+public class SampleLocalizationEntity : AuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public EntityStatus Status { get; set; } = EntityStatus.Active;
+    
+    // Logical cross-module reference (Never direct physical foreign key)
+    public Guid LogicalTenantId { get; set; }
+}
+```
+
+> [!TIP]
 > **Localization**
 > 
 > Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
@@ -58,5 +96,5 @@ Comprehensive architectural reference and operational manual for localization wi
 
 - [Overview](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
 - [Dashboard](../../technical-docs/24-dev-tools/dt-studio/dt-studio-core)
-- [Modules](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
+- [Schema Designer](../../technical-docs/24-dev-tools/dt-studio/dt-studio-design)
 

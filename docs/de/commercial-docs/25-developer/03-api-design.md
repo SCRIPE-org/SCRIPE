@@ -77,7 +77,7 @@ public async Task<Result<EmployeeDto>> Handle(CreateEmployeeCommand cmd)
 
 Die API-Pipeline nutzt einen hochoptimierten SCRIPE mediator-Request-Lebenszyklus. Jeder Endpunkt erbt automatisch Validierung, Leistungsverfolgung, Caching und Audit-Protokollierung, bevor auch nur eine einzige Zeile Geschäftslogik ausgeführt wird.
 
-1. Request received → Controller forwards to AstraFlow mediator
+1. Request received → Controller forwards to AstraFlow
 2. ValidationBehavior → FluentValidation runs first
 3. AuthorizationBehavior → Permission checks
 4. TenantResolutionBehavior → Tenant context applied

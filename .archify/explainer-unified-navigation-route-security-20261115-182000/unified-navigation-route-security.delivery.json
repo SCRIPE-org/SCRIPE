@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "617d6a14-f7f1-48c4-8fac-9042559f6253",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-unified-navigation-route-security-20261115-182000\\unified-navigation-route-security.html",
+  "specification": {
+    "sha256": "4873770d2f5b7c1adab3d6204b192e1aaefda34aee9ba9ed97cb0fa6384f4ad9",
+    "bytes": 10326
+  },
+  "artifact": {
+    "sha256": "5d93f95839f30a2093b908a15a631f135af9f89651f013a6fbdc2907d0f2e97a",
+    "bytes": 1026393
+  },
+  "explainer": {
+    "preparedSha256": "1664f3947293dc01f92a5758fb93e9d5ccb5b86e4d6dc231e82e0c3f73fb1d5f",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "option-c-arch",
+        "inline": true,
+        "sha256": "8d4a032879d43f77dcbe2826beb5990cff8b60ef80b9a1c85cebadd9c22188f6",
+        "bytes": 1803
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "url-resolution-flow",
+        "inline": true,
+        "sha256": "9ff1df1951c6de383b051dadbe97fdfd48f17e58c28842beba29c6aa5670792b",
+        "bytes": 2087
+      }
+    ]
+  }
+}

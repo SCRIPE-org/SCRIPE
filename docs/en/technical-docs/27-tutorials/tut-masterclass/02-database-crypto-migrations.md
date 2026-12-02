@@ -1,98 +1,72 @@
-# Title
+# Master Class: Multi-DB Migrations & Envelope Encryption
 
-Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
 
-Deep architectural dive and developer guide for intro, detailing operational workflows, parameters, and verification gates.
+Enterprise sports platforms require military-grade cryptographic protection for payment credentials and personal athlete telemetry. In this tutorial, you will master SCRIPE's multi-database provider architecture and implement field-level envelope encryption (DEK/KEK) with zero-downtime keyring rotation.
 
-```mermaid
-graph TD
-    efcore(["EfCore Node"])
-    sqlserver(["SqlServer Node"])
-    postgres(["Postgres Node"])
-    crypto["Crypto Node"]
-    efcore -->|"EmitSql Transition"| sqlserver
-    efcore -->|"EmitPg Transition"| postgres
-    postgres -->|"Protect Transition"| crypto
-```
+**Master Class: Multi-DB Migrations & Envelope Encryption**
 
-**Interactive CLI & Terminal Simulation**
-
-#### Multi-Provider Migration
+#### Execute Primary Step
 
 ```bash
-$ scripe db add-migration AddEncryptedTaxId -m Invoicing
-SCRIPE Engine: Executed successfully for [Mig]. Generated artifacts verified with 0 warnings.
+$ scripe crypto rotate-key
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
 ```
 
-#### Apply Multi-DB
+#### Run Quality Gate
 
 ```bash
-$ scripe db update -m Invoicing
-SCRIPE Engine: Executed successfully for [Apply]. Generated artifacts verified with 0 warnings.
+$ scripe check --quick
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
 ```
 
-#### Rotate KEK
+## Master Class: Multi-DB Migrations & Envelope Encryption
 
-```bash
-$ scripe crypto rotate --kek
-SCRIPE Engine: Executed successfully for [Rotate]. Generated artifacts verified with 0 warnings.
+### Step 1: Master Class: Multi-DB Migrations & Envelope Encryption
+
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
+
+<!-- Step 1: Domain Entity Encryption -->
+```csharp
+public class PaymentCard : AuditableEntity
+{
+    [EncryptedField]
+    public string CardNumber { get; set; } = string.Empty;
+    [EncryptedField]
+    public string CVV { get; set; } = string.Empty;
+}
 ```
 
-#### Rewrap Ciphertext
+### Step 2: Master Class: Multi-DB Migrations & Envelope Encryption
 
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
+
+<!-- Step 2: Provider Migrations -->
 ```bash
-$ scripe crypto rewrap --all-tenants
-SCRIPE Engine: Executed successfully for [Rewrap]. Generated artifacts verified with 0 warnings.
+scripe db add-migration AddEncryptedPaymentCard -m Billing -p PostgreSql
+scripe db add-migration AddEncryptedPaymentCard -m Billing -p SqlServer
 ```
 
-### Step 1: Step 1: Configuration & Implementation
+### Step 3: Master Class: Multi-DB Migrations & Envelope Encryption
 
-Execute the implementation step 1 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
 
-<!-- Step 1: Declare Encrypted TaxId Field in Entity -->
+<!-- Step 3: Keyring Rotation -->
 ```bash
-$ scripe new-feature Invoicing TaxProfile -p "TaxId:string:required:encrypted,CountryCode:string:required:max(2)"
-```
-
-### Step 2: Step 2: Configuration & Implementation
-
-Execute the implementation step 2 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
-
-<!-- Step 2: Generate and Apply Multi-DB Migration -->
-```bash
-$ scripe db add-migration AddTaxProfile -m Invoicing
-$ scripe db update -m Invoicing
-```
-
-### Step 3: Step 3: Configuration & Implementation
-
-Execute the implementation step 3 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
-
-<!-- Step 3: Rotate Root Key Encryption Key (KEK) -->
-```bash
-$ scripe crypto rotate --kek --dry-run
-$ scripe crypto rotate --kek
-```
-
-### Step 4: Step 4: Configuration & Implementation
-
-Execute the implementation step 4 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
-
-<!-- Step 4: Rewrap Data Encryption Keys Across All Tenants -->
-```bash
-$ scripe crypto rewrap --all-tenants --batch 500
+scripe crypto rotate-key
+scripe crypto re-encrypt --all
 ```
 
 > [!NOTE]
-> **Title**
+> **Master Class: Multi-DB Migrations & Envelope Encryption**
 > 
-> Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+> Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
 
 ---
 
 ## See Also
 
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: End-to-End Module Generation](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Multi-DB Migrations & Envelope Encryption](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Visual Relational Modeling on Studio Canvas](../../technical-docs/27-tutorials/tut-masterclass)
 

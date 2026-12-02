@@ -1,5 +1,7 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "SCRIPE-Frontend/**, SCRIPE-Docs-Portal/**"
+description: "Mandatory @core/ui/* primitives, SCRIPE Nexus Token System, Ink on Signal Lime law, and flat matte card anatomy."
 ---
 
 # SCRIPE Frontend UI Component & Design System Rules
@@ -97,13 +99,13 @@ A card in SCRIPE is a disciplined, architectural frame for dense data presentati
 1. **Flat Matte Slab:** `<Card className="border-nx-line bg-nx-surface text-nx-ink p-4 sm:p-5">`
 2. **Zero Resting Box Shadows:** NEVER add `shadow-xs`, `shadow-sm`, `shadow-md`, or custom dark drop-shadows to cards at rest. Shadows add visual clutter to operational dashboards.
 3. **No Pseudo-Gradient Lines:** Strip decorative pseudo-elements (`before:via-...`, `after:bg-gradient-to-r`). Accent colors belong on badges, status pills, or metric numbers.
-4. **Hairline Precision:** Hairline border `border-nx-line` at rest. Hover brightens the hairline to `hover:border-nx-line-hi` and subtly shifts background to `hover:bg-nx-raised/40`.
+4. **Hairline Precision:** Hairline border `border-nx-line` at rest. Hover brightens the hairline to `hover:border-nx-line-hi` and subtly shifts background to `hover:bg-nx-hover`.
 
 ### 3.2 Nested Containers & Sub-Cards
 When placing items inside a card (e.g. service health rows, metric tiles, quota nodes):
-- Use `border-nx-line bg-nx-raised/40` or `bg-nx-surface`.
+- Use `border-nx-line bg-nx-raised` or `bg-nx-surface`.
 - Dividers between rows must use `divide-nx-line` or `border-t border-nx-line`.
-- Sub-item hover states: `hover:border-nx-line-hi hover:bg-nx-raised/50`.
+- Sub-item hover states: `hover:border-nx-line-hi hover:bg-nx-hover`.
 
 ### 3.3 Metric & Stat Card Anatomy
 ```tsx
@@ -148,7 +150,18 @@ When placing items inside a card (e.g. service health rows, metric tiles, quota 
 
 ---
 
-## 5. Exception: Customizer Studio Sidebar Panels
+## 5. Tailwind 3.4.17 Compatibility, Light-Mode Contrast Law & Toast/Tenant Patterns (`FE-037`)
+
+SCRIPE Frontend runs **Tailwind CSS `3.4.17`** (`tailwind.config.js`), where `nx-*` color tokens resolve to complete CSS variables (`var(--nx-...)`) rather than `<alpha-value>` RGB/HSL triplets.
+
+1. **No `nx-*/<alpha>` Opacity Modifiers:** NEVER append Tailwind v4 opacity suffixes onto Nexus tokens (e.g. `bg-nx-accent-fill/15`, `border-nx-line/60`, `text-nx-ink/80`, `divide-nx-line/50`). Tailwind `3.4.17` silently drops or miscompiles CSS-variable alpha modifiers. Use valid Tailwind `3.4.17` semantic tokens instead (`bg-nx-accent-wash`, `bg-nx-raised`, `border-nx-line`, `bg-primary/10`, `border-primary/20`).
+2. **No Tailwind v4-Only Utilities:** Avoid `backdrop-blur-xs` (use `backdrop-blur-sm` / `backdrop-blur-md`) and fractional spacing not in Tailwind v3's 0.5-step scale (e.g. `h-8.5`, `py-0.2`).
+3. **Light-Mode `text-white` Contrast Guard (`FE-037`):** NEVER use `text-white` on light or theme-adaptive surfaces (`bg-nx-surface`, `bg-nx-ground`, `bg-nx-raised`, `bg-nx-accent`, `bg-nx-accent-fill`, `bg-card`, `bg-background`) or without an explicit dark-surface background (`bg-nx-obsidian`, `bg-slate-900`, `bg-emerald-600`, etc.) or `dark:text-white`. Always use `text-nx-ink`, `text-nx-ink-2`, or `text-nx-on-fill`.
+4. **Sileo Toast & Tenant Query Scoping:** Always use `useEnhancedToast()` from `@core/hooks/use-enhanced-toast` for feedback (never raw `alert()`), and scope TanStack Query keys with `useCurrentTenantId()` from `@core/providers/tenant-context-provider`.
+
+---
+
+## 6. Exception: Customizer Studio Sidebar Panels
 
 The Customizer Studio sidebar uses compact, custom-styled controls.
 If using `@core/ui` components preserves the design, use them.

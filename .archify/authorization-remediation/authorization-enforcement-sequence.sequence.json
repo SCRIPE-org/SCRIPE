@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Authorization Enforcement, Context-Switch & Post-Commit Eviction Sequence",
+    "locale": "en",
+    "output": ".archify/authorization-remediation/authorization-enforcement-sequence.html",
+    "quality_profile": "showcase",
+    "parentHref": "authorization-remediation-rbac-fullstack.html"
+  },
+  "participants": [
+    { "id": "spa", "type": "frontend", "label": "Next.js 16 Client", "sublabel": "Auth + Context Switch" },
+    { "id": "ctx_mw", "type": "security", "label": "TenantContext MW", "sublabel": "Cold Warm + Mode" },
+    { "id": "authz", "type": "security", "label": "Authz Handler", "sublabel": "PBAC + Feature + PAT" },
+    { "id": "fls", "type": "backend", "label": "FLS & Export Guard", "sublabel": "Resource + Merge" },
+    { "id": "ent", "type": "backend", "label": "Entitlements", "sublabel": "EffectiveBuilder" },
+    { "id": "cache", "type": "database", "label": "Cache & DB", "sublabel": "Principal + Identity" }
+  ],
+  "segments": [
+    { "from": 152, "to": 344, "label": "1. Pre-Authorization Context & Live Feature Gate" },
+    { "from": 352, "to": 456, "label": "2. Multi-Role FLS Intersection & Export Redaction" },
+    { "from": 470, "to": 628, "label": "3. Feature Override Mutation & Atomic Cache Eviction" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "spa", "to": "ctx_mw", "y": 170, "label": "GET /crm/opportunities + X-Tenant-Context", "variant": "emphasis" },
+    { "id": "m2", "from": "ctx_mw", "to": "cache", "y": 200, "label": "Warm AdminPermissionCache + Load Membership", "variant": "default" },
+    { "id": "m3", "from": "cache", "to": "ctx_mw", "y": 230, "label": "Target EffectivePermissions + FLS", "variant": "return" },
+    { "id": "m4", "from": "ctx_mw", "to": "authz", "y": 260, "label": "RequireMfa -> UseAuthorization", "variant": "security" },
+    { "id": "m5", "from": "authz", "to": "ent", "y": 290, "label": "IFeatureChecker.IsEnabledAsync(TargetTenant, CRM.Enabled)", "variant": "security", "note": "Rejects stale JWTs & PATs if feature off (403)." },
+    { "id": "m6", "from": "authz", "to": "fls", "y": 366, "label": "Resolve [Resource] -> crm.opportunities", "variant": "emphasis" },
+    { "id": "m7", "from": "fls", "to": "cache", "y": 396, "label": "Read-Preferred Intersect + Group Union", "variant": "default" },
+    { "id": "m8", "from": "fls", "to": "spa", "y": 426, "label": "200 JSON (masked FLS) or CSV Neutralized", "variant": "return" },
+    { "id": "m9", "from": "spa", "to": "ent", "y": 490, "label": "SetFeatureOverride(CRM.Enabled = false)", "variant": "emphasis" },
+    { "id": "m10", "from": "ent", "to": "cache", "y": 520, "label": "SaveChangesAsync -> Invalidate FeatureCache", "variant": "security" },
+    { "id": "m11", "from": "ent", "to": "cache", "y": 550, "label": "SubscriptionChanged -> Sync Pool (Keep RolePerms)", "variant": "dashed" },
+    { "id": "m12", "from": "cache", "to": "spa", "y": 580, "label": "Evict AdminCache + admin:principal:* Stamp", "variant": "security" },
+    { "id": "m13", "from": "spa", "to": "authz", "y": 610, "label": "Stale JWT Re-Test -> 403 Forbidden", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "ctx_mw", "from": 168, "to": 266, "type": "security" },
+    { "participant": "authz", "from": 256, "to": 372, "type": "security" },
+    { "participant": "fls", "from": 360, "to": 432, "type": "backend" },
+    { "participant": "ent", "from": 486, "to": 556, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Middleware Order Fix",
+      "items": [
+        "Unauthenticated requests skip TenantContextMiddleware cleanly (preserving 401)",
+        "Cold-cache warm prevents false 403 after AdminPermissionCache invalidation",
+        "Bidirectional MembershipMode works whether Home=false/Target=true or Home=true/Target=false"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Commit-Before-Invalidate",
+      "items": [
+        "DB transaction commits before FeatureCache & AdminPermissionCache clear",
+        "PrincipalResponseCacheHelper bumps version stamps so 30s cache never serves stale perms",
+        "Regular RolePermission rows survive temporary feature disables intact"
+      ]
+    }
+  ]
+}

@@ -1,93 +1,65 @@
-# Title
+# Master Class: Visual Relational Modeling on Studio Canvas
 
-Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 
-Deep architectural dive and developer guide for intro, detailing operational workflows, parameters, and verification gates.
+Visualizing entity relationships eliminates cognitive overhead and prevents cyclic dependency bugs. In this hands-on tutorial, you will design a multi-tiered Tournament Management System featuring Tournaments, Teams, Matches, and ScoreSheets on the SCRIPE Studio Relations Canvas.
 
-```mermaid
-graph TD
-    canvas(["Canvas Node"])
-    erd{{"Erd Node"}}
-    ast(["Ast Node"])
-    ide(["Ide Node"])
-    canvas -->|"Connect Transition"| erd
-    erd -->|"Compile Transition"| ast
-    ast -->|"Preview Transition"| ide
-```
+**Master Class: Visual Relational Modeling on Studio Canvas**
 
-**Interactive CLI & Terminal Simulation**
-
-#### Launch Relations Canvas
+#### Execute Primary Step
 
 ```bash
-$ scripe studio --open-canvas
-SCRIPE Engine: Executed successfully for [Studio]. Generated artifacts verified with 0 warnings.
+$ scripe new-feature Tournament Tournament
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 ```
 
-#### Property Builder DSL
+#### Run Quality Gate
 
 ```bash
-$ scripe studio parse-props "Sku:string:required,Stock:int"
-SCRIPE Engine: Executed successfully for [Props]. Generated artifacts verified with 0 warnings.
+$ scripe check --quick
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 ```
 
-#### Emit AST Slices
+## Master Class: Visual Relational Modeling on Studio Canvas
 
+### Step 1: Master Class: Visual Relational Modeling on Studio Canvas
+
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
+
+<!-- Step 1: Canvas Entity Creation -->
 ```bash
-$ scripe studio emit-all
-SCRIPE Engine: Executed successfully for [Emit]. Generated artifacts verified with 0 warnings.
+scripe new-feature Tournament Tournament -p "Title:string:required:max(100),StartDate:datetime"
 ```
 
-### Step 1: Step 1: Configuration & Implementation
+### Step 2: Master Class: Visual Relational Modeling on Studio Canvas
 
-Execute the implementation step 1 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 
-<!-- Step 1: Open Relations Canvas in SCRIPE Studio -->
+<!-- Step 2: Relational Port Connection -->
 ```bash
-$ scripe studio
-# Navigates to http://localhost:4200/schema-designer
+scripe new-feature Tournament Match -p "TournamentId:guid:required,Score:string,ScheduledAt:datetime"
 ```
 
-### Step 2: Step 2: Configuration & Implementation
+### Step 3: Master Class: Visual Relational Modeling on Studio Canvas
 
-Execute the implementation step 2 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
+Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 
-<!-- Step 2: Draw Visual Relationship Connectors with Crow's Foot -->
-```text
-# Drag from Order to OrderLineItem connector anchor
-# Select Cardinality: One-to-Many (1:N)
-# Set Delete Rule: CascadeDelete
-```
-
-### Step 3: Step 3: Configuration & Implementation
-
-Execute the implementation step 3 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
-
-<!-- Step 3: Define Attributes in Visual Property Builder -->
-```text
-Subtotal:decimal:required,TaxAmount:decimal:required,Discount:decimal:default(0)
-```
-
-### Step 4: Step 4: Configuration & Implementation
-
-Execute the implementation step 4 adhering strictly to SCRIPE Clean Architecture and MVVM patterns.
-
-<!-- Step 4: Inspect Live IDE Preview and Emit Artifacts -->
-```text
-# Click 'Generate Slices' or press Ctrl+Shift+G
-# Review Live IDE split-screen diff before persisting to disk
+<!-- Step 3: Composite Index Generation -->
+```bash
+builder.HasIndex(x => new { x.TournamentId, x.ScheduledAt })
+       .HasFilter("[IsDeleted] = 0");
 ```
 
 > [!NOTE]
-> **Title**
+> **Master Class: Visual Relational Modeling on Studio Canvas**
 > 
-> Comprehensive architectural reference and operational manual for description within the SCRIPE ecosystem.
+> Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
 
 ---
 
 ## See Also
 
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
-- [Title](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: End-to-End Module Generation](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Multi-DB Migrations & Envelope Encryption](../../technical-docs/27-tutorials/tut-masterclass)
+- [Master Class: Visual Relational Modeling on Studio Canvas](../../technical-docs/27-tutorials/tut-masterclass)
 

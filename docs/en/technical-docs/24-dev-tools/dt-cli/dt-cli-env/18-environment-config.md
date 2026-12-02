@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Set]. Generated artifacts verified wit
 
 ### EnvInit Command
 
-Executes enterprise command EnvInit with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for EnvInit with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -66,7 +66,7 @@ $ scripe env init --template docker-compose
 
 ### EnvValidate Command
 
-Executes enterprise command EnvValidate with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for EnvValidate with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -83,7 +83,7 @@ $ scripe env validate --strict
 
 ### EnvGen Command
 
-Executes enterprise command EnvGen with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for EnvGen with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -100,7 +100,7 @@ $ scripe env generate --provider PostgreSql
 
 ### ConfigShow Command
 
-Executes enterprise command ConfigShow with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ConfigShow with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -117,7 +117,7 @@ $ scripe config show --mask-secrets
 
 ### ConfigGet Command
 
-Executes enterprise command ConfigGet with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ConfigGet with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -133,7 +133,7 @@ $ scripe config get Database:Provider
 
 ### ConfigSet Command
 
-Executes enterprise command ConfigSet with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ConfigSet with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -150,7 +150,7 @@ $ scripe config set Database:Mode Multi
 
 ### ConfigReset Command
 
-Executes enterprise command ConfigReset with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for ConfigReset with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

@@ -8,6 +8,7 @@
 - [Arquitectura](./technical-docs/02-architecture/README.md)
 - [Identidad y Acceso](./technical-docs/03-module-identity/README.md)
 - [Motor de Experiencia e Interfaz](./technical-docs/04-module-experience/README.md)
+- [CRM Comercial y Acuerdos](./technical-docs/4.5-module-crm/README.md)
 - [Operaciones de Sedes](./technical-docs/05-module-venue/README.md)
 - [Catálogo y Precios](./technical-docs/06-module-catalog-pricing/README.md)
 - [Finanzas y Liquidaciones](./technical-docs/07-module-finance/README.md)
@@ -27,9 +28,10 @@
 - [Papelera del Ecosistema](./technical-docs/21-module-recycle-bin/README.md)
 - [Seguridad](./technical-docs/22-security/README.md)
 - [Infraestructura](./technical-docs/23-infrastructure/README.md)
-- [Módulos Frontend](./technical-docs/24-frontend/README.md)
-- [Referencia de API](./technical-docs/25-api-reference/README.md)
-- [Tutoriales](./technical-docs/26-tutorials/README.md)
+- [Herramientas de Desarrollador y Studio](./technical-docs/24-dev-tools/README.md)
+- [Módulos Frontend](./technical-docs/25-frontend/README.md)
+- [Referencia de API](./technical-docs/26-api-reference/README.md)
+- [Tutoriales](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +47,4 @@
 - [Módulos](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-06T21:53:32.989Z*
+*Generated: 2026-11-09T06:57:15.533Z*

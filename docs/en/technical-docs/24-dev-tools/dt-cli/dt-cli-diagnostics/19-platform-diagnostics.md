@@ -49,7 +49,7 @@ SCRIPE Engine: Executed successfully for [Health]. Generated artifacts verified 
 
 ### Info Command
 
-Executes enterprise command Info with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Info with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -65,7 +65,7 @@ $ scripe info
 
 ### Doctor Command
 
-Executes enterprise command Doctor with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Doctor with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -82,7 +82,7 @@ $ scripe doctor --full
 
 ### Undo Command
 
-Executes enterprise command Undo with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Undo with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -100,7 +100,7 @@ $ scripe undo --last
 
 ### List Command
 
-Executes enterprise command List with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for List with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -117,7 +117,7 @@ $ scripe list modules
 
 ### Theme Command
 
-Executes enterprise command Theme with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Theme with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -133,7 +133,7 @@ $ scripe theme cyberpunk
 
 ### Health Command
 
-Executes enterprise command Health with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Health with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -150,7 +150,7 @@ $ scripe health --ready
 
 ### Logs Command
 
-Executes enterprise command Logs with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Logs with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash
@@ -168,7 +168,7 @@ $ scripe logs backend --follow --level Warning
 
 ### Trace Command
 
-Executes enterprise command Trace with type-safe parameters, safety gates, and dry-run preview support.
+Executes platform operational workflow for Trace with type-safe parameters, verification gates, and dry-run preview support.
 
 <!-- Syntax & Example -->
 ```bash

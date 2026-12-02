@@ -1,11 +1,22 @@
 ---
 name: scripe-orchestrator
-description: SCRIPE Multi-Agent Feature Orchestration, Phased Pipeline, and Role Specialization
+description: SCRIPE Multi-Agent Feature Orchestration, Phased Pipeline, and Role Specialization for focused full-stack features; escalates enterprise multi-department initiatives to scripe-swarm.
 ---
 
 # SCRIPE Multi-Agent Feature Orchestration Engine
 
-> Orchestration playbook for dispatching specialized agent swarms across the full SCRIPE monorepo.
+> Orchestration playbook for dispatching specialized agent pipelines across focused full-stack SCRIPE features.
+
+---
+
+## 0. Orchestration Scale Selector
+
+Choose the right orchestration tier before dispatching agents:
+
+| Initiative Scope | Skill to Use | Structure |
+|---|---|---|
+| **Focused Single-Module Feature** (1–4 layers, clear spec) | **`scripe-orchestrator`** (this skill) | Lightweight 4-phase subagent pipeline (`scripe-architect` -> `scripe-backend-lead` -> `scripe-frontend-lead` -> `scripe-qa-guardian`) |
+| **Enterprise / Multi-Module / Super-Agent Hive** (cross-cutting, security/UI-critical, audits, or 6–40+ specialists) | **[`scripe-swarm`](../scripe-swarm/SKILL.md)** (`/scripe-swarm`) | Full 11-department hierarchical Swarm Hive with Gemini-first model allocation, Jira-style WP board, independent review/security/UX/QA veto gates, and fresh-eyes final review |
 
 ---
 
@@ -36,7 +47,7 @@ flowchart LR
   - Implement Domain entities, value objects, and events.
   - Implement Application CQRS handlers and FluentValidation rules.
   - Implement Infrastructure DbContext mappings, indexes, and repositories.
-  - Generate multi-DB migrations: `node SCRIPE-Dev-Tools/scripe.js db add-migration`.
+  - Generate multi-DB migrations: `scripe db add-migration <Name> -m <Module>`.
 
 ### Phase 3: Frontend Sub-Module & Presentation
 - **Agent Role:** `scripe-frontend-lead` (Principal Next.js & React 19 Engineer)
@@ -51,11 +62,12 @@ flowchart LR
 ### Phase 4: Zero-Defect Verification & Hardening
 - **Agent Role:** `scripe-qa-guardian` (Staff QA & Automation Engineer)
 - **Deliverables:**
-  - Run full backend compilation: `dotnet build SCRIPE-Backend.slnx`.
-  - Run full frontend compilation: `pnpm --dir SCRIPE-Frontend build`.
-  - Verify migration status: `node SCRIPE-Dev-Tools/scripe.js db status --all`.
-  - Execute test suites: `dotnet test` and `pnpm test`.
-  - Run the universal repository gate: `node SCRIPE-Dev-Tools/scripe.js check`.
+  - Run full backend compilation: `scripe build backend`.
+  - Run full frontend compilation: `scripe build frontend`.
+  - Verify migration status: `scripe db status --all`.
+  - Execute architecture boundary gate: `scripe arch-check`.
+  - Execute test suites: `scripe test --all`.
+  - Run the universal repository gate: `scripe check`.
 
 ---
 

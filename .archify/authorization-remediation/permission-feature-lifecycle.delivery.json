@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "44cbe33f-e8c1-4264-be52-29da4bdd6068",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.lifecycle.json",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\authorization-remediation\\permission-feature-lifecycle.html",
+  "specification": {
+    "sha256": "471a88dcf0578b455d6c6011f00d8e03ea8df7227456bead53874dc61374e235",
+    "bytes": 5975
+  },
+  "artifact": {
+    "sha256": "1225ce3a569707f57a454b4da8082947d6b40e7fef53836763c069ac0156e694",
+    "bytes": 939299
+  }
+}

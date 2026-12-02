@@ -8,6 +8,7 @@
 - [架构](./technical-docs/02-architecture/README.md)
 - [身份与访问控制](./technical-docs/03-module-identity/README.md)
 - [体验与UI定制引擎](./technical-docs/04-module-experience/README.md)
+- [商业 CRM 与交易管理](./technical-docs/4.5-module-crm/README.md)
 - [场馆运营](./technical-docs/05-module-venue/README.md)
 - [目录与定价](./technical-docs/06-module-catalog-pricing/README.md)
 - [财务与结算](./technical-docs/07-module-finance/README.md)
@@ -27,9 +28,10 @@
 - [生态回收站](./technical-docs/21-module-recycle-bin/README.md)
 - [安全](./technical-docs/22-security/README.md)
 - [基础设施](./technical-docs/23-infrastructure/README.md)
-- [前端模块](./technical-docs/24-frontend/README.md)
-- [API 参考](./technical-docs/25-api-reference/README.md)
-- [教程](./technical-docs/26-tutorials/README.md)
+- [开发者工具与工作台](./technical-docs/24-dev-tools/README.md)
+- [前端模块](./technical-docs/25-frontend/README.md)
+- [API 参考](./technical-docs/26-api-reference/README.md)
+- [教程](./technical-docs/27-tutorials/README.md)
 
 ## Commercial Documentation
 
@@ -45,4 +47,4 @@
 - [模块](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-10-06T21:53:32.210Z*
+*Generated: 2026-11-09T06:57:15.353Z*

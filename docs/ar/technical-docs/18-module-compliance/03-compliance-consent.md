@@ -24,7 +24,7 @@ graph TD
     upsert(["تحديث لقطة الحالة"])
     %% upsert: يخزن الحالة الحالية في ذاكرة التخزين المؤقت ConsentSnapshot لفحص الأذونات عالي الأداء.
     events["أحداث النطاق"]
-    %% events: ينشر أحداث ConsentGrantedEvent أو ConsentWithdrawnEvent عبر MediatR.
+    %% events: ينشر أحداث ConsentGrantedEvent أو ConsentWithdrawnEvent عبر AstraFlow.
     expiry["وظيفة انتهاء الموافقة"]
     %% expiry: تفحص وظيفة الخلفية الأسبوعية عدم تطابق النسخ وتعلم السجلات القديمة لإعادة الموافقة.
     submit -->|"يقدم التفاصيل إلى"| validate
@@ -124,7 +124,7 @@ public async Task UpsertAsync(ConsentSnapshot snapshot, CancellationToken ct = d
 | --- | --- |
 | ✅ التحقق من أن مفتاح الغرض يطابق قيود التعبير النمطي للأحرف الصغيرة والأرقام. | ❌ تجنب تعديل صفوف ConsentRecord مباشرة لتفادي كسر سلامة السجل غير القابل للتغيير. |
 | ✅ تشغيل وظيفة ConsentExpiryJob الأسبوعية دائماً لفرض إعادة الموافقة عند تحديثات النسخ. | ❌ تجنب تشغيل استعلامات قاعدة بيانات مباشرة على ConsentRecord لفحص أذونات الواجهة الأمامية؛ اقرأ دائماً ConsentSnapshot. |
-| ✅ استهلاك أحداث ConsentWithdrawnEvents لـ MediatR لتقييد معالجة البيانات اللاحقة. | ❌ تجنب كشف نقاط نهاية تسجيل موافقة خام وغير مصادق عليها. |
+| ✅ استهلاك أحداث ConsentWithdrawnEvents لـ AstraFlow لتقييد معالجة البيانات اللاحقة. | ❌ تجنب كشف نقاط نهاية تسجيل موافقة خام وغير مصادق عليها. |
 
 ## نقاط نهاية API
 

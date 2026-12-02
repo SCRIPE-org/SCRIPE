@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\candidate.json",
+    "sha256": "b05c0f6c74d7696d4b0f8df02be8f46c0e9a60a2e9384ff019d0e839ca531411",
+    "bytes": 4675
+  },
+  "artifact": {
+    "path": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html",
+    "sha256": "1ac2a77ed817c0ddcb01455d64dfa5872968972177170d97c4b5a8e6869a9e49",
+    "bytes": 963163
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni\".",
+        "retainedDirectory": "C:\\Users\\seifmoustafa\\AppData\\Local\\Temp\\archify-visual-check-profile-dbP9ni"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.finalize.json",
+    "summaryReceipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\013cd0e5-60af-42ee-a3f0-3abb0371b04f\\scratch\\archify\\org-hive-20261129\\scripe-engineering-organization.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-29T15:42:43.767Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.0 → 3.3.2. A previous check at 2026-11-29T15:42:43.767Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 29523,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

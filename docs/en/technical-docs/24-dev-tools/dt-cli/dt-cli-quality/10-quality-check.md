@@ -38,7 +38,7 @@ SCRIPE Engine: Executed successfully for [Analyze]. Generated artifacts verified
 
 ### Check Command
 
-Executes enterprise command Check with type-safe parameters, safety gates, and dry-run preview support.
+The universal quality gate: executes linting, formatting, backend build, frontend build, test suite, and locale audit.
 
 <!-- Syntax & Example -->
 ```bash
@@ -56,7 +56,7 @@ $ scripe check --fix
 
 ### Lint Command
 
-Executes enterprise command Lint with type-safe parameters, safety gates, and dry-run preview support.
+Runs Oxlint and ESLint across frontend TypeScript code enforcing accessibility and modern React patterns.
 
 <!-- Syntax & Example -->
 ```bash
@@ -74,7 +74,7 @@ $ scripe lint frontend --fix
 
 ### Format Command
 
-Executes enterprise command Format with type-safe parameters, safety gates, and dry-run preview support.
+Formats all source code (.cs, .ts, .tsx, .json, .md) according to repository styling rules.
 
 <!-- Syntax & Example -->
 ```bash
@@ -92,7 +92,7 @@ $ scripe format --check
 
 ### Analyze Command
 
-Executes enterprise command Analyze with type-safe parameters, safety gates, and dry-run preview support.
+Runs Webpack and Turbopack bundle analyzers to visualize frontend JavaScript chunk sizes and split points.
 
 <!-- Syntax & Example -->
 ```bash

@@ -1,11 +1,11 @@
 ---
 name: scripe-backend
-description: SCRIPE Backend Architecture, AstraFlow CQRS, EF Core Multi-DB, and Result Pattern
+description: Guides .NET 10 backend development, Clean Architecture 3-project structure, AstraFlow 2.4.7 ecosystem integration, Result pattern, and EF Core persistence.
 ---
 
 # SCRIPE Backend Architecture & Engineering Standards
 
-> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 10, EF Core, AstraFlow CQRS, C# 13).
+> Mandatory engineering manual for all backend development in the SCRIPE platform (.NET 10, EF Core, AstraFlow 2.4.7, C# 13).
 
 ---
 
@@ -15,25 +15,27 @@ Every backend module (`Scripe.Module.{Name}`) must consist of exactly three proj
 
 ```
 SCRIPE-Backend/src/Modules/{Name}/
-├── Scripe.Module.{Name}.Domain/          # Pure Domain (0 dependencies)
+├── Scripe.Module.{Name}.Domain/          # Pure Domain (0 external dependencies)
 │   ├── Entities/                         # AuditableEntity derivatives
 │   ├── ValueObjects/                     # Immutable value objects
-│   ├── Events/                           # INotification domain events
+│   ├── Events/                           # INotification domain events (AstraFlow.Contracts)
 │   └── Specifications/                   # Ardalis.Specification query filters
 │
 ├── Scripe.Module.{Name}.Application/     # CQRS & Application Logic
-│   ├── Commands/                         # AstraFlow commands + handlers
-│   ├── Queries/                          # AstraFlow queries + handlers
+│   ├── Commands/                         # AstraFlow commands + handlers (IRequestHandler)
+│   ├── Queries/                          # AstraFlow queries + handlers (IRequestHandler)
+│   ├── EventHandlers/                    # Domain event handlers (INotificationHandler)
+│   ├── Mapping/                          # [AstraGenerateMapping] static partial mappers
 │   ├── Validators/                       # FluentValidation rules
 │   ├── DTOs/                             # Request and response models
 │   └── Interfaces/                       # Domain repository & service contracts
 │
 └── Scripe.Module.{Name}.Infrastructure/  # Persistence & External Adapters
     ├── Persistence/
-    │   ├── {Name}DbContext.cs            # EF Core DbContext
+    │   ├── {Name}DbContext.cs            # EF Core DbContext (isolated schema)
     │   └── EntityConfigurations/         # IEntityTypeConfiguration<T>
     ├── Repositories/                     # Repository implementations
-    └── External/                         # Third-party integrations
+    └── Jobs/                             # IAutoRegisteredJob background workers
 ```
 
 ---
@@ -48,94 +50,73 @@ if (venue == null)
     return Result<VenueResponse>.Fail("Venue not found");
 
 if (!venue.CanAcceptBooking(bookingDate))
-    return Result<BookingResponse>.Fail("Venue capacity exceeded for requested slot");
+    return Result<VenueResponse>.Fail("Venue is fully booked for the requested timeslot");
 
-return Result<BookingResponse>.Success(response);
-
-// ❌ FORBIDDEN: Never throw for business logic
+// ❌ WRONG: Throwing for expected business flow
 throw new NotFoundException("Venue not found");
-throw new InvalidOperationException("Slot full");
 ```
 
-- Exceptions are reserved exclusively for unhandled runtime failures, caught by `UnhandledExceptionBehavior`.
+Unexpected infrastructure failures are caught and sanitized by the global `UnhandledExceptionBehavior`.
+
+For sample command, query, event, mapping, and test implementations, see [handler-patterns.md](references/handler-patterns.md).
 
 ---
 
-## 3. CQRS via AstraFlow
+## 3. Package Management & AstraFlow 2.4.7 Integration
 
-- **Commands:** Mutate state. Always validate using FluentValidation.
-- **Queries:** Pure data retrieval. Always use `.AsNoTracking()` and return projections.
-- Handlers implement `IRequestHandler<TRequest, Result<TResponse>>` or `IRequestHandler<TRequest, Result>`.
-
----
-
-## 4. Multi-Database Persistence Agnosticism
-
-SCRIPE supports **SQL Server**, **Oracle**, and **PostgreSQL** interchangeably.
-
-- **No Database-Specific Dialects:** Never use raw SQL functions specific to one engine (e.g., `GETDATE()`, `NOW()`, `SYSDATE`).
-- **Entity ID Standard:** Always use `Guid` for primary keys (`uniqueidentifier`, `RAW(16)`, `uuid`).
-- **DateTime Discipline:** Always compute and persist timestamps in UTC (`DateTime.UtcNow`).
-- **Configurations:**
-  - Explicit string max length: `builder.Property(x => x.Name).HasMaxLength(200).IsRequired();`
-  - Explicit decimal precision: `builder.Property(x => x.Price).HasPrecision(18, 2);`
-  - Explicit unique indexes: `builder.HasIndex(x => x.Code).IsUnique();`
+1. **Central Package Management (CPM) Invariant:** Backend projects manage NuGet dependencies centrally through `SCRIPE-Backend/Directory.Packages.props`. Specifying hardcoded `Version="..."` attributes on `<PackageReference>` tags is strictly prohibited to prevent NuGet error `NU1008`.
+2. **Roslyn Incremental Generator & Analyzer Hygiene:** To prevent compiler call ambiguity (`error CS0121`), analyzer references must adhere to strict scoping:
+   - `src/Host/API/API.csproj` references `AstraFlow.Generators` with `OutputItemType="Analyzer"`, `ReferenceOutputAssembly="false"`, and `PrivateAssets="all"`.
+   - Application modules utilizing `[AstraGenerateMapping]` must reference `AstraFlow.Generators` with `OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"`.
+   - Never add `AstraFlow.Generators` globally to `Directory.Build.props`.
+3. **Sensitive-Member Deny by Default (AFC004):** Keep `RequireExplicitSensitiveMemberAllow = true`. AstraFlow.Mapper.Conventions blocks sensitive destinations such as password, token, key, secret, and hash members unless a specific mapping explicitly allows them. Do not disable the guard to silence findings; make the mapping decision explicit and retain diagnostics.
+4. **Convention Mapping Warning Policy:** In AstraFlow 2.4.7, `StrictMode = false` leaves all warning findings visible but non-fatal, including AFC001/AFC002/AFC006/AFC007. It does not preserve strict handling for selected warning codes. Keep warnings visible and review them; use strict mode when warnings must fail startup. 2.4.7 has no source-member omission allowlist for AFC002, so report that limitation rather than hiding it with a broad workaround.
+5. **Domain Event Layer Purity:** Domain events in `{Module}.Domain/Events/` use `AstraFlow.Contracts`; application event handlers use `AstraFlow.Mediator`. Domain projects must not reference `AstraFlow.Mediator`.
+6. **Compile-Time Source Generated Mappings:** Feature DTO mappings should use compile-time generated static partial classes where suitable, with `[AstraGenerateMapping]`, explicit value converters, derived mapping declarations, and generated collection mapping. Use convention mappings or explicit mapping rules where they better preserve security or domain-specific decisions. Runtime reflection mapping (`GetConstructors()`, `ctor.Invoke()`) is prohibited.
+7. **Notification Publishing Concurrency Safety:** In `Core.Application/DependencyInjection.cs`, notification dispatch is configured to `NotificationPublishStrategy.Sequential` to avoid concurrent access to scoped EF Core `DbContext` instances across handlers.
+8. **Total AstraFlow Ecosystem Lock & Framework Evolution:** Follow [astraflow-ecosystem-and-evolution.md](references/astraflow-ecosystem-and-evolution.md). The 16-package family in `SCRIPE-Backend/Directory.Packages.props` is pinned consistently: `AstraFlow`, `AstraFlow.Analyzers`, `AstraFlow.AspNetCore`, `AstraFlow.Assertions`, `AstraFlow.Cli`, `AstraFlow.Contracts`, `AstraFlow.Diagnostics`, `AstraFlow.FluentValidation`, `AstraFlow.Generators`, `AstraFlow.Mapper`, `AstraFlow.Mapper.Conventions`, `AstraFlow.Mapper.EntityFrameworkCore`, `AstraFlow.Mediator`, `AstraFlow.OpenTelemetry`, `AstraFlow.Security`, and `AstraFlow.Testing`. Use each applicable package capability in the owning layer. When defects or limitations arise, report them using the standard framework enhancement report.
 
 ---
 
-## 5. AuditableEntity Invariant
+## 4. Database & Concurrency Rules
 
-All domain entities must inherit from `AuditableEntity`:
-```csharp
-public abstract class AuditableEntity : BaseEntity
-{
-    public Guid CreatedBy { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public bool IsDeleted { get; set; }
-    public byte[] RowVersion { get; set; } = [];
-}
+1. **Schema Isolation:** Tables must reside in the module's dedicated schema (`builder.ToTable("Courts", "venue")`). Never use `dbo` or `public`.
+2. **Optimistic Concurrency:** All `AuditableEntity` instances include `RowVersion` (`byte[]`). Updates must verify `RowVersion` and handle concurrency conflicts.
+3. **UTC Discipline:** All timestamps must use `DateTime.UtcNow`.
+4. **No Direct Cross-Module FKs:** Inter-module entity references must be logical `Guid` identifiers, never EF navigation properties.
+
+---
+
+## 5. AstraFlow CLI 2.4.7 Diagnostics & Toolchain
+
+Use the SCRIPE wrapper so package installation, version alignment, and raw AstraFlow commands follow the local tool manifest. The backend pins all family packages to 2.4.7; `.config/dotnet-tools.json` pins the CLI tool to 2.4.7.
+
+```bash
+scripe astraflow status
+scripe astraflow versions
+scripe astraflow doctor
+scripe astraflow scan SCRIPE-Backend
+scripe astraflow validate SCRIPE-Backend
+scripe astraflow inspect handlers --detail
+scripe astraflow inspect notifications --detail
+scripe astraflow inspect mappings --detail
+scripe astraflow inspect projections --detail
+scripe astraflow report SCRIPE-Backend
+scripe astraflow graph SCRIPE-Backend --format mermaid
+scripe astraflow baseline <name> SCRIPE-Backend
+scripe astraflow compare <name> SCRIPE-Backend
+scripe astraflow export SCRIPE-Backend
+scripe astraflow run -- assertions analyze SCRIPE-Backend/tests --format text
 ```
 
-- Every state modification must respect soft delete filters and optimistic concurrency via `RowVersion`.
-
 ---
 
-## 6. Background Jobs & Worker Discipline
+## 6. Verification Gate
 
-- Implement background processing via `IAutoRegisteredJob`.
-- Registered jobs run safely with isolated dependency injection scopes.
-- Never block HTTP request threads for deferred tasks.
+```bash
+# Verify backend builds cleanly (with Roslyn analyzers active)
+scripe build backend
 
----
-
-## 8. Dual-Mode Persistence & Schema Isolation Standard
-
-SCRIPE persistence supports zero-friction transition between modular monolith and microservices:
-1. **Single-DB Mode (Modular Monolith):** All modules connect to one physical database (`Database:ConnectionString`), but every module operates in its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are **never** collapsed into `dbo`/`public`.
-2. **Multi-DB Mode (Distributed Scale-Out):** Any module can point to an independent database (`Database:Modules:{Module}:ConnectionString`) with zero code changes.
-3. **Module DbContext Requirement:** Every module DbContext must declare:
-   ```csharp
-   protected override string? ModuleName => "ModuleName";
-   protected override string? Schema => base.Schema ?? "modulename";
-   ```
-4. **Per-Module Outbox/Inbox:** Every module owns and migrates its own `outbox_messages` and `inbox_messages` inside its schema. Migration exclusions are prohibited.
-5. **Zero Cross-Module Physical Constraints:** Never create EF foreign keys (`.HasForeignKey`) across module boundaries. Inter-module references must be logical IDs (`Guid`).
-
----
-
-## 9. Verification Commands
-
-```powershell
-# Build backend
-dotnet build SCRIPE-Backend.slnx
-
-# Run backend tests
-dotnet test SCRIPE-Backend.slnx
-
-# Check migrations
-scripe db status --all
+# Run backend test suite
+scripe test backend
 ```
