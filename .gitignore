@@ -54,3 +54,4 @@ SCRIPE-Dev-Tools/scripe-codegen/src/templates/generated-templates.ts
 .understandignore
 UNDERSTAND_SUPER_HUB/
 wiki/
+docs/hrms/backups/*.sql
