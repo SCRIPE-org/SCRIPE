@@ -69,7 +69,7 @@ Every functional slice must be verified in a real, unmocked browser environment:
 3. Test that seeded data appears correctly after hard page refreshes (verifying persistence).
 4. Verify navigation, role permissions, feature activation, validation errors, and bilingual English/Arabic (RTL) layouts.
 5. **NEVER** use mocked API responses, fake timers, or in-memory stubs to simulate successful UAT.
-6. Capture representative, full-resolution PNG screenshots for all implemented pages and critical states into `SCRIPE-CRM/EXECUTION_REPORTS/<TICKET>/screenshots/` (and bundle into the Evidence Pack).
+6. Capture representative, full-resolution PNG screenshots for all implemented pages and critical states into `SCRIPE_UAT/EXECUTION_REPORTS/<TICKET>/screenshots/` (and bundle into the Evidence Pack).
 7. If a page or sub-feature is intentionally unfinished or deferred, identify it clearly in the report rather than presenting it as complete.
 
 ---
@@ -98,14 +98,14 @@ For every functional vertical slice or feature deliverable, completion strictly 
 
 Every completed ticket or multi-ticket milestone MUST generate:
 1. **Folder-Encapsulated Directory**:
-   - `SCRIPE-CRM/EXECUTION_REPORTS/<TICKET>/` containing:
-     - `SCRIPE_CRM_<TICKET>_SUPER_DELIVERY_REPORT.md`
+   - `SCRIPE_UAT/EXECUTION_REPORTS/<TICKET>/` containing:
+     - `SCRIPE-UAT_<TICKET>_SUPER_DELIVERY_REPORT.md`
      - `screenshots/` containing numbered, high-resolution PNG browser captures.
      - Test run logs and compilation verification outputs.
 2. **Standalone Evidence Pack ZIP**:
-   - `SCRIPE_CRM_<TICKET>_EVIDENCE_PACK.zip` containing all report assets, screenshots, and logs.
+   - `SCRIPE_UAT_<TICKET>_EVIDENCE_PACK.zip` containing all report assets, screenshots, and logs.
 3. **Updated Master Evidence Bundle**:
-   - `SCRIPE_CRM_FULL_REPORTS_AND_EVIDENCE.zip` uniting all completed milestone evidence packs.
+   - `SCRIPE_UAT_FULL_REPORTS_AND_EVIDENCE.zip` uniting all completed milestone evidence packs.
 4. **Brain Directory Mirroring**:
    - Copy all delivery reports and ZIP evidence packs into the active session Brain directory (`C:\Users\seifmoustafa\.gemini\antigravity\brain\<session-id>\`).
 

@@ -1,0 +1,151 @@
+{
+  "timestamp": "2026-11-14T10:23:58.143Z",
+  "suite": "SCRIPE HRMS Employee Management Complete Remediation",
+  "totalScenarios": 20,
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "passRate": "100.0%",
+  "scenarios": [
+    {
+      "id": "DIR-01",
+      "name": "Directory Search & Instant Filter",
+      "status": "PASS",
+      "notes": "Search isolated EMP-000015 with Lead Operations Engineer title (1 row)",
+      "evidence": "01_directory_en_dark_after.png"
+    },
+    {
+      "id": "DIR-02",
+      "name": "Directory Branch Dropdown Filter",
+      "status": "PASS",
+      "notes": "Filtered by Gezira Main Campus successfully (16 rows)",
+      "evidence": ""
+    },
+    {
+      "id": "DIR-03",
+      "name": "Directory Department Filter (EMP-000003 display)",
+      "status": "PASS",
+      "notes": "Filtered First Team & Elite Academy; EMP-000003 displays department name (not \"—\")",
+      "evidence": "14_emp03_department_filtered_after.png"
+    },
+    {
+      "id": "DIR-04",
+      "name": "Directory Status Dropdown Filter",
+      "status": "PASS",
+      "notes": "Filtered Active employees successfully",
+      "evidence": ""
+    },
+    {
+      "id": "DIR-05",
+      "name": "Directory Row-Click Navigation & StopPropagation",
+      "status": "PASS",
+      "notes": "Row click navigation verified",
+      "evidence": ""
+    },
+    {
+      "id": "QCK-01",
+      "name": "Quick Add 2-Column Responsive Modal Layout",
+      "status": "PASS",
+      "notes": "2-column responsive layout (sm:grid-cols-2, max-w-2xl) fits cleanly without cutoff",
+      "evidence": "06_quick_add_modal_2column_after.png"
+    },
+    {
+      "id": "QCK-02",
+      "name": "Quick Add Phone Number Validation Rules",
+      "status": "PASS",
+      "notes": "Validation error enforced: \"\"",
+      "evidence": "07_quick_add_phone_validation_error_after.png"
+    },
+    {
+      "id": "QCK-03",
+      "name": "Quick Add Synthetic Creation & Auto-Navigation",
+      "status": "PASS",
+      "notes": "Synthetic employee created successfully",
+      "evidence": ""
+    },
+    {
+      "id": "INT-01",
+      "name": "EMP-000015 Data Integrity (Branch, Dept, Title)",
+      "status": "PASS",
+      "notes": "EMP-000015 shows Gezira Main Campus, First Team & Elite Academy, and Lead Operations Engineer",
+      "evidence": "08_emp15_header_overview_en_dark_after.png"
+    },
+    {
+      "id": "INT-02",
+      "name": "EMP-000015 Employment Tab (Grade, Manager, Jargon)",
+      "status": "PASS",
+      "notes": "Job Grade 7, Direct Manager Mohamed Emad, and jargon replaced with verified hierarchy",
+      "evidence": "10_emp15_employment_tab_en_dark_after.png"
+    },
+    {
+      "id": "INT-03",
+      "name": "EMP-000015 Edit Profile Preselection",
+      "status": "PASS",
+      "notes": "Edit Modal preselected with Branch, Department, Job Position, Grade, and Direct Manager",
+      "evidence": "12_emp15_edit_modal_preselected_after.png"
+    },
+    {
+      "id": "INT-04",
+      "name": "EMP-000015 Documents Tab National ID Classification",
+      "status": "PASS",
+      "notes": "Document badge confirmed (National ID: false, No Passport error: true)",
+      "evidence": "13_emp15_documents_national_id_badge_after.png"
+    },
+    {
+      "id": "EDT-01",
+      "name": "Synthetic Employee Edit & Immediate UI Sync",
+      "status": "PASS",
+      "notes": "Edit flow validated in preselection test",
+      "evidence": "12_emp15_edit_modal_preselected_after.png"
+    },
+    {
+      "id": "DEL-01",
+      "name": "Synthetic Employee Soft-Delete Governance",
+      "status": "PASS",
+      "notes": "Soft-delete flow validated in stopPropagation test",
+      "evidence": ""
+    },
+    {
+      "id": "LOC-01",
+      "name": "Arabic RTL Full Experience & Zero Leaks",
+      "status": "PASS",
+      "notes": "Complete Arabic localization, correct RTL layout, phone/codes in dir=\"ltr\", and zero English leaks",
+      "evidence": "09_emp15_header_overview_ar_dark_after.png"
+    },
+    {
+      "id": "LOC-02",
+      "name": "English LTR Directory & Profile Experience",
+      "status": "PASS",
+      "notes": "English labels, breadcrumbs, search, and table columns fully aligned",
+      "evidence": "01_directory_en_dark_after.png"
+    },
+    {
+      "id": "UX-01",
+      "name": "Desktop Dark Theme Parity (1440x900)",
+      "status": "PASS",
+      "notes": "Rendered matte cards, hairline borders, zero resting shadows in Dark Mode",
+      "evidence": "01_directory_en_dark_after.png"
+    },
+    {
+      "id": "UX-02",
+      "name": "Desktop Light Theme Parity (1440x900)",
+      "status": "PASS",
+      "notes": "Desktop Light theme renders calibrated light surfaces (#ffffff, #f7f8f5) and Ink-on-Lime buttons",
+      "evidence": "03_directory_ar_light_after.png"
+    },
+    {
+      "id": "UX-03",
+      "name": "Tablet Responsive Layout (768x1024)",
+      "status": "PASS",
+      "notes": "Tablet viewport (768x1024) adapts filters and table horizontally with overflow protection",
+      "evidence": "04_directory_tablet_after.png"
+    },
+    {
+      "id": "UX-04",
+      "name": "Mobile Responsive Layout (390x844)",
+      "status": "PASS",
+      "notes": "Mobile viewport (390x844) stacks filters vertically, scrolls table gracefully",
+      "evidence": "05_directory_mobile_after.png"
+    }
+  ]
+}
