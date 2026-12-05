@@ -1,11 +1,14 @@
 packages:
   - 'SCRIPE-Frontend'
   - 'SCRIPE-Docs-Portal'
-  - 'SCRIPE-Dev-Tools/scripe-cli'
 
 allowBuilds:
+  core-js: true
   esbuild: true
+  msw: true
   puppeteer: false
+  sharp: true
+  unrs-resolver: true
 
 overrides:
   dompurify: '>=3.4.17'

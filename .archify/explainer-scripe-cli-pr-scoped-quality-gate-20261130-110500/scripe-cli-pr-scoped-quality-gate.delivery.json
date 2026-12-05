@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "365f53dc-0709-4861-8800-48476bad1fe9",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-scripe-cli-pr-scoped-quality-gate-20261130-110500\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-scripe-cli-pr-scoped-quality-gate-20261130-110500\\scripe-cli-pr-scoped-quality-gate.html",
+  "specification": {
+    "sha256": "a1755701b462b16002442d65e493fd5a38f03874451a66cd67eb0bf45cfbee07",
+    "bytes": 7366
+  },
+  "artifact": {
+    "sha256": "22c2141331fd00a3296c4ff5046b3d492be83fec0e113e288dcab7456e1b39a5",
+    "bytes": 1039106
+  },
+  "explainer": {
+    "preparedSha256": "d5b26c17a355a648f57fce469638669e45d6e25a1f65ea4f8d79a8ef7d12782f",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "cli-gate-arch",
+        "inline": true,
+        "sha256": "d4dba0f68f09986a1d1a7f33bb96022d1ba6a14ffde43372c9443cdb953b2b73",
+        "bytes": 1432
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "cli-gate-seq",
+        "inline": true,
+        "sha256": "3f36b90f7f21c8e088170a46bf8073939c96a8d27c436c892d49612d42e069ff",
+        "bytes": 953
+      }
+    ]
+  }
+}
