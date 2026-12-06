@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\candidate.archify.md",
+    "sha256": "3ae65c3dac827de02de8bbf0e93279b7278bda3e3eca4fd5096f5ee4cf1cf2a0",
+    "bytes": 10525
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\db-layer-rls-multi-tenancy-audit.html",
+    "sha256": "eab9c3154d532eb97618aded172bff3d9957daea7716d3fde6238f23b4c99b36",
+    "bytes": 652275
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\db-layer-rls-multi-tenancy-audit.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\db-layer-rls-multi-tenancy-audit.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2897,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

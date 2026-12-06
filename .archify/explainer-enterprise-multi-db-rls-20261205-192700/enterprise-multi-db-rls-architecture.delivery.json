@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4d5aee4c-8724-4f6f-a9b2-443e1b2570f6",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\enterprise-multi-db-rls-architecture.html",
+  "specification": {
+    "sha256": "aa8b8b2a3c6428aa01b37065f9e8ba6acda6b45988368fdf42abb953fd3d6fab",
+    "bytes": 22676
+  },
+  "artifact": {
+    "sha256": "739411b3c5f51281082e2afc88c3309d08b2403f3da63ddaad38d7917e9b8b82",
+    "bytes": 1624811
+  },
+  "explainer": {
+    "preparedSha256": "4a90a80bd48498be454057888ad762fa63a434be9db51d70a403ee8b2099acf1",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "rls-seven-layer-arch",
+        "inline": true,
+        "sha256": "7ed7d265297d4cd0400a3b037bf350f5108dacce470ac71936fee5e3f578c17e",
+        "bytes": 1615
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "supavisor-tx-sequence",
+        "inline": true,
+        "sha256": "56347ddd9b6eeb15292d0873259edc11dab815878a15d3489a3fd346c410a409",
+        "bytes": 2137
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "supabase-cutover-workflow",
+        "inline": true,
+        "sha256": "e315ad024d5f5bb5e614b5ac56644b12a86d48372ac6d229ce7e0872865b5f9c",
+        "bytes": 1969
+      }
+    ]
+  }
+}
