@@ -65,7 +65,8 @@ services:
       - MODULE_NAME=Identity
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Identity;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
+      # Least-privilege runtime DB principal (never sa/sysadmin/db_owner; BE-045 / RlsRuntimeRoleVerifier parity)
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Identity;User Id=${SCRIPE_DB_APP_USER:-scripe_app};Password=${SCRIPE_DB_APP_PASSWORD:?Set SCRIPE_DB_APP_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -89,7 +90,7 @@ services:
       - MODULE_NAME=Entitlements
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Entitlements;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Entitlements;User Id=${SCRIPE_DB_APP_USER:-scripe_app};Password=${SCRIPE_DB_APP_PASSWORD:?Set SCRIPE_DB_APP_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -111,7 +112,7 @@ services:
       - MODULE_NAME=Compliance
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Compliance;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Compliance;User Id=${SCRIPE_DB_APP_USER:-scripe_app};Password=${SCRIPE_DB_APP_PASSWORD:?Set SCRIPE_DB_APP_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -134,7 +135,7 @@ services:
       - MODULE_NAME=Plugins
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Plugins;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Plugins;User Id=${SCRIPE_DB_APP_USER:-scripe_app};Password=${SCRIPE_DB_APP_PASSWORD:?Set SCRIPE_DB_APP_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
@@ -157,7 +158,7 @@ services:
       - MODULE_NAME=Marketplace
       - Architecture__Mode=Microservice
       - Database__Provider=SqlServer
-      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Marketplace;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;
+      - Database__ConnectionString=Server=sqlserver;Database=Scripe_Marketplace;User Id=${SCRIPE_DB_APP_USER:-scripe_app};Password=${SCRIPE_DB_APP_PASSWORD:?Set SCRIPE_DB_APP_PASSWORD in .env};TrustServerCertificate=True;
       - EventBus__Provider=RabbitMQ
       - EventBus__RabbitMqHost=rabbitmq
       - DistributedLock__Provider=Redis
