@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\candidate.archify.md",
+    "sha256": "aa8b8b2a3c6428aa01b37065f9e8ba6acda6b45988368fdf42abb953fd3d6fab",
+    "bytes": 22676
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\enterprise-multi-db-rls-architecture.html",
+    "sha256": "739411b3c5f51281082e2afc88c3309d08b2403f3da63ddaad38d7917e9b8b82",
+    "bytes": 1624811
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\enterprise-multi-db-rls-architecture.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-multi-db-rls-20261205-192700\\enterprise-multi-db-rls-architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7054,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

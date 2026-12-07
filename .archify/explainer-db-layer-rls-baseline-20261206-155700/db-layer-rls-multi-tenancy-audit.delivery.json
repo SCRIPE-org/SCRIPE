@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1c341b96-5bc7-4a15-bddc-7d90a12901cb",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-baseline-20261206-155700\\db-layer-rls-multi-tenancy-audit.html",
+  "specification": {
+    "sha256": "3ae65c3dac827de02de8bbf0e93279b7278bda3e3eca4fd5096f5ee4cf1cf2a0",
+    "bytes": 10525
+  },
+  "artifact": {
+    "sha256": "eab9c3154d532eb97618aded172bff3d9957daea7716d3fde6238f23b4c99b36",
+    "bytes": 652275
+  },
+  "explainer": {
+    "preparedSha256": "25677802a08472b942276b68024895dd434fe41922b02210922aa9dd0207763b",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "rls-boundary-arch",
+        "inline": true,
+        "sha256": "a322523b7f261a157e0d3601f63ee71323e4b4d7686a44ecbc136280d4919191",
+        "bytes": 1264
+      }
+    ]
+  }
+}
