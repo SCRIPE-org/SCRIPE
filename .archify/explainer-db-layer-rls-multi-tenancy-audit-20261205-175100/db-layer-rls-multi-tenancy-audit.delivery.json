@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e15a2f57-a4eb-46e4-bcf8-679d8db2f0d4",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-multi-tenancy-audit-20261205-175100\\candidate.archify.md",
+  "output": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-db-layer-rls-multi-tenancy-audit-20261205-175100\\db-layer-rls-multi-tenancy-audit.html",
+  "specification": {
+    "sha256": "46f5b80a07772fa7ba482160d5f5551caa58b0598890bec1f252f90eb26fdf8a",
+    "bytes": 10027
+  },
+  "artifact": {
+    "sha256": "767b261185a201d361082884bd8640e68b0ffe05280ac6f54e1e73ee90840d13",
+    "bytes": 776202
+  },
+  "explainer": {
+    "preparedSha256": "3dcb176f018ad9c9987a4d73a2eb50ff53ae03822a80d22deaedfdf131fe1f30",
+    "dependencies": [
+      {
+        "kind": "repository",
+        "id": "base-dbcontext",
+        "path": "src/Core/Core.Infrastructure/Database/BaseDbContext.cs",
+        "revision": "f5cf4a3e9ae2eeb72a2effcfcce23a4d77c8bd78",
+        "sha256": "cdc8e2c82233c190cf009d9a0e5ae0186860e49353b829aa322cac73042dca31",
+        "bytes": 32210
+      },
+      {
+        "kind": "repository",
+        "id": "db-extensions",
+        "path": "src/Core/Core.Infrastructure/Database/DatabaseExtensions.cs",
+        "revision": "f5cf4a3e9ae2eeb72a2effcfcce23a4d77c8bd78",
+        "sha256": "50ab80211f44162aea4bd413fe06ea43af5f881096198dc037b79bd2d4a0f3ee",
+        "bytes": 22091
+      },
+      {
+        "kind": "repository",
+        "id": "tenant-middleware",
+        "path": "src/Host/API/Middleware/TenantContextMiddleware.cs",
+        "revision": "f5cf4a3e9ae2eeb72a2effcfcce23a4d77c8bd78",
+        "sha256": "8f58035c479a845180e1abf321a913bcc6b6aaafab1aa40d233d58137e60830a",
+        "bytes": 11331
+      },
+      {
+        "kind": "repository",
+        "id": "guardian-pg",
+        "path": "src/Modules/Identity/Identity.Infrastructure/Persistence/Seeding/GuardianTriggerSeeder.Postgres.cs",
+        "revision": "f5cf4a3e9ae2eeb72a2effcfcce23a4d77c8bd78",
+        "sha256": "a36bff8c317702ff97ef7e56261b4e3d14e0092f7863ecd050c7343584b06cf5",
+        "bytes": 6281
+      },
+      {
+        "kind": "repository",
+        "id": "integrations-ctx",
+        "path": "src/Modules/Integrations/Integrations.Infrastructure/Persistence/IntegrationsDbContext.cs",
+        "revision": "f5cf4a3e9ae2eeb72a2effcfcce23a4d77c8bd78",
+        "sha256": "143a3170e063192bbd4f76edba803be6a40e6446dc65226a7c8f09aec92a3dfd",
+        "bytes": 3343
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "rls-boundary-arch",
+        "inline": true,
+        "sha256": "a322523b7f261a157e0d3601f63ee71323e4b4d7686a44ecbc136280d4919191",
+        "bytes": 1264
+      }
+    ]
+  }
+}
