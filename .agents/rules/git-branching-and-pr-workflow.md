@@ -34,11 +34,12 @@ Before starting implementation on ANY task, verify every touched repository (`SC
 
 **STRICTLY PROHIBITED:** Dumping an entire multi-layer or multi-module task (e.g., 100+ mixed files across domain, migrations, provisioners, middleware, tests, and docs) into a single commit.
 
-### Required Commit Format (Conventional Commits)
+### Required Commit & PR Title Format (Conventional Commits — `pr-lint.yml`)
 ```text
 <type>(<scope>): <imperative domain summary>
 ```
-Types: `feat`, `fix`, `security`, `refactor`, `perf`, `test`, `docs`, `ci`, `chore`.
+Allowed types (enforced by `amannn/action-semantic-pull-request` in `pr-lint.yml`): `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- **Important:** Use `security/` as a **branch** prefix, but NEVER use `security(...)` as a **PR title** type (use `feat(rls): ...`, `fix(authz): ...`, or `feat(security): ...` so `Validate PR Title` passes).
 
 ### Mandatory Slicing Guidelines
 Slice commits along cohesive architectural layers and bounded capabilities so each commit is independently reviewable, bisectable, and revertable:
