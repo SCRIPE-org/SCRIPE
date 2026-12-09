@@ -1,6 +1,6 @@
 # SCRIPE Canonical Architecture Decision Ledger (`docs/adr/INDEX.md`)
 
-> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-046`).  
+> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-048`).  
 > **Immutability & Supersession Law:** Architecture Decision Records are **never deleted**. When a decision evolves or is replaced, its historical entry remains intact and its status transitions explicitly to `SUPERSEDED by ADR-NNN`, `PARTIALLY SUPERSEDED by ADR-NNN`, or `ACTIVE (PROPOSED-SUPERSEDED by ADR-NNN)`.
 
 ---
@@ -22,7 +22,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-046`)
+## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-048`)
 
 | ID | Title | Date | Lifecycle Status | Primary Domain / Source |
 |---|---|---|---|---|
@@ -72,6 +72,8 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-044** | Bound-Grant 4-Axis Enterprise Authorization, Mandatory Resource Restrictions & `D4/B-v2` | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
 | **ADR-045** | Business Ownership (`OwnerUserId`) vs Audit Provenance (`CreatedBy`) & Dead Construct Retirement | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
 | **ADR-046** | Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 0–3 (`INDEX.md` §4) |
+| **ADR-047** | Functional Modularity, Capability-Aware Commercial Settlement, Unified Personnel Directory & Sovereign Commercial Workspaces | 2026-12-09 | `ACTIVE` | [`./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md`](./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md) |
+| **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `ACTIVE` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
 | **ADR-V001..V030** | Football Academy OS MVP Domain Architecture Decisions (Vertical Pack) | 2026-10 | `HISTORICAL` *(Vertical Namespace)* | `a7941ba~1:SCRIPE-Vertical/football-academy-os/mvp/` |
 
 ---
@@ -397,7 +399,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-043`) & Reserved Enterprise Authorization Series (`ADR-044` – `ADR-046`)
+## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-043`, `ADR-047` – `ADR-048`) & Reserved Enterprise Authorization Series (`ADR-044` – `ADR-046`)
 
 ### ADR-041: SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module, Cross-Module Contract Boundary, Security Controls & Dual-Mode Persistence
 - **Status:** ACTIVE (`ACCEPTED`)
@@ -433,3 +435,17 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 - **Status:** `RESERVED / PROPOSED` *(Track 0–3 Enterprise Authorization Remediation — Refines `ADR-012`, `ADR-025`, `ADR-037`)*
 - **Date:** 2026-12-06
 - **Summary:** Codifies exact privilege ceilings across 6 principal classes (`Platform System Admin`, `Tenant Protected Owner`, `Tenant Admin`, `SCRIPE Internal Commercial Staff`, `Tenant Operational Users`, and `Temporary Platform Support Actors`), mandates Customer Lockbox / verified `SupportVerificationPin` + Sudo step-up + 1-hour read-only default + dual-actor audit for support access (zero standing vendor bypasses), keeps Tenant Protected Owners bound by Mandatory Resource Restrictions and `UserGroupRestriction` FLS caps, and formalizes the architectural split between **Coarse 3-DB Native Tenant RLS** and **Rich Application-Layer PDP**.
+
+---
+
+### ADR-047: Functional Modularity, Capability-Aware Commercial Settlement, Unified Personnel Directory & Sovereign Commercial Workspaces
+- **Status:** ACTIVE (`ACCEPTED`)
+- **Date:** 2026-12-09
+- **Canonical Specification:** [`./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md`](./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md)
+- **Summary:** Separates the 6 orthogonal capability axes, removes unjustified cross-module startup `FATAL` locks in `ModuleRegistration.cs`, introduces `CommercialSettlementMode` / `ExternalSettlementStatus` / `ICommercialCapabilityResolver` (non-instantiating `IServiceProviderIsService` + fail-closed settlement policy, zero fake `Paid` states), defines versioned zero-reflection allowlisted Outbox `CommercialCommitmentEvents`, establishes `IPersonnelDirectoryReader` (`Hrms` primary + `PartyKernel` fallback with zero circularity), retires silent `FeaturePackExpansion`, adds neutral `enterprise-core` / `enterprise-commerce` editions, makes `SportsCore` optional in `Venue`/`CRM`, fixes `ManualAdjustment` snapshots, and promotes `CatalogPricing` (`/catalog-pricing/*`) and `Finance` (`/finance/*`) to sovereign workspaces alongside Tailwind CSS `4.3.5` `FE-037` parity.
+
+### ADR-048: Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement
+- **Status:** ACTIVE (`ACCEPTED` — Complements `ADR-012`, `ADR-014`, `ADR-019`, `ADR-025`–`ADR-027`, Reserved `ADR-046`, `ADR-047`)
+- **Date:** 2026-12-09
+- **Canonical Specification:** [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md)
+- **Summary:** Introduces explicit `OperationalScopeLevel` and `IOperationalScopeAccessResolver.HasTenantWideScopeAsync` (eliminating null-scope bypasses, PAT owner shortcuts, future-dated grant activation, and unguarded grant revocation), adds line-level operational scope, `IEntityTypeRegistry` provenance, and `PaymentAllocationLine` / `PaymentRefundLine` settlement tables (`380/380` RLS Tier A tables across `22` modules, `66/66` synced DbContexts), enforces the exact accounting invariant (`Sum(VisibleLines) + RedactedLinesAmount == Invoice.TotalAmount`) on cross-branch consolidated invoices, hardens `OrganizationCore` / `Hrms` / `Venue` fail-closed operational scope, enforces Frontend tenant-keyed query/context parity, and formalizes Coarse 3-DB Tenant RLS vs App-Layer PDP placement while honoring Section 8 frozen blockers (`ODB-01..09`).
