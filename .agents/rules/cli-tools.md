@@ -80,6 +80,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `db update` | `scripe db update [-m <Mod> [--no-build] \| --all]` | OPERATIONAL | Apply pending EF migrations across schemas |
 | `db remove-migration`| `scripe db remove-migration -m <Mod>` | OPERATIONAL | Roll back latest pending migration file |
 | `db status` | `scripe db status [--all \| -m <Mod>]` | READ_ONLY | Show applied vs pending migrations per schema |
+| `db diff` | `scripe db diff [-m <Mod>] [-p <Provider>] [--all-providers] [-e <env>] [--no-build]` | READ_ONLY | Pre-builds API host once (unless `--no-build`) and inspects EF Core model vs migration snapshot drift |
 | `db seed` | `scripe db seed [--dev] [-m <Mod>]` | OPERATIONAL | Execute module seeders (`--dev` non-production only) |
 | `db reseed` | `scripe db reseed -m <Mod> [--dev] --confirm` | DESTRUCTIVE | **Explicit auth required:** rollback, re-apply, re-seed (non-production only) |
 | `db reset` | `scripe db reset -m <Mod> [--dev] --confirm` | DESTRUCTIVE | **Explicit auth required:** rollback, re-apply, re-seed |
