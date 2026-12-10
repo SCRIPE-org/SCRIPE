@@ -13,6 +13,7 @@
 | Frontend locations + seasons view tests | 2 files, 7 tests passed |
 | Frontend venue-profile dialog test | 1 passed |
 | Frontend TypeScript (`tsc --noEmit`) | exit 0 |
+| Docs Portal Archify renderer/checker | pass; 0 errors, 0 warnings |
 
 The frontend counts intentionally report the exact focused invocations rather than implying a full monorepo run.
 
