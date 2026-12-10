@@ -15,7 +15,7 @@ Backend, frontend, Docs Portal, and root evidence changes are kept in logical co
 |---|---|---|---|
 | SCRIPE-Backend | `codex/venue-academy-backend-stabilization` | [Draft PR #209](https://github.com/SCRIPE-org/SCRIPE-Backend/pull/209) | `bbf26d662` (includes `97711a297`, `ffbd2fdeb`) |
 | SCRIPE-Frontend | `codex/venue-academy-frontend-stabilization` | [Draft PR #188](https://github.com/SCRIPE-org/SCRIPE-Frontend/pull/188) | `405c0e5a2` (includes `f3abe2a34`) |
-| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | [Draft PR #17](https://github.com/SCRIPE-org/SCRIPE-Docs-Portal/pull/17) | `45d3501c` (connector-pushed; workspace reset to the root-recorded SHA) |
+| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | [Draft PR #17](https://github.com/SCRIPE-org/SCRIPE-Docs-Portal/pull/17) | `49819ef4` (connector-pushed; workspace reset to the root-recorded SHA) |
 | SCRIPE root evidence | `codex/venue-academy-evidence` | [Draft PR #67](https://github.com/SCRIPE-org/SCRIPE/pull/67) | latest pushed evidence branch |
 
 ## Release gates
