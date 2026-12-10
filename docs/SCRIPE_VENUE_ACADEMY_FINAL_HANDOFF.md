@@ -13,10 +13,10 @@ Backend, frontend, Docs Portal, and root evidence changes are kept in logical co
 
 | Repository | Branch | Draft PR | Head SHA |
 |---|---|---|---|
-| SCRIPE-Backend | `codex/venue-academy-backend-stabilization` | pending push | `bbf26d662` (includes `97711a297`, `ffbd2fdeb`) |
-| SCRIPE-Frontend | `codex/venue-academy-frontend-stabilization` | pending push | `405c0e5a2` (includes `f3abe2a34`) |
-| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | pending push | `2410eba` |
-| SCRIPE root evidence | `codex/venue-academy-evidence` | pending push | `21d65dfb` |
+| SCRIPE-Backend | `codex/venue-academy-backend-stabilization` | [Draft PR #209](https://github.com/SCRIPE-org/SCRIPE-Backend/pull/209) | `bbf26d662` (includes `97711a297`, `ffbd2fdeb`) |
+| SCRIPE-Frontend | `codex/venue-academy-frontend-stabilization` | [Draft PR #188](https://github.com/SCRIPE-org/SCRIPE-Frontend/pull/188) | `405c0e5a2` (includes `f3abe2a34`) |
+| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | blocked: GitHub 403 for `ahmedessam671` | `2410eba` (local only) |
+| SCRIPE root evidence | `codex/venue-academy-evidence` | [Draft PR #67](https://github.com/SCRIPE-org/SCRIPE/pull/67) | `a7eafd27` |
 
 ## Release gates
 
