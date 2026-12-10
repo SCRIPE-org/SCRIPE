@@ -13,10 +13,10 @@ Backend, frontend, Docs Portal, and root evidence changes are kept in logical co
 
 | Repository | Branch | Draft PR | Head SHA |
 |---|---|---|---|
-| SCRIPE-Backend | `codex/venue-academy-backend-stabilization` | pending push | pending |
-| SCRIPE-Frontend | `codex/venue-academy-frontend-stabilization` | pending push | pending |
-| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | pending push | pending |
-| SCRIPE root evidence | `codex/venue-academy-evidence` | pending push | pending |
+| SCRIPE-Backend | `codex/venue-academy-backend-stabilization` | pending push | `bbf26d662` (includes `97711a297`, `ffbd2fdeb`) |
+| SCRIPE-Frontend | `codex/venue-academy-frontend-stabilization` | pending push | `405c0e5a2` (includes `f3abe2a34`) |
+| SCRIPE-Docs-Portal | `codex/venue-academy-docs-evidence` | pending push | `2410eba` |
+| SCRIPE root evidence | `codex/venue-academy-evidence` | pending push | `21d65dfb` |
 
 ## Release gates
 
