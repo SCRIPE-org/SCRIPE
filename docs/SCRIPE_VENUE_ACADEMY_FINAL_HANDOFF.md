@@ -20,7 +20,7 @@ Backend, frontend, Docs Portal, and root evidence changes are kept in logical co
 
 ## Release gates
 
-Focused code tests and TypeScript pass as listed in the test report. Docker/PostgreSQL/API runtime, browser screenshots, full `scripe check`, and final readiness remain blocked by host disk/runtime prerequisites. The release owner should rerun those gates, attach captures, update this table, and only then approve merge.
+Focused code tests and TypeScript pass as listed in the test report. Locale parity passes; `scripe arch-check` reports pre-existing repository-wide violations, and `scripe check` is blocked by pnpm/bootstrap, restore, Docker, and runtime prerequisites. Docker/PostgreSQL/API runtime, browser screenshots, and final readiness remain blocked. The release owner should rerun those gates, attach captures, update this table, and only then approve merge.
 
 ## Rollback
 

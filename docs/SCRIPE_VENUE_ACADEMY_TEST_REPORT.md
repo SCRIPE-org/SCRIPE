@@ -36,6 +36,7 @@ The frontend counts intentionally report the exact focused invocations rather th
 - `scripe health --ready --json`: `ok:false`, `fetch failed` because no API was listening.
 - `scripe dev backend` is misrouted to the solution root instead of the API project.
 - `scripe format backend --check` reports restore failure then misleading formatting errors.
+- `scripe check` reached lint/format/build, where pnpm attempted an unavailable package bootstrap and backend restore failed; its Docker-skipped test phase did not complete before the long-running command was stopped. This gate is not claimed as passed.
 - Full `scripe check`/Docker-backed acceptance is therefore recorded as blocked, never as passed.
 
 ## Screenshots
