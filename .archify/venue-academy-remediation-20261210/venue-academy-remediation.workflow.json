@@ -1,0 +1,24 @@
+{
+  "schema_version": 3,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SCRIPE Venue & Academy remediation and verification workflow",
+    "output": "venue-academy-remediation.html",
+    "quality_profile": "showcase"
+  },
+  "steps": [
+    {"id":"report","label":"TestSprite findings","sublabel":"V-1..V-6 / A-1..A-3 / QA-01","type":"start"},
+    {"id":"root","label":"Root-cause classification","sublabel":"defect / config / expected security / harness","type":"process"},
+    {"id":"fix","label":"Architecture-preserving fix","sublabel":"Result<T> · PBAC · MVVM · soft delete","type":"process"},
+    {"id":"focused","label":"Focused regression suites","sublabel":"backend + frontend + TypeScript","type":"process"},
+    {"id":"runtime","label":"Live runtime gate","sublabel":"Docker · PostgreSQL · API · browser","type":"decision"},
+    {"id":"handoff","label":"Evidence + draft PRs","sublabel":"five reports · reviewable branches","type":"end"}
+  ],
+  "edges": [
+    {"from":"report","to":"root","label":"reproduce and inspect"},
+    {"from":"root","to":"fix","label":"apply scoped remediation"},
+    {"from":"fix","to":"focused","label":"prove regression"},
+    {"from":"focused","to":"runtime","label":"promote to acceptance"},
+    {"from":"runtime","to":"handoff","label":"pass or record blocker"}
+  ]
+}

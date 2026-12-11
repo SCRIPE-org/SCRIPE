@@ -58,7 +58,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-030** | Departments May Be Draft Without Branches but Need One to Activate | 2026-10-22 | `ACTIVE` | `OrganizationCore` (`INDEX.md` §3) |
 | **ADR-031** | Branch Grants Name Existing Branches Unless Future Branches Are Explicitly Included | 2026-10-22 | `ACTIVE` | Operational Scope (`INDEX.md` §3) |
 | **ADR-032** | Department Branch Assignments May Span BusinessUnits Within One Tenant | 2026-10-22 | `ACTIVE` | `OrganizationCore` (`INDEX.md` §3) |
-| **ADR-033** | Team Membership Is Organizational Metadata in the First Release | 2026-10-22 | `ACTIVE` *(PROPOSED-SUPERSEDED by ADR-044)* | `OrganizationCore` / `CRM` (`INDEX.md` §3) |
+| **ADR-033** | Team Membership Is Organizational Metadata in the First Release | 2026-10-22 | `SUPERSEDED by ADR-044` | `OrganizationCore` / `CRM` (`INDEX.md` §3, §4) |
 | **ADR-034** | Branch and Department Limits Are Plan Entitlements | 2026-10-22 | `PARTIALLY SUPERSEDED by ADR-038` | `Entitlements` (`INDEX.md` §3) |
 | **ADR-035** | Tenant Quota Overrides Replace Plan Caps; Group Pools Remain Separate | 2026-10-22 | `PARTIALLY SUPERSEDED by ADR-038` | `Entitlements` (`INDEX.md` §3) |
 | **ADR-036** | Quota Overrides Use Explicit States (`Inherit`, `Limited`, `Unlimited`) | 2026-10-22 | `ACTIVE` *(Clarified by ADR-038)* | `Entitlements` (`INDEX.md` §3) |
@@ -69,9 +69,9 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-041** | SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module & Security Controls | 2026-11-13 | `ACTIVE` *(Alias: `ADR-039-scripe-data-exchange-studio.md`)* | [`./ADR-039-scripe-data-exchange-studio.md`](./ADR-039-scripe-data-exchange-studio.md) |
 | **ADR-042** | SCRIPE Central Identity Federation & Multi-Domain Session Architecture | 2026-11 | `ACTIVE` | `SCRIPE-Backend/docs/security/central-identity-federation/CENTRAL_FEDERATION_ARCHITECTURE_ADR.md` |
 | **ADR-043** | Canonical Person Full-Name Storage for PartyKernel P1 | 2026-10-09 | `ACTIVE` | `SCRIPE-Backend/docs/ADR-PARTY-PERSON-FULL-NAME-STORAGE.md` |
-| **ADR-044** | Bound-Grant 4-Axis Enterprise Authorization, Mandatory Resource Restrictions & `D4/B-v2` | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
-| **ADR-045** | Business Ownership (`OwnerUserId`) vs Audit Provenance (`CreatedBy`) & Dead Construct Retirement | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
-| **ADR-046** | Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary | 2026-12-06 | `RESERVED / PROPOSED` | Enterprise AuthZ Track 0–3 (`INDEX.md` §4) |
+| **ADR-044** | Bound-Grant 4-Axis Enterprise Authorization, Mandatory Resource Restrictions & `D4/B-v2` | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
+| **ADR-045** | Business Ownership (`OwnerUserId`) vs Audit Provenance (`CreatedBy`) & Dead Construct Retirement | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
+| **ADR-046** | Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 0–3 (`INDEX.md` §4) |
 | **ADR-047** | Functional Modularity, Capability-Aware Commercial Settlement, Unified Personnel Directory & Sovereign Commercial Workspaces | 2026-12-09 | `ACTIVE` | [`./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md`](./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md) |
 | **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `ACTIVE` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
 | **ADR-V001..V030** | Football Academy OS MVP Domain Architecture Decisions (Vertical Pack) | 2026-10 | `HISTORICAL` *(Vertical Namespace)* | `a7941ba~1:SCRIPE-Vertical/football-academy-os/mvp/` |
@@ -399,7 +399,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-043`, `ADR-047` – `ADR-048`) & Reserved Enterprise Authorization Series (`ADR-044` – `ADR-046`)
+## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-048`)
 
 ### ADR-041: SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module, Cross-Module Contract Boundary, Security Controls & Dual-Mode Persistence
 - **Status:** ACTIVE (`ACCEPTED`)
@@ -422,19 +422,19 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 ---
 
 ### ADR-044: Bound-Grant 4-Axis Enterprise Authorization, Mandatory Resource Restrictions & `D4/B-v2` Visibility Policy
-- **Status:** `RESERVED / PROPOSED` *(Track 1–3 Enterprise Authorization Remediation — Proposes superseding `ADR-033` metadata-only `TeamMembership` and literalist `C1-RC2` §3.3 `"Zero read_all"`)*
-- **Date:** 2026-12-06
-- **Summary:** Replaces scalar scope ranking with **Bound Grant Tuple Composition** (`Action`, `TenantContext`, `RecordScope`, `OrgConstraints`, `ResourceConstraints`, `GrantSource`, `DelegationCeiling`, `TokenCeiling`), separates `RolePermission.RecordScope` from inter-tenant `TenantScope`, enforces Mandatory Resource Restrictions (ordinary `TenantAll` never silently bypasses restricted pipelines, branches, departments, or facilities), introduces `OrganizationCore.TeamMembership` + `CrmPipelineAccess` + `crm.leads.triage_unassigned`, and restores `D4/B`'s original `RC2` intent (*Private OWD by default; explicit, per-action, auditable sharing policies*).
+- **Status:** `ACTIVE (IMPLEMENTED)` *(Supersedes `ADR-033` metadata-only `TeamMembership`, literalist `C1-RC2` §3.3 `"Zero read_all"`, and naive scalar D4/B record-scope interpretation)*
+- **Date:** 2026-12-06 (Implemented 2026-12-10 on `feat/enterprise-bound-grant-authorization`)
+- **Summary:** Replaces scalar scope ranking with **Bound Grant Tuple Composition** (`Action`, `TenantContext`, `RecordScope`, `OrgConstraints`, `ResourceConstraints`, `GrantSource`, `DelegationCeiling`, `TokenCeiling`), separates `RolePermission.RecordScope` from inter-tenant `TenantScope`, enforces Mandatory Resource Restrictions (ordinary `TenantAll` never silently bypasses restricted pipelines, branches, departments, or facilities), introduces `OrganizationCore.TeamMembership` (`GET/POST/PUT/DELETE /api/v1/organization/teams`) + `CrmPipelineAccess` + `crm.leads.triage_unassigned`, and restores `D4/B`'s original `RC2` intent (*Private OWD by default; explicit, per-action, auditable sharing policies including `AssignOwner` danger-action audit reasons*).
 
 ### ADR-045: Business Ownership (`OwnerUserId` / `AssigneeUserId`) vs Audit Provenance (`CreatedBy`) & Dead Authorization Construct Retirement
-- **Status:** `RESERVED / PROPOSED` *(Track 1–3 Enterprise Authorization Remediation — Enforces `ADR-017` & `ADR-025`)*
-- **Date:** 2026-12-06
+- **Status:** `ACTIVE (IMPLEMENTED)` *(Enforces `ADR-017` & `ADR-025` across `CRM`, `Identity`, `OrganizationCore`, `Hrms`)*
+- **Date:** 2026-12-06 (Implemented 2026-12-10 on `feat/enterprise-bound-grant-authorization`)
 - **Summary:** Enforces strict separation between mutable business custody (`OwnerUserId`, `OwnerTeamId`, `AssigneeUserId`, `StaffMemberId`) and immutable audit provenance (`AuditableEntity.CreatedBy`), fixes `DataScopeService` `Own` tenant-boundary conflation and fail-open `NormalizeScope`, and retires dead/contradictory legacy constructs (`BaseDbContext.ApplyRowSecurityFilters`, `IOwnerScopedEntity`, `IDepartmentScopedEntity`, `Permission.DefaultScope`, `[PermissionRequired(Scope)]`, `AllowDelegatedExecutionAttribute`, and dead `department_id` claim).
 
 ### ADR-046: Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary
-- **Status:** `RESERVED / PROPOSED` *(Track 0–3 Enterprise Authorization Remediation — Refines `ADR-012`, `ADR-025`, `ADR-037`)*
-- **Date:** 2026-12-06
-- **Summary:** Codifies exact privilege ceilings across 6 principal classes (`Platform System Admin`, `Tenant Protected Owner`, `Tenant Admin`, `SCRIPE Internal Commercial Staff`, `Tenant Operational Users`, and `Temporary Platform Support Actors`), mandates Customer Lockbox / verified `SupportVerificationPin` + Sudo step-up + 1-hour read-only default + dual-actor audit for support access (zero standing vendor bypasses), keeps Tenant Protected Owners bound by Mandatory Resource Restrictions and `UserGroupRestriction` FLS caps, and formalizes the architectural split between **Coarse 3-DB Native Tenant RLS** and **Rich Application-Layer PDP**.
+- **Status:** `ACTIVE (IMPLEMENTED)` *(Refines `ADR-012`, `ADR-025`, `ADR-037`, complements `ADR-048`)*
+- **Date:** 2026-12-06 (Implemented 2026-12-10 on `feat/enterprise-bound-grant-authorization`)
+- **Summary:** Codifies exact privilege ceilings across 6 principal classes (`Platform System Admin`, `Tenant Protected Owner`, `Tenant Admin`, `SCRIPE Internal Commercial Staff`, `Tenant Operational Users`, and `Temporary Platform Support Actors`), mandates Customer Lockbox / verified `SupportVerificationPin` + Sudo step-up + 1-hour read-only default + dual-actor audit for support access (zero standing vendor bypasses), keeps Tenant Protected Owners bound by Mandatory Resource Restrictions and `UserGroupRestriction` FLS caps, and formalizes the architectural split between **Coarse 3-DB Native Tenant RLS** (`380/380` tables across `66` DbContexts) and **Rich Application-Layer PDP**.
 
 ---
 
