@@ -38,7 +38,7 @@ scripe <command> [subcommand] [arguments] [options]
 
 ---
 
-## 2. Command Catalog by Domain (176 Commands)
+## 2. Command Catalog by Domain (204 Commands)
 
 ### 2.1 Scaffolding & System Architecture (7 commands)
 | Command | Syntax | Safety Tier | Description |

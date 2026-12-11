@@ -80,7 +80,7 @@ For sample command, query, event, mapping, and test implementations, see [handle
 
 ## 4. Database & Concurrency Rules
 
-1. **Schema Isolation:** Tables must reside in the module's dedicated schema (`builder.ToTable("Courts", "venue")`). Never use `dbo` or `public`.
+1. **Schema Isolation (`BE-043`):** Tables must reside in the module's dedicated schema managed centrally by `{Module}DbContext : BaseDbContext` (`HasDefaultSchema(Schema)` + `AddModuleMultiProviderDatabase`). Hardcoding schema arguments in shared `IEntityTypeConfiguration<T>` files (e.g. `builder.ToTable("Courts", "venue")` or `HasColumnType("jsonb")`) is prohibited by `BE-043` so SQL Server, PostgreSQL, and Oracle provider snapshots remain 100% deterministic. Never use `dbo` or `public`.
 2. **Optimistic Concurrency:** All `AuditableEntity` instances include `RowVersion` (`byte[]`). Updates must verify `RowVersion` and handle concurrency conflicts.
 3. **UTC Discipline:** All timestamps must use `DateTime.UtcNow`.
 4. **No Direct Cross-Module FKs:** Inter-module entity references must be logical `Guid` identifiers, never EF navigation properties.
