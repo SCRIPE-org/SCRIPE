@@ -43,7 +43,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
-| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (193 commands): scaffolding, codegen, migrations, verification |
+| `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (204 commands): scaffolding, codegen, migrations, verification |
 
 ---
 
@@ -90,7 +90,7 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
    - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
    - **Per-Module Outbox/Inbox:** Every module owns and migrates its dedicated `outbox_messages` and `inbox_messages` tables inside its own schema.
-   - **Zero Cross-Module Physical Constraints:** Cross-module EF navigation properties or `.HasForeignKey` are strictly prohibited. Inter-module references must be logical IDs (`Guid`). Synchronous reads use `Contracts` interfaces; asynchronous updates use domain events via the Outbox.
+   - **Zero Cross-Module Physical Constraints:** Cross-module EF navigation properties or `.HasForeignKey` are strictly prohibited. Inter-module references must be logical IDs (`Guid`). Synchronous reads and shared document/exchange ports live in `Core.Application/Abstractions/`, `Core.Application/DataExchange/`, and `Core.Application/Documents/` (per `BE-001`; separate `{Name}.Contracts` projects are superseded/prohibited); asynchronous updates use domain events via the Outbox.
 5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations exclusively through `scripe db` CLI.
 
 ### 4.2 Frontend Invariants
@@ -140,7 +140,7 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 
 | Rule File | Activation Trigger | Scope |
 |---|---|---|
-| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 193-command reference, safety tiers, and property DSL syntax |
+| [cli-tools.md](.agents/rules/cli-tools.md) | `always_on` | Complete 204-command reference, safety tiers, and property DSL syntax |
 | [cli-feedback-and-evolution.md](.agents/rules/cli-feedback-and-evolution.md) | `always_on` | Protocol for detecting, reporting, and proposing CLI improvements |
 | [astraflow-ecosystem-and-evolution.md](.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md) | `always_on` | Mandatory AstraFlow Total Ecosystem Lock, complete migration protocol, and in-house framework defect reporting & evolution protocol |
 | [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |

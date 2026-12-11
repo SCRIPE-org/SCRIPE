@@ -14,11 +14,12 @@ description: Inter-module synchronous contract interfaces, transactional Outbox/
 
 In the SCRIPE Modular Monolith, modules are physically decoupled. Modules MUST communicate using only two sanctioned channels:
 
-### 1. Synchronous Channel (Read-Only Contracts)
-- For synchronous data queries across module boundaries (e.g., Venue module needing athlete name from Academy module).
-- **Interface Location:** `Scripe.Module.{Name}.Contracts` (e.g., `IAthleteContract`).
-- **Implementation Location:** `Scripe.Module.{Name}.Application/Contracts` or `Infrastructure`.
-- **Constraint:** Synchronous contracts MUST be read-only and return lightweight DTOs or `Result<T>`. Synchronous cross-module state mutation is strictly prohibited.
+### 1. Synchronous Channel (Read-Only Contracts & Shared Document/Exchange Ports)
+- For synchronous data queries and service invocations across module boundaries (e.g., Venue module needing athlete name from Academy module, or Billing generating a PDF via `IDocumentGenerationService`).
+- **Interface Location (`BE-001`):** `Core.Application/Abstractions/` (e.g., `IAdminReader`, `IPartyReader`, `IFinanceContract`, `ISportsCoreContract`), `Core.Application/DataExchange/` (`IEntityDataExchangeProvider`), and `Core.Application/Documents/` (`IDocumentGenerationService`, `IReportDatasetProvider`).
+- **Superseded Legacy Pattern:** Separate `Scripe.Module.{Name}.Contracts` projects are **superseded and prohibited** under `BE-001` (every module must contain strictly `.Domain`, `.Application`, and `.Infrastructure`).
+- **Implementation Location:** `Scripe.Module.{Name}.Infrastructure/` (for `IEntityDataExchangeProvider` and `IReportDatasetProvider` per `BE-049`, and cross-module readers/contracts) or `DataTransfer.Infrastructure` (for `IDocumentGenerationService`).
+- **Constraint:** Synchronous contracts MUST return lightweight DTOs or `Result<T>` without exposing peer `DbContext` or `Domain` entities. Synchronous cross-module state mutation is strictly prohibited.
 
 ### 2. Asynchronous Channel (Transactional Outbox Pattern)
 - For cross-module state changes and event propagation (e.g., `BookingConfirmedEvent` triggering invoice creation in Billing).
@@ -56,6 +57,6 @@ scripe db outbox purge -m Venue --confirm
 | Permitted Pattern | Prohibited Anti-Pattern |
 |---|---|
 | Logical foreign key: `public Guid AthleteId { get; set; }` | Physical EF navigation: `public Athlete Athlete { get; set; }` |
-| Reading via `IAthleteContract.GetSummaryAsync(athleteId)` | Directly querying `AcademyDbContext.Athletes` from Venue |
+| Reading via `Core.Application.Abstractions` (`ISportsCoreContract`, `IPartyReader`, `IDocumentGenerationService`) | Directly querying `AcademyDbContext.Athletes` from Venue, or creating `{Name}.Contracts` projects (`BE-001`) |
 | Publishing `BookingCreatedEvent` via Outbox | Calling `BillingService.CreateInvoiceAsync()` inside Venue handler |
 | Schema-isolated outbox: `venue.outbox_messages` | Shared outbox table in `dbo.outbox_messages` |
