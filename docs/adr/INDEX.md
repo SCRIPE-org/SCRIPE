@@ -1,6 +1,6 @@
 # SCRIPE Canonical Architecture Decision Ledger (`docs/adr/INDEX.md`)
 
-> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-048`).  
+> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-049`).  
 > **Immutability & Supersession Law:** Architecture Decision Records are **never deleted**. When a decision evolves or is replaced, its historical entry remains intact and its status transitions explicitly to `SUPERSEDED by ADR-NNN`, `PARTIALLY SUPERSEDED by ADR-NNN`, or `ACTIVE (PROPOSED-SUPERSEDED by ADR-NNN)`.
 
 ---
@@ -22,7 +22,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-048`)
+## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-049`)
 
 | ID | Title | Date | Lifecycle Status | Primary Domain / Source |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-038** | Quota Pools Are Typed by Resource | 2026-10-22 | `ACTIVE` *(Clarifies ADR-034..036)* | `Entitlements` (`INDEX.md` §3) |
 | **ADR-039** | Unified Transactional Idempotency & Thin Controller Standard | 2026-11-04 | `ACTIVE` | Backend API & Idempotency (`INDEX.md` §3) |
 | **ADR-040** | Monorepo-Wide Decentralized Idempotency Policy Governance & Generic Durable Receipts | 2026-11-05 | `ACTIVE` | `Core` & All Modules (`INDEX.md` §3) |
-| **ADR-041** | SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module & Security Controls | 2026-11-13 | `ACTIVE` *(Alias: `ADR-039-scripe-data-exchange-studio.md`)* | [`./ADR-039-scripe-data-exchange-studio.md`](./ADR-039-scripe-data-exchange-studio.md) |
+| **ADR-041** | SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module & Security Controls | 2026-11-13 | `ACTIVE` *(Extended by ADR-049; Alias: `ADR-039-scripe-data-exchange-studio.md`)* | [`./ADR-039-scripe-data-exchange-studio.md`](./ADR-039-scripe-data-exchange-studio.md) |
 | **ADR-042** | SCRIPE Central Identity Federation & Multi-Domain Session Architecture | 2026-11 | `ACTIVE` | `SCRIPE-Backend/docs/security/central-identity-federation/CENTRAL_FEDERATION_ARCHITECTURE_ADR.md` |
 | **ADR-043** | Canonical Person Full-Name Storage for PartyKernel P1 | 2026-10-09 | `ACTIVE` | `SCRIPE-Backend/docs/ADR-PARTY-PERSON-FULL-NAME-STORAGE.md` |
 | **ADR-044** | Bound-Grant 4-Axis Enterprise Authorization, Mandatory Resource Restrictions & `D4/B-v2` | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
@@ -74,6 +74,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-046** | Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 0–3 (`INDEX.md` §4) |
 | **ADR-047** | Functional Modularity, Capability-Aware Commercial Settlement, Unified Personnel Directory & Sovereign Commercial Workspaces | 2026-12-09 | `ACTIVE` | [`./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md`](./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md) |
 | **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `ACTIVE` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
+| **ADR-049** | Unified Data Exchange, Branded Reporting & Synchronous Document Generation Architecture (`BE-046`–`BE-049`, `FE-038`) | 2026-12-11 | `ACTIVE` *(Extends ADR-041)* | [`./ADR-049-unified-data-exchange-reporting-and-document-generation.md`](./ADR-049-unified-data-exchange-reporting-and-document-generation.md) |
 | **ADR-V001..V030** | Football Academy OS MVP Domain Architecture Decisions (Vertical Pack) | 2026-10 | `HISTORICAL` *(Vertical Namespace)* | `a7941ba~1:SCRIPE-Vertical/football-academy-os/mvp/` |
 
 ---
