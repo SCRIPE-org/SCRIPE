@@ -1,9 +1,11 @@
 # ADR-039: SCRIPE Data Exchange Studio — 3-Project DataTransfer Module, Cross-Module Contract Boundary, Security Controls & Dual-Mode Persistence
 
-- **Status:** Accepted
+- **Status:** Accepted *(Cataloged as **ADR-041** in [`./INDEX.md`](./INDEX.md); Extended by [`./ADR-049-unified-data-exchange-reporting-and-document-generation.md`](./ADR-049-unified-data-exchange-reporting-and-document-generation.md))*
 - **Date:** 2026-11-13
 - **Deciders:** SCRIPE Platform Architecture Board
 - **Modules Affected:** `Core.Application`, `Core.Infrastructure`, `DataTransfer` (`Domain`, `Application`, `Infrastructure`), `CRM`, `PartyKernel`, `Identity`, `CustomFields`, `Entitlements`, `Host/API`
+
+> **Cross-Reference Note (`2026-12-11`):** This historical specification retains its original filename alias for link stability and is extended by **`ADR-049`**, which establishes the 3-slice `DataTransfer` topology (`DataExchange`, `Reporting`, `Governance`), stateless `Core.Infrastructure/Documents` (`IDocumentRenderEngine`), `IDocumentGenerationService` vs. `IReportDatasetProvider`, multi-tenant white-label branding (`DocumentBrandContextResolver`), phone vs. CSV formula neutralization, and enforcement rules `BE-046`–`BE-049` / `FE-038`.
 
 ---
 
