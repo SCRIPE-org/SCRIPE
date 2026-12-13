@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
+    "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
+    "bytes": 8865
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+    "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
+    "bytes": 1098249
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\enterprise-architecture-integrity-hardening.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\enterprise-architecture-integrity-hardening.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3018,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

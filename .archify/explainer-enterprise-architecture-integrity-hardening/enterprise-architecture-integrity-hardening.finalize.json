@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-13T00:42:21.427Z",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
+    "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
+    "bytes": 8865
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+    "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
+    "bytes": 1098249
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
+          "bytes": 8865
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1541,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "dcf34eed-19d6-41ec-8b5f-2ba29a4bca27",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
+        "output": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "explainer": {
+          "preparedSha256": "0310440d31d480fbd348c85b37ef93e46e3ec855670d34ae812a1ddc97dcd987",
+          "dependencies": [
+            {
+              "kind": "diagram-spec",
+              "id": "monolith-boundary-arch",
+              "inline": true,
+              "sha256": "e2b22fc2b8fa61cb12bfe6173cbcf04046b3ff8e75be7a0344fc726ea1ad1772",
+              "bytes": 2266
+            },
+            {
+              "kind": "diagram-spec",
+              "id": "fe-dag-flow",
+              "inline": true,
+              "sha256": "63a1070015c77d6bf8bed12b3905f259e78cd2f61a3d59e7085871456fefd5ad",
+              "bytes": 1573
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
+          "bytes": 8865
+        },
+        "artifact": {
+          "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
+          "bytes": 1098249
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1039,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
+          "bytes": 1098249
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "69 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "2 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": [
+              "monolith-boundary-arch: pass",
+              "fe-dag-flow: pass"
+            ]
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": [
+            {
+              "id": "monolith-boundary-arch",
+              "receipt": {
+                "ok": true,
+                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-p12IGL\\child.html",
+                "artifact": {
+                  "sha256": "0112173f111bfeec7d0e29f0a4270da77cd489202b75407af212072fdca139a8",
+                  "bytes": 951004
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 1,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 20,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 7.244348762109796,
+                    "maxBends": 4,
+                    "routesOverSuggestedBends": 3,
+                    "maxStretch": 1.206,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 24,
+                    "minInteriorSegmentPx": 46,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [
+                      {
+                        "left": {
+                          "id": "fe_views-to-api_host-1",
+                          "from": "fe_views",
+                          "to": "api_host",
+                          "label": "REST + Encrypted Guids + PBAC",
+                          "collectionIndex": 2,
+                          "artifactIndex": 3
+                        },
+                        "right": {
+                          "id": "arch_cli-to-mod_slices-1",
+                          "from": "arch_cli",
+                          "to": "mod_slices",
+                          "label": "BE-008/BE-050/BE-051 scans",
+                          "collectionIndex": 6,
+                          "artifactIndex": 7
+                        },
+                        "point": [
+                          833,
+                          349
+                        ]
+                      }
+                    ],
+                    "crowdedSides": [
+                      {
+                        "node": "fe_views",
+                        "label": "Views &amp; ViewModels (MVVM)",
+                        "side": "right",
+                        "relationships": 4,
+                        "sidePx": 60,
+                        "neededPx": 74
+                      }
+                    ],
+                    "detours": [
+                      {
+                        "relationship": {
+                          "id": "mod_slices-to-core_abs-1",
+                          "from": "mod_slices",
+                          "to": "core_abs",
+                          "label": "Contracts &amp; Outbox Events (BE-001)",
+                          "collectionIndex": 5,
+                          "artifactIndex": 6
+                        },
+                        "bends": 3,
+                        "stretch": 1.2
+                      },
+                      {
+                        "relationship": {
+                          "id": "arch_cli-to-mod_slices-1",
+                          "from": "arch_cli",
+                          "to": "mod_slices",
+                          "label": "BE-008/BE-050/BE-051 scans",
+                          "collectionIndex": 6,
+                          "artifactIndex": 7
+                        },
+                        "bends": 4,
+                        "stretch": 1.119,
+                        "directCorridorBlockers": [
+                          {
+                            "id": "fe_views",
+                            "label": "Views &amp; ViewModels (MVVM)",
+                            "box": [
+                              668,
+                              266,
+                              181,
+                              60
+                            ]
+                          },
+                          {
+                            "id": "fe_bridges",
+                            "label": "Core module-bridges &amp; types",
+                            "box": [
+                              982,
+                              266,
+                              195,
+                              60
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "relationship": {
+                          "id": "ci_pipe-to-arch_cli-1",
+                          "from": "ci_pipe",
+                          "to": "arch_cli",
+                          "label": "Blocking build &amp; parity gates",
+                          "collectionIndex": 8,
+                          "artifactIndex": 9
+                        },
+                        "bends": 3,
+                        "stretch": 1.206
+                      }
+                    ]
+                  },
+                  "leadingSpace": {
+                    "measured": true,
+                    "emptyTopPx": 80,
+                    "emptyTopRatio": 0.138,
+                    "occupiedTop": 80,
+                    "viewBoxTop": 0,
+                    "canvasHeight": 580,
+                    "typicalNodeHeight": 60,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "recognized-declared-wide",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 1346,
+                    "actualBudgetPx": 1346,
+                    "actualReaderWidth": 1376,
+                    "desiredReaderWidth": 1423.5,
+                    "viewportCap": 1376,
+                    "limit": "viewport-cap",
+                    "requestedTargetPx": 7.5,
+                    "requestedTargetMet": false,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "fe_views-to-fe_barrels-1",
+                      "from": "fe_views",
+                      "to": "fe_barrels"
+                    },
+                    "minimumSourceTextPx": 10,
+                    "minimumProjectedTextPx": 7.244348762109796,
+                    "semanticTextCount": 17
+                  },
+                  "issues": [
+                    {
+                      "severity": "info",
+                      "code": "composition/label-arrowhead-mask",
+                      "label": "REST + Encrypted Guids + PBAC",
+                      "labelRelationship": {
+                        "id": "fe_views-to-api_host-1",
+                        "from": "fe_views",
+                        "to": "api_host",
+                        "label": "REST + Encrypted Guids + PBAC",
+                        "collectionIndex": 2,
+                        "artifactIndex": 3
+                      },
+                      "otherRelationship": {
+                        "id": "fe_views-to-api_host-1",
+                        "from": "fe_views",
+                        "to": "api_host",
+                        "label": "REST + Encrypted Guids + PBAC",
+                        "collectionIndex": 2,
+                        "artifactIndex": 3
+                      },
+                      "labelRect": {
+                        "x": 832.9,
+                        "y": 448,
+                        "width": 149.2,
+                        "height": 14
+                      },
+                      "detail": "Label \"REST + Encrypted Guids + PBAC\" covers an arrowhead of relationship id \"fe_views-to-api_host-1\" (\"fe_views\" -> \"api_host\")."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "fe-dag-flow",
+              "receipt": {
+                "ok": true,
+                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-r7czXi\\child.html",
+                "artifact": {
+                  "sha256": "4139a65cf1141a5ed44a8d26d99eded60dd388787251f523dbb31c69c061436b",
+                  "bytes": 941757
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 82.7,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 6.946778711484594,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 8,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 2,
+                    "shortEndpointSegmentCount": 2,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "mod_core-to-mod_shared-1",
+                      "from": "mod_core",
+                      "to": "mod_shared"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 6.946778711484594,
+                    "semanticTextCount": 11
+                  },
+                  "issues": []
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "dcf34eed-19d6-41ec-8b5f-2ba29a4bca27"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\enterprise-architecture-integrity-hardening.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\enterprise-architecture-integrity-hardening.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-13T00:42:24.446Z",
+  "durationMs": 3018,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  }
+}
