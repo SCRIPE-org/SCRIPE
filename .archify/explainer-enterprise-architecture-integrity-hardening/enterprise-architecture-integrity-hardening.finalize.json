@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "explainer",
   "quality": "showcase",
-  "startedAt": "2026-12-13T00:42:21.427Z",
+  "startedAt": "2026-12-13T17:36:58.591Z",
   "specification": {
     "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
-    "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
-    "bytes": 8865
+    "sha256": "dbe093981f835c123beb831c581363098d3ea2ef4d0951fe685470f3f243772e",
+    "bytes": 8942
   },
   "artifact": {
-    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
-    "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
-    "bytes": 1098249
+    "path": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+    "sha256": "caf6fe1ec8bec838882d329a8d9700da562a71760a948a3f315fb3466639b056",
+    "bytes": 1098288
   },
   "stages": {
     "browser-check": {
@@ -32,7 +32,7 @@
         "deliver",
         "explainer",
         "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
-        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
         "--quality",
         "showcase",
         "--json"
@@ -42,8 +42,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
-          "bytes": 8865
+          "sha256": "dbe093981f835c123beb831c581363098d3ea2ef4d0951fe685470f3f243772e",
+          "bytes": 8942
         },
         "validation": {
           "checksPassed": 4,
@@ -58,28 +58,28 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1541,
+      "durationMs": 12533,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "explainer",
         "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
-        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
         "--quality",
         "showcase",
         "--json"
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "dcf34eed-19d6-41ec-8b5f-2ba29a4bca27",
+        "receiptId": "55cd29f2-ec1f-4495-a7eb-82e37243a99e",
         "ok": true,
         "command": "deliver",
         "type": "explainer",
         "input": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\candidate.archify.md",
         "output": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
         "explainer": {
-          "preparedSha256": "0310440d31d480fbd348c85b37ef93e46e3ec855670d34ae812a1ddc97dcd987",
+          "preparedSha256": "920ed67d7728ea603bfc0c9436212a3c6e528ccd44c04389c83c18149d32850f",
           "dependencies": [
             {
               "kind": "diagram-spec",
@@ -98,12 +98,12 @@
           ]
         },
         "specification": {
-          "sha256": "1164076d820f24d3bf046fa40d4d07b74ec976ab4aadd759f4379c726364ef1b",
-          "bytes": 8865
+          "sha256": "dbe093981f835c123beb831c581363098d3ea2ef4d0951fe685470f3f243772e",
+          "bytes": 8942
         },
         "artifact": {
-          "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
-          "bytes": 1098249
+          "sha256": "caf6fe1ec8bec838882d329a8d9700da562a71760a948a3f315fb3466639b056",
+          "bytes": 1098288
         },
         "validation": {
           "checksPassed": 4,
@@ -129,21 +129,21 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1039,
+      "durationMs": 2214,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\01_PROJECTS\\SCRIPE\\.agents\\skills\\archify\\bin\\archify.mjs",
         "check",
-        "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
         "--require-provenance"
       ],
       "receipt": {
         "ok": true,
-        "file": "D:\\01_PROJECTS\\SCRIPE\\SCRIPe-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
+        "file": "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-Docs-Portal\\public\\archify-hub\\enterprise-architecture-integrity-hardening.html",
         "family": "explainer",
         "artifact": {
-          "sha256": "96e1d471cff6a6f6971a9952985374a5afe029af8e0bb1455c3d825c2bff409b",
-          "bytes": 1098249
+          "sha256": "caf6fe1ec8bec838882d329a8d9700da562a71760a948a3f315fb3466639b056",
+          "bytes": 1098288
         },
         "checks": [
           {
@@ -188,7 +188,7 @@
               "id": "monolith-boundary-arch",
               "receipt": {
                 "ok": true,
-                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-p12IGL\\child.html",
+                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-Z6PmmJ\\child.html",
                 "artifact": {
                   "sha256": "0112173f111bfeec7d0e29f0a4270da77cd489202b75407af212072fdca139a8",
                   "bytes": 951004
@@ -445,7 +445,7 @@
               "id": "fe-dag-flow",
               "receipt": {
                 "ok": true,
-                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-r7czXi\\child.html",
+                "file": "C:\\Users\\SEIFMO~1\\AppData\\Local\\Temp\\archify-explainer-check-duuksc\\child.html",
                 "artifact": {
                   "sha256": "4139a65cf1141a5ed44a8d26d99eded60dd388787251f523dbb31c69c061436b",
                   "bytes": 941757
@@ -572,7 +572,7 @@
         },
         "diagnostics": [],
         "provenance": "current",
-        "deliveryReceiptId": "dcf34eed-19d6-41ec-8b5f-2ba29a4bca27"
+        "deliveryReceiptId": "55cd29f2-ec1f-4495-a7eb-82e37243a99e"
       }
     }
   },
@@ -586,8 +586,8 @@
     "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-enterprise-architecture-integrity-hardening\\enterprise-architecture-integrity-hardening.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-13T00:42:24.446Z",
-  "durationMs": 3018,
+  "finishedAt": "2026-12-13T17:37:23.330Z",
+  "durationMs": 24738,
   "update": {
     "status": "unavailable",
     "installedVersion": null,
@@ -597,6 +597,6 @@
     "source": null,
     "noticeRequired": false,
     "noticeText": null,
-    "reason": "check-failed"
+    "reason": "timeout"
   }
 }

@@ -1,6 +1,6 @@
 # How does SCRIPE enforce Modular Monolith boundaries across .NET 10, Next.js 16, and CLI quality gates? {#enterprise-architecture-integrity-hardening}
 
-SCRIPE hardens its Modular Monolith by routing cross-module dependencies through narrow contracts and eliminating all **98 intra-module barrel cycles**. Hardened `scripe arch-check` rules (`BE-050`, `BE-051`, `FE-039`–`FE-041`) run continuously across backend, frontend, and meta CI pipelines.[](source:adr_050)
+SCRIPE hardens its Modular Monolith by routing cross-module dependencies through narrow contracts and eliminating all **98 intra-module barrel cycles**. Hardened `scripe arch-check` rules (`BE-050`, `BE-051`, `FE-039`–`FE-041`) run alongside backend/frontend CI test gates, while meta CI validates governance files, workflow security, JSON configs, and Compose orchestration.[](source:adr_050)
 
 - **Backend Deep Dive (`backend`):** Removes direct infrastructure and domain cross-module coupling across modules. Locks `BE-050`/`BE-051` and cycle-free DAG checks into `ModularMonolithArchitectureTests`, while closing command idempotency classification gaps.[](source:be_arch_tests)
 - **Frontend Deep Dive (`frontend`):** Separates core from module code (`FE-039`) and strips data services from presentation layers (`FE-040`). Replaces cross-module DI imports (`FE-041`) with `@core/services/module-bridges.ts` and acyclic `shared/`, `core/`, and `types.ts` barrels.[](source:fe_rules)
@@ -8,12 +8,12 @@ SCRIPE hardens its Modular Monolith by routing cross-module dependencies through
 
 @answer scope="ADR-050 · BE-050..BE-051 · FE-039..FE-041 · Zero Cycles · CI Gates"
 @meta locale=en style=editorial quality_profile=showcase
-@source adr_050 title="ADR-050: Enterprise Modular Monolith Boundary Enforcement" url=https://docs.scripe.org/adr/ADR-050
-@source be_arch_tests title="ModularMonolithArchitectureTests (API.UnitTests)" url=https://docs.scripe.org/backend/modular-monolith-tests
-@source be_rules title="Backend Architecture Governance Rules" url=https://docs.scripe.org/rules/backend-architecture
-@source fe_rules title="Frontend Architecture & MVVM Rules" url=https://docs.scripe.org/rules/frontend-architecture
-@source cli_scanner title="scripe-cli Hardened arch-check Scanner & Security Gates" url=https://docs.scripe.org/cli/arch-check-rules
-@source ci_gates title="Backend, Frontend & Meta CI Architecture Gates" url=https://docs.scripe.org/devops/ci-architecture-gates
+@source adr_050 title="ADR-050: Enterprise Modular Monolith Boundary Enforcement" path=docs/adr/INDEX.md
+@source be_arch_tests title="ModularMonolithArchitectureTests (API.UnitTests)" path=SCRIPE-Backend/tests/API.UnitTests/Architecture/ModularMonolithArchitectureTests.cs
+@source be_rules title="Backend Architecture Governance Rules" path=.agents/rules/backend-architecture.md
+@source fe_rules title="Frontend Architecture & MVVM Rules" path=.agents/rules/frontend-architecture.md
+@source cli_scanner title="scripe-cli Hardened arch-check Scanner & Security Gates" path=SCRIPE-Dev-Tools/scripe-cli/src/commands/arch-check-security-rules.ts
+@source ci_gates title="Backend, Frontend & Meta CI Governance Workflows" path=.github/workflows/meta-ci.yml
 
 ## Super Full-Stack: How do core bridges, contracts, and CI gates hold module boundaries without microservices? {#fullstack-boundary-topology}
 
