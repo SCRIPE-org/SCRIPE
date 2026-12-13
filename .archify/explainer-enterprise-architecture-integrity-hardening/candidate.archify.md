@@ -8,12 +8,12 @@ SCRIPE hardens its Modular Monolith by routing cross-module dependencies through
 
 @answer scope="ADR-050 · BE-050..BE-051 · FE-039..FE-041 · Zero Cycles · CI Gates"
 @meta locale=en style=editorial quality_profile=showcase
-@source adr_050 title="ADR-050: Enterprise Modular Monolith Boundary Enforcement" path=docs/adr/INDEX.md
-@source be_arch_tests title="ModularMonolithArchitectureTests (API.UnitTests)" path=SCRIPE-Backend/tests/API.UnitTests/Architecture/ModularMonolithArchitectureTests.cs
-@source be_rules title="Backend Architecture Governance Rules" path=.agents/rules/backend-architecture.md
-@source fe_rules title="Frontend Architecture & MVVM Rules" path=.agents/rules/frontend-architecture.md
-@source cli_scanner title="scripe-cli Hardened arch-check Scanner & Security Gates" path=SCRIPE-Dev-Tools/scripe-cli/src/commands/arch-check-security-rules.ts
-@source ci_gates title="Backend, Frontend & Meta CI Governance Workflows" path=.github/workflows/meta-ci.yml
+@source adr_050 title="ADR-050: Enterprise Modular Monolith Boundary Enforcement" url=https://github.com/SCRIPE-org/SCRIPE/blob/development/docs/adr/INDEX.md
+@source be_arch_tests title="ModularMonolithArchitectureTests (API.UnitTests)" url=https://github.com/SCRIPE-org/SCRIPE-Backend/blob/development/tests/API.UnitTests/Architecture/ModularMonolithArchitectureTests.cs
+@source be_rules title="Backend Architecture Governance Rules" url=https://github.com/SCRIPE-org/SCRIPE/blob/development/.agents/rules/backend-architecture.md
+@source fe_rules title="Frontend Architecture & MVVM Rules" url=https://github.com/SCRIPE-org/SCRIPE/blob/development/.agents/rules/frontend-architecture.md
+@source cli_scanner title="scripe-cli Hardened arch-check Scanner & Security Gates" url=https://github.com/SCRIPE-org/SCRIPE-Dev-Tools/blob/development/scripe-cli/src/commands/arch-check-security-rules.ts
+@source ci_gates title="Backend, Frontend & Meta CI Governance Workflows" url=https://github.com/SCRIPE-org/SCRIPE/blob/development/.github/workflows/meta-ci.yml
 
 ## Super Full-Stack: How do core bridges, contracts, and CI gates hold module boundaries without microservices? {#fullstack-boundary-topology}
 
