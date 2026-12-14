@@ -123,7 +123,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `check` | `scripe check [--quick\|--fix] [--changed] [--base <ref>]` | READ_ONLY | **Universal Gate:** oxlint/Roslynator + CSharpier + build + test + locales + EF diff (`--changed` scopes to PR/branch diff) |
 | `lint` | `scripe lint [frontend\|backend\|docs] [--fix] [--dry-run]` | READ_ONLY | Static code analysis (`oxlint` for TS, `Roslynator` for C#) |
 | `format` | `scripe format [frontend\|backend\|docs] [--check] [--dry-run] [--changed] [--base <ref>]` | OPERATIONAL | Deterministic formatting via `CSharpier` (C#) and `oxlint --fix` (TS); use `--changed` for PR-scoped runs |
-| `arch-check` | `scripe arch-check [--target frontend\|backend] [--json]` | READ_ONLY | Validate Clean Architecture rules and boundaries |
+| `arch-check` | `scripe arch-check [--target frontend\|backend] [--changed] [--base <ref>] [--json]` | READ_ONLY | Validate Clean Architecture rules and boundaries |
 | `e2e` | `scripe e2e [--headed\|--ui\|--project <browser>] [suite]` | READ_ONLY | Run Playwright end-to-end browser tests |
 | `analyze` | `scripe analyze frontend` | READ_ONLY | Webpack/Turbopack bundle visualizer |
 | `storybook` | `scripe storybook [--build]` | READ_ONLY | Launch or compile Storybook component catalog |
