@@ -1,8 +1,8 @@
 # Middleware Pipeline
 
-11 middleware components in execution order  from exception handling through tenant context to field projection.
+33 ordered stages in MiddlewarePipeline.cs — from edge headers, JWT/API-key auth, and post-auth rate limiting to Trusted CIDR, mcp=true, mfa_enroll=true, and field projection.
 
-SCRIPE's HTTP request pipeline consists of 11 middleware components executed in a specific order. Each middleware has a single responsibility and can short-circuit the pipeline on failure. Understanding the order is critical for debugging and extending the system.
+SCRIPE's HTTP request pipeline executes 33 ordered stages in MiddlewarePipeline.cs. Each stage enforces a single boundary—including post-auth rate limiting, Trusted CIDR checks, MustChangePasswordMiddleware, and RequireMfaEnrollmentMiddleware—and short-circuits on failure.
 
 ## Pipeline Overview
 
@@ -12,7 +12,7 @@ Requests flow through the middleware pipeline from top to bottom. Each middlewar
 
 ```mermaid
 graph TD
-    p1(["PHASE 1: Request Bootstrapping & Diagnostics"])
+    p1(["STAGE 1: Request Bootstrapping & Diagnostics"])
     m1["1. Forwarded Headers (Real IP)"]
     m2["2. Global Exception Middleware"]
     %% m2: Sanitizes stack traces
@@ -26,40 +26,41 @@ graph TD
     m7(["7. Response Compression"])
     m8["8. Request Localization"]
     %% m8: Culture selection
-    p2(["PHASE 2: Routing, Gateway & Access Policies"])
-    m9["9. Static Files (/api/files)"]
+    p2(["STAGE 2: Routing, Edge Gate & Caching"])
+    m9["9. Guarded Static Files (/api/files)"]
+    %% m9: tenant-logos & email-images only
     m10["10. CORS Middleware"]
     %% m10: Origin checking
     m11["11. Cloudflare Origin Verification"]
     %% m11: Fail-closed check
     m12["12. Background Jobs Dashboard"]
-    m13{{"13. Rate Limiter"}}
-    %% m13: Tiered rate limiting
-    m14(["14. Response Caching & Cache Headers"])
-    p3(["PHASE 3: Authentication & Anti-CSRF"])
-    m15(["15. Cookie Auth (Cookie-to-Bearer)"])
-    m16(["16. Authentication (JWT)"])
-    %% m16: Validates access token
-    m17{{"17. CSRF Protection"}}
-    %% m17: Double-submit validation
-    m18(["18. Input Sanitization"])
-    %% m18: Strips HTML tags
-    p4(["PHASE 4: Authorization, Replay & Tenant Isolation"])
-    m19(["19. Authorization (RBAC)"])
-    %% m19: Permission checks
-    m20["20. Must Change Password Gate"]
-    %% m20: Blocks expired credentials
-    m21["21. Replay Protection"]
-    %% m21: Timestamp ±5m & Nonce unique
-    m22{{"22. Tenant Context Validation"}}
-    %% m22: Validates tenant context
-    m23(["23. TenantContextMiddleware"])
-    %% m23: IDataScopeService scoping
-    m24(["24. Field Projection"])
-    %% m24: Filters restricted fields
-    m25(["25. Request Logging & Audit"])
-    %% m25: Serilog audit trail creation
-    p5(["PHASE 5: Endpoint Mapping & Execution"])
+    m13(["13. Response Caching & Cache Headers"])
+    p3(["STAGE 3: Authentication, Throttling & CSRF"])
+    m14(["14. Cookie Auth (Cookie-to-Bearer)"])
+    m15(["15. Authentication (JWT)"])
+    %% m15: Validates access token
+    m16(["16. API Key Usage Middleware"])
+    %% m16: Post-JWT X-API-Key attribution
+    m17{{"17. Rate Limiter (Post-Auth)"}}
+    %% m17: Per-user & tenant partitions
+    m18{{"18. CSRF & Input Sanitization"}}
+    %% m18: Double-submit & HTML stripping
+    p4(["STAGE 4: PBAC, Policy Walls & Isolation"])
+    m19(["19. Authorization (PBAC)"])
+    %% m19: Permission & policy checks
+    m20["20. Trusted CIDR Allowlist"]
+    %% m20: Global tenant IP bounds
+    m21["21. MustChangePassword Gate"]
+    %% m21: Blocks API calls when mcp=true
+    m22["22. RequireMfaEnrollment Gate"]
+    %% m22: Blocks API calls when mfa_enroll=true
+    m23["23. Replay Protection"]
+    %% m23: Timestamp & Nonce unique
+    m24{{"24. Tenant Context & Idempotency"}}
+    %% m24: Validates X-Tenant-Context
+    m25(["25. Field Projection & Request Audit"])
+    %% m25: Restricted field filtering + Serilog
+    p5(["STAGE 5: Endpoint Mapping & Execution"])
     m26(["26. Health Checks (/health)"])
     m27(["27. ETag Middleware"])
     %% m27: Calculates ETag hashes
@@ -78,9 +79,9 @@ graph TD
     m10 --> m11
     m11 --> m12
     m12 --> m13
-    m13 --> m14
-    m14 --> p3
-    p3 --> m15
+    m13 --> p3
+    p3 --> m14
+    m14 --> m15
     m15 --> m16
     m16 --> m17
     m17 --> m18
@@ -91,6 +92,7 @@ graph TD
     m21 --> m22
     m22 --> m23
     m23 --> m24
+    m24 --> m25
     m25 --> p5
     p5 --> m26
     m26 --> m27
@@ -427,12 +429,10 @@ public class ObservabilityMiddleware
 
 ## Middleware Registration Order
 
-The middleware registration order in Program.cs determines execution order. Changing the order can break functionality  for example, registering TenantContext before Authentication would fail because the JWT hasn't been validated yet.
+The registration order in MiddlewarePipeline.cs determines execution order. Changing the order breaks invariants—for example, ApiKeyUsageMiddleware and Rate Limiting rely on UseAuthentication() running first, while TrustedCidrEnforcementMiddleware, MustChangePasswordMiddleware (mcp=true), and RequireMfaEnrollmentMiddleware (mfa_enroll=true) run right after UseAuthorization().
 
-<!-- Program.cs — Middleware Pipeline Registration -->
+<!-- MiddlewarePipeline.cs — Actual Execution Order -->
 ```csharp
-var app = builder.Build();
-
 // ─── Middleware Pipeline (ORDER MATTERS!) ───────────────
 app.UseForwardedHeaders();                           // 1. Resolve client IP
 app.UseMiddleware<GlobalExceptionMiddleware>();      // 2. Catch all errors
@@ -445,28 +445,30 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();                       // 7. Enforce SSL
 app.UseResponseCompression();                        // 8. Brotli/Gzip compression
 app.UseRequestLocalization();                        // 9. Multi-lingual context
-app.UseStaticFiles();                                // 10. Serve static files
-app.UseCorsConfiguration();                          // 11. CORS policies
-app.UseCloudflareOriginVerification();               // 12. Cloudflare gate
-app.UseBackgroundJobsDashboard();                    // 13. Hangfire dashboard
-app.UseRateLimiting();                               // 14. Throttling limiters
-app.UseResponseCaching();                            // 15. Response caching
-app.UseMiddleware<CacheHeadersMiddleware>();          // 16. Cache headers
-app.UseCookieAuth();                                 // 17. Cookie auth fallback
-app.UseAuthentication();                             // 18. Authenticate JWT token
-app.UseCsrfProtection();                             // 19. CSRF double-submit
-app.UseInputSanitization();                          // 20. Input sanitization
-app.UseAuthorization();                              // 21. Check RBAC permissions
-app.UseMiddleware<MustChangePasswordMiddleware>();   // 22. MCP flag check
-app.UseReplayProtection();                           // 23. Timestamp & Nonce check
-app.UseTenantContextValidation();                    // 24. Switch-tenant checks
-app.UseMiddleware<FieldProjectionMiddleware>();       // 25. Field level security
-app.UseRequestLogging();                             // 26. Log HTTP audits (after auth)
-
-app.MapHealthChecks("/health");                      // 27. Health endpoint
-app.UseMiddleware<ETagMiddleware>();                 // 28. Client ETag validation
-app.MapControllers();                                // 29. Route to controllers
-app.Run();
+// 10. Guarded Static Files (/api/files/tenant-logos & /email-images only; sensitive downloads use /api/v1/downloads)
+app.UseCorsConfiguration(app.Environment);           // 11. CORS policies
+app.UseCloudflareOriginVerification();               // 12. Cloudflare origin gate (fail-closed)
+app.UseBackgroundJobsConfiguration(configuration);   // 13. Hangfire dashboard (/hangfire)
+app.UseResponseCaching();                            // 14. Response caching
+app.UseMiddleware<CacheHeadersMiddleware>();          // 15. Cache headers
+app.UseCookieAuth();                                 // 16. Cookie-to-Bearer + scripe-auth fallback
+app.UseAuthentication();                             // 17. Authenticate JWT Bearer token
+app.UseMiddleware<ApiKeyUsageMiddleware>();          // 18. API Key auth & usage tracking (post-JWT)
+app.UseRateLimitingConfiguration(configuration);     // 19. Rate limiting (uses resolved user/tenant partitions)
+app.UseCsrfProtection();                             // 20. CSRF double-submit check
+app.UseInputSanitization();                          // 21. Strip HTML tags from JSON bodies
+app.UseAuthorization();                              // 22. Check PBAC permissions & policies
+app.UseMiddleware<TrustedCidrEnforcementMiddleware>(); // 23. Tenant Trusted CIDR allowlist
+app.UseMiddleware<MustChangePasswordMiddleware>();   // 24. Enforce mcp=true password change wall
+app.UseMiddleware<RequireMfaEnrollmentMiddleware>(); // 25. Enforce mfa_enroll=true MFA enrollment wall
+app.UseReplayProtection();                           // 26. Timestamp & Nonce replay prevention
+app.UseTenantContextValidation();                    // 27. Validate X-Tenant-Context switching
+app.UseIdempotencyContext();                         // 28. Extract Idempotency-Key context
+app.UseMiddleware<FieldProjectionMiddleware>();       // 29. Filter restricted JSON fields
+app.UseRequestLogging();                             // 30. HTTP request & audit logging (post-auth)
+app.MapHealthCheckEndpoints();                       // 31. Health & readiness probes (/health)
+app.UseMiddleware<ETagMiddleware>();                 // 32. Client ETag validation
+app.MapControllers();                                // 33. Route to API controllers
 ```
 
 > [!WARNING]
@@ -485,26 +487,30 @@ app.Run();
 | 7 | HTTPS Redirection | Redirects unencrypted HTTP requests to secure HTTPS | Yes (Redirects 301) | Non-development requests |
 | 8 | Response Compression | Compresses HTTP payload using Brotli/Gzip | No | Responses exceeding threshold |
 | 9 | Request Localization | Sets request culture context based on Accept-Language | No | All requests |
-| 10 | Static Files | Serves secure files from FileHost folder under /api/files | Yes (200 / 304) | Requests to RequestPath |
+| 10 | Guarded Static Files | Serves public brand logos/email images under /api/files; sensitive files require /api/v1/downloads | Yes (200 / 304 / 404) | Allowlisted prefixes only |
 | 11 | CORS | Validates cross-origin requests against whitelisted origins | Yes (400 / Preflight 204) | Cross-origin requests |
 | 12 | Cloudflare Origin Verification | Blocks non-health requests that bypass Cloudflare proxies | Yes (403 Forbidden) | Non-health requests in Prod |
-| 13 | Background Jobs Dashboard | Provides secure access dashboard for Hangfire or Quartz | Yes (UI pages / 401) | /hangfire or dashboard routes |
-| 14 | Rate Limiting | Enforces request throttling based on IP/User policies | Yes (429 Too Many Requests) | All endpoints (configured) |
-| 15 | Response Caching | Serves cached responses directly when available | Yes (Cache hit 200) | Configured GET requests |
-| 16 | CacheHeadersMiddleware | Injects cache-control headers and computes ETag hashes | Yes (304 Not Modified) | All GET requests |
-| 17 | CookieAuthMiddleware | Reads JWT from httpOnly cookie as Authorization header fallback | No | Authorization header missing |
-| 18 | Authentication | Validates JWT signature, validity, and extracts identity claims | Yes (401 Unauthorized on invalid) | All requests |
-| 19 | CSRF Protection | Validates double-submit cookie signature for state mutation | Yes (403 CSRF Mismatch) | POST/PUT/DELETE non-Bearer |
-| 20 | Input Sanitization | Strips dangerous HTML/script tags from incoming JSON models | No | Mutating requests (JSON bodies) |
-| 21 | Authorization | Validates user permissions and roles against endpoint targets | Yes (403 Forbidden) | Endpoints with auth attributes |
-| 22 | MustChangePasswordMiddleware | Blocks resource access when password needs rotation | Yes (403 Force Change) | JWT contains mcp=true claim |
-| 23 | Replay Protection | Validates uniqueness of request UUID nonces within skew window | Yes (409 Conflict / 400) | Mutating authenticated requests |
-| 24 | Tenant Context Validation | Ensures request tenant matches user bounds or drill-downs | Yes (403 Forbidden) | Tenant-scoped requests |
-| 25 | TenantContextMiddleware | Binds the active tenant context to IDataScopeService | No | Tenant-scoped requests |
-| 26 | FieldProjectionMiddleware | Removes unauthorized restricted fields from JSON responses | No | GET requests with active policies |
-| 27 | Request Logging | Logs request auditing data including user and tenant IDs | No | All requests (post-auth context) |
-| 28 | Health Checks | Exposes system health, database, and readiness probes | Yes (200 / 503) | /health and /health/ready |
-| 29 | ETag Middleware | Validates If-None-Match header against response MD5 hash | Yes (304 Not Modified) | GET requests |
+| 13 | Background Jobs Dashboard | Provides secure access dashboard for Hangfire recurring & queued jobs | Yes (UI pages / 401) | /hangfire dashboard routes |
+| 14 | Response Caching | Serves cached responses directly when available | Yes (Cache hit 200) | Configured GET requests |
+| 15 | CacheHeadersMiddleware | Injects cache-control headers and computes ETag hashes | Yes (304 Not Modified) | All GET requests |
+| 16 | CookieAuthMiddleware | Reads scripe-auth JWT from HttpOnly cookie as Authorization header fallback | No | Authorization header missing |
+| 17 | Authentication | Validates JWT signature, expiry, JTI/revocation cache, and extracts claims | Yes (401 Unauthorized on invalid) | All requests |
+| 18 | ApiKeyUsageMiddleware | Resolves X-API-Key principal and logs API key usage metrics after JWT auth | Yes (401 / 429) | X-API-Key requests |
+| 19 | Rate Limiting | Enforces IP/User/Tenant throttling partitions (runs post-auth/API-key resolution) | Yes (429 Too Many Requests) | All configured policies |
+| 20 | CSRF Protection | Validates double-submit cookie signature for cookie-authenticated mutations | Yes (403 CSRF Mismatch) | POST/PUT/DELETE non-Bearer |
+| 21 | Input Sanitization | Strips dangerous HTML/script tags from incoming JSON models | No | Mutating requests (JSON bodies) |
+| 22 | Authorization | Validates user permissions and roles against endpoint targets | Yes (403 Forbidden) | Endpoints with auth attributes |
+| 23 | TrustedCidrEnforcementMiddleware | Enforces per-tenant IP/CIDR allowlist restrictions globally across modules | Yes (403 Forbidden) | Tenant-configured CIDR rules |
+| 24 | MustChangePasswordMiddleware | Blocks general API access with ErrorCodes.MustChangePassword when mcp=true | Yes (403 Force Password Change) | JWT contains mcp=true claim |
+| 25 | RequireMfaEnrollmentMiddleware | Blocks general API access until TOTP/Passkey enrollment when mfa_enroll=true | Yes (403 MFA Enrollment Required) | JWT contains mfa_enroll=true |
+| 26 | Replay Protection | Validates uniqueness of request UUID nonces within skew window | Yes (409 Conflict / 400) | Mutating authenticated requests |
+| 27 | Tenant Context Validation | Validates X-Tenant-Context switching bounds and hierarchical drill-downs | Yes (403 Forbidden) | Tenant-scoped requests |
+| 28 | Idempotency Context | Extracts Idempotency-Key / X-Idempotency-Key and signals replay state | No | Mutating requests |
+| 29 | FieldProjectionMiddleware | Removes unauthorized restricted fields from JSON responses | No | GET requests with active policies |
+| 30 | Request Logging | Logs request auditing data including user and tenant IDs (post-auth) | No | All requests |
+| 31 | Health Checks | Exposes system liveness and readiness probes | Yes (200 / 503) | /health and /health/ready |
+| 32 | ETag Middleware | Validates If-None-Match header against response hash | Yes (304 Not Modified) | GET requests |
+| 33 | MVC Controllers | Routes validated, authorized requests to controller endpoints | Yes | All matched API routes |
 
 ---
 

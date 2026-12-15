@@ -185,7 +185,7 @@ public class GetAdminByIdQueryHandler
 
 ## Roslyn Compile-Time Mapping Engine
 
-AstraFlow 2.2.0 introduces an executable Roslyn incremental source generator ([AstraGenerateMapping]) that replaces runtime reflection with statically compiled scalar assignments. BenchmarkDotNet testing confirms an 11x execution speedup (11.98 ns vs 133.82 ns) and an 88% reduction in memory allocations (32 B vs 264 B).
+AstraFlow introduces an executable Roslyn incremental source generator ([AstraGenerateMapping]) that replaces runtime reflection with statically compiled scalar assignments. BenchmarkDotNet testing confirms an 11x execution speedup (11.98 ns vs 133.82 ns) and an 88% reduction in memory allocations (32 B vs 264 B).
 
 | Mapping Strategy | Execution Time | Heap Allocation | Gen 0 Collections | Native AOT Safe |
 | --- | --- | --- | --- | --- |

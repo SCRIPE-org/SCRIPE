@@ -19,6 +19,8 @@
     - [Quality Tests](./02-quality-tests.md) -- Comprehensive architectural reference and operational manual for qualityTests within the SCRIPE ecosystem.
   - **Docker & Container Ops**
     - [Docker Compose](./01-docker-compose.md) -- Comprehensive architectural reference and operational manual for dockerCompose within the SCRIPE ecosystem.
+  - **AstraFlow**
+    - [AstraFlow CLI](./01-astraflow.md) -- Install, call and automate the AstraFlow.Cli dotnet tool through scripe astraflow: inspect, validate, report, diff, graph, scan, baselines, CI compare gate, export bundle and doctor.
   - **Enterprise Crypto & Security**
     - [Crypto Envelope](./01-crypto-envelope.md) -- Comprehensive architectural reference and operational manual for cryptoEnvelope within the SCRIPE ecosystem.
     - [Sec Audit](./02-security-audit.md) -- Comprehensive architectural reference and operational manual for secAudit within the SCRIPE ecosystem.
@@ -58,6 +60,8 @@
     - [Localization](./01-localization.md) -- Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
     - [Enterprise Crypto](./02-enterprise-crypto.md) -- Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
     - [Sec Tenants](./03-security-tenants.md) -- Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+  - **AstraFlow**
+    - [AstraFlow](./01-astraflow.md) -- Tour of the AstraFlow page in SCRIPE Studio: Workbench, Graph viewer, Baselines and Doctor tabs, plus the engine API behind them.
   - **Command Palette & Monitoring**
     - [Term Palette](./01-terminal-palette.md) -- Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
     - [Monitoring](./02-monitoring.md) -- Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.

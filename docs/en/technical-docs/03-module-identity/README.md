@@ -1,7 +1,7 @@
 # Identity & Access
 
 - [Authentication](./01-authentication.md) -- Dual auth (Admin + User), multi-workspace routing, JWT tokens, 2FA with backup codes, password expiry enforcement, SSO suspension gate, and tenant-scoped password policy.
-- [Auth Sessions & Token Management](./02-auth-sessions.md) -- Deep-dive into the six session and authentication entities: RefreshToken, OtpCode, QrLoginSession, WebAuthnChallenge, AdminPasskey, and ExternalLogin — including all fields, security semantics, and the QR login flow.
+- [Auth Sessions, Recovery Credentials & Token Management](./02-auth-sessions.md) -- Deep-dive into Identity authentication, recovery, and credential entities: RefreshToken, OtpCode, PasswordResetToken, PasswordHistory, QrLoginSession, WebAuthnChallenge, AdminPasskey, and ExternalLogin.
 - [User Management](./03-user-management.md) -- Complete admin/user lifecycle with 27 endpoints, bulk operations, impersonation, and protected admin rules.
 - [Roles & Permissions](./04-role-permissions.md) -- RBAC system with scope override, field-level restrictions, anti-escalation, and tenant-scoped roles.
 - [Access Control Deep Dive](./05-access-control-deep.md) -- Entity-level documentation for AdminRole (role assignment junction with tenant scoping and expiry), AdminUserGroup (group membership), and UserGroupRestriction (additive field-level restrictions for group members).

@@ -22,7 +22,7 @@ Invoke this skill whenever:
 
 ## 2. Deterministic CLI Discovery Commands
 
-Always use the CLI runner first to search the 176-command catalog and 19 specialized skills:
+Always use the CLI runner first to search the 204-command catalog and 27 specialized skills:
 
 ```bash
 # Search skills, commands, and rules by keyword or natural language query
@@ -34,24 +34,25 @@ scripe skill find "<query>" --limit 5
 # Emit structured JSON output for machine parsing
 scripe skill find "<query>" --json
 
-# List all 19 SCRIPE skills categorized by architectural domain
+# List all 27 SCRIPE skills categorized across 7 architectural domains
 scripe skill list
 
 # Filter skills by architectural domain
-scripe skill list --domain "Frontend & Mobile Clients"
+scripe skill list --domain "Delivery, Governance & Tracker Sync"
 ```
 
 ---
 
-## 3. The 6 SCRIPE Architectural Domains
+## 3. The 7 SCRIPE Architectural Domains
 
-All platform capabilities are partitioned into 6 distinct domains with progressive disclosure:
+All platform capabilities are partitioned into 7 distinct domains with progressive disclosure:
 
 ```
 ========================================================================================
 1. Core Orchestration & Discovery
    - scripe-hub                       Universal entry point and fast intent router (<50 lines)
    - scripe-find-skills               Contextual search and capability routing engine
+   - scripe-superpowers               1% skill-activation discipline & anti-rationalization
    - scripe-orchestrator              Phased multi-agent pipeline for focused full-stack features
    - scripe-swarm                     Enterprise 11-department multi-agent swarm organization
 
@@ -60,11 +61,13 @@ All platform capabilities are partitioned into 6 distinct domains with progressi
    - scripe-scaffolding               Full-stack module, feature, and entity evolution
    - scripe-codegen                   CQRS handlers, domain events, Ardalis specs, validators
    - scripe-contracts-integration     Synchronous contracts, Outbox/Inbox asynchronous events
+   - scripe-egm-contracts             Living EGM.md module contracts & drift verification
 
 3. Backend & Database Operations
    - scripe-backend                   .NET 10 Clean Architecture, AstraFlow, Result<T> pattern
    - scripe-database                  Multi-DB migrations (SQL Server, Oracle, PG), seeders
    - scripe-security-crypto           PBAC authorization, tenant isolation, AES-GCM encryption
+   - scripe-devops-infra              Docker Compose services, env configs, secrets & probes
 
 4. Frontend & Mobile Clients
    - scripe-frontend                  Next.js 16 MVVM, Nexus tokens, 100% @core/ui/* mandate
@@ -76,9 +79,16 @@ All platform capabilities are partitioned into 6 distinct domains with progressi
    - scripe-verification-loop         Mandatory 5-stage verification gate
    - scripe-security-audit            Tenant leakage scanner, FLS audit, PBAC coverage
    - scripe-observability-performance Redis cache tuning, AsNoTracking query optimization
+   - scripe-root-cause                Cross-layer debugging, root-cause proof & sibling sweep
+   - scripe-uat-evidence              11-point UAT readiness, real browser captures & Evidence Pack
 
 6. Continuous Evolution & Evaluation
    - scripe-evals                     Synthetic agent evaluation harness, benchmarks & scorecards
+
+7. Delivery, Governance & Tracker Sync
+   - scripe-git-pr                    Domain+issue branches, micro-commits & 12-part Gold PRs
+   - scripe-issue-sync                Discovery-first Jira/Linear/GitHub sync (Code Review stop)
+   - scripe-coderabbit-triage         Multi-round CodeRabbit, CodeQL & CI audit triage loop
 ========================================================================================
 ```
 
@@ -90,6 +100,13 @@ When searching for capabilities, match your intent to the primary skill:
 
 | Requirement / Query Pattern | Primary Skill | Canonical Command |
 |---|---|---|
+| "pull request", "micro commit", "branch naming" | `scripe-git-pr` | `validate_branch_and_commits.py`, `validate_pr_body.py` |
+| "jira", "linear", "subtask status", "code review" | `scripe-issue-sync` | `twg jira workitem transitions query`, `check_tracker_transition_safety.py` |
+| "coderabbit", "inline review threads", "ci triage" | `scripe-coderabbit-triage` | `audit_pr_threads.py`, `gh pr checks` |
+| "using superpowers", "skill discipline", "red flags" | `scripe-superpowers` | `scripe skill find`, `scripe skill list` |
+| "uat evidence", "founder handoff", "screenshots" | `scripe-uat-evidence` | `scripe db seed --verify-idempotent --dev`, `verify_evidence_pack.py` |
+| "egm contract", "drift report", "EGM.md" | `scripe-egm-contracts` | `/egm-bootstrap`, `/egm-drift-report` |
+| "root cause", "debug failure", "sibling sweep" | `scripe-root-cause` | `scripe test --all`, `scripe logs` |
 | "super multi agents", "swarm setup", "enterprise initiative" | `scripe-swarm` | `/swarm`, `scripe arch-check`, `scripe check` |
 | "scaffold full CRUD", "new entity" | `scripe-scaffolding` | `scripe new-feature <Mod> <Entity> -p "<props>"` |
 | "domain event", "CQRS command", "spec" | `scripe-codegen` | `scripe new-cqrs`, `scripe new-event`, `scripe new-spec` |

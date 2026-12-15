@@ -59,16 +59,28 @@ The Admin Panel provides two dedicated control centers for IAM: Identity Provide
 
 SCRIPE cleanly separates the protocol handshake from the UI login form. When acting as a Relying Party to Azure AD, SCRIPE redirects the user, accepts the callback, validates the external JWT, and then issues its OWN internal JWT, completely decoupling internal authorization from the external provider.
 
-1. User navigates to /login — the login page automatically fetches available SSO providers
-2. If providers exist, branded SSO buttons appear below the sign-in form with an 'or continue with' divider
-3. User clicks a provider button → frontend calls POST /auth/oidc/challenge → gets authorization URL with PKCE parameters
-4. PKCE state (code_verifier, state, providerId) is stored in sessionStorage — frontend redirects to the IdP
-5. User authenticates at the external IdP (Azure AD, Google, etc.) and grants consent
-6. IdP redirects back to /sso/callback?code=...&state=...
-7. Callback page retrieves PKCE state from sessionStorage, validates state matches (CSRF protection)
-8. Frontend calls POST /auth/oidc/callback with code + codeVerifier → backend exchanges code for user info
-9. Backend finds the linked ExternalLogin record → returns the admin/user identity
-10. Frontend completes login: stores auth tokens, loads navigation, redirects to dashboard
+1. User visits https://auth.scripe.org (or tenant login origin) — OriginRouting and Tenancy:AuthBaseUrl discover enabled SSO providers via GET /api/v1/auth/oidc/providers/admin
+2. User clicks a provider button → frontend calls POST /api/v1/auth/oidc/challenge → backend stores code_verifier, nonce, state, and validated returnOrigin in server-side ExternalAuthStateTicket (never sessionStorage)
+3. Browser redirects to the external IdP (Azure AD, Google, Okta, etc.) with redirect_uri pinned to central https://api.scripe.org/api/v1/auth/oidc/callback (or /api/v1/auth/saml/acs/{providerId})
+4. IdP returns authorization code / SAML assertion centrally to api.scripe.org; backend exchanges code server-side using the stored code_verifier and validates tenant status + HybridMfaPolicy
+5. Backend mints a 120s single-use SHA-256 ExternalAuthHandoffTicket (auth:ext-handoff:{sha256}) and 302-redirects to https://auth.scripe.org/sso/continue (workspace picker / 2FA) or verified {ReturnOrigin}/sso/callback?code=&state=
+6. Destination callback calls POST /api/v1/auth/sso/handoff (or Next.js /api/auth/session/establish HMAC micro-relay on verified custom domains) to atomically claim auth:ext-handoff-used:{sha256}
+7. Custom domains receive a first-party __Host-scripe_refresh_token (HttpOnly, Secure, SameSite=Lax) cookie, while platform origins use {CookiePrefix}_refresh_token + memory JWT
+8. Frontend keeps bearer tokens in memory (useAppStore), validates tab principal scope via BroadcastChannel + ActivePrincipal, and routes cleanly while preserving scr.oidc.session across app-scoped logouts
+
+## Central Identity Federation & Custom-Domain Relay
+
+Under Authentication:CentralFederation (Tenancy:AuthBaseUrl & OpenIddict:FrontendBaseUrl -> https://auth.scripe.org), verified custom tenant domains authenticate seamlessly through Next.js HMAC-signed session relay routes (/api/auth/session/establish, /refresh, /logout -> __Host-scripe_refresh_token with X-Scripe-Session-Relay-Client-Ip rate-limit partitioning and X-Scripe-Relay-Refresh-MaxAge: 0 staySignedIn=false parity), PostMfaHandoffHelper + ssoTwoFactorBridge.ts post-MFA custom-domain bridging, and IVerifiedOriginEvaluator dynamic CORS/CSRF. Native admin login and Dual-RP WebAuthn passkeys remain locked on admin.scripe.org (EnableCentralNativeAndPasskeyMigration: false, WebAuthn:UserVerification = 'required', PasskeyAuthLimit = 12) with 0-error --idempotent migrations across PostgreSQL 18, SQL Server 2025, and live Oracle 21c XE.
+
+| Setting / Route | Role | Security Invariant |
+| --- | --- | --- |
+| Authentication:CentralFederation | Master feature-flag block in CentralFederationOptions.cs | Enables central callbacks, SHA-256 handoff, dynamic CORS/CSRF, custom-domain relay, and keeps EnableCentralNativeAndPasskeyMigration = false |
+| Tenancy:AuthBaseUrl & OpenIddict:FrontendBaseUrl | Decoupled interactive UI origin (https://auth.scripe.org) | Separates central Auth/Consent UI from https://api.scripe.org external callbacks and workspace dashboards |
+| /api/auth/session/{establish,refresh,logout} | First-party Next.js BFF HMAC micro-relay for custom domains | Enforces Sec-Fetch-Site/Origin + HMAC-SHA256 (30s skew, 60s atomic nonce, X-Scripe-Session-Relay-Client-Ip rate-limit partitioning, X-Scripe-Relay-Refresh-MaxAge: 0 staySignedIn=false parity); issues __Host-scripe_refresh_token |
+| PostMfaHandoffHelper & ssoTwoFactorBridge.ts | Custom-domain + Hybrid-2FA post-MFA handoff bridge (#227/#228) | When SSO login on auth.scripe.org/sso/continue requires SCRIPE 2FA, Verify2FA / VerifyUser2FA validates TenantOriginOwnershipValidator and mints a post-MFA ExternalAuthHandoffTicket back to {ReturnOrigin}/sso/callback |
+| IVerifiedOriginEvaluator | 60s generation-cached custom-domain verifier | Authorizes active non-suspended verified tenant origins dynamically in DynamicVerifiedCorsPolicyProvider and CSRF guards |
+| WebAuthn:UserVerification & Multi-DB Parity | Dual-RP Passkey & 3-Engine Identity Schema | Enforces UserVerification = 'required' and PasskeyAuthLimit = 12 (15m) with 0-error --idempotent migrations across PostgreSQL 18, SQL Server 2025 & live Oracle 21c XE (IDENTITY schema) |
+| Cloudflare Edge & External IdP Setup | api.scripe.org (Orange Cloud) & auth.scripe.org (Vercel Grey Cloud) | Requires X-Scripe-Origin-Verify Transform Rule, ForwardedHeaders ForwardLimit=2 + KnownNetworks, Saml:SpBaseUrl=https://api.scripe.org, Entra email+xms_edov claims, GitHub user:email read:user scopes, and 2-step SAML ACS setup |
 
 ## Realm (Tenant) Partitioning
 
@@ -81,9 +93,9 @@ SCRIPE matches Keycloak's Realm concept perfectly through Tenant Partitions. Ide
 
 In addition to OIDC, the platform integrates SAML 2.0 authentication using the ITfoxtec.Identity.Saml2 library. For inbound SSO, public X.509 certificates are loaded from base64 string configurations to validate SAML response signatures while ignoring certificate chain validations. Outbound client connections use platform-wide signing certificates to issue secure SAML assertions.
 
-## OIDC Callback & Workspace Caching Flow
+## Central OIDC/SAML Callback & Single-Use Handoff
 
-The callback handler validates incoming credentials and manages workspace selection for administrators with access to multiple tenants. A temporary token caches the login profile (SsoTempLoginData) in Redis for 15 minutes, allowing safe workspace selection in the frontend without transferring raw user variables.
+External IdP callbacks terminate centrally at https://api.scripe.org (GET /api/v1/auth/oidc/callback and POST /api/v1/auth/saml/acs/{providerId}), consuming the server-held ExternalAuthStateTicket (never browser sessionStorage), gating suspended tenants and HybridMfaPolicy, and issuing a 120s SHA-256 ExternalAuthHandoffTicket for https://auth.scripe.org/sso/continue or verified {ReturnOrigin}/sso/callback?code=&state= (redeemed once via POST /api/v1/auth/sso/handoff).
 
 ## OAuth Application Mirroring & Subscription Quotas
 

@@ -1,7 +1,7 @@
 # Security
 
 - [Security Overview](./01-overview.md) -- 5-layer defense strategy, security features, CORS configuration, rate limiting, and password policies.
-- [Middleware Pipeline](./02-middleware-pipeline.md) -- 11 middleware components in execution order  from exception handling through tenant context to field projection.
+- [Middleware Pipeline](./02-middleware-pipeline.md) -- 33 ordered stages in MiddlewarePipeline.cs — from edge headers, JWT/API-key auth, and post-auth rate limiting to Trusted CIDR, mcp=true, mfa_enroll=true, and field projection.
 - [API Security](./03-api-security.md) -- Rate limiting, CORS configuration, input validation, CSRF protection, security headers, and replay attack prevention.
 - [Data Protection](./04-data-protection.md) -- Tenant isolation, data encryption at rest and in transit, restricted fields, ID encryption, and GDPR compliance.
 - [Audit & Compliance](./05-audit-compliance.md) -- Complete audit pipeline, entity tracking, SignalR streaming, CSV/Excel/PDF export, and compliance features.

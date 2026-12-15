@@ -1,8 +1,8 @@
-# Auth Sessions & Token Management
+# Auth Sessions, Recovery Credentials & Token Management
 
-Deep-dive into the six session and authentication entities: RefreshToken, OtpCode, QrLoginSession, WebAuthnChallenge, AdminPasskey, and ExternalLogin — including all fields, security semantics, and the QR login flow.
+Deep-dive into Identity authentication, recovery, and credential entities: RefreshToken, OtpCode, PasswordResetToken, PasswordHistory, QrLoginSession, WebAuthnChallenge, AdminPasskey, and ExternalLogin.
 
-SCRIPE supports multiple concurrent authentication mechanisms. Each mechanism has a dedicated entity in the Identity module. RefreshToken manages sliding session windows. OtpCode handles time-limited one-time codes. QrLoginSession enables cross-device login via QR scanning. WebAuthnChallenge powers FIDO2 passkey ceremonies. AdminPasskey stores registered FIDO2 credentials. ExternalLogin links third-party identity providers to Admin and User accounts.
+SCRIPE supports multiple concurrent authentication and recovery mechanisms in the Identity module. RefreshToken manages rotating session families, OtpCode stores keyed HMAC-SHA256 verification tags, PasswordResetToken secures magic-link and single-use reset grants across tenants without global query filters, PasswordHistory prevents credential reuse, QrLoginSession enables atomic cross-device QR login, WebAuthnChallenge and AdminPasskey power FIDO2 passkeys, and ExternalLogin links federated IdPs.
 
 ## RefreshToken Entity
 
@@ -62,22 +62,49 @@ public class RefreshToken : AuditableEntity<Guid>
 
 ## OtpCode Entity
 
-OtpCode is a polymorphic one-time code that serves both users and admins. The Purpose integer maps to an enum (email verification, password reset, 2FA, etc.). Codes are invalidated via Invalidate() after successful use. The Attempts / MaxAttempts pair implements brute-force protection.
+OtpCode stores time-limited one-time challenges for users and admins without persisting plaintext passcodes: the Code column holds an HMAC-SHA256 verifier computed with Verification:VerifierKey. Failed submissions increment Attempts up to MaxAttempts (default 5) before invalidation.
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | UserId | Guid? | FK → User. Set for user-facing OTP flows |
 | AdminId | Guid? | FK → Admin. Set for admin-facing OTP flows |
-| Code | string (max 10) | The numeric OTP value (e.g., '483921') |
-| Purpose | int | Enum integer: identifies the OTP purpose (email verify, password reset, etc.) |
-| ExpiresAt | DateTime | OTP validity window end |
+| Code | string (max 10) | Keyed HMAC-SHA256 verifier tag derived with Verification:VerifierKey (never plaintext OTP) |
+| Purpose | int | Enum integer: identifies the OTP purpose (email verify, password reset, phone login, etc.) |
+| ExpiresAt | DateTime | OTP expiry (10 min default ExpirationMinutes / PasswordResetExpirationMinutes; 30 min Prod reset) |
 | Attempts | int | Number of failed validation attempts so far |
-| MaxAttempts | int (default 5) | Maximum allowed failed attempts before lock-out |
-| IsUsed | bool | Set to true by Invalidate() after successful use |
-| Email | string (max 200) | Email address the OTP was sent to |
+| MaxAttempts | int (default 5) | Maximum allowed failed attempts before invalidation (Verification:MaxVerificationAttempts) |
+| IsUsed | bool | Atomically set to true inside the recovery/verification transaction via ExecuteUpdateAsync |
+| Email | string (max 200) | Normalized lowercase trimmed email address the OTP was sent to |
 
 > [!NOTE]
-> OtpCode.Purpose is stored as an integer for database efficiency. The application-layer enum is defined in Identity.Application. Always check IsUsed and ExpiresAt before trusting a code — do NOT rely solely on the code value.
+> Never store or log plaintext OTP digits. Password reset verifies the OTP without burning it in step 2 (`AdminVerifyResetOtp`), then consumes both the ResetGrantToken and the originating OtpCode inside one `ExecuteInTransactionAsync` unit of work after password complexity, breached-denylist, and history validation succeed.
+
+## PasswordResetToken Entity
+
+PasswordResetToken replaces untyped cache recovery strings with durable, pre-auth multi-tenant recovery records stored without global query filters. It backs email magic links (`PurposeMagicLink`), single-use step-3 reset grants (`PurposeResetGrant`) carrying `AllowedTenantIdsJson` and `SourceCredentialId`, and OTP tenant scope bindings, enforcing a 5-attempt cap (`MaxVerificationAttempts = 5`) and atomic single-use consumption.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| NormalizedEmail | string (max 256) | Lowercase trimmed email bound to the recovery credential (`[AuditRedacted]`) |
+| TokenHash | string (max 64) | Unique lowercase SHA-256 hex digest of the raw magic-link or reset-grant token |
+| Purpose | string (max 32) | `magic-link`, `reset-grant`, or `otp-scope` recovery tenant binding |
+| ScopedTenantId | Guid? | Optional single-tenant / portal scope requested at recovery initiation |
+| AllowedTenantIdsJson | string (max 4000) | JSON array of authorized tenant IDs selectable in step 3 |
+| SourceCredentialId | Guid? | Originating OtpCode or PasswordResetToken ID consumed atomically with the grant |
+| FailedAttempts | int (max 5) | Failed verification attempts counter (`MaxVerificationAttempts = 5`) |
+| IsConsumed | bool | Atomically flipped to true inside `ExecuteInTransactionAsync` |
+| ExpiresAt / ConsumedAt | DateTime / DateTime? | UTC expiry and single-use consumption timestamps |
+
+## PasswordHistory Entity
+
+PasswordHistory persists salted `$s2$` password digests (`SHA-256` Base64 pre-hash + BCrypt work factor 12) per `(PrincipalType, PrincipalId)` ordered by `RecordedAtUtc`. Password mutation handlers reject candidates matching the last `PasswordHistoryCount` entries (default 5, configurable 0..24 in `TenantSettings`) before hashing or saving new credentials.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| PrincipalType | PasswordPrincipalType | Admin or User principal discriminator |
+| PrincipalId | Guid | Owning Admin or User identifier (composite index with `RecordedAtUtc`) |
+| PasswordHash | string (max 200) | Salted `$s2$` SHA-256 pre-hash + BCrypt (work factor 12) digest (`[AuditRedacted]`) |
+| RecordedAtUtc | DateTime | UTC timestamp preserved for enforcing `PasswordHistoryCount` (default 5, range 0..24) |
 
 ## QrLoginSession Entity
 
@@ -149,6 +176,8 @@ AdminPasskey stores a registered FIDO2/WebAuthn credential for an admin. Each ad
 | Transports | string? (max 100) | Comma-separated transport hints: usb, nfc, ble, internal |
 | LastUsedAt | DateTime? | When this passkey was last successfully used |
 | IsDiscoverable | bool | true = resident credential enabling passwordless login without a username |
+| RpId | string (max 253) | Bound WebAuthn Relying Party ID (Dual-RP validated via AllowedRpIds; backfilled to 'admin.scripe.org'; verified --idempotent across PostgreSQL 18, SQL Server 2025 & live Oracle 21c XE) |
+| RegistrationOrigin | string? (max 255) | Validated registration ceremony origin (EnableCentralNativeAndPasskeyMigration = false; WebAuthn:UserVerification = 'required'; PasskeyAuthLimit = 12/15m) |
 
 > [!NOTE]
 > The PublicKey field stores the COSE-encoded public key (not a PEM certificate). Never confuse it with a TLS certificate. Authenticators with Aaguid all-zeros (00000000-0000-0000-0000-000000000000) are privacy-preserving — the authenticator model is deliberately not disclosed.

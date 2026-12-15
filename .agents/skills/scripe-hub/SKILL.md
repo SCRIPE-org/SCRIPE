@@ -16,6 +16,13 @@ Classify incoming requests into one or more domains and invoke the specialized s
 
 | Intent / Request Type | Delegate Skill | Primary CLI Commands |
 |---|---|---|
+| Skill discipline, anti-rationalization, priority chain | `scripe-superpowers` | `scripe skill find`, `scripe skill list` |
+| Git branches, micro-commits, 12-part Pull Requests | `scripe-git-pr` | `validate_branch_and_commits.py`, `validate_pr_body.py`, `gh pr create` |
+| Jira / Linear / GitHub issue & sub-task lifecycle sync | `scripe-issue-sync` | `twg jira workitem transitions query`, `twg jira workitem link pr` |
+| CodeRabbit inline threads, CodeQL, CI failures triage | `scripe-coderabbit-triage` | `audit_pr_threads.py`, `gh pr checks` |
+| Root-cause debugging & mandatory sibling sweep | `scripe-root-cause` | `scripe test --all`, `scripe logs` |
+| Living `EGM.md` module contracts & drift checks | `scripe-egm-contracts` | `/egm-bootstrap`, `/egm-drift-report`, `scripe arch-check` |
+| 11-point UAT readiness, browser screenshots, Evidence Pack | `scripe-uat-evidence` | `scripe db seed --verify-idempotent --dev`, `verify_evidence_pack.py` |
 | Enterprise multi-agent swarm, large cross-module initiatives, super-agent hive | `scripe-swarm` | `/swarm`, `scripe arch-check`, `scripe check` |
 | Focused 4-phase full-stack feature pipeline | `scripe-orchestrator` | `scripe new-feature`, `scripe check` |
 | New module, feature, or page scaffolding | `scripe-scaffolding` | `scripe new-module`, `scripe new-feature`, `scripe evolve-entity` |
@@ -32,11 +39,12 @@ Classify incoming requests into one or more domains and invoke the specialized s
 ## 2. Standard Autonomous Execution Sequence
 
 ```
-1. DISCOVER     → Run `scripe list modules` or `scripe list features <Mod>` to inspect current state.
-2. GENERATE     → Run `scripe <cmd>` to scaffold or mutate assets. Never write boilerplate manually.
-3. IMPLEMENT    → Fill in domain logic, validators, and ViewModels following architecture invariants.
-4. VERIFY       → Execute `scripe arch-check` and `scripe check`.
-5. REPORT       → Report changed files, verification evidence, and any CLI improvements.
+0. SUPERPOWERS  → Invoke `scripe-superpowers` (1% rule) + `scripe skill find` before acting.
+1. TRACKER+DISCOVER → Run `scripe-issue-sync` (discover board/transitions, move to `In Progress`) & `scripe list modules`.
+2. BRANCH       → Run `scripe-git-pr` to branch from `origin/development` (`<type>/<ISSUE-KEY>-<domain-slug>`).
+3. IMPLEMENT    → Use `scripe <cmd>` / domain skills and micro-commit EVERY small compiling slice immediately.
+4. VERIFY & UAT → Execute `scripe arch-check`, `scripe check`, `scripe-egm-contracts`, and `scripe-uat-evidence`.
+5. PR & TRIAGE  → Author 12-part PR (`scripe-git-pr`), run `scripe-coderabbit-triage`, sync Jira to `Code Review` (STOP before `Done`).
 ```
 
 ---

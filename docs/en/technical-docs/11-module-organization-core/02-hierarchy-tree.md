@@ -13,13 +13,14 @@ Organization Core defines the structural blueprint of the enterprise across 5 hi
 
 Enterprise Holding -> Legal Entity -> Business Unit -> Regional Branch -> Physical Campus.
 
-<!-- 5-Tier Organizational Hierarchy Structure -->
+<!-- OrganizationCore Single-Parent Hierarchy Structure -->
 ```text
-Level 1: Legal Entity [Acme Holding Corp, Delaware LLC]
-└── Level 2: Branch [Europe Regional Hub - London]
-    └── Level 3: Department [Sports & Athletics Facilities]
-        └── Level 4: Business Unit [Olympic Stadium Complex]
-            └── Level 5: Operational Team [Groundskeeping & Court Prep]
+Level 1: LegalEntity [Acme Holding Corp]
+└── Level 2: BusinessUnit [EMEA & Sports Divisions (self-parentable)]
+    └── Level 3: Branch [Regional Hub - London]
+        ├── Level 4a: Site [Physical Campus / Facility Complex]
+        └── Level 4b: Department [Coaching & Medical (self-parentable)]
+            └── Level 5: Team [Operational Squad]
 ```
 
 ## Fiscal & Tax Jurisdiction Scoping
@@ -30,8 +31,8 @@ Associate individual legal entities with distinct VAT registrations, tax IDs, an
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `GET` | `/api/v1/organization-core/branches` | List operational branches within a legal entity | Bearer JWT | `org.branches.view` |
-| `POST` | `/api/v1/organization-core/legal-entities` | Retrieve corporate legal entity configurations | Bearer JWT | `org.entities.manage` |
+| `GET` | `/api/v1/branches` | List operational branches within a legal entity | Bearer JWT | `branches.view` |
+| `POST` | `/api/v1/legal-entities` | Retrieve corporate legal entity configurations | Bearer JWT | `legal-entities.create` |
 
 ---
 
