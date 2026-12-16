@@ -1,6 +1,6 @@
 # Kunden 360 & Verzeichnis
 
-- [Party-Kernel-Modul](./01-party-kernel-overview.md) -- Das zentrale Geschäftsverzeichnis zur Verwaltung von Personen, Organisationen, Kontaktpunkten, Beziehungen und Zusammenführungskandidaten.
+- [Party-Kernel-Modul](./2.9-party-kernel-overview.md) -- Das zentrale Geschäftsverzeichnis zur Verwaltung von Personen, Organisationen, Kontaktpunkten, Beziehungen und Zusammenführungskandidaten.
 - [Polymorphes Parteimodell & Kontaktverwaltung](./02-polymorphic-model.md) -- Einheitliche Identität für Personen, Organisationen und Lieferanten mit Multichannel-Kontaktverwaltung.
 - [Beziehungsgraph & B2B-Unternehmenskonten](./03-relationship-graph.md) -- Hierarchische Beziehungen, B2B-Mutter-Tochter-Konten und familiäre Vormundschaften.
 - [Deduplizierungs- & Bereinigungs-Engine](./04-deduplication-merge.md) -- Phonetischer Fuzzy-Abgleich, Konfidenzbewertung und sichere Datensatzfusion.

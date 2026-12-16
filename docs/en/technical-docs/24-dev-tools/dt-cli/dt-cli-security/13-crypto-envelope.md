@@ -1,6 +1,6 @@
 # Crypto Envelope
 
-Comprehensive architectural reference and operational manual for cryptoEnvelope within the SCRIPE ecosystem.
+Manage AES-256-GCM + HKDF-SHA256 Magic Frame v2 keyrings: inspect status, rotate keys, run zero-downtime rewraps, verify payloads, and revoke compromised keys.
 
 Deep architectural dive and developer guide for cryptoEnvelope, detailing operational workflows, parameters, and verification gates.
 
@@ -155,7 +155,7 @@ $ scripe crypto all --report-file ./audit/crypto-report.json
 > [!NOTE]
 > **Crypto Envelope**
 > 
-> Comprehensive architectural reference and operational manual for cryptoEnvelope within the SCRIPE ecosystem.
+> Manage AES-256-GCM + HKDF-SHA256 Magic Frame v2 keyrings: inspect status, rotate keys, run zero-downtime rewraps, verify payloads, and revoke compromised keys.
 
 ---
 

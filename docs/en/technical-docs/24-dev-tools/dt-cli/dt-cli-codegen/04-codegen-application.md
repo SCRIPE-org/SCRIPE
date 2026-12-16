@@ -1,6 +1,6 @@
 # Code App
 
-Comprehensive architectural reference and operational manual for codeApp within the SCRIPE ecosystem.
+Generate AstraFlow CQRS commands/queries, DTOs, mappers, controllers, validators, services, and background jobs.
 
 Deep architectural dive and developer guide for codeApp, detailing operational workflows, parameters, and verification gates.
 
@@ -197,7 +197,7 @@ $ scripe new-middleware RateLimitEnforcer --wire --stage security
 > [!NOTE]
 > **Code App**
 > 
-> Comprehensive architectural reference and operational manual for codeApp within the SCRIPE ecosystem.
+> Generate AstraFlow CQRS commands/queries, DTOs, mappers, controllers, validators, services, and background jobs.
 
 ---
 

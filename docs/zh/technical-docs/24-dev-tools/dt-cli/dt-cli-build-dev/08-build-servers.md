@@ -40,7 +40,7 @@ SCRIPE 引擎：[Start] 执行成功。生成的文件与架构契约已通过�
 
 ### Build 指令
 
-以开启 TreatWarningsAsErrors 严格模式编译代码库目标（后端 .NET 9、前端 Next.js 15 或文档门户）。
+以开启 TreatWarningsAsErrors 严格模式编译代码库目标（后端 .NET 10、前端 Next.js 16 或文档门户）。
 
 <!-- Syntax & Example -->
 ```bash

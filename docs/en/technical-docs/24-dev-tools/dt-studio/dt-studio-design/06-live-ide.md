@@ -1,6 +1,6 @@
 # Live Ide
 
-Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 Deep architectural dive and developer guide for liveIde, detailing operational workflows, parameters, and verification gates.
 
@@ -48,7 +48,7 @@ graph TD
 
 ### Step 1: Live Ide
 
-Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 <!-- Step 1: Filter File Tree -->
 ```bash
@@ -57,7 +57,7 @@ Select Target Stack: Backend Only
 
 ### Step 2: Live Ide
 
-Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 <!-- Step 2: Jump to Entity Configuration -->
 ```bash
@@ -66,7 +66,7 @@ Press Ctrl+P and type 'Config'
 
 ### Step 3: Live Ide
 
-Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 <!-- Step 3: Inspect In-Memory Diff -->
 ```bash
@@ -75,7 +75,7 @@ Toggle AST Diff Mode
 
 ### Step 4: Live Ide
 
-Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 <!-- Step 4: Review Visual Relational Map -->
 ```bash
@@ -101,7 +101,7 @@ public class SampleLiveIdeEntity : AuditableEntity
 > [!TIP]
 > **Live Ide**
 > 
-> Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+> Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
 
 ---
 

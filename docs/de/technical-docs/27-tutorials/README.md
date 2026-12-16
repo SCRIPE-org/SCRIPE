@@ -1,21 +1,21 @@
 # Tutorials
 
 - **Grundlegende Anleitungen**
-  - [Frontend-Modulslices & MVVM](./01-add-module.md) -- Schritt-für-Schritt-Masterclass zum Gerüsten, Strukturieren und Integrieren von Frontend-Submodulen mit Clean Architecture und MVVM-Mustern.
-  - [Backend Clean Architecture & CQRS](./02-add-backend-module.md) -- Umfassendes Tutorial zum Erstellen von Backend-Modulen in .NET 10 mit AstraFlow CQRS, EF Core Mandantenfähigkeit und Outbox-Ereignisversand.
+  - [Frontend-Modulslices & MVVM](./tut-foundations/01-add-module.md) -- Schritt-für-Schritt-Masterclass zum Gerüsten, Strukturieren und Integrieren von Frontend-Submodulen mit Clean Architecture und MVVM-Mustern.
+  - [Backend Clean Architecture & CQRS](./tut-foundations/02-add-backend-module.md) -- Umfassendes Tutorial zum Erstellen von Backend-Modulen in .NET 10 mit AstraFlow CQRS, EF Core Mandantenfähigkeit und Outbox-Ereignisversand.
 - **Benutzerreise-Szenarien**
-  - [Erste-Schritte-Reise](./01-user-journey-getting-started.md) -- Vollständige Reise vom initialen Klonen des Repositorys bis zum Hochfahren der mandantenfähigen Infrastruktur und der Anmeldung im SCRIPE Studio.
-  - [Veranstaltungsort-Buchungsreise](./02-user-journey-venue-booking.md) -- Umfassender Durchgang zur Einrichtung von Sportanlagen, Echtzeit-Verfügbarkeits-Slotsperren und Buchungslebenszyklus-Workflows.
-  - [Preisgestaltung & Finanzen Reise](./03-user-journey-pricing-finance.md) -- Masterclass zur Konfiguration dynamischer Preismatrizen, Zahlungsgateway-Verarbeitung und doppelter Buchführung.
-  - [Workforce-Management & CRM Reise](./04-user-journey-workforce-crm.md) -- Ausführlicher Leitfaden zu Mitarbeiter-Onboarding, Trainereinsatzplänen, Gehaltsabrechnung und Kundenbeziehungsdatensätzen.
-  - [Benutzerdefinierte Felder & Plugins Reise](./05-user-journey-custom-fields-plugins.md) -- Umfassendes Tutorial zur Erweiterung von Plattformentitäten mit dynamischen, verschlüsselten benutzerdefinierten Feldern und Registrierung von Sandbox-Plugins.
-  - [Compliance & Governance Reise](./06-user-journey-compliance-governance.md) -- Operative Masterclass für Datenschutzbeauftragte zu DSGVO-Recht auf Löschung, Audit-Forensik und SOC2-Nachweisprotokollierung.
+  - [Erste-Schritte-Reise](./tut-user-journeys/01-user-journey-getting-started.md) -- Vollständige Reise vom initialen Klonen des Repositorys bis zum Hochfahren der mandantenfähigen Infrastruktur und der Anmeldung im SCRIPE Studio.
+  - [Veranstaltungsort-Buchungsreise](./tut-user-journeys/02-user-journey-venue-booking.md) -- Umfassender Durchgang zur Einrichtung von Sportanlagen, Echtzeit-Verfügbarkeits-Slotsperren und Buchungslebenszyklus-Workflows.
+  - [Preisgestaltung & Finanzen Reise](./tut-user-journeys/03-user-journey-pricing-finance.md) -- Masterclass zur Konfiguration dynamischer Preismatrizen, Zahlungsgateway-Verarbeitung und doppelter Buchführung.
+  - [Workforce-Management & CRM Reise](./tut-user-journeys/04-user-journey-workforce-crm.md) -- Ausführlicher Leitfaden zu Mitarbeiter-Onboarding, Trainereinsatzplänen, Gehaltsabrechnung und Kundenbeziehungsdatensätzen.
+  - [Benutzerdefinierte Felder & Plugins Reise](./tut-user-journeys/05-user-journey-custom-fields-plugins.md) -- Umfassendes Tutorial zur Erweiterung von Plattformentitäten mit dynamischen, verschlüsselten benutzerdefinierten Feldern und Registrierung von Sandbox-Plugins.
+  - [Compliance & Governance Reise](./tut-user-journeys/06-user-journey-compliance-governance.md) -- Operative Masterclass für Datenschutzbeauftragte zu DSGVO-Recht auf Löschung, Audit-Forensik und SOC2-Nachweisprotokollierung.
 - **Entwickler-Tools Master Class**
-  - [Meisterklasse: End-to-End Modul-Generierung](./01-master-module-generation.md) -- Schritt-für-Schritt-Meisterklasse: Erstellung eines produktionsreifen Invoicing-Moduls mit CQRS-Handlern, Multi-DB-Migrationen und Next.js-MVVM-Frontend.
-  - [Meisterklasse: Multi-DB-Migrationen & Umschlagverschlüsselung](./02-database-crypto-migrations.md) -- Architekturleitfaden: Verwaltung von Multi-Datenbank-Migrationen über PostgreSQL, SQL Server und Oracle mit Umschlagverschlüsselung auf Feldebene.
-  - [Meisterklasse: Visuelle relationale Modellierung auf dem Studio-Canvas](./03-studio-schema-canvas.md) -- Beherrschung komplexen Schema-Designs: Visualisierung von 1:1-, 1:N- und N:N-Beziehungen, Krähenfuß-Notation und Soft-Delete-Indizes.
-  - [Meisterklasse: Universelles 5-Stufen-Verifikationstor](./04-quality-prepush-gate.md) -- Null-Fehler-Entwicklung: Durchsetzung der eisernen Verifikationsbatterie über Linting, Formatierung, Backend-, Frontend-Builds und 7-Sprachen-Parität.
-  - [Meisterklasse: Modulübergreifende Verträge & AstraFlow-Events](./05-cross-module-contracts.md) -- Autonome Microservice-Architektur: Entkopplung von Modulen mit logischen GUIDs, transaktionalen Outbox-Nachrichten und idempotenten Event-Consumern.
+  - [Meisterklasse: End-to-End Modul-Generierung](./tut-masterclass/01-master-module-generation.md) -- Schritt-für-Schritt-Meisterklasse: Erstellung eines produktionsreifen Invoicing-Moduls mit CQRS-Handlern, Multi-DB-Migrationen und Next.js-MVVM-Frontend.
+  - [Meisterklasse: Multi-DB-Migrationen & Umschlagverschlüsselung](./tut-masterclass/02-database-crypto-migrations.md) -- Architekturleitfaden: Verwaltung von Multi-Datenbank-Migrationen über PostgreSQL, SQL Server und Oracle mit Umschlagverschlüsselung auf Feldebene.
+  - [Meisterklasse: Visuelle relationale Modellierung auf dem Studio-Canvas](./tut-masterclass/03-studio-schema-canvas.md) -- Beherrschung komplexen Schema-Designs: Visualisierung von 1:1-, 1:N- und N:N-Beziehungen, Krähenfuß-Notation und Soft-Delete-Indizes.
+  - [Meisterklasse: Universelles 5-Stufen-Verifikationstor](./tut-masterclass/05-quality-prepush-gate.md) -- Null-Fehler-Entwicklung: Durchsetzung der eisernen Verifikationsbatterie über Linting, Formatierung, Backend-, Frontend-Builds und 7-Sprachen-Parität.
+  - [Meisterklasse: Modulübergreifende Verträge & AstraFlow-Events](./tut-masterclass/04-cross-module-contracts.md) -- Autonome Microservice-Architektur: Entkopplung von Modulen mit logischen GUIDs, transaktionalen Outbox-Nachrichten und idempotenten Event-Consumern.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

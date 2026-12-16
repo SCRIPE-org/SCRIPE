@@ -1,10 +1,13 @@
 ## 📋 Summary of Changes
 
+> **⚠️ Merge-First Prerequisite *(remove if none)*:**  
+> Merge child submodule PRs (`Orders 1..3`) into `development` **first** so submodule SHAs resolve cleanly.
+>
 > **Executive Takeaway (Read This First):**  
 > Umbrella coordination PR for **<ISSUE-KEY>** uniting `<list touched submodules, .agents/ skills/rules, AGENTS.md, and docs>` at HEAD `<HEAD_SHA>`. Every child submodule commit has been pushed to `origin` before updating submodule pointers here.
 
 > **Zero Scope Creep / Submodule Integrity Guarantee:**  
-> - Root changes strictly limited to `<.agents/, AGENTS.md, submodule pointers>`.  
+> - Root changes strictly limited to **`<N>` files** (`+<ADD> / -<DEL>` across `<.agents/, AGENTS.md, submodule pointers>`).  
 > - **`0` unpushed or dirty submodule SHAs** referenced.  
 > - Pre-existing unrelated workspace files remain untouched.
 
@@ -16,13 +19,27 @@ Closes #<ISSUE_OR_TRACKING> · Jira: `<ISSUE-KEY>`
 
 | Dimension | Before This PR (`origin/development @ <BASE_SHA>`) | After This PR (`<HEAD_SHA>`) |
 |---|---|---|
-| `<Governance / Submodule Alignment>` | `<Old state>` | `<New aligned state>` |
+| `<Governance / Rules / Skills>` | `<Old state>` | `<New aligned state>` |
+| `<Submodule Pointer Sync>` | `<Old pointers>` | `<Pinned remote-pushed child SHAs>` |
+
+```mermaid
+flowchart LR
+  Child["Child Submodule PRs Pushed"] --> Root["Root SCRIPE (.agents/ + AGENTS.md + Pointers)"]
+  Root --> Gates["Validators + Budget + Vitest Parity"]
+  Gates --> Review["Code Review (Jira Hard Stop)"]
+```
 
 ### Commit Walkthrough (`<BRANCH_NAME>`)
 
 1. `<SHA9>` — `<type>(<scope>): <commit message>`
+2. `<SHA9>` — `<type>(<scope>): <commit message>`
 
-### Cross-Repository PR Stack & Merge Order
+### File Inventory & Cross-Repository PR Stack & Merge Order
+
+| Artifact / Directory | Change | Purpose |
+|---|---|---|
+| `<.agents/skills/...>` | Added / Modified | `<Concise purpose>` |
+| `<.agents/rules/...>` | Added / Modified | `<Concise purpose>` |
 
 | Order | Repository | PR | Role | Status |
 |---|---|---|---|---|
@@ -75,7 +92,13 @@ Closes #<ISSUE_OR_TRACKING> · Jira: `<ISSUE-KEY>`
 
 ### Remote CI & CodeRabbit Status
 
-- **GitHub Actions / CodeRabbit:** `<Status>`
+- **GitHub Actions / CodeRabbit:** `<Status & thread counts>`
+
+### Independent Peer Review Verdicts
+
+| Reviewer | HEAD SHA | Verdict | Scope Verified |
+|---|---|---|---|
+| `<@reviewer or Pending>` | `<HEAD_SHA>` | `<PASS / PENDING>` | `<Exact files/suites verified>` |
 
 ---
 

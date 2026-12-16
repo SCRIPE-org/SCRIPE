@@ -1,6 +1,6 @@
 # Núcleo de Organización
 
-- [Módulo Organization Core](./01-organization-core-overview.md) -- Define la jerarquía física y legal de los inquilinos, incluyendo unidades de negocio, sucursales, sitios y departamentos.
+- [Módulo Organization Core](./2.95-organization-core-overview.md) -- Define la jerarquía física y legal de los inquilinos, incluyendo unidades de negocio, sucursales, sitios y departamentos.
 - [Árbol de organización multinivel](./02-hierarchy-tree.md) -- Entidades legales, unidades estratégicas de negocio, sedes regionales y campus deportivos.
 - [Gobernanza y delegación entre sucursales](./03-cross-branch-governance.md) -- Controles corporativos centralizados, autonomía de sede local y herencia de normativas operativas.
 

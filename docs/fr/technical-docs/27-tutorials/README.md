@@ -1,21 +1,21 @@
 # Tutoriels
 
 - **Guides Fondamentaux**
-  - [Slices de Modules Frontend & MVVM](./01-add-module.md) -- Masterclass étape par étape sur la création, la structuration et l'intégration de sous-modules frontend via Clean Architecture et MVVM.
-  - [Clean Architecture Backend & CQRS](./02-add-backend-module.md) -- Tutoriel complet sur la création de modules backend en .NET 10 avec AstraFlow CQRS, EF Core multi-tenant et boîte d'envoi outbox.
+  - [Slices de Modules Frontend & MVVM](./tut-foundations/01-add-module.md) -- Masterclass étape par étape sur la création, la structuration et l'intégration de sous-modules frontend via Clean Architecture et MVVM.
+  - [Clean Architecture Backend & CQRS](./tut-foundations/02-add-backend-module.md) -- Tutoriel complet sur la création de modules backend en .NET 10 avec AstraFlow CQRS, EF Core multi-tenant et boîte d'envoi outbox.
 - **Scénarios de Parcours Utilisateur**
-  - [Parcours de Démarrage](./01-user-journey-getting-started.md) -- Parcours de bout en bout depuis le clonage initial du dépôt jusqu'au démarrage de l'infrastructure multi-tenant et la connexion à SCRIPE Studio.
-  - [Parcours Réservation de Terrains](./02-user-journey-venue-booking.md) -- Visite complète de la configuration des complexes sportifs, du verrouillage de créneaux en temps réel et du cycle de vie des réservations.
-  - [Parcours Tarification & Finances](./03-user-journey-pricing-finance.md) -- Masterclass sur la configuration de matrices de prix dynamiques, traitement des passerelles de paiement et comptabilité en partie double.
-  - [Parcours Gestion du Personnel & CRM](./04-user-journey-workforce-crm.md) -- Guide approfondi couvrant l'accueil des employés, plannings d'entraîneurs, calcul des salaires et dossiers clients CRM.
-  - [Parcours Champs Personnalisés & Plugins](./05-user-journey-custom-fields-plugins.md) -- Tutoriel complet sur l'extension des entités de la plateforme par champs personnalisés chiffrés et enregistrement de plugins en bac à sable.
-  - [Parcours Conformité & Gouvernance](./06-user-journey-compliance-governance.md) -- Masterclass opérationnelle pour délégués à la protection des données sur le droit à l'oubli RGPD, l'analyse légale et les audits SOC2.
+  - [Parcours de Démarrage](./tut-user-journeys/01-user-journey-getting-started.md) -- Parcours de bout en bout depuis le clonage initial du dépôt jusqu'au démarrage de l'infrastructure multi-tenant et la connexion à SCRIPE Studio.
+  - [Parcours Réservation de Terrains](./tut-user-journeys/02-user-journey-venue-booking.md) -- Visite complète de la configuration des complexes sportifs, du verrouillage de créneaux en temps réel et du cycle de vie des réservations.
+  - [Parcours Tarification & Finances](./tut-user-journeys/03-user-journey-pricing-finance.md) -- Masterclass sur la configuration de matrices de prix dynamiques, traitement des passerelles de paiement et comptabilité en partie double.
+  - [Parcours Gestion du Personnel & CRM](./tut-user-journeys/04-user-journey-workforce-crm.md) -- Guide approfondi couvrant l'accueil des employés, plannings d'entraîneurs, calcul des salaires et dossiers clients CRM.
+  - [Parcours Champs Personnalisés & Plugins](./tut-user-journeys/05-user-journey-custom-fields-plugins.md) -- Tutoriel complet sur l'extension des entités de la plateforme par champs personnalisés chiffrés et enregistrement de plugins en bac à sable.
+  - [Parcours Conformité & Gouvernance](./tut-user-journeys/06-user-journey-compliance-governance.md) -- Masterclass opérationnelle pour délégués à la protection des données sur le droit à l'oubli RGPD, l'analyse légale et les audits SOC2.
 - **Master Class Outils Développeur**
-  - [Master Class : Génération de Modules de Bout en Bout](./01-master-module-generation.md) -- Master class étape par étape : création d'un module de facturation prêt pour la production avec gestionnaires CQRS, migrations multi-BD et frontend Next.js MVVM.
-  - [Master Class : Migrations Multi-BD et Chiffrement d'Enveloppe](./02-database-crypto-migrations.md) -- Guide architectural : gestion des migrations multi-bases de données sur PostgreSQL, SQL Server et Oracle avec chiffrement d'enveloppe au niveau du champ.
-  - [Master Class : Modélisation Relationnelle Visuelle sur le Canevas Studio](./03-studio-schema-canvas.md) -- Maîtrise de la conception de schémas complexes : visualisation des relations 1:1, 1:N et N:N, notation en patte de corbeau et index de suppression réversible.
-  - [Master Class : Porte de Vérification Universelle en 5 Étapes](./04-quality-prepush-gate.md) -- Ingénierie zéro défaut : application de la stricte batterie de vérification comprenant lint, format, compilation backend, frontend et parité en 7 langues.
-  - [Master Class : Contrats Inter-modules et Événements AstraFlow](./05-cross-module-contracts.md) -- Architecture de microservices autonome : découplage des modules avec des GUID logiques, des messages d'outbox transactionnels et des consommateurs idempotents.
+  - [Master Class : Génération de Modules de Bout en Bout](./tut-masterclass/01-master-module-generation.md) -- Master class étape par étape : création d'un module de facturation prêt pour la production avec gestionnaires CQRS, migrations multi-BD et frontend Next.js MVVM.
+  - [Master Class : Migrations Multi-BD et Chiffrement d'Enveloppe](./tut-masterclass/02-database-crypto-migrations.md) -- Guide architectural : gestion des migrations multi-bases de données sur PostgreSQL, SQL Server et Oracle avec chiffrement d'enveloppe au niveau du champ.
+  - [Master Class : Modélisation Relationnelle Visuelle sur le Canevas Studio](./tut-masterclass/03-studio-schema-canvas.md) -- Maîtrise de la conception de schémas complexes : visualisation des relations 1:1, 1:N et N:N, notation en patte de corbeau et index de suppression réversible.
+  - [Master Class : Porte de Vérification Universelle en 5 Étapes](./tut-masterclass/05-quality-prepush-gate.md) -- Ingénierie zéro défaut : application de la stricte batterie de vérification comprenant lint, format, compilation backend, frontend et parité en 7 langues.
+  - [Master Class : Contrats Inter-modules et Événements AstraFlow](./tut-masterclass/04-cross-module-contracts.md) -- Architecture de microservices autonome : découplage des modules avec des GUID logiques, des messages d'outbox transactionnels et des consommateurs idempotents.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

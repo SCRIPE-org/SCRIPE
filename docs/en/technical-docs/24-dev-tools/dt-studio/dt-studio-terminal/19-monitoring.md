@@ -1,6 +1,6 @@
 # Monitoring
 
-Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
 
 Deep architectural dive and developer guide for monitoring, detailing operational workflows, parameters, and verification gates.
 
@@ -44,7 +44,7 @@ graph TD
 
 ### Step 1: Monitoring
 
-Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
 
 <!-- Step 1: Probe Readiness Status -->
 ```bash
@@ -53,7 +53,7 @@ scripe health --ready
 
 ### Step 2: Monitoring
 
-Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
 
 <!-- Step 2: Stream Structured Logs -->
 ```bash
@@ -62,7 +62,7 @@ scripe logs backend --follow
 
 ### Step 3: Monitoring
 
-Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
 
 <!-- Step 3: Inspect Outbox Queue -->
 ```bash
@@ -88,7 +88,7 @@ public class SampleMonitoringEntity : AuditableEntity
 > [!TIP]
 > **Monitoring**
 > 
-> Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+> Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
 
 ---
 

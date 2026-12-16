@@ -46,27 +46,27 @@ graph TD
 
 SCRIPE 平台生态中关于 secTenants 的完整架构规格、参数参考与运维实战指南。
 
-<!-- Step 1: Provision New Tenant -->
+<!-- Step 1: List Provisioned Tenants -->
 ```bash
-scripe tenant provision --name 'Acme Sports'
+scripe tenant list --json
 ```
 
 ### Step 2: Sec Tenants 架构指南
 
 SCRIPE 平台生态中关于 secTenants 的完整架构规格、参数参考与运维实战指南。
 
-<!-- Step 2: Configure Resource Quotas -->
+<!-- Step 2: Verify Tenant Isolation & Filters -->
 ```bash
-scripe tenant quota AcmeSports --set users=500
+scripe tenant verify --strict
 ```
 
 ### Step 3: Sec Tenants 架构指南
 
 SCRIPE 平台生态中关于 secTenants 的完整架构规格、参数参考与运维实战指南。
 
-<!-- Step 3: Apply Tenant Migrations -->
+<!-- Step 3: Verify Multi-DB RLS & PBAC Permissions -->
 ```bash
-scripe tenant migrate --all
+scripe db rls verify --all && scripe permissions audit
 ```
 
 <!-- Domain/Entities/SECTENANTSSample.cs -->

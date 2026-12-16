@@ -1,6 +1,6 @@
 # Quality Tests
 
-Comprehensive architectural reference and operational manual for qualityTests within the SCRIPE ecosystem.
+Run .NET backend tests, Vitest suites, Playwright E2E browsers, Storybook builds, and Cobertura/LCOV coverage merges.
 
 Deep architectural dive and developer guide for qualityTests, detailing operational workflows, parameters, and verification gates.
 
@@ -95,7 +95,7 @@ $ scripe storybook --port 6006
 > [!NOTE]
 > **Quality Tests**
 > 
-> Comprehensive architectural reference and operational manual for qualityTests within the SCRIPE ecosystem.
+> Run .NET backend tests, Vitest suites, Playwright E2E browsers, Storybook builds, and Cobertura/LCOV coverage merges.
 
 ---
 

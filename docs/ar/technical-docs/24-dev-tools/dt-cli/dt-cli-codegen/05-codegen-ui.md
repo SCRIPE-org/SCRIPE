@@ -198,6 +198,19 @@ scripe sync-api https://localhost:5035/swagger/v1/swagger.json -m Billing --chec
 | --json | boolean | false | Machine-readable change report |
 | --dry-run | boolean | false | Preview generated clients without disk mutation |
 
+### مولدات Flutter BLoC والشاشات (new-bloc, new-screen)
+
+توليد حزم SafeBloc لإدارة الحالة وشاشات Flutter داخل تطبيق المدرب SCRIPE-Coach-App.
+
+<!-- Flutter BLoC & Screen (SCRIPE-Coach-App) -->
+```bash
+$ scripe new-bloc <feature> [blocName] [--dry-run]
+$ scripe new-screen <feature> [screenName] [--with-bloc] [--with-repository] [--dry-run]
+
+# Real-world usage:
+$ scripe new-screen training SessionPlanner --with-bloc --with-repository
+```
+
 > [!NOTE]
 > **توثيق Code Ui**
 > 

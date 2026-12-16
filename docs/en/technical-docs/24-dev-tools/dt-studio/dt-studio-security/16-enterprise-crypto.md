@@ -1,6 +1,6 @@
 # Enterprise Crypto
 
-Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
 
 Deep architectural dive and developer guide for enterpriseCrypto, detailing operational workflows, parameters, and verification gates.
 
@@ -44,29 +44,29 @@ graph TD
 
 ### Step 1: Enterprise Crypto
 
-Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
 
-<!-- Step 1: Rotate Key Encryption Key -->
+<!-- Step 1: Rotate Platform Keyring -->
 ```bash
-scripe crypto rotate-key
+scripe crypto rotate --platform
 ```
 
 ### Step 2: Enterprise Crypto
 
-Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
 
 <!-- Step 2: Rewrap Field Ciphertexts -->
 ```bash
-scripe crypto re-encrypt --all
+scripe crypto rewrap --batch 500
 ```
 
 ### Step 3: Enterprise Crypto
 
-Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
 
-<!-- Step 3: Verify Keyring Integrity -->
+<!-- Step 3: Verify Magic Frame v2 Integrity -->
 ```bash
-scripe crypto audit-keys
+scripe crypto verify
 ```
 
 <!-- Domain/Entities/ENTERPRISECRYPTOSample.cs -->
@@ -88,7 +88,7 @@ public class SampleEnterpriseCryptoEntity : AuditableEntity
 > [!TIP]
 > **Enterprise Crypto**
 > 
-> Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
+> Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
 
 ---
 

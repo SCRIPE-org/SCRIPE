@@ -1,6 +1,6 @@
 # Docker Compose
 
-Comprehensive architectural reference and operational manual for dockerCompose within the SCRIPE ecosystem.
+Control Docker Compose stacks, monolith/observability profiles, container builds, log streaming, and health status.
 
 Deep architectural dive and developer guide for dockerCompose, detailing operational workflows, parameters, and verification gates.
 
@@ -156,7 +156,7 @@ $ scripe publish --target linux-x64 --self-contained --out ./dist/release
 > [!NOTE]
 > **Docker Compose**
 > 
-> Comprehensive architectural reference and operational manual for dockerCompose within the SCRIPE ecosystem.
+> Control Docker Compose stacks, monolith/observability profiles, container builds, log streaming, and health status.
 
 ---
 

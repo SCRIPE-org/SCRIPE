@@ -1,6 +1,6 @@
 # Organization Core
 
-- [Organization Core & Hierarchy](./01-organization-core-overview.md) -- Defines the physical and legal hierarchy of tenants, including business units, branches, sites, and departments.
+- [Organization Core & Hierarchy](./2.95-organization-core-overview.md) -- Defines the physical and legal hierarchy of tenants, including business units, branches, sites, and departments.
 - [Multi-Tier Organization Tree](./02-hierarchy-tree.md) -- Legal entities, strategic business units, regional branches, and physical campuses.
 - [Cross-Branch Governance & Delegation](./03-cross-branch-governance.md) -- Centralized corporate controls, local site autonomy, and operational policy inheritance.
 

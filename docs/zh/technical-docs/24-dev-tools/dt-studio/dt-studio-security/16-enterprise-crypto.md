@@ -46,9 +46,9 @@ graph TD
 
 SCRIPE 平台生态中关于 enterpriseCrypto 的完整架构规格、参数参考与运维实战指南。
 
-<!-- Step 1: Rotate Key Encryption Key -->
+<!-- Step 1: Rotate Platform Keyring -->
 ```bash
-scripe crypto rotate-key
+scripe crypto rotate --platform
 ```
 
 ### Step 2: Enterprise Crypto 架构指南
@@ -57,16 +57,16 @@ SCRIPE 平台生态中关于 enterpriseCrypto 的完整架构规格、参数参�
 
 <!-- Step 2: Rewrap Field Ciphertexts -->
 ```bash
-scripe crypto re-encrypt --all
+scripe crypto rewrap --batch 500
 ```
 
 ### Step 3: Enterprise Crypto 架构指南
 
 SCRIPE 平台生态中关于 enterpriseCrypto 的完整架构规格、参数参考与运维实战指南。
 
-<!-- Step 3: Verify Keyring Integrity -->
+<!-- Step 3: Verify Magic Frame v2 Integrity -->
 ```bash
-scripe crypto audit-keys
+scripe crypto verify
 ```
 
 <!-- Domain/Entities/ENTERPRISECRYPTOSample.cs -->

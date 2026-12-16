@@ -1,6 +1,6 @@
 # Database
 
-Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
 
 Deep architectural dive and developer guide for database, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Database
 
-Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
 
 <!-- Step 1: Scaffold Migration -->
 ```bash
@@ -55,7 +55,7 @@ scripe db add-migration AddInvoiceLineItems -m Billing
 
 ### Step 2: Database
 
-Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
 
 <!-- Step 2: Apply Pending Migration -->
 ```bash
@@ -64,7 +64,7 @@ scripe db update -m Billing --no-build
 
 ### Step 3: Database
 
-Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
 
 <!-- Step 3: Seed Development Fixtures -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleDatabaseEntity : AuditableEntity
 > [!TIP]
 > **Database**
 > 
-> Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+> Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
 
 ---
 

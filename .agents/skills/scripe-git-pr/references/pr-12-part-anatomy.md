@@ -30,11 +30,41 @@ Mandatory 3-column Markdown table:
 ```
 Every row compares concrete runtime/architectural behavior before and after — never generic fluff.
 
-### 5. Mermaid Diagrams *(When Architecture, State, or Precedence Changed)*
-Include 1–2 concise Mermaid diagrams (`flowchart TD`, `stateDiagram-v2`, `sequenceDiagram`) whenever the PR introduces or fixes:
-- Precedence rules (like `FE #200`'s 10-state precedence flowchart)
-- State transitions (like `stateDiagram-v2`)
-- Auth/cache/outbox pipelines or cross-module data flows
+### 5. Mermaid Diagrams & Charts *(Mandatory by Default)*
+Include **at least 1 Mermaid diagram** on every PR (even 1-line hotfixes like `BE #234` use a crisp `flowchart LR`, while complex contracts like `FE #200` use 2 charts: `flowchart TD` + `stateDiagram-v2`):
+
+| Change Type | Recommended Mermaid Chart(s) |
+|---|---|
+| **Precedence / Auth / Validation Pipeline** | `flowchart TD` (decision tree) + `sequenceDiagram` (request/cookie hops) |
+| **Lifecycle / Workflow / Query UI State** | `flowchart TD` (precedence) + `stateDiagram-v2` (transitions & resets) |
+| **Bug Fix / Root-Cause / Dependency Repair** | `flowchart LR` (`Broken State -> Root-Cause Fix -> Verified Invariant -> Unblocked Stack`) |
+| **Schema / Multi-DB / Module Boundaries** | `erDiagram` or `flowchart LR` showing schema/outbox/contract isolation |
+
+> Only omit Mermaid via `--allow-no-mermaid` on pure 1-word typo or formatting-only edits.
+
+---
+
+## Gold-Standard Visual Density Benchmark (`FE #200` & `BE #221`)
+
+Target **1–2 Mermaid diagrams + 3–4 structured Markdown tables** per PR so a reviewer understands everything at a glance:
+1. **Table 1:** `What Changed at a Glance` (`Dimension | Before This PR | After This PR`)
+2. **Table 2:** `File Inventory` (`File / Layer | Change | Purpose`)
+3. **Table 3:** `Cross-Repository PR Stack & Merge Order` (`Order | Repository | PR | Tracking / Role | Status`)
+4. **Table 4:** `Independent Peer Review Verdicts` (`Reviewer | HEAD SHA | Verdict | Scope Verified`)
+
+Compact exemplar pattern:
+```markdown
+| Dimension | Before This PR (`origin/development @ 1a28a5c16`) | After This PR (`f70c64fe1`) |
+|---|---|---|
+| **Precedence Gate** | `isEmpty` ran before readiness/denial gates | `!isContextReady` -> `isDenied` -> `isScopeSwitching` -> `403` -> `isEmpty` |
+```
+```mermaid
+flowchart TD
+  Start["Query Hook"] --> Ready{"isContextReady?"}
+  Ready -- No --> Wait["waiting-context"]
+  Ready -- Yes --> Denied{"isDenied?"}
+  Denied -- Yes --> Deny["denied"]
+```
 
 ### 6. Grouped Commit Walkthrough
 List every commit in chronological order using `<sha9> — <commit message>` grouped under logical headings (e.g., Initial Implementation, Security Hardening, CodeRabbit R1–R2 Fixes).

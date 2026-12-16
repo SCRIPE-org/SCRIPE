@@ -78,10 +78,10 @@ Every PR body MUST be self-contained so a reviewer or founder understands the pr
 1. **Merge-First Prerequisite Banner** *(when an Order-0 unblock PR like `BE #234` or `FE #214` must merge first)*.
 2. **Executive Takeaway ("Read This First")** — Jira key, Parent Epic, WP-ID, exact frozen/latest HEAD SHA, core architectural/security invariant, and review/CodeRabbit convergence summary.
 3. **Zero Scope Creep / Sibling Compatibility Guarantee** — Exact changed-file count, `+N / -M` delta, `0` unintended edits, explicit overlap check against active sibling PRs.
-4. **What Changed at a Glance (Before vs. After)** — 3-column table (`Dimension | Before This PR | After This PR (<HEAD>)`).
-5. **Mermaid Diagrams** — `flowchart TD`, `stateDiagram-v2`, or `sequenceDiagram` whenever precedence, lifecycle, auth flow, or cross-layer behavior changed.
+4. **What Changed at a Glance (Before vs. After)** — **Mandatory 3-column table** (`Dimension | Before This PR | After This PR (<HEAD>)`).
+5. **Mermaid Diagrams & Visual Charts (Mandatory by Default)** — Include **at least 1 Mermaid diagram** (`flowchart TD/LR`, `stateDiagram-v2`, `sequenceDiagram`, `erDiagram`, `classDiagram`) showing architecture, precedence, state transitions, or fix flow (even 1-line fixes like `BE #234` include a `flowchart LR`; multi-state contracts like `FE #200` include 2 diagrams: `flowchart TD` + `stateDiagram-v2`). Omit only with `--allow-no-mermaid` for trivial 1-word typo edits.
 6. **Grouped Commit Walkthrough** — Chronological commit list (`<sha9> — <message>`) grouped by capability/review round.
-7. **File Inventory + Cross-Repository PR Stack & Merge Order** — Exact merge-order table across all touched repos.
+7. **File Inventory + Cross-Repository PR Stack & Merge Order Tables** — Structured File Inventory table + Cross-Repo Stack table (`Order | Repository | PR | Role | Status`) across all touched repos (at least 2–4 Markdown tables total across the PR).
 8. **Repo-Specific Change Type & Architectural Checklist** — Checked honestly to match the repo's `.github/PULL_REQUEST_TEMPLATE.md`.
 9. **Local Verification Evidence at Exact Final HEAD SHA** — Exact commands, exit codes, test counts (`X passed, 0 failed, Y skipped`), `arch-check` score, plus an honest **Local Parity Coverage Disclosure** for anything not run locally.
 10. **Remote CI, GitHub Actions, Security & CodeRabbit Status** — Exact check results; disclose external blocks (e.g., billing limits or upstream lockfile breaks) and exact CodeRabbit comment counts truthfully — **never** claim unresolved comments are fixed.
@@ -106,8 +106,9 @@ Always run both bundled validators before pushing or running `gh pr create` / `g
 # 1. Validate branch name, PR title, and micro-commit slicing
 python .agents/skills/scripe-git-pr/scripts/validate_branch_and_commits.py --base origin/development --pr-title "<PR_TITLE>"
 
-# 2. Validate 12-part PR body markdown (write body to scratch/pr-body.md first)
+# 2. Validate 12-part PR body markdown (enforces Mermaid chart, >=2 tables, exact HEAD SHA, CI/CodeRabbit disclosure, rollback)
 python .agents/skills/scripe-git-pr/scripts/validate_pr_body.py --file "<path-to-pr-body.md>"
+# (Only for pure 1-word typo/whitespace fixes: pass --allow-no-mermaid)
 ```
 
 Then immediately chain:

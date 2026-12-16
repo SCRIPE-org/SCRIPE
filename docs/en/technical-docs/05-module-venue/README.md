@@ -1,6 +1,6 @@
 # Venue Operations
 
-- [Venue & Facilities Operations](./01-venue-overview.md) -- Real-time resource scheduling, conflict-free booking holds, operating hours, blackout windows, and facility management.
+- [Venue & Facilities Operations](./2.1-venue-overview.md) -- Real-time resource scheduling, conflict-free booking holds, operating hours, blackout windows, and facility management.
 - [Schedulable Resources & Composite Trees](./02-schedulable-resources.md) -- Hierarchical resource modeling, parent-child composite booking rules, and capacity allocation.
 - [Availability Engine & Interval Trees](./03-availability-engine.md) -- High-speed slot calculation, blackout windows, maintenance blocks, and operating hour constraints.
 - [Booking Workspace & 2-Phase Holds](./04-booking-workspace.md) -- Distributed mutex locking, optimistic concurrency, and 15-minute checkout reservation holds.

@@ -1,6 +1,6 @@
 # Katalog & Preisgestaltung
 
-- [Katalog & Dynamische Preisfindung](./01-catalog-pricing-overview.md) -- Mehrstufige Preisbücher, dynamische Angebotserstellung, kombinierbare Rabatte und regionale Steuerkonformität.
+- [Katalog & Dynamische Preisfindung](./2.2-catalog-pricing-overview.md) -- Mehrstufige Preisbücher, dynamische Angebotserstellung, kombinierbare Rabatte und regionale Steuerkonformität.
 - [Preistabellen & Währungsmatrizen](./02-rate-cards.md) -- Basisstundensätze, Währungsbücher, saisonale Faktoren und Mengenstaffeln.
 - [Dynamische Preisregeln & Zuschläge](./03-dynamic-rules.md) -- Regelauswertung, Stoßzeiten-Multiplikatoren, Frühbucherrabatte und Wetteranpassungen.
 - [Kryptografische Preisangebote & Checkout](./04-price-quotes.md) -- HMAC-SHA256-Preissiegel, manipulationssichere Checkout-Validierung und 15-Minuten-Gültigkeit.

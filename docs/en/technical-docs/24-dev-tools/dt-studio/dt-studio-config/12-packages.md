@@ -1,6 +1,6 @@
 # Packages
 
-Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
 
 Deep architectural dive and developer guide for packages, detailing operational workflows, parameters, and verification gates.
 
@@ -35,7 +35,7 @@ graph TD
 
 | Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
 | --- | --- | --- | --- |
-| Package Manager Tabs | Click NuGet / pnpm | NuGet (.NET 9) | Toggles between backend C# package tree and frontend Node.js dependencies |
+| Package Manager Tabs | Click NuGet / pnpm | NuGet (.NET 10) | Toggles between backend C# package tree and frontend Node.js dependencies |
 | Outdated Semver Badges | Inspect Tag | Up to Date (Green) | Highlights available patch (yellow), minor (blue), or major (red) upgrades |
 | CVE Vulnerability Scanner | Click 'Scan Security' | 0 Advisories | Audits installed packages against GitHub Advisory and NIST databases |
 | Add Dependency Modal | Click 'Add Package' | Search Ready | Provides live autocomplete from nuget.org and npmjs.com with version picker |
@@ -45,7 +45,7 @@ graph TD
 
 ### Step 1: Packages
 
-Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
 
 <!-- Step 1: Inspect Outdated Dependencies -->
 ```bash
@@ -54,7 +54,7 @@ scripe outdated
 
 ### Step 2: Packages
 
-Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
 
 <!-- Step 2: Install NuGet Package -->
 ```bash
@@ -63,7 +63,7 @@ scripe add-pkg backend AstraFlow.Mediator
 
 ### Step 3: Packages
 
-Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
 
 <!-- Step 3: Resolve Security Vulnerabilities -->
 ```bash
@@ -89,7 +89,7 @@ public class SamplePackagesEntity : AuditableEntity
 > [!TIP]
 > **Packages**
 > 
-> Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+> Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
 
 ---
 

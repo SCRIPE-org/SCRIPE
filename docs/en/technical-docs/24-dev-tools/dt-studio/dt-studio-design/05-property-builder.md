@@ -1,6 +1,6 @@
 # Prop Builder
 
-Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
 
 Deep architectural dive and developer guide for propBuilder, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Prop Builder
 
-Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
 
 <!-- Step 1: Add Constrained String -->
 ```bash
@@ -55,7 +55,7 @@ Title:string:required:max(120)
 
 ### Step 2: Prop Builder
 
-Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
 
 <!-- Step 2: Add Financial Decimal -->
 ```bash
@@ -64,7 +64,7 @@ Amount:decimal:required
 
 ### Step 3: Prop Builder
 
-Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
 
 <!-- Step 3: Add Strongly-Typed Enum -->
 ```bash
@@ -90,7 +90,7 @@ public class SamplePropBuilderEntity : AuditableEntity
 > [!TIP]
 > **Prop Builder**
 > 
-> Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
+> Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
 
 ---
 

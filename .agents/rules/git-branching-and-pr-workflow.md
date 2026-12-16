@@ -21,13 +21,13 @@ description: "Hard rule mandating scripe-git-pr and scripe-coderabbit-triage for
 2. **Conventional Commits (`pr-lint.yml`):** `<type>(<scope>): <imperative summary>` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
 3. **PR Titles:** `<type>(<scope>): <imperative outcome> (<ISSUE-KEY>[ / <DEC-ID>])`. **NEVER** use `security(...)` as a PR title type (`pr-lint.yml` rejects it; use `feat(security):` or `fix(authz):`).
 
-## 3. 12-Part Gold-Standard PR & Validation Law
+## 3. 12-Part Gold-Standard PR, Charts & Tables Law
 
-Every PR targeting `development` MUST satisfy the 12-part blueprint in `scripe-git-pr` (Merge-First Banner if blocked, Executive Takeaway with HEAD SHA, Zero Scope Creep + Sibling Overlap Check, Before/After table, Mermaid when logic/state changes, Grouped Commit Walkthrough, Cross-Repo Stack table, Repo Checklist, Exact-HEAD Verification + Parity Disclosure, Honest CI/CodeRabbit status, Peer Verdicts, Rollback `git revert` + Founder Checklist).
+Every PR targeting `development` MUST satisfy the 12-part blueprint in `scripe-git-pr` (Merge-First Banner if blocked, Executive Takeaway with exact HEAD SHA, Zero Scope Creep + Sibling Overlap Check, **Before/After table**, **>=1 Mermaid diagram/chart** `flowchart`/`stateDiagram-v2`/`sequenceDiagram` by default, Grouped Commit Walkthrough, **File Inventory + Cross-Repo Stack tables**, Repo Checklist, Exact-HEAD Verification + Parity Disclosure, Honest CI/CodeRabbit status, **Peer Verdicts table**, Rollback `git revert` + Founder Checklist).
 
 Run validators before pushing / opening PRs:
 - `python .agents/skills/scripe-git-pr/scripts/validate_branch_and_commits.py --base origin/development --pr-title "<title>"`
-- `python .agents/skills/scripe-git-pr/scripts/validate_pr_body.py --file "<pr-body.md>"`
+- `python .agents/skills/scripe-git-pr/scripts/validate_pr_body.py --file "<pr-body.md>"` *(enforces Mermaid chart, >=2 tables, HEAD SHA, CI/CodeRabbit disclosure)*
 
 ## 4. Submodule Order & Safety Boundaries
 

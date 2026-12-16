@@ -20,14 +20,14 @@ graph TD
 #### Clean Arch Verification
 
 ```bash
-$ scripe arch-check --strict
+$ scripe arch-check --changed --base origin/development
 Движок SCRIPE: Успешно выполнено для [Arch]. Сгенерированные артефакты проверены без предупреждений.
 ```
 
 #### Module Dependency Graph
 
 ```bash
-$ scripe graph --svg ./dist/graph.svg
+$ scripe graph --format mermaid
 Движок SCRIPE: Успешно выполнено для [Graph]. Сгенерированные артефакты проверены без предупреждений.
 ```
 
@@ -53,17 +53,20 @@ $ scripe benchmark --iterations 5000
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe arch-check [--target frontend|backend] [--json] [--strict]
+$ scripe arch-check [--target all|frontend|backend|mobile] [--depth quick|standard|deep] [--rules <ids...>] [--changed] [--base <ref>] [--export html|docx|json] [--fix] [--json]
 
-# Real-world usage:
-$ scripe arch-check --strict
+# Real-world usage (99 active rules: 50 BE, 44 FE, 5 MO):
+$ scripe arch-check --changed --base origin/development
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --target <target> | frontend | backend | all | all | Scope architecture enforcement to specific layer |
-| --json | boolean | false | Output dependency graph violations as structured JSON |
-| --strict | boolean | false | Fail immediately if Domain imports Application, or View imports IApiService |
+| --target <target> | all | frontend | backend | mobile | all | Scope audit to backend (BE-000..051), frontend (FE-001..047), or mobile (MO-001..005) |
+| --depth <depth> | quick | standard | deep | deep | Scan depth from structural checks to full AST/security rules |
+| --rules <rules...> | string[] | all | Run specific rules (e.g. BE-043,BE-044,BE-045,FE-037) |
+| --changed / --base <ref> | boolean / string | false | Scope reported violations to PR-changed files against git base ref |
+| --export <fmt> / -o <dir> | docx | html | json | - | Export compliance report or emit JSON to stdout (--json) |
+| --fix | boolean | false | Auto-remediate supported frontend barrel/import findings |
 
 ### Команда Search
 
@@ -84,20 +87,20 @@ $ scripe search Invoice --type entity
 
 ### Команда Graph
 
-Создает интерактивный визуальный граф зависимостей всех сборок C# и субмодулей Next.js в формате DOT или JSON.
+Создает интерактивный визуальный граф зависимостей всех сборок C# и субмодулей Next.js в формате Mermaid, текста или JSON.
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe graph [--format dot|json|svg] [--out <path>]
+$ scripe graph [--format mermaid|text|json] [--json]
 
 # Real-world usage:
-$ scripe graph --format svg --out ./dist/modules.svg
+$ scripe graph --format mermaid
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --format <fmt> | dot | json | svg | dot | Output diagram format for visual graph visualization |
-| --out <path> | string (filepath) | - | Destination file path for generated module dependency diagram |
+| --format <fmt> | mermaid | text | json | mermaid | Output dependency graph diagram format |
+| --json | boolean | false | Emit machine-readable adjacency graph JSON |
 
 ### Команда Unused
 
@@ -139,16 +142,20 @@ $ scripe benchmark --iterations 10000
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe docs sync [--validate] [--coverage]
+$ scripe docs <sync|validate|coverage|health|stats|list|search|diff|open|new|export|clean|ci> [options]
 
-# Real-world usage:
-$ scripe docs sync --validate
+# Sync dev-tools across all 7 languages & run CI drift gate:
+$ scripe docs sync --category dev-tools --lang all
+$ scripe docs export --format pdf --book --toc --lang en
+$ scripe docs ci --fail-on-drift --fail-on-orphans
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --validate | boolean | false | Assert all TypeScript symbols and API routes match documentation specs |
-| --coverage | boolean | false | Calculate documentation coverage percentage across all platform modules |
+| sync / validate / coverage / health | subcommand | - | Compile Portal TS sources to 7-language Markdown, audit quality, and score pages (0–100) |
+| export --format <md|html|pdf|docx> | subcommand | - | Export single pages or full --book bundles with --toc, --cover, and --theme |
+| list / search / diff / open / new / clean | subcommand | - | Browse, full-text search, diff, scaffold, or prune generated docs |
+| ci --fail-on-drift | subcommand | - | CI gate exiting 1 on drift, orphans, missing coverage, or low health |
 
 > [!NOTE]
 > **Документация Arch Intel**

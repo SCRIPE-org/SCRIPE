@@ -7,8 +7,8 @@
 - [Tenant Management API](./05-tenant-api.md) -- Tenant CRUD, hierarchy management, settings, and logo upload for multi-tenant operations.
 - [Role & Permission API](./06-role-permission-api.md) -- Role CRUD, permission assignment, tenant-scoped roles, and permission catalog for RBAC management.
 - [User Groups API](./07-user-groups-api.md) -- Manage large fleets of administrators via unified User Groups. Supports bulk operations, cascading deletions, and additive role assignments.
-- [Webhook, Email & Notification API](./08-webhook-email-api.md) -- Webhook subscriptions, email sending/bulk, message templates, and real-time notifications with SignalR.
-- [System API](./09-system-api.md) -- Dashboard analytics, menu management, recycle bin, file management, system settings, and health checks.
+- [Webhook, Email & Notification API](./07-webhook-email-api.md) -- Webhook subscriptions, email sending/bulk, message templates, and real-time notifications with SignalR.
+- [System API](./08-system-api.md) -- Dashboard analytics, menu management, recycle bin, file management, system settings, and health checks.
 - [Data Exchange Studio API](./10-data-transfer-api.md) -- Complete REST API reference for SCRIPE Data Exchange Studio (/api/v1/data-transfer): entity descriptors, smart templates, OWASP inspection, dry-run simulation, import/export, mapping presets, and job telemetry.
 
 ---

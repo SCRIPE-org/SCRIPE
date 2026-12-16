@@ -1,6 +1,6 @@
 # Anlagenbetrieb
 
-- [Sportstätten- & Ressourcenmanagement](./01-venue-overview.md) -- Ressourcenplanung in Echtzeit, konfliktfreie Buchungssperren, flexible Öffnungszeiten, Ausfallzeiten und Multi-Campus-Verwaltung.
+- [Sportstätten- & Ressourcenmanagement](./2.1-venue-overview.md) -- Ressourcenplanung in Echtzeit, konfliktfreie Buchungssperren, flexible Öffnungszeiten, Ausfallzeiten und Multi-Campus-Verwaltung.
 - [Buchbare Ressourcen & Verbundbäume](./02-schedulable-resources.md) -- Hierarchische Ressourcenmodellierung, übergeordnete Verbundregeln und Kapazitätszuteilung.
 - [Verfügbarkeits-Engine & Intervallbäume](./03-availability-engine.md) -- Schnelle Schlitzberechnung, Wartungsfenster, Sperrzeiten und Betriebszeitregeln.
 - [Buchungs-Workspace & 2-Phasen-Sperren](./04-booking-workspace.md) -- Verteilte Mutex-Sperren, optimistische Parallelität und 15-Minuten-Reservierungssperren.

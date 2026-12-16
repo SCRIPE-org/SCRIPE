@@ -1,6 +1,6 @@
 # Sec Audit
 
-Comprehensive architectural reference and operational manual for secAudit within the SCRIPE ecosystem.
+Run dependency vulnerability audits, license compliance checks, source secret scans, CORS policy verification, and PBAC permission audits.
 
 Deep architectural dive and developer guide for secAudit, detailing operational workflows, parameters, and verification gates.
 
@@ -155,7 +155,7 @@ $ scripe permissions audit --unused
 > [!NOTE]
 > **Sec Audit**
 > 
-> Comprehensive architectural reference and operational manual for secAudit within the SCRIPE ecosystem.
+> Run dependency vulnerability audits, license compliance checks, source secret scans, CORS policy verification, and PBAC permission audits.
 
 ---
 

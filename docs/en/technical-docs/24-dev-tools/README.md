@@ -2,71 +2,75 @@
 
 - **CLI Tools**
   - **Scaffolding & Architecture**
-    - [Scaff Module](./01-scaffolding-module.md) -- Comprehensive architectural reference and operational manual for scaffModule within the SCRIPE ecosystem.
-    - [Scaff Blueprint](./02-scaffolding-blueprint.md) -- Comprehensive architectural reference and operational manual for scaffBlueprint within the SCRIPE ecosystem.
+    - [Scaff Module](./dt-cli/dt-cli-scaffolding/01-scaffolding-module.md) -- Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
+    - [Scaff Blueprint](./dt-cli/dt-cli-scaffolding/02-scaffolding-blueprint.md) -- Reverse-engineer and validate BlueprintV1 JSON specs, verify @scripe/codegen parity, reconcile essential DB catalogs, and execute platform rebranding.
   - **Code Generation & Slices**
-    - [Code Domain](./01-codegen-domain.md) -- Comprehensive architectural reference and operational manual for codeDomain within the SCRIPE ecosystem.
-    - [Code App](./02-codegen-application.md) -- Comprehensive architectural reference and operational manual for codeApp within the SCRIPE ecosystem.
-    - [Code Ui](./03-codegen-ui.md) -- Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+    - [Code Domain](./dt-cli/dt-cli-codegen/03-codegen-domain.md) -- Scaffold domain entities, value events, specifications, enums, state machines, cross-module contracts, and evolve existing entities.
+    - [Code App](./dt-cli/dt-cli-codegen/04-codegen-application.md) -- Generate AstraFlow CQRS commands/queries, DTOs, mappers, controllers, validators, services, and background jobs.
+    - [Code Ui](./dt-cli/dt-cli-codegen/05-codegen-ui.md) -- Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
   - **Database Lifecycle & Multi-DB**
-    - [Db Migrations](./01-db-migrations.md) -- Comprehensive architectural reference and operational manual for dbMigrations within the SCRIPE ecosystem.
-    - [Db Ops](./02-db-operations.md) -- Comprehensive architectural reference and operational manual for dbOps within the SCRIPE ecosystem.
+    - [Db Migrations](./dt-cli/dt-cli-database/06-db-migrations.md) -- Author and apply Multi-DB EF Core migrations across SQL Server, Oracle, and PostgreSQL, inspect schema drift (db diff), and manage Multi-DB RLS policies.
+    - [Db Ops](./dt-cli/dt-cli-database/07-db-operations.md) -- Run idempotent production/dev seeders, physical backups & restores, schema snapshots, SQL exports, and transactional Outbox/Inbox replay/purge.
   - **Build & Development Servers**
-    - [Build Servers](./01-build-servers.md) -- Comprehensive architectural reference and operational manual for buildServers within the SCRIPE ecosystem.
-    - [Packages Env](./02-packages-env.md) -- Comprehensive architectural reference and operational manual for packagesEnv within the SCRIPE ecosystem.
+    - [Build Servers](./dt-cli/dt-cli-build-dev/08-build-servers.md) -- Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
+    - [Packages Env](./dt-cli/dt-cli-build-dev/09-packages-env.md) -- Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Next.js / CLI) packages.
   - **Quality Gates & Testing**
-    - [Quality Check](./01-quality-check.md) -- Comprehensive architectural reference and operational manual for qualityCheck within the SCRIPE ecosystem.
-    - [Quality Tests](./02-quality-tests.md) -- Comprehensive architectural reference and operational manual for qualityTests within the SCRIPE ecosystem.
+    - [Quality Check](./dt-cli/dt-cli-quality/10-quality-check.md) -- Execute the universal pre-push quality gate (oxlint, Roslynator, CSharpier, oxfmt, build, test, locales, EF diff) with --changed/--base PR scoping.
+    - [Quality Tests](./dt-cli/dt-cli-quality/11-quality-tests.md) -- Run .NET backend tests, Vitest suites, Playwright E2E browsers, Storybook builds, and Cobertura/LCOV coverage merges.
   - **Docker & Container Ops**
-    - [Docker Compose](./01-docker-compose.md) -- Comprehensive architectural reference and operational manual for dockerCompose within the SCRIPE ecosystem.
+    - [Docker Compose](./dt-cli/dt-cli-docker/12-docker-compose.md) -- Control Docker Compose stacks, monolith/observability profiles, container builds, log streaming, and health status.
   - **AstraFlow**
-    - [AstraFlow CLI](./01-astraflow.md) -- Install, call and automate the AstraFlow.Cli dotnet tool through scripe astraflow: inspect, validate, report, diff, graph, scan, baselines, CI compare gate, export bundle and doctor.
+    - [AstraFlow CLI](./dt-cli/dt-cli-astraflow/21-astraflow.md) -- Install, call and automate the AstraFlow.Cli dotnet tool through scripe astraflow: inspect, validate, report, diff, graph, scan, baselines, CI compare gate, export bundle and doctor.
   - **Enterprise Crypto & Security**
-    - [Crypto Envelope](./01-crypto-envelope.md) -- Comprehensive architectural reference and operational manual for cryptoEnvelope within the SCRIPE ecosystem.
-    - [Sec Audit](./02-security-audit.md) -- Comprehensive architectural reference and operational manual for secAudit within the SCRIPE ecosystem.
+    - [Crypto Envelope](./dt-cli/dt-cli-security/13-crypto-envelope.md) -- Manage AES-256-GCM + HKDF-SHA256 Magic Frame v2 keyrings: inspect status, rotate keys, run zero-downtime rewraps, verify payloads, and revoke compromised keys.
+    - [Sec Audit](./dt-cli/dt-cli-security/14-security-audit.md) -- Run dependency vulnerability audits, license compliance checks, source secret scans, CORS policy verification, and PBAC permission audits.
   - **Multi-Tenancy & Performance**
-    - [Tenant Mgmt](./01-tenant-management.md) -- Comprehensive architectural reference and operational manual for tenantMgmt within the SCRIPE ecosystem.
-    - [Cache Feat](./02-cache-features.md) -- Comprehensive architectural reference and operational manual for cacheFeat within the SCRIPE ecosystem.
+    - [Tenant Mgmt](./dt-cli/dt-cli-tenants/15-tenant-management.md) -- List, clone, GDPR-export, and verify multi-tenant boundaries and EF query filters across modules.
+    - [Cache Feat](./dt-cli/dt-cli-tenants/16-cache-features.md) -- Flush or inspect Redis cache partitions and list or toggle tenant-scoped feature flags.
   - **Localization Engine**
-    - [Loc Engine](./01-localization-engine.md) -- Comprehensive architectural reference and operational manual for locEngine within the SCRIPE ecosystem.
+    - [Loc Engine](./dt-cli/dt-cli-locales/17-localization-engine.md) -- Audit EN/AR and 7-language Docs Portal locale parity, scaffold new languages, sync missing keys, and export localization reports.
   - **Environment & Configuration**
-    - [Env Config](./01-environment-config.md) -- Comprehensive architectural reference and operational manual for envConfig within the SCRIPE ecosystem.
+    - [Env Config](./dt-cli/dt-cli-env/18-environment-config.md) -- Initialize and validate .env and appsettings configurations, generate frontend .env files, and mint cryptographic secrets and X.509 certificates.
   - **Platform Diagnostics & Intel**
-    - [Plat Diag](./01-platform-diagnostics.md) -- Comprehensive architectural reference and operational manual for platDiag within the SCRIPE ecosystem.
-    - [Arch Intel](./02-arch-intelligence.md) -- Comprehensive architectural reference and operational manual for archIntel within the SCRIPE ecosystem.
+    - [Plat Diag](./dt-cli/dt-cli-diagnostics/19-platform-diagnostics.md) -- Run platform diagnostics (info, doctor), Undo Journal rollbacks, 20-theme customization, PR workflows, mobile checks, skill search, and OpenTelemetry tracing.
+    - [Arch Intel](./dt-cli/dt-cli-diagnostics/20-arch-intelligence.md) -- Audit 99 Clean Architecture & security rules (arch-check), visualize dependency graphs, measure complexity, find dead code, and manage 13 docs CLI workflows.
 - **SCRIPE Studio**
   - **Studio Core & Architecture**
-    - [Overview](./01-overview.md) -- Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
-    - [Dashboard](./02-dashboard.md) -- Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+    - [Overview](./dt-studio/dt-studio-core/01-overview.md) -- Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
+    - [Dashboard](./dt-studio/dt-studio-core/02-dashboard.md) -- Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
   - **Visual Domain & Schema Design**
-    - [Modules](./01-modules.md) -- Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
-    - [Schema Designer](./02-schema-designer.md) -- Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
-    - [Prop Builder](./03-property-builder.md) -- Comprehensive architectural reference and operational manual for propBuilder within the SCRIPE ecosystem.
-    - [Live Ide](./04-live-ide.md) -- Comprehensive architectural reference and operational manual for liveIde within the SCRIPE ecosystem.
+    - [Modules](./dt-studio/dt-studio-design/03-modules.md) -- Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
+    - [Schema Designer](./dt-studio/dt-studio-design/04-schema-designer.md) -- Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
+    - [Prop Builder](./dt-studio/dt-studio-design/05-property-builder.md) -- Visual Property DSL editor supporting all scalar types, enums, foreign keys, validation constraints, PII flags, and UI hints.
+    - [Live Ide](./dt-studio/dt-studio-design/06-live-ide.md) -- Real-time code preview pane powered by @scripe/codegen showing generated C#, TypeScript, SQL DDL, and Mermaid diagrams before disk apply.
   - **Generators & Artifact Catalog**
-    - [Generators](./01-generators.md) -- Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+    - [Generators](./dt-studio/dt-studio-codegen/07-generators.md) -- Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
   - **Database & Multi-DB Management**
-    - [Database](./01-database.md) -- Comprehensive architectural reference and operational manual for database within the SCRIPE ecosystem.
+    - [Database](./dt-studio/dt-studio-persistence/08-database.md) -- Visual Multi-DB migration manager, seeding, backups, schema comparison, snapshots, migration history, and SQL export.
+    - [Catalog Sync](./dt-studio/dt-studio-persistence/22-catalog.md) -- Visual baseline reconciliation (/catalog) comparing code-defined permissions, roles, features, editions, workspaces, and menus against the database.
   - **Servers & Container Ops**
-    - [Servers](./01-servers.md) -- Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
-    - [Docker](./02-docker.md) -- Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+    - [Servers](./dt-studio/dt-studio-ops/09-servers.md) -- Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
+    - [Docker](./dt-studio/dt-studio-ops/10-docker.md) -- Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
   - **Environment & Package Explorer**
-    - [Environment](./01-environment.md) -- Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
-    - [Packages](./02-packages.md) -- Comprehensive architectural reference and operational manual for packages within the SCRIPE ecosystem.
+    - [Environment](./dt-studio/dt-studio-config/11-environment.md) -- Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
+    - [Packages](./dt-studio/dt-studio-config/12-packages.md) -- Manage pnpm frontend packages and module/layer-targeted NuGet packages with outdated dependency alerts.
   - **Architecture & Testing Governance**
-    - [Quality Arch](./01-quality-arch.md) -- Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
-    - [Testing](./02-testing.md) -- Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+    - [Quality Arch](./dt-studio/dt-studio-quality/13-quality-arch.md) -- Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
+    - [Testing](./dt-studio/dt-studio-quality/14-testing.md) -- Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
+    - [Documentation Hub](./dt-studio/dt-studio-quality/23-documentation.md) -- Browse, search, score, validate, and export SCRIPE documentation across all 7 languages from Studio (/documentation).
   - **Security, Tenants & Locales**
-    - [Localization](./01-localization.md) -- Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
-    - [Enterprise Crypto](./02-enterprise-crypto.md) -- Comprehensive architectural reference and operational manual for enterpriseCrypto within the SCRIPE ecosystem.
-    - [Sec Tenants](./03-security-tenants.md) -- Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+    - [Localization](./dt-studio/dt-studio-security/15-localization.md) -- Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
+    - [Enterprise Crypto](./dt-studio/dt-studio-security/16-enterprise-crypto.md) -- Manage tenant isolation, Redis cache, feature flags, webhooks, and cryptographic keyring workflows from Studio.
+    - [Sec Tenants](./dt-studio/dt-studio-security/17-security-tenants.md) -- Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
+    - [Cryptography Studio](./dt-studio/dt-studio-security/25-crypto.md) -- Live keyring monitoring, Magic Frame v2 status, key rotation, and zero-downtime database rewrap console (/crypto).
   - **AstraFlow**
-    - [AstraFlow](./01-astraflow.md) -- Tour of the AstraFlow page in SCRIPE Studio: Workbench, Graph viewer, Baselines and Doctor tabs, plus the engine API behind them.
+    - [AstraFlow](./dt-studio/dt-studio-astraflow/21-astraflow.md) -- Tour of the AstraFlow page in SCRIPE Studio: Workbench, Graph viewer, Baselines and Doctor tabs, plus the engine API behind them.
   - **Command Palette & Monitoring**
-    - [Term Palette](./01-terminal-palette.md) -- Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
-    - [Monitoring](./02-monitoring.md) -- Comprehensive architectural reference and operational manual for monitoring within the SCRIPE ecosystem.
+    - [Term Palette](./dt-studio/dt-studio-terminal/18-terminal-palette.md) -- Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
+    - [Monitoring](./dt-studio/dt-studio-terminal/19-monitoring.md) -- Health endpoint probes (/health, /health/ready), Serilog and Docker log streaming, Redis stats, and OpenTelemetry tracing.
+    - [Theme Lab (20)](./dt-studio/dt-studio-terminal/24-themes.md) -- Interactive showcase and live switcher for all 20 SCRIPE CLI and Studio visual directions (/themes).
   - **Engine Internals & API Protocol**
-    - [Engine Api](./01-engine-api.md) -- Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+    - [Engine Api](./dt-studio/dt-studio-internals/20-engine-api.md) -- Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

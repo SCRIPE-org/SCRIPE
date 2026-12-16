@@ -1,6 +1,6 @@
 # Environment
 
-Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
 
 Deep architectural dive and developer guide for environment, detailing operational workflows, parameters, and verification gates.
 
@@ -45,7 +45,7 @@ graph TD
 
 ### Step 1: Environment
 
-Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
 
 <!-- Step 1: Scaffold Local Environment -->
 ```bash
@@ -54,7 +54,7 @@ scripe env init
 
 ### Step 2: Environment
 
-Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
 
 <!-- Step 2: Generate Cryptographic Keys -->
 ```bash
@@ -63,7 +63,7 @@ scripe secrets generate
 
 ### Step 3: Environment
 
-Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
 
 <!-- Step 3: Enforce Config Schema -->
 ```bash
@@ -89,7 +89,7 @@ public class SampleEnvironmentEntity : AuditableEntity
 > [!TIP]
 > **Environment**
 > 
-> Comprehensive architectural reference and operational manual for environment within the SCRIPE ecosystem.
+> Tabbed .env and appsettings*.json editor with regex-based secret auto-masking, validation, and secret minting.
 
 ---
 

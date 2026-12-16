@@ -1,6 +1,6 @@
 # Tenant Mgmt
 
-Comprehensive architectural reference and operational manual for tenantMgmt within the SCRIPE ecosystem.
+List, clone, GDPR-export, and verify multi-tenant boundaries and EF query filters across modules.
 
 Deep architectural dive and developer guide for tenantMgmt, detailing operational workflows, parameters, and verification gates.
 
@@ -123,7 +123,7 @@ $ scripe tenant export 8a1e-4bf2 --format zip --out ./dsr-exports
 > [!NOTE]
 > **Tenant Mgmt**
 > 
-> Comprehensive architectural reference and operational manual for tenantMgmt within the SCRIPE ecosystem.
+> List, clone, GDPR-export, and verify multi-tenant boundaries and EF query filters across modules.
 
 ---
 
