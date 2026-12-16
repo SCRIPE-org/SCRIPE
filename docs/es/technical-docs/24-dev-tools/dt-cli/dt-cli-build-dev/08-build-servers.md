@@ -40,7 +40,7 @@ Motor SCRIPE: Ejecutado exitosamente para [Start]. Artefactos generados verifica
 
 ### Comando Build
 
-Compila objetivos del monorepo (backend .NET 9, frontend Next.js 15 o portal de documentación) con TreatWarningsAsErrors activado.
+Compila objetivos del monorepo (backend .NET 10, frontend Next.js 16 o portal de documentación) con TreatWarningsAsErrors activado.
 
 <!-- Syntax & Example -->
 ```bash

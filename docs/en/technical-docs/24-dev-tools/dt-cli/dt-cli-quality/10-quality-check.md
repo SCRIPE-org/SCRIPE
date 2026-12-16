@@ -1,6 +1,6 @@
 # Quality Check
 
-Comprehensive architectural reference and operational manual for qualityCheck within the SCRIPE ecosystem.
+Execute the universal pre-push quality gate (oxlint, Roslynator, CSharpier, oxfmt, build, test, locales, EF diff) with --changed/--base PR scoping.
 
 Deep architectural dive and developer guide for qualityCheck, detailing operational workflows, parameters, and verification gates.
 
@@ -13,14 +13,14 @@ $ scripe check
 SCRIPE Engine: Executed successfully for [Check]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Linting (oxlint)
+#### Linting (oxlint + Roslynator)
 
 ```bash
 $ scripe lint --fix
 SCRIPE Engine: Executed successfully for [Lint]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Formatting (CSharpier)
+#### Formatting (CSharpier + oxfmt)
 
 ```bash
 $ scripe format --check
@@ -42,25 +42,28 @@ The universal quality gate: executes linting, formatting, backend build, fronten
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe check [--quick] [--fix] [--json]
+$ scripe check [--quick] [--fix] [--changed] [--base <ref>] [--verify-seed] [--skip-db-diff] [--json]
 
 # Real-world usage:
-$ scripe check --fix
+$ scripe check --quick --changed --base origin/development
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --quick | boolean | false | Fast mode: run linting + compilation only, skipping test execution |
-| --fix | boolean | false | Automatically auto-fix lint and code formatting violations before verifying |
-| --json | boolean | false | Structured JSON audit output for pull request gatekeepers |
+| --quick | boolean | false | Fast mode: run linting, formatting, compilation, locales, and EF diff without full test suites |
+| --fix | boolean | false | Auto-fix lint and formatting violations before verifying |
+| --changed | boolean | false | Scope lint, format, and arch-check checks to files changed in git |
+| --base <ref> | string | auto | Git base ref for --changed PR scoping (e.g. origin/development) |
+| --verify-seed / --skip-db-diff | boolean | false | Run 2x idempotent seeding check or skip EF pending-model check |
+| --json | boolean | false | Structured JSON audit output for CI pipelines |
 
 ### Lint Command
 
-Runs Oxlint and ESLint across frontend TypeScript code enforcing accessibility and modern React patterns.
+Runs Oxlint (TypeScript) and Roslynator (C#) across frontend TypeScript code enforcing accessibility and modern React patterns.
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe lint [target] [--fix] [--dry-run]
+$ scripe lint [target] [--fix] [--changed] [--base <ref>] [--oxc] [--roslynator] [--dry-run]
 
 # Real-world usage:
 $ scripe lint frontend --fix
@@ -68,8 +71,10 @@ $ scripe lint frontend --fix
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| [target] | frontend | backend | docs | all | Target codebase subsystem |
-| --fix | boolean | false | Auto-fix detected stylistic issues in place |
+| [target] | frontend | backend | docs | mobile | all | Target subsystem (oxlint for TS, Roslynator for C#, dart analyze for mobile) |
+| --fix | boolean | false | Auto-fix detected issues in place |
+| --changed / --base <ref> | boolean / string | false | Scope lint to branch-changed files only |
+| --oxc / --roslynator | boolean | false | Explicitly invoke oxlint or Roslynator pass |
 | --dry-run | boolean | false | Preview what --fix would change without modifying files |
 
 ### Format Command
@@ -78,17 +83,18 @@ Formats all source code (.cs, .ts, .tsx, .json, .md) according to repository sty
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe format [target] [--check] [--dry-run]
+$ scripe format [target] [--check] [--changed] [--base <ref>] [--csharpier] [--dry-run]
 
 # Real-world usage:
-$ scripe format --check
+$ scripe format --check --changed --base origin/development
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| [target] | frontend | backend | docs | all | Target subsystem |
-| --check | boolean | false | Verify-only mode (fails with non-zero exit code if unformatted) |
-| --dry-run | boolean | false | Show unified diff of unformatted files |
+| [target] | frontend | backend | docs | mobile | all | Target subsystem (CSharpier for C#, oxfmt+oxlint for TS, dart format for mobile) |
+| --check | boolean | false | Verify-only mode (exits non-zero if unformatted) |
+| --changed / --base <ref> | boolean / string | false | Format or verify only files modified against the git base ref |
+| --csharpier / --dry-run | boolean | false | Target CSharpier directly or preview changes without writing |
 
 ### Analyze Command
 
@@ -111,7 +117,7 @@ $ scripe analyze frontend --size
 > [!NOTE]
 > **Quality Check**
 > 
-> Comprehensive architectural reference and operational manual for qualityCheck within the SCRIPE ecosystem.
+> Execute the universal pre-push quality gate (oxlint, Roslynator, CSharpier, oxfmt, build, test, locales, EF diff) with --changed/--base PR scoping.
 
 ---
 

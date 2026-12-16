@@ -1,6 +1,6 @@
 # Overview
 
-Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
 
 Deep architectural dive and developer guide for overview, detailing operational workflows, parameters, and verification gates.
 
@@ -35,7 +35,7 @@ graph TD
 
 | Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
 | --- | --- | --- | --- |
-| Global Command Palette | Ctrl + K / Cmd + K | Hidden | Fuzzy search across all 60+ commands, pages, and generators with instant execution |
+| Global Command Palette | Ctrl + K / Cmd + K | Hidden | Fuzzy search across 88 static commands, generators, blueprints, and dynamic workspace modules |
 | Live IDE File Search | Ctrl + P / Cmd + P | Focused | Filters AST preview file tree by relative path with nearest substring matching |
 | Target Stack Tabs | Tab Click (Full/BE/FE) | Full Stack | Filters file tree to show both, backend-only (.cs), or frontend-only (.ts/.tsx) |
 | Mermaid ERD Modal | Click 'View ERD' | Closed | Opens interactive zoomable entity-relationship diagram with markdown copy button |
@@ -46,16 +46,16 @@ graph TD
 
 ### Step 1: Overview
 
-Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
 
 <!-- Step 1: Launch Studio Daemon & UI -->
 ```bash
-pnpm studio:dev
+scripe studio --dev
 ```
 
 ### Step 2: Overview
 
-Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
 
 <!-- Step 2: Scaffold Initial Domain Module -->
 ```bash
@@ -64,7 +64,7 @@ scripe new-module Logistics --workspace logistics
 
 ### Step 3: Overview
 
-Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
 
 <!-- Step 3: Universal Quality Gate Verification -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleOverviewEntity : AuditableEntity
 > [!TIP]
 > **Overview**
 > 
-> Comprehensive architectural reference and operational manual for overview within the SCRIPE ecosystem.
+> Architecture and quick tour of SCRIPE Studio v5.1.0 (Next.js 16.4.5 UI on :4200 + Express 5 Engine on :4201 + @scripe/codegen).
 
 ---
 

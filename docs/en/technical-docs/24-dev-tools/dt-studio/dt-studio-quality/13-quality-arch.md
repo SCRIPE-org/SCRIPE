@@ -1,6 +1,6 @@
 # Quality Arch
 
-Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
 
 Deep architectural dive and developer guide for qualityArch, detailing operational workflows, parameters, and verification gates.
 
@@ -44,7 +44,7 @@ graph TD
 
 ### Step 1: Quality Arch
 
-Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
 
 <!-- Step 1: Validate Clean Architecture -->
 ```bash
@@ -53,7 +53,7 @@ scripe arch-check
 
 ### Step 2: Quality Arch
 
-Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
 
 <!-- Step 2: Run Monorepo Linter -->
 ```bash
@@ -62,7 +62,7 @@ scripe lint --fix
 
 ### Step 3: Quality Arch
 
-Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
 
 <!-- Step 3: Verify Code Formatting -->
 ```bash
@@ -88,7 +88,7 @@ public class SampleQualityArchEntity : AuditableEntity
 > [!TIP]
 > **Quality Arch**
 > 
-> Comprehensive architectural reference and operational manual for qualityArch within the SCRIPE ecosystem.
+> Run oxlint, Roslynator, CSharpier, oxfmt, full check gates, and the 99-rule Architecture Compliance Auditor with DOCX/HTML export.
 
 ---
 

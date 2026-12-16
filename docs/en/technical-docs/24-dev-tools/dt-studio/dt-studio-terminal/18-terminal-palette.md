@@ -1,6 +1,6 @@
 # Term Palette
 
-Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
 
 Deep architectural dive and developer guide for termPalette, detailing operational workflows, parameters, and verification gates.
 
@@ -44,7 +44,7 @@ graph TD
 
 ### Step 1: Term Palette
 
-Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
 
 <!-- Step 1: Open Command Palette -->
 ```bash
@@ -53,7 +53,7 @@ Press Ctrl+K
 
 ### Step 2: Term Palette
 
-Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
 
 <!-- Step 2: Filter Actions -->
 ```bash
@@ -62,7 +62,7 @@ Type 'Generate Feature'
 
 ### Step 3: Term Palette
 
-Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
 
 <!-- Step 3: Execute Selected Command -->
 ```bash
@@ -88,7 +88,7 @@ public class SampleTermPaletteEntity : AuditableEntity
 > [!TIP]
 > **Term Palette**
 > 
-> Comprehensive architectural reference and operational manual for termPalette within the SCRIPE ecosystem.
+> Multi-tab Socket.io ANSI terminal and Ctrl+K Command Palette with 88 static shortcuts plus dynamic workspace modules.
 
 ---
 

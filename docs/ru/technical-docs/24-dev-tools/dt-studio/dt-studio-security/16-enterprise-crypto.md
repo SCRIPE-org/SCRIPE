@@ -46,9 +46,9 @@ graph TD
 
 Полное архитектурное руководство и руководство по эксплуатации для enterpriseCrypto в экосистеме SCRIPE.
 
-<!-- Step 1: Rotate Key Encryption Key -->
+<!-- Step 1: Rotate Platform Keyring -->
 ```bash
-scripe crypto rotate-key
+scripe crypto rotate --platform
 ```
 
 ### Step 2: Документация Enterprise Crypto
@@ -57,16 +57,16 @@ scripe crypto rotate-key
 
 <!-- Step 2: Rewrap Field Ciphertexts -->
 ```bash
-scripe crypto re-encrypt --all
+scripe crypto rewrap --batch 500
 ```
 
 ### Step 3: Документация Enterprise Crypto
 
 Полное архитектурное руководство и руководство по эксплуатации для enterpriseCrypto в экосистеме SCRIPE.
 
-<!-- Step 3: Verify Keyring Integrity -->
+<!-- Step 3: Verify Magic Frame v2 Integrity -->
 ```bash
-scripe crypto audit-keys
+scripe crypto verify
 ```
 
 <!-- Domain/Entities/ENTERPRISECRYPTOSample.cs -->

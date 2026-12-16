@@ -132,15 +132,48 @@ $ scripe db status --all
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe db diff -m <module>
+$ scripe db diff [-m <module>] [-p <provider>] [--all-providers] [-e <env>] [--no-build]
 
 # Real-world usage:
-$ scripe db diff -m Billing
+$ scripe db diff --all-providers -m Billing
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| -m, --module <module> | string (required) | - | Target backend module name |
+| -m, --module <module> | string | - | Target backend module name |
+| -p, --provider <provider> | SqlServer | Oracle | PostgreSql | Configured | Inspect a single provider |
+| --all-providers | boolean | false | Check EF Core model parity across SqlServer, Oracle, and PostgreSql |
+| -e, --env <environment> | production | development | local | local | Target environment |
+| --no-build | boolean | false | Skip Host API pre-build before running dotnet ef diff |
+
+### scripe db rls
+
+فحص وتطبيق والتحقق من سياسات أمان مستوى الصفوف (RLS) وتهيئة أدوار التشغيل الأقل امتيازاً (scripe_app / scripe_migrator) عبر قواعد البيانات الثلاث.
+
+<!-- Syntax & Example -->
+```bash
+$ scripe db rls <status|apply|verify|setup-dev-role> [-m <module> | --all] [-e <env>]
+
+# Inspect role privileges & table policy coverage:
+$ scripe db rls status --all
+
+# Idempotently apply RLS policies & FORCE ROW LEVEL SECURITY:
+$ scripe db rls apply --all --mode enforce
+
+# Verify NOSUPERUSER / NOBYPASSRLS role & fail-closed canary isolation:
+$ scripe db rls verify --all
+
+# Provision local dev scripe_app + scripe_migrator roles (blocked in Production):
+$ scripe db rls setup-dev-role
+```
+
+| Parameter / Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| status | apply | verify | setup-dev-role | subcommand | - | RLS inspection, policy application, canary verification, or dev role provisioning |
+| -m, --module <name> / --all | string / boolean | - | Target one module or all 22 EF Core DbContext schemas |
+| --mode <off|audit|enforce> | string | enforce | RLS enforcement mode for `db rls apply` |
+| -e, --env <environment> | string | local | Target environment; Production requires `--confirm` (`setup-dev-role` is permanently blocked) |
+| --dry-run / --json | boolean | false | Preview DDL without mutating or emit JSON report |
 
 ### أمر Reset
 

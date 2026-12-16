@@ -1,6 +1,6 @@
 # Engine Api
 
-Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
 Deep architectural dive and developer guide for engineApi, detailing operational workflows, parameters, and verification gates.
 
@@ -35,38 +35,38 @@ graph TD
 
 | Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
 | --- | --- | --- | --- |
-| REST API Endpoints Table | Inspect Specs | GET/POST/PUT | Documents /api/workspace, /api/scaffold, /api/diff, and /api/process |
-| WebSocket JSON-RPC 2.0 Bus | Inspect Protocol | ws://:4201/rpc | Details real-time terminal streaming, process exits, and file change events |
-| X-Studio-Token Security Header | Inspect Header | Single-Use Secret | Secures local daemon communication against unauthorized browser requests |
-| Virtual Filesystem Sandbox | Inspect Layer | In-Memory AST | Documents the in-memory compiler isolating changes until explicit user apply |
+| 17 DI Controllers (182 Routes) | Inspect Specs | GET/POST/PUT/DELETE | Documents /api/modules, /api/codegen, /api/catalog, /api/astraflow, /api/database, /api/docs, and /api/diagnostics |
+| Socket.io Command Streamer | Inspect Protocol | ws://127.0.0.1:4201 | Streams real-time command:output, command:complete, command:error, and health:update events |
+| Bearer Engine Token Auth | Inspect Header | .studio/token | Authorization: Bearer <token> via Next.js /api/token loopback guard on all 181 non-health endpoints |
+| @scripe/codegen Live Engine | Inspect Layer | Zero-I/O SSOT | Renders BlueprintV1 files and Mermaid ERDs identically in browser and Node.js before disk apply |
 
 ### Engine Api
 
 ### Step 1: Engine Api
 
-Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
-<!-- Step 1: Query Workspace State -->
+<!-- Step 1: Query Modules State -->
 ```bash
-curl http://localhost:4201/api/workspace
+curl -H "Authorization: Bearer $STUDIO_TOKEN" http://127.0.0.1:4201/api/modules
 ```
 
 ### Step 2: Engine Api
 
-Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
-<!-- Step 2: Connect WebSocket RPC -->
+<!-- Step 2: Connect Studio UI & Socket.io -->
 ```bash
-wscat -c ws://localhost:4201/rpc
+scripe studio --dev --port 4200 --engine-port 4201
 ```
 
 ### Step 3: Engine Api
 
-Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
-<!-- Step 3: Compute AST Diff -->
+<!-- Step 3: Preview @scripe/codegen Blueprint -->
 ```bash
-curl -X POST http://localhost:4201/api/diff
+curl -X POST -H "Authorization: Bearer $STUDIO_TOKEN" -H "Content-Type: application/json" http://127.0.0.1:4201/api/codegen/preview -d '{}'
 ```
 
 <!-- Domain/Entities/ENGINEAPISample.cs -->
@@ -88,7 +88,7 @@ public class SampleEngineApiEntity : AuditableEntity
 > [!TIP]
 > **Engine Api**
 > 
-> Comprehensive architectural reference and operational manual for engineApi within the SCRIPE ecosystem.
+> Express 5 + Socket.io + better-sqlite3 v12 Engine internals: 17 DI controllers, 182 REST endpoints, Bearer token auth, and @scripe/codegen preview.
 
 ---
 

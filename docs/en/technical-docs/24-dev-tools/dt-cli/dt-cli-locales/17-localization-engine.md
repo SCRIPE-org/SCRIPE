@@ -1,6 +1,6 @@
 # Loc Engine
 
-Comprehensive architectural reference and operational manual for locEngine within the SCRIPE ecosystem.
+Audit EN/AR and 7-language Docs Portal locale parity, scaffold new languages, sync missing keys, and export localization reports.
 
 Deep architectural dive and developer guide for locEngine, detailing operational workflows, parameters, and verification gates.
 
@@ -152,7 +152,7 @@ $ scripe locale export --format xliff --out ./translations
 > [!NOTE]
 > **Loc Engine**
 > 
-> Comprehensive architectural reference and operational manual for locEngine within the SCRIPE ecosystem.
+> Audit EN/AR and 7-language Docs Portal locale parity, scaffold new languages, sync missing keys, and export localization reports.
 
 ---
 

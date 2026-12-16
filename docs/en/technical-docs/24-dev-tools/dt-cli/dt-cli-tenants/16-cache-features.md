@@ -1,6 +1,6 @@
 # Cache Feat
 
-Comprehensive architectural reference and operational manual for cacheFeat within the SCRIPE ecosystem.
+Flush or inspect Redis cache partitions and list or toggle tenant-scoped feature flags.
 
 Deep architectural dive and developer guide for cacheFeat, detailing operational workflows, parameters, and verification gates.
 
@@ -138,7 +138,7 @@ $ scripe feature list
 > [!NOTE]
 > **Cache Feat**
 > 
-> Comprehensive architectural reference and operational manual for cacheFeat within the SCRIPE ecosystem.
+> Flush or inspect Redis cache partitions and list or toggle tenant-scoped feature flags.
 
 ---
 

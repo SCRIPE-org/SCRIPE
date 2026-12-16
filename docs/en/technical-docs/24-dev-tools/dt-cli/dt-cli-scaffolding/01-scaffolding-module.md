@@ -1,6 +1,6 @@
 # Scaff Module
 
-Comprehensive architectural reference and operational manual for scaffModule within the SCRIPE ecosystem.
+Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
 
 Deep architectural dive and developer guide for scaffModule, detailing operational workflows, parameters, and verification gates.
 
@@ -222,7 +222,7 @@ $ scripe remove-bg-service Billing --confirm
 > [!NOTE]
 > **Scaff Module**
 > 
-> Comprehensive architectural reference and operational manual for scaffModule within the SCRIPE ecosystem.
+> Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
 
 ---
 

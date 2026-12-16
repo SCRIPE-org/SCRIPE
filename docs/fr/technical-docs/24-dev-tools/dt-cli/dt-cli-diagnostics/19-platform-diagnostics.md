@@ -34,7 +34,7 @@ Moteur SCRIPE : Exécution réussie pour [Info]. Artefacts générés vérifiés
 #### Safe Scaffolding Undo
 
 ```bash
-$ scripe undo --last
+$ scripe undo --dry-run
 Moteur SCRIPE : Exécution réussie pour [Undo]. Artefacts générés vérifiés avec 0 avertissement.
 ```
 
@@ -86,17 +86,19 @@ Exécute la commande d'entreprise Undo avec des paramètres typés, des contrôl
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe undo [--last] [--id <transactionId>] [--confirm]
+$ scripe undo [--list] [--id <transactionId>] [--dry-run] [--force]
 
-# Real-world usage:
-$ scripe undo --last
+# Backups stored in .scripe/undo/<id>/manifest.json & blobs/:
+$ scripe undo --list
+$ scripe undo --dry-run
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --last | boolean | true | Roll back the most recent scaffolding operation using transaction ledger |
-| --id <id> | string | - | Specific scaffolding journal transaction ID to selectively reverse |
-| --confirm | boolean | false | Bypass interactive terminal confirmation before file deletions |
+| --list | boolean | false | List journaled generator/scaffolding runs |
+| --id <id> | string | latest | Roll back a specific journaled run ID |
+| --dry-run | boolean | false | Preview files that will be deleted or restored |
+| --force | boolean | false | Revert even if files were manually edited after generation |
 
 ### Commande List
 
@@ -121,15 +123,16 @@ Exécute la commande d'entreprise Theme avec des paramètres typés, des contrô
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe theme [default|matrix|cyberpunk|minimal]
+$ scripe theme <list|current|preview|set> [theme] [--all] [--json]
 
-# Real-world usage:
-$ scripe theme cyberpunk
+# Choose from 20 visual directions (1-20 or ID e.g. tri-material):
+$ scripe theme list
+$ scripe theme set tri-material
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| [name] | string | default | CLI terminal aesthetic palette to activate for terminal outputs |
+| list | current | preview | set | subcommand | - | List all 20 themes, inspect active config, preview banners, or persist theme |
 
 ### Commande Health
 
@@ -172,15 +175,24 @@ Exécute la commande d'entreprise Trace avec des paramètres typés, des contrô
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe trace <traceId>
+$ scripe trace [--port <port>]
+$ scripe pr <create|status> [-r <repo>] [-t <title>]
+$ scripe mobile check [--analyze-only|--tests-only]
+$ scripe skill <list|find> [query] [--json]
+$ scripe eval-agent [--suite <name>] [--json]
 
 # Real-world usage:
-$ scripe trace tr-8f92a104
+$ scripe pr status
+$ scripe skill find "database rls"
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| <traceId> | string (required) | - | Distributed OpenTelemetry activity trace ID to inspect across microservices |
+| trace [-p <port>] | command | 4317 | Start terminal OpenTelemetry trace viewer |
+| pr <create|status> | subcommand | - | Open template-populated PRs and inspect check-run readiness across repos |
+| mobile check | command | - | Run flutter analyze & unit tests in SCRIPE-Coach-App |
+| skill <list|find> | subcommand | - | Discover SCRIPE skills, CLI commands, and platform rules |
+| eval-agent | command | - | Run agent discovery & safety benchmark suite |
 
 > [!NOTE]
 > **Documentation Plat Diag**

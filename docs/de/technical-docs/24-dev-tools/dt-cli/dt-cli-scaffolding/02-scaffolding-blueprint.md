@@ -108,14 +108,17 @@ Führt den Enterprise-Befehl Verify mit typsicheren Parametern, Sicherheits-Gate
 <!-- Syntax & Example -->
 ```bash
 $ scripe verify-codegen [--quick]
+$ scripe catalog <discover|diff|sync> [-e <env>] [--dry-run]
 
-# Real-world usage:
+# Real-world usage (powered by @scripe/codegen v5.0.0):
 $ scripe verify-codegen --quick
+$ scripe catalog diff -e development
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| --quick | boolean | false | Run in-memory AST validation and skip slow compilation passes |
+| --quick | boolean | false | Run @scripe/codegen BlueprintV1 validation and golden checks without slow builds |
+| catalog discover | diff | sync | subcommand | - | Reconcile code-defined permissions, roles, features, editions, workspaces, and menus against DB |
 
 > [!NOTE]
 > **Scaff Blueprint Dokumentation**

@@ -1,6 +1,6 @@
 # Servers
 
-Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
 
 Deep architectural dive and developer guide for servers, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Servers
 
-Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
 
 <!-- Step 1: Start Backend in Watch Mode -->
 ```bash
@@ -55,7 +55,7 @@ scripe dev backend
 
 ### Step 2: Servers
 
-Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
 
 <!-- Step 2: Start Frontend with Turbopack -->
 ```bash
@@ -64,7 +64,7 @@ scripe dev frontend
 
 ### Step 3: Servers
 
-Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
 
 <!-- Step 3: Launch Full Orchestrated Stack -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleServersEntity : AuditableEntity
 > [!TIP]
 > **Servers**
 > 
-> Comprehensive architectural reference and operational manual for servers within the SCRIPE ecosystem.
+> Launch and monitor backend, frontend, and docs servers in development or published production modes with port checks.
 
 ---
 

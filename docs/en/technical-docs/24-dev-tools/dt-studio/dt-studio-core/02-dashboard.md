@@ -1,6 +1,6 @@
 # Dashboard
 
-Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
 
 Deep architectural dive and developer guide for dashboard, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Dashboard
 
-Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
 
 <!-- Step 1: Run Environment Diagnostics -->
 ```bash
@@ -55,7 +55,7 @@ scripe doctor --full
 
 ### Step 2: Dashboard
 
-Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
 
 <!-- Step 2: Launch Full Development Stack -->
 ```bash
@@ -64,7 +64,7 @@ scripe dev all
 
 ### Step 3: Dashboard
 
-Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
 
 <!-- Step 3: Probe Readiness Endpoints -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleDashboardEntity : AuditableEntity
 > [!TIP]
 > **Dashboard**
 > 
-> Comprehensive architectural reference and operational manual for dashboard within the SCRIPE ecosystem.
+> Live 0–100 platform health score with sparkline history, module overview, activity feed, and one-click quick actions.
 
 ---
 

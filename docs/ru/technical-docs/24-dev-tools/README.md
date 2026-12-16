@@ -2,67 +2,75 @@
 
 - **Инструменты CLI**
   - **Скаффолдинг и архитектура**
-    - [Документация Scaff Module](./01-scaffolding-module.md) -- Полное архитектурное руководство и руководство по эксплуатации для scaffModule в экосистеме SCRIPE.
-    - [Документация Scaff Blueprint](./02-scaffolding-blueprint.md) -- Полное архитектурное руководство и руководство по эксплуатации для scaffBlueprint в экосистеме SCRIPE.
+    - [Документация Scaff Module](./dt-cli/dt-cli-scaffolding/01-scaffolding-module.md) -- Полное архитектурное руководство и руководство по эксплуатации для scaffModule в экосистеме SCRIPE.
+    - [Документация Scaff Blueprint](./dt-cli/dt-cli-scaffolding/02-scaffolding-blueprint.md) -- Полное архитектурное руководство и руководство по эксплуатации для scaffBlueprint в экосистеме SCRIPE.
   - **Генерация кода и срезы**
-    - [Документация Code Domain](./01-codegen-domain.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeDomain в экосистеме SCRIPE.
-    - [Документация Code App](./02-codegen-application.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeApp в экосистеме SCRIPE.
-    - [Документация Code Ui](./03-codegen-ui.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeUi в экосистеме SCRIPE.
+    - [Документация Code Domain](./dt-cli/dt-cli-codegen/03-codegen-domain.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeDomain в экосистеме SCRIPE.
+    - [Документация Code App](./dt-cli/dt-cli-codegen/04-codegen-application.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeApp в экосистеме SCRIPE.
+    - [Документация Code Ui](./dt-cli/dt-cli-codegen/05-codegen-ui.md) -- Полное архитектурное руководство и руководство по эксплуатации для codeUi в экосистеме SCRIPE.
   - **Жизненный цикл БД и Multi-DB**
-    - [Документация Db Migrations](./01-db-migrations.md) -- Полное архитектурное руководство и руководство по эксплуатации для dbMigrations в экосистеме SCRIPE.
-    - [Документация Db Ops](./02-db-operations.md) -- Полное архитектурное руководство и руководство по эксплуатации для dbOps в экосистеме SCRIPE.
+    - [Документация Db Migrations](./dt-cli/dt-cli-database/06-db-migrations.md) -- Полное архитектурное руководство и руководство по эксплуатации для dbMigrations в экосистеме SCRIPE.
+    - [Документация Db Ops](./dt-cli/dt-cli-database/07-db-operations.md) -- Полное архитектурное руководство и руководство по эксплуатации для dbOps в экосистеме SCRIPE.
   - **Серверы сборки и разработки**
-    - [Документация Build Servers](./01-build-servers.md) -- Полное архитектурное руководство и руководство по эксплуатации для buildServers в экосистеме SCRIPE.
-    - [Документация Packages Env](./02-packages-env.md) -- Полное архитектурное руководство и руководство по эксплуатации для packagesEnv в экосистеме SCRIPE.
+    - [Документация Build Servers](./dt-cli/dt-cli-build-dev/08-build-servers.md) -- Полное архитектурное руководство и руководство по эксплуатации для buildServers в экосистеме SCRIPE.
+    - [Документация Packages Env](./dt-cli/dt-cli-build-dev/09-packages-env.md) -- Полное архитектурное руководство и руководство по эксплуатации для packagesEnv в экосистеме SCRIPE.
   - **Гейты качества и тестирование**
-    - [Документация Quality Check](./01-quality-check.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityCheck в экосистеме SCRIPE.
-    - [Документация Quality Tests](./02-quality-tests.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityTests в экосистеме SCRIPE.
+    - [Документация Quality Check](./dt-cli/dt-cli-quality/10-quality-check.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityCheck в экосистеме SCRIPE.
+    - [Документация Quality Tests](./dt-cli/dt-cli-quality/11-quality-tests.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityTests в экосистеме SCRIPE.
   - **Docker и операции с контейнерами**
-    - [Документация Docker Compose](./01-docker-compose.md) -- Полное архитектурное руководство и руководство по эксплуатации для dockerCompose в экосистеме SCRIPE.
+    - [Документация Docker Compose](./dt-cli/dt-cli-docker/12-docker-compose.md) -- Полное архитектурное руководство и руководство по эксплуатации для dockerCompose в экосистеме SCRIPE.
+  - **AstraFlow**
+    - [AstraFlow CLI](./dt-cli/dt-cli-astraflow/21-astraflow.md) -- Установка, вызов и автоматизация dotnet-инструмента AstraFlow.Cli через scripe astraflow: inspect, validate, report, diff, graph, scan, базовые линии, CI-шлюз compare, пакет экспорта и doctor.
   - **Корпоративная криптография и безопасность**
-    - [Документация Crypto Envelope](./01-crypto-envelope.md) -- Полное архитектурное руководство и руководство по эксплуатации для cryptoEnvelope в экосистеме SCRIPE.
-    - [Документация Sec Audit](./02-security-audit.md) -- Полное архитектурное руководство и руководство по эксплуатации для secAudit в экосистеме SCRIPE.
+    - [Документация Crypto Envelope](./dt-cli/dt-cli-security/13-crypto-envelope.md) -- Полное архитектурное руководство и руководство по эксплуатации для cryptoEnvelope в экосистеме SCRIPE.
+    - [Документация Sec Audit](./dt-cli/dt-cli-security/14-security-audit.md) -- Полное архитектурное руководство и руководство по эксплуатации для secAudit в экосистеме SCRIPE.
   - **Мультитенантность и производительность**
-    - [Документация Tenant Mgmt](./01-tenant-management.md) -- Полное архитектурное руководство и руководство по эксплуатации для tenantMgmt в экосистеме SCRIPE.
-    - [Документация Cache Feat](./02-cache-features.md) -- Полное архитектурное руководство и руководство по эксплуатации для cacheFeat в экосистеме SCRIPE.
+    - [Документация Tenant Mgmt](./dt-cli/dt-cli-tenants/15-tenant-management.md) -- Полное архитектурное руководство и руководство по эксплуатации для tenantMgmt в экосистеме SCRIPE.
+    - [Документация Cache Feat](./dt-cli/dt-cli-tenants/16-cache-features.md) -- Полное архитектурное руководство и руководство по эксплуатации для cacheFeat в экосистеме SCRIPE.
   - **Движок локализации**
-    - [Документация Loc Engine](./01-localization-engine.md) -- Полное архитектурное руководство и руководство по эксплуатации для locEngine в экосистеме SCRIPE.
+    - [Документация Loc Engine](./dt-cli/dt-cli-locales/17-localization-engine.md) -- Полное архитектурное руководство и руководство по эксплуатации для locEngine в экосистеме SCRIPE.
   - **Окружение и конфигурация**
-    - [Документация Env Config](./01-environment-config.md) -- Полное архитектурное руководство и руководство по эксплуатации для envConfig в экосистеме SCRIPE.
+    - [Документация Env Config](./dt-cli/dt-cli-env/18-environment-config.md) -- Полное архитектурное руководство и руководство по эксплуатации для envConfig в экосистеме SCRIPE.
   - **Диагностика платформы и архитектурный интеллект**
-    - [Документация Plat Diag](./01-platform-diagnostics.md) -- Полное архитектурное руководство и руководство по эксплуатации для platDiag в экосистеме SCRIPE.
-    - [Документация Arch Intel](./02-arch-intelligence.md) -- Полное архитектурное руководство и руководство по эксплуатации для archIntel в экосистеме SCRIPE.
+    - [Документация Plat Diag](./dt-cli/dt-cli-diagnostics/19-platform-diagnostics.md) -- Полное архитектурное руководство и руководство по эксплуатации для platDiag в экосистеме SCRIPE.
+    - [Документация Arch Intel](./dt-cli/dt-cli-diagnostics/20-arch-intelligence.md) -- Полное архитектурное руководство и руководство по эксплуатации для archIntel в экосистеме SCRIPE.
 - **SCRIPE Studio**
   - **Ядро и архитектура Studio**
-    - [Документация Overview](./01-overview.md) -- Полное архитектурное руководство и руководство по эксплуатации для overview в экосистеме SCRIPE.
-    - [Документация Dashboard](./02-dashboard.md) -- Полное архитектурное руководство и руководство по эксплуатации для dashboard в экосистеме SCRIPE.
+    - [Документация Overview](./dt-studio/dt-studio-core/01-overview.md) -- Полное архитектурное руководство и руководство по эксплуатации для overview в экосистеме SCRIPE.
+    - [Документация Dashboard](./dt-studio/dt-studio-core/02-dashboard.md) -- Полное архитектурное руководство и руководство по эксплуатации для dashboard в экосистеме SCRIPE.
   - **Визуальное проектирование доменов и схем**
-    - [Документация Modules](./01-modules.md) -- Полное архитектурное руководство и руководство по эксплуатации для modules в экосистеме SCRIPE.
-    - [Документация Schema Designer](./02-schema-designer.md) -- Полное архитектурное руководство и руководство по эксплуатации для schemaDesigner в экосистеме SCRIPE.
-    - [Документация Prop Builder](./03-property-builder.md) -- Полное архитектурное руководство и руководство по эксплуатации для propBuilder в экосистеме SCRIPE.
-    - [Документация Live Ide](./04-live-ide.md) -- Полное архитектурное руководство и руководство по эксплуатации для liveIde в экосистеме SCRIPE.
+    - [Документация Modules](./dt-studio/dt-studio-design/03-modules.md) -- Полное архитектурное руководство и руководство по эксплуатации для modules в экосистеме SCRIPE.
+    - [Документация Schema Designer](./dt-studio/dt-studio-design/04-schema-designer.md) -- Полное архитектурное руководство и руководство по эксплуатации для schemaDesigner в экосистеме SCRIPE.
+    - [Документация Prop Builder](./dt-studio/dt-studio-design/05-property-builder.md) -- Полное архитектурное руководство и руководство по эксплуатации для propBuilder в экосистеме SCRIPE.
+    - [Документация Live Ide](./dt-studio/dt-studio-design/06-live-ide.md) -- Полное архитектурное руководство и руководство по эксплуатации для liveIde в экосистеме SCRIPE.
   - **Каталог генераторов и артефактов**
-    - [Документация Generators](./01-generators.md) -- Полное архитектурное руководство и руководство по эксплуатации для generators в экосистеме SCRIPE.
+    - [Документация Generators](./dt-studio/dt-studio-codegen/07-generators.md) -- Полное архитектурное руководство и руководство по эксплуатации для generators в экосистеме SCRIPE.
   - **Управление БД и Multi-DB**
-    - [Документация Database](./01-database.md) -- Полное архитектурное руководство и руководство по эксплуатации для database в экосистеме SCRIPE.
+    - [Документация Database](./dt-studio/dt-studio-persistence/08-database.md) -- Полное архитектурное руководство и руководство по эксплуатации для database в экосистеме SCRIPE.
+    - [Синхронизация каталогов](./dt-studio/dt-studio-persistence/22-catalog.md) -- Визуальная сверка (/catalog) разрешений, ролей, фич, редакций, рабочих пространств и меню с базой данных.
   - **Серверы и контейнерные операции**
-    - [Документация Servers](./01-servers.md) -- Полное архитектурное руководство и руководство по эксплуатации для servers в экосистеме SCRIPE.
-    - [Документация Docker](./02-docker.md) -- Полное архитектурное руководство и руководство по эксплуатации для docker в экосистеме SCRIPE.
+    - [Документация Servers](./dt-studio/dt-studio-ops/09-servers.md) -- Полное архитектурное руководство и руководство по эксплуатации для servers в экосистеме SCRIPE.
+    - [Документация Docker](./dt-studio/dt-studio-ops/10-docker.md) -- Полное архитектурное руководство и руководство по эксплуатации для docker в экосистеме SCRIPE.
   - **Обозреватель пакетов и окружения**
-    - [Документация Environment](./01-environment.md) -- Полное архитектурное руководство и руководство по эксплуатации для environment в экосистеме SCRIPE.
-    - [Документация Packages](./02-packages.md) -- Полное архитектурное руководство и руководство по эксплуатации для packages в экосистеме SCRIPE.
+    - [Документация Environment](./dt-studio/dt-studio-config/11-environment.md) -- Полное архитектурное руководство и руководство по эксплуатации для environment в экосистеме SCRIPE.
+    - [Документация Packages](./dt-studio/dt-studio-config/12-packages.md) -- Полное архитектурное руководство и руководство по эксплуатации для packages в экосистеме SCRIPE.
   - **Архитектурный надзор и тестирование**
-    - [Документация Quality Arch](./01-quality-arch.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityArch в экосистеме SCRIPE.
-    - [Документация Testing](./02-testing.md) -- Полное архитектурное руководство и руководство по эксплуатации для testing в экосистеме SCRIPE.
+    - [Документация Quality Arch](./dt-studio/dt-studio-quality/13-quality-arch.md) -- Полное архитектурное руководство и руководство по эксплуатации для qualityArch в экосистеме SCRIPE.
+    - [Документация Testing](./dt-studio/dt-studio-quality/14-testing.md) -- Полное архитектурное руководство и руководство по эксплуатации для testing в экосистеме SCRIPE.
+    - [Центр документации](./dt-studio/dt-studio-quality/23-documentation.md) -- Просмотр, поиск, оценка качества, проверка и экспорт документации SCRIPE на 7 языках (/documentation).
   - **Безопасность, тенанты и языки**
-    - [Документация Localization](./01-localization.md) -- Полное архитектурное руководство и руководство по эксплуатации для localization в экосистеме SCRIPE.
-    - [Документация Enterprise Crypto](./02-enterprise-crypto.md) -- Полное архитектурное руководство и руководство по эксплуатации для enterpriseCrypto в экосистеме SCRIPE.
-    - [Документация Sec Tenants](./03-security-tenants.md) -- Полное архитектурное руководство и руководство по эксплуатации для secTenants в экосистеме SCRIPE.
+    - [Документация Localization](./dt-studio/dt-studio-security/15-localization.md) -- Полное архитектурное руководство и руководство по эксплуатации для localization в экосистеме SCRIPE.
+    - [Документация Enterprise Crypto](./dt-studio/dt-studio-security/16-enterprise-crypto.md) -- Полное архитектурное руководство и руководство по эксплуатации для enterpriseCrypto в экосистеме SCRIPE.
+    - [Документация Sec Tenants](./dt-studio/dt-studio-security/17-security-tenants.md) -- Полное архитектурное руководство и руководство по эксплуатации для secTenants в экосистеме SCRIPE.
+    - [Студия криптографии](./dt-studio/dt-studio-security/25-crypto.md) -- Мониторинг keyring, статус Magic Frame v2, ротация ключей и rewrap без простоя (/crypto).
+  - **AstraFlow**
+    - [AstraFlow](./dt-studio/dt-studio-astraflow/21-astraflow.md) -- Обзор страницы AstraFlow в SCRIPE Studio: вкладки Workbench, просмотр Graph, Baselines и Doctor, а также API движка, на которой они построены.
   - **Командная палитра и мониторинг**
-    - [Документация Term Palette](./01-terminal-palette.md) -- Полное архитектурное руководство и руководство по эксплуатации для termPalette в экосистеме SCRIPE.
-    - [Документация Monitoring](./02-monitoring.md) -- Полное архитектурное руководство и руководство по эксплуатации для monitoring в экосистеме SCRIPE.
+    - [Документация Term Palette](./dt-studio/dt-studio-terminal/18-terminal-palette.md) -- Полное архитектурное руководство и руководство по эксплуатации для termPalette в экосистеме SCRIPE.
+    - [Документация Monitoring](./dt-studio/dt-studio-terminal/19-monitoring.md) -- Полное архитектурное руководство и руководство по эксплуатации для monitoring в экосистеме SCRIPE.
+    - [Лаборатория тем (20)](./dt-studio/dt-studio-terminal/24-themes.md) -- Интерактивный просмотр и выбор 20 визуальных тем для SCRIPE CLI и Studio (/themes).
   - **Внутренности движка и протокол API**
-    - [Документация Engine Api](./01-engine-api.md) -- Полное архитектурное руководство и руководство по эксплуатации для engineApi в экосистеме SCRIPE.
+    - [Документация Engine Api](./dt-studio/dt-studio-internals/20-engine-api.md) -- Полное архитектурное руководство и руководство по эксплуатации для engineApi в экосистеме SCRIPE.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

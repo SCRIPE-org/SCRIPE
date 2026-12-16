@@ -1,6 +1,6 @@
 # Modules
 
-Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
 
 Deep architectural dive and developer guide for modules, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Modules
 
-Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
 
 <!-- Step 1: Scaffold Invoicing Domain -->
 ```bash
@@ -55,7 +55,7 @@ scripe new-module Invoicing --workspace billing
 
 ### Step 2: Modules
 
-Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
 
 <!-- Step 2: Add Root Entity CRUD -->
 ```bash
@@ -64,7 +64,7 @@ scripe new-feature Invoicing Invoice -p "Title:string:required,Amount:decimal"
 
 ### Step 3: Modules
 
-Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
 
 <!-- Step 3: Generate Multi-DB Migrations -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleModulesEntity : AuditableEntity
 > [!TIP]
 > **Modules**
 > 
-> Comprehensive architectural reference and operational manual for modules within the SCRIPE ecosystem.
+> Full-stack module explorer and lifecycle manager: create/delete modules, map frontends, and launch the Visual Schema Designer.
 
 ---
 

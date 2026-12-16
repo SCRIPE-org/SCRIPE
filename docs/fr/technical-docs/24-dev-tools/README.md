@@ -2,67 +2,75 @@
 
 - **Outils CLI**
   - **Échafaudage & Architecture**
-    - [Documentation Scaff Module](./01-scaffolding-module.md) -- Référence architecturale et manuel opérationnel complet pour scaffModule au sein de l'écosystème SCRIPE.
-    - [Documentation Scaff Blueprint](./02-scaffolding-blueprint.md) -- Référence architecturale et manuel opérationnel complet pour scaffBlueprint au sein de l'écosystème SCRIPE.
+    - [Documentation Scaff Module](./dt-cli/dt-cli-scaffolding/01-scaffolding-module.md) -- Référence architecturale et manuel opérationnel complet pour scaffModule au sein de l'écosystème SCRIPE.
+    - [Documentation Scaff Blueprint](./dt-cli/dt-cli-scaffolding/02-scaffolding-blueprint.md) -- Référence architecturale et manuel opérationnel complet pour scaffBlueprint au sein de l'écosystème SCRIPE.
   - **Génération de Code & Tranches**
-    - [Documentation Code Domain](./01-codegen-domain.md) -- Référence architecturale et manuel opérationnel complet pour codeDomain au sein de l'écosystème SCRIPE.
-    - [Documentation Code App](./02-codegen-application.md) -- Référence architecturale et manuel opérationnel complet pour codeApp au sein de l'écosystème SCRIPE.
-    - [Documentation Code Ui](./03-codegen-ui.md) -- Référence architecturale et manuel opérationnel complet pour codeUi au sein de l'écosystème SCRIPE.
+    - [Documentation Code Domain](./dt-cli/dt-cli-codegen/03-codegen-domain.md) -- Référence architecturale et manuel opérationnel complet pour codeDomain au sein de l'écosystème SCRIPE.
+    - [Documentation Code App](./dt-cli/dt-cli-codegen/04-codegen-application.md) -- Référence architecturale et manuel opérationnel complet pour codeApp au sein de l'écosystème SCRIPE.
+    - [Documentation Code Ui](./dt-cli/dt-cli-codegen/05-codegen-ui.md) -- Référence architecturale et manuel opérationnel complet pour codeUi au sein de l'écosystème SCRIPE.
   - **Cycle de Vie Base de Données & Multi-BD**
-    - [Documentation Db Migrations](./01-db-migrations.md) -- Référence architecturale et manuel opérationnel complet pour dbMigrations au sein de l'écosystème SCRIPE.
-    - [Documentation Db Ops](./02-db-operations.md) -- Référence architecturale et manuel opérationnel complet pour dbOps au sein de l'écosystème SCRIPE.
+    - [Documentation Db Migrations](./dt-cli/dt-cli-database/06-db-migrations.md) -- Référence architecturale et manuel opérationnel complet pour dbMigrations au sein de l'écosystème SCRIPE.
+    - [Documentation Db Ops](./dt-cli/dt-cli-database/07-db-operations.md) -- Référence architecturale et manuel opérationnel complet pour dbOps au sein de l'écosystème SCRIPE.
   - **Serveurs de Build & Développement**
-    - [Documentation Build Servers](./01-build-servers.md) -- Référence architecturale et manuel opérationnel complet pour buildServers au sein de l'écosystème SCRIPE.
-    - [Documentation Packages Env](./02-packages-env.md) -- Référence architecturale et manuel opérationnel complet pour packagesEnv au sein de l'écosystème SCRIPE.
+    - [Documentation Build Servers](./dt-cli/dt-cli-build-dev/08-build-servers.md) -- Référence architecturale et manuel opérationnel complet pour buildServers au sein de l'écosystème SCRIPE.
+    - [Documentation Packages Env](./dt-cli/dt-cli-build-dev/09-packages-env.md) -- Référence architecturale et manuel opérationnel complet pour packagesEnv au sein de l'écosystème SCRIPE.
   - **Portes de Qualité & Tests**
-    - [Documentation Quality Check](./01-quality-check.md) -- Référence architecturale et manuel opérationnel complet pour qualityCheck au sein de l'écosystème SCRIPE.
-    - [Documentation Quality Tests](./02-quality-tests.md) -- Référence architecturale et manuel opérationnel complet pour qualityTests au sein de l'écosystème SCRIPE.
+    - [Documentation Quality Check](./dt-cli/dt-cli-quality/10-quality-check.md) -- Référence architecturale et manuel opérationnel complet pour qualityCheck au sein de l'écosystème SCRIPE.
+    - [Documentation Quality Tests](./dt-cli/dt-cli-quality/11-quality-tests.md) -- Référence architecturale et manuel opérationnel complet pour qualityTests au sein de l'écosystème SCRIPE.
   - **Docker & Opérations Conteneurs**
-    - [Documentation Docker Compose](./01-docker-compose.md) -- Référence architecturale et manuel opérationnel complet pour dockerCompose au sein de l'écosystème SCRIPE.
+    - [Documentation Docker Compose](./dt-cli/dt-cli-docker/12-docker-compose.md) -- Référence architecturale et manuel opérationnel complet pour dockerCompose au sein de l'écosystème SCRIPE.
+  - **AstraFlow**
+    - [AstraFlow CLI](./dt-cli/dt-cli-astraflow/21-astraflow.md) -- Installez, appelez et automatisez l'outil dotnet AstraFlow.Cli avec scripe astraflow : inspect, validate, report, diff, graph, scan, baselines, porte de comparaison CI, export groupé et doctor.
   - **Chiffrement d'Entreprise & Sécurité**
-    - [Documentation Crypto Envelope](./01-crypto-envelope.md) -- Référence architecturale et manuel opérationnel complet pour cryptoEnvelope au sein de l'écosystème SCRIPE.
-    - [Documentation Sec Audit](./02-security-audit.md) -- Référence architecturale et manuel opérationnel complet pour secAudit au sein de l'écosystème SCRIPE.
+    - [Documentation Crypto Envelope](./dt-cli/dt-cli-security/13-crypto-envelope.md) -- Référence architecturale et manuel opérationnel complet pour cryptoEnvelope au sein de l'écosystème SCRIPE.
+    - [Documentation Sec Audit](./dt-cli/dt-cli-security/14-security-audit.md) -- Référence architecturale et manuel opérationnel complet pour secAudit au sein de l'écosystème SCRIPE.
   - **Multi-Tenant & Performance**
-    - [Documentation Tenant Mgmt](./01-tenant-management.md) -- Référence architecturale et manuel opérationnel complet pour tenantMgmt au sein de l'écosystème SCRIPE.
-    - [Documentation Cache Feat](./02-cache-features.md) -- Référence architecturale et manuel opérationnel complet pour cacheFeat au sein de l'écosystème SCRIPE.
+    - [Documentation Tenant Mgmt](./dt-cli/dt-cli-tenants/15-tenant-management.md) -- Référence architecturale et manuel opérationnel complet pour tenantMgmt au sein de l'écosystème SCRIPE.
+    - [Documentation Cache Feat](./dt-cli/dt-cli-tenants/16-cache-features.md) -- Référence architecturale et manuel opérationnel complet pour cacheFeat au sein de l'écosystème SCRIPE.
   - **Moteur de Localisation**
-    - [Documentation Loc Engine](./01-localization-engine.md) -- Référence architecturale et manuel opérationnel complet pour locEngine au sein de l'écosystème SCRIPE.
+    - [Documentation Loc Engine](./dt-cli/dt-cli-locales/17-localization-engine.md) -- Référence architecturale et manuel opérationnel complet pour locEngine au sein de l'écosystème SCRIPE.
   - **Environnement & Configuration**
-    - [Documentation Env Config](./01-environment-config.md) -- Référence architecturale et manuel opérationnel complet pour envConfig au sein de l'écosystème SCRIPE.
+    - [Documentation Env Config](./dt-cli/dt-cli-env/18-environment-config.md) -- Référence architecturale et manuel opérationnel complet pour envConfig au sein de l'écosystème SCRIPE.
   - **Diagnostics de Plateforme & Intel**
-    - [Documentation Plat Diag](./01-platform-diagnostics.md) -- Référence architecturale et manuel opérationnel complet pour platDiag au sein de l'écosystème SCRIPE.
-    - [Documentation Arch Intel](./02-arch-intelligence.md) -- Référence architecturale et manuel opérationnel complet pour archIntel au sein de l'écosystème SCRIPE.
+    - [Documentation Plat Diag](./dt-cli/dt-cli-diagnostics/19-platform-diagnostics.md) -- Référence architecturale et manuel opérationnel complet pour platDiag au sein de l'écosystème SCRIPE.
+    - [Documentation Arch Intel](./dt-cli/dt-cli-diagnostics/20-arch-intelligence.md) -- Référence architecturale et manuel opérationnel complet pour archIntel au sein de l'écosystème SCRIPE.
 - **SCRIPE Studio**
   - **Cœur & Architecture Studio**
-    - [Documentation Overview](./01-overview.md) -- Référence architecturale et manuel opérationnel complet pour overview au sein de l'écosystème SCRIPE.
-    - [Documentation Dashboard](./02-dashboard.md) -- Référence architecturale et manuel opérationnel complet pour dashboard au sein de l'écosystème SCRIPE.
+    - [Documentation Overview](./dt-studio/dt-studio-core/01-overview.md) -- Référence architecturale et manuel opérationnel complet pour overview au sein de l'écosystème SCRIPE.
+    - [Documentation Dashboard](./dt-studio/dt-studio-core/02-dashboard.md) -- Référence architecturale et manuel opérationnel complet pour dashboard au sein de l'écosystème SCRIPE.
   - **Conception Visuelle de Domaines & Schémas**
-    - [Documentation Modules](./01-modules.md) -- Référence architecturale et manuel opérationnel complet pour modules au sein de l'écosystème SCRIPE.
-    - [Documentation Schema Designer](./02-schema-designer.md) -- Référence architecturale et manuel opérationnel complet pour schemaDesigner au sein de l'écosystème SCRIPE.
-    - [Documentation Prop Builder](./03-property-builder.md) -- Référence architecturale et manuel opérationnel complet pour propBuilder au sein de l'écosystème SCRIPE.
-    - [Documentation Live Ide](./04-live-ide.md) -- Référence architecturale et manuel opérationnel complet pour liveIde au sein de l'écosystème SCRIPE.
+    - [Documentation Modules](./dt-studio/dt-studio-design/03-modules.md) -- Référence architecturale et manuel opérationnel complet pour modules au sein de l'écosystème SCRIPE.
+    - [Documentation Schema Designer](./dt-studio/dt-studio-design/04-schema-designer.md) -- Référence architecturale et manuel opérationnel complet pour schemaDesigner au sein de l'écosystème SCRIPE.
+    - [Documentation Prop Builder](./dt-studio/dt-studio-design/05-property-builder.md) -- Référence architecturale et manuel opérationnel complet pour propBuilder au sein de l'écosystème SCRIPE.
+    - [Documentation Live Ide](./dt-studio/dt-studio-design/06-live-ide.md) -- Référence architecturale et manuel opérationnel complet pour liveIde au sein de l'écosystème SCRIPE.
   - **Catalogue de Générateurs & Artefacts**
-    - [Documentation Generators](./01-generators.md) -- Référence architecturale et manuel opérationnel complet pour generators au sein de l'écosystème SCRIPE.
+    - [Documentation Generators](./dt-studio/dt-studio-codegen/07-generators.md) -- Référence architecturale et manuel opérationnel complet pour generators au sein de l'écosystème SCRIPE.
   - **Gestion de Base de Données & Multi-BD**
-    - [Documentation Database](./01-database.md) -- Référence architecturale et manuel opérationnel complet pour database au sein de l'écosystème SCRIPE.
+    - [Documentation Database](./dt-studio/dt-studio-persistence/08-database.md) -- Référence architecturale et manuel opérationnel complet pour database au sein de l'écosystème SCRIPE.
+    - [Synchronisation du Catalogue](./dt-studio/dt-studio-persistence/22-catalog.md) -- Réconciliation visuelle (/catalog) des permissions, rôles, fonctionnalités, éditions, espaces et menus avec la base de données.
   - **Serveurs & Opérations Conteneurs**
-    - [Documentation Servers](./01-servers.md) -- Référence architecturale et manuel opérationnel complet pour servers au sein de l'écosystème SCRIPE.
-    - [Documentation Docker](./02-docker.md) -- Référence architecturale et manuel opérationnel complet pour docker au sein de l'écosystème SCRIPE.
+    - [Documentation Servers](./dt-studio/dt-studio-ops/09-servers.md) -- Référence architecturale et manuel opérationnel complet pour servers au sein de l'écosystème SCRIPE.
+    - [Documentation Docker](./dt-studio/dt-studio-ops/10-docker.md) -- Référence architecturale et manuel opérationnel complet pour docker au sein de l'écosystème SCRIPE.
   - **Explorateur d'Environnements & Paquets**
-    - [Documentation Environment](./01-environment.md) -- Référence architecturale et manuel opérationnel complet pour environment au sein de l'écosystème SCRIPE.
-    - [Documentation Packages](./02-packages.md) -- Référence architecturale et manuel opérationnel complet pour packages au sein de l'écosystème SCRIPE.
+    - [Documentation Environment](./dt-studio/dt-studio-config/11-environment.md) -- Référence architecturale et manuel opérationnel complet pour environment au sein de l'écosystème SCRIPE.
+    - [Documentation Packages](./dt-studio/dt-studio-config/12-packages.md) -- Référence architecturale et manuel opérationnel complet pour packages au sein de l'écosystème SCRIPE.
   - **Gouvernance d'Architecture & Tests**
-    - [Documentation Quality Arch](./01-quality-arch.md) -- Référence architecturale et manuel opérationnel complet pour qualityArch au sein de l'écosystème SCRIPE.
-    - [Documentation Testing](./02-testing.md) -- Référence architecturale et manuel opérationnel complet pour testing au sein de l'écosystème SCRIPE.
+    - [Documentation Quality Arch](./dt-studio/dt-studio-quality/13-quality-arch.md) -- Référence architecturale et manuel opérationnel complet pour qualityArch au sein de l'écosystème SCRIPE.
+    - [Documentation Testing](./dt-studio/dt-studio-quality/14-testing.md) -- Référence architecturale et manuel opérationnel complet pour testing au sein de l'écosystème SCRIPE.
+    - [Centre de Documentation](./dt-studio/dt-studio-quality/23-documentation.md) -- Parcourez, recherchez, notez, validez et exportez la documentation SCRIPE dans les 7 langues (/documentation).
   - **Sécurité, Locataires & Langues**
-    - [Documentation Localization](./01-localization.md) -- Référence architecturale et manuel opérationnel complet pour localization au sein de l'écosystème SCRIPE.
-    - [Documentation Enterprise Crypto](./02-enterprise-crypto.md) -- Référence architecturale et manuel opérationnel complet pour enterpriseCrypto au sein de l'écosystème SCRIPE.
-    - [Documentation Sec Tenants](./03-security-tenants.md) -- Référence architecturale et manuel opérationnel complet pour secTenants au sein de l'écosystème SCRIPE.
+    - [Documentation Localization](./dt-studio/dt-studio-security/15-localization.md) -- Référence architecturale et manuel opérationnel complet pour localization au sein de l'écosystème SCRIPE.
+    - [Documentation Enterprise Crypto](./dt-studio/dt-studio-security/16-enterprise-crypto.md) -- Référence architecturale et manuel opérationnel complet pour enterpriseCrypto au sein de l'écosystème SCRIPE.
+    - [Documentation Sec Tenants](./dt-studio/dt-studio-security/17-security-tenants.md) -- Référence architecturale et manuel opérationnel complet pour secTenants au sein de l'écosystème SCRIPE.
+    - [Studio Cryptographie](./dt-studio/dt-studio-security/25-crypto.md) -- Suivi du keyring, état Magic Frame v2, rotation de clés et ré-emballage sans interruption (/crypto).
+  - **AstraFlow**
+    - [AstraFlow](./dt-studio/dt-studio-astraflow/21-astraflow.md) -- Visite de la page AstraFlow dans SCRIPE Studio : onglets Workbench, visionneuse Graph, Baselines et Doctor, ainsi que l'API du moteur qui les alimente.
   - **Palette de Commandes & Monitoring**
-    - [Documentation Term Palette](./01-terminal-palette.md) -- Référence architecturale et manuel opérationnel complet pour termPalette au sein de l'écosystème SCRIPE.
-    - [Documentation Monitoring](./02-monitoring.md) -- Référence architecturale et manuel opérationnel complet pour monitoring au sein de l'écosystème SCRIPE.
+    - [Documentation Term Palette](./dt-studio/dt-studio-terminal/18-terminal-palette.md) -- Référence architecturale et manuel opérationnel complet pour termPalette au sein de l'écosystème SCRIPE.
+    - [Documentation Monitoring](./dt-studio/dt-studio-terminal/19-monitoring.md) -- Référence architecturale et manuel opérationnel complet pour monitoring au sein de l'écosystème SCRIPE.
+    - [Laboratoire de Thèmes (20)](./dt-studio/dt-studio-terminal/24-themes.md) -- Vitrine interactive et sélecteur des 20 directions visuelles SCRIPE CLI & Studio (/themes).
   - **Internes du Moteur & Protocole API**
-    - [Documentation Engine Api](./01-engine-api.md) -- Référence architecturale et manuel opérationnel complet pour engineApi au sein de l'écosystème SCRIPE.
+    - [Documentation Engine Api](./dt-studio/dt-studio-internals/20-engine-api.md) -- Référence architecturale et manuel opérationnel complet pour engineApi au sein de l'écosystème SCRIPE.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

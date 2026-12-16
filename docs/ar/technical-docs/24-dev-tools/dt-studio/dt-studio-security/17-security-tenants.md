@@ -46,27 +46,27 @@ graph TD
 
 مرجع معماري ودليل تشغيلي شامل لـ secTenants ضمن بيئة منصة SCRIPE المتكاملة.
 
-<!-- Step 1: Provision New Tenant -->
+<!-- Step 1: List Provisioned Tenants -->
 ```bash
-scripe tenant provision --name 'Acme Sports'
+scripe tenant list --json
 ```
 
 ### Step 2: توثيق Sec Tenants
 
 مرجع معماري ودليل تشغيلي شامل لـ secTenants ضمن بيئة منصة SCRIPE المتكاملة.
 
-<!-- Step 2: Configure Resource Quotas -->
+<!-- Step 2: Verify Tenant Isolation & Filters -->
 ```bash
-scripe tenant quota AcmeSports --set users=500
+scripe tenant verify --strict
 ```
 
 ### Step 3: توثيق Sec Tenants
 
 مرجع معماري ودليل تشغيلي شامل لـ secTenants ضمن بيئة منصة SCRIPE المتكاملة.
 
-<!-- Step 3: Apply Tenant Migrations -->
+<!-- Step 3: Verify Multi-DB RLS & PBAC Permissions -->
 ```bash
-scripe tenant migrate --all
+scripe db rls verify --all && scripe permissions audit
 ```
 
 <!-- Domain/Entities/SECTENANTSSample.cs -->

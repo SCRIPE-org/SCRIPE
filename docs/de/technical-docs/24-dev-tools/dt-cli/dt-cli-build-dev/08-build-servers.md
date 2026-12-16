@@ -40,7 +40,7 @@ SCRIPE Engine: Erfolgreich ausgeführt für [Start]. Generierte Artefakte ohne W
 
 ### Build-Befehl
 
-Kompiliert Monorepo-Ziele (Backend .NET 9, Frontend Next.js 15 oder Docs-Portal) mit aktivierter 'TreatWarningsAsErrors'-Option.
+Kompiliert Monorepo-Ziele (Backend .NET 10, Frontend Next.js 16 oder Docs-Portal) mit aktivierter 'TreatWarningsAsErrors'-Option.
 
 <!-- Syntax & Example -->
 ```bash
