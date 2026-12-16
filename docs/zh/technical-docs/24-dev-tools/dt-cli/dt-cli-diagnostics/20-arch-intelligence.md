@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Graph 指令
 
-以 DOT 或 JSON 格式生成所有 C# 程序集与 Next.js 前端子模块的交互式可视化依赖图谱。
+以 Mermaid、文本或 JSON 格式生成所有 C# 程序集与 Next.js 前端子模块的交互式可视化依赖图谱。
 
 <!-- Syntax & Example -->
 ```bash

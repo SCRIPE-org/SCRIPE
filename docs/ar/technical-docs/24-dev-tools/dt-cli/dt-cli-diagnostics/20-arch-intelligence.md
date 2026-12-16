@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### أمر Graph
 
-يولد رسما بيانيا مرئيا وتفاعليا لجميع تجميعات C# ووحدات Next.js الفرعية الأمامية بتنسيق DOT أو JSON.
+يولد رسما بيانيا مرئيا وتفاعليا لجميع تجميعات C# ووحدات Next.js الفرعية الأمامية بتنسيق Mermaid أو text أو JSON.
 
 <!-- Syntax & Example -->
 ```bash

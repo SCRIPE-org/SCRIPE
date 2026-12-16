@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Comando Graph
 
-Genera un grafo visual interactivo de dependencias de todos los ensamblados C# y submódulos frontend Next.js en formato DOT o JSON.
+Genera un grafo visual interactivo de dependencias de todos los ensamblados C# y submódulos frontend Next.js en formato Mermaid, texto o JSON.
 
 <!-- Syntax & Example -->
 ```bash

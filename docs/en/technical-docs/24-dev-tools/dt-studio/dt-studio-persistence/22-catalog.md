@@ -35,10 +35,10 @@ graph LR
 
 <!-- Equivalent CLI Commands -->
 ```bash
-$ scripe catalog discover
-$ scripe catalog diff -e development --fail-on-drift
-$ scripe catalog sync -e development --dry-run
-$ scripe catalog sync -e development --confirm
+scripe catalog discover
+scripe catalog diff -e development --fail-on-drift
+scripe catalog sync -e development --dry-run
+scripe catalog sync -e development --confirm
 ```
 
 > [!WARNING]

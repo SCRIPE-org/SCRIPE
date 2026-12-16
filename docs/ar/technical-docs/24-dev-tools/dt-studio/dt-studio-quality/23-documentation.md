@@ -36,10 +36,10 @@ graph LR
 
 <!-- Equivalent CLI Commands -->
 ```bash
-$ scripe docs sync --category dev-tools --lang all
-$ scripe docs validate --strict
-$ scripe docs export --format pdf --book --toc --lang en
-$ scripe docs ci --fail-on-drift --fail-on-orphans
+scripe docs sync --category dev-tools --lang all
+scripe docs validate --strict
+scripe docs export --format pdf --book --toc --lang en
+scripe docs ci --fail-on-drift --fail-on-orphans
 ```
 
 > [!TIP]

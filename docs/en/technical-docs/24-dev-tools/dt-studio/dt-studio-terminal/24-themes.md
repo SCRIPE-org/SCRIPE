@@ -25,10 +25,10 @@ graph LR
 
 <!-- Equivalent CLI Commands -->
 ```bash
-$ scripe theme list
-$ scripe theme current
-$ scripe theme preview tri-material
-$ scripe theme set tri-material
+scripe theme list
+scripe theme current
+scripe theme preview tri-material
+scripe theme set tri-material
 ```
 
 > [!NOTE]

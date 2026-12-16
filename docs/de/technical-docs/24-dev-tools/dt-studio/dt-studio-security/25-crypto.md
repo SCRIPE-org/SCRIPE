@@ -27,13 +27,13 @@ graph LR
 <!-- Equivalent CLI & Engine Endpoints -->
 ```bash
 # Engine status endpoint:
-GET /api/crypto/status
+# GET /api/crypto/status
 
 # Equivalent CLI lifecycle:
-$ scripe crypto status --json
-$ scripe crypto rotate --platform
-$ scripe crypto rewrap --batch 500
-$ scripe crypto verify
+scripe crypto status --json
+scripe crypto rotate --platform
+scripe crypto rewrap --batch 500
+scripe crypto verify
 ```
 
 > [!NOTE]
