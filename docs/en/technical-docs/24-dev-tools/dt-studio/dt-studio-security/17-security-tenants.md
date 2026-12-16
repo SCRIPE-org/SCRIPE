@@ -1,6 +1,6 @@
 # Sec Tenants
 
-Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
 
 Deep architectural dive and developer guide for secTenants, detailing operational workflows, parameters, and verification gates.
 
@@ -44,29 +44,29 @@ graph TD
 
 ### Step 1: Sec Tenants
 
-Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
 
-<!-- Step 1: Provision New Tenant -->
+<!-- Step 1: List Provisioned Tenants -->
 ```bash
-scripe tenant provision --name 'Acme Sports'
+scripe tenant list --json
 ```
 
 ### Step 2: Sec Tenants
 
-Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
 
-<!-- Step 2: Configure Resource Quotas -->
+<!-- Step 2: Verify Tenant Isolation & Filters -->
 ```bash
-scripe tenant quota AcmeSports --set users=500
+scripe tenant verify --strict
 ```
 
 ### Step 3: Sec Tenants
 
-Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
 
-<!-- Step 3: Apply Tenant Migrations -->
+<!-- Step 3: Verify Multi-DB RLS & PBAC Permissions -->
 ```bash
-scripe tenant migrate --all
+scripe db rls verify --all && scripe permissions audit
 ```
 
 <!-- Domain/Entities/SECTENANTSSample.cs -->
@@ -88,7 +88,7 @@ public class SampleSecTenantsEntity : AuditableEntity
 > [!TIP]
 > **Sec Tenants**
 > 
-> Comprehensive architectural reference and operational manual for secTenants within the SCRIPE ecosystem.
+> Inspect multi-tenant schema isolation, RLS verification, and PBAC permission matrices across modules.
 
 ---
 

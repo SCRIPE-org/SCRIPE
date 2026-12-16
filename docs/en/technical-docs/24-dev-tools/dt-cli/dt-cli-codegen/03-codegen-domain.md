@@ -1,6 +1,6 @@
 # Code Domain
 
-Comprehensive architectural reference and operational manual for codeDomain within the SCRIPE ecosystem.
+Scaffold domain entities, value events, specifications, enums, state machines, cross-module contracts, and evolve existing entities.
 
 Deep architectural dive and developer guide for codeDomain, detailing operational workflows, parameters, and verification gates.
 
@@ -183,7 +183,7 @@ $ scripe evolve-entity Billing Invoice -p "TaxExemptReason:string?,DiscountPerce
 > [!NOTE]
 > **Code Domain**
 > 
-> Comprehensive architectural reference and operational manual for codeDomain within the SCRIPE ecosystem.
+> Scaffold domain entities, value events, specifications, enums, state machines, cross-module contracts, and evolve existing entities.
 
 ---
 

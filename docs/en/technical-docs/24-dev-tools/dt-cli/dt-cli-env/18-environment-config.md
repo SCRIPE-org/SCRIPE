@@ -1,6 +1,6 @@
 # Env Config
 
-Comprehensive architectural reference and operational manual for envConfig within the SCRIPE ecosystem.
+Initialize and validate .env and appsettings configurations, generate frontend .env files, and mint cryptographic secrets and X.509 certificates.
 
 Deep architectural dive and developer guide for envConfig, detailing operational workflows, parameters, and verification gates.
 
@@ -167,7 +167,7 @@ $ scripe config reset --confirm
 > [!NOTE]
 > **Env Config**
 > 
-> Comprehensive architectural reference and operational manual for envConfig within the SCRIPE ecosystem.
+> Initialize and validate .env and appsettings configurations, generate frontend .env files, and mint cryptographic secrets and X.509 certificates.
 
 ---
 

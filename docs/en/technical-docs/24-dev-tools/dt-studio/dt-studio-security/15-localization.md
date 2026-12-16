@@ -1,6 +1,6 @@
 # Localization
 
-Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
 
 Deep architectural dive and developer guide for localization, detailing operational workflows, parameters, and verification gates.
 
@@ -44,7 +44,7 @@ graph TD
 
 ### Step 1: Localization
 
-Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
 
 <!-- Step 1: Audit Translation Parity -->
 ```bash
@@ -53,7 +53,7 @@ scripe validate-locales
 
 ### Step 2: Localization
 
-Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
 
 <!-- Step 2: Sync Module Translations -->
 ```bash
@@ -62,7 +62,7 @@ scripe locale sync ar -m Billing
 
 ### Step 3: Localization
 
-Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
 
 <!-- Step 3: Scaffold New Language -->
 ```bash
@@ -88,7 +88,7 @@ public class SampleLocalizationEntity : AuditableEntity
 > [!TIP]
 > **Localization**
 > 
-> Comprehensive architectural reference and operational manual for localization within the SCRIPE ecosystem.
+> Visual EN/AR and 7-language documentation parity auditor with one-click placeholder fixing and language scaffolding.
 
 ---
 

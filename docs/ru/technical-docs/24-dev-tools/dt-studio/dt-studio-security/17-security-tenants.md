@@ -46,27 +46,27 @@ graph TD
 
 Полное архитектурное руководство и руководство по эксплуатации для secTenants в экосистеме SCRIPE.
 
-<!-- Step 1: Provision New Tenant -->
+<!-- Step 1: List Provisioned Tenants -->
 ```bash
-scripe tenant provision --name 'Acme Sports'
+scripe tenant list --json
 ```
 
 ### Step 2: Документация Sec Tenants
 
 Полное архитектурное руководство и руководство по эксплуатации для secTenants в экосистеме SCRIPE.
 
-<!-- Step 2: Configure Resource Quotas -->
+<!-- Step 2: Verify Tenant Isolation & Filters -->
 ```bash
-scripe tenant quota AcmeSports --set users=500
+scripe tenant verify --strict
 ```
 
 ### Step 3: Документация Sec Tenants
 
 Полное архитектурное руководство и руководство по эксплуатации для secTenants в экосистеме SCRIPE.
 
-<!-- Step 3: Apply Tenant Migrations -->
+<!-- Step 3: Verify Multi-DB RLS & PBAC Permissions -->
 ```bash
-scripe tenant migrate --all
+scripe db rls verify --all && scripe permissions audit
 ```
 
 <!-- Domain/Entities/SECTENANTSSample.cs -->

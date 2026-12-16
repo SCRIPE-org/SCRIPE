@@ -1,6 +1,6 @@
 # Schema Designer
 
-Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
 
 Deep architectural dive and developer guide for schemaDesigner, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Schema Designer
 
-Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
 
 <!-- Step 1: Create Root Entity -->
 ```bash
@@ -55,7 +55,7 @@ Add Entity: Tournament
 
 ### Step 2: Schema Designer
 
-Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
 
 <!-- Step 2: Create Child Entity -->
 ```bash
@@ -64,7 +64,7 @@ Add Entity: Match
 
 ### Step 3: Schema Designer
 
-Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
 
 <!-- Step 3: Establish 1:N Relationship -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleSchemaDesignerEntity : AuditableEntity
 > [!TIP]
 > **Schema Designer**
 > 
-> Comprehensive architectural reference and operational manual for schemaDesigner within the SCRIPE ecosystem.
+> Interactive @xyflow/react Crow's Foot Relations Canvas and Entity Builder synced live with BlueprintV1 and Mermaid ERD.
 
 ---
 

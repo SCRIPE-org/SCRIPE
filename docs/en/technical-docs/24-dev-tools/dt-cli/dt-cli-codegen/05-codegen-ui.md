@@ -1,6 +1,6 @@
 # Code Ui
 
-Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
 
 Deep architectural dive and developer guide for codeUi, detailing operational workflows, parameters, and verification gates.
 
@@ -198,10 +198,23 @@ scripe sync-api https://localhost:5035/swagger/v1/swagger.json -m Billing --chec
 | --json | boolean | false | Machine-readable change report |
 | --dry-run | boolean | false | Preview generated clients without disk mutation |
 
+### Flutter BLoC & Screen Generators (new-bloc, new-screen)
+
+Generate SafeBloc state-management triads and Flutter screens/widgets inside SCRIPE-Coach-App.
+
+<!-- Flutter BLoC & Screen (SCRIPE-Coach-App) -->
+```bash
+$ scripe new-bloc <feature> [blocName] [--dry-run]
+$ scripe new-screen <feature> [screenName] [--with-bloc] [--with-repository] [--dry-run]
+
+# Real-world usage:
+$ scripe new-screen training SessionPlanner --with-bloc --with-repository
+```
+
 > [!NOTE]
 > **Code Ui**
 > 
-> Comprehensive architectural reference and operational manual for codeUi within the SCRIPE ecosystem.
+> Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
 
 ---
 

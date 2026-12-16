@@ -41,7 +41,7 @@ $ scripe db restore ./backups/billing.dump -e staging
 #### Outbox Dispatcher
 
 ```bash
-$ scripe outbox flush
+$ scripe db outbox status --all
 محرك SCRIPE: تم التنفيذ بنجاح لـ [Outbox]. تم التحقق من المصنوعات المولدة دون أي تحذيرات.
 ```
 
@@ -63,7 +63,7 @@ $ scripe db seed --dev -m Billing
 | --- | --- | --- | --- |
 | -m, --module <name> | string | - | Execute seeders for a specific module only |
 | --dev | boolean | false | Include DevSeeder fixtures (test accounts, sample invoices) |
-| --reset | boolean | false | Truncate module tables prior to executing seeders |
+| --verify-idempotent | boolean | false | Run seeders twice consecutively to prove 2x idempotency |
 | --dry-run | boolean | false | Preview seeders that would run without inserting rows |
 | -e, --env <environment> | production | development | local | local | Target environment |
 
@@ -124,17 +124,19 @@ $ scripe db compare -m Billing
 
 <!-- Syntax & Example -->
 ```bash
-$ scripe outbox status / flush / prune [--days <n>]
+$ scripe db outbox <status|replay|purge> [-m <name> | --all] [options]
 
 # Real-world usage:
-$ scripe outbox prune --days 7
+$ scripe db outbox status --all
+$ scripe db outbox replay -m Billing
+$ scripe db outbox purge --all --older-than 30 --confirm
 ```
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| status | subcommand | - | Inspect unprocessed outbox queue depth and failure counts |
-| flush | subcommand | - | Force immediate transactional outbox dispatching |
-| prune --days <n> | integer | 7 | Delete processed messages older than retention days |
+| status | subcommand | - | Inspect unprocessed Outbox/Inbox queue depth and schema topology |
+| replay [--id <guid>] | subcommand | - | Reset dead-letter messages for automatic redelivery |
+| purge --older-than <days> --confirm | subcommand (DESTRUCTIVE) | 30 | Purge processed Outbox/Inbox records past retention |
 
 > [!NOTE]
 > **توثيق Db Ops**

@@ -40,7 +40,7 @@ $ scripe start all --published
 
 ### Команда Build
 
-Компилирует цели монорепозитория (бэкенд .NET 9, фронтенд Next.js 15 или портал документации) с TreatWarningsAsErrors.
+Компилирует цели монорепозитория (бэкенд .NET 10, фронтенд Next.js 16 или портал документации) с TreatWarningsAsErrors.
 
 <!-- Syntax & Example -->
 ```bash

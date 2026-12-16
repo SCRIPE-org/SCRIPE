@@ -1,6 +1,6 @@
 # Docker
 
-Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
 
 Deep architectural dive and developer guide for docker, detailing operational workflows, parameters, and verification gates.
 
@@ -46,7 +46,7 @@ graph TD
 
 ### Step 1: Docker
 
-Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
 
 <!-- Step 1: Launch Infrastructure Containers -->
 ```bash
@@ -55,7 +55,7 @@ scripe docker up
 
 ### Step 2: Docker
 
-Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
 
 <!-- Step 2: Inspect Live API Logs -->
 ```bash
@@ -64,7 +64,7 @@ scripe docker logs backend
 
 ### Step 3: Docker
 
-Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
 
 <!-- Step 3: Cleanly Stop Environment -->
 ```bash
@@ -90,7 +90,7 @@ public class SampleDockerEntity : AuditableEntity
 > [!TIP]
 > **Docker**
 > 
-> Comprehensive architectural reference and operational manual for docker within the SCRIPE ecosystem.
+> Visual Docker Compose orchestration with per-service checkboxes, log tailing, and volume-safe teardown.
 
 ---
 

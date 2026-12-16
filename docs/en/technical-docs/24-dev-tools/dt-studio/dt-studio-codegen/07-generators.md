@@ -1,6 +1,6 @@
 # Generators
 
-Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
 
 Deep architectural dive and developer guide for generators, detailing operational workflows, parameters, and verification gates.
 
@@ -35,7 +35,7 @@ graph TD
 
 | Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
 | --- | --- | --- | --- |
-| Generator Catalog Grid | Click Card | 10 Generators | Select from Feature, Event, Spec, Validator, Background Job, Hook, Page, Component |
+| Generator Catalog Grid | Click Card | 26 Catalog Generators | Split-screen live preview (/api/generators/catalog, /preview, /run) via @scripe/codegen across Backend, Frontend, and Quality |
 | Interactive Wizard Form | Input Fields | Default Form | Provides field validation and auto-generates CLI command preview in real-time |
 | CLI Command Mirror | Select / Copy | Read-Only Preview | Displays the exact scripe command that will execute for complete auditability |
 | Dry-Run Safety Toggle | Click Switch | Enabled | Runs generator in virtual AST memory to inspect preview before committing to disk |
@@ -45,7 +45,7 @@ graph TD
 
 ### Step 1: Generators
 
-Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
 
 <!-- Step 1: Pick Generator Template -->
 ```bash
@@ -54,7 +54,7 @@ Select 'CRUD Slice' Generator
 
 ### Step 2: Generators
 
-Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
 
 <!-- Step 2: Specify Domain Details -->
 ```bash
@@ -63,7 +63,7 @@ Fill Module: Venue, Entity: Court
 
 ### Step 3: Generators
 
-Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
 
 <!-- Step 3: Review In-Memory AST -->
 ```bash
@@ -89,7 +89,7 @@ public class SampleGeneratorsEntity : AuditableEntity
 > [!TIP]
 > **Generators**
 > 
-> Comprehensive architectural reference and operational manual for generators within the SCRIPE ecosystem.
+> Split-screen visual IDE for 26 catalog-driven generators with live @scripe/codegen file preview and dry-run diffing.
 
 ---
 

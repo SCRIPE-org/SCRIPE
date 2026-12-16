@@ -1,6 +1,6 @@
 # Testing
 
-Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
 
 Deep architectural dive and developer guide for testing, detailing operational workflows, parameters, and verification gates.
 
@@ -45,7 +45,7 @@ graph TD
 
 ### Step 1: Testing
 
-Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
 
 <!-- Step 1: Run xUnit Backend Tests -->
 ```bash
@@ -54,7 +54,7 @@ scripe test backend
 
 ### Step 2: Testing
 
-Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
 
 <!-- Step 2: Run Vitest Frontend Tests -->
 ```bash
@@ -63,7 +63,7 @@ scripe test frontend
 
 ### Step 3: Testing
 
-Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
 
 <!-- Step 3: Run Playwright Browser E2E -->
 ```bash
@@ -89,7 +89,7 @@ public class SampleTestingEntity : AuditableEntity
 > [!TIP]
 > **Testing**
 > 
-> Comprehensive architectural reference and operational manual for testing within the SCRIPE ecosystem.
+> Run .NET, Vitest, and Playwright E2E test suites with dynamic Cobertura/LCOV coverage parsing and test scaffolding.
 
 ---
 

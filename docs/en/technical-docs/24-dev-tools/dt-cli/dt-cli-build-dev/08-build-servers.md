@@ -1,6 +1,6 @@
 # Build Servers
 
-Comprehensive architectural reference and operational manual for buildServers within the SCRIPE ecosystem.
+Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
 
 Deep architectural dive and developer guide for buildServers, detailing operational workflows, parameters, and verification gates.
 
@@ -40,7 +40,7 @@ SCRIPE Engine: Executed successfully for [Start]. Generated artifacts verified w
 
 ### Build Command
 
-Compiles monorepo targets (backend .NET 9, frontend Next.js 15, or docs portal) with TreatWarningsAsErrors enabled.
+Compiles monorepo targets (backend .NET 10, frontend Next.js 16, or docs portal) with TreatWarningsAsErrors enabled.
 
 <!-- Syntax & Example -->
 ```bash
@@ -96,7 +96,7 @@ $ scripe start all --published
 > [!NOTE]
 > **Build Servers**
 > 
-> Comprehensive architectural reference and operational manual for buildServers within the SCRIPE ecosystem.
+> Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
 
 ---
 
