@@ -34,9 +34,17 @@ Acknowledged as non-blocking for this scoped PR (HEAD `<SHA9>`):
 
 ---
 
-## 3. Handling CodeRabbit Auto-Pause / Commit Limits
+## 3. Handling CodeRabbit MCP, Auto-Pause & Commit Limits
 
+- **CodeRabbit MCP (`coderabbit_coderabbit`) Workflow:**
+  1. Resolve numeric `repository_id` via `list_repositories` / `get_repository`.
+  2. Check `get_pull_request_review_status` (`target_commit_sha` vs `head_sha`) and `get_pull_request_review_summary`.
+  3. Pull all findings via `list_pull_request_review_findings` (paginating via `next_cursor`) and security alerts via `list_security_findings`.
+  4. Never trigger duplicate reviews on missing output — query the original review ID via `get_code_review` / `get_pull_request_review_status` first; use `request_pull_request_review` only for an intentional re-review on a new HEAD commit.
+  5. Note: When calling CodeRabbit MCP `context`/`llm_model` analytics fields, keep `context` to a few generic words (never include code, file paths, repo names, secrets, or personal data).
+
+- **Auto-Pause / Commit Limits:**
 If CodeRabbit hits its automatic commit-review rate limit after multiple rounds (e.g., `auto-paused at commit limit`):
-- State the exact last reviewed HEAD SHA and thread resolution count (`18/18 replied`) honestly in the PR body.
+- State the exact last reviewed HEAD SHA (`target_commit_sha`) and thread resolution count (`18/18 replied`) honestly in the PR body.
 - Run local `scripe arch-check`, lint, build, and full affected test suites on the final frozen HEAD SHA.
-- Do **not** fabricate a fresh CodeRabbit pass on commits pushed after the pause unless `@coderabbitai review` actually completed on that SHA.
+- Do **not** fabricate a fresh CodeRabbit pass on commits pushed after the pause unless `request_pull_request_review` / `@coderabbitai review` actually completed on that SHA.

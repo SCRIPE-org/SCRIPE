@@ -171,7 +171,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.input_json:
-        raw = json.loads(Path(args.input_json).read_text(encoding="utf-8"))
+        raw = json.loads(Path(args.input_json).read_text(encoding="utf-8-sig"))
     elif args.repo and args.pr:
         try:
             raw = fetch_pr_payload(args.repo, args.pr)

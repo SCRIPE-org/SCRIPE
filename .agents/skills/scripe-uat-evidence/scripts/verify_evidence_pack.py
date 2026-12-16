@@ -34,7 +34,7 @@ def verify_directory(target_dir: Path, no_ui: bool) -> dict[str, object]:
         errors.append("Missing 'SCRIPE-UAT_<TICKET>_SUPER_DELIVERY_REPORT.md' inside report directory.")
     else:
         for report in reports:
-            content = report.read_text(encoding="utf-8")
+            content = report.read_text(encoding="utf-8-sig")
             if "Definition of Done" not in content:
                 errors.append(f"Report {report.name} is missing the 11-Point Definition of Done Ledger.")
             if re.search(r"<TICKET>|<PARENT-KEY>|<SHA>|<YYYY-MM-DD>", content):

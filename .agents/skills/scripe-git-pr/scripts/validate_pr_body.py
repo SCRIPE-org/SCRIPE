@@ -89,7 +89,7 @@ def main() -> int:
         print(f"ERROR: File not found: {body_path}", file=sys.stderr)
         return 2
 
-    text = body_path.read_text(encoding="utf-8")
+    text = body_path.read_text(encoding="utf-8-sig")
     result = validate_pr_body(text)
 
     if args.json:
