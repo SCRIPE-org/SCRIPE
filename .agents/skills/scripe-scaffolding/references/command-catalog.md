@@ -46,7 +46,7 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 - Adds route to Next.js navigation and permissions
 - Registers locales in `core/locales/module-registry.ts`
 - Enforces Central Package Management (CPM) without hardcoded `Version` attributes
-- Records touched files in `.scripe/undo-journal.json`
+- Records touched files in `.scripe/undo/<id>/manifest.json`
 
 ---
 
@@ -55,14 +55,16 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 Generates an end-to-end CRUD feature inside an existing module.
 
 ```bash
-scripe new-feature <Mod> <Entity> -p "<properties>" [--api|--ui|--state-machine]
+scripe new-feature <Mod> <Entity> -p "<properties>" [--backend-only|--frontend-only] [--state-machine <spec>] [--lookup-provider] [--from-blueprint <file>]
 ```
 
 ### Options
 - `-p, --properties "<props>"`: Field definition DSL (e.g. `"Title:string:required:max(100) Price:decimal:required"`)
-- `--api`: Generate backend CQRS and API controller only
-- `--ui`: Generate frontend sub-module components only
-- `--state-machine`: Generate stateless workflow engine for status transitions
+- `--from-blueprint <file>`: Generate deterministically from a validated `BlueprintV1` JSON file
+- `--backend-only` / `--frontend-only`: Restrict generation to backend CQRS/API or frontend MVVM
+- `--lookup-provider` (`--lookup-display-field`, `--lookup-search-fields`): Opt-in tenant-scoped `IEntityLookupProvider` adapter (see `SCRIPE-Dev-Tools/scripe-cli/docs/shared-foundations-generation.md`)
+- `--idempotent`: Fail-closed intent flag (see `shared-foundations-generation.md`)
+- `--state-machine <spec>`: Generate declarative state machine + xUnit tests for an enum field
 - `--dry-run`: Preview file modifications without saving
 
 ---
@@ -86,7 +88,7 @@ scripe evolve-entity <Mod> <Entity> -p "<newProps>" [--migrate]
 
 ## 4. `scripe undo`
 
-Reverts files touched during the most recent generator or scaffolding run using the `.scripe/undo-journal.json` audit log.
+Reverts files touched during the most recent generator or scaffolding run using `.scripe/undo/<id>/manifest.json` and `.scripe/undo/<id>/blobs/`.
 
 ```bash
 scripe undo --list             # View history of journaled operations
