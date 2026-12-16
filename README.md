@@ -16,11 +16,12 @@ Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` and must i
 ```
 SCRIPE/
 ├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · AstraFlow · CQRS
-├── SCRIPE-Frontend/       ← Next.js 15 · TypeScript · Modular Clean Architecture
+├── SCRIPE-Frontend/       ← Next.js 16 · React 19 · TypeScript · Modular Clean Architecture
 ├── SCRIPE-Vertical/       ← Vertical strategy, validation, showcase, and handoff material
-├── tools/
-│   ├── scripe-cli/        ← CLI v3.5 — 110+ commands across 14 categories
-│   └── scripe-studio/     ← Visual Developer Dashboard v3.5 (Engine + UI)
+├── SCRIPE-Dev-Tools/      ← Developer Toolchain (v5.x)
+│   ├── scripe-cli/        ← CLI v5.1.3 — 202 commands across 11 categories (111 templates)
+│   ├── scripe-codegen/    ← @scripe/codegen v5.0.0 — Pure SSOT codegen & blueprint engine
+│   └── scripe-studio/     ← Visual Developer Dashboard v5.1.0 (Engine + UI)
 ├── docs/                  ← Legacy/exported reference; durable docs live in frontend docs portal source
 ├── docs-commercial/       ← Enterprise commercial documentation
 ├── helm/                  ← Kubernetes Helm charts
@@ -98,11 +99,11 @@ scripe start all --no-browser
 | Layer | Technology | Description |
 |---|---|---|
 | **Backend** | ASP.NET Core 10, EF Core, AstraFlow | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
-| **Frontend** | Next.js 15, TypeScript | Modular Clean Architecture, MVVM |
-| **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with data scoping |
+| **Frontend** | Next.js 16, React 19, TypeScript | Modular Clean Architecture, MVVM |
+| **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with RLS & data scoping |
 | **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
-| **CLI** | Node.js, Commander | 110+ commands, 66 Handlebars templates |
-| **Studio** | Express + Socket.io + Next.js | Visual dashboard, real-time command execution |
+| **CLI** | Node.js, Commander, `@scripe/codegen` | 202 commands across 11 categories, 111 Handlebars templates |
+| **Studio** | Express 5 + Socket.io + Next.js 16 | Visual dashboard (22 routes, 182 endpoints), real-time execution |
 
 ## Key Features
 
@@ -112,8 +113,8 @@ scripe start all --no-browser
 - 📊 **Audit System** — Full request/entity/security logging with SignalR
 - 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
 - ♻️ **Recycle Bin** — Soft delete with bulk restore
-- 🛠️ **SCRIPE Studio** — Visual developer dashboard with module management
-- ⚡ **CLI v3.5** — 110+ commands for scaffolding, builds, migrations, architecture intelligence, and more
+- 🛠️ **SCRIPE Studio v5.1** — Visual developer dashboard with Relations Canvas, 26 generators, and real-time terminal
+- ⚡ **CLI v5.1.3** — 202 commands for scaffolding, builds, Multi-DB & RLS, AstraFlow, crypto, docs, and 99 `arch-check` rules
 
 ## CLI Quick Reference
 
@@ -121,16 +122,16 @@ scripe start all --no-browser
 |---|---|
 | **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum`, `new-dto`, `new-mapper`, `new-repository`, `new-service`, `new-seeder`, `new-test`, `new-controller`, `new-job` |
 | **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format`, `install`, `restore` |
-| **Database** | `db add-migration`, `db update`, `db seed`, `db reset`, `db status`, `db backup`, `db compare`, `db snapshot`, `db history`, `db export`, `db import` |
-| **Studio** | `studio`, `studio --dev`, `studio build` |
-| **Docker** | `docker up`, `docker down`, `docker build`, `docker logs`, `docker status` |
-| **Quality** | `test`, `e2e`, `audit`, `analyze`, `validate-locales`, `arch-check` |
+| **Database & RLS** | `db add-migration`, `db update`, `db diff`, `db seed`, `db reset`, `db status`, `db backup`, `db restore`, `db rls status\|apply\|verify\|setup-dev-role`, `db outbox` |
+| **Studio & AstraFlow** | `studio`, `studio --dev`, `studio build`, `astraflow status\|inspect\|validate\|graph\|baseline\|compare` |
+| **Docker & Crypto** | `docker up\|down\|build\|logs\|status`, `crypto status\|verify\|rotate\|rewrap\|all` |
+| **Quality & Docs** | `test`, `e2e`, `audit`, `analyze`, `validate-locales`, `arch-check` (99 rules), `docs sync\|validate\|export\|ci` |
 | **Architecture** | `graph`, `stats`, `diff`, `inspect`, `unused`, `complexity`, `coverage merge`, `search` |
 | **Enterprise** | `cache flush`, `cache stats`, `tenant list`, `webhook test`, `feature toggle`, `benchmark` |
 | **Security** | `license check`, `secret-scan`, `cors check`, `permissions audit` |
 
 ```bash
-scripe --help           # See all 110+ commands
+scripe --help           # See all 202 commands
 scripe info             # Platform diagnostics dashboard
 scripe doctor           # Check prerequisites
 ```
