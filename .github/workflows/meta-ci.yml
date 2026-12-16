@@ -37,7 +37,7 @@ jobs:
           git submodule status
 
       - name: Check Submodule Sync Workflow Security Invariants
-        run: node --test .github/tests/submodule-sync-security.test.mjs .github/tests/pr-lint-security.test.mjs .github/tests/checkout-token-security.test.mjs
+        run: node --test .github/tests/submodule-sync-security.test.mjs .github/tests/pr-lint-security.test.mjs .github/tests/checkout-token-security.test.mjs .github/tests/meta-ci-governance.test.mjs
 
   governance-and-architecture:
     name: Architecture & Configuration Integrity

@@ -149,7 +149,7 @@ Before opening or updating any module convergence or feature PR, verify every it
 - [ ] Strict 5-layer MVVM (`View -> ViewModel -> IRepository -> Service -> IApiService`), zero `getModuleApiService` in Views, zero `window.open` unauthenticated exports.
 - [ ] Standard `@core/ui/*` primitives (`FE-019`/`FE-027`), `TanStackCrudTable` (zero legacy `GenericTable` usage), `useEnhancedToast()` (zero raw `alert()`).
 - [ ] ViewModels and TanStack Query hooks scope query keys with `useCurrentTenantId()`.
-- [ ] **`FE-037` static contrast & Tailwind 4.3.5 clean:** Zero `nx-*/<alpha>` modifiers, zero removed v3 `*-opacity-*` or non-quarter-step utilities, zero unbacked `text-white` on light/adaptive surfaces.
+- [ ] **`FE-037` static contrast & Tailwind 4.3.5 clean:** Zero removed v3 `*-opacity-*` or non-quarter-step spacing utilities, zero unbacked `text-white` on light/adaptive surfaces (Tailwind v4 `nx-*/<alpha>` via `color-mix()` is valid).
 - [ ] Full EN/AR locale parity (`scripe validate-locales` clean, zero inline `isAr ?` ternaries).
 
 ### Universal CLI Verification Gate
